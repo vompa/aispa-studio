@@ -15,7 +15,7 @@ var mailpit = builder.AddContainer("mailpit", "axllent/mailpit")
     .WithEndpoint(targetPort: 1025, name: "smtp", scheme: "tcp");
 var smtp = mailpit.GetEndpoint("smtp");
 
-var api = builder.AddProject<Projects.AispaStudio_Api>("api")
+var api = builder.AddDotnetProject("api", "../AispaStudio.Api/AispaStudio.Api.csproj")
     .WithReference(database)
     .WaitFor(database)
     .WithEnvironment("Mail__Smtp__Host", smtp.Property(EndpointProperty.Host))
@@ -63,7 +63,7 @@ api.WithEnvironment("OnlineBooking__PublicUrl", web.GetEndpoint("http"));
 
 // Windows-App auf Knopfdruck im Dashboard („windows-app“ › Starten): verbunden mit dieser API; AISPA_TEAM_WEB_URL nennt Vite, damit die Hilfe
 // (help/index.html) beim Entwickeln von dort kommt (Slice 103: eine eingebettete Verwaltung gibt es nicht mehr).
-builder.AddProject<Projects.AispaStudio_Desktop>("windows-app")
+builder.AddDotnetProject("windows-app", "../AispaStudio.Desktop/AispaStudio.Desktop.csproj")
     .WithEnvironment("AISPA_API_URL", api.GetEndpoint("http"))
     .WithEnvironment("AISPA_TEAM_WEB_URL", web.GetEndpoint("http"))
     .WithExplicitStart()
