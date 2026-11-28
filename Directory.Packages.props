@@ -2,17 +2,20 @@
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
-    <AspireVersion>13.6.5</AspireVersion>
+    <AspireVersion>17.0.0</AspireVersion>
     <AspNetCoreVersion>10.0.15</AspNetCoreVersion>
     <AvaloniaVersion>12.1.6</AvaloniaVersion>
     <OpenTelemetryVersion>1.21.0</OpenTelemetryVersion>
     <WolverineVersion>6.64.1</WolverineVersion>
   </PropertyGroup>
   <ItemGroup Label="Aspire">
+    <PackageVersion Include="Aspire.Hosting.AppHost" Version="$(AspireVersion)" />
+    <PackageVersion Include="Aspire.Hosting.Dotnet" Version="$(AspireVersion)" />
     <PackageVersion Include="Aspire.Hosting.JavaScript" Version="$(AspireVersion)" />
     <PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="$(AspireVersion)" />
     <PackageVersion Include="Aspire.Hosting.Redis" Version="$(AspireVersion)" />
-    <PackageVersion Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="$(AspireVersion)" />
+    <!-- Für 17 gibt es das Paket nur als Vorabfassung (17.0.0-preview.1, Stand 28.11.2026); die API bleibt auf der letzten stabilen Fassung. -->
+    <PackageVersion Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="13.6.5" />
   </ItemGroup>
   <ItemGroup Label="Backend">
     <PackageVersion Include="AspNet.Security.OAuth.Apple" Version="10.1.0" />
