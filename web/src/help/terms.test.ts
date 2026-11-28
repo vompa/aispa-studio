@@ -43,7 +43,7 @@ describe('Begriffe: Mitarbeitende', () => {
   it('Given die Texte der Web-Oberfläche When nach MA, Personen ohne Dienst und Therapeuten gesucht wird Then gibt es keinen Treffer', () => {
     const hits: string[] = []
     for (const [path, source] of Object.entries(sources)) {
-      for (const literal of source.match(/"[^"\n]*"|`[^`\n]*`/g) ?? []) {
+      for (const literal of source.match(/"[^"\n]*"|'[^'\n]*'|`[^`\n]*`/g) ?? []) {
         if (!/\s/.test(literal)) continue
         for (const term of oldTerms) {
           if (term.test(literal)) hits.push(`${path}: ${term} in ${literal.slice(0, 120)}`)

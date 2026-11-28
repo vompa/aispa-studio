@@ -22,8 +22,10 @@ export function findingKeys(report) {
   return [...keys].sort()
 }
 
+/** Duplikate kommen als Liste; Enum- und Namespace-Einträge tragen den Namen ihres Elterntyps. */
 function nameOf(item) {
-  return Array.isArray(item) ? item.map((part) => part.name).join(',') : item.name
+  if (Array.isArray(item)) return item.map(nameOf).join(',')
+  return item.namespace ? `${item.namespace}.${item.name}` : item.name
 }
 
 /** Was gegenüber der Baseline dazugekommen und was weggefallen ist. */
