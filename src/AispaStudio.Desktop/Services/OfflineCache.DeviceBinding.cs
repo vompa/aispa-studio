@@ -98,9 +98,12 @@ public sealed partial class OfflineCache
             // Ohne Nachweis bleibt die Änderung offen. Andere Cache-Schreibvorgänge dürfen keine unbestätigte Gerätefreigabe speichern.
             _state = binding.Kind is DeviceBindingKind.Registering or DeviceBindingKind.Revoking
                 ? next
-                : previous with { DeviceBinding = previous.DeviceBinding is { Kind: DeviceBindingKind.Registering or DeviceBindingKind.Revoking }
+                : previous with
+                {
+                    DeviceBinding = previous.DeviceBinding is { Kind: DeviceBindingKind.Registering or DeviceBindingKind.Revoking }
                     ? previous.DeviceBinding
-                    : null };
+                    : null
+                };
             _dirty = wasDirty;
             _lastSave = previousSave;
             return (false, false, writeFailure);
