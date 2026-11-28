@@ -10,6 +10,8 @@
     "lint": "oxlint --deny-warnings",
     "typecheck": "tsc -b",
     "knip": "knip",
+    "knip:check": "node scripts/check-knip.mjs",
+    "knip:baseline": "node scripts/check-knip.mjs --update",
     "test": "vitest run",
     "gen:api": "openapi-typescript openapi/aispa-api.json -o src/api/schema.d.ts",
     "preview": "vite preview"
