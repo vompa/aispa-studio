@@ -28,7 +28,7 @@ public sealed partial class ViewTests
     public Task Geraeteneuanmeldung_sperrt_vor_Versand_und_neue_Leerlauffrist_gilt_trotz_Speicherfehler() => Session.Dispatch(async () =>
     {
         var time = new StoppedTime();
-        var user = TestData.Owner();
+        var user = TestData.Owner() with { Rights = [AccessRight.ManageStaff] };
         var offline = new MemoryOfflineStore();
         var cache = new OfflineCache(offline, time) { Tenant = user.Access!.TenantId };
         var session = new MemorySessionStore();
@@ -43,15 +43,21 @@ public sealed partial class ViewTests
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct);
         var response = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var requestStarted = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
-        var main = new MainViewModel(new ApiClient(address, session, offline: cache, deviceStore: cookies), time: time);
+        var connected = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var main = new MainViewModel(new ApiClient(address, session, offline: cache, deviceStore: cookies), time: time)
+        { ProbeWindow = TimeSpan.Zero, StartupWindow = TimeSpan.Zero };
+        using var idlePeer = new TcpClient();
         var server = ServeAsync();
         try
         {
+            // Eine bereits verbundene Gegenstelle ohne Anfrage darf die übrigen HTTP-Verbindungen nicht aufhalten.
+            await idlePeer.ConnectAsync(IPAddress.Loopback, address.Port, ct);
+            await connected.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
             await main.StartAsync();
             var shell = Assert.IsType<ShellViewModel>(main.Content);
             Assert.Equal(previous, main.Device);
             Assert.True(main.CanShowContent);
-            await PumpUntil(() => shell.Devices.DeviceLocation is not null);
+            await shell.Devices.InitializeAsync();
             shell.Devices.DeviceIdleMinutes = 2;
             time.Advance(TimeSpan.FromSeconds(90));
             var changing = shell.Devices.RegisterDeviceCommand.ExecuteAsync(null);
@@ -83,6 +89,7 @@ public sealed partial class ViewTests
         }
         finally
         {
+            idlePeer.Close();
             response.TrySetResult();
             await stop.CancelAsync();
             await server;
@@ -90,41 +97,53 @@ public sealed partial class ViewTests
 
         async Task ServeAsync()
         {
+            var requests = new List<Task>();
             try
             {
                 while (!stop.IsCancellationRequested)
                 {
-                    using var connection = await listener.AcceptTcpClientAsync(stop.Token).ConfigureAwait(false);
-                    var headers = await SessionBoundaryTests.ReadHeadersAsync(connection).ConfigureAwait(false);
-                    var request = headers.Split('\n')[0].Split(' ');
-                    if (request.Length < 2)
-                    {
-                        continue;
-                    }
-                    if (request[0] == "POST" && request[1] == "/api/v1/auth/shared-device")
-                    {
-                        requestStarted.TrySetResult(headers);
-                        await response.Task.WaitAsync(stop.Token).ConfigureAwait(false);
-                        await SessionBoundaryTests.RespondAsync(connection, JsonSerializer.Serialize(replacement, ApiClient.Json),
-                            "aispa.device=replacement-device; Path=/").ConfigureAwait(false);
-                        continue;
-                    }
-
-                    object? body = request[1] switch
-                    {
-                        "/api/v1/system/status" => new SystemStatus("1", "Production", time.GetUtcNow()),
-                        "/api/v1/auth/me" => user,
-                        "/api/v1/auth/quick-switch" => new QuickSwitchState(
-                            headers.Contains("aispa.device=replacement-device", StringComparison.Ordinal) ? replacement : previous, []),
-                        "/api/v1/locations" => new[] { TestData.Location },
-                        _ => null,
-                    };
-                    await SessionBoundaryTests.RespondAsync(connection, body is null ? "" : JsonSerializer.Serialize(body, ApiClient.Json), null)
-                        .ConfigureAwait(false);
+                    var connection = await listener.AcceptTcpClientAsync(stop.Token).ConfigureAwait(false);
+                    requests.Add(ServeConnectionAsync(connection));
+                    connected.TrySetResult();
                 }
             }
             catch (OperationCanceledException) when (stop.IsCancellationRequested)
             {
+            }
+
+            await Task.WhenAll(requests).ConfigureAwait(false);
+        }
+
+        async Task ServeConnectionAsync(TcpClient connection)
+        {
+            using (connection)
+            {
+                var headers = await SessionBoundaryTests.ReadHeadersAsync(connection).ConfigureAwait(false);
+                var request = headers.Split('\n')[0].Split(' ');
+                if (request.Length < 2)
+                {
+                    return;
+                }
+                if (request[0] == "POST" && request[1] == "/api/v1/auth/shared-device")
+                {
+                    requestStarted.TrySetResult(headers);
+                    await response.Task.ConfigureAwait(false);
+                    await SessionBoundaryTests.RespondAsync(connection, JsonSerializer.Serialize(replacement, ApiClient.Json),
+                        "aispa.device=replacement-device; Path=/").ConfigureAwait(false);
+                    return;
+                }
+
+                object? body = request[1] switch
+                {
+                    "/api/v1/system/status" => new SystemStatus("1", "Production", time.GetUtcNow()),
+                    "/api/v1/auth/me" => user,
+                    "/api/v1/auth/quick-switch" => new QuickSwitchState(
+                        headers.Contains("aispa.device=replacement-device", StringComparison.Ordinal) ? replacement : previous, []),
+                    "/api/v1/locations" => new[] { TestData.Location },
+                    _ => null,
+                };
+                await SessionBoundaryTests.RespondAsync(connection, body is null ? "" : JsonSerializer.Serialize(body, ApiClient.Json), null)
+                    .ConfigureAwait(false);
             }
         }
     }, CancellationToken.None);
