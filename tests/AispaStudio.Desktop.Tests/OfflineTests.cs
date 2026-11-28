@@ -78,7 +78,10 @@ public sealed class OfflineTests
         var previous = QuickSwitchTests.Device with { IdleMinutes = 15 };
         var updated = previous with { IdleMinutes = 2 };
         var offline = new OfflineCache(store) { SharedDevice = previous };
-        var api = new StubApi().On("GET /api/auth/quick-switch", new QuickSwitchState(updated, [])).Client(offline);
+        var deviceStore = new MemorySessionStore();
+        deviceStore.Save("device");
+        var server = new StubApi().On("GET /api/auth/quick-switch", new QuickSwitchState(updated, []));
+        var api = new ApiClient(new Uri("http://localhost"), new MemorySessionStore(), server, offline, deviceStore);
         store.FailNextSave = true;
 
         await Assert.ThrowsAsync<IOException>(() => api.GetAsync<QuickSwitchState>("api/auth/quick-switch", Ct));

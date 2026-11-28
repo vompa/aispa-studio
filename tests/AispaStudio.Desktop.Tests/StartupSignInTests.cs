@@ -57,7 +57,11 @@ public sealed class StartupSignInTests
         var cache = new OfflineCache(new MemoryOfflineStore());
         var session = new MemorySessionStore();
         session.Save("test-session");
-        Assert.NotNull((await server.Client(cache, session).GetAsync<CurrentUser>("api/auth/me", TestContext.Current.CancellationToken)).Value);
+        var online = server.Client(cache, session);
+        var ct = TestContext.Current.CancellationToken;
+        Assert.NotNull((await online.GetAsync<CurrentUser>("api/auth/me", ct)).Value);
+        Assert.True((await online.GetAsync<QuickSwitchState>("api/auth/quick-switch", ct)).Ok);
+        Assert.True(online.HasConfirmedOfflineDeviceState);
         server.On("GET /api/system/status", new SystemStatus("1", "Test", DateTimeOffset.UtcNow), status);
         server.Hold("GET /api/auth/me", new TaskCompletionSource().Task);
         var vm = new MainViewModel(server.Client(cache, session))

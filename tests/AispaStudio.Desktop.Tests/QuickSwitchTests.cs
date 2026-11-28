@@ -28,7 +28,7 @@ public sealed class QuickSwitchTests
 
     private static StubApi Api() => new StubApi()
         .On("GET /api/system/status", new SystemStatus("1", "Test", DateTimeOffset.UtcNow))
-        .On("GET /api/auth/quick-switch", new QuickSwitchState(Device, People))
+        .OnDeviceCheck(Device, People)
         .On("GET /api/locations", new List<LocationDto>());
 
     [Fact]
@@ -160,7 +160,7 @@ public sealed class QuickSwitchTests
     {
         var time = new MovingTime();
         var api = Api().On("GET /api/auth/me", TestData.Reception()).On("GET /api/auth/quick-switch", new QuickSwitchState(null, []));
-        var main = new MainViewModel(api.Client(), time: time);
+        var main = new MainViewModel(api.Client(deviceStore: new MemorySessionStore()), time: time);
         await main.StartAsync();
 
         time.Now += TimeSpan.FromHours(3);
@@ -226,10 +226,11 @@ public sealed class QuickSwitchTests
     {
         var api = Api()
             .On("GET /api/locations", new List<LocationDto> { TestData.Location })
-            .On("POST /api/auth/shared-device", Device)
+            .OnDeviceRegistration(Device)
             .On("DELETE /api/auth/shared-device", null, HttpStatusCode.NoContent);
         SharedDeviceDto? changed = Device;
-        var devices = new DevicesViewModel(api.Client(), new MemorySettingsStore()) { CanManageDevice = true, DeviceChanged = d => changed = d };
+        var devices = new DevicesViewModel(api.Client(new OfflineCache(new MemoryOfflineStore())), new MemorySettingsStore())
+        { CanManageDevice = true, DeviceChanged = d => changed = d };
         await devices.InitializeAsync();
 
         Assert.Equal(TestData.LocationId, devices.DeviceLocation?.Id);

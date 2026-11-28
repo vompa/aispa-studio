@@ -1,7 +1,6 @@
 using System.Net;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using AispaStudio.Contracts;
 using AispaStudio.Desktop.Services;
 using AispaStudio.Desktop.ViewModels;
 using AispaStudio.Desktop.Views;
@@ -30,7 +29,7 @@ public sealed partial class ViewTests
         var pdfRoute = $"GET /api/reports/locations/{ReportSample.LocationId}/management/pdf?from=2026-10-01&until=2026-10-19";
         byte[] pdf = [1, 2, 3];
         var stub = ReportsApi().OnFile(pdfRoute, pdf, "Test.pdf")
-            .On("GET /api/auth/quick-switch", new QuickSwitchState(QuickSwitchTests.Device, []))
+            .OnDeviceCheck(QuickSwitchTests.Device, [])
             .On("POST /api/auth/logout", null, HttpStatusCode.NoContent);
         if (pause == SaveStep.Download)
         {

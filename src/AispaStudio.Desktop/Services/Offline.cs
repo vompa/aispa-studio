@@ -118,6 +118,7 @@ public sealed record OfflineState(
     List<FailedChange> Failed)
 {
     public SharedDeviceDto? SharedDevice { get; init; }
+    public DeviceBindingState? DeviceBinding { get; init; }
 
     public static OfflineState Empty() => new([], [], []);
 }
@@ -126,6 +127,7 @@ public sealed record OfflineState(
 public interface IOfflineStore
 {
     OfflineState Load();
+    OfflineState LoadStrict() => Load();
 
     void Save(OfflineState state);
 
@@ -157,15 +159,25 @@ public sealed class WindowsOfflineStore : IOfflineStore
     {
         try
         {
-            if (!File.Exists(FilePath))
-            {
-                return OfflineState.Empty();
-            }
-
-            var json = Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(FilePath), null, DataProtectionScope.CurrentUser));
-            return JsonSerializer.Deserialize<OfflineState>(json, ApiClient.Json) ?? OfflineState.Empty();
+            return File.Exists(FilePath) ? LoadStrict() : OfflineState.Empty();
         }
         catch (Exception ex) when (ex is CryptographicException or JsonException or IOException)
+        {
+            return OfflineState.Empty();
+        }
+    }
+
+    public OfflineState LoadStrict()
+    {
+        try
+        {
+            var json = Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(FilePath), null, DataProtectionScope.CurrentUser));
+            var state = JsonSerializer.Deserialize<OfflineState>(json, ApiClient.Json);
+            return state is { Responses: not null, Pending: not null, Failed: not null }
+                ? state
+                : throw new JsonException("Der lokale Bestand ist unvollständig.");
+        }
+        catch (Exception error) when (error is FileNotFoundException or DirectoryNotFoundException)
         {
             return OfflineState.Empty();
         }
@@ -187,7 +199,7 @@ public sealed class WindowsOfflineStore : IOfflineStore
 /// Hält die zuletzt geladenen Antworten (Kalender, Stammdaten, Kunden) und die ohne Verbindung vorgemerkten Änderungen.
 /// Gesundheitsdaten werden nie zwischengespeichert. Beim Abmelden wird das Gelesene gelöscht; Vorgemerktes bleibt, bis es gesendet ist.
 /// </summary>
-public sealed class OfflineCache
+public sealed partial class OfflineCache
 {
     /// <summary>Was älter ist, wird nicht mehr gezeigt und beim Speichern verworfen.</summary>
     public static readonly TimeSpan MaxAge = TimeSpan.FromDays(14);
@@ -219,7 +231,8 @@ public sealed class OfflineCache
     internal Lock SyncRoot => _lock;
     private readonly HashSet<Guid> _decommissionedRegisters = [];
     private readonly Dictionary<Guid, PendingChange> _posting = [];
-    private OfflineState _state;
+    private OfflineState _state = OfflineState.Empty();
+    private Exception? _initialReadFailure;
     private DateTimeOffset _lastSave = DateTimeOffset.MinValue;
     private bool _dirty;
 
@@ -227,7 +240,22 @@ public sealed class OfflineCache
     {
         _store = store;
         _time = time ?? TimeProvider.System;
-        _state = store.Load();
+        ReadInitialState();
+    }
+
+    private void ReadInitialState()
+    {
+        try
+        {
+            _state = _store.LoadStrict();
+            _initialReadFailure = null;
+        }
+        catch (Exception error) when (IsOfflineStoreError(error))
+        {
+            _initialReadFailure = error;
+            return;
+        }
+
         var protectedKeys = _state.Responses.Keys.Where(IsProtected).ToArray();
         foreach (var key in protectedKeys)
         {
@@ -239,6 +267,24 @@ public sealed class OfflineCache
         if (protectedKeys.Length != 0 || pending != 0 || failed != 0)
         {
             Persist();
+        }
+    }
+
+    private bool TryRecoverState()
+    {
+        if (_initialReadFailure is not null)
+        {
+            ReadInitialState();
+        }
+
+        return _initialReadFailure is null;
+    }
+
+    private void RequireLoadedState()
+    {
+        if (!TryRecoverState())
+        {
+            throw new IOException("Der vorhandene Offlinebestand ist nicht lesbar.", _initialReadFailure);
         }
     }
 
@@ -310,13 +356,14 @@ public sealed class OfflineCache
         {
             lock (_lock)
             {
-                return State.SharedDevice;
+                return TryRecoverState() ? State.SharedDevice : null;
             }
         }
         set
         {
             lock (_lock)
             {
+                RequireLoadedState();
                 if (State.SharedDevice != value)
                 {
                     var previous = State;
@@ -344,6 +391,11 @@ public sealed class OfflineCache
 
         lock (_lock)
         {
+            if (!TryRecoverState())
+            {
+                return;
+            }
+
             if (Key(path).StartsWith(CustomerSearch, StringComparison.Ordinal))
             {
                 // Eine Suchliste liegt je Gast als Kundenkarte im Stand, nie unter dem Suchbegriff: der wäre ein Name im Schlüssel.
@@ -372,7 +424,7 @@ public sealed class OfflineCache
     {
         lock (_lock)
         {
-            return State.Pending.Any(change => Mine(change.TenantId) && change.Substitute?.RegisterId == registerId)
+            return !TryRecoverState() || State.Pending.Any(change => Mine(change.TenantId) && change.Substitute?.RegisterId == registerId)
                 || State.Failed.Any(change => Mine(change.TenantId) && change.Substitute?.RegisterId == registerId);
         }
     }
@@ -381,6 +433,7 @@ public sealed class OfflineCache
     {
         lock (_lock)
         {
+            RequireLoadedState();
             _decommissionedRegisters.Add(registerId);
             foreach (var (key, response) in State.Responses.ToArray())
             {
@@ -457,6 +510,11 @@ public sealed class OfflineCache
 
         lock (_lock)
         {
+            if (!TryRecoverState())
+            {
+                return null;
+            }
+
             if (State.Responses.TryGetValue(Key(path), out var hit) && !IsExpired(hit))
             {
                 return hit;
@@ -516,7 +574,7 @@ public sealed class OfflineCache
         {
             lock (_lock)
             {
-                return [.. State.Pending.Where(p => Mine(p.TenantId))];
+                return TryRecoverState() ? [.. State.Pending.Where(p => Mine(p.TenantId))] : [];
             }
         }
     }
@@ -527,7 +585,7 @@ public sealed class OfflineCache
         {
             lock (_lock)
             {
-                return [.. State.Failed.Where(f => Mine(f.TenantId))];
+                return TryRecoverState() ? [.. State.Failed.Where(f => Mine(f.TenantId))] : [];
             }
         }
     }
@@ -541,6 +599,7 @@ public sealed class OfflineCache
 
         lock (_lock)
         {
+            RequireLoadedState();
             State.Pending.Add(change with { TenantId = change.TenantId ?? _tenant });
             Persist();
         }
@@ -572,7 +631,7 @@ public sealed class OfflineCache
     {
         lock (_lock)
         {
-            return State.Pending.Find(change => change.Id == id);
+            return TryRecoverState() ? State.Pending.Find(change => change.Id == id) : null;
         }
     }
 
@@ -582,6 +641,7 @@ public sealed class OfflineCache
     {
         lock (_lock)
         {
+            RequireLoadedState();
             var change = State.Pending.Find(p => p.Id == id);
             var tenant = change?.TenantId ?? sendingTenant ?? _tenant;
             State.Pending.RemoveAll(p => p.Id == id);
@@ -633,6 +693,7 @@ public sealed class OfflineCache
     {
         lock (_lock)
         {
+            RequireLoadedState();
             State.Failed.RemoveAll(f => f.Id == id && f.CanDismiss);
             Persist();
         }
@@ -645,6 +706,7 @@ public sealed class OfflineCache
     {
         lock (_lock)
         {
+            RequireLoadedState();
             if (State.Failed.FirstOrDefault(f => f.Id == id) is not { CanRetry: true } failed)
             {
                 return;
@@ -667,13 +729,18 @@ public sealed class OfflineCache
     {
         lock (_lock)
         {
-            var kept = OfflineState.Empty() with { SharedDevice = keepDevice ? State.SharedDevice : null };
+            RequireLoadedState();
+            var kept = OfflineState.Empty() with
+            {
+                SharedDevice = keepDevice ? State.SharedDevice : null,
+                DeviceBinding = keepDevice ? State.DeviceBinding : null,
+            };
             kept.Pending.AddRange(State.Pending);
             kept.Failed.AddRange(State.Failed);
             _state = kept;
             _tenant = null;
             _decommissionedRegisters.Clear();
-            if (kept.Pending.Count == 0 && kept.Failed.Count == 0 && kept.SharedDevice is null)
+            if (kept.Pending.Count == 0 && kept.Failed.Count == 0 && kept.SharedDevice is null && kept.DeviceBinding is null)
             {
                 _store.Clear();
             }
@@ -702,6 +769,7 @@ public sealed class OfflineCache
         var ids = customers.Select(id => id.ToString("D")).ToList();
         lock (_lock)
         {
+            RequireLoadedState();
             var hits = State.Responses
                 .Where(r => r.Key.StartsWith(CustomerSearch, StringComparison.Ordinal)
                     || NamedWithoutId.Any(part => PathOf(r.Key).Contains(part, StringComparison.Ordinal))
@@ -799,6 +867,11 @@ public sealed class OfflineCache
 
     private void Persist()
     {
+        if (_initialReadFailure is not null)
+        {
+            throw new IOException("Der vorhandene Offlinebestand ist nicht lesbar.", _initialReadFailure);
+        }
+
         var limit = _time.GetUtcNow() - MaxAge;
         foreach (var old in State.Responses.Where(r => r.Value.SavedAt < limit).Select(r => r.Key).ToList())
         {

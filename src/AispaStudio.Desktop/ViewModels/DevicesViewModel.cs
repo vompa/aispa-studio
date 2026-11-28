@@ -107,24 +107,29 @@ public partial class DevicesViewModel(
             return;
         }
 
-        var result = await api.RegisterDeviceAsync(new SharedDeviceInput(DeviceName.Trim(), DeviceLocation!.Id, DeviceIdleMinutes)).ConfigureAwait(true);
-        DeviceError = result.Error;
-        if (result.Value is { } device)
-        {
-            SharedDevice = device;
-            DeviceChanged?.Invoke(device);
-        }
+        await ChangeDeviceAsync(() => api.RegisterDeviceAsync(new SharedDeviceInput(DeviceName.Trim(), DeviceLocation!.Id, DeviceIdleMinutes)))
+            .ConfigureAwait(true);
     }
 
     [RelayCommand]
-    private async Task RevokeDeviceAsync()
+    private Task RevokeDeviceAsync() => ChangeDeviceAsync(() => api.RevokeDeviceAsync());
+
+    private async Task ChangeDeviceAsync<T>(Func<Task<ApiResult<T>>> change)
     {
-        var result = await api.RevokeDeviceAsync().ConfigureAwait(true);
-        DeviceError = result.Error;
-        if (result.Ok)
+        DeviceError = null;
+        try
         {
-            SharedDevice = null;
-            DeviceChanged?.Invoke(null);
+            var result = await change().ConfigureAwait(true);
+            DeviceError = result.Error;
+            if (result.Ok && api.DeviceAccess is { IsConfirmed: true } confirmed)
+            {
+                SharedDevice = confirmed.Device;
+                DeviceChanged?.Invoke(confirmed.Device);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or AggregateException)
+        {
+            DeviceError = "Die Geräteänderung konnte auf diesem PC nicht gespeichert werden. Prüfen Sie den lokalen Speicher.";
         }
     }
 

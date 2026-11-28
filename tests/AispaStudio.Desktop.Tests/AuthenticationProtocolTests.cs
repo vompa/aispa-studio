@@ -23,11 +23,11 @@ public sealed class AuthenticationProtocolTests
 
         public Uri Address { get; }
 
-        public async Task<string> ReplyAsync(CurrentUser? user, string? cookie)
+        public async Task<string> ReplyAsync(object? result, string? cookie)
         {
             using var connection = await _listener.AcceptTcpClientAsync(Ct);
             var headers = await SessionBoundaryTests.ReadHeadersAsync(connection);
-            var body = user is null ? "" : JsonSerializer.Serialize(user, ApiClient.Json);
+            var body = result is null ? "" : JsonSerializer.Serialize(result, ApiClient.Json);
             await SessionBoundaryTests.RespondAsync(connection, body, cookie);
             return headers;
         }
@@ -109,8 +109,14 @@ public sealed class AuthenticationProtocolTests
         Assert.True(pin ? session.Load() is null : session.Load() == second);
         Assert.Equal(!pin, new OfflineCache(disk).Get("api/auth/me") is not null);
 
+        var checking = api.GetAsync<QuickSwitchState>("api/auth/quick-switch", Ct);
+        await server.ReplyAsync(new QuickSwitchState(QuickSwitchTests.Device, []), null);
+        Assert.True((await checking).Ok);
+        Assert.True(api.HasConfirmedOfflineDeviceState);
+
         using var offline = new StubApi { Down = true };
-        var restarted = new MainViewModel(offline.Client(new OfflineCache(disk), session)) { ProbeWindow = TimeSpan.Zero };
+        var restarted = new MainViewModel(new ApiClient(server.Address, session, offline, new OfflineCache(disk), device))
+        { ProbeWindow = TimeSpan.Zero };
         await restarted.StartAsync();
         Assert.Equal(!pin, restarted.IsSignedIn);
     }

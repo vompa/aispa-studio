@@ -3,6 +3,7 @@
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
              xmlns:views="using:AispaStudio.Desktop.Views"
+             xmlns:c="using:AispaStudio.Contracts"
              x:Class="AispaStudio.Desktop.Views.ConfirmDialogView"
              x:DataType="vm:ConfirmDialogHost"
              IsVisible="{Binding HasDialog}">
@@ -10,6 +11,45 @@
        Klicks neben die Karte schließen nichts; Esc ist „Abbrechen“; Tab bleibt im Dialog (Cycle). -->
   <ContentControl Content="{Binding Current}">
     <ContentControl.DataTemplates>
+      <DataTemplate DataType="vm:DeviceRecoveryDialogViewModel" x:DataType="vm:DeviceRecoveryDialogViewModel">
+        <Panel>
+          <Border x:Name="Scrim" Background="{DynamicResource ScrimBrush}" />
+          <Border x:Name="DialogCard" Classes="confirmdialog" AutomationProperties.Name="{Binding Title}" KeyboardNavigation.TabNavigation="Cycle">
+            <StackPanel Spacing="12">
+              <TextBlock Classes="h2" Text="{Binding Title}" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+              <StackPanel Spacing="8" IsEnabled="{Binding !IsSaving}">
+                <ui:FormField Label="Name des Geräts" IsRequired="True">
+                  <TextBox x:Name="RecoveryDeviceName" Text="{Binding DeviceName}" MaxLength="100" />
+                </ui:FormField>
+                <ui:FormField Label="Standort" IsRequired="True">
+                  <ComboBox x:Name="RecoveryDeviceLocation" ItemsSource="{Binding Locations}" SelectedItem="{Binding Location}" HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="c:LocationDto">
+                        <TextBlock Text="{Binding Name}" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                </ui:FormField>
+                <ui:FormField Label="Abmelden ohne Eingabe nach">
+                  <ComboBox ItemsSource="{Binding IdleChoices}" SelectedItem="{Binding IdleMinutes}" HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="x:Int32">
+                        <TextBlock Text="{Binding StringFormat='{}{0} Minuten'}" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                </ui:FormField>
+              </StackPanel>
+              <ui:InfoBar Severity="Error" Message="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <StackPanel x:Name="DialogButtons" Classes="confirmbuttons">
+                <Button x:Name="ConfirmButton" Classes="primary" Content="{Binding ConfirmText}" Command="{Binding RegisterCommand}" />
+                <Button x:Name="CancelButton" Classes="ghost" Content="{Binding CancelText}" Command="{Binding CancelCommand}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </Panel>
+      </DataTemplate>
       <!-- Absage der Termine einer Schließzeit (ADR 0073): derselbe Dialog (Scrim, Karte, Fokus auf Abbrechen, Esc), 600 breit, mit Liste und Textfeld; die Knöpfe stehen fest unten -->
       <DataTemplate DataType="vm:CancelClosureDialogViewModel" x:DataType="vm:CancelClosureDialogViewModel">
         <Panel>

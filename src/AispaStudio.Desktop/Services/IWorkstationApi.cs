@@ -2,6 +2,9 @@ using AispaStudio.Contracts;
 
 namespace AispaStudio.Desktop.Services;
 
+/// <summary>Gerätevorgabe, die die laufende Arbeitsfläche verwenden darf.</summary>
+public sealed record WorkstationDeviceAccess(bool IsConfirmed, SharedDeviceDto? Device);
+
 /// <summary>
 /// Zugang der ViewModels zur API: der gemeinsame HTTP-Zugang (<see cref="IAispaApi"/>) plus der Betrieb ohne Verbindung der Windows-App
 /// (ADR 0005). Umgesetzt von <see cref="ApiClient"/>; die ViewModels hängen nur an dieser Schnittstelle (Ä282).
@@ -15,6 +18,15 @@ public interface IWorkstationApi : IAispaApi
     OfflineCache? Offline { get; }
 
     bool HasDeviceCookie { get; }
+
+    WorkstationDeviceAccess DeviceAccess { get; }
+
+    bool HasConfirmedOfflineDeviceState { get; }
+
+    bool HasUnresolvedDeviceChange { get; }
+
+    /// <summary>Wird vor dem Geräteversand und bei einer neuen bestätigten Vorgabe abgewartet.</summary>
+    event Func<WorkstationDeviceAccess, Task>? DeviceAccessChanged;
 
     /// <summary>Ein vorgemerkter Termin wurde beim Abgleich vom Server bestätigt.</summary>
     event Action<AppointmentDto>? Synced;

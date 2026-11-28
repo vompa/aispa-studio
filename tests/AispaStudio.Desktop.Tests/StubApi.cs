@@ -11,6 +11,7 @@ internal sealed class StubApi : HttpMessageHandler
 {
     private readonly Dictionary<string, Func<HttpRequestMessage, HttpResponseMessage>> _routes = [];
     private readonly Dictionary<string, Task> _gates = [];
+    private MemorySessionStore? _deviceStore;
 
     public List<(string Route, string? Body)> Calls { get; } = [];
 
@@ -38,6 +39,24 @@ internal sealed class StubApi : HttpMessageHandler
             return response;
         };
         return this;
+    }
+
+    public StubApi OnDeviceRegistration(SharedDeviceDto device)
+    {
+        _routes["POST /api/auth/shared-device"] = _ =>
+        {
+            var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(device, options: ApiClient.Json) };
+            response.Headers.Add("Set-Cookie", $"aispa.device={Guid.NewGuid():N}; Path=/; HttpOnly");
+            return response;
+        };
+        return this;
+    }
+
+    public StubApi OnDeviceCheck(SharedDeviceDto device, IReadOnlyList<QuickSwitchPerson> people)
+    {
+        _deviceStore = new MemorySessionStore();
+        _deviceStore.Save("test-device");
+        return On("GET /api/auth/quick-switch", new QuickSwitchState(device, people));
     }
 
     /// <summary>Antwortet je nach Körper der Anfrage (zum Beispiel ein Schalter, der den gesendeten Wert zurückgibt).</summary>
@@ -89,7 +108,8 @@ internal sealed class StubApi : HttpMessageHandler
         return this;
     }
 
-    public ApiClient Client(OfflineCache? offline = null, ISessionStore? session = null) => new(new Uri("http://localhost/"), session ?? new MemorySessionStore(), this, offline);
+    public ApiClient Client(OfflineCache? offline = null, ISessionStore? session = null, ISessionStore? deviceStore = null) =>
+        new(new Uri("http://localhost/"), session ?? new MemorySessionStore(), this, offline, deviceStore: deviceStore ?? _deviceStore);
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
@@ -113,6 +133,11 @@ internal sealed class StubApi : HttpMessageHandler
         var hostRoute = $"{request.Method} {request.RequestUri.Authority}{path}";
         return _routes.TryGetValue(hostRoute, out var exact) ? exact(request)
             : request.RequestUri.Authority != "localhost" ? new HttpResponseMessage(HttpStatusCode.NotFound)
-            : _routes.TryGetValue(route, out var respond) ? respond(request) : new HttpResponseMessage(HttpStatusCode.NotFound);
+            : _routes.TryGetValue(route, out var respond) ? respond(request)
+            : route == "GET /api/auth/quick-switch" ? new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = JsonContent.Create(new QuickSwitchState(null, []), options: ApiClient.Json),
+            }
+            : new HttpResponseMessage(HttpStatusCode.NotFound);
     }
 }

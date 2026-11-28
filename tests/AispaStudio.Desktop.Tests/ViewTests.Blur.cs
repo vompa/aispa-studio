@@ -18,7 +18,7 @@ namespace AispaStudio.Desktop.Tests;
 /// </summary>
 public sealed partial class ViewTests
 {
-    private static StubApi ReceptionDeviceApi() => Api().On("GET /api/auth/quick-switch", new QuickSwitchState(QuickSwitchTests.Device with { LocationId = SpaSample.LocationId }, QuickSwitchTests.People));
+    private static StubApi ReceptionDeviceApi() => Api().OnDeviceCheck(QuickSwitchTests.Device with { LocationId = SpaSample.LocationId }, QuickSwitchTests.People);
 
     /// <summary>Angemeldet am Empfangsgerät, 20 Sekunden vor dem Abmelden ohne Eingabe.</summary>
     private static async Task<CalendarViewModel> IdleWarning(MainViewModel main, IdleTime time)

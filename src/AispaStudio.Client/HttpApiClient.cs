@@ -12,7 +12,7 @@ namespace AispaStudio.Client;
 /// Das Cookie wird über <see cref="ISessionStore"/> gemerkt, damit die Rezeption sich nicht bei jedem Start neu anmeldet.
 /// Was ohne Verbindung geschieht (lokaler Stand, Vormerkungen), ergänzt ein abgeleiteter Client über die geschützten Haken.
 /// </summary>
-public class HttpApiClient : IAispaApi
+public partial class HttpApiClient : IAispaApi
 {
     private const string CookieName = "aispa.auth";
     private const string UnconfirmedSignIn = "Der Server hat die Anmeldung nicht bestätigt.";
@@ -131,7 +131,7 @@ public class HttpApiClient : IAispaApi
             cookies.Add(baseAddress, new Cookie(CookieName, saved));
         }
 
-        if (_deviceStore.Load() is { } device)
+        if (LoadInitialDeviceCookie() is { } device)
         {
             cookies.Add(baseAddress, new Cookie(DeviceCookieName, device));
         }
@@ -142,12 +142,13 @@ public class HttpApiClient : IAispaApi
 
     public Uri BaseAddress { get; }
 
-    private SessionTransport CreateTransport(CookieContainer cookies)
+    private SessionTransport CreateTransport(CookieContainer cookies, bool allowRedirects = true)
     {
         var handler = _handler ?? new HttpClientHandler
         {
             CookieContainer = cookies,
             UseCookies = true,
+            AllowAutoRedirect = allowRedirects,
             ServerCertificateCustomValidationCallback = _serverCertificate is null ? null : (_, certificate, _, _) => _serverCertificate(certificate),
         };
         return new(cookies, new HttpClient(new CancellationTrackingHandler(handler, disposeHandler: _handler is null))
@@ -157,7 +158,7 @@ public class HttpApiClient : IAispaApi
         });
     }
 
-    private SessionTransport CopyTransport(bool deviceOnly = false)
+    private SessionTransport CopyTransport(bool deviceOnly = false, bool allowRedirects = true)
     {
         var cookies = new CookieContainer();
         foreach (Cookie cookie in _transport.Cookies.GetCookies(BaseAddress))
@@ -168,7 +169,7 @@ public class HttpApiClient : IAispaApi
             }
         }
 
-        var copy = CreateTransport(cookies);
+        var copy = CreateTransport(cookies, allowRedirects);
         copy.Remember = !deviceOnly && _transport.Remember;
         return copy;
     }
@@ -213,7 +214,7 @@ public class HttpApiClient : IAispaApi
     }
 
     /// <summary>Das Gerätekennzeichen ist vorhanden, auch wenn die letzte bestätigte Leerlaufvorgabe auf diesem PC noch fehlt.</summary>
-    public bool HasDeviceCookie => _transport.Cookies.GetCookies(BaseAddress)[DeviceCookieName] is not null;
+    public bool HasDeviceCookie => CurrentDeviceCookie is not null;
 
     public async Task<SystemStatus?> StatusAsync(CancellationToken ct = default)
     {
@@ -342,66 +343,6 @@ public class HttpApiClient : IAispaApi
     public Task<ApiResult<object>> RevokeDeviceAsync(CancellationToken ct = default) =>
         ChangeDeviceAsync<object>(HttpMethod.Delete, null, ct);
 
-    private async Task<ApiResult<T>> ChangeDeviceAsync<T>(HttpMethod method, SharedDeviceInput? input, CancellationToken ct)
-    {
-        var (turn, finished) = ReserveCookieChange();
-        await turn.ConfigureAwait(false);
-        try
-        {
-            SessionTransport active;
-            lock (SessionLock)
-            {
-                if (ServerContextClosed)
-                {
-                    return new(default, "Die Serververbindung wurde beendet.", HttpStatusCode.Conflict);
-                }
-
-                active = _transport.Retain();
-            }
-
-            using var lease = active;
-            var result = await SendAsync<T>(method, "api/auth/shared-device", input, active, SessionVersion, ct).ConfigureAwait(false);
-            if (result.Ok)
-            {
-                lock (SessionLock)
-                {
-                    if (ServerContextClosed)
-                    {
-                        return new(default, "Die Serververbindung wurde beendet.", HttpStatusCode.Conflict);
-                    }
-
-                    if (result.Value is SharedDeviceDto device)
-                    {
-                        if (active.Cookies.GetCookies(BaseAddress)[DeviceCookieName] is { } cookie)
-                        {
-                            // Eine lokale Abmeldung darf schon begonnen haben. Das bestätigte Gerätekennzeichen bleibt am PC.
-                            _transport.Cookies.Add(BaseAddress, cookie);
-                            _deviceStore.Save(cookie.Value);
-                        }
-
-                        OnSharedDeviceChanged(device);
-                    }
-                    else if (method == HttpMethod.Delete)
-                    {
-                        if (_transport.Cookies.GetCookies(BaseAddress)[DeviceCookieName] is { } cookie)
-                        {
-                            cookie.Expired = true;
-                        }
-
-                        _deviceStore.Clear();
-                        OnSharedDeviceChanged(null);
-                    }
-                }
-            }
-
-            return result;
-        }
-        finally
-        {
-            finished.SetResult();
-        }
-    }
-
     protected void RejectSession()
     {
         _sessionVersion++;
@@ -452,11 +393,6 @@ public class HttpApiClient : IAispaApi
     }
 
     protected virtual void OnSessionConfirmed(CurrentUser user)
-    {
-    }
-
-    /// <summary>Die Registrierung dieses Geräts wurde vom Server bestätigt oder aufgehoben.</summary>
-    protected virtual void OnSharedDeviceChanged(SharedDeviceDto? device)
     {
     }
 
@@ -573,11 +509,21 @@ public class HttpApiClient : IAispaApi
         }
     }
 
-    private async Task<ApiResult<T>> SendAsync<T>(HttpMethod method, string path, object? body, SessionTransport transport, long version, CancellationToken ct, bool requireAuthCookie = false)
+    private async Task<ApiResult<T>> SendAsync<T>(HttpMethod method, string path, object? body, SessionTransport transport, long version,
+        CancellationToken ct, bool requireAuthCookie = false, Action<HttpResponseMessage>? inspectDeviceResponse = null,
+        Func<string, T?>? readDeviceJson = null)
     {
         try
         {
             using var request = new HttpRequestMessage(method, Versioned(path));
+            if (inspectDeviceResponse is not null && _handler is not null)
+            {
+                var cookies = transport.Cookies.GetCookieHeader(new Uri(BaseAddress, request.RequestUri!));
+                if (cookies.Length != 0)
+                {
+                    request.Headers.TryAddWithoutValidation("Cookie", cookies);
+                }
+            }
             if (body is HttpContent content)
             {
                 request.Content = content;
@@ -588,6 +534,7 @@ public class HttpApiClient : IAispaApi
             }
 
             using var response = await SendWithCancellationOriginAsync(transport.Http, request, ct).ConfigureAwait(false);
+            inspectDeviceResponse?.Invoke(response);
             SetOffline(false);
             if (response.IsSuccessStatusCode)
             {
@@ -613,7 +560,9 @@ public class HttpApiClient : IAispaApi
                     }
                 }
 
-                return new(json.Length == 0 ? default : JsonSerializer.Deserialize<T>(json, ApiJson.Options), null, response.StatusCode);
+                var value = json.Length == 0 ? default
+                    : readDeviceJson is not null ? readDeviceJson(json) : JsonSerializer.Deserialize<T>(json, ApiJson.Options);
+                return new(value, null, response.StatusCode);
             }
 
             return new(default, await ErrorAsync(response, ct).ConfigureAwait(false), response.StatusCode)

@@ -84,7 +84,7 @@ public partial class StartupScreen : UserControl
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(MainViewModel.IsStarting) or nameof(MainViewModel.IsStartupScreenShown) or nameof(MainViewModel.IsOffline)
-            or nameof(MainViewModel.IsStartChoiceShown) or nameof(MainViewModel.HasLocalSessionFailure))
+            or nameof(MainViewModel.IsStartChoiceShown) or nameof(MainViewModel.HasLocalSessionFailure) or nameof(MainViewModel.IsDeviceAccessBlocked))
         {
             Update();
         }
@@ -151,7 +151,8 @@ public partial class StartupScreen : UserControl
         if (vm.IsOffline && !_wasOffline)
         {
             // Erst jetzt gibt es etwas zu bedienen.
-            Dispatcher.UIThread.Post(() => (vm.IsBlocked ? Quit : vm.IsStartChoiceShown ? ChoiceSetUp : Retry).Focus(), DispatcherPriority.Loaded);
+            Dispatcher.UIThread.Post(() => (vm.IsDeviceAccessBlocked ? DeviceRecoveryLogin : vm.IsBlocked ? Quit : vm.IsStartChoiceShown ? ChoiceSetUp : Retry).Focus(),
+                DispatcherPriority.Loaded);
         }
 
         else if (vm.IsOffline && _wasChoiceShown && !vm.IsStartChoiceShown && !vm.IsBlocked)

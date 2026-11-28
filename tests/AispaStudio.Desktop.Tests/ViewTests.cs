@@ -1814,7 +1814,7 @@ public sealed partial class ViewTests
     {
         var api = new StubApi()
             .On("GET /api/system/status", new SystemStatus("0.9.0", "Production", DateTimeOffset.UtcNow))
-            .On("GET /api/auth/quick-switch", new QuickSwitchState(QuickSwitchTests.Device, QuickSwitchTests.People));
+            .OnDeviceCheck(QuickSwitchTests.Device, QuickSwitchTests.People);
         var signedOut = new MainViewModel(api.Client());
         window.DataContext = signedOut;
         await signedOut.StartAsync();

@@ -49,7 +49,7 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
     /// <summary>Maus, Tastatur oder Berührung: der Leerlauf beginnt neu.</summary>
     public void NoteActivity()
     {
-        if (IsIdleSigningOut)
+        if (IsIdleSigningOut || IsDeviceAccessBlocked)
         {
             return;
         }
@@ -151,7 +151,7 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
 
     /// <summary>Anmeldung oder Arbeitsfläche.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(AreHintsShown), nameof(CanShowContent), nameof(IsOffline))]
+    [NotifyPropertyChangedFor(nameof(AreHintsShown), nameof(CanShowContent), nameof(IsOffline), nameof(CanShowDialogs))]
     public partial ViewModelBase? Content { get; private set; }
 
     public bool IsSignedIn => User is not null;
@@ -260,6 +260,7 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
             return;
         }
 
+        ObserveDeviceAccess();
         using var startup = BeginStartup();
         try
         {
@@ -298,6 +299,10 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
         if (!IsConnected && api.Offline?.Get("api/auth/me") is null)
         {
             Content = null;
+            if (!api.HasConfirmedOfflineDeviceState && (api.HasDeviceCookie || api.HasUnresolvedDeviceChange))
+            {
+                BlockDeviceAccess();
+            }
             return;
         }
 
@@ -309,6 +314,12 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
         if (signIn.CachedAt is not null)
         {
             IsConnected = false;
+            if (!api.HasConfirmedOfflineDeviceState)
+            {
+                StatusText = "Zum Bestätigen der Leerlaufzeit dieses PCs ist eine Verbindung zum Server nötig.";
+                BlockDeviceAccess();
+                return;
+            }
         }
 
         if (signIn.Value is { Access: not null, MustChangePassword: false } user && (signIn.CachedAt is null || !string.IsNullOrWhiteSpace(api.SessionCookie)))
@@ -420,6 +431,11 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
     public async Task EndConnectionContextAsync(Action revoke)
     {
         CanStart = false;
+        if (_observingDeviceAccess)
+        {
+            api.DeviceAccessChanged -= OnDeviceAccessChangedAsync;
+            _observingDeviceAccess = false;
+        }
         var shell = Content as ShellViewModel;
         CloseSessionUi();
         Device = null;
@@ -450,19 +466,42 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
         LocalFailureTitle = title;
     }
 
-    private async Task ShowLoginAsync()
+    private Task ShowLoginAsync() => ShowLoginAsync(deviceRecovery: false);
+
+    private async Task ShowLoginAsync(bool deviceRecovery)
     {
         if (!CanStart)
         {
             return;
         }
-        var login = new LoginViewModel(api, ShowShellAsync) { Restore = Restore, Join = Join };
+        if (IsDeviceAccessBlocked && !deviceRecovery)
+        {
+            return;
+        }
+
+        ObserveDeviceAccess();
+        LoginViewModel? login = null;
+        login = new LoginViewModel(api, user => ReferenceEquals(Content, login)
+            ? (deviceRecovery ? CompleteDeviceRecoveryAsync(user) : ShowShellAsync(user))
+            : Task.CompletedTask)
+        {
+            IsDeviceRecovery = deviceRecovery,
+            Restore = deviceRecovery ? null : Restore,
+            Join = deviceRecovery ? null : Join,
+        };
         Content = login;
         var result = await login.LoadAsync().ConfigureAwait(true);
         if (!CanStart || !ReferenceEquals(Content, login))
         {
             return;
         }
+        if (!deviceRecovery && api.HasUnresolvedDeviceChange && !api.DeviceAccess.IsConfirmed)
+        {
+            Content = null;
+            BlockDeviceAccess();
+            return;
+        }
+
         IsConnected = result.Value is not null;
         if (result.Value is { } status)
         {
@@ -472,9 +511,13 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
         {
             ConnectionTitle = local is null ? NoConnectionTitle : StartingTitle;
             StatusText = result.Error ?? "Leere Antwort.";
+            if (deviceRecovery)
+            {
+                DeviceAccessMessage = "Für die Neuanmeldung des Empfangsgeräts ist eine Verbindung zum Server nötig.";
+            }
         }
 
-        Device = login.Device;
+        Device = api.DeviceAccess.Device;
     }
 
     private async Task ShowShellAsync(CurrentUser user)
@@ -484,36 +527,33 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
             return;
         }
         var openSetupWizard = Content is LoginViewModel { SetupJustCompleted: true };
+        ObserveDeviceAccess();
+        var from = Content;
         // Ohne Antwort (älterer Server) alles zeigen wie bisher; ausgeschaltete Module antworten ohnehin mit 404 (ADR 0041).
         var modules = (await api.GetAsync<SystemModules>("api/system/modules").ConfigureAwait(true)).Value;
-        if (!CanStart)
+        if (!CanStart || !ReferenceEquals(Content, from))
         {
             return;
         }
         var deviceResult = await api.GetAsync<QuickSwitchState>("api/auth/quick-switch").ConfigureAwait(true);
-        if (!CanStart)
+        if (!CanStart || !ReferenceEquals(Content, from))
         {
             return;
         }
-        Device = deviceResult.Value is { } state ? state.Device : api.Offline?.SharedDevice;
-        if (deviceResult.Value is null && Device is null && api.HasDeviceCookie)
+        if (!api.DeviceAccess.IsConfirmed || (!IsConnected && !api.HasConfirmedOfflineDeviceState))
         {
-            if (deviceResult.Status == 0)
+            User = null;
+            Content = null;
+            if (!deviceResult.Ok && deviceResult.Status != 0)
             {
-                ShowConnectionFailure("Zum Laden der Leerlaufzeit dieses Empfangsgeräts ist eine Verbindung zum Server nötig.");
+                StatusText = $"Der Server hat die Gerätebestätigung nicht geliefert (HTTP {(int)deviceResult.Status}).";
             }
-            else
-            {
-                User = null;
-                Content = null;
-                IsConnected = true;
-                ConnectionTitle = "Empfangsgerät konnte nicht geprüft werden";
-                StatusText = $"Der Server hat die Leerlaufzeit des Empfangsgeräts nicht geliefert (HTTP {(int)deviceResult.Status}).";
-            }
-
+            BlockDeviceAccess(!deviceResult.Ok && deviceResult.Status != 0 ? StatusText : null);
             return;
         }
 
+        Device = api.DeviceAccess.Device;
+        IsDeviceAccessBlocked = false;
         User = user;
         NoteActivity();
         var shell = new ShellViewModel(api, user, liveFactory?.Invoke(), _time, _theme, StatusText, () => api.SignOutAsync(),

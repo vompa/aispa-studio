@@ -17,11 +17,21 @@ public sealed class WindowsSessionStore(string fileName = "anmeldung.bin") : ISe
     {
         try
         {
-            return File.Exists(_filePath)
-                ? Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(_filePath), null, DataProtectionScope.CurrentUser))
-                : null;
+            return File.Exists(_filePath) ? LoadStrict() : null;
         }
         catch (CryptographicException)
+        {
+            return null;
+        }
+    }
+
+    public string? LoadStrict()
+    {
+        try
+        {
+            return Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(_filePath), null, DataProtectionScope.CurrentUser));
+        }
+        catch (Exception error) when (error is FileNotFoundException or DirectoryNotFoundException)
         {
             return null;
         }

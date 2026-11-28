@@ -28,7 +28,7 @@ public sealed partial class ViewTests
         var time = new IdleTime();
         var api = new StubApi()
             .On("GET /api/system/status", new SystemStatus("1", "Test", DateTimeOffset.UtcNow))
-            .On("GET /api/auth/quick-switch", new QuickSwitchState(QuickSwitchTests.Device, QuickSwitchTests.People))
+            .OnDeviceCheck(QuickSwitchTests.Device, QuickSwitchTests.People)
             .On("GET /api/locations", new List<LocationDto>())
             .On("GET /api/auth/me", TestData.Reception());
         var idle = new MainViewModel(api.Client(), time: time);

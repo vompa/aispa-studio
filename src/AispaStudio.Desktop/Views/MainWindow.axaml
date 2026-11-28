@@ -43,6 +43,8 @@
     </Panel>
 
     <!-- Rückfragedialog über allem (Design-Brief 5.27): höchstens einer je Fenster -->
-    <local:ConfirmDialogView DataContext="{Binding DialogHost}" />
+    <Panel IsVisible="{Binding CanShowDialogs}">
+      <local:ConfirmDialogView DataContext="{Binding DialogHost}" />
+    </Panel>
   </Panel>
 </Window>

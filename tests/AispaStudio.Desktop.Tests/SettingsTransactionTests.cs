@@ -41,9 +41,12 @@ public sealed class SettingsTransactionTests
             var disk = new MemoryOfflineStore();
             var user = TestData.Reception();
             var current = ServerChoice.Resolve(settings.Load(), null);
-            using var server = new StubApi().OnSignIn($"POST {current.Address.Authority}/api/auth/dev/login", user);
+            using var server = new StubApi().OnSignIn($"POST {current.Address.Authority}/api/auth/dev/login", user)
+                .On($"GET {current.Address.Authority}/api/auth/quick-switch", new AispaStudio.Contracts.QuickSwitchState(null, []));
             var api = new ApiClient(current.Address, session, server, new OfflineCache(disk));
-            Assert.True((await api.SignInAsTestAccountAsync("test", TestContext.Current.CancellationToken)).Ok);
+            var ct = TestContext.Current.CancellationToken;
+            Assert.True((await api.SignInAsTestAccountAsync("test", ct)).Ok);
+            Assert.True((await api.GetAsync<AispaStudio.Contracts.QuickSwitchState>("api/auth/quick-switch", ct)).Ok);
             var cookie = api.SessionCookie;
             Assert.NotNull(cookie);
             var ends = 0;
@@ -110,9 +113,12 @@ public sealed class SettingsTransactionTests
         var settings = new FileSettingsStore(invalid);
         var session = new MemorySessionStore();
         var disk = new MemoryOfflineStore();
-        using var server = new StubApi().OnSignIn("POST /api/auth/dev/login", TestData.Reception());
+        using var server = new StubApi().OnSignIn("POST /api/auth/dev/login", TestData.Reception())
+            .On("GET /api/auth/quick-switch", new AispaStudio.Contracts.QuickSwitchState(null, []));
         var api = server.Client(new OfflineCache(disk), session);
-        Assert.True((await api.SignInAsTestAccountAsync("test", TestContext.Current.CancellationToken)).Ok);
+        var ct = TestContext.Current.CancellationToken;
+        Assert.True((await api.SignInAsTestAccountAsync("test", ct)).Ok);
+        Assert.True((await api.GetAsync<AispaStudio.Contracts.QuickSwitchState>("api/auth/quick-switch", ct)).Ok);
         var restarts = 0;
         var form = new ServerConnectViewModel(settings, () => restarts++, (_, _) => Task.FromResult<string?>(null), api.ForgetSignIn)
         {
@@ -410,7 +416,8 @@ public sealed class SettingsTransactionTests
         var person = new MemorySessionStore();
         var disk = new MemoryOfflineStore();
         var old = new OfflineCache(disk) { SharedDevice = QuickSwitchTests.Device };
-        using var server = new StubApi().OnSignIn("POST /api/auth/dev/login", TestData.Reception() with { Id = "neu" });
+        using var server = new StubApi().OnSignIn("POST /api/auth/dev/login", TestData.Reception() with { Id = "neu" })
+            .On("GET /api/auth/quick-switch", new AispaStudio.Contracts.QuickSwitchState(null, []));
         var prior = new ApiClient(new Uri("https://bisher/"), person, server, old, device);
         var settings = new MemorySettingsStore();
         settings.Save(Original());
@@ -421,7 +428,9 @@ public sealed class SettingsTransactionTests
         await connect.ConnectCommand.ExecuteAsync(null);
         Assert.Null(connect.Error);
         var next = new ApiClient(ServerChoice.Resolve(settings.Load(), null).Address, person, server, new OfflineCache(disk), device);
-        Assert.True((await next.SignInAsTestAccountAsync("test", TestContext.Current.CancellationToken)).Ok);
+        var ct = TestContext.Current.CancellationToken;
+        Assert.True((await next.SignInAsTestAccountAsync("test", ct)).Ok);
+        Assert.True((await next.GetAsync<AispaStudio.Contracts.QuickSwitchState>("api/auth/quick-switch", ct)).Ok);
         server.Down = true;
         var offline = new ApiClient(next.BaseAddress, person, server, new OfflineCache(disk), device);
         var main = new MainViewModel(offline) { ProbeWindow = TimeSpan.Zero };

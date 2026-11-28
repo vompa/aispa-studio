@@ -540,6 +540,12 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
     [NotifyPropertyChangedFor(nameof(SignOutText))]
     public partial SharedDeviceDto? Device { get; private set; }
 
+    internal void ApplyDeviceAccess(SharedDeviceDto? device)
+    {
+        Device = device;
+        Devices.SharedDevice = device;
+    }
+
     public string SignOutText => Device is null ? "Abmelden" : "Person wechseln";
 
     [ObservableProperty]

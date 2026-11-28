@@ -8,7 +8,7 @@ namespace AispaStudio.Desktop.Services;
 /// Zugang der Windows-App zur API: der gemeinsame HTTP-Zugang (<see cref="HttpApiClient"/>) plus der Betrieb ohne Verbindung (ADR 0005):
 /// zuletzt geladener Stand, vorgemerkte Änderungen und ihr Abgleich. Die ViewModels sehen nur <see cref="IWorkstationApi"/>.
 /// </summary>
-public sealed class ApiClient : HttpApiClient, IWorkstationApi
+public sealed partial class ApiClient : HttpApiClient, IWorkstationApi
 {
     public static readonly JsonSerializerOptions Json = ApiJson.Options;
 
@@ -18,11 +18,14 @@ public sealed class ApiClient : HttpApiClient, IWorkstationApi
     /// Mehrplatz im Netz: Verbindungscode des Haupt-PCs (<see cref="NetworkShare"/>). Dann gilt nur dessen selbst ausgestelltes Zertifikat.
     /// </param>
     public ApiClient(Uri baseAddress, ISessionStore store, HttpMessageHandler? handler = null, OfflineCache? offline = null,
-        ISessionStore? deviceStore = null, string? certificateCode = null)
+        ISessionStore? deviceStore = null, string? certificateCode = null, OfflineCache? deviceMetadata = null)
         : base(baseAddress, store, handler, deviceStore, certificateCode is null ? null : certificate => NetworkShare.Matches(certificate, certificateCode))
     {
         CertificateCode = certificateCode;
         Offline = offline;
+        _deviceMetadata = offline ?? deviceMetadata;
+        _deviceServer = BaseAddress.AbsoluteUri + "|" + CookieFingerprint(certificateCode);
+        ReadInitialDeviceBinding();
     }
 
     /// <summary>Verbindungscode des Haupt-PCs, wenn diese App mit einem freigegebenen Einzelplatz im Netz arbeitet.</summary>
@@ -34,26 +37,36 @@ public sealed class ApiClient : HttpApiClient, IWorkstationApi
     /// <summary>Ein vorgemerkter Termin wurde beim Abgleich vom Server bestätigt.</summary>
     public event Action<AppointmentDto>? Synced;
 
-    /// <summary>Der lokale Sitzungswiderruf konnte nicht vollständig gespeichert werden.</summary>
+    /// <summary>Ein Fehler beim Speichern des lokalen Sitzungs- oder Gerätestands.</summary>
     public event Action<Exception>? LocalStateFailed;
 
     /// <summary>Widerruft beim Lösen der Serververbindung den lokalen Zugang vor dem Neustart.</summary>
-    public void ForgetSignIn() => RejectServerContext();
+    public void ForgetSignIn()
+    {
+        lock (SessionLock)
+        {
+            _hasConfirmedOfflineDeviceState = false;
+            _deviceAccess = UnresolvedDevice;
+            RejectServerContext();
+        }
+    }
 
-    protected override void OnSessionEnded() => Offline?.Clear(keepDevice: !ServerContextClosed);
+    protected override void OnSessionEnded()
+    {
+        if (Offline is not null)
+        {
+            Offline.Clear(keepDevice: !ServerContextClosed);
+        }
+        else if (ServerContextClosed)
+        {
+            _deviceMetadata?.ClearDeviceBinding();
+        }
+    }
 
     protected override void OnSessionConfirmed(CurrentUser user)
     {
         Offline?.Put("api/auth/me", JsonSerializer.Serialize(user, Json));
         Offline?.Flush();
-    }
-
-    protected override void OnSharedDeviceChanged(SharedDeviceDto? device)
-    {
-        if (Offline is not null)
-        {
-            Offline.SharedDevice = device;
-        }
     }
 
     protected override void OnJsonReceived(string path, string json)
@@ -70,7 +83,9 @@ public sealed class ApiClient : HttpApiClient, IWorkstationApi
     public override async Task<ApiResult<T>> GetAsync<T>(string path, CancellationToken ct = default)
     {
         var version = SessionVersion;
-        var result = await base.GetAsync<T>(path, ct).ConfigureAwait(false);
+        var result = path == QuickSwitchStatePath && typeof(T) == typeof(QuickSwitchState)
+            ? await ReadQuickSwitchStateAsync<T>(ct).ConfigureAwait(false)
+            : await base.GetAsync<T>(path, ct).ConfigureAwait(false);
         lock (SessionLock)
         {
             if (!IsCurrentSession(version))
@@ -89,11 +104,6 @@ public sealed class ApiClient : HttpApiClient, IWorkstationApi
                     LocalStateFailed?.Invoke(error);
                     return result with { Error = $"{result.Error} Die lokale Abmeldung konnte nicht vollständig gespeichert werden." };
                 }
-            }
-
-            if (result.Ok && result.Value is QuickSwitchState state)
-            {
-                OnSharedDeviceChanged(state.Device);
             }
 
             return result.Status == 0 ? Offline?.Read<T>(path) ?? result : result;

@@ -392,7 +392,7 @@ public sealed class SessionBoundaryTests
         var overlap = await Task.WhenAny(arrival, Task.Delay(TimeSpan.FromMilliseconds(250), Ct)) == arrival;
         if (!overlap)
         {
-            await RespondAsync(previous, "", "aispa.device=; Max-Age=0; Path=/");
+            await RespondAsync(previous, "", "aispa.device=; Max-Age=0; Path=/", HttpStatusCode.NoContent);
             await revoke;
         }
 
@@ -402,7 +402,7 @@ public sealed class SessionBoundaryTests
         Assert.True((await register).Ok);
         if (overlap)
         {
-            await RespondAsync(previous, "", "aispa.device=; Max-Age=0; Path=/");
+            await RespondAsync(previous, "", "aispa.device=; Max-Age=0; Path=/", HttpStatusCode.NoContent);
         }
 
         Assert.True((await revoke).Ok);
@@ -511,11 +511,12 @@ public sealed class SessionBoundaryTests
         }
     }
 
-    internal static async Task RespondAsync(TcpClient client, string body, string? cookie)
+    internal static async Task RespondAsync(TcpClient client, string body, string? cookie, HttpStatusCode status = HttpStatusCode.OK)
     {
         var bytes = Encoding.UTF8.GetBytes(body);
         var setCookie = cookie is null ? "" : $"Set-Cookie: {cookie}\r\n";
-        var header = $"HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: application/json\r\nContent-Length: {bytes.Length}\r\n{setCookie}\r\n";
+        var statusLine = status == HttpStatusCode.NoContent ? "204 No Content" : $"{(int)status} {status}";
+        var header = $"HTTP/1.1 {statusLine}\r\nConnection: close\r\nContent-Type: application/json\r\nContent-Length: {bytes.Length}\r\n{setCookie}\r\n";
         await client.GetStream().WriteAsync(Encoding.ASCII.GetBytes(header), Ct);
         await client.GetStream().WriteAsync(bytes, Ct);
     }

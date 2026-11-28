@@ -35,7 +35,7 @@ public sealed partial class ViewTests
             .On("GET /api/auth/dev/accounts", new List<DevAccount> { new("inhaberin@demo.aispa.test", "Katrin Aigner", StaffRole.Owner, ["alle Standorte"]) });
         if (state.StartsWith("Empfangsgerät", StringComparison.Ordinal))
         {
-            stub.On("GET /api/auth/quick-switch", new QuickSwitchState(QuickSwitchTests.Device, QuickSwitchTests.People));
+            stub.OnDeviceCheck(QuickSwitchTests.Device, QuickSwitchTests.People);
         }
         else if (state != "Anmeldung mit Code")
         {

@@ -42,7 +42,8 @@ public partial class MainViewModel
     public partial string StartupStep { get; private set; } = ConnectingStep;
 
     /// <summary>Die Anmeldung braucht eine Verbindung. Die Arbeitsfläche ist mit gemerktem Zugriff auch offline bedienbar (ADR 0005).</summary>
-    public bool CanShowContent => CanStart && !IsIdleSigningOut && Content is not null && (IsConnected || Content is ShellViewModel);
+    public bool CanShowContent => CanStart && !IsIdleSigningOut && Content is not null
+        && (Content is ShellViewModel ? !IsDeviceAccessBlocked : IsConnected);
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(StartCommand), nameof(CheckStatusCommand))]

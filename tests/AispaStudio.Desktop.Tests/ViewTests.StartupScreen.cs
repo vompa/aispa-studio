@@ -191,14 +191,15 @@ public sealed partial class ViewTests
         session.Save("test-session");
         var cache = new OfflineCache(store, time);
         var device = QuickSwitchTests.Device;
-        var stub = Api().On("POST /api/auth/shared-device", device);
-        var online = stub.Client(cache, session);
+        var stub = Api().OnDeviceRegistration(device);
+        var deviceStore = new MemorySessionStore();
+        var online = stub.Client(cache, session, deviceStore);
         await new MainViewModel(online, time: time).StartAsync();
         Assert.True((await online.RegisterDeviceAsync(new SharedDeviceInput(device.Name, device.LocationId, device.IdleMinutes))).Ok);
         cache.Flush();
 
         stub.Down = true;
-        var main = new MainViewModel(stub.Client(new OfflineCache(store, time), session), time: time);
+        var main = new MainViewModel(stub.Client(new OfflineCache(store, time), session, deviceStore), time: time);
         var window = new MainWindow { DataContext = main };
         window.Show();
         try

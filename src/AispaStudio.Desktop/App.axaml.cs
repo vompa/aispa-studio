@@ -46,13 +46,13 @@ public partial class App : Application
                 : null;
             // Adresse der API im Server-Betrieb: Umgebungsvariable AISPA_API_URL, sonst der eingetragene Server oder Haupt-PC, sonst localhost.
             var server = ServerChoice.Resolve(FileSettingsStore.Default.Load(), apiUrl);
-            // Im Einzelplatz kein Offline-Stand: die Datenbank liegt ja auf diesem PC.
+            // Im Einzelplatz bleiben Personendaten in der lokalen Datenbank. Nur die Gerätebindung braucht den geschützten Bestand.
             var api = local is null
                 ? new ApiClient(server.Address, store, offline: new OfflineCache(offline), deviceStore: device, certificateCode: server.Code)
-                : new ApiClient(local.ApiAddress, store, deviceStore: device);
+                : new ApiClient(local.ApiAddress, store, deviceStore: device, deviceMetadata: new OfflineCache(offline));
             // Die Oberfläche nennt nur Problem und Weg; der Systemtext mit Host und Port steht im Protokoll der App.
             api.TransportFailed += error => CrashLog.Default.Write("Server nicht erreichbar", error);
-            api.LocalStateFailed += error => CrashLog.Default.Write("Lokale Abmeldung", error);
+            api.LocalStateFailed += error => CrashLog.Default.Write("Lokaler Sitzungs- oder Gerätestand", error);
             var theme = new ThemeController(FileSettingsStore.Default);
             theme.Apply();
             MainViewModel? viewModel = null;
