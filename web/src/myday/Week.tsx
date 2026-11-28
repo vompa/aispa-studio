@@ -54,7 +54,10 @@ export function Week({
     setMonday(next)
   }
 
-  const cached = days?.map((d) => d.cachedAt).filter((c): c is string => c !== null).sort()[0]
+  const cached = days
+    ?.map((d) => d.cachedAt)
+    .filter((c): c is string => c !== null)
+    .sort()[0]
   return (
     <section aria-labelledby="week-heading">
       <nav className="day-nav" aria-label="Woche wählen">
@@ -82,7 +85,12 @@ export function Week({
         <ul className="week">
           {days.map((d) => (
             <li key={d.date}>
-              <button type="button" className="secondary" aria-current={d.date === today ? 'date' : undefined} onClick={() => onOpenDay(d.date)}>
+              <button
+                type="button"
+                className="secondary"
+                aria-current={d.date === today ? 'date' : undefined}
+                onClick={() => onOpenDay(d.date)}
+              >
                 <strong>{dayLabel(d.date)}</strong>
                 <span>{summary(d, timeZone)}</span>
               </button>
@@ -96,7 +104,10 @@ export function Week({
 
 function summary({ plan }: Day, timeZone: string) {
   if (!plan) return 'Nicht geladen'
-  const shifts = plan.shifts.length === 0 ? 'Kein Dienst' : `Dienst ${plan.shifts.map((s) => `${timeIn(s.start, timeZone)}–${timeIn(s.end, timeZone)}`).join(', ')}`
+  const shifts =
+    plan.shifts.length === 0
+      ? 'Kein Dienst'
+      : `Dienst ${plan.shifts.map((s) => `${timeIn(s.start, timeZone)}–${timeIn(s.end, timeZone)}`).join(', ')}`
   const count = plan.cards.filter((c) => c.status !== 'Cancelled').length
   return `${shifts} · ${count === 1 ? '1 Termin' : `${count} Termine`}`
 }

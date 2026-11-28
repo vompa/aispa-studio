@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { api, fieldErrors, type DayPart, type OnlineLocation, type OnlineTreatment, type WaitlistConfirmation, type WaitlistEntryDto } from './api'
+import {
+  api,
+  fieldErrors,
+  type DayPart,
+  type OnlineLocation,
+  type OnlineTreatment,
+  type WaitlistConfirmation,
+  type WaitlistEntryDto,
+} from './api'
 import { Alert, Field, Heading, Status } from './components'
 import { useNotice } from './notice'
 import { addDays, formatDateTime, formatDay, useT } from './i18n'
@@ -16,7 +24,16 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
  * Eintrag auf die Warteliste, wenn in den angezeigten Tagen nichts Passendes frei ist. Vorbelegt mit dem gewählten Tag und
  * der Woche danach.
  */
-export function WaitlistForm({ location, treatment, firstDay, firstBookable, lastBookable, focus, onBack, onJoined }: {
+export function WaitlistForm({
+  location,
+  treatment,
+  firstDay,
+  firstBookable,
+  lastBookable,
+  focus,
+  onBack,
+  onJoined,
+}: {
   location: OnlineLocation
   treatment: OnlineTreatment
   firstDay: string
@@ -120,7 +137,16 @@ export function WaitlistForm({ location, treatment, firstDay, firstBookable, las
         {treatment.name} · {location.name}
       </p>
       <div className="two">
-        <Field label={t.waitlistFrom} type="date" value={from} onChange={setFrom} min={firstBookable} max={lastBookable} required error={errors.from} />
+        <Field
+          label={t.waitlistFrom}
+          type="date"
+          value={from}
+          onChange={setFrom}
+          min={firstBookable}
+          max={lastBookable}
+          required
+          error={errors.from}
+        />
         <Field
           label={t.waitlistUntil}
           type="date"
@@ -155,11 +181,38 @@ export function WaitlistForm({ location, treatment, firstDay, firstBookable, las
       )}
       {needsName && (
         <div className="two">
-          <Field label={t.firstName} value={firstName} onChange={setFirstName} autoComplete="given-name" required error={errors.firstName} maxLength={100} />
-          <Field label={t.lastName} value={lastName} onChange={setLastName} autoComplete="family-name" required error={errors.lastName} maxLength={100} />
+          <Field
+            label={t.firstName}
+            value={firstName}
+            onChange={setFirstName}
+            autoComplete="given-name"
+            required
+            error={errors.firstName}
+            maxLength={100}
+          />
+          <Field
+            label={t.lastName}
+            value={lastName}
+            onChange={setLastName}
+            autoComplete="family-name"
+            required
+            error={errors.lastName}
+            maxLength={100}
+          />
         </div>
       )}
-      {needsEmail && <Field label={t.email} value={email} onChange={setEmail} type="email" autoComplete="email" required error={errors.email} maxLength={254} />}
+      {needsEmail && (
+        <Field
+          label={t.email}
+          value={email}
+          onChange={setEmail}
+          type="email"
+          autoComplete="email"
+          required
+          error={errors.email}
+          maxLength={254}
+        />
+      )}
       <div className="field">
         <label className="check">
           <input
@@ -192,7 +245,15 @@ export function WaitlistForm({ location, treatment, firstDay, firstBookable, las
   )
 }
 
-export function WaitlistJoined({ confirmation, email, onAgain }: { confirmation: WaitlistConfirmation; email: string; onAgain: () => void }) {
+export function WaitlistJoined({
+  confirmation,
+  email,
+  onAgain,
+}: {
+  confirmation: WaitlistConfirmation
+  email: string
+  onAgain: () => void
+}) {
   const { t } = useT()
   return (
     <>
@@ -214,7 +275,15 @@ export function WaitlistJoined({ confirmation, email, onAgain }: { confirmation:
 type LeaveCall = () => Promise<{ data?: WaitlistEntryDto }>
 
 /** Eintrag mit Zeitraum, Tageszeit und Stand; „Austragen“ nur, solange er wartet. */
-export function WaitlistCard({ entry, leave, onLeft }: { entry: WaitlistEntryDto; leave?: LeaveCall; onLeft?: (e: WaitlistEntryDto) => void }) {
+export function WaitlistCard({
+  entry,
+  leave,
+  onLeft,
+}: {
+  entry: WaitlistEntryDto
+  leave?: LeaveCall
+  onLeft?: (e: WaitlistEntryDto) => void
+}) {
   const { t, lang } = useT()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
@@ -247,7 +316,11 @@ export function WaitlistCard({ entry, leave, onLeft }: { entry: WaitlistEntryDto
           {t.waitlistRange(formatDay(entry.from, lang, 'short'), formatDay(entry.until, lang, 'short'))}, {t.dayParts[entry.dayPart]}
         </dd>
       </dl>
-      {entry.lastOfferedAt && <p className="hint">{t.waitlistLastOffer(formatDateTime(entry.lastOfferedAt, Intl.DateTimeFormat().resolvedOptions().timeZone, lang))}</p>}
+      {entry.lastOfferedAt && (
+        <p className="hint">
+          {t.waitlistLastOffer(formatDateTime(entry.lastOfferedAt, Intl.DateTimeFormat().resolvedOptions().timeZone, lang))}
+        </p>
+      )}
       {error && <Alert>{t.errorGeneric}</Alert>}
       {leave && entry.status === 'Waiting' && (
         <div className="actions">

@@ -73,7 +73,11 @@ export function MyAppointmentsPage({ navigatedHere }: { navigatedHere: boolean }
           setMessage(t.cancelDone)
           await load()
         }}
-        cancel={(acceptFee) => api.POST('/api/online/me/appointments/{appointmentId}/cancel', { params: { path: { appointmentId: a.id }, query: { acceptFee } } })}
+        cancel={(acceptFee) =>
+          api.POST('/api/online/me/appointments/{appointmentId}/cancel', {
+            params: { path: { appointmentId: a.id }, query: { acceptFee } },
+          })
+        }
         calendarUrl={`/api/online/me/appointments/${a.id}/calendar.ics`}
         linkAnamnesis
         attend={() => api.POST('/api/online/me/appointments/{appointmentId}/confirm', { params: { path: { appointmentId: a.id } } })}
@@ -88,7 +92,9 @@ export function MyAppointmentsPage({ navigatedHere }: { navigatedHere: boolean }
           setMessage(t.attendDone)
           setAppointments((all) => all?.map((x) => (x.id === changed.id ? changed : x)) ?? null)
         }}
-        late={(minutes) => api.POST('/api/online/me/appointments/{appointmentId}/late', { params: { path: { appointmentId: a.id } }, body: { minutes } })}
+        late={(minutes) =>
+          api.POST('/api/online/me/appointments/{appointmentId}/late', { params: { path: { appointmentId: a.id } }, body: { minutes } })
+        }
         onLate={(changed, minutes) => {
           setMessage(minutes === 0 ? t.lateWithdrawn : t.lateDone)
           setAppointments((all) => all?.map((x) => (x.id === changed.id ? changed : x)) ?? null)
@@ -115,7 +121,10 @@ export function MyAppointmentsPage({ navigatedHere }: { navigatedHere: boolean }
           return { data: data?.find((x) => x.id === a.id) }
         }}
         test={(paid) =>
-          api.POST('/api/online/me/appointments/{appointmentId}/deposit/test', { params: { path: { appointmentId: a.id } }, body: { paid } })
+          api.POST('/api/online/me/appointments/{appointmentId}/deposit/test', {
+            params: { path: { appointmentId: a.id } },
+            body: { paid },
+          })
         }
         retry={() => api.POST('/api/online/me/appointments/{appointmentId}/deposit/retry', { params: { path: { appointmentId: a.id } } })}
       />
@@ -139,7 +148,9 @@ export function MyAppointmentsPage({ navigatedHere }: { navigatedHere: boolean }
           {next ? (
             <section aria-labelledby="next">
               <h2 id="next">{t.nextAppointment}</h2>
-              <div className="next-appointment" key={next.id}>{bookedCard(next)}</div>
+              <div className="next-appointment" key={next.id}>
+                {bookedCard(next)}
+              </div>
             </section>
           ) : (
             <section aria-labelledby="upcoming">
@@ -208,7 +219,19 @@ const LATE_CHOICES = [5, 10, 15, 20, 30]
 type CancelCall = (acceptFee: boolean) => Promise<{ data?: OnlineAppointment; response: Response }>
 
 /** Termin mit Storno in zwei Schritten (versehentliches Stornieren vermeiden, WCAG 3.3.4). */
-export function AppointmentCard({ appointment, cancel, onCancelled, attend, onAttended, late, onLate, move, onMoved, calendarUrl, linkAnamnesis }: {
+export function AppointmentCard({
+  appointment,
+  cancel,
+  onCancelled,
+  attend,
+  onAttended,
+  late,
+  onLate,
+  move,
+  onMoved,
+  calendarUrl,
+  linkAnamnesis,
+}: {
   appointment: OnlineAppointment
   cancel?: CancelCall
   onCancelled?: (a: OnlineAppointment) => void | Promise<void>
@@ -244,9 +267,10 @@ export function AppointmentCard({ appointment, cancel, onCancelled, attend, onAt
   }, [confirming])
 
   // Betrag und Frist kommen aus der API; hier wird nichts gerechnet.
-  const lateFee = !appointment.canCancel && appointment.canCancelLate && appointment.lateCancelFee != null
-    ? formatPrice(appointment.lateCancelFee, appointment.currency, lang)
-    : null
+  const lateFee =
+    !appointment.canCancel && appointment.canCancelLate && appointment.lateCancelFee != null
+      ? formatPrice(appointment.lateCancelFee, appointment.currency, lang)
+      : null
 
   async function doLate(minutes: number) {
     if (!late || busy) return

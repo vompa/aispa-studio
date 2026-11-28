@@ -61,13 +61,33 @@ await browser.close()
 process.exit(failed ? 1 : 0)
 
 async function run(page, step) {
-  if (step.click) await page.getByRole('button', { name: step.click, exact: step.exact ?? false }).first().click()
-  if (step.tab) await page.getByRole(step.role ?? 'button', { name: step.tab, exact: true }).first().click()
-  if (step.text) await page.getByText(step.text, { exact: step.exact ?? false }).first().click()
-  if (step.css) await page.locator(step.css).nth(step.index ?? 0).click()
+  if (step.click)
+    await page
+      .getByRole('button', { name: step.click, exact: step.exact ?? false })
+      .first()
+      .click()
+  if (step.tab)
+    await page
+      .getByRole(step.role ?? 'button', { name: step.tab, exact: true })
+      .first()
+      .click()
+  if (step.text)
+    await page
+      .getByText(step.text, { exact: step.exact ?? false })
+      .first()
+      .click()
+  if (step.css)
+    await page
+      .locator(step.css)
+      .nth(step.index ?? 0)
+      .click()
   if (step.fill) await page.getByLabel(step.fill[0]).first().fill(step.fill[1])
   if (step.select) await page.getByLabel(step.select[0]).first().selectOption({ label: step.select[1] })
-  if (step.scroll) await page.getByText(step.scroll, { exact: step.exact ?? false }).first().scrollIntoViewIfNeeded()
+  if (step.scroll)
+    await page
+      .getByText(step.scroll, { exact: step.exact ?? false })
+      .first()
+      .scrollIntoViewIfNeeded()
   await page.waitForLoadState('networkidle')
   await page.waitForTimeout(step.wait ?? 200)
 }

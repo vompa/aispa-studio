@@ -17,7 +17,10 @@ const DAY_MS = 24 * 60 * 60 * 1000
 const isEntry = (e: unknown): e is UnansweredQuestion => {
   const q = e as Partial<UnansweredQuestion> | null
   return (
-    typeof q?.question === 'string' && (q.page === null || typeof q.page === 'string') && typeof q.at === 'string' && typeof q.count === 'number'
+    typeof q?.question === 'string' &&
+    (q.page === null || typeof q.page === 'string') &&
+    typeof q.at === 'string' &&
+    typeof q.count === 'number'
   )
 }
 

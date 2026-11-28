@@ -135,7 +135,10 @@ describe('Mein Tag', () => {
 
     const list = await screen.findByRole('list', { name: 'Termine' })
     const cards = within(list).getAllByRole('article')
-    expect(cards.map((c) => within(c).getByRole('heading', { level: 3 }).textContent)).toEqual(['10:00 Klassische Massage', '13:00 Hot Stone'])
+    expect(cards.map((c) => within(c).getByRole('heading', { level: 3 }).textContent)).toEqual([
+      '10:00 Klassische Massage',
+      '13:00 Hot Stone',
+    ])
     expect(screen.getByRole('heading', { level: 2, name: /^Heute, Montag, 1\. März/ })).toBeTruthy()
     expect(screen.getByText('Dienst 09:00–17:00')).toBeTruthy()
 
@@ -192,7 +195,9 @@ describe('Mein Tag', () => {
     fireEvent.click(warm)
     expect(warm.checked).toBe(true)
     await waitFor(() =>
-      expect(requests.find((r) => r.method === 'PUT' && r.path === '/api/v1/reports/appointments/ap-1/preparation/st-1')?.body).toEqual({ done: true }),
+      expect(requests.find((r) => r.method === 'PUT' && r.path === '/api/v1/reports/appointments/ap-1/preparation/st-1')?.body).toEqual({
+        done: true,
+      }),
     )
     expect(within(first).getByText('(2 von 2 erledigt)')).toBeTruthy()
 
@@ -211,7 +216,13 @@ describe('Mein Tag', () => {
     })
     routes['PUT /api/v1/appointments/ap-1/room-care/restock/m-2'] = () => ({
       status: 200,
-      body: { appointmentId: 'ap-1', restock: [{ ...oilLine, quantity: 450, suggested: 50, state: 'Refilled' }, { ...towelLine, state: 'Enough' }] },
+      body: {
+        appointmentId: 'ap-1',
+        restock: [
+          { ...oilLine, quantity: 450, suggested: 50, state: 'Refilled' },
+          { ...towelLine, state: 'Enough' },
+        ],
+      },
     })
     render(<MyDayApp />)
 
@@ -240,7 +251,10 @@ describe('Mein Tag', () => {
 
   it('verlangt beim Raumcheck eine Menge und zeigt die Absage des Servers', async () => {
     routes['GET /api/v1/reports/locations/loc-1/day-plan'] = () => ({ status: 200, body: completedPlan() })
-    routes['PUT /api/v1/appointments/ap-1/room-care/restock/m-2'] = () => ({ status: 400, body: { errors: { itemId: ['Diese Zeile ist schon als aufgefüllt gebucht.'] } } })
+    routes['PUT /api/v1/appointments/ap-1/room-care/restock/m-2'] = () => ({
+      status: 400,
+      body: { errors: { itemId: ['Diese Zeile ist schon als aufgefüllt gebucht.'] } },
+    })
     render(<MyDayApp />)
 
     const first = (await screen.findAllByRole('article'))[0]
@@ -335,7 +349,10 @@ describe('Mein Tag', () => {
 
   it('Gegeben Lena meldet begonnen, dann beendet: die API bekommt beides, die Karte zeigt den Stand vom Server', async () => {
     let current = plan
-    const withStatus = (status: string, startedAt: string | null) => ({ ...plan, cards: [plan.cards[0], { ...plan.cards[1], status, startedAt }] })
+    const withStatus = (status: string, startedAt: string | null) => ({
+      ...plan,
+      cards: [plan.cards[0], { ...plan.cards[1], status, startedAt }],
+    })
     routes['GET /api/v1/reports/locations/loc-1/day-plan'] = () => ({ status: 200, body: current })
     routes['POST /api/v1/appointments/ap-1/begin'] = () => {
       current = withStatus('CheckedIn', '2027-03-01T08:31:00Z')
@@ -362,7 +379,10 @@ describe('Mein Tag', () => {
   })
 
   it('zeigt die Absage der API beim Melden an der Karte', async () => {
-    routes['POST /api/v1/appointments/ap-1/begin'] = () => ({ status: 400, body: { errors: { status: ['Begonnen lässt sich nur am Tag des Termins melden.'] } } })
+    routes['POST /api/v1/appointments/ap-1/begin'] = () => ({
+      status: 400,
+      body: { errors: { status: ['Begonnen lässt sich nur am Tag des Termins melden.'] } },
+    })
     render(<MyDayApp />)
 
     const massage = await screen.findByRole('article', { name: /Klassische Massage/ })
@@ -391,7 +411,10 @@ describe('Mein Tag', () => {
   })
 
   it('zeigt das Allergie-Kennzeichen nur als Hinweis ohne Inhalt', async () => {
-    routes['GET /api/v1/reports/locations/loc-1/day-plan'] = () => ({ status: 200, body: { ...plan, cards: [plan.cards[0], { ...plan.cards[1], allergyFlag: true }] } })
+    routes['GET /api/v1/reports/locations/loc-1/day-plan'] = () => ({
+      status: 200,
+      body: { ...plan, cards: [plan.cards[0], { ...plan.cards[1], allergyFlag: true }] },
+    })
     render(<MyDayApp />)
 
     const massage = await screen.findByRole('article', { name: /Klassische Massage/ })
@@ -400,14 +423,20 @@ describe('Mein Tag', () => {
   })
 
   it('lädt Gesundheitshinweise erst auf Klick und nennt das Protokoll', async () => {
-    routes['GET /api/v1/reports/locations/loc-1/day-plan'] = () => ({ status: 200, body: { ...plan, cards: [plan.cards[0], { ...plan.cards[1], hasHealthHints: true }] } })
+    routes['GET /api/v1/reports/locations/loc-1/day-plan'] = () => ({
+      status: 200,
+      body: { ...plan, cards: [plan.cards[0], { ...plan.cards[1], hasHealthHints: true }] },
+    })
     const id = plan.cards[1].appointmentId
     routes[`GET /api/v1/reports/appointments/${id}/health`] = () => ({
       status: 200,
       body: {
         appointmentId: id,
         submittedAt: '2026-02-20T10:00:00Z',
-        hints: [{ key: 'pregnancy', label: 'Schwanger/stillend', details: '20. Woche' }, { key: 'medication', label: 'Medikamente', details: null }],
+        hints: [
+          { key: 'pregnancy', label: 'Schwanger/stillend', details: '20. Woche' },
+          { key: 'medication', label: 'Medikamente', details: null },
+        ],
         notice: 'Angaben des Gastes aus dem Fragebogen. Ihr Abruf wird protokolliert.',
       },
     })
@@ -483,7 +512,18 @@ describe('Mein Tag', () => {
   it('zeigt im Reiter Abwesenheit das eigene Urlaubskonto des Jahres mit Rest', async () => {
     routes['GET /api/v1/absence-requests/mine/leave-account/2027'] = () => ({
       status: 200,
-      body: { employeeId: 'emp-1', year: 2027, entitlement: 25, carriedOver: 2.5, taken: 3, planned: 1, remaining: 23.5, uncountedDays: 0, workdays: ['Monday'], workdaysAssumed: false },
+      body: {
+        employeeId: 'emp-1',
+        year: 2027,
+        entitlement: 25,
+        carriedOver: 2.5,
+        taken: 3,
+        planned: 1,
+        remaining: 23.5,
+        uncountedDays: 0,
+        workdays: ['Monday'],
+        workdaysAssumed: false,
+      },
     })
     render(<MyDayApp />)
     fireEvent.click(await screen.findByRole('button', { name: 'Abwesenheit' }))
@@ -497,11 +537,24 @@ describe('Mein Tag', () => {
   it('nennt ohne eingetragenen Anspruch nur genommen und geplant, und ohne Konto nichts', async () => {
     routes['GET /api/v1/absence-requests/mine/leave-account/2027'] = () => ({
       status: 200,
-      body: { employeeId: 'emp-1', year: 2027, entitlement: null, carriedOver: 0, taken: 2, planned: 0, remaining: null, uncountedDays: 0, workdays: ['Monday'], workdaysAssumed: false },
+      body: {
+        employeeId: 'emp-1',
+        year: 2027,
+        entitlement: null,
+        carriedOver: 0,
+        taken: 2,
+        planned: 0,
+        remaining: null,
+        uncountedDays: 0,
+        workdays: ['Monday'],
+        workdaysAssumed: false,
+      },
     })
     const first = render(<MyDayApp />)
     fireEvent.click(await screen.findByRole('button', { name: 'Abwesenheit' }))
-    expect(await screen.findByText(/Genommen 2 Tage, geplant 0 Tage\. Ein Anspruch ist für dieses Jahr noch nicht eingetragen\./)).toBeTruthy()
+    expect(
+      await screen.findByText(/Genommen 2 Tage, geplant 0 Tage\. Ein Anspruch ist für dieses Jahr noch nicht eingetragen\./),
+    ).toBeTruthy()
     first.unmount()
 
     // Ohne verknüpfte Person antwortet die API mit 404: Der Reiter zeigt dann nur die Anträge.
@@ -513,7 +566,11 @@ describe('Mein Tag', () => {
   })
 
   it('nennt in der Woche ohne Netz den Stand', async () => {
-    routes['GET /api/v1/reports/locations/loc-1/day-plan'] = () => ({ status: 200, body: plan, headers: { 'X-Aispa-Offline': '1', 'X-Aispa-Cached-At': '2027-03-01T07:12:00Z' } })
+    routes['GET /api/v1/reports/locations/loc-1/day-plan'] = () => ({
+      status: 200,
+      body: plan,
+      headers: { 'X-Aispa-Offline': '1', 'X-Aispa-Cached-At': '2027-03-01T07:12:00Z' },
+    })
     render(<MyDayApp />)
     fireEvent.click(await screen.findByRole('button', { name: 'Woche' }))
 
@@ -525,7 +582,16 @@ describe('Mein Tag', () => {
     const mine: unknown[] = []
     routes['GET /api/v1/absence-requests/mine'] = () => ({ status: 200, body: mine })
     routes['POST /api/v1/absence-requests'] = () => {
-      mine.push({ id: 'r-1', kind: 'DayOff', from: '2027-03-05', until: '2027-03-05', note: null, requestedAt: '2027-03-01T08:30:00Z', state: 'Open', decidedAt: null })
+      mine.push({
+        id: 'r-1',
+        kind: 'DayOff',
+        from: '2027-03-05',
+        until: '2027-03-05',
+        note: null,
+        requestedAt: '2027-03-01T08:30:00Z',
+        state: 'Open',
+        decidedAt: null,
+      })
       return { status: 200, body: mine[0] }
     }
     render(<MyDayApp />)
@@ -546,8 +612,26 @@ describe('Mein Tag', () => {
     routes['GET /api/v1/absence-requests/mine'] = () => ({
       status: 200,
       body: [
-        { id: 'r-1', kind: 'Vacation', from: '2027-03-08', until: '2027-03-12', note: null, requestedAt: '2027-03-01T08:00:00Z', state: 'Approved', decidedAt: '2027-03-01T08:10:00Z' },
-        { id: 'r-2', kind: 'DayOff', from: '2027-03-05', until: '2027-03-05', note: null, requestedAt: '2027-02-28T08:00:00Z', state: 'Rejected', decidedAt: '2027-02-28T09:00:00Z' },
+        {
+          id: 'r-1',
+          kind: 'Vacation',
+          from: '2027-03-08',
+          until: '2027-03-12',
+          note: null,
+          requestedAt: '2027-03-01T08:00:00Z',
+          state: 'Approved',
+          decidedAt: '2027-03-01T08:10:00Z',
+        },
+        {
+          id: 'r-2',
+          kind: 'DayOff',
+          from: '2027-03-05',
+          until: '2027-03-05',
+          note: null,
+          requestedAt: '2027-02-28T08:00:00Z',
+          state: 'Rejected',
+          decidedAt: '2027-02-28T09:00:00Z',
+        },
       ],
     })
     render(<MyDayApp />)
@@ -558,7 +642,10 @@ describe('Mein Tag', () => {
   })
 
   it('zeigt die Absage der API beim Antrag', async () => {
-    routes['POST /api/v1/absence-requests'] = () => ({ status: 400, body: { errors: { from: ['Für diesen Zeitraum gibt es schon einen offenen Antrag.'] } } })
+    routes['POST /api/v1/absence-requests'] = () => ({
+      status: 400,
+      body: { errors: { from: ['Für diesen Zeitraum gibt es schon einen offenen Antrag.'] } },
+    })
     render(<MyDayApp />)
     fireEvent.click(await screen.findByRole('button', { name: 'Abwesenheit' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Antrag stellen' }))
@@ -622,13 +709,24 @@ describe('Mein Tag', () => {
     routes['GET /api/v1/staff-duties/reminders'] = () => ({
       status: 200,
       body: [
-        { kind: 'CertificateExpiring', title: 'Zertifikat läuft ab', text: 'Erste-Hilfe-Kurs läuft am 31.12. ab', employeeId: 'emp-1', locationId: null, date: '2027-12-31' },
+        {
+          kind: 'CertificateExpiring',
+          title: 'Zertifikat läuft ab',
+          text: 'Erste-Hilfe-Kurs läuft am 31.12. ab',
+          employeeId: 'emp-1',
+          locationId: null,
+          date: '2027-12-31',
+        },
       ],
     })
     render(<MyDayApp />)
 
     const list = await screen.findByRole('list', { name: 'Erinnerungen' })
-    expect(within(list).getAllByRole('listitem').map((i) => i.textContent)).toEqual(['Erste-Hilfe-Kurs läuft am 31.12. ab'])
+    expect(
+      within(list)
+        .getAllByRole('listitem')
+        .map((i) => i.textContent),
+    ).toEqual(['Erste-Hilfe-Kurs läuft am 31.12. ab'])
     expect(screen.getByRole('heading', { level: 3, name: 'Erinnerungen' })).toBeTruthy()
     await expectAccessible()
   })
@@ -645,7 +743,12 @@ describe('Mein Tag', () => {
 })
 
 // Kennzahlen des Tages (Slice 109): die Leitung sieht den Bericht des Tages, wer das Recht nicht hat, gar nichts davon.
-const owner = { ...me, displayName: 'Ida Inhaberin', access: { ...me.access, role: 'Owner' }, rights: ['ViewCalendar', 'ViewFinance', 'ViewAmountReports'] }
+const owner = {
+  ...me,
+  displayName: 'Ida Inhaberin',
+  access: { ...me.access, role: 'Owner' },
+  rights: ['ViewCalendar', 'ViewFinance', 'ViewAmountReports'],
+}
 const kpi = (key: string, label: string, value: number, unit: string) => ({ key, label, value, previous: null, unit })
 const todayReport = (over: Record<string, unknown> = {}) => ({
   locationId: 'loc-1',
@@ -701,7 +804,9 @@ describe('Heute im Spa', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Heute im Spa' }))
 
     const figures = await screen.findByRole('list', { name: 'Kennzahlen des Tages' })
-    const texts = within(figures).getAllByRole('listitem').map((li) => li.textContent)
+    const texts = within(figures)
+      .getAllByRole('listitem')
+      .map((li) => li.textContent)
     expect(texts).toContainEqual(expect.stringMatching(/Auslastung Personal.*72\s?%/))
     expect(texts).toContainEqual(expect.stringMatching(/Auslastung Räume.*64\s?%/))
     expect(texts).toContainEqual(expect.stringMatching(/Absagen.*2/))

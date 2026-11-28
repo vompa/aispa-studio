@@ -10,7 +10,13 @@ type Call = () => Promise<{ data?: OnlineAppointment }>
  * (WCAG 3.2.5); solange die Seite vorbereitet oder der Beleg ausgestellt wird, fragt die Ansicht kurz nach. Im Testbetrieb
  * wird die Zahlung hier simuliert.
  */
-export function DepositBox({ appointment, onChange, reload, test, retry }: {
+export function DepositBox({
+  appointment,
+  onChange,
+  reload,
+  test,
+  retry,
+}: {
   appointment: OnlineAppointment
   onChange: (a: OnlineAppointment) => void
   reload: Call

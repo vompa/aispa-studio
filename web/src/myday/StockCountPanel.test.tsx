@@ -155,7 +155,8 @@ describe('Wareneingang am Handy', () => {
 
   it('Given_die_Rezeption_When_Wareneingang_gescannt_und_gebucht_wird_Then_geht_GoodsReceipt_mit_Menge_an_die_API', async () => {
     stubApi(reception, {
-      [BY_BARCODE]: (request) => (new URL(request.url).searchParams.get('code') === towel.barcode ? { status: 200, body: towel } : { status: 404 }),
+      [BY_BARCODE]: (request) =>
+        new URL(request.url).searchParams.get('code') === towel.barcode ? { status: 200, body: towel } : { status: 404 },
       [MOVEMENTS]: () => ({ status: 200, body: [] }),
     })
     render(<MyDayApp />)

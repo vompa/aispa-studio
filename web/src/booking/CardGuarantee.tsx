@@ -9,7 +9,14 @@ type Call = () => Promise<{ data?: OnlineAppointment }>
  * Karte für die Ausfallgebühr hinterlegen. Zur Seite des Zahlungsanbieters geht es nur auf Knopfdruck (WCAG 3.2.5); solange
  * die Seite vorbereitet wird, fragt die Ansicht kurz nach. Im Testbetrieb wird das Hinterlegen hier simuliert.
  */
-export function CardGuaranteeBox({ appointment, onChange, reload, test, retry, accept }: {
+export function CardGuaranteeBox({
+  appointment,
+  onChange,
+  reload,
+  test,
+  retry,
+  accept,
+}: {
   appointment: OnlineAppointment
   onChange: (a: OnlineAppointment) => void
   reload: Call
@@ -40,7 +47,8 @@ export function CardGuaranteeBox({ appointment, onChange, reload, test, retry, a
 
   if (!card) return null
   const amount = formatPrice(card.feeAmount, card.currency, lang)
-  const holdUntil = card.holdUntil && appointment.state === 'Booked' ? t.cardHoldUntil(formatDateTime(card.holdUntil, appointment.timeZone, lang)) : null
+  const holdUntil =
+    card.holdUntil && appointment.state === 'Booked' ? t.cardHoldUntil(formatDateTime(card.holdUntil, appointment.timeZone, lang)) : null
 
   async function run(call: Call) {
     setBusy(true)

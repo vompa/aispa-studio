@@ -34,7 +34,8 @@ const fr: Texts = {
   noTreatments: 'Aucun soin n’est actuellement réservable en ligne dans cet établissement.',
   noOnlineBooking: 'Les rendez-vous ne peuvent pas être réservés en ligne pour le moment. Veuillez nous appeler.',
   guestNote: 'Message du spa :',
-  cancelPolicy: (hours: number) => (hours === 0 ? 'Annulable en ligne jusqu’au début du soin.' : `Annulable en ligne jusqu’à ${hours} heures avant le début.`),
+  cancelPolicy: (hours: number) =>
+    hours === 0 ? 'Annulable en ligne jusqu’au début du soin.' : `Annulable en ligne jusqu’à ${hours} heures avant le début.`,
   wishTitle: 'Ou dites-nous ce que vous souhaitez',
   wishLabel: 'Votre souhait, en vos propres mots',
   wishHint: 'Par exemple : « massage vendredi prochain l’après-midi ». Un assistant IA vous propose des créneaux libres.',
@@ -74,7 +75,8 @@ const fr: Texts = {
   therapistWishAny: 'Sans préférence',
   therapistWishFemale: 'Une thérapeute',
   therapistWishMale: 'Un thérapeute',
-  marketing: 'Je souhaite recevoir par e-mail un rappel pour mon prochain soin (facultatif). Je confirme ce choix par un lien reçu par e-mail et je peux me désinscrire à tout moment.',
+  marketing:
+    'Je souhaite recevoir par e-mail un rappel pour mon prochain soin (facultatif). Je confirme ce choix par un lien reçu par e-mail et je peux me désinscrire à tout moment.',
   formErrors: (n: number) => (n === 1 ? 'Veuillez vérifier 1 champ.' : `Veuillez vérifier ${n} champs.`),
   signedInAs: (email: string) => `Session ouverte : ${email}`,
   guestOrSignIn: 'Vous pouvez réserver sans compte. En vous connectant, vous retrouverez ensuite tous vos rendez-vous.',
@@ -86,14 +88,21 @@ const fr: Texts = {
   waitlistOffer: 'Rien qui vous convienne ?',
   waitlistJoin: 'S’inscrire sur la liste d’attente',
   waitlistTitle: 'Liste d’attente',
-  waitlistIntro: 'Nous vous écrivons dès qu’un rendez-vous se libère dans la période souhaitée. La première personne qui réserve l’obtient.',
+  waitlistIntro:
+    'Nous vous écrivons dès qu’un rendez-vous se libère dans la période souhaitée. La première personne qui réserve l’obtient.',
   waitlistFrom: 'Jour le plus tôt',
   waitlistUntil: 'Jour le plus tard',
   waitlistRangeHint: (n: number) => `${n} jours au maximum.`,
   waitlistUntilInvalid: 'Veuillez choisir un jour égal ou postérieur au jour le plus tôt, dans la période autorisée.',
   dayPart: 'Moment de la journée',
-  dayParts: { Any: 'Peu importe', Morning: 'Le matin (jusqu’à 12:00)', Afternoon: 'L’après-midi (de 12:00 à 17:00)', Evening: 'Le soir (dès 17:00)' },
-  privacyWaitlist: 'J’ai lu la déclaration de protection des données. Mes données sont utilisées uniquement pour la liste d’attente et la réservation.',
+  dayParts: {
+    Any: 'Peu importe',
+    Morning: 'Le matin (jusqu’à 12:00)',
+    Afternoon: 'L’après-midi (de 12:00 à 17:00)',
+    Evening: 'Le soir (dès 17:00)',
+  },
+  privacyWaitlist:
+    'J’ai lu la déclaration de protection des données. Mes données sont utilisées uniquement pour la liste d’attente et la réservation.',
   waitlistSubmit: 'M’inscrire sur la liste d’attente',
   waitlistJoining: 'Inscription en cours …',
   waitlistJoinedTitle: 'Vous figurez sur la liste d’attente',
@@ -113,7 +122,12 @@ const fr: Texts = {
   consentWithdraw: 'Plus de rappels',
   consentConfirmed: 'Merci, votre consentement est confirmé.',
   consentWithdrawn: 'Vous ne recevrez plus de rappels pour votre prochain soin.',
-  waitlistStatus: { Waiting: 'En attente d’un rendez-vous libre', Booked: 'Terminé : rendez-vous réservé', Cancelled: 'Désinscrit', Expired: 'Expiré' },
+  waitlistStatus: {
+    Waiting: 'En attente d’un rendez-vous libre',
+    Booked: 'Terminé : rendez-vous réservé',
+    Cancelled: 'Désinscrit',
+    Expired: 'Expiré',
+  },
   waitlistRange: (from: string, until: string) => `du ${from} au ${until}`,
   waitlistLastOffer: (when: string) => `Derniers créneaux libres signalés : ${when}`,
 
@@ -144,7 +158,8 @@ const fr: Texts = {
   voucherUnavailable: 'Les bons cadeaux ne peuvent pas être achetés en ligne ici pour le moment.',
   voucherOrderTitle: 'Votre bon cadeau',
   voucherTestPayment: 'Paiement test',
-  voucherTestPaymentText: 'À cette étape, le prestataire de paiement demanderait votre carte. En mode test, vous confirmez vous-même le paiement.',
+  voucherTestPaymentText:
+    'À cette étape, le prestataire de paiement demanderait votre carte. En mode test, vous confirmez vous-même le paiement.',
   voucherTestPay: 'Confirmer le paiement (test)',
   voucherTestCancel: 'Annuler le paiement',
   voucherWaitingPayment: 'Nous attendons la confirmation du paiement …',
@@ -166,7 +181,8 @@ const fr: Texts = {
     `Frais d’annulation : en cas d’absence ou d’annulation ${hours === 0 ? 'après le début' : `moins de ${hours} heures avant`}, nous facturons ${amount} (${percent} % du prix). Après la réservation, vous enregistrez une carte à cet effet ; elle n’est débitée que dans ce cas.`,
   feeAccept: (amount: string) => `J’accepte les frais d’annulation de ${amount}.`,
   feeRequired: 'Veuillez accepter les frais d’annulation.',
-  feeNewGuestsOnly: 'Ces frais ne concernent que les clients qui viennent pour la première fois ; les habitués n’enregistrent pas de carte.',
+  feeNewGuestsOnly:
+    'Ces frais ne concernent que les clients qui viennent pour la première fois ; les habitués n’enregistrent pas de carte.',
   cardTitle: 'Carte pour les frais d’annulation',
   cardMissing: 'Veuillez encore enregistrer une carte. Elle n’est débitée qu’en cas d’absence ou d’annulation tardive.',
   cardPreparing: 'La page d’enregistrement de la carte est en préparation …',
@@ -249,7 +265,8 @@ const fr: Texts = {
   moveTitle: 'Déplacer le rendez-vous',
   moveSubmit: 'Déplacer à cette heure',
   moveDone: 'Le rendez-vous a été déplacé. Vous recevrez une confirmation par e-mail.',
-  moveTaken: 'Cet horaire n’est plus disponible ou le rendez-vous ne peut plus être déplacé en ligne. Veuillez choisir un autre horaire ou nous appeler.',
+  moveTaken:
+    'Cet horaire n’est plus disponible ou le rendez-vous ne peut plus être déplacé en ligne. Veuillez choisir un autre horaire ou nous appeler.',
   moveNotOnline: 'Ce soin n’est pas réservable en ligne pour le moment. Veuillez nous appeler pour le déplacer.',
   cancelDone: 'Le rendez-vous est annulé. Vous recevrez une confirmation par e-mail.',
   cancelUntil: (when: string) => `Annulable en ligne jusqu’au ${when}`,

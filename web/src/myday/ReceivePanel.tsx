@@ -76,11 +76,25 @@ export function ReceivePanel({ locationId, onSignedOut }: { locationId: string; 
           <h3>{item.name}</h3>
           <div className="field">
             <label htmlFor="receive-quantity">Menge ({item.unit})</label>
-            <input id="receive-quantity" type="text" inputMode="decimal" autoComplete="off" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
+            <input
+              id="receive-quantity"
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value)}
+            />
           </div>
           <div className="field">
             <label htmlFor="receive-batch">Charge (optional)</label>
-            <input id="receive-batch" type="text" autoComplete="off" maxLength={60} value={batch} onChange={(e) => setBatch(e.target.value)} />
+            <input
+              id="receive-batch"
+              type="text"
+              autoComplete="off"
+              maxLength={60}
+              value={batch}
+              onChange={(e) => setBatch(e.target.value)}
+            />
           </div>
           <div className="field">
             <label htmlFor="receive-expires">Ablaufdatum (optional)</label>

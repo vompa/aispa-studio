@@ -2,7 +2,11 @@
    (Bedienelemente, Fokus) in hellem und dunklem Modus. */
 
 :root {
-  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
   line-height: 1.5;
   color: var(--fg);
   background: var(--bg);

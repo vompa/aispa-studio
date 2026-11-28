@@ -152,7 +152,10 @@ describe('Dashboard im Pausenraum', () => {
   it('Given die Anzeige ist nicht gekoppelt When sie startet Then zeigt sie den Code und wechselt nach dem Koppeln auf die Tafel', async () => {
     let paired = false
     routes['GET /api/v1/display/session'] = () => (paired ? { status: 200, body: session } : { status: 401 })
-    routes['POST /api/v1/display/pairing'] = () => ({ status: 200, body: { code: 'K7QM-2XRT', secret: 'geheim', expiresAt: '2027-03-01T09:40:00Z' } })
+    routes['POST /api/v1/display/pairing'] = () => ({
+      status: 200,
+      body: { code: 'K7QM-2XRT', secret: 'geheim', expiresAt: '2027-03-01T09:40:00Z' },
+    })
     routes['POST /api/v1/display/pairing/redeem'] = () => (paired ? { status: 200, body: session } : { status: 202 })
     render(<DashboardApp live={fakeLive().live} />)
 
@@ -165,7 +168,10 @@ describe('Dashboard im Pausenraum', () => {
   })
 
   it('Given die Leitung widerruft die Anzeige When die Tafel 401 bekommt Then zeigt sie wieder den Kopplungscode', async () => {
-    routes['POST /api/v1/display/pairing'] = () => ({ status: 200, body: { code: 'ABCD-EFGH', secret: 's', expiresAt: '2027-03-01T09:40:00Z' } })
+    routes['POST /api/v1/display/pairing'] = () => ({
+      status: 200,
+      body: { code: 'ABCD-EFGH', secret: 's', expiresAt: '2027-03-01T09:40:00Z' },
+    })
     routes['POST /api/v1/display/pairing/redeem'] = () => ({ status: 202 })
     const { live, started } = fakeLive()
     render(<DashboardApp live={live} />)

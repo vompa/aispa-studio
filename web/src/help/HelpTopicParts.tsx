@@ -1,13 +1,7 @@
-import type { ReactNode } from "react";
-import { openHelp } from "./help";
-import { HelpFeedback } from "./HelpFeedback";
-import {
-  areaOf,
-  relatedTopics,
-  roleLabels,
-  sectionsOf,
-  type HelpTopic,
-} from "./topics";
+import type { ReactNode } from 'react'
+import { openHelp } from './help'
+import { HelpFeedback } from './HelpFeedback'
+import { areaOf, relatedTopics, roleLabels, sectionsOf, type HelpTopic } from './topics'
 
 /**
  * Kopf eines Themas: Brotkrumen „Hilfe › Bereich › Thema“, dazwischen der Titel (`children`), darunter das Rollenkennzeichen
@@ -18,13 +12,13 @@ export function TopicHead({
   children,
   toc = true,
 }: {
-  topic: HelpTopic;
-  children?: ReactNode;
+  topic: HelpTopic
+  children?: ReactNode
   /** `false`: kein Verzeichnis im Kopf (die Hilfe-Seite zeigt es mit `TopicToc` neben oder über dem Text). */
-  toc?: boolean;
+  toc?: boolean
 }) {
-  const sections = toc ? sectionsOf(topic) : [];
-  const roles = roleLabels(topic);
+  const sections = toc ? sectionsOf(topic) : []
+  const roles = roleLabels(topic)
   return (
     <>
       <nav className="help-crumbs" aria-label="Brotkrumen">
@@ -39,9 +33,7 @@ export function TopicHead({
         </ol>
       </nav>
       {children}
-      {roles.length > 0 && (
-        <p className="help-roles muted">{`Für: ${roles.join(", ")}`}</p>
-      )}
+      {roles.length > 0 && <p className="help-roles muted">{`Für: ${roles.join(', ')}`}</p>}
       {sections.length > 0 && (
         <nav className="help-toc" aria-label="Auf dieser Seite">
           <p className="help-toc-title">Auf dieser Seite</p>
@@ -51,8 +43,8 @@ export function TopicHead({
                 <a
                   href={`#hilfe-${s.id}`}
                   onClick={(e) => {
-                    e.preventDefault();
-                    openHelp(topic.id, s.id);
+                    e.preventDefault()
+                    openHelp(topic.id, s.id)
                   }}
                 >
                   {s.text}
@@ -63,24 +55,16 @@ export function TopicHead({
         </nav>
       )}
     </>
-  );
+  )
 }
 
 /**
  * „Auf dieser Seite“ der Hilfe-Seite: breit eine schmale mitlaufende Liste rechts (`aside`), schmal ein zugeklapptes „Inhalt“
  * über dem Text. `active` ist der Abschnitt, der gerade gelesen wird.
  */
-export function TopicToc({
-  topic,
-  wide,
-  active,
-}: {
-  topic: HelpTopic;
-  wide: boolean;
-  active?: string | null;
-}) {
-  const sections = sectionsOf(topic);
-  if (sections.length === 0) return null;
+export function TopicToc({ topic, wide, active }: { topic: HelpTopic; wide: boolean; active?: string | null }) {
+  const sections = sectionsOf(topic)
+  if (sections.length === 0) return null
   const list = (
     <nav className="help-toc" aria-label="Auf dieser Seite">
       {wide && <p className="help-toc-title">Auf dieser Seite</p>}
@@ -89,10 +73,10 @@ export function TopicToc({
           <li key={s.id}>
             <a
               href={`#hilfe-${s.id}`}
-              aria-current={s.id === active ? "location" : undefined}
+              aria-current={s.id === active ? 'location' : undefined}
               onClick={(e) => {
-                e.preventDefault();
-                openHelp(topic.id, s.id);
+                e.preventDefault()
+                openHelp(topic.id, s.id)
               }}
             >
               {s.text}
@@ -101,7 +85,7 @@ export function TopicToc({
         ))}
       </ul>
     </nav>
-  );
+  )
   return wide ? (
     <aside className="help-toc-side">{list}</aside>
   ) : (
@@ -109,18 +93,12 @@ export function TopicToc({
       <summary>Inhalt</summary>
       {list}
     </details>
-  );
+  )
 }
 
 /** Fuß eines Themas: „Verwandte Themen“ aus den `hilfe:`-Links (nur wenn es welche gibt) und „Zurück zur Übersicht“. */
-export function TopicFoot({
-  topic,
-  topics,
-}: {
-  topic: HelpTopic;
-  topics: HelpTopic[];
-}) {
-  const related = relatedTopics(topic, topics);
+export function TopicFoot({ topic, topics }: { topic: HelpTopic; topics: HelpTopic[] }) {
+  const related = relatedTopics(topic, topics)
   return (
     <footer className="help-foot">
       <HelpFeedback key={topic.id} topic={topic.id} />
@@ -142,5 +120,5 @@ export function TopicFoot({
         Zurück zur Übersicht
       </button>
     </footer>
-  );
+  )
 }

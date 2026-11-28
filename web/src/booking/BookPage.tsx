@@ -205,15 +205,15 @@ export function BookPage({ navigatedHere, prefill }: { navigatedHere: boolean; p
             <Status>{t.loading}</Status>
           ) : treatments.length === 0 ? (
             <>
-                <Heading level={2} focus={moved}>
-                  {t.chooseTreatment}
-                </Heading>
-                <p>{t.noTreatments}</p>
-                {locations.length > 1 && (
-                  <button type="button" onClick={() => go('location')}>
-                    {t.chooseOtherLocation}
-                  </button>
-                )}
+              <Heading level={2} focus={moved}>
+                {t.chooseTreatment}
+              </Heading>
+              <p>{t.noTreatments}</p>
+              {locations.length > 1 && (
+                <button type="button" onClick={() => go('location')}>
+                  {t.chooseOtherLocation}
+                </button>
+              )}
             </>
           ) : (
             <>
@@ -377,17 +377,23 @@ function WishStep({ location, onPick }: { location: OnlineLocation; onPick: (tre
         {busy && <p className="hint">{t.loading}</p>}
         {answer && !busy && (
           <>
-          <p>{answer.text}</p>
-          {answer.suggestions.length > 0 && (
-            <div className="choices" role="group" aria-label={t.wishSuggestions}>
-              {answer.suggestions.map((s) => (
-                <button key={`${s.treatmentId}-${s.start}`} type="button" className="secondary" onClick={() => onPick(s.treatmentId, s.start)}>
-                  {s.treatmentName} · {formatDay(localDate(s.start, location.timeZone), lang, 'short')}, {formatTime(s.start, location.timeZone, lang)}
-                </button>
-              ))}
-            </div>
-          )}
-          <p className="hint">{answer.disclosure}</p>
+            <p>{answer.text}</p>
+            {answer.suggestions.length > 0 && (
+              <div className="choices" role="group" aria-label={t.wishSuggestions}>
+                {answer.suggestions.map((s) => (
+                  <button
+                    key={`${s.treatmentId}-${s.start}`}
+                    type="button"
+                    className="secondary"
+                    onClick={() => onPick(s.treatmentId, s.start)}
+                  >
+                    {s.treatmentName} · {formatDay(localDate(s.start, location.timeZone), lang, 'short')},{' '}
+                    {formatTime(s.start, location.timeZone, lang)}
+                  </button>
+                ))}
+              </div>
+            )}
+            <p className="hint">{answer.disclosure}</p>
           </>
         )}
       </div>
@@ -395,7 +401,15 @@ function WishStep({ location, onPick }: { location: OnlineLocation; onPick: (tre
   )
 }
 
-function ChoiceStep({ title, name, options, value, onNext, onBack, focus }: {
+function ChoiceStep({
+  title,
+  name,
+  options,
+  value,
+  onNext,
+  onBack,
+  focus,
+}: {
   title: string
   focus: boolean
   name: string
@@ -481,7 +495,19 @@ function ClosureNotices({ location }: { location: OnlineLocation }) {
   )
 }
 
-export function TimeStep({ location, treatment, value, initialDay, onNext, onBack, onWaitlist, focus, nextLabel, wish, onWish }: {
+export function TimeStep({
+  location,
+  treatment,
+  value,
+  initialDay,
+  onNext,
+  onBack,
+  onWaitlist,
+  focus,
+  nextLabel,
+  wish,
+  onWish,
+}: {
   focus: boolean
   location: OnlineLocation
   treatment: OnlineTreatment
@@ -508,7 +534,10 @@ export function TimeStep({ location, treatment, value, initialDay, onNext, onBac
     let current = true
     api
       .GET('/api/online/locations/{locationId}/availability', {
-        params: { path: { locationId: location.id }, query: { treatmentId: treatment.id, from: from ?? undefined, days: 7, wish: wish ?? undefined } },
+        params: {
+          path: { locationId: location.id },
+          query: { treatmentId: treatment.id, from: from ?? undefined, days: 7, wish: wish ?? undefined },
+        },
       })
       .then(
         ({ data }) => {
@@ -516,7 +545,9 @@ export function TimeStep({ location, treatment, value, initialDay, onNext, onBac
           if (!data) return setFailed(true)
           setLoaded({ from, data })
           // Ersten Tag mit freien Zeiten vorschlagen, wenn noch keiner gewählt ist.
-          setDay((d) => (d && data.days.some((x) => x.date === d) ? d : (data.days.find((x) => x.times.length > 0)?.date ?? data.days[0]?.date ?? null)))
+          setDay((d) =>
+            d && data.days.some((x) => x.date === d) ? d : (data.days.find((x) => x.times.length > 0)?.date ?? data.days[0]?.date ?? null),
+          )
         },
         () => current && setFailed(true),
       )
@@ -525,7 +556,8 @@ export function TimeStep({ location, treatment, value, initialDay, onNext, onBac
     }
   }, [location.id, treatment.id, from, attempt, wish])
 
-  if (failed) return (
+  if (failed)
+    return (
       <RetryAlert
         onRetry={() => {
           setFailed(false)
@@ -644,10 +676,7 @@ export function TimeStep({ location, treatment, value, initialDay, onNext, onBac
                         <input type="radio" name="time" value={s} checked={time === s} onChange={() => setTime(s)} />
                         <span>{formatTime(s, location.timeZone, lang)}</span>
                         {price !== undefined && price !== treatment.price && (
-                          <span className="time-price">
-                            {' '}
-                            {formatPrice(price, treatment.currency, lang)}
-                          </span>
+                          <span className="time-price"> {formatPrice(price, treatment.currency, lang)}</span>
                         )}
                       </label>
                     )
@@ -688,7 +717,16 @@ export function TimeStep({ location, treatment, value, initialDay, onNext, onBac
   )
 }
 
-function DetailsStep({ location, treatment, start, onBack, onBooked, onTaken, focus, wish }: {
+function DetailsStep({
+  location,
+  treatment,
+  start,
+  onBack,
+  onBooked,
+  onTaken,
+  focus,
+  wish,
+}: {
   focus: boolean
   location: OnlineLocation
   treatment: OnlineTreatment
@@ -790,7 +828,14 @@ function DetailsStep({ location, treatment, start, onBack, onBooked, onTaken, fo
   }
 
   const errorCount = Object.keys(errors).length
-  const fieldLabels: Record<string, string> = { firstName: t.firstName, lastName: t.lastName, email: t.email, phone: t.phone, note: t.note, voucher: t.voucher }
+  const fieldLabels: Record<string, string> = {
+    firstName: t.firstName,
+    lastName: t.lastName,
+    email: t.email,
+    phone: t.phone,
+    note: t.note,
+    voucher: t.voucher,
+  }
   // Sprunglinks statt nur einer Zahl (B61): Textfelder nennen Beschriftung und Fehler, die Häkchen tragen ihren Fehlertext selbst. Der Hash gehört den Routen, deshalb nur der Fokus.
   const position = (key: string) => (DETAIL_FIELDS.includes(key) ? DETAIL_FIELDS.indexOf(key) : DETAIL_FIELDS.length)
   const errorKeys = Object.keys(errors).sort((a, b) => position(a) - position(b))
@@ -835,16 +880,64 @@ function DetailsStep({ location, treatment, start, onBack, onBooked, onTaken, fo
       )}
       {needsName && (
         <div className="two">
-          <Field id={detailId('firstName')} label={t.firstName} value={firstName} onChange={setFirstName} autoComplete="given-name" required error={errors.firstName} maxLength={100} />
-          <Field id={detailId('lastName')} label={t.lastName} value={lastName} onChange={setLastName} autoComplete="family-name" required error={errors.lastName} maxLength={100} />
+          <Field
+            id={detailId('firstName')}
+            label={t.firstName}
+            value={firstName}
+            onChange={setFirstName}
+            autoComplete="given-name"
+            required
+            error={errors.firstName}
+            maxLength={100}
+          />
+          <Field
+            id={detailId('lastName')}
+            label={t.lastName}
+            value={lastName}
+            onChange={setLastName}
+            autoComplete="family-name"
+            required
+            error={errors.lastName}
+            maxLength={100}
+          />
         </div>
       )}
       {needsEmail && (
-        <Field id={detailId('email')} label={t.email} value={email} onChange={setEmail} type="email" autoComplete="email" required hint={t.emailHint} error={errors.email} maxLength={254} />
+        <Field
+          id={detailId('email')}
+          label={t.email}
+          value={email}
+          onChange={setEmail}
+          type="email"
+          autoComplete="email"
+          required
+          hint={t.emailHint}
+          error={errors.email}
+          maxLength={254}
+        />
       )}
-      {needsName && <Field id={detailId('phone')} label={t.phone} value={phone} onChange={setPhone} type="tel" autoComplete="tel" hint={t.phoneHint} maxLength={40} />}
+      {needsName && (
+        <Field
+          id={detailId('phone')}
+          label={t.phone}
+          value={phone}
+          onChange={setPhone}
+          type="tel"
+          autoComplete="tel"
+          hint={t.phoneHint}
+          maxLength={40}
+        />
+      )}
       <Field id={detailId('note')} label={t.note} value={note} onChange={setNote} multiline maxLength={500} />
-      <Field id={detailId('voucher')} label={t.voucher} value={voucher} onChange={setVoucher} hint={t.voucherHint} error={errors.voucher} maxLength={40} />
+      <Field
+        id={detailId('voucher')}
+        label={t.voucher}
+        value={voucher}
+        onChange={setVoucher}
+        hint={t.voucherHint}
+        error={errors.voucher}
+        maxLength={40}
+      />
       <div className="field">
         <label className="check">
           <input
@@ -906,8 +999,8 @@ function DetailsStep({ location, treatment, start, onBack, onBooked, onTaken, fo
       <div className="summary">
         <h3>{t.summary}</h3>
         <p>
-          {treatment.name}, {formatDay(localDate(start, location.timeZone), lang)}, {formatTime(start, location.timeZone, lang)} · {location.name} ·{' '}
-          {formatPrice(treatment.price, treatment.currency, lang)}
+          {treatment.name}, {formatDay(localDate(start, location.timeZone), lang)}, {formatTime(start, location.timeZone, lang)} ·{' '}
+          {location.name} · {formatPrice(treatment.price, treatment.currency, lang)}
         </p>
         <p className="hint">{t.cancelPolicy(location.cancellationDeadlineHours)}</p>
         {location.guestNote && (

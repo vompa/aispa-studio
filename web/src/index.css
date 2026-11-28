@@ -61,7 +61,13 @@
   --space-field: 16px;
   --space-heading: 12px;
   --space-group: 32px;
-  font-family: Inter, 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family:
+    Inter,
+    'Segoe UI Variable Text',
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    sans-serif;
   font-size: 14px;
   line-height: 1.45;
   color: var(--fg);
@@ -1391,7 +1397,17 @@ label.stacked,
 }
 
 /* Eingabefelder erben die Schrift (font: inherit) und bleiben Text, auch innerhalb einer Beschriftung */
-:is(.form-grid label:not(.inline), .panel label:not(.inline), .new-customer label, label.stacked, .field-head label, .money-field > label, .signup label, .scan-answers label:not(.inline)) :is(input, select, textarea) {
+:is(
+    .form-grid label:not(.inline),
+    .panel label:not(.inline),
+    .new-customer label,
+    label.stacked,
+    .field-head label,
+    .money-field > label,
+    .signup label,
+    .scan-answers label:not(.inline)
+  )
+  :is(input, select, textarea) {
   font-size: 14px;
   font-weight: 400;
   line-height: 20px;

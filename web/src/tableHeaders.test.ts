@@ -29,8 +29,9 @@ describe('Tabellenköpfe', () => {
   })
 
   it('erkennt Köpfe ohne scope und lässt thead und Köpfe mit scope durch', () => {
-    expect(
-      headersWithoutScope('<thead><tr><th>A</th><th className="amount" scope="col">B</th><th\n key={c}>C</th></tr></thead>'),
-    ).toEqual(['<th>', '<th\n key={c}>'])
+    expect(headersWithoutScope('<thead><tr><th>A</th><th className="amount" scope="col">B</th><th\n key={c}>C</th></tr></thead>')).toEqual([
+      '<th>',
+      '<th\n key={c}>',
+    ])
   })
 })

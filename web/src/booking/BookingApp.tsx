@@ -4,7 +4,17 @@ import { ImprintPage } from './ImprintPage'
 import { AnamnesisPage } from './AnamnesisPage'
 import { BookPage } from './BookPage'
 import { ConsentPage } from './ConsentPage'
-import { baseTexts, detectLanguage, languageNames, LanguageContext, loadTexts, textsIfLoaded, useT, type Language, type Texts } from './i18n'
+import {
+  baseTexts,
+  detectLanguage,
+  languageNames,
+  LanguageContext,
+  loadTexts,
+  textsIfLoaded,
+  useT,
+  type Language,
+  type Texts,
+} from './i18n'
 import { ManagePage } from './ManagePage'
 import { MyAppointmentsPage } from './MyAppointmentsPage'
 import { href, useRoute, type Route } from './router'
@@ -103,7 +113,10 @@ function Shell({ lang, onLanguage }: { lang: Language; onLanguage: (l: Language)
               </a>
             </li>
             <li>
-              <a href={href({ page: 'voucher' })} aria-current={route.page === 'voucher' || route.page === 'voucherOrder' ? 'page' : undefined}>
+              <a
+                href={href({ page: 'voucher' })}
+                aria-current={route.page === 'voucher' || route.page === 'voucherOrder' ? 'page' : undefined}
+              >
                 {t.navVoucher}
               </a>
             </li>

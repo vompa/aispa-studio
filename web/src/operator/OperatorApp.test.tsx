@@ -179,7 +179,10 @@ describe('Betreiber-Seite', () => {
     fireEvent.click(within(card).getByRole('button', { name: 'Spa sperren' }))
     expect(calls.some((c) => c.path.endsWith('/lock'))).toBe(false)
     fireEvent.change(within(card).getByLabelText(labelled('Grund (sieht das Team)')), { target: { value: 'Vertrag beendet.' } })
-    routes['GET /api/operator/spas'] = () => ({ status: 200, body: [{ ...spa, lockedAt: '2026-10-18T13:00:00Z', lockReason: 'Vertrag beendet.' }] })
+    routes['GET /api/operator/spas'] = () => ({
+      status: 200,
+      body: [{ ...spa, lockedAt: '2026-10-18T13:00:00Z', lockReason: 'Vertrag beendet.' }],
+    })
     fireEvent.click(within(card).getByRole('button', { name: 'Wirklich sperren' }))
 
     expect(await within(card).findByText(/Gesperrt seit .*Vertrag beendet\./)).toBeTruthy()

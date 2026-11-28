@@ -45,7 +45,10 @@ const appointment = {
   anamnesisSubmitted: false,
 }
 
-const withContact = <T extends object>(l: T) => ({ ...l, contact: { street: null, postalCode: null, city: null, phone: null, email: null, directions: null } })
+const withContact = <T extends object>(l: T) => ({
+  ...l,
+  contact: { street: null, postalCode: null, city: null, phone: null, email: null, directions: null },
+})
 
 let routes: Record<string, Handler>
 const requests: { method: string; path: string; query?: string; body: unknown }[] = []
@@ -121,7 +124,10 @@ describe('Online-Buchung', () => {
   })
 
   it('Given ein Standort ohne Behandlungen When die Seite das meldet Then führt „Anderen Standort wählen“ zurück zur Auswahl', async () => {
-    routes['GET /api/online/locations'] = () => ({ status: 200, body: [withContact(location), withContact({ ...location, id: 'loc-2', name: 'Graz' })] })
+    routes['GET /api/online/locations'] = () => ({
+      status: 200,
+      body: [withContact(location), withContact({ ...location, id: 'loc-2', name: 'Graz' })],
+    })
     routes['GET /api/online/locations/loc-2/treatments'] = () => ({ status: 200, body: [] })
     render(<BookingApp />)
     fireEvent.click(await screen.findByRole('radio', { name: /Graz/ }))
@@ -248,7 +254,12 @@ describe('Online-Buchung', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Verbindlich buchen' }))
 
     expect(await screen.findByRole('heading', { name: 'Ihr Termin ist gebucht' })).toBeTruthy()
-    expect(screen.getAllByRole('status').map((s) => s.textContent).join(' ')).toContain('lena@example.at')
+    expect(
+      screen
+        .getAllByRole('status')
+        .map((s) => s.textContent)
+        .join(' '),
+    ).toContain('lena@example.at')
     expect(screen.getByRole('link', { name: 'Gesundheitsfragebogen ausfüllen' }).getAttribute('href')).toBe('#/anamnese/anamnese-456')
     expect(screen.getByRole('link', { name: 'Termin ansehen oder stornieren' }).getAttribute('href')).toBe('#/termin/verwalten-123')
     await expectAccessible()
@@ -287,7 +298,11 @@ describe('Online-Buchung', () => {
     const card = { feeAmount: 39.5, currency: 'EUR', feePercent: 50, setupUrl: null, testMode: true }
     routes['POST /api/online/bookings'] = () => ({
       status: 201,
-      body: { appointment: { ...appointment, cardGuarantee: { ...card, status: 'Pending' } }, manageToken: 'verwalten-123', anamnesisToken: 'anamnese-456' },
+      body: {
+        appointment: { ...appointment, cardGuarantee: { ...card, status: 'Pending' } },
+        manageToken: 'verwalten-123',
+        anamnesisToken: 'anamnese-456',
+      },
     })
     routes['POST /api/online/bookings/verwalten-123/card/test'] = () => ({
       status: 200,
@@ -319,10 +334,23 @@ describe('Online-Buchung', () => {
 
   it('verlangt bei Anzahlung die Zustimmung, zeigt statt der Karte die Zahlung und danach den Beleg', async () => {
     routes['GET /api/online/locations'] = () => ({ status: 200, body: [{ ...location, noShowFeePercent: 50, depositPercent: 30 }] })
-    const deposit = { amount: 23.7, currency: 'EUR', percent: 30, paymentUrl: null, testMode: true, deadlineHours: 24, payUntil: null, receipt: null }
+    const deposit = {
+      amount: 23.7,
+      currency: 'EUR',
+      percent: 30,
+      paymentUrl: null,
+      testMode: true,
+      deadlineHours: 24,
+      payUntil: null,
+      receipt: null,
+    }
     routes['POST /api/online/bookings'] = () => ({
       status: 201,
-      body: { appointment: { ...appointment, deposit: { ...deposit, status: 'Pending' } }, manageToken: 'verwalten-123', anamnesisToken: 'anamnese-456' },
+      body: {
+        appointment: { ...appointment, deposit: { ...deposit, status: 'Pending' } },
+        manageToken: 'verwalten-123',
+        anamnesisToken: 'anamnese-456',
+      },
     })
     routes['POST /api/online/bookings/verwalten-123/deposit/test'] = () => ({
       status: 200,
@@ -408,7 +436,8 @@ describe('Online-Buchung', () => {
   })
 
   it('öffnet den Link aus der Mail der Warteliste direkt bei der Zeitwahl des Tages', async () => {
-    window.location.hash = '#/?standort=00000000-0000-0000-0000-00000000000a&behandlung=00000000-0000-0000-0000-00000000000b&datum=2027-03-01'
+    window.location.hash =
+      '#/?standort=00000000-0000-0000-0000-00000000000a&behandlung=00000000-0000-0000-0000-00000000000b&datum=2027-03-01'
     const id = (x: string) => `00000000-0000-0000-0000-00000000000${x}`
     routes['GET /api/online/locations'] = () => ({ status: 200, body: [{ ...location, id: id('a') }] })
     routes[`GET /api/online/locations/${id('a')}/treatments`] = () => ({ status: 200, body: [{ ...massage, id: id('b') }] })
@@ -593,7 +622,9 @@ describe('Online-Buchung', () => {
 
     await screen.findByRole('heading', { name: 'Ihre Angaben' })
     expect(screen.getAllByText(/10:15/).length).toBeGreaterThan(0)
-    expect(requests.find((r) => r.path === '/api/online/locations/loc-1/assistant')?.body).toEqual({ question: 'Massage am 1. März vormittags' })
+    expect(requests.find((r) => r.path === '/api/online/locations/loc-1/assistant')?.body).toEqual({
+      question: 'Massage am 1. März vormittags',
+    })
   })
 
   it('Given der Kundenbereich mit zwei Fehlern When abgeschickt wird Then nennt die Übersicht beide Felder als Links und ein Klick fokussiert das Feld ohne die Adresse zu ändern', async () => {
@@ -607,7 +638,10 @@ describe('Online-Buchung', () => {
 
     const alert = await screen.findByRole('alert')
     const links = within(alert).getAllByRole('link')
-    expect(links.map((l) => l.textContent)).toEqual(['E-Mail-Adresse: Bitte eine gültige E-Mail-Adresse eingeben.', 'Bitte bestätigen Sie den Datenschutzhinweis.'])
+    expect(links.map((l) => l.textContent)).toEqual([
+      'E-Mail-Adresse: Bitte eine gültige E-Mail-Adresse eingeben.',
+      'Bitte bestätigen Sie den Datenschutzhinweis.',
+    ])
     fireEvent.click(links[0])
     expect(document.activeElement).toBe(screen.getByLabelText(/^E-Mail-Adresse/))
     fireEvent.click(links[1])
@@ -667,7 +701,10 @@ describe('Online-Buchung', () => {
       status: 200,
       body: { email: 'mia@example.at', firstName: 'Mia', lastName: 'Konto', phone: null, hasProfile: true, passkeyCount: 0 },
     })
-    routes['POST /api/online/bookings'] = () => ({ status: 201, body: { appointment, manageToken: 'a'.repeat(43), anamnesisToken: 'b'.repeat(43) } })
+    routes['POST /api/online/bookings'] = () => ({
+      status: 201,
+      body: { appointment, manageToken: 'a'.repeat(43), anamnesisToken: 'b'.repeat(43) },
+    })
     render(<BookingApp />)
     await chooseTreatmentAndTime()
 
@@ -687,7 +724,14 @@ describe('Online-Buchung', () => {
         {
           ...location,
           closures: [
-            { fromDate: '2027-03-22', fromTime: null, untilDate: '2027-03-26', untilTime: null, kind: 'Vacation', text: 'Wir sind ab dem 27. März wieder für Sie da.' },
+            {
+              fromDate: '2027-03-22',
+              fromTime: null,
+              untilDate: '2027-03-26',
+              untilTime: null,
+              kind: 'Vacation',
+              text: 'Wir sind ab dem 27. März wieder für Sie da.',
+            },
             { fromDate: '2027-04-02', fromTime: '13:00:00', untilDate: '2027-04-02', untilTime: null, kind: 'Outage', text: null },
           ],
         },
@@ -698,12 +742,16 @@ describe('Online-Buchung', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Weiter' }))
 
     const notes = await screen.findByRole('note')
-    expect(notes.textContent).toContain('Vom Montag, 22. März bis Freitag, 26. März geschlossen. Wir sind ab dem 27. März wieder für Sie da.')
+    expect(notes.textContent).toContain(
+      'Vom Montag, 22. März bis Freitag, 26. März geschlossen. Wir sind ab dem 27. März wieder für Sie da.',
+    )
     expect(notes.textContent).toContain('Am Freitag, 2. April ab 13:00 Uhr geschlossen. Vorübergehend geschlossen.')
     await expectAccessible()
 
     fireEvent.change(screen.getByLabelText('Sprache'), { target: { value: 'en' } })
-    await waitFor(() => expect(screen.getByRole('note').textContent).toMatch(/Closed on Friday,? 2 April from 13:00\. Temporarily closed\./))
+    await waitFor(() =>
+      expect(screen.getByRole('note').textContent).toMatch(/Closed on Friday,? 2 April from 13:00\. Temporarily closed\./),
+    )
     fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'fr' } })
     await waitFor(() => expect(screen.getByRole('note').textContent).toContain('Fermé du'))
   })
@@ -780,7 +828,10 @@ describe('Anmeldung', () => {
     }
     routes['GET /api/online/me'] = () =>
       signedIn
-        ? { status: 200, body: { email: 'mia@example.at', firstName: 'Mia', lastName: 'Konto', phone: null, hasProfile: true, passkeyCount: 0 } }
+        ? {
+            status: 200,
+            body: { email: 'mia@example.at', firstName: 'Mia', lastName: 'Konto', phone: null, hasProfile: true, passkeyCount: 0 },
+          }
         : { status: 401 }
     routes['GET /api/online/me/appointments'] = () => ({ status: 200, body: [appointment] })
     window.location.hash = '#/anmelden'
@@ -818,7 +869,12 @@ describe('Termin per Link', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Ja, stornieren' }))
 
     expect(await screen.findByText('Storniert')).toBeTruthy()
-    expect(screen.getAllByRole('status').map((s) => s.textContent).join(' ')).toContain('storniert')
+    expect(
+      screen
+        .getAllByRole('status')
+        .map((s) => s.textContent)
+        .join(' '),
+    ).toContain('storniert')
     expect(document.activeElement?.textContent).toContain('storniert')
     await expectAccessible()
   })
@@ -835,7 +891,12 @@ describe('Termin per Link', () => {
 
     expect(await screen.findByText('Sie haben zugesagt.')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Ich komme' })).toBeNull()
-    expect(screen.getAllByRole('status').map((s) => s.textContent).join(' ')).toContain('bestätigt')
+    expect(
+      screen
+        .getAllByRole('status')
+        .map((s) => s.textContent)
+        .join(' '),
+    ).toContain('bestätigt')
     await expectAccessible()
   })
 
@@ -844,14 +905,19 @@ describe('Termin per Link', () => {
     routes['GET /api/online/bookings/tok'] = () => ({ status: 200, body: soon })
     // Der Stub hält die Anfrage fest, bevor die Route antwortet: die zuletzt gesendeten Minuten kommen zurück.
     routes['POST /api/online/bookings/tok/late'] = () => {
-      const sent = (requests.filter((r) => r.path === '/api/online/bookings/tok/late').at(-1)?.body as { minutes: number } | undefined)?.minutes ?? 0
+      const sent =
+        (requests.filter((r) => r.path === '/api/online/bookings/tok/late').at(-1)?.body as { minutes: number } | undefined)?.minutes ?? 0
       return { status: 200, body: { ...soon, lateMinutes: sent || null } }
     }
     window.location.hash = '#/termin/tok'
     render(<BookingApp />)
 
     const group = await screen.findByRole('group', { name: 'Ich komme später' })
-    expect(within(group).getAllByRole('button').map((b) => b.textContent)).toEqual(['5 Minuten', '10 Minuten', '15 Minuten', '20 Minuten', '30 Minuten'])
+    expect(
+      within(group)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['5 Minuten', '10 Minuten', '15 Minuten', '20 Minuten', '30 Minuten'])
     fireEvent.click(within(group).getByRole('button', { name: '15 Minuten' }))
 
     expect(await screen.findByText('Sie haben gemeldet, dass Sie 15 Minuten später kommen.')).toBeTruthy()
@@ -861,7 +927,12 @@ describe('Termin per Link', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Doch pünktlich' }))
     await waitFor(() => expect(screen.queryByText(/Sie haben gemeldet/)).toBeNull())
-    expect(screen.getAllByRole('status').map((s) => s.textContent).join(' ')).toContain('zurückgenommen')
+    expect(
+      screen
+        .getAllByRole('status')
+        .map((s) => s.textContent)
+        .join(' '),
+    ).toContain('zurückgenommen')
   })
 
   it('bietet die Verspätung nicht an, solange die API es nicht erlaubt', async () => {
@@ -875,10 +946,20 @@ describe('Termin per Link', () => {
 
   it('plant die Route zum Standort ohne Standortabfrage und zeigt den Anreise-Text darunter', async () => {
     const geolocation = vi.fn()
-    Object.defineProperty(navigator, 'geolocation', { value: { getCurrentPosition: geolocation, watchPosition: geolocation }, configurable: true })
+    Object.defineProperty(navigator, 'geolocation', {
+      value: { getCurrentPosition: geolocation, watchPosition: geolocation },
+      configurable: true,
+    })
     const withRoute = {
       ...appointment,
-      locationContact: { street: 'Graben 1', postalCode: '1010', city: 'Wien', phone: null, email: null, directions: 'U1 bis Stephansplatz, Garage Am Graben 2 Minuten zu Fuß.' },
+      locationContact: {
+        street: 'Graben 1',
+        postalCode: '1010',
+        city: 'Wien',
+        phone: null,
+        email: null,
+        directions: 'U1 bis Stephansplatz, Garage Am Graben 2 Minuten zu Fuß.',
+      },
     }
     routes['GET /api/online/bookings/tok'] = () => ({ status: 200, body: withRoute })
     window.location.hash = '#/termin/tok'
@@ -898,7 +979,10 @@ describe('Termin per Link', () => {
   it('zeigt ohne Anschrift und Anreise-Text keinen Knopf „Route planen“', async () => {
     routes['GET /api/online/bookings/tok'] = () => ({
       status: 200,
-      body: { ...appointment, locationContact: { street: null, postalCode: null, city: null, phone: '+43 1 234', email: null, directions: null } },
+      body: {
+        ...appointment,
+        locationContact: { street: null, postalCode: null, city: null, phone: '+43 1 234', email: null, directions: null },
+      },
     })
     window.location.hash = '#/termin/tok'
     render(<BookingApp />)
@@ -931,8 +1015,14 @@ describe('Termin per Link', () => {
 
   it('lässt über den Link der Rezeption erst zustimmen und dann die Karte hinterlegen', async () => {
     const card = { feeAmount: 39.5, currency: 'EUR', feePercent: 50, setupUrl: null, testMode: true, deadlineHours: 24 }
-    routes['GET /api/online/bookings/tok'] = () => ({ status: 200, body: { ...appointment, cardGuarantee: { ...card, status: 'AwaitingConsent' } } })
-    routes['POST /api/online/bookings/tok/card/accept'] = () => ({ status: 200, body: { ...appointment, cardGuarantee: { ...card, status: 'Pending' } } })
+    routes['GET /api/online/bookings/tok'] = () => ({
+      status: 200,
+      body: { ...appointment, cardGuarantee: { ...card, status: 'AwaitingConsent' } },
+    })
+    routes['POST /api/online/bookings/tok/card/accept'] = () => ({
+      status: 200,
+      body: { ...appointment, cardGuarantee: { ...card, status: 'Pending' } },
+    })
     window.location.hash = '#/termin/tok'
     render(<BookingApp />)
 
@@ -968,7 +1058,10 @@ describe('Termin per Link', () => {
   })
 
   it('nimmt die Ausfallgebühr der Behandlung und erklärt die Regel für neue Gäste', async () => {
-    routes['GET /api/online/locations'] = () => ({ status: 200, body: [{ ...location, noShowFeePercent: 50, noShowFeeNewCustomersOnly: true }] })
+    routes['GET /api/online/locations'] = () => ({
+      status: 200,
+      body: [{ ...location, noShowFeePercent: 50, noShowFeeNewCustomersOnly: true }],
+    })
     routes['GET /api/online/locations/loc-1/treatments'] = () => ({ status: 200, body: [{ ...massage, noShowFeePercent: 20 }] })
     render(<BookingApp />)
     await chooseTreatmentAndTime()
@@ -1027,7 +1120,14 @@ describe('Gesundheitsfragebogen', () => {
     routes['GET /api/online/anamnesis/form'] = () => ({ status: 200, body: form })
     routes['GET /api/online/anamnesis/tok'] = () => ({
       status: 200,
-      body: { firstName: 'Lena', treatmentName: 'Klassische Massage', start: appointment.start, timeZone: 'Europe/Vienna', lastSubmittedAt: null, channel: 'Link' },
+      body: {
+        firstName: 'Lena',
+        treatmentName: 'Klassische Massage',
+        start: appointment.start,
+        timeZone: 'Europe/Vienna',
+        lastSubmittedAt: null,
+        channel: 'Link',
+      },
     })
     routes['POST /api/online/anamnesis/tok'] = () => ({ status: 204 })
     window.location.hash = '#/anamnese/tok'

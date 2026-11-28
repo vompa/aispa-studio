@@ -34,7 +34,9 @@ export function PasswordLogin({ onSignedIn }: { onSignedIn: () => Promise<void> 
     setBusy(true)
     setError(null)
     try {
-      const { response, error: problem } = await api.POST('/api/v1/auth/standalone/login', { body: { userName, password, persistent: true } })
+      const { response, error: problem } = await api.POST('/api/v1/auth/standalone/login', {
+        body: { userName, password, persistent: true },
+      })
       if (response.status === 401) return setError('Benutzername oder Passwort stimmt nicht. Beides prüfen und noch einmal versuchen.')
       if (!response.ok) return setError(problemText(problem))
     } catch {
