@@ -6,6 +6,7 @@ using AispaStudio.Api.Data;
 using AispaStudio.Api.HrFile;
 using AispaStudio.Api.MailIntake;
 using AispaStudio.Api.Online;
+using AispaStudio.Api.Pos;
 using AispaStudio.Api.Reminders;
 using AispaStudio.Api.Reporting;
 using AispaStudio.Api.Retention;
@@ -28,7 +29,7 @@ public sealed class HostingRoleTests(ApiFixture fixture)
     [
         typeof(SavedCardCleanup), typeof(UnsecuredBookingRelease), typeof(PaymentRecovery), typeof(MailboxPoller), typeof(RebookScheduler),
         typeof(ReminderScheduler), typeof(AccessExpiryScheduler), typeof(HistoryCleanup), typeof(HrFileCleanup), typeof(CalendarSubscriptionScheduler),
-        typeof(ReportMailScheduler),
+        typeof(ReportMailScheduler), typeof(YearlyReceiptScheduler),
     ];
 
     /// <summary>Dienste der Instanz, in jeder Rolle; in den Tests nur der Migrator (<c>Database:MigrateOnStartup</c>).</summary>
