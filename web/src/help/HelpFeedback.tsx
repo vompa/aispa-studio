@@ -26,34 +26,36 @@ export function HelpFeedback({ topic }: { topic: string }) {
       </p>
       {!sent && (
         <>
-      <p id="help-feedback-title" className="help-foot-title">
-        War das hilfreich?
-      </p>
-      <div className="help-feedback-choice">
-        {(['yes', 'no'] as const).map((a) => (
-          <button key={a} type="button" className="small" aria-pressed={answer === a} onClick={() => setAnswer(a)}>
-            {a === 'yes' ? 'Ja' : 'Nein'}
-          </button>
-        ))}
-      </div>
-      {answer && (
-        <>
-          <label className="help-feedback-text">
-            <span className="muted">Möchten Sie etwas ergänzen? (freiwillig) Keine Namen von Gästen und keine Kontaktdaten eintragen.</span>
-            <textarea rows={3} maxLength={FEEDBACK_TEXT_MAX} value={text} onChange={(e) => setText(e.target.value)} />
-          </label>
-          <button
-            type="button"
-            className="small"
-            onClick={() => {
-              recordFeedback(topic, answer, text)
-              setSent(true)
-            }}
-          >
-            Senden
-          </button>
-        </>
-      )}
+          <p id="help-feedback-title" className="help-foot-title">
+            War das hilfreich?
+          </p>
+          <div className="help-feedback-choice">
+            {(['yes', 'no'] as const).map((a) => (
+              <button key={a} type="button" className="small" aria-pressed={answer === a} onClick={() => setAnswer(a)}>
+                {a === 'yes' ? 'Ja' : 'Nein'}
+              </button>
+            ))}
+          </div>
+          {answer && (
+            <>
+              <label className="help-feedback-text">
+                <span className="muted">
+                  Möchten Sie etwas ergänzen? (freiwillig) Keine Namen von Gästen und keine Kontaktdaten eintragen.
+                </span>
+                <textarea rows={3} maxLength={FEEDBACK_TEXT_MAX} value={text} onChange={(e) => setText(e.target.value)} />
+              </label>
+              <button
+                type="button"
+                className="small"
+                onClick={() => {
+                  recordFeedback(topic, answer, text)
+                  setSent(true)
+                }}
+              >
+                Senden
+              </button>
+            </>
+          )}
         </>
       )}
     </section>

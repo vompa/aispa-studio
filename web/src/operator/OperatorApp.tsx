@@ -60,7 +60,9 @@ async function fetchSpas(key: string): Promise<State> {
     return {
       kind: 'signedOut',
       error:
-        status === 403 ? 'Der Schlüssel stimmt nicht.' : 'Der Betreiber-Zugang ist auf diesem Server nicht eingeschaltet (Operator:ApiKey).',
+        status === 403
+          ? 'Der Schlüssel stimmt nicht.'
+          : 'Der Betreiber-Zugang ist auf diesem Server nicht eingeschaltet (Operator:ApiKey).',
     }
   }
   return result.data ? { kind: 'ready', spas: result.data } : { kind: 'failed', text: 'Die Spas konnten nicht geladen werden.' }
@@ -112,9 +114,7 @@ export function OperatorApp() {
   }
 
   const shown =
-    state.kind === 'ready'
-      ? state.spas.filter((s) => s.name.toLocaleLowerCase('de').includes(filter.trim().toLocaleLowerCase('de')))
-      : []
+    state.kind === 'ready' ? state.spas.filter((s) => s.name.toLocaleLowerCase('de').includes(filter.trim().toLocaleLowerCase('de'))) : []
 
   return (
     <>
@@ -140,8 +140,8 @@ export function OperatorApp() {
         {state.kind === 'ready' && (
           <>
             <p className="muted">
-              {state.spas.length === 1 ? 'Ein Spa' : `${state.spas.length} Spas`}. Eine Nummer gehört genau einem Spa; Nachrichten an
-              sie landen dort, Antworten und Erinnerungen gehen von ihr aus.
+              {state.spas.length === 1 ? 'Ein Spa' : `${state.spas.length} Spas`}. Eine Nummer gehört genau einem Spa; Nachrichten an sie
+              landen dort, Antworten und Erinnerungen gehen von ihr aus.
             </p>
             {state.spas.length > 5 && (
               <FormField label="Spa suchen" className="field">

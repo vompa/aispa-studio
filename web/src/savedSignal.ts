@@ -17,7 +17,8 @@ export function isSavingRequest(method: string, url: string): boolean {
 
 export function notifySaved() {
   window.dispatchEvent(new Event(EVENT))
-  if (new URLSearchParams(window.location.search).has('eingebettet')) (window as unknown as AppBridge).invokeCSharpAction?.({ type: 'saved' })
+  if (new URLSearchParams(window.location.search).has('eingebettet'))
+    (window as unknown as AppBridge).invokeCSharpAction?.({ type: 'saved' })
 }
 
 /** Hört auf „gespeichert“; gibt die Funktion zum Abmelden zurück. */

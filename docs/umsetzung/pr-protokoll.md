@@ -9006,3 +9006,13 @@ Nach einem Seitenwechsel blieb der zuletzt bezahlte Beleg sichtbar, doch beim Sp
 Das Ausgabemenü des Managementberichts verwendet dieselbe Fensterbindung, auch wenn der Bericht beim erneuten Öffnen bereits geladen ist. Ein ausdrücklich vorgegebenes Speicherfenster bleibt für das Dokument zuständig.
 
 Wechselt das Speicherziel der Berichtsseite, übernimmt ein bereits geladenes Dokument sein geerbtes Ziel. Eine direkt am Dokument getroffene Wahl bleibt erhalten.
+
+## Web-Formatierung und knip in der CI (28.11.2026)
+
+- **Was:** Der Web-Teil hat mit Prettier einen Formatierer (`npm run format`, `npm run format:check`), und knip läuft als `npm run knip:check` in der CI gegen `web/knip-baseline.json`. Beides steht in [ADR 0106](../entscheidungen/0106-web-formatierung-und-knip-mit-baseline.md).
+- **Detailentscheidungen:**
+  - Die Prettier-Einstellungen folgen dem vorhandenen Stil (ohne Semikolon, einfache Anführungszeichen, 140 Zeichen, zwei Leerzeichen). Der einmalige Format-Commit ändert 87 Dateien und steht in `.git-blame-ignore-revs`.
+  - Die erzeugte `src/api/schema.d.ts` bleibt ausgenommen; Hilfetexte, JSON und HTML formatiert Prettier nicht.
+  - Die Baseline enthält die 241 heutigen Funde (28 Exporte, 213 Typen). Neue Funde und veraltete Einträge sind ein Fehler; aufgeräumt wird der Altbestand in einem eigenen Auftrag.
+- **Geprüft:** Drei neue Tests für den Vergleich, vor dem Skript rot. Gegenprobe von Hand: ein angehängter unbenutzter Export und ein veralteter Baseline-Eintrag ergeben je Exitcode 1. Web-Kette `gen:api`, `format:check`, `lint`, `typecheck`, `knip:check`, Vitest (48 Dateien, 413 Tests), `build`, `check:bundle` mit Exitcode 0.
+- **Nicht geprüft:** Die .NET-Seite; sie ist unverändert.

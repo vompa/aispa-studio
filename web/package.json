@@ -7,9 +7,13 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "check:bundle": "node scripts/check-bundles.mjs",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"scripts/*.mjs\" vite.config.ts",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"scripts/*.mjs\" vite.config.ts",
     "lint": "oxlint --deny-warnings",
     "typecheck": "tsc -b",
     "knip": "knip",
+    "knip:check": "node scripts/check-knip.mjs",
+    "knip:baseline": "node scripts/check-knip.mjs --update",
     "test": "vitest run",
     "gen:api": "openapi-typescript openapi/aispa-api.json -o src/api/schema.d.ts",
     "preview": "vite preview"
@@ -33,6 +37,7 @@
     "openapi-typescript": "^7.13.0",
     "oxlint": "^1.93.0",
     "playwright-core": "1.65.0",
+    "prettier": "3.10.1",
     "typescript": "~6.0.2",
     "vite": "^8.3.8",
     "vitest": "^5.1.0"

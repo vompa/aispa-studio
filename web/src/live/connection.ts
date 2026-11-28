@@ -38,7 +38,9 @@ export function createLiveConnection(handlers: LiveHandlers, options: LiveOption
   const { reconnectEveryMs } = options
   const builder = new HubConnectionBuilder().withUrl('/hubs/live')
   const connection = (
-    reconnectEveryMs === undefined ? builder.withAutomaticReconnect() : builder.withAutomaticReconnect({ nextRetryDelayInMilliseconds: () => reconnectEveryMs })
+    reconnectEveryMs === undefined
+      ? builder.withAutomaticReconnect()
+      : builder.withAutomaticReconnect({ nextRetryDelayInMilliseconds: () => reconnectEveryMs })
   )
     .configureLogging(LogLevel.Warning)
     .build()
@@ -51,11 +53,9 @@ export function createLiveConnection(handlers: LiveHandlers, options: LiveOption
   return connection
 }
 
-export const watchLocation = (connection: HubConnection, locationId: string) =>
-  connection.invoke('WatchLocation', locationId)
+export const watchLocation = (connection: HubConnection, locationId: string) => connection.invoke('WatchLocation', locationId)
 
-export const unwatchLocation = (connection: HubConnection, locationId: string) =>
-  connection.invoke('UnwatchLocation', locationId)
+export const unwatchLocation = (connection: HubConnection, locationId: string) => connection.invoke('UnwatchLocation', locationId)
 
 export const watchInbox = (connection: HubConnection) => connection.invoke('WatchInbox')
 

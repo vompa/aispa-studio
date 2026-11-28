@@ -4,7 +4,8 @@ import { MyDayApp } from './MyDayApp'
 import { START, calls, countSession, stubApi, therapist, towel } from './stockFixtures'
 
 const BY_BARCODE = 'GET /api/v1/stock/items/by-barcode'
-const lookup = (request: Request) => (new URL(request.url).searchParams.get('code') === towel.barcode ? { status: 200, body: towel } : { status: 404 })
+const lookup = (request: Request) =>
+  new URL(request.url).searchParams.get('code') === towel.barcode ? { status: 200, body: towel } : { status: 404 }
 
 beforeEach(() => {
   // Die Uhr steht still: „derselbe Code innerhalb 1 s“ gilt dann sicher, unabhängig von der Last.

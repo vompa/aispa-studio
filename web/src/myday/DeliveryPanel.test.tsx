@@ -104,7 +104,16 @@ describe('Lieferung am Handy', () => {
   it('Given_keine_KI_eingerichtet_When_ein_Foto_gewaehlt_wird_Then_steht_der_Hinweis_und_von_Hand_geht_es_weiter', async () => {
     stubApi(manager, {
       [ORDERS]: () => ({ status: 200, body: [order()] }),
-      [SCAN]: () => ({ status: 200, body: { read: false, deliveryNote: null, lines: [], unmatched: [], note: 'Das Lesen von Lieferscheinen ist nicht eingerichtet. Bitte die Mengen von Hand eintragen.' } }),
+      [SCAN]: () => ({
+        status: 200,
+        body: {
+          read: false,
+          deliveryNote: null,
+          lines: [],
+          unmatched: [],
+          note: 'Das Lesen von Lieferscheinen ist nicht eingerichtet. Bitte die Mengen von Hand eintragen.',
+        },
+      }),
       [DELIVER]: () => ({ status: 200, body: order('PartiallyReceived') }),
     })
     await openDelivery()

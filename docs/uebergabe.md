@@ -51,7 +51,7 @@ dotnet run --project src/AispaStudio.AppHost
 dotnet format AispaStudio.slnx --verify-no-changes
 dotnet build AispaStudio.slnx -c Release
 dotnet test --solution AispaStudio.slnx -c Release
-cd web && npm run gen:api && npm run lint && npm run typecheck && npm test && npm run build && npm run check:bundle
+cd web && npm run gen:api && npm run format:check && npm run lint && npm run typecheck && npm run knip:check && npm test && npm run build && npm run check:bundle
 ```
 
 - Tests brauchen Docker (Testcontainers) oder `AISPA_TEST_POSTGRES="Host=localhost;Username=postgres;Password=…"`. Zuletzt (#170) 757 .NET- und 188 Web-Tests.

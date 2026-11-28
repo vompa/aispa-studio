@@ -96,7 +96,12 @@ export function DeliveryPanel({ locationId, onSignedOut }: { locationId: string;
         Object.fromEntries(
           data.lines.map((l) => [
             l.lineId,
-            { quantity: asInput(l.quantity), batch: l.batch ?? '', expiresOn: l.expiresOn ?? '', check: l.uncertain ? (l.reason ?? 'Unsicher gelesen.') : null },
+            {
+              quantity: asInput(l.quantity),
+              batch: l.batch ?? '',
+              expiresOn: l.expiresOn ?? '',
+              check: l.uncertain ? (l.reason ?? 'Unsicher gelesen.') : null,
+            },
           ]),
         ),
       )
@@ -116,13 +121,19 @@ export function DeliveryPanel({ locationId, onSignedOut }: { locationId: string;
       return setMessage({ text: 'Bitte Mengen ab 0 mit höchstens drei Nachkommastellen eingeben.', error: true })
     }
     const delivered = parsed.filter((p) => (p.quantity ?? 0) > 0)
-    if (delivered.length === 0) return setMessage({ text: 'Bitte bei mindestens einer Position die gelieferte Menge eintragen.', error: true })
+    if (delivered.length === 0)
+      return setMessage({ text: 'Bitte bei mindestens einer Position die gelieferte Menge eintragen.', error: true })
     setBusy(true)
     try {
       const { data, error, response } = await api.POST('/api/v1/stock/orders/{purchaseOrderId}/deliveries', {
         params: { path: { purchaseOrderId: order.id } },
         body: {
-          lines: delivered.map((p) => ({ lineId: p.line.id, quantity: p.quantity!, batch: p.input.batch.trim() || null, expiresOn: p.input.expiresOn || null })),
+          lines: delivered.map((p) => ({
+            lineId: p.line.id,
+            quantity: p.quantity!,
+            batch: p.input.batch.trim() || null,
+            expiresOn: p.input.expiresOn || null,
+          })),
           deliveryNote: deliveryNote.trim() || null,
         },
       })
@@ -130,7 +141,10 @@ export function DeliveryPanel({ locationId, onSignedOut }: { locationId: string;
       if (!data) return setMessage({ text: problemText(error, 'Die Lieferung konnte nicht gebucht werden.'), error: true })
       const count = delivered.length
       choose(order.id)
-      setMessage({ text: `Lieferung zu Bestellung ${order.number} gebucht: ${count === 1 ? '1 Position' : `${count} Positionen`}.`, error: false })
+      setMessage({
+        text: `Lieferung zu Bestellung ${order.number} gebucht: ${count === 1 ? '1 Position' : `${count} Positionen`}.`,
+        error: false,
+      })
       setReload((n) => n + 1)
     } catch {
       setMessage({ text: 'Keine Verbindung. Die Lieferung ist noch nicht gebucht.', error: true })
@@ -142,7 +156,9 @@ export function DeliveryPanel({ locationId, onSignedOut }: { locationId: string;
   return (
     <section aria-labelledby="delivery-heading">
       <h2 id="delivery-heading">Lieferung</h2>
-      <p className="muted">Bestellung wählen, Lieferschein fotografieren, Mengen prüfen und buchen. Das Foto wird nur gelesen und nicht gespeichert.</p>
+      <p className="muted">
+        Bestellung wählen, Lieferschein fotografieren, Mengen prüfen und buchen. Das Foto wird nur gelesen und nicht gespeichert.
+      </p>
 
       {state.orders.length === 0 ? (
         <p>Keine offene Bestellung an diesem Standort.</p>
@@ -160,7 +176,13 @@ export function DeliveryPanel({ locationId, onSignedOut }: { locationId: string;
           </div>
           <div className="field">
             <label htmlFor="delivery-photo">Lieferschein fotografieren (optional)</label>
-            <input id="delivery-photo" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={(e) => void photo(e)} />
+            <input
+              id="delivery-photo"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              capture="environment"
+              onChange={(e) => void photo(e)}
+            />
           </div>
           {reading && (
             <p className="muted" role="status">
@@ -218,11 +240,23 @@ export function DeliveryPanel({ locationId, onSignedOut }: { locationId: string;
                 </div>
                 <div className="field">
                   <label htmlFor={`delivery-${l.id}-batch`}>Charge (optional): {l.itemName}</label>
-                  <input id={`delivery-${l.id}-batch`} type="text" autoComplete="off" maxLength={60} value={input.batch} onChange={(e) => change(l.id, { batch: e.target.value })} />
+                  <input
+                    id={`delivery-${l.id}-batch`}
+                    type="text"
+                    autoComplete="off"
+                    maxLength={60}
+                    value={input.batch}
+                    onChange={(e) => change(l.id, { batch: e.target.value })}
+                  />
                 </div>
                 <div className="field">
                   <label htmlFor={`delivery-${l.id}-expires`}>Ablaufdatum (optional): {l.itemName}</label>
-                  <input id={`delivery-${l.id}-expires`} type="date" value={input.expiresOn} onChange={(e) => change(l.id, { expiresOn: e.target.value })} />
+                  <input
+                    id={`delivery-${l.id}-expires`}
+                    type="date"
+                    value={input.expiresOn}
+                    onChange={(e) => change(l.id, { expiresOn: e.target.value })}
+                  />
                 </div>
               </fieldset>
             )
@@ -230,7 +264,14 @@ export function DeliveryPanel({ locationId, onSignedOut }: { locationId: string;
 
           <div className="field">
             <label htmlFor="delivery-note">Lieferscheinnummer (optional)</label>
-            <input id="delivery-note" type="text" autoComplete="off" maxLength={100} value={deliveryNote} onChange={(e) => setDeliveryNote(e.target.value)} />
+            <input
+              id="delivery-note"
+              type="text"
+              autoComplete="off"
+              maxLength={100}
+              value={deliveryNote}
+              onChange={(e) => setDeliveryNote(e.target.value)}
+            />
           </div>
           <div className="actions">
             <button type="submit" aria-disabled={busy || reading || undefined}>

@@ -96,7 +96,12 @@ function VoucherForm({ offer, lang }: { offer: OnlineVoucherOffer; lang: Languag
   const [busy, setBusy] = useState(false)
   const summaryRef = useRef<HTMLDivElement>(null)
 
-  const amount = kind === 'SinglePurpose' ? (offer.treatments.find((x) => x.id === treatmentId)?.price ?? Number.NaN) : preset === 'other' ? parseAmount(other) : Number(preset)
+  const amount =
+    kind === 'SinglePurpose'
+      ? (offer.treatments.find((x) => x.id === treatmentId)?.price ?? Number.NaN)
+      : preset === 'other'
+        ? parseAmount(other)
+        : Number(preset)
   const amountValid = !Number.isNaN(amount) && amount >= offer.minAmount && amount <= offer.maxAmount
 
   function validate(): Record<string, string> {
@@ -253,12 +258,38 @@ function VoucherForm({ offer, lang }: { offer: OnlineVoucherOffer; lang: Languag
       )}
       {needsName && (
         <div className="two">
-          <Field label={t.firstName} value={firstName} onChange={setFirstName} autoComplete="given-name" required error={errors.firstName} maxLength={100} />
-          <Field label={t.lastName} value={lastName} onChange={setLastName} autoComplete="family-name" required error={errors.lastName} maxLength={100} />
+          <Field
+            label={t.firstName}
+            value={firstName}
+            onChange={setFirstName}
+            autoComplete="given-name"
+            required
+            error={errors.firstName}
+            maxLength={100}
+          />
+          <Field
+            label={t.lastName}
+            value={lastName}
+            onChange={setLastName}
+            autoComplete="family-name"
+            required
+            error={errors.lastName}
+            maxLength={100}
+          />
         </div>
       )}
       {needsEmail && (
-        <Field label={t.email} value={email} onChange={setEmail} type="email" autoComplete="email" required hint={t.voucherEmailHint} error={errors.email} maxLength={254} />
+        <Field
+          label={t.email}
+          value={email}
+          onChange={setEmail}
+          type="email"
+          autoComplete="email"
+          required
+          hint={t.voucherEmailHint}
+          error={errors.email}
+          maxLength={254}
+        />
       )}
       <div className="field">
         <label className="check">

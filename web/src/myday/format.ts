@@ -14,7 +14,9 @@ export function addDays(date: string, days: number): string {
 /** „Montag, 1. März“ für ein Kalenderdatum. */
 export function dayLabel(date: string): string {
   const [y, m, d] = date.split('-').map(Number)
-  return new Intl.DateTimeFormat('de-AT', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(Date.UTC(y, m - 1, d)))
+  return new Intl.DateTimeFormat('de-AT', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).format(
+    new Date(Date.UTC(y, m - 1, d)),
+  )
 }
 
 export function timeIn(iso: string, timeZone: string): string {
@@ -56,7 +58,10 @@ export function parseAmount(text: string): number | null {
 
 export const hours = (h: number) => `${h.toLocaleString('de-AT', { maximumFractionDigits: 1 })} h`
 
-export function problemText(error: unknown, fallback = 'Das hat nicht geklappt. Prüfen Sie die Verbindung oder versuchen Sie es erneut.'): string {
+export function problemText(
+  error: unknown,
+  fallback = 'Das hat nicht geklappt. Prüfen Sie die Verbindung oder versuchen Sie es erneut.',
+): string {
   const e = error as { errors?: Record<string, string[]>; detail?: string; title?: string } | undefined
   if (e?.errors) return Object.values(e.errors).flat().join(' ')
   return e?.detail ?? e?.title ?? fallback

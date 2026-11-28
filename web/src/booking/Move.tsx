@@ -7,7 +7,12 @@ import { TimeStep } from './BookPage'
 type MoveCall = (start: string) => Promise<{ data?: OnlineAppointment; response: Response }>
 
 /** Termin selbst verschieben: dieselbe Zeitwahl wie beim Buchen, nur mit den online freien Zeiten derselben Behandlung. */
-export function MoveBox({ appointment, move, onMoved, onClose }: {
+export function MoveBox({
+  appointment,
+  move,
+  onMoved,
+  onClose,
+}: {
   appointment: OnlineAppointment
   move: MoveCall
   onMoved: (a: OnlineAppointment) => void

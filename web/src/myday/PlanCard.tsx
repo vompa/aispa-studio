@@ -81,7 +81,9 @@ export function PlanCard({
     setReporting(true)
     const path = { params: { path: { appointmentId: card.appointmentId } } }
     try {
-      const { data, error } = running ? await api.POST('/api/v1/appointments/{appointmentId}/finish', path) : await api.POST('/api/v1/appointments/{appointmentId}/begin', path)
+      const { data, error } = running
+        ? await api.POST('/api/v1/appointments/{appointmentId}/finish', path)
+        : await api.POST('/api/v1/appointments/{appointmentId}/begin', path)
       if (data) {
         setMessage(null)
         onReported()
@@ -165,7 +167,11 @@ export function PlanCard({
         params: { path: { appointmentId: card.appointmentId } },
         body: { note },
       })
-      setMessage(response.ok ? { text: 'Notiz gespeichert.', error: false } : { text: problemText(error, 'Notiz konnte nicht gespeichert werden.'), error: true })
+      setMessage(
+        response.ok
+          ? { text: 'Notiz gespeichert.', error: false }
+          : { text: problemText(error, 'Notiz konnte nicht gespeichert werden.'), error: true },
+      )
     } catch {
       setMessage({ text: 'Keine Verbindung. Die Notiz ist noch nicht gespeichert.', error: true })
     } finally {
@@ -174,7 +180,11 @@ export function PlanCard({
   }
 
   return (
-    <article className={`panel card${highlight ? ' highlight' : ''}`} aria-labelledby={headingId} aria-current={highlight ? 'time' : undefined}>
+    <article
+      className={`panel card${highlight ? ' highlight' : ''}`}
+      aria-labelledby={headingId}
+      aria-current={highlight ? 'time' : undefined}
+    >
       {highlight && <p className="badge">{highlight === 'now' ? 'Läuft gerade' : 'Als Nächstes'}</p>}
       <h3 id={headingId}>
         <span className="card-time">{start}</span> {card.treatmentName}
@@ -192,7 +202,11 @@ export function PlanCard({
           Einwirkzeit {processing.from}–{processing.until} ({card.processingMinutes} Min.): In dieser Zeit sind Sie frei.
         </p>
       )}
-      {running ? <p className="muted">Läuft seit {timeIn(card.startedAt!, timeZone)}</p> : STATUS_LABEL[card.status] && <p className="muted">{STATUS_LABEL[card.status]}</p>}
+      {running ? (
+        <p className="muted">Läuft seit {timeIn(card.startedAt!, timeZone)}</p>
+      ) : (
+        STATUS_LABEL[card.status] && <p className="muted">{STATUS_LABEL[card.status]}</p>
+      )}
       {canReport && (
         <div className="actions">
           <button type="button" aria-disabled={offline || reporting || undefined} onClick={() => void report()}>
@@ -201,16 +215,16 @@ export function PlanCard({
         </div>
       )}
       {card.allergyFlag && <p className="allergy">Allergie angegeben: bitte den Fragebogen beachten.</p>}
-      {card.checkAnamnesis && !card.allergyFlag && <p className="allergy">Anamnese prüfen: Der Fragebogen enthält Angaben, die für diese Behandlung wichtig sein können.</p>}
+      {card.checkAnamnesis && !card.allergyFlag && (
+        <p className="allergy">Anamnese prüfen: Der Fragebogen enthält Angaben, die für diese Behandlung wichtig sein können.</p>
+      )}
       {card.hasHealthHints && <HealthHints appointmentId={card.appointmentId} offline={offline} />}
       <p className="muted">{card.anamnesisStatus}</p>
       {card.bookingNote && <p>Hinweis zur Buchung: {card.bookingNote}</p>}
 
       {restock.length > 0 && (
         <>
-          <h4>
-            Raum prüfen {openLines > 0 && <span className="muted">({openLines} offen)</span>}
-          </h4>
+          <h4>Raum prüfen {openLines > 0 && <span className="muted">({openLines} offen)</span>}</h4>
           <ul className="restock">
             {restock.map((l) => (
               <li key={l.itemId} className={l.state === 'Open' ? undefined : 'answered'}>
@@ -285,7 +299,10 @@ export function PlanCard({
         <>
           <h4>Vom letzten Mal</h4>
           <p>
-            {lastNote.note} <span className="muted">({shortDate(lastNote.start, timeZone)}, {lastNote.employeeName})</span>
+            {lastNote.note}{' '}
+            <span className="muted">
+              ({shortDate(lastNote.start, timeZone)}, {lastNote.employeeName})
+            </span>
           </p>
         </>
       )}
@@ -367,7 +384,9 @@ function HealthHints({ appointmentId, offline }: { appointmentId: string; offlin
     if (loading) return
     setLoading(true)
     try {
-      const { data, error: problem } = await api.GET('/api/v1/reports/appointments/{appointmentId}/health', { params: { path: { appointmentId } } })
+      const { data, error: problem } = await api.GET('/api/v1/reports/appointments/{appointmentId}/health', {
+        params: { path: { appointmentId } },
+      })
       if (data) {
         setHints(data)
         setError(null)
@@ -389,7 +408,11 @@ function HealthHints({ appointmentId, offline }: { appointmentId: string; offlin
             Gesundheitshinweise ansehen
           </button>
         </div>
-        {error && <p role="status" className="message error">{error}</p>}
+        {error && (
+          <p role="status" className="message error">
+            {error}
+          </p>
+        )}
       </div>
     )
   }

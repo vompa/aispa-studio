@@ -11,7 +11,17 @@ type LocationContact = components['schemas']['LocationContact']
  * einem Seiten- oder Schrittwechsel an der richtigen Stelle weiterlesen (die Seite lädt dabei nicht neu). Beim ersten Laden
  * bleibt der Fokus am Seitenanfang.
  */
-export function Heading({ children, level = 1, focus = false, id }: { children: React.ReactNode; level?: 1 | 2; focus?: boolean; id?: string }) {
+export function Heading({
+  children,
+  level = 1,
+  focus = false,
+  id,
+}: {
+  children: React.ReactNode
+  level?: 1 | 2
+  focus?: boolean
+  id?: string
+}) {
   const ref = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     if (focus) ref.current?.focus()
@@ -84,7 +94,23 @@ type FieldProps = {
 }
 
 /** Eingabefeld mit sichtbarer Beschriftung; Hinweis und Fehler sind per aria-describedby verknüpft. */
-export function Field({ label, value, onChange, type = 'text', autoComplete, required, hint, error, multiline, inputMode, maxLength, min, max, id: fixedId, focus = 0 }: FieldProps) {
+export function Field({
+  label,
+  value,
+  onChange,
+  type = 'text',
+  autoComplete,
+  required,
+  hint,
+  error,
+  multiline,
+  inputMode,
+  maxLength,
+  min,
+  max,
+  id: fixedId,
+  focus = 0,
+}: FieldProps) {
   const generatedId = useId()
   const id = fixedId ?? generatedId
   const ref = useRef<HTMLInputElement & HTMLTextAreaElement>(null)

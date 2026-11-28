@@ -47,7 +47,10 @@ export function InvitationPage({ token, onAccepted }: { token: string; onAccepte
     return (
       <section>
         <h2>Einladung</h2>
-        <p role="alert">Diese Einladung ist abgelaufen, wurde zurückgezogen oder schon angenommen. Die Person, die eingeladen hat, um einen neuen Link bitten.</p>
+        <p role="alert">
+          Diese Einladung ist abgelaufen, wurde zurückgezogen oder schon angenommen. Die Person, die eingeladen hat, um einen neuen Link
+          bitten.
+        </p>
       </section>
     )
 

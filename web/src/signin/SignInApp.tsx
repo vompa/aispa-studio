@@ -90,7 +90,11 @@ export function SignInApp({ navigate = (path: string) => window.location.assign(
       setNotice(null)
       const ok = await signInWithPasskey().catch(() => false)
       if (ok) await signedIn()
-      else setNotice({ text: 'Die Anmeldung mit Passkey hat nicht geklappt. Noch einmal versuchen oder einen anderen Passkey wählen.', error: true })
+      else
+        setNotice({
+          text: 'Die Anmeldung mit Passkey hat nicht geklappt. Noch einmal versuchen oder einen anderen Passkey wählen.',
+          error: true,
+        })
     })
 
   const showDeviceCode = () =>
@@ -108,7 +112,11 @@ export function SignInApp({ navigate = (path: string) => window.location.assign(
   const addOwnPasskey = () =>
     run(async () => {
       const ok = await addPasskey().catch(() => false)
-      setNotice(ok ? { text: 'Passkey hinzugefügt.', error: false } : { text: 'Der Passkey wurde nicht gespeichert. Noch einmal versuchen.', error: true })
+      setNotice(
+        ok
+          ? { text: 'Passkey hinzugefügt.', error: false }
+          : { text: 'Der Passkey wurde nicht gespeichert. Noch einmal versuchen.', error: true },
+      )
       await loadUser()
     })
 
@@ -170,7 +178,8 @@ export function SignInApp({ navigate = (path: string) => window.location.assign(
         </div>
         {deviceCode && (
           <p role="status" className="notice device-code">
-            Code: <strong className="code">{deviceCode.code}</strong> (gültig bis {deviceCode.until}, einmal verwendbar). In der Windows-App eintippen.
+            Code: <strong className="code">{deviceCode.code}</strong> (gültig bis {deviceCode.until}, einmal verwendbar). In der Windows-App
+            eintippen.
           </p>
         )}
         {message}
@@ -198,7 +207,9 @@ export function SignInApp({ navigate = (path: string) => window.location.assign(
               Neues Spa registrieren
             </button>
           </div>
-          {!passkeysSupported() && <p className="muted">Dieser Browser kann keine Passkeys. Die Seite in einem aktuellen Browser öffnen.</p>}
+          {!passkeysSupported() && (
+            <p className="muted">Dieser Browser kann keine Passkeys. Die Seite in einem aktuellen Browser öffnen.</p>
+          )}
           {message}
           <DevAccounts
             onSignedIn={async (text) => {

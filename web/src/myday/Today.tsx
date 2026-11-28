@@ -22,7 +22,11 @@ export function Today({ locationId, today, onSignedOut }: { locationId: string; 
       .then(({ data, error, response }) => {
         if (cancelled) return
         if (response.status === 401) return onSignedOut()
-        setState(data ? { kind: 'ready', report: data } : { kind: 'problem', text: problemText(error, 'Die Kennzahlen konnten nicht geladen werden.') })
+        setState(
+          data
+            ? { kind: 'ready', report: data }
+            : { kind: 'problem', text: problemText(error, 'Die Kennzahlen konnten nicht geladen werden.') },
+        )
       })
       .catch(() => {
         if (!cancelled) setState({ kind: 'problem', text: 'Kennzahlen brauchen eine Verbindung.' })

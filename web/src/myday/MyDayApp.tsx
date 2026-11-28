@@ -202,21 +202,25 @@ export function MyDayApp() {
   const reloadPlan = useCallback(() => setReload((r) => r + 1), [])
 
   const setStep = useCallback((appointmentId: string, stepId: string, done: boolean) => {
-    setPlan((p) =>
-      p && {
-        ...p,
-        data: {
-          ...p.data,
-          cards: p.data.cards.map((c) =>
-            c.appointmentId === appointmentId ? { ...c, todo: c.todo.map((t) => (t.stepId === stepId ? { ...t, done } : t)) } : c,
-          ),
+    setPlan(
+      (p) =>
+        p && {
+          ...p,
+          data: {
+            ...p.data,
+            cards: p.data.cards.map((c) =>
+              c.appointmentId === appointmentId ? { ...c, todo: c.todo.map((t) => (t.stepId === stepId ? { ...t, done } : t)) } : c,
+            ),
+          },
         },
-      },
     )
   }, [])
 
   const setRestock = useCallback((appointmentId: string, restock: RestockLine[]) => {
-    setPlan((p) => p && { ...p, data: { ...p.data, cards: p.data.cards.map((c) => (c.appointmentId === appointmentId ? { ...c, restock } : c)) } })
+    setPlan(
+      (p) =>
+        p && { ...p, data: { ...p.data, cards: p.data.cards.map((c) => (c.appointmentId === appointmentId ? { ...c, restock } : c)) } },
+    )
   }, [])
 
   if (session.kind === 'loading') {
@@ -243,7 +247,9 @@ export function MyDayApp() {
   if (session.kind === 'blocked' || session.kind === 'unreachable') {
     return (
       <Frame>
-        <p role="alert">{session.kind === 'blocked' ? session.text : 'Keine Verbindung. Auf diesem Gerät ist noch kein Tag gespeichert.'}</p>
+        <p role="alert">
+          {session.kind === 'blocked' ? session.text : 'Keine Verbindung. Auf diesem Gerät ist noch kein Tag gespeichert.'}
+        </p>
         <div className="actions">
           <button
             type="button"
@@ -265,7 +271,9 @@ export function MyDayApp() {
   const highlights = new Map<string, Highlight>()
   if (shown === today) {
     const active = cards.filter((c) => c.status !== 'Cancelled' && c.status !== 'NoShow' && c.status !== 'Completed')
-    const current = active.find((c) => c.startedAt && c.status === 'CheckedIn') ?? active.find((c) => Date.parse(c.start) <= now && now < Date.parse(c.end))
+    const current =
+      active.find((c) => c.startedAt && c.status === 'CheckedIn') ??
+      active.find((c) => Date.parse(c.start) <= now && now < Date.parse(c.end))
     const next = active.find((c) => Date.parse(c.start) > now)
     if (current) highlights.set(current.appointmentId, 'now')
     else if (next) highlights.set(next.appointmentId, 'next')
@@ -302,10 +310,19 @@ export function MyDayApp() {
     >
       {passkeyMessage && <p role="status">{passkeyMessage}</p>}
       <nav className="views" aria-label="Ansicht">
-        {[...VIEWS, ...(session.user?.rights.includes('Book') ? [RECEIVE_VIEW] : []),
+        {[
+          ...VIEWS,
+          ...(session.user?.rights.includes('Book') ? [RECEIVE_VIEW] : []),
           ...(session.user?.rights.includes('ManageLocation') ? [DELIVERY_VIEW] : []),
-          ...(session.user?.rights.includes('ViewFinance') ? [TODAY_VIEW] : [])].map((v) => (
-          <button key={v.key} type="button" className="secondary" aria-current={view === v.key ? 'page' : undefined} onClick={() => setView(v.key)}>
+          ...(session.user?.rights.includes('ViewFinance') ? [TODAY_VIEW] : []),
+        ].map((v) => (
+          <button
+            key={v.key}
+            type="button"
+            className="secondary"
+            aria-current={view === v.key ? 'page' : undefined}
+            onClick={() => setView(v.key)}
+          >
             {v.label}
           </button>
         ))}
@@ -353,9 +370,7 @@ export function MyDayApp() {
           {offline && (
             <div className="notice" role="status">
               <p>
-                <strong>
-                  Offline, Stand {plan?.cachedAt ? standLabel(plan.cachedAt, zone, today) : 'unbekannt'}
-                </strong>
+                <strong>Offline, Stand {plan?.cachedAt ? standLabel(plan.cachedAt, zone, today) : 'unbekannt'}</strong>
               </p>
               <p>Melden, Abhaken und Notizen gehen wieder, sobald das Handy Netz hat.</p>
             </div>
@@ -387,7 +402,16 @@ export function MyDayApp() {
                 <ol className="cards" aria-label="Termine">
                   {cards.map((c) => (
                     <li key={c.appointmentId}>
-                      <PlanCard card={c} timeZone={zone} isToday={shown === today} highlight={highlights.get(c.appointmentId) ?? null} offline={offline} onStep={setStep} onRestock={setRestock} onReported={reloadPlan} />
+                      <PlanCard
+                        card={c}
+                        timeZone={zone}
+                        isToday={shown === today}
+                        highlight={highlights.get(c.appointmentId) ?? null}
+                        offline={offline}
+                        onStep={setStep}
+                        onRestock={setRestock}
+                        onReported={reloadPlan}
+                      />
                     </li>
                   ))}
                 </ol>

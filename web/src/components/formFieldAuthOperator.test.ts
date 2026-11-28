@@ -16,7 +16,8 @@ describe('Formularbaustein in Anmeldung und Betreiber', () => {
     const hits: string[] = []
     for (const { name, text } of sources()) {
       for (const form of text.matchAll(/<form\b((?:[^>]|=>)*)>([\s\S]*?)<\/form>/g)) {
-        if (/\brequired\b/.test(form[2]) && !/\bnoValidate\b/.test(form[1])) hits.push(`${name}: ${form[1].slice(0, 60).replace(/\s+/g, ' ')}`)
+        if (/\brequired\b/.test(form[2]) && !/\bnoValidate\b/.test(form[1]))
+          hits.push(`${name}: ${form[1].slice(0, 60).replace(/\s+/g, ' ')}`)
       }
     }
 

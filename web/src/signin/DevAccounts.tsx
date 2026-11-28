@@ -46,7 +46,9 @@ export function DevAccounts({ onSignedIn, onFailed }: { onSignedIn: (message: st
           </option>
         ))}
       </select>
-      <button type="button" onClick={signIn}>Als Testkonto anmelden (nur Entwicklung)</button>
+      <button type="button" onClick={signIn}>
+        Als Testkonto anmelden (nur Entwicklung)
+      </button>
     </div>
   )
 }

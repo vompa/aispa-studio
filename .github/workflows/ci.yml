@@ -100,8 +100,15 @@ jobs:
             exit 1
           }
 
+      - name: Formatierung
+        run: npm run format:check
+
       - run: npm run lint
       - run: npm run typecheck
+
+      - name: Kein neuer unbenutzter Code
+        run: npm run knip:check
+
       - run: npm test
       - run: npm run build
 

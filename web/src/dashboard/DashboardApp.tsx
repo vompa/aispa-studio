@@ -111,7 +111,8 @@ function Tafel({ live, onSignedOut, onOff }: { live: StartLive; onSignedOut: () 
       <header>
         <h1>{board.locationName}</h1>
         <p className="clock">
-          <span className="day">{dayLabel(now, board.timeZone)}</span> <time dateTime={now.toISOString()}>{timeIn(now, board.timeZone)}</time>
+          <span className="day">{dayLabel(now, board.timeZone)}</span>{' '}
+          <time dateTime={now.toISOString()}>{timeIn(now, board.timeZone)}</time>
         </p>
       </header>
       {stale && <p className="hint">Keine Verbindung. Gezeigt wird der letzte Stand.</p>}

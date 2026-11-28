@@ -5,7 +5,8 @@ import './confirmDialog.css'
 export type ConfirmInitialFocus = 'cancel' | 'confirm' | 'field'
 
 /** Erstes Eingabefeld; Kontrollkästchen und Optionsfelder sind Auswahl, keine Eingabe. */
-const FIELD_SELECTOR = 'input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not(:disabled), textarea:not(:disabled), select:not(:disabled)'
+const FIELD_SELECTOR =
+  'input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not(:disabled), textarea:not(:disabled), select:not(:disabled)'
 
 /**
  * Rückfrage als natives `<dialog>` (modal, Design-Brief 5.27): Alert, der nur über seine Knöpfe oder Esc schließt. Titel (eine Frage), Text mit der Folge,
@@ -89,7 +90,9 @@ export function ConfirmDialog({
       fieldObserver?.disconnect()
       // showModal() schließt offene Popover: lag der Auslöser in einem Menü, geht der Fokus an dessen Knopf.
       const popover = trigger?.closest('[popover]')
-      const invoker = popover && [...document.querySelectorAll<HTMLElement>('[popovertarget]')].find((b) => b.getAttribute('popovertarget') === popover.id)
+      const invoker =
+        popover &&
+        [...document.querySelectorAll<HTMLElement>('[popovertarget]')].find((b) => b.getAttribute('popovertarget') === popover.id)
       const target = invoker ?? trigger
       if (target?.isConnected) target.focus()
     }

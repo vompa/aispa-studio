@@ -34,7 +34,8 @@ const en: Texts = {
   noTreatments: 'There are currently no treatments available for online booking at this location.',
   noOnlineBooking: 'Appointments cannot be booked online at the moment. Please give us a call.',
   guestNote: 'Note from the spa:',
-  cancelPolicy: (hours: number) => (hours === 0 ? 'Can be cancelled online until it starts.' : `Can be cancelled online up to ${hours} hours before it starts.`),
+  cancelPolicy: (hours: number) =>
+    hours === 0 ? 'Can be cancelled online until it starts.' : `Can be cancelled online up to ${hours} hours before it starts.`,
   wishTitle: 'Or tell us what you would like',
   wishLabel: 'Your wish in your own words',
   wishHint: 'For example: "massage next Friday afternoon". An AI assistant suggests free times.',
@@ -74,7 +75,8 @@ const en: Texts = {
   therapistWishAny: 'No preference',
   therapistWishFemale: 'Female therapist',
   therapistWishMale: 'Male therapist',
-  marketing: 'I would like to be reminded of my next treatment by email (optional). I confirm this via a link in an email and can unsubscribe at any time.',
+  marketing:
+    'I would like to be reminded of my next treatment by email (optional). I confirm this via a link in an email and can unsubscribe at any time.',
   formErrors: (n) => (n === 1 ? 'Please check 1 field.' : `Please check ${n} fields.`),
   signedInAs: (email) => `Signed in as ${email}`,
   guestOrSignIn: 'You can book without an account. If you sign in, you can see all your appointments later.',
@@ -92,7 +94,12 @@ const en: Texts = {
   waitlistRangeHint: (n) => `At most ${n} days.`,
   waitlistUntilInvalid: 'Please choose a day on or after the earliest day and within the period.',
   dayPart: 'Time of day',
-  dayParts: { Any: 'Any time', Morning: 'Mornings (until 12:00)', Afternoon: 'Afternoons (12:00 to 17:00)', Evening: 'Evenings (from 17:00)' },
+  dayParts: {
+    Any: 'Any time',
+    Morning: 'Mornings (until 12:00)',
+    Afternoon: 'Afternoons (12:00 to 17:00)',
+    Evening: 'Evenings (from 17:00)',
+  },
   privacyWaitlist: 'I have read the privacy notice. My details are only used for the waiting list and the booking.',
   waitlistSubmit: 'Put me on the waiting list',
   waitlistJoining: 'Adding …',

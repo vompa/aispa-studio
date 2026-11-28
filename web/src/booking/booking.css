@@ -2,7 +2,11 @@
    in hellem und dunklem Modus. Bedienflächen mindestens 44 × 44 px. */
 
 :root {
-  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
   font-size: 100%;
   line-height: 1.5;
   color: var(--fg);

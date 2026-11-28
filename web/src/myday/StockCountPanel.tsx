@@ -11,7 +11,8 @@ const SAVE_DELAY_MS = 600
 
 /** `busy`: getippt oder wird gerade gespeichert; `failed`: der Server hat abgelehnt; `waiting`: ohne Verbindung am Gerät gemerkt, geht später hinaus. */
 type LineState = { text: string; busy: boolean; failed: boolean; invalid: boolean; waiting?: boolean }
-type Setup = { kind: 'loading' } | { kind: 'ready'; places: StoragePlaceDto[]; items: Map<string, StockItemDto> } | { kind: 'problem'; text: string }
+type Setup =
+  { kind: 'loading' } | { kind: 'ready'; places: StoragePlaceDto[]; items: Map<string, StockItemDto> } | { kind: 'problem'; text: string }
 
 /** Text im Zählfeld als Menge: leer heißt „nicht gezählt“ (`null`), Komma oder Punkt, höchstens drei Nachkommastellen. */
 function parseCount(text: string): number | null | 'invalid' {
@@ -52,12 +53,18 @@ export function StockCountPanel({ locationId, onSignedOut }: { locationId: strin
 
   useEffect(() => {
     let cancelled = false
-    Promise.all([api.GET('/api/v1/stock/locations/{locationId}/storage-places', { params: { path: { locationId } } }), api.GET('/api/v1/stock/items')]).then(
+    Promise.all([
+      api.GET('/api/v1/stock/locations/{locationId}/storage-places', { params: { path: { locationId } } }),
+      api.GET('/api/v1/stock/items'),
+    ]).then(
       ([placesResult, itemsResult]) => {
         if (cancelled) return
         if (placesResult.response.status === 401) return onSignedOut()
         if (!placesResult.data || !itemsResult.data) {
-          setSetup({ kind: 'problem', text: problemText(placesResult.error ?? itemsResult.error, 'Die Lagerorte konnten nicht geladen werden.') })
+          setSetup({
+            kind: 'problem',
+            text: problemText(placesResult.error ?? itemsResult.error, 'Die Lagerorte konnten nicht geladen werden.'),
+          })
           return
         }
         const places = placesResult.data.filter((p) => p.isActive).sort((a, b) => a.position - b.position)
@@ -89,7 +96,9 @@ export function StockCountPanel({ locationId, onSignedOut }: { locationId: strin
       const waiting = data.status === 'Open' ? pendingCounts(data.id) : {}
       setLines({
         ...Object.fromEntries(data.lines.map((l) => [l.itemId, { text: asText(l.counted), busy: false, failed: false, invalid: false }])),
-        ...Object.fromEntries(Object.entries(waiting).map(([itemId, text]) => [itemId, { text, busy: false, failed: false, invalid: false, waiting: true }])),
+        ...Object.fromEntries(
+          Object.entries(waiting).map(([itemId, text]) => [itemId, { text, busy: false, failed: false, invalid: false, waiting: true }]),
+        ),
       })
       setExtraItems([])
       setSession(data)
@@ -122,7 +131,9 @@ export function StockCountPanel({ locationId, onSignedOut }: { locationId: strin
       if (ok) countSaved(current.id, itemId, state.text)
       // Wurde währenddessen weitergetippt, bleibt die Zeile busy, bis der Timer sie erneut speichert.
       setLines((all) =>
-        all[itemId].text === state.text ? { ...all, [itemId]: { ...all[itemId], busy: false, failed: !ok && !offline, waiting: offline } } : all,
+        all[itemId].text === state.text
+          ? { ...all, [itemId]: { ...all[itemId], busy: false, failed: !ok && !offline, waiting: offline } }
+          : all,
       )
       if (ok) setEverSaved(true)
     },
@@ -219,8 +230,8 @@ export function StockCountPanel({ locationId, onSignedOut }: { locationId: strin
     <section aria-labelledby="count-heading">
       <h2 id="count-heading">Inventur</h2>
       <p className="muted">
-        Die Menge steht erst, wenn „Gespeichert“ erscheint. Ohne Verbindung merkt sich das Handy die Mengen und sendet sie, sobald es wieder Netz hat. Den Bestand
-        sehen Sie hier nicht, die Leitung bucht die Zählung.
+        Die Menge steht erst, wenn „Gespeichert“ erscheint. Ohne Verbindung merkt sich das Handy die Mengen und sendet sie, sobald es wieder
+        Netz hat. Den Bestand sehen Sie hier nicht, die Leitung bucht die Zählung.
       </p>
 
       {!session && (
@@ -300,8 +311,8 @@ export function StockCountPanel({ locationId, onSignedOut }: { locationId: strin
               {waitingCount > 0 && (
                 <div className="notice">
                   <p role="status">
-                    {waitingCount === 1 ? '1 Menge wartet auf Verbindung.' : `${waitingCount} Mengen warten auf Verbindung.`} Sie bleiben auf diesem Handy gemerkt und
-                    werden gesendet, sobald es wieder Netz hat.
+                    {waitingCount === 1 ? '1 Menge wartet auf Verbindung.' : `${waitingCount} Mengen warten auf Verbindung.`} Sie bleiben
+                    auf diesem Handy gemerkt und werden gesendet, sobald es wieder Netz hat.
                   </p>
                   <div className="actions">
                     <button type="button" className="secondary" onClick={() => setResend((n) => n + 1)}>

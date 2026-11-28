@@ -3,8 +3,12 @@ import { address, byCategory, isAppleDevice, routeUrl } from './offer'
 
 describe('Route zum Standort', () => {
   it('nimmt das Ziel URL-kodiert und gibt keinen Startpunkt an', () => {
-    expect(routeUrl('Kärntner Straße 1, 1010 Wien', false)).toBe('https://www.google.com/maps/dir/?api=1&destination=K%C3%A4rntner%20Stra%C3%9Fe%201%2C%201010%20Wien')
-    expect(routeUrl('Kärntner Straße 1, 1010 Wien', true)).toBe('https://maps.apple.com/?daddr=K%C3%A4rntner%20Stra%C3%9Fe%201%2C%201010%20Wien')
+    expect(routeUrl('Kärntner Straße 1, 1010 Wien', false)).toBe(
+      'https://www.google.com/maps/dir/?api=1&destination=K%C3%A4rntner%20Stra%C3%9Fe%201%2C%201010%20Wien',
+    )
+    expect(routeUrl('Kärntner Straße 1, 1010 Wien', true)).toBe(
+      'https://maps.apple.com/?daddr=K%C3%A4rntner%20Stra%C3%9Fe%201%2C%201010%20Wien',
+    )
     expect(routeUrl('A & B', false)).not.toContain('origin')
     expect(routeUrl('A & B', false)).toContain('destination=A%20%26%20B')
   })

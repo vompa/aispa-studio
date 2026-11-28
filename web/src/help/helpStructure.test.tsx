@@ -54,10 +54,18 @@ describe('Seitenaufbau der Hilfe', () => {
     expect(within(crumbs).getByText('Kalender')).toBeTruthy()
     expect(within(crumbs).getByText('Probe').getAttribute('aria-current')).toBe('page')
     const toc = screen.getByRole('navigation', { name: 'Auf dieser Seite' })
-    expect(within(toc).getAllByRole('link').map((a) => a.textContent)).toEqual(['Eins', 'Zwei', 'Drei'])
+    expect(
+      within(toc)
+        .getAllByRole('link')
+        .map((a) => a.textContent),
+    ).toEqual(['Eins', 'Zwei', 'Drei'])
     const related = screen.getByRole('navigation', { name: 'Verwandte Themen' })
     // Zwei Ziele, einmal je Thema; der Verweis auf das Thema selbst zählt nicht.
-    expect(within(related).getAllByRole('button').map((b) => b.textContent)).toEqual(['Kassa', 'Anmelden'])
+    expect(
+      within(related)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['Kassa', 'Anmelden'])
     expect(screen.getByText(/Für:.*Rezeption.*Leitung/)).toBeTruthy()
   })
 

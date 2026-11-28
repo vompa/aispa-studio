@@ -24,7 +24,9 @@ function tabRoles(source: string): string[] {
 
 describe('Reiterschienen', () => {
   it('Given alle Quelltexte der Oberfläche When nach role="tablist" und role="tab" gesucht wird Then gibt es keine', () => {
-    const found = sourceFiles(srcDir).flatMap((file) => tabRoles(readFileSync(file, 'utf-8')).map((role) => `${relative(srcDir, file)}: ${role}`))
+    const found = sourceFiles(srcDir).flatMap((file) =>
+      tabRoles(readFileSync(file, 'utf-8')).map((role) => `${relative(srcDir, file)}: ${role}`),
+    )
     expect(found).toEqual([])
   })
 
@@ -34,7 +36,9 @@ describe('Reiterschienen', () => {
       'role="tab"',
       "role={'tab'}",
     ])
-    expect(tabRoles("<i role = 'tab' /><i role={on ? 'tab' : undefined} /><i {...{ role: 'tablist' }} /><i role={`tab`} />")).toHaveLength(4)
+    expect(tabRoles("<i role = 'tab' /><i role={on ? 'tab' : undefined} /><i {...{ role: 'tablist' }} /><i role={`tab`} />")).toHaveLength(
+      4,
+    )
     expect(tabRoles("<i role={on ? 'tabpanel' : 'table'} />")).toEqual([])
   })
 })
