@@ -400,7 +400,7 @@ internal static class ReportEndpoints
                 // Gästenamen (beste und abwandernde Gäste) mit demselben Recht wie die Kundenliste.
                 return await reports.ManagementAsync(locationId, from, until, access.Has(AccessRight.ViewAmountReports), ct, compare,
                         guests: access.Has(AccessRight.ViewCalendar)) is { } report
-                    ? TypedResults.Ok(await summaries.AttachAsync(report, ct) with { AiAnalysisAvailable = analyst.Enabled })
+                    ? TypedResults.Ok(await summaries.AttachAsync(report, ct, compare) with { AiAnalysisAvailable = analyst.Enabled })
                     : TypedResults.NotFound();
             })
             .WithName("GetManagementReport")

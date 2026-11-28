@@ -4176,6 +4176,11 @@ namespace AispaStudio.Api.Data.Migrations
                     b.Property<bool>("Amounts")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("Compare")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
                     b.Property<string>("Fingerprint")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -4209,7 +4214,7 @@ namespace AispaStudio.Api.Data.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.HasIndex("LocationId", "From", "Until", "Amounts")
+                    b.HasIndex("LocationId", "From", "Until", "Amounts", "Compare")
                         .IsUnique();
 
                     b.ToTable("ManagementSummaries", "aispa");
