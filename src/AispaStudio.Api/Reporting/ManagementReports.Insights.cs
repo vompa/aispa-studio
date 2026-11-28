@@ -71,21 +71,21 @@ internal sealed partial class ManagementReports
         if (!f.ComparisonIncomplete && f.ServiceNetPrevious > 0 && drop >= RevenueDropPercent)
         {
             yield return new("serviceRevenueDrop",
-                $"Umsatz ohne Gutscheinverkauf {Number(drop, "0")} % unter dem Vergleichszeitraum, Grenzwert {Number(RevenueDropPercent, "0")} %.",
+                $"Umsatz ohne Gutscheinverkauf {Number(drop, "0")} % unter dem Vergleichszeitraum (Grenzwert {Number(RevenueDropPercent, "0")} %).",
                 ReportSections.Revenue, true);
         }
 
         var noShowRate = InsightRate(f.NoShows, f.AllAppointments);
         if (noShowRate >= NoShowRatePercent)
         {
-            yield return new("noShowRate", $"No-Show-Quote {Number(noShowRate, "0.0")} %, Grenzwert {Number(NoShowRatePercent, "0")} %.", ReportSections.Losses, false);
+            yield return new("noShowRate", $"No-Show-Quote {Number(noShowRate, "0.0")} %, über dem Grenzwert von {Number(NoShowRatePercent, "0")} %.", ReportSections.Losses, false);
         }
 
         var cancellationRate = InsightRate(f.Cancellations - f.CancelledByBusiness, f.AllAppointments);
         if (cancellationRate >= CancellationRatePercent)
         {
             yield return new("cancellationRate",
-                $"Storno-Quote ohne Absagen durch den Betrieb {Number(cancellationRate, "0.0")} %, Grenzwert {Number(CancellationRatePercent, "0")} %.", ReportSections.Losses, false);
+                $"Storno-Quote ohne Absagen durch den Betrieb {Number(cancellationRate, "0.0")} %, über dem Grenzwert von {Number(CancellationRatePercent, "0")} %.", ReportSections.Losses, false);
         }
 
         if (MarginInsight(f) is { } margin)
@@ -96,7 +96,7 @@ internal sealed partial class ManagementReports
         if (f.StaffUtilization is > 0 and < StaffUtilizationFloorPercent)
         {
             yield return new("staffUtilizationLow",
-                $"Auslastung Personal {Number(f.StaffUtilization, "0")} %, Grenzwert {Number(StaffUtilizationFloorPercent, "0")} %.", ReportSections.Utilization, false);
+                $"Auslastung Personal {Number(f.StaffUtilization, "0")} %, unter dem Grenzwert von {Number(StaffUtilizationFloorPercent, "0")} %.", ReportSections.Utilization, false);
         }
         else if (f.StaffUtilization > StaffUtilizationCeilingPercent)
         {
@@ -107,13 +107,13 @@ internal sealed partial class ManagementReports
         if (f.RoomUtilization is > 0 and < RoomUtilizationFloorPercent)
         {
             yield return new("roomUtilization",
-                $"Auslastung Räume {Number(f.RoomUtilization, "0")} %, Grenzwert {Number(RoomUtilizationFloorPercent, "0")} %.", ReportSections.Utilization, false);
+                $"Auslastung Räume {Number(f.RoomUtilization, "0")} %, unter dem Grenzwert von {Number(RoomUtilizationFloorPercent, "0")} %.", ReportSections.Utilization, false);
         }
 
         if (f.CashDifference >= CashDifferenceThreshold)
         {
             yield return new("cashDifference",
-                $"Kassendifferenzen zusammen {Number(f.CashDifference, "0.00")} €, Grenzwert {Number(CashDifferenceThreshold, "0.00")} €.", ReportSections.Revenue, true);
+                $"Kassendifferenzen zusammen {Number(f.CashDifference, "0.00")} €, über dem Grenzwert von {Number(CashDifferenceThreshold, "0.00")} €.", ReportSections.Revenue, true);
         }
 
         if (f.UncashedAppointments > 0)
@@ -131,7 +131,7 @@ internal sealed partial class ManagementReports
             .OrderBy(t => t.MarginPerAppointment).ThenBy(t => t.Name, StringComparer.CurrentCulture).Take(MaxTreatmentInsights))
         {
             yield return new($"treatmentMargin:{treatment.TreatmentId}",
-                $"{treatment.Name}: Deckungsbeitrag je Termin {Number(treatment.MarginPerAppointment!.Value, "0.00")} €, Grenzwert 0,00 €.", ReportSections.Revenue, true);
+                $"{treatment.Name}: Verlust von {Number(-treatment.MarginPerAppointment!.Value, "0.00")} € je Termin (Vollkosten).", ReportSections.Revenue, true);
         }
 
         if (f.PracticeRegister)
@@ -160,12 +160,12 @@ internal sealed partial class ManagementReports
         var text = $"Deckungsbeitrag {rate.ToString("0.0", German)} %";
         if (below)
         {
-            text += $", Grenzwert {MarginRateFloorPercent.ToString("0", German)} %";
+            text += $", unter dem Grenzwert von {MarginRateFloorPercent.ToString("0", German)} %";
         }
 
         if (dropped)
         {
-            text += $"{(below ? "; " : ", ")}{points.ToString("0.0", German)} Prozentpunkte unter dem Vergleichszeitraum, Grenzwert {MarginDropPoints.ToString("0", German)} Prozentpunkte";
+            text += $"{(below ? "; " : ", ")}{points.ToString("0.0", German)} Prozentpunkte unter dem Vergleichszeitraum (Grenzwert {MarginDropPoints.ToString("0", German)} Prozentpunkte)";
         }
 
         return new("margin", text + ".", ReportSections.Revenue, true);

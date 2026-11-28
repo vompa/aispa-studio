@@ -29,6 +29,12 @@ internal sealed record ManagementReportDocument(
     public const string GuestsName = "Gäste";
     public const string NotesName = "Hinweise";
     public const string AlertsName = "Warnungen";
+    public const string InsightsName = "Das fällt auf";
+    public const string LossesByEmployeeName = "No-Shows und Stornos je Person";
+    public const string LossesByTreatmentName = "No-Shows und Stornos je Behandlung";
+    public const string RoomLoadAheadName = "Auslastung der Räume, nächste 14 Tage";
+    public const string LostGuestsName = "Gäste mit No-Show oder Storno";
+    public const string GuestsWithoutFollowUpName = "Gäste ohne Folgetermin";
 
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-AT");
 
@@ -36,8 +42,10 @@ internal sealed record ManagementReportDocument(
     /// <param name="benchmark">Vergleich mit anderen Spas, wenn das Modul eingeschaltet ist.</param>
     /// <param name="aiSummary">KI-Auswertung, wenn gewählt und vorhanden; steht nur mit <paramref name="aiNotice"/> im Dokument.</param>
     /// <param name="analysis">Die übernommene KI-Auswertung („Mit KI auswerten“, T-096 E2) mit Hinweis, wenn die Person sie in den Bericht übernommen hat.</param>
+    /// <param name="dashboard">Ausgabe aus der Maske: dazu „Das fällt auf“ (statt der Warnungen), die Ausfall-Tabellen je Person und Behandlung, die Raumauslastung der nächsten 14 Tage und, mit <paramref name="guests"/>, die Gästetabellen. Die Mail lässt es aus.</param>
     public static ManagementReportDocument Build(ManagementReportDto report, DocumentHeader header, string compare, bool guests,
-        BenchmarkReport? benchmark = null, string? aiSummary = null, string? aiNotice = null, ReportTextBlock? analysis = null)
+        BenchmarkReport? benchmark = null, string? aiSummary = null, string? aiNotice = null, ReportTextBlock? analysis = null,
+        bool dashboard = false)
     {
         var amounts = !report.AmountsHidden;
         var compareLabel = compare switch
@@ -87,6 +95,11 @@ internal sealed record ManagementReportDocument(
             sections.Add(Guests(report, amounts));
         }
 
+        if (dashboard)
+        {
+            sections.AddRange(DashboardSections(report, amounts, guests));
+        }
+
         if (benchmark is { Metrics.Count: > 0 })
         {
             sections.Add(new ExportTable("Vergleich mit Spas",
@@ -96,7 +109,13 @@ internal sealed record ManagementReportDocument(
         }
 
         var texts = new List<ReportTextBlock>();
-        if (report.Alerts.Count > 0)
+        var insights = dashboard ? report.Insights ?? [] : [];
+        if (insights.Count > 0)
+        {
+            texts.Add(new ReportTextBlock(InsightsName, [.. insights.Select(i => i.Text)]));
+        }
+
+        if (report.Alerts.Count > 0 && insights.Count == 0)
         {
             texts.Add(new ReportTextBlock(AlertsName, report.Alerts));
         }
@@ -220,6 +239,41 @@ internal sealed record ManagementReportDocument(
         var top = (report.TopGuests ?? []).Select(g => Row(amounts, ["Beste Gäste", g.Name, g.Visits, null], [g.Spent], []));
         var lapsing = (report.LapsingGuests ?? []).Select(g => Row(amounts, ["Abwandernde Stammgäste", g.Name, g.Visits, g.LastVisit], [null], []));
         return new ExportTable(GuestsName, columns, [.. top, .. lapsing]);
+    }
+
+    /// <summary>Die Tabellen der Maske: Ausfälle je Person und Behandlung, Raumauslastung voraus, mit dem Recht der Kundenliste die Gäste.</summary>
+    private static IEnumerable<ExportTable> DashboardSections(ManagementReportDto report, bool amounts, bool guests)
+    {
+        yield return Losses(LossesByEmployeeName, "Name", report.LossesByEmployee, amounts);
+        yield return Losses(LossesByTreatmentName, "Behandlung", report.LossesByTreatment, amounts);
+        yield return new ExportTable(RoomLoadAheadName,
+            [new("Datum", ColumnKind.Date), new("Auslastung", ColumnKind.Percent, ColumnHint.Bar), new("Termine", ColumnKind.Number)],
+            [.. (report.RoomLoadAhead ?? []).Select(r => new object?[] { r.Date, (decimal)r.Utilization, r.Appointments })]);
+        if (!guests)
+        {
+            yield break;
+        }
+
+        yield return new ExportTable(LostGuestsName,
+            [new("Datum", ColumnKind.Date), new("Name", ColumnKind.Text), new("Behandlung", ColumnKind.Text), new("Art", ColumnKind.Text)],
+            [.. (report.LostGuests ?? []).Select(g => new object?[] { g.Date, g.Name, g.Treatment, g.NoShow ? "No-Show" : "Storno" })]);
+        yield return new ExportTable(GuestsWithoutFollowUpName,
+            [new("Name", ColumnKind.Text), new("Letzter Besuch", ColumnKind.Date), new("Behandlung", ColumnKind.Text)],
+            [.. (report.GuestsWithoutFollowUp ?? []).Select(g => new object?[] { g.Name, g.LastVisit, g.Treatment })]);
+    }
+
+    private static ExportTable Losses(string name, string label, IReadOnlyList<LossBreakdown>? rows, bool amounts)
+    {
+        var columns = new List<ExportColumn>
+        {
+            new(label, ColumnKind.Text), new("No-Shows", ColumnKind.Number), new("Stornos durch Gäste", ColumnKind.Number), new("Absagen durch den Betrieb", ColumnKind.Number),
+        };
+        if (amounts)
+        {
+            columns.Add(new("Entgangener Umsatz", ColumnKind.Money));
+        }
+
+        return new ExportTable(name, columns, [.. (rows ?? []).Select(r => Row(amounts, [r.Name, r.NoShows, r.Cancellations, r.CancelledByBusiness], [r.LostRevenue], []))]);
     }
 
     /// <summary>Eine Zeile: Werte vor den Beträgen, die Beträge nur mit dem Recht „Berichte mit Beträgen“, Werte danach.</summary>

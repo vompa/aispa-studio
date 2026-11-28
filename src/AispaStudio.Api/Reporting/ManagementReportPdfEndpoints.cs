@@ -143,7 +143,7 @@ internal static class ManagementReportPdfEndpoints
         var benchmark = await sources.BenchmarkAsync(report, amounts, ct);
         var summary = ai ? await summaries.StoredAsync(report, ct, compare) : null;
         var analysis = analysisId is { } id && analyses is not null ? await analyses.DocumentBlockAsync(id, locationId, from, until, compare, amounts, ct) : null;
-        return new Loaded(ManagementReportDocument.Build(report, header, compare, guests, benchmark, summary, summary is null ? null : ManagementSummaries.Notice, analysis), report,
+        return new Loaded(ManagementReportDocument.Build(report, header, compare, guests, benchmark, summary, summary is null ? null : ManagementSummaries.Notice, analysis, dashboard: true), report,
             analysisId is not null && analysis is null);
     }
 

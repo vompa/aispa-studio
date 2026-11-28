@@ -127,4 +127,23 @@ public sealed class ReportMailTests(ApiFixture fixture)
         Assert.DoesNotContain(automatic.Sections, s => s.Name == ManagementReportDocument.GuestsName);
         Assert.Contains(byHand.Sections, s => s.Name == ManagementReportDocument.GuestsName);
     }
+
+    [Fact]
+    public void Das_Dokument_der_Mail_hat_weder_Das_faellt_auf_noch_die_Dashboard_Tabellen()
+    {
+        var report = new ManagementReportDto(Guid.NewGuid(), new DateOnly(2027, 3, 1), new DateOnly(2027, 3, 7), [], [], [], [], [], ["Auslastung niedrig."])
+        {
+            Insights = [new("noShowRate", "No-Show-Quote 8,0 %, über dem Grenzwert von 5 %.", ReportSections.Losses, false)],
+            LossesByEmployee = [new(Guid.NewGuid(), "Anna", 2, 1, 0, 80m)],
+            LossesByTreatment = [new(Guid.NewGuid(), "Massage", 2, 1, 0, 80m)],
+            RoomLoadAhead = [new(new DateOnly(2027, 3, 8), 40, 5)],
+        };
+        var header = new DocumentHeader("Test-Spa", [], ["Wien"], DateTimeOffset.UtcNow, TimeZoneInfo.Utc, "Lena");
+
+        var document = ManagementReportDocument.Build(report, header, ManagementReports.CompareModes.Previous, guests: false);
+
+        Assert.DoesNotContain(document.Texts, t => t.Heading == "Das fällt auf");
+        Assert.Contains(document.Texts, t => t.Heading == ManagementReportDocument.AlertsName);
+        Assert.DoesNotContain(document.Sections, s => s.Name.StartsWith("No-Shows und Stornos", StringComparison.Ordinal) || s.Name.StartsWith("Auslastung der Räume", StringComparison.Ordinal));
+    }
 }

@@ -106,7 +106,7 @@ internal static class ReportExports
     {
         var header = await sources.Headers.ForAsync(report.LocationId, user, ct);
         var benchmark = await sources.BenchmarkAsync(report, amounts, ct);
-        var document = ManagementReportDocument.Build(report, header, compare, guests, benchmark, analysis: analysis);
+        var document = ManagementReportDocument.Build(report, header, compare, guests, benchmark, analysis: analysis, dashboard: true);
         IReadOnlyList<ExportTable> tables = [.. document.Sections, document.NotesTable()];
         await log.RecordAsync("Bericht", ExportFormat.Xlsx, tables.Sum(t => t.Rows.Count), $"{Day(report.From)} bis {Day(report.Until)}", ct);
         var title = FormattableString.Invariant($"Bericht {report.From:yyyy-MM-dd} bis");
