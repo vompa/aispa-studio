@@ -38,9 +38,9 @@ public sealed class DateField : ParsedField
     public DateField()
     {
         MaxLength = DateInputParser.MaxLength;
-        Width = 160;
+        Width = 130;
         HorizontalAlignment = HorizontalAlignment.Left;
-        PlaceholderText = "z. B. 21.10.2026";
+        PlaceholderText = "z.B. 15.05.2027";
     }
 
     public DateOnly? Value

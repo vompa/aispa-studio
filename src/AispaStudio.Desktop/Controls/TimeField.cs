@@ -36,9 +36,9 @@ public sealed class TimeField : ParsedField
     public TimeField()
     {
         MaxLength = TimeInputParser.MaxLength;
-        Width = 100;
+        Width = 80;
         HorizontalAlignment = HorizontalAlignment.Left;
-        PlaceholderText = "z. B. 09:30";
+        PlaceholderText = "z.B. 09:30";
     }
 
     public TimeOnly? Value
