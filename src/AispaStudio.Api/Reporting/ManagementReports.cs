@@ -105,8 +105,8 @@ internal sealed partial class ManagementReports(AispaDbContext db, RosterService
     }
 
     /// <summary>
-    /// Entfernt Geldbeträge: Umsatz-Kennzahlen, Umsatz nach Konto und Zahlart, Umsatz je Person und Behandlung, Margen, Warnungen mit Beträgen, Ausgaben der besten Gäste
-    /// und den gebuchten Umsatz der Vorschau.
+    /// Entfernt Geldbeträge: Umsatz-Kennzahlen, Umsatz nach Konto und Zahlart, Umsatz je Person und Behandlung, Margen, Warnungen mit Beträgen, Ausgaben der besten Gäste,
+    /// den gebuchten Umsatz der Vorschau und den entgangenen Umsatz je Person und Behandlung.
     /// </summary>
     internal static ManagementReportDto WithoutAmounts(ManagementReportDto report) =>
         report with
@@ -123,6 +123,8 @@ internal sealed partial class ManagementReports(AispaDbContext db, RosterService
             AmountsHidden = true,
             TopGuests = report.TopGuests is null ? null : [.. report.TopGuests.Select(g => g with { Spent = null })],
             Forecast = report.Forecast is null ? null : [.. report.Forecast.Select(w => w with { BookedRevenue = null })],
+            LossesByEmployee = report.LossesByEmployee is null ? null : [.. report.LossesByEmployee.Select(l => l with { LostRevenue = null })],
+            LossesByTreatment = report.LossesByTreatment is null ? null : [.. report.LossesByTreatment.Select(l => l with { LostRevenue = null })],
         };
 
     internal async Task<ManagementReportDto?> ManagementAsync(Guid locationId, DateOnly from, DateOnly until, CancellationToken ct, string compare = CompareModes.Previous)
@@ -298,10 +300,14 @@ internal sealed partial class ManagementReports(AispaDbContext db, RosterService
                 + "Die Vorperiode ist unvollständig.");
         }
 
+        var losses = await LossesAsync(locationId, start, end, ct);
         var today = LocalTime.LocalDate(now, zone);
         return new(locationId, from, until, Grouped(kpis), byAccount, byPayment, employeeKpis, treatments, alerts, NoShows: current.NoShows, Cancellations: current.Cancellations,
             Promotions: promotions, CompareFrom: compareFrom, CompareUntil: compareUntil, Trend: trend)
         {
+            LossesByEmployee = losses.ByEmployee,
+            LossesByTreatment = losses.ByTreatment,
+            CancelledByBusiness = losses.CancelledByBusiness,
             LoadByWeekday = LoadByWeekday(
                 appointments.Select(a => (TimeZoneInfo.ConvertTime(a.Start, zone).DateTime, TimeZoneInfo.ConvertTime(a.End, zone).DateTime)),
                 plans.SelectMany(p => p.Value.Shifts.Where(s => s.LocationId == locationId)

@@ -164,6 +164,12 @@ public sealed record TreatmentKpi(Guid TreatmentId, string Name, int Appointment
 public sealed record PromotionKpi(Guid PromotionId, string Name, int Positions, int Guests, int NewGuests, decimal? Discount, decimal? Revenue);
 
 /// <summary>
+/// Ausfälle einer Person oder Behandlung im Zeitraum: nicht erschienene Gäste, Stornos durch den Gast und, getrennt davon, Absagen durch den Betrieb.
+/// <c>LostRevenue</c> ist die Summe der Terminpreise (brutto) der No-Shows und Gast-Stornos; leer ohne das Recht „Berichte mit Beträgen“.
+/// </summary>
+public sealed record LossBreakdown(Guid Id, string Name, int NoShows, int Cancellations, int CancelledByBusiness, decimal? LostRevenue);
+
+/// <summary>
 /// Management-Cockpit für einen Zeitraum (Ortszeit, beide Tage eingeschlossen) mit Vergleich zum gleich langen Zeitraum davor (Standard), zum selben Abschnitt
 /// des Vormonats oder zum selben Zeitraum des Vorjahres (<c>compare</c>); <c>CompareFrom</c> und <c>CompareUntil</c> nennen den Vergleichszeitraum.
 /// Umsätze aus den signierten Belegen der Kassen des Standorts, Termine und Auslastung aus dem Kalender.
@@ -198,6 +204,18 @@ public sealed record ManagementReportDto(
 
     /// <summary>Felder in <see cref="LoadByWeekday"/> unter diesem Wert (Prozent) sind schwach: Lücken für Aktionen.</summary>
     public decimal? WeakLoadBelow { get; init; }
+
+    /// <summary>
+    /// No-Shows und Stornos des Zeitraums je Person, nur Personen mit mindestens einem Ausfall; nach Menge absteigend, dann nach Name.
+    /// <see cref="LossBreakdown.Cancellations"/> zählt nur Stornos durch den Gast; Absagen durch den Betrieb stehen in <see cref="LossBreakdown.CancelledByBusiness"/>.
+    /// </summary>
+    public IReadOnlyList<LossBreakdown>? LossesByEmployee { get; init; }
+
+    /// <summary>Wie <see cref="LossesByEmployee"/>, je Behandlung.</summary>
+    public IReadOnlyList<LossBreakdown>? LossesByTreatment { get; init; }
+
+    /// <summary>Absagen durch den Betrieb (zum Beispiel wegen einer Schließzeit) im Zeitraum; sie zählen auch in <see cref="Cancellations"/>, aber nicht als entgangener Umsatz.</summary>
+    public int CancelledByBusiness { get; init; }
 
     /// <summary>Auslastung je Raum im Zeitraum (ohne Bereiche wie Sauna).</summary>
     public IReadOnlyList<RoomKpi>? Rooms { get; init; }
