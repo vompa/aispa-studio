@@ -79,7 +79,7 @@ public sealed partial class ViewTests
         Named<Border>(window, "ManagementAiSummary").BringIntoView();
         await Pump();
         return shell.AdminPage;
-    }, ReportsApi().On($"GET /api/reports/locations/{ReportSample.LocationId}/management?from=2026-10-01&until={ReportSample.Today:yyyy-MM-dd}",
+    }, ReportsApi().On($"GET /api/reports/locations/{ReportSample.LocationId}/management?from=2026-10-01&until={ReportSample.Today:yyyy-MM-dd}&compare=month",
         ReportSample.Management() with
         {
             AiSummary = "Mehr Umsatz als im Zeitraum davor bei etwas höherer Auslastung. Die Klassische Massage bringt je Termin Verlust: Preis oder Vollkosten prüfen.",
@@ -96,7 +96,7 @@ public sealed partial class ViewTests
         Named<StackPanel>(window, "ManagementPromotions").BringIntoView();
         await Pump();
         return shell.AdminPage;
-    }, ReportsApi().On($"GET /api/reports/locations/{ReportSample.LocationId}/management?from=2026-10-01&until={ReportSample.Today:yyyy-MM-dd}",
+    }, ReportsApi().On($"GET /api/reports/locations/{ReportSample.LocationId}/management?from=2026-10-01&until={ReportSample.Today:yyyy-MM-dd}&compare=month",
         ReportSample.Management() with { Promotions = ReportSample.Promotions() }));
 
     [Theory]

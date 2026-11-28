@@ -44,8 +44,17 @@ public sealed class ReportInsightTests(ApiFixture fixture)
     {
         var facts = Calm with
         {
-            AllAppointments = 100, NoShows = 8, Cancellations = 12, StaffUtilization = 40, RoomUtilization = 20,
-            ServiceNet = 800, ServiceNetPrevious = 1000, MarginRate = 20, UncashedAppointments = 3, CashDifference = 9m, PracticeRegister = true,
+            AllAppointments = 100,
+            NoShows = 8,
+            Cancellations = 12,
+            StaffUtilization = 40,
+            RoomUtilization = 20,
+            ServiceNet = 800,
+            ServiceNetPrevious = 1000,
+            MarginRate = 20,
+            UncashedAppointments = 3,
+            CashDifference = 9m,
+            PracticeRegister = true,
         };
 
         var keys = KeysOf(facts);

@@ -46321,6 +46321,9 @@
             "items": {
               "$ref": "#/components/schemas/ReportInsight"
             }
+          },
+          "comparisonIncomplete": {
+            "type": "boolean"
           }
         }
       },

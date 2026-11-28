@@ -1,0 +1,423 @@
+using AispaStudio.Contracts;
+using AispaStudio.Desktop.Controls;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+namespace AispaStudio.Desktop.ViewModels;
+
+/// <summary>Die Reiter der Maske (ADR 0107): der Überblick mit „Das fällt auf“ und die Einzelheiten in sechs Reitern.</summary>
+public enum ReportArea
+{
+    Overview,
+    Revenue,
+    Utilization,
+    Staff,
+    Guests,
+    Losses,
+    Benchmark,
+}
+
+/// <summary>Ein Reiter mit seinem Titel.</summary>
+public sealed record SectionTab(ReportArea Area, string Title);
+
+/// <summary>Zeile der Tabellen „No-Shows und Stornos je Person“ und „je Behandlung“; <c>LostRevenue</c> ist „–“ ohne das Recht „Berichte mit Beträgen“.</summary>
+public sealed record LossRow(string Name, string NoShows, string Cancellations, string CancelledByBusiness, string LostRevenue);
+
+/// <summary>Ein Standort neben den anderen; <c>Revenue</c> (Umsatz ohne Gutscheinverkauf, netto) fehlt ohne das Recht „Berichte mit Beträgen“.</summary>
+public sealed record LocationRow(string Name, string StaffUtilization, string Losses, string? Revenue, bool IsCurrent)
+{
+    public bool HasRevenue => Revenue is not null;
+}
+
+// ---------- Dashboard: Reiter, Auffälligkeiten, Leitkennzahlen, Balken, Standorte (ADR 0107) ----------
+public sealed partial class ManagementReportViewModel
+{
+    private const string ComparisonAlertStart = "Vergleich reicht vor den Beginn";
+
+    private static readonly Dictionary<string, ReportArea> KpiAreas = BuildKpiAreas();
+
+    private Dictionary<string, KpiRow> _tilesByKey = [];
+    private Dictionary<string, ReportArea> _areaByLabel = [];
+
+    public static IReadOnlyList<SectionTab> Sections { get; } =
+    [
+        new(ReportArea.Overview, "Überblick"),
+        new(ReportArea.Revenue, "Umsatz"),
+        new(ReportArea.Utilization, "Auslastung"),
+        new(ReportArea.Staff, "Personal"),
+        new(ReportArea.Guests, "Gäste"),
+        new(ReportArea.Losses, "No-Shows und Stornos"),
+        new(ReportArea.Benchmark, "Vergleich mit anderen Spas"),
+    ];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsOverview), nameof(IsRevenueSection), nameof(IsUtilizationSection), nameof(IsStaffSection), nameof(IsGuestsSection), nameof(IsLossesSection),
+        nameof(IsBenchmarkSection))]
+    public partial ReportArea SelectedSection { get; set; } = ReportArea.Overview;
+
+    public bool IsOverview => SelectedSection == ReportArea.Overview;
+
+    public bool IsRevenueSection => SelectedSection == ReportArea.Revenue;
+
+    public bool IsUtilizationSection => SelectedSection == ReportArea.Utilization;
+
+    public bool IsStaffSection => SelectedSection == ReportArea.Staff;
+
+    public bool IsGuestsSection => SelectedSection == ReportArea.Guests;
+
+    public bool IsLossesSection => SelectedSection == ReportArea.Losses;
+
+    public bool IsBenchmarkSection => SelectedSection == ReportArea.Benchmark;
+
+    [RelayCommand]
+    private void ShowSection(ReportArea section) => SelectedSection = section;
+
+    /// <summary>„Das fällt auf“; der Link nennt den Reiter, in dem die Einzelheiten stehen.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasInsights))]
+    public partial IReadOnlyList<InsightRow> Insights { get; private set; } = [];
+
+    public bool HasInsights => Insights.Count > 0;
+
+    [RelayCommand]
+    private void OpenInsight(InsightRow? insight)
+    {
+        if (insight is not null && AreaOf(insight.Section) is { } area)
+        {
+            SelectedSection = area;
+        }
+    }
+
+    /// <summary>Die fünf Leitkennzahlen des Überblicks; eine Kennzahl, die der Bericht nicht enthält, fehlt (keine Lücke).</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<KpiRow> LeadTiles { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial IReadOnlyList<RankBar> EmployeeBars { get; private set; } = [];
+
+    /// <summary>„Alle Personen im Reiter Personal“, wenn der Bericht mehr Personen hat, als Balken stehen; sonst null.</summary>
+    [ObservableProperty]
+    public partial string? EmployeeBarsMore { get; private set; }
+
+    [ObservableProperty]
+    public partial IReadOnlyList<RankBar> TreatmentBars { get; private set; } = [];
+
+    /// <summary>„Alle Behandlungen im Reiter Umsatz“, wenn der Bericht mehr Behandlungen hat, als Balken stehen; sonst null.</summary>
+    [ObservableProperty]
+    public partial string? TreatmentBarsMore { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLossesByEmployee))]
+    public partial IReadOnlyList<LossRow> LossesByEmployee { get; private set; } = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLossesByTreatment))]
+    public partial IReadOnlyList<LossRow> LossesByTreatment { get; private set; } = [];
+
+    /// <summary>Gäste mit No-Show oder Storno: Name, Tag, Behandlung, „No-Show“ oder „Storno“.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLostGuests))]
+    public partial IReadOnlyList<ReportRow> LostGuests { get; private set; } = [];
+
+    /// <summary>Gäste ohne Folgetermin: Name, letzter Besuch, Behandlung.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasGuestsWithoutFollowUp))]
+    public partial IReadOnlyList<ReportRow> GuestsWithoutFollowUp { get; private set; } = [];
+
+    /// <summary>„Liste zeigt 50 von 73“, wenn die Liste gekürzt ist; sonst null.</summary>
+    [ObservableProperty]
+    public partial string? GuestsWithoutFollowUpInfo { get; private set; }
+
+    /// <summary>Auslastung der Räume je Tag für heute und die folgenden 13 Tage.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasRoomLoadAhead))]
+    public partial IReadOnlyList<TrendBar> RoomLoadAhead { get; private set; } = [];
+
+    public bool HasLossesByEmployee => LossesByEmployee.Count > 0;
+
+    public bool HasLossesByTreatment => LossesByTreatment.Count > 0;
+
+    public bool HasLostGuests => LostGuests.Count > 0;
+
+    public bool HasGuestsWithoutFollowUp => GuestsWithoutFollowUp.Count > 0;
+
+    public bool HasRoomLoadAhead => RoomLoadAhead.Count > 0;
+
+    /// <summary>„1.10. bis 19.10.2026“: der Vergleichszeitraum ausgeschrieben; null ohne Vergleich.</summary>
+    [ObservableProperty]
+    public partial string? CompareRangeText { get; private set; }
+
+    /// <summary>Der Satz, dass der Vergleich vor den Beginn der Aufzeichnung reicht; sonst null.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasComparisonIncomplete))]
+    public partial string? ComparisonIncompleteText { get; private set; }
+
+    public bool HasComparisonIncomplete => ComparisonIncompleteText is not null;
+
+    /// <summary>Alle Standorte des Betriebs, vom Reiter „Berichte“ gesetzt; nur mit mehr als einem entstehen <see cref="LocationRows"/>.</summary>
+    public IReadOnlyList<LocationDto> AllLocations { get; set; } = [];
+
+    /// <summary>Eine Zeile je Standort, wenn der Betrieb mehrere hat; ein Standort, dessen Bericht nicht kam, fehlt. Offene Gutscheine stehen nicht hier (sie gelten für den ganzen Betrieb).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLocationRows))]
+    public partial IReadOnlyList<LocationRow> LocationRows { get; private set; } = [];
+
+    public bool HasLocationRows => LocationRows.Count > 0;
+
+    /// <summary>Die Kachelgruppen eines Reiters; jede Kennzahl steht in genau einem (<see cref="KpiGroups"/> hat weiter alle).</summary>
+    public IReadOnlyList<KpiGroupRow> KpiGroupsOf(ReportArea area) =>
+    [
+        .. KpiGroups.Select(g => new KpiGroupRow(g.Title, [.. g.Kpis.Where(k => _areaByLabel.GetValueOrDefault(k.Label, ReportArea.Revenue) == area)])).Where(g => g.Kpis.Count > 0),
+    ];
+
+    public IReadOnlyList<KpiGroupRow> RevenueKpiGroups => KpiGroupsOf(ReportArea.Revenue);
+
+    public IReadOnlyList<KpiGroupRow> UtilizationKpiGroups => KpiGroupsOf(ReportArea.Utilization);
+
+    public IReadOnlyList<KpiGroupRow> StaffKpiGroups => KpiGroupsOf(ReportArea.Staff);
+
+    public IReadOnlyList<KpiGroupRow> GuestsKpiGroups => KpiGroupsOf(ReportArea.Guests);
+
+    public IReadOnlyList<KpiGroupRow> LossesKpiGroups => KpiGroupsOf(ReportArea.Losses);
+
+    private static Dictionary<string, ReportArea> BuildKpiAreas()
+    {
+        var areas = new Dictionary<string, ReportArea>();
+        foreach (var key in new[]
+        {
+            "revenue", "revenueNet", "averageTicket", "serviceRevenueNet", "serviceAverageTicket", "contributionMargin", "contributionMarginRate", "serviceRevenuePerShiftHour",
+            "serviceRevenuePerTreatmentHour", "productShare", "productRevenuePerAppointment", "revenuePerGuest", "vouchersSold", "vouchersRedeemed", "voucherLiabilities",
+        })
+        {
+            areas[key] = ReportArea.Revenue;
+        }
+
+        foreach (var key in new[] { "appointments", "staffUtilization", "roomUtilization", "openRequests" })
+        {
+            areas[key] = ReportArea.Utilization;
+        }
+
+        foreach (var key in new[] { "customers", "newCustomers", "returningRate", "rebookingRate", "lapsingRegulars" })
+        {
+            areas[key] = ReportArea.Guests;
+        }
+
+        foreach (var key in new[] { "noShowRate", "cancellationRate", "lostRevenueNoShow", "lostRevenueCancellation" })
+        {
+            areas[key] = ReportArea.Losses;
+        }
+
+        return areas;
+    }
+
+    private static ReportArea? AreaOf(string section) => section switch
+    {
+        ReportSections.Revenue => ReportArea.Revenue,
+        ReportSections.Utilization => ReportArea.Utilization,
+        ReportSections.Staff => ReportArea.Staff,
+        ReportSections.Guests => ReportArea.Guests,
+        ReportSections.Losses => ReportArea.Losses,
+        _ => null,
+    };
+
+    private static string TitleOf(ReportArea area) => Sections.First(s => s.Area == area).Title;
+
+    private void ShowSectionOf(string label)
+    {
+        if (_areaByLabel.TryGetValue(label, out var area))
+        {
+            SelectedSection = area;
+        }
+    }
+
+    private void ClearDashboard()
+    {
+        _tilesByKey = [];
+        _areaByLabel = [];
+        Insights = [];
+        LeadTiles = [];
+        EmployeeBars = [];
+        EmployeeBarsMore = null;
+        TreatmentBars = [];
+        TreatmentBarsMore = null;
+        LossesByEmployee = [];
+        LossesByTreatment = [];
+        LostGuests = [];
+        GuestsWithoutFollowUp = [];
+        GuestsWithoutFollowUpInfo = null;
+        RoomLoadAhead = [];
+        CompareRangeText = null;
+        ComparisonIncompleteText = null;
+        LocationRows = [];
+        NotifyKpiGroups();
+    }
+
+    private void NotifyKpiGroups()
+    {
+        OnPropertyChanged(nameof(RevenueKpiGroups));
+        OnPropertyChanged(nameof(UtilizationKpiGroups));
+        OnPropertyChanged(nameof(StaffKpiGroups));
+        OnPropertyChanged(nameof(GuestsKpiGroups));
+        OnPropertyChanged(nameof(LossesKpiGroups));
+    }
+
+    private void ApplyDashboard(ManagementReportDto report)
+    {
+        _tilesByKey = [];
+        _areaByLabel = [];
+        for (var i = 0; i < report.Kpis.Count; i++)
+        {
+            _tilesByKey[report.Kpis[i].Key] = Kpis[i];
+            _areaByLabel[report.Kpis[i].Label] = KpiAreas.GetValueOrDefault(report.Kpis[i].Key, ReportArea.Revenue);
+        }
+
+        NotifyKpiGroups();
+        var insights = report.Insights ?? [];
+        Insights = [.. insights.Where(i => AreaOf(i.Section) is not null).Select(i => new InsightRow(i.Key, i.Text, i.Section, TitleOf(AreaOf(i.Section)!.Value)))];
+        LeadTiles = LeadTilesOf(report);
+        ApplyBars(report, insights);
+        ApplyLists(report);
+        CompareRangeText = report.CompareFrom is { } from && report.CompareUntil is { } until ? CompareRange(from, until) : null;
+        ComparisonIncompleteText = report.ComparisonIncomplete
+            ? report.Alerts.FirstOrDefault(a => a.StartsWith(ComparisonAlertStart, StringComparison.Ordinal)) ?? "Der Vergleich reicht vor den Beginn der Aufzeichnung: Die Vorperiode ist unvollständig."
+            : null;
+    }
+
+    /// <summary>„1.10. bis 19.10.2026“; über einen Jahreswechsel hinweg mit beiden Jahren.</summary>
+    private static string CompareRange(DateOnly from, DateOnly until) => from.Year == until.Year
+        ? $"{from.Day}.{from.Month}. bis {until.Day}.{until.Month}.{until.Year}"
+        : $"{from.Day}.{from.Month}.{from.Year} bis {until.Day}.{until.Month}.{until.Year}";
+
+    private List<KpiRow> LeadTilesOf(ManagementReportDto report)
+    {
+        string[] keys = report.AmountsHidden
+            ? ["staffUtilization", "roomUtilization", "losses", "openRequests", "lapsingRegulars"]
+            : ["serviceRevenueNet", "staffUtilization", "losses", "serviceRevenuePerShiftHour", "voucherLiabilities"];
+        List<KpiRow> tiles = [];
+        foreach (var key in keys)
+        {
+            var tile = key switch
+            {
+                "losses" => LossesTile(report),
+                "serviceRevenueNet" => WithNote(Tile(key), GrossNetNote(report)),
+                "openRequests" => WithNote(Tile(key), OpenRequestNote(report.OldestOpenRequestDays)),
+                _ => Tile(key),
+            };
+            if (tile is not null)
+            {
+                tiles.Add(tile);
+            }
+        }
+
+        return tiles;
+    }
+
+    private KpiRow? Tile(string key) => _tilesByKey.GetValueOrDefault(key);
+
+    private static KpiRow? WithNote(KpiRow? tile, string? extra)
+    {
+        if (tile is null || extra is null)
+        {
+            return tile;
+        }
+
+        var note = tile.Note is { } existing ? $"{existing}{Environment.NewLine}{extra}" : extra;
+        return tile with { Note = note, Spoken = tile.Spoken is { } spoken ? $"{spoken}, {extra}" : null };
+    }
+
+    private static string? GrossNetNote(ManagementReportDto report)
+    {
+        var gross = report.Kpis.FirstOrDefault(k => k.Key == "revenue");
+        var net = report.Kpis.FirstOrDefault(k => k.Key == "revenueNet");
+        return gross is null || net is null ? null : $"brutto {KpiValue(gross.Value, gross.Unit)} · netto gesamt {KpiValue(net.Value, net.Unit)}";
+    }
+
+    private static string? OpenRequestNote(int? days) => days switch
+    {
+        null => null,
+        0 => "älteste heute eingegangen",
+        1 => "älteste seit 1 Tag",
+        var n => $"älteste seit {n} Tagen",
+    };
+
+    private static KpiRow? LossesTile(ManagementReportDto report)
+    {
+        var rate = report.Kpis.FirstOrDefault(k => k.Key == "noShowRate");
+        if (rate is null)
+        {
+            return null;
+        }
+
+        var appointments = report.NoShows + report.Cancellations;
+        var value = $"{KpiValue(rate.Value, rate.Unit)} · {Plural(appointments, "Termin", "Termine")}";
+        var note = $"{Plural(report.NoShows, "No-Show", "No-Shows")}, {Plural(report.Cancellations, "Storno", "Stornos")}, davon {report.CancelledByBusiness} durch den Betrieb";
+        return new KpiRow("No-Shows und Stornos", value, null, Note: note, Spoken: $"No-Shows und Stornos: {value}, {note}");
+    }
+
+    private void ApplyBars(ManagementReportDto report, IReadOnlyList<ReportInsight> insights)
+    {
+        var flagged = insights.Select(i => i.Key).ToHashSet(StringComparer.Ordinal);
+        var people = report.Employees.OrderByDescending(e => e.Utilization).ThenBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+        EmployeeBars = [.. people.Take(RankBars.MaxRows).Select(e =>
+            new RankBar(e.Name, e.Utilization, $"{e.Utilization} %", flagged.Contains($"employeeUtilization:{e.EmployeeId}"), $"{e.Name}: {e.Utilization} % Auslastung"))];
+        EmployeeBarsMore = people.Count > RankBars.MaxRows ? "Alle Personen im Reiter Personal" : null;
+
+        var treatments = report.AmountsHidden
+            ? report.Treatments.OrderByDescending(t => t.Appointments).ToList()
+            : [.. report.Treatments.OrderByDescending(t => t.NetRevenue ?? 0)];
+        TreatmentBars = [.. treatments.Take(RankBars.MaxRows).Select(t =>
+        {
+            var text = report.AmountsHidden ? Plural(t.Appointments, "Termin", "Termine") : Money.Format(t.NetRevenue ?? 0);
+            var value = report.AmountsHidden ? t.Appointments : (double)(t.NetRevenue ?? 0);
+            return new RankBar(t.Name, value, text, flagged.Contains($"treatmentMargin:{t.TreatmentId}"), $"{t.Name}: {text}");
+        })];
+        TreatmentBarsMore = treatments.Count > RankBars.MaxRows ? "Alle Behandlungen im Reiter Umsatz" : null;
+    }
+
+    private void ApplyLists(ManagementReportDto report)
+    {
+        LossesByEmployee = [.. (report.LossesByEmployee ?? []).Select(LossRowOf)];
+        LossesByTreatment = [.. (report.LossesByTreatment ?? []).Select(LossRowOf)];
+        LostGuests = [.. (report.LostGuests ?? []).Select(g => new ReportRow(g.Name, StockFormat.Date(g.Date), g.Treatment, g.NoShow ? "No-Show" : "Storno"))];
+        var open = report.GuestsWithoutFollowUp ?? [];
+        GuestsWithoutFollowUp = [.. open.Select(g => new ReportRow(g.Name, StockFormat.Date(g.LastVisit), g.Treatment))];
+        GuestsWithoutFollowUpInfo = report.GuestsWithoutFollowUpCount > open.Count ? $"Liste zeigt {open.Count} von {report.GuestsWithoutFollowUpCount}" : null;
+        RoomLoadAhead = [.. (report.RoomLoadAhead ?? []).Select(d =>
+            new TrendBar($"{German.DateTimeFormat.GetAbbreviatedDayName(d.Date.DayOfWeek)[..2]} {d.Date:dd.MM.}", d.Utilization, $"{d.Utilization} %"))];
+    }
+
+    private static LossRow LossRowOf(LossBreakdown loss) =>
+        new(loss.Name, Number(loss.NoShows), Number(loss.Cancellations), Number(loss.CancelledByBusiness), loss.LostRevenue is { } lost ? Money.Format(lost) : "–");
+
+    // ---------- Standorte ----------
+
+    private async Task LoadLocationRowsAsync(LocationDto location, DateOnly from, DateOnly until, CompareChoice comparison, ManagementReportDto own, int version)
+    {
+        LocationRows = [];
+        var locations = AllLocations;
+        if (locations.Count <= 1)
+        {
+            return;
+        }
+
+        var reports = await Task.WhenAll(locations.Select(async other => (Location: other, Report: other.Id == location.Id ? own : await FetchOtherAsync(other, from, until, comparison))))
+            .ConfigureAwait(true);
+        if (version != Version)
+        {
+            return;
+        }
+
+        LocationRows = [.. reports.Where(r => r.Report is not null).Select(r => LocationRowOf(r.Location, r.Report!, r.Location.Id == location.Id))];
+    }
+
+    private async Task<ManagementReportDto?> FetchOtherAsync(LocationDto other, DateOnly from, DateOnly until, CompareChoice comparison) =>
+        (await Api.GetAsync<ManagementReportDto>(ReportPath(other, from, until, comparison)).ConfigureAwait(true)).Value;
+
+    private static LocationRow LocationRowOf(LocationDto location, ManagementReportDto report, bool isCurrent)
+    {
+        Kpi? Find(string key) => report.Kpis.FirstOrDefault(k => k.Key == key);
+        var utilization = Find("staffUtilization") is { } load ? KpiValue(load.Value, load.Unit) : "–";
+        var revenue = report.AmountsHidden || Find("serviceRevenueNet") is not { } net ? null : KpiValue(net.Value, net.Unit);
+        return new LocationRow(location.Name, utilization, Number(report.NoShows + report.Cancellations), revenue, isCurrent);
+    }
+}

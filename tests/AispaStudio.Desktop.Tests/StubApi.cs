@@ -16,7 +16,7 @@ internal sealed class StubApi : HttpMessageHandler
     public List<(string Route, string? Body)> Calls { get; } = [];
 
     /// <summary>Anfragen, für die es keine Antwort gibt (die API hätte geantwortet, der Test hat nur nichts vorbereitet); ohne Wiederholungen.</summary>
-    public IReadOnlyList<string> Unrouted => [.. Calls.Select(c => c.Route).Where(r => !_routes.ContainsKey(r)).Distinct()];
+    public IReadOnlyList<string> Unrouted => [.. Calls.Select(c => c.Route).Where(r => !_routes.ContainsKey(r) && !_routes.ContainsKey(WithoutCompare(r))).Distinct()];
 
     /// <summary>Die echten Adressen der Anfragen (mit Version); <see cref="Calls"/> und der Abgleich lesen den Pfad ohne <c>/v1</c>.</summary>
     public List<string> Requests { get; } = [];
@@ -111,6 +111,12 @@ internal sealed class StubApi : HttpMessageHandler
     public ApiClient Client(OfflineCache? offline = null, ISessionStore? session = null, ISessionStore? deviceStore = null) =>
         new(new Uri("http://localhost/"), session ?? new MemorySessionStore(), this, offline, deviceStore: deviceStore ?? _deviceStore);
 
+    /// <summary>
+    /// Die Maske „Berichte“ sendet <c>compare</c> immer (ADR 0107); eine Route ohne den Parameter bedient darum auch einen Pfad mit <c>&amp;compare=…</c>, solange kein Test genau diesen Pfad
+    /// registriert hat. Ein Test, der den Vergleich prüft, registriert die Route mit <c>compare</c>.
+    /// </summary>
+    private static string WithoutCompare(string route) => System.Text.RegularExpressions.Regex.Replace(route, "&compare=[^&]*", "");
+
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         Requests.Add(request.RequestUri!.PathAndQuery);
@@ -133,7 +139,7 @@ internal sealed class StubApi : HttpMessageHandler
         var hostRoute = $"{request.Method} {request.RequestUri.Authority}{path}";
         return _routes.TryGetValue(hostRoute, out var exact) ? exact(request)
             : request.RequestUri.Authority != "localhost" ? new HttpResponseMessage(HttpStatusCode.NotFound)
-            : _routes.TryGetValue(route, out var respond) ? respond(request)
+            : _routes.TryGetValue(route, out var respond) || _routes.TryGetValue(WithoutCompare(route), out respond) ? respond(request)
             : route == "GET /api/auth/quick-switch" ? new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = JsonContent.Create(new QuickSwitchState(null, []), options: ApiClient.Json),

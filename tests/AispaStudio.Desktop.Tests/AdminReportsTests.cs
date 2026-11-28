@@ -52,7 +52,7 @@ public sealed partial class AdminReportsTests
 
     private static readonly Guid SalzburgId = StockSample.Salzburg.Id;
 
-    private static readonly string OctoberReport = $"GET /api/reports/locations/{SalzburgId}/management?from=2026-10-01&until=2026-10-31";
+    private static readonly string OctoberReport = $"GET /api/reports/locations/{SalzburgId}/management?from=2026-10-01&until=2026-10-31&compare=month";
 
     private static ManagementReportDto Report(bool hidden = false) => new(SalzburgId, new DateOnly(2026, 10, 1), new DateOnly(2026, 10, 31),
         [new Kpi("revenue", "Umsatz", 12345.5m, 10000m, "€"), new Kpi("utilization", "Auslastung", 61.5m, null, "%")],
@@ -125,7 +125,7 @@ public sealed partial class AdminReportsTests
         Assert.Equal(new DateOnly(2026, 10, 1), management.From);
         Assert.Equal(Today, management.Until);
         Assert.Equal(["12.345,50 €", "61,5 %", "240"], management.Kpis.Select(k => k.Value));
-        Assert.Equal("Vorperiode 10.000,00 €", management.Kpis[0].Previous);
+        Assert.Equal("Vormonat 10.000,00 €", management.Kpis[0].Previous);
         Assert.Equal("Behandlungen (SPA)", management.RevenueByAccount[0].Label);
         Assert.Equal("-2,50 €", management.Treatments[0].Margin);
         Assert.True(management.Treatments[0].IsLoss);

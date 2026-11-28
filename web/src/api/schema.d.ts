@@ -12511,6 +12511,7 @@ export interface components {
             forecastAsOf?: null | string;
             aiAnalysisAvailable?: boolean;
             insights?: null | components["schemas"]["ReportInsight"][];
+            comparisonIncomplete?: boolean;
         };
         MarketingConsentDecision: {
             state: components["schemas"]["MarketingConsentState"];

@@ -61,5 +61,5 @@ public sealed partial class ManagementReportViewModel
     }
 
     private string ExportPath(string format) =>
-        $"api/reports/locations/{Location?.Id}/management/export?from={(From is { } from ? ListExportOptions.Day(from) : "")}&until={(Until is { } until ? ListExportOptions.Day(until) : "")}&format={format}{(Comparison.IsDefault ? "" : $"&compare={Comparison.Key}")}";
+        $"api/reports/locations/{Location?.Id}/management/export?from={(From is { } from ? ListExportOptions.Day(from) : "")}&until={(Until is { } until ? ListExportOptions.Day(until) : "")}&format={format}&compare={Comparison.Key}";
 }

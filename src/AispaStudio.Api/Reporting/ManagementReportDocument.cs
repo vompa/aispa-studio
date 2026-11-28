@@ -30,6 +30,8 @@ internal sealed record ManagementReportDocument(
     public const string NotesName = "Hinweise";
     public const string AlertsName = "Warnungen";
     public const string InsightsName = "Das fällt auf";
+    public const string ComparisonNoteName = "Hinweis zum Vergleich";
+    private const string ComparisonAlertStart = "Vergleich reicht vor den Beginn";
     public const string LossesByEmployeeName = "No-Shows und Stornos je Person";
     public const string LossesByTreatmentName = "No-Shows und Stornos je Behandlung";
     public const string RoomLoadAheadName = "Auslastung der Räume, nächste 14 Tage";
@@ -118,6 +120,11 @@ internal sealed record ManagementReportDocument(
         if (report.Alerts.Count > 0 && insights.Count == 0)
         {
             texts.Add(new ReportTextBlock(AlertsName, report.Alerts));
+        }
+
+        if (dashboard && report.ComparisonIncomplete && report.Alerts.Where(alert => alert.StartsWith(ComparisonAlertStart, StringComparison.Ordinal)).ToList() is { Count: > 0 } comparisonLines)
+        {
+            texts.Add(new ReportTextBlock(ComparisonNoteName, comparisonLines));
         }
 
         if (benchmark is not null)

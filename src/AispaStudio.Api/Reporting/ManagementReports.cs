@@ -331,6 +331,7 @@ internal sealed partial class ManagementReports(AispaDbContext db, RosterService
         return new(locationId, from, until, Grouped(kpis), byAccount, byPayment, employeeKpis, treatments, alerts, NoShows: current.NoShows, Cancellations: current.Cancellations,
             Promotions: promotions, CompareFrom: compareFrom, CompareUntil: compareUntil, Trend: trend)
         {
+            ComparisonIncomplete = comparisonIncomplete,
             LossesByEmployee = losses.ByEmployee,
             LossesByTreatment = losses.ByTreatment,
             CancelledByBusiness = losses.CancelledByBusiness,

@@ -109,7 +109,7 @@ public sealed partial class ViewTests
         Assert.True(grid.Columns >= 2);
         Assert.Equal(LeftOf(window, grid) + grid.Bounds.Width, LeftOf(window, Tile("Umsatz brutto")) + Tile("Umsatz brutto").Bounds.Width * grid.Columns + 12 * (grid.Columns - 1), 1);
         return shell.AdminPage;
-    }, ReportsApi().On(ManagementRoute(new DateOnly(2026, 10, 1), Today) + "&compare=year", new ManagementReportDto(LocationId, new DateOnly(2026, 10, 1), Today,
+    }, ReportsApi().On(ManagementRoute(new DateOnly(2026, 10, 1), Today).Replace("&compare=month", "&compare=year", StringComparison.Ordinal), new ManagementReportDto(LocationId, new DateOnly(2026, 10, 1), Today,
         [
             new Kpi("revenue", "Umsatz brutto", 19250.97m, 25371m, "€", true),
             new Kpi("revenueNet", "Umsatz netto", 16041.48m, 21142.50m, "€", true),

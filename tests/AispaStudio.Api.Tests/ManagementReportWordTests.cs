@@ -94,6 +94,21 @@ public sealed class ManagementReportWordTests(ApiFixture fixture)
     }
 
     [Fact]
+    public void Dashboard_Dokument_behaelt_den_Hinweis_zum_unvollstaendigen_Vergleich()
+    {
+        const string Sentence = "Vergleich reicht vor den Beginn der Aufzeichnung am 05.01.2027: Die Vorperiode ist unvollständig.";
+        var report = DashboardReport() with { Alerts = [Sentence, "1 Termin noch nicht kassiert."] };
+        report = report with { ComparisonIncomplete = true };
+
+        var dashboard = ManagementReportDocument.Build(report, TestHeader(), "previous", false, dashboard: true);
+        var complete = ManagementReportDocument.Build(report with { ComparisonIncomplete = false }, TestHeader(), "previous", false, dashboard: true);
+
+        Assert.Equal([Sentence], dashboard.Texts.Single(t => t.Heading == ManagementReportDocument.ComparisonNoteName).Lines);
+        Assert.DoesNotContain(dashboard.Texts, t => t.Heading == ManagementReportDocument.AlertsName);
+        Assert.DoesNotContain(complete.Texts, t => t.Heading == ManagementReportDocument.ComparisonNoteName);
+    }
+
+    [Fact]
     public void Gaestetabellen_des_Dashboards_nur_mit_dem_Recht_der_Kundenliste()
     {
         var report = DashboardReport();

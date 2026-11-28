@@ -283,6 +283,9 @@ public sealed record ManagementReportDto(
     /// Ergänzt <see cref="Alerts"/>, das unverändert bleibt.
     /// </summary>
     public IReadOnlyList<ReportInsight>? Insights { get; init; }
+
+    /// <summary>Der Vergleichszeitraum reicht vor den ersten Termin des Standorts; seine Werte sind dann unvollständig.</summary>
+    public bool ComparisonIncomplete { get; init; }
 }
 
 /// <summary>Schwerpunkt der KI-Auswertung des Management-Berichts.</summary>
