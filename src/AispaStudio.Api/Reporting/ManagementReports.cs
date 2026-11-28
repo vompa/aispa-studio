@@ -119,6 +119,7 @@ internal sealed partial class ManagementReports(AispaDbContext db, RosterService
             Treatments = [.. report.Treatments.OrderByDescending(t => t.Appointments).ThenBy(t => t.Name, StringComparer.CurrentCulture)
                 .Select(t => t with { NetRevenue = null, MarginPerAppointment = null })],
             Alerts = [.. report.Alerts.Where(a => !a.Contains('€'))],
+            Insights = report.Insights is null ? null : [.. report.Insights.Where(i => !i.HasAmount)],
             Promotions = report.Promotions is null ? null : [.. report.Promotions.Select(p => p with { Discount = null, Revenue = null })],
             AmountsHidden = true,
             TopGuests = report.TopGuests is null ? null : [.. report.TopGuests.Select(g => g with { Spent = null })],
@@ -262,12 +263,14 @@ internal sealed partial class ManagementReports(AispaDbContext db, RosterService
             [.. plans.SelectMany(p => p.Value.Shifts.Where(s => s.LocationId == locationId).Select(s => (p.Key.Item2, (s.End!.Value - s.Start!.Value).TotalMinutes)))]);
 
         var alerts = new List<string>();
+        var practiceRegister = false;
         var compareStart = LocalTime.Day(compareFrom, zone).From;
         var compareEnd = LocalTime.Day(compareUntil, zone).Until;
         if (await db.Receipts.AnyAsync(r => ((r.IssuedAt >= start && r.IssuedAt < end) || (r.IssuedAt >= compareStart && r.IssuedAt < compareEnd))
             && (r.Kind == ReceiptKind.Sale || r.Kind == ReceiptKind.Void)
             && db.CashRegisters.Any(c => c.Id == r.RegisterId && c.LocationId == locationId && c.IsPractice), ct))
         {
+            practiceRegister = true;
             alerts.Add("Die Auswertung einschließlich Vergleichszeitraum enthält Umsätze von Übungskassen.");
         }
         if (Rate(current.NoShows, all) > 10)
@@ -294,16 +297,37 @@ internal sealed partial class ManagementReports(AispaDbContext db, RosterService
             alerts.Add($"Kassendifferenzen im Zeitraum zusammen {cashDifference.ToString("0.00", German)} €.");
         }
 
+        var comparisonIncomplete = false;
         // Liegt der Beginn der Vorperiode vor dem ersten Termin des Standorts, fehlt ihr Verlauf: Neue Gäste und Stammgäste sind dann nicht vergleichbar.
         var firstAppointment = await db.Appointments.AsNoTracking().Where(a => a.LocationId == locationId).MinAsync(a => (DateTimeOffset?)a.Start, ct);
         if (firstAppointment is { } first && LocalTime.LocalDate(first, zone) > compareFrom)
         {
+            comparisonIncomplete = true;
             alerts.Add($"Vergleich reicht vor den Beginn der Aufzeichnung am {LocalTime.LocalDate(first, zone).ToString("dd.MM.yyyy", German)}: "
                 + "Die Vorperiode ist unvollständig.");
         }
 
         var losses = await LossesAsync(locationId, start, end, ct);
         var today = LocalTime.LocalDate(now, zone);
+        var insights = Insights(new InsightFacts
+        {
+            AllAppointments = all,
+            NoShows = current.NoShows,
+            Cancellations = current.Cancellations,
+            CancelledByBusiness = losses.CancelledByBusiness,
+            StaffUtilization = current.StaffUtilization,
+            RoomUtilization = current.RoomUtilization,
+            ServiceNet = current.ServiceNet,
+            ServiceNetPrevious = previous.ServiceNet,
+            ComparisonIncomplete = comparisonIncomplete,
+            MarginRate = current.ContributionBasis == 0 ? null : Math.Round(current.ContributionMargin * 100 / current.ContributionBasis, 1),
+            MarginRatePrevious = previous.ContributionBasis == 0 ? null : Math.Round(previous.ContributionMargin * 100 / previous.ContributionBasis, 1),
+            UncashedAppointments = uncashed,
+            CashDifference = cashDifference,
+            PracticeRegister = practiceRegister,
+            Employees = employeeKpis,
+            Treatments = treatments,
+        });
         return new(locationId, from, until, Grouped(kpis), byAccount, byPayment, employeeKpis, treatments, alerts, NoShows: current.NoShows, Cancellations: current.Cancellations,
             Promotions: promotions, CompareFrom: compareFrom, CompareUntil: compareUntil, Trend: trend)
         {
@@ -325,6 +349,7 @@ internal sealed partial class ManagementReports(AispaDbContext db, RosterService
             RoomLoadAhead = await RoomLoadAheadAsync(locationId, zone, today, ct),
             Forecast = await ForecastAsync(locationId, zone, today, ct),
             ForecastAsOf = today,
+            Insights = insights,
         };
     }
 

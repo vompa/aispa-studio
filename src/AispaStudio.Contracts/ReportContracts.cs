@@ -169,6 +169,22 @@ public sealed record PromotionKpi(Guid PromotionId, string Name, int Positions, 
 /// </summary>
 public sealed record LossBreakdown(Guid Id, string Name, int NoShows, int Cancellations, int CancelledByBusiness, decimal? LostRevenue);
 
+/// <summary>Abschnitte des Berichts, auf die eine <see cref="ReportInsight"/> verweist.</summary>
+public static class ReportSections
+{
+    public const string Revenue = "revenue";
+    public const string Utilization = "utilization";
+    public const string Staff = "staff";
+    public const string Guests = "guests";
+    public const string Losses = "losses";
+}
+
+/// <summary>
+/// Eine Auffälligkeit des Berichts („Das fällt auf“): ein Satz mit Wert und Grenzwert. <c>Key</c> benennt die Regel (bei Personen und Behandlungen mit Kennung dahinter),
+/// <c>Section</c> den Abschnitt der Einzelheiten (<see cref="ReportSections"/>), <c>HasAmount</c> ob der Text einen Geldbetrag nennt; solche Funde fehlen ohne das Recht „Berichte mit Beträgen“.
+/// </summary>
+public sealed record ReportInsight(string Key, string Text, string Section, bool HasAmount);
+
 /// <summary>
 /// Management-Cockpit für einen Zeitraum (Ortszeit, beide Tage eingeschlossen) mit Vergleich zum gleich langen Zeitraum davor (Standard), zum selben Abschnitt
 /// des Vormonats oder zum selben Zeitraum des Vorjahres (<c>compare</c>); <c>CompareFrom</c> und <c>CompareUntil</c> nennen den Vergleichszeitraum.
@@ -261,6 +277,12 @@ public sealed record ManagementReportDto(
     /// (<see cref="ManagementAnalysisDto.UnavailableHint"/>).
     /// </summary>
     public bool AiAnalysisAvailable { get; init; }
+
+    /// <summary>
+    /// „Das fällt auf“: höchstens fünf Auffälligkeiten, die schwerste zuerst, jede mit Wert, Grenzwert und Abschnitt. Die Grenzwerte sind fest; Vergleichswerte anderer Spas fließen nicht ein.
+    /// Ergänzt <see cref="Alerts"/>, das unverändert bleibt.
+    /// </summary>
+    public IReadOnlyList<ReportInsight>? Insights { get; init; }
 }
 
 /// <summary>Schwerpunkt der KI-Auswertung des Management-Berichts.</summary>
