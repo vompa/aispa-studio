@@ -56,7 +56,7 @@ internal sealed partial class ManagementReports(AispaDbContext db, RosterService
 
     /// <summary>
     /// Kennzahlen eines Zeitraums. Ohne <paramref name="amounts"/> (Recht „Berichte mit Beträgen“) fehlen alle Geldbeträge schon hier,
-    /// nicht erst in der Oberfläche. Gästenamen (beste und abwandernde Gäste) nur mit <paramref name="guests"/> (Recht wie die Kundenliste); KI-Kommentar und Mail
+    /// nicht erst in der Oberfläche. Gästenamen (beste, abwandernde und verlorene Gäste, Gäste ohne Folgetermin) nur mit <paramref name="guests"/> (Recht wie die Kundenliste); KI-Kommentar und Mail
     /// rufen ohne auf.
     /// </summary>
     public async Task<ManagementReportDto?> ManagementAsync(Guid locationId, DateOnly from, DateOnly until, bool amounts, CancellationToken ct,
@@ -69,7 +69,7 @@ internal sealed partial class ManagementReports(AispaDbContext db, RosterService
 
         report = guests
             ? report with { TopGuests = await TopGuestsAsync(locationId, from, until, amounts, TopGuestCount, ct) }
-            : report with { LapsingGuests = null };
+            : report with { LapsingGuests = null, LostGuests = null, GuestsWithoutFollowUp = null };
         return amounts ? report : WithoutAmounts(report);
     }
 
@@ -215,10 +215,12 @@ internal sealed partial class ManagementReports(AispaDbContext db, RosterService
         var cashDifference = closings.Select(r => JsonSerializer.Deserialize<DayClosingDto>(r, PosJson.Options)!).Sum(c => Math.Abs(c.Difference));
 
         // Mails der Terminannahme, über die die Rezeption noch entscheiden muss: Stand jetzt, nicht je Zeitraum, deshalb ohne Vergleich.
-        var openRequests = await db.InboundMails.AsNoTracking()
-            .CountAsync(m => m.Status == InboundMailStatus.NeedsReview && (m.LocationId == locationId || m.LocationId == null), ct);
+        var openMails = db.InboundMails.AsNoTracking().Where(m => m.Status == InboundMailStatus.NeedsReview && (m.LocationId == locationId || m.LocationId == null));
+        var openRequests = await openMails.CountAsync(ct);
+        var oldestOpenRequest = await openMails.MinAsync(m => (DateTimeOffset?)m.ReceivedAt, ct);
         var now = time.GetUtcNow();
         var (lapsingCount, lapsingGuests) = await LapsingGuestsAsync(locationId, zone, now, ct);
+        var (withoutFollowUpCount, withoutFollowUp) = await GuestsWithoutFollowUpAsync(locationId, zone, start, end, now, ct);
 
         var all = current.Appointments + current.NoShows + current.Cancellations;
         var previousAll = previous.Appointments + previous.NoShows + previous.Cancellations;
@@ -316,6 +318,11 @@ internal sealed partial class ManagementReports(AispaDbContext db, RosterService
             Rooms = await RoomsAsync(locationId, from, until, ct),
             Channels = Channels(appointments.Select(a => a.Source)),
             LapsingGuests = lapsingGuests,
+            LostGuests = await LostGuestsAsync(locationId, zone, start, end, ct),
+            GuestsWithoutFollowUp = withoutFollowUp,
+            GuestsWithoutFollowUpCount = withoutFollowUpCount,
+            OldestOpenRequestDays = oldestOpenRequest is { } received ? Math.Max(0, (int)(now - received).TotalDays) : null,
+            RoomLoadAhead = await RoomLoadAheadAsync(locationId, zone, today, ct),
             Forecast = await ForecastAsync(locationId, zone, today, ct),
             ForecastAsOf = today,
         };

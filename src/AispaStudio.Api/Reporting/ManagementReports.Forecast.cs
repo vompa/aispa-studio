@@ -37,4 +37,39 @@ internal sealed partial class ManagementReports
             return new ForecastWeek(from, until, held.Count, held.Sum(a => a.Price), utilization);
         })];
     }
+
+    /// <summary>So viele Tage (heute eingeschlossen) zeigt die Raumauslastung der nächsten Tage.</summary>
+    internal const int RoomLoadDays = 14;
+
+    /// <summary>
+    /// Auslastung der Räume je Tag für heute und die folgenden Tage: belegte Minuten (mit Vor- und Nachbereitung) ÷ Öffnungsminuten aller Räume, gerechnet wie
+    /// <see cref="RoomsAsync"/> (dieselben Räume ohne Bereiche, dieselben Termine), nur je Tag über alle Räume. Geschlossene Tage haben 0.
+    /// </summary>
+    private async Task<List<RoomDayLoad>> RoomLoadAheadAsync(Guid locationId, TimeZoneInfo zone, DateOnly today, CancellationToken ct)
+    {
+        var location = await db.Locations.AsNoTracking().Include(l => l.OpeningHours).FirstOrDefaultAsync(l => l.Id == locationId, ct);
+        if (location is null)
+        {
+            return [];
+        }
+
+        var last = today.AddDays(RoomLoadDays - 1);
+        var (start, _) = LocalTime.Day(today, zone);
+        var (_, end) = LocalTime.Day(last, zone);
+        var roomIds = await db.Rooms.AsNoTracking().Where(r => r.LocationId == locationId && r.IsActive && !r.IsArea).Select(r => r.Id).ToListAsync(ct);
+        var held = (await db.Appointments.AsNoTracking()
+                .Where(a => a.LocationId == locationId && a.Start >= start && a.Start < end && a.Status != AppointmentStatus.Cancelled && a.Status != AppointmentStatus.NoShow)
+                .Select(a => new { a.Start, a.RoomId, a.BlockedFrom, a.BlockedUntil })
+                .ToListAsync(ct))
+            .Where(a => roomIds.Contains(a.RoomId))
+            .ToList();
+        return [.. Enumerable.Range(0, RoomLoadDays).Select(offset =>
+        {
+            var day = today.AddDays(offset);
+            var own = held.Where(a => LocalTime.LocalDate(a.Start, zone) == day).ToList();
+            var open = OpenMinutes(location, day, day) * roomIds.Count;
+            var minutes = own.Sum(a => (a.BlockedUntil - a.BlockedFrom).TotalMinutes);
+            return new RoomDayLoad(day, open > 0 ? (int)Math.Round(minutes / open * 100) : 0, own.Count);
+        })];
+    }
 }

@@ -229,6 +229,27 @@ public sealed record ManagementReportDto(
     /// <summary>Abwandernde Stammgäste, Stand heute (Anzahl als Kennzahl <c>lapsingRegulars</c>); nur mit dem Recht, Kunden zu sehen, sonst leer.</summary>
     public IReadOnlyList<LapsingGuest>? LapsingGuests { get; init; }
 
+    /// <summary>
+    /// Gäste mit No-Show oder Storno des Gastes im Zeitraum (ein Eintrag je Termin, neueste zuerst, höchstens 50); Absagen durch den Betrieb fehlen.
+    /// Nur mit dem Recht, Kunden zu sehen, sonst leer.
+    /// </summary>
+    public IReadOnlyList<LostGuest>? LostGuests { get; init; }
+
+    /// <summary>
+    /// Gäste, die im Zeitraum da waren und keinen künftigen Termin haben (zuletzt Besuchte zuerst, höchstens 50; die Anzahl steht in <see cref="GuestsWithoutFollowUpCount"/>).
+    /// Nur mit dem Recht, Kunden zu sehen, sonst leer.
+    /// </summary>
+    public IReadOnlyList<GuestWithoutFollowUp>? GuestsWithoutFollowUp { get; init; }
+
+    /// <summary>Anzahl aller Gäste ohne Folgetermin (auch über die Liste hinaus); eine reine Zahl, auch ohne das Recht auf Gästenamen.</summary>
+    public int GuestsWithoutFollowUpCount { get; init; }
+
+    /// <summary>Alter der ältesten heute offenen Anfrage (Terminannahme) in ganzen Tagen; leer, wenn keine offen ist. Dieselbe Menge wie die Kennzahl <c>openRequests</c>.</summary>
+    public int? OldestOpenRequestDays { get; init; }
+
+    /// <summary>Auslastung aller Räume je Tag für heute und die folgenden 13 Tage (ohne Bereiche); geschlossene Tage haben 0.</summary>
+    public IReadOnlyList<RoomDayLoad>? RoomLoadAhead { get; init; }
+
     /// <summary>Gebuchter Stand der nächsten vier Wochen ab <see cref="ForecastAsOf"/>, je sieben Tage; rein gerechnet, unabhängig vom Zeitraum.</summary>
     public IReadOnlyList<ForecastWeek>? Forecast { get; init; }
 
@@ -338,6 +359,15 @@ public sealed record ChannelKpi(AppointmentSource Source, string Label, int Appo
 /// <c>LastVisit</c> ist der Tag des letzten Besuchs, <c>Visits</c> die Besuche am Standort.
 /// </summary>
 public sealed record LapsingGuest(Guid CustomerId, string Name, DateOnly LastVisit, int Visits);
+
+/// <summary>Gast mit einem ausgefallenen Termin: No-Show oder Storno des Gastes, am Tag <c>Date</c> (Ortszeit des Standorts) in der Behandlung <c>Treatment</c>.</summary>
+public sealed record LostGuest(Guid CustomerId, string Name, DateOnly Date, string Treatment, bool NoShow);
+
+/// <summary>Gast ohne Folgetermin: <c>LastVisit</c> und <c>Treatment</c> gehören zum letzten stattgefundenen Termin im Zeitraum.</summary>
+public sealed record GuestWithoutFollowUp(Guid CustomerId, string Name, DateOnly LastVisit, string Treatment);
+
+/// <summary>Auslastung aller Räume an einem Tag: belegte Minuten (mit Vor- und Nachbereitung) ÷ Öffnungsminuten aller Räume in Prozent, und die Termine.</summary>
+public sealed record RoomDayLoad(DateOnly Date, int Utilization, int Appointments);
 
 /// <summary>
 /// Eine Woche der Vorschau (sieben Tage ab <c>From</c>): gebuchte Termine, ihr Terminpreis brutto (<c>BookedRevenue</c>, leer ohne „Berichte mit Beträgen“) und die gebuchte
