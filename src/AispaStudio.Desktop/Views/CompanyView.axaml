@@ -30,7 +30,7 @@
                 <TextBlock Text="Verlauf" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
-            <ui:HelpButton Grid.Column="2" Topic="firmendaten" Section="firmendaten" />
+            <ui:HelpButton Grid.Column="2" Topic="firmendaten" Section="firmendaten" IsPageHelp="True" />
           </Grid>
           <TextBlock Classes="muted" TextWrapping="Wrap"
                      Text="Gelten für alle Standorte ohne eigene Gesellschaft." />

@@ -1,3 +1,4 @@
+using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
 using AispaStudio.Desktop.ViewModels;
 using AispaStudio.Desktop.Views;
@@ -96,6 +97,13 @@ public sealed partial class ViewTests
     public Task F1_zeigt_die_Hilfe_zum_Abschnitt_des_Feldes_mit_dem_Fokus_sonst_zum_Seitenkopf() => Render("hell", "ki-und-hilfe-f1", async (window, main) =>
     {
         var shell = await OpenAdminPage(window, main);
+        var registerSetup = Named<Button>(window, "RegisterSetupButton");
+        Assert.True(registerSetup.IsEffectivelyVisible);
+        Assert.True(registerSetup.Focus());
+        Press(window, PhysicalKey.F1, RawInputModifiers.None);
+        await Pump(Settling);
+        Assert.Equal(new HelpTarget("kassa-einrichten", null), shell.Companion.Help);
+
         await TypeInto(window, "LegalNameField", "Day-Spa Wien GmbH");
 
         Press(window, PhysicalKey.F1, RawInputModifiers.None);
@@ -105,12 +113,13 @@ public sealed partial class ViewTests
 
         // Das Feld „Name“ steht in keinem Abschnitt mit eigenem Fragezeichen: dann gilt das Fragezeichen im Kopf der Maske.
         await TypeInto(window, "NameField", "Day-Spa am Ring");
+        Assert.True(Named<TextBox>(window, "NameField").IsFocused);
         Press(window, PhysicalKey.F1, RawInputModifiers.None);
         await Pump(Settling);
         Assert.Equal(new HelpTarget("firmendaten", "firmendaten"), shell.Companion.Help);
         Assert.Equal("Day-Spa am Ring", Named<TextBox>(window, "NameField").Text);
         return shell.AdminPage;
-    }, CompanyApi());
+    }, CompanyApi().On("GET /api/pos/setup", new PosSetupDto(FiscalReadinessState.NotReady, "Eine Kassa einrichten.")));
 
     [Fact]
     public Task Im_Kalender_zeigt_der_Reiter_KI_und_Hilfe_die_Hilfe_und_F1_bleibt_die_Tastenhilfe() => Render("hell", "ki-und-hilfe-kalender", async (window, main) =>
