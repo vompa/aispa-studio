@@ -1,5 +1,23 @@
 # Ergänzende Kassenabnahme vom 28.11.2026
 
+## Nachprüfung der Korrekturen auf `46153efc`
+
+Der Windows-Release-Build lief mit null Warnungen und null Fehlern durch. Alle 3.382 Dateien des Quellarchivs stimmten mit dem Commit überein. Die Prüfung bestätigte die vollständigen Produktversionen, SHA-256-Prüfsummen und DLL/PDB-Paare von Client, Desktop und Desktop.Tests.
+
+Die vollständige Desktop-Suite erfasste alle 3.454 erkannten Testmethoden. Von 4.543 Testfällen bestanden 4.542, keiner schlug fehl. Der Einzelplatz-Installationspakettest wurde übersprungen, weil `AISPA_LOCAL_PACKAGE` nicht gesetzt war. Die vier UI-Testgruppen liefen mit derselben Release-DLL wie die übrigen Desktop-Tests.
+
+| Bereich | Ergebnis |
+| --- | --- |
+| Abmeldung und Geräteabbau | Auch bei einem lokalen Löschfehler versucht der Client die Serverabmeldung. Eine nachfolgende Anmeldung wartet auf ihren Platz. Beim Abbau der Arbeitsfläche enden die Geräteabrufe, während unerwartete Fehler für die Diagnose erhalten bleiben. |
+| Offline-Termine | Folgende eigene Änderungen übernehmen die bestätigte Version für Versand und Vorschau, auch bei verspätetem Offline-Fallback. Die Zuordnung zum Betrieb bleibt beim erneuten Öffnen erhalten. Bei 512 Abschlüssen sank die gemessene Thread-Allokation im lokalen Speichertest von rund 612 auf 420 MB. |
+| Gerätebindung | Das öffentliche Registrierungskommando wurde mit einem lokalen HTTP-Server und echtem Gerätecookie geprüft. Vor dem Versand war die persönliche Ansicht gesperrt. Trotz simuliertem Cookie-Speicherfehler galt die neue Zweiminutenfrist in der laufenden Sitzung, und der nächste Offline-Start blieb gesperrt. Die Wiederherstellung erfordert eine frische Online-Anmeldung mit Geräteverwaltungsrecht. |
+| Kassenansicht und F1 | Die erweiterte Leerbetriebstour prüft die Kassenansicht ohne ausgewählte Zeile. F1 öffnet auf der Kassa-Karte die Kassenhilfe und im Spa-Namensfeld die Hilfe zum Firmendaten-Seitenkopf. |
+| Native Windows-Bedienung | Online und nach einem Kaltstart ohne API zeigte die Kassenverwaltung vier Kassen außer Betrieb. Offline waren Arbeitsfläche und Verbindungshinweis sichtbar, Bezahlen war gesperrt. Im österreichischen Registrierungsbereich erschienen keine alten Schlüssel oder Kopierschaltflächen. Nach Wiederverbindung führte die reguläre Abmeldung zur Anmeldemaske und entfernte die lokale Sitzungsdatei. |
+
+Die native Prüfung lief im isolierten Profil mit den verifizierten Release-Dateien. Test-Desktop und Test-API wurden anschließend beendet. Die bestehende isolierte Testdatenbank blieb erhalten. Papierausgabe, reale Dezembertermine und zertifizierte Anbieter sind im Abschnitt zur Betreiberabnahme beschrieben.
+
+## Ausgangsstand der früheren Handtests
+
 Folgeauftrag T-145: die noch möglichen Handtests T-138 bis T-144 im Automodus ausführen und die verbleibende Betreiberabnahme konkret übergeben. Dieser Bericht unterscheidet native Bedienung, API-/Druckdatenprüfung und kontrollierte Tests mit vorgegebener Zeit. Eine solche Zeitprobe ist kein Handtest am tatsächlichen Dezembertermin.
 
 **Stand-Sicherung und Fortsetzung:** Der vorhandene Produktstand `90197784` und dieser Bericht sind auf `origin/dev` bis `a4259db8` gesichert. Anschließend hat der Auftraggeber ausdrücklich die Behebung der offenen Befunde angeordnet. Diese Korrekturen werden mit weiteren dev-Checkpoints fortgesetzt. **Keine Release- oder Produktionsfreigabe**, solange die unten dokumentierten Restbefunde und die Endabnahme offen sind.
