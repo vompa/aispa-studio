@@ -143,35 +143,127 @@ public sealed class RequestOwnershipTests
         Assert.Equal(8u, JsonSerializer.Deserialize<MoveAppointmentRequest>(remaining.Body, ApiClient.Json)!.ExpectedVersion);
 
         var reopened = new OfflineCache(store) { Tenant = origin };
+        var editable = Assert.Single(reopened.Pending).Preview!;
+        Assert.Equal(8u, editable.Version);
+        var third = new MoveAppointmentRequest(TestData.At(13), null, null, null, editable.Version);
+        var offline = new StubApi { Down = true };
+        Assert.True((await offline.Client(reopened).PostOrQueueAsync(path, third, "dritte", editable with { Start = third.Start }, ct: Ct)).Queued);
+
         using var resumed = new MoveServer(seen with { Version = foreignChange ? 9u : 8u });
         var restarted = new ApiClient(new Uri("http://localhost/"), new MemorySessionStore(), resumed, reopened);
-        Assert.Equal(1, await restarted.SyncAsync(Ct));
+        Assert.Equal(2, await restarted.SyncAsync(Ct));
         Assert.Empty(reopened.Pending);
-        Assert.Equal(8u, Assert.Single(resumed.Attempts).ExpectedVersion);
+        Assert.Equal(new uint?[] { 8, foreignChange ? 8u : 9u }, resumed.Attempts.Select(move => move.ExpectedVersion));
         if (foreignChange)
         {
-            Assert.Equal("Fremde Änderung", Assert.Single(reopened.Failed).Reason);
+            Assert.Equal(2, reopened.Failed.Count);
+            Assert.All(reopened.Failed, failure => Assert.Equal("Fremde Änderung", failure.Reason));
         }
         else
         {
             Assert.Empty(reopened.Failed);
+            Assert.Equal(10u, resumed.Current.Version);
         }
     }
     private sealed class MoveServer(AppointmentDto current) : HttpMessageHandler
     {
+        public AppointmentDto Current { get; private set; } = current;
+
         public List<MoveAppointmentRequest> Attempts { get; } = [];
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             var move = await request.Content!.ReadFromJsonAsync<MoveAppointmentRequest>(ApiClient.Json, cancellationToken);
             Attempts.Add(move!);
-            if (move!.ExpectedVersion != current.Version)
+            if (move!.ExpectedVersion != Current.Version)
             {
-                return new(HttpStatusCode.Conflict) { Content = JsonContent.Create(new BookingRejected("Fremde Änderung", [], Current: current), options: ApiClient.Json) };
+                return new(HttpStatusCode.Conflict) { Content = JsonContent.Create(new BookingRejected("Fremde Änderung", [], Current: Current), options: ApiClient.Json) };
             }
 
-            return new(HttpStatusCode.OK) { Content = JsonContent.Create(current with { Version = current.Version + 1, Start = move.Start }, options: ApiClient.Json) };
+            Current = Current with { Version = Current.Version + 1, Start = move.Start };
+            return new(HttpStatusCode.OK) { Content = JsonContent.Create(Current, options: ApiClient.Json) };
         }
+    }
+
+    [Fact]
+    public async Task Ausstehender_Post_erhaelt_Anschluss_auch_nach_vollstaendig_geleerter_Queue()
+    {
+        var tenant = Guid.NewGuid();
+        var store = new MemoryOfflineStore();
+        var cache = new OfflineCache(store) { Tenant = tenant };
+        var seen = TestData.Appointment(10, TestData.Anna) with { Version = 7 };
+        var path = $"api/appointments/{seen.Id}/move";
+        var move = new MoveAppointmentRequest(TestData.At(11), null, null, null, seen.Version);
+        var stub = new StubApi { Down = true };
+        var api = stub.Client(cache);
+        Assert.True((await api.PostOrQueueAsync(path, move, "erste", seen, ct: Ct)).Queued);
+
+        var hold = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        stub.Down = false;
+        stub.Hold("POST /" + path, hold.Task);
+        var fallback = api.PostOrQueueAsync(path, move with { Start = TestData.At(12) }, "zweite", seen, ct: Ct);
+        stub.Hold("POST /" + path, Task.CompletedTask).On("POST /" + path, seen with { Version = 8 });
+        Assert.Equal(1, await api.SyncAsync(Ct));
+        Assert.Empty(cache.Pending);
+        hold.SetException(new HttpRequestException("offline"));
+        Assert.Equal(8u, (await fallback).Value!.Version);
+
+        // Ein erst nach Abschluss gestarteter Post mit demselben Ausgangsstand erhält keine frühere Freigabe.
+        stub.Down = true;
+        Assert.Equal(7u, (await api.PostOrQueueAsync(path, move, "zu spät", seen, ct: Ct)).Value!.Version);
+        var reopened = new OfflineCache(store) { Tenant = tenant };
+        using var server = new MoveServer(seen with { Version = 8 });
+        var restarted = new ApiClient(new Uri("http://localhost/"), new MemorySessionStore(), server, reopened);
+        Assert.Equal(2, await restarted.SyncAsync(Ct));
+        Assert.Equal(new uint?[] { 8, 7 }, server.Attempts.Select(attempt => attempt.ExpectedVersion));
+        Assert.Equal("zu spät", Assert.Single(reopened.Failed).Description);
+    }
+
+    [Fact]
+    public void Altdaten_binden_nur_passende_Folgeauftraege_an_den_sendenden_Betrieb()
+    {
+        var tenant = Guid.NewGuid();
+        var other = Guid.NewGuid();
+        var store = new MemoryOfflineStore();
+        var cache = new OfflineCache(store);
+        var seen = TestData.Appointment(10, TestData.Anna) with { Version = 0 };
+        var change = new PendingChange(Guid.NewGuid(), $"api/appointments/{seen.Id}/move", """{ "expectedVersion": 0 }""", "legacy", TestData.At(10), seen);
+        cache.Enqueue(change);
+        cache.Enqueue(change with { Id = Guid.NewGuid(), Description = "passend" });
+        cache.Enqueue(change with { Id = Guid.NewGuid(), TenantId = other, Description = "B" });
+        cache.Enqueue(change with { Id = Guid.NewGuid(), TenantId = tenant, Body = """{"expectedVersion":3}""", Description = "anderer Stand" });
+        cache.Enqueue(change with { Id = Guid.NewGuid(), TenantId = tenant, Preview = seen with { Id = Guid.NewGuid() }, Description = "anderer Termin" });
+        cache.Tenant = tenant;
+        cache.Complete(change.Id, null, tenant, seen with { Version = 1 });
+
+        var reopened = new OfflineCache(store) { Tenant = other };
+        var foreign = Assert.Single(reopened.Pending);
+        Assert.Equal(("B", 0u, change.Body), (foreign.Description, foreign.Preview!.Version, foreign.Body));
+        reopened.Tenant = tenant;
+        var own = reopened.Pending.ToDictionary(entry => entry.Description);
+        Assert.Equal((tenant, 1u), (own["passend"].TenantId, own["passend"].Preview!.Version));
+        Assert.Equal(3u, own["anderer Stand"].Preview!.Version);
+        Assert.Equal(0u, own["anderer Termin"].Preview!.Version);
+    }
+
+    [Theory]
+    [InlineData("""{ "expectedVersion": 8 }""", 8u)]
+    [InlineData("""{ "expectedVersion": 0 }""", 0u)]
+    [InlineData("""{ "expectedVersion": null }""", 7u)]
+    [InlineData("{}", 7u)]
+    public void Altes_Speicherformat_verwendet_die_Bodyversion_fuer_bearbeitbare_Vorschau(string body, uint shown)
+    {
+        var preview = TestData.Appointment(10, TestData.Anna) with { Version = 7 };
+        var legacy = JsonSerializer.Serialize(new { id = Guid.NewGuid(), path = "api/appointments", body, description = "Test", createdAt = TestData.At(10), preview }, ApiClient.Json);
+        var change = JsonSerializer.Deserialize<PendingChange>(legacy, ApiClient.Json)!;
+        Assert.Equal((body, shown), (change.Body, change.Preview!.Version));
+
+        using var saved = JsonDocument.Parse(JsonSerializer.Serialize(change, ApiClient.Json));
+        var names = saved.RootElement.EnumerateObject().Select(property => property.Name).ToList();
+        Assert.Equal(1, names.Count(name => name == "body"));
+        Assert.Equal(1, names.Count(name => name == "preview"));
+        Assert.DoesNotContain("rawBody", names);
+        Assert.DoesNotContain("rawPreview", names);
     }
 
     [Fact]

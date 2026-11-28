@@ -100,7 +100,7 @@ public sealed class ApiClient : HttpApiClient, IWorkstationApi
         }
     }
 
-    private (Task<ApiResult<T>> Response, Guid? Tenant, long Version) StartPost<T>(string path, object body, CancellationToken ct)
+    private (Task<ApiResult<T>> Response, Guid? Tenant, long Version) StartPost<T>(string path, object body, CancellationToken ct, PendingChange? change = null)
     {
         lock (SessionLock)
         {
@@ -108,12 +108,17 @@ public sealed class ApiClient : HttpApiClient, IWorkstationApi
             {
                 var version = SessionVersion;
                 var tenant = IsCurrentSession(version) ? Offline?.Tenant : null;
+                if (tenant is { } origin && change is not null)
+                {
+                    Offline!.TrackPost(change, origin);
+                }
+
                 return (PostAsync<T>(path, body, ct), tenant, version);
             }
         }
     }
 
-    private ApiResult<T> QueueForTenant<T>(OfflineCache cache, Guid tenant, long version, PendingChange change, T preview, Action? storePreview = null)
+    private ApiResult<T> QueueForTenant<T>(OfflineCache cache, Guid tenant, long version, PendingChange change, Func<PendingChange, T> preview, Action? storePreview = null)
     {
         lock (SessionLock)
         {
@@ -125,13 +130,14 @@ public sealed class ApiClient : HttpApiClient, IWorkstationApi
                     storePreview?.Invoke();
                 }
 
+                change = cache.FinishPost(change);
                 cache.Enqueue(change with { TenantId = tenant });
                 if (!current)
                 {
                     return new(default, "Die Anmeldung oder der Betrieb hat gewechselt.", HttpStatusCode.Conflict) { Queued = true };
                 }
 
-                return new(preview, null, 0) { Queued = true };
+                return new(preview(change), null, 0) { Queued = true };
             }
         }
     }
@@ -143,16 +149,26 @@ public sealed class ApiClient : HttpApiClient, IWorkstationApi
     public async Task<ApiResult<AppointmentDto>> PostOrQueueAsync(string path, object body, string description, AppointmentDto preview,
         object? queuedBody = null, CancellationToken ct = default)
     {
-        var (send, tenant, version) = StartPost<AppointmentDto>(path, body, ct);
-        var result = await send.ConfigureAwait(false);
-        if (result.Status != 0 || Offline is null || tenant is null || !OfflineCache.CanQueue(path))
+        if (Offline is null || !OfflineCache.CanQueue(path))
         {
-            return result;
+            return await PostAsync<AppointmentDto>(path, body, ct).ConfigureAwait(false);
         }
 
         var queued = queuedBody ?? body;
-        return QueueForTenant(Offline, tenant.Value, version, new PendingChange(Guid.NewGuid(), path, JsonSerializer.Serialize(queued, queued.GetType(), Json), description,
-            DateTimeOffset.UtcNow, preview), preview);
+        var change = new PendingChange(Guid.NewGuid(), path, JsonSerializer.Serialize(queued, queued.GetType(), Json), description,
+            DateTimeOffset.UtcNow, preview);
+        try
+        {
+            var (send, tenant, version) = StartPost<AppointmentDto>(path, body, ct, change);
+            var result = await send.ConfigureAwait(false);
+            return result.Status == 0 && tenant is { } origin
+                ? QueueForTenant(Offline, origin, version, change, saved => saved.Preview!)
+                : result;
+        }
+        finally
+        {
+            Offline.FinishPost(change);
+        }
     }
 
     /// <summary>
@@ -173,7 +189,7 @@ public sealed class ApiClient : HttpApiClient, IWorkstationApi
         var preview = new CustomerDto(input.ClientId!.Value, input.FirstName, input.LastName, input.Email, input.Phone, input.BirthDate, input.Note);
         var change = new PendingChange(Guid.NewGuid(), "api/customers", JsonSerializer.Serialize(input, Json),
             $"Neu angelegt: {input.FirstName} {input.LastName}", DateTimeOffset.UtcNow, null);
-        return QueueForTenant(Offline, tenant.Value, version, change, preview, () =>
+        return QueueForTenant(Offline, tenant.Value, version, change, _ => preview, () =>
         {
             Offline.Put($"api/customers/{preview.Id}", JsonSerializer.Serialize(preview, Json));
             Offline.Put($"api/customers/{preview.Id}/appointments", "[]");
@@ -198,7 +214,7 @@ public sealed class ApiClient : HttpApiClient, IWorkstationApi
         var preview = new AreaVisitDto(request.ClientId!.Value, request.LocationId, request.RoomId, request.CustomerId, customerName,
             request.Persons, request.From, request.Until, false, request.Note);
         return QueueForTenant(Offline, tenant.Value, version, new PendingChange(Guid.NewGuid(), "api/area-visits", JsonSerializer.Serialize(request, Json), description,
-            DateTimeOffset.UtcNow, null, preview), preview);
+            DateTimeOffset.UtcNow, null, preview), _ => preview);
     }
 
     /// <summary>
@@ -216,7 +232,7 @@ public sealed class ApiClient : HttpApiClient, IWorkstationApi
         }
 
         return QueueForTenant(Offline, tenant.Value, version, new PendingChange(Guid.NewGuid(), "api/appointment-groups", JsonSerializer.Serialize(request, Json), description,
-            DateTimeOffset.UtcNow, null), new GroupBookingResult(request.ClientId!.Value, []));
+            DateTimeOffset.UtcNow, null), _ => new GroupBookingResult(request.ClientId!.Value, []));
     }
 
     /// <summary>
@@ -308,7 +324,7 @@ public sealed class ApiClient : HttpApiClient, IWorkstationApi
     private async Task<(HttpStatusCode Status, string? Error, AppointmentDto? Appointment)> SendPendingAsync(PendingChange change, CancellationToken ct)
     {
         using var content = new StringContent(change.Body, System.Text.Encoding.UTF8, "application/json");
-        if (change.Preview is null)
+        if (change.RawPreview is null)
         {
             var result = await SendAsync<JsonElement>(HttpMethod.Post, change.Path, content, ct).ConfigureAwait(false);
             return (result.Status, result.Error, null);

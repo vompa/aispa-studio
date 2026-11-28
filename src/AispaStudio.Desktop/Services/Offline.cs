@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using AispaStudio.Contracts;
 
 namespace AispaStudio.Desktop.Services;
@@ -19,7 +20,83 @@ public sealed record CachedResponse(string Json, DateTimeOffset SavedAt);
 /// Ersatzbeleg, den die Kassa ohne Verbindung ausgegeben hat (ADR 0096): die Zweitschrift bleibt hier, bis der Server ihn nacherfasst hat.
 /// </param>
 public sealed record PendingChange(Guid Id, string Path, string Body, string Description, DateTimeOffset CreatedAt, AppointmentDto? Preview,
-    AreaVisitDto? Visit = null, Guid? TenantId = null, ReceiptDto? Substitute = null);
+    AreaVisitDto? Visit = null, Guid? TenantId = null, ReceiptDto? Substitute = null)
+{
+    [JsonInclude, JsonPropertyName("body")]
+    internal string RawBody { get; private init; } = Body;
+
+    [JsonInclude, JsonPropertyName("preview")]
+    internal AppointmentDto? RawPreview { get; private init; } = Preview;
+
+    [JsonInclude, JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    internal uint? EffectiveExpectedVersion { get; init; }
+
+    private readonly uint? _rawVersion = Preview is null ? null : ReadVersion(Body);
+
+    [JsonConstructor]
+    internal PendingChange(Guid id, string path, string rawBody, string description, DateTimeOffset createdAt, AppointmentDto? rawPreview,
+        AreaVisitDto? visit, Guid? tenantId, ReceiptDto? substitute, uint? effectiveExpectedVersion)
+        : this(id, path, rawBody, description, createdAt, rawPreview, visit, tenantId, substitute)
+    {
+        EffectiveExpectedVersion = effectiveExpectedVersion;
+    }
+
+    internal uint? ExpectedVersion => _rawVersion is null ? null : EffectiveExpectedVersion ?? _rawVersion;
+
+    // Nur der tatsächliche Versand braucht den fortgeschriebenen JSON-Text. Beim Speichern bleiben die Rohfelder erhalten.
+    [JsonIgnore]
+    public string Body
+    {
+        get
+        {
+            if (ExpectedVersion is not { } version || version == _rawVersion)
+            {
+                return RawBody;
+            }
+
+            var json = JsonNode.Parse(RawBody)!.AsObject();
+            json["expectedVersion"] = version;
+            return json.ToJsonString();
+        }
+        init
+        {
+            RawBody = value;
+            _rawVersion = RawPreview is null ? null : ReadVersion(value);
+            EffectiveExpectedVersion = null;
+        }
+    }
+
+    [JsonIgnore]
+    public AppointmentDto? Preview
+    {
+        get => RawPreview is { } preview && ExpectedVersion is { } version && version != preview.Version
+            ? preview with { Version = version } : RawPreview;
+        init
+        {
+            if (RawPreview is null && value is not null)
+            {
+                _rawVersion = ReadVersion(RawBody);
+            }
+
+            RawPreview = value;
+        }
+    }
+
+    private static uint? ReadVersion(string body)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            return document.RootElement.ValueKind == JsonValueKind.Object
+                && document.RootElement.TryGetProperty("expectedVersion", out var field) && field.ValueKind == JsonValueKind.Number
+                && field.TryGetUInt32(out var version) ? version : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+}
 
 /// <summary>Vorgemerkte Änderung, die der Server beim Abgleich abgelehnt hat (z. B. Raum inzwischen belegt).</summary>
 /// <param name="Substitute">
@@ -141,6 +218,7 @@ public sealed class OfflineCache
     private readonly Lock _lock = new();
     internal Lock SyncRoot => _lock;
     private readonly HashSet<Guid> _decommissionedRegisters = [];
+    private readonly Dictionary<Guid, PendingChange> _posting = [];
     private OfflineState _state;
     private DateTimeOffset _lastSave = DateTimeOffset.MinValue;
     private bool _dirty;
@@ -470,6 +548,26 @@ public sealed class OfflineCache
         Changed?.Invoke();
     }
 
+    // Aufrufe vor dem ersten POST registrieren. So erreicht der Anschluss auch einen noch ausstehenden Offline-Fallback.
+    internal void TrackPost(PendingChange change, Guid tenant)
+    {
+        lock (_lock)
+        {
+            if (change.ExpectedVersion.HasValue)
+            {
+                _posting.Add(change.Id, change with { TenantId = tenant });
+            }
+        }
+    }
+
+    internal PendingChange FinishPost(PendingChange change)
+    {
+        lock (_lock)
+        {
+            return _posting.Remove(change.Id, out var current) ? current : change;
+        }
+    }
+
     internal PendingChange? FindPending(Guid id)
     {
         lock (_lock)
@@ -492,9 +590,8 @@ public sealed class OfflineCache
                 State.Failed.Add(failure.TenantId is null ? failure with { TenantId = tenant } : failure);
             }
 
-            if (confirmed is not null && change?.Preview?.Id == confirmed.Id
-                && JsonNode.Parse(change.Body) is JsonObject body && body["expectedVersion"] is JsonValue field
-                && field.TryGetValue<uint>(out var used) && used != confirmed.Version)
+            if (confirmed is not null && change?.RawPreview?.Id == confirmed.Id
+                && change.ExpectedVersion is { } used && used != confirmed.Version)
             {
                 AdvancePendingVersions(tenant, confirmed, used);
             }
@@ -511,14 +608,24 @@ public sealed class OfflineCache
         for (var i = 0; i < State.Pending.Count; i++)
         {
             var next = State.Pending[i];
-            if (next.Preview?.Id == confirmed.Id && (next.TenantId is null || next.TenantId == tenant)
-                && JsonNode.Parse(next.Body) is JsonObject body && body["expectedVersion"] is JsonValue field
-                && field.TryGetValue<uint>(out var expected) && expected == used)
+            if (Matches(next))
             {
-                body["expectedVersion"] = confirmed.Version;
-                State.Pending[i] = next with { Body = body.ToJsonString() };
+                State.Pending[i] = Advance(next);
             }
         }
+
+        foreach (var (id, next) in _posting)
+        {
+            if (Matches(next))
+            {
+                _posting[id] = Advance(next);
+            }
+        }
+
+        bool Matches(PendingChange next) => next.RawPreview?.Id == confirmed.Id
+            && (next.TenantId is null || next.TenantId == tenant) && next.ExpectedVersion == used;
+
+        PendingChange Advance(PendingChange next) => next with { TenantId = tenant, EffectiveExpectedVersion = confirmed.Version };
     }
 
     /// <summary>Abgelehnte Vormerkung als erledigt abhaken; ein abgelehnter Ersatzbeleg bleibt (ADR 0096).</summary>
@@ -610,12 +717,12 @@ public sealed class OfflineCache
             for (var i = 0; i < State.Pending.Count; i++)
             {
                 var p = State.Pending[i];
-                if (p.Substitute is null && ids.Any(id => p.Body.Contains(id, StringComparison.OrdinalIgnoreCase) || p.Path.Contains(id, StringComparison.OrdinalIgnoreCase)))
+                if (p.Substitute is null && ids.Any(id => p.RawBody.Contains(id, StringComparison.OrdinalIgnoreCase) || p.Path.Contains(id, StringComparison.OrdinalIgnoreCase)))
                 {
                     State.Pending[i] = p with
                     {
                         Description = $"{DeletedGuest}: vorgemerkte Änderung",
-                        Preview = p.Preview is null ? null : p.Preview with { CustomerName = DeletedGuest },
+                        Preview = p.RawPreview is null ? null : p.RawPreview with { CustomerName = DeletedGuest },
                         Visit = p.Visit is null ? null : p.Visit with { CustomerName = DeletedGuest },
                     };
                 }
