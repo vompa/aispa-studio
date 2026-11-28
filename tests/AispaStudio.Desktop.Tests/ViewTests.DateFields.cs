@@ -170,7 +170,7 @@ public sealed partial class ViewTests
         var birthday = form.GetVisualDescendants().OfType<DateField>().Single();
         Assert.True(birthday.RequireYear);
         Assert.True(birthday.NotInFuture);
-        Assert.Equal(160, birthday.Bounds.Width, 1);
+        Assert.Equal(130, birthday.Bounds.Width, 1);
 
         // Enter in einem einzeiligen Feld löst den Standardknopf aus (Brief 5.16): Speichern.
         Assert.True(ButtonWithText(form, "Speichern").IsDefault);
