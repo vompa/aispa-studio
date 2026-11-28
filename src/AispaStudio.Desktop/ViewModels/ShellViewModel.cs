@@ -639,9 +639,9 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
     /// <summary>Kalender laden; mit Buchungsrecht auch die Geräte, damit ein hier gewähltes Kartenterminal sofort angesteuert wird.</summary>
     public async Task InitializeAsync()
     {
-        if (User.Rights.Contains(AccessRight.Book))
+        if (User.Rights.Contains(AccessRight.Book) && !_stop.IsCancellationRequested)
         {
-            _deviceInitialization ??= ObserveDeviceInitializationAsync();
+            _deviceInitialization ??= ObserveDeviceInitializationAsync(_stop.Token);
         }
 
         if (HasInbox)
@@ -669,11 +669,14 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
         _loop ??= _stop.IsCancellationRequested ? Task.CompletedTask : RunAsync(_stop.Token);
     }
 
-    private async Task ObserveDeviceInitializationAsync()
+    private async Task ObserveDeviceInitializationAsync(CancellationToken ct)
     {
         try
         {
-            await Devices.InitializeAsync().ConfigureAwait(true);
+            await Devices.InitializeForSessionAsync(ct).ConfigureAwait(true);
+        }
+        catch (OperationCanceledException ex) when (ct.IsCancellationRequested && ex.CancellationToken == ct && ex.InnerException is null)
+        {
         }
         catch (Exception ex)
         {

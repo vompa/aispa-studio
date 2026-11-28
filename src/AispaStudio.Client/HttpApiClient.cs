@@ -26,6 +26,40 @@ public class HttpApiClient : IAispaApi
     // Schon versioniert oder ohne Version (ADR 0085); dieselben Bereiche wie ApiVersion in der API.
     private static readonly string[] SkipPrefixes = [VersionPrefix, "api/online/", "api/hooks/", "api/operator/"];
 
+    private sealed record TransportCancellation(OperationCanceledException Error, bool FromRequest);
+
+    private static readonly HttpRequestOptionsKey<TransportCancellation> TransportCancellationKey = new("AispaStudio.TransportCancellation");
+
+    private sealed class CancellationTrackingHandler(HttpMessageHandler handler, bool disposeHandler) : HttpMessageHandler
+    {
+        private readonly HttpMessageInvoker _inner = new(handler, disposeHandler);
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            try
+            {
+                return await _inner.SendAsync(request, cancellationToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException ex)
+            {
+                // HttpClient kann auch fremde Abbrüche nachträglich mit dem Token des Aufrufers umhüllen.
+                request.Options.Set(TransportCancellationKey,
+                    new(ex, cancellationToken.IsCancellationRequested && ex.CancellationToken == cancellationToken));
+                throw;
+            }
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                _inner.Dispose();
+            }
+
+            base.Dispose(disposing);
+        }
+    }
+
     // Jede Sitzung besitzt ihren CookieContainer. Eine alte Antwort darf Set-Cookie nur dort anwenden.
     private sealed class SessionTransport(CookieContainer cookies, HttpClient http) : IDisposable
     {
@@ -116,7 +150,11 @@ public class HttpApiClient : IAispaApi
             UseCookies = true,
             ServerCertificateCustomValidationCallback = _serverCertificate is null ? null : (_, certificate, _, _) => _serverCertificate(certificate),
         };
-        return new(cookies, new HttpClient(handler, disposeHandler: _handler is null) { BaseAddress = BaseAddress, Timeout = TimeSpan.FromSeconds(20) });
+        return new(cookies, new HttpClient(new CancellationTrackingHandler(handler, disposeHandler: _handler is null))
+        {
+            BaseAddress = BaseAddress,
+            Timeout = TimeSpan.FromSeconds(20),
+        });
     }
 
     private SessionTransport CopyTransport(bool deviceOnly = false)
@@ -231,6 +269,7 @@ public class HttpApiClient : IAispaApi
         // Den Platz vor späteren Anmeldungen reservieren. HTTP darf das bisherige Cookie noch für diesen Logout senden.
         var (turn, finished) = ReserveCookieChange();
         SessionTransport? logout = null;
+        ExceptionDispatchInfo? localFailure = null;
         try
         {
             try
@@ -241,7 +280,14 @@ public class HttpApiClient : IAispaApi
                     _sessionVersion++;
                     logout = CopyTransport();
                     ReplaceTransport(CopyTransport(deviceOnly: true));
-                    ClearRememberedSession();
+                    try
+                    {
+                        ClearRememberedSession();
+                    }
+                    catch (Exception error)
+                    {
+                        localFailure = ExceptionDispatchInfo.Capture(error);
+                    }
                 }
             }
             finally
@@ -249,7 +295,17 @@ public class HttpApiClient : IAispaApi
                 await turn.ConfigureAwait(false);
             }
 
-            await SendAsync<object>(HttpMethod.Post, "api/auth/logout", null, logout, SessionVersion, ct).ConfigureAwait(false);
+            try
+            {
+                await SendAsync<object>(HttpMethod.Post, "api/auth/logout", null, logout, SessionVersion, ct).ConfigureAwait(false);
+            }
+            catch (Exception remoteFailure) when (localFailure is not null)
+            {
+                throw new AggregateException("Die lokale und die serverseitige Abmeldung sind fehlgeschlagen.",
+                    localFailure.SourceException, remoteFailure);
+            }
+
+            localFailure?.Throw();
         }
         finally
         {
@@ -531,7 +587,7 @@ public class HttpApiClient : IAispaApi
                 request.Content = JsonContent.Create(body, body.GetType(), options: ApiJson.Options);
             }
 
-            using var response = await transport.Http.SendAsync(request, ct).ConfigureAwait(false);
+            using var response = await SendWithCancellationOriginAsync(transport.Http, request, ct).ConfigureAwait(false);
             SetOffline(false);
             if (response.IsSuccessStatusCode)
             {
@@ -575,6 +631,26 @@ public class HttpApiClient : IAispaApi
         {
             SetOffline(true);
             return new(default, "AISPA Studio antwortet nicht.", 0);
+        }
+    }
+
+    private static async Task<HttpResponseMessage> SendWithCancellationOriginAsync(HttpClient http, HttpRequestMessage request, CancellationToken ct)
+    {
+        try
+        {
+            return await http.SendAsync(request, ct).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException ex) when (ct.IsCancellationRequested
+            && request.Options.TryGetValue(TransportCancellationKey, out var observed)
+            && (ReferenceEquals(ex, observed.Error) || ReferenceEquals(ex.InnerException, observed.Error)))
+        {
+            if (observed.FromRequest)
+            {
+                ct.ThrowIfCancellationRequested();
+            }
+
+            ExceptionDispatchInfo.Throw(observed.Error);
+            throw;
         }
     }
 

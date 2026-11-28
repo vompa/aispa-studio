@@ -58,10 +58,10 @@
         <StackPanel Spacing="16" Margin="0,0,8,16">
           <Border Classes="card" Padding="16">
             <StackPanel Spacing="8">
-              <TextBlock Text="{Binding SelectedRow.Code}" Classes="h2" TextWrapping="Wrap" />
-              <TextBlock Text="{Binding SelectedRow.Place}" Classes="muted" TextWrapping="Wrap" />
-              <TextBlock Text="{Binding SelectedRow.Status}" FontWeight="SemiBold" TextWrapping="Wrap" />
-              <ItemsControl ItemsSource="{Binding SelectedRow.Reasons}">
+              <TextBlock Text="{Binding SelectedRow?.Code}" Classes="h2" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding SelectedRow?.Place}" Classes="muted" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding SelectedRow?.Status}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <ItemsControl ItemsSource="{Binding SelectedRow?.Reasons}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="x:String">
                     <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,4" />
@@ -69,7 +69,7 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
               <ui:InfoBar Severity="Warning" Title="Übungskassa" Message="Diese Kassa erstellt nur Übungsbelege."
-                          IsVisible="{Binding SelectedRow.IsPractice}" />
+                          IsVisible="{Binding SelectedRow?.IsPractice, TargetNullValue=False}" />
               <Button x:Name="DecommissionRegisterButton" Content="Außer Betrieb nehmen" Classes="danger secondary"
                       Command="{Binding DecommissionCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" />
             </StackPanel>

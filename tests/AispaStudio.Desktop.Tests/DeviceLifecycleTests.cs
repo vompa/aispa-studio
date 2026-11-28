@@ -12,40 +12,63 @@ namespace AispaStudio.Desktop.Tests;
 public sealed partial class ViewTests
 {
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public Task Geraeteladen_beim_Widerruf_wird_abgewartet_und_meldet_nur_einen_fremden_Abbruch(bool foreignCancellation) => Session.Dispatch(async () =>
+    [InlineData(false, "eigen")]
+    [InlineData(false, "fremd")]
+    [InlineData(false, "antwort")]
+    [InlineData(true, "eigen")]
+    public Task Geraeteladen_beim_Widerruf_startet_keine_weiteren_Abfragen_und_meldet_nur_fremde_Abbrueche(bool displays, string outcome) => Session.Dispatch(async () =>
     {
-        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var route = $"GET /api/pos/terminals?locationId={TestData.LocationId}";
+        var second = TestData.Location with { Id = Guid.NewGuid() };
+        var terminal = new PaymentTerminalDto(Guid.NewGuid(), TestData.LocationId, "Test", TerminalProvider.Local, "127.0.0.1:9", true, TerminalProtocol.Opi);
+        var settings = new MemorySettingsStore();
+        settings.Save(settings.Load() with { TerminalId = terminal.Id });
+        string Path(Guid location) => displays ? $"/locations/{location}/displays" : $"/pos/terminals?locationId={location}";
         using var external = new CancellationTokenSource();
         external.Cancel();
         var error = new OperationCanceledException(external.Token);
-        var stub = Api().On("GET /api/locations", new[] { TestData.Location }).Hold(route, gate.Task)
-            .OnJson(route, _ => foreignCancellation ? throw error : Array.Empty<PaymentTerminalDto>())
+        var user = displays ? TestData.Manager() : TestData.Reception();
+        var stub = Api().On("GET /api/auth/me", user)
+            .On("GET /api/locations", new[] { TestData.Location, second })
+            .On($"GET /api/pos/terminals?locationId={TestData.LocationId}", new[] { terminal })
             .On("POST /api/auth/logout", null, HttpStatusCode.NoContent);
+        using var handler = new HeldDeviceRequest(stub, "/api/v1" + Path(TestData.LocationId), outcome, error);
         var diagnostics = new List<Exception>();
         var session = new MemorySessionStore();
         session.Save("test-session");
-        var main = new MainViewModel(stub.Client(session: session)) { LogDeviceLoadFailure = diagnostics.Add };
+        var api = new ApiClient(new Uri("http://localhost/"), session, handler);
+        var main = new MainViewModel(api, theme: new ThemeController(settings)) { LogDeviceLoadFailure = diagnostics.Add };
+        var ct = TestContext.Current.CancellationToken;
         await main.StartAsync();
         var shell = Assert.IsType<ShellViewModel>(main.Content);
-        await PumpUntil(() => stub.Calls.Any(call => call.Route == route));
-        var ending = shell.SignOutCommand.ExecuteAsync(null);
         try
         {
-            Assert.False(ending.IsCompleted);
-            Assert.Null(main.Content);
-            Assert.Null(session.Load());
+            await handler.Started.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
+            var ending = shell.SignOutCommand.ExecuteAsync(null);
+            if (outcome != "eigen")
+            {
+                Assert.False(ending.IsCompleted);
+                Assert.Null(main.Content);
+                Assert.Null(session.Load());
+                Assert.True(handler.RequestToken.IsCancellationRequested);
+                handler.Release.SetResult();
+            }
+
+            await ending.WaitAsync(TimeSpan.FromSeconds(5), ct);
+            Assert.True(handler.RequestToken.IsCancellationRequested);
         }
         finally
         {
-            gate.SetResult();
-            await ending;
+            handler.Release.TrySetResult();
         }
         Assert.IsType<LoginViewModel>(main.Content);
         Assert.Null(shell.Devices.Agent);
-        if (foreignCancellation)
+        Assert.DoesNotContain(stub.Calls, call => call.Route == "GET /api" + Path(second.Id));
+        Assert.DoesNotContain(stub.Calls, call => call.Route.EndsWith("/jobs", StringComparison.Ordinal));
+        if (displays)
+        {
+            Assert.DoesNotContain(stub.Calls, call => call.Route.StartsWith("GET /api/pos/terminals", StringComparison.Ordinal));
+        }
+        if (outcome == "fremd")
         {
             Assert.Same(error, Assert.Single(diagnostics));
         }
@@ -55,6 +78,36 @@ public sealed partial class ViewTests
         }
         return true;
     }, CancellationToken.None);
+
+    private sealed class HeldDeviceRequest(StubApi stub, string path, string outcome, Exception foreignError) : DelegatingHandler(stub)
+    {
+        public TaskCompletionSource Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public CancellationToken RequestToken { get; private set; }
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            if (request.RequestUri!.PathAndQuery == path)
+            {
+                RequestToken = cancellationToken;
+                Started.SetResult();
+                if (outcome == "eigen")
+                {
+                    await Release.Task.WaitAsync(cancellationToken);
+                }
+                else
+                {
+                    await Release.Task;
+                    if (outcome == "fremd")
+                    {
+                        throw foreignError;
+                    }
+                }
+            }
+
+            return await base.SendAsync(request, cancellationToken);
+        }
+    }
 
     [Theory]
     [InlineData("liste")]

@@ -12,6 +12,7 @@ public sealed class SessionBoundaryTests
 {
     private const string Identity = "api/auth/me";
     private const string Customer = "api/customers/probe";
+    private const string Logout = "POST /api/auth/logout";
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private sealed class FailingStore : IOfflineStore
@@ -124,11 +125,13 @@ public sealed class SessionBoundaryTests
         var store = new MemoryOfflineStore();
         var (session, cache) = Seed(store);
         var locked = new FailedSessionClear(session);
-        var api = new StubApi().Client(cache, locked);
+        var server = new StubApi().On(Logout, null, HttpStatusCode.NoContent);
+        var api = server.Client(cache, locked);
 
         var error = await Assert.ThrowsAsync<IOException>(() => api.SignOutAsync(Ct));
 
         Assert.Same(locked.Failure, error);
+        Assert.Equal(Logout, Assert.Single(server.Calls).Route);
         var reopened = new OfflineCache(store);
         Assert.Null(reopened.Get(Identity));
         Assert.Null(reopened.Get(Customer));
@@ -145,7 +148,7 @@ public sealed class SessionBoundaryTests
         var store = new MemoryOfflineStore();
         var (session, cache) = Seed(store);
         var locked = new FailedSessionClear(session, new UnauthorizedAccessException());
-        var server = new StubApi();
+        var server = new StubApi().On(Logout, null, HttpStatusCode.NoContent);
         var api = server.Client(cache, locked);
         if (status == 0)
         {
@@ -173,12 +176,66 @@ public sealed class SessionBoundaryTests
         var (session, cache) = Seed(store);
         var locked = new FailedSessionClear(session, new UnauthorizedAccessException());
         store.Fail = true;
-        var api = new StubApi().Client(cache, locked);
+        var server = new StubApi().On(Logout, null, HttpStatusCode.NoContent);
+        var api = server.Client(cache, locked);
 
         var error = await Assert.ThrowsAsync<IOException>(() => api.SignOutAsync(Ct));
 
         var failures = Assert.IsType<AggregateException>(error.InnerException);
         Assert.Collection(failures.InnerExceptions, first => Assert.Same(locked.Failure, first), second => Assert.IsType<IOException>(second));
+        Assert.Equal(Logout, Assert.Single(server.Calls).Route);
+        Assert.Null(api.SessionCookie);
+    }
+
+    [Fact]
+    public async Task Abmelden_meldet_lokalen_und_HTTP_Ausnahmefehler_und_gibt_die_Warteschlange_frei()
+    {
+        var store = new FailingStore();
+        var (session, cache) = Seed(store);
+        store.Fail = true;
+        var response = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var server = new StubApi().On(Logout, null, HttpStatusCode.NoContent).Hold(Logout, response.Task)
+            .OnSignIn("POST /api/auth/dev/login", TestData.Reception());
+        var api = server.Client(cache, session);
+
+        var logout = api.SignOutAsync(Ct);
+        var login = api.SignInAsTestAccountAsync("test", Ct);
+        var callsWhileWaiting = server.Calls.ToArray();
+        store.Fail = false;
+        var remoteFailure = new InvalidOperationException("Testfehler im HTTP-Handler.");
+        response.TrySetException(remoteFailure);
+
+        var error = await Assert.ThrowsAsync<AggregateException>(() => logout);
+        Assert.Collection(error.InnerExceptions,
+            local => Assert.IsType<IOException>(local),
+            remote => Assert.Same(remoteFailure, remote));
+        Assert.Equal(Logout, Assert.Single(callsWhileWaiting).Route);
+        Assert.True((await login.WaitAsync(TimeSpan.FromSeconds(5), Ct)).Ok);
+        Assert.Equal(api.SessionCookie, session.Load());
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task Erwartbare_HTTP_Fehler_aendern_das_lokale_Abmeldeergebnis_nicht(bool offline, bool localFailure)
+    {
+        var (session, cache) = Seed(new MemoryOfflineStore());
+        var locked = new FailedSessionClear(session);
+        var server = new StubApi { Down = offline }.On(Logout, null, HttpStatusCode.InternalServerError);
+        var api = server.Client(cache, localFailure ? locked : session);
+
+        if (localFailure)
+        {
+            Assert.Same(locked.Failure, await Assert.ThrowsAsync<IOException>(() => api.SignOutAsync(Ct)));
+        }
+        else
+        {
+            await api.SignOutAsync(Ct);
+        }
+
+        Assert.Equal("/api/v1/auth/logout", Assert.Single(server.Requests));
         Assert.Null(api.SessionCookie);
     }
 
