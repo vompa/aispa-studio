@@ -158,8 +158,8 @@ public sealed partial class AdminReportsTests
         Assert.Single(api.Calls, c => c.Route == BenchmarkRoute(30));
         Assert.True(reports.Management.HasBenchmark);
         Assert.True(reports.Management.BenchmarkIsSample);
-        Assert.Equal("0 Kennzahlen im stärksten Viertel, 1 Hebel unter der Mitte.", reports.Management.BenchmarkSummary);
-        Assert.Equal("Über der Mitte", reports.Management.BenchmarkRows[0].Rating);
+        Assert.Equal("0 Kennzahlen im stärksten Viertel, 1 Hebel schlechter als die Mitte.", reports.Management.BenchmarkSummary);
+        Assert.Equal("Besser als die Mitte", reports.Management.BenchmarkRows[0].Rating);
         Assert.Equal("Mitte 4,0 %, mittlere Hälfte 2,0 % bis 6,0 % (weniger ist besser)", reports.Management.BenchmarkRows[1].Range);
     }
 

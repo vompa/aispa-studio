@@ -373,7 +373,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
             var metrics = Benchmark?.Metrics ?? [];
             var top = metrics.Count(m => m.Rating == BenchmarkRating.Top);
             var levers = metrics.Count(m => m.Rating is BenchmarkRating.BelowMedian or BenchmarkRating.Bottom);
-            return $"{top} {(top == 1 ? "Kennzahl" : "Kennzahlen")} im stärksten Viertel, {levers} Hebel unter der Mitte.";
+            return $"{top} {(top == 1 ? "Kennzahl" : "Kennzahlen")} im stärksten Viertel, {levers} Hebel schlechter als die Mitte.";
         }
     }
 
@@ -690,8 +690,8 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
     private static string RatingText(BenchmarkRating? rating) => rating switch
     {
         BenchmarkRating.Top => "Stärkstes Viertel",
-        BenchmarkRating.AboveMedian => "Über der Mitte",
-        BenchmarkRating.BelowMedian => "Unter der Mitte",
+        BenchmarkRating.AboveMedian => "Besser als die Mitte",
+        BenchmarkRating.BelowMedian => "Schlechter als die Mitte",
         BenchmarkRating.Bottom => "Schwächstes Viertel",
         _ => "Keine Daten",
     };

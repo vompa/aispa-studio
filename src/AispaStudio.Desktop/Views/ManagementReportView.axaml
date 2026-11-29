@@ -299,7 +299,7 @@
           </Border>
           <Border Classes="card" Padding="12,8">
             <StackPanel Spacing="8">
-              <ui:RankBars Title="Umsatz je Behandlung (netto)" Rows="{Binding TreatmentBars}" MoreLabel="{Binding TreatmentBarsMore}"
+              <ui:RankBars Title="Umsatz je Behandlung (netto, ohne Waren)" Rows="{Binding TreatmentBars}" MoreLabel="{Binding TreatmentBarsMore}"
                            MoreCommand="{Binding ShowRevenueCommand}" IsVisible="{Binding ShowAmounts}" x:Name="OverviewTreatmentRevenueBars" />
               <ui:RankBars Title="Termine je Behandlung" Rows="{Binding TreatmentBars}" MoreLabel="{Binding TreatmentBarsMore}"
                            MoreCommand="{Binding ShowRevenueCommand}" IsVisible="{Binding !ShowAmounts}" x:Name="OverviewTreatmentCountBars" />
@@ -661,6 +661,22 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
+            <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource LineBrush}" Padding="0,4,0,0" IsVisible="{Binding EmployeesTotal, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" SharedSizeGroup="Shift" />
+                  <ColumnDefinition Width="Auto" SharedSizeGroup="Treatment" />
+                  <ColumnDefinition Width="Auto" SharedSizeGroup="Use" />
+                  <ColumnDefinition Width="Auto" SharedSizeGroup="PerHour" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Summe" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="1" Text="{Binding EmployeesTotal?.ShiftHours}" HorizontalAlignment="Right" FontWeight="SemiBold" Classes="num" />
+                <TextBlock Grid.Column="2" Text="{Binding EmployeesTotal?.TreatmentHours}" HorizontalAlignment="Right" FontWeight="SemiBold" Classes="num" />
+                <TextBlock Grid.Column="3" Text="{Binding EmployeesTotal?.Utilization}" HorizontalAlignment="Right" FontWeight="SemiBold" Classes="num" />
+                <TextBlock Grid.Column="4" Text="{Binding EmployeesTotal?.RevenuePerHour}" HorizontalAlignment="Right" FontWeight="SemiBold" Classes="num" IsVisible="{Binding ShowAmounts}" />
+              </Grid>
+            </Border>
           </StackPanel>
         </Border>
       </StackPanel>
@@ -807,6 +823,7 @@
 
       <StackPanel x:Name="ManagementLossesTab" Spacing="16" IsVisible="{Binding IsLossesSection}">
         <TextBlock Text="No-Shows und Stornos" Classes="h2" />
+        <TextBlock x:Name="LossBasisNoteText" Text="{Binding LossBasisNote}" Classes="muted small" IsVisible="{Binding LossBasisNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <ItemsControl x:Name="ManagementLossCounts" ItemsSource="{Binding LossCountTiles}" ItemTemplate="{StaticResource KpiTileTemplate}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>

@@ -55,7 +55,7 @@ public sealed partial class ViewTests
             K("returningRate", "Stammgäste-Anteil", 52m, 55m, "%", true, "Gäste"),
             K("rebookingRate", "Folgetermin gebucht", 61m, 58m, "%", true, "Gäste"),
             K("lapsingRegulars", "Abwandernde Stammgäste (heute)", 7m, null, "", false, "Gäste"),
-            K("noShowRate", "No-Show-Quote", 5.9m, 4.2m, "%", false, "Ausfälle"),
+            K("noShowRate", "No-Show-Quote", 5.9m, 4.4m, "%", false, "Ausfälle"),
             K("cancellationRate", "Storno-Quote", 4.2m, 4.9m, "%", false, "Ausfälle"),
             K("lostRevenueNoShow", "Entgangen durch No-Show", 1260m, 980m, "€", false, "Ausfälle"),
             K("lostRevenueCancellation", "Entgangen durch Storno", 750m, 810m, "€", false, "Ausfälle"),
@@ -79,11 +79,11 @@ public sealed partial class ViewTests
             hidden ? [] : [new RevenueLine("Behandlungen", "SPA", 15480m, 12900m), new RevenueLine("Waren", "SHOP", 2400m, 2000m), new RevenueLine("Gutscheinverkauf", null, 900m, 900m)],
             hidden ? [] : [new RevenueLine("Karte", null, 11200m, 0m), new RevenueLine("Bar", null, 5880m, 0m), new RevenueLine("Gutschein", null, 1700m, 0m)],
             [
-                new EmployeeKpi(PersonId, "Lisa Berger", 120m, 98m, 82, hidden ? null : 52m),
-                new EmployeeKpi(Guid.Parse("10000000-0000-0000-0000-0000000000a2"), "Lena Huber", 110m, 80m, 73, hidden ? null : 46.5m),
-                new EmployeeKpi(Guid.Parse("10000000-0000-0000-0000-0000000000a3"), "Marco Steiner", 100m, 70m, 70, hidden ? null : 44m),
-                new EmployeeKpi(Guid.Parse("10000000-0000-0000-0000-0000000000a4"), "Nina Gruber", 90m, 60m, 67, hidden ? null : 41.2m),
-                new EmployeeKpi(PaulId, "Paul Wagner", 80m, 28m, 35, hidden ? null : 38m),
+                new EmployeeKpi(PersonId, "Lisa Berger", 120m, 98m, 82, hidden ? null : 40m),
+                new EmployeeKpi(Guid.Parse("10000000-0000-0000-0000-0000000000a2"), "Lena Huber", 110m, 80m, 73, hidden ? null : 38m),
+                new EmployeeKpi(Guid.Parse("10000000-0000-0000-0000-0000000000a3"), "Marco Steiner", 100m, 70m, 70, hidden ? null : 36m),
+                new EmployeeKpi(Guid.Parse("10000000-0000-0000-0000-0000000000a4"), "Nina Gruber", 90m, 60m, 67, hidden ? null : 34m),
+                new EmployeeKpi(PaulId, "Paul Wagner", 80m, 28m, 35, hidden ? null : 49.29m),
             ],
             [
                 new TreatmentKpi(TreatmentId, "Klassische Massage", 62, hidden ? null : 3720m, hidden ? null : 21m),
@@ -175,7 +175,7 @@ public sealed partial class ViewTests
         var tiles = Named<ItemsControl>(window, "ManagementLeadTiles").GetVisualDescendants().OfType<Controls.StatTile>().ToList();
         Assert.Equal(["Umsatz ohne Gutscheinverkauf", "Auslastung Personal", "No-Shows und Stornos", "Umsatz je Dienststunde", "Offene Gutscheine (heute)"], tiles.Select(t => t.Label));
         Assert.Equal("ganzer Betrieb, Stand heute", tiles[4].Hint);
-        Assert.Contains("netto gesamt 15.800,00 €", tiles[0].Hint);
+        Assert.Contains("netto gesamt 15.800,00 €", tiles[0].Hint);
         var scroll = Named<ScrollViewer>(window, "FormScroll");
         // Die Zeilen A bis C liegen vollständig im sichtbaren Bereich (ohne Rollen bei 1440 × 900); KI-Kommentar und Standorte dürfen darunter stehen
         string[] rows = ["OverviewRowA", "ManagementLeadTiles", "OverviewRowC"];

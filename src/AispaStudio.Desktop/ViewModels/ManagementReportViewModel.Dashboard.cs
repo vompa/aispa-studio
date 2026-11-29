@@ -324,6 +324,8 @@ public sealed partial class ManagementReportViewModel
         LossesByEmployee = [];
         LossesByTreatment = [];
         LossCountTiles = [];
+        LossBasisNote = null;
+        EmployeesTotal = null;
         LoadLegend = "";
         OnPropertyChanged(nameof(TrendSummary));
         RevenueByAccountTotal = null;
@@ -396,7 +398,7 @@ public sealed partial class ManagementReportViewModel
             };
             if (tile is not null)
             {
-                tiles.Add(tile);
+                tiles.Add(NonBreaking(tile));
             }
         }
 
@@ -406,6 +408,13 @@ public sealed partial class ManagementReportViewModel
     /// <summary>Offene Gutscheine gelten für den ganzen Betrieb und stehen „heute“: keine Veränderung, kein Vergleichswert, immer dieser Hinweis (ADR 0107).</summary>
     private static KpiRow? VoucherTile(KpiRow? tile) =>
         tile is null ? null : new KpiRow(tile.Label, tile.Value, null, Note: VoucherNote, Spoken: $"{tile.Label}: {tile.Value}, {VoucherNote}");
+
+    /// <summary>Geschütztes Leerzeichen vor „€“ und „%“, damit das Zeichen nie allein in der nächsten Zeile steht.</summary>
+    private static KpiRow NonBreaking(KpiRow tile)
+    {
+        static string? Fix(string? text) => text?.Replace(" €", " €", StringComparison.Ordinal).Replace(" %", " %", StringComparison.Ordinal);
+        return tile with { Value = Fix(tile.Value)!, Previous = Fix(tile.Previous), Note = Fix(tile.Note) };
+    }
 
     private KpiRow AsShownTile(KpiRow tile) => tile.Label == _tilesByKey.GetValueOrDefault("voucherLiabilities")?.Label ? VoucherTile(tile)! : tile;
 
@@ -432,7 +441,7 @@ public sealed partial class ManagementReportViewModel
     {
         var gross = report.Kpis.FirstOrDefault(k => k.Key == "revenue");
         var net = report.Kpis.FirstOrDefault(k => k.Key == "revenueNet");
-        return gross is null || net is null ? null : $"brutto {KpiValue(gross.Value, gross.Unit)}{Environment.NewLine}netto gesamt {KpiValue(net.Value, net.Unit)}";
+        return gross is null || net is null ? null : $"brutto gesamt {KpiValue(gross.Value, gross.Unit)}{Environment.NewLine}netto gesamt {KpiValue(net.Value, net.Unit)}";
     }
 
     private static string? OpenRequestNote(int? days) => days switch
@@ -451,12 +460,49 @@ public sealed partial class ManagementReportViewModel
             return null;
         }
 
-        var note = $"{Plural(report.NoShows, "No-Show", "No-Shows")}, {Plural(GuestCancellations(report), "Storno", "Stornos")} durch Gäste, {Plural(report.CancelledByBusiness, "Absage", "Absagen")} durch den Betrieb";
-        return rate with { Label = "No-Shows und Stornos", Note = note, Spoken = $"No-Shows und Stornos: {rate.Spoken ?? rate.Value}; {note}" };
+        var guest = GuestCancellations(report);
+        var basis = BookedAppointments(report) is { } booked ? $"{report.NoShows} von {Number(booked)} Terminen" : Plural(report.NoShows, "No-Show", "No-Shows");
+        var note = $"{basis} · {Plural(guest, "Storno", "Stornos")} · {Plural(report.CancelledByBusiness, "Absage", "Absagen")} Betrieb";
+        var spoken = $"{Plural(report.NoShows, "No-Show", "No-Shows")}, {Plural(guest, "Storno", "Stornos")} durch Gäste, {Plural(report.CancelledByBusiness, "Absage", "Absagen")} durch den Betrieb";
+        return rate with
+        {
+            Label = "No-Shows und Stornos",
+            Previous = rate.Previous is { } previous ? $"No-Show-Quote {previous}" : null,
+            Note = note,
+            Spoken = $"No-Shows und Stornos, No-Show-Quote {rate.Spoken ?? rate.Value}; {spoken}",
+        };
     }
+
+    /// <summary>Gebuchte Termine im Zeitraum wie in der API: Behandlungen plus No-Shows plus Stornos (einschließlich Absagen des Betriebs); die Quoten beziehen sich darauf.</summary>
+    private static int? BookedAppointments(ManagementReportDto report) =>
+        report.Kpis.FirstOrDefault(k => k.Key == "appointments") is { } appointments ? (int)appointments.Value + report.NoShows + report.Cancellations : null;
+
+    /// <summary>Satz unter der Reiterüberschrift „No-Shows und Stornos“.</summary>
+    [ObservableProperty]
+    public partial string? LossBasisNote { get; private set; }
+
+    /// <summary>Summenzeile der Tabelle „Dienst- und Behandlungsstunden“ (gewichtet); null ohne Personen.</summary>
+    [ObservableProperty]
+    public partial EmployeeKpiRow? EmployeesTotal { get; private set; }
 
     /// <summary>Die Stornos in <c>Cancellations</c> schließen die Absagen des Betriebs ein.</summary>
     private static int GuestCancellations(ManagementReportDto report) => Math.Max(0, report.Cancellations - report.CancelledByBusiness);
+
+    private static EmployeeKpiRow? EmployeesTotalOf(ManagementReportDto report)
+    {
+        if (report.Employees.Count == 0)
+        {
+            return null;
+        }
+
+        var shift = report.Employees.Sum(e => e.ShiftHours);
+        var treatment = report.Employees.Sum(e => e.TreatmentHours);
+        var utilization = shift > 0 ? Math.Round(treatment * 100 / shift, 1) : 0;
+        var perHour = report.AmountsHidden || treatment <= 0 || report.Employees.Any(e => e.RevenuePerHour is null)
+            ? "–"
+            : Money.Format(Math.Round(report.Employees.Sum(e => e.RevenuePerHour!.Value * e.TreatmentHours) / treatment, 2));
+        return new EmployeeKpiRow("Summe", Number(shift, 1), Number(treatment, 1), $"{Number(utilization, 1)} %", perHour);
+    }
 
     private static List<KpiRow> LossCountsOf(ManagementReportDto report)
     {
@@ -487,6 +533,8 @@ public sealed partial class ManagementReportViewModel
     private void ApplyLists(ManagementReportDto report)
     {
         LossCountTiles = LossCountsOf(report);
+        LossBasisNote = BookedAppointments(report) is { } booked ? $"Quoten bezogen auf {Number(booked)} gebuchte Termine im Zeitraum (einschließlich ausgefallener)." : null;
+        EmployeesTotal = EmployeesTotalOf(report);
         var lapsingCount = (int)(report.Kpis.FirstOrDefault(k => k.Key == "lapsingRegulars")?.Value ?? 0);
         LapsingGuestsInfo = lapsingCount > (report.LapsingGuests?.Count ?? 0) ? $"Liste zeigt {report.LapsingGuests?.Count ?? 0} von {lapsingCount}" : null;
         RevenueByAccountTotal = report.RevenueByAccount.Count == 0 ? null : new RevenueRow("Summe", Money.Format(report.RevenueByAccount.Sum(r => r.Gross)), $"netto {Money.Format(report.RevenueByAccount.Sum(r => r.Net))}");

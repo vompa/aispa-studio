@@ -102,7 +102,7 @@ public sealed class InsightList : StackPanel
         var link = new Button
         {
             Name = "InsightLink",
-            Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { new TextBlock { Text = item.LinkLabel, VerticalAlignment = VerticalAlignment.Center }, new Icon { Data = Icons.ChevronRight, Width = 16, Height = 16, VerticalAlignment = VerticalAlignment.Center } } },
+            Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { new TextBlock { Text = item.LinkLabel, VerticalAlignment = VerticalAlignment.Center, TextDecorations = TextDecorations.Underline }, new Icon { Data = Icons.ChevronRight, Width = 16, Height = 16, VerticalAlignment = VerticalAlignment.Center } } },
             Command = OpenCommand,
             CommandParameter = item,
             VerticalAlignment = VerticalAlignment.Center,
