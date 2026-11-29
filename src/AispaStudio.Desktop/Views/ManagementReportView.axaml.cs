@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using AispaStudio.Desktop.Controls;
 using AispaStudio.Desktop.ViewModels;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -15,11 +16,17 @@ namespace AispaStudio.Desktop.Views;
 /// </summary>
 public partial class ManagementReportView : UserControl
 {
+    /// <summary>Unter dieser Breite steht der Kopf in zwei Zeilen, und der Verlauf liegt im Überblick unter den Kennzahlen.</summary>
+    public const double NarrowBelow = 1150;
+
+    public static readonly StyledProperty<bool> IsNarrowProperty = AvaloniaProperty.Register<ManagementReportView, bool>(nameof(IsNarrow));
+
     private ManagementReportViewModel? _model;
 
     public ManagementReportView()
     {
         InitializeComponent();
+        SizeChanged += (_, e) => IsNarrow = e.NewSize.Width < NarrowBelow;
         AddHandler(Button.ClickEvent, OnClick, RoutingStrategies.Bubble, handledEventsToo: true);
         DataContextChanged += (_, _) =>
         {
@@ -36,6 +43,21 @@ public partial class ManagementReportView : UserControl
         };
     }
 
+    public bool IsNarrow
+    {
+        get => GetValue(IsNarrowProperty);
+        private set => SetValue(IsNarrowProperty, value);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsNarrowProperty)
+        {
+            ManagementHeader.Classes.Set("narrow", IsNarrow);
+        }
+    }
+
     private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(ManagementReportViewModel.MarkedKpi))
@@ -47,17 +69,33 @@ public partial class ManagementReportView : UserControl
     private void OnClick(object? sender, RoutedEventArgs e)
     {
         // Der Befehl der Zeile läuft nach diesem Ereignis; erst danach steht der neue Reiter im Baum.
-        if (e.Source is Button { Name: "InsightLink" })
+        if (e.Source is Button { Name: "InsightLink", CommandParameter: InsightRow insight })
         {
-            Dispatcher.UIThread.Post(ShowSectionStart, DispatcherPriority.Background);
+            Dispatcher.UIThread.Post(() => ShowSectionStart(insight.Key), DispatcherPriority.Background);
         }
     }
 
-    private void ShowSectionStart()
+    /// <summary>Die Tabelle, zu der eine Auffälligkeit gehört; ohne Eintrag öffnet der Reiter an seinem Anfang.</summary>
+    private static string? TableOf(string key) => key.StartsWith("treatmentMargin:", StringComparison.Ordinal) ? "ManagementTreatments"
+        : key.StartsWith("employeeUtilization:", StringComparison.Ordinal) ? "ManagementEmployees"
+        : null;
+
+    private void ShowSectionStart(string insightKey)
     {
         UpdateLayout();
-        this.GetVisualAncestors().OfType<ScrollViewer>().FirstOrDefault()?.ScrollToHome();
-        var heading = ManagementContent.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault(t => t.IsEffectivelyVisible && t.Classes.Contains("h2"));
+        var scroll = this.GetVisualAncestors().OfType<ScrollViewer>().FirstOrDefault();
+        var table = TableOf(insightKey) is { } name ? this.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => c.Name == name && c.IsEffectivelyVisible) : null;
+        var scope = table ?? ManagementContent;
+        if (table is not null && scroll is not null && table.TranslatePoint(default, scroll) is { } at)
+        {
+            scroll.Offset = new Vector(0, Math.Max(0, scroll.Offset.Y + at.Y - 16));
+        }
+        else
+        {
+            scroll?.ScrollToHome();
+        }
+
+        var heading = scope.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault(t => t.IsEffectivelyVisible && t.Classes.Contains("h2"));
         if (heading is null)
         {
             return;

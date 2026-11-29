@@ -173,7 +173,7 @@ public sealed partial class ViewTests
         var insights = Named<Border>(window, "ManagementInsights");
         Assert.Equal(3, insights.GetVisualDescendants().OfType<Button>().Count(b => b.Name == "InsightLink" && b.IsEffectivelyVisible));
         var tiles = Named<ItemsControl>(window, "ManagementLeadTiles").GetVisualDescendants().OfType<Controls.StatTile>().ToList();
-        Assert.Equal(["Umsatz ohne Gutscheinverkauf (netto)", "Auslastung Personal", "No-Shows und Stornos", "Umsatz je Dienststunde", "Offene Gutscheine (heute)"], tiles.Select(t => t.Label));
+        Assert.Equal(["Umsatz ohne Gutscheinverkauf", "Auslastung Personal", "No-Shows und Stornos", "Umsatz je Dienststunde", "Offene Gutscheine (heute)"], tiles.Select(t => t.Label));
         Assert.Equal("ganzer Betrieb, Stand heute", tiles[4].Hint);
         Assert.Contains("netto gesamt 15.800,00 €", tiles[0].Hint);
         var scroll = Named<ScrollViewer>(window, "FormScroll");
@@ -204,6 +204,18 @@ public sealed partial class ViewTests
         Assert.Equal(0, scroll.Offset.Y);
         var heading = VisibleBlocks(Named<StackPanel>(window, "ManagementContent")).First(t => t.Classes.Contains("h2"));
         Assert.Same(heading, TopLevel.GetTopLevel(window)!.FocusManager!.GetFocusedElement());
+
+        // And eine Auffälligkeit zu einer Behandlung öffnet den Reiter Umsatz und rollt die Tabelle „Behandlungen“ ins Bild, mit dem Fokus auf deren Überschrift
+        reports.Management.SelectedSection = ReportArea.Overview;
+        await Pump(Settling);
+        var marginLink = Named<Border>(window, "ManagementInsights").GetVisualDescendants().OfType<Button>().Where(b => b.Name == "InsightLink").ElementAt(2);
+        await ClickScrolled(window, marginLink);
+        await Pump(Settling);
+        var treatments = Named<StackPanel>(window, "ManagementTreatments");
+        Assert.Equal(ReportArea.Revenue, reports.Management.SelectedSection);
+        Assert.InRange(TopOf(window, treatments), TopOf(window, scroll) - 1, BottomOf(window, scroll) - 40);
+        Assert.Equal("Behandlungen", ((TextBlock)TopLevel.GetTopLevel(window)!.FocusManager!.GetFocusedElement()!).Text);
+        SaveShot(window, "berichte-dashboard-sprung-behandlungen", "hell");
 
         // Die Bilder der sechs Reiter für die Hilfe entstehen hier, wenn der Lauf Bildschirmfotos schreibt.
         if (Environment.GetEnvironmentVariable("AISPA_SCREENSHOTS") is { Length: > 0 })
@@ -295,6 +307,10 @@ public sealed partial class ViewTests
         var outside = view.GetVisualDescendants().OfType<Control>().Where(c => c.IsEffectivelyVisible && c.Bounds.Width > 0 && c.GetVisualAncestors().All(a => a is not (Controls.Icon or ComboBox)) && RightOf(window, c) > limit)
             .Select(c => $"{c.GetType().Name} {c.Name} {RightOf(window, c):F0} > {limit:F0}").ToList();
         Assert.Empty(outside);
+
+        // And „Das fällt auf“ und die Leitkennzahlen liegen vollständig im sichtbaren Bereich (Reihenfolge Auffälligkeiten, Kennzahlen, Verlauf)
+        Assert.True(BottomOf(window, Named<Control>(window, "ManagementInsights")) <= BottomOf(window, scroll) + 0.5, "Das fällt auf");
+        Assert.True(BottomOf(window, Named<Control>(window, "ManagementLeadTiles")) <= BottomOf(window, scroll) + 0.5, "Leitkennzahlen");
         return shell.AdminPage;
     }, DashboardApi());
 }

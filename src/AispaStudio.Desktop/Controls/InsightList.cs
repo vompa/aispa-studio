@@ -102,13 +102,13 @@ public sealed class InsightList : StackPanel
         var link = new Button
         {
             Name = "InsightLink",
-            Content = item.LinkLabel,
+            Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { new TextBlock { Text = item.LinkLabel, VerticalAlignment = VerticalAlignment.Center }, new Icon { Data = Icons.ChevronRight, Width = 16, Height = 16, VerticalAlignment = VerticalAlignment.Center } } },
             Command = OpenCommand,
             CommandParameter = item,
             VerticalAlignment = VerticalAlignment.Center,
         };
         link.Classes.Add("link");
-        AutomationProperties.SetName(link, $"{item.Text.TrimEnd('.')}, Einzelheiten unter {item.LinkLabel}");
+        AutomationProperties.SetName(link, $"{item.Text.TrimEnd('.')}, {item.LinkLabel} öffnen");
         Grid.SetColumn(text, 1);
         Grid.SetColumn(link, 2);
         line.Children.AddRange([warning, text, link]);

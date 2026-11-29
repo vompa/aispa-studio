@@ -29,6 +29,11 @@ public sealed class RankBars : StackPanel
     private const double RowHeight = 28;
     private const double BarHeight = 12;
 
+    /// <summary>Die Namensspalte ist so breit wie der längste Name, höchstens so breit; darüber wird gekürzt (voller Name im Tooltip).</summary>
+    private const double MaxNameWidth = 190;
+
+    private const double MinBarWidth = 80;
+
     public static readonly StyledProperty<string?> TitleProperty = AvaloniaProperty.Register<RankBars, string?>(nameof(Title));
 
     public static readonly StyledProperty<IReadOnlyList<RankBar>?> RowsProperty = AvaloniaProperty.Register<RankBars, IReadOnlyList<RankBar>?>(nameof(Rows));
@@ -119,13 +124,15 @@ public sealed class RankBars : StackPanel
         var line = new RankRow
         {
             Height = RowHeight,
-            ColumnDefinitions = new ColumnDefinitions("3*,4*,Auto"),
+            ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"),
             ColumnSpacing = 12,
         };
+        line.ColumnDefinitions[0].SharedSizeGroup = "RankName";
+        line.ColumnDefinitions[1].MinWidth = MinBarWidth;
         line.ColumnDefinitions[2].SharedSizeGroup = "RankValue";
         AutomationProperties.SetName(line, row.Spoken ?? $"{row.Name}: {row.Text}");
 
-        var name = new TextBlock { Text = row.Name, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
+        var name = new TextBlock { Text = row.Name, MaxWidth = MaxNameWidth, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
         ToolTip.SetTip(name, row.Name);
         var nameCell = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 4 };
         if (row.Flagged)

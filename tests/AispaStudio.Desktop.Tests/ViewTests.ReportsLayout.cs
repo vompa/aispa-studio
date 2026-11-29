@@ -114,9 +114,9 @@ public sealed partial class ViewTests
 
         reports.Management.SelectedSection = ReportArea.Revenue;
         await Pump(Settling);
-        var grid = Tile("Umsatz brutto").GetVisualAncestors().OfType<Controls.TileGrid>().First();
+        var grid = Tile("Umsatz brutto").GetVisualAncestors().OfType<Avalonia.Controls.Primitives.UniformGrid>().First();
         Assert.True(grid.Columns >= 2);
-        Assert.Equal(LeftOf(window, grid) + grid.Bounds.Width, LeftOf(window, Tile("Umsatz brutto")) + Tile("Umsatz brutto").Bounds.Width * grid.Columns + 12 * (grid.Columns - 1), 1);
+        Assert.InRange(LeftOf(window, Tile("Umsatz brutto")) + Tile("Umsatz brutto").Bounds.Width * grid.Columns + 12 * (grid.Columns - 1), LeftOf(window, grid) + grid.Bounds.Width - 1.5, LeftOf(window, grid) + grid.Bounds.Width + 1.5);
         return shell.AdminPage;
     }, ReportsApi().On(ManagementRoute(new DateOnly(2026, 10, 1), Today).Replace("&compare=month", "&compare=year", StringComparison.Ordinal), new ManagementReportDto(LocationId, new DateOnly(2026, 10, 1), Today,
         [

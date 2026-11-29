@@ -195,6 +195,27 @@ public sealed partial class ManagementReportViewModel
     /// <summary>Verlauf ohne Umsätze (ohne das Recht auf Beträge): der Überblick zeigt dann die Behandlungen je Tag.</summary>
     public bool HasTrendAppointmentsOnly => HasTrend && !HasTrendRevenue;
 
+    /// <summary>Bezug und Werte unter dem Titel „Umsatz im Verlauf“: „netto, ohne Gutscheinverkauf · höchster Tag 1.240,00 € · Summe 14.900,00 €“; ohne Beträge die Behandlungen.</summary>
+    public string TrendSummary
+    {
+        get
+        {
+            if (Trend.Count == 0)
+            {
+                return "";
+            }
+
+            var unit = Trend.Any(p => p.Until > p.From) ? "höchste Woche" : "höchster Tag";
+            return HasTrendRevenue
+                ? $"netto, ohne Gutscheinverkauf · {unit} {Money.Format(Trend.Max(p => p.RevenueNet ?? 0))} · Summe {Money.Format(Trend.Sum(p => p.RevenueNet ?? 0))}"
+                : $"Behandlungen · {unit} {Number(Trend.Max(p => p.Appointments))} · Summe {Number(Trend.Sum(p => p.Appointments))}";
+        }
+    }
+
+    /// <summary>Legende unter der Tabelle „nach Wochentag und Tageszeit“.</summary>
+    [ObservableProperty]
+    public partial string LoadLegend { get; private set; } = "";
+
     public bool HasRoomLoadAhead => RoomLoadAhead.Count > 0;
 
     /// <summary>„1.10. bis 19.10.2026“: der Vergleichszeitraum ausgeschrieben; null ohne Vergleich.</summary>
@@ -303,6 +324,8 @@ public sealed partial class ManagementReportViewModel
         LossesByEmployee = [];
         LossesByTreatment = [];
         LossCountTiles = [];
+        LoadLegend = "";
+        OnPropertyChanged(nameof(TrendSummary));
         RevenueByAccountTotal = null;
         RevenueByPaymentTotal = null;
         LapsingGuestsInfo = null;
@@ -337,6 +360,8 @@ public sealed partial class ManagementReportViewModel
 
         NotifyKpiGroups();
         OnPropertyChanged(nameof(HasTrendAppointmentsOnly));
+        OnPropertyChanged(nameof(TrendSummary));
+        LoadLegend = report.WeakLoadBelow is { } weakBelow ? $"– kein Dienst in dieser Tageszeit · schwach = unter {Number(weakBelow)} %" : "– kein Dienst in dieser Tageszeit";
         var insights = report.Insights ?? [];
         Insights = [.. insights.Where(i => AreaOf(i.Section) is not null).Select(i => new InsightRow(i.Key, i.Text, i.Section, TitleOf(AreaOf(i.Section)!.Value)))];
         LeadTiles = LeadTilesOf(report);
@@ -364,7 +389,7 @@ public sealed partial class ManagementReportViewModel
             var tile = key switch
             {
                 "losses" => LossesTile(report),
-                "serviceRevenueNet" => WithNote(Tile(key), GrossNetNote(report)),
+                "serviceRevenueNet" => OneLineTitle(WithNote(Tile(key), GrossNetNote(report))),
                 "openRequests" => WithNote(Tile(key), OpenRequestNote(report.OldestOpenRequestDays)),
                 "voucherLiabilities" => VoucherTile(Tile(key)),
                 _ => Tile(key),
@@ -384,6 +409,12 @@ public sealed partial class ManagementReportViewModel
 
     private KpiRow AsShownTile(KpiRow tile) => tile.Label == _tilesByKey.GetValueOrDefault("voucherLiabilities")?.Label ? VoucherTile(tile)! : tile;
 
+    /// <summary>Titel einzeilig halten: „… (netto)“ wandert in die Vergleichszeile („netto · Vormonat …“).</summary>
+    private static KpiRow? OneLineTitle(KpiRow? tile) =>
+        tile is not null && tile.Label.EndsWith(" (netto)", StringComparison.Ordinal)
+            ? tile with { Label = tile.Label[..^" (netto)".Length], Previous = tile.Previous is { } previous ? $"netto · {previous}" : "netto" }
+            : tile;
+
     private KpiRow? Tile(string key) => _tilesByKey.GetValueOrDefault(key);
 
     private static KpiRow? WithNote(KpiRow? tile, string? extra)
@@ -401,7 +432,7 @@ public sealed partial class ManagementReportViewModel
     {
         var gross = report.Kpis.FirstOrDefault(k => k.Key == "revenue");
         var net = report.Kpis.FirstOrDefault(k => k.Key == "revenueNet");
-        return gross is null || net is null ? null : $"brutto {KpiValue(gross.Value, gross.Unit)} · netto gesamt {KpiValue(net.Value, net.Unit)}";
+        return gross is null || net is null ? null : $"brutto {KpiValue(gross.Value, gross.Unit)}{Environment.NewLine}netto gesamt {KpiValue(net.Value, net.Unit)}";
     }
 
     private static string? OpenRequestNote(int? days) => days switch

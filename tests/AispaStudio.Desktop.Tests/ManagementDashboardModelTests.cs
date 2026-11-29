@@ -74,7 +74,7 @@ public sealed class ManagementDashboardModelTests
 
         Assert.Equal(["Kennzahl serviceRevenueNet", "Kennzahl staffUtilization", "No-Shows und Stornos", "Kennzahl serviceRevenuePerShiftHour", "Kennzahl voucherLiabilities"],
             withAmounts.LeadTiles.Select(t => t.Label));
-        Assert.Contains("brutto 10,00 € · netto gesamt 10,00 €", withAmounts.LeadTiles[0].Note);
+        Assert.Contains($"brutto 10,00 €{Environment.NewLine}netto gesamt 10,00 €", withAmounts.LeadTiles[0].Note);
         Assert.Equal(["Kennzahl staffUtilization", "Kennzahl roomUtilization", "No-Shows und Stornos", "Kennzahl openRequests", "Kennzahl lapsingRegulars"], without.LeadTiles.Select(t => t.Label));
         Assert.Equal("älteste seit 4 Tagen", without.LeadTiles[3].Note);
         Assert.Equal("10,0 %", without.LeadTiles[2].Value);

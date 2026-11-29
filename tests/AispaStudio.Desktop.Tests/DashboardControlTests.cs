@@ -156,7 +156,7 @@ public sealed class DashboardControlTests
         // Then nennt die Liste die Zahl der Einträge, jeder Link den Fund, und jede Zeile ihren Namen
         Assert.Equal("Das fällt auf, 2 Einträge", ControlAutomationPeer.CreatePeerForElement(insights).GetName());
         Assert.Equal(
-            ["No-Show-Quote 8,0 %, Grenzwert 5 %, Einzelheiten unter No-Shows und Stornos", "Auslastung 41 %, Einzelheiten unter Personal"],
+            ["No-Show-Quote 8,0 %, Grenzwert 5 %, No-Shows und Stornos öffnen", "Auslastung 41 %, Personal öffnen"],
             insights.GetVisualDescendants().OfType<Button>().Select(AutomationProperties.GetName));
         Assert.Equal(AutomationControlType.List, ControlAutomationPeer.CreatePeerForElement(bars.GetVisualDescendants().OfType<StackPanel>().Single(p => p.Name == "RankList")).GetAutomationControlType());
         var rowNames = bars.GetVisualDescendants().OfType<Grid>().Where(g => AutomationProperties.GetName(g) is { Length: > 0 }).Select(AutomationProperties.GetName);

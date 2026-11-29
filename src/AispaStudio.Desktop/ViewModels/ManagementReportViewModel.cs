@@ -34,7 +34,11 @@ public sealed record QuickRange(string Label, Func<DateOnly, (DateOnly From, Dat
 }
 
 /// <summary>Kacheln einer Gruppe mit ihrer Überschrift („Umsatz und Ertrag“, „Auslastung“, „Gäste“, „Ausfälle“), wie die API sie ordnet.</summary>
-public sealed record KpiGroupRow(string Title, IReadOnlyList<KpiRow> Kpis, bool ShowTitle = true);
+public sealed record KpiGroupRow(string Title, IReadOnlyList<KpiRow> Kpis, bool ShowTitle = true)
+{
+    /// <summary>Spalten des Rasters: so viele wie Kacheln, höchstens fünf, damit eine Reihe die ganze Breite füllt.</summary>
+    public int Columns => Math.Clamp(Kpis.Count, 1, 5);
+}
 
 public sealed record RevenueRow(string Label, string Gross, string Net);
 
