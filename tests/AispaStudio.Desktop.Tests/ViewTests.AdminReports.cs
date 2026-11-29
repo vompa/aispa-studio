@@ -50,13 +50,15 @@ public sealed partial class ViewTests
         reports.Management.Compare = true;
         reports.Management.SelectedSection = ReportArea.Revenue;
         await Pump(Settling);
-        Assert.True(Shows(window, "12.345,50 €"));
+        Assert.True(Shows(window, "18.780,00 €"));
         Assert.True(Shows(window, "Umsatz nach Erlöskonto"));
         reports.Management.SelectedSection = ReportArea.Benchmark;
         await Pump(Settling);
         Assert.True(Shows(window, "Beispieldaten"));
+        reports.Management.SelectedSection = ReportArea.Overview;
+        await Pump(Settling);
         return shell.AdminPage;
-    }, ReportsApi());
+    }, DashboardApi());
 
     [Theory]
     [InlineData(true)]
@@ -80,14 +82,14 @@ public sealed partial class ViewTests
     {
         var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
         await Pump(Settling);
-        Assert.True(Shows(window, "Mehr Umsatz als im Zeitraum davor bei etwas höherer Auslastung. Die Klassische Massage bringt je Termin Verlust: Preis oder Vollkosten prüfen."));
+        Assert.True(Shows(window, "Mehr Umsatz als im Vormonat bei etwas höherer Auslastung. Das Hamam-Ritual bringt je Termin Verlust: Preis oder Vollkosten prüfen."));
         Named<Border>(window, "ManagementAiSummary").BringIntoView();
         await Pump();
         return shell.AdminPage;
     }, ReportsApi().On($"GET /api/reports/locations/{ReportSample.LocationId}/management?from=2026-10-01&until={ReportSample.Today:yyyy-MM-dd}&compare=month",
-        ReportSample.Management() with
+        DashboardReport(hidden: false) with
         {
-            AiSummary = "Mehr Umsatz als im Zeitraum davor bei etwas höherer Auslastung. Die Klassische Massage bringt je Termin Verlust: Preis oder Vollkosten prüfen.",
+            AiSummary = "Mehr Umsatz als im Vormonat bei etwas höherer Auslastung. Das Hamam-Ritual bringt je Termin Verlust: Preis oder Vollkosten prüfen.",
             AiNotice = "Von der KI aus den Zahlen dieses Berichts kommentiert. Maßgeblich sind die Zahlen selbst.",
         }));
 
@@ -103,7 +105,7 @@ public sealed partial class ViewTests
         await Pump();
         return shell.AdminPage;
     }, ReportsApi().On($"GET /api/reports/locations/{ReportSample.LocationId}/management?from=2026-10-01&until={ReportSample.Today:yyyy-MM-dd}&compare=month",
-        ReportSample.Management() with { Promotions = ReportSample.Promotions() }));
+        DashboardReport(hidden: false)));
 
     [Theory]
     [InlineData("hell")]

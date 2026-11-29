@@ -28,6 +28,7 @@ Stand: 20.10.2026, nach PR #172; Übergabe an Claude Code ([ADR 0046](entscheidu
 | Vollkosten je Behandlung | fertig | #14 |
 | Anamnese am Tablet, auf Papier, als Foto mit KI | fertig | #15 |
 | Berichte je Rolle mit Behandlungskarte; Management-Bericht mit wählbarem Vergleich, Verlauf, Tabellen, Ausgabe als PDF, Word und Excel und KI-Auswertung per Knopf | fertig (KI-Zusammenfassung im Tagesstart, KI-Kommentar und -Auswertung im Management; Offenes steht im [Reporting-Konzept](konzepte/reporting.md)) | #16, #46, T-092 bis T-096, T-104 |
+| Management-Bericht als Dashboard: „Das fällt auf“ mit Grenzwerten, fünf Leitkennzahlen, Reiter je Bereich, Rangbalken, Standorte, Summenzeilen ([ADR 0107](entscheidungen/0107-berichte-als-dashboard-mit-auffaelligkeiten.md)) | fertig, von Hand in der laufenden App noch nicht geprüft; offen T-147 bis T-150 | ADR 0107 |
 | SMS, WhatsApp, Anrufe in der Terminannahme | fertig (Spracherkennung über Azure in der EU, siehe #40) | #17 |
 | KI-Assistent je Rolle | fertig | #18 |
 | „KI und Hilfe“ rechts in Windows-App und Web: Knopf unten rechts oder Strg+Leertaste, Erklärung aus dem Seitenthema des Handbuchs und KI-Assistent mit Schritten und Bildern aus der Hilfe, ausblendbar, offen oder zu je Seite, macht den Leisten im Kalender Platz (ADR 0066); Vorschläge in der App als Knöpfe (buchen, Kunde öffnen, im Kalender zeigen) | fertig | #147, #152, #170 |

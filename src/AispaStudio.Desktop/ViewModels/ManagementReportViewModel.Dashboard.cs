@@ -462,7 +462,8 @@ public sealed partial class ManagementReportViewModel
 
         var guest = GuestCancellations(report);
         var basis = BookedAppointments(report) is { } booked ? $"{report.NoShows} von {Number(booked)} Terminen" : Plural(report.NoShows, "No-Show", "No-Shows");
-        var note = $"{basis} · {Plural(guest, "Storno", "Stornos")} · {Plural(report.CancelledByBusiness, "Absage", "Absagen")} Betrieb";
+        // Umbruch nur an „·“: innerhalb eines Teils stehen geschützte Leerzeichen
+        var note = string.Join(" · ", new[] { basis, Plural(guest, "Storno", "Stornos").Replace(' ', ' '), Plural(report.CancelledByBusiness, "Absage", "Absagen").Replace(' ', ' ') });
         var spoken = $"{Plural(report.NoShows, "No-Show", "No-Shows")}, {Plural(guest, "Storno", "Stornos")} durch Gäste, {Plural(report.CancelledByBusiness, "Absage", "Absagen")} durch den Betrieb";
         return rate with
         {
@@ -533,7 +534,7 @@ public sealed partial class ManagementReportViewModel
     private void ApplyLists(ManagementReportDto report)
     {
         LossCountTiles = LossCountsOf(report);
-        LossBasisNote = BookedAppointments(report) is { } booked ? $"Quoten bezogen auf {Number(booked)} gebuchte Termine im Zeitraum (einschließlich ausgefallener)." : null;
+        LossBasisNote = BookedAppointments(report) is { } booked ? $"Quoten bezogen auf {Number(booked)} gebuchte Termine im Zeitraum: Behandlungen, No-Shows und Stornos. Die Storno-Quote zählt Absagen durch den Betrieb mit; die Auffälligkeit rechnet ohne sie." : null;
         EmployeesTotal = EmployeesTotalOf(report);
         var lapsingCount = (int)(report.Kpis.FirstOrDefault(k => k.Key == "lapsingRegulars")?.Value ?? 0);
         LapsingGuestsInfo = lapsingCount > (report.LapsingGuests?.Count ?? 0) ? $"Liste zeigt {report.LapsingGuests?.Count ?? 0} von {lapsingCount}" : null;

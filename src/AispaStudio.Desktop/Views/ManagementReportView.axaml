@@ -127,11 +127,11 @@
           </StackPanel>
         </StackPanel>
       </WrapPanel>
-      <StackPanel Grid.Column="1" VerticalAlignment="Center" IsVisible="{Binding #ReportRoot.IsNarrow}">
+      <WrapPanel Grid.Column="1" ItemSpacing="12" VerticalAlignment="Center" IsVisible="{Binding #ReportRoot.IsNarrow}">
         <TextBlock Text="{Binding CompareRangeText, StringFormat='Vergleichszeitraum {0}'}" Classes="muted small" IsVisible="{Binding CompareRangeText, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <TextBlock Text="{x:Static vm:ManagementReportViewModel.TodayOpenText}" Classes="muted small" IsVisible="{Binding IsTodayOpen}" />
         <TextBlock Text="{Binding ComparisonIncompleteText}" Classes="muted small" TextWrapping="Wrap" IsVisible="{Binding HasComparisonIncomplete}" />
-      </StackPanel>
+      </WrapPanel>
       <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
         <Button x:Name="ManagementOutputButton" AutomationProperties.Name="Ausgabe" IsEnabled="{Binding !Export.IsBusy}"
                 ToolTip.Tip="Bericht drucken, als PDF speichern, per Mail senden oder als Datei exportieren">
@@ -371,7 +371,7 @@
 
       <StackPanel x:Name="ManagementRevenueTab" Spacing="16" IsVisible="{Binding IsRevenueSection}">
         <TextBlock Text="Umsatz" Classes="h2" />
-        <ItemsControl x:Name="ManagementRevenueKpiGroups" ItemsSource="{Binding RevenueKpiGroups}" ItemTemplate="{StaticResource KpiGroupTemplate}" />
+        <ItemsControl x:Name="ManagementRevenueKpiGroups" ItemsSource="{Binding RevenueKpiGroups}" IsVisible="{Binding RevenueKpiGroups.Count}" ItemTemplate="{StaticResource KpiGroupTemplate}" />
 
         <!-- Verlauf je Tag (über 62 Tage je Woche): drei kleine Diagramme mit eigener Skala statt einer Doppelachse; Werte je Diagramm auch als Tabelle -->
         <Border Classes="card" Padding="16" IsVisible="{Binding HasTrend}">
@@ -516,7 +516,7 @@
 
       <StackPanel x:Name="ManagementUtilizationTab" Spacing="16" IsVisible="{Binding IsUtilizationSection}">
         <TextBlock Text="Auslastung" Classes="h2" />
-        <ItemsControl x:Name="ManagementUtilizationKpiGroups" ItemsSource="{Binding UtilizationKpiGroups}" ItemTemplate="{StaticResource KpiGroupTemplate}" />
+        <ItemsControl x:Name="ManagementUtilizationKpiGroups" ItemsSource="{Binding UtilizationKpiGroups}" IsVisible="{Binding UtilizationKpiGroups.Count}" ItemTemplate="{StaticResource KpiGroupTemplate}" />
 
         <!-- Auslastung Personal je Wochentag und Tageszeit; schwache Felder tragen „schwach“ im Text und eine Warnfläche, nie nur Farbe -->
         <Border Classes="card" Padding="16" IsVisible="{Binding LoadByWeekday.Count}">
@@ -621,7 +621,7 @@
 
       <StackPanel x:Name="ManagementStaffTab" Spacing="16" IsVisible="{Binding IsStaffSection}">
         <TextBlock Text="Personal" Classes="h2" />
-        <ItemsControl x:Name="ManagementStaffKpiGroups" ItemsSource="{Binding StaffKpiGroups}" ItemTemplate="{StaticResource KpiGroupTemplate}" />
+        <ItemsControl x:Name="ManagementStaffKpiGroups" ItemsSource="{Binding StaffKpiGroups}" IsVisible="{Binding StaffKpiGroups.Count}" ItemTemplate="{StaticResource KpiGroupTemplate}" />
 
         <Border Classes="card" Padding="16" HorizontalAlignment="Left" MaxWidth="760">
           <StackPanel x:Name="ManagementEmployees" Spacing="8" Grid.IsSharedSizeScope="True">
@@ -683,7 +683,7 @@
 
       <StackPanel x:Name="ManagementGuestsTab" Spacing="16" IsVisible="{Binding IsGuestsSection}">
         <TextBlock Text="Gäste" Classes="h2" />
-        <ItemsControl x:Name="ManagementGuestsKpiGroups" ItemsSource="{Binding GuestsKpiGroups}" ItemTemplate="{StaticResource KpiGroupTemplate}" />
+        <ItemsControl x:Name="ManagementGuestsKpiGroups" ItemsSource="{Binding GuestsKpiGroups}" IsVisible="{Binding GuestsKpiGroups.Count}" ItemTemplate="{StaticResource KpiGroupTemplate}" />
 
         <!-- Buchungen nach der Herkunft, die der Termin speichert -->
         <ui:MainSideColumns Share="0.5" Spacing="16" LineSpacing="16" StackBelow="800">
@@ -831,7 +831,7 @@
             </ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
         </ItemsControl>
-        <ItemsControl x:Name="ManagementLossesKpiGroups" ItemsSource="{Binding LossesKpiGroups}" ItemTemplate="{StaticResource KpiGroupTemplate}" />
+        <ItemsControl x:Name="ManagementLossesKpiGroups" ItemsSource="{Binding LossesKpiGroups}" IsVisible="{Binding LossesKpiGroups.Count}" ItemTemplate="{StaticResource KpiGroupTemplate}" />
 
         <ui:MainSideColumns Share="0.5" Spacing="16" LineSpacing="16" StackBelow="800">
           <Border Classes="card" Padding="16">

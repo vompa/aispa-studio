@@ -78,7 +78,7 @@ public sealed class ManagementDashboardModelTests
         Assert.Equal(["Kennzahl staffUtilization", "Kennzahl roomUtilization", "No-Shows und Stornos", "Kennzahl openRequests", "Kennzahl lapsingRegulars"], without.LeadTiles.Select(t => t.Label));
         Assert.Equal("älteste seit 4 Tagen", without.LeadTiles[3].Note);
         Assert.Equal("10,0\u00A0%", without.LeadTiles[2].Value);
-        Assert.Equal("3 von 17 Terminen · 3 Stornos · 1 Absage Betrieb", without.LeadTiles[2].Note);
+        Assert.Equal("3 von 17 Terminen · 3 Stornos · 1 Absage", without.LeadTiles[2].Note);
     }
 
     [Fact]
