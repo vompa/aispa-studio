@@ -128,8 +128,8 @@ public sealed class PosTests(ApiFixture fixture)
     public async Task Fiskalanbieter_Migration_kennzeichnet_bestehende_AT_und_DE_Kassen()
     {
         var connection = await fixture.CreateDatabaseAsync(Ct);
-        var options = new DbContextOptionsBuilder<AispaDbContext>().UseNpgsql(connection).Options;
-        await using var db = new AispaDbContext(options, new TenantContext(new Microsoft.AspNetCore.Http.HttpContextAccessor()));
+        await using var db = new AispaDbContextDesignTimeFactory().CreateDbContext([]);
+        db.Database.SetConnectionString(connection);
         await db.Database.ExecuteSqlRawAsync("""
             CREATE SCHEMA aispa;
             CREATE TABLE aispa."CashRegisters" ("Id" int PRIMARY KEY, "Country" varchar(2));
@@ -1113,8 +1113,8 @@ public sealed class PosTests(ApiFixture fixture)
     public async Task Jahresabschluss_Migration_erhaelt_Jahr_und_Person_beim_Downgrade()
     {
         var connection = await fixture.CreateDatabaseAsync(Ct);
-        var options = new DbContextOptionsBuilder<AispaDbContext>().UseNpgsql(connection).Options;
-        await using var db = new AispaDbContext(options, new TenantContext(new Microsoft.AspNetCore.Http.HttpContextAccessor()));
+        await using var db = new AispaDbContextDesignTimeFactory().CreateDbContext([]);
+        db.Database.SetConnectionString(connection);
         await db.Database.ExecuteSqlRawAsync("""
             CREATE SCHEMA aispa;
             CREATE TABLE aispa."Tenants" ("Id" uuid PRIMARY KEY);

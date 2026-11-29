@@ -280,8 +280,8 @@ public sealed class FiscalCredentialsTests(ApiFixture fixture)
     public async Task Migration_erhaelt_Chiffrat_beim_Downgrade_und_stellt_geloeschte_Werte_nicht_wieder_her()
     {
         var connection = await fixture.CreateDatabaseAsync(Ct);
-        var options = new DbContextOptionsBuilder<AispaDbContext>().UseNpgsql(connection).Options;
-        await using var db = new AispaDbContext(options, new TenantContext(new Microsoft.AspNetCore.Http.HttpContextAccessor()));
+        await using var db = new AispaDbContextDesignTimeFactory().CreateDbContext([]);
+        db.Database.SetConnectionString(connection);
         await db.Database.ExecuteSqlRawAsync("""
             CREATE SCHEMA aispa;
             CREATE TABLE aispa."Tenants" ("Id" uuid PRIMARY KEY);
