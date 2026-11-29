@@ -34,7 +34,7 @@ public sealed record QuickRange(string Label, Func<DateOnly, (DateOnly From, Dat
 }
 
 /// <summary>Kacheln einer Gruppe mit ihrer Überschrift („Umsatz und Ertrag“, „Auslastung“, „Gäste“, „Ausfälle“), wie die API sie ordnet.</summary>
-public sealed record KpiGroupRow(string Title, IReadOnlyList<KpiRow> Kpis);
+public sealed record KpiGroupRow(string Title, IReadOnlyList<KpiRow> Kpis, bool ShowTitle = true);
 
 public sealed record RevenueRow(string Label, string Gross, string Net);
 

@@ -17,11 +17,11 @@ public sealed partial class ViewTests
         Kpi Amount(string key, string label, decimal value, string unit = "€", string group = "Umsatz und Ertrag") => new(key, label, value, value * 0.9m, unit, true, group);
         List<Kpi> kpis =
         [
-            new("staffUtilization", "Auslastung Personal", 71.5m, 68m, "%", true, "Auslastung"),
+            new("staffUtilization", "Auslastung Personal", 48m, 52m, "%", true, "Auslastung"),
             new("roomUtilization", "Auslastung Räume", 58m, 60m, "%", true, "Auslastung"),
-            new("openRequests", "Offene Anfragen", 3m, 2m, "", false, "Auslastung"),
+            new("openRequests", "Offene Anfragen (heute)", 3m, null, "", null, "Auslastung"),
             new("appointments", "Behandlungen", 212m, 190m, "", true, "Auslastung"),
-            new("lapsingRegulars", "Abwandernde Stammgäste", 7m, 5m, "", false, "Gäste"),
+            new("lapsingRegulars", "Abwandernde Stammgäste (heute)", 7m, null, "", false, "Gäste"),
             new("customers", "Gäste", 150m, 150m, "", true, "Gäste"),
             new("noShowRate", "No-Show-Quote", 5m, 8m, "%", false, "Ausfälle"),
         ];
@@ -30,9 +30,10 @@ public sealed partial class ViewTests
             kpis.AddRange(
             [
                 Amount("revenue", "Umsatz brutto", 19250.97m),
-                Amount("serviceRevenueNet", "Umsatz Behandlungen (netto)", 12850.39m),
+                Amount("revenueNet", "Umsatz netto", 16041.48m),
+                Amount("serviceRevenueNet", "Umsatz ohne Gutscheinverkauf (netto)", 12850.39m),
                 Amount("serviceRevenuePerShiftHour", "Umsatz je Dienststunde", 48.2m),
-                Amount("voucherLiabilities", "Offene Gutscheine (heute)", 4200m),
+                new("voucherLiabilities", "Offene Gutscheine (heute)", 4200m, null, "€"),
                 Amount("lostRevenueNoShow", "Entgangen durch No-Show", 316m, group: "Ausfälle"),
             ]);
         }
@@ -55,9 +56,10 @@ public sealed partial class ViewTests
         {
             Insights =
             [
-                new("staffUtilization:low", "Die Auslastung Personal liegt mit 71,5 % unter dem Ziel von 75 %.", ReportSections.Utilization, false),
-                new("noShowRate", "Die No-Show-Quote ist mit 5,0 % über der Grenze von 4 %.", ReportSections.Losses, false),
-                new("lapsingRegulars", "7 Stammgäste kommen seit über 90 Tagen nicht mehr.", ReportSections.Guests, false),
+                new("noShowRate", "No-Show-Quote 5,0 %, über dem Grenzwert von 5 %.", ReportSections.Losses, false),
+                new("staffUtilizationLow", "Auslastung Personal 48 %, unter dem Grenzwert von 55 %.", ReportSections.Utilization, false),
+                hidden ? new("uncashed", "2 Termine noch nicht kassiert.", ReportSections.Revenue, false)
+                    : new("treatmentMargin:" + TreatmentId, "Hamam-Ritual: Verlust von 2,50 € je Termin (Vollkosten).", ReportSections.Revenue, true),
             ],
             LossesByEmployee = [new(PersonId, "Lisa Berger", 3, 2, 1, hidden ? null : 180m), new(Guid.NewGuid(), "Lena Huber", 2, 3, 0, hidden ? null : 130m)],
             LossesByTreatment = [new(TreatmentId, "Klassische Massage", 4, 3, 1, hidden ? null : 250m)],
@@ -91,7 +93,13 @@ public sealed partial class ViewTests
         var insights = Named<Border>(window, "ManagementInsights");
         Assert.Equal(3, insights.GetVisualDescendants().OfType<Button>().Count(b => b.Name == "InsightLink" && b.IsEffectivelyVisible));
         var tiles = Named<ItemsControl>(window, "ManagementLeadTiles").GetVisualDescendants().OfType<Controls.StatTile>().ToList();
-        Assert.Equal(["Umsatz Behandlungen (netto)", "Auslastung Personal", "No-Shows und Stornos", "Umsatz je Dienststunde", "Offene Gutscheine (heute)"], tiles.Select(t => t.Label));
+        Assert.Equal(["Umsatz ohne Gutscheinverkauf (netto)", "Auslastung Personal", "No-Shows und Stornos", "Umsatz je Dienststunde", "Offene Gutscheine (heute)"], tiles.Select(t => t.Label));
+        Assert.Equal("ganzer Betrieb, Stand heute", tiles[4].Hint);
+        Assert.Contains("netto gesamt 16.041,48 €", tiles[0].Hint);
+        var scroll = Named<ScrollViewer>(window, "FormScroll");
+        // Die Zeilen A bis C liegen vollständig im sichtbaren Bereich (ohne Rollen bei 1440 × 900); KI-Kommentar und Standorte dürfen darunter stehen
+        string[] rows = ["OverviewRowA", "ManagementLeadTiles", "OverviewRowC"];
+        Assert.All(rows, name => Assert.True(BottomOf(window, Named<Control>(window, name)) <= BottomOf(window, scroll) + 0.5, name));
         Assert.Single(tiles.Select(t => Math.Round(t.Bounds.Width)).Distinct());
         Assert.All(DetailTabs, name => Assert.False(Named<StackPanel>(window, name).IsEffectivelyVisible, name));
         Assert.False(Shows(window, "Umsatz nach Erlöskonto"));
@@ -105,7 +113,7 @@ public sealed partial class ViewTests
         var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
         var scroll = Named<ScrollViewer>(window, "FormScroll");
         scroll.Offset = new Avalonia.Vector(0, 40);
-        var link = Named<Border>(window, "ManagementInsights").GetVisualDescendants().OfType<Button>().Where(b => b.Name == "InsightLink").ElementAt(1);
+        var link = Named<Border>(window, "ManagementInsights").GetVisualDescendants().OfType<Button>().Where(b => b.Name == "InsightLink").ElementAt(0);
         await ClickScrolled(window, link);
         await Pump(Settling);
 
@@ -166,7 +174,7 @@ public sealed partial class ViewTests
 
         // Then zeigt der Überblick fünf Kacheln, keine mit einem Euro-Wert, und keine Umsatzbalken
         var tiles = Named<ItemsControl>(window, "ManagementLeadTiles").GetVisualDescendants().OfType<Controls.StatTile>().ToList();
-        Assert.Equal(["Auslastung Personal", "Auslastung Räume", "No-Shows und Stornos", "Offene Anfragen", "Abwandernde Stammgäste"], tiles.Select(t => t.Label));
+        Assert.Equal(["Auslastung Personal", "Auslastung Räume", "No-Shows und Stornos", "Offene Anfragen (heute)", "Abwandernde Stammgäste (heute)"], tiles.Select(t => t.Label));
         Assert.DoesNotContain(tiles, t => t.Value?.Contains('€', StringComparison.Ordinal) == true);
         Assert.False(Named<Controls.RankBars>(window, "OverviewTreatmentRevenueBars").IsEffectivelyVisible);
         Assert.True(Named<Controls.RankBars>(window, "OverviewTreatmentCountBars").IsEffectivelyVisible);

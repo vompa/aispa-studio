@@ -143,13 +143,15 @@ public sealed partial class ViewTests
         // Then stehen die Kacheln je Reiter unter ihrer Überschrift (Dashboard, ADR 0107), und der höchste Umsatz füllt die Höhe, die Hälfte davon die halbe Höhe
         foreach (var (area, name, title) in new[]
         {
-            (ReportArea.Revenue, "ManagementRevenueKpiGroups", "Umsatz und Ertrag"), (ReportArea.Utilization, "ManagementUtilizationKpiGroups", "Auslastung"),
-            (ReportArea.Guests, "ManagementGuestsKpiGroups", "Gäste"), (ReportArea.Losses, "ManagementLossesKpiGroups", "Ausfälle"),
+            (ReportArea.Revenue, "ManagementRevenueKpiGroups", "Umsatz"), (ReportArea.Utilization, "ManagementUtilizationKpiGroups", "Auslastung"),
+            (ReportArea.Guests, "ManagementGuestsKpiGroups", "Gäste"), (ReportArea.Losses, "ManagementLossesKpiGroups", "No-Shows und Stornos"),
         })
         {
             reports.Management.SelectedSection = area;
             await Pump(Settling);
-            Assert.Equal([title], Named<ItemsControl>(window, name).GetVisualDescendants().OfType<TextBlock>().Where(t => t.Classes.Contains("h2")).Select(t => t.Text));
+            // Eine einzige Gruppe trägt keine eigene Überschrift; der Reiter hat seinen Titel
+            Assert.DoesNotContain(Named<ItemsControl>(window, name).GetVisualDescendants().OfType<TextBlock>(), t => t.Classes.Contains("h2") && t.IsEffectivelyVisible);
+            Assert.Equal(title, VisibleBlocks(Named<StackPanel>(window, name.Replace("KpiGroups", "Tab", StringComparison.Ordinal))).First(t => t.Classes.Contains("h2")).Text);
         }
 
         reports.Management.SelectedSection = ReportArea.Revenue;
@@ -200,12 +202,11 @@ public sealed partial class ViewTests
             (ReportArea.Utilization, "ManagementUtilizationTab", ["ManagementLoadByWeekday", "ManagementForecast", "ManagementRooms"]),
             (ReportArea.Guests, "ManagementGuestsTab", ["ManagementChannels", "ManagementTopGuests", "ManagementLapsingGuests"]),
         ];
-        foreach (var (area, tab, sections) in tabs)
+        foreach (var (area, _, sections) in tabs)
         {
             reports.Management.SelectedSection = area;
             await Pump(Settling);
-            var page = Named<StackPanel>(window, tab);
-            var positions = sections.Select(name => page.Children.IndexOf(page.Children.Single(c => c.Name == name))).ToList();
+            var positions = sections.Select(name => TopOf(window, Named<StackPanel>(window, name))).ToList();
             Assert.Equal(positions.Order(), positions);
             Assert.All(sections, name => Assert.True(Named<StackPanel>(window, name).IsEffectivelyVisible, name));
         }

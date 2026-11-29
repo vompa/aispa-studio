@@ -43,6 +43,8 @@ public sealed record LocationRow(string Name, string StaffUtilization, string Lo
 // ---------- Dashboard: Reiter, Auffälligkeiten, Leitkennzahlen, Balken, Standorte (ADR 0107) ----------
 public sealed partial class ManagementReportViewModel
 {
+    private const string VoucherNote = "ganzer Betrieb, Stand heute";
+
     private const string ComparisonAlertStart = "Vergleich reicht vor den Beginn";
 
     private static readonly Dictionary<string, ReportArea> KpiAreas = BuildKpiAreas();
@@ -199,10 +201,16 @@ public sealed partial class ManagementReportViewModel
     public bool HasLocationRows => LocationRows.Count > 0;
 
     /// <summary>Die Kachelgruppen eines Reiters; jede Kennzahl steht in genau einem (<see cref="KpiGroups"/> hat weiter alle).</summary>
-    public IReadOnlyList<KpiGroupRow> KpiGroupsOf(ReportArea area) =>
-    [
-        .. KpiGroups.Select(g => new KpiGroupRow(g.Title, [.. g.Kpis.Where(k => _areaByLabel.GetValueOrDefault(k.Label, ReportArea.Revenue) == area)])).Where(g => g.Kpis.Count > 0),
-    ];
+    public IReadOnlyList<KpiGroupRow> KpiGroupsOf(ReportArea area)
+    {
+        List<KpiGroupRow> groups =
+        [
+            .. KpiGroups.Select(g => new KpiGroupRow(g.Title, [.. g.Kpis.Where(k => _areaByLabel.GetValueOrDefault(k.Label, ReportArea.Revenue) == area)])).Where(g => g.Kpis.Count > 0),
+        ];
+
+        // Eine einzige Gruppe braucht keine Überschrift: der Reiter heißt schon so (die erste Überschrift ist der Reitertitel).
+        return groups.Count == 1 ? [groups[0] with { ShowTitle = false }] : groups;
+    }
 
     public IReadOnlyList<KpiGroupRow> RevenueKpiGroups => KpiGroupsOf(ReportArea.Revenue);
 
@@ -335,6 +343,7 @@ public sealed partial class ManagementReportViewModel
                 "losses" => LossesTile(report),
                 "serviceRevenueNet" => WithNote(Tile(key), GrossNetNote(report)),
                 "openRequests" => WithNote(Tile(key), OpenRequestNote(report.OldestOpenRequestDays)),
+                "voucherLiabilities" => VoucherTile(Tile(key)),
                 _ => Tile(key),
             };
             if (tile is not null)
@@ -345,6 +354,10 @@ public sealed partial class ManagementReportViewModel
 
         return tiles;
     }
+
+    /// <summary>Offene Gutscheine gelten für den ganzen Betrieb und stehen „heute“: keine Veränderung, kein Vergleichswert, immer dieser Hinweis (ADR 0107).</summary>
+    private static KpiRow? VoucherTile(KpiRow? tile) =>
+        tile is null ? null : new KpiRow(tile.Label, tile.Value, null, Note: VoucherNote, Spoken: $"{tile.Label}: {tile.Value}, {VoucherNote}");
 
     private KpiRow? Tile(string key) => _tilesByKey.GetValueOrDefault(key);
 
