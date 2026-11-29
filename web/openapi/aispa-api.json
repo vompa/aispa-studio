@@ -43795,6 +43795,31 @@
           }
         }
       },
+      "GuestWithoutFollowUp": {
+        "required": [
+          "customerId",
+          "name",
+          "lastVisit",
+          "treatment"
+        ],
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "lastVisit": {
+            "type": "string",
+            "format": "date"
+          },
+          "treatment": {
+            "type": "string"
+          }
+        }
+      },
       "HandbookEntryDto": {
         "required": [
           "id",
@@ -45801,6 +45826,74 @@
           }
         }
       },
+      "LossBreakdown": {
+        "required": [
+          "id",
+          "name",
+          "noShows",
+          "cancellations",
+          "cancelledByBusiness",
+          "lostRevenue"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "noShows": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cancellations": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cancelledByBusiness": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lostRevenue": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "LostGuest": {
+        "required": [
+          "customerId",
+          "name",
+          "date",
+          "treatment",
+          "noShow"
+        ],
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "treatment": {
+            "type": "string"
+          },
+          "noShow": {
+            "type": "boolean"
+          }
+        }
+      },
       "MailboxKind": {
         "enum": [
           "Imap",
@@ -46105,6 +46198,28 @@
             ],
             "format": "double"
           },
+          "lossesByEmployee": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/LossBreakdown"
+            }
+          },
+          "lossesByTreatment": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/LossBreakdown"
+            }
+          },
+          "cancelledByBusiness": {
+            "type": "integer",
+            "format": "int32"
+          },
           "rooms": {
             "type": [
               "null",
@@ -46141,6 +46256,44 @@
               "$ref": "#/components/schemas/LapsingGuest"
             }
           },
+          "lostGuests": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/LostGuest"
+            }
+          },
+          "guestsWithoutFollowUp": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/GuestWithoutFollowUp"
+            }
+          },
+          "guestsWithoutFollowUpCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "oldestOpenRequestDays": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "roomLoadAhead": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/RoomDayLoad"
+            }
+          },
           "forecast": {
             "type": [
               "null",
@@ -46158,6 +46311,18 @@
             "format": "date"
           },
           "aiAnalysisAvailable": {
+            "type": "boolean"
+          },
+          "insights": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ReportInsight"
+            }
+          },
+          "comparisonIncomplete": {
             "type": "boolean"
           }
         }
@@ -50297,6 +50462,29 @@
           "Sent"
         ]
       },
+      "ReportInsight": {
+        "required": [
+          "key",
+          "text",
+          "section",
+          "hasAmount"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "section": {
+            "type": "string"
+          },
+          "hasAmount": {
+            "type": "boolean"
+          }
+        }
+      },
       "ReportLateRequest": {
         "required": [
           "minutes"
@@ -50977,6 +51165,28 @@
           "cleaningMaterialCost": {
             "type": "number",
             "format": "double"
+          }
+        }
+      },
+      "RoomDayLoad": {
+        "required": [
+          "date",
+          "utilization",
+          "appointments"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "utilization": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "appointments": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },

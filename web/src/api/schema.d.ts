@@ -11849,6 +11849,14 @@ export interface components {
             /** Format: date */
             validUntil: null | string;
         };
+        GuestWithoutFollowUp: {
+            /** Format: uuid */
+            customerId: string;
+            name: string;
+            /** Format: date */
+            lastVisit: string;
+            treatment: string;
+        };
         HandbookEntryDto: {
             /** Format: uuid */
             id: string;
@@ -12380,6 +12388,28 @@ export interface components {
             treatments: components["schemas"]["TreatmentDto"][];
             qualifications: components["schemas"]["QualificationDto"][];
         };
+        LossBreakdown: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: int32 */
+            noShows: number;
+            /** Format: int32 */
+            cancellations: number;
+            /** Format: int32 */
+            cancelledByBusiness: number;
+            /** Format: double */
+            lostRevenue: null | number;
+        };
+        LostGuest: {
+            /** Format: uuid */
+            customerId: string;
+            name: string;
+            /** Format: date */
+            date: string;
+            treatment: string;
+            noShow: boolean;
+        };
         /** @enum {unknown} */
         MailboxKind: "Imap" | "Graph";
         /** @enum {unknown} */
@@ -12461,14 +12491,27 @@ export interface components {
             loadByWeekday?: null | components["schemas"]["WeekdayLoad"][];
             /** Format: double */
             weakLoadBelow?: null | number;
+            lossesByEmployee?: null | components["schemas"]["LossBreakdown"][];
+            lossesByTreatment?: null | components["schemas"]["LossBreakdown"][];
+            /** Format: int32 */
+            cancelledByBusiness?: number;
             rooms?: null | components["schemas"]["RoomKpi"][];
             channels?: null | components["schemas"]["ChannelKpi"][];
             topGuests?: null | components["schemas"]["GuestKpi"][];
             lapsingGuests?: null | components["schemas"]["LapsingGuest"][];
+            lostGuests?: null | components["schemas"]["LostGuest"][];
+            guestsWithoutFollowUp?: null | components["schemas"]["GuestWithoutFollowUp"][];
+            /** Format: int32 */
+            guestsWithoutFollowUpCount?: number;
+            /** Format: int32 */
+            oldestOpenRequestDays?: null | number;
+            roomLoadAhead?: null | components["schemas"]["RoomDayLoad"][];
             forecast?: null | components["schemas"]["ForecastWeek"][];
             /** Format: date */
             forecastAsOf?: null | string;
             aiAnalysisAvailable?: boolean;
+            insights?: null | components["schemas"]["ReportInsight"][];
+            comparisonIncomplete?: boolean;
         };
         MarketingConsentDecision: {
             state: components["schemas"]["MarketingConsentState"];
@@ -13564,6 +13607,12 @@ export interface components {
         ReplyRevisionKind: "Friendlier" | "Shorter" | "Formal" | "Informal" | "Apology" | "Custom";
         /** @enum {unknown} */
         ReplyStatus: "None" | "Draft" | "Sending" | "Sent";
+        ReportInsight: {
+            key: string;
+            text: string;
+            section: string;
+            hasAmount: boolean;
+        };
         ReportLateRequest: {
             /** Format: int32 */
             minutes: number;
@@ -13765,6 +13814,14 @@ export interface components {
             monthlyCost: number;
             /** Format: double */
             cleaningMaterialCost: number;
+        };
+        RoomDayLoad: {
+            /** Format: date */
+            date: string;
+            /** Format: int32 */
+            utilization: number;
+            /** Format: int32 */
+            appointments: number;
         };
         RoomDayStateDto: {
             /** Format: uuid */

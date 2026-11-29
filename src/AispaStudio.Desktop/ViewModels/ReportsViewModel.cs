@@ -283,6 +283,7 @@ public sealed partial class ReportsViewModel : ViewModelBase, ITargetedArea, ISa
         }
 
         Locations = list;
+        Management.AllLocations = list;
         SelectedLocation = list.FirstOrDefault(l => l.Id == _targetLocation) ?? list.FirstOrDefault();
         _isReady = true;
         IsLoaded = true;

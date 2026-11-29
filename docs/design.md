@@ -547,6 +547,26 @@ Die Hilfe hat eine Darstellung (`web/src/help`, ADR 0079); die Werte gelten für
 - **Barrierefreiheit:** die Matrix ist als Tabelle („Besetzung über den Tag“) mit Spaltenköpfen (Wochentage) und Zeilenköpfen (Stunden) ausgezeichnet; jede Zelle hat einen Namen: „Mi. 25.11., 18 bis 19 Uhr: 1 Person im Dienst“, bei 0 „niemand im Dienst“, außerhalb der Öffnung „geschlossen“. Nicht anklickbar, deshalb kein Hover und kein Fokus.
 - **Leerzustand:** Gibt es Dienste am Standort, aber ist der Standort in der Woche nie geöffnet (keine Öffnungszeiten eingetragen oder alle Tage geschlossen), steht statt der Matrix ein Satz in fg-2 mit dem Weg zur Einstellung („In dieser Woche ist der Standort laut Öffnungszeiten nie geöffnet. Die Öffnungszeiten stehen unter Stammdaten › Standorte & Räume.“). Ohne Personen im Plan entfällt der ganze Abschnitt wie die Zeile „Besetzung“.
 
+### 5.33 Liste der Auffälligkeiten (Berichte)
+
+*Festgelegt 28.11.2026 (Auftraggeber, [ADR 0107](entscheidungen/0107-berichte-als-dashboard-mit-auffaelligkeiten.md)).* Zeigt, wo im Betrieb etwas schiefläuft. Die Funde, ihre Reihenfolge und ihre Texte kommen vom Server; die App zeichnet nur.
+
+- **Ort:** im Überblick der Berichte unter dem Kopf, über den Leitkennzahlen, auf einer Karte (5.5). Titel „Das fällt auf“ (Stufe „Überschrift“) mit Hilfe-Knopf.
+- **Zeile:** höchstens fünf, die schwerste zuerst, mindestens 36 hoch, getrennt durch 1 px line. Vorn ein Warndreieck 16 in `warn` (Farbe nie allein, 5.9), dann der Satz in `fg` 14/400 mit Wert und Grenzwert („No-Show-Quote 8,0 %, Grenzwert 5 %“), am Zeilenende ein Link (5.24) mit dem Namen des Reiters, in dem die Einzelheiten stehen („No-Shows und Stornos“). Keine rote Fläche, kein `danger`: Auffälligkeiten sind Warnungen (5.9).
+- **Verhalten:** Der Link öffnet den Reiter und setzt den Fokus auf dessen erste Überschrift. Die Zeile selbst ist kein Bedienelement.
+- **Leerzustand:** ein Satz in fg-2 mit Haken 16 in `ok`: „Keine Auffälligkeiten im Zeitraum.“ Die Karte bleibt stehen, damit die Leitkennzahlen ihren Platz behalten.
+- **Barrierefreiheit:** als Liste ausgezeichnet, Name „Das fällt auf, 3 Einträge“; jeder Link trägt den Fund im Namen („No-Show-Quote 8,0 %, Einzelheiten unter No-Shows und Stornos“).
+
+### 5.34 Rangbalken (Berichte)
+
+*Festgelegt 28.11.2026 ([ADR 0107](entscheidungen/0107-berichte-als-dashboard-mit-auffaelligkeiten.md)).* Vergleicht wenige benannte Dinge (Personen, Behandlungen, Standorte) in einer Kennzahl. Kein Ersatz für die Tabelle nach 5.7: Die vollständigen Zahlen stehen im Reiter.
+
+- **Zeile:** drei Spalten: Name (Stufe „Text“, fg, gekürzt mit Auslassungspunkten, voller Name im Tooltip), Balken, Wert (Stufe „Text“, Ziffern gleicher Breite, rechtsbündig). Zeilenhöhe 28, Abstand 4.
+- **Balken:** Höhe 12, Radius 4, Fläche `accent`; der Grund dahinter `surface-3` in voller Breite. Alle Balken einer Liste teilen eine Skala (der größte Wert füllt die Breite; bei Prozentwerten sind 100 % die Breite). Eine Zeile, die unter „Das fällt auf“ steht, trägt den Balken in `warn` und ein Warndreieck 14 vor dem Namen.
+- **Reihenfolge:** nach dem Wert, der größte oben. Höchstens acht Zeilen; gibt es mehr, steht darunter ein Link „Alle … im Reiter Personal“.
+- **Titel:** nennt Kennzahl und Einheit („Umsatz je Dienststunde“), Stufe „Zwischentitel“.
+- **Barrierefreiheit:** als Liste ausgezeichnet; jede Zeile hat einen Namen („Lena Huber: 61,5 % Auslastung“). Nicht anklickbar, deshalb kein Hover und kein Fokus.
+
 ## 6. Seitenaufbau der Verwaltung
 
 Gilt für Stammdaten, Zugänge, Dienstplan, Zeiten, Kassa-Einstellungen, Lager, Berichte, Kosten, Buchhaltung, Lohn, in Browser und App gleich.

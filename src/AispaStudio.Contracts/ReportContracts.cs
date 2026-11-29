@@ -164,6 +164,28 @@ public sealed record TreatmentKpi(Guid TreatmentId, string Name, int Appointment
 public sealed record PromotionKpi(Guid PromotionId, string Name, int Positions, int Guests, int NewGuests, decimal? Discount, decimal? Revenue);
 
 /// <summary>
+/// Ausfälle einer Person oder Behandlung im Zeitraum: nicht erschienene Gäste, Stornos durch den Gast und, getrennt davon, Absagen durch den Betrieb.
+/// <c>LostRevenue</c> ist die Summe der Terminpreise (brutto) der No-Shows und Gast-Stornos; leer ohne das Recht „Berichte mit Beträgen“.
+/// </summary>
+public sealed record LossBreakdown(Guid Id, string Name, int NoShows, int Cancellations, int CancelledByBusiness, decimal? LostRevenue);
+
+/// <summary>Abschnitte des Berichts, auf die eine <see cref="ReportInsight"/> verweist.</summary>
+public static class ReportSections
+{
+    public const string Revenue = "revenue";
+    public const string Utilization = "utilization";
+    public const string Staff = "staff";
+    public const string Guests = "guests";
+    public const string Losses = "losses";
+}
+
+/// <summary>
+/// Eine Auffälligkeit des Berichts („Das fällt auf“): ein Satz mit Wert und Grenzwert. <c>Key</c> benennt die Regel (bei Personen und Behandlungen mit Kennung dahinter),
+/// <c>Section</c> den Abschnitt der Einzelheiten (<see cref="ReportSections"/>), <c>HasAmount</c> ob der Text einen Geldbetrag nennt; solche Funde fehlen ohne das Recht „Berichte mit Beträgen“.
+/// </summary>
+public sealed record ReportInsight(string Key, string Text, string Section, bool HasAmount);
+
+/// <summary>
 /// Management-Cockpit für einen Zeitraum (Ortszeit, beide Tage eingeschlossen) mit Vergleich zum gleich langen Zeitraum davor (Standard), zum selben Abschnitt
 /// des Vormonats oder zum selben Zeitraum des Vorjahres (<c>compare</c>); <c>CompareFrom</c> und <c>CompareUntil</c> nennen den Vergleichszeitraum.
 /// Umsätze aus den signierten Belegen der Kassen des Standorts, Termine und Auslastung aus dem Kalender.
@@ -199,6 +221,18 @@ public sealed record ManagementReportDto(
     /// <summary>Felder in <see cref="LoadByWeekday"/> unter diesem Wert (Prozent) sind schwach: Lücken für Aktionen.</summary>
     public decimal? WeakLoadBelow { get; init; }
 
+    /// <summary>
+    /// No-Shows und Stornos des Zeitraums je Person, nur Personen mit mindestens einem Ausfall; nach Menge absteigend, dann nach Name.
+    /// <see cref="LossBreakdown.Cancellations"/> zählt nur Stornos durch den Gast; Absagen durch den Betrieb stehen in <see cref="LossBreakdown.CancelledByBusiness"/>.
+    /// </summary>
+    public IReadOnlyList<LossBreakdown>? LossesByEmployee { get; init; }
+
+    /// <summary>Wie <see cref="LossesByEmployee"/>, je Behandlung.</summary>
+    public IReadOnlyList<LossBreakdown>? LossesByTreatment { get; init; }
+
+    /// <summary>Absagen durch den Betrieb (zum Beispiel wegen einer Schließzeit) im Zeitraum; sie zählen auch in <see cref="Cancellations"/>, aber nicht als entgangener Umsatz.</summary>
+    public int CancelledByBusiness { get; init; }
+
     /// <summary>Auslastung je Raum im Zeitraum (ohne Bereiche wie Sauna).</summary>
     public IReadOnlyList<RoomKpi>? Rooms { get; init; }
 
@@ -211,6 +245,27 @@ public sealed record ManagementReportDto(
     /// <summary>Abwandernde Stammgäste, Stand heute (Anzahl als Kennzahl <c>lapsingRegulars</c>); nur mit dem Recht, Kunden zu sehen, sonst leer.</summary>
     public IReadOnlyList<LapsingGuest>? LapsingGuests { get; init; }
 
+    /// <summary>
+    /// Gäste mit No-Show oder Storno des Gastes im Zeitraum (ein Eintrag je Termin, neueste zuerst, höchstens 50); Absagen durch den Betrieb fehlen.
+    /// Nur mit dem Recht, Kunden zu sehen, sonst leer.
+    /// </summary>
+    public IReadOnlyList<LostGuest>? LostGuests { get; init; }
+
+    /// <summary>
+    /// Gäste, die im Zeitraum da waren und keinen künftigen Termin haben (zuletzt Besuchte zuerst, höchstens 50; die Anzahl steht in <see cref="GuestsWithoutFollowUpCount"/>).
+    /// Nur mit dem Recht, Kunden zu sehen, sonst leer.
+    /// </summary>
+    public IReadOnlyList<GuestWithoutFollowUp>? GuestsWithoutFollowUp { get; init; }
+
+    /// <summary>Anzahl aller Gäste ohne Folgetermin (auch über die Liste hinaus); eine reine Zahl, auch ohne das Recht auf Gästenamen.</summary>
+    public int GuestsWithoutFollowUpCount { get; init; }
+
+    /// <summary>Alter der ältesten heute offenen Anfrage (Terminannahme) in ganzen Tagen; leer, wenn keine offen ist. Dieselbe Menge wie die Kennzahl <c>openRequests</c>.</summary>
+    public int? OldestOpenRequestDays { get; init; }
+
+    /// <summary>Auslastung aller Räume je Tag für heute und die folgenden 13 Tage (ohne Bereiche); geschlossene Tage haben 0.</summary>
+    public IReadOnlyList<RoomDayLoad>? RoomLoadAhead { get; init; }
+
     /// <summary>Gebuchter Stand der nächsten vier Wochen ab <see cref="ForecastAsOf"/>, je sieben Tage; rein gerechnet, unabhängig vom Zeitraum.</summary>
     public IReadOnlyList<ForecastWeek>? Forecast { get; init; }
 
@@ -222,6 +277,15 @@ public sealed record ManagementReportDto(
     /// (<see cref="ManagementAnalysisDto.UnavailableHint"/>).
     /// </summary>
     public bool AiAnalysisAvailable { get; init; }
+
+    /// <summary>
+    /// „Das fällt auf“: höchstens fünf Auffälligkeiten, die schwerste zuerst, jede mit Wert, Grenzwert und Abschnitt. Die Grenzwerte sind fest; Vergleichswerte anderer Spas fließen nicht ein.
+    /// Ergänzt <see cref="Alerts"/>, das unverändert bleibt.
+    /// </summary>
+    public IReadOnlyList<ReportInsight>? Insights { get; init; }
+
+    /// <summary>Der Vergleichszeitraum reicht vor den ersten Termin des Standorts; seine Werte sind dann unvollständig.</summary>
+    public bool ComparisonIncomplete { get; init; }
 }
 
 /// <summary>Schwerpunkt der KI-Auswertung des Management-Berichts.</summary>
@@ -320,6 +384,15 @@ public sealed record ChannelKpi(AppointmentSource Source, string Label, int Appo
 /// <c>LastVisit</c> ist der Tag des letzten Besuchs, <c>Visits</c> die Besuche am Standort.
 /// </summary>
 public sealed record LapsingGuest(Guid CustomerId, string Name, DateOnly LastVisit, int Visits);
+
+/// <summary>Gast mit einem ausgefallenen Termin: No-Show oder Storno des Gastes, am Tag <c>Date</c> (Ortszeit des Standorts) in der Behandlung <c>Treatment</c>.</summary>
+public sealed record LostGuest(Guid CustomerId, string Name, DateOnly Date, string Treatment, bool NoShow);
+
+/// <summary>Gast ohne Folgetermin: <c>LastVisit</c> und <c>Treatment</c> gehören zum letzten stattgefundenen Termin im Zeitraum.</summary>
+public sealed record GuestWithoutFollowUp(Guid CustomerId, string Name, DateOnly LastVisit, string Treatment);
+
+/// <summary>Auslastung aller Räume an einem Tag: belegte Minuten (mit Vor- und Nachbereitung) ÷ Öffnungsminuten aller Räume in Prozent, und die Termine.</summary>
+public sealed record RoomDayLoad(DateOnly Date, int Utilization, int Appointments);
 
 /// <summary>
 /// Eine Woche der Vorschau (sieben Tage ab <c>From</c>): gebuchte Termine, ihr Terminpreis brutto (<c>BookedRevenue</c>, leer ohne „Berichte mit Beträgen“) und die gebuchte

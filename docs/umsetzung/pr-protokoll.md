@@ -9016,3 +9016,11 @@ Wechselt das Speicherziel der Berichtsseite, übernimmt ein bereits geladenes Do
   - Die Baseline enthält die 241 heutigen Funde (28 Exporte, 213 Typen). Neue Funde und veraltete Einträge sind ein Fehler; aufgeräumt wird der Altbestand in einem eigenen Auftrag.
 - **Geprüft:** Drei neue Tests für den Vergleich, vor dem Skript rot. Gegenprobe von Hand: ein angehängter unbenutzter Export und ein veralteter Baseline-Eintrag ergeben je Exitcode 1. Web-Kette `gen:api`, `format:check`, `lint`, `typecheck`, `knip:check`, Vitest (48 Dateien, 413 Tests), `build`, `check:bundle` mit Exitcode 0.
 - **Nicht geprüft:** Die .NET-Seite; sie ist unverändert.
+
+## Berichte als Dashboard (ADR 0107, 29.11.2026)
+
+- **Was:** Die Ansicht „Management“ ist ein Dashboard mit zwei Ebenen. Der Überblick zeigt „Das fällt auf“ (Auffälligkeiten nach festen Grenzwerten, jede mit Link in den Reiter), fünf Leitkennzahlen, den Verlauf, Rangbalken je Person und Behandlung, die Vorschau und bei mehreren Standorten die Standorte. Sechs Reiter (Umsatz, Auslastung, Personal, Gäste, No-Shows und Stornos, Vergleich mit anderen Spas) tragen die Kachelgruppen und Tabellen, jede Tabelle in einer Karte, mit Summenzeilen bei Erlöskonto, Zahlungsart und Personal. Die API nennt die Grenzwerte einheitlich („Grenzwert: ab/unter/über …“).
+- **Warum:** Der Auftraggeber sah im langen Bericht nicht, wo er hinsehen muss. Die Auffälligkeiten stehen oben, die Einzelheiten in Reitern; alle Zahlen sind quer abstimmbar (Summen, Basis der No-Show-Quote).
+- **Geprüft:** Gezielte Tests (fünf Dashboard-Ansichtstests, `ManagementDashboardModelTests`, Berichte-Ansichtstests, `ReportInsightTests`, Scan-Tests, `dotnet format`) und fünf Reviewer in drei Runden; Bilder aller Reiter bei 1440 × 900 und des Überblicks bei 1100 × 680 angesehen.
+- **Nicht geprüft:** Bedienung von Hand in der laufenden App, Laufzeit mit echten Datenmengen, Druck auf Papier, die volle Desktop-Suite.
+- **Offen:** T-147 bis T-150.

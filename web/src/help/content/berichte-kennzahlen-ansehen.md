@@ -8,7 +8,7 @@ stichwoerter: Management, Cockpit, Kennzahlen, KPI, Umsatz, Auslastung, No-Show,
 ---
 # Kennzahlen im Management ansehen
 
-Der Abschnitt „Management“ im Reiter „Berichte“ zeigt die Kennzahlen eines Standorts für einen Zeitraum, jeweils neben einem Vergleichszeitraum.
+Der Abschnitt „Management“ im Reiter „Berichte“ zeigt auf einem Bildschirm, wo im Betrieb etwas auffällt: Umsatz, Auslastung, Personal, No-Shows und Stornos eines Standorts für einen Zeitraum, jeweils neben einem Vergleichszeitraum. Die Einzelheiten stehen in Reitern darunter.
 
 ## Zeitraum wählen {#zeitraum}
 
@@ -24,30 +24,75 @@ Der Abschnitt „Management“ im Reiter „Berichte“ zeigt die Kennzahlen ein
 
 ## Vergleichen mit {#vergleich}
 
-**Vergleichen mit** steht neben dem Zeitraum und hat ein Fragezeichen. Das Feld wählt, wogegen die Kacheln rechnen. Der kleine Text „Vergleich: …“ in derselben Zeile nennt den Zeitraum.
+**Vergleichen mit** steht neben dem Zeitraum und hat ein Fragezeichen. Das Feld wählt, wogegen die Kacheln rechnen. Rechts neben der Reiterleiste steht der Vergleichszeitraum ausgeschrieben, etwa „Vergleichszeitraum 1.9. bis 19.9.2026“.
 
-- **Zeitraum davor** (Standard): der gleich lange Zeitraum direkt davor.
-- **Vormonat**: derselbe Abschnitt im Vormonat, also 1. bis 26. gegen 1. bis 26. des Vormonats. Endet der gewählte Zeitraum am Monatsletzten, zählt der ganze Vormonat.
+- **Vormonat** (Standard): derselbe Abschnitt im Vormonat, also 1. bis 26. gegen 1. bis 26. des Vormonats. Endet der gewählte Zeitraum am Monatsletzten, zählt der ganze Vormonat.
+- **Zeitraum davor**: der gleich lange Zeitraum direkt davor.
 - **Vorjahr**: derselbe Zeitraum im Vorjahr.
 
-Prozentpunkte sind der Unterschied der beiden Prozentwerte: Von 40 % auf 45 % sind 5 Prozentpunkte, nicht 5 Prozent. Mehr dazu unter [Veränderung auf den Kacheln lesen](#veraenderung). Der Kommentar der KI und der Bericht per Mail vergleichen immer mit dem Zeitraum davor. Die Auswertung der KI per Knopf nimmt den gewählten Vergleich.
+Prozentpunkte sind der Unterschied der beiden Prozentwerte: Von 40 % auf 45 % sind 5 Prozentpunkte, nicht 5 Prozent. Mehr dazu unter [Veränderung auf den Kacheln lesen](#veraenderung). Der Kommentar der KI und die Auswertung der KI per Knopf nehmen den gewählten Vergleich. Der Bericht per Mail vergleicht immer mit dem Zeitraum davor.
+
+Beginnt der Vergleichszeitraum vor dem ersten Termin des Standorts, steht unter dem Vergleichszeitraum „Vergleich reicht vor den Beginn der Aufzeichnung“: Der Vergleichszeitraum ist dann unvollständig, vor allem Neue Gäste und Stammgäste-Anteil sind nicht vergleichbar.
 
 ## Was angezeigt wird {#inhalt}
 
-- **Alarme** oben, wenn etwas auffällt: hohe No-Show-Quote, Personal wenig ausgelastet, eine Behandlung mit Verlust je Termin, Kassendifferenzen von zusammen mindestens 5,00 € im Zeitraum (Überschuss und Fehlbetrag zählen beide), bereits vergangene Termine im Zeitraum, die noch nicht kassiert sind („3 Termine noch nicht kassiert“). Beginnt der Zeitraum davor vor dem ersten Termin des Standorts, steht „Vergleich reicht vor den Beginn der Aufzeichnung“: Die Vorperiode ist dann unvollständig, vor allem Neue Gäste und Stammgäste-Anteil sind nicht vergleichbar.
-- **Kennzahlen** in vier Gruppen, jeweils mit dem Vergleichswert („Vorperiode“, „Vormonat“ oder „Vorjahr“):
-  - **Umsatz und Ertrag:** Umsatz brutto, Umsatz netto, Durchschnittsbon netto, Umsatz ohne Gutscheinverkauf (netto), Durchschnittsbon ohne Gutscheinverkauf (netto), Deckungsbeitrag, Deckungsbeitrag in Prozent, Umsatz je Dienststunde, Umsatz je Behandlungsstunde, Produktanteil am Umsatz, Produktumsatz je Behandlung, Umsatz je Gast, Gutscheine verkauft, Gutscheine eingelöst und Offene Gutscheine (heute, ohne Vorperiode).
-  - **Auslastung:** Behandlungen, Auslastung Personal, Auslastung Räume und Offene Anfragen (heute).
-  - **Gäste:** Gäste, Neue Gäste, Stammgäste-Anteil, Folgetermin gebucht und Abwandernde Stammgäste (heute, ohne Vergleich).
-  - **Ausfälle:** No-Show-Quote, Storno-Quote, Entgangen durch No-Show und Entgangen durch Storno.
-- **Verlauf:** drei kleine Säulendiagramme für Umsatz ohne Gutscheinverkauf (netto), Behandlungen und Auslastung Personal. Bis 62 Tage steht jede Säule für einen Tag, bei längeren Zeiträumen für eine Woche von Montag bis Sonntag. Mit der Maus auf eine Säule zeigen, um ihren Wert zu sehen. **Werte als Tabelle** unter jedem Diagramm klappt dieselben Werte als Liste auf.
-- **Tabellen** nach dem Verlauf: Auslastung nach Wochentag und Tageszeit, Vorschau der nächsten vier Wochen, Räume, Umsatz nach Erlöskonto und Zahlungsart, Personal, Behandlungen, Aktionen, Buchungen nach Kanal und die Gäste. Mehr dazu unter [Auslastung, Räume, Kanäle und Vorschau](#muster) und [Gäste](#gaeste).
+Unter der Kopfzeile steht eine Leiste mit sieben Reitern. Offen ist zuerst der **Überblick**; er passt bei einem Fenster von 1440 × 900 auf einen Bildschirm.
+
+- **Das fällt auf:** höchstens fünf Auffälligkeiten, die schwerste zuerst, siehe [Das fällt auf](#auffaelligkeiten). Ein Klick auf den Verweis am Zeilenende öffnet den Reiter und springt zur passenden Tabelle. Daneben der **Umsatz im Verlauf** als Säulen (netto, ohne Gutscheinverkauf), darüber der höchste Tag und die Summe.
+- **Fünf Leitkennzahlen** mit Veränderung: **Umsatz ohne Gutscheinverkauf** (netto), darunter klein „brutto gesamt“ und „netto gesamt“, beide mit Gutscheinverkauf, **Auslastung Personal**, **No-Shows und Stornos** (groß die No-Show-Quote, darunter ihr Vergleichswert und die Basis, etwa „14 von 236 Terminen · 9 Stornos · 1 Absage Betrieb“; die Quoten rechnen mit allen gebuchten Terminen des Zeitraums, also Behandlungen, No-Shows und Stornos zusammen; die Storno-Quote zählt Absagen durch den Betrieb mit, die Auffälligkeit zur Storno-Quote rechnet ohne sie), **Umsatz je Dienststunde** und **Offene Gutscheine** (ganzer Betrieb, Stand heute, ohne Veränderung). Ohne das Recht „Berichte mit Beträgen“ stehen dort Auslastung Personal, Auslastung Räume, No-Shows und Stornos, Offene Anfragen (mit der Wartezeit der ältesten) und Abwandernde Stammgäste.
+- **Auslastung je Person** und **Umsatz je Behandlung (netto, ohne Waren)** als Balken, der höchste Wert oben, höchstens acht Zeilen. Eine Zeile mit Warnzeichen gehört zu einer Auffälligkeit. Der Link darunter öffnet den Reiter mit allen Zeilen. Daneben die **Vorschau** der nächsten vier Wochen.
+- Weiter unten der **Kommentar der KI**, siehe [Kommentar der KI](#ki-kommentar), und die Auslastung der Räume für die nächsten 14 Tage.
+- **Standorte**, wenn der Betrieb mehrere hat: je Standort Auslastung Personal, No-Shows und Stornos und der Umsatz ohne Gutscheinverkauf. Offene Gutscheine stehen dort nicht, weil sie für den ganzen Betrieb gelten.
+
+Die sechs weiteren Reiter zeigen alle Kennzahlen, jeweils mit dem Vergleichswert („Vorperiode“, „Vormonat“ oder „Vorjahr“), und alle Tabellen:
+
+- **Umsatz:** Umsatz brutto, Umsatz netto, Durchschnittsbon netto, Umsatz ohne Gutscheinverkauf (netto), Durchschnittsbon ohne Gutscheinverkauf (netto), Deckungsbeitrag, Deckungsbeitrag in Prozent, Umsatz je Dienststunde, Umsatz je Behandlungsstunde, Produktanteil am Umsatz, Produktumsatz je Behandlung, Umsatz je Gast, Gutscheine verkauft, Gutscheine eingelöst und Offene Gutscheine (heute, ohne Veränderung). Darunter der Verlauf, Umsatz nach Erlöskonto (brutto und netto) und nach Zahlungsart, je mit einer Zeile **Summe**, dann Behandlungen und Aktionen.
+- **Auslastung:** Behandlungen, Auslastung Personal, Auslastung Räume und Offene Anfragen (heute). Darunter die Auslastung nach Wochentag und Tageszeit, die Vorschau, die Räume und die Auslastung der Räume für die nächsten 14 Tage.
+- **Personal:** je Person Dienststunden, Behandlungsstunden, Auslastung und Umsatz je Behandlungsstunde (netto), mit einer Zeile **Summe**. Stunden mal Umsatz je Behandlungsstunde ergibt den Behandlungsumsatz netto der Person.
+- **Gäste:** Gäste, Neue Gäste, Stammgäste-Anteil, Folgetermin gebucht und Abwandernde Stammgäste (heute, ohne Vergleich). Darunter Buchungen nach Kanal und die Gästelisten, siehe [Gäste](#gaeste).
+- **No-Shows und Stornos:** die Anzahl der No-Shows, der Stornos durch Gäste und der Absagen durch den Betrieb, dann No-Show-Quote, Storno-Quote, Entgangen durch No-Show und Entgangen durch Storno. Darunter die Aufteilung je Person und je Behandlung und die betroffenen Gäste, siehe [No-Shows und Stornos](#no-shows-und-stornos).
+- **Vergleich mit anderen Spas:** siehe [Mit anderen Spas vergleichen](hilfe:berichte-mit-anderen-spas-vergleichen).
+
+Der **Verlauf** besteht aus drei Säulendiagrammen für Umsatz ohne Gutscheinverkauf (netto), Behandlungen und Auslastung Personal. Bis 62 Tage steht jede Säule für einen Tag, bei längeren Zeiträumen für eine Woche von Montag bis Sonntag. Mit der Maus auf eine Säule zeigen, um ihren Wert zu sehen. **Werte als Tabelle** unter jedem Diagramm klappt dieselben Werte als Liste auf.
+
+Das Menü **Ausgabe** gibt immer den ganzen Bericht aus, gleich welcher Reiter offen ist.
+
+## Das fällt auf {#auffaelligkeiten}
+
+Die Liste oben im Überblick nennt, was im Zeitraum aus dem Rahmen fällt. Jede Zeile nennt den Wert und den Grenzwert, etwa „No-Show-Quote 5,9 % (Grenzwert: ab 5 %).“; der Link am Ende öffnet den Reiter mit den Einzelheiten. Fällt nichts auf, steht dort ein Satz mit grünem Haken.
+
+| Auffälligkeit | Grenzwert |
+| --- | --- |
+| No-Show-Quote | ab 5 % |
+| Storno-Quote (ohne Absagen durch den Betrieb) | ab 10 % |
+| Auslastung Personal | unter 55 % oder über 90 % |
+| Auslastung Räume | unter 35 % |
+| Deckungsbeitrag | unter 30 % oder 3 Prozentpunkte unter dem Vergleichszeitraum |
+| Umsatz ohne Gutscheinverkauf | 10 % oder mehr unter dem Vergleichszeitraum |
+| Auslastung einer Person | mehr als 20 Punkte unter dem Mittel, ab 20 Dienststunden |
+| Behandlung | Verlust je Termin (Vollkosten) |
+| Kassendifferenzen | zusammen mindestens 5,00 € (Überschuss und Fehlbetrag zählen beide) |
+
+Dazu kommen bereits vergangene Termine im Zeitraum, die noch nicht kassiert sind („3 Termine noch nicht kassiert“), und der Hinweis auf Umsätze von Übungskassen.
+
+- Die Grenzwerte sind fest und für alle Standorte gleich.
+- Die Liste zeigt höchstens fünf Zeilen, je höchstens zwei Personen und zwei Behandlungen.
+- Ist der Vergleichszeitraum unvollständig, gibt es keine Auffälligkeit zum Umsatz.
+- Ohne das Recht „Berichte mit Beträgen“ fehlen die Zeilen mit Beträgen.
+- Die Werte anderer Spas fließen nie ein.
+- Der Bericht per Mail hat eigene, etwas weitere Grenzen (No-Show ab 10 %, Personal unter 50 %).
+
+## No-Shows und Stornos {#no-shows-und-stornos}
+
+- **Je Person** und **je Behandlung:** No-Shows, Stornos durch Gäste und Absagen durch den Betrieb, mit dem Recht „Berichte mit Beträgen“ auch der entgangene Umsatz (Terminpreise brutto). Absagen durch den Betrieb zählen nicht zum entgangenen Umsatz. Es stehen nur Zeilen mit mindestens einem Fall dort, die meisten zuerst.
+- **Gäste mit No-Show oder Storno:** je Termin Gast, Datum und Behandlung, die neuesten zuerst, höchstens 50. Absagen durch den Betrieb fehlen. Die Liste sieht nur, wer auch die Kundenliste sehen darf.
 
 ## Auslastung, Räume, Kanäle und Vorschau {#muster}
 
 - **Auslastung nach Wochentag und Tageszeit:** je Wochentag mit Diensten die Auslastung Personal im Vormittag (bis 11 Uhr), Mittag (11 bis 14 Uhr), Nachmittag (14 bis 17 Uhr) und Abend (ab 17 Uhr). Gerechnet wird wie bei der Kachel: Behandlungsminuten geteilt durch Dienstminuten in diesem Abschnitt. Eine Behandlung über eine Grenze zählt in beiden Abschnitten anteilig. Ein Feld unter 50 % steht mit dem Wort „schwach“ und ist hervorgehoben: Das sind die Lücken, die sich für Aktionen eignen. Ein Strich heißt, in dieser Tageszeit hatte niemand Dienst.
 - **Vorschau nächste vier Wochen:** je sieben Tage ab heute die gebuchten Termine, ihr Terminpreis brutto (**Gebuchter Umsatz**) und die **Gebuchte Auslastung** (Behandlungsminuten geteilt durch die geplanten Dienstminuten). Es zählt nur, was heute gebucht ist; stornierte Termine fehlen. Die Vorschau hängt nicht vom gewählten Zeitraum ab und kommt nicht von der KI.
 - **Räume:** je Raum die Auslastung im Zeitraum (belegte Minuten mit Vor- und Nachbereitung geteilt durch die Öffnungsminuten) und die Termine. Bereiche wie Sauna oder Ruheraum fehlen.
+- **Auslastung der Räume, nächste 14 Tage:** je Tag ab heute dieselbe Rechnung über alle Räume zusammen, aus dem, was heute gebucht ist. Ein geschlossener Tag hat 0 %. Niedrige Säulen zeigen die Tage, an denen noch viel frei ist.
 - **Buchungen nach Kanal:** die stattfindenden Termine des Zeitraums nach ihrer Herkunft. **Rezeption** heißt, das Team hat den Termin eingetragen, auch nach einem Anruf. **Online-Buchung**, **Mail**, **SMS**, **WhatsApp**, **Telefon (Terminannahme)** und **Treatwell** kommen über die jeweilige Terminannahme.
 
 ## Gäste {#gaeste}
@@ -56,6 +101,7 @@ Die Gästelisten sieht nur, wer auch die Kundenliste sehen darf. Die Namen gehen
 
 - **Beste Gäste:** die zehn Gäste mit den höchsten Ausgaben im Zeitraum, mit Besuchen (abgeschlossene Termine) und Ausgaben. Ohne das Recht „Berichte mit Beträgen“ sind es die zehn mit den meisten Besuchen, ohne Ausgaben.
 - **Abwandernde Stammgäste:** Gäste mit mindestens drei Besuchen an diesem Standort, deren letzter Besuch über 90 Tage zurückliegt und die keinen Termin geplant haben. Die Liste zeigt Name, letzten Besuch und Besuche, die 50 mit den meisten Besuchen zuerst. Die Kachel **Abwandernde Stammgäste (heute)** zählt alle. Beide zeigen den Stand von heute, unabhängig vom gewählten Zeitraum.
+- **Gäste ohne Folgetermin:** Gäste, die im Zeitraum da waren und an keinem Standort einen künftigen Termin haben, mit letztem Besuch und Behandlung, die zuletzt Besuchten zuerst. Die Liste zeigt höchstens 50; sind es mehr, steht die Gesamtzahl darüber. Telefonnummern stehen aus Datensparsamkeit nicht in der Liste, sie stehen beim Gast in der Kundenliste.
 
 ## Veränderung auf den Kacheln lesen {#veraenderung}
 
@@ -82,7 +128,7 @@ Jede Kachel mit Vergleichswert zeigt unter dem Wert in einer Pille, wie sich die
 
 ## Kommentar der KI {#ki-kommentar}
 
-Bei einem Zeitraum ab sieben Tagen schreibt die KI über den Alarmen drei bis fünf Sätze: was gut lief, was schlechter als im Zeitraum davor, und höchstens drei Empfehlungen. Erst steht „Die KI kommentiert den Zeitraum …“, nach ein paar Sekunden der Text mit der Pille „KI“.
+Bei einem Zeitraum ab sieben Tagen schreibt die KI im Überblick drei bis fünf Sätze: was gut lief, was schlechter als im Vergleichszeitraum, und höchstens drei Empfehlungen. Ein Klick auf eine Kennzahl unter dem Text öffnet den Reiter, in dem sie steht. Erst steht „Die KI kommentiert den Zeitraum …“, nach ein paar Sekunden der Text mit der Pille „KI“.
 
 - Die KI rechnet nichts: Jede Zahl im Kommentar muss so in den Kennzahlen des Berichts stehen, sonst wird der Kommentar verworfen und es gibt keinen.
 - Ohne das Recht „Berichte mit Beträgen“ bekommt auch die KI keine Beträge; der Kommentar nennt dann keine.
@@ -94,7 +140,7 @@ Bei einem Zeitraum ab sieben Tagen schreibt die KI über den Alarmen drei bis f�
 
 ## Aktionen {#aktionen}
 
-Wurden im Zeitraum Positionen mit einer [Aktion](hilfe:kassa-aktion-anwenden) kassiert, steht unten die Tabelle **Aktionen**, je Aktion:
+Wurden im Zeitraum Positionen mit einer [Aktion](hilfe:kassa-aktion-anwenden) kassiert, steht im Reiter **Umsatz** die Tabelle **Aktionen**, je Aktion:
 
 - **Positionen:** wie oft die Aktion kassiert wurde; ein Storno hebt eine Position wieder auf.
 - **Gäste** und **davon neu:** wie viele Gäste die Aktion bekommen haben, und wie viele davon zum ersten Mal im Spa waren.

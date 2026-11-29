@@ -48,7 +48,7 @@ public sealed partial class ViewTests
         await Pump(Settling);
         Assert.True(Named<Controls.TabButton>(window, "ReportManagementTab").IsSelected);
         var view = window.GetVisualDescendants().OfType<ReportsView>().Single();
-        Assert.Single(view.GetVisualDescendants().OfType<Border>(), b => b.Classes.Contains("segmented") && b.IsEffectivelyVisible);
+        Assert.Single(view.GetVisualDescendants().OfType<Border>(), b => b.Classes.Contains("segmented") && b.IsEffectivelyVisible && b.Name != "ManagementSections");
         Assert.Equal(5, VisibleTabs(window).Count);
         var management = Named<Control>(window, "ReportManagementSection");
         var compliance = Named<Control>(window, "ReportComplianceSection");
@@ -82,7 +82,14 @@ public sealed partial class ViewTests
 
         // Then steht der Hinweis auf den laufenden Tag, und jede Kachel nennt die Veränderung auch im Namen für Screenreader (Farbe nie allein)
         Assert.True(Named<TextBlock>(window, "ManagementTodayOpen").IsEffectivelyVisible);
-        Assert.Equal("Vergleich: Vorjahr · 01.10.2025 bis 19.10.2025", Named<TextBlock>(window, "ManagementCompareInfo").Text);
+        Assert.Equal("Vergleichszeitraum 1.10. bis 19.10.2025", Named<TextBlock>(window, "ManagementCompareInfo").Text);
+        ReportArea[] areas = [ReportArea.Revenue, ReportArea.Guests, ReportArea.Losses];
+        foreach (var area in areas)
+        {
+            reports.Management.SelectedSection = area;
+            await Pump(Settling);
+        }
+
         var tiles = window.GetVisualDescendants().OfType<Controls.StatTile>().ToList();
         var names = tiles.Select(t => Avalonia.Automation.AutomationProperties.GetName(t)).ToList();
         Assert.Contains("Umsatz brutto 19.250,97 €, 24 % unter dem Vorjahr", names);
@@ -91,7 +98,7 @@ public sealed partial class ViewTests
         // T-104: Vergleichszeitraum und „Heute läuft noch“ stehen in der Zeile von „Vergleichen mit“; die Veränderung ist eine Pille (ungünstig warn, günstig ok, sonst grau),
         // ohne grüne Fläche und loses Warnzeichen, jede Pille mit mindestens 4,5:1; die Kacheln füllen die Breite in gleich breiten Spalten.
         var comparison = Named<ComboBox>(window, "ManagementComparisonField");
-        Assert.InRange(TopOf(window, Named<TextBlock>(window, "ManagementCompareInfo")), TopOf(window, comparison) - 24, BottomOf(window, comparison));
+        Assert.InRange(TopOf(window, Named<TextBlock>(window, "ManagementCompareInfo")), BottomOf(window, comparison), BottomOf(window, comparison) + 100);
         Controls.StatTile Tile(string label) => tiles.Single(t => t.Label == label);
         Border Pill(string label) => Tile(label).GetVisualDescendants().OfType<Border>().Single(b => b.Name == "StatTileChange");
         Assert.Equal((true, false), (Pill("Umsatz brutto").Classes.Contains("warn"), Pill("Umsatz brutto").Classes.Contains("ok")));
@@ -105,11 +112,13 @@ public sealed partial class ViewTests
             Assert.True(contrast >= 4.5, $"„{text.Text}“: Kontrast {contrast:0.00}");
         }
 
-        var grid = Tile("Umsatz brutto").GetVisualAncestors().OfType<Controls.TileGrid>().First();
+        reports.Management.SelectedSection = ReportArea.Revenue;
+        await Pump(Settling);
+        var grid = Tile("Umsatz brutto").GetVisualAncestors().OfType<Avalonia.Controls.Primitives.UniformGrid>().First();
         Assert.True(grid.Columns >= 2);
-        Assert.Equal(LeftOf(window, grid) + grid.Bounds.Width, LeftOf(window, Tile("Umsatz brutto")) + Tile("Umsatz brutto").Bounds.Width * grid.Columns + 12 * (grid.Columns - 1), 1);
+        Assert.InRange(LeftOf(window, Tile("Umsatz brutto")) + Tile("Umsatz brutto").Bounds.Width * grid.Columns + 12 * (grid.Columns - 1), LeftOf(window, grid) + grid.Bounds.Width - 1.5, LeftOf(window, grid) + grid.Bounds.Width + 1.5);
         return shell.AdminPage;
-    }, ReportsApi().On(ManagementRoute(new DateOnly(2026, 10, 1), Today) + "&compare=year", new ManagementReportDto(LocationId, new DateOnly(2026, 10, 1), Today,
+    }, ReportsApi().On(ManagementRoute(new DateOnly(2026, 10, 1), Today).Replace("&compare=month", "&compare=year", StringComparison.Ordinal), new ManagementReportDto(LocationId, new DateOnly(2026, 10, 1), Today,
         [
             new Kpi("revenue", "Umsatz brutto", 19250.97m, 25371m, "€", true),
             new Kpi("revenueNet", "Umsatz netto", 16041.48m, 21142.50m, "€", true),
@@ -128,13 +137,25 @@ public sealed partial class ViewTests
     public Task Management_zeigt_Kacheln_in_Gruppen_und_den_Verlauf_als_Säulen_mit_Tabelle() => Render("hell", "management-kennzahlen-verlauf", async (window, main) =>
     {
         // Given der Management-Bericht der Inhaberin mit Kennzahlen aus vier Gruppen und einem Verlauf über drei Tage
-        var (shell, _) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
+        var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
         await Pump(Settling);
 
-        // Then stehen die Kacheln unter ihren Überschriften, und der höchste Umsatz füllt die Höhe, die Hälfte davon die halbe Höhe
-        var groups = Named<ItemsControl>(window, "ManagementKpiGroups");
-        Assert.Equal(["Umsatz und Ertrag", "Auslastung", "Gäste", "Ausfälle"],
-            groups.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Classes.Contains("h2")).Select(t => t.Text));
+        // Then stehen die Kacheln je Reiter unter ihrer Überschrift (Dashboard, ADR 0107), und der höchste Umsatz füllt die Höhe, die Hälfte davon die halbe Höhe
+        foreach (var (area, name, title) in new[]
+        {
+            (ReportArea.Revenue, "ManagementRevenueKpiGroups", "Umsatz"), (ReportArea.Utilization, "ManagementUtilizationKpiGroups", "Auslastung"),
+            (ReportArea.Guests, "ManagementGuestsKpiGroups", "Gäste"), (ReportArea.Losses, "ManagementLossesKpiGroups", "No-Shows und Stornos"),
+        })
+        {
+            reports.Management.SelectedSection = area;
+            await Pump(Settling);
+            // Eine einzige Gruppe trägt keine eigene Überschrift; der Reiter hat seinen Titel
+            Assert.DoesNotContain(Named<ItemsControl>(window, name).GetVisualDescendants().OfType<TextBlock>(), t => t.Classes.Contains("h2") && t.IsEffectivelyVisible);
+            Assert.Equal(title, VisibleBlocks(Named<StackPanel>(window, name.Replace("KpiGroups", "Tab", StringComparison.Ordinal))).First(t => t.Classes.Contains("h2")).Text);
+        }
+
+        reports.Management.SelectedSection = ReportArea.Revenue;
+        await Pump(Settling);
         var revenue = Named<Controls.TrendBars>(window, "TrendRevenueChart");
         var plot = revenue.GetVisualDescendants().OfType<Grid>().Single(g => g.Name == "TrendPlot");
         Assert.Equal([Controls.TrendBars.ChartHeight / 2, Controls.TrendBars.ChartHeight, 0], plot.Children.OfType<Border>().Select(b => b.Bounds.Height));
@@ -171,16 +192,28 @@ public sealed partial class ViewTests
     public Task Management_zeigt_nach_dem_Verlauf_die_Tabellen_und_kennzeichnet_schwache_Tageszeiten_im_Text() => Render("hell", "management-tabellen", async (window, main) =>
     {
         // Given der Management-Bericht der Inhaberin mit Auslastung je Tageszeit, Vorschau, Räumen, Kanälen und Gästen
-        var (shell, _) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
+        var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
         await Pump(Settling);
 
-        // Then stehen die Tabellen nach dem Verlauf, in dieser Reihenfolge und sichtbar
+        // Then stehen die Tabellen in den Reitern ihres Bereichs, in dieser Reihenfolge und sichtbar
+        (ReportArea Area, string Tab, string[] Sections)[] tabs =
+        [
+            (ReportArea.Revenue, "ManagementRevenueTab", ["ManagementTrend"]),
+            (ReportArea.Utilization, "ManagementUtilizationTab", ["ManagementLoadByWeekday", "ManagementForecast", "ManagementRooms"]),
+            (ReportArea.Guests, "ManagementGuestsTab", ["ManagementChannels", "ManagementTopGuests", "ManagementLapsingGuests"]),
+        ];
+        foreach (var (area, _, sections) in tabs)
+        {
+            reports.Management.SelectedSection = area;
+            await Pump(Settling);
+            var positions = sections.Select(name => TopOf(window, Named<StackPanel>(window, name))).ToList();
+            Assert.Equal(positions.Order(), positions);
+            Assert.All(sections, name => Assert.True(Named<StackPanel>(window, name).IsEffectivelyVisible, name));
+        }
+
+        reports.Management.SelectedSection = ReportArea.Utilization;
+        await Pump(Settling);
         var load = Named<StackPanel>(window, "ManagementLoadByWeekday");
-        var page = (StackPanel)load.Parent!;
-        string[] sections = ["ManagementTrend", "ManagementLoadByWeekday", "ManagementForecast", "ManagementRooms", "ManagementChannels", "ManagementTopGuests", "ManagementLapsingGuests"];
-        var positions = sections.Select(name => page.Children.IndexOf(page.Children.Single(c => c.Name == name))).ToList();
-        Assert.Equal(positions.Order(), positions);
-        Assert.All(sections, name => Assert.True(Named<StackPanel>(window, name).IsVisible, name));
 
         // And ein schwaches Feld sagt „schwach“ im Text und für den Screenreader, nicht nur mit der Warnfläche; ohne Dienst steht ein Strich
         var cells = load.GetVisualDescendants().OfType<Border>().Where(b => b.Classes.Contains("loadcell")).Take(4).ToList();

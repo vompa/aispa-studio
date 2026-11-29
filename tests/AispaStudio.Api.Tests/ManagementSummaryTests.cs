@@ -64,4 +64,20 @@ public sealed class ManagementSummaryTests(ApiFixture fixture)
         Assert.Null(day.AiSummary);
         Assert.False(day.AiSummaryPending);
     }
+
+    [Fact]
+    public async Task KI_Kommentar_gilt_auch_beim_Vergleich_mit_dem_Vormonat_und_nennt_den_Vergleichszeitraum()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        await spa.BookOkAsync(TestSpa.At(10), Ct, spa.Anna.Id);
+        // Die Vorwoche hat einen Termin, der Vormonat nicht: die Zahlen weichen vom Vergleich „davor“ ab.
+        await spa.BookOkAsync(TestSpa.At(10, date: TestSpa.Monday.AddDays(-7)), Ct, spa.Anna.Id);
+        var (from, until) = (TestSpa.Monday, TestSpa.Monday.AddDays(6));
+
+        var report = await WaitAsync(spa, Path(spa, from, until) + "&compare=month", r => r.AiSummary is not null);
+
+        var period = $"Zeitraum: {from:dd.MM.yyyy} bis {until:dd.MM.yyyy}, verglichen mit dem Zeitraum {report.CompareFrom:dd.MM.yyyy} bis {report.CompareUntil:dd.MM.yyyy}.";
+        Assert.False(report.AiSummaryPending);
+        Assert.Equal($"Kommentar zu: {period}", report.AiSummary);
+    }
 }
