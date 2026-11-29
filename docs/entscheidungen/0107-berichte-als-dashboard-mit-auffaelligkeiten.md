@@ -65,3 +65,11 @@ Feste Grenzwerte, die jeder Fund im Text nennt, sind nachvollziehbar und brauche
 ## Offen
 
 Einstellbare Grenzwerte, Kassendifferenz und Umsatzsteuer je Satz, Lohnkosten und gestempelte Stunden, Liste einzelner Gutscheine mit Ablauf, Stornos unter 24 Stunden, Krankenstand, das Recht der Rezeption, die Berichte zu öffnen.
+
+## Nachtrag 29.11.2026 (T-152): Gutscheine und Arbeitszeit als Karten, Achsen im Verlauf
+
+Der Auftraggeber hat entschieden: Gutscheine und Arbeitszeit zusätzlich oben als Karten; die Pflichtberichte bleiben.
+
+- Der Überblick bekommt zwei Karten, **Gutscheine** (offene Gutscheine und Pakete, Stand heute) und **Arbeitszeit laut Dienstplan** (je Person Stunden, Arbeitstage, Urlaub, Krank und Hinweise im Monat). Beide erscheinen nur mit dem Recht auf die Pflichtberichte (`ViewFinance`); die Summe der Gutscheine steht zusätzlich nur mit „Berichte mit Beträgen“ (der Server lässt sie sonst weg). Sie zeigen dieselben Zahlen wie dort; sie folgen dem Datum der Pflichtberichte, nicht dem Zeitraum des Berichts. Die Pflichtberichte bleiben unverändert. Beide Stellen teilen sich die Tabelle der Arbeitszeit (`WorkingTimeTable`).
+- Die Karten des Überblicks liegen in `CardColumns`: gleich breite Spalten, jede Karte so hoch wie ihr Inhalt, nichts abgeschnitten (design.md 5.5). Die Rangbalken kürzen nur den Namen, nie den Wert; „Standorte“ nennt die Standorte mit Namen.
+- Die Verlaufsdiagramme bekommen eine Datumsachse (erster und letzter Tag und jeder Montag, eine Marke ohne Platz entfällt) und links eine Werteskala (Höchstwert, Mitte, 0, mit Einheit); im Überblick steht kompakt nur der Höchstwert (design.md 5.35).

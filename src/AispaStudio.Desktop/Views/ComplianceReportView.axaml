@@ -62,47 +62,9 @@
       <TextBlock Text="{Binding Vouchers}" TextWrapping="Wrap" />
     </StackPanel>
 
-    <StackPanel Spacing="4" Grid.IsSharedSizeScope="True">
+    <StackPanel Spacing="4">
       <TextBlock Text="Arbeitszeitaufzeichnung laut Dienstplan" Classes="h2" />
-      <TextBlock x:Name="WorkingTimeEmpty" Text="Keine Dienste im Zeitraum." Classes="muted" IsVisible="{Binding !WorkingTime.Count}" />
-      <Grid ColumnSpacing="12" AutomationProperties.AccessibilityView="Raw" IsVisible="{Binding WorkingTime.Count}">
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="Auto" SharedSizeGroup="Person" />
-          <ColumnDefinition Width="Auto" SharedSizeGroup="Hours" />
-          <ColumnDefinition Width="Auto" SharedSizeGroup="Work" />
-          <ColumnDefinition Width="Auto" SharedSizeGroup="Vacation" />
-          <ColumnDefinition Width="Auto" SharedSizeGroup="Sick" />
-          <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
-        <TextBlock Text="Person" Classes="group" />
-        <TextBlock Grid.Column="1" Text="Stunden" Classes="group" HorizontalAlignment="Right" />
-        <TextBlock Grid.Column="2" Text="Arbeitstage" Classes="group" HorizontalAlignment="Right" />
-        <TextBlock Grid.Column="3" Text="Urlaub" Classes="group" HorizontalAlignment="Right" />
-        <TextBlock Grid.Column="4" Text="Krank" Classes="group" HorizontalAlignment="Right" />
-        <TextBlock Grid.Column="5" Text="Hinweise" Classes="group" />
-      </Grid>
-      <ItemsControl ItemsSource="{Binding WorkingTime}">
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="vm:WorkingTimeRow">
-            <Grid ColumnSpacing="12" Margin="0,0,0,4">
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" SharedSizeGroup="Person" />
-                <ColumnDefinition Width="Auto" SharedSizeGroup="Hours" />
-                <ColumnDefinition Width="Auto" SharedSizeGroup="Work" />
-                <ColumnDefinition Width="Auto" SharedSizeGroup="Vacation" />
-                <ColumnDefinition Width="Auto" SharedSizeGroup="Sick" />
-                <ColumnDefinition Width="*" />
-              </Grid.ColumnDefinitions>
-              <TextBlock Text="{Binding Name}" />
-              <TextBlock Grid.Column="1" Text="{Binding Hours}" Classes="num" HorizontalAlignment="Right" />
-              <TextBlock Grid.Column="2" Text="{Binding WorkDays}" Classes="num" HorizontalAlignment="Right" />
-              <TextBlock Grid.Column="3" Text="{Binding VacationDays}" Classes="num" HorizontalAlignment="Right" />
-              <TextBlock Grid.Column="4" Text="{Binding SickDays}" Classes="num" HorizontalAlignment="Right" />
-              <TextBlock Grid.Column="5" Text="{Binding Warnings}" Classes="error" TextWrapping="Wrap" />
-            </Grid>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
+      <ui:WorkingTimeTable x:Name="WorkingTimeTable" Rows="{Binding WorkingTime}" />
     </StackPanel>
   </StackPanel>
 </UserControl>

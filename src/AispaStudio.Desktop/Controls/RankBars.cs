@@ -29,7 +29,7 @@ public sealed class RankBars : StackPanel
     private const double RowHeight = 28;
     private const double BarHeight = 12;
 
-    /// <summary>Die Namensspalte ist so breit wie der längste Name, höchstens so breit; darüber wird gekürzt (voller Name im Tooltip).</summary>
+    /// <summary>Die Namensspalte teilt sich die Breite mit dem Balken (3 zu 2), ist in allen Zeilen gleich breit und höchstens so breit; darüber wird gekürzt (voller Name im Tooltip). Der Wert wird nie gekürzt.</summary>
     private const double MaxNameWidth = 190;
 
     private const double MinBarWidth = 80;
@@ -124,15 +124,15 @@ public sealed class RankBars : StackPanel
         var line = new RankRow
         {
             Height = RowHeight,
-            ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"),
+            ColumnDefinitions = new ColumnDefinitions("3*,2*,Auto"),
             ColumnSpacing = 12,
         };
-        line.ColumnDefinitions[0].SharedSizeGroup = "RankName";
+        line.ColumnDefinitions[0].MaxWidth = MaxNameWidth;
         line.ColumnDefinitions[1].MinWidth = MinBarWidth;
         line.ColumnDefinitions[2].SharedSizeGroup = "RankValue";
         AutomationProperties.SetName(line, row.Spoken ?? $"{row.Name}: {row.Text}");
 
-        var name = new TextBlock { Text = row.Name, MaxWidth = MaxNameWidth, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
+        var name = new TextBlock { Text = row.Name, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
         ToolTip.SetTip(name, row.Name);
         var nameCell = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 4 };
         if (row.Flagged)

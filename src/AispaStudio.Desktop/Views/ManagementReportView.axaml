@@ -247,7 +247,7 @@
     </ui:ReflowRow>
 
     <StackPanel x:Name="ManagementContent" Spacing="16">
-      <!-- Überblick bei 1440 × 900 ohne Rollen: Zeile A „Das fällt auf“ und Verlauf, Zeile B die Leitkennzahlen, Zeile C drei Karten; KI-Kommentar und Standorte dürfen darunter liegen -->
+      <!-- Überblick bei 1440 × 900 ohne Rollen: Zeile A „Das fällt auf“ und Verlauf, Zeile B die Leitkennzahlen, darunter die Karten im Spaltenraster (je Person, Behandlungen, Vorschau, Räume, Standorte, Gutscheine, Arbeitszeit); der KI-Kommentar steht unter allen Karten -->
       <StackPanel x:Name="ManagementOverview" Spacing="8" IsVisible="{Binding IsOverview}">
         <ui:MainSideColumns x:Name="OverviewRowA" Share="0.5" Spacing="8" LineSpacing="8" StackBelow="1000">
           <Border x:Name="ManagementInsights" Classes="card" Padding="12,8">
@@ -265,7 +265,7 @@
               <TextBlock Text="Behandlungen im Verlauf" Classes="h3" IsVisible="{Binding HasTrendAppointmentsOnly}" />
               <TextBlock Text="Keine Umsätze im Zeitraum." Classes="muted" IsVisible="{Binding !HasTrend}" />
               <TextBlock Text="{Binding TrendSummary}" Classes="muted small" IsVisible="{Binding HasTrend}" />
-              <ui:TrendBars Classes="compact" Bars="{Binding TrendRevenue}" AutomationProperties.Name="Umsatz im Verlauf" IsVisible="{Binding HasTrendRevenue}" />
+              <ui:TrendBars Classes="compact" Unit="€" Bars="{Binding TrendRevenue}" AutomationProperties.Name="Umsatz im Verlauf" IsVisible="{Binding HasTrendRevenue}" />
               <ui:TrendBars Classes="compact" Bars="{Binding TrendAppointments}" AutomationProperties.Name="Behandlungen im Verlauf" IsVisible="{Binding HasTrendAppointmentsOnly}" />
             </StackPanel>
           </Border>
@@ -285,19 +285,19 @@
             <TextBlock Text="Behandlungen im Verlauf" Classes="h3" IsVisible="{Binding HasTrendAppointmentsOnly}" />
             <TextBlock Text="Keine Umsätze im Zeitraum." Classes="muted" IsVisible="{Binding !HasTrend}" />
             <TextBlock Text="{Binding TrendSummary}" Classes="muted small" IsVisible="{Binding HasTrend}" />
-            <ui:TrendBars Classes="compact" Bars="{Binding TrendRevenue}" AutomationProperties.Name="Umsatz im Verlauf" IsVisible="{Binding HasTrendRevenue}" />
+            <ui:TrendBars Classes="compact" Unit="€" Bars="{Binding TrendRevenue}" AutomationProperties.Name="Umsatz im Verlauf" IsVisible="{Binding HasTrendRevenue}" />
             <ui:TrendBars Classes="compact" Bars="{Binding TrendAppointments}" AutomationProperties.Name="Behandlungen im Verlauf" IsVisible="{Binding HasTrendAppointmentsOnly}" />
           </StackPanel>
         </Border>
-        <ui:TileGrid x:Name="OverviewRowC" MinColumnWidth="380" Spacing="8">
-          <Border Classes="card" Padding="12,8">
+        <ui:CardColumns x:Name="OverviewCards" MinColumnWidth="380" Spacing="8">
+          <Border x:Name="OverviewEmployeeCard" Classes="card" Padding="12,8">
             <StackPanel Spacing="8">
               <ui:RankBars Title="Auslastung je Person" Rows="{Binding EmployeeBars}" MaxValue="100" MoreLabel="{Binding EmployeeBarsMore}"
                            MoreCommand="{Binding ShowStaffCommand}" x:Name="OverviewEmployeeBars" />
               <TextBlock Text="Keine Dienste im Zeitraum." Classes="muted" IsVisible="{Binding !EmployeeBars.Count}" />
             </StackPanel>
           </Border>
-          <Border Classes="card" Padding="12,8">
+          <Border x:Name="OverviewTreatmentCard" Classes="card" Padding="12,8">
             <StackPanel Spacing="8">
               <ui:RankBars Title="Umsatz je Behandlung (netto, ohne Waren)" Rows="{Binding TreatmentBars}" MoreLabel="{Binding TreatmentBarsMore}"
                            MoreCommand="{Binding ShowRevenueCommand}" IsVisible="{Binding ShowAmounts}" x:Name="OverviewTreatmentRevenueBars" />
@@ -306,51 +306,37 @@
               <TextBlock Text="Keine Behandlungen im Zeitraum." Classes="muted" IsVisible="{Binding !TreatmentBars.Count}" />
             </StackPanel>
           </Border>
-          <Border Classes="card" Padding="12,8">
+          <Border x:Name="OverviewForecastCard" Classes="card" Padding="12,8">
             <StackPanel Spacing="8">
               <TextBlock Text="Vorschau" Classes="h3" />
               <TextBlock Text="Keine Termine in den nächsten vier Wochen." Classes="muted" IsVisible="{Binding !Forecast.Count}" />
               <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ForecastTable}" IsVisible="{Binding Forecast.Count}" />
             </StackPanel>
           </Border>
-        </ui:TileGrid>
-
-        <!-- KI-Kommentar zu genau diesen Zahlen (ab sieben Tagen); kommt im Hintergrund nach, wie im Tagesstart -->
-        <TextBlock Text="Die KI kommentiert den Zeitraum …" Classes="muted" IsVisible="{Binding IsAiPending}" AutomationProperties.LiveSetting="Polite" />
-        <Border x:Name="ManagementAiSummary" Classes="card" Padding="16" IsVisible="{Binding HasAiSummary}">
-          <StackPanel Spacing="4">
-            <views:AiPill HorizontalAlignment="Left" />
-            <TextBlock Text="{Binding AiSummary}" TextWrapping="Wrap" />
-            <TextBlock Text="{Binding AiNotice}" Classes="muted small" TextWrapping="Wrap" />
-          </StackPanel>
-        </Border>
-
-        <!-- Zeile D unter dem Falz: Raumauslastung der nächsten 14 Tage und Standorte -->
-        <ui:TileGrid x:Name="OverviewRowD" MinColumnWidth="380" Spacing="12">
-        <Border Classes="card" Padding="16" IsVisible="{Binding HasRoomLoadAhead}">
-          <ui:TrendBars Classes="compact" Title="Auslastung der Räume, nächste 14 Tage" Bars="{Binding RoomLoadAhead}" />
-        </Border>
-        <Border x:Name="OverviewLocations" Classes="card" Padding="16" IsVisible="{Binding HasLocationRows}">
+          <Border Classes="card" Padding="12,8" IsVisible="{Binding HasRoomLoadAhead}">
+            <ui:TrendBars Classes="compact" Title="Auslastung der Räume, nächste 14 Tage" Unit="%" Bars="{Binding RoomLoadAhead}" />
+          </Border>
+        <Border x:Name="OverviewLocations" Classes="card" Padding="12,8" ui:CardColumns.ColumnSpan="2" IsVisible="{Binding HasLocationRows}">
           <StackPanel Spacing="8" Grid.IsSharedSizeScope="True">
             <TextBlock Text="Standorte" Classes="h3" />
             <Grid ColumnSpacing="16" AutomationProperties.AccessibilityView="Raw">
               <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" MinWidth="120" />
                 <ColumnDefinition Width="Auto" SharedSizeGroup="LocationUse" />
                 <ColumnDefinition Width="Auto" SharedSizeGroup="LocationLoss" />
                 <ColumnDefinition Width="Auto" SharedSizeGroup="LocationRevenue" />
               </Grid.ColumnDefinitions>
               <TextBlock Text="Standort" Classes="group" />
-              <TextBlock Grid.Column="1" Text="Auslastung Personal" Classes="group" HorizontalAlignment="Right" />
-              <TextBlock Grid.Column="2" Text="No-Shows und Stornos" Classes="group" HorizontalAlignment="Right" />
-              <TextBlock Grid.Column="3" Text="Umsatz netto" Classes="group" HorizontalAlignment="Right" IsVisible="{Binding ShowAmounts}" ToolTip.Tip="Umsatz ohne Gutscheinverkauf" />
+              <TextBlock Grid.Column="1" Text="Auslastung Personal" Classes="group" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="96" />
+              <TextBlock Grid.Column="2" Text="No-Shows und Stornos" Classes="group" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="96" />
+              <TextBlock Grid.Column="3" Text="Umsatz netto" Classes="group" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="96" IsVisible="{Binding ShowAmounts}" ToolTip.Tip="Umsatz ohne Gutscheinverkauf" />
             </Grid>
             <ItemsControl ItemsSource="{Binding LocationRows}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:LocationRow">
                   <Grid ColumnSpacing="16" Margin="0,0,0,4">
                     <Grid.ColumnDefinitions>
-                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="*" MinWidth="120" />
                       <ColumnDefinition Width="Auto" SharedSizeGroup="LocationUse" />
                       <ColumnDefinition Width="Auto" SharedSizeGroup="LocationLoss" />
                       <ColumnDefinition Width="Auto" SharedSizeGroup="LocationRevenue" />
@@ -366,7 +352,36 @@
             </ItemsControl>
           </StackPanel>
         </Border>
-        </ui:TileGrid>
+        <!-- Aus den Pflichtberichten (gleiche Zahlen wie dort, Stand des Datums der Pflichtberichte; nur mit dem Recht darauf) -->
+        <Border x:Name="OverviewVoucherCard" Classes="card" Padding="12,8" IsVisible="{Binding Compliance.HasReport, FallbackValue=False}">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Gutscheine" Classes="h3" />
+            <TextBlock Text="Stand heute, ganzer Betrieb." Classes="muted small" TextWrapping="Wrap" />
+            <TextBlock Text="Keine offenen Gutscheine oder Pakete." Classes="muted" IsVisible="{Binding !Compliance.HasOpenVouchersOrPackages, FallbackValue=False}" />
+            <ui:StatTile Label="Offene Gutscheine" Value="{Binding Compliance.OpenVoucherText}" Hint="{Binding Compliance.VoucherAmountText}"
+                         IsVisible="{Binding Compliance.HasOpenVouchersOrPackages, FallbackValue=False}" />
+            <ui:StatTile Label="Offene Pakete" Value="{Binding Compliance.OpenPackageText}" Hint="{Binding Compliance.PackageUnitsText}"
+                         IsVisible="{Binding Compliance.OpenPackageText, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
+          </StackPanel>
+        </Border>
+        <Border x:Name="OverviewWorkingTimeCard" Classes="card" Padding="12,8" ui:CardColumns.ColumnSpan="{Binding Compliance.WorkingTimeCardSpan, FallbackValue=1}" IsVisible="{Binding Compliance.HasReport, FallbackValue=False}">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Arbeitszeit laut Dienstplan" Classes="h3" />
+            <TextBlock Text="{Binding Compliance.WorkingTimeMonth, StringFormat='Monat {0}, nach dem Datum der Pflichtberichte.'}" Classes="muted small" TextWrapping="Wrap" />
+            <ui:WorkingTimeTable x:Name="OverviewWorkingTime" Rows="{Binding Compliance.WorkingTime}" />
+          </StackPanel>
+        </Border>
+        </ui:CardColumns>
+
+        <!-- KI-Kommentar zu genau diesen Zahlen (ab sieben Tagen); kommt im Hintergrund nach, wie im Tagesstart -->
+        <TextBlock Text="Die KI kommentiert den Zeitraum …" Classes="muted" IsVisible="{Binding IsAiPending}" AutomationProperties.LiveSetting="Polite" />
+        <Border x:Name="ManagementAiSummary" Classes="card" Padding="16" IsVisible="{Binding HasAiSummary}">
+          <StackPanel Spacing="4">
+            <views:AiPill HorizontalAlignment="Left" />
+            <TextBlock Text="{Binding AiSummary}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding AiNotice}" Classes="muted small" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
       </StackPanel>
 
       <StackPanel x:Name="ManagementRevenueTab" Spacing="16" IsVisible="{Binding IsRevenueSection}">
@@ -378,9 +393,9 @@
           <StackPanel x:Name="ManagementTrend" Spacing="8">
             <TextBlock Text="Verlauf" Classes="h2" />
             <ui:TileGrid MinColumnWidth="400" Spacing="24">
-              <ui:TrendBars x:Name="TrendRevenueChart" Title="Umsatz ohne Gutscheinverkauf (netto)" Bars="{Binding TrendRevenue}" IsVisible="{Binding HasTrendRevenue}" />
+              <ui:TrendBars x:Name="TrendRevenueChart" Title="Umsatz ohne Gutscheinverkauf (netto)" Unit="€" Bars="{Binding TrendRevenue}" IsVisible="{Binding HasTrendRevenue}" />
               <ui:TrendBars x:Name="TrendAppointmentsChart" Title="Behandlungen" Bars="{Binding TrendAppointments}" />
-              <ui:TrendBars x:Name="TrendUtilizationChart" Title="Auslastung Personal" Bars="{Binding TrendUtilization}" />
+              <ui:TrendBars x:Name="TrendUtilizationChart" Title="Auslastung Personal" Unit="%" Bars="{Binding TrendUtilization}" />
             </ui:TileGrid>
           </StackPanel>
         </Border>
@@ -614,7 +629,7 @@
 
         <Border Classes="card" Padding="16" IsVisible="{Binding HasRoomLoadAhead}">
           <StackPanel x:Name="ManagementRoomLoadAhead" Spacing="8">
-            <ui:TrendBars Title="Auslastung der Räume, nächste 14 Tage" Bars="{Binding RoomLoadAhead}" />
+            <ui:TrendBars Title="Auslastung der Räume, nächste 14 Tage" Unit="%" Bars="{Binding RoomLoadAhead}" />
           </StackPanel>
         </Border>
       </StackPanel>

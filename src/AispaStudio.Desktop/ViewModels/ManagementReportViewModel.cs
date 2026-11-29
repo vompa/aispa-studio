@@ -74,6 +74,9 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
     /// <summary>So oft fragt der Reiter nach dem KI-Kommentar, solange er aussteht (wie im Tagesstart).</summary>
     private const int AiAttempts = 15;
 
+    /// <summary>Die Pflichtberichte für die Karten Gutscheine und Arbeitszeit im Überblick (ohne Recht darauf null); sie laden selbst und folgen dem Datum der Pflichtberichte, nicht dem Zeitraum hier.</summary>
+    public ComplianceReportViewModel? Compliance { get; init; }
+
     /// <summary>Kommentar der KI aus genau diesen Zahlen (ab sieben Tagen, nur mit KI); die Zahlen selbst kommen nie von der KI.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasAiSummary))]
@@ -264,11 +267,11 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
 
     public bool HasTrendRevenue => Trend.Any(p => p.RevenueNet is not null);
 
-    public IReadOnlyList<TrendBar> TrendRevenue => [.. Trend.Select(p => new TrendBar(TrendLabel(p), (double)(p.RevenueNet ?? 0), Money.Format(p.RevenueNet ?? 0)))];
+    public IReadOnlyList<TrendBar> TrendRevenue => [.. Trend.Select(p => new TrendBar(TrendLabel(p), (double)(p.RevenueNet ?? 0), Money.Format(p.RevenueNet ?? 0), p.From))];
 
-    public IReadOnlyList<TrendBar> TrendAppointments => [.. Trend.Select(p => new TrendBar(TrendLabel(p), p.Appointments, Number(p.Appointments)))];
+    public IReadOnlyList<TrendBar> TrendAppointments => [.. Trend.Select(p => new TrendBar(TrendLabel(p), p.Appointments, Number(p.Appointments), p.From))];
 
-    public IReadOnlyList<TrendBar> TrendUtilization => [.. Trend.Select(p => new TrendBar(TrendLabel(p), (double)p.StaffUtilization, $"{Number(p.StaffUtilization, 1)} %"))];
+    public IReadOnlyList<TrendBar> TrendUtilization => [.. Trend.Select(p => new TrendBar(TrendLabel(p), (double)p.StaffUtilization, $"{Number(p.StaffUtilization, 1)} %", p.From))];
 
     /// <summary>„Mo 02.11.“ für einen Tag, „02.11.–08.11.“ für eine Woche.</summary>
     private static string TrendLabel(TrendPoint point) => point.From == point.Until

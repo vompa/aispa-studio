@@ -149,6 +149,9 @@ public sealed partial class ViewTests
         var (shell, _) = await OpenReports(window, main, ReportsViewModel.ComplianceTab);
         Assert.True(Shows(window, "Kassa AT1 (AT)"));
         Assert.True(Shows(window, "Arbeitszeitaufzeichnung laut Dienstplan"));
+        Assert.True(Shows(window, "160,5"));
+        Named<WorkingTimeTable>(window, "WorkingTimeTable").BringIntoView();
+        await Pump();
         return shell.AdminPage;
     }, ReportsApi());
 

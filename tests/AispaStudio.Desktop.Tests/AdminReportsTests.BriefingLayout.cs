@@ -160,6 +160,51 @@ public sealed partial class AdminReportsTests
     }
 
     [Fact]
+    public async Task Das_Datum_der_Pflichtberichte_aendert_die_Karten_im_Ueberblick_und_die_Pflichtberichte_mit_einem_Aufruf()
+    {
+        var earlier = Today.AddDays(-30);
+        var api = AddReports(new StubApi()).On($"GET /api/reports/locations/{LocationId}/compliance?date={earlier:yyyy-MM-dd}", Compliance() with { Date = earlier, WorkingTime = [] });
+        var reports = Reports(api);
+        await reports.EnsureLoadedAsync();
+        reports.SelectTabCommand.Execute(ReportsViewModel.ManagementTab);
+        await Task.Yield();
+        Assert.Same(reports.Compliance, reports.Management.Compliance);
+        Assert.Equal("Oktober 2026", reports.Management.Compliance!.WorkingTimeMonth);
+        var calls = api.Calls.Count(c => c.Route.Contains("/compliance", StringComparison.Ordinal));
+
+        reports.Date = earlier;
+        await Task.Yield();
+
+        Assert.Equal(calls + 1, api.Calls.Count(c => c.Route.Contains("/compliance", StringComparison.Ordinal)));
+        Assert.Equal("September 2026", reports.Management.Compliance.WorkingTimeMonth);
+        Assert.Empty(reports.Compliance.WorkingTime);
+    }
+
+    [Theory]
+    [InlineData(5, 1)]
+    [InlineData(6, 2)]
+    public async Task Die_Karte_Arbeitszeit_im_Ueberblick_liegt_erst_ab_sechs_Zeilen_ueber_zwei_Spalten(int rows, int span)
+    {
+        var people = Enumerable.Range(0, rows).Select(i => new WorkingTimeRecord(Guid.NewGuid(), $"Person {i}", 160m, 20, 0, 0, [])).ToList();
+        var reports = Reports(AddReports(new StubApi()).On(ComplianceRoute, Compliance() with { WorkingTime = people }));
+        await reports.EnsureLoadedAsync();
+        reports.SelectTabCommand.Execute(ReportsViewModel.ManagementTab);
+        await Task.Yield();
+
+        Assert.Equal(span, reports.Management.Compliance!.WorkingTimeCardSpan);
+    }
+
+    [Fact]
+    public async Task Ohne_Recht_auf_Pflichtberichte_gibt_es_im_Ueberblick_keine_Pflichtkarten()
+    {
+        var reports = Reports(AddReports(new StubApi()), Lead(PersonId));
+
+        Assert.False(reports.CanSeeCompliance);
+        Assert.Null(reports.Management.Compliance);
+        await reports.EnsureLoadedAsync();
+    }
+
+    [Fact]
     public async Task Ein_Sprung_zur_Betriebsinfo_oeffnet_Zahlen_beim_Reiter_Betriebsinfo()
     {
         var api = AddBusinessInfo(AddReports(new StubApi()));

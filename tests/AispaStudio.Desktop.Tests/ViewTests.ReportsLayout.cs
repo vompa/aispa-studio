@@ -126,7 +126,7 @@ public sealed partial class ViewTests
             new Kpi("staffUtilization", "Auslastung Personal", 71.5m, 68m, "%", true),
             new Kpi("noShowRate", "No-Show-Quote", 5m, 8m, "%", false),
             new Kpi("customers", "Gäste", 150m, 150m, "", true),
-            new Kpi("voucherLiabilities", "Offene Gutscheine (heute)", 4200m, null, "€"),
+            new Kpi("voucherLiabilities", "Offene Gutscheine (heute)", 450m, null, "€"),
         ],
         // Erlöskonten und Zahlungsarten ergeben den Umsatz der Kacheln (brutto 19.250,97 €, netto 16.041,48 €), damit das Bild nicht „Keine Umsätze im Zeitraum.“ daneben zeigt
         [new RevenueLine("Behandlungen (SPA)", null, 15420.47m, 12850.39m), new RevenueLine("Waren", null, 3830.50m, 3191.09m)],

@@ -1,0 +1,48 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:ui="using:AispaStudio.Desktop.Controls"
+             x:Class="AispaStudio.Desktop.Controls.WorkingTimeTable"
+             x:Name="Root"
+             x:DataType="ui:WorkingTimeTable">
+  <!-- Arbeitszeit je Person laut Dienstplan; die Zeilen kommen von außen, das Control lädt nichts und kennt keine Maske (Pflichtberichte und Karte im Überblick) -->
+  <StackPanel Spacing="4" Grid.IsSharedSizeScope="True">
+    <TextBlock Text="Keine Dienste im Zeitraum." Classes="muted" IsVisible="{Binding !#Root.Rows.Count}" />
+    <Grid ColumnSpacing="12" AutomationProperties.AccessibilityView="Raw" IsVisible="{Binding #Root.Rows.Count}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" SharedSizeGroup="Person" />
+        <ColumnDefinition Width="Auto" SharedSizeGroup="Hours" />
+        <ColumnDefinition Width="Auto" SharedSizeGroup="Work" />
+        <ColumnDefinition Width="Auto" SharedSizeGroup="Vacation" />
+        <ColumnDefinition Width="Auto" SharedSizeGroup="Sick" />
+      </Grid.ColumnDefinitions>
+      <TextBlock Text="Person" Classes="group" />
+      <TextBlock Grid.Column="1" Text="Stunden (h)" Classes="group" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="72" />
+      <TextBlock Grid.Column="2" Text="Arbeitstage" Classes="group" HorizontalAlignment="Right" />
+      <TextBlock Grid.Column="3" Text="Urlaub (Tage)" Classes="group" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="72" />
+      <TextBlock Grid.Column="4" Text="Krank (Tage)" Classes="group" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="72" />
+    </Grid>
+    <ItemsControl ItemsSource="{Binding #Root.Rows}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:WorkingTimeRow">
+          <Grid ColumnSpacing="12" RowDefinitions="Auto,Auto" Margin="0,0,0,4">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" SharedSizeGroup="Person" />
+              <ColumnDefinition Width="Auto" SharedSizeGroup="Hours" />
+              <ColumnDefinition Width="Auto" SharedSizeGroup="Work" />
+              <ColumnDefinition Width="Auto" SharedSizeGroup="Vacation" />
+              <ColumnDefinition Width="Auto" SharedSizeGroup="Sick" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{Binding Name}" />
+            <TextBlock Grid.Column="1" Text="{Binding Hours}" Classes="num" HorizontalAlignment="Right" />
+            <TextBlock Grid.Column="2" Text="{Binding WorkDays}" Classes="num" HorizontalAlignment="Right" />
+            <TextBlock Grid.Column="3" Text="{Binding VacationDays}" Classes="num" HorizontalAlignment="Right" />
+            <TextBlock Grid.Column="4" Text="{Binding SickDays}" Classes="num" HorizontalAlignment="Right" />
+            <!-- Hinweise nach dem Arbeitszeitrecht stehen unter der Zeile über die ganze Breite: in einer schmalen Karte hätte eine eigene Spalte keinen Platz -->
+            <TextBlock Grid.Row="1" Grid.ColumnSpan="5" Text="{Binding Warnings}" Classes="error" TextWrapping="Wrap" IsVisible="{Binding Warnings, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </Grid>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>

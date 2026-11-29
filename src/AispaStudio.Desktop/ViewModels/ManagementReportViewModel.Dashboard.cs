@@ -237,7 +237,7 @@ public sealed partial class ManagementReportViewModel
     [NotifyPropertyChangedFor(nameof(HasLocationRows))]
     public partial IReadOnlyList<LocationRow> LocationRows { get; private set; } = [];
 
-    public bool HasLocationRows => LocationRows.Count > 0;
+    public bool HasLocationRows => LocationRows.Count > 1;
 
     /// <summary>Die Kachelgruppen eines Reiters; jede Kennzahl steht in genau einem (<see cref="KpiGroups"/> hat weiter alle).</summary>
     public IReadOnlyList<KpiGroupRow> KpiGroupsOf(ReportArea area)
@@ -547,7 +547,7 @@ public sealed partial class ManagementReportViewModel
         GuestsWithoutFollowUp = [.. open.Select(g => new ReportRow(g.Name, StockFormat.Date(g.LastVisit), g.Treatment))];
         GuestsWithoutFollowUpInfo = report.GuestsWithoutFollowUpCount > open.Count ? $"Liste zeigt {open.Count} von {report.GuestsWithoutFollowUpCount}" : null;
         RoomLoadAhead = [.. (report.RoomLoadAhead ?? []).Select(d =>
-            new TrendBar($"{German.DateTimeFormat.GetAbbreviatedDayName(d.Date.DayOfWeek)[..2]} {d.Date:dd.MM.}", d.Utilization, $"{d.Utilization} %"))];
+            new TrendBar($"{German.DateTimeFormat.GetAbbreviatedDayName(d.Date.DayOfWeek)[..2]} {d.Date:dd.MM.}", d.Utilization, $"{d.Utilization} %", d.Date))];
     }
 
     private static LossRow LossRowOf(LossBreakdown loss) =>

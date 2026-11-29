@@ -4,7 +4,7 @@ bereich: Berichte
 oberflaeche: verwaltung
 rollen: leitung, inhaber, manager
 seite: verwaltung
-stichwoerter: Management, Cockpit, Kennzahlen, KPI, Umsatz, Auslastung, No-Show, Storno-Quote, Durchschnittsbon, Stammgäste, neue Gäste, Folgetermin, Marge, Vollkosten, Deckungsbeitrag, Umsatz je Dienststunde, Produktanteil, Umsatz je Gast, entgangener Umsatz, Verlauf, Diagramm, Wochentag, Tageszeit, schwache Zeiten, Räume, Kanal, Online-Buchung, beste Gäste, abwandernde Stammgäste, Vorschau, gebuchter Umsatz, Erlöskonto, Kostenstelle, Personal, Alarme, Vorperiode, Vormonat, Vorjahr, Vergleich, Schnellwahl, Eigener Zeitraum, Veränderung, Pfeil, Export, Ausgabe, Excel, Arbeitsmappe, Word, Bericht exportieren, Anmerkungen, Datenbalken, Pivot, CSV, PDF, Drucken, Bericht drucken, per Mail senden, Bericht senden, Kennzahlen exportieren, wie läuft das Geschäft, revenue, utilization, dashboard, figures
+stichwoerter: Management, Cockpit, Kennzahlen, KPI, Umsatz, Auslastung, No-Show, Storno-Quote, Durchschnittsbon, Stammgäste, neue Gäste, Folgetermin, Marge, Vollkosten, Deckungsbeitrag, Umsatz je Dienststunde, Produktanteil, Umsatz je Gast, entgangener Umsatz, Verlauf, Diagramm, Datumsachse, Werteskala, Arbeitszeit laut Dienstplan, offene Pakete, Wochentag, Tageszeit, schwache Zeiten, Räume, Kanal, Online-Buchung, beste Gäste, abwandernde Stammgäste, Vorschau, gebuchter Umsatz, Erlöskonto, Kostenstelle, Personal, Alarme, Vorperiode, Vormonat, Vorjahr, Vergleich, Schnellwahl, Eigener Zeitraum, Veränderung, Pfeil, Export, Ausgabe, Excel, Arbeitsmappe, Word, Bericht exportieren, Anmerkungen, Datenbalken, Pivot, CSV, PDF, Drucken, Bericht drucken, per Mail senden, Bericht senden, Kennzahlen exportieren, wie läuft das Geschäft, revenue, utilization, dashboard, figures
 ---
 # Kennzahlen im Management ansehen
 
@@ -36,13 +36,17 @@ Beginnt der Vergleichszeitraum vor dem ersten Termin des Standorts, steht unter 
 
 ## Was angezeigt wird {#inhalt}
 
-Unter der Kopfzeile steht eine Leiste mit sieben Reitern. Offen ist zuerst der **Überblick**; er passt bei einem Fenster von 1440 × 900 auf einen Bildschirm.
+Unter der Kopfzeile steht eine Leiste mit sieben Reitern. Offen ist zuerst der **Überblick**. Bei einem Fenster von 1440 × 900 passen „Das fällt auf“, die Leitkennzahlen und die ersten Karten auf einen Bildschirm, die übrigen Karten stehen darunter.
 
-- **Das fällt auf:** höchstens fünf Auffälligkeiten, die schwerste zuerst, siehe [Das fällt auf](#auffaelligkeiten). Ein Klick auf den Verweis am Zeilenende öffnet den Reiter und springt zur passenden Tabelle. Daneben der **Umsatz im Verlauf** als Säulen (netto, ohne Gutscheinverkauf), darüber der höchste Tag und die Summe.
+- **Das fällt auf:** höchstens fünf Auffälligkeiten, die schwerste zuerst, siehe [Das fällt auf](#auffaelligkeiten). Ein Klick auf den Verweis am Zeilenende öffnet den Reiter und springt zur passenden Tabelle. Daneben der **Umsatz im Verlauf** als Säulen (netto, ohne Gutscheinverkauf), darüber der höchste Tag und die Summe; zum Diagramm siehe [Verlauf](#verlauf).
 - **Fünf Leitkennzahlen** mit Veränderung: **Umsatz ohne Gutscheinverkauf** (netto), darunter klein „brutto gesamt“ und „netto gesamt“, beide mit Gutscheinverkauf, **Auslastung Personal**, **No-Shows und Stornos** (groß die No-Show-Quote, darunter ihr Vergleichswert und die Basis, etwa „14 von 236 Terminen · 9 Stornos · 1 Absage Betrieb“; die Quoten rechnen mit allen gebuchten Terminen des Zeitraums, also Behandlungen, No-Shows und Stornos zusammen; die Storno-Quote zählt Absagen durch den Betrieb mit, die Auffälligkeit zur Storno-Quote rechnet ohne sie), **Umsatz je Dienststunde** und **Offene Gutscheine** (ganzer Betrieb, Stand heute, ohne Veränderung). Ohne das Recht „Berichte mit Beträgen“ stehen dort Auslastung Personal, Auslastung Räume, No-Shows und Stornos, Offene Anfragen (mit der Wartezeit der ältesten) und Abwandernde Stammgäste.
-- **Auslastung je Person** und **Umsatz je Behandlung (netto, ohne Waren)** als Balken, der höchste Wert oben, höchstens acht Zeilen. Eine Zeile mit Warnzeichen gehört zu einer Auffälligkeit. Der Link darunter öffnet den Reiter mit allen Zeilen. Daneben die **Vorschau** der nächsten vier Wochen.
-- Weiter unten der **Kommentar der KI**, siehe [Kommentar der KI](#ki-kommentar), und die Auslastung der Räume für die nächsten 14 Tage.
-- **Standorte**, wenn der Betrieb mehrere hat: je Standort Auslastung Personal, No-Shows und Stornos und der Umsatz ohne Gutscheinverkauf. Offene Gutscheine stehen dort nicht, weil sie für den ganzen Betrieb gelten.
+- **Auslastung je Person** und **Umsatz je Behandlung (netto, ohne Waren)** als Balken, der höchste Wert oben, höchstens acht Zeilen. Eine Zeile mit Warnzeichen gehört zu einer Auffälligkeit. Der Link darunter öffnet den Reiter mit allen Zeilen. Der Name und der Wert bleiben ganz lesbar; ist der Name zu lang, kürzt ihn die App, und der volle Name steht im Tooltip.
+- Dazu die **Vorschau** der nächsten vier Wochen und die Auslastung der Räume für die nächsten 14 Tage. Diese Karten stehen in so vielen gleich breiten Spalten, wie ins Fenster passen. Jede Karte ist so hoch wie ihr Inhalt, und nichts wird abgeschnitten.
+- **Standorte**, wenn der Betrieb mehrere hat und von mindestens zwei ein Bericht vorliegt: je Standort mit seinem Namen Auslastung Personal, No-Shows und Stornos und der Umsatz ohne Gutscheinverkauf. Offene Gutscheine stehen dort nicht, weil sie für den ganzen Betrieb gelten.
+- **Gutscheine** und **Arbeitszeit laut Dienstplan**, mit dem Recht auf die Pflichtberichte (Inhaber, Manager, Standortleitung, Backoffice); die Summe der Gutscheine nur zusätzlich mit „Berichte mit Beträgen“. Beide Karten zeigen dieselben Zahlen wie die [Pflichtberichte](hilfe:berichte-pflichtberichte-abrufen#weitere), die unverändert bleiben. Sie folgen nicht dem Zeitraum oben, sondern dem Datum der Pflichtberichte:
+  - **Gutscheine:** **Offene Gutscheine** mit Zahl und, mit „Berichte mit Beträgen“, Summe als Verbindlichkeit und **Offene Pakete** mit den offenen Behandlungen; die Karte nennt „Stand heute, ganzer Betrieb“. Gibt es keine, steht „Keine offenen Gutscheine oder Pakete.“
+  - **Arbeitszeit laut Dienstplan:** je Person Stunden (h), Arbeitstage, Urlaub (Tage), Krank (Tage) und Hinweise nach dem Arbeitszeitrecht für den Monat des Datums; der Monat steht auf der Karte. Ohne Dienste im Monat steht „Keine Dienste im Zeitraum.“
+- Ganz unten der **Kommentar der KI**, siehe [Kommentar der KI](#ki-kommentar).
 
 Die sechs weiteren Reiter zeigen alle Kennzahlen, jeweils mit dem Vergleichswert („Vorperiode“, „Vormonat“ oder „Vorjahr“), und alle Tabellen:
 
@@ -53,9 +57,18 @@ Die sechs weiteren Reiter zeigen alle Kennzahlen, jeweils mit dem Vergleichswert
 - **No-Shows und Stornos:** die Anzahl der No-Shows, der Stornos durch Gäste und der Absagen durch den Betrieb, dann No-Show-Quote, Storno-Quote, Entgangen durch No-Show und Entgangen durch Storno. Darunter die Aufteilung je Person und je Behandlung und die betroffenen Gäste, siehe [No-Shows und Stornos](#no-shows-und-stornos).
 - **Vergleich mit anderen Spas:** siehe [Mit anderen Spas vergleichen](hilfe:berichte-mit-anderen-spas-vergleichen).
 
-Der **Verlauf** besteht aus drei Säulendiagrammen für Umsatz ohne Gutscheinverkauf (netto), Behandlungen und Auslastung Personal. Bis 62 Tage steht jede Säule für einen Tag, bei längeren Zeiträumen für eine Woche von Montag bis Sonntag. Mit der Maus auf eine Säule zeigen, um ihren Wert zu sehen. **Werte als Tabelle** unter jedem Diagramm klappt dieselben Werte als Liste auf.
-
 Das Menü **Ausgabe** gibt immer den ganzen Bericht aus, gleich welcher Reiter offen ist.
+
+## Verlauf lesen {#verlauf}
+
+Der **Verlauf** im Reiter **Umsatz** besteht aus drei Säulendiagrammen für Umsatz ohne Gutscheinverkauf (netto), Behandlungen und Auslastung Personal. Bis 62 Tage steht jede Säule für einen Tag, bei längeren Zeiträumen für eine Woche von Montag bis Sonntag.
+
+- **Datumsachse:** Unter den Säulen stehen der erste und der letzte Tag und jeder Montag, etwa „Mo 19.10.“. Bei Wochen gilt der Tag, mit dem die Woche beginnt. Ist für eine Marke kein Platz mehr, entfällt sie; der erste und der letzte Tag bleiben.
+- **Werteskala:** Links stehen der Höchstwert, die Mitte und 0, mit der Einheit des Diagramms („€“ oder „%“, bei Anzahlen ohne Einheit).
+- Im Überblick ist das Diagramm kompakt: Links steht nur der Höchstwert, die Tabelle fehlt.
+- Mit der Maus auf eine Säule zeigen, um ihren Wert zu sehen. **Werte als Tabelle** unter jedem Diagramm klappt dieselben Werte als Liste auf.
+- Die Auslastung der Räume für die nächsten 14 Tage im Reiter **Auslastung** hat dieselben Achsen.
+
 
 ## Das fällt auf {#auffaelligkeiten}
 

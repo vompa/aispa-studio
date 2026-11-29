@@ -1,3 +1,4 @@
+using System.Globalization;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -11,7 +12,8 @@ public sealed record WorkingTimeRow(string Name, string Hours, string WorkDays, 
 public sealed partial class ComplianceReportViewModel(IWorkstationApi api, TimeProvider time) : ReportTabViewModel(api, time)
 {
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowAmountsHint), nameof(Reminders), nameof(Vouchers), nameof(NoRegisters), nameof(WorkingTime))]
+    [NotifyPropertyChangedFor(nameof(ShowAmountsHint), nameof(Reminders), nameof(Vouchers), nameof(NoRegisters), nameof(WorkingTime),
+        nameof(HasReport), nameof(WorkingTimeMonth), nameof(OpenVoucherText), nameof(VoucherAmountText), nameof(OpenPackageText), nameof(PackageUnitsText), nameof(HasOpenVouchersOrPackages), nameof(WorkingTimeCardSpan))]
     public partial ComplianceReportDto? Report { get; private set; }
 
     [ObservableProperty]
@@ -39,6 +41,27 @@ public sealed partial class ComplianceReportViewModel(IWorkstationApi api, TimeP
             return $"{report.OpenVouchers} {(report.OpenVouchers == 1 ? "offener Gutschein" : "offene Gutscheine")}{liabilities}{packages}.";
         }
     }
+
+    public bool HasReport => Report is not null;
+
+    /// <summary>Ab so vielen Zeilen liegt die Karte „Arbeitszeit laut Dienstplan“ im Überblick über zwei Spalten, davor genügt eine.</summary>
+    public const int WideWorkingTimeRows = 5;
+
+    public int WorkingTimeCardSpan => (Report?.WorkingTime.Count ?? 0) > WideWorkingTimeRows ? 2 : 1;
+
+    /// <summary>Der Monat der Arbeitszeitaufzeichnung (der Dienstplan wird je Monat des Datums gelesen).</summary>
+    public string WorkingTimeMonth => Report is { } report ? report.Date.ToString("MMMM yyyy", CultureInfo.GetCultureInfo("de-AT")) : "";
+
+    public string OpenVoucherText => (Report?.OpenVouchers ?? 0).ToString(CultureInfo.GetCultureInfo("de-AT"));
+
+    /// <summary>Verbindlichkeit der offenen Gutscheine; fehlt ohne das Recht auf Beträge.</summary>
+    public string? VoucherAmountText => Report?.VoucherLiabilities is { } amount ? $"{Money.Format(amount)} Verbindlichkeit" : null;
+
+    public string? OpenPackageText => Report is { OpenPackages: > 0 } report ? report.OpenPackages.ToString(CultureInfo.GetCultureInfo("de-AT")) : null;
+
+    public string? PackageUnitsText => Report is { OpenPackages: > 0 } report ? $"{report.PackageUnitsLeft} {(report.PackageUnitsLeft == 1 ? "Behandlung" : "Behandlungen")} offen" : null;
+
+    public bool HasOpenVouchersOrPackages => Report is { } report && (report.OpenVouchers > 0 || report.OpenPackages > 0);
 
     public IReadOnlyList<WorkingTimeRow> WorkingTime => [.. (Report?.WorkingTime ?? []).Select(w => new WorkingTimeRow(
         w.Name, Number(w.PlannedHours, 1), Number(w.WorkDays), Number(w.VacationDays), Number(w.SickDays), string.Join(' ', w.Warnings)))];

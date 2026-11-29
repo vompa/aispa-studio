@@ -120,10 +120,14 @@ public sealed class ManagementDashboardModelTests
         var single = await OpenAsync(new StubApi().On(Route(Location.Id), Report(Location.Id)), Location);
         var two = await OpenAsync(api, Location, other);
         var three = await OpenAsync(api, Location, other, third);
+        var onlyOneAnswers = await OpenAsync(api, Location, third);
 
         Assert.Empty(single.LocationRows);
         Assert.Equal([Location.Name, other.Name], two.LocationRows.Select(r => r.Name));
         Assert.Equal([Location.Name, other.Name], three.LocationRows.Select(r => r.Name));
         Assert.True(two.LocationRows[0].IsCurrent);
+
+        // Die Karte „Standorte“ steht erst ab zwei Zeilen: eine einzelne Zeile (der andere Standort antwortet nicht) zeigt sie nicht
+        Assert.Equal([false, false, true, true], [single.HasLocationRows, onlyOneAnswers.HasLocationRows, two.HasLocationRows, three.HasLocationRows]);
     }
 }

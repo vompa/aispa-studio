@@ -1,7 +1,9 @@
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.ViewModels;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using static AispaStudio.Desktop.Tests.ReportSample;
 
@@ -45,7 +47,7 @@ public sealed partial class ViewTests
             K("productShare", "Produktanteil am Umsatz", 13.4m, 12.1m, "%", true, RevenueGroup),
             K("productRevenuePerAppointment", "Produktumsatz je Behandlung", 9.43m, 8.60m, "€", true, RevenueGroup),
             K("revenuePerGuest", "Umsatz je Gast", 99.33m, 94.10m, "€", true, RevenueGroup),
-            K("voucherLiabilities", "Offene Gutscheine (heute)", 4200m, null, "€", null, RevenueGroup),
+            K("voucherLiabilities", "Offene Gutscheine (heute)", 450m, null, "€", null, RevenueGroup),
             K("appointments", "Behandlungen", 212m, 190m, "", true, "Auslastung"),
             K("staffUtilization", "Auslastung Personal", 67.2m, 64m, "%", true, "Auslastung"),
             K("roomUtilization", "Auslastung Räume", 61.7m, 60m, "%", true, "Auslastung"),
@@ -152,6 +154,7 @@ public sealed partial class ViewTests
 
     private static StubApi DashboardApi(bool hidden = false) => ReportsApi()
         .On(ManagementRoute(new DateOnly(2026, 10, 1), Today), DashboardReport(hidden))
+        .On(ManagementRoute(new DateOnly(2026, 10, 1), Today).Replace(LocationId.ToString(), StockSample.Salzburg.Id.ToString(), StringComparison.Ordinal), DashboardReport(hidden))
         .On(BenchmarkRoute(30), new BenchmarkReport(LocationId, "Wien", Today.AddDays(-29), Today, "EUR", "Österreich, ähnliche Größe", 24, true,
         [
             new BenchmarkMetric("utilization", "Auslastung Personal", "%", 67.2m, 50m, 60m, 70m, true, BenchmarkRating.AboveMedian, null),
@@ -159,6 +162,13 @@ public sealed partial class ViewTests
             new BenchmarkMetric("cancellation", "Storno-Quote", "%", 4.2m, 8m, 6m, 4m, false, BenchmarkRating.AboveMedian, null),
         ],
         ["Vergleichswerte sind Beispieldaten."]));
+
+    /// <summary>Rollt so, dass die Oberkante des Controls an der Oberkante des sichtbaren Bereichs liegt (soweit die Seite reicht), damit die Bilder die Karten und nicht das Seitenende zeigen.</summary>
+    private static void ScrollToTopOf(ScrollViewer scroll, Control target)
+    {
+        var top = target.TranslatePoint(new Point(0, 0), (Visual)scroll.Content!)?.Y ?? 0;
+        scroll.Offset = new Avalonia.Vector(0, Math.Clamp(top - 8, 0, Math.Max(0, scroll.Extent.Height - scroll.Viewport.Height)));
+    }
 
     private static IEnumerable<TextBlock> VisibleBlocks(Control root) => root.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible);
 
@@ -178,7 +188,7 @@ public sealed partial class ViewTests
         Assert.Contains("netto gesamt 15.800,00 €", tiles[0].Hint);
         var scroll = Named<ScrollViewer>(window, "FormScroll");
         // Die Zeilen A bis C liegen vollständig im sichtbaren Bereich (ohne Rollen bei 1440 × 900); KI-Kommentar und Standorte dürfen darunter stehen
-        string[] rows = ["OverviewRowA", "ManagementLeadTiles", "OverviewRowC"];
+        string[] rows = ["OverviewRowA", "ManagementLeadTiles", "OverviewEmployeeCard", "OverviewTreatmentCard", "OverviewForecastCard"];
         Assert.All(rows, name => Assert.True(BottomOf(window, Named<Control>(window, name)) <= BottomOf(window, scroll) + 0.5, name));
         Assert.Single(tiles.Select(t => Math.Round(t.Bounds.Width)).Distinct());
         Assert.All(DetailTabs, name => Assert.False(Named<StackPanel>(window, name).IsEffectivelyVisible, name));
@@ -285,9 +295,57 @@ public sealed partial class ViewTests
         Assert.DoesNotContain(VisibleBlocks(Named<StackPanel>(window, "ManagementLossesTab")), t => t.Text?.StartsWith("Entgangener Umsatz", StringComparison.Ordinal) == true || t.Text?.Contains('€', StringComparison.Ordinal) == true);
         reports.Management.SelectedSection = ReportArea.Overview;
         await Pump(Settling);
+
+        // And die Pflichtkarten stehen mit dem Recht auf die Pflichtberichte da, die Gutscheine ohne Betrag und ohne falschen Hinweis
+        var vouchers = Named<Border>(window, "OverviewVoucherCard");
+        Assert.True(vouchers.IsEffectivelyVisible);
+        Assert.True(Named<Border>(window, "OverviewWorkingTimeCard").IsEffectivelyVisible);
+        var voucherTexts = VisibleBlocks(vouchers).Select(t => t.Text).ToList();
+        Assert.Contains(reports.Compliance.OpenVoucherText, voucherTexts);
+        Assert.DoesNotContain(voucherTexts, t => t?.Contains('€', StringComparison.Ordinal) == true || t?.Contains("Verbindlichkeit", StringComparison.Ordinal) == true);
         return shell.AdminPage;
     }, ReportsApi().On("GET /api/auth/me", Owner() with { Rights = [.. Owner().Rights.Where(r => r != AccessRight.ViewAmountReports)] })
-        .On(ManagementRoute(new DateOnly(2026, 10, 1), Today), DashboardReport(hidden: true)));
+        .On(ManagementRoute(new DateOnly(2026, 10, 1), Today), DashboardReport(hidden: true))
+        .On(ComplianceRoute, Compliance(hidden: true)));
+
+    [Fact]
+    public Task Management_Ueberblick_schneidet_bei_1440_mal_900_in_keiner_Karte_einen_Text_ab() => Render("hell", "berichte-dashboard-ueberblick-karten", async (window, main) =>
+    {
+        // Given der Überblick mit zwei Standorten bei 1440 × 900
+        var (shell, _) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
+        await Pump(Settling);
+        await Pump(Settling);
+
+        // Then ragt kein sichtbarer Text über den rechten Rand seiner Karte, und kein Text ohne Kürzung ist schmaler als sein Inhalt
+        var cards = Named<Controls.CardColumns>(window, "OverviewCards");
+        var blocks = VisibleBlocks(cards).Where(t => !string.IsNullOrEmpty(t.Text)).ToList();
+        Assert.NotEmpty(blocks);
+        var overhang = blocks.Select(t => (Block: t, Card: t.GetVisualAncestors().OfType<Border>().First(b => b.Classes.Contains("card"))))
+            .Where(p => RightOf(window, p.Block) > RightOf(window, p.Card) + 0.5 || (p.Block.TextTrimming == TextTrimming.None && p.Block.Bounds.Width < p.Block.DesiredSize.Width - 0.5))
+            .Select(p => $"{p.Block.Text} {RightOf(window, p.Block):F0} > {RightOf(window, p.Card):F0}").ToList();
+        Assert.Empty(overhang);
+
+        // And jede Zeile der Standorte hat einen sichtbaren Namen (Breite über 0), mit Wien und Salzburg
+        var locations = Named<Border>(window, "OverviewLocations");
+        Assert.True(locations.IsEffectivelyVisible);
+        var names = VisibleBlocks(locations).Where(t => t.Text is "Wien" or "Salzburg").ToList();
+        Assert.NotEmpty(names);
+        Assert.All(names, t => Assert.True(t.Bounds.Width > 0, t.Text));
+
+        // Bildschirmfotos (nur mit AISPA_SCREENSHOTS): unteres Ende bei 1440 und die breite Anordnung bei 2000
+        var scroll = Named<ScrollViewer>(window, "FormScroll");
+        ScrollToTopOf(scroll, cards);
+        await Pump(Settling);
+        SaveShot(window, "berichte-dashboard-ueberblick-karten-unten", "hell");
+        window.MinWidth = window.MinHeight = 0;
+        (window.Width, window.Height) = (2000, 1000);
+        await Pump(Settling);
+        await Pump(Settling);
+        ScrollToTopOf(scroll, cards);
+        await Pump(Settling);
+        SaveShot(window, "berichte-dashboard-ueberblick-karten-2000", "hell");
+        return shell.AdminPage;
+    }, DashboardApi());
 
     [Fact]
     public Task Management_Ueberblick_haelt_bei_1100_mal_680_die_Breite_ein() => Render("hell", "berichte-dashboard-ueberblick-1100", async (window, main) =>
@@ -313,4 +371,94 @@ public sealed partial class ViewTests
         Assert.True(BottomOf(window, Named<Control>(window, "ManagementLeadTiles")) <= BottomOf(window, scroll) + 0.5, "Leitkennzahlen");
         return shell.AdminPage;
     }, DashboardApi());
+
+    [Theory]
+    [InlineData("hell")]
+    [InlineData("dunkel")]
+    public Task Management_Ueberblick_zeigt_Gutscheine_und_Arbeitszeit_mit_denselben_Zahlen_wie_die_Pflichtberichte(string theme) => Render(theme, "berichte-dashboard-ueberblick-pflichtkarten", async (window, main) =>
+    {
+        // Given der Überblick mit den Pflichtberichten, die die Karten mit der Pflichtberichts-Ansicht teilen
+        var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
+        Assert.Same(reports.Compliance, reports.Management.Compliance);
+
+        // Then zeigen die Karten Anzahl und Betrag der Gutscheine, die Pakete und die Zeile der Arbeitszeit wie die Pflichtberichte unten
+        var vouchers = Named<Border>(window, "OverviewVoucherCard");
+        var working = Named<Border>(window, "OverviewWorkingTimeCard");
+        Assert.True(vouchers.IsEffectivelyVisible);
+        Assert.True(working.IsEffectivelyVisible);
+        var voucherTexts = VisibleBlocks(vouchers).Select(t => t.Text).ToList();
+        Assert.Contains(reports.Compliance.OpenVoucherText, voucherTexts);
+        Assert.Contains(reports.Compliance.VoucherAmountText, voucherTexts);
+        Assert.Contains(reports.Compliance.PackageUnitsText, voucherTexts);
+        var row = reports.Compliance.WorkingTime.Single();
+        Assert.Contains(row.Name, VisibleBlocks(working).Select(t => t.Text));
+        Assert.Contains(row.Hours, VisibleBlocks(working).Select(t => t.Text));
+        Assert.Equal(1, Controls.CardColumns.GetColumnSpan(working));
+
+        // And die Karte nennt den Monat
+        Assert.Contains(VisibleBlocks(working), t => t.Text?.Contains("Oktober 2026", StringComparison.Ordinal) == true);
+        ScrollToTopOf(Named<ScrollViewer>(window, "FormScroll"), vouchers);
+        await Pump(Settling);
+        SaveShot(window, "berichte-dashboard-ueberblick-pflichtkarten", theme);
+        return shell.AdminPage;
+    }, DashboardApi());
+
+    [Fact]
+    public Task Management_Ueberblick_zeigt_ohne_offene_Gutscheine_und_Dienste_die_Leerzustaende() => Render("hell", "berichte-dashboard-ueberblick-pflichtkarten-leer", async (window, main) =>
+    {
+        // Given Pflichtberichte ohne Gutscheine, Pakete und Dienste
+        var (shell, _) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
+
+        // Then sagen beide Karten, dass nichts offen ist
+        Assert.True(Shows(window, "Keine offenen Gutscheine oder Pakete."));
+        Assert.Contains(VisibleBlocks(Named<Border>(window, "OverviewWorkingTimeCard")), t => t.Text == "Keine Dienste im Zeitraum.");
+        return shell.AdminPage;
+    }, DashboardApi().On(ComplianceRoute, Compliance() with { OpenVouchers = 0, VoucherLiabilities = 0m, OpenPackages = 0, PackageUnitsLeft = 0, WorkingTime = [] }));
+
+    [Fact]
+    public Task Management_Verlauf_zeigt_Datumsmarken_ohne_Ueberlappung_und_Skala_im_Reiter_Umsatz_und_kompakt_im_Ueberblick() => Render("hell", "berichte-verlauf-achsen", async (window, main) =>
+    {
+        // Given der Überblick mit den kompakten Diagrammen
+        var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
+        await Pump(Settling);
+
+        // Then steht links nur der Höchstwert, und unter dem Umsatzverlauf (1. bis 19.10.2026) steht je Montag eine Marke samt erstem und letztem Tag
+        var compact = window.GetVisualDescendants().OfType<Controls.TrendBars>().First(c => c.IsEffectivelyVisible && c.Classes.Contains("compact") && c.Title is null);
+        Assert.Equal(["1.180 €"], ScaleOf(compact));
+        Assert.Equal(["Do 01.10.", "Mo 05.10.", "Mo 12.10.", "Mo 19.10."], ShownDates(compact));
+        var rooms = window.GetVisualDescendants().OfType<Controls.TrendBars>().First(c => c.IsEffectivelyVisible && c.Title is { } t && t.StartsWith("Auslastung der Räume", StringComparison.Ordinal));
+        Assert.Single(ScaleOf(rooms));
+        Assert.EndsWith(" %", ScaleOf(rooms)[0], StringComparison.Ordinal);
+        AssertAxisInside(compact);
+        AssertAxisInside(rooms);
+        SaveShot(window, "berichte-verlauf-ueberblick", "hell");
+
+        // And im Reiter Umsatz stehen links Höchstwert, Mitte und 0, und die Marken liegen im Diagramm und berühren sich nicht
+        reports.Management.SelectedSection = ReportArea.Revenue;
+        await Pump(Settling);
+        var revenue = Named<Controls.TrendBars>(window, "TrendRevenueChart");
+        revenue.BringIntoView();
+        await Pump(Settling);
+        Assert.Equal(["1.180 €", "590 €", "0 €"], ScaleOf(revenue));
+        // (in der Karte von 400 px Breite entfällt „Mo 05.10.“, weil es an „Do 01.10.“ stößt)
+        Assert.Equal(["Do 01.10.", "Mo 12.10.", "Mo 19.10."], ShownDates(revenue));
+        AssertAxisInside(revenue);
+        Assert.Equal(["17", "9", "0"], ScaleOf(Named<Controls.TrendBars>(window, "TrendAppointmentsChart")));
+        SaveShot(window, "berichte-verlauf-umsatz", "hell");
+        return shell.AdminPage;
+    }, DashboardApi());
+
+    private static List<string> ScaleOf(Controls.TrendBars chart) =>
+        [.. chart.GetVisualDescendants().OfType<Grid>().Single(g => g.Name == "TrendScale").Children.OfType<TextBlock>().Select(t => t.Text ?? "")];
+
+    private static List<string> ShownDates(Controls.TrendBars chart) =>
+        [.. chart.GetVisualDescendants().OfType<Panel>().Single(g => g.Name == "TrendAxis").Children.OfType<TextBlock>().Where(t => t.Bounds.Width > 0).Select(t => t.Text ?? "")];
+
+    private static void AssertAxisInside(Controls.TrendBars chart)
+    {
+        var axis = chart.GetVisualDescendants().OfType<Panel>().Single(g => g.Name == "TrendAxis");
+        var shown = axis.Children.OfType<TextBlock>().Where(t => t.Bounds.Width > 0).OrderBy(t => t.Bounds.X).ToList();
+        Assert.All(shown, t => Assert.True(t.Bounds.X >= -0.5 && t.Bounds.Right <= axis.Bounds.Width + 0.5, $"{t.Text} ragt aus der Achse"));
+        Assert.All(shown.Zip(shown.Skip(1)), pair => Assert.True(pair.First.Bounds.Right <= pair.Second.Bounds.X, $"{pair.First.Text} berührt {pair.Second.Text}"));
+    }
 }

@@ -2259,3 +2259,16 @@ Expected: Jedes Fragezeichen öffnet das passende Hilfethema oder den passenden 
 Expected: App, PDF, Bon und Zweitschrift kennzeichnen die Übungskassa. Die vollständige Kassen-ID ist lesbar. Belegnummer, Betrag und Übungshinweis sind in allen Ausgaben nachvollziehbar.
 Closes: T-144 (Hilfe und physischer Bondruck)
 Result: ☐
+
+### T-152 – Berichte: Karten im Überblick, Gutscheine, Arbeitszeit und Verlauf
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet, Verwaltung, Zahlen, Berichte. Zusätzlich ein Benutzer mit dem Recht auf Pflichtberichte, aber ohne „Berichte mit Beträgen“.
+1. Das Fenster zwischen 1100 und 2000 Pixel Breite ziehen und den Überblick betrachten.
+Expected: Die Karten füllen die Breite, nichts ist abgeschnitten, kein Wert ist gekürzt. Die Karte „Standorte“ erscheint nur, wenn mindestens zwei Standorte einen Bericht haben.
+2. Die Karten „Gutscheine“ und „Arbeitszeit laut Dienstplan“ oben mit den Abschnitten in den Pflichtberichten vergleichen. Dann das Datum der Pflichtberichte ändern.
+Expected: Beide Stellen zeigen gleiche Zahlen (Stunden mit Komma). Das neue Datum ändert beide Stellen. Die Hinweise der Arbeitszeit stehen unter der Zeile der Person, nicht in einer eigenen Spalte.
+3. Im Reiter Umsatz den Verlauf ansehen, in Hell und in Dunkel.
+Expected: Der Verlauf hat eine Datumsachse und eine Werteskala, nichts überlappt, beide Schemata sind gut lesbar.
+4. Als Benutzer ohne „Berichte mit Beträgen“ anmelden und den Überblick öffnen.
+Expected: Bei den Gutscheinen steht nur die Anzahl, kein Betrag.
+Closes: T-152 (Berichte: Karten, Gutscheine, Arbeitszeit, Verlaufsachsen)
+Result: ☐
