@@ -394,16 +394,93 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
 
     /// <summary>Beleg, zu dem gerade ein Rechnungsempfänger erfasst wird (nach dem Bezahlen oder unter „Belege“).</summary>
     [ObservableProperty]
+    // Erst die Leiste, dann der Einstiegsknopf: die Leiste merkt sich den Fokus, bevor der Knopf verschwindet.
+    [NotifyPropertyChangedFor(nameof(IsRecipientPanelOpen))]
     [NotifyPropertyChangedFor(nameof(IsInvoicing))]
+    [NotifyPropertyChangedFor(nameof(InvoiceSubtitle))]
     public partial ReceiptViewModel? InvoiceTarget { get; private set; }
 
     public bool IsInvoicing => InvoiceTarget is not null;
 
+    /// <summary>Untertitel der Leiste: für welchen Beleg der Empfänger erfasst wird („Beleg Nr. 1842“).</summary>
+    public string? InvoiceSubtitle => InvoiceTarget?.Title;
+
+    /// <summary>Fehler des Servers beim Übernehmen; steht in der Leiste über dem Fuß (Brief 5.12), nicht nur auf der Seite.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasInvoiceError))]
+    public partial string? InvoiceError { get; private set; }
+
+    public bool HasInvoiceError => InvoiceError is not null;
+
+    private Guid? _invoiceIssuedId;
+
+    /// <summary>Zählt die Erfassungen: ein Aufruf, der nach einem await nicht mehr seine Nummer findet, gehört zu einer beendeten Erfassung, auch wenn dieselbe Belegnummer neu erfasst wird.</summary>
+    private int _invoiceSession;
+
+    /// <summary>Stand der Eingaben nach dem Vorbelegen; weicht der aktuelle davon ab, gehen beim Schließen getippte Eingaben verloren.</summary>
+    private string _invoiceBaseline = "";
+
+    private string InvoiceInputSnapshot() => string.Join('\u001f', RecipientName, RecipientAddress, RecipientVatId);
+
+    /// <summary>Die Leiste ist offen und der Nutzer hat gegenüber der Vorbelegung etwas geändert.</summary>
+    private bool HasUnsavedInvoiceInput => IsInvoicing && InvoiceInputSnapshot() != _invoiceBaseline;
+
+    private bool IsCurrentInvoice(ReceiptViewModel target, int session) => InvoiceTarget == target && _invoiceSession == session;
+
+    private string? _invoiceIssuedText;
+
+    /// <summary>Seitenleiste „Rechnung mit Empfänger“: offen, solange ein Empfänger erfasst wird; Schließen (Kreuz, Esc) bricht die Erfassung ab.</summary>
+    public bool IsRecipientPanelOpen
+    {
+        get => IsInvoicing;
+        set
+        {
+            if (!value)
+            {
+                _ = CancelInvoiceAsync();
+            }
+        }
+    }
+
     [ObservableProperty]
     public partial string RecipientName { get; set; } = "";
 
+    /// <summary>Anschrift des Empfängers in Einzelfeldern; gesendet wird <see cref="RecipientAddress"/>.</summary>
     [ObservableProperty]
-    public partial string RecipientAddress { get; set; } = "";
+    [NotifyPropertyChangedFor(nameof(RecipientAddress))]
+    public partial string RecipientAddressExtra { get; set; } = "";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(RecipientAddress))]
+    public partial string RecipientStreet { get; set; } = "";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(RecipientAddress))]
+    public partial string RecipientPostalCode { get; set; } = "";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(RecipientAddress))]
+    public partial string RecipientCity { get; set; } = "";
+
+    /// <summary>Leer heißt Inland.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(RecipientAddress))]
+    public partial string RecipientCountry { get; set; } = "";
+
+    /// <summary>Die Felder als Text mit Zeilen: Zusatz, Straße, „PLZ Ort“, Land.</summary>
+    public string RecipientAddress => new PostalAddressParts(RecipientAddressExtra, RecipientStreet, RecipientPostalCode, RecipientCity, RecipientCountry).ToText();
+
+    /// <summary>Anschrift aus Freitext in die Felder legen.</summary>
+    public void SetRecipientAddress(string? text) => SetRecipientAddress(PostalAddressParts.Parse(text));
+
+    private void SetRecipientAddress(PostalAddressParts parts)
+    {
+        RecipientAddressExtra = parts.Extra;
+        RecipientStreet = parts.Street;
+        RecipientPostalCode = parts.PostalCode;
+        RecipientCity = parts.City;
+        RecipientCountry = parts.Country;
+    }
 
     [ObservableProperty]
     public partial string RecipientVatId { get; set; } = "";
@@ -910,6 +987,11 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
             Register = other;
         }
 
+        if (!await ConfirmDiscardInvoiceInputAsync().ConfigureAwait(true))
+        {
+            return;
+        }
+
         Receipt = null;
         // Ohne Verbindung (ADR 0096): die Rechnung entsteht am Gerät und wird ein Ersatzbeleg.
         if (IsSubstitute)
@@ -942,6 +1024,11 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         if (Register.LocationId != visit.LocationId && Registers.FirstOrDefault(r => r.LocationId == visit.LocationId) is { } other)
         {
             Register = other;
+        }
+
+        if (!await ConfirmDiscardInvoiceInputAsync().ConfigureAwait(true))
+        {
+            return;
         }
 
         Receipt = null;
@@ -1120,6 +1207,11 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
             return;
         }
 
+        if (!await ConfirmDiscardInvoiceInputAsync().ConfigureAwait(true))
+        {
+            return;
+        }
+
         Receipt = null;
         if (IsSubstitute)
         {
@@ -1186,13 +1278,16 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
             return;
         }
 
+        var session = ++_invoiceSession;
         InvoiceTarget = receipt;
         InvoiceCustomer = null;
         RecipientName = "";
-        RecipientAddress = "";
+        SetRecipientAddress(PostalAddressParts.Empty);
         RecipientVatId = "";
+        _invoiceBaseline = InvoiceInputSnapshot();
         VatCheck = null;
-        RecipientNameError = RecipientAddressError = RecipientVatIdError = null;
+        RecipientNameError = RecipientStreetError = RecipientPostalCodeError = RecipientCityError = RecipientVatIdError = null;
+        InvoiceError = null;
         Error = null;
         if (receipt.Receipt.CustomerId is not { } customerId)
         {
@@ -1200,32 +1295,92 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         }
 
         var customer = (await _api.GetAsync<CustomerDto>($"api/customers/{customerId}").ConfigureAwait(true)).Value;
-        if (customer is null || InvoiceTarget != receipt)
+        if (customer is null || !IsCurrentInvoice(receipt, session))
         {
             return;
         }
 
         InvoiceCustomer = customer;
         RememberRecipient = true;
-        if (customer.Billing is { } billing && RecipientName.Length == 0 && RecipientAddress.Length == 0)
+        // Hat der Nutzer schon getippt (z. B. die UID), bleiben seine Eingabe und die Vergleichsbasis stehen.
+        var untouched = InvoiceInputSnapshot() == _invoiceBaseline;
+        if (untouched && customer.Billing is { } billing)
         {
             RecipientName = billing.Name;
-            RecipientAddress = billing.Address;
+            SetRecipientAddress(WithoutHomeCountry(PostalAddressParts.Parse(billing.Address), receipt));
             RecipientVatId = billing.VatId ?? "";
+            _invoiceBaseline = InvoiceInputSnapshot();
         }
-        else if (customer.Address is { } address && CustomersViewModel.PostalText(address) is { } postal && RecipientName.Length == 0 && RecipientAddress.Length == 0)
+        else if (customer.Address is { } address && CustomersViewModel.PostalText(address) is not null && untouched)
         {
             // Ohne eigenen Rechnungsempfänger: gültiger Name mit Titeln und Postanschrift des Gastes, nie der Rufname.
             RecipientName = PersonNames.AddressLine(customer.Salutation, customer.TitlesBefore, customer.FirstName, customer.LastName, customer.TitlesAfter);
-            RecipientAddress = postal;
+            SetRecipientAddress(new PostalAddressParts("", address.Street ?? "", address.PostalCode ?? "", address.City ?? "", ForeignCountryName(address.Country, receipt)));
+            _invoiceBaseline = InvoiceInputSnapshot();
         }
     }
 
+    /// <summary>Land der Kundin als Name, nur wenn es vom Land der Kasse des Belegs abweicht; im Inland bleibt das Feld leer (Auftraggeber, 29.11.2026).</summary>
+    private string ForeignCountryName(string? code, ReceiptViewModel receipt) => IsHomeCountry(code, receipt) ? "" : CountryNames.NameOf(code);
+
+    /// <summary>Eine gespeicherte Anschrift mit Länderpräfix („A-1010 Wien“) nennt das Inland nicht noch einmal im Feld „Land“.</summary>
+    private PostalAddressParts WithoutHomeCountry(PostalAddressParts parts, ReceiptViewModel receipt) =>
+        IsHomeCountry(parts.Country, receipt) ? parts with { Country = "" } : parts;
+
+    /// <summary>Code („AT“) oder Name („Österreich“) des Landes der Kasse, an der der Beleg entstand.</summary>
+    private bool IsHomeCountry(string? codeOrName, ReceiptViewModel receipt)
+    {
+        var register = Registers.FirstOrDefault(r => r.Id == receipt.Receipt.RegisterId) ?? Register;
+        var home = (register?.Country ?? FiscalCountry.AT).ToString();
+        var value = codeOrName?.Trim();
+        return string.Equals(value, home, StringComparison.OrdinalIgnoreCase) || string.Equals(value, CountryNames.NameOf(home), StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Abbrechen, Kreuz und Esc: hat der Nutzer Eingaben geändert, fragt vorher „Eingaben verwerfen?“; „Weiter bearbeiten“ lässt die Leiste offen.</summary>
     [RelayCommand]
+    private async Task CancelInvoiceAsync()
+    {
+        if (!await ConfirmDiscardInvoiceInputAsync().ConfigureAwait(true))
+        {
+            // Kreuz und Esc haben die Leiste schon geschlossen: wieder öffnen.
+            OnPropertyChanged(nameof(IsRecipientPanelOpen));
+            return;
+        }
+
+        CancelInvoice();
+    }
+
+    /// <summary>Wahr, wenn nichts zu verlieren ist oder der Nutzer „Verwerfen“ wählt.</summary>
+    private async Task<bool> ConfirmDiscardInvoiceInputAsync()
+    {
+        if (!HasUnsavedInvoiceInput || InvoiceTarget is not { } target)
+        {
+            return true;
+        }
+
+        var session = _invoiceSession;
+        var answer = await AskAsync(new ConfirmRequest("Eingaben verwerfen?", "Die Eingaben zum Rechnungsempfänger gehen beim Schließen verloren.",
+            "Verwerfen", CancelText: "Weiter bearbeiten")).ConfigureAwait(true);
+        return answer.IsConfirmed && IsCurrentInvoice(target, session);
+    }
+
     private void CancelInvoice()
     {
+        _invoiceSession++;
         InvoiceTarget = null;
         InvoiceCustomer = null;
+        // Eine laufende UID-Prüfung endet damit: ihre Abfrage bricht ab, sobald VatCheck nicht mehr ihre Nummer trägt.
+        VatCheck = null;
+        InvoiceError = null;
+    }
+
+    /// <summary>Die Erfassung gilt einem Beleg: zeigt die Ansicht einen anderen (oder keinen), endet sie.</summary>
+    private void CancelInvoiceUnless(Guid? shownReceiptId)
+    {
+        if (InvoiceTarget is { } target && target.Receipt.Id != shownReceiptId)
+        {
+            CancelInvoice();
+        }
     }
 
     /// <summary>UID über VIES prüfen (läuft am Server über die Queue) und das Ergebnis abfragen, bis es da ist.</summary>
@@ -1237,18 +1392,26 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
             return;
         }
 
+        var session = _invoiceSession;
         RecipientVatIdError = RecipientVatId.Trim().Length >= 4 ? null : "Bitte die UID-Nummer eintragen, mindestens 4 Zeichen.";
         if (RecipientVatIdError is not null)
         {
-            FocusTarget = IsCheckout ? RecipientVatIdField : JournalRecipientVatIdField;
+            FocusTarget = RecipientVatIdField;
             return;
         }
 
-        Error = null;
+        InvoiceError = null;
         var started = await _api.PostAsync<VatIdCheckDto>("api/pos/vat-checks", new VatIdCheckInput(RecipientVatId.Trim(), target.Receipt.RegisterId)).ConfigureAwait(true);
+        if (!IsCurrentInvoice(target, session))
+        {
+            return;
+        }
+
         if (started.Value is null)
         {
-            Error = started.Error;
+            // Die Prüfung gehört zum UID-Feld; „Nicht übernommen“ in der Leiste gilt nur dem Übernehmen.
+            RecipientVatIdError = started.Error ?? "Die UID-Prüfung ist nicht gelungen.";
+            FocusTarget = RecipientVatIdField;
             return;
         }
 
@@ -1257,7 +1420,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         {
             await Task.Delay(_cardPoll).ConfigureAwait(true);
             var current = await _api.GetAsync<VatIdCheckDto>($"api/pos/vat-checks/{started.Value.Id}").ConfigureAwait(true);
-            if (current.Value is null || VatCheck?.Id != started.Value.Id)
+            if (current.Value is null || VatCheck?.Id != started.Value.Id || !IsCurrentInvoice(target, session))
             {
                 return;
             }
@@ -1265,13 +1428,23 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
             VatCheck = current.Value;
         }
 
-        if (VatCheck is { Status: VatIdCheckStatus.Valid } valid)
+        if (IsCurrentInvoice(target, session) && VatCheck is { Status: VatIdCheckStatus.Valid } valid)
         {
             RecipientVatId = valid.VatId;
             RecipientName = RecipientName.Trim().Length > 0 ? RecipientName : valid.Name ?? "";
-            RecipientAddress = RecipientAddress.Trim().Length > 0 ? RecipientAddress : valid.Address ?? "";
+            if (RecipientAddress.Length == 0)
+            {
+                SetRecipientAddress(valid.Address);
+            }
         }
     }
+
+    private string? FirstInvalidRecipientField() =>
+        RecipientNameError is not null ? RecipientNameField
+        : RecipientStreetError is not null ? RecipientStreetField
+        : RecipientPostalCodeError is not null ? RecipientPostalCodeField
+        : RecipientCityError is not null ? RecipientCityField
+        : null;
 
     /// <summary>Empfänger an den Beleg; der Server prüft Pflichtangaben und dass es nur einmal geschieht. Danach gilt der Beleg als Rechnung.</summary>
     [RelayCommand]
@@ -1282,28 +1455,56 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
             return;
         }
 
+        var session = _invoiceSession;
         RecipientNameError = RecipientName.Trim().Length == 0 ? "Bitte den Namen oder die Firma eintragen." : null;
-        RecipientAddressError = RecipientAddress.Trim().Length == 0 ? "Bitte die Anschrift eintragen." : null;
-        if (RecipientNameError is not null || RecipientAddressError is not null)
+        RecipientStreetError = RecipientStreet.Trim().Length == 0 ? "Bitte Straße und Hausnummer eintragen." : null;
+        RecipientPostalCodeError = RecipientPostalCode.Trim().Length == 0 ? "Bitte die PLZ eintragen." : null;
+        RecipientCityError = RecipientCity.Trim().Length == 0 ? "Bitte den Ort eintragen." : null;
+        if (FirstInvalidRecipientField() is { } invalid)
         {
-            FocusTarget = RecipientNameError is not null ? (IsCheckout ? RecipientNameField : JournalRecipientNameField)
-                : IsCheckout ? RecipientAddressField : JournalRecipientAddressField;
+            FocusTarget = invalid;
             return;
         }
 
         var vatId = RecipientVatId.Trim();
-        var proof = VatCheck is { Status: VatIdCheckStatus.Valid } check && string.Equals(check.VatId, vatId, StringComparison.OrdinalIgnoreCase) ? check.Id : (Guid?)null;
+        var name = RecipientName.Trim();
+        var address = RecipientAddress.Trim();
+        if (!await ConfirmRecipientAsync(name, address, vatId).ConfigureAwait(true) || !IsCurrentInvoice(target, session))
+        {
+            return;
+        }
+
+        var customer = InvoiceCustomer;
+        var remember = RememberRecipient;
+        var proof = ValidCheckFor(vatId)?.Id;
         var result = await _api.PostAsync<ReceiptDto>($"api/pos/receipts/{target.Receipt.Id}/recipient",
-            new InvoiceRecipient(RecipientName.Trim(), RecipientAddress.Trim(), vatId.Length == 0 ? null : vatId, proof)).ConfigureAwait(true);
+            new InvoiceRecipient(name, address, vatId.Length == 0 ? null : vatId, proof)).ConfigureAwait(true);
         if (result.Value is null)
         {
-            Error = result.Error;
+            if (IsCurrentInvoice(target, session))
+            {
+                InvoiceError = result.Error;
+            }
+
             return;
         }
 
         Error = null;
-        InvoiceTarget = null;
-        if (InvoiceCustomer is { } customer && RememberRecipient && result.Value.Recipient is { } recipient
+        _invoiceIssuedId = result.Value.Id;
+        _invoiceIssuedText = $"{ReceiptViewModel.TitleOf(result.Value)} ausgestellt an {name}.";
+        var stillHere = IsCurrentInvoice(target, session);
+        if (stillHere)
+        {
+            InvoiceTarget = null;
+            InvoiceCustomer = null;
+        }
+        else if (InvoiceTarget?.Receipt.Id == result.Value.Id)
+        {
+            // Abgebrochen und denselben Beleg neu erfasst, während das Übernehmen lief: der Beleg hat jetzt einen Empfänger, die neue Erfassung endet.
+            CancelInvoice();
+        }
+
+        if (customer is not null && remember && result.Value.Recipient is { } recipient
             && customer.Billing != new CustomerBilling(recipient.Name, recipient.Address, recipient.VatId))
         {
             // Die Rechnung steht schon; scheitert nur das Merken, sagt die Kassa das, ohne den Beleg anzufassen.
@@ -1315,7 +1516,6 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
             }
         }
 
-        InvoiceCustomer = null;
         var updated = ReceiptFor(result.Value, copy: false);
         if (Receipt?.Receipt.Id == result.Value.Id)
         {
@@ -1326,6 +1526,49 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         {
             await LoadReceiptsAsync(result.Value.Id).ConfigureAwait(true);
         }
+
+        // Die Leiste ist zu: der Fokus geht auf „Rechnung drucken“ an der Stelle, wo vorher der Einstieg stand.
+        if (stillHere)
+        {
+            FocusTarget = IsReceipts ? InvoicePrintJournalField : InvoicePrintField;
+        }
+    }
+
+    /// <summary>Die letzte UID-Prüfung, wenn sie gültig ist und zur eingetragenen Nummer passt; nur sie gilt als Nachweis.</summary>
+    private VatIdCheckDto? ValidCheckFor(string vatId) =>
+        VatCheck is { Status: VatIdCheckStatus.Valid } check && string.Equals(check.VatId, vatId, StringComparison.OrdinalIgnoreCase) ? check : null;
+
+    /// <summary>
+    /// Rückfrage vor dem Übernehmen: der Empfänger steht so auf der Rechnung und lässt sich danach nicht mehr ändern. Ist eine UID eingetragen, aber nicht gültig geprüft, sagt die Rückfrage das;
+    /// „Zurück und prüfen“ schließt nur den Dialog, die Eingaben bleiben, und der Fokus geht auf „UID prüfen“.
+    /// </summary>
+    private async Task<bool> ConfirmRecipientAsync(string name, string address, string vatId)
+    {
+        var notChecked = vatId.Length > 0 && ValidCheckFor(vatId) is null;
+        var lines = new[] { name }.Concat(address.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+            .Concat(vatId.Length == 0 ? [] : [$"UID {vatId}"]);
+        var answer = await AskAsync(new ConfirmRequest("Empfänger übernehmen?",
+            "Er steht danach auf der Rechnung und lässt sich nicht mehr ändern. Ändern geht nur mit Storno und neu kassieren."
+            + $"\n\n{string.Join('\n', lines)}" + (notChecked ? "\n\nDie UID ist nicht geprüft." : ""),
+            notChecked ? "Trotzdem übernehmen" : "Übernehmen", IsDestructive: false, CancelText: notChecked ? "Zurück und prüfen" : "Zurück")).ConfigureAwait(true);
+        if (!answer.IsConfirmed && notChecked)
+        {
+            FocusTarget = CheckVatIdField;
+        }
+
+        return answer.IsConfirmed;
+    }
+
+    /// <summary>Rechnung zum Beleg drucken: am Bondrucker, wenn einer eingerichtet ist, sonst als A4 über den Druckdialog von Windows. Gedruckt wird nur auf Klick.</summary>
+    [RelayCommand]
+    private Task PrintInvoiceAsync(ReceiptViewModel? receipt)
+    {
+        if (receipt is null)
+        {
+            return Task.CompletedTask;
+        }
+
+        return HasPrinter || receipt.Document is null ? PrintReceiptAsync(receipt) : receipt.Document.PrintCommand.ExecuteAsync(null);
     }
 
     /// <summary>Rabatt in Prozent oder als Betrag an den Server; 0 oder leer nimmt ihn zurück. Steuer und Summe rechnet der Server neu.</summary>
@@ -1451,6 +1694,11 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
             }
 
             Register = register;
+        }
+
+        if (!await ConfirmDiscardInvoiceInputAsync().ConfigureAwait(true))
+        {
+            return;
         }
 
         Receipt = null;
@@ -1636,12 +1884,39 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
             : "Beleg gedruckt.";
     }
 
+    /// <summary>Für Wege von außen (Shell): wahr, wenn nichts zu verlieren ist oder der Nutzer „Verwerfen“ wählt; dann ist die Erfassung beendet.</summary>
+    public async Task<bool> ConfirmLeaveInvoiceAsync()
+    {
+        if (!await ConfirmDiscardInvoiceInputAsync().ConfigureAwait(true))
+        {
+            return false;
+        }
+
+        CancelInvoice();
+        return true;
+    }
+
     [RelayCommand]
-    private void CloseReceipt() => Receipt = null;
+    private async Task CloseReceiptAsync()
+    {
+        if (await ConfirmDiscardInvoiceInputAsync().ConfigureAwait(true))
+        {
+            Receipt = null;
+        }
+    }
+
+    partial void OnReceiptChanged(ReceiptViewModel? value)
+    {
+        if (IsCheckout)
+        {
+            CancelInvoiceUnless(value?.Receipt.Id);
+        }
+    }
 
     /// <summary>Beleg mit Knopfblock „Drucken · PDF speichern · Per Mail senden“ (ADR 0092); der Nachdruck aus der Belegliste trägt „Kopie“.</summary>
     internal ReceiptViewModel ReceiptFor(ReceiptDto receipt, bool copy) => new(receipt, Zone, Register?.Country ?? FiscalCountry.AT, OwnerLevel)
     {
+        InvoiceNotice = receipt.Id == _invoiceIssuedId ? _invoiceIssuedText : null,
         Document = new DocumentActionsViewModel(ReceiptDocumentSource(receipt, copy), _api, Dialogs) { ShowToast = ShowToast },
         VoucherDocuments = [.. receipt.IssuedVouchers.Select(v => new VoucherDocumentItem(
             $"Gutschein {v.Code} als Geschenk", new DocumentActionsViewModel(VoucherDocumentSource(v), _api, Dialogs) { ShowToast = ShowToast },
@@ -1805,6 +2080,11 @@ public sealed class ReceiptViewModel(ReceiptDto receipt, TimeZoneInfo zone, Fisc
     /// <summary>Knopfblock „Drucken · PDF speichern · Per Mail senden“ (ADR 0092); null in Masken ohne Knopfblock.</summary>
     public DocumentActionsViewModel? Document { get; init; }
 
+    /// <summary>„Rechnung Nr. … ausgestellt an …“ nach dem Übernehmen des Empfängers; steht dort, wo vorher der Einstieg stand.</summary>
+    public string? InvoiceNotice { get; init; }
+
+    public bool HasInvoiceNotice => InvoiceNotice is not null;
+
     /// <summary>Je mit diesem Beleg verkauftem Gutschein ein Knopfblock für das Geschenk-PDF (PDF-Ausgaben E, ADR 0092).</summary>
     public IReadOnlyList<VoucherDocumentItem> VoucherDocuments { get; init; } = [];
 
@@ -1839,10 +2119,13 @@ public sealed class ReceiptViewModel(ReceiptDto receipt, TimeZoneInfo zone, Fisc
     /// <summary>Rechnungsempfänger (Firmenkunden): einmal je Beleg, danach druckt der Beleg als Rechnung.</summary>
     public bool HasRecipient => Receipt.Recipient is not null;
 
-    public IReadOnlyList<string> RecipientLines => Receipt.Recipient is { } r
-        ? [.. new[] { r.Name }.Concat(r.Address.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
-            .Concat(r.VatId is { } vat ? [$"UID {vat}"] : Array.Empty<string>())]
-        : [];
+    public IReadOnlyList<string> RecipientLines => Receipt.Recipient is { } r ? RecipientText.AddressLines(r) : [];
+
+    /// <summary>Nachweis der UID-Prüfung unter der UID-Zeile (wie auf dem Ausdruck), leer ohne gültigen Nachweis.</summary>
+    public IReadOnlyList<string> RecipientProofLines => RecipientText.ProofLines(Receipt.RecipientVatCheck, zone);
+
+    /// <summary>Hinweis unter dem Belegpapier, nicht auf dem Ausdruck: Der Empfänger hat eine UID, ohne gültigen Nachweis der Prüfung.</summary>
+    public bool VatIdUnverified => RecipientText.VatIdUnverified(Receipt);
 
     /// <summary>Empfänger lässt sich nur zu einem nicht stornierten Verkaufsbeleg ergänzen, und nur einmal.</summary>
     public bool CanAddRecipient => Receipt.Kind == ReceiptKind.Sale && !IsVoided && !HasRecipient && !IsSubstitute;

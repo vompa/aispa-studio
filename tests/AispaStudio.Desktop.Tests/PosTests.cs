@@ -528,7 +528,11 @@ public sealed class PosTests
             .On($"POST /api/pos/bills/{SpaSample.BillId}/checkout", receipt)
             .On("POST /api/pos/vat-checks", Check(VatIdCheckStatus.Pending))
             .On($"GET /api/pos/vat-checks/{checkId}", Check(VatIdCheckStatus.Valid))
-            .On($"POST /api/pos/receipts/{receipt.Id}/recipient", receipt with { Recipient = SpaSample.Recipient with { VatIdCheckId = checkId } });
+            .On($"POST /api/pos/receipts/{receipt.Id}/recipient", receipt with
+            {
+                Recipient = SpaSample.Recipient with { VatIdCheckId = checkId },
+                RecipientVatCheck = new RecipientVatCheck(SpaSample.At(11, 41), VatIdCheckStatus.Valid, "Beispiel Consulting GmbH", "WAPIAAAAX3RKnNxd"),
+            });
         var pos = new PosViewModel(stub.Client(), new SampleTime(), cardPoll: TimeSpan.Zero);
         await pos.InitializeAsync(SpaSample.LocationId);
         await pos.AddAppointmentAsync(SpaSample.Paying);
@@ -537,11 +541,12 @@ public sealed class PosTests
 
         var before = pos.Receipt!;
         var hint = before.InvoiceHint;
+        pos.Dialogs = new FakeDialogs().Answer(ConfirmChoice.Confirmed);
         await pos.StartInvoiceCommand.ExecuteAsync(before);
         // Ohne Angaben sind „Empfänger übernehmen“ und „UID prüfen“ aktiv; der Klick meldet den Fehler am Feld, setzt den Fokus dorthin und sendet nichts.
         var canAddEmpty = pos.AddRecipientCommand.CanExecute(null);
         await pos.AddRecipientCommand.ExecuteAsync(null);
-        var emptyRecipient = (pos.RecipientNameError, pos.RecipientAddressError, pos.FocusTarget);
+        var emptyRecipient = (pos.RecipientNameError, pos.RecipientStreetError, pos.RecipientPostalCodeError, pos.RecipientCityError, pos.FocusTarget);
         await pos.CheckVatIdCommand.ExecuteAsync(null);
         var emptyVatId = (pos.RecipientVatIdError, pos.FocusTarget);
         Assert.DoesNotContain(stub.Calls, c => c.Route.EndsWith("/recipient", StringComparison.Ordinal) || c.Route == "POST /api/pos/vat-checks");
@@ -555,7 +560,7 @@ public sealed class PosTests
         Assert.True(before.CanAddRecipient);
         Assert.Equal("Über 400,00 €: Für ein Unternehmen braucht die Rechnung Name und Anschrift des Empfängers.", hint);
         Assert.True(canAddEmpty);
-        Assert.Equal(("Bitte den Namen oder die Firma eintragen.", "Bitte die Anschrift eintragen.", PosViewModel.RecipientNameField), emptyRecipient);
+        Assert.Equal(("Bitte den Namen oder die Firma eintragen.", "Bitte Straße und Hausnummer eintragen.", "Bitte die PLZ eintragen.", "Bitte den Ort eintragen.", PosViewModel.RecipientNameField), emptyRecipient);
         Assert.Equal(("Bitte die UID-Nummer eintragen, mindestens 4 Zeichen.", PosViewModel.RecipientVatIdField), emptyVatId);
         Assert.Equal("ATU87654321", pos.RecipientVatId);
         Assert.Equal("Beispiel Consulting GmbH", pos.RecipientName);
@@ -566,7 +571,97 @@ public sealed class PosTests
         Assert.Equal("Rechnung Nr. WIEN-1-1842", pos.Receipt!.Title);
         Assert.False(pos.Receipt.CanAddRecipient);
         Assert.Equal(["Beispiel Consulting GmbH", "Ringstraße 1", "1010 Wien", "UID ATU87654321"], pos.Receipt.RecipientLines);
+        Assert.Equal(["UID geprüft am 19.10.2026 (VIES): gültig", "Abfragenummer: WAPIAAAAX3RKnNxd"], pos.Receipt.RecipientProofLines);
+        Assert.False(pos.Receipt.VatIdUnverified);
         Assert.Equal(["FN 123456a, Handelsgericht Wien"], pos.Receipt.CompanyLines);
+    }
+
+    [Fact]
+    public async Task Rechnung_belegt_ohne_gespeicherten_Empfaenger_die_Kundenanschrift_vor_und_das_Land_nur_wenn_es_vom_Land_der_Kasse_abweicht()
+    {
+        var receipt = SpaSample.LargeReceipt();
+        var customer = new CustomerDto(SpaSample.Paying.CustomerId, "Markus", "Steiner", null, null, null, null,
+            Address: new CustomerAddress("Hauptplatz 3", "8010", "Graz", "AT"));
+        var stub = Api()
+            .On($"POST /api/pos/bills/{SpaSample.BillId}/checkout", receipt)
+            .On($"GET /api/customers/{customer.Id}", customer);
+        var pos = new PosViewModel(stub.Client(), new SampleTime());
+        await pos.InitializeAsync(SpaSample.LocationId);
+        await pos.AddAppointmentAsync(SpaSample.Paying);
+        pos.Payments.First(p => p.Method == PaymentMethod.Card).Amount = "480";
+        await pos.PayCommand.ExecuteAsync(null);
+
+        pos.Dialogs = new FakeDialogs().Answer(ConfirmChoice.Confirmed);
+        await pos.StartInvoiceCommand.ExecuteAsync(pos.Receipt);
+        var domestic = (pos.RecipientCountry, pos.RecipientCity);
+        stub.On($"GET /api/customers/{customer.Id}", customer with { Address = new CustomerAddress("Rue du Lac 5", "1000", "Lausanne", "CH") });
+        await pos.StartInvoiceCommand.ExecuteAsync(pos.Receipt);
+
+        Assert.Equal(("", "Graz"), domestic);
+        Assert.Equal("Schweiz", pos.RecipientCountry);
+    }
+
+    [Fact]
+    public async Task Rechnung_Rueckkehr_des_Uebernehmens_von_Beleg_A_laesst_die_Erfassung_von_Beleg_B_offen()
+    {
+        var gate = new TaskCompletionSource();
+        var stub = Api();
+        var (pos, _, first, second) = await PaidLargeWithJournal(stub);
+        stub.On($"POST /api/pos/receipts/{first.Id}/recipient", first with { Recipient = SpaSample.Recipient })
+            .Hold($"POST /api/pos/receipts/{first.Id}/recipient", gate.Task);
+        pos.ShowReceiptsCommand.Execute(null);
+        await pos.LoadReceiptsAsync();
+        pos.Dialogs = new FakeDialogs().Answer(ConfirmChoice.Confirmed).Answer(ConfirmChoice.Confirmed);
+        pos.SelectedReceiptItem = pos.Receipts.First(i => i.Receipt.Id == first.Id);
+        await pos.StartInvoiceCommand.ExecuteAsync(pos.SelectedReceipt);
+        pos.RecipientName = SpaSample.Recipient.Name;
+        pos.SetRecipientAddress(SpaSample.Recipient.Address);
+
+        var adding = pos.AddRecipientCommand.ExecuteAsync(null);
+        pos.SelectedReceiptItem = pos.Receipts.First(i => i.Receipt.Id == second.Id);
+        await pos.StartInvoiceCommand.ExecuteAsync(pos.SelectedReceipt);
+        gate.SetResult();
+        await adding;
+
+        Assert.True(pos.IsInvoicing);
+        Assert.Equal("Beleg Nr. 1843", pos.InvoiceSubtitle);
+    }
+
+    [Fact]
+    public async Task Rechnung_UID_Pruefung_nach_Abbrechen_und_neuer_Erfassung_gehoert_nicht_zum_neuen_Beleg()
+    {
+        var checkId = Guid.NewGuid();
+        var gate = new TaskCompletionSource();
+        var valid = new VatIdCheckDto(checkId, "ATU87654321", "ATU12345678", VatIdCheckStatus.Valid, "Alte GmbH", "Ringstraße 1\n1010 Wien", "X", null, SpaSample.At(11, 41), null);
+        var stub = Api().On("POST /api/pos/vat-checks", valid).Hold("POST /api/pos/vat-checks", gate.Task);
+        var (pos, _, first, second) = await PaidLargeWithJournal(stub);
+        pos.Dialogs = new FakeDialogs().Answer(ConfirmChoice.Confirmed);
+        pos.ShowReceiptsCommand.Execute(null);
+        await pos.LoadReceiptsAsync();
+        pos.SelectedReceiptItem = pos.Receipts.First(i => i.Receipt.Id == first.Id);
+        await pos.StartInvoiceCommand.ExecuteAsync(pos.SelectedReceipt);
+        pos.RecipientVatId = "ATU87654321";
+
+        var check = pos.CheckVatIdCommand.ExecuteAsync(null);
+        pos.SelectedReceiptItem = pos.Receipts.First(i => i.Receipt.Id == second.Id);
+        await pos.StartInvoiceCommand.ExecuteAsync(pos.SelectedReceipt);
+        gate.SetResult();
+        await check;
+
+        Assert.Equal(("", ""), (pos.VatCheckText, pos.RecipientName));
+    }
+
+    [Fact]
+    public async Task Rechnung_gescheiterte_UID_Pruefung_meldet_am_UID_Feld_und_nicht_als_Nicht_uebernommen()
+    {
+        var stub = Api().On("POST /api/pos/vat-checks", new { title = "Diese UID hat kein gültiges Format." }, System.Net.HttpStatusCode.BadRequest);
+        var (pos, _, _, _) = await PaidLargeWithJournal(stub);
+        await pos.StartInvoiceCommand.ExecuteAsync(pos.Receipt);
+        pos.RecipientVatId = "CHE-123.456.789";
+
+        await pos.CheckVatIdCommand.ExecuteAsync(null);
+
+        Assert.Equal(("Diese UID hat kein gültiges Format.", null, PosViewModel.RecipientVatIdField), (pos.RecipientVatIdError, pos.InvoiceError, pos.FocusTarget));
     }
 
     [Fact]
@@ -587,10 +682,11 @@ public sealed class PosTests
         pos.Payments.First(p => p.Method == PaymentMethod.Card).Amount = "480";
         await pos.PayCommand.ExecuteAsync(null);
 
+        pos.Dialogs = new FakeDialogs().Answer(ConfirmChoice.Confirmed);
         await pos.StartInvoiceCommand.ExecuteAsync(pos.Receipt);
         var prefilled = (pos.RecipientName, pos.RecipientAddress, pos.RecipientVatId);
         var remember = (pos.CanRememberRecipient, pos.RememberRecipient, pos.RememberRecipientText);
-        pos.RecipientAddress = "Annenstraße 7\n8020 Graz";
+        pos.SetRecipientAddress("Annenstraße 7\n8020 Graz");
         await pos.AddRecipientCommand.ExecuteAsync(null);
         var saved = stub.Calls.Single(c => c.Route == $"PUT /api/customers/{customer.Id}/billing").Body!;
 
@@ -600,6 +696,8 @@ public sealed class PosTests
             System.Text.Json.JsonSerializer.Deserialize<CustomerBilling>(saved, ApiClient.Json));
         Assert.Null(pos.Error);
         Assert.False(pos.CanRememberRecipient);
+        Assert.Empty(pos.Receipt!.RecipientProofLines);
+        Assert.True(pos.Receipt.VatIdUnverified);
     }
 
     [Fact]
@@ -617,16 +715,366 @@ public sealed class PosTests
         pos.Payments.First(p => p.Method == PaymentMethod.Card).Amount = "480";
         await pos.PayCommand.ExecuteAsync(null);
 
+        pos.Dialogs = new FakeDialogs().Answer(ConfirmChoice.Confirmed);
         await pos.StartInvoiceCommand.ExecuteAsync(pos.Receipt);
         var empty = pos.RecipientName;
         pos.RecipientName = SpaSample.Recipient.Name;
-        pos.RecipientAddress = SpaSample.Recipient.Address;
+        pos.SetRecipientAddress(SpaSample.Recipient.Address);
         pos.RememberRecipient = false;
         await pos.AddRecipientCommand.ExecuteAsync(null);
 
         Assert.Equal("", empty);
         Assert.DoesNotContain(stub.Calls, c => c.Route.StartsWith("PUT ", StringComparison.Ordinal));
         Assert.Equal("Rechnung Nr. WIEN-1-1842", pos.Receipt!.Title);
+    }
+
+    [Fact]
+    public async Task Rechnung_gespeicherte_Anschrift_mit_Praefix_des_Inlands_laesst_das_Land_leer()
+    {
+        var customer = new CustomerDto(SpaSample.Paying.CustomerId, "Markus", "Steiner", null, null, null, null, new CustomerBilling("Steiner Bau GmbH", "Hauptplatz 3\nA-8010 Graz"));
+        var stub = Api().On($"GET /api/customers/{customer.Id}", customer);
+        var (pos, _, _, _) = await PaidLargeWithJournal(stub);
+
+        await pos.StartInvoiceCommand.ExecuteAsync(pos.Receipt);
+        var domestic = (pos.RecipientPostalCode, pos.RecipientCity, pos.RecipientCountry);
+        stub.On($"GET /api/customers/{customer.Id}", customer with { Billing = new CustomerBilling("Lac SA", "Rue du Lac 5\nCH-1000 Lausanne") });
+        await pos.StartInvoiceCommand.ExecuteAsync(pos.Receipt);
+
+        Assert.Equal(("8010", "Graz", ""), domestic);
+        Assert.Equal("Schweiz", pos.RecipientCountry);
+    }
+
+    [Fact]
+    public async Task Rechnung_UID_Pruefung_nach_Abbrechen_und_neuer_Erfassung_desselben_Belegs_gehoert_nicht_zur_neuen_Erfassung()
+    {
+        var gate = new TaskCompletionSource();
+        var valid = new VatIdCheckDto(Guid.NewGuid(), "ATU87654321", "ATU12345678", VatIdCheckStatus.Valid, "Alte GmbH", "Ringstraße 1\n1010 Wien", "X", null, SpaSample.At(11, 41), null);
+        var stub = Api().On("POST /api/pos/vat-checks", valid).Hold("POST /api/pos/vat-checks", gate.Task);
+        var (pos, _, _, _) = await PaidLargeWithJournal(stub);
+        pos.Dialogs = new FakeDialogs().Answer(ConfirmChoice.Confirmed);
+        await pos.StartInvoiceCommand.ExecuteAsync(pos.Receipt);
+        pos.RecipientVatId = "ATU87654321";
+
+        var check = pos.CheckVatIdCommand.ExecuteAsync(null);
+        pos.CancelInvoiceCommand.Execute(null);
+        await pos.StartInvoiceCommand.ExecuteAsync(pos.Receipt);
+        gate.SetResult();
+        await check;
+
+        Assert.Equal(("", "", ""), (pos.VatCheckText, pos.RecipientName, pos.RecipientVatId));
+    }
+
+    [Fact]
+    public async Task Rechnung_Rueckfrage_zeigt_das_Land_und_bei_ungeprueftem_UID_den_Hinweis_mit_Zurueck_und_pruefen()
+    {
+        var (pos, stub, _, _) = await PaidLargeWithJournal();
+        var dialogs = new FakeDialogs();
+        pos.Dialogs = dialogs;
+        await pos.StartInvoiceCommand.ExecuteAsync(pos.Receipt);
+        pos.RecipientName = "Lac SA";
+        pos.SetRecipientAddress("Rue du Lac 5\n1000 Lausanne\nSchweiz");
+        pos.RecipientVatId = "CHE-123.456.789";
+
+        await pos.AddRecipientCommand.ExecuteAsync(null);
+        var asked = dialogs.AssertRules().Asked.Single();
+
+        Assert.Equal("Empfänger übernehmen?", asked.Title);
+        Assert.EndsWith("Lac SA\nRue du Lac 5\n1000 Lausanne\nSchweiz\nUID CHE-123.456.789\n\nDie UID ist nicht geprüft.", asked.Message, StringComparison.Ordinal);
+        Assert.Equal(("Trotzdem übernehmen", "Zurück und prüfen"), (asked.ConfirmText, asked.CancelText));
+        Assert.Equal("CheckVatIdButton", pos.FocusTarget);
+        Assert.True(pos.IsInvoicing);
+        Assert.DoesNotContain(stub.Calls, c => c.Route.EndsWith("/recipient", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Rechnung_Belegwechsel_mit_getippten_Eingaben_fragt_nach_und_bleibt_bei_Weiter_bearbeiten_beim_Beleg()
+    {
+        var (pos, _, first, second) = await PaidLargeWithJournal();
+        var dialogs = new FakeDialogs().Answer(ConfirmChoice.Cancelled).Answer(ConfirmChoice.Confirmed);
+        pos.Dialogs = dialogs;
+        pos.ShowReceiptsCommand.Execute(null);
+        await pos.LoadReceiptsAsync();
+        pos.SelectedReceiptItem = pos.Receipts.First(i => i.Receipt.Id == first.Id);
+        await pos.StartInvoiceCommand.ExecuteAsync(pos.SelectedReceipt);
+        pos.RecipientName = "Lac SA";
+
+        pos.SelectedReceiptItem = pos.Receipts.First(i => i.Receipt.Id == second.Id);
+        var kept = (pos.SelectedReceiptItem!.Receipt.Id, pos.IsInvoicing, pos.RecipientName);
+        pos.SelectedReceiptItem = pos.Receipts.First(i => i.Receipt.Id == second.Id);
+
+        Assert.Equal((first.Id, true, "Lac SA"), kept);
+        Assert.Equal((second.Id, false), (pos.SelectedReceiptItem!.Receipt.Id, pos.IsInvoicing));
+        dialogs.AssertRules();
+        Assert.Equal(["Eingaben verwerfen?", "Eingaben verwerfen?"], dialogs.Asked.Select(a => a.Title));
+        Assert.Equal(("Verwerfen", "Weiter bearbeiten"), (dialogs.Asked[0].ConfirmText, dialogs.Asked[0].CancelText));
+    }
+
+    [Fact]
+    public async Task Rechnung_Abbrechen_und_Reiterwechsel_fragen_nur_bei_geaenderten_Eingaben_nach()
+    {
+        var (pos, _, _, _) = await PaidLargeWithJournal();
+        var dialogs = new FakeDialogs().Answer(ConfirmChoice.Cancelled).Answer(ConfirmChoice.Cancelled).Answer(ConfirmChoice.Confirmed);
+        pos.Dialogs = dialogs;
+        await pos.StartInvoiceCommand.ExecuteAsync(pos.Receipt);
+        pos.CancelInvoiceCommand.Execute(null);
+        var untouchedClosed = (pos.IsInvoicing, dialogs.Asked.Count);
+
+        await pos.StartInvoiceCommand.ExecuteAsync(pos.Receipt);
+        pos.RecipientName = "Lac SA";
+        pos.CancelInvoiceCommand.Execute(null);
+        await pos.ShowClosingCommand.ExecuteAsync(null);
+        var kept = (pos.IsInvoicing, pos.IsCheckout);
+        await pos.ShowClosingCommand.ExecuteAsync(null);
+
+        Assert.Equal((false, 0), untouchedClosed);
+        Assert.Equal((true, true), kept);
+        Assert.Equal((false, true), (pos.IsInvoicing, pos.IsClosing));
+        Assert.Equal(3, dialogs.Asked.Count);
+    }
+
+    [Fact]
+    public async Task Rechnung_Beleg_schliessen_fragt_bei_geaenderten_Eingaben_nach()
+    {
+        var (pos, _, _, _) = await PaidLargeWithJournal();
+        var dialogs = new FakeDialogs().Answer(ConfirmChoice.Cancelled).Answer(ConfirmChoice.Confirmed);
+        pos.Dialogs = dialogs;
+        await pos.StartInvoiceCommand.ExecuteAsync(pos.Receipt);
+        pos.RecipientName = "Lac SA";
+
+        await pos.CloseReceiptCommand.ExecuteAsync(null);
+        var kept = (pos.Receipt is not null, pos.IsInvoicing, pos.RecipientName);
+        await pos.CloseReceiptCommand.ExecuteAsync(null);
+
+        Assert.Equal((true, true, "Lac SA"), kept);
+        Assert.Null(pos.Receipt);
+        Assert.False(pos.IsInvoicing);
+    }
+
+    [Fact]
+    public async Task Rechnung_Tag_davor_und_Tag_danach_fragen_bei_geaenderten_Eingaben_nach()
+    {
+        var stub = Api();
+        var (pos, _, first, second) = await PaidLargeWithJournal(stub);
+        stub.On($"GET /api/pos/registers/{SpaSample.Register.Id}/receipts?date=2026-10-18", new List<ReceiptDto> { first, second });
+        var dialogs = new FakeDialogs().Answer(ConfirmChoice.Cancelled).Answer(ConfirmChoice.Confirmed).Answer(ConfirmChoice.Cancelled).Answer(ConfirmChoice.Confirmed);
+        pos.Dialogs = dialogs;
+        pos.ShowReceiptsCommand.Execute(null);
+        await pos.LoadReceiptsAsync();
+        pos.SelectedReceiptItem = pos.Receipts.First(i => i.Receipt.Id == first.Id);
+        await pos.StartInvoiceCommand.ExecuteAsync(pos.SelectedReceipt);
+        pos.RecipientName = "Lac SA";
+
+        await pos.ShowPreviousReceiptDayCommand.ExecuteAsync(null);
+        var keptBack = (pos.ReceiptDaysBack, pos.IsInvoicing, pos.RecipientName);
+        await pos.ShowPreviousReceiptDayCommand.ExecuteAsync(null);
+        var wentBack = (pos.ReceiptDaysBack, pos.IsInvoicing);
+
+        pos.SelectedReceiptItem = pos.Receipts.First(i => i.Receipt.Id == first.Id);
+        await pos.StartInvoiceCommand.ExecuteAsync(pos.SelectedReceipt);
+        pos.RecipientName = "Lac SA";
+        await pos.ShowNextReceiptDayCommand.ExecuteAsync(null);
+        var keptForward = (pos.ReceiptDaysBack, pos.IsInvoicing);
+        await pos.ShowNextReceiptDayCommand.ExecuteAsync(null);
+
+        Assert.Equal((0, true, "Lac SA"), keptBack);
+        Assert.Equal((1, false), wentBack);
+        Assert.Equal((1, true), keptForward);
+        Assert.Equal((0, false), (pos.ReceiptDaysBack, pos.IsInvoicing));
+        Assert.Equal(4, dialogs.Asked.Count);
+    }
+
+    [Fact]
+    public async Task Rechnung_Wege_von_aussen_fragen_nach_und_bleiben_bei_Weiter_bearbeiten_beim_Beleg()
+    {
+        var first = SpaSample.LargeReceipt();
+        var stub = Api().On($"POST /api/pos/bills/{SpaSample.BillId}/checkout", first);
+        var shell = new ShellViewModel(stub.Client(), TestData.Owner(), null, new SampleTime(), new ThemeController(new MemorySettingsStore()), "Test", () => Task.CompletedTask);
+        var pos = shell.Pos;
+        var dialogs = new FakeDialogs().Answer(ConfirmChoice.Cancelled).Answer(ConfirmChoice.Cancelled).Answer(ConfirmChoice.Confirmed);
+        pos.Dialogs = dialogs;
+        await shell.CheckoutAsync(SpaSample.Paying);
+        pos.Payments.First(p => p.Method == PaymentMethod.Card).Amount = "480";
+        await pos.PayCommand.ExecuteAsync(null);
+        await pos.StartInvoiceCommand.ExecuteAsync(pos.Receipt);
+        pos.RecipientName = "Lac SA";
+
+        await shell.ShowReceiptAsync(first.Id, first.IssuedAt);
+        var afterReceiptJump = (pos.Mode, pos.IsInvoicing, pos.RecipientName);
+        await shell.CheckoutAsync(SpaSample.Paying);
+        var afterCheckout = (pos.Receipt is not null, pos.IsInvoicing);
+        await shell.CheckoutAsync(SpaSample.Paying);
+
+        Assert.Equal((PosMode.Checkout, true, "Lac SA"), afterReceiptJump);
+        Assert.Equal((true, true), afterCheckout);
+        Assert.False(pos.IsInvoicing);
+        Assert.Equal(3, dialogs.Asked.Count);
+    }
+
+    [Fact]
+    public async Task Rechnung_Eingabe_vor_dem_Laden_der_Kundin_wird_nicht_ueberschrieben()
+    {
+        var gate = new TaskCompletionSource();
+        var stub = Api();
+        var customer = new CustomerDto(SpaSample.Paying.CustomerId, "Markus", "Steiner", null, null, null, null, new CustomerBilling("Steiner Bau GmbH", "Hauptplatz 3\nA-8010 Graz", "ATU11112222"));
+        var (pos, _, _, _) = await PaidLargeWithJournal(stub);
+        stub.On($"GET /api/customers/{customer.Id}", customer).Hold($"GET /api/customers/{customer.Id}", gate.Task);
+        pos.Dialogs = new FakeDialogs().Answer(ConfirmChoice.Confirmed);
+
+        var starting = pos.StartInvoiceCommand.ExecuteAsync(pos.Receipt);
+        pos.RecipientVatId = "ATU87654321";
+        gate.SetResult();
+        await starting;
+        var typed = (pos.RecipientName, pos.RecipientVatId);
+        pos.CancelInvoiceCommand.Execute(null);
+
+        Assert.Equal(("", "ATU87654321"), typed);
+        Assert.False(pos.IsInvoicing);
+    }
+
+    [Fact]
+    public async Task Rechnung_Rueckkehr_des_Uebernehmens_schliesst_die_neue_Erfassung_desselben_Belegs()
+    {
+        var gate = new TaskCompletionSource();
+        var stub = Api();
+        var (pos, _, first, _) = await PaidLargeWithJournal(stub);
+        stub.On($"POST /api/pos/receipts/{first.Id}/recipient", first with { Recipient = SpaSample.Recipient })
+            .Hold($"POST /api/pos/receipts/{first.Id}/recipient", gate.Task);
+        pos.ShowReceiptsCommand.Execute(null);
+        await pos.LoadReceiptsAsync();
+        pos.Dialogs = new FakeDialogs().Answer(ConfirmChoice.Confirmed).Answer(ConfirmChoice.Confirmed);
+        pos.SelectedReceiptItem = pos.Receipts.First(i => i.Receipt.Id == first.Id);
+        await pos.StartInvoiceCommand.ExecuteAsync(pos.SelectedReceipt);
+        pos.RecipientName = SpaSample.Recipient.Name;
+        pos.SetRecipientAddress(SpaSample.Recipient.Address);
+
+        var adding = pos.AddRecipientCommand.ExecuteAsync(null);
+        pos.CancelInvoiceCommand.Execute(null);
+        await pos.StartInvoiceCommand.ExecuteAsync(pos.SelectedReceipt);
+        gate.SetResult();
+        await adding;
+
+        Assert.False(pos.IsInvoicing);
+    }
+
+    private static async Task<(PosViewModel Pos, StubApi Stub, ReceiptDto First, ReceiptDto Second)> PaidLargeWithJournal(StubApi? stub = null, TimeSpan? cardPoll = null)
+    {
+        var first = SpaSample.LargeReceipt();
+        var second = first with { Id = Guid.NewGuid(), Number = 1843 };
+        stub ??= Api();
+        stub.On($"POST /api/pos/bills/{SpaSample.BillId}/checkout", first)
+            .On($"GET /api/pos/registers/{SpaSample.Register.Id}/receipts?date=2026-10-19", new List<ReceiptDto> { first, second });
+        var pos = new PosViewModel(stub.Client(), new SampleTime(), cardPoll: cardPoll ?? TimeSpan.Zero);
+        await pos.InitializeAsync(SpaSample.LocationId);
+        await pos.AddAppointmentAsync(SpaSample.Paying);
+        pos.Payments.First(p => p.Method == PaymentMethod.Card).Amount = "480";
+        await pos.PayCommand.ExecuteAsync(null);
+        return (pos, stub, first, second);
+    }
+
+    [Fact]
+    public async Task Rechnung_Erfassung_endet_mit_ihrem_Beleg_beim_Schliessen_beim_Belegwechsel_und_beim_Reiterwechsel()
+    {
+        var (pos, _, first, second) = await PaidLargeWithJournal();
+
+        await pos.StartInvoiceCommand.ExecuteAsync(pos.Receipt);
+        pos.CloseReceiptCommand.Execute(null);
+        var afterClose = pos.IsInvoicing;
+
+        pos.ShowReceiptsCommand.Execute(null);
+        await pos.LoadReceiptsAsync();
+        pos.SelectedReceiptItem = pos.Receipts.First(i => i.Receipt.Id == first.Id);
+        await pos.StartInvoiceCommand.ExecuteAsync(pos.SelectedReceipt);
+        var openForFirst = pos.IsInvoicing;
+        pos.SelectedReceiptItem = pos.Receipts.First(i => i.Receipt.Id == second.Id);
+        var afterSwitch = pos.IsInvoicing;
+
+        await pos.StartInvoiceCommand.ExecuteAsync(pos.SelectedReceipt);
+        var openForSecond = pos.IsInvoicing;
+        pos.ShowClosingCommand.Execute(null);
+        var afterTab = pos.IsInvoicing;
+
+        Assert.False(afterClose);
+        Assert.True(openForFirst);
+        Assert.False(afterSwitch);
+        Assert.True(openForSecond);
+        Assert.False(afterTab);
+    }
+
+    [Fact]
+    public async Task Rechnung_Abbrechen_beendet_die_laufende_UID_Pruefung_und_leert_ihren_Text()
+    {
+        var checkId = Guid.NewGuid();
+        VatIdCheckDto Pending() => new(checkId, "ATU87654321", "ATU12345678", VatIdCheckStatus.Pending, null, null, null, null, SpaSample.At(11, 41), null);
+        var gate = new TaskCompletionSource();
+        var stub = Api()
+            .On("POST /api/pos/vat-checks", Pending())
+            .On($"GET /api/pos/vat-checks/{checkId}", Pending())
+            .Hold($"GET /api/pos/vat-checks/{checkId}", gate.Task);
+        var (pos, _, _, _) = await PaidLargeWithJournal(stub);
+        pos.Dialogs = new FakeDialogs().Answer(ConfirmChoice.Confirmed);
+        await pos.StartInvoiceCommand.ExecuteAsync(pos.Receipt);
+        pos.RecipientVatId = "ATU87654321";
+
+        var check = pos.CheckVatIdCommand.ExecuteAsync(null);
+        var running = pos.VatCheckText;
+        pos.CancelInvoiceCommand.Execute(null);
+        var afterCancel = pos.VatCheckText;
+        gate.SetResult();
+        await check;
+
+        Assert.Equal("UID wird geprüft …", running);
+        Assert.Equal("", afterCancel);
+        Assert.Equal("", pos.VatCheckText);
+    }
+
+    [Fact]
+    public async Task Rechnung_Uebernehmen_fragt_zuerst_Zurueck_sendet_nichts_und_Uebernehmen_sendet_einmal_dann_steht_Rechnung_drucken_bereit()
+    {
+        var (pos, stub, printer, receipt) = await PaidReceipt(true, SpaSample.LargeReceipt());
+        var dialogs = new FakeDialogs().Answer(ConfirmChoice.Cancelled).Answer(ConfirmChoice.Confirmed);
+        pos.Dialogs = dialogs;
+        await pos.StartInvoiceCommand.ExecuteAsync(pos.Receipt);
+        var subtitle = pos.InvoiceSubtitle;
+        pos.RecipientName = SpaSample.Recipient.Name;
+        pos.SetRecipientAddress(SpaSample.Recipient.Address);
+        pos.RecipientVatId = "ATU87654321";
+        pos.RememberRecipient = false;
+
+        await pos.AddRecipientCommand.ExecuteAsync(null);
+        var afterBack = (pos.IsInvoicing, pos.RecipientName, pos.RecipientAddress, pos.RecipientVatId, stub.Calls.Count(c => c.Route.EndsWith("/recipient", StringComparison.Ordinal)));
+        await pos.AddRecipientCommand.ExecuteAsync(null);
+        await pos.PrintInvoiceCommand.ExecuteAsync(pos.Receipt);
+
+        dialogs.AssertRules();
+        var asked = dialogs.Asked[0];
+        Assert.Equal(("Empfänger übernehmen?", "Trotzdem übernehmen", "Zurück und prüfen", false), (asked.Title, asked.ConfirmText, asked.CancelText, asked.IsDestructive));
+        Assert.Contains($"{SpaSample.Recipient.Name}\n", asked.Message, StringComparison.Ordinal);
+        Assert.EndsWith("UID ATU87654321\n\nDie UID ist nicht geprüft.", asked.Message, StringComparison.Ordinal);
+        Assert.Contains("nicht mehr ändern", asked.Message, StringComparison.Ordinal);
+        Assert.Equal("Beleg Nr. 1842", subtitle);
+        Assert.Equal((true, SpaSample.Recipient.Name, SpaSample.Recipient.Address, "ATU87654321", 0), afterBack);
+        Assert.Equal(1, stub.Calls.Count(c => c.Route == $"POST /api/pos/receipts/{receipt.Id}/recipient"));
+        Assert.Equal($"Rechnung Nr. WIEN-1-1842 ausgestellt an {SpaSample.Recipient.Name}.", pos.Receipt!.InvoiceNotice);
+        Assert.Single(printer.Printed);
+    }
+
+    [Fact]
+    public async Task Rechnung_Serverfehler_beim_Uebernehmen_steht_in_der_Leiste_und_die_Eingaben_bleiben()
+    {
+        var (pos, stub, first, _) = await PaidLargeWithJournal();
+        stub.On($"POST /api/pos/receipts/{first.Id}/recipient", new { title = "Zu diesem Beleg gibt es schon einen Empfänger." }, System.Net.HttpStatusCode.Conflict);
+        pos.Dialogs = new FakeDialogs().Answer(ConfirmChoice.Confirmed);
+        await pos.StartInvoiceCommand.ExecuteAsync(pos.Receipt);
+        pos.RecipientName = SpaSample.Recipient.Name;
+        pos.SetRecipientAddress(SpaSample.Recipient.Address);
+
+        await pos.AddRecipientCommand.ExecuteAsync(null);
+
+        Assert.Equal("Zu diesem Beleg gibt es schon einen Empfänger.", pos.InvoiceError);
+        Assert.True(pos.HasInvoiceError);
+        Assert.True(pos.IsInvoicing);
+        Assert.Null(pos.Error);
+        Assert.Equal(SpaSample.Recipient.Name, pos.RecipientName);
     }
 
     [Fact]
@@ -817,9 +1265,10 @@ public sealed class PosTests
     public async Task Drucken_Given_Empfaenger_erfasst_When_Drucken_gewaehlt_Then_wird_nach_dem_Empfaenger_derselbe_Beleg_gedruckt()
     {
         var (pos, stub, printer, receipt) = await PaidReceipt(true, SpaSample.LargeReceipt());
+        pos.Dialogs = new FakeDialogs().Answer(ConfirmChoice.Confirmed);
         await pos.StartInvoiceCommand.ExecuteAsync(pos.Receipt);
         pos.RecipientName = SpaSample.Recipient.Name;
-        pos.RecipientAddress = SpaSample.Recipient.Address;
+        pos.SetRecipientAddress(SpaSample.Recipient.Address);
         pos.RememberRecipient = false;
         await pos.AddRecipientCommand.ExecuteAsync(null);
 

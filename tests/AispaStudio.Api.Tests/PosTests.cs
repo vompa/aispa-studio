@@ -1,4 +1,5 @@
 using System.Data.Common;
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
@@ -1324,6 +1325,8 @@ public sealed class PosTests(ApiFixture fixture)
         Assert.Equal(HttpStatusCode.Conflict, twice.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, ofVoided.StatusCode);
         Assert.Contains("Rechnung an:\nBeispiel Consulting GmbH\nRingstraße 1\n1010 Wien\nUID ATU87654321\n", text, StringComparison.Ordinal);
+        Assert.Null(invoiced.RecipientVatCheck);
+        Assert.DoesNotContain("UID geprüft", text, StringComparison.Ordinal);
         Assert.Contains($"Rechnung Nr. {register.Code}-{receipt.Number}", text, StringComparison.Ordinal);
         Assert.Contains("Rechnungs- und Leistungsdatum", text, StringComparison.Ordinal);
         Assert.All(text.TrimEnd('\n').Split('\n'), line => Assert.True(line.Length <= 42, line));
@@ -1349,6 +1352,8 @@ public sealed class PosTests(ApiFixture fixture)
         var invoiced = await spa.PostAsync<ReceiptDto>($"/api/pos/receipts/{receipt.Id}/recipient",
             new InvoiceRecipient("Beispiel GmbH", "Ring 1", "ATU87654321", valid.Id), Ct);
         var history = await spa.GetAsync<List<VatIdCheckDto>>("/api/pos/vat-checks?vatId=ATU87654321", Ct);
+        var printed = await spa.Client.GetStringAsync($"/api/pos/receipts/{receipt.Id}/print?format=Text&width=42", Ct);
+        var checkedOn = TimeZoneInfo.ConvertTime(valid.CheckedAt!.Value, TimeZoneInfo.FindSystemTimeZoneById("Europe/Vienna")).ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
 
         Assert.Equal(HttpStatusCode.BadRequest, swiss.StatusCode);
         Assert.Equal(("ATU87654321", "ATU12345678", VatIdCheckStatus.Pending), (started.VatId, started.RequesterVatId, started.Status));
@@ -1360,6 +1365,8 @@ public sealed class PosTests(ApiFixture fixture)
         Assert.Equal(HttpStatusCode.BadRequest, mismatch.StatusCode);
         Assert.Equal(valid.Id, invoiced.Recipient!.VatIdCheckId);
         Assert.Equal(valid.Id, Assert.Single(history).Id);
+        Assert.Equal(new RecipientVatCheck(valid.CheckedAt, VatIdCheckStatus.Valid, "Testfirma GmbH", "TESTU87654321"), invoiced.RecipientVatCheck);
+        Assert.Contains($"UID ATU87654321\nUID geprüft am {checkedOn} (VIES): gültig\nAbfragenummer: TESTU87654321\n", printed, StringComparison.Ordinal);
     }
 
     private static async Task<VatIdCheckDto> WaitCheckAsync(TestSpa spa, Guid id)

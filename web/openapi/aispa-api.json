@@ -50064,6 +50064,16 @@
           "isPractice": {
             "type": "boolean",
             "default": false
+          },
+          "recipientVatCheck": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RecipientVatCheck"
+              }
+            ]
           }
         }
       },
@@ -50142,6 +50152,39 @@
           "EscPos",
           null
         ]
+      },
+      "RecipientVatCheck": {
+        "required": [
+          "checkedAt",
+          "status",
+          "name",
+          "consultationNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "checkedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/VatIdCheckStatus"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "consultationNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
       },
       "RecommendedArticleDto": {
         "required": [

@@ -65,6 +65,7 @@ Stand: 20.10.2026, nach PR #172; Übergabe an Claude Code ([ADR 0046](entscheidu
 | Windows-App: Anfragen der KI-Terminannahme (live, Vorschlag buchen, Antwort bearbeiten und senden), Warteliste im Kalender | fertig (nur mit Verbindung) | #78 |
 | Windows-App: Gutscheine verkaufen, Rabatt je Position, CHF für Schweizer Kassen | fertig | #82 |
 | Windows-App: Rechnung mit Empfänger, UID-Prüfung über VIES, Unternehmensangaben am Beleg | fertig | #85 |
+| Windows-App: Rechnung mit Empfänger in der Seitenleiste mit getrennten Anschriftfeldern und Rückfrage; Nachweis der VIES-Prüfung samt Abfragenummer auf Beleg, Bon, A4, PDF und Mailanhang, „UID nicht geprüft“ in der App (T-153) | fertig, Bondruck, A4 und Mailanhang auf echten Geräten per Handtest offen; Vorbelegung des Landes als Ländername folgt | – |
 | Windows-App: Eintritte in Bereiche an der Kassa abrechnen, auch direkt aus „Sauna und Ruheraum“ | fertig | #89 |
 | Windows-App: Schnellwechsel per PIN am Empfangsgerät, eigene PIN, Abmelden nach Leerlauf | fertig | #92 |
 | Windows-App ohne Internet: neue Kunden anlegen, sofort buchen, beim Abgleich in Reihenfolge senden | fertig | #94 |

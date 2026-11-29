@@ -1784,8 +1784,9 @@ public sealed partial class ViewTests
             Assert.Contains("Über 400,00 €", shell.Pos.Receipt!.InvoiceHint);
             await shell.Pos.StartInvoiceCommand.ExecuteAsync(shell.Pos.Receipt);
             shell.Pos.RecipientName = SpaSample.Recipient.Name;
-            shell.Pos.RecipientAddress = SpaSample.Recipient.Address;
+            shell.Pos.SetRecipientAddress(SpaSample.Recipient.Address);
             shell.Pos.RecipientVatId = SpaSample.Recipient.VatId!;
+            shell.Pos.Dialogs = new FakeDialogs().Answer(ConfirmChoice.Confirmed);
             await shell.Pos.AddRecipientCommand.ExecuteAsync(null);
             Assert.Equal("Rechnung Nr. WIEN-1-1842", shell.Pos.Receipt!.Title);
             return shell.Pos;

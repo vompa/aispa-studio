@@ -344,6 +344,7 @@ public sealed record VoucherDto(
 /// <c>Company</c>: Unternehmensangaben des Standorts (UID, Firmenbuch) für den Druck. <c>Recipient</c>: Rechnungsempfänger, falls ergänzt.
 /// <c>SmallInvoiceLimit</c>: bis zu diesem Gesamtbetrag gilt der Beleg als Kleinbetragsrechnung (AT 400 €, DE 250 €, CH 400 CHF);
 /// darüber braucht eine Rechnung an ein Unternehmen Name und Anschrift des Empfängers.
+/// <c>RecipientVatCheck</c>: die UID-Abfrage (VIES) zum Empfänger als Nachweis, falls der Beleg auf eine gelesen wurde; gedruckt wird er nur bei Status gültig.
 /// <c>IsDepositReceipt</c>: der Beleg ist die Einzahlung einer Anzahlung; ihn storniert nur die Leitung (Inhaber und Manager, ADR 0073 Ä51).
 /// </summary>
 public sealed record ReceiptDto(
@@ -375,7 +376,8 @@ public sealed record ReceiptDto(
     decimal Tip = 0,
     string? SubstituteNumber = null,
     DateTimeOffset? SubstituteIssuedAt = null,
-    bool IsPractice = false);
+    bool IsPractice = false,
+    RecipientVatCheck? RecipientVatCheck = null);
 
 /// <summary>Artikel auf einem Ersatzbeleg.</summary>
 public sealed record SubstituteArticle(Guid ArticleId, int Quantity);
@@ -408,6 +410,9 @@ public sealed record SubstituteReceiptInput(
 /// <c>VatIdCheckId</c>: gültige UID-Abfrage zu genau dieser UID-Nummer als Nachweis (in Österreich über 10.000 € geboten).
 /// </summary>
 public sealed record InvoiceRecipient(string Name, string Address, string? VatId = null, Guid? VatIdCheckId = null);
+
+/// <summary>Nachweis der UID-Prüfung des Empfängers auf dem Beleg: wann, mit welchem Ergebnis und unter welcher Abfragenummer VIES geantwortet hat.</summary>
+public sealed record RecipientVatCheck(DateTimeOffset? CheckedAt, VatIdCheckStatus Status, string? Name, string? ConsultationNumber);
 
 public enum VatIdCheckStatus
 {

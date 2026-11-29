@@ -13494,6 +13494,7 @@ export interface components {
             substituteIssuedAt?: null | string;
             /** @default false */
             isPractice: boolean;
+            recipientVatCheck?: null | components["schemas"]["RecipientVatCheck"];
         };
         /** @enum {unknown} */
         ReceiptKind: "Sale" | "Void" | "Start" | "Monthly" | "Yearly" | "Null" | "Closing";
@@ -13520,6 +13521,13 @@ export interface components {
         };
         /** @enum {unknown} */
         ReceiptPrintFormat: "Text" | "EscPos" | null;
+        RecipientVatCheck: {
+            /** Format: date-time */
+            checkedAt: null | string;
+            status: components["schemas"]["VatIdCheckStatus"];
+            name: null | string;
+            consultationNumber: null | string;
+        };
         RecommendedArticleDto: {
             /** Format: uuid */
             articleId: string;

@@ -6,7 +6,7 @@ namespace AispaStudio.Desktop.ViewModels;
 // ---------- Fehler an den Feldern der Kassa (masken.md, R8): die Knöpfe bleiben aktiv, der Klick prüft und meldet am Feld ----------
 public partial class PosViewModel
 {
-    /// <summary>Namen der Felder (<c>x:Name</c>) für <see cref="FocusTarget"/>: das erste ungültige Feld bekommt nach dem Klick den Fokus. Den Empfänger gibt es nach dem Bezahlen und unter „Belege“, deshalb je zweimal.</summary>
+    /// <summary>Namen der Felder (<c>x:Name</c>) für <see cref="FocusTarget"/>: das erste ungültige Feld bekommt nach dem Klick den Fokus. Die Empfängerfelder liegen im Formular der Seitenleiste „Rechnung mit Empfänger“.</summary>
     public const string CountedCashField = "CountedCashBox";
 
     public const string MovementAmountField = "MovementAmountBox";
@@ -15,15 +15,21 @@ public partial class PosViewModel
 
     public const string RecipientNameField = "RecipientNameBox";
 
-    public const string RecipientAddressField = "RecipientAddressBox";
+    public const string RecipientStreetField = "RecipientStreetBox";
+
+    public const string RecipientPostalCodeField = "RecipientPostalCodeBox";
+
+    public const string RecipientCityField = "RecipientCityBox";
 
     public const string RecipientVatIdField = "RecipientVatIdBox";
 
-    public const string JournalRecipientNameField = "JournalRecipientNameBox";
+    /// <summary>„UID prüfen“: dorthin geht der Fokus nach „Zurück und prüfen“.</summary>
+    public const string CheckVatIdField = "CheckVatIdButton";
 
-    public const string JournalRecipientAddressField = "JournalRecipientAddressBox";
+    /// <summary>„Rechnung drucken“ nach dem Übernehmen: unter dem Beleg im Reiter „Kassieren“ bzw. in der Belegliste.</summary>
+    public const string InvoicePrintField = "PrintInvoiceButton";
 
-    public const string JournalRecipientVatIdField = "JournalRecipientVatIdBox";
+    public const string InvoicePrintJournalField = "JournalPrintInvoiceButton";
 
     public const string DiscountPercentField = "DiscountPercentBox";
 
@@ -59,7 +65,13 @@ public partial class PosViewModel
     public partial string? RecipientNameError { get; private set; }
 
     [ObservableProperty]
-    public partial string? RecipientAddressError { get; private set; }
+    public partial string? RecipientStreetError { get; private set; }
+
+    [ObservableProperty]
+    public partial string? RecipientPostalCodeError { get; private set; }
+
+    [ObservableProperty]
+    public partial string? RecipientCityError { get; private set; }
 
     [ObservableProperty]
     public partial string? RecipientVatIdError { get; private set; }
@@ -93,7 +105,11 @@ public partial class PosViewModel
 
     partial void OnRecipientNameChanged(string value) => RecipientNameError = null;
 
-    partial void OnRecipientAddressChanged(string value) => RecipientAddressError = null;
+    partial void OnRecipientStreetChanged(string value) => RecipientStreetError = null;
+
+    partial void OnRecipientPostalCodeChanged(string value) => RecipientPostalCodeError = null;
+
+    partial void OnRecipientCityChanged(string value) => RecipientCityError = null;
 
     partial void OnRecipientVatIdChanged(string value) => RecipientVatIdError = null;
 

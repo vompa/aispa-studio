@@ -64,18 +64,12 @@ internal static class ReceiptPrinter
 
         var issued = TimeZoneInfo.ConvertTime(receipt.IssuedAt, zone);
         Line();
-        if (receipt.Recipient is { } recipient)
+        if (receipt.Recipient is not null)
         {
             Line("Rechnung an:");
-            Line(recipient.Name);
-            foreach (var part in recipient.Address.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+            foreach (var line in RecipientText.Lines(receipt, zone))
             {
-                Line(part);
-            }
-
-            if (recipient.VatId is { } vatId)
-            {
-                Line($"UID {vatId}");
+                Wrapped(line);
             }
 
             Line();

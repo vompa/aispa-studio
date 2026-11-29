@@ -1059,6 +1059,11 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
     /// <summary>„Beleg anzeigen“ im Verlauf: Kassa, Reiter Belege, Tag des Belegs, Beleg gewählt.</summary>
     internal async Task ShowReceiptAsync(Guid receiptId, DateTimeOffset issuedAt)
     {
+        if (!await Pos.ConfirmLeaveInvoiceAsync().ConfigureAwait(true))
+        {
+            return;
+        }
+
         var zone = Calendar.Location is { } location ? TimeZoneInfo.FindSystemTimeZoneById(location.TimeZone) : TimeZoneInfo.Local;
         var day = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(issuedAt, zone).DateTime);
         var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(_time.GetUtcNow(), zone).DateTime);
@@ -1113,7 +1118,11 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
         {
             if (order.TargetId is { } bill)
             {
-                await OpenCheckoutAsync(order.LocationId).ConfigureAwait(true);
+                if (!await OpenCheckoutAsync(order.LocationId).ConfigureAwait(true))
+                {
+                    return;
+                }
+
                 await Pos.OpenBillByIdAsync(bill).ConfigureAwait(true);
             }
 
@@ -1133,24 +1142,37 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
     /// Kassa mit einer Rechnung von außen öffnen (Kalender, Kundenkarte, Gruppe, Eintritt, Assistent): immer auf dem Reiter „Kassieren“, sonst läge die
     /// Rechnung unsichtbar hinter „Belege“ oder „Kassenlade &amp; Abschluss“ (T-032). Die Navigation über die Seitenleiste behält den Reiter.
     /// </summary>
-    private Task OpenCheckoutAsync(Guid? locationId)
+    private async Task<bool> OpenCheckoutAsync(Guid? locationId)
     {
+        // Getippte Eingaben zum Rechnungsempfänger gehen nur nach „Eingaben verwerfen?“ verloren; „Weiter bearbeiten“ lässt alles, wie es ist.
+        if (!await Pos.ConfirmLeaveInvoiceAsync().ConfigureAwait(true))
+        {
+            return false;
+        }
+
         SelectedPage = Pages.First(p => p.Page == Pos);
         Pos.Mode = PosMode.Checkout;
-        return Pos.InitializeAsync(locationId);
+        await Pos.InitializeAsync(locationId).ConfigureAwait(true);
+        return true;
     }
 
-    public async Task CheckoutAsync(AppointmentDto appointment)
+    public async Task CheckoutAsync(AppointmentDto appointment) => await TryCheckoutAsync(appointment).ConfigureAwait(true);
+
+    private async Task<bool> TryCheckoutAsync(AppointmentDto appointment)
     {
-        await OpenCheckoutAsync(appointment.LocationId).ConfigureAwait(true);
+        if (!await OpenCheckoutAsync(appointment.LocationId).ConfigureAwait(true))
+        {
+            return false;
+        }
+
         await Pos.AddAppointmentAsync(appointment).ConfigureAwait(true);
+        return true;
     }
 
     /// <summary>„Mit kassieren“ im Termin-Panel: der Termin auf die Rechnung, danach der vorgeschlagene Artikel (Slice 115).</summary>
     public async Task CheckoutAsync(AppointmentDto appointment, Guid articleId)
     {
-        await CheckoutAsync(appointment).ConfigureAwait(true);
-        if (Pos.Bill is not null && Pos.Error is null)
+        if (await TryCheckoutAsync(appointment).ConfigureAwait(true) && Pos.Bill is not null && Pos.Error is null)
         {
             await Pos.AddArticleByIdAsync(articleId).ConfigureAwait(true);
         }
@@ -1164,7 +1186,11 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        await OpenCheckoutAsync(parts[0].LocationId).ConfigureAwait(true);
+        if (!await OpenCheckoutAsync(parts[0].LocationId).ConfigureAwait(true))
+        {
+            return;
+        }
+
         foreach (var part in parts)
         {
             await Pos.AddAppointmentAsync(part).ConfigureAwait(true);
@@ -1173,7 +1199,11 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
 
     public async Task CheckoutVisitAsync(AreaVisitDto visit)
     {
-        await OpenCheckoutAsync(visit.LocationId).ConfigureAwait(true);
+        if (!await OpenCheckoutAsync(visit.LocationId).ConfigureAwait(true))
+        {
+            return;
+        }
+
         await Pos.AddVisitAsync(visit).ConfigureAwait(true);
     }
 

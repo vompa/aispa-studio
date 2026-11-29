@@ -2260,6 +2260,31 @@ Expected: App, PDF, Bon und Zweitschrift kennzeichnen die Übungskassa. Die voll
 Closes: T-144 (Hilfe und physischer Bondruck)
 Result: ☐
 
+### T-153 – Rechnung mit Empfänger in der Seitenleiste und UID-Nachweis auf Papier
+Start: Windows-App mit isoliertem Test-Spa, Übungskassa mit hinterlegter eigener UID im Standort, angeschlossenem Bondrucker, einem A4-Drucker (oder PDF-Drucker) und einem Postfach für Testmails. Als Inhaberin anmelden, nur Übungsdaten verwenden. Ein Verkauf über der Kleinbetragsgrenze ist bezahlt.
+1. Unter dem Beleg **Empfänger erfassen** wählen, Name, Straße und Nr., PLZ und Ort eintragen, eine gültige UID mit **UID prüfen** abfragen und mit **Empfänger übernehmen** abschließen. Die Rückfrage mit **Zurück** verlassen, die Eingaben kontrollieren, dann erneut übernehmen.
+Expected: Die Leiste zeigt die Belegnummer im Kopf und die Knöpfe fest am Fuß. Nach **Zurück** sind alle Eingaben noch da. Danach steht „Rechnung Nr. … ausgestellt an …“ mit **Rechnung drucken**, und der Fokus liegt auf diesem Knopf.
+2. Mit **Rechnung drucken** auf den Bondrucker ausgeben, dann **A4 drucken** über den Windows-Druckdialog.
+Expected: Auf Bon und A4 stehen unter der UID die Zeilen „UID geprüft am TT.MM.JJJJ (VIES): gültig“ und „Abfragenummer: …“ (die Abfragenummer nur mit hinterlegter eigener UID). Nichts davon ist abgeschnitten.
+3. Rechnung als PDF speichern und per Mail senden, den Anhang öffnen.
+Expected: PDF und Mailanhang tragen dieselben Zeilen unter der UID.
+4. Eine zweite Rechnung mit UID erfassen, ohne zu prüfen. Papier und Ausdruck ansehen.
+Expected: In der App steht unter dem Belegpapier „UID nicht geprüft“, auf keinem Ausdruck steht dazu eine Zeile.
+5. Eine frühere Rechnung mit Nachweis im Reiter „Belege“ als Kopie nachdrucken.
+Expected: Der Nachdruck trägt „Kopie“ und die Nachweiszeilen.
+6. In „Belege“ **Empfänger erfassen** öffnen, mit Esc schließen, erneut öffnen und einen anderen Beleg wählen, dann den Reiter wechseln.
+Expected: Esc schließt die Leiste ohne Speichern, der Fokus kehrt zu **Empfänger erfassen** zurück. Beim Wechsel von Beleg oder Reiter endet die Erfassung ohne Rückfrage, solange nichts getippt wurde (mit Eingaben siehe Schritt 9).
+7. Das Fenster auf 1100 × 680 verkleinern und die Leiste öffnen.
+Expected: Das Belegpapier bleibt breit, das Datum im Kopf ist ganz zu lesen, beide Fußknöpfe sind sichtbar.
+8. Die Leiste für einen Gast aus dem Inland (Anschrift in Österreich, auch mit Präfix „A-“ in der gespeicherten Rechnungsanschrift) und für einen Gast aus dem Ausland (z. B. Schweiz) öffnen.
+Expected: Beim Inlandsgast bleibt „Land“ leer. Beim Gast aus dem Ausland steht der Ländername („Schweiz“) vorbelegt; ein Land außerhalb der festen Liste erscheint als Ländercode. Das Feld lässt sich ändern.
+9. Die Leiste öffnen, etwas in „Name oder Firma“ tippen und dann nacheinander **Abbrechen**, **Tab** aus dem Feld und dann Esc (Esc im Feld nimmt zuerst nur die Eingabe des Feldes zurück), einen anderen Beleg in der Liste, **Tag davor**, einen anderen Reiter und im Reiter „Kassieren“ **Beleg schließen** wählen; außerdem aus dem Verlauf „Beleg anzeigen“ oder aus dem Kalender „Kassieren“ wählen. Danach ohne Eingaben noch einmal öffnen und schließen.
+Expected: Mit getippten Eingaben fragt die Kassa „Eingaben verwerfen?“ mit **Verwerfen** und **Weiter bearbeiten**. Bei **Weiter bearbeiten** bleiben Leiste, Eingaben, Beleg, Tag und Reiter wie vorher, die Belegliste zeigt weiter den Beleg der Erfassung und ein erneuter Klick auf den anderen Beleg fragt wieder; bei **Verwerfen** wechselt die Kassa. Ohne Eingaben schließt die Leiste ohne Rückfrage.
+10. Eine UID eintragen, ohne **UID prüfen** zu klicken, und **Empfänger übernehmen** wählen. In der Rückfrage **Zurück und prüfen** wählen.
+Expected: Die Rückfrage zeigt Anschrift mit Land und „Die UID ist nicht geprüft.“, die Knöpfe heißen **Trotzdem übernehmen** und **Zurück und prüfen**. Nach **Zurück und prüfen** liegt der Fokus auf **UID prüfen**, alle Eingaben sind noch da.
+Closes: T-153 (Rechnung mit Empfänger, UID-Nachweis, A4- und Bondruck)
+Result: ☐
+
 ### T-152 – Berichte: Karten im Überblick, Gutscheine, Arbeitszeit und Verlauf
 Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet, Verwaltung, Zahlen, Berichte. Zusätzlich ein Benutzer mit dem Recht auf Pflichtberichte, aber ohne „Berichte mit Beträgen“.
 1. Das Fenster zwischen 1100 und 2000 Pixel Breite ziehen und den Überblick betrachten.

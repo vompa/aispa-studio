@@ -3,8 +3,9 @@
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              x:Class="AispaStudio.Desktop.Views.ReceiptPaper"
              x:DataType="vm:ReceiptViewModel">
-  <!-- Beleg wie gedruckt: Kopf, Positionen, Summe, Zahlungen, Steuern, Signatur -->
-    <Border Classes="card" Background="{DynamicResource Surface2Brush}" Padding="16" MaxWidth="420" HorizontalAlignment="Left">
+  <!-- Beleg wie gedruckt: Kopf, Positionen, Summe, Zahlungen, Steuern, Signatur; darunter, nicht auf dem Papier, der Hinweis zur UID-Prüfung -->
+  <StackPanel Spacing="6" HorizontalAlignment="Left">
+    <Border x:Name="PaperCard" Classes="card" Background="{DynamicResource Surface2Brush}" Padding="16" MaxWidth="420" HorizontalAlignment="Left">
       <StackPanel Spacing="6" Width="380">
         <TextBlock x:Name="PracticeReceiptHeading" Text="{x:Static vm:ReceiptViewModel.PracticeLabel}" IsVisible="{Binding IsPractice}"
                    HorizontalAlignment="Center" FontWeight="SemiBold" TextWrapping="Wrap" />
@@ -28,6 +29,13 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="x:String">
                 <TextBlock Text="{Binding}" FontWeight="Medium" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <ItemsControl x:Name="RecipientProof" ItemsSource="{Binding RecipientProofLines}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Text="{Binding}" Classes="muted small" TextWrapping="Wrap" />
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
@@ -93,4 +101,7 @@
         </Border>
       </StackPanel>
     </Border>
+    <TextBlock x:Name="VatIdUnverifiedNote" Text="UID nicht geprüft" Classes="small" Foreground="{DynamicResource Fg2Brush}"
+               IsVisible="{Binding VatIdUnverified}" />
+  </StackPanel>
 </UserControl>

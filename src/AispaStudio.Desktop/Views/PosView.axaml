@@ -6,8 +6,7 @@
              xmlns:views="using:AispaStudio.Desktop.Views"
              x:Class="AispaStudio.Desktop.Views.PosView"
              x:DataType="vm:PosViewModel"
-             x:Name="Root"
-             Container.Name="PosPage" Container.Sizing="Width">
+             x:Name="Root">
   <UserControl.Styles>
     <!-- Zeilen von „Heute abzurechnen“: Wartende mit Akzentleiste links, spätere zurückgenommen (Slice 137) -->
     <Style Selector="Border.dayrow">
@@ -30,6 +29,24 @@
     <Style Selector="ScrollViewer#PageScroll">
       <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
     </Style>
+    <!-- Spalte und Sichtbarkeit stehen im Stil statt am Element, damit die Abfrage „Leiste offen, schmale Seite“ sie überschreiben kann -->
+    <Style Selector="Border#TodayColumn" x:DataType="vm:PosViewModel">
+      <Setter Property="IsVisible" Value="{Binding IsCheckout}" />
+    </Style>
+    <Style Selector="WrapPanel#PosHeaderTools">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <ContainerQuery Name="PosPage" Query="max-width:1119">
+      <Style Selector="WrapPanel#PosHeaderTools">
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+        <Setter Property="Margin" Value="0,8,0,0" />
+      </Style>
+    </ContainerQuery>
+    <Style Selector="Panel#BillColumn">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
     <!-- Schmale Kassa (Ä345): Bezahlen rückt unter Rechnung und Panel, die Seite rollt dann als Ganzes, die Liste behält ihre Breite.
          Grenze ohne Panel: Rand 32 + Liste 380 + Rechnung 310 + Leiste 44 + Bezahlen 340 + Abstände 48 = 1154 px;
          mit offenem Panel: Panel 232 statt der Leiste 44 = 1342 px -->
@@ -48,6 +65,19 @@
         <Setter Property="Grid.RowSpan" Value="2" />
       </Style>
     </ContainerQuery>
+    <!-- Rechnung mit Empfänger offen und die Seite schmal (1100 x 680: rund 650 px): die Tagesliste weicht, der Beleg bekommt beide Spalten, sonst schrumpft das Papier -->
+    <ContainerQuery Name="PosPage" Query="max-width:759">
+      <Style Selector="ScrollViewer#PageScroll.invoicing Border#TodayColumn">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector="ScrollViewer#PageScroll.invoicing Panel#BillColumn">
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="ScrollViewer#PageScroll.invoicing Border#PayColumn">
+        <Setter Property="Grid.Column" Value="0" />
+      </Style>
+    </ContainerQuery>
     <ContainerQuery Name="PosPage" Query="max-width:1349">
       <Style Selector="ScrollViewer#PageScroll.checkout.salesopen">
         <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
@@ -64,8 +94,10 @@
       </Style>
     </ContainerQuery>
   </UserControl.Styles>
-  <Panel>
-  <ScrollViewer x:Name="PageScroll" HorizontalScrollBarVisibility="Disabled" Classes.checkout="{Binding IsCheckout}" Classes.salesopen="{Binding IsSalesColumnOpen}">
+  <Grid ColumnDefinitions="*,Auto">
+  <!-- Der Hauptteil ist der Container der Abfragen: öffnet die Seitenleiste, wird er schmaler und die Spalten rücken früher zusammen -->
+  <Panel x:Name="PageHost" Container.Name="PosPage" Container.Sizing="Width">
+  <ScrollViewer x:Name="PageScroll" HorizontalScrollBarVisibility="Disabled" Classes.checkout="{Binding IsCheckout}" Classes.salesopen="{Binding IsSalesColumnOpen}" Classes.invoicing="{Binding IsRecipientPanelOpen}">
   <Grid ColumnSpacing="16" RowDefinitions="Auto,Auto,*,Auto" Margin="16">
     <Grid.ColumnDefinitions>
       <!-- Liste mindestens 380 px; Platz geben zuerst Rechnung und Artikel-Panel ab (Ä345) -->
@@ -75,13 +107,14 @@
       <ColumnDefinition Width="Auto" />
     </Grid.ColumnDefinitions>
     <!-- Kopfzeile -->
-    <Grid Grid.ColumnSpan="4" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+    <!-- Reicht die Breite (offene Seitenleiste) nicht für Titel samt Datum und Werkzeuge, rücken die Werkzeuge in eine zweite Zeile und brechen dort bei Bedarf um (Abfrage oben) -->
+    <Grid x:Name="PosHeader" Grid.ColumnSpan="4" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,0,0,12">
       <StackPanel>
         <TextBlock Text="Kassa" Classes="h1" />
         <TextBlock Text="{Binding DateText}" Classes="muted" />
       </StackPanel>
-      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-        <Border Classes="segmented" Margin="0,0,8,0">
+      <WrapPanel x:Name="PosHeaderTools" ItemSpacing="8" LineSpacing="8" VerticalAlignment="Center">
+        <Border x:Name="PosTabs" Classes="segmented" Margin="0,0,8,0">
           <StackPanel Orientation="Horizontal">
             <ui:TabButton Content="Kassieren" IsSelected="{Binding IsCheckout}" Command="{Binding ShowCheckoutCommand}" />
             <ui:TabButton Content="Belege" IsSelected="{Binding IsReceipts}" Command="{Binding ShowReceiptsCommand}" />
@@ -286,7 +319,7 @@
             </StackPanel>
           </Border>
         </Popup>
-      </StackPanel>
+      </WrapPanel>
     </Grid>
 
     <StackPanel Grid.Row="1" Grid.ColumnSpan="4" Spacing="8">
@@ -298,7 +331,7 @@
     </StackPanel>
 
     <!-- Links: was heute abzurechnen ist, die Hauptliste der Kassa (Slice 137, Ä344); die Gruppen teilt der Server ein -->
-    <Border x:Name="TodayColumn" Grid.Row="2" Classes="card" Padding="0" IsVisible="{Binding IsCheckout}">
+    <Border x:Name="TodayColumn" Grid.Row="2" Classes="card" Padding="0">
       <Grid RowDefinitions="Auto,*">
         <StackPanel Margin="16,14,16,8" Spacing="8">
           <TextBlock Text="Heute abzurechnen" Classes="h2" />
@@ -421,9 +454,10 @@
     </Border>
 
     <!-- Mitte: Rechnung oder Beleg -->
-    <Panel x:Name="BillColumn" Grid.Row="2" Grid.Column="1" IsVisible="{Binding IsCheckout}">
+    <Panel x:Name="BillColumn" Grid.Row="2" IsVisible="{Binding IsCheckout}">
       <!-- Ohne Rechnung nur ein kleiner Hinweis, die Karte erscheint erst mit dem Beleg (Slice 137) -->
       <Border Classes.card="{Binding HasReceipt}" Padding="24" IsVisible="{Binding !HasBill}" VerticalAlignment="Top">
+        <ScrollViewer x:Name="ReceiptScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
         <Panel>
           <TextBlock x:Name="NoBillHint" Text="Keine offene Rechnung. In „Heute abzurechnen“ einen Gast wählen oder einen Code scannen." Classes="muted"
                      TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" IsVisible="{Binding !HasReceipt}" />
@@ -445,40 +479,26 @@
               </Button>
             </Grid>
             <views:ReceiptPaper />
-            <Border Classes="card" Padding="16" Width="420" IsVisible="{Binding CanAddRecipient}">
+            <!-- Einstieg zur Rechnung mit Empfänger; das Formular steht in der Seitenleiste „RecipientPanel“ -->
+            <Border x:Name="InvoiceEntry" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12"
+                    Width="414" HorizontalAlignment="Left" IsVisible="{Binding CanAddRecipient}">
               <StackPanel Spacing="8">
                 <TextBlock Text="Rechnung mit Empfänger" Classes="h2" />
                 <ui:InfoBar Severity="Warning" Message="{Binding InvoiceHint}" IsVisible="{Binding InvoiceHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <TextBlock Classes="muted small" TextWrapping="Wrap"
                            Text="Für Firmenkunden: Name, Anschrift und UID einmal ergänzen; der Beleg wird damit zur Rechnung." />
-                <Button Content="Empfänger erfassen" HorizontalAlignment="Left"
+                <Button x:Name="StartInvoiceButton" Content="Empfänger erfassen" HorizontalAlignment="Left"
                         Command="{Binding #Root.((vm:PosViewModel)DataContext)?.StartInvoiceCommand}" CommandParameter="{Binding}"
                         IsVisible="{Binding !#Root.((vm:PosViewModel)DataContext)?.IsInvoicing, TargetNullValue=False}" />
-                <StackPanel Spacing="6" IsVisible="{Binding #Root.((vm:PosViewModel)DataContext)?.IsInvoicing, TargetNullValue=False}">
-                  <ui:FormField Label="Name oder Firma" IsRequired="True" Error="{Binding #Root.((vm:PosViewModel)DataContext)?.RecipientNameError}">
-                    <TextBox x:Name="RecipientNameBox" Text="{Binding #Root.((vm:PosViewModel)DataContext)?.RecipientName}" />
-                  </ui:FormField>
-                  <ui:FormField Label="Anschrift" IsRequired="True" Error="{Binding #Root.((vm:PosViewModel)DataContext)?.RecipientAddressError}">
-                    <TextBox x:Name="RecipientAddressBox" Text="{Binding #Root.((vm:PosViewModel)DataContext)?.RecipientAddress}" AcceptsReturn="True" />
-                  </ui:FormField>
-                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                    <ui:FormField Label="UID-Nummer" Error="{Binding #Root.((vm:PosViewModel)DataContext)?.RecipientVatIdError}">
-                      <TextBox x:Name="RecipientVatIdBox" Text="{Binding #Root.((vm:PosViewModel)DataContext)?.RecipientVatId}" PlaceholderText="z. B. ATU12345678" />
-                    </ui:FormField>
-                    <Button Grid.Column="1" Content="UID prüfen" Command="{Binding #Root.((vm:PosViewModel)DataContext)?.CheckVatIdCommand}" VerticalAlignment="Bottom"
-                            ToolTip.Tip="Über VIES prüfen; eine gültige Abfrage wird als Nachweis an die Rechnung gehängt" />
-                  </Grid>
-                  <TextBlock Text="{Binding #Root.((vm:PosViewModel)DataContext)?.VatCheckText}" Classes="small" TextWrapping="Wrap"
-                             Classes.ok="{Binding #Root.((vm:PosViewModel)DataContext)?.VatCheckOk, TargetNullValue=False}"
-                             Classes.crit="{Binding #Root.((vm:PosViewModel)DataContext)?.VatCheckFailed, TargetNullValue=False}" />
-                  <CheckBox Content="{Binding #Root.((vm:PosViewModel)DataContext)?.RememberRecipientText}"
-                            IsChecked="{Binding #Root.((vm:PosViewModel)DataContext)?.RememberRecipient}"
-                            IsVisible="{Binding #Root.((vm:PosViewModel)DataContext)?.CanRememberRecipient, TargetNullValue=False}" />
-                  <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Button Classes="primary" Content="Empfänger übernehmen" Command="{Binding #Root.((vm:PosViewModel)DataContext)?.AddRecipientCommand}" />
-                    <Button Classes="ghost" Content="Abbrechen" Command="{Binding #Root.((vm:PosViewModel)DataContext)?.CancelInvoiceCommand}" />
-                  </StackPanel>
-                </StackPanel>
+              </StackPanel>
+            </Border>
+            <!-- Nach dem Übernehmen steht hier statt des Einstiegs die Meldung mit „Rechnung drucken“; gedruckt wird nur auf Klick -->
+            <Border x:Name="InvoiceIssued" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12"
+                    Width="414" HorizontalAlignment="Left" IsVisible="{Binding HasInvoiceNotice}">
+              <StackPanel Spacing="8">
+                <ui:InfoBar Severity="Success" Message="{Binding InvoiceNotice}" />
+                <Button x:Name="PrintInvoiceButton" Content="Rechnung drucken" HorizontalAlignment="Left"
+                        Command="{Binding #Root.((vm:PosViewModel)DataContext)?.PrintInvoiceCommand}" CommandParameter="{Binding}" />
               </StackPanel>
             </Border>
             <StackPanel Orientation="Horizontal" Spacing="10">
@@ -521,6 +541,7 @@
             </ItemsControl>
           </StackPanel>
         </Panel>
+        </ScrollViewer>
       </Border>
 
       <Border Classes="card" Padding="0" IsVisible="{Binding HasBill}">
@@ -1038,40 +1059,22 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
           <WrapPanel x:Name="ReceiptCards" ItemSpacing="12" LineSpacing="12">
-          <Border Classes="card" Padding="16" Width="420" IsVisible="{Binding CanAddRecipient}">
+          <Border x:Name="JournalInvoiceEntry" Classes="card" Padding="16" Width="420" IsVisible="{Binding CanAddRecipient}">
             <StackPanel Spacing="8">
               <TextBlock Text="Rechnung mit Empfänger" Classes="h2" />
               <ui:InfoBar Severity="Warning" Message="{Binding InvoiceHint}" IsVisible="{Binding InvoiceHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
               <TextBlock Classes="muted small" TextWrapping="Wrap"
                          Text="Für Firmenkunden: Name, Anschrift und UID einmal ergänzen; der Beleg wird damit zur Rechnung." />
-              <Button Content="Empfänger erfassen" HorizontalAlignment="Left"
+              <Button x:Name="JournalStartInvoiceButton" Content="Empfänger erfassen" HorizontalAlignment="Left"
                       Command="{Binding #Root.((vm:PosViewModel)DataContext)?.StartInvoiceCommand}" CommandParameter="{Binding}"
                       IsVisible="{Binding !#Root.((vm:PosViewModel)DataContext)?.IsInvoicing, TargetNullValue=False}" />
-              <StackPanel Spacing="6" IsVisible="{Binding #Root.((vm:PosViewModel)DataContext)?.IsInvoicing, TargetNullValue=False}">
-                <ui:FormField Label="Name oder Firma" IsRequired="True" Error="{Binding #Root.((vm:PosViewModel)DataContext)?.RecipientNameError}">
-                  <TextBox x:Name="JournalRecipientNameBox" Text="{Binding #Root.((vm:PosViewModel)DataContext)?.RecipientName}" />
-                </ui:FormField>
-                <ui:FormField Label="Anschrift" IsRequired="True" Error="{Binding #Root.((vm:PosViewModel)DataContext)?.RecipientAddressError}">
-                  <TextBox x:Name="JournalRecipientAddressBox" Text="{Binding #Root.((vm:PosViewModel)DataContext)?.RecipientAddress}" AcceptsReturn="True" />
-                </ui:FormField>
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                  <ui:FormField Label="UID-Nummer" Error="{Binding #Root.((vm:PosViewModel)DataContext)?.RecipientVatIdError}">
-                    <TextBox x:Name="JournalRecipientVatIdBox" Text="{Binding #Root.((vm:PosViewModel)DataContext)?.RecipientVatId}" PlaceholderText="z. B. ATU12345678" />
-                  </ui:FormField>
-                  <Button Grid.Column="1" Content="UID prüfen" Command="{Binding #Root.((vm:PosViewModel)DataContext)?.CheckVatIdCommand}" VerticalAlignment="Bottom"
-                          ToolTip.Tip="Über VIES prüfen; eine gültige Abfrage wird als Nachweis an die Rechnung gehängt" />
-                </Grid>
-                <TextBlock Text="{Binding #Root.((vm:PosViewModel)DataContext)?.VatCheckText}" Classes="small" TextWrapping="Wrap"
-                           Classes.ok="{Binding #Root.((vm:PosViewModel)DataContext)?.VatCheckOk, TargetNullValue=False}"
-                           Classes.crit="{Binding #Root.((vm:PosViewModel)DataContext)?.VatCheckFailed, TargetNullValue=False}" />
-                <CheckBox Content="{Binding #Root.((vm:PosViewModel)DataContext)?.RememberRecipientText}"
-                          IsChecked="{Binding #Root.((vm:PosViewModel)DataContext)?.RememberRecipient}"
-                          IsVisible="{Binding #Root.((vm:PosViewModel)DataContext)?.CanRememberRecipient, TargetNullValue=False}" />
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                  <Button Classes="primary" Content="Empfänger übernehmen" Command="{Binding #Root.((vm:PosViewModel)DataContext)?.AddRecipientCommand}" />
-                  <Button Classes="ghost" Content="Abbrechen" Command="{Binding #Root.((vm:PosViewModel)DataContext)?.CancelInvoiceCommand}" />
-                </StackPanel>
-              </StackPanel>
+            </StackPanel>
+          </Border>
+          <Border x:Name="JournalInvoiceIssued" Classes="card" Padding="16" Width="420" IsVisible="{Binding HasInvoiceNotice}">
+            <StackPanel Spacing="8">
+              <ui:InfoBar Severity="Success" Message="{Binding InvoiceNotice}" />
+              <Button x:Name="JournalPrintInvoiceButton" Content="Rechnung drucken" HorizontalAlignment="Left"
+                      Command="{Binding #Root.((vm:PosViewModel)DataContext)?.PrintInvoiceCommand}" CommandParameter="{Binding}" />
             </StackPanel>
           </Border>
           <!-- Online bezahlt (Ä285): vor dem Storno der Weg des Geldes, danach der Stand der Erstattung -->
@@ -1233,4 +1236,28 @@
   </Grid>
   </ScrollViewer>
   </Panel>
+
+  <!-- Rechnung mit Empfänger als Seitenleiste (Brief 5.12): Felder rollen, „Empfänger übernehmen“ und „Abbrechen“ stehen fest im Fuß; Esc und Kreuz brechen ab -->
+  <ui:SidePanel Grid.Column="1" x:Name="RecipientPanel" Title="Rechnung mit Empfänger" Subtitle="{Binding InvoiceSubtitle}" IsOpen="{Binding IsRecipientPanelOpen, Mode=TwoWay}" ui:SaveShortcut.IsScope="True">
+    <ui:SidePanel.Body>
+      <Grid RowDefinitions="*,Auto">
+        <ScrollViewer Classes="panelbody" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <views:InvoiceRecipientForm x:Name="RecipientForm" Margin="20,12,20,16" />
+        </ScrollViewer>
+        <!-- 76 unten: die runde KI-Schaltfläche der Shell (48 hoch, 20 Abstand) liegt unten rechts über der Seitenleiste; so bleibt „Abbrechen“ frei -->
+        <StackPanel Grid.Row="1" Spacing="12" Margin="20,12,20,76">
+          <!-- Fehler des Servers stehen hier über dem Fuß (Brief 5.12), wie in den anderen Seitenleisten -->
+          <ui:InfoBar x:Name="InvoiceErrorBar" Severity="Error" Title="Nicht übernommen" Message="{Binding InvoiceError}" IsVisible="{Binding HasInvoiceError}"
+                      ActionText="Erneut versuchen" ActionCommand="{Binding AddRecipientCommand}" />
+          <Border Classes="divider" />
+          <TextBlock Classes="muted small" TextWrapping="Wrap" Text="Nach dem Übernehmen nicht mehr änderbar." />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button x:Name="AddRecipientButton" Classes="primary" Content="Empfänger übernehmen" Command="{Binding AddRecipientCommand}" ui:SaveShortcut.IsSave="True" ToolTip.Tip="Übernehmen (Strg+S)" />
+            <Button x:Name="CancelRecipientButton" Classes="ghost" Content="Abbrechen" Command="{Binding CancelInvoiceCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+    </ui:SidePanel.Body>
+  </ui:SidePanel>
+  </Grid>
 </UserControl>

@@ -2071,6 +2071,9 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
         var recipients = (await db.ReceiptRecipients.AsNoTracking().Where(r => ids.Contains(r.ReceiptId))
                 .Select(r => new { r.ReceiptId, Recipient = new InvoiceRecipient(r.Name, r.Address, r.VatId, r.VatIdCheckId) }).ToListAsync(ct))
             .GroupBy(r => r.ReceiptId).ToDictionary(g => g.Key, g => g.First().Recipient);
+        var checkIds = recipients.Values.Select(r => r.VatIdCheckId).OfType<Guid>().ToList();
+        var vatChecks = await db.VatIdChecks.AsNoTracking().Where(c => checkIds.Contains(c.Id))
+            .ToDictionaryAsync(c => c.Id, c => new RecipientVatCheck(c.CheckedAt, c.Status, c.Name, c.ConsultationNumber), ct);
         var locationIds = registers.Values.Select(r => r.LocationId).Distinct().ToList();
         var locations = await db.Locations.AsNoTracking().Where(l => locationIds.Contains(l.Id)).ToDictionaryAsync(l => l.Id, ct);
         var tenant = await db.Tenants.AsNoTracking().FirstOrDefaultAsync(t => t.Id == db.CurrentTenantId, ct);
@@ -2116,7 +2119,9 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
                 sentMails.GetValueOrDefault(receipt.Id),
                 receipt.Tip,
                 receipt.SubstituteNumber,
-                receipt.SubstituteIssuedAt, register.IsPractice);
+                receipt.SubstituteIssuedAt,
+                register.IsPractice,
+                recipients.GetValueOrDefault(receipt.Id)?.VatIdCheckId is { } checkId ? vatChecks.GetValueOrDefault(checkId) : null);
         }
 
         static IEnumerable<Guid> VoucherIdsOf(Receipt receipt) =>
