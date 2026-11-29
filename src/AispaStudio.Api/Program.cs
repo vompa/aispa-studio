@@ -195,6 +195,7 @@ builder.Services.AddScoped<AppointmentHistory>();
 builder.Services.AddScoped<EntityHistory>();
 builder.Services.AddScoped<PaymentHistory>();
 builder.Services.AddScoped<ActivityFeed>();
+builder.Services.AddScoped<ActivityExport>();
 builder.Services.AddScoped<DocumentHeaders>();
 builder.Services.AddScoped<SentDocuments>();
 builder.Services.AddSingleton<HrFileCleanup>();
@@ -387,6 +388,7 @@ static void MapApplicationEndpoints(WebApplication app)
     app.MapStaffEndpoints();
     app.MapHistoryEndpoints();
     app.MapActivityEndpoints();
+    app.MapActivityExportEndpoints();
     app.MapDeviceSignIn();
     app.MapDisplayEndpoints();
     app.MapAccessChannelEndpoints();

@@ -61,8 +61,12 @@ public sealed class ActivityTests
     }
 
     private static ActivityEntry Entry(long seq, DateTimeOffset at, ActivityKind kind = ActivityKind.Booked, string text = "Gebucht von Rita", string? customer = "Anna Huber",
-        ActivityChannel channel = ActivityChannel.Reception, bool? late = null) =>
-        new(seq, at, kind, text, "Rita", channel, Guid.NewGuid(), customer, Guid.NewGuid(), null, null, [], late);
+        ActivityChannel channel = ActivityChannel.Reception, bool? late = null, IReadOnlyList<ActivityValue>? values = null, decimal? amount = null, string? method = null,
+        string? receipt = null, string? treatment = null, string? employee = null, DateTimeOffset? start = null, int? more = null, string? original = null, decimal? fee = null,
+        bool? noShowFee = null, decimal? unrefunded = null) =>
+        new(seq, at, kind, text, "Rita", channel, Guid.NewGuid(), customer, Guid.NewGuid(), null, null, values ?? [], late, Amount: amount, PaymentMethod: method, ReceiptNumber: receipt,
+            TreatmentName: treatment, EmployeeName: employee, AppointmentStart: start, MoreTreatments: more, OriginalReceiptNumber: original, FeeAmount: fee, IsNoShowFee: noShowFee,
+            UnrefundedDeposit: unrefunded);
 
     /// <summary>Zeitpunkt am 1. März 2027 in Wiener Ortszeit (Winterzeit, UTC+1).</summary>
     private static DateTimeOffset Local(int hour, int minute = 0, int day = 1) => new(2027, 3, day, hour, minute, 0, TimeSpan.FromHours(1));
@@ -96,10 +100,87 @@ public sealed class ActivityTests
         Assert.Equal([$"{HistoryRoute}?from={Today}&until={Today}"], api.Calls.Where(c => c.Route.StartsWith(HistoryRoute, StringComparison.Ordinal)).Select(c => c.Route));
         Assert.Equal(["Heute, Montag, 1. März", "Gebucht von Rita", "Storniert von Rita"], activity.Rows.Select(r => r is ActivityDayHeader h ? h.Title : r.AccessibleName));
         var row = Assert.IsType<ActivityRow>(activity.Rows[1]);
-        // Der Satz „Gebucht von Rita“ nennt die Person schon; sie steht nicht noch einmal in der zweiten Zeile.
-        Assert.Equal(("10:05", "Anna Huber"), (row.Time, row.Detail));
+        // Ohne Behandlung und Termin bleibt vom Termin nur der Gast; die Person steht in der zweiten Zeile.
+        Assert.Equal(("10:05", "Anna Huber", "Rita · Rezeption"), (row.Time, row.Core, row.Meta));
+        Assert.Equal("Rita", row.Actor);
         Assert.True(((ActivityRow)activity.Rows[2]).IsLate);
         Assert.True(((ActivityRow)activity.Rows[2]).IsWarn);
+    }
+
+    private static async Task<ActivityRow> RowOfAsync(ActivityEntry entry)
+    {
+        var activity = Open(Api($"from={Today}&until={Today}", entry));
+        await activity.RefreshAsync();
+        return Assert.IsType<ActivityRow>(activity.Rows[1]);
+    }
+
+    [Fact]
+    public async Task Eine_Zahlung_zeigt_Art_Gast_und_Betrag_Zahlart_und_Beleg_stehen_in_der_zweiten_Zeile_ein_Storno_Beleg_ist_negativ()
+    {
+        var paid = await RowOfAsync(Entry(2, Local(10, 5), ActivityKind.Paid, "Bezahlt bar", amount: 85m, method: "Bar", receipt: "2026-0412"));
+        var voided = await RowOfAsync(Entry(3, Local(10, 6), ActivityKind.ReceiptVoided, "Beleg storniert", amount: -85m, method: "Bar", receipt: "2026-0413"));
+
+        Assert.Equal(("Zahlung", "Anna Huber", "Rita", " · Rezeption · Bar · Beleg Nr. 2026-0412", "85,00 €", false),
+            (paid.KindText, paid.Core, paid.Actor, paid.MetaTail, paid.AmountText, paid.IsNegativeAmount));
+        Assert.Equal(("-85,00 €", true), (voided.AmountText, voided.IsNegativeAmount));
+    }
+
+    [Fact]
+    public async Task Verschoben_zeigt_im_Kern_alt_nach_neu_des_Termins_und_in_der_zweiten_Zeile_hoechstens_zwei_weitere_Paare()
+    {
+        // 14:00 Dienstag → 10:30 Mittwoch in der Schreibweise des Servers (Ortszeit); der Beginn steht nur im Kern, nicht noch einmal als Paar.
+        ActivityValue[] two = [new("Beginn", "2.3.2027 14:00", "3.3.2027 10:30"), new("Raum", "Zeder", null)];
+        var moved = await RowOfAsync(Entry(2, Local(10, 5), ActivityKind.Moved, "Verschoben von Rita", treatment: "Rückenmassage", employee: "Lena", values: two));
+        var many = await RowOfAsync(Entry(3, Local(10, 6), ActivityKind.Moved, "Verschoben von Rita", values: [.. two, new ActivityValue("Dauer", "60", "90"), new ActivityValue("Preis", "1", "2")]));
+
+        Assert.Equal("Anna Huber · Rückenmassage · Di 14:00 → Mi 10:30 · bei Lena", moved.Core);
+        Assert.Equal("Rita · Rezeption · Raum Zeder → –", moved.Meta);
+        Assert.Equal("Rita · Rezeption · Raum Zeder → – · Dauer 60 → 90 · + 1 weitere", many.Meta);
+    }
+
+    [Fact]
+    public async Task Eine_Zahlung_nennt_Behandlung_Termin_und_weitere_Behandlungen_der_Stornobeleg_den_Beleg_und_sein_Original()
+    {
+        var start = new DateTimeOffset(2027, 3, 3, 14, 0, 0, TimeSpan.Zero);
+        var paid = await RowOfAsync(Entry(2, Local(10, 5), ActivityKind.Deposit, "Anzahlung", amount: 30m, treatment: "Hot-Stone-Massage", more: 2, start: start, method: "Karte", receipt: "412"));
+        var voided = await RowOfAsync(Entry(3, Local(10, 6), ActivityKind.ReceiptVoided, "Beleg storniert", amount: -85m, receipt: "413", original: "410"));
+
+        Assert.Equal("Anna Huber · Hot-Stone-Massage + 2 weitere · Mi 03.03., 15:00", paid.Core);
+        Assert.Equal("Rita · Rezeption · Karte · Beleg Nr. 412", paid.Meta);
+        Assert.Equal(("Beleg storniert", "Anna Huber · Beleg Nr. 413 · zu Beleg Nr. 410", true), (voided.KindText, voided.Core, voided.IsNegativeAmount));
+    }
+
+    [Fact]
+    public async Task Eine_belastete_Ausfallgebuehr_steht_als_Text_in_der_zweiten_Zeile_nie_in_der_Betragsspalte_und_der_Beleg_der_Gebuehr_heisst_Ausfallgebuehr()
+    {
+        var cancelled = await RowOfAsync(Entry(2, Local(10, 5), ActivityKind.Cancelled, "Storniert von Rita", fee: 30m));
+        var feeReceipt = await RowOfAsync(Entry(3, Local(10, 6), ActivityKind.Paid, "Ausfallgebühr bezahlt", amount: 30m, noShowFee: true));
+        var plain = await RowOfAsync(Entry(4, Local(10, 7), ActivityKind.Paid, "Bezahlt", amount: 30m));
+
+        Assert.Equal(("Rita · Rezeption · Ausfallgebühr 30,00 € von der Karte belastet", ""), (cancelled.Meta, cancelled.AmountText));
+        Assert.Equal(("Ausfallgebühr", "30,00 €"), (feeReceipt.KindText, feeReceipt.AmountText));
+        Assert.DoesNotContain("belastet", feeReceipt.Meta, StringComparison.Ordinal);
+        Assert.Equal("Zahlung", plain.KindText);
+    }
+
+    [Fact]
+    public async Task Eine_nicht_erstattete_Anzahlung_steht_in_der_zweiten_Zeile_und_Status_heisst_Terminstatus()
+    {
+        var cancelled = await RowOfAsync(Entry(2, Local(10, 5), ActivityKind.Cancelled, "Storniert von Rita", unrefunded: 30m));
+        var status = await RowOfAsync(Entry(3, Local(10, 6), ActivityKind.StatusChanged, "Eingecheckt von Rita"));
+
+        Assert.Equal("Rita · Rezeption · Anzahlung 30,00 € nicht erstattet", cancelled.Meta);
+        Assert.Equal(("", "Terminstatus"), (cancelled.AmountText, status.KindText));
+    }
+
+    [Fact]
+    public async Task Eine_Buchung_zeigt_Gast_Behandlung_Terminbeginn_in_Ortszeit_und_die_Person()
+    {
+        // 14:00 UTC im März 2027 ist 15:00 in Wien.
+        var start = new DateTimeOffset(2027, 3, 3, 14, 0, 0, TimeSpan.Zero);
+        var row = await RowOfAsync(Entry(2, Local(10, 5), text: "Angelegt von Rita", treatment: "Hot-Stone-Massage", employee: "Lena", start: start));
+
+        Assert.Equal(("Buchung", "Anna Huber · Hot-Stone-Massage · Mi 03.03., 15:00 · bei Lena"), (row.KindText, row.Core));
     }
 
     [Fact]
@@ -140,7 +221,6 @@ public sealed class ActivityTests
 
         await WaitUntilAsync(() => activity.Rows.Count == 2);
         Assert.True(activity.HasFilter);
-        Assert.True(activity.IsModified);
         Assert.Contains(api.Calls, c => c.Route == $"{HistoryRoute}?from={Today}&until={Today}&kinds=Cancelled&kinds=Restored");
     }
 
@@ -190,19 +270,29 @@ public sealed class ActivityTests
     }
 
     [Fact]
-    public void Rezeption_sieht_keine_Chips_fuer_Dienstplan_und_Zugaenge()
+    public async Task Alle_Arten_nennt_Gruppen_nach_Recht_und_zaehlt_nur_Arten_ohne_Chip()
     {
         var reception = Open(Api($"from={Today}&until={Today}"), TestData.Reception());
         var owner = Open(Api($"from={Today}&until={Today}"), TestData.Owner());
-        var manager = Open(Api($"from={Today}&until={Today}"), TestData.Owner(StaffRole.GeneralManager));
         var calendarOnly = Open(Api($"from={Today}&until={Today}"), new CurrentUser("u9", "k@aispa.test", "Kim", 1, TestData.Reception().Access, null, [AccessRight.ViewCalendar]));
 
-        Assert.Equal(["Buchungen", "Verschoben", "Stornos", "Status", "Zahlungen", "Anfragen", "Neue Kunden", "Kundendaten", "Behandlungen"], reception.KindChips.Select(c => c.Label));
-        Assert.Equal(["Buchungen", "Verschoben", "Stornos", "Status", "Zahlungen", "Anfragen", "Neue Kunden", "Kundendaten", "Behandlungen", "Dienstplan", "Zugänge"],
-            owner.KindChips.Select(c => c.Label));
-        Assert.Equal(owner.KindChips.Select(c => c.Label), manager.KindChips.Select(c => c.Label));
+        // Rezeption: kein Dienstplan und keine Benutzer-Zugänge; ohne Recht zu buchen auch keine Zahlungen und Anfragen (die Gruppe „Geld“ entfällt).
+        Assert.Equal([("Termine", "Buchungen, Verschoben, Stornos, Terminstatus, Anfragen"), ("Geld", "Zahlungen"), ("Kunden", "Neue Kunden, Kundendaten"), ("Betrieb", "Behandlungen")],
+            reception.KindGroups.Select(g => (g.Title, string.Join(", ", g.Kinds.Select(k => k.Label)))));
+        Assert.Equal("Behandlungen, Dienstplan, Benutzer-Zugänge", string.Join(", ", owner.KindGroups[^1].Kinds.Select(k => k.Label)));
+        Assert.DoesNotContain(calendarOnly.KindGroups, g => g.Title == "Geld");
         Assert.DoesNotContain(calendarOnly.KindChips, c => c.Label is "Zahlungen" or "Anfragen");
+        Assert.Equal(["Buchungen", "Verschoben", "Stornos", "Zahlungen"], owner.QuickChips.Select(c => c.Label));
         Assert.Equal([ActivityKind.Request], reception.KindChips.Single(c => c.Label == "Anfragen").Kinds);
+
+        // Die Liste und die Chips teilen den Stand; der Zähler nennt nur Arten, die kein Chip zeigt.
+        await owner.RefreshAsync();
+        Assert.Equal("Alle Arten", owner.AllKindsLabel);
+        owner.KindChips.Single(c => c.Label == "Stornos").IsOn = true;
+        Assert.Equal("Alle Arten", owner.AllKindsLabel);
+        owner.KindChips.Single(c => c.Label == "Terminstatus").IsOn = true;
+        owner.KindChips.Single(c => c.Label == "Dienstplan").IsOn = true;
+        Assert.Equal(("Alle Arten · 2 gewählt", true), (owner.AllKindsLabel, owner.HasHiddenKinds));
     }
 
     [Fact]
@@ -213,34 +303,68 @@ public sealed class ActivityTests
         await activity.RefreshAsync();
 
         Assert.True(activity.ShowEmpty);
-        Assert.Equal("Im gewählten Zeitraum ist nichts passiert.", activity.EmptyText);
+        Assert.Equal(("Heute ist noch nichts passiert.", true), (activity.EmptyText, activity.ShowWeekOffer));
 
         activity.KindChips.Single(c => c.Label == "Buchungen").ToggleCommand.Execute(null);
         await WaitUntilAsync(() => api.Calls.Any(c => c.Route.EndsWith("kinds=Booked", StringComparison.Ordinal)));
         await WaitUntilAsync(() => !activity.IsLoading);
 
         Assert.True(activity.ShowEmpty);
-        Assert.Equal("Nichts gefunden. Filter zurücksetzen?", activity.EmptyText);
+        Assert.Equal(("Nichts gefunden.", false), (activity.EmptyText, activity.ShowWeekOffer));
     }
 
     [Fact]
-    public async Task Zuruecksetzen_leert_alle_Filter_und_laedt_einmal_neu()
+    public async Task Zuruecksetzen_leert_die_Filter_behaelt_den_Zeitraum_und_geht_auch_waehrend_eines_Ladens()
     {
-        var api = Api($"from={Today}&until={Today}", Entry(1, Local(9)))
-            .On($"{HistoryRoute}?from={Today}&until={Today}&kinds=Paid&kinds=Deposit&kinds=ReceiptVoided&search=bar", new ActivityPage([], null));
-        var activity = Open(api);
+        var week = $"{HistoryRoute}?from=2027-02-23&until={Today}";
+        var slow = new TaskCompletionSource();
+        var api = Api($"from={Today}&until={Today}")
+            .On(week, new ActivityPage([Entry(1, Local(9))], null))
+            .On($"{week}&kinds=Paid&kinds=Deposit&kinds=ReceiptVoided&channel=Online&search=bar", new ActivityPage([], null))
+            .Hold(week, slow.Task);
+        var time = new TimerTime(Local(10));
+        var activity = Open(api, time: time);
         await activity.RefreshAsync();
+        activity.SetPeriodCommand.Execute(ActivityPeriod.Week);
         activity.KindChips.Single(c => c.Label == "Zahlungen").ToggleCommand.Execute(null);
+        activity.Channel = activity.Channels.Single(c => c.Channel == ActivityChannel.Online);
         activity.Query = "bar";
-        await WaitUntilAsync(() => !activity.IsLoading);
+        time.Advance(ActivityViewModel.SearchDelay);
+        await WaitUntilAsync(() => api.Calls.Any(c => c.Route.EndsWith("search=bar", StringComparison.Ordinal)));
         var before = api.Calls.Count;
 
-        await activity.ResetAsync();
+        // Das Laden des Zeitraums ohne Filter steht noch aus (gehalten); der Befehl läuft trotzdem und wird nicht gesperrt.
+        var reset = activity.ResetAsync();
+        Assert.True(activity.ResetCommand.CanExecute(null));
+        slow.SetResult();
+        await reset;
 
-        Assert.False(activity.IsModified);
-        Assert.Equal("", activity.Query);
-        Assert.Equal([$"{HistoryRoute}?from={Today}&until={Today}"], api.Calls.Skip(before).Select(c => c.Route));
+        Assert.False(activity.HasFilter);
+        Assert.Equal((ActivityPeriod.Week, ""), (activity.Period, activity.Query));
+        Assert.Equal([week], api.Calls.Skip(before).Select(c => c.Route));
         Assert.Equal(2, activity.Rows.Count);
+    }
+
+    [Fact]
+    public async Task Oeffnen_ueber_die_Navigation_stellt_auf_Anfang_nach_dem_Sprung_aus_dem_Kalender_nicht()
+    {
+        var api = Api($"from={Today}&until={Today}")
+            .On($"{HistoryRoute}?from=2027-02-23&until={Today}&channel=Online", new ActivityPage([], null))
+            .On($"{HistoryRoute}?from=2027-02-28&until=2027-02-28&kinds=Cancelled&kinds=Restored", new ActivityPage([], null));
+        var activity = Open(api);
+        activity.SetPeriodCommand.Execute(ActivityPeriod.Week);
+        activity.Channel = activity.Channels.Single(c => c.Channel == ActivityChannel.Online);
+
+        await activity.OpenAsync();
+
+        Assert.Equal((ActivityPeriod.Today, false), (activity.Period, activity.HasFilter));
+        Assert.Equal($"{HistoryRoute}?from={Today}&until={Today}", api.Calls[^1].Route);
+
+        await activity.ShowDayAsync(new DateOnly(2027, 2, 28), ActivityKind.Cancelled);
+        await activity.OpenAsync();
+
+        Assert.Equal((ActivityPeriod.Custom, true), (activity.Period, activity.HasFilter));
+        Assert.Equal($"{HistoryRoute}?from=2027-02-28&until=2027-02-28&kinds=Cancelled&kinds=Restored", api.Calls[^1].Route);
     }
 
     [Fact]
@@ -292,8 +416,8 @@ public sealed class ActivityTests
         await activity.RefreshAsync();
 
         Assert.True(activity.HasPersonChoice);
-        Assert.Equal(["Alle Personen", "Lena", "Rita"], activity.People.Select(p => p.Name));
-        Assert.Equal([null, "u-lena", "u-rita"], activity.People.Select(p => p.UserId));
+        Assert.Equal(["Alle Personen", "Ich (Rita)", "Lena", "Rita"], activity.People.Select(p => p.Name));
+        Assert.Equal([null, "u1", "u-lena", "u-rita"], activity.People.Select(p => p.UserId));
         Assert.False(CalledStaff(api));
     }
 
@@ -305,7 +429,7 @@ public sealed class ActivityTests
 
         await activity.RefreshAsync();
 
-        Assert.Equal(["Alle Personen", "Lena", "Rita"], activity.People.Select(p => p.Name));
+        Assert.Equal(["Alle Personen", "Ich (Katrin)", "Lena", "Rita"], activity.People.Select(p => p.Name));
         Assert.False(CalledStaff(api));
     }
 
@@ -317,7 +441,7 @@ public sealed class ActivityTests
         await activity.RefreshAsync();
 
         Assert.False(activity.HasPersonChoice);
-        Assert.Equal(["Alle Personen"], activity.People.Select(p => p.Name));
+        Assert.Equal(["Alle Personen", "Ich (Rita)"], activity.People.Select(p => p.Name));
     }
 
     [Fact]
@@ -328,12 +452,12 @@ public sealed class ActivityTests
         var activity = Open(api, TestData.Reception());
         await activity.RefreshAsync();
 
-        activity.Person = activity.People[2];
-        await WaitUntilAsync(() => activity.People.Count == 4);
+        activity.Person = activity.People[3];
+        await WaitUntilAsync(() => activity.People.Count == 5);
 
         Assert.Equal("Rita", activity.Person.Name);
-        Assert.Equal(["Alle Personen", "Lena", "Rita", "Tom"], activity.People.Select(p => p.Name));
-        Assert.Same(activity.People[2], activity.Person);
+        Assert.Equal(["Alle Personen", "Ich (Rita)", "Lena", "Rita", "Tom"], activity.People.Select(p => p.Name));
+        Assert.Same(activity.People[3], activity.Person);
     }
 
     [Fact]
@@ -344,10 +468,273 @@ public sealed class ActivityTests
         var activity = Open(api, TestData.Reception());
         await activity.RefreshAsync();
 
-        activity.Person = activity.People[2];
-        await WaitUntilAsync(() => activity.People.Count == 3 && !activity.IsLoading);
+        activity.Person = activity.People[3];
+        await WaitUntilAsync(() => activity.People.Count == 4 && !activity.IsLoading);
 
         Assert.Equal("Rita", activity.Person.Name);
-        Assert.Equal(["Alle Personen", "Lena", "Rita"], activity.People.Select(p => p.Name));
+        Assert.Equal(["Alle Personen", "Ich (Rita)", "Lena", "Rita"], activity.People.Select(p => p.Name));
+    }
+
+    private static readonly Guid SharedAppointment = Guid.NewGuid();
+
+    private static readonly ActivityValue[] FourChanges = [new("Raum", "Zeder", "Lotus"), new("Dauer", "60", "90"), new("Preis", "79", "99"), new("Person", "Lena", "Tom")];
+
+    [Fact]
+    public async Task Weitere_Aenderungen_klappen_auf_und_zu_und_nennen_ihre_Zahl_im_Namen()
+    {
+        var row = await RowOfAsync(Entry(2, Local(10, 5), ActivityKind.AppointmentChanged, "Geändert von Rita", values: FourChanges));
+
+        Assert.Equal(("Rita · Rezeption · Raum Zeder → Lotus · Dauer 60 → 90 · + 2 weitere", "+ 2 weitere", "Alle 4 Änderungen zeigen"), (row.Meta, row.ChangesLabel, row.ChangesName));
+        Assert.Equal(" · Rezeption · Raum Zeder → Lotus · Dauer 60 → 90 · ", row.MetaHead);
+
+        row.ToggleChangesCommand.Execute(null);
+
+        Assert.Equal((" · Rezeption · Raum Zeder → Lotus · Dauer 60 → 90 · Preis 79 → 99 · Person Lena → Tom · ", "Weniger zeigen", "Weniger zeigen"), (row.MetaHead, row.ChangesLabel, row.ChangesName));
+    }
+
+    [Fact]
+    public async Task Der_Sprung_zum_Originalbeleg_meldet_dessen_Id_und_Zeitpunkt_nur_mit_Kassenrecht()
+    {
+        var original = Guid.NewGuid();
+        var voided = Entry(2, Local(10, 5), ActivityKind.ReceiptVoided, "Beleg storniert", amount: -85m, receipt: "413", original: "410") with
+        {
+            ReceiptId = Guid.NewGuid(),
+            OriginalReceiptId = original,
+            OriginalReceiptIssuedAt = Local(9, 0),
+        };
+        var api = Api($"from={Today}&until={Today}", voided);
+        var activity = Open(api);
+        (Guid, DateTimeOffset)? requested = null;
+        activity.ReceiptRequested = (id, at) =>
+        {
+            requested = (id, at);
+            return Task.CompletedTask;
+        };
+        await activity.RefreshAsync();
+        var row = Assert.IsType<ActivityRow>(activity.Rows[1]);
+
+        Assert.True(row.IsOriginalLink);
+        await row.OpenOriginalCommand.ExecuteAsync(null);
+
+        Assert.Equal((original, voided.OriginalReceiptIssuedAt!.Value), requested);
+        Assert.Equal(("zu Beleg Nr. 410", ""), (row.OriginalText, row.OriginalPlain));
+
+        // Im Panel stehen beim Storno-Beleg zwei Knöpfe; der zweite öffnet ebenfalls das Original.
+        requested = null;
+        ShowPanelOf(activity, 1);
+        Assert.Equal(("Stornobeleg öffnen", true, true), (activity.ReceiptButtonText, activity.ShowReceipt, activity.ShowOriginalReceipt));
+        await activity.ShowOriginalReceiptCommand.ExecuteAsync(null);
+        Assert.Equal(original, requested?.Item1);
+
+        // Der Beleg einer Ausfallgebühr heißt im Panel wie in der Zeile „Ausfallgebühr“.
+        var fee = Open(Api($"from={Today}&until={Today}", Entry(3, Local(10, 6), ActivityKind.Paid, "Ausfallgebühr bezahlt", amount: 30m, noShowFee: true)));
+        await fee.RefreshAsync();
+        ShowPanelOf(fee, 1);
+        Assert.Equal("Ausfallgebühr", fee.PanelTitle);
+
+        var viewer = Open(Api($"from={Today}&until={Today}", voided), new CurrentUser("u9", "k@aispa.test", "Kim", 1, TestData.Reception().Access, null, [AccessRight.ViewCalendar]));
+        await viewer.RefreshAsync();
+        var plain = Assert.IsType<ActivityRow>(viewer.Rows[1]);
+        Assert.False(plain.IsOriginalLink);
+        Assert.Equal("zu Beleg Nr. 410", plain.OriginalPlain);
+        Assert.False(viewer.CanOpenReceipt);
+    }
+
+    [Fact]
+    public async Task Die_gewaehlte_Zeile_hebt_genau_die_anderen_Zeilen_desselben_Termins_hervor()
+    {
+        ActivityEntry Of(long seq, Guid? appointment) => Entry(seq, Local(10, (int)seq)) with { AppointmentId = appointment };
+        var activity = Open(Api($"from={Today}&until={Today}", Of(4, SharedAppointment), Of(3, Guid.NewGuid()), Of(2, SharedAppointment), Of(1, null)));
+        await activity.RefreshAsync();
+        var rows = activity.Rows.OfType<ActivityRow>().ToList();
+
+        activity.SelectedItem = rows[0];
+        Assert.Equal([false, false, true, false], rows.Select(r => r.IsRelated));
+        Assert.Equal("Gebucht von Rita, gehört zum gewählten Termin", rows[2].AccessibleName);
+
+        activity.SelectedItem = rows[3];
+        Assert.All(rows, r => Assert.False(r.IsRelated));
+    }
+
+    [Fact]
+    public async Task Alle_Eintraege_zu_einem_Termin_filtert_30_Tage_lang_und_Zuruecksetzen_entfernt_den_Filter()
+    {
+        var entry = Entry(2, Local(10, 5), start: Local(14), treatment: "Rückenmassage") with { AppointmentId = SharedAppointment };
+        var api = Api($"from={Today}&until={Today}", entry)
+            .On($"{HistoryRoute}?from=2027-01-31&until={Today}&appointmentId={SharedAppointment}", new ActivityPage([entry], null));
+        var activity = Open(api);
+        await activity.RefreshAsync();
+        ShowPanelOf(activity, 1);
+
+        await activity.ShowAppointmentEntriesCommand.ExecuteAsync(null);
+
+        Assert.Equal(("Termin: Mo 01.03., 14:00 · Anna Huber", ActivityPeriod.Month, true), (activity.AppointmentFilter?.Label, activity.Period, activity.HasFilter));
+        Assert.Equal("Mo 01.03., 14:00 · Anna Huber", activity.AppointmentFilter?.Text);
+        Assert.Equal($"{HistoryRoute}?from=2027-01-31&until={Today}&appointmentId={SharedAppointment}", api.Calls.Last(c => c.Route.StartsWith(HistoryRoute, StringComparison.Ordinal)).Route);
+
+        await activity.ResetAsync();
+
+        Assert.Equal((null, false, ActivityPeriod.Month), (activity.AppointmentFilter, activity.HasFilter, activity.Period));
+    }
+
+    [Fact]
+    public async Task Alle_Eintraege_zu_einem_Termin_setzt_auch_die_Uhrzeit_zurueck()
+    {
+        var entry = Entry(2, Local(10, 5), start: Local(14), treatment: "Rückenmassage") with { AppointmentId = SharedAppointment };
+        var timed = $"{HistoryRoute}?from={Today}&until={Today}&timeFrom=08:00&timeUntil=12:00";
+        var appointmentRoute = $"{HistoryRoute}?from=2027-01-31&until={Today}&appointmentId={SharedAppointment}";
+        var api = Api($"from={Today}&until={Today}", entry).On(timed, new ActivityPage([entry], null)).On(appointmentRoute, new ActivityPage([entry], null));
+        var activity = Open(api);
+        await activity.RefreshAsync();
+        activity.TimeFrom = new TimeOnly(8, 0);
+        activity.TimeUntil = new TimeOnly(12, 0);
+        await WaitUntilAsync(() => api.Calls.Any(c => c.Route == timed));
+        ShowPanelOf(activity, 1);
+
+        await activity.ShowAppointmentEntriesCommand.ExecuteAsync(null);
+
+        Assert.Equal(appointmentRoute, api.Calls.Last(c => c.Route.StartsWith(HistoryRoute, StringComparison.Ordinal)).Route);
+        Assert.Equal((null, null), (activity.TimeFrom, activity.TimeUntil));
+    }
+
+    private static void ShowPanelOf(ActivityViewModel activity, int index)
+    {
+        activity.SelectedItem = activity.Rows[index];
+        activity.OpenSelectedCommand.Execute(null);
+    }
+
+    private static readonly LocationDto Salzburg = TestData.Location with { Id = Guid.NewGuid(), Name = "Salzburg" };
+
+    private static ActivityViewModel OpenWithLocations(StubApi api, CurrentUser user) =>
+        new(api.Client(), user, new TimerTime(Local(10)))
+        {
+            LocationSource = () => TestData.Location,
+            LocationsSource = () => [TestData.Location, Salzburg],
+        };
+
+    private static CurrentUser NotAllLocations() =>
+        new("u9", "k@aispa.test", "Kim", 1, new CurrentAccess(Guid.NewGuid(), "Test-Spa", StaffRole.Reception, false, [TestData.LocationId, Salzburg.Id]), null, [AccessRight.ViewCalendar, AccessRight.Book]);
+
+    [Fact]
+    public async Task Standort_Alle_Standorte_gibt_es_nur_mit_Zugang_zu_allen_und_ruft_den_Endpunkt_aller_Standorte_mit_Standort_je_Zeile()
+    {
+        var allRoute = $"GET /api/history?from={Today}&until={Today}";
+        var api = Api($"from={Today}&until={Today}", Entry(1, Local(9)))
+            .On(allRoute, new ActivityPage([Entry(2, Local(10)) with { LocationName = "Salzburg" }, Entry(1, Local(9)) with { LocationName = "Wien" }], null));
+        var owner = OpenWithLocations(api, TestData.Owner());
+        var limited = OpenWithLocations(api, NotAllLocations());
+        var single = Open(api);
+
+        await owner.OpenAsync();
+        await limited.OpenAsync();
+        await single.OpenAsync();
+
+        // Vorbelegung aus dem Kalender; „Alle Standorte“ steht nur im Feld der Person mit Zugang zu allen, ein einzelner Standort hat kein Feld.
+        Assert.Equal(["Alle Standorte", "Wien", "Salzburg"], owner.Locations.Select(o => o.Name));
+        Assert.Equal(["Wien", "Salzburg"], limited.Locations.Select(o => o.Name));
+        Assert.Equal(("Wien", true, false), (owner.LocationChoice?.Name, owner.HasLocationChoice, owner.IsAllLocations));
+        Assert.False(single.HasLocationChoice);
+        Assert.DoesNotContain(owner.Rows.OfType<ActivityRow>(), r => r.LocationTail.Length > 0);
+
+        owner.LocationChoice = owner.Locations[0];
+        await WaitUntilAsync(() => api.Calls.Any(c => c.Route == allRoute) && owner.Rows.OfType<ActivityRow>().Count() == 2);
+
+        Assert.True(owner.IsAllLocations);
+        Assert.Equal(["Rita · Rezeption · Salzburg", "Rita · Rezeption · Wien"], owner.Rows.OfType<ActivityRow>().Select(r => r.Meta + r.LocationTail));
+    }
+
+    [Fact]
+    public async Task Ausgabe_gibt_es_nur_fuer_die_Leitung_und_nimmt_die_Filter_der_Liste_mit()
+    {
+        var api = Api($"from={Today}&until={Today}");
+        var owner = OpenWithLocations(api, TestData.Owner());
+        var reception = Open(api, TestData.Reception());
+        await owner.OpenAsync();
+
+        Assert.Null(reception.Export);
+        owner.TimeFrom = new TimeOnly(8, 0);
+        owner.TimeUntil = new TimeOnly(12, 0);
+        owner.KindChips.Single(c => c.Label == "Stornos").IsOn = true;
+        var wien = $"api/locations/{TestData.LocationId}/history/export?format=xlsx&from={Today}&until={Today}&timeFrom=08:00&timeUntil=12:00&kinds=Cancelled&kinds=Restored";
+        Assert.Equal(["Verlauf (Excel)", "Verlauf (CSV)"], owner.Export!.Options.Select(o => o.Label));
+        Assert.Equal(wien, owner.Export.Options[0].Path());
+
+        owner.LocationChoice = owner.Locations[0];
+        Assert.Equal($"api/history/export?format=csv&from={Today}&until={Today}&timeFrom=08:00&timeUntil=12:00&kinds=Cancelled&kinds=Restored", owner.Export.Options[1].Path());
+    }
+
+    [Fact]
+    public async Task Uhrzeit_und_Ich_senden_ihre_Parameter_stehen_am_Knopf_und_zaehlen_fuer_Filter_zuruecksetzen()
+    {
+        var timed = $"{HistoryRoute}?from={Today}&until={Today}&timeFrom=08:00&timeUntil=12:00";
+        var mine = $"{timed}&actor=u3";
+        var api = Api($"from={Today}&until={Today}").On(timed, new ActivityPage([], null)).On(mine, new ActivityPage([], null));
+        var activity = Open(api);
+        await activity.OpenAsync();
+        Assert.Equal(("Uhrzeit", false, false), (activity.TimeFilterText, activity.HasTimeFilter, activity.HasFilter));
+
+        activity.TimeFrom = new TimeOnly(8, 0);
+        activity.TimeUntil = new TimeOnly(12, 0);
+        await WaitUntilAsync(() => api.Calls.Any(c => c.Route == timed));
+        // „Ich (Katrin)“ steht als erster Eintrag nach „Alle Personen“ im Feld „Person“.
+        Assert.Equal(["Alle Personen", "Ich (Katrin)"], activity.People.Select(p => p.Name));
+        activity.Person = activity.People[1];
+        await WaitUntilAsync(() => api.Calls.Any(c => c.Route == mine));
+
+        Assert.Equal(("08:00–12:00", true, true), (activity.TimeFilterText, activity.HasTimeFilter, activity.HasFilter));
+
+        // „Filter zurücksetzen“ leert auch die Uhrzeit und die Person.
+        await activity.ResetAsync();
+        Assert.Equal(("Uhrzeit", false, false), (activity.TimeFilterText, activity.HasTimeFilter, activity.HasFilter));
+        Assert.Null(activity.Person.UserId);
+    }
+
+    [Fact]
+    public async Task Trefferzahlen_und_Tagessummen_kommen_mit_der_ersten_Seite_und_bleiben_beim_Nachladen_stehen()
+    {
+        var counts = new Dictionary<ActivityKind, int> { [ActivityKind.Booked] = 5, [ActivityKind.Cancelled] = 2, [ActivityKind.Restored] = 1 };
+        var sums = new[] { new ActivityDaySum(new DateOnly(2027, 3, 1), 120m, -20m) };
+        var first = new ActivityPage([Entry(4, Local(10)), Entry(3, Local(9))], 3, null, counts, sums);
+        var second = new ActivityPage([Entry(2, Local(8))], null);
+        var filteredFirst = new ActivityPage([Entry(4, Local(10))], null, null, counts, sums);
+        var api = new StubApi()
+            .On($"{HistoryRoute}?from={Today}&until={Today}", first)
+            .On($"{HistoryRoute}?from={Today}&until={Today}&before=3", second)
+            .On($"{HistoryRoute}?from={Today}&until={Today}&channel=Reception", filteredFirst);
+        var activity = Open(api);
+        await activity.OpenAsync();
+
+        Assert.Equal(["Buchungen 5", "Verschoben 0", "Stornos 3", "Zahlungen 0"], activity.QuickChips.Select(c => $"{c.Label} {c.CountText}"));
+        Assert.Equal([false, true, false, true], activity.QuickChips.Select(c => c.IsEmpty));
+        Assert.Equal("Zahlungen 120,00\u00a0€ · Stornos -20,00\u00a0€", activity.Rows.OfType<ActivityDayHeader>().Single().Sum);
+
+        await activity.LoadMoreAsync();
+        Assert.Equal(3, activity.Rows.OfType<ActivityRow>().Count());
+        Assert.Equal("5", activity.QuickChips[0].CountText);
+        Assert.StartsWith("Zahlungen 120", activity.Rows.OfType<ActivityDayHeader>().Single().Sum, StringComparison.Ordinal);
+
+        // Unter einem Filter nennt der Tageskopf es dazu.
+        activity.Channel = activity.Channels.Single(c => c.Channel == ActivityChannel.Reception);
+        await WaitUntilAsync(() => activity.Rows.OfType<ActivityRow>().Count() == 1);
+        Assert.EndsWith("(gefiltert)", activity.Rows.OfType<ActivityDayHeader>().Single().Sum, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Tagessumme_bei_Alle_Standorte_fehlt_bei_gemischten_Waehrungen_und_steht_bei_gleicher()
+    {
+        var allRoute = $"GET /api/history?from={Today}&until={Today}";
+        var sums = new[] { new ActivityDaySum(new DateOnly(2027, 3, 1), 120m, 0m) };
+        var api = Api($"from={Today}&until={Today}", Entry(1, Local(9))).On(allRoute, new ActivityPage([Entry(2, Local(10))], null, null, null, sums));
+        var mixed = new ActivityViewModel(api.Client(), TestData.Owner(), new TimerTime(Local(10))) { LocationSource = () => TestData.Location, LocationsSource = () => [TestData.Location, Salzburg with { Currency = "CHF" }] };
+        var same = OpenWithLocations(api, TestData.Owner());
+        await mixed.OpenAsync();
+        await same.OpenAsync();
+
+        mixed.LocationChoice = mixed.Locations[0];
+        same.LocationChoice = same.Locations[0];
+        await WaitUntilAsync(() => api.Calls.Count(c => c.Route == allRoute) == 2 && same.Rows.OfType<ActivityDayHeader>().Any(h => h.HasSum));
+
+        Assert.False(mixed.Rows.OfType<ActivityDayHeader>().Single().HasSum);
+        Assert.StartsWith("Zahlungen 120", same.Rows.OfType<ActivityDayHeader>().Single().Sum, StringComparison.Ordinal);
     }
 }

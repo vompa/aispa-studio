@@ -6,7 +6,29 @@ namespace AispaStudio.Desktop.ViewModels;
 public sealed partial class ActivityViewModel
 {
     /// <summary>Beim Öffnen der Seite: die Liste immer neu laden (es ist inzwischen etwas passiert).</summary>
-    public Task RefreshAsync() => ReloadAsync();
+    public Task RefreshAsync()
+    {
+        SyncLocations(followCalendar: false);
+        return ReloadAsync();
+    }
+
+    /// <summary>
+    /// Öffnen über die Navigation: Heute und keine Filter, dann laden. Nach „Storniert n“ im Kalender (<see cref="ShowDayAsync"/>) bleiben dessen Filter einmal stehen.
+    /// </summary>
+    public Task OpenAsync()
+    {
+        SyncLocations(followCalendar: true);
+        if (_keepFiltersOnce)
+        {
+            _keepFiltersOnce = false;
+        }
+        else
+        {
+            ClearFilters(resetPeriod: true);
+        }
+
+        return ReloadAsync();
+    }
 
     /// <summary>
     /// Die Personen im Zeitraum für das Feld „Person“, aus der Antwort des Servers (für jede Rolle gleich): fehlende kommen dazu, überzählige gehen, nach Namen sortiert.
@@ -14,14 +36,15 @@ public sealed partial class ActivityViewModel
     /// </summary>
     private void SyncPeople(IReadOnlyList<ActivityActor>? actors)
     {
-        var wanted = (actors ?? []).Select(a => new ActivityPersonOption(a.Id, a.Name)).ToList();
-        if (Person.UserId is not null && !wanted.Contains(Person))
+        // Index 0 ist „Alle Personen“, Index 1 „Ich (Name)“; danach folgen die Personen aus der Antwort (ohne die angemeldete, die schon als „Ich“ dasteht).
+        var wanted = (actors ?? []).Where(a => a.Id != _user.Id).Select(a => new ActivityPersonOption(a.Id, a.Name)).ToList();
+        if (Person.UserId is not null && Person.UserId != _user.Id && !wanted.Contains(Person))
         {
             wanted.Add(Person);
         }
 
         wanted.Sort((a, b) => StringComparer.CurrentCultureIgnoreCase.Compare(a.Name, b.Name));
-        for (var i = People.Count - 1; i >= 1; i--)
+        for (var i = People.Count - 1; i >= FirstOtherPerson; i--)
         {
             if (!wanted.Contains(People[i]))
             {
@@ -31,9 +54,9 @@ public sealed partial class ActivityViewModel
 
         for (var i = 0; i < wanted.Count; i++)
         {
-            if (People.Count <= i + 1 || People[i + 1] != wanted[i])
+            if (People.Count <= i + FirstOtherPerson || People[i + FirstOtherPerson] != wanted[i])
             {
-                People.Insert(i + 1, wanted[i]);
+                People.Insert(i + FirstOtherPerson, wanted[i]);
             }
         }
 
@@ -46,11 +69,15 @@ public sealed partial class ActivityViewModel
     /// </summary>
     public async Task ShowDayAsync(DateOnly day, ActivityKind kind)
     {
+        _keepFiltersOnce = true;
         _searchVersion++;
+        SyncLocations(followCalendar: true);
         _suspended = true;
         Query = "";
         Person = People[0];
         Channel = Channels[0];
+        AppointmentFilter = null;
+        TimeFrom = TimeUntil = null;
         foreach (var chip in KindChips)
         {
             chip.IsOn = chip.Kinds.Contains(kind);
@@ -59,16 +86,14 @@ public sealed partial class ActivityViewModel
         CustomFrom = CustomUntil = day;
         Period = ActivityPeriod.Custom;
         _suspended = false;
-        OnPropertyChanged(nameof(HasFilter));
-        OnPropertyChanged(nameof(IsModified));
-        OnPropertyChanged(nameof(EmptyText));
+        RaiseFilterState();
         await ReloadAsync().ConfigureAwait(true);
     }
 
     /// <summary>Lädt die erste Seite mit den gesetzten Filtern; eine ältere, langsamere Antwort überschreibt keine neuere.</summary>
     public async Task ReloadAsync()
     {
-        if (LocationSource?.Invoke() is not { } location)
+        if (CurrentLocation() is not { } location)
         {
             return;
         }
@@ -81,6 +106,7 @@ public sealed partial class ActivityViewModel
         }
 
         var version = ++_version;
+        var filtered = HasFilter;
         _loaded = true;
         IsLoading = true;
         Error = null;
@@ -102,6 +128,8 @@ public sealed partial class ActivityViewModel
             return;
         }
 
+        ApplyDaySums(page.DaySums, filtered);
+        ApplyCounts(page.KindCounts);
         Append(page, location);
         SyncPeople(page.Actors);
         Refreshed();
@@ -111,7 +139,7 @@ public sealed partial class ActivityViewModel
     [CommunityToolkit.Mvvm.Input.RelayCommand]
     public async Task LoadMoreAsync()
     {
-        if (!HasMore || IsLoading || _nextBefore is not { } before || LocationSource?.Invoke() is not { } location)
+        if (!HasMore || IsLoading || _nextBefore is not { } before || CurrentLocation() is not { } location)
         {
             return;
         }
@@ -145,13 +173,24 @@ public sealed partial class ActivityViewModel
         OnPropertyChanged(nameof(EmptyText));
     }
 
-    private string HistoryPath(LocationDto location, DateOnly from, DateOnly until, long? before)
+    /// <summary>Die Filter der Liste als Anfrageteile; der Export nimmt dieselben.</summary>
+    private List<string> FilterParts(DateOnly from, DateOnly until)
     {
         var query = new List<string>
         {
             $"from={from:yyyy-MM-dd}",
             $"until={until:yyyy-MM-dd}",
         };
+        if (TimeFrom is { } timeFrom)
+        {
+            query.Add($"timeFrom={Hhmm(timeFrom)}");
+        }
+
+        if (TimeUntil is { } timeUntil)
+        {
+            query.Add($"timeUntil={Hhmm(timeUntil)}");
+        }
+
         query.AddRange(KindChips.Where(c => c.IsOn).SelectMany(c => c.Kinds).Select(k => $"kinds={k}"));
         if (Person.UserId is { } actor)
         {
@@ -163,56 +202,54 @@ public sealed partial class ActivityViewModel
             query.Add($"channel={channel}");
         }
 
+        if (AppointmentFilter is { } appointment)
+        {
+            query.Add($"appointmentId={appointment.Id}");
+        }
+
         if (Query.Trim() is { Length: > 0 } search)
         {
             query.Add($"search={Uri.EscapeDataString(search)}");
         }
 
+        return query;
+    }
+
+    private string HistoryPath(LocationDto location, DateOnly from, DateOnly until, long? before)
+    {
+        var query = FilterParts(from, until);
         if (before is { } cursor)
         {
             query.Add($"before={cursor.ToString(CultureInfo.InvariantCulture)}");
         }
 
-        return $"api/locations/{location.Id}/history?{string.Join('&', query)}";
+        return $"{(IsAllLocations ? "api/history" : $"api/locations/{location.Id}/history")}?{string.Join('&', query)}";
     }
 
     private void Append(ActivityPage page, LocationDto location)
     {
-        var zone = TimeZoneInfo.FindSystemTimeZoneById(location.TimeZone);
         var today = Today();
         var lastDay = Rows.OfType<ActivityDayHeader>().LastOrDefault()?.Day;
         foreach (var entry in page.Items)
         {
+            // Bei „Alle Standorte“ gilt die Ortszeit und Währung des Standorts der Zeile; Einträge ohne Standort folgen dem Bezug.
+            var place = LocationOf(entry) ?? location;
+            var zone = TimeZoneInfo.FindSystemTimeZoneById(place.TimeZone);
             var local = DayLayout.Local(entry.At, zone);
             var day = DateOnly.FromDateTime(local);
             if (lastDay != day)
             {
-                Rows.Add(new ActivityDayHeader(day, DayTitle(day, today)));
+                Rows.Add(new ActivityDayHeader(day, DayTitle(day, today), SumText(day, location.Currency)));
                 lastDay = day;
             }
 
-            Rows.Add(new ActivityRow(entry, local.ToString("HH:mm", CultureInfo.InvariantCulture), DetailOf(entry)));
+            Rows.Add(new ActivityRow(entry, local.ToString("HH:mm", CultureInfo.InvariantCulture),
+                entry.AppointmentStart is { } start ? ActivityRow.StartText(DayLayout.Local(start, zone)) : null, place.Currency, RowActions, IsAllLocations ? entry.LocationName : null));
         }
 
         _nextBefore = page.NextBefore;
         HasMore = page.NextBefore is not null;
-    }
-
-    /// <summary>Gast und Person; die Person fehlt, wenn der Satz sie schon nennt („Storniert von Lena“), damit sie nicht doppelt steht.</summary>
-    private static string? DetailOf(ActivityEntry entry)
-    {
-        var parts = new List<string>();
-        if (!string.IsNullOrWhiteSpace(entry.CustomerName))
-        {
-            parts.Add(entry.CustomerName);
-        }
-
-        if (!string.IsNullOrWhiteSpace(entry.Actor) && !ActivityRow.Mentions(entry.Text, entry.Actor))
-        {
-            parts.Add($"von {entry.Actor}");
-        }
-
-        return parts.Count == 0 ? null : string.Join(" · ", parts);
+        MarkRelated(Selected);
     }
 
     /// <summary>„Heute, Montag, 9. November“, „Gestern, Sonntag, 8. November“, sonst „Freitag, 6. November“; in einem anderen Jahr mit Jahreszahl.</summary>

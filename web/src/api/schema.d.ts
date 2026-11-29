@@ -1339,8 +1339,59 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Verlauf eines Standorts, neueste zuerst: Buchungen, Verschiebungen, Stornos, Status, Zahlungen (auch Verkäufe ohne Termin), Anfragen, Kunden, Behandlungen, Dienstplan und Zugänge mit Filtern nach Zeitraum (Ortszeit), Arten, Person, Kanal, Gast und Suchtext; seitenweise über before und take (höchstens 200). Arten außerhalb der Rechte fehlen; 403 nur, wenn ausschließlich verbotene Arten angefragt sind. */
+        /** Verlauf eines Standorts. Neueste zuerst: Buchungen, Verschiebungen, Stornos, Status, Zahlungen (auch Verkäufe ohne Termin), Anfragen, Kunden, Behandlungen, Dienstplan und Zugänge mit Filtern nach Zeitraum (Ortszeit), Uhrzeit (timeFrom bis timeUntil, an jedem Tag des Zeitraums; timeFrom nach timeUntil gilt über Mitternacht), Arten, Person, Kanal, Gast, Termin (appointmentId) und Suchtext; seitenweise über before und take (höchstens 200). Arten außerhalb der Rechte fehlen; 403 nur, wenn ausschließlich verbotene Arten angefragt sind. Die erste Seite (ohne before) nennt zusätzlich die Treffer je Art ohne den Filter Art (kindCounts) und die Tagessummen der Zahlungen und Stornos (daySums, nur mit dem Recht „Berichte mit Beträgen“). Jeder Eintrag nennt seinen Standort (locationName), außer mandantenweite Einträge. */
         get: operations["GetLocationHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Verlauf aller Standorte, auf die die angemeldete Person Zugriff hat. Neueste zuerst: Buchungen, Verschiebungen, Stornos, Status, Zahlungen (auch Verkäufe ohne Termin), Anfragen, Kunden, Behandlungen, Dienstplan und Zugänge mit Filtern nach Zeitraum (Ortszeit), Uhrzeit (timeFrom bis timeUntil, an jedem Tag des Zeitraums; timeFrom nach timeUntil gilt über Mitternacht), Arten, Person, Kanal, Gast, Termin (appointmentId) und Suchtext; seitenweise über before und take (höchstens 200). Arten außerhalb der Rechte fehlen; 403 nur, wenn ausschließlich verbotene Arten angefragt sind. Die erste Seite (ohne before) nennt zusätzlich die Treffer je Art ohne den Filter Art (kindCounts) und die Tagessummen der Zahlungen und Stornos (daySums, nur mit dem Recht „Berichte mit Beträgen“). Einträge anderer Standorte fehlen; mandantenweite Einträge (Kunden, Behandlungen, Zugänge, Firmendaten) stehen einmal darin. */
+        get: operations["GetHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{locationId}/history/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Verlauf eines Standorts als Datei. Der Verlauf als Excel (xlsx) oder CSV mit denselben Filtern wie die Liste, aber mit Pflichtzeitraum (from und until, höchstens ein Jahr). Nur für die Leitung. Zeilen zu Gesundheitsdaten stehen nicht darin. Je geändertem Wert eine Zeile (Feld, Alt, Neu). */
+        get: operations["ExportLocationHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/history/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Verlauf aller Standorte mit Zugriff als Datei. Der Verlauf als Excel (xlsx) oder CSV mit denselben Filtern wie die Liste, aber mit Pflichtzeitraum (from und until, höchstens ein Jahr). Nur für die Leitung. Zeilen zu Gesundheitsdaten stehen nicht darin. Je geändertem Wert eine Zeile (Feld, Alt, Neu). */
+        get: operations["ExportHistory"];
         put?: never;
         post?: never;
         delete?: never;
@@ -9158,6 +9209,14 @@ export interface components {
         };
         /** @enum {unknown} */
         ActivityChannel: "Reception" | "Online" | "Assistant" | "Background";
+        ActivityDaySum: {
+            /** Format: date */
+            day: string;
+            /** Format: double */
+            payments: number;
+            /** Format: double */
+            voids: number;
+        };
         ActivityEntry: {
             /** Format: int64 */
             seq: number;
@@ -9182,6 +9241,28 @@ export interface components {
             receiptId?: null | string;
             /** Format: uuid */
             requestId?: null | string;
+            /** Format: double */
+            amount?: null | number;
+            paymentMethod?: null | string;
+            receiptNumber?: null | string;
+            treatmentName?: null | string;
+            employeeName?: null | string;
+            /** Format: date-time */
+            appointmentStart?: null | string;
+            locationName?: null | string;
+            /** Format: int32 */
+            moreTreatments?: null | number;
+            originalReceiptNumber?: null | string;
+            /** Format: double */
+            feeAmount?: null | number;
+            feeReceiptNumber?: null | string;
+            isNoShowFee?: null | boolean;
+            /** Format: double */
+            unrefundedDeposit?: null | number;
+            /** Format: uuid */
+            originalReceiptId?: null | string;
+            /** Format: date-time */
+            originalReceiptIssuedAt?: null | string;
         };
         /** @enum {unknown} */
         ActivityKind: "Booked" | "Moved" | "Cancelled" | "Restored" | "StatusChanged" | "AppointmentChanged" | "Paid" | "Deposit" | "ReceiptVoided" | "CustomerCreated" | "CustomerChanged" | "TreatmentChanged" | "RosterChanged" | "AccessChanged" | "CompanyChanged" | "Request";
@@ -9190,6 +9271,10 @@ export interface components {
             /** Format: int64 */
             nextBefore: null | number;
             actors?: null | components["schemas"]["ActivityActor"][];
+            kindCounts?: null | {
+                [key: string]: number;
+            };
+            daySums?: null | components["schemas"]["ActivityDaySum"][];
         };
         ActivityValue: {
             label: string;
@@ -19359,6 +19444,9 @@ export interface operations {
                 channel?: components["schemas"]["ActivityChannel"];
                 customerId?: string;
                 search?: string;
+                timeFrom?: string;
+                timeUntil?: string;
+                appointmentId?: string;
                 before?: number;
                 take?: number;
             };
@@ -19396,6 +19484,146 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
+            };
+        };
+    };
+    GetHistory: {
+        parameters: {
+            query?: {
+                from?: string;
+                until?: string;
+                kinds?: components["schemas"]["ActivityKind"][];
+                actor?: string;
+                channel?: components["schemas"]["ActivityChannel"];
+                customerId?: string;
+                search?: string;
+                timeFrom?: string;
+                timeUntil?: string;
+                appointmentId?: string;
+                before?: number;
+                take?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityPage"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ExportLocationHistory: {
+        parameters: {
+            query?: {
+                format?: string;
+                from?: string;
+                until?: string;
+                kinds?: components["schemas"]["ActivityKind"][];
+                actor?: string;
+                channel?: components["schemas"]["ActivityChannel"];
+                customerId?: string;
+                search?: string;
+                timeFrom?: string;
+                timeUntil?: string;
+                appointmentId?: string;
+            };
+            header?: never;
+            path: {
+                locationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExportHistory: {
+        parameters: {
+            query?: {
+                format?: string;
+                from?: string;
+                until?: string;
+                kinds?: components["schemas"]["ActivityKind"][];
+                actor?: string;
+                channel?: components["schemas"]["ActivityChannel"];
+                customerId?: string;
+                search?: string;
+                timeFrom?: string;
+                timeUntil?: string;
+                appointmentId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -2297,3 +2297,28 @@ Expected: Der Verlauf hat eine Datumsachse und eine Werteskala, nichts überlapp
 Expected: Bei den Gutscheinen steht nur die Anzahl, kein Betrag.
 Closes: T-152 (Berichte: Karten, Gutscheine, Arbeitszeit, Verlaufsachsen)
 Result: ☐
+
+### T-154 – Verlauf: Leiste, Zeilen, Termin, Standort und Ausgabe
+Start: Windows-App mit der Demo-Datenbank, als Inhaberin mit zwei Standorten (Wien, Salzburg) angemeldet; Fenster 1440 breit, später 1100.
+1. In der Navigation **Verlauf** öffnen, **Heute** wählen. In der Suche „bar“ eintragen, dann das Fenster auf 1100 Breite ziehen.
+Expected: Bei 1440 steht rechts in der Leiste „Filter zurücksetzen“ mit Kreuz-Symbol und Text, bei 1100 nur das Kreuz (Tooltip „Filter zurücksetzen“, kein Rückgängig-Pfeil); die Leiste hat höchstens zwei Zeilen. Ein Klick leert die Suche, der Zeitraum bleibt.
+2. **7 Tage** wählen, die Zahlen hinter den vier Chips ansehen, **Alle Arten** öffnen und „Status“ ankreuzen.
+Expected: Jeder Chip nennt seine Trefferzahl, ein Chip ohne Treffer ist gedämpft; ein Klick auf einen Chip zeigt genau so viele Zeilen, wie die Zahl nennt („Beleg storniert“ zählt bei „Zahlungen“). Auf dem Knopf steht „Alle Arten · 1 gewählt“.
+3. Eine Zeile mit „+ n weitere“ anklicken, dann auf „+ n weitere“ klicken.
+Expected: Die Zeile klappt auf und zeigt alle Behandlungen oder Änderungen, „Weniger zeigen“ klappt sie zu. Die Zeile bleibt gewählt. Die zweite Zeile (Person, Kanal, Grund, „alt → neu“) ist so groß wie die erste Zeile Text, „+ n weitere“ ist unterstrichen.
+4. Einen Storno-Beleg wählen und „zu Beleg Nr. …“ anklicken.
+Expected: Die Kassa öffnet sich im Reiter Belege auf dem Originalbeleg. „zu Beleg Nr. …“ ist unterstrichen; als Rezeption ohne Recht für die Kassa steht dort nur Text, nicht unterstrichen.
+5. Eine Zeile mit Termin wählen.
+Expected: Alle anderen Zeilen desselben Termins sind hervorgehoben, nichts wird umsortiert. Im Panel **Alle Einträge zu diesem Termin** klicken: Die Liste zeigt nur diesen Termin, in der Leiste steht der Chip mit Kalendersymbol und „Mo 19.10., 09:00 · Name“ (Datum vorn; ist der Chip zu schmal, wird der Name gekürzt); der Tooltip nennt „Termin: …“ ganz, ein Klick auf den Chip hebt ihn auf. Das Panel nennt unter dem Gast Behandlung und Zeit des Termins, auch bei einem Storno.
+6. Die Uhrzeit 08:00 bis 12:00 und **7 Tage** wählen.
+Expected: Die Liste zeigt an jedem der Tage nur Einträge zwischen 08:00 und 12:00; der Knopf zeigt „08:00–12:00“.
+7. Im Feld Person den ersten Eintrag „Ich (Name)“ wählen.
+Expected: Nur Einträge der eigenen Person; die Leiste bleibt zweizeilig.
+8. Im Feld Standort **Alle Standorte** wählen.
+Expected: Einen Storno mit belasteter Ausfallgebühr nennt die zweite Zeile „Ausfallgebühr … von der Karte belastet“, in der Betragsspalte steht dazu nichts. Jede Zeile nennt ihren Standort, die Zeiten gelten in dessen Ortszeit. Haben die Standorte verschiedene Währungen, stehen keine Tagessummen; bei gleicher Währung steht rechts im Tageskopf „Zahlungen … (gefiltert)“ bei gesetztem Filter.
+9. **Ausgabe** › **Als Excel speichern** und **Als CSV speichern** wählen, mit den Filtern aus Schritt 6 bis 8; danach als Rezeption anmelden.
+Expected: Die Dateien enthalten dieselben Einträge wie die Liste, je geändertem Wert eine Zeile, keine Zeilen zu Gesundheitsdaten; „Gespeichert: …“ erscheint. Als Rezeption fehlt der Knopf **Ausgabe**.
+10. Als Inhaberin Standort Wien und **Heute** wählen und die Tagessumme mit der Kassa vergleichen.
+Expected: Die Tagessumme im Tageskopf (dunkle Schrift, mindestens 14) stimmt mit den Zahlungen des Tages in der Kassa überein; ein Beleg mit mehreren Anzahlungen nennt in Zeile und Tagessumme die Summe der Anzahlungen. Als Rezeption ohne „Berichte mit Beträgen“ stehen die Zahlungszeilen, aber keine Tagessumme. Bei „Alle Standorte“ steht „· Wien Innere Stadt“ nie allein am Anfang einer Zeile, und „Alle Einträge zu diesem Termin“ zeigt bei gesetzter Uhrzeit alle Einträge des Termins.
+Closes: T-154 (Verlauf lesbar, filterbar und als Datei ausgebbar)
+Result: ☐

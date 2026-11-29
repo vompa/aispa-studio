@@ -21,7 +21,7 @@ internal static class ActivityEndpoints
         ActivityKind.CustomerCreated, ActivityKind.CustomerChanged, ActivityKind.TreatmentChanged,
     ];
 
-    private static readonly ActivityKind[] PaymentKinds = [ActivityKind.Paid, ActivityKind.Deposit, ActivityKind.ReceiptVoided];
+    internal static readonly ActivityKind[] PaymentKinds = [ActivityKind.Paid, ActivityKind.Deposit, ActivityKind.ReceiptVoided];
 
     private static readonly ActivityKind[] RequestKinds = [ActivityKind.Request];
 
@@ -45,32 +45,74 @@ internal static class ActivityEndpoints
         return allowed;
     }
 
+    /// <summary>Die Filter der Seite, wie sie die Liste und der Export gemeinsam annehmen.</summary>
+    internal sealed record Filter(
+        DateOnly? From, DateOnly? Until, ActivityKind[]? Kinds, string? Actor, ActivityChannel? Channel, Guid? CustomerId, string? Search,
+        TimeOnly? TimeFrom = null, TimeOnly? TimeUntil = null, Guid? AppointmentId = null);
+
+    /// <summary>Die Anfrage an den Verlauf: die angefragten Arten auf die erlaubten beschränkt; <c>null</c>, wenn ausschließlich verbotene Arten angefragt sind (dann 403 mit <paramref name="forbidden"/>).</summary>
+    internal static ActivityFeed.Query? QueryFor(
+        IReadOnlyList<Guid> locationIds, Filter filter, IReadOnlySet<ActivityKind> allowed, long? before, int take, bool excludeHealth, out string? forbidden)
+    {
+        forbidden = null;
+        var requested = filter.Kinds is { Length: > 0 } ? filter.Kinds.ToHashSet() : null;
+        if (requested is not null && !requested.Overlaps(allowed))
+        {
+            forbidden = requested.IsSubsetOf(PaymentKinds) ? PaymentsOnly : requested.IsSubsetOf(RequestKinds) ? RequestsOnly : HistoryEndpoints.LeadershipOnly;
+            return null;
+        }
+
+        var effective = requested is null ? allowed : requested.Intersect(allowed).ToHashSet();
+        return new ActivityFeed.Query(locationIds, filter.From, filter.Until, effective, string.IsNullOrWhiteSpace(filter.Actor) ? null : filter.Actor, filter.Channel,
+            filter.CustomerId, string.IsNullOrWhiteSpace(filter.Search) ? null : filter.Search.Trim(), before, take, excludeHealth, filter.TimeFrom, filter.TimeUntil, filter.AppointmentId,
+            Visible: allowed);
+    }
+
+    /// <summary>Die Tagessummen sind Zahlen des Tagesabschlusses und gibt der Server nur mit „Berichte mit Beträgen“ heraus; die einzelnen Zahlungszeilen bleiben für alle mit Zahlungsrecht sichtbar.</summary>
+    private static ActivityPage WithoutAmountsUnlessAllowed(ActivityPage page, UserAccess access) =>
+        access.Has(AccessRight.ViewAmountReports) ? page : page with { DaySums = null };
+
+    private const string ListSummary = "Neueste zuerst: Buchungen, Verschiebungen, Stornos, Status, Zahlungen (auch Verkäufe ohne Termin), Anfragen, Kunden, Behandlungen, Dienstplan und Zugänge "
+        + "mit Filtern nach Zeitraum (Ortszeit), Uhrzeit (timeFrom bis timeUntil, an jedem Tag des Zeitraums; timeFrom nach timeUntil gilt über Mitternacht), Arten, Person, Kanal, Gast, Termin (appointmentId) und Suchtext; seitenweise über before und take (höchstens 200). "
+        + "Arten außerhalb der Rechte fehlen; 403 nur, wenn ausschließlich verbotene Arten angefragt sind. "
+        + "Die erste Seite (ohne before) nennt zusätzlich die Treffer je Art ohne den Filter Art (kindCounts) und die Tagessummen der Zahlungen und Stornos (daySums, nur mit dem Recht „Berichte mit Beträgen“). ";
+
     public static IEndpointRouteBuilder MapActivityEndpoints(this IEndpointRouteBuilder routes)
     {
         routes.MapGet("/api/locations/{locationId:guid}/history", async Task<IResult> (
                 Guid locationId, DateOnly? from, DateOnly? until, ActivityKind[]? kinds, string? actor, ActivityChannel? channel, Guid? customerId, string? search,
-                long? before, int? take, AccessService accessService, ActivityFeed feed, CancellationToken ct) =>
+                TimeOnly? timeFrom, TimeOnly? timeUntil, Guid? appointmentId, long? before, int? take, AccessService accessService, ActivityFeed feed, CancellationToken ct) =>
             {
                 var access = (await accessService.CurrentAsync(ct))!;
-                var allowed = AllowedKinds(access);
-                var requested = kinds is { Length: > 0 } ? kinds.ToHashSet() : null;
-                if (requested is not null && !requested.Overlaps(allowed))
+                var query = QueryFor([locationId], new Filter(from, until, kinds, actor, channel, customerId, search, timeFrom, timeUntil, appointmentId), AllowedKinds(access), before, Math.Clamp(take ?? 50, 1, 200),
+                    excludeHealth: false, out var forbidden);
+                if (query is null)
                 {
-                    return PermissionExtensions.Forbidden(
-                        requested.IsSubsetOf(PaymentKinds) ? PaymentsOnly : requested.IsSubsetOf(RequestKinds) ? RequestsOnly : HistoryEndpoints.LeadershipOnly);
+                    return PermissionExtensions.Forbidden(forbidden!);
                 }
 
-                var effective = requested is null ? allowed : requested.Intersect(allowed).ToHashSet();
-                var query = new ActivityFeed.Query(locationId, from, until, effective, string.IsNullOrWhiteSpace(actor) ? null : actor, channel, customerId,
-                    string.IsNullOrWhiteSpace(search) ? null : search.Trim(), before, Math.Clamp(take ?? 50, 1, 200));
-                return await feed.ReadAsync(query, ct) is { } page ? TypedResults.Ok(page) : TypedResults.NotFound();
+                return await feed.ReadAsync(query, ct) is { } page ? TypedResults.Ok(WithoutAmountsUnlessAllowed(page, access)) : TypedResults.NotFound();
             })
             .WithTags("Verlauf")
             .WithName("GetLocationHistory")
-            .WithSummary("Verlauf eines Standorts, neueste zuerst: Buchungen, Verschiebungen, Stornos, Status, Zahlungen (auch Verkäufe ohne Termin), Anfragen, Kunden, Behandlungen, Dienstplan und Zugänge "
-                + "mit Filtern nach Zeitraum (Ortszeit), Arten, Person, Kanal, Gast und Suchtext; seitenweise über before und take (höchstens 200). "
-                + "Arten außerhalb der Rechte fehlen; 403 nur, wenn ausschließlich verbotene Arten angefragt sind.")
+            .WithSummary("Verlauf eines Standorts. " + ListSummary + "Jeder Eintrag nennt seinen Standort (locationName), außer mandantenweite Einträge.")
             .Produces<ActivityPage>().ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status403Forbidden)
+            .RequirePermission(AccessRight.ViewCalendar);
+
+        routes.MapGet("/api/history", async Task<IResult> (
+                DateOnly? from, DateOnly? until, ActivityKind[]? kinds, string? actor, ActivityChannel? channel, Guid? customerId, string? search,
+                TimeOnly? timeFrom, TimeOnly? timeUntil, Guid? appointmentId, long? before, int? take, AccessService accessService, ActivityFeed feed, CancellationToken ct) =>
+            {
+                var access = (await accessService.CurrentAsync(ct))!;
+                var query = QueryFor(await feed.VisibleLocationsAsync(access, ct), new Filter(from, until, kinds, actor, channel, customerId, search, timeFrom, timeUntil, appointmentId), AllowedKinds(access), before,
+                    Math.Clamp(take ?? 50, 1, 200), excludeHealth: false, out var forbidden);
+                return query is null ? PermissionExtensions.Forbidden(forbidden!) : TypedResults.Ok(WithoutAmountsUnlessAllowed((await feed.ReadAsync(query, ct))!, access));
+            })
+            .WithTags("Verlauf")
+            .WithName("GetHistory")
+            .WithSummary("Verlauf aller Standorte, auf die die angemeldete Person Zugriff hat. " + ListSummary
+                + "Einträge anderer Standorte fehlen; mandantenweite Einträge (Kunden, Behandlungen, Zugänge, Firmendaten) stehen einmal darin.")
+            .Produces<ActivityPage>().ProducesProblem(StatusCodes.Status403Forbidden)
             .RequirePermission(AccessRight.ViewCalendar);
 
         return routes;

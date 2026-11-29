@@ -9061,3 +9061,65 @@ Wechselt das Speicherziel der Berichtsseite, übernimmt ein bereits geladenes Do
 - **Nicht geprüft:** Bedienung von Hand in der laufenden App, Fenstergrößen außer den Bildern, Hell und Dunkel der Pflichtberichte außer dem Bildtest, die volle Desktop-Suite und der volle Bildlauf (die übrigen Hilfebilder bleiben, wie sie sind).
 - **Offen:** Nichts; der Handtest-Block T-152 steht in [handtests.md](handtests.md).
 - **Text-Prüfsatz:** Die Karten sagen, welcher Stand gilt (heute, Monat des Datums). Die Skala nennt die Einheit, die Achse nur Tage, die zu sehen sind.
+
+## Verlauf: lesbare Zeilen, Filter und Ausgabe (Aufgabe T-154, 29.11.2026)
+
+- **Auftrag:** Die Seite „Verlauf“ sollte sich lesen lassen wie ein Journal: Wer hat was getan, zu welchem Termin, mit welchem Betrag. Dazu Standort mit „Alle Standorte“, Uhrzeit von bis, „Ich“ im Personenfeld, Trefferzahlen an den Arten, Tagessummen und eine Ausgabe für die Leitung.
+- **Was:** Filterleiste mit vier Schnell-Arten und der Liste „Alle Arten“, Trefferzahlen, Uhrzeit von bis, „Ich (Name)“ als erster Eintrag der Personenliste, Kanal „Automatisch“. Zeilen mit Symbol je Art, Person vorn in normaler Schrift, Gast, Behandlung, Termin, „alt → neu“ und Betrag; „+ n weitere“ klappt auf, „zu Beleg Nr. …“ öffnet den Originalbeleg in der Kassa, Zeilen desselben Termins sind hervorgehoben, „Alle Einträge zu diesem Termin“ setzt den Termin-Filter mit Chip. Tagessummen im Tageskopf (mit „(gefiltert)“). Standort und „Alle Standorte“ in der Kopfzeile, Ausgabe als Excel oder CSV nur für die Leitung, ohne Zeilen zu Gesundheitsdaten (Entscheidung des Auftraggebers, 29.11.2026). Hilfe `seite-verlauf`, `verlauf-suchen`, `daten-exportieren`, [design.md 5.36](../design.md), Nachträge in ADR 0091 und 0092. Im Paket der Nachbesserung: „Filter zurücksetzen“ zeigt bei breitem Fenster Symbol und Text, und bei „Alle Standorte“ mit gemischten Währungen steht keine Tagessumme.
+- **Detailentscheidungen:**
+  - „Ich“ ist ein Eintrag im Personenfeld, kein Chip, weil die Leiste bei 1100 Breite sonst in eine dritte Zeile bricht.
+  - „Filter zurücksetzen“ ist bei schmalem Fenster nur ein Symbol (Tooltip und Automation-Name nennen es), ab 1250 Breite der Seite mit Text; gleiches Muster wie die Kopfzeile des Kalenders: Die Ansicht meldet ihre Breite an das ViewModel, das eine Schwelle prüft.
+  - Zeilen desselben Termins werden hervorgehoben statt gruppiert: Die Liste bleibt zeitlich geordnet, und nichts springt.
+  - Die Uhrzeit gilt an jedem Tag des Zeitraums, nicht als ein durchgehendes Zeitfenster.
+  - Die Sätze der Einträge bleiben unverändert; die Felder (Betrag, Termin, alt → neu) kommen als eigene Teile aus dem Eintrag.
+  - Das Recht für den Sprung zum Beleg ist das Recht für Zahlungen (Termine buchen); ohne es steht der Verweis als Text.
+  - Bei „Alle Standorte“ mit verschiedenen Währungen (EUR, CHF) steht keine Tagessumme, weil eine Summe über Währungen falsch wäre.
+- **Geprüft:** `*ActivityTests` (34 von 34), die Ansichtstests der Leiste bei 1440 und 1100 in Hell und Dunkel (4 von 4; erweitert um „Filter zurücksetzen“ mit Text bei 1440 und nur Symbol bei 1100), `npx vitest run src/help` (72 von 72, mit den Textregeln), `dotnet format --verify-no-changes`; die drei Verlauf-Bilder der Hilfe neu erzeugt und angesehen.
+- **Nicht geprüft:** die volle Suite, der volle Bildlauf, die Bedienung von Hand in der laufenden App ([Handtest T-154](handtests.md)), große Datenmengen, die Ausgabe über 50.000 Zeilen.
+- **Beim Schreiben festgestellt:**
+  - `ActivityRow.Meta` und `MetaTail` sind nur noch in Tests gebunden (die Ansicht nutzt die Teile einzeln); nicht entfernt.
+  - Das Panel nimmt für die Stornofrist den Standort des Kalenders (`LocationSource`), nicht den der Zeile; bei „Alle Standorte“ kann die Frist eines anderen Standorts gemeint sein. Der Sprung zu einem Beleg an einem anderen Standort wechselt den Standort des Kalenders.
+  - Die Suche nach „bar“ trifft bei Zahlungen die Zahlart, aber auch jeden Namen oder Posten mit „bar“ darin („Barbara“). Die Hilfe nennt das jetzt; eine Suche nur nach der Zahlart gibt es nicht.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Hilfetexte und neue Beschriftungen unpersönlich, ohne „bitte“, ohne Ausrufezeichen, Knöpfe als Verb („Filter zurücksetzen“), `textRules.test.ts` grün.
+
+### Korrekturrunde nach Rollen-Review (T-154, 29.11.2026)
+
+- **Auftrag:** Inhaberin, Backoffice und Rezeption haben die Seite durchgesehen. Das Paket setzt ihre Punkte um, nach Rang.
+- **Was:**
+  - Die zweite Zeile jeder Verlaufszeile (Person, Kanal, Grund, „alt → neu“, Standort) und „+ n weitere“ stehen in Stufe „Text“ (14) statt „Klein“ (12), Person in fg, Rest in fg-2. Die Regel des Auftraggebers (29.11.2026): nichts Lesbares unter 13, Text und Werte mindestens 14, 12 nur in Pillen.
+  - Die belastete Ausfallgebühr steht nicht mehr als 12-px-Etikett in der Betragsspalte, sondern als Text in der zweiten Zeile: „Ausfallgebühr 30,00 € von der Karte belastet“. Der Server liefert den Betrag nur, wenn die Gebühr der Kartengarantie belastet ist (Status Charged, mit Beleg); eine nur laut Regel fällige Gebühr liefert er nicht. Die Betragsspalte zeigt nur gebuchtes Geld.
+  - Tagessumme in fg (dunkel), 16, Ziffern gleicher Breite; „(gefiltert)“ bleibt.
+  - „Filter zurücksetzen“ trägt das Kreuz (`Icons.Close`) statt des Rückgängig-Pfeils, in beiden Breiten dasselbe Symbol.
+  - „+ n weitere“ und „zu Beleg Nr. …“ sind unterstrichen (Link-Stil, kein neuer Farbwert).
+  - Termin-Chip: „Mo 19.10., 09:00 · Brigitte Müller“ (Datum vorn, Name wird gekürzt) mit Kalendersymbol statt des Worts „Termin“, damit das Datum bei 1100 Breite sichtbar bleibt; der volle Text „Termin: …“ steht im Tooltip und im Automation-Namen.
+  - Das Panel nennt bei Einträgen mit Termin Behandlung und Terminzeit, auch beim Storno.
+  - Hilfe `seite-verlauf`, `verlauf-suchen`, `daten-exportieren` an die Maske angeglichen (Aufbau der Zeile, „Terminstatus“ und „Benutzer-Zugänge“, was die Zahlen an den Chips zählen, was die Hervorhebung bedeutet, Ausgabe: wer darf, Spalten, 366 Tage und 50.000 Zeilen, Belegliste der Kassa für das Steuerbüro).
+- **Detailentscheidungen:**
+  - Die Zahlen an den Chips stimmten im Code: Die Zahl eines Chips ist die Summe der Trefferzahlen seiner Arten, die der Server mit denselben Filtern zählt wie die Liste; „Beleg storniert“ zählt bei „Zahlungen“, nicht bei „Stornos“. Unstimmig waren nur die Beispieldaten des Leistenbildes (Zahlen über zwei Tage, Zeilen von einem) und die Person „Ich“ mit Zeilen anderer Personen. Das Leistenbild zeigt jetzt „Alle Personen“ und einen Tag; der Ansichtstest prüft, dass die Zahl am Chip „Buchungen“ der Zahl der Buchungszeilen entspricht.
+  - Der Termin-Chip passt bei 1100 Breite nur mit höchstens etwa 215 Breite in die erste Zeile; mit dem Wort „Termin“ davor wäre das Datum abgeschnitten.
+- **Geprüft:** `*ActivityTests` und `*ActivityPanelTests`, die Ansichtstests `*Verlauf*`, `npx vitest run src/help`, `dotnet format --verify-no-changes`; die Verlauf-Bilder der Hilfe neu erzeugt und angesehen.
+- **Nicht geprüft:** die volle Suite, der volle Bildlauf, die Bedienung von Hand.
+- **Nicht Teil / Wünsche der Reviewer** (bewusst offen, je eine eigene Aufgabe, wenn der Auftraggeber sie will):
+  - Tagessumme je Standort nebeneinander bei „Alle Standorte“.
+  - Aufteilung nach Bar und Karte und ein Saldo (Zahlungen minus Stornos) im Tageskopf.
+  - Stornos je Person ausgezählt.
+  - Zeilentrenner zwischen den Zeilen.
+  - „Bezahlt“ und „Offen“ am Termin.
+  - Schnellwahl „Meine Einträge heute“.
+  - Der Tooltip im Panel verdeckt den zweiten Knopf.
+  - „bei Katrin“ (die Person des Termins) wird mit der handelnden Person verwechselt.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): unpersönlich, ohne „bitte“, ohne Ausrufezeichen, `textRules.test.ts` grün.
+
+### Korrekturrunde nach kaltem Review (T-154, 29.11.2026)
+
+- **Auftrag:** Ein kalter Review fand zwei durch Ausführung belegte Fehler und zwei Verbesserungen.
+- **Was:**
+  - „Alle Einträge zu diesem Termin“ setzt jetzt auch die Uhrzeit zurück (gleiche Rücksetz-Routine wie „Filter zurücksetzen“); vorher fehlten bei gesetzter Uhrzeit Einträge des Termins außerhalb des Fensters.
+  - Ein Beleg mit mehreren Anzahlungen nennt in Zeile, Satz und Tagessumme die Summe der Anzahlungen des Belegs (vorher nur die erste, im Test 10,00 statt 24,00). Gemeint ist der Betrag, der als Anzahlung verbucht wurde, nicht der Belegtotal, weil ein Beleg auch Ware tragen kann.
+  - Die Verfallsfristen der Standorte kommen mit einer Abfrage statt einer je Standort.
+  - Die zweite Zeile bricht bei „Alle Standorte“ nicht mehr mit „·“ am Zeilenanfang um: Der Trenner hängt am vorigen Teil; hinter dem Knopf „+ n weitere“ steht der Text im selben Block wie der Knopf.
+- **Detailentscheidungen:**
+  - Die Tagessumme liefert der Server nur mit dem Recht „Berichte mit Beträgen“ (`ViewAmountReports`), wie die Tagesabschlüsse der Kassa; die einzelnen Zahlungszeilen bleiben mit dem Recht für Zahlungen (Termine buchen) sichtbar. Begründung: Die Tagessumme ist eine Zahl des Tagesabschlusses, und die Rezeption hätte sie sonst ohne das Recht für Beträge. Die App zeigt die Summe nur, wenn sie kommt.
+- **Geprüft:** `*ActivityFeedTests` (27 von 27, zwei neue Tests: Anzahlungen, Recht für die Tagessumme), `*ActivityTests` (35 von 35, ein neuer Test), Ansichtstests `*Verlauf*` (80 von 80), `npx vitest run src/help`, `dotnet format --verify-no-changes`.
+- **Nicht geprüft:** die volle Suite, der volle Bildlauf, die Bedienung von Hand, der Export über 50.000 Zeilen und über 366 Tage (nicht ausgeführt).
+- **Beim Schreiben festgestellt:** Der Server rechnet Zeitraum, Uhrzeit und Tagessummen bei „Alle Standorte“ in der Zeitzone des ersten Standorts nach Namen (`ActivityFeed.cs`), die App gruppiert je Zeile in deren Zone. In Österreich, Deutschland und der Schweiz ist das dieselbe Zone; bewusst nicht geändert.

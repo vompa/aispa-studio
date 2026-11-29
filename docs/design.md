@@ -578,6 +578,16 @@ Die Hilfe hat eine Darstellung (`web/src/help`, ADR 0079); die Werte gelten für
 - **Kompakte Fassung** (Klasse `compact`, Überblick der Berichte): links nur der Höchstwert, „Werte als Tabelle“ entfällt, weil dieselben Werte im Reiter Umsatz stehen. Die Reiter zeigen die volle Fassung.
 - **Titel** über dem Diagramm als Gruppentitel (Stufe „Beschriftung“, `TextBlock.group`), nennt Kennzahl und Einheit („Auslastung Personal“, „Umsatz ohne Gutscheinverkauf (netto)“).
 
+### 5.36 Liste „Verlauf“ (Windows-App)
+
+*Festgelegt 29.11.2026 (T-154, [ADR 0091](entscheidungen/0091-exporte-ueber-einen-gemeinsamen-dienst.md) Nachtrag).* Die Seite „Verlauf“ ist eine Liste nach Tagen mit Seitenpanel (5.12) und einer Leiste darüber. Das Panel nennt bei Einträgen mit Termin Behandlung und Terminzeit (Kalendersymbol, unter dem Gast), auch beim Storno.
+
+- **Leiste:** höchstens zwei Zeilen, auch bei 1100 Breite. Zeile 1: Suche (300), Zeitraum, Uhrzeit, bei Bedarf der Chip „Termin: …“ (Kalendersymbol statt des Worts, Text „Mo 19.10., 09:00 · Brigitte Müller“: Datum vorn, der Name wird gekürzt; Tooltip und Automation-Name nennen den vollen Text mit „Termin: “). Zeile 2: vier Schnell-Arten mit Trefferzahl (Zahl in Ziffern gleicher Breite, ohne Treffer gedämpft), „Alle Arten“ (Klappmenü mit Häkchen unter Überschriften; „Alle Arten · n gewählt“, wenn dort Arten gewählt sind, die kein Chip zeigt), Person (erster Eintrag „Ich (Name)“, kein eigener Chip), Kanal und rechts „Filter zurücksetzen“. Standort („Alle Standorte“ nur mit Zugang zu allen) und „Ausgabe“ (Excel, CSV; nur Leitung) stehen in der Kopfzeile.
+- **Filter zurücksetzen:** ab 1250 Breite der Seite Symbol (Kreuz, nie der Rückgängig-Pfeil) und Text, darunter nur das Symbol (40 breit) mit Tooltip und Automation-Name „Filter zurücksetzen“, damit die zweite Zeile nicht umbricht. Der Zeitraum bleibt.
+- **Tageskopf:** Titel Stufe „Zwischentitel“, rechts die Summe der Zahlungen und Stornos (16, Ziffern gleicher Breite, fg), mit „(gefiltert)“ unter einem Filter. Keine Summe bei „Alle Standorte“ mit verschiedenen Währungen.
+- **Zeile:** Mindesthöhe 40, Spalten 52 (Uhrzeit), 24 (Symbol 16), Text, 96 (Betrag, rechtsbündig, Ziffern gleicher Breite), Pillen. Erste Zeile: Art in `SemiBold`, dann Gast, Behandlung, Termin, „alt → neu“; die Verweise „+ n weitere“ und „zu Beleg Nr. …“ sind Link-Knöpfe im Satz. Zweite Zeile (Stufe „Text“, 14, nicht „Klein“: sie trägt „wer“, „warum“ und die Statuswechsel): Person in fg, Kanal und Übriges in fg-2, bei „Alle Standorte“ der Standort; „+ n weitere“ und „Weniger zeigen“ gleich groß. Die Betragsspalte zeigt nur gebuchtes Geld; eine belastete Ausfallgebühr steht als Text in der zweiten Zeile („Ausfallgebühr 30,00 € von der Karte belastet“), nie als Etikett in der Spalte. Verweise im Satz („+ n weitere“, „zu Beleg Nr. …“) sind unterstrichen in `accent` (Link-Stil, kein neuer Farbwert). Zeilen desselben Termins wie die gewählte Zeile tragen die Fläche `accent-soft` (Fläche `surface-2` und Linie `accent` links), nichts wird umgruppiert.
+- **Symbole:** je Art ein eigenes Symbol (16); Farbe nach Bedeutung (Storno `warn`, Zahlung `ok`, Neu `accent`, sonst fg-2).
+
 ## 6. Seitenaufbau der Verwaltung
 
 Gilt für Stammdaten, Zugänge, Dienstplan, Zeiten, Kassa-Einstellungen, Lager, Berichte, Kosten, Buchhaltung, Lohn, in Browser und App gleich.

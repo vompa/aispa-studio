@@ -7,29 +7,93 @@
   <Grid ColumnDefinitions="*,Auto">
     <Grid x:Name="PageBody" RowDefinitions="Auto,Auto,Auto,*" Margin="16">
       <!-- Kopfzeile -->
-      <StackPanel Margin="0,0,0,12">
-        <TextBlock Text="Verlauf" Classes="h1" />
-        <TextBlock Text="Was im Betrieb passiert ist: Buchungen, Stornos, Zahlungen und mehr" Classes="muted" />
-      </StackPanel>
+      <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+        <StackPanel>
+          <TextBlock Text="Verlauf" Classes="h1" />
+          <TextBlock Text="Was im Betrieb passiert ist: Buchungen, Stornos, Zahlungen und mehr" Classes="muted" />
+        </StackPanel>
+        <!-- Standort wie im Kalender (nur bei mehreren); „Alle Standorte“ nur mit Zugang zu allen. Steht in der Kopfzeile, weil die Leiste bei 1100 Breite sonst eine dritte Zeile braucht -->
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+          <ComboBox x:Name="LocationBox" ItemsSource="{Binding Locations}" SelectedItem="{Binding LocationChoice}" MinWidth="170" IsVisible="{Binding HasLocationChoice}"
+                    AutomationProperties.Name="Standort" ToolTip.Tip="Zeigt den Verlauf dieses Standorts oder aller Standorte." />
+          <!-- Ausgabe (Muster der Kassa): Excel und CSV mit den Filtern der Liste, nur für Inhaberin und Geschäftsführung -->
+          <Button x:Name="OutputButton" IsVisible="{Binding CanExport}" VerticalAlignment="Top" AutomationProperties.Name="Ausgabe"
+                  ToolTip.Tip="Den Verlauf mit den gewählten Filtern als Excel oder CSV speichern">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <ui:Icon Data="{x:Static ui:Icons.Download}" Width="16" Height="16" />
+              <TextBlock Text="Ausgabe" VerticalAlignment="Center" />
+              <ui:Icon Data="{x:Static ui:Icons.ChevronDown}" Width="16" Height="16" />
+            </StackPanel>
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedRight">
+                <MenuItem x:Name="ExportExcelItem" Header="Als Excel speichern" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[0]}" AutomationProperties.Name="Verlauf als Excel speichern">
+                  <MenuItem.Icon>
+                    <Border Width="16" Height="16" />
+                  </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem x:Name="ExportCsvItem" Header="Als CSV speichern" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[1]}" AutomationProperties.Name="Verlauf als CSV speichern">
+                  <MenuItem.Icon>
+                    <Border Width="16" Height="16" />
+                  </MenuItem.Icon>
+                </MenuItem>
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+        </StackPanel>
+      </Grid>
 
-      <!-- Suche und Zeitraum -->
+      <!-- Suche und Zeitraum (zusammenhängender Umschalter, wie in den Schließzeiten) -->
       <WrapPanel Grid.Row="1" ItemSpacing="8" LineSpacing="8" Margin="0,0,0,8">
-        <ui:SearchField x:Name="SearchBox" Width="360" Text="{Binding Query}" PlaceholderText="Gast, Behandlung, Person oder Grund"
+        <ui:SearchField x:Name="SearchBox" Width="300" Text="{Binding Query}" PlaceholderText="Gast, Behandlung, Person oder Grund"
                         AutomationProperties.Name="Verlauf durchsuchen" ToolTip.Tip="Die Suche geht über Gast, Behandlung, Person und Grund (Strg+F)." />
-        <ui:TabButton x:Name="PeriodToday" Classes="headchip" Content="Heute" Command="{Binding SetPeriodCommand}" CommandParameter="{x:Static vm:ActivityPeriod.Today}"
-                IsSelected="{Binding Period, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:ActivityPeriod.Today}, Mode=OneWay}"
-                AutomationProperties.Name="Zeitraum Heute" />
-        <ui:TabButton x:Name="PeriodYesterday" Classes="headchip" Content="Gestern" Command="{Binding SetPeriodCommand}" CommandParameter="{x:Static vm:ActivityPeriod.Yesterday}"
-                IsSelected="{Binding Period, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:ActivityPeriod.Yesterday}, Mode=OneWay}"
-                AutomationProperties.Name="Zeitraum Gestern" />
-        <ui:TabButton x:Name="PeriodWeek" Classes="headchip" Content="7 Tage" Command="{Binding SetPeriodCommand}" CommandParameter="{x:Static vm:ActivityPeriod.Week}"
-                IsSelected="{Binding Period, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:ActivityPeriod.Week}, Mode=OneWay}"
-                AutomationProperties.Name="Zeitraum 7 Tage" />
-        <ui:TabButton x:Name="PeriodMonth" Classes="headchip" Content="30 Tage" Command="{Binding SetPeriodCommand}" CommandParameter="{x:Static vm:ActivityPeriod.Month}"
-                IsSelected="{Binding Period, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:ActivityPeriod.Month}, Mode=OneWay}"
-                AutomationProperties.Name="Zeitraum 30 Tage" />
-        <ui:TabButton x:Name="PeriodCustom" Classes="headchip" Content="Zeitraum" Command="{Binding SetPeriodCommand}" CommandParameter="{x:Static vm:ActivityPeriod.Custom}"
-                IsSelected="{Binding IsCustomPeriod, Mode=OneWay}" AutomationProperties.Name="Zeitraum frei wählen" />
+        <Border x:Name="PeriodBar" Classes="segmented" AutomationProperties.Name="Zeitraum">
+          <StackPanel Orientation="Horizontal">
+            <ui:TabButton x:Name="PeriodToday" Content="Heute" Command="{Binding SetPeriodCommand}" CommandParameter="{x:Static vm:ActivityPeriod.Today}" Padding="8,3" MinWidth="0"
+                    IsSelected="{Binding Period, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:ActivityPeriod.Today}, Mode=OneWay}"
+                    AutomationProperties.Name="Zeitraum Heute" />
+            <ui:TabButton x:Name="PeriodYesterday" Content="Gestern" Command="{Binding SetPeriodCommand}" CommandParameter="{x:Static vm:ActivityPeriod.Yesterday}" Padding="8,3" MinWidth="0"
+                    IsSelected="{Binding Period, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:ActivityPeriod.Yesterday}, Mode=OneWay}"
+                    AutomationProperties.Name="Zeitraum Gestern" />
+            <ui:TabButton x:Name="PeriodWeek" Content="7 Tage" Command="{Binding SetPeriodCommand}" CommandParameter="{x:Static vm:ActivityPeriod.Week}" Padding="8,3" MinWidth="0"
+                    IsSelected="{Binding Period, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:ActivityPeriod.Week}, Mode=OneWay}"
+                    AutomationProperties.Name="Zeitraum 7 Tage" />
+            <ui:TabButton x:Name="PeriodMonth" Content="30 Tage" Command="{Binding SetPeriodCommand}" CommandParameter="{x:Static vm:ActivityPeriod.Month}" Padding="8,3" MinWidth="0"
+                    IsSelected="{Binding Period, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:ActivityPeriod.Month}, Mode=OneWay}"
+                    AutomationProperties.Name="Zeitraum 30 Tage" />
+            <ui:TabButton x:Name="PeriodCustom" Content="Zeitraum" Command="{Binding SetPeriodCommand}" CommandParameter="{x:Static vm:ActivityPeriod.Custom}" Padding="8,3" MinWidth="0"
+                    IsSelected="{Binding IsCustomPeriod, Mode=OneWay}" AutomationProperties.Name="Zeitraum frei wählen" />
+          </StackPanel>
+        </Border>
+        <!-- Uhrzeit von bis (leer = ganzer Tag): Knopf neben dem Zeitraum, eine gesetzte Uhrzeit steht am Knopf -->
+        <Button x:Name="TimeButton" Classes="headchip" Classes.on="{Binding HasTimeFilter}" AutomationProperties.Name="{Binding TimeFilterText}"
+                ToolTip.Tip="Nur Einträge zwischen zwei Uhrzeiten, an jedem Tag des Zeitraums.">
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedLeft">
+              <StackPanel Spacing="8" Width="240">
+                <TextBlock Text="Uhrzeit" Classes="group" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:TimeField x:Name="TimeFromField" Value="{Binding TimeFrom}" StepMinutes="15" AutomationProperties.Name="Uhrzeit von" />
+                  <TextBlock Text="bis" Classes="muted" VerticalAlignment="Center" />
+                  <ui:TimeField x:Name="TimeUntilField" Value="{Binding TimeUntil}" StepMinutes="15" AutomationProperties.Name="Uhrzeit bis" />
+                </StackPanel>
+                <Button x:Name="ClearTimeButton" Content="Ganzer Tag" Command="{Binding ClearTimeCommand}" HorizontalAlignment="Left" IsEnabled="{Binding HasTimeFilter}" />
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="{Binding TimeFilterText}" />
+            <ui:Icon Data="{x:Static ui:Icons.ChevronDown}" Width="12" Height="12" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <!-- Filter „Termin“ (aus „Alle Einträge zu diesem Termin“ im Panel): Chip mit Kreuz neben dem Zeitraum, ein Klick entfernt ihn; die zweite Zeile ist bei 1100 Breite voll -->
+        <Button x:Name="AppointmentChip" Classes="headchip on" MaxWidth="210" IsVisible="{Binding HasAppointmentFilter}" Command="{Binding ClearAppointmentFilterCommand}"
+                AutomationProperties.Name="{Binding AppointmentFilterName}" ToolTip.Tip="{Binding AppointmentFilterName}">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+            <ui:Icon Data="{x:Static ui:Icons.Calendar}" Width="12" Height="12" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{Binding AppointmentFilter.Text}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            <ui:Icon Grid.Column="2" Data="{x:Static ui:Icons.Close}" Width="12" Height="12" VerticalAlignment="Center" />
+          </Grid>
+        </Button>
         <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsCustomPeriod}">
           <ui:DateField x:Name="FromField" Value="{Binding CustomFrom}" AutomationProperties.Name="Von" />
           <TextBlock Text="bis" Classes="muted" VerticalAlignment="Center" />
@@ -37,28 +101,82 @@
         </StackPanel>
       </WrapPanel>
 
-      <!-- Arten, Person, Kanal -->
-      <WrapPanel Grid.Row="2" ItemSpacing="8" LineSpacing="8" Margin="0,0,0,12">
-        <ItemsControl ItemsSource="{Binding KindChips}">
-          <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate>
-              <WrapPanel ItemSpacing="8" LineSpacing="8" />
-            </ItemsPanelTemplate>
-          </ItemsControl.ItemsPanel>
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:ActivityKindChip">
-              <Button x:Name="KindChip" Classes="headchip" Classes.on="{Binding IsOn}" Content="{Binding Label}" Command="{Binding ToggleCommand}"
-                      ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Label}" />
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-        <ComboBox x:Name="PersonBox" ItemsSource="{Binding People}" SelectedItem="{Binding Person}" MinWidth="180" IsVisible="{Binding HasPersonChoice}"
-                  AutomationProperties.Name="Person" ToolTip.Tip="Zeigt nur, was diese Person gemacht hat." />
-        <ComboBox x:Name="ChannelBox" ItemsSource="{Binding Channels}" SelectedItem="{Binding Channel}" MinWidth="160"
-                  AutomationProperties.Name="Kanal" ToolTip.Tip="Zeigt nur Einträge, die über diesen Weg entstanden sind." />
-        <Button x:Name="ResetChip" Classes="headchip on" Content="Zurücksetzen" Command="{Binding ResetCommand}" IsVisible="{Binding IsModified}"
-                AutomationProperties.Name="Filter zurücksetzen" ToolTip.Tip="Setzt alle Filter und den Zeitraum zurück." />
-      </WrapPanel>
+      <!-- Arten (vier Schnell-Arten und die Liste aller Arten), Person, Kanal; rechts „Filter zurücksetzen“ -->
+      <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+        <WrapPanel ItemSpacing="8" LineSpacing="8">
+          <ItemsControl ItemsSource="{Binding QuickChips}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel ItemSpacing="8" LineSpacing="8" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ActivityKindChip">
+                <Button x:Name="KindChip" Classes="headchip" Classes.on="{Binding IsOn}" Command="{Binding ToggleCommand}"
+                        ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding AccessibleLabel}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="{Binding Label}" />
+                    <TextBlock Classes="num" Classes.muted="{Binding IsEmpty}" Text="{Binding CountText}" IsVisible="{Binding HasCount}" />
+                  </StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <!-- Alle Arten: Häkchen je Art unter Überschriften, gleicher Stand wie die Chips; der Zähler nennt die gewählten Arten, die kein Chip zeigt -->
+          <Button x:Name="AllKindsButton" Classes="headchip" Classes.on="{Binding HasHiddenKinds}" AutomationProperties.Name="{Binding AllKindsLabel}"
+                  ToolTip.Tip="Alle Arten von Einträgen wählen, auch die ohne eigenen Chip.">
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedLeft">
+                <StackPanel Spacing="4" Width="260">
+                  <ItemsControl x:Name="KindGroupList" ItemsSource="{Binding KindGroups}" AutomationProperties.Name="Alle Arten">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ActivityKindGroup">
+                        <StackPanel Spacing="2" Margin="0,0,0,8">
+                          <TextBlock Text="{Binding Title}" Classes="group" />
+                          <ItemsControl ItemsSource="{Binding Kinds}">
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="vm:ActivityKindChip">
+                                <CheckBox x:Name="KindCheck" IsChecked="{Binding IsOn}" Content="{Binding}" ToolTip.Tip="{Binding Tip}"
+                                          AutomationProperties.Name="{Binding AccessibleLabel}">
+                                  <CheckBox.ContentTemplate>
+                                    <DataTemplate x:DataType="vm:ActivityKindChip">
+                                      <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <ui:Icon Data="{Binding Icon}" Width="16" Height="16" Foreground="{DynamicResource Fg2Brush}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                        <TextBlock Classes="num" Classes.muted="{Binding IsEmpty}" Text="{Binding CountText}" IsVisible="{Binding HasCount}" VerticalAlignment="Center" />
+                                      </StackPanel>
+                                    </DataTemplate>
+                                  </CheckBox.ContentTemplate>
+                                </CheckBox>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="{Binding AllKindsLabel}" />
+              <ui:Icon Data="{x:Static ui:Icons.ChevronDown}" Width="12" Height="12" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <ComboBox x:Name="PersonBox" ItemsSource="{Binding People}" SelectedItem="{Binding Person}" MinWidth="150" IsVisible="{Binding HasPersonChoice}"
+                    AutomationProperties.Name="Person" ToolTip.Tip="Zeigt nur, was diese Person gemacht hat." />
+          <ComboBox x:Name="ChannelBox" ItemsSource="{Binding Channels}" SelectedItem="{Binding Channel}" MinWidth="130"
+                    AutomationProperties.Name="Kanal" ToolTip.Tip="Zeigt nur Einträge, die über diesen Weg entstanden sind." />
+        </WrapPanel>
+        <!-- Bei breitem Fenster Symbol (Kreuz) mit Text, sonst nur das Symbol: bei 1100 Breite bleibt so die Leiste zweizeilig (R10); Name für Screenreader und Tooltip nennen es immer, der Leerzustand hat den Knopf mit Text -->
+        <Button x:Name="ResetChip" Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Top" Width="{Binding ResetWidth}" MinWidth="0" Padding="{Binding ResetPadding}" HorizontalContentAlignment="Center" Command="{Binding ResetCommand}" IsVisible="{Binding HasFilter}"
+                AutomationProperties.Name="Filter zurücksetzen" ToolTip.Tip="Filter zurücksetzen: leert Suche und Filter, der Zeitraum bleibt.">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <ui:Icon Data="{x:Static ui:Icons.Close}" Width="16" Height="16" VerticalAlignment="Center" />
+            <TextBlock Text="Filter zurücksetzen" IsVisible="{Binding ShowResetText}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </Grid>
 
       <!-- Liste nach Tagen -->
       <Border Grid.Row="3" Classes="card" Padding="12">
@@ -68,8 +186,11 @@
           <StackPanel Grid.Row="2" Spacing="8" HorizontalAlignment="Left" IsVisible="{Binding ShowEmpty}">
             <TextBlock x:Name="EmptyText" Text="{Binding EmptyText}" Classes="muted" />
             <Button x:Name="EmptyResetButton" Content="Filter zurücksetzen" Command="{Binding ResetCommand}" HorizontalAlignment="Left" IsVisible="{Binding HasFilter}" />
+            <Button x:Name="EmptyWeekButton" Content="Letzte 7 Tage anzeigen" Command="{Binding SetPeriodCommand}" CommandParameter="{x:Static vm:ActivityPeriod.Week}"
+                    HorizontalAlignment="Left" IsVisible="{Binding ShowWeekOffer}" />
           </StackPanel>
-          <ListBox x:Name="List" Grid.Row="2" Classes="plain" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedItem}" AutomationProperties.Name="Verlauf">
+          <!-- Die leere Liste liegt in derselben Zelle über dem Leerzustand und finge die Klicks auf seine Knöpfe ab (T-154), darum nur mit Einträgen sichtbar -->
+          <ListBox x:Name="List" Grid.Row="2" Classes="plain" IsVisible="{Binding !ShowEmpty}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedItem}" Grid.IsSharedSizeScope="True" AutomationProperties.Name="Verlauf">
             <ListBox.Styles>
               <!-- Der Name der Zeile ist ihr Satz; ein Tageskopf ist weder wählbar noch ein Ziel der Pfeiltasten -->
               <Style Selector="ListBoxItem" x:DataType="vm:ActivityListItem">
@@ -80,24 +201,53 @@
             </ListBox.Styles>
             <ListBox.DataTemplates>
               <DataTemplate DataType="vm:ActivityDayHeader">
-                <TextBlock Text="{Binding Title}" Classes="h3" Margin="0,12,0,4" />
+                <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,4">
+                  <TextBlock Text="{Binding Title}" Classes="h3" />
+                  <!-- Tagessumme der Zahlungen und Stornos (16 px, Tabellenziffern, dunkle Schrift) -->
+                  <TextBlock Grid.Column="1" Classes="num" FontSize="16" Text="{Binding Sum}" IsVisible="{Binding HasSum}" VerticalAlignment="Bottom" />
+                </Grid>
               </DataTemplate>
               <DataTemplate DataType="vm:ActivityRow">
-                <Grid ColumnDefinitions="52,24,*,Auto" MinHeight="34" ColumnSpacing="8">
-                  <TextBlock Text="{Binding Time}" Classes="num" Foreground="{DynamicResource Fg2Brush}" VerticalAlignment="Center" />
-                  <ui:Icon Grid.Column="1" Classes="kind" Data="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center"
-                           Classes.warn="{Binding IsWarn}" Classes.ok="{Binding IsOk}" Classes.accent="{Binding IsAccent}" />
-                  <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,4">
-                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding Detail}" Classes="small" Foreground="{DynamicResource Fg2Brush}" IsVisible="{Binding HasDetail}" TextTrimming="CharacterEllipsis" />
-                  </StackPanel>
-                  <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                    <Border Classes="pill warn" IsVisible="{Binding IsLate}" ToolTip.Tip="Innerhalb der Stornofrist abgesagt"><TextBlock Text="Kurzfristig" /></Border>
-                    <Border Classes="pill accent" IsVisible="{Binding IsOnline}"><TextBlock Text="Online" /></Border>
-                    <Border Classes="pill" IsVisible="{Binding IsAssistant}"><TextBlock Text="Terminannahme" /></Border>
-                    <Border Classes="pill" IsVisible="{Binding IsBackground}"><TextBlock Text="Hintergrund" /></Border>
-                  </StackPanel>
-                </Grid>
+                <Border Classes="relatedrow" Classes.related="{Binding IsRelated}" Margin="-10,-7" Padding="7,7,22,7">
+                <Grid MinHeight="40" ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="52" />
+                      <ColumnDefinition Width="24" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="96" />
+                      <ColumnDefinition Width="Auto" SharedSizeGroup="ActivityPills" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Time}" Classes="num" Foreground="{DynamicResource Fg2Brush}" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Column="1" Classes="kind" Data="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center"
+                             Classes.warn="{Binding IsWarn}" Classes.ok="{Binding IsOk}" Classes.accent="{Binding IsAccent}" />
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,6">
+                      <!-- „+ n weitere“ Behandlungen und „zu Beleg Nr. …“ sind Verweise im Satz (je ein eigener Knopf neben dem Text); ihr Klick wählt die Zeile nicht und öffnet nicht das Panel (außer dem Weg zu den Behandlungen) -->
+                      <WrapPanel>
+                        <TextBlock TextWrapping="Wrap"><Run Text="{Binding KindText}" FontWeight="SemiBold" /><Run Text="{Binding CoreHead}" /></TextBlock>
+                        <Button x:Name="MoreTreatmentsLink" Classes="rowlink link" VerticalAlignment="Center" Command="{Binding ShowDetailsCommand}" IsVisible="{Binding HasMoreTreatments}" AutomationProperties.Name="{Binding MoreTreatmentsName}" ToolTip.Tip="Öffnet den Eintrag mit allen Angaben."><TextBlock Text="{Binding MoreTreatmentsLabel}" /></Button>
+                        <TextBlock Text="{Binding OriginalPlain}" TextWrapping="Wrap" />
+                        <Button x:Name="OriginalReceiptLink" Classes="rowlink link" VerticalAlignment="Center" Command="{Binding OpenOriginalCommand}" IsVisible="{Binding IsOriginalLink}" AutomationProperties.Name="{Binding OriginalLinkName}" ToolTip.Tip="Öffnet den Originalbeleg in der Kassa."><TextBlock Text="{Binding OriginalText}" /></Button>
+                        <TextBlock Text="{Binding CoreAfter}" TextWrapping="Wrap" />
+                      </WrapPanel>
+                      <!-- Die Person vorn in normaler Schrift, Kanal und Übriges gedämpft dahinter -->
+                      <WrapPanel IsVisible="{Binding HasSecondLine}">
+                        <TextBlock TextWrapping="Wrap"><Run Text="{Binding Actor}" /><Run Text="{Binding MetaHead}" Foreground="{DynamicResource Fg2Brush}" /><Run Text="{Binding MetaHeadGlue}" Foreground="{DynamicResource Fg2Brush}" /></TextBlock>
+                        <!-- Knopf und der Text dahinter (mit dem Trenner „·“ vorn) wandern beim Umbruch gemeinsam, damit keine Zeile mit „·“ beginnt -->
+                        <StackPanel Orientation="Horizontal">
+                          <Button x:Name="ChangesLink" Classes="rowlink link" VerticalAlignment="Center" Command="{Binding ToggleChangesCommand}" IsVisible="{Binding HasHiddenChanges}" AutomationProperties.Name="{Binding ChangesName}" ToolTip.Tip="Zeigt alle Änderungen dieses Eintrags oder nur die ersten."><TextBlock Text="{Binding ChangesLabel}" /></Button>
+                          <TextBlock Foreground="{DynamicResource Fg2Brush}"><Run Text="{Binding MetaAfter}" /><Run Text="{Binding LocationAfter}" /></TextBlock>
+                        </StackPanel>
+                      </WrapPanel>
+                    </StackPanel>
+                    <TextBlock Grid.Column="3" Text="{Binding AmountText}" Classes="num amount" Classes.neg="{Binding IsNegativeAmount}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                      <Border Classes="pill warn" IsVisible="{Binding IsLate}" ToolTip.Tip="Innerhalb der Stornofrist abgesagt"><TextBlock Text="Kurzfristig" /></Border>
+                      <Border Classes="pill accent" IsVisible="{Binding IsOnline}"><TextBlock Text="Online" /></Border>
+                      <Border Classes="pill" IsVisible="{Binding IsAssistant}"><TextBlock Text="Terminannahme" /></Border>
+                      <Border Classes="pill" IsVisible="{Binding IsBackground}"><TextBlock Text="Automatisch" /></Border>
+                    </StackPanel>
+                  </Grid>
+                </Border>
               </DataTemplate>
             </ListBox.DataTemplates>
           </ListBox>
@@ -124,6 +274,10 @@
                 <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasPanelGuest}" ToolTip.Tip="Gast">
                   <ui:Icon Data="{x:Static ui:Icons.User}" Width="16" Height="16" Foreground="{DynamicResource Fg2Brush}" />
                   <TextBlock x:Name="PanelGuest" Text="{Binding PanelGuest}" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasPanelAppointment}" ToolTip.Tip="Behandlung und Zeit des Termins">
+                  <ui:Icon Data="{x:Static ui:Icons.Calendar}" Width="16" Height="16" Foreground="{DynamicResource Fg2Brush}" />
+                  <TextBlock x:Name="PanelAppointmentText" Text="{Binding PanelAppointment}" TextWrapping="Wrap" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasPanelPhone}" ToolTip.Tip="Telefon des Gastes">
                   <ui:Icon Data="{x:Static ui:Icons.Phone}" Width="16" Height="16" Foreground="{DynamicResource Fg2Brush}" />
@@ -178,8 +332,10 @@
               <Button x:Name="RestoreButton" Content="Stornierung zurücknehmen" Command="{Binding RestoreCommand}" IsVisible="{Binding ShowRestore}"
                       Classes.primary="{Binding IsRestorePrimary}" IsEnabled="{Binding CanRestore}" ui:DisabledHint.Text="{Binding RestoreHint}"
                       HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" ToolTip.Tip="Bucht den Termin wieder, wenn Zeit, Person und Raum noch frei sind." />
-              <Button x:Name="ReceiptButton" Content="Beleg anzeigen" Command="{Binding ShowReceiptCommand}" IsVisible="{Binding ShowReceipt}"
+              <Button x:Name="ReceiptButton" Content="{Binding ReceiptButtonText}" Command="{Binding ShowReceiptCommand}" IsVisible="{Binding ShowReceipt}"
                       Classes.primary="{Binding IsReceiptPrimary}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" ToolTip.Tip="Zeigt den Beleg an der Kassa." />
+              <Button x:Name="OriginalReceiptButton" Content="Originalbeleg öffnen" Command="{Binding ShowOriginalReceiptCommand}" IsVisible="{Binding ShowOriginalReceipt}"
+                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" ToolTip.Tip="Zeigt den Beleg, den dieser Storno-Beleg aufhebt, an der Kassa." />
               <Button x:Name="RequestButton" Content="Anfrage öffnen" Command="{Binding OpenRequestCommand}" IsVisible="{Binding ShowRequest}"
                       Classes.primary="{Binding IsRequestPrimary}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" ToolTip.Tip="Zeigt die Anfrage mit Text und Antwort." />
               <Button x:Name="AppointmentButton" Content="Termin öffnen" Command="{Binding OpenAppointmentCommand}" IsVisible="{Binding ShowAppointment}"
@@ -196,6 +352,10 @@
                       Classes.primary="{Binding IsAccessPrimary}" IsEnabled="{Binding CanOpenTeam}" ui:DisabledHint.Text="{Binding TeamHint}"
                       HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" ToolTip.Tip="Zeigt den Zugang der Person im Team." />
             </StackPanel>
+            <Button x:Name="AppointmentEntriesLink" Classes="link" HorizontalAlignment="Left" Command="{Binding ShowAppointmentEntriesCommand}" IsVisible="{Binding ShowAppointmentEntries}"
+                    ToolTip.Tip="Der Verlauf zeigt alle Einträge zu diesem Termin der letzten 30 Tage.">
+              <TextBlock Text="Alle Einträge zu diesem Termin" />
+            </Button>
           </StackPanel>
         </ScrollViewer>
       </Grid>
@@ -203,6 +363,23 @@
   </Grid>
 
   <UserControl.Styles>
+    <!-- Zeile desselben Termins wie die gewählte: Fläche surface-2 und Akzentlinie links (nicht nur Farbe: der Screenreader nennt es auch) -->
+    <Style Selector="Border.relatedrow">
+      <Setter Property="BorderThickness" Value="3,0,0,0" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="6" />
+    </Style>
+    <Style Selector="Border.relatedrow.related">
+      <Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <!-- Verweise im Satz sind unterstrichen: nicht nur die Farbe zeigt, dass man klicken kann -->
+    <Style Selector="Button.rowlink TextBlock">
+      <Setter Property="TextDecorations" Value="Underline" />
+    </Style>
+    <Style Selector="TextBlock.amount.neg">
+      <Setter Property="Foreground" Value="{DynamicResource CritBrush}" />
+    </Style>
     <Style Selector="ui|Icon.kind">
       <Setter Property="Foreground" Value="{DynamicResource Fg2Brush}" />
     </Style>

@@ -76,6 +76,17 @@ public sealed class ActivityPanelTests
     }
 
     [Fact]
+    public async Task Das_Panel_nennt_Behandlung_und_Zeit_des_Termins_auch_bei_einem_Storno()
+    {
+        var cancelled = Entry(ActivityKind.Cancelled, "Storniert von Rita", Guid.NewGuid()) with { TreatmentName = "Rückenmassage", AppointmentStart = Local(14) };
+        var activity = await OpenAsync(Api(cancelled));
+
+        Open(activity);
+
+        Assert.Equal(("Rückenmassage, Mo 01.03., 14:00", true), (activity.PanelAppointment, activity.HasPanelAppointment));
+    }
+
+    [Fact]
     public async Task Ohne_Werte_gibt_es_keine_Tabelle()
     {
         var activity = await OpenAsync(Api(Entry(ActivityKind.StatusChanged, "Eingecheckt von Rita")));
@@ -296,9 +307,9 @@ public sealed class ActivityPanelTests
         Assert.False(named.HasPanelReason);
         Assert.True(plain.HasPanelActor);
         Assert.True(plain.HasPanelReason);
-        // In der Liste steht die Person nur, wenn der Satz sie nicht nennt.
-        Assert.Equal("Anna Huber", Assert.IsType<ActivityRow>(named.Rows[1]).Detail);
-        Assert.Equal("Anna Huber · von Rita", Assert.IsType<ActivityRow>(plain.Rows[1]).Detail);
+        // In der Liste steht in der zweiten Zeile die Person vorn, dahinter der Grund.
+        Assert.Equal("Rita · Rezeption · Grund: Gast krank", Assert.IsType<ActivityRow>(named.Rows[1]).Meta);
+        Assert.Equal("Rita · Rezeption · Grund: Gast krank", Assert.IsType<ActivityRow>(plain.Rows[1]).Meta);
     }
 
     [Theory]

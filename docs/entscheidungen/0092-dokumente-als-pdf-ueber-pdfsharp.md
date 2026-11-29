@@ -41,6 +41,10 @@ PDFsharp liefert genau den Teil, der schwer selbst zu bauen ist (PDF-Objekte, Sc
 
 - Nachtrag (26.11.2026): Der Kennzahlen-Bericht, in „Bewusst offen (Stufe 3)“ als später geführt, ist gebaut (T-092 bis T-095 und T-104): Das Management hat jetzt ein Menü **Ausgabe** mit **Drucken …**, **Als PDF speichern** und **Per Mail senden …** für den ganzen Bericht als PDF (A4 hoch, Kennzahlen in vier Gruppen mit Vergleich, Verlauf als Balken, Tabellen), dazu Excel und Word aus demselben Berichtskern ([ADR 0102](0102-berichte-als-dokument-aus-einem-kern.md)). Der Wochen- und Monatsbericht per Mail hängt dasselbe PDF an (T-096). Beträge und Gästelisten stehen darin nur mit den Rechten, mit denen man sie auf der Seite sieht. Der Rest der Stufe 3 (Kassenbuch des Monats, gefilterter Verlauf-Export, Umsatz je Behandlung und Person als eigenes Dokument, Anamnesebogen, Drucken aus der Weboberfläche) bleibt offen.
 
+## Nachtrag 29.11.2026 (T-154): Verlauf-Export
+
+Der gefilterte Verlauf-Export, den die Stufe 3 oben als offen nennt, ist umgesetzt, aber als Excel und CSV über den gemeinsamen Dienst ([ADR 0091](0091-exporte-ueber-einen-gemeinsamen-dienst.md), Nachtrag), nicht als PDF. Er gilt auch für „Alle Standorte“, und Zeilen zu Gesundheitsdaten fehlen in der Datei. Ein PDF des Verlaufs bleibt offen.
+
 ## Quellen
 
 - [Arbeitsanweisung PDF-Ausgaben](../umsetzung/arbeitsanweisung-pdf-ausgaben.md)

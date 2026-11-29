@@ -20,22 +20,23 @@ Fast jede Liste der App lässt sich als Datei speichern: als **Excel** zum Weite
 
 - **Kunden**: Kundenliste, Portal-CSV, Kontakte als vCard, für die Leitung die Newsletter-Liste. Mehr dazu: [Kunden exportieren](hilfe:kunden-exportieren).
 - **Kalender**: am Knopf **Termin** die Terminliste eines Zeitraums; im Termin und in der Personenkarte die Kalenderdatei. Mehr dazu: [Kalenderdatei für Outlook, Apple und Google](hilfe:kalender-kalenderdatei).
+- **Verlauf**: Knopf **Ausgabe** in der Kopfzeile, nur für Inhaberin und Geschäftsführung: der Verlauf als Excel oder CSV mit den Filtern der Liste (Zeitraum, Uhrzeit, Arten, Person, Kanal, Suche, Termin), auch für alle Standorte; höchstens 366 Tage, Spalten siehe [Seite „Verlauf“](hilfe:seite-verlauf#ausgabe). Für das Steuerbüro ist die Belegliste der Kassa gedacht (nächster Punkt).
 - **Kassa**: Belegliste, Umsatz je Tag, je Zahlart und je Behandlung und Person, Tagesabschlüsse und Gutscheinbestand, siehe [Seite „Kassa“](hilfe:seite-kassa#kopfzeile).
 - **Lager**: ein Dialog mit Inhalt (Bestand je Lagerort, Inventur, Lagerbewegungen, Bestellungen, Ablaufliste), Format und Zeitraum, siehe [Seite „Lager“](hilfe:seite-stock#aufbau).
 - **Zeiten** und **Wochenplan**: Stundenliste, Abwesenheiten und Dienstplan der Woche, siehe [Seite „Zeiten“](hilfe:seite-time#aufbau) und [Seite „Dienstplan“](hilfe:seite-roster#aufbau).
 - **Berichte** › **Management**: der Bericht des Zeitraums als Excel, Word, PDF oder CSV, siehe [Bericht als Dokument ausgeben](hilfe:berichte-als-dokument-ausgeben).
 
-Kunden, Terminliste und Kennzahlen exportiert, wer die Seite sieht. Kassa, Lager, Zeiten, Dienstplan und die Newsletter-Liste exportieren nur Inhaberin und Geschäftsführung.
+Kunden, Terminliste und Kennzahlen exportiert, wer die Seite sieht. Kassa, Lager, Zeiten, Dienstplan, Verlauf und die Newsletter-Liste exportieren nur Inhaberin und Geschäftsführung.
 
 ## Formate {#formate}
 
 - **Excel** (`.xlsx`): eine Tabelle mit fetter Kopfzeile und Filter; Datum, Uhrzeit und Beträge sind echte Zahlen, mit denen Excel rechnen kann.
 - **CSV** (`.csv`): Spalten durch Strichpunkt getrennt, Datum als TT.MM.JJJJ, Beträge mit Komma. Excel in Österreich und Deutschland öffnet die Datei mit Doppelklick richtig, Umlaute inklusive.
-- Eine Datei hat höchstens 50 000 Zeilen. Ist die Liste länger, meldet die App das; dann den Zeitraum oder die Suche enger fassen.
+- Eine Datei hat höchstens 50.000 Zeilen; beim Verlauf darf der Zeitraum außerdem höchstens 366 Tage lang sein. Ist die Liste länger, meldet die App das; dann den Zeitraum oder die Suche enger fassen.
 
 ## Was nie in einer Datei steht {#nie}
 
-- Gesundheitsdaten und Anamnese, Wünsche zur Behandlung, Rabatte und interne Hinweise.
+- Gesundheitsdaten und Anamnese (im Verlauf fehlen auch die Zeilen dazu), Wünsche zur Behandlung, Rabatte und interne Hinweise.
 - Ausnahme: Die Spalte „Vermerk“ der Kundenliste bekommen nur Inhaberin und Geschäftsführung.
 
 ## Protokoll und Datenschutz {#protokoll}

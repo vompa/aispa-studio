@@ -69,7 +69,7 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
         Confirmation = new ToastState(time);
         Calendar = new CalendarViewModel(api, user, live, time, theme.Store, Confirmation) { CanAskAssistant = modules?.Assistant != false };
         Customers = new CustomersViewModel(api, time, Confirmation) { User = user, BookRequested = BookForCustomer };
-        Activity = new ActivityViewModel(api, user, time, Confirmation) { LocationSource = () => Calendar.Location };
+        Activity = new ActivityViewModel(api, user, time, Confirmation) { LocationSource = () => Calendar.Location, LocationsSource = () => Calendar.Locations };
         Pos = new PosViewModel(api, time, theme.Store, toast: Confirmation) { OwnerLevel = user.Access?.Role is StaffRole.Owner or StaffRole.GeneralManager, MaySuperviseCash = user.Rights.Contains(AccessRight.SuperviseCash), MaySeeAmountReports = user.Rights.Contains(AccessRight.ViewAmountReports) };
         HasPin = user.HasPin;
         Devices = new DevicesViewModel(api, theme.Store)
@@ -110,6 +110,7 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
             Calendar.CheckoutWithArticleRequested = CheckoutAsync;
             Calendar.CheckoutVisitRequested = CheckoutVisitAsync;
             Activity.ReceiptRequested = ShowReceiptAsync;
+            Activity.LocationSwitch = id => Calendar.Location = Calendar.Locations.FirstOrDefault(l => l.Id == id) ?? Calendar.Location;
         }
 
         if (local is not null)
@@ -967,7 +968,7 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
         }
         else if (value.Page == Activity)
         {
-            _ = Activity.RefreshAsync();
+            _ = Activity.OpenAsync();
         }
         else if (value.Page == Pos)
         {

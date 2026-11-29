@@ -20,7 +20,8 @@ public partial class ActivityView : UserControl
         DataContextChanged += (_, _) => Subscribe();
         KeyDown += OnKeyDown;
         List.AddHandler(ScrollViewer.ScrollChangedEvent, OnScrollChanged);
-        List.DoubleTapped += (_, _) => (DataContext as ActivityViewModel)?.OpenSelected();
+        List.DoubleTapped += OnListDoubleTapped;
+        SizeChanged += (_, e) => _activity?.SetBarWidth(e.NewSize.Width);
     }
 
     private ActivityViewModel? _activity;
@@ -36,7 +37,9 @@ public partial class ActivityView : UserControl
         _activity = DataContext as ActivityViewModel;
         if (_activity is not null)
         {
+            _activity.Files = new StorageFileSaver(this);
             _activity.EntryOpened += FocusPanel;
+            _activity.SetBarWidth(Bounds.Width);
             _activity.PanelClosed += FocusList;
         }
     }
@@ -56,6 +59,15 @@ public partial class ActivityView : UserControl
             var item = _activity?.SelectedItem is { } selected ? List.ContainerFromItem(selected) as Control : null;
             (item ?? List).Focus(NavigationMethod.Tab);
         }, DispatcherPriority.Background);
+
+    /// <summary>Ein Doppelklick auf einen Verweis in der Zeile („+ n weitere“, „zu Beleg …“) ist kein Doppelklick auf die Zeile.</summary>
+    private void OnListDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (e.Source is not Visual source || !source.GetSelfAndVisualAncestors().OfType<Button>().Any())
+        {
+            _activity?.OpenSelected();
+        }
+    }
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
