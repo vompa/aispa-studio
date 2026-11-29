@@ -2,14 +2,16 @@ using System.ComponentModel;
 using AispaStudio.Desktop.Controls;
 using AispaStudio.Desktop.ViewModels;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace AispaStudio.Desktop.Views;
 
 /// <summary>
-/// Reiter „Management“; das Verhalten steht im Modell. Die Ansicht zeichnet nur die Markierung, die ein Kennzahl-Chip der KI-Auswertung setzt (T-104):
-/// die Kachel mit dieser Beschriftung bekommt die Klasse <c>marked</c> und rollt ins Bild.
+/// Reiter „Management“; das Verhalten steht im Modell. Die Ansicht kümmert sich um zwei Sprünge: Ein Kennzahl-Chip der KI-Auswertung markiert die Kachel mit dieser Beschriftung
+/// (Klasse <c>marked</c>) im nun sichtbaren Reiter und rollt sie ins Bild (T-104); ein Klick auf eine Auffälligkeit wechselt den Reiter (Modell), rollt an den Anfang und setzt den Fokus
+/// auf die erste Überschrift des Reiters, damit Screenreader und Tastatur dort weitermachen.
 /// </summary>
 public partial class ManagementReportView : UserControl
 {
@@ -18,6 +20,7 @@ public partial class ManagementReportView : UserControl
     public ManagementReportView()
     {
         InitializeComponent();
+        AddHandler(Button.ClickEvent, OnClick, RoutingStrategies.Bubble, handledEventsToo: true);
         DataContextChanged += (_, _) =>
         {
             if (_model is not null)
@@ -41,15 +44,42 @@ public partial class ManagementReportView : UserControl
         }
     }
 
+    private void OnClick(object? sender, RoutedEventArgs e)
+    {
+        // Der Befehl der Zeile läuft nach diesem Ereignis; erst danach steht der neue Reiter im Baum.
+        if (e.Source is Button { Name: "InsightLink" })
+        {
+            Dispatcher.UIThread.Post(ShowSectionStart, DispatcherPriority.Background);
+        }
+    }
+
+    private void ShowSectionStart()
+    {
+        UpdateLayout();
+        this.GetVisualAncestors().OfType<ScrollViewer>().FirstOrDefault()?.ScrollToHome();
+        var heading = ManagementContent.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault(t => t.IsEffectivelyVisible && t.Classes.Contains("h2"));
+        if (heading is null)
+        {
+            return;
+        }
+
+        // Ein Text nimmt den Fokus nur an, wenn er ihn ausdrücklich darf; in der Tab-Reihenfolge steht er nicht und trägt keinen Ring.
+        heading.Focusable = true;
+        heading.IsTabStop = false;
+        heading.FocusAdorner = null;
+        heading.Focus();
+    }
+
     private void ShowMarkedTile()
     {
+        UpdateLayout();
         var marked = _model?.MarkedKpi;
         StatTile? target = null;
-        foreach (var tile in ManagementKpiGroups.GetVisualDescendants().OfType<StatTile>())
+        foreach (var tile in this.GetVisualDescendants().OfType<StatTile>())
         {
             var isMarked = marked is not null && tile.Label == marked;
             tile.Classes.Set("marked", isMarked);
-            target = isMarked ? tile : target;
+            target = isMarked && tile.IsEffectivelyVisible ? tile : target;
         }
 
         target?.BringIntoView();

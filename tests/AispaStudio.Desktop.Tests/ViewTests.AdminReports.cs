@@ -48,9 +48,12 @@ public sealed partial class ViewTests
     {
         var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
         reports.Management.Compare = true;
+        reports.Management.SelectedSection = ReportArea.Revenue;
         await Pump(Settling);
         Assert.True(Shows(window, "12.345,50 €"));
         Assert.True(Shows(window, "Umsatz nach Erlöskonto"));
+        reports.Management.SelectedSection = ReportArea.Benchmark;
+        await Pump(Settling);
         Assert.True(Shows(window, "Beispieldaten"));
         return shell.AdminPage;
     }, ReportsApi());
@@ -64,6 +67,8 @@ public sealed partial class ViewTests
             // T-110: Im Einzelplatz fehlen der Vergleich mit anderen Spas (Modul aus) und die Pille „Online“ (sie zeigte nur den eigenen PC).
             var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
             Assert.True(reports.IsManagementTab);
+            reports.Management.SelectedSection = ReportArea.Benchmark;
+            await Pump(Settling);
             Assert.Equal(!standalone, Named<CheckBox>(window, "ManagementCompareField").IsEffectivelyVisible);
             Assert.Equal(!standalone, Named<Border>(window, "ConnectionPill").IsEffectivelyVisible);
             return shell.AdminPage;
@@ -89,7 +94,8 @@ public sealed partial class ViewTests
     [Fact]
     public Task Verwaltung_Berichte_Management_mit_Aktionen() => Render("hell", "verwaltung-berichte-management-aktionen", async (window, main) =>
     {
-        var (shell, _) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
+        var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
+        reports.Management.SelectedSection = ReportArea.Revenue;
         await Pump(Settling);
         Assert.True(Shows(window, "Last Minute"));
         Assert.True(Shows(window, "davon neu"));

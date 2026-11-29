@@ -20,6 +20,17 @@ public enum ReportArea
 /// <summary>Ein Reiter mit seinem Titel.</summary>
 public sealed record SectionTab(ReportArea Area, string Title);
 
+/// <summary>Ein Reiter der Leiste mit dem Zustand „gewählt“; die Leiste bindet daran, <see cref="ManagementReportViewModel.SectionTabs"/> hält ihn aktuell.</summary>
+public sealed partial class SectionTabItem(ReportArea area, string title) : ObservableObject
+{
+    public ReportArea Area { get; } = area;
+
+    public string Title { get; } = title;
+
+    [ObservableProperty]
+    public partial bool IsSelected { get; set; }
+}
+
 /// <summary>Zeile der Tabellen „No-Shows und Stornos je Person“ und „je Behandlung“; <c>LostRevenue</c> ist „–“ ohne das Recht „Berichte mit Beträgen“.</summary>
 public sealed record LossRow(string Name, string NoShows, string Cancellations, string CancelledByBusiness, string LostRevenue);
 
@@ -55,6 +66,22 @@ public sealed partial class ManagementReportViewModel
         nameof(IsBenchmarkSection))]
     public partial ReportArea SelectedSection { get; set; } = ReportArea.Overview;
 
+    private IReadOnlyList<SectionTabItem>? _sectionTabs;
+
+    /// <summary>Die Reiter der Leiste; „Vergleich mit anderen Spas“ nur, wenn der Betrieb vergleichen darf.</summary>
+    public IReadOnlyList<SectionTabItem> SectionTabs => _sectionTabs ??=
+    [
+        .. Sections.Where(s => s.Area != ReportArea.Benchmark || CanCompare).Select(s => new SectionTabItem(s.Area, s.Title) { IsSelected = s.Area == SelectedSection }),
+    ];
+
+    partial void OnSelectedSectionChanged(ReportArea value)
+    {
+        foreach (var tab in _sectionTabs ?? [])
+        {
+            tab.IsSelected = tab.Area == value;
+        }
+    }
+
     public bool IsOverview => SelectedSection == ReportArea.Overview;
 
     public bool IsRevenueSection => SelectedSection == ReportArea.Revenue;
@@ -71,6 +98,13 @@ public sealed partial class ManagementReportViewModel
 
     [RelayCommand]
     private void ShowSection(ReportArea section) => SelectedSection = section;
+
+    /// <summary>Die Links „Alle Personen im Reiter Personal“ und „Alle Behandlungen im Reiter Umsatz“ unter den Rangbalken (ohne Parameter).</summary>
+    [RelayCommand]
+    private void ShowStaff() => SelectedSection = ReportArea.Staff;
+
+    [RelayCommand]
+    private void ShowRevenue() => SelectedSection = ReportArea.Revenue;
 
     /// <summary>„Das fällt auf“; der Link nennt den Reiter, in dem die Einzelheiten stehen.</summary>
     [ObservableProperty]
@@ -349,8 +383,8 @@ public sealed partial class ManagementReportViewModel
         }
 
         var appointments = report.NoShows + report.Cancellations;
-        var value = $"{KpiValue(rate.Value, rate.Unit)} · {Plural(appointments, "Termin", "Termine")}";
-        var note = $"{Plural(report.NoShows, "No-Show", "No-Shows")}, {Plural(report.Cancellations, "Storno", "Stornos")}, davon {report.CancelledByBusiness} durch den Betrieb";
+        var value = KpiValue(rate.Value, rate.Unit);
+        var note = $"{Plural(appointments, "Termin", "Termine")}: {Plural(report.NoShows, "No-Show", "No-Shows")}, {Plural(report.Cancellations, "Storno", "Stornos")}, davon {report.CancelledByBusiness} durch den Betrieb";
         return new KpiRow("No-Shows und Stornos", value, null, Note: note, Spoken: $"No-Shows und Stornos: {value}, {note}");
     }
 
