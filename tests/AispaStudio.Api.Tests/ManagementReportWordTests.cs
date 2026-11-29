@@ -87,9 +87,9 @@ public sealed class ManagementReportWordTests(ApiFixture fixture)
         Assert.Equal("Das fällt auf", dashboard.Texts[0].Heading);
         Assert.Equal(["No-Show-Quote 8,0 %, über dem Grenzwert von 5 %."], dashboard.Texts[0].Lines);
         Assert.DoesNotContain(dashboard.Texts, t => t.Heading == ManagementReportDocument.AlertsName);
-        var byPerson = dashboard.Sections.Single(s => s.Name == "No-Shows und Stornos je Person");
-        Assert.Contains(dashboard.Sections, s => s.Name == "No-Shows und Stornos je Behandlung");
-        Assert.Contains(dashboard.Sections, s => s.Name == "Auslastung der Räume, nächste 14 Tage");
+        var byPerson = dashboard.Sections.Single(s => s.Name == "No-Shows, Stornos je Person");
+        Assert.Contains(dashboard.Sections, s => s.Name == "No-Shows, Stornos je Behandlung");
+        Assert.Contains(dashboard.Sections, s => s.Name == "Räume, nächste 14 Tage");
         Assert.Equal(report.NoShows, byPerson.Rows.Sum(r => (int)r[1]!));
     }
 
@@ -127,9 +127,9 @@ public sealed class ManagementReportWordTests(ApiFixture fixture)
         var shown = ManagementReportDocument.Build(DashboardReport(), TestHeader(), "previous", false, dashboard: true);
         var hidden = ManagementReportDocument.Build(DashboardReport(amountsHidden: true), TestHeader(), "previous", false, dashboard: true);
 
-        Assert.Contains(shown.Sections.Single(s => s.Name == "No-Shows und Stornos je Person").Columns, c => c.Name == "Entgangener Umsatz");
-        Assert.DoesNotContain(hidden.Sections.Single(s => s.Name == "No-Shows und Stornos je Person").Columns, c => c.Name == "Entgangener Umsatz");
-        Assert.DoesNotContain(hidden.Sections.Single(s => s.Name == "No-Shows und Stornos je Behandlung").Columns, c => c.Name == "Entgangener Umsatz");
+        Assert.Contains(shown.Sections.Single(s => s.Name == "No-Shows, Stornos je Person").Columns, c => c.Name == "Entgangener Umsatz");
+        Assert.DoesNotContain(hidden.Sections.Single(s => s.Name == "No-Shows, Stornos je Person").Columns, c => c.Name == "Entgangener Umsatz");
+        Assert.DoesNotContain(hidden.Sections.Single(s => s.Name == "No-Shows, Stornos je Behandlung").Columns, c => c.Name == "Entgangener Umsatz");
     }
 
     private static List<string> Paragraphs(WordprocessingDocument word) => [.. word.MainDocumentPart!.Document!.Body!.Descendants<Paragraph>().Select(p => p.InnerText)];

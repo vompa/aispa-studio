@@ -82,7 +82,7 @@ public sealed partial class ViewTests
 
         // Then steht der Hinweis auf den laufenden Tag, und jede Kachel nennt die Veränderung auch im Namen für Screenreader (Farbe nie allein)
         Assert.True(Named<TextBlock>(window, "ManagementTodayOpen").IsEffectivelyVisible);
-        Assert.Equal("1.10. bis 19.10.2025", Named<TextBlock>(window, "ManagementCompareInfo").Text);
+        Assert.Equal("Vergleichszeitraum 1.10. bis 19.10.2025", Named<TextBlock>(window, "ManagementCompareInfo").Text);
         ReportArea[] areas = [ReportArea.Revenue, ReportArea.Guests, ReportArea.Losses];
         foreach (var area in areas)
         {
@@ -98,7 +98,7 @@ public sealed partial class ViewTests
         // T-104: Vergleichszeitraum und „Heute läuft noch“ stehen in der Zeile von „Vergleichen mit“; die Veränderung ist eine Pille (ungünstig warn, günstig ok, sonst grau),
         // ohne grüne Fläche und loses Warnzeichen, jede Pille mit mindestens 4,5:1; die Kacheln füllen die Breite in gleich breiten Spalten.
         var comparison = Named<ComboBox>(window, "ManagementComparisonField");
-        Assert.InRange(TopOf(window, Named<TextBlock>(window, "ManagementCompareInfo")), TopOf(window, comparison) - 24, BottomOf(window, comparison));
+        Assert.InRange(TopOf(window, Named<TextBlock>(window, "ManagementCompareInfo")), BottomOf(window, comparison), BottomOf(window, comparison) + 100);
         Controls.StatTile Tile(string label) => tiles.Single(t => t.Label == label);
         Border Pill(string label) => Tile(label).GetVisualDescendants().OfType<Border>().Single(b => b.Name == "StatTileChange");
         Assert.Equal((true, false), (Pill("Umsatz brutto").Classes.Contains("warn"), Pill("Umsatz brutto").Classes.Contains("ok")));

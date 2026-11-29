@@ -32,9 +32,9 @@ internal sealed record ManagementReportDocument(
     public const string InsightsName = "Das fällt auf";
     public const string ComparisonNoteName = "Hinweis zum Vergleich";
     private const string ComparisonAlertStart = "Vergleich reicht vor den Beginn";
-    public const string LossesByEmployeeName = "No-Shows und Stornos je Person";
-    public const string LossesByTreatmentName = "No-Shows und Stornos je Behandlung";
-    public const string RoomLoadAheadName = "Auslastung der Räume, nächste 14 Tage";
+    public const string LossesByEmployeeName = "No-Shows, Stornos je Person";
+    public const string LossesByTreatmentName = "No-Shows, Stornos je Behandlung";
+    public const string RoomLoadAheadName = "Räume, nächste 14 Tage";
     public const string LostGuestsName = "Gäste mit No-Show oder Storno";
     public const string GuestsWithoutFollowUpName = "Gäste ohne Folgetermin";
 

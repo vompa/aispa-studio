@@ -169,6 +169,21 @@ public sealed partial class ManagementReportViewModel
     [NotifyPropertyChangedFor(nameof(HasRoomLoadAhead))]
     public partial IReadOnlyList<TrendBar> RoomLoadAhead { get; private set; } = [];
 
+    /// <summary>Die drei Anzahlen des Reiters „No-Shows und Stornos“ (ohne Veränderung, auch ohne das Recht auf Beträge).</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<KpiRow> LossCountTiles { get; private set; } = [];
+
+    /// <summary>Summenzeilen unter „Umsatz nach Erlöskonto“ und „… nach Zahlungsart“; null ohne Zeilen.</summary>
+    [ObservableProperty]
+    public partial RevenueRow? RevenueByAccountTotal { get; private set; }
+
+    [ObservableProperty]
+    public partial RevenueRow? RevenueByPaymentTotal { get; private set; }
+
+    /// <summary>„Liste zeigt 50 von 73“, wenn die Kachel mehr abwandernde Stammgäste zählt, als die Liste zeigt; sonst null.</summary>
+    [ObservableProperty]
+    public partial string? LapsingGuestsInfo { get; private set; }
+
     public bool HasLossesByEmployee => LossesByEmployee.Count > 0;
 
     public bool HasLossesByTreatment => LossesByTreatment.Count > 0;
@@ -176,6 +191,9 @@ public sealed partial class ManagementReportViewModel
     public bool HasLostGuests => LostGuests.Count > 0;
 
     public bool HasGuestsWithoutFollowUp => GuestsWithoutFollowUp.Count > 0;
+
+    /// <summary>Verlauf ohne Umsätze (ohne das Recht auf Beträge): der Überblick zeigt dann die Behandlungen je Tag.</summary>
+    public bool HasTrendAppointmentsOnly => HasTrend && !HasTrendRevenue;
 
     public bool HasRoomLoadAhead => RoomLoadAhead.Count > 0;
 
@@ -205,7 +223,7 @@ public sealed partial class ManagementReportViewModel
     {
         List<KpiGroupRow> groups =
         [
-            .. KpiGroups.Select(g => new KpiGroupRow(g.Title, [.. g.Kpis.Where(k => _areaByLabel.GetValueOrDefault(k.Label, ReportArea.Revenue) == area)])).Where(g => g.Kpis.Count > 0),
+            .. KpiGroups.Select(g => new KpiGroupRow(g.Title, [.. g.Kpis.Where(k => _areaByLabel.GetValueOrDefault(k.Label, ReportArea.Revenue) == area).Select(AsShownTile)])).Where(g => g.Kpis.Count > 0),
         ];
 
         // Eine einzige Gruppe braucht keine Überschrift: der Reiter heißt schon so (die erste Überschrift ist der Reitertitel).
@@ -284,6 +302,10 @@ public sealed partial class ManagementReportViewModel
         TreatmentBarsMore = null;
         LossesByEmployee = [];
         LossesByTreatment = [];
+        LossCountTiles = [];
+        RevenueByAccountTotal = null;
+        RevenueByPaymentTotal = null;
+        LapsingGuestsInfo = null;
         LostGuests = [];
         GuestsWithoutFollowUp = [];
         GuestsWithoutFollowUpInfo = null;
@@ -314,6 +336,7 @@ public sealed partial class ManagementReportViewModel
         }
 
         NotifyKpiGroups();
+        OnPropertyChanged(nameof(HasTrendAppointmentsOnly));
         var insights = report.Insights ?? [];
         Insights = [.. insights.Where(i => AreaOf(i.Section) is not null).Select(i => new InsightRow(i.Key, i.Text, i.Section, TitleOf(AreaOf(i.Section)!.Value)))];
         LeadTiles = LeadTilesOf(report);
@@ -359,6 +382,8 @@ public sealed partial class ManagementReportViewModel
     private static KpiRow? VoucherTile(KpiRow? tile) =>
         tile is null ? null : new KpiRow(tile.Label, tile.Value, null, Note: VoucherNote, Spoken: $"{tile.Label}: {tile.Value}, {VoucherNote}");
 
+    private KpiRow AsShownTile(KpiRow tile) => tile.Label == _tilesByKey.GetValueOrDefault("voucherLiabilities")?.Label ? VoucherTile(tile)! : tile;
+
     private KpiRow? Tile(string key) => _tilesByKey.GetValueOrDefault(key);
 
     private static KpiRow? WithNote(KpiRow? tile, string? extra)
@@ -387,18 +412,25 @@ public sealed partial class ManagementReportViewModel
         var n => $"älteste seit {n} Tagen",
     };
 
-    private static KpiRow? LossesTile(ManagementReportDto report)
+    /// <summary>Leitkachel „No-Shows und Stornos“: die Quote mit ihrer Veränderung, darunter die Anzahlen, Absagen des Betriebs getrennt von den Stornos der Gäste.</summary>
+    private KpiRow? LossesTile(ManagementReportDto report)
     {
-        var rate = report.Kpis.FirstOrDefault(k => k.Key == "noShowRate");
-        if (rate is null)
+        if (Tile("noShowRate") is not { } rate)
         {
             return null;
         }
 
-        var appointments = report.NoShows + report.Cancellations;
-        var value = KpiValue(rate.Value, rate.Unit);
-        var note = $"{Plural(appointments, "Termin", "Termine")}: {Plural(report.NoShows, "No-Show", "No-Shows")}, {Plural(report.Cancellations, "Storno", "Stornos")}, davon {report.CancelledByBusiness} durch den Betrieb";
-        return new KpiRow("No-Shows und Stornos", value, null, Note: note, Spoken: $"No-Shows und Stornos: {value}, {note}");
+        var note = $"{Plural(report.NoShows, "No-Show", "No-Shows")}, {Plural(GuestCancellations(report), "Storno", "Stornos")} durch Gäste, {Plural(report.CancelledByBusiness, "Absage", "Absagen")} durch den Betrieb";
+        return rate with { Label = "No-Shows und Stornos", Note = note, Spoken = $"No-Shows und Stornos: {rate.Spoken ?? rate.Value}; {note}" };
+    }
+
+    /// <summary>Die Stornos in <c>Cancellations</c> schließen die Absagen des Betriebs ein.</summary>
+    private static int GuestCancellations(ManagementReportDto report) => Math.Max(0, report.Cancellations - report.CancelledByBusiness);
+
+    private static List<KpiRow> LossCountsOf(ManagementReportDto report)
+    {
+        KpiRow Count(string label, int value) => new(label, Number(value), null, Spoken: $"{label}: {value}");
+        return [Count("No-Shows", report.NoShows), Count("Stornos durch Gäste", GuestCancellations(report)), Count("Absagen durch den Betrieb", report.CancelledByBusiness)];
     }
 
     private void ApplyBars(ManagementReportDto report, IReadOnlyList<ReportInsight> insights)
@@ -423,6 +455,11 @@ public sealed partial class ManagementReportViewModel
 
     private void ApplyLists(ManagementReportDto report)
     {
+        LossCountTiles = LossCountsOf(report);
+        var lapsingCount = (int)(report.Kpis.FirstOrDefault(k => k.Key == "lapsingRegulars")?.Value ?? 0);
+        LapsingGuestsInfo = lapsingCount > (report.LapsingGuests?.Count ?? 0) ? $"Liste zeigt {report.LapsingGuests?.Count ?? 0} von {lapsingCount}" : null;
+        RevenueByAccountTotal = report.RevenueByAccount.Count == 0 ? null : new RevenueRow("Summe", Money.Format(report.RevenueByAccount.Sum(r => r.Gross)), $"netto {Money.Format(report.RevenueByAccount.Sum(r => r.Net))}");
+        RevenueByPaymentTotal = report.RevenueByPayment.Count == 0 ? null : new RevenueRow("Summe", Money.Format(report.RevenueByPayment.Sum(r => r.Gross)), "");
         LossesByEmployee = [.. (report.LossesByEmployee ?? []).Select(LossRowOf)];
         LossesByTreatment = [.. (report.LossesByTreatment ?? []).Select(LossRowOf)];
         LostGuests = [.. (report.LostGuests ?? []).Select(g => new ReportRow(g.Name, StockFormat.Date(g.Date), g.Treatment, g.NoShow ? "No-Show" : "Storno"))];

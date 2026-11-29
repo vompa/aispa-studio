@@ -37,6 +37,11 @@ public sealed class ReportInsightTests(ApiFixture fixture)
         // Then löst die Kennzahl knapp vor dem Grenzwert nichts aus und am Grenzwert genau diesen Fund
         Assert.DoesNotContain(key, KeysOf(Facts(quiet)));
         Assert.Contains(key, KeysOf(Facts(loud)));
+
+        // And der Satz nennt die Richtung der Grenze wie der Vergleich im Code: „ab“ (>=), „unter“ (<) und „über“ (>), nie „über“ für einen Wert genau auf der Grenze
+        var text = ManagementReports.Insights(Facts(loud)).Single(i => i.Key == key).Text;
+        var direction = key is "staffUtilizationLow" or "roomUtilization" ? "unter" : key == "staffUtilizationHigh" ? "über" : "ab";
+        Assert.Contains($"(Grenzwert: {direction} ", text, StringComparison.Ordinal);
     }
 
     [Fact]

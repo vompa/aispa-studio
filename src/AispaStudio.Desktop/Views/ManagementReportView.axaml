@@ -48,8 +48,8 @@
           </Grid.ColumnDefinitions>
           <TextBlock Text="Woche" Classes="group" />
           <TextBlock Grid.Column="1" Text="Termine" HorizontalAlignment="Right" Classes="group" />
-          <TextBlock Grid.Column="2" Text="Umsatz brutto" HorizontalAlignment="Right" Classes="group" IsVisible="{Binding ShowAmounts}" />
-          <TextBlock Grid.Column="3" Text="Auslastung" HorizontalAlignment="Right" Classes="group" />
+          <TextBlock Grid.Column="2" Text="Gebuchter Umsatz (brutto)" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="group" IsVisible="{Binding ShowAmounts}" />
+          <TextBlock Grid.Column="3" Text="Gebuchte Auslastung" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="90" Classes="group" />
         </Grid>
         <ItemsControl ItemsSource="{Binding Forecast}">
           <ItemsControl.ItemTemplate>
@@ -90,12 +90,12 @@
     </DataTemplate>
   </UserControl.Resources>
 
-  <StackPanel Spacing="16">
+  <StackPanel Spacing="12">
     <!--
       Kopfzeile: links der Titel und der Zeitraum mit Vergleich (bricht bei wenig Breite in eine zweite Zeile), rechts das Menü „Ausgabe“, „Mit KI auswerten“ und die Hilfe. Das Menü bündelt
       Drucken, PDF und Mail (Befehle von Document), die Export-Einträge (Export, Reihenfolge: Bericht Excel, Bericht Word, Kennzahlen CSV) und unter einem Trenner das Kästchen für den Bericht per Mail.
     -->
-    <Grid x:Name="ManagementHeader" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="4">
+    <Grid x:Name="ManagementHeader" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
       <TextBlock Text="Management" Classes="h1" VerticalAlignment="Bottom" />
       <WrapPanel Grid.Column="1" ItemSpacing="12" LineSpacing="8" VerticalAlignment="Bottom">
         <ui:FormField Label="Zeitraum">
@@ -115,20 +115,9 @@
               </ui:FormField>
               <ui:HelpButton Topic="berichte-kennzahlen-ansehen" Section="vergleich" VerticalAlignment="Bottom" Margin="0,0,0,7" />
             </StackPanel>
-            <TextBlock x:Name="ManagementCompareInfo" Text="{Binding CompareRangeText}" Classes="muted small" VerticalAlignment="Bottom" Margin="0,0,0,12"
-                       IsVisible="{Binding CompareRangeText, Converter={x:Static ObjectConverters.IsNotNull}}" />
           </StackPanel>
         </StackPanel>
       </WrapPanel>
-      <StackPanel Grid.Column="1" Grid.Row="1" Orientation="Horizontal" Spacing="16">
-      <!-- Dass der heutige Tag noch läuft -->
-      <TextBlock x:Name="ManagementTodayOpen" Text="{x:Static vm:ManagementReportViewModel.TodayOpenText}" Classes="muted small" VerticalAlignment="Center"
-                 IsVisible="{Binding IsTodayOpen}" />
-      <StackPanel x:Name="ManagementComparisonIncomplete" Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasComparisonIncomplete}">
-        <ui:Icon Classes="warn" Data="{x:Static ui:Icons.Warning}" Width="14" Height="14" VerticalAlignment="Top" Margin="0,2,0,0" />
-        <TextBlock Text="{Binding ComparisonIncompleteText}" Classes="muted small" TextWrapping="Wrap" MaxWidth="360" />
-      </StackPanel>
-      </StackPanel>
       <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
         <Button x:Name="ManagementOutputButton" AutomationProperties.Name="Ausgabe" IsEnabled="{Binding !Export.IsBusy}"
                 ToolTip.Tip="Bericht drucken, als PDF speichern, per Mail senden oder als Datei exportieren">
@@ -214,27 +203,40 @@
     <ui:InfoBar Severity="Info" Message="{x:Static vm:ManagementReportViewModel.AmountsHint}" IsVisible="{Binding AmountsHidden}" />
 
     <!-- Reiterleiste (design.md 5.4): ein Tab-Stopp, Pfeile bewegen den Fokus, Enter wählt (TabStripBehavior) -->
-    <Border x:Name="ManagementSections" Classes="segmented" HorizontalAlignment="Left" AutomationProperties.Name="Bereiche des Berichts">
-      <ItemsControl ItemsSource="{Binding SectionTabs}">
-        <ItemsControl.ItemsPanel>
-          <ItemsPanelTemplate>
-            <StackPanel Orientation="Horizontal" Spacing="2" />
-          </ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="vm:SectionTabItem">
-            <ui:TabButton Content="{Binding Title}" IsSelected="{Binding IsSelected}" Padding="10,3" MinWidth="0" AutomationProperties.Name="{Binding Title}"
-                          Command="{Binding #ReportRoot.((vm:ManagementReportViewModel)DataContext)?.ShowSectionCommand}" CommandParameter="{Binding Area}" />
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-    </Border>
+    <ui:ReflowRow Spacing="12" LineSpacing="8">
+      <Border x:Name="ManagementSections" Classes="segmented" HorizontalAlignment="Left" AutomationProperties.Name="Bereiche des Berichts">
+        <ItemsControl ItemsSource="{Binding SectionTabs}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" Spacing="2" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:SectionTabItem">
+              <ui:TabButton Content="{Binding Title}" IsSelected="{Binding IsSelected}" Padding="8,3" MinWidth="0" AutomationProperties.Name="{Binding Title}"
+                            Command="{Binding #ReportRoot.((vm:ManagementReportViewModel)DataContext)?.ShowSectionCommand}" CommandParameter="{Binding Area}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+        <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+        <TextBlock x:Name="ManagementCompareInfo" Text="{Binding CompareRangeText, StringFormat='Vergleichszeitraum {0}'}" Classes="muted small" VerticalAlignment="Center"
+                   IsVisible="{Binding CompareRangeText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <!-- Dass der heutige Tag noch läuft -->
+        <TextBlock x:Name="ManagementTodayOpen" Text="{x:Static vm:ManagementReportViewModel.TodayOpenText}" Classes="muted small" VerticalAlignment="Center"
+                   IsVisible="{Binding IsTodayOpen}" />
+        <StackPanel x:Name="ManagementComparisonIncomplete" Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasComparisonIncomplete}">
+          <ui:Icon Classes="warn" Data="{x:Static ui:Icons.Warning}" Width="14" Height="14" VerticalAlignment="Top" Margin="0,2,0,0" />
+          <TextBlock Text="{Binding ComparisonIncompleteText}" Classes="muted small" TextWrapping="Wrap" MaxWidth="360" />
+        </StackPanel>
+        </StackPanel>
+    </ui:ReflowRow>
 
     <StackPanel x:Name="ManagementContent" Spacing="16">
       <!-- Überblick bei 1440 × 900 ohne Rollen: Zeile A „Das fällt auf“ und Verlauf, Zeile B die Leitkennzahlen, Zeile C drei Karten; KI-Kommentar und Standorte dürfen darunter liegen -->
-      <StackPanel x:Name="ManagementOverview" Spacing="12" IsVisible="{Binding IsOverview}">
-        <ui:MainSideColumns x:Name="OverviewRowA" Share="0.4" Spacing="12" LineSpacing="12" StackBelow="1000">
-          <Border x:Name="ManagementInsights" Classes="card" Padding="16">
+      <StackPanel x:Name="ManagementOverview" Spacing="8" IsVisible="{Binding IsOverview}">
+        <ui:MainSideColumns x:Name="OverviewRowA" Share="0.5" Spacing="8" LineSpacing="8" StackBelow="1000">
+          <Border x:Name="ManagementInsights" Classes="card" Padding="12">
             <StackPanel Spacing="8">
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                 <TextBlock Text="Das fällt auf" Classes="h2" VerticalAlignment="Center" />
@@ -243,13 +245,12 @@
               <ui:InsightList Items="{Binding Insights}" OpenCommand="{Binding OpenInsightCommand}" />
             </StackPanel>
           </Border>
-          <Border Classes="card" Padding="16">
+          <Border Classes="card" Padding="12">
             <StackPanel Spacing="8">
-              <TextBlock Text="Umsatz im Verlauf" Classes="h2" IsVisible="{Binding HasTrendRevenue}" />
-              <TextBlock Text="Behandlungen im Verlauf" Classes="h2" IsVisible="{Binding !HasTrendRevenue}" />
-              <TextBlock Text="Kein Verlauf im Zeitraum." Classes="muted" IsVisible="{Binding !HasTrend}" />
-              <ui:TrendBars Classes="compact" Bars="{Binding TrendRevenue}" AutomationProperties.Name="Umsatz ohne Gutscheinverkauf (netto) je Tag" IsVisible="{Binding HasTrendRevenue}" />
-              <ui:TrendBars Classes="compact" Bars="{Binding TrendAppointments}" AutomationProperties.Name="Termine je Tag" IsVisible="{Binding !HasTrendRevenue}" />
+              <TextBlock Text="Umsatz im Verlauf" Classes="h3" IsVisible="{Binding !HasTrend}" />
+              <TextBlock Text="Keine Umsätze im Zeitraum." Classes="muted" IsVisible="{Binding !HasTrend}" />
+              <ui:TrendBars Classes="compact" Title="Umsatz im Verlauf" Bars="{Binding TrendRevenue}" IsVisible="{Binding HasTrendRevenue}" />
+              <ui:TrendBars Classes="compact" Title="Behandlungen im Verlauf" Bars="{Binding TrendAppointments}" IsVisible="{Binding HasTrendAppointmentsOnly}" />
             </StackPanel>
           </Border>
         </ui:MainSideColumns>
@@ -257,20 +258,20 @@
         <ItemsControl x:Name="ManagementLeadTiles" ItemsSource="{Binding LeadTiles}" ItemTemplate="{StaticResource KpiTileTemplate}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
-              <UniformGrid Rows="1" ColumnSpacing="12" />
+              <UniformGrid Rows="1" ColumnSpacing="8" />
             </ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
         </ItemsControl>
 
-        <ui:TileGrid x:Name="OverviewRowC" MinColumnWidth="380" Spacing="12">
-          <Border Classes="card" Padding="12">
+        <ui:TileGrid x:Name="OverviewRowC" MinColumnWidth="380" Spacing="8">
+          <Border Classes="card" Padding="12,8">
             <StackPanel Spacing="8">
               <ui:RankBars Title="Auslastung je Person" Rows="{Binding EmployeeBars}" MaxValue="100" MoreLabel="{Binding EmployeeBarsMore}"
                            MoreCommand="{Binding ShowStaffCommand}" x:Name="OverviewEmployeeBars" />
               <TextBlock Text="Keine Dienste im Zeitraum." Classes="muted" IsVisible="{Binding !EmployeeBars.Count}" />
             </StackPanel>
           </Border>
-          <Border Classes="card" Padding="12">
+          <Border Classes="card" Padding="12,8">
             <StackPanel Spacing="8">
               <ui:RankBars Title="Umsatz je Behandlung (netto)" Rows="{Binding TreatmentBars}" MoreLabel="{Binding TreatmentBarsMore}"
                            MoreCommand="{Binding ShowRevenueCommand}" IsVisible="{Binding ShowAmounts}" x:Name="OverviewTreatmentRevenueBars" />
@@ -279,7 +280,7 @@
               <TextBlock Text="Keine Behandlungen im Zeitraum." Classes="muted" IsVisible="{Binding !TreatmentBars.Count}" />
             </StackPanel>
           </Border>
-          <Border Classes="card" Padding="12">
+          <Border Classes="card" Padding="12,8">
             <StackPanel Spacing="8">
               <TextBlock Text="Vorschau" Classes="h3" />
               <TextBlock Text="Keine Termine in den nächsten vier Wochen." Classes="muted" IsVisible="{Binding !Forecast.Count}" />
@@ -374,6 +375,13 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
+            <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource LineBrush}" Padding="0,4,0,0" IsVisible="{Binding RevenueByAccountTotal, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                <TextBlock Text="Summe" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="1" Text="{Binding RevenueByAccountTotal?.Gross, TargetNullValue=''}" HorizontalAlignment="Right" FontWeight="SemiBold" Classes="num" />
+                <TextBlock Grid.Column="2" Text="{Binding RevenueByAccountTotal?.Net, TargetNullValue=''}" HorizontalAlignment="Right" FontWeight="SemiBold" Classes="num" />
+              </Grid>
+            </Border>
           </StackPanel></Border>
           <Border Classes="card" Padding="16"><StackPanel Spacing="8">
             <TextBlock Text="Umsatz nach Zahlungsart" Classes="h2" />
@@ -388,6 +396,12 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
+            <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource LineBrush}" Padding="0,4,0,0" IsVisible="{Binding RevenueByPaymentTotal, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <TextBlock Text="Summe" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="1" Text="{Binding RevenueByPaymentTotal?.Gross, TargetNullValue=''}" HorizontalAlignment="Right" FontWeight="SemiBold" Classes="num" />
+              </Grid>
+            </Border>
           </StackPanel></Border>
         </ui:MainSideColumns>
 
@@ -404,7 +418,7 @@
               </Grid.ColumnDefinitions>
               <TextBlock Text="Behandlung" Classes="group" />
               <TextBlock Grid.Column="1" Text="Termine" HorizontalAlignment="Right" Classes="group" />
-              <TextBlock Grid.Column="2" Text="Umsatz netto" HorizontalAlignment="Right" Classes="group" IsVisible="{Binding ShowAmounts}" />
+              <TextBlock Grid.Column="2" Text="Umsatz (netto)" HorizontalAlignment="Right" Classes="group" IsVisible="{Binding ShowAmounts}" />
               <TextBlock Grid.Column="3" Text="Marge je Termin (Vollkosten)" HorizontalAlignment="Right" Classes="group" IsVisible="{Binding ShowAmounts}" />
             </Grid>
             <ItemsControl ItemsSource="{Binding Treatments}">
@@ -582,70 +596,46 @@
         <TextBlock Text="Personal" Classes="h2" />
         <ItemsControl x:Name="ManagementStaffKpiGroups" ItemsSource="{Binding StaffKpiGroups}" ItemTemplate="{StaticResource KpiGroupTemplate}" />
 
-        <ui:MainSideColumns Share="0.5" Spacing="16" LineSpacing="16" StackBelow="800">
-          <Border Classes="card" Padding="16">
-            <StackPanel x:Name="ManagementEmployees" Spacing="8" Grid.IsSharedSizeScope="True">
-              <TextBlock Text="Personal" Classes="h2" />
-              <TextBlock x:Name="EmployeesEmpty" Text="Keine Dienste im Zeitraum." Classes="muted" IsVisible="{Binding !Employees.Count}" />
-              <Grid ColumnSpacing="12" AutomationProperties.AccessibilityView="Raw" IsVisible="{Binding Employees.Count}">
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="*" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="Shift" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="Treatment" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="Use" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="PerHour" />
-                </Grid.ColumnDefinitions>
-                <TextBlock Text="Person" Classes="group" />
-                <TextBlock Grid.Column="1" Text="Dienststunden" HorizontalAlignment="Right" Classes="group" />
-                <TextBlock Grid.Column="2" Text="Behandlungsstunden" HorizontalAlignment="Right" Classes="group" />
-                <TextBlock Grid.Column="3" Text="Auslastung" HorizontalAlignment="Right" Classes="group" />
-                <TextBlock Grid.Column="4" Text="Umsatz je Stunde" HorizontalAlignment="Right" Classes="group" IsVisible="{Binding ShowAmounts}" />
-              </Grid>
-              <ItemsControl ItemsSource="{Binding Employees}">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:EmployeeKpiRow">
-                    <Grid ColumnSpacing="12" Margin="0,0,0,4">
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Shift" />
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Treatment" />
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Use" />
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="PerHour" />
-                      </Grid.ColumnDefinitions>
-                      <TextBlock Text="{Binding Name}" />
-                      <TextBlock Grid.Column="1" Text="{Binding ShiftHours}" HorizontalAlignment="Right" Classes="num" />
-                      <TextBlock Grid.Column="2" Text="{Binding TreatmentHours}" HorizontalAlignment="Right" Classes="num" />
-                      <TextBlock Grid.Column="3" Text="{Binding Utilization}" HorizontalAlignment="Right" Classes="num" />
-                      <TextBlock Grid.Column="4" Text="{Binding RevenuePerHour}" HorizontalAlignment="Right" Classes="num" />
-                    </Grid>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-            </StackPanel>
-          </Border>
-
-          <Border Classes="card" Padding="16">
-            <StackPanel x:Name="StaffLossesByEmployee" Spacing="8" Grid.IsSharedSizeScope="True">
-              <TextBlock Text="No-Shows und Stornos je Person" Classes="h2" />
-              <TextBlock Text="Keine No-Shows oder Stornos im Zeitraum." Classes="muted" IsVisible="{Binding !LossesByEmployee.Count}" />
-              <Grid ColumnSpacing="12" AutomationProperties.AccessibilityView="Raw" IsVisible="{Binding LossesByEmployee.Count}">
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="*" MinWidth="140" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="NoShows" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="Cancellations" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="ByBusiness" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="Lost" />
-                </Grid.ColumnDefinitions>
-                <TextBlock Text="Person" Classes="group" />
-                <TextBlock Grid.Column="1" Text="No-Shows" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="group" />
-                <TextBlock Grid.Column="2" Text="Stornos durch Gäste" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="group" />
-                <TextBlock Grid.Column="3" Text="Absagen durch den Betrieb" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="group" />
-                <TextBlock Grid.Column="4" Text="Entgangener Umsatz" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="group" IsVisible="{Binding ShowAmounts}" />
-              </Grid>
-              <ItemsControl ItemsSource="{Binding LossesByEmployee}" ItemTemplate="{StaticResource LossRowTemplate}" />
-            </StackPanel>
-          </Border>
-        </ui:MainSideColumns>
+        <Border Classes="card" Padding="16" HorizontalAlignment="Left" MaxWidth="760">
+          <StackPanel x:Name="ManagementEmployees" Spacing="8" Grid.IsSharedSizeScope="True">
+            <TextBlock Text="Personal" Classes="h2" />
+            <TextBlock x:Name="EmployeesEmpty" Text="Keine Dienste im Zeitraum." Classes="muted" IsVisible="{Binding !Employees.Count}" />
+            <Grid ColumnSpacing="12" AutomationProperties.AccessibilityView="Raw" IsVisible="{Binding Employees.Count}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" SharedSizeGroup="Shift" />
+                <ColumnDefinition Width="Auto" SharedSizeGroup="Treatment" />
+                <ColumnDefinition Width="Auto" SharedSizeGroup="Use" />
+                <ColumnDefinition Width="Auto" SharedSizeGroup="PerHour" />
+              </Grid.ColumnDefinitions>
+              <TextBlock Text="Person" Classes="group" />
+              <TextBlock Grid.Column="1" Text="Dienststunden" HorizontalAlignment="Right" Classes="group" />
+              <TextBlock Grid.Column="2" Text="Behandlungsstunden" HorizontalAlignment="Right" Classes="group" />
+              <TextBlock Grid.Column="3" Text="Auslastung" HorizontalAlignment="Right" Classes="group" />
+              <TextBlock Grid.Column="4" Text="Umsatz je Behandlungsstunde (netto)" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="130" Classes="group" IsVisible="{Binding ShowAmounts}" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Employees}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:EmployeeKpiRow">
+                  <Grid ColumnSpacing="12" Margin="0,0,0,4">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" SharedSizeGroup="Shift" />
+                      <ColumnDefinition Width="Auto" SharedSizeGroup="Treatment" />
+                      <ColumnDefinition Width="Auto" SharedSizeGroup="Use" />
+                      <ColumnDefinition Width="Auto" SharedSizeGroup="PerHour" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Name}" />
+                    <TextBlock Grid.Column="1" Text="{Binding ShiftHours}" HorizontalAlignment="Right" Classes="num" />
+                    <TextBlock Grid.Column="2" Text="{Binding TreatmentHours}" HorizontalAlignment="Right" Classes="num" />
+                    <TextBlock Grid.Column="3" Text="{Binding Utilization}" HorizontalAlignment="Right" Classes="num" />
+                    <TextBlock Grid.Column="4" Text="{Binding RevenuePerHour}" HorizontalAlignment="Right" Classes="num" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
       </StackPanel>
 
       <StackPanel x:Name="ManagementGuestsTab" Spacing="16" IsVisible="{Binding IsGuestsSection}">
@@ -694,7 +684,7 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Gast" Classes="group" />
                 <TextBlock Grid.Column="1" Text="Besuche" HorizontalAlignment="Right" Classes="group" />
-                <TextBlock Grid.Column="2" Text="Ausgaben" HorizontalAlignment="Right" Classes="group" IsVisible="{Binding ShowAmounts}" />
+                <TextBlock Grid.Column="2" Text="Ausgaben (brutto)" HorizontalAlignment="Right" Classes="group" IsVisible="{Binding ShowAmounts}" />
               </Grid>
               <ItemsControl ItemsSource="{Binding TopGuests}">
                 <ItemsControl.ItemTemplate>
@@ -721,6 +711,7 @@
             <StackPanel x:Name="ManagementLapsingGuests" Spacing="8" Grid.IsSharedSizeScope="True">
               <TextBlock Text="Abwandernde Stammgäste" Classes="h2" />
               <TextBlock Text="Mindestens drei Besuche, seit über 90 Tagen keiner und kein Termin geplant. Stand heute." Classes="muted small" TextWrapping="Wrap" />
+              <TextBlock x:Name="LapsingGuestsInfoText" Text="{Binding LapsingGuestsInfo}" Classes="muted small" IsVisible="{Binding LapsingGuestsInfo, Converter={x:Static ObjectConverters.IsNotNull}}" />
               <Grid ColumnSpacing="12" AutomationProperties.AccessibilityView="Raw">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="*" />
@@ -789,6 +780,13 @@
 
       <StackPanel x:Name="ManagementLossesTab" Spacing="16" IsVisible="{Binding IsLossesSection}">
         <TextBlock Text="No-Shows und Stornos" Classes="h2" />
+        <ItemsControl x:Name="ManagementLossCounts" ItemsSource="{Binding LossCountTiles}" ItemTemplate="{StaticResource KpiTileTemplate}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <ui:TileGrid MinColumnWidth="160" Spacing="12" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+        </ItemsControl>
         <ItemsControl x:Name="ManagementLossesKpiGroups" ItemsSource="{Binding LossesKpiGroups}" ItemTemplate="{StaticResource KpiGroupTemplate}" />
 
         <ui:MainSideColumns Share="0.5" Spacing="16" LineSpacing="16" StackBelow="800">
@@ -808,7 +806,7 @@
                 <TextBlock Grid.Column="1" Text="No-Shows" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="group" />
                 <TextBlock Grid.Column="2" Text="Stornos durch Gäste" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="group" />
                 <TextBlock Grid.Column="3" Text="Absagen durch den Betrieb" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="group" />
-                <TextBlock Grid.Column="4" Text="Entgangener Umsatz" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="group" IsVisible="{Binding ShowAmounts}" />
+                <TextBlock Grid.Column="4" Text="Entgangener Umsatz (brutto)" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="group" IsVisible="{Binding ShowAmounts}" />
               </Grid>
               <ItemsControl ItemsSource="{Binding LossesByEmployee}" ItemTemplate="{StaticResource LossRowTemplate}" />
             </StackPanel>
@@ -830,7 +828,7 @@
                 <TextBlock Grid.Column="1" Text="No-Shows" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="group" />
                 <TextBlock Grid.Column="2" Text="Stornos durch Gäste" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="group" />
                 <TextBlock Grid.Column="3" Text="Absagen durch den Betrieb" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="group" />
-                <TextBlock Grid.Column="4" Text="Entgangener Umsatz" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="group" IsVisible="{Binding ShowAmounts}" />
+                <TextBlock Grid.Column="4" Text="Entgangener Umsatz (brutto)" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="group" IsVisible="{Binding ShowAmounts}" />
               </Grid>
               <ItemsControl ItemsSource="{Binding LossesByTreatment}" ItemTemplate="{StaticResource LossRowTemplate}" />
             </StackPanel>
