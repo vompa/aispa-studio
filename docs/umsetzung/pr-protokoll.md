@@ -9275,3 +9275,19 @@ Wechselt das Speicherziel der Berichtsseite, übernimmt ein bereits geladenes Do
   - In der Teamansicht laufen bei Terminen mit Band waagrechte Linien durch den Text.
   - Bei Mindestbreite 160 sind Raumnamen, die zweite Kopfzeile und einzeilige Karten gekürzt.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Neue Oberflächentexte gibt es nicht.
+
+## Kalender: halbe Karten zeigen den Gastnamen; offene Punkte aus den Handtests (30.11.2026)
+
+- **Auftrag:** Die Auffälligkeiten aus den Handtests gewichten und die erste noch beheben; der Rest folgt in der nächsten Runde.
+- **Was:** Liegen zwei Termine nebeneinander in einer Spalte, zeigte die einzeilige Karte „● 12:45–… ♀ ★“ und keinen Gastnamen. Jetzt entfällt dort die Uhrzeit, der Name steht da (`CalendarItem.CompactTime`, `CalendarView.axaml`).
+- **Detailentscheidung:** Die Uhrzeit entfällt nur in halber Spaltenbreite. Sie ergibt sich aus der Lage im Raster und steht in der Hover-Karte und im Namen für Screenreader; in voller Breite bleibt „Uhrzeit Name“.
+- **Geprüft:** neuer Test in `CalendarLaneTests` (halbe Breite ohne, volle Breite mit Uhrzeit), 551 Kalender- und Termintests grün. Der Test ließ sich vorher nicht rot zeigen, weil es die Eigenschaft noch nicht gab.
+- **Nicht geprüft:** im echten Fenster, volle Suite, Handbuchbilder des Kalenders (Raumansicht mit gleichzeitigen Terminen).
+- **Offen für die nächste Runde, nach Wichtigkeit:**
+  1. Mögliche Fehler in Angaben, zuerst nachstellen: „Besuche gesamt 0“ beim Gast nach einer Zahlung; im Verlauf „Verschoben 2“ im Zähler bei nur einem Storno in der Liste; Konflikttext „Zeitraum ist belegt.“ doppelt.
+  2. Kalender im Alltag: Linien durch den Text bei Terminen mit Band in der Teamansicht; kurze Karten ohne Behandlung, obwohl Platz ist; Titel mit Datum fehlt bei offenem Seitenpanel.
+  3. Berichte, abgeschnittene Texte: Erklärzeile bei 1100 Pixeln; „Umsatz ohne Gutscheinverkauf“ bricht in „Groß“ im Wort, Eurozeichen fehlt; in „Sehr groß“ Zeile zum Vergleichszeitraum und Reiter „Vergleich mit anderen Spas“; Kacheln im Reiter Gäste bei 1100 Pixeln mit offenem Panel; Marke „Mo 23.11.“ fehlt im ersten Verlaufsdiagramm.
+  4. Kleinigkeiten: Hinweis am gesperrten „Mit KI auswerten“ kommt bei ruhendem Zeiger nicht wieder (T-160); Kopf ragt über die senkrechte Rollleiste; Fußleiste in „Sehr groß“ läuft unter den Knopf „KI und Hilfe“; Demo-Daten ohne Regel mit Ausfallgebühr.
+  5. Fragen an den Auftraggeber: Spaltenbreite mit „Alle zeigen“ bei wenigen Personen im Dienst; breite Karten nutzen die Breite nicht; gekürzte Texte bei Mindestbreite 160; „Warum diese Antwort?“ neben oder unter dem Pflichthinweis; Hilfe-Rückmeldung an die Inhaberin.
+- **Für den Bildlauf der Hilfe:** Kalenderbilder, die vor diesem Stand erzeugt wurden, sind veraltet (Ränder 8 statt 24, Rollleisten, halbe Karten); ebenso die Reiter der Berichte (Spaltenköpfe, rechter Rand).
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Neue Oberflächentexte gibt es nicht.

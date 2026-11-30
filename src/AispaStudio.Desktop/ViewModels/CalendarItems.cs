@@ -406,6 +406,12 @@ public sealed record CalendarItem(
     /// </summary>
     public bool ShowWhoInTitle => ShowWho && Place.LaneCount <= 1;
 
+    /// <summary>
+    /// Uhrzeit vor dem Namen in der einzeiligen Karte. Bei halber Spaltenbreite entfällt sie, sonst bleibt vom Namen nichts übrig (Handtest 30.11.2026);
+    /// sie ergibt sich aus der Lage im Raster und steht in der Hover-Karte und im Namen für Screenreader.
+    /// </summary>
+    public string CompactTime => Place.LaneCount > 1 ? "" : TimeText;
+
     /// <summary>Halbe Spaltenbreite mit Platz für die Zeile der Behandlung: die Kennzeichen stehen dort statt neben dem Namen.</summary>
     public bool FlagsInSubtitle => HasFlags && Place.LaneCount > 1 && ShowSubtitle;
 

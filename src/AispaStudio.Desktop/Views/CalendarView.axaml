@@ -2897,7 +2897,7 @@
                                       <Ellipse Grid.Column="1" Width="7" Height="7" Fill="{Binding GroupColor}" Margin="0,0,5,0" VerticalAlignment="Center"
                                                IsVisible="{Binding IsGroup}" />
                                       <TextBlock Grid.Column="2" TextTrimming="CharacterEllipsis" FontSize="{DynamicResource FontSizeSmall}" VerticalAlignment="Center">
-                                        <Run Text="{Binding TimeText, Mode=OneWay}" Foreground="{DynamicResource Fg2Brush}" />
+                                        <Run Text="{Binding CompactTime, Mode=OneWay}" Foreground="{DynamicResource Fg2Brush}" />
                                         <Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold" />
                                       </TextBlock>
                                       <!-- ♀/♂ aus der Anrede: eigene Spalte vor den Kennzeichen, bleibt beim Kürzen des Namens stehen -->
