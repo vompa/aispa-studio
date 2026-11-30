@@ -1,9 +1,11 @@
+using System.Globalization;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
 using AispaStudio.Desktop.ViewModels;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 
 namespace AispaStudio.Desktop.Tests;
@@ -83,6 +85,70 @@ public sealed partial class ViewTests
                 Assert.True(right.Left - left.Right >= 8, $"Abstand {right.Left - left.Right:0.#} zwischen Rabatt und Entfernen");
                 SaveShot(window, $"kassa-positionen-{size}", "hell");
                 return shell;
+            });
+        }
+        finally
+        {
+            await Session.Dispatch(() =>
+            {
+                ResetTextSize();
+                return Task.FromResult(true);
+            }, CancellationToken.None);
+        }
+    }
+
+    [Theory]
+    [InlineData(TextSize.Normal)]
+    [InlineData(TextSize.Large)]
+    [InlineData(TextSize.ExtraLarge)]
+    public async Task Kassa_Datumsfeld_Einzuloesen_bis_zeigt_den_Platzhalter_in_jeder_Stufe_ganz(TextSize size)
+    {
+        try
+        {
+            await Render("hell", $"kassa-datumsfeld-{size}", async (window, main) =>
+            {
+                var (page, shell) = await OpenCheckoutAt1280(window, main, salesOpen: true, width: 1600);
+                ChooseTextSize(main, size);
+                await Pump(Settling);
+                await Pump(Settling);
+                var field = Named<Control>(page, "SalesColumn").GetVisualDescendants().OfType<DateField>().First();
+                var placeholder = new FormattedText(field.PlaceholderText!, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+                    new Typeface(field.FontFamily, field.FontStyle, field.FontWeight, field.FontStretch), field.FontSize, Brushes.Black);
+                var room = field.Bounds.Width - field.Padding.Left - field.Padding.Right - field.BorderThickness.Left - field.BorderThickness.Right;
+                Assert.True(placeholder.Width <= room, $"Platzhalter „{field.PlaceholderText}“ in {size}: {placeholder.Width:0.#} px Text, {room:0.#} px Platz (Feld {field.Bounds.Width:0.#} px)");
+                return shell.Pos;
+            });
+        }
+        finally
+        {
+            await Session.Dispatch(() =>
+            {
+                ResetTextSize();
+                return Task.FromResult(true);
+            }, CancellationToken.None);
+        }
+    }
+
+    [Theory]
+    [InlineData(TextSize.Normal, 1)]
+    [InlineData(TextSize.ExtraLarge, 2)]
+    public async Task Kassa_Spalte_Artikel_und_Gutscheine_zeigt_die_Ueberschrift_ganz_und_hoechstens_zweizeilig(TextSize size, int maxLines)
+    {
+        try
+        {
+            await Render("hell", $"kassa-spaltenkopf-{size}", async (window, main) =>
+            {
+                var (page, shell) = await OpenCheckoutAt1280(window, main, salesOpen: true, width: 1600);
+                ChooseTextSize(main, size);
+                await Pump(Settling);
+                await Pump(Settling);
+                var title = Named<TextBlock>(page, "SalesColumnTitle");
+                var lines = title.TextLayout.TextLines;
+                Assert.DoesNotContain(lines, line => line.HasCollapsed);
+                Assert.True(lines.Count <= maxLines, $"{lines.Count} Zeilen in {size}");
+                Assert.True(title.Bounds.Height + 0.5 >= title.DesiredSize.Height - title.Margin.Top - title.Margin.Bottom, $"Höhe {title.Bounds.Height:0.#} statt {title.DesiredSize.Height:0.#}");
+                Assert.True(title.TextLayout.Width <= title.Bounds.Width + 1, $"Text {title.TextLayout.Width:0.#} breiter als {title.Bounds.Width:0.#}");
+                return shell.Pos;
             });
         }
         finally

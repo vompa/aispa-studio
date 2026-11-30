@@ -38,4 +38,6 @@
   <sys:Double x:Key="RailWidth">100</sys:Double>
   <!-- Breite des Suchfelds im Verlauf: der Platzhalter steht in jeder Stufe ganz -->
   <sys:Double x:Key="SearchFieldWidth">300</sys:Double>
+  <!-- Breite des Datumsfelds: der Platzhalter „z.B. 15.05.2027“ steht in jeder Stufe ganz -->
+  <sys:Double x:Key="DateFieldWidth">130</sys:Double>
 </ResourceDictionary>

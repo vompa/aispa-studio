@@ -63,7 +63,8 @@
     { "ressource": "RowMinHeight", "normal": 36, "gross": 40, "sehrGross": 44 },
     { "ressource": "ControlMinHeight", "normal": 34, "gross": 38, "sehrGross": 42 },
     { "ressource": "ItemMinHeight", "normal": 32, "gross": 36, "sehrGross": 40 },
-    { "ressource": "RailWidth", "normal": 100, "gross": 108, "sehrGross": 120 }
+    { "ressource": "RailWidth", "normal": 100, "gross": 108, "sehrGross": 120 },
+    { "ressource": "DateFieldWidth", "normal": 130, "gross": 144, "sehrGross": 160 }
   ],
   "abstaende": { "raster": [4, 8, 12, 16, 20, 24, 32], "ausgleich": [2, 6, 10] },
   "ausgenommen": [

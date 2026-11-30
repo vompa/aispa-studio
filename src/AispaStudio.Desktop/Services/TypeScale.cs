@@ -12,14 +12,14 @@ public static class TypeScale
     [
         "FontSizeTitle", "LineHeightTitle", "FontSizeHeading", "LineHeightHeading", "FontSizeSubheading", "LineHeightSubheading",
         "FontSizeText", "LineHeightText", "FontSizeSmall", "LineHeightSmall", "FontSizeLabel", "LineHeightLabel",
-        "FontSizeMini", "LineHeightMini", "RowMinHeight", "ControlMinHeight", "ItemMinHeight", "RailWidth", "SearchFieldWidth",
+        "FontSizeMini", "LineHeightMini", "RowMinHeight", "ControlMinHeight", "ItemMinHeight", "RailWidth", "SearchFieldWidth", "DateFieldWidth",
     ];
 
-    private static readonly double[] Normal = [22, 28, 18, 24, 16, 22, 14, 20, 13, 18, 14, 20, 12, 14, 36, 34, 32, 100, 300];
+    private static readonly double[] Normal = [22, 28, 18, 24, 16, 22, 14, 20, 13, 18, 14, 20, 12, 14, 36, 34, 32, 100, 300, 130];
 
-    private static readonly double[] Large = [24, 30, 20, 26, 18, 24, 16, 22, 14, 20, 16, 22, 13, 16, 40, 38, 36, 108, 340];
+    private static readonly double[] Large = [24, 30, 20, 26, 18, 24, 16, 22, 14, 20, 16, 22, 13, 16, 40, 38, 36, 108, 340, 144];
 
-    private static readonly double[] ExtraLarge = [28, 34, 22, 28, 20, 26, 18, 24, 16, 22, 18, 24, 14, 18, 44, 42, 40, 120, 380];
+    private static readonly double[] ExtraLarge = [28, 34, 22, 28, 20, 26, 18, 24, 16, 22, 18, 24, 14, 18, 44, 42, 40, 120, 380, 160];
 
     /// <summary>Alle Ressourcen der Stufe: Schlüssel in <c>Type.axaml</c> auf Wert.</summary>
     public static IReadOnlyDictionary<string, double> For(TextSize size)

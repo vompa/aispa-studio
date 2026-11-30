@@ -29,6 +29,13 @@ public sealed class TypeScaleTests
     public void Der_Faktor_der_Kalender_Geometrie_hat_je_Stufe_den_vorgesehenen_Wert(TextSize size, double expected) =>
         Assert.Equal(expected, TypeScale.LayoutFactor(size));
 
+    [Theory]
+    [InlineData(TextSize.Normal, 130)]
+    [InlineData(TextSize.Large, 130)]
+    [InlineData(TextSize.ExtraLarge, 130)]
+    public void Die_Breite_des_Datumsfelds_kommt_aus_der_Stufe(TextSize size, double minimum) =>
+        Assert.True(TypeScale.For(size)["DateFieldWidth"] >= minimum);
+
     private sealed class ChangingTextScale(double factor) : ISystemTextScale
     {
         public double Factor { get; set; } = factor;

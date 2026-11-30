@@ -723,7 +723,7 @@
             <Panel>
               <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" IsVisible="{Binding IsSalesColumnOpen}">
                 <ui:Icon Data="{x:Static ui:Icons.Register}" Width="20" Height="20" />
-                <TextBlock x:Name="SalesColumnTitle" Grid.Column="1" Text="Artikel und Gutscheine" FontSize="{DynamicResource FontSizeSmall}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="SalesColumnTitle" Grid.Column="1" Text="Artikel und Gutscheine" FontSize="{DynamicResource FontSizeSmall}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
                 <ui:Icon Grid.Column="2" Classes="chevron" Data="{x:Static ui:Icons.ChevronRight}" Width="14" Height="14" Foreground="{DynamicResource Fg3Brush}" VerticalAlignment="Center" />
               </Grid>
               <StackPanel Spacing="10" HorizontalAlignment="Center" IsVisible="{Binding !IsSalesColumnOpen}">
