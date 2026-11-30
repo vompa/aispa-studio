@@ -384,12 +384,32 @@ public sealed partial class ViewTests
         return shell.AdminPage;
     }, DashboardApi());
 
-    [Fact]
-    public Task Management_Ausfaelle_halten_beide_Tabellen_bei_1100_und_1440_innerhalb_der_Karte() => Render("hell", "berichte-dashboard-ausfaelle-breite", async (window, main) =>
+    [Theory]
+    [InlineData(TextSize.Normal)]
+    [InlineData(TextSize.Large)]
+    [InlineData(TextSize.ExtraLarge)]
+    public async Task Management_Ausfaelle_halten_beide_Tabellen_bei_1100_und_1440_innerhalb_der_Karte(TextSize size)
     {
-        // Given der Reiter „No-Shows und Stornos“ mit Beträgen
+        try
+        {
+            await Render("hell", $"berichte-dashboard-ausfaelle-breite-{size}", (window, main) => LossTablesFit(window, main, size), DashboardApi());
+        }
+        finally
+        {
+            await Session.Dispatch(() =>
+            {
+                ResetTextSize();
+                return Task.FromResult(true);
+            }, CancellationToken.None);
+        }
+    }
+
+    private static async Task<object> LossTablesFit(Window window, MainViewModel main, TextSize size)
+    {
+        // Given der Reiter „No-Shows und Stornos“ mit Beträgen, in der Schriftstufe
         var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
         reports.Management.SelectedSection = ReportArea.Losses;
+        ChooseTextSize(main, size);
         window.MinWidth = window.MinHeight = 0;
         foreach (var (width, height) in LossWindowSizes)
         {
@@ -416,7 +436,7 @@ public sealed partial class ViewTests
         }
 
         return shell.AdminPage;
-    }, DashboardApi());
+    }
 
     [Fact]
     public Task Management_Berichte_lassen_in_jeder_Bildlaufstellung_den_KI_Knopf_frei() => Render("hell", "berichte-ki-knopf-bildlauf", async (window, main) =>

@@ -40,4 +40,8 @@
   <sys:Double x:Key="SearchFieldWidth">300</sys:Double>
   <!-- Breite des Datumsfelds: der Platzhalter „z.B. 15.05.2027“ steht in jeder Stufe ganz -->
   <sys:Double x:Key="DateFieldWidth">130</sys:Double>
+  <!-- Höchstbreite eines umbrechenden Tabellenkopfs: das längste Wort („Entgangener“) steht in jeder Stufe ganz, der Kopf höchstens zweizeilig -->
+  <sys:Double x:Key="TableHeadWrapWidth">110</sys:Double>
+  <!-- Breite, unter der zwei Tabellen mit je drei umbrechenden Köpfen untereinander stehen -->
+  <sys:Double x:Key="WideTablesStackBelow">1000</sys:Double>
 </ResourceDictionary>

@@ -64,7 +64,9 @@
     { "ressource": "ControlMinHeight", "normal": 34, "gross": 38, "sehrGross": 42 },
     { "ressource": "ItemMinHeight", "normal": 32, "gross": 36, "sehrGross": 40 },
     { "ressource": "RailWidth", "normal": 100, "gross": 108, "sehrGross": 120 },
-    { "ressource": "DateFieldWidth", "normal": 130, "gross": 144, "sehrGross": 160 }
+    { "ressource": "DateFieldWidth", "normal": 130, "gross": 144, "sehrGross": 160 },
+    { "ressource": "TableHeadWrapWidth", "normal": 110, "gross": 126, "sehrGross": 142 },
+    { "ressource": "WideTablesStackBelow", "normal": 1000, "gross": 1120, "sehrGross": 1240 }
   ],
   "abstaende": { "raster": [4, 8, 12, 16, 20, 24, 32], "ausgleich": [2, 6, 10] },
   "ausgenommen": [
