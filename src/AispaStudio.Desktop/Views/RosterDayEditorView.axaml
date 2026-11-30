@@ -9,6 +9,13 @@
     „Wie Wochenarbeitszeit“. Die Leiste „Speichern / Verwerfen“ gehört zum Tag; Strg+S gilt über den Bereich Team (TeamView), der Fokus entscheidet, welche Leiste gemeint ist. Nach dem Speichern stehen
     Warnungen der API und die Zahl der Termine außerhalb des Dienstes darunter; „Ersatz vorschlagen“ öffnet den Ausfall-Assistenten.
   -->
+  <UserControl.Styles>
+    <Style Selector="TextBlock.concealed">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+      <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
+    </Style>
+  </UserControl.Styles>
   <!-- Als Popover an der Zelle (Ä370): der Schatten hebt den Tag über die Tabelle -->
   <Border x:Name="DayEditor" Classes="card" Padding="16" BoxShadow="{DynamicResource RaisedShadow}" AutomationProperties.Name="Tag planen">
     <StackPanel Spacing="12">
@@ -64,8 +71,9 @@
       <StackPanel Spacing="4">
         <CheckBox x:Name="ImmediateBox" Content="Sofort gültig, ohne Veröffentlichen" IsChecked="{Binding IsImmediate}" IsEnabled="{Binding CanChooseImmediate}" />
         <TextBlock x:Name="SickHint" Text="Krankenstand gilt immer sofort." Classes="muted small" IsVisible="{Binding ShowsSickHint}" />
+        <!-- Der Hinweis behält seinen Platz und wird nur unsichtbar: Sonst wandert die Leiste darunter, sobald der Haken gesetzt ist (Handtest 30.11.2026). -->
         <TextBlock x:Name="DraftHint" Text="Ohne Haken ist der Tag ein Entwurf und gilt, sobald der Dienstplan veröffentlicht ist." Classes="muted small" TextWrapping="Wrap"
-                   IsVisible="{Binding !IsImmediate}" />
+                   Classes.concealed="{Binding IsImmediate}" />
       </StackPanel>
 
       <ui:InfoBar Severity="Error" Title="Nicht gespeichert" Message="{Binding Error}" IsVisible="{Binding HasError}" CloseCommand="{Binding CloseErrorCommand}" />

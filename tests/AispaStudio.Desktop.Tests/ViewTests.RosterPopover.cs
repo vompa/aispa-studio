@@ -95,4 +95,36 @@ public sealed partial class ViewTests
             return team;
         }, api);
     }
+
+    /// <summary>Handtest 30.11.2026 (T-163): Der Haken „Sofort gültig“ blendet den Hinweis zum Entwurf aus; die Leiste „Speichern“ darunter darf dabei nicht wandern.</summary>
+    [Fact]
+    public Task Given_der_Tag_Editor_When_Sofort_gueltig_umgeschaltet_wird_Then_bleibt_die_Speichern_Leiste_an_ihrer_Stelle()
+    {
+        var (api, _) = RosterApi();
+        return Render("hell", "verwaltung-team-wochenplan-popover-sofort", async (window, main) =>
+        {
+            var team = await OpenWeekPlan(window, main);
+            await ClickCell(window, "Lena Huber", "Di.");
+            var editor = VisibleNamed<Control>(window, "DayEditor");
+            var box = VisibleNamed<CheckBox>(window, "ImmediateBox");
+            var hint = VisibleNamed<TextBlock>(window, "DraftHint");
+            Control SaveBarOf() => editor.GetVisualDescendants().OfType<Control>().First(c => c.GetType().Name == "SaveBar");
+            Assert.NotEqual(true, box.IsChecked);
+            var before = BoundsIn(SaveBarOf(), editor).Y;
+
+            box.IsChecked = true;
+            await Pump(Settling);
+
+            Assert.Equal(before, BoundsIn(SaveBarOf(), editor).Y);
+            Assert.Equal(0, hint.Opacity);
+            Assert.False(hint.IsHitTestVisible);
+            Assert.Equal(Avalonia.Automation.AccessibilityView.Raw, Avalonia.Automation.AutomationProperties.GetAccessibilityView(hint));
+
+            box.IsChecked = false;
+            await Pump(Settling);
+            Assert.Equal(1, hint.Opacity);
+            Assert.Equal(Avalonia.Automation.AccessibilityView.Default, Avalonia.Automation.AutomationProperties.GetAccessibilityView(hint));
+            return team;
+        }, api);
+    }
 }
