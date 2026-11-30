@@ -29,7 +29,7 @@ for (const shot of shots.filter((s) => only.length === 0 || only.includes(s.name
     console.error(`${shot.name}: Pfad fehlt (path, z. B. "/mein-tag/")`)
     continue
   }
-  const phone = shot.path.startsWith('/mein-tag')
+  const phone = shot.phone ?? shot.path.startsWith('/mein-tag')
   const context = await browser.newContext({
     viewport: phone ? { width: 400, height: 860 } : { width: 1440, height: 900 },
     deviceScaleFactor: 1,
@@ -39,11 +39,15 @@ for (const shot of shots.filter((s) => only.length === 0 || only.includes(s.name
   })
   const page = await context.newPage()
   try {
-    const login = await page.request.post(`${base}/api/auth/dev/login`, {
-      data: { email: `${accounts[shot.role] ?? shot.role}@demo.aispa.test`, persistent: false },
-    })
-    if (!login.ok()) throw new Error(`Anmeldung als ${shot.role}: ${login.status()}`)
+    if (shot.customer) await signInCustomer(page, shot.customer)
+    else if (!shot.pairDisplay) {
+      const login = await page.request.post(`${base}/api/auth/dev/login`, {
+        data: { email: `${accounts[shot.role] ?? shot.role}@demo.aispa.test`, persistent: false },
+      })
+      if (!login.ok()) throw new Error(`Anmeldung als ${shot.role}: ${login.status()}`)
+    }
     await page.goto(base + shot.path)
+    if (shot.pairDisplay) await pairDisplay(page)
     await page.waitForLoadState('networkidle')
     if (shot.nav) await page.getByRole('button', { name: shot.nav, exact: true }).first().click()
     for (const step of shot.steps ?? []) await run(page, step)
@@ -90,4 +94,47 @@ async function run(page, step) {
       .scrollIntoViewIfNeeded()
   await page.waitForLoadState('networkidle')
   await page.waitForTimeout(step.wait ?? 200)
+}
+
+// Kunden-App: Anmeldung wie ein Gast mit Code per Mail; den Code liest das Skript aus Mailpit (Port 8025 desselben Rechners).
+async function signInCustomer(page, email) {
+  const mailpit = process.env.MAILPIT_URL ?? `http://${new URL(base).hostname}:8025`
+  const sent = await page.request.post(`${base}/api/online/auth/code`, { data: { email, language: 'de' } })
+  if (!sent.ok()) throw new Error(`Code für ${email}: ${sent.status()}`)
+  let code = null
+  for (let i = 0; i < 20 && !code; i++) {
+    await page.waitForTimeout(300)
+    const found = await (await page.request.get(`${mailpit}/api/v1/search?query=to:${email}`)).json()
+    if (found.messages?.length) {
+      const mail = await (await page.request.get(`${mailpit}/api/v1/message/${found.messages[0].ID}`)).json()
+      code = /(\d{6})/.exec(mail.Text)?.[1] ?? null
+    }
+  }
+  if (!code) throw new Error(`Kein Anmeldecode für ${email} in Mailpit`)
+  const verified = await page.request.post(`${base}/api/online/auth/code/verify`, { data: { email, code } })
+  if (!verified.ok()) throw new Error(`Anmeldung als ${email}: ${verified.status()}`)
+}
+
+// Tafel im Pausenraum: Die Anzeige zeigt ihren Kopplungscode, die Leitung koppelt ihn (hier die Inhaberin im eigenen Kontext).
+async function pairDisplay(page) {
+  await page
+    .locator('.code')
+    .getByText(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/)
+    .waitFor()
+  const code = (await page.locator('.code').textContent())?.trim()
+  const owner = await browser.newContext()
+  try {
+    const login = await owner.request.post(`${base}/api/auth/dev/login`, {
+      data: { email: 'inhaberin@demo.aispa.test', persistent: false },
+    })
+    if (!login.ok()) throw new Error(`Anmeldung als Inhaberin: ${login.status()}`)
+    const locations = await (await owner.request.get(`${base}/api/v1/locations`)).json()
+    const paired = await owner.request.post(`${base}/api/v1/displays`, {
+      data: { name: 'Pausenraum', code, locationId: locations.find((l) => l.name.startsWith('Wien')).id },
+    })
+    if (!paired.ok()) throw new Error(`Kopplung: ${paired.status()} ${await paired.text()}`)
+  } finally {
+    await owner.close()
+  }
+  await page.getByText('Heute im Dienst').first().waitFor({ timeout: 15000 })
 }

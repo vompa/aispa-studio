@@ -199,6 +199,16 @@ public sealed partial class ViewTests
         Assert.True(Shows(window, "Vorbereitungsschritte"));
         Assert.True(Shows(window, "Material je Termin"));
         Assert.True(Shows(window, "Zum Termin bereitstellen"));
+
+        // Ein zweiter Eintrag neben „Früchteteller“ in der Gruppe „Zum Termin bereitstellen“ für das Bild zu „Zum Termin bereitstellen einrichten“.
+        treatments.Editor!.AddExtraCommand.Execute(null);
+        treatments.Editor.Extras[^1].Name = "Kräutertee";
+
+        await Pump(Settling);
+        Named<StackPanel>(window, "ProvideGroup").BringIntoView();
+        await Pump(Settling);
+        Assert.True(Named<Grid>(window, "ExtraHeader").IsEffectivelyVisible);
+        SaveShot(window, "behandlungen-bereitstellen-einrichten", theme);
         return treatments;
     }, TreatmentApi());
 

@@ -2,10 +2,12 @@ using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
 using AispaStudio.Desktop.Services;
 using AispaStudio.Desktop.ViewModels;
+using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Automation.Peers;
 using Avalonia.Automation.Provider;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.VisualTree;
@@ -142,6 +144,13 @@ public sealed partial class ViewTests
         Assert.False(header.IsChecked);
         Assert.Equal(ExpandCollapseState.Collapsed, StateOf(header));
         Assert.DoesNotContain(panel.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Zuletzt" && t.IsEffectivelyVisible);
+
+        // Das Hilfebild zeigt den aufgeklappten Abschnitt, den Kopf oben im Seitenfenster und ohne Hinweis der Maus.
+        ClickCenter(window, header);
+        await Pump(Settling);
+        Assert.True(header.IsChecked);
+        window.MouseMove(new Point(4, 4));
+        await ScrollCardToTop(header, 12);
         return calendar;
     });
 

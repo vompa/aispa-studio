@@ -7,37 +7,72 @@ seite: verwaltung
 ---
 # Firmendaten
 
-Einstellungen in der Windows-App unter „Verwaltung“ › „Betrieb“ › „Firmendaten“. Hier stehen die Angaben zum Unternehmen, das das Spa betreibt. Sie werden einmal für alle Standorte gepflegt. Sehen und ändern darf sie nur, wer die Firmendaten pflegen darf (Inhaber). Gespeichert wird alles gemeinsam mit „Speichern“.
+Die Firmendaten sind die Angaben zum Unternehmen, das das Spa betreibt. Die Einstellungen stehen in der Windows-App unter „Verwaltung“ › „Betrieb“ › „Firmendaten“.
+
+Die Angaben gelten einmal für alle Standorte. Sehen und ändern darf sie nur, wer die Firmendaten pflegen darf (Inhaber und Manager). „Speichern“ speichert alles gemeinsam.
 
 In der Windows-App:
 
 - **Strg+S** speichert wie der Knopf „Speichern“.
 - **Verwerfen** holt den gespeicherten Stand zurück.
-- Wer die Firmendaten mit ungespeicherten Änderungen verlässt, etwa zum Kalender wechselt, wird gefragt: „Änderungen speichern?“ mit „Speichern“, „Verwerfen“ und „Abbrechen“. „Abbrechen“ bleibt in der Maske.
-- Der Abschnitt „Kundenbereich einbetten“ wird mit demselben „Speichern“ gespeichert.
-- **Verlauf** oben in der Maske öffnet rechts eine Seitenleiste: wer die Firmendaten wann geändert hat (siehe unten).
+- Wer die Firmendaten mit ungespeicherten Änderungen verlässt, etwa zum Kalender wechselt, bekommt die Frage „Änderungen speichern?“. Zur Wahl stehen „Speichern“, „Verwerfen“ und „Abbrechen“. „Abbrechen“ bleibt auf der Seite.
+- Dasselbe „Speichern“ speichert auch den Abschnitt „Kundenbereich einbetten“.
+- **Verlauf** oben auf der Seite öffnet rechts eine Seitenleiste. Die Seitenleiste zeigt, wer die Firmendaten wann geändert hat (siehe unten).
 
 ## Betrieb einrichten {#betrieb-einrichten}
 
-Solange die Ersteinrichtung läuft, zeigt die Karte „Betrieb einrichten“ den Stand für Standort, Öffnungszeiten, Räume, Behandlungen und Team. Ein Schritt gilt als erledigt, sobald er für das Buchen taugt. Im Team zählt zum Beispiel nur eine Person mit Arbeitszeiten, die eine Behandlung durchführen kann. **Öffnen** springt in die passende Maske. Fehlt dafür das Recht, erscheint ein Hinweis. Sind alle Schritte erledigt, verschwindet die Karte.
+Solange die Ersteinrichtung läuft, zeigt die Karte „Betrieb einrichten“ den Stand der Schritte. Die Schritte sind Standort, Öffnungszeiten, Räume, Behandlungen und Team.
+
+Ein Schritt gilt als erledigt, sobald er für das Buchen taugt. Im Team zählt zum Beispiel nur eine Person mit Arbeitszeiten, die eine Behandlung durchführen kann.
+
+**Öffnen** springt zur passenden Seite. Fehlt dafür das Recht, erscheint ein Hinweis. Sind alle Schritte erledigt, verschwindet die Karte.
 
 ### Assistent {#betrieb-einrichten-assistent}
 
-Der Assistent führt durch dieselben fünf Schritte wie die Karte, bis sich der erste Termin buchen lässt. Er öffnet sich einmal von selbst, wenn **Spa einrichten** fertig ist, und danach mit **Assistent starten** auf der Karte. Er beginnt beim ersten offenen Schritt und zeigt zum Beispiel „Schritt 2 von 5“. Ein Haken kennzeichnet erledigte Schritte.
+Der Assistent führt durch dieselben fünf Schritte wie die Karte. Ziel ist ein buchbarer erster Termin. Er öffnet sich einmal von selbst, wenn **Spa einrichten** fertig ist. Danach öffnet ihn **Assistent starten** auf der Karte.
 
-- **Öffnungszeiten**: Die Tage mit Öffnung sind angehakt, dazu stehen Beginn und Ende. Hat der Standort noch keine Zeiten, steht Montag bis Samstag von 09:00 bis 18:00 als Vorschlag da; er gilt erst nach **Speichern**, und mindestens ein Tag muss geöffnet sein. **Für alle Tage übernehmen** setzt die Zeiten des ersten geöffneten Tages für alle geöffneten Tage. **Speichern** übernimmt die Zeiten für den Standort; bei mehreren Standorten gilt der erste offene, sein Name steht in der Überschrift.
+Der Assistent zeigt zum Beispiel „Schritt 2 von 5“ und beginnt beim ersten offenen Schritt. Ein Haken kennzeichnet erledigte Schritte.
+
+- **Öffnungszeiten**: Die Tage mit Öffnung sind angehakt. Dazu stehen Beginn und Ende.
+- Hat der Standort noch keine Zeiten, gibt es einen Vorschlag. Als Vorschlag steht Montag bis Samstag von 09:00 bis 18:00 da. Der Vorschlag gilt erst nach **Speichern**. Mindestens ein Tag muss geöffnet sein.
+- Im Schritt Öffnungszeiten setzt **Für alle Tage übernehmen** die Zeiten des ersten geöffneten Tages für alle geöffneten Tage.
+- Im Schritt Öffnungszeiten übernimmt **Speichern** die Zeiten für den Standort. Bei mehreren Standorten gilt der erste offene. Sein Name steht in der Überschrift.
 - **Räume**: Die Liste zeigt die vorhandenen Behandlungsräume. Ein Name im Feld und **Raum hinzufügen** legen einen neuen Raum an.
-- **Behandlungen**: Der Startkatalog bietet vier Pakete typischer Behandlungen an, jedes mit Dauer, aber ohne Preise. Ein Häkchen wählt ein Paket, schon vorhandene Behandlungen sind als „vorhanden“ gekennzeichnet und werden nie doppelt angelegt. Die Räume darunter sind alle vorgewählt; die Auswahl gilt für alle gewählten Pakete. **Behandlungen anlegen** legt sie an und nennt, wie viele neu sind und wie viele übersprungen wurden. Preise und eigene Behandlungen kommen danach in der Verwaltung dazu, **In der Verwaltung öffnen** führt dorthin. Ohne Behandlungsraum bleibt der Knopf gesperrt, der Hinweis verweist auf den Schritt Räume. Bei mehreren Standorten steht der Standort, für den der Assistent die Räume und Zeiten bearbeitet, in der Überschrift der Schritte Öffnungszeiten, Räume, Behandlungen und Team.
-- **Team**: Die Liste zeigt die vorhandenen Personen. Vorname und Nachname sind Pflicht; alle Qualifikationen sind vorgewählt, was die Person nicht kann, lässt sich abwählen. **Arbeitet zu den Öffnungszeiten** übernimmt die gespeicherten Öffnungszeiten des Standorts als Arbeitszeit, **Person hinzufügen** legt die Person ohne Zugang an. Zugänge und feinere Arbeitszeiten stehen in der Verwaltung.
+- **Behandlungen**: Der Startkatalog bietet vier Pakete typischer Behandlungen an. Jedes Paket hat eine Dauer, aber keine Preise.
+- Im Schritt Behandlungen wählt ein Häkchen ein Paket. Schon vorhandene Behandlungen tragen die Kennzeichnung „vorhanden“. AISPA Studio legt sie nie doppelt an.
+- Im Schritt Behandlungen sind die Räume darunter alle vorgewählt. Die Auswahl gilt für alle gewählten Pakete.
+- Im Schritt Behandlungen legt **Behandlungen anlegen** die Behandlungen an. Eine Meldung nennt dann die Zahl der neuen und der übersprungenen Behandlungen.
+- Preise und eigene Behandlungen kommen danach in der Verwaltung dazu. **In der Verwaltung öffnen** führt dorthin.
+- Ohne Behandlungsraum bleibt **Behandlungen anlegen** gesperrt. Der Hinweis verweist auf den Schritt Räume.
+- Bei mehreren Standorten nennt die Überschrift der Schritte den Standort. Das sind die Schritte Öffnungszeiten, Räume, Behandlungen und Team. Für diesen Standort bearbeitet der Assistent Räume und Zeiten.
+- **Team**: Die Liste zeigt die vorhandenen Personen. Vorname und Nachname sind Pflicht.
+- Im Schritt Team sind alle Qualifikationen vorgewählt. Abwählen ist möglich für das, was die Person nicht kann.
+- Im Schritt Team übernimmt **Arbeitet zu den Öffnungszeiten** die gespeicherten Öffnungszeiten des Standorts als Arbeitszeit. **Person hinzufügen** legt die Person ohne Zugang an.
+- Zugänge und feinere Arbeitszeiten stehen in der Verwaltung.
 - Im Schritt „Standort“ steht, was fehlt. **In der Verwaltung öffnen** schließt den Assistenten und öffnet die Standortverwaltung.
 
-Hinter dem letzten Schritt prüft die Abschlussseite „Fertig“, ob sich in den nächsten 14 Tagen eine Behandlung buchen lässt. Ist das so, nennt sie die Behandlung und den ersten freien Platz mit Tag, Uhrzeit und Standort. **Probetermin im Kalender** schließt den Assistenten und öffnet den Kalender an diesem Tag und Standort. Fehlt etwas, steht der Grund da. **Zurück** führt in die Schritte. Zu offenen Schritten führt **Zum Schritt**. Der ganze Ablauf steht unter [Erste Schritte](hilfe:erste-schritte).
+Die Abschlussseite „Fertig“ steht hinter dem letzten Schritt. Sie prüft, ob in den nächsten 14 Tagen eine Behandlung buchbar ist. Ist das so, nennt die Abschlussseite die Behandlung. Sie nennt auch den ersten freien Platz mit Tag, Uhrzeit und Standort.
 
-**Weiter** geht zum nächsten Schritt, **Zurück** zum vorigen, **Überspringen** lässt einen offenen Schritt aus, **Schließen** beendet den Assistenten. Nichts davon ist Pflicht: Kein Schritt hält auf, und die Karte bleibt, bis alles erledigt ist. Esc schließt den Assistenten nur, solange nichts Ungespeichertes in einem Feld steht. Nach jedem Speichern lädt der Assistent den Stand neu.
+**Probetermin im Kalender** schließt den Assistenten und öffnet den Kalender an diesem Tag und Standort. Fehlt etwas, steht der Grund da. **Zurück** führt in die Schritte. Zu offenen Schritten führt **Zum Schritt**. Der ganze Ablauf steht unter [Erste Schritte](hilfe:erste-schritte).
+
+Diese Knöpfe steuern den Assistenten:
+
+- **Weiter** geht zum nächsten Schritt.
+- **Zurück** geht zum vorigen Schritt.
+- **Überspringen** lässt einen offenen Schritt aus.
+- **Schließen** beendet den Assistenten.
+
+Nichts davon ist Pflicht. Kein Schritt hält auf, und die Karte bleibt, bis alles erledigt ist. Esc schließt den Assistenten nur, solange nichts Ungespeichertes in einem Feld steht. Nach jedem Speichern lädt der Assistent den Stand neu.
 
 ## Kassa einrichten {#kassa-einrichten}
 
-Die Karte „Kassa einrichten“ zeigt, ob an dieser Stelle eine Kassa fehlt, eine Übungskassa verwendbar oder eine Kassa für den Echtbetrieb bereit ist. Über **Kassa einrichten** öffnet sich der Kassenassistent. Angaben zur Anlage, zu den Anbietern und zum Jahresbeleg stehen unter [Kassa einrichten](hilfe:kassa-einrichten).
+Die Karte „Kassa einrichten“ zeigt einen von drei Zuständen:
+
+- Eine Kassa fehlt an dieser Stelle.
+- Eine Übungskassa ist verwendbar.
+- Eine Kassa für den Echtbetrieb ist bereit.
+
+**Kassa einrichten** öffnet den Kassenassistenten. Angaben zur Anlage, zu den Anbietern und zum Jahresbeleg stehen unter [Kassa einrichten](hilfe:kassa-einrichten).
 
 ![Karte „Kassa einrichten“ im Zustand „Offen“ mit Einstieg in den Assistenten](images/app/firmendaten-kassa-notready.png)
 
@@ -47,142 +82,159 @@ Die Karte „Kassa einrichten“ zeigt, ob an dieser Stelle eine Kassa fehlt, ei
 
 ## Firmendaten {#firmendaten}
 
-Wo die Angaben verwendet werden:
+Diese Stellen verwenden die Angaben:
 
-- **Belege und Rechnungen**: Firmenwortlaut, UID-Nummer sowie Firmenbuchnummer und Firmenbuchgericht stehen auf jedem Beleg der Kassa, gedruckt und am Bildschirm. Was schon im Belegkopf der Kassa steht, wird nicht doppelt gedruckt.
+- **Belege und Rechnungen**: Firmenwortlaut, UID-Nummer, Firmenbuchnummer und Firmenbuchgericht stehen auf jedem Beleg der Kassa. Das gilt gedruckt und am Bildschirm. Was schon im Belegkopf der Kassa steht, druckt AISPA Studio nicht doppelt.
 - **Sofortüberweisung an der Kassa**: Die Bankverbindung füllt den QR-Code für die Überweisung.
-- **Impressum der Online-Buchung**: Gäste sehen dort Name, Firmenwortlaut, Anschrift, Kontakt, Register- und Impressumsangaben. Die Bankverbindung erscheint dort nicht.
+- **Impressum der Online-Buchung**: Dort sehen Gäste Name, Firmenwortlaut, Anschrift, Kontakt, Register- und Impressumsangaben. Die Bankverbindung erscheint dort nicht.
 
-Ein Standort, der zu einer anderen Gesellschaft gehört, trägt unter „Standorte & Räume“ bei „Eigene Gesellschaft“ eigene Angaben ein. Dann gelten für Belege dieses Standorts nur diese Angaben, und für die Sofortüberweisung wird die Bankverbindung aus den Firmendaten nicht verwendet. Angaben zweier Gesellschaften werden nie gemischt.
+Gehört ein Standort zu einer anderen Gesellschaft, trägt er eigene Angaben ein. Das geschieht unter „Standorte & Räume“ bei „Eigene Gesellschaft“. Dann gelten für Belege dieses Standorts nur diese Angaben. Für die Sofortüberweisung verwendet AISPA Studio die Bankverbindung aus den Firmendaten dann nicht. Angaben zweier Gesellschaften mischt AISPA Studio nie.
 
 Alle Felder außer dem Namen des Spas und dem Land sind freiwillig. Leere Felder erscheinen nirgends.
 
 ### Name des Spas {#name}
 
-Der Name, unter dem das Spa auftritt, z. B. „Day Spa Huber“. Pflichtfeld. Er erscheint unter anderem als Absendername in Mails an Gäste, im Betreff des Wiederbuchungs-Hinweises, in Hinweis-Mails an das Team und im Impressum der Online-Buchung. Fehlen Kontoinhaber und Firmenwortlaut, steht er auch als Empfänger im QR-Code der Sofortüberweisung.
+Das Feld nennt den Namen, unter dem das Spa auftritt, zum Beispiel „Day Spa Huber“. Es ist ein Pflichtfeld. Der Name erscheint unter anderem an diesen Stellen:
+
+- als Absendername in Mails an Gäste,
+- im Betreff des Wiederbuchungs-Hinweises,
+- in Hinweis-Mails an das Team,
+- im Impressum der Online-Buchung.
+
+Fehlen Kontoinhaber und Firmenwortlaut, steht der Name auch als Empfänger im QR-Code der Sofortüberweisung.
 
 ### Land des Unternehmenssitzes {#land}
 
-Österreich, Deutschland oder Schweiz. Pflichtfeld; beim Anlegen des Spas gewählt.
+Zur Wahl stehen Österreich, Deutschland oder Schweiz. Das Feld ist Pflicht. Die Wahl erfolgt beim Anlegen des Spas.
 
-- Danach richten sich die Hinweise zur Arbeitszeit im Dienstplan (Höchstarbeitszeit, Ruhezeit, Pausen, Vorlauf für die Einteilung).
-- Es erscheint im Impressum und wird bei der Einrichtung der Online-Zahlungen an den Zahlungsanbieter übergeben.
-- Steuer und Signatur an der Kassa richten sich nach dem Land, das bei der jeweiligen Kassa eingestellt ist, nicht nach diesem Feld.
+- Nach dem Land richten sich die Hinweise zur Arbeitszeit im Dienstplan. Das sind Höchstarbeitszeit, Ruhezeit, Pausen und Vorlauf für die Einteilung.
+- Das Land erscheint im Impressum. Bei der Einrichtung der Online-Zahlungen übergibt AISPA Studio es an den Zahlungsanbieter.
+- Steuer und Signatur (der vorgeschriebene Prüfcode auf jedem Beleg) an der Kassa richten sich nach dem Land der jeweiligen Kassa. Das Land ist bei der Kassa eingestellt. Dieses Feld gilt dafür nicht.
 
 ## Unternehmen {#unternehmen}
 
-Angaben, die das Gesetz auf Rechnungen und im Impressum verlangt.
+Das Gesetz verlangt diese Angaben auf Rechnungen und im Impressum.
 
 ### Firmenwortlaut mit Rechtsform {#firmenwortlaut}
 
-Der vollständige Name des Unternehmens laut Firmenbuch bzw. Handelsregister, mit Rechtsform, z. B. „Day Spa Huber GmbH“. Höchstens 200 Zeichen. Steht auf Belegen und im Impressum. Für das Impressum ist er nötig.
+Der Firmenwortlaut ist der vollständige Name des Unternehmens laut Firmenbuch oder Handelsregister. Er enthält die Rechtsform, zum Beispiel „Day Spa Huber GmbH“. Das Feld darf höchstens 200 Zeichen haben. Der Firmenwortlaut steht auf Belegen und im Impressum. Für das Impressum ist er nötig.
 
 ### UID-Nummer {#uid}
 
-Die Umsatzsteuer-Identifikationsnummer, z. B. „ATU12345678“. Höchstens 20 Zeichen; wird in Großbuchstaben gespeichert. Steht auf Belegen als „UID …“ und im Impressum.
+Die UID-Nummer ist die Umsatzsteuer-Identifikationsnummer, zum Beispiel „ATU12345678“. Das Feld darf höchstens 20 Zeichen haben. AISPA Studio speichert die Nummer in Großbuchstaben. Sie steht auf Belegen als „UID …“ und im Impressum.
 
 ### Firmenbuch- bzw. Handelsregisternummer {#firmenbuchnummer}
 
-In Österreich die Firmenbuchnummer (z. B. „FN 123456a“), in Deutschland die Handelsregisternummer, in der Schweiz die Nummer im Handelsregister. Höchstens 30 Zeichen. Steht auf Belegen und im Impressum.
+- In Österreich steht hier die Firmenbuchnummer, zum Beispiel „FN 123456a“.
+- In Deutschland steht hier die Handelsregisternummer.
+- In der Schweiz steht hier die Nummer im Handelsregister.
+
+Das Feld darf höchstens 30 Zeichen haben. Die Nummer steht auf Belegen und im Impressum.
 
 ### Firmenbuchgericht {#firmenbuchgericht}
 
-Das Gericht, das das Firmenbuch bzw. Handelsregister führt, z. B. „Handelsgericht Wien“. Höchstens 100 Zeichen. Steht auf Belegen nach der Firmenbuchnummer und im Impressum.
+Das Firmenbuchgericht ist das Gericht, das das Firmenbuch oder Handelsregister führt, zum Beispiel „Handelsgericht Wien“. Das Feld darf höchstens 100 Zeichen haben. Es steht auf Belegen nach der Firmenbuchnummer und im Impressum.
 
 ## Sitz und Kontakt {#sitz-und-kontakt}
 
-Anschrift und Kontakt des Unternehmens für das Impressum der Online-Buchung. Die Anschrift einzelner Standorte für Gäste wird beim Standort gepflegt.
+Hier stehen Anschrift und Kontakt des Unternehmens für das Impressum der Online-Buchung. Die Anschrift einzelner Standorte für Gäste steht beim Standort.
 
-- Sind Straße und Ort leer, nimmt das Impressum die Anschrift des ersten Standorts (nach Namen sortiert).
-- Sind Telefon oder E-Mail leer, nimmt das Impressum die des ersten Standorts.
+- Sind Straße und Ort leer, nimmt das Impressum die Anschrift des ersten Standorts. Maßgeblich ist die Reihenfolge der Standorte nach Namen.
+- Sind Telefon oder E-Mail leer, nimmt das Impressum Telefon oder E-Mail des ersten Standorts.
 
 ### Straße und Nummer {#strasse}
 
-Straße und Hausnummer des Unternehmenssitzes. Höchstens 200 Zeichen. Für das Impressum nötig.
+Hier stehen Straße und Hausnummer des Unternehmenssitzes. Das Feld darf höchstens 200 Zeichen haben. Für das Impressum ist es nötig.
 
 ### PLZ {#plz}
 
-Postleitzahl des Sitzes. Höchstens 10 Zeichen.
+Hier steht die Postleitzahl des Sitzes. Das Feld darf höchstens 10 Zeichen haben.
 
 ### Ort {#ort}
 
-Ort des Sitzes. Höchstens 100 Zeichen. Für das Impressum nötig.
+Hier steht der Ort des Sitzes. Das Feld darf höchstens 100 Zeichen haben. Für das Impressum ist es nötig.
 
 ### Telefon {#telefon}
 
-Telefonnummer des Unternehmens. Höchstens 40 Zeichen. Erscheint im Impressum.
+Hier steht die Telefonnummer des Unternehmens. Das Feld darf höchstens 40 Zeichen haben. Die Nummer erscheint im Impressum.
 
 ### E-Mail {#email}
 
-Mailadresse des Unternehmens. Muss eine gültige Mailadresse sein. Erscheint im Impressum und ist dafür nötig. Sie wird auch bei der Einrichtung der Online-Zahlungen an den Zahlungsanbieter übergeben.
+Hier steht die Mailadresse des Unternehmens. Sie muss gültig sein. Sie erscheint im Impressum und ist dafür nötig. AISPA Studio übergibt sie auch bei der Einrichtung der Online-Zahlungen an den Zahlungsanbieter.
 
 ### Website {#website}
 
-Adresse der eigenen Website, am besten vollständig mit „https://“. Höchstens 200 Zeichen. Erscheint im Impressum.
+Hier steht die Adresse der eigenen Website, am besten vollständig mit „https://“. Das Feld darf höchstens 200 Zeichen haben. Die Adresse erscheint im Impressum.
 
 ## Bankverbindung {#bankverbindung}
 
-Das Konto, auf das Gäste per Sofortüberweisung an der Kassa zahlen. An der Kassa erscheint dazu ein QR-Code mit Empfänger, IBAN und offenem Betrag, den der Gast mit seiner Banking-App scannt.
+Die Bankverbindung ist das Konto, auf das Gäste per Sofortüberweisung an der Kassa zahlen. Dazu erscheint an der Kassa ein QR-Code mit Empfänger, IBAN und offenem Betrag. Den QR-Code scannt der Gast mit seiner Banking-App.
 
-- Eine Kassa mit eigenem Konto verwendet ihres. Ein Standort mit eigener Gesellschaft verwendet die Bankverbindung aus den Firmendaten nicht.
-- Sofortüberweisung gibt es nur in Euro. Ohne IBAN (in den Firmendaten oder an der Kassa) ist sie nicht möglich.
+- Eine Kassa mit eigenem Konto verwendet ihr Konto. Ein Standort mit eigener Gesellschaft verwendet die Bankverbindung aus den Firmendaten nicht.
+- Eine Sofortüberweisung gibt es nur in Euro. Ohne IBAN in den Firmendaten oder an der Kassa ist sie nicht möglich.
 - Im Impressum erscheint die Bankverbindung nicht.
 - Später soll die Bankverbindung auch für Zahlungsanbieter dienen.
 
 ### Kontoinhaber {#kontoinhaber}
 
-Name des Kontoinhabers, wie bei der Bank geführt. Höchstens 70 Zeichen. Steht als Empfänger im QR-Code. Leer nimmt das Programm den Firmenwortlaut, sonst den Namen des Spas.
+Hier steht der Name des Kontoinhabers, wie die Bank ihn führt. Das Feld darf höchstens 70 Zeichen haben. Der Name steht als Empfänger im QR-Code. Ist das Feld leer, nimmt AISPA Studio den Firmenwortlaut. Fehlt auch der Firmenwortlaut, nimmt AISPA Studio den Namen des Spas.
 
 ### IBAN {#iban}
 
-Die IBAN des Kontos. Leerzeichen sind erlaubt und werden beim Speichern entfernt. Das Programm prüft die Prüfziffer; eine falsche IBAN lässt sich nicht speichern.
+Hier steht die IBAN des Kontos. Leerzeichen sind erlaubt. AISPA Studio entfernt sie beim Speichern. AISPA Studio prüft die Prüfziffer (eine Ziffer zur Kontrolle der Zahl). Eine falsche IBAN speichert AISPA Studio nicht.
 
 ### BIC {#bic}
 
-Der BIC der Bank, höchstens 11 Zeichen. Freiwillig; wird in Großbuchstaben gespeichert und in den QR-Code übernommen.
+Hier steht der BIC der Bank. Das Feld darf höchstens 11 Zeichen haben. Es ist freiwillig. AISPA Studio speichert den BIC in Großbuchstaben und übernimmt ihn in den QR-Code.
 
 ## Impressum {#impressum}
 
 Diese Angaben ergänzen das Impressum der Online-Buchung. Firmenwortlaut, Sitz und E-Mail stehen dort ohnehin.
 
-Fehlen Firmenwortlaut, Straße, Ort oder E-Mail (auch nach dem Rückgriff auf den ersten Standort), zeigt das Impressum den Gästen den Hinweis, dass das Spa die Angaben gerade vervollständigt.
+Fehlen Firmenwortlaut, Straße, Ort oder E-Mail, zeigt das Impressum einen Hinweis. Das gilt auch nach dem Rückgriff auf den ersten Standort. Der Hinweis sagt den Gästen, dass das Spa die Angaben gerade vervollständigt.
 
 ### Unternehmensgegenstand {#unternehmensgegenstand}
 
-Womit sich das Unternehmen beschäftigt, z. B. „Betrieb eines Day-Spas“. Höchstens 300 Zeichen.
+Hier steht, womit sich das Unternehmen beschäftigt, zum Beispiel „Betrieb eines Day-Spas“. Das Feld darf höchstens 300 Zeichen haben.
 
 ### Gewerbe- bzw. Aufsichtsbehörde {#aufsichtsbehoerde}
 
-Die Behörde, bei der das Gewerbe angemeldet ist bzw. die das Unternehmen beaufsichtigt, z. B. das zuständige Magistratische Bezirksamt oder die Bezirkshauptmannschaft. Höchstens 200 Zeichen.
+Hier steht die Behörde, bei der das Gewerbe angemeldet ist oder die das Unternehmen beaufsichtigt. Zum Beispiel passen das zuständige Magistratische Bezirksamt oder die Bezirkshauptmannschaft. Das Feld darf höchstens 200 Zeichen haben.
 
 ### Kammer und berufsrechtliche Vorschriften {#kammer}
 
-Kammerzugehörigkeit und die geltenden berufsrechtlichen Vorschriften mit Fundstelle, z. B. „Mitglied der WKO; Gewerbeordnung, www.ris.bka.gv.at“. Höchstens 300 Zeichen.
+Hier stehen die Kammerzugehörigkeit und die geltenden berufsrechtlichen Vorschriften mit Fundstelle. Ein Beispiel ist „Mitglied der WKO; Gewerbeordnung, www.ris.bka.gv.at“. Das Feld darf höchstens 300 Zeichen haben.
 
 ## Verlauf {#verlauf}
 
-In der Windows-App öffnet der Knopf **Verlauf** oben in den Firmendaten rechts eine Seitenleiste; **Schließen** oder **Esc** schließt sie wieder. Sie zeigt jede Änderung an Name, Land und den Firmendaten mit altem und neuem Wert, der Person und dem Zeitpunkt, die neueste oben, z. B. „Geändert von Lena: Name Day-Spa Wien → Day-Spa am Ring“.
+In der Windows-App öffnet der Knopf **Verlauf** oben in den Firmendaten rechts eine Seitenleiste. **Schließen** oder **Esc** schließt die Seitenleiste wieder. Die Seitenleiste zeigt jede Änderung an Name, Land und den Firmendaten. Zu jeder Änderung stehen der alte und der neue Wert, die Person und der Zeitpunkt. Die neueste Änderung steht oben, zum Beispiel „Geändert von Lena: Name Day-Spa Wien → Day-Spa am Ring“.
 
-- Andere Einstellungen des Spas (z. B. Kundenbereich einbetten, Kassa) stehen hier nicht.
+- Andere Einstellungen des Spas stehen hier nicht, zum Beispiel Kundenbereich einbetten und Kassa.
 - Den Verlauf sieht, wer die Firmendaten ändern darf.
 - Einträge bleiben drei Jahre.
 
 ## Kundenbereich einbetten {#einbetten}
 
-Mit dieser Einstellung unter „Firmendaten“, Abschnitt „Kundenbereich einbetten“ (in der Windows-App unter „Verwaltung“ › „Betrieb“ › „Firmendaten“), legt das Spa fest, auf welchen Websites die Online-Buchung in einem Rahmen (`iframe`) erscheinen darf. Sehen und ändern darf sie, wer die Firmendaten pflegen darf (Inhaber). „Speichern“ gilt gleich, einen Neustart braucht es nicht.
+Die Einstellung steht unter „Firmendaten“ im Abschnitt „Kundenbereich einbetten“. In der Windows-App steht sie unter „Verwaltung“ › „Betrieb“ › „Firmendaten“. Mit ihr legt das Spa fest, auf welchen Websites die Online-Buchung erscheinen darf. Die Online-Buchung erscheint dort in einem Rahmen (`iframe`).
 
-- Ohne Eintrag lässt sich die Online-Buchung nur auf ihrer eigenen Adresse zeigen. Eine fremde Website, die sie einbettet, zeigt einen leeren Rahmen.
-- Der Rahmen braucht die Adresse mit Spa-Kennung, genau wie der Link zur Online-Buchung, z. B. `https://buchung.beispiel.at/buchen/?spa=…`. Ohne `spa=` erkennt die Seite das Spa nur, wenn das Programm genau ein Spa führt.
-- Der Browser der Besucherin prüft die Liste beim Laden des Rahmens. Eine Änderung wirkt für Seiten, die danach geladen werden.
+Sehen und ändern darf sie, wer die Firmendaten pflegen darf (Inhaber und Manager). Nach „Speichern“ gilt die Änderung sofort. Einen Neustart braucht es nicht.
+
+- Ohne Eintrag erscheint die Online-Buchung nur auf ihrer eigenen Adresse. Eine fremde Website, die sie einbettet, zeigt einen leeren Rahmen.
+- Der Rahmen braucht die Adresse mit Spa-Kennung. Das ist genau wie beim Link zur Online-Buchung, zum Beispiel `https://buchung.beispiel.at/buchen/?spa=…`. Ohne `spa=` erkennt die Seite das Spa nur, wenn das Programm genau ein Spa führt.
+- Der Browser der Besucherin prüft die Liste beim Laden des Rahmens. Eine Änderung wirkt für Seiten, die der Browser danach lädt.
 
 ### Code kopieren {#einbetten-code}
 
-In der Windows-App legt der Knopf „Code kopieren“ unter der Liste den fertigen Code für die Website in die Zwischenablage, mit der Adresse der Online-Buchung dieses Spas und ihrer Spa-Kennung. Daneben steht „Code kopiert.“. Den Code fügt man in die Seite der eigenen Website ein, dort wo die Online-Buchung erscheinen soll. Der Knopf erscheint, sobald AISPA Studio die Adresse nennt, und braucht kein „Speichern“; die Website, die den Code zeigt, muss aber in der Liste stehen.
+Der Knopf „Code kopieren“ steht in der Windows-App unter der Liste. Er legt den fertigen Code für die Website in die Zwischenablage. Der Code enthält die Adresse der Online-Buchung dieses Spas und ihre Spa-Kennung. Daneben steht „Code kopiert.“.
+
+Den Code in die Seite der eigenen Website einfügen, dort wo die Online-Buchung erscheinen soll. Der Knopf erscheint, sobald AISPA Studio die Adresse nennt. Er braucht kein „Speichern“. Die Website, die den Code zeigt, muss aber in der Liste stehen.
 
 ### Einbetten erlaubt auf {#einbetten-erlaubt-auf}
 
-Die Websites, die den Kundenbereich einbetten dürfen, eine Adresse je Zeile, höchstens 10.
+Hier stehen die Websites, die den Kundenbereich einbetten dürfen. Pro Zeile steht eine Adresse. Höchstens 10 Adressen sind erlaubt.
 
-- Erlaubt ist nur die Adresse der Website mit `https://`, z. B. `https://www.beispiel-spa.at`, bei Bedarf mit Port (`https://beispiel-spa.at:8443`). Ein Schrägstrich am Ende wird entfernt, Großbuchstaben im Namen werden klein, doppelte Einträge entfallen.
-- Nicht erlaubt sind `http://`, ein Pfad (`/buchen`), eine Abfrage oder ein Anker, Zugangsdaten in der Adresse und Platzhalter wie `*.beispiel-spa.at`. Die Meldung am Feld nennt die Zeile und den Grund; solange eine Zeile falsch ist, wird nichts gespeichert.
-- Trage jede Website einzeln ein, auch `www.beispiel-spa.at` und `beispiel-spa.at` getrennt, denn das sind für den Browser zwei Websites.
+- Erlaubt ist nur die Adresse der Website mit `https://`, zum Beispiel `https://www.beispiel-spa.at`. Bei Bedarf steht ein Port dabei (`https://beispiel-spa.at:8443`).
+- AISPA Studio entfernt einen Schrägstrich am Ende und macht Großbuchstaben im Namen klein. Doppelte Einträge entfallen.
+- Nicht erlaubt sind `http://` und ein Pfad (`/buchen`). Nicht erlaubt sind außerdem eine Abfrage und ein Anker. Zugangsdaten in der Adresse und Platzhalter wie `*.beispiel-spa.at` sind ebenfalls nicht erlaubt.
+- Die Meldung am Feld nennt die Zeile und den Grund. Solange eine Zeile falsch ist, speichert AISPA Studio nichts.
+- Jede Website einzeln eintragen, auch `www.beispiel-spa.at` und `beispiel-spa.at` getrennt. Das sind für den Browser zwei Websites.

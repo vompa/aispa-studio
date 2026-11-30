@@ -8,34 +8,87 @@ stichwoerter: Lager, Bestand, Lagerbestand, Lagerort, Hauptlager, Material, Verb
 ---
 # Seite „Lager“
 
-In der Windows-App steht das Lager unter „Verwaltung“ › „Lager“. Dort sind die Kennzahl-Kacheln und die Reiter **Zu tun**, **Bestand**, **Bestellen** und **Inventur** nativ, dazu die Seite **Einrichtung** mit **Lagerorte** und **Lieferanten**. Auch das Buchen von Lieferungen, die Bedarfsprüfung und **Charge zurückverfolgen** gibt es dort.
+Das Lager zeigt je Standort den Bestand an Verbrauchsmaterial und Verkaufsprodukten. Es zeigt dazu Wert, geplanten Verbrauch und Bestellvorschlag, auf Wunsch je Lagerort (Hauptlager, Schrank eines Raums, Verkaufsregal).
 
-Das Lager zeigt je Standort den Bestand an Verbrauchsmaterial und Verkaufsprodukten mit Wert, geplantem Verbrauch und Bestellvorschlag, auf Wunsch je Lagerort (Hauptlager, Schrank eines Raums, Verkaufsregal). Verbrauch durch Behandlungen und Verkäufe an der Kassa bucht das Programm selbst; von Hand kommen Wareneingang, Nachfüllen, Umbuchen, Korrektur und Inventur.
+Verbrauch durch Behandlungen und Verkäufe an der Kassa bucht AISPA Studio selbst. Wareneingang, Nachfüllen, Umbuchen, Korrektur und Inventur buchen Personen von Hand.
+
+In der Windows-App steht das Lager unter „Verwaltung“ › „Lager“. Dort sind die Kennzahl-Kacheln und die Reiter **Zu tun**, **Bestand**, **Bestellen** und **Inventur** nativ. Dazu kommt die Seite **Einrichtung** mit **Lagerorte** und **Lieferanten**. Auch das Buchen von Lieferungen, die Bedarfsprüfung und **Charge zurückverfolgen** gibt es dort.
 
 ## Wer was sieht {#rechte}
 
-- **Rezeption**: sieht die Kacheln, **Zu tun**, Bestand (Ansichten **Material** und **Bewegungen**) und im Reiter **Bestellen** die Bedarfsprüfung (ohne Bestellvorschlag und Bestellungen) und bucht Wareneingang, Nachfüllen, Umbuchen und Korrektur über **Bewegung buchen**, an ihrem Standort.
-- **Standortleitung**: zusätzlich die Reiter **Bestellen** und **Inventur**, im Bestand die Ansicht **Chargen**, die **Einrichtung** mit **Lagerorte** und **Ausbuchen** ablaufender Chargen, an ihren eigenen Standorten. Mit dem Recht auf den Katalog auch **Material anlegen** und in der **Einrichtung** die **Lieferanten**.
-- **Inhaber**: alles an allen Standorten.
+**Rezeption**, an ihrem Standort:
+
+- Sichtbar sind die Kacheln und **Zu tun**.
+- Im Bestand sind die Ansichten **Material** und **Bewegungen** sichtbar.
+- Im Reiter **Bestellen** ist die Bedarfsprüfung sichtbar, ohne Bestellvorschlag und Bestellungen.
+- Über **Bewegung buchen** bucht die Rezeption Wareneingang, Nachfüllen, Umbuchen und Korrektur.
+
+**Standortleitung**, an ihren eigenen Standorten, zusätzlich:
+
+- Die Reiter **Bestellen** und **Inventur**.
+- Im Bestand die Ansicht **Chargen**.
+- Die **Einrichtung** mit **Lagerorte**.
+- **Ausbuchen** ablaufender Chargen.
+
+Mit dem Recht auf den Katalog kommen **Material anlegen** und in der **Einrichtung** die **Lieferanten** dazu.
+
+**Inhaber**: alles an allen Standorten.
 
 ## Aufbau {#aufbau}
 
-Oben stehen die Kennzahl-Kacheln, sichtbar in jedem Reiter, darunter die vier Reiter **Zu tun**, **Bestand**, **Bestellen** und **Inventur**. Rechts daneben, bei schmalem Fenster in der Zeile darunter, stehen das Feld **Material suchen oder scannen**, bei mehr als einem Standort die Auswahl **Standort**, **Exportieren**, **Einrichtung**, das Fragezeichen und **Bewegung buchen**. Im Bestand steht außerdem die Auswahl **Ansicht**, daneben das Feld **Lagerort** („Alle Lagerorte“ zuerst), das für Material und Bewegungen gilt.
+Oben stehen die Kennzahl-Kacheln. Die Kacheln sind in jedem Reiter sichtbar. Darunter stehen die vier Reiter **Zu tun**, **Bestand**, **Bestellen** und **Inventur**.
 
-- **Kacheln** über den Reitern: **Lagerwert**, **Nachbestellen**, **Unter Minimum**, **Chargen laufen ab**, mit dem Recht auf Kennzahlen des Betriebs **Mehrverbrauch**.
+Rechts neben den Reitern stehen diese Elemente:
+
+- Das Feld **Material suchen oder scannen**.
+- Bei mehr als einem Standort die Auswahl **Standort**.
+- **Exportieren**
+- **Einrichtung**
+- Das Fragezeichen.
+- **Bewegung buchen**
+
+Bei schmalem Fenster stehen diese Elemente in der Zeile darunter.
+
+Im Bestand steht außerdem die Auswahl **Ansicht**. Daneben steht das Feld **Lagerort** („Alle Lagerorte“ zuerst). Das Feld gilt für Material und Bewegungen.
+
+### Kacheln und Reiter {#kacheln-reiter}
+
+- **Kacheln** über den Reitern: **Lagerwert**, **Nachbestellen**, **Unter Minimum** und **Chargen laufen ab**. Mit dem Recht auf Kennzahlen des Betriebs kommt **Mehrverbrauch** dazu.
 - **Zu tun**: „Was ist zu tun“ mit Links und der Abschnitt **Verbrauch** (Soll und Ist). Mehr dazu: [Kacheln und „Zu tun“](hilfe:lager#uebersicht).
-- **Bestand, Ansicht Material**: Material, Bestand mit Balken, „Reicht für“ und Status; die übrigen Werte stehen im Seitenpanel einer Zeile. Darunter **Material anlegen**. Mehr dazu: [Bestand lesen](hilfe:lager#bestand).
+- **Bestand, Ansicht Material**: Material, Bestand mit Balken, „Reicht für“ und Status. Die übrigen Werte stehen im Seitenfenster einer Zeile. Darunter steht **Material anlegen**. Mehr dazu: [Bestand lesen](hilfe:lager#bestand).
 - **Bestand, Ansicht Chargen**: bald ablaufende Chargen, die Abverkaufsliste und Abgelaufenes zum Ausbuchen.
-- **Bestand, Ansicht Bewegungen**: alle Zu- und Abgänge im gewählten Zeitraum mit Art, Material, Lagerort, Menge, Preis und Grund; darunter **Charge zurückverfolgen**.
-- **Bestellen**: **Bedarfsprüfung**, Bestellvorschlag mit **Bestellung anlegen**, Entwürfe ändern und nach Bestätigung per Mail senden; Lieferungen kommen ins Hauptlager.
+- **Bestand, Ansicht Bewegungen**: alle Zu- und Abgänge im gewählten Zeitraum mit Art, Material, Lagerort, Menge, Preis und Grund. Darunter steht **Charge zurückverfolgen**.
+- **Bestellen**: **Bedarfsprüfung**, Bestellvorschlag mit **Bestellung anlegen**. Entwürfe ändern und nach Bestätigung per Mail senden. Lieferungen kommen ins Hauptlager.
 - **Inventur**: einen Lagerort zählen.
-- **Einrichtung**: öffnet eine eigene Seite mit **Zurück**. Dort stehen **Lagerorte** (Lagerorte anlegen und pflegen, mit Mindestmengen) und **Lieferanten** (mit Kontakt, Lieferzeit, Mindestbestellwert und Bestellweg); mit beiden Rechten wählt man oben zwischen beiden. Wer keines der beiden Rechte hat, sieht die Schaltfläche nicht.
 
-In der Kopfzeile öffnet **Exportieren** einen Dialog. Dort wählt man den **Inhalt** (Bestand je Lagerort, Lagerbewegungen, Bestellungen, Ablaufliste oder Inventur), das **Format** Excel oder CSV und bei den Lagerbewegungen den Zeitraum, zuerst die letzten 30 Tage. Der Dialog steht zuerst auf dem Inhalt, der zum offenen Reiter passt, und die App merkt sich das Format. Was es am Standort noch nicht gibt, ist gesperrt und nennt den Grund, z. B. „Noch keine Zählung an diesem Standort“; die Inventur nimmt die zuletzt eingereichte Zählung. Nach dem Speichern steht unten „Gespeichert: …“ mit **Ordner öffnen**. Den Knopf sehen nur Inhaberin und Geschäftsführung; jeder Export steht im Verlauf.
+### Einrichtung {#einrichtung}
+
+Der Knopf **Einrichtung** öffnet eine eigene Seite mit **Zurück**. Dort stehen zwei Teile:
+
+- **Lagerorte**: Lagerorte anlegen und pflegen, mit Mindestmengen.
+- **Lieferanten**: mit Kontakt, Lieferzeit, Mindestbestellwert und Bestellweg.
+
+Wer beide Rechte hat, wählt oben zwischen **Lagerorte** und **Lieferanten**. Wer keines der beiden Rechte hat, sieht den Knopf nicht.
+
+### Exportieren {#exportieren}
+
+In der Kopfzeile öffnet **Exportieren** einen Dialog. Im Dialog stehen diese Auswahlen:
+
+- **Inhalt**: Bestand je Lagerort, Lagerbewegungen, Bestellungen, Ablaufliste oder Inventur.
+- **Format**: Excel oder CSV (Textdatei mit einer Tabelle).
+- Bei den Lagerbewegungen der Zeitraum, zuerst die letzten 30 Tage.
+
+Der Dialog steht zuerst auf dem Inhalt, der zum offenen Reiter passt. Die App merkt sich das Format.
+
+Was es am Standort noch nicht gibt, ist gesperrt. Die Sperre nennt den Grund, zum Beispiel „Noch keine Zählung an diesem Standort“. Die Inventur nimmt die zuletzt eingereichte Zählung. Nach dem Speichern steht unten „Gespeichert: …“ mit **Ordner öffnen**.
+
+Den Knopf **Exportieren** sehen nur Inhaber und Manager. Jeder Export steht im Verlauf.
 
 ![Dialog „Lager exportieren“ mit fünf Inhalten, dem Format Excel oder CSV und dem Knopf Exportieren](images/app/lager-exportieren.png)
 
-Der geplante Verbrauch kommt aus der Rezeptur der Behandlungen (Seite „Kosten“) für die gebuchten Termine der nächsten 14 Tage.
+### Geplanter Verbrauch {#geplanter-verbrauch}
+
+Der geplante Verbrauch kommt aus der Rezeptur der Behandlungen. Er gilt für die gebuchten Termine der nächsten 14 Tage. Die Rezeptur steht auf der Seite „Kosten“.
 
 ## Abläufe {#ablaeufe}
 

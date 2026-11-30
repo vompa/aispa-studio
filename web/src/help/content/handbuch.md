@@ -8,25 +8,25 @@ stichwoerter: Handbuch, Rezeptionshandbuch, Wissensbasis, Hausregeln, Erinnerung
 ---
 # Rezeptionshandbuch
 
-Einstellungen in der Windows-App unter „Verwaltung“ › „Betrieb“ › „Handbuch“: das Wissen des Hauses, das das Team schnell finden soll, z. B. Hausregeln, Schlüssel oder Abläufe mit Lieferanten. Einträge, die am Tagesstart erinnern sollen, erscheinen im [Tagesstart](hilfe:berichte-tagesstart-lesen). Den Reiter sehen und ändern dürfen Inhaber und Standortleitung; lesen können die Einträge alle Angemeldeten. Das Handbuch gilt für das ganze Spa, nicht je Standort.
+Das Handbuch steht in der Windows-App unter „Verwaltung“ › „Betrieb“ › „Handbuch“. Es enthält das Wissen des Hauses, das das Team schnell finden soll. Beispiele sind Hausregeln, Schlüssel oder Abläufe mit Lieferanten. Einträge, die am Tagesstart erinnern sollen, erscheinen im [Tagesstart](hilfe:berichte-tagesstart-lesen). Den Reiter sehen und ändern dürfen Inhaber, Manager und Standortleitung. Alle Angemeldeten können die Einträge lesen. Das Handbuch gilt für das ganze Spa, nicht je Standort.
 
 ## Eintrag {#eintrag}
 
 ### Titel {#titel}
 
-Kurze Überschrift, z. B. „Gäste mit Hund“. Pflicht, höchstens 200 Zeichen.
+Der Titel ist eine kurze Überschrift, zum Beispiel „Gäste mit Hund“. Er ist Pflicht und darf höchstens 200 Zeichen haben.
 
 ### Bereich {#bereich}
 
-Freiwillig, höchstens 100 Zeichen, z. B. „Empfang“, „Sauna“ oder „Hygiene“. Die Liste ist danach geordnet.
+Der Bereich ist freiwillig. Er darf höchstens 100 Zeichen haben, zum Beispiel „Empfang“, „Sauna“ oder „Hygiene“. Danach ordnet AISPA Studio die Liste.
 
 ### Text {#text}
 
-Der Inhalt des Eintrags. Pflicht, höchstens 4000 Zeichen. Gesundheitsdaten von Gästen gehören nicht hierher.
+Der Text ist der Inhalt des Eintrags. Er ist Pflicht und darf höchstens 4000 Zeichen haben. Gesundheitsdaten von Gästen gehören nicht hierher.
 
 ## Wichtig – am Tagesstart erinnern {#erinnern}
 
-Mit dem Häkchen erscheint der Eintrag im Tagesstart unter „Wichtig laut Handbuch“, solange er gilt. Ohne Wochentage täglich; mit gewählten Wochentagen nur an diesen Tagen, z. B. nur montags für die Wäschelieferung.
+Mit dem Häkchen erscheint der Eintrag im Tagesstart unter „Wichtig laut Handbuch“, solange er gilt. Ohne Wochentage erscheint er täglich. Mit gewählten Wochentagen erscheint er nur an diesen Tagen. Ein Beispiel ist nur montags für die Wäschelieferung.
 
 ### Gilt {#gilt}
 
@@ -34,4 +34,4 @@ Ausgeschaltete Einträge bleiben im Handbuch stehen, erinnern aber nicht mehr.
 
 ## Speichern und löschen {#speichern}
 
-In der Windows-App steht die Liste der Einträge links, mit „★“ bei Einträgen, die am Tagesstart erinnern, und „(aus)“ bei ausgeschalteten. „Neuen Eintrag anlegen“ öffnet ein leeres Formular. „Speichern“ (oder Strg+S) übernimmt den Eintrag; wer einen anderen Eintrag wählt, während etwas ungespeichert ist, wird gefragt. „Löschen“ fragt nach und entfernt den Eintrag ganz.
+In der Windows-App steht die Liste der Einträge links. „★“ steht bei Einträgen, die am Tagesstart erinnern, „(aus)“ bei ausgeschalteten. „Neuen Eintrag anlegen“ öffnet ein leeres Formular. „Speichern“ übernimmt den Eintrag, ebenso Strg+S. Wer einen anderen Eintrag wählt, während etwas ungespeichert ist, bekommt eine Rückfrage. „Löschen“ fragt nach und entfernt den Eintrag ganz.

@@ -67,7 +67,7 @@ public sealed partial class ViewTests
         Assert.Equal("Day-Spa Wien", Named<TextBox>(window, "NameField").Text);
         Assert.Equal("Day-Spa Wien GmbH", Named<TextBox>(window, "LegalNameField").Text);
         return shell.AdminPage;
-    });
+    }, Api().On("GET /api/pos/setup", new PosSetupDto(FiscalReadinessState.Ready, "Die Kassa ist bereit.")));
 
     [Theory]
     [InlineData("hell")]

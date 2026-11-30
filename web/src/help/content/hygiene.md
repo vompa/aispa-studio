@@ -8,26 +8,46 @@ stichwoerter: Hygiene, Tagesstart, Raumpflege, Abnahme, Checkliste, Kontrolle, P
 ---
 # Hygiene
 
-Der Reiter „Hygiene“ unter „Zahlen“ zeigt für einen Standort und einen Tag die Tagesstart-Kontrolle je Raum und die Raumpflege nach den Terminen. Abhaken darf, wer Termine bearbeiten darf (Rezeption, Therapeut:innen, Leitung, Inhaber); abnehmen und das Protokoll laden darf die Standortleitung bzw. der Inhaber. Ob es gesetzliche Aufzeichnungspflichten für Day-Spas gibt, ist nicht geprüft: das Protokoll ist ein betriebliches Hilfsmittel.
+Der Reiter „Hygiene“ unter „Zahlen“ gilt für einen Standort und einen Tag. Er zeigt die Tagesstart-Kontrolle je Raum und die Raumpflege nach den Terminen.
+
+Abhaken darf, wer Termine bearbeiten darf (Rezeption, Therapeut:innen, Leitung, Manager, Inhaber). Abnehmen und das Protokoll laden darf die Standortleitung, der Manager oder der Inhaber. Ob es gesetzliche Aufzeichnungspflichten für Day-Spas gibt, ist nicht geprüft. Das Protokoll ist ein betriebliches Hilfsmittel.
 
 ## Tagesstart je Raum {#tagesstart}
 
-Jeder Raum mit Checkliste erscheint mit seinem Stand: „offen“, „teilweise abgehakt“, „freigegeben“ (alle Punkte abgehakt) oder „abgenommen“. Jeder Haken trägt Person und Uhrzeit. Die Checklisten pflegt die Leitung unter „Verwaltung“ › „Betrieb“ › „Standorte & Räume“ (siehe [Tagesstart-Kontrolle](hilfe:standorte#tagesstart-kontrolle)). Nach der Abnahme lassen sich die Haken des Tages nicht mehr ändern.
+Jeder Raum mit Checkliste erscheint mit seinem Stand:
 
-Hat ein Raum einen Raumschrank mit Mindestmengen, steht beim Raum der Punkt „Ausstattung vollständig“: „ja“ in grün, sonst in orange mit „n Materialien unter Minimum“ und der Liste dieser Materialien. Räume mit Raumausstattung, aber ohne Checkliste erscheinen dann „ohne Checkliste“ nur mit diesem Punkt (siehe [Raum nach der Behandlung prüfen](hilfe:kalender-raumcheck)).
+- „offen“
+- „teilweise abgehakt“
+- „freigegeben“: Alle Punkte sind abgehakt.
+- „abgenommen“
+
+Jeder Haken trägt Person und Uhrzeit. Die Leitung pflegt die Checklisten unter „Verwaltung“ › „Betrieb“ › „Standorte & Räume“: [Tagesstart-Kontrolle](hilfe:standorte#tagesstart-kontrolle). Nach der Abnahme sind die Haken des Tages gesperrt.
+
+Hat ein Raum einen Raumschrank mit Mindestmengen, steht beim Raum der Punkt „Ausstattung vollständig“. Dort steht „ja“ in grün. Sonst steht dort „n Materialien unter Minimum“ in orange, mit der Liste dieser Materialien.
+
+Räume mit Raumausstattung, aber ohne Checkliste erscheinen dann als „ohne Checkliste“, nur mit diesem Punkt. Mehr dazu: [Raum nach der Behandlung prüfen](hilfe:kalender-raumcheck).
 
 ## Raumpflege {#raumpflege}
 
-Nach jedem Termin in einem Raum mit Raumpflege steht dort „Raum X pflegen bis HH:MM“. Der Zustand ist „offen“, „erledigt“ oder „überfällig“ (Pflegezeit vorbei, nicht abgehakt). Belegen mehrere Termine den Raum gleichzeitig (Paarsuite), ist es eine Aufgabe.
+Nach jedem Termin in einem Raum mit Raumpflege steht dort „Raum X pflegen bis HH:MM“. Der Zustand ist „offen“, „erledigt“ oder „überfällig“. „Überfällig“ heißt: Die Pflegezeit ist vorbei und die Aufgabe nicht abgehakt.
+
+Belegen mehrere Termine den Raum gleichzeitig, zum Beispiel in einer Paarsuite, ist das eine Aufgabe.
 
 ## Abnahme durch {#abnahme-durch}
 
-Nur für Personen ohne das Recht „Standort verwalten“: die Standortleitung, die den Tagesstart bzw. die Raumpflege mit ihrer PIN abnimmt, ohne sich anzumelden. Mit dem Recht entfällt das Feld; die Abnahme gilt dann für die angemeldete Person.
+Das Feld ist nur für Personen ohne das Recht „Standort verwalten“. Dort die Standortleitung wählen, die abnimmt. Die Standortleitung nimmt den Tagesstart oder die Raumpflege mit ihrer PIN ab. Die Standortleitung meldet sich dafür nicht an.
+
+Mit dem Recht entfällt das Feld. Die Abnahme gilt dann für die angemeldete Person.
 
 ### PIN der Leitung {#pin}
 
-Die PIN, die die Leitung im Konto festgelegt hat (siehe [PIN festlegen](hilfe:anmeldung-pin-festlegen)). Nach fünf Fehlversuchen ist die PIN eine Viertelstunde gesperrt.
+Das ist die PIN, die die Leitung im Konto festgelegt hat. Mehr dazu: [PIN festlegen](hilfe:anmeldung-pin-festlegen). Nach fünf Fehlversuchen ist die PIN eine Viertelstunde gesperrt.
 
 ## Hinweise beim Einchecken {#hinweise}
 
-Beim Einchecken eines Termins weist die Windows-App darauf hin, wenn die Tagesstart-Kontrolle des Raums noch nicht abgeschlossen ist oder die Raumpflege nach dem vorigen Termin nicht abgehakt wurde. Eingecheckt wird trotzdem. In der Windows-App kann man direkt im Kalender abhaken, siehe [Betrieb im Kalender](hilfe:kalender-betrieb).
+Beim Einchecken eines Termins weist die Windows-App auf zwei Fälle hin:
+
+- Die Tagesstart-Kontrolle des Raums ist noch nicht abgeschlossen.
+- Die Raumpflege nach dem vorigen Termin ist nicht abgehakt.
+
+Das Einchecken geht trotzdem. Abhaken geht in der Windows-App direkt im Kalender: [Betrieb im Kalender](hilfe:kalender-betrieb).

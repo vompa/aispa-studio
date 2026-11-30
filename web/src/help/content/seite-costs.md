@@ -8,22 +8,25 @@ stichwoerter: Kosten, Vollkosten, Kalkulation, Deckungsbeitrag, Marge, was koste
 ---
 # Seite „Kosten“
 
-„Kosten“ zeigt, was jede Behandlung an einem Standort wirklich kostet: Material, Personal, Raum, Raumpflege und Gemeinkosten gegen den Nettopreis. Darunter stehen die Kostensätze, aus denen sich das ergibt. Die Seite sehen nur Personen mit dem Recht „Berichte mit Beträgen“ ([Berichte mit Beträgen](hilfe:zugaenge#berichte-mit-betraegen)), weil Stundensätze vertraulich sind; ändern dürfen nur Inhaber, Manager und Standortleitung. Alle Beträge sind netto.
+„Kosten“ zeigt, was jede Behandlung an einem Standort wirklich kostet. Die Seite stellt Material, Personal, Raum, Raumpflege und Gemeinkosten dem Nettopreis gegenüber.
+
+Darunter stehen die Kostensätze, aus denen sich das ergibt. Stundensätze sind vertraulich. Darum sehen nur Personen mit dem Recht „Berichte mit Beträgen“ die Seite. Mehr dazu unter [Berichte mit Beträgen](hilfe:zugaenge#berichte-mit-betraegen). Ändern dürfen nur Inhaber, Manager und Standortleitung. Alle Beträge sind netto.
 
 ## Aufbau {#aufbau}
 
-- **Vollkosten pro Behandlung**: oben **Standort** und **Monat**, darüber „… Öffnungsstunden je Raum im Monat“. Die Tabelle zeigt je Behandlung Preis netto, Material, Personal, Raum, Raumpflege, Gemeinkosten, Vollkosten, Marge, Termine und Deckungsbeitrag. Negative Werte sind hervorgehoben.
-- Ein Klick auf den Namen einer Behandlung klappt die Rechnung Schritt für Schritt auf und darunter **Material pflegen**, das zum Material der Behandlung in den Stammdaten führt.
-- **Kostensätze des Standorts**: Raumpflege pro Stunde (€), Standard-Stundensatz Personal (€), Gemeinkosten pro Monat (€), Geplante Raumauslastung (%) und Produktive Arbeitszeit (%).
-- **Räume**: je Raum Miete und Nebenkosten pro Monat (€) und Pflegematerial je Reinigung (€).
-- **Personal**: je Person der Stundensatz. Leer gilt der Standard-Stundensatz.
+- **Vollkosten pro Behandlung**: Oben stehen **Standort** und **Monat**. Darüber steht „… Öffnungsstunden je Raum im Monat“.
+- Die Tabelle zeigt je Behandlung Preis netto, Material, Personal, Raum und Raumpflege. Dazu kommen Gemeinkosten, Vollkosten, Marge, Termine und Deckungsbeitrag. Negative Werte tragen eine Hervorhebung. Vollkosten sind alle Kosten einer Behandlung. Gemeinkosten sind Kosten des ganzen Betriebs, zum Beispiel Energie und Versicherung. Der Deckungsbeitrag ist, was nach den Vollkosten vom Nettopreis übrig bleibt.
+- Ein Klick auf den Namen einer Behandlung klappt die Rechnung Schritt für Schritt auf. Darunter steht **Material pflegen**. **Material pflegen** führt zum Material der Behandlung in den Stammdaten (die festen Angaben des Betriebs).
+- **Kostensätze des Standorts**: Hier stehen die Felder „Raumpflege pro Stunde (€)“, „Standard-Stundensatz Personal (€)“, „Gemeinkosten pro Monat (€)“, „Geplante Raumauslastung (%)“ und „Produktive Arbeitszeit (%)“.
+- **Räume**: Hier stehen je Raum Miete und Nebenkosten pro Monat (€) und Pflegematerial je Reinigung (€).
+- **Personal**: Hier steht je Person der Stundensatz. Ist das Feld leer, gilt der Standard-Stundensatz.
 - **Speichern** (Strg+S) sichert alle geänderten Sätze, Räume und Personen auf einmal.
 
 ![Vollkosten pro Behandlung](images/app/verwaltung-kosten.png)
 
-Fehlt eine Angabe, steht unter dem Namen der Behandlung ein Hinweis, z. B. „Kein Material erfasst.“, und über der Tabelle, wie vielen Behandlungen Angaben fehlen. Die Rechnung ist eine Auswertung; sie ändert keine Preise, Belege oder Buchhaltung.
+Fehlt eine Angabe, steht unter dem Namen der Behandlung ein Hinweis, zum Beispiel „Kein Material erfasst.“ Über der Tabelle steht, bei wie vielen Behandlungen Angaben fehlen. Die Rechnung ist eine Auswertung. Sie ändert keine Preise, Belege oder Buchhaltung.
 
-Die Rechnung im Einzelnen: [Kosten](hilfe:kosten).
+Die Rechnung im Einzelnen steht unter [Kosten](hilfe:kosten).
 
 ## Abläufe {#ablaeufe}
 

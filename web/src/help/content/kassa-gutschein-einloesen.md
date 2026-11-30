@@ -8,39 +8,39 @@ stichwoerter: Gutschein einlösen, mit Gutschein bezahlen, Gutscheincode eingebe
 ---
 # Gutschein einlösen
 
-Ein Gutschein ist an der Kassa eine Zahlungsart: Code und Betrag im Feld „Gutschein“ eintragen, den Rest mit einer anderen Zahlungsart begleichen.
+Ein Gutschein ist an der Kassa eine Zahlungsart. Code und Betrag im Feld „Gutschein“ eintragen und den Rest mit einer anderen Zahlungsart bezahlen.
 
 ## Wertgutschein {#wertgutschein}
 
-1. Termin, Artikel oder Eintritt auf die Rechnung setzen, z. B. [Termin kassieren](hilfe:kassa-termin-kassieren).
-2. Rechts unter „Bezahlen“ bei **Gutschein-Code** den Code vom Gutschein eintippen, z. B. `K7M3-Q9XA-B2CD` (drei Blöcke zu vier Zeichen), und das Feld verlassen. Unter dem Feld stehen Restwert und Gültigkeit. Ist das Feld **Gutschein** noch leer, trägt die Kassa den Restwert ein, höchstens den offenen Betrag.
+1. Termin, Artikel oder Eintritt auf die Rechnung setzen, zum Beispiel über [Termin kassieren](hilfe:kassa-termin-kassieren).
+2. Rechts unter „Bezahlen“ bei **Gutschein-Code** den Code vom Gutschein eintippen und das Feld verlassen. Ein Code hat drei Blöcke zu vier Zeichen, zum Beispiel `K7M3-Q9XA-B2CD`. Unter dem Feld stehen dann Restwert und Gültigkeit. Ist das Feld **Gutschein** leer, trägt die Kassa den Restwert ein, höchstens den offenen Betrag.
 3. Beim Feld **Gutschein** den Betrag prüfen. Soll weniger vom Gutschein abgehen, den Betrag ändern.
-4. Einen noch offenen Betrag mit einer anderen Zahlungsart bezahlen, z. B. bei **Bar gegeben** auf **Rest** klicken.
+4. Einen noch offenen Betrag mit einer anderen Zahlungsart bezahlen. Ein Beispiel: bei **Bar gegeben** auf **Rest** klicken.
 5. Auf **Bezahlen und Beleg erstellen** klicken. Der Beleg zeigt die Zahlung als „Gutschein K7M3-…“.
 
 ![Kassa: 50 € mit Gutschein, der Rest bar](images/app/kassa.png)
 
 ## Behandlungsgutschein {#behandlung}
 
-Ein Gutschein für eine bestimmte Behandlung gilt nur, wenn genau diese Behandlung als Termin auf der Rechnung steht.
+Ein Behandlungsgutschein gilt nur, wenn genau seine Behandlung als Termin auf der Rechnung steht. Das ist ein Einzweckgutschein (Gutschein für eine bestimmte Leistung).
 
 1. Den Termin mit dieser Behandlung auf die Rechnung setzen.
-2. Beim Feld **Gutschein** den Preis der Behandlung eintragen und bei **Gutschein-Code** den Code eintippen.
-3. Auf **Bezahlen und Beleg erstellen** klicken. Der Beleg zeigt eine eigene Zeile „Einzweckgutschein … eingelöst“, die den Termin mindert.
+2. Beim Feld **Gutschein** den Preis der Behandlung eintragen. Bei **Gutschein-Code** den Code eintippen.
+3. Auf **Bezahlen und Beleg erstellen** klicken. Der Beleg zeigt eine eigene Zeile „Einzweckgutschein … eingelöst“. Diese Zeile mindert den Termin.
 
 ## Fehlermeldungen {#fehler}
 
-- „Diesen Gutschein-Code gibt es nicht.“: den Code prüfen.
-- „… · nicht mehr gültig“ unter dem Feld oder „Gutschein … ist nicht mehr gültig (Restwert …)“ beim Bezahlen: der Gutschein ist aufgebraucht oder storniert.
-- „Gutschein … ist am … abgelaufen.“: das Datum „Einzulösen bis“ auf Beleg und Gutschein ist vorbei. Woher das Datum kommt: [Ablaufdatum](hilfe:kassa-gutschein-verkaufen#ablaufdatum).
-- „Gutschein …: höchstens … einlösbar.“: der eingetragene Betrag ist höher als der Restwert. Den Restwert eintragen und den Rest anders bezahlen.
-- „Gutschein … gilt nur für eine bestimmte Behandlung, die nicht auf diesem Beleg steht.“
+- „Diesen Gutschein-Code gibt es nicht.“: Den Code prüfen.
+- „… · nicht mehr gültig“ unter dem Feld oder „Gutschein … ist nicht mehr gültig (Restwert …)“ beim Bezahlen: Der Gutschein ist aufgebraucht oder storniert.
+- „Gutschein … ist am … abgelaufen.“: Das Datum „Einzulösen bis“ auf Beleg und Gutschein ist vorbei. Woher das Datum kommt, steht unter [Ablaufdatum](hilfe:kassa-gutschein-verkaufen#ablaufdatum).
+- „Gutschein …: höchstens … einlösbar.“: Der eingetragene Betrag ist höher als der Restwert. Den Restwert eintragen und den Rest anders bezahlen.
+- „Gutschein … gilt nur für eine bestimmte Behandlung, die nicht auf diesem Beleg steht.“: Den Termin mit dieser Behandlung auf die Rechnung setzen, siehe [Behandlungsgutschein](hilfe:kassa-gutschein-einloesen#behandlung).
 
 ## Gut zu wissen {#hinweise}
 
-- Ein Wertgutschein lässt sich in mehreren Besuchen aufbrauchen; der Rest bleibt auf dem Code.
+- Ein Wertgutschein reicht auch für mehrere Besuche. Der Rest bleibt auf dem Code.
 - Bezahlen geht erst, wenn zu jedem Gutschein-Betrag ein Code eingetragen ist.
-- Wird der Beleg später storniert, bekommt der Gutschein seinen Wert zurück.
-- Mit Gutschein bezahlt, gibt es keinen Barzahlungsrabatt.
-- Pakete (z. B. 10er-Block) zieht die Kassa mit einem Klick ab: [Paket verkaufen und abziehen](hilfe:kassa-paket#abziehen).
+- Storniert jemand den Beleg später, bekommt der Gutschein seinen Wert zurück.
+- Bei Zahlung mit Gutschein gibt es keinen Barzahlungsrabatt.
+- Pakete (zum Beispiel ein 10er-Block) zieht die Kassa mit einem Klick ab: [Paket verkaufen und abziehen](hilfe:kassa-paket#abziehen).
 - Siehe auch [Bezahlen](hilfe:kassa-bezahlen) und [Gutschein verkaufen](hilfe:kassa-gutschein-verkaufen).

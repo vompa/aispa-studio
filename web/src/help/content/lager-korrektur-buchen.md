@@ -12,23 +12,28 @@ Eine Korrektur ändert den Bestand um eine Menge mit Vorzeichen und braucht imme
 
 ## Korrektur buchen {#korrektur}
 
+![Bewegung buchen mit gewähltem Reiter Korrektur, Menge −2 und Grund](images/app/verwaltung-lager-korrektur.png)
+
 1. In der Verwaltung **Lager** öffnen und den Standort wählen.
 2. Auf **Bewegung buchen** klicken und in der Seitenleiste den Reiter **Korrektur** wählen.
 3. Bei **Material** das Material wählen.
-4. Bei mehreren Lagerorten bei **Lagerort** den Ort wählen, an dem die Menge fehlt oder gefunden wurde.
-5. Bei **Menge (mit Vorzeichen)** die Menge eintragen: negativ für Abgänge, positiv für Funde, z. B. −2 für Bruch.
-6. Bei **Grund** den Grund eintragen, z. B. „Bruch“.
+4. Gibt es mehrere Lagerorte, bei **Lagerort** den Ort wählen.
+   Es ist der Ort, an dem die Menge fehlt oder jemand sie gefunden hat.
+5. Bei **Menge mit Vorzeichen** die Menge eintragen: negativ für Abgänge, positiv für Funde.
+   Zum Beispiel −2 für Bruch.
+6. Bei **Grund** den Grund eintragen, zum Beispiel „Bruch“.
 7. Auf **Buchen** klicken. Unten erscheint kurz „Gebucht“.
 
 ## Abgelaufene Charge ausbuchen {#abgelaufen}
 
-1. Im Reiter **Bestand** die Ansicht **Chargen** wählen und dort unter **Abgelaufen** die Zeile suchen. Die Zeile nennt den Lagerort der Charge.
-2. Auf **Ausbuchen** klicken. Das gibt es für die Standortleitung.
+1. Im Reiter **Bestand** die Ansicht **Chargen** wählen und dort unter **Abgelaufen** die Zeile suchen. Die Zeile nennt den Lagerort der Charge (Lieferpartie mit eigener Nummer).
+2. Auf **Ausbuchen** klicken. Das gibt es für Standortleitung, Manager und Inhaber.
 
-Der Rest der Charge wird als Korrektur am Lagerort der Charge mit dem Grund „Abgelaufen, Charge …“ ausgebucht.
+AISPA Studio bucht den Rest der Charge als Korrektur aus. Die Korrektur gilt am Lagerort der Charge mit dem Grund „Abgelaufen, Charge …“.
 
 ## Gut zu wissen {#hinweise}
 
-- Ohne Grund lässt sich keine Korrektur buchen; die Menge darf nicht 0 sein.
-- **Ablaufende Chargen** zeigt Chargen je Lagerort, die abgelaufen sind oder innerhalb der Ablaufwarnung des Materials ablaufen (ohne Angabe 30 Tage). Es gilt „zuerst ablaufend, zuerst verbraucht“.
-- Verbrauch durch Behandlungen und Verkäufe bucht das Programm selbst; dafür keine Korrektur buchen.
+- Ohne Grund geht keine Korrektur. Die Menge darf nicht 0 sein.
+- **Ablaufende Chargen** zeigt Chargen je Lagerort. Das sind Chargen, die abgelaufen sind oder innerhalb der Ablaufwarnung des Materials ablaufen. Ohne Angabe gelten 30 Tage.
+- Es gilt „zuerst ablaufend, zuerst verbraucht“.
+- AISPA Studio bucht den Verbrauch durch Behandlungen und Verkäufe selbst. Dafür keine Korrektur buchen.

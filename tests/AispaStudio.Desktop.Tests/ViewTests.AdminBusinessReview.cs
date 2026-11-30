@@ -140,6 +140,11 @@ public sealed partial class ViewTests
         // And „Vorgaben wiederherstellen“ ist ein Knopf mit Rand, kein Textlink (design.md 5.1: Sekundär)
         var reset = window.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "Vorgaben wiederherstellen");
         Assert.DoesNotContain("ghost", reset.Classes);
+        var checklist = window.GetVisualDescendants().OfType<ChecklistSection>().Single();
+        checklist.BringIntoView();
+        await Pump(Settling);
+        Assert.True(checklist.IsEffectivelyVisible);
+        SaveShot(window, "standorte-checkliste-tagesstart", "hell");
         rooms.BringIntoView();
         await Pump(Settling);
         return shell.AdminPage;

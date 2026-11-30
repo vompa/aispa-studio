@@ -163,8 +163,24 @@ public sealed partial class ViewTests
         var shell = await OpenArea(window, main, "Kosten");
         Assert.Same(shell.AdminPage.Costs, shell.AdminPage.Content);
         Assert.True(Shows(window, "Klassische Massage"));
+        // Zweites Hilfebild: die aufgeklappte Rechnung einer Behandlung; danach steht die Tabelle wieder zu.
+        var row = shell.AdminPage.Costs!.Rows.Single(r => r.Name == "Klassische Massage");
+        row.IsOpen = true;
+        await Pump(Settling);
+        SaveShot(window, "verwaltung-kosten-rechnung", theme);
+        row.IsOpen = false;
+        await Pump(Settling);
         return shell.AdminPage;
-    }, ReportsApi());
+    }, ReportsApi().On($"GET /api/costs/locations/{LocationId}/analysis?month=2026-10", CostAnalysisWithStaffRate()));
+
+    /// <summary>
+    /// Vollkosten ohne fehlende Angaben und mit den Werten, die der Standard-Stundensatz ergibt (30 € ÷ 60 × 50 Minuten ÷ 80 % Produktivität = 31,25 €);
+    /// ein Hinweis „Kein Stundensatz“ gibt es nur, wenn dieser Satz 0 ist (CostAnalysis.cs).
+    /// </summary>
+    private static CostAnalysisDto CostAnalysisWithStaffRate() => CostAnalysis("2026-10") with
+    {
+        Treatments = [.. CostAnalysis("2026-10").Treatments.Select(t => t with { Staff = 31.25m, Total = 55.45m, Margin = 19.55m, MarginPercent = 26.07m, ContributionTotal = 527.85m, Missing = [] })],
+    };
 
     [Theory]
     [InlineData("hell")]

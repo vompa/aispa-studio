@@ -184,7 +184,7 @@ public sealed partial class ViewTests
         shell.Pos.Payments.First(p => p.Method == PaymentMethod.Card).Amount = "89";
         await Pump();
         await shots.Shot(4, ButtonRect(window, "Bezahlen und Beleg erstellen"));
-    });
+    }, PayingSummaryApi());
 
     [Fact]
     public Task Handbuch_Beleg_stornieren() => HelpCalendarFlow("beleg-stornieren", async (shots, calendar) =>

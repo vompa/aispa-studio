@@ -10,32 +10,43 @@ stichwoerter: Kunden, Kundin, Gäste, Kundenkartei, Kundenkarte, Kundenstamm, Ku
 
 Die Seite „Kunden“ zeigt den gemeinsamen Kundenstamm aller Standorte: links Suche und Trefferliste, rechts die Kundenkarte des gewählten Gastes.
 
-Die Seite sehen alle Angemeldeten. Anlegen, Kundendaten, den Rechnungsempfänger, den Rabatt und den Rezeptionsvermerk ändern darf, wer Termine buchen darf (Inhaber, Standortleitung, Rezeption). Die Wünsche des Gastes dürfen auch Therapeut:innen ändern.
+Die Seite sehen alle Rollen mit Kalender. Das Backoffice sieht sie nicht. Kunden anlegen und ändern dürfen alle, die Termine buchen dürfen: Inhaber, Manager, Standortleitung und Rezeption. Dieselben Personen ändern Kundendaten, Rechnungsempfänger, Rabatt und Rezeptionsvermerk. Die Wünsche des Gastes dürfen auch Therapeut:innen ändern.
 
 ![Kundenkarte mit Besuchen und Terminen](images/app/kunden.png)
 
 ## Aufbau {#aufbau}
 
-- **Kopfzeile**: „Kunden“ und rechts **Exportieren** und der Knopf **Neue Kundin / neuer Kunde**. **Exportieren** speichert die Liste mit dem aktuellen Suchbegriff als Excel, CSV, Portal-CSV (Spalten für den Import in einem Buchungsportal, dort beim Import zuordnen) oder vCard (Kontakte für Outlook und Handy); Inhaber und Standortleitung finden dort auch die **Newsletter-Liste** mit den Gästen, die Werbung per Mail zugestimmt haben. Wünsche, Gesundheitsdaten, Rabatt und Rechnungsdaten stehen nie in einer Datei; jeder Export steht im Verlauf.
-- **Links**: das Suchfeld „Name, Telefon oder E-Mail“ und die Treffer mit Nachname, Vorname und Telefon. Ohne Suchbegriff stehen die ersten Einträge nach Nachname da.
-- **Rechts** die Kundenkarte: oben Name, Telefon, E-Mail, Geburtstag, Sprache und die Notiz (gelb hinterlegt); geändert wird über **…** (Weitere Aktionen) › **Bearbeiten (Name, Anrede, Kontakt, Notiz)** oder den Stift **Notiz ändern** an der Notiz. Die Sprache bestimmt das Kürzel im Kalender, siehe [Sprachen und Quelle](hilfe:sprachen-und-quelle).
-- Unter den Kontaktdaten „Weitere E-Mail-Adressen“ mit **Hinzufügen**; ein Hinweis „Aus Mail angelegt“ zeigt Kunden, die die Terminannahme aus einer Nachricht angelegt hat.
-- Neben dem Namen die **Sterne** (★ bis ★★★), berechnet aus Besuchen und Umsatz.
-- Darunter vier Kacheln: **Besuche** (erledigte Termine), **Letzter Besuch**, **Nächster Termin** und **Nicht erschienen**.
-- „Kennzahlen“: Besuche in zwölf Monaten, üblicher Abstand, Besuche je Person, Umsatz (nur mit „Zahlen sehen“), nicht erschienen, späte Absagen und Pakete.
-- „Kennzeichen“ mit **Kennzeichen setzen**: Braucht mehr Zeit, Leitung informieren, Nicht bei mir, Nicht mehr buchen, jeweils mit Wirkung im Kalender.
-- „Wünsche des Gastes“ mit **Ändern**: Druck, Duft, Musik, „wenig Gespräch“ und Ähnliches, für das Team am Termin.
-- „Rezeptionsvermerk“ mit **Ändern**: Organisatorisches, nur für Rezeption und Leitung sichtbar.
-- „Termine am liebsten“ mit **Ändern**: feste oder bevorzugte Therapeut:in, Wunschtage und -zeiten.
-- „Rechnungsempfänger“ mit **Ändern**: Firma, Anschrift und UID für Rechnungen an der Kassa.
-- „Rabatt“ mit **Ändern**: dauerhafter Rabatt, den die Kassa selbst abzieht.
-- „Werbung per Mail“ mit **Ändern**: ob der Gast Werbung per Mail möchte (Ja, Nein, nicht gefragt) und seit wann.
-- „Termine“: die Termine mit Datum, Uhrzeit, Behandlung, Status und Preis, neueste zuerst; künftige sind farbig hinterlegt.
+### Kopfzeile und Liste {#kopf-und-liste}
+
+- **Kopfzeile**: „Kunden“ und rechts **Exportieren** und der Knopf **Neue Kundin / neuer Kunde**.
+- **Exportieren** speichert die Liste mit dem aktuellen Suchbegriff als Excel, CSV (Textdatei mit einer Tabelle), Portal-CSV oder vCard. Die Portal-CSV hat Spalten für den Import in einem Buchungsportal. Dort beim Import zuordnen. Die vCard-Datei enthält Kontakte für Outlook und Handy.
+- Inhaber und Manager finden bei **Exportieren** auch die **Newsletter-Liste**. Sie enthält die Gäste, die Werbung per Mail zugestimmt haben.
+- Wünsche, Gesundheitsdaten, Rabatt und Rechnungsdaten stehen nie in einer Datei. Jeder Export steht im Verlauf.
+- **Links**: das Suchfeld „Name, Telefon oder E-Mail“ und die Treffer mit Nachname, Vorname und Telefon. Ohne Suchbegriff stehen dort die ersten Einträge, nach Nachname geordnet.
+
+### Kundenkarte {#kundenkarte}
+
+- **Rechts** die Kundenkarte: oben Name, Telefon, E-Mail, Geburtstag, Sprache und die Notiz. Die Notiz hat einen gelben Hintergrund. Ändern geht über **…** (Weitere Aktionen) › **Bearbeiten (Name, Anrede, Kontakt, Notiz)** oder über den Stift **Notiz ändern** an der Notiz. Die Sprache bestimmt das Kürzel im Kalender, siehe [Sprachen und Quelle](hilfe:sprachen-und-quelle).
+- Unter den Kontaktdaten steht „Weitere E-Mail-Adressen“ mit **Hinzufügen**. Der Hinweis „Aus Mail angelegt“ zeigt Kunden, die die Terminannahme aus einer Nachricht angelegt hat.
+- Neben dem Namen steht der Chip **★ Stammgast** mit einem bis drei Sternen. AISPA Studio berechnet die Sterne aus Besuchen und Umsatz, siehe [Sterne](hilfe:kunden-kennzahlen#sterne).
+- Darunter stehen die Kennzahlen in einer Zeile: Besuche in zwölf Monaten, letzter Besuch, üblicher Abstand und nicht erschienen.
+- Links steht **Gut zu wissen** mit den folgenden Einträgen. Jeder Eintrag steht nur da, wenn etwas eingetragen ist.
+- Zum Ändern auf den Stift am Eintrag klicken. Der Stift erscheint, sobald die Maus über dem Eintrag steht.
+- Was fehlt, steht unter **Noch nicht erfasst** mit einem Link je Eintrag, zum Beispiel **+ Kennzeichen**.
+- „Kennzeichen“ mit **Kennzeichen setzen**: Braucht mehr Zeit, Leitung informieren, Nicht bei mir und Nicht mehr buchen. Jedes Kennzeichen wirkt im Kalender.
+- „Wünsche des Gastes“: Druck, Duft, Musik, „wenig Gespräch“ und Ähnliches. Die Wünsche sind für das Team am Termin.
+- „Rezeptionsvermerk“: Hier steht Organisatorisches. Nur Rezeption und Leitung sehen den Vermerk.
+- „Termine am liebsten“: feste oder bevorzugte Therapeut:in, Wunschtage und -zeiten.
+- „Rechnungsempfänger“: Firma, Anschrift und UID (Umsatzsteuer-Identifikationsnummer) für Rechnungen an der Kassa.
+- „Rabatt“: dauerhafter Rabatt, den die Kassa selbst abzieht.
+- „Werbung per Mail“: ob der Gast Werbung per Mail möchte (Ja, Nein, nicht gefragt) und seit wann.
+- Rechts steht „Termine“: oben die Kachel **Nächster Termin**, darunter **Zuletzt** mit den letzten drei Terminen. **Alle Termine** klappt die ganze Liste auf, mit Datum, Uhrzeit, Behandlung, Status und Preis.
+- Alle Einzelheiten stehen unter [Kundenkarte lesen](hilfe:kunden-kundenkarte).
 
 ## Was hier nicht geht {#grenzen}
 
-- Anamnese und Gesundheitsdaten zeigt die Kundenkarte der Windows-App nicht.
-- Die Termine zeigen nur Standorte, die man sehen darf.
+- Anamnese und Gesundheitsdaten zeigt die Kundenkarte der Windows-App nicht. Die Anamnese ist der Gesundheitsfragebogen des Gastes.
+- Die Kundenkarte zeigt nur Termine an Standorten, die die angemeldete Person sehen darf.
 
 ## Abläufe {#ablaeufe}
 

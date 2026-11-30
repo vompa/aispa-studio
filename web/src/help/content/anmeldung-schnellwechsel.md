@@ -8,11 +8,12 @@ stichwoerter: Schnellwechsel, Person wechseln, mit PIN anmelden, Wer meldet sich
 ---
 # Schnellwechsel per PIN am Empfangsgerät
 
-Am Empfangsgerät meldet man sich mit Name und PIN an, ohne Code oder Passwort. So arbeitet jede Person unter ihrem eigenen Namen, auch wenn sich mehrere einen PC teilen.
+Am Empfangsgerät meldet sich jede Person mit Name und PIN an, ohne Code oder Passwort. So arbeitet jede Person unter ihrem eigenen Namen, auch wenn sich mehrere einen PC teilen.
 
 ## Schritte {#schritte}
 
-1. Die vorige Person meldet sich über ihr Profilbild in der Navigation mit **Person wechseln** ab, oder die App hat nach der Leerlaufzeit selbst abgemeldet.
+1. Die vorige Person meldet sich über ihr Profilbild in der Navigation mit **Person wechseln** ab.
+  Oder die App hat nach der Leerlaufzeit (Zeit ohne Eingabe bis zum Abmelden) selbst abgemeldet.
 2. Unter „Wer meldet sich an?“ den eigenen Namen anklicken.
 3. Bei „PIN für …“ die eigene PIN eintippen.
 4. Auf **Anmelden** klicken oder Enter drücken.
@@ -21,12 +22,13 @@ Am Empfangsgerät meldet man sich mit Name und PIN an, ohne Code oder Passwort. 
 
 ## Ohne PIN oder anderer Zugang {#anderes-konto}
 
-Wer noch keine PIN hat oder nicht in der Liste steht, klickt auf **Anderes Konto: mit Code anmelden** (im Einzelplatz **Anderes Konto: mit Passwort anmelden**) und meldet sich wie gewohnt an. Danach die eigene PIN festlegen: [PIN festlegen](hilfe:anmeldung-pin-festlegen).
+Wer noch keine PIN hat oder nicht in der Liste steht, klickt auf **Anderes Konto: mit Code anmelden**. Im Einzelplatz (AISPA Studio läuft nur auf einem PC, ohne Server) heißt der Knopf **Anderes Konto: mit Passwort anmelden**. Die Person meldet sich dann wie gewohnt an. Danach die eigene PIN festlegen: [PIN festlegen](hilfe:anmeldung-pin-festlegen).
 
 ## Gut zu wissen {#hinweise}
 
-- In der Liste stehen nur Personen, deren Zugang den Standort des Geräts umfasst und die eine PIN festgelegt haben.
-- Nach fünf falschen PINs ist die PIN 15 Minuten gesperrt; bis dahin mit Code bzw. Passwort anmelden.
-- Ohne Eingabe meldet die App nach der eingestellten Zeit ab. 30 Sekunden vorher ist der Inhalt weichgezeichnet und abgedunkelt, damit Gäste an der Theke keine Namen und Termine lesen können, und in der Mitte steht „Ohne Eingabe wird in … Sekunden abgemeldet.“; **Weiter arbeiten** oder jede andere Eingabe verhindert das.
+- In der Liste stehen nur Personen mit einer festgelegten PIN. Außerdem muss der Zugang der Person den Standort des Geräts umfassen.
+- Nach fünf falschen PINs ist die PIN 15 Minuten gesperrt. Bis dahin mit Code oder Passwort anmelden.
+- Ohne Eingabe meldet die App nach der eingestellten Zeit ab. 30 Sekunden vorher ist der Inhalt weichgezeichnet und abgedunkelt. So können Gäste an der Theke keine Namen und Termine lesen.
+- In der Mitte steht dann „Ohne Eingabe wird in … Sekunden abgemeldet.“ **Weiter arbeiten** oder jede andere Eingabe verhindert das Abmelden.
 - Die PIN-Anmeldung merkt sich die App nicht: nach einem Neustart wieder den Namen wählen.
 - Das Empfangsgerät richtet die Leitung ein: [Empfangsgerät einrichten](hilfe:geraete-empfangsgeraet-einrichten).

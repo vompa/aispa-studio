@@ -117,6 +117,59 @@ function findViolations(file: string, text: string): string[] {
   return found
 }
 
+const maxSentenceWords = 15
+
+const subjunctive = /(?<![\wäöüß])(könnte[nt]?|würde[nt]?|sollte[nt]?|wäre[n]?|hätte[nt]?|müsste[nt]?|dürfte[nt]?)(?![\wäöüß])/i
+
+/**
+ * Zerlegt einen Hilfetext in Sätze, mit der Zählweise aus E1: Ein Satz endet bei Punkt, Fragezeichen oder Doppelpunkt.
+ * Zitat, fette Beschriftung, Verweis, Code-Stück, Menüpfad und Tastenfolge zählen als ein Wort, eine Klammer zählt nicht mit.
+ */
+function plainSentences(text: string): { line: number; sentence: string }[] {
+  const found: { line: number; sentence: string }[] = []
+  let inCode = false
+  stripFrontMatter(text.split(/\r?\n/)).forEach((raw, index) => {
+    let line = raw.trim()
+    if (line.startsWith('```')) {
+      inCode = !inCode
+      return
+    }
+    if (inCode || line === '' || /^(#|!\[|\|)/.test(line)) return
+    line = line.replace(/^(>\s*)?(-|\d+\.)\s+/, '').replace(/^>\s*/, '')
+    let previous = ''
+    while (previous !== line) {
+      previous = line
+      line = line.replace(/„[^„“]*“/g, (quote) => (/[.?]“$/.test(quote) ? 'ZITAT.' : 'ZITAT'))
+    }
+    line = line
+      .replace(/(ZITAT\.)\./g, '$1')
+      .replace(/\*\*[^*]+\*\*/g, 'FETT')
+      .replace(/`[^`]+`/g, 'CODE')
+      .replace(/\[[^\]]*\]\([^)]*\)/g, 'LINK')
+      .replace(/\s*\([^()]*\)/g, '')
+      .replace(/\S+(?: [›+] \S+)+/g, (path) => (path.endsWith('.') ? 'PFAD.' : 'PFAD'))
+      .replace(/\b(z|d|u)\. ?(B|h|a)\./g, 'ABK')
+      .replace(/(\d)\.(\d)/g, '$1$2')
+      .replace(/(\d)\. /g, '$1 ')
+    for (const part of line.split(/(?<=[.?:])\s+/)) {
+      const sentence = part.trim()
+      if (/[\wäöüÄÖÜß]/.test(sentence)) found.push({ line: index + 1, sentence })
+    }
+  })
+  return found
+}
+
+/** Verstöße gegen die Einfache Sprache, die sich zählen lassen: Sätze über der harten Grenze und Konjunktiv. */
+function findPlainLanguageViolations(file: string, text: string): string[] {
+  return plainSentences(text).flatMap(({ line, sentence }) => {
+    const found: string[] = []
+    const words = sentence.split(/\s+/).length
+    if (words > maxSentenceWords) found.push(`${file}:${line}: Satz mit ${words} Wörtern (höchstens ${maxSentenceWords}): ${sentence}`)
+    if (subjunctive.test(sentence)) found.push(`${file}:${line}: kein Konjunktiv: ${sentence}`)
+    return found
+  })
+}
+
 /** Abläufe im Muster aus `web/src/help/README.md` („Muster für Abläufe“): Kopfangabe `aufbau: schritte`. */
 const patternTopics = [
   'kalender-termin-buchen',
@@ -260,6 +313,31 @@ describe('Textregeln der Hilfe', () => {
   it('hält alle Hilfetexte an die Regeln aus docs/gestaltung/texte.md', () => {
     const violations = Object.entries(contents).flatMap(([path, text]) =>
       findViolations(path.replace('./content/', 'web/src/help/content/'), text),
+    )
+    expect(violations).toEqual([])
+  })
+})
+
+describe('Einfache Sprache in der Hilfe', () => {
+  it('zählt Sätze wie E1 und findet zu lange Sätze und den Konjunktiv', () => {
+    const sample = [
+      '---',
+      'stichwoerter: könnte',
+      '---',
+      '# Ein Titel mit sehr vielen Wörtern, der nicht zählt, weil er eine Überschrift ist und kein Satz',
+      'Eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn.',
+      'Eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn.',
+      '- Unter Verwaltung › Kassa & Geld auf **Bezahlen und Beleg erstellen** klicken, dann „Der Beleg ist fertig.“ mit Alt + Pfeiltasten bestätigen (RKSV: die Vorschrift für Kassen in Österreich).',
+      'Das könnte später kommen. Die Meldung „Das würde nicht gehen“ bleibt erlaubt.',
+      'Erster Teil mit acht Wörtern bis zum Doppelpunkt: zweiter Teil mit weiteren acht Wörtern bis zum Punkt.',
+    ].join('\n')
+    const found = findPlainLanguageViolations('probe.md', sample).map((entry) => entry.split(': ').slice(0, 2).join(': '))
+    expect(found).toEqual(['probe.md:6: Satz mit 16 Wörtern (höchstens 15)', 'probe.md:8: kein Konjunktiv'])
+  })
+
+  it('hält alle Themen an die harte Satzgrenze und ohne Konjunktiv', () => {
+    const violations = Object.entries(contents).flatMap(([path, text]) =>
+      findPlainLanguageViolations(path.replace('./', 'web/src/help/'), text),
     )
     expect(violations).toEqual([])
   })

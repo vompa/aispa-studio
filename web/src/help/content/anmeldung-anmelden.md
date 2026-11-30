@@ -7,7 +7,9 @@ stichwoerter: anmelden, einloggen, Login, Code eingeben, Anmeldecode, Windows-Ap
 ---
 # Anmelden
 
-Wie man sich in der Windows-App anmeldet, hängt vom Betrieb ab: mit Server über einen Code von der Seite „Anmelden“ im Browser, im Einzelplatz mit Benutzername und Passwort.
+Die Anmeldung in der Windows-App hängt vom Betrieb ab. Mit Server geht sie über einen Code von der Seite „Anmelden“ im Browser.
+
+Im Einzelplatz (AISPA Studio läuft nur auf einem PC, ohne Server) geht die Anmeldung mit Benutzername und Passwort.
 
 ## Mit Server: Code aus dem Browser {#code}
 
@@ -18,20 +20,22 @@ Wie man sich in der Windows-App anmeldet, hängt vom Betrieb ab: mit Server übe
 
 ![Anmeldung mit Code](images/app/anmeldung.png)
 
-- Der Code gilt nur kurz und nur einmal; die Seite nennt die Uhrzeit.
-- „Die App bleibt danach auf diesem PC angemeldet.“ Beim nächsten Start ist keine Anmeldung nötig, bis man sich abmeldet.
+- Der Code gilt nur kurz und nur einmal. Die Seite nennt die Uhrzeit.
+- „Die App bleibt danach auf diesem PC angemeldet.“ Beim nächsten Start ist bis zum Abmelden keine Anmeldung nötig.
 
 ## Einzelplatz: Benutzername und Passwort {#passwort}
 
-1. „Benutzername“ und „Passwort“ eintragen. Benutzername und Startpasswort vergibt die Leitung unter **Verwaltung** › **Team**, Bereich **Profil**, Abschnitt **Zugang und Rolle**.
-2. Auf **Anmelden** klicken (oder Enter).
-3. Beim ersten Mal mit Startpasswort erscheint „Eigenes Passwort wählen“: zweimal ein neues Passwort mit mindestens 8 Zeichen eintragen und **Passwort ändern und anmelden** klicken.
+1. „Benutzername“ und „Passwort“ eintragen.
+  Benutzername und Startpasswort vergibt die Leitung unter **Verwaltung** › **Team**, Bereich **Profil**, Abschnitt **Zugang und Rolle**.
+2. Auf **Anmelden** klicken oder Enter drücken.
+3. Beim ersten Mal mit Startpasswort erscheint „Eigenes Passwort wählen“.
+  Dann zweimal ein neues Passwort mit mindestens 8 Zeichen eintragen und auf **Passwort ändern und anmelden** klicken.
 
 - Nach fünf falschen Passwörtern ist das Konto fünf Minuten gesperrt.
 - Passwort vergessen: [Passwort vergessen](hilfe:anmeldung-passwort-vergessen).
 
 ## Gut zu wissen {#hinweise}
 
-- „Für dieses Konto ist kein Zugang eingerichtet oder er wurde gesperrt.“: die Leitung prüft den Zugang unter **Verwaltung** › **Team**, siehe [Zugänge](hilfe:zugaenge#zugang-bearbeiten).
-- Was man nach der Anmeldung sieht, hängt von der Rolle ab: [Rollen](hilfe:zugaenge#rollen).
+- Bei der Meldung „Für dieses Konto ist kein Zugang eingerichtet oder er wurde gesperrt.“ prüft die Leitung den Zugang unter **Verwaltung** › **Team**. Siehe [Zugänge](hilfe:zugaenge#zugang-bearbeiten).
+- Was nach der Anmeldung zu sehen ist, hängt von der Rolle ab: [Rollen](hilfe:zugaenge#rollen).
 - Am Empfangsgerät geht es schneller mit Name und PIN: [Schnellwechsel](hilfe:anmeldung-schnellwechsel).

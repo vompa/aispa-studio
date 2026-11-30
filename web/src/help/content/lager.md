@@ -7,11 +7,13 @@ seite: verwaltung
 ---
 # Lager
 
-Das Lager führt den Bestand an Verbrauchsmaterial und Verkaufsprodukten je Standort und je Lagerort (Hauptlager, Schrank eines Raums, Verkaufsregal): [Lagerorte](hilfe:lager-lagerorte). Verbrauch durch Behandlungen und Verkäufe an der Kassa bucht das Programm selbst; von Hand kommen Wareneingang, Nachfüllen, Inventur, Korrektur und Umbuchung.
+Das Lager führt den Bestand an Verbrauchsmaterial und Verkaufsprodukten je Standort und je Lagerort. Lagerorte sind zum Beispiel Hauptlager, Schrank eines Raums und Verkaufsregal, siehe [Lagerorte](hilfe:lager-lagerorte).
+
+AISPA Studio bucht den Verbrauch durch Behandlungen und Verkäufe an der Kassa selbst. Von Hand buchen Personen Wareneingang, Nachfüllen, Inventur, Korrektur und Umbuchung.
 
 ## Kacheln und „Zu tun“ {#uebersicht}
 
-Oben im Lager stehen Kennzahl-Kacheln. Sie bleiben in jedem Reiter sichtbar. Der erste Reiter **Zu tun** öffnet das Lager und zeigt „Was ist zu tun“. Jeder Punkt hat einen Link dorthin, wo man ihn erledigt.
+Oben im Lager stehen Kennzahl-Kacheln. Die Kacheln bleiben in jedem Reiter sichtbar. Der erste Reiter **Zu tun** öffnet das Lager und zeigt „Was ist zu tun“. Jeder Punkt hat einen Link zu der Stelle, an der der Punkt zu erledigen ist.
 
 ![Das Lager mit den Kennzahl-Kacheln, dem Reiter „Zu tun“ und dem Verbrauch](images/app/verwaltung-lager-uebersicht.png)
 
@@ -21,138 +23,160 @@ Die Kacheln oben:
 - **Nachbestellen:** so viele Positionen stehen im Bestellvorschlag. Ein Klick führt in den Reiter **Bestellen**. Die Kachel sehen nur Personen mit dem Recht für den Standort.
 - **Unter Minimum:** ein Klick öffnet den **Bestand** mit **Nur unter Minimum**.
 - **Chargen laufen ab:** ein Klick öffnet im Reiter **Bestand** die Ansicht **Chargen**.
-- **Mehrverbrauch:** der Betrag im gewählten Zeitraum, ein Klick springt im Reiter **Zu tun** zum Abschnitt **Verbrauch**. Die Kachel erscheint nur mit dem Recht, Kennzahlen des Betriebs zu sehen, und dem Recht „Berichte mit Beträgen“.
+- **Mehrverbrauch:** der Betrag im gewählten Zeitraum. Ein Klick springt im Reiter **Zu tun** zum Abschnitt **Verbrauch**. Die Kachel erscheint nur mit zwei Rechten. Das eine Recht ist, Kennzahlen des Betriebs zu sehen. Das andere Recht ist „Berichte mit Beträgen“.
 
-Ein Klick auf eine Kachel mit Zahl führt dorthin, wo man sie bearbeitet.
+Ein Klick auf eine Kachel mit Zahl führt dorthin, wo die Zahl zu bearbeiten ist.
 
 Im Reiter **Zu tun** steht „Was ist zu tun“:
 
 - **Positionen nachbestellen:** so viele Positionen stehen im Bestellvorschlag. Der Link **Bestellen öffnen** führt in den Reiter **Bestellen**.
-- **Material unter dem Mindestbestand** und **Material, das nur noch für wenige Behandlungen reicht** (höchstens 5): beide führen in den **Bestand**.
-- **Chargen, die bald ablaufen** oder abgelaufen sind. Der Link **Chargen öffnen** führt im Reiter **Bestand** zur Ansicht **Chargen**.
+- Zwei Punkte führen in den **Bestand**: **Material unter dem Mindestbestand** und **Material, das nur noch für wenige Behandlungen reicht** (höchstens 5).
+- **Chargen, die bald ablaufen** oder abgelaufen sind: Der Link **Chargen öffnen** führt im Reiter **Bestand** zur Ansicht **Chargen**.
 
-Den Punkt „nachbestellen“ und die Links zu **Bestellen** und **Chargen** sehen nur Personen mit dem Recht für den Standort; die Rezeption sieht die Kacheln, den Reiter **Zu tun**, den Bestand mit den Ansichten **Material** und **Bewegungen** und im Reiter **Bestellen** nur die Bedarfsprüfung. Darunter folgt der Abschnitt **Verbrauch**, mehr dazu: [Verbrauch (Soll und Ist)](hilfe:lager#verbrauch).
+Zwei Dinge sehen nur Personen mit dem Recht für den Standort: den Punkt „nachbestellen“ und die Links zu **Bestellen** und **Chargen**. Die Rezeption sieht diese Teile des Lagers:
+
+- die Kacheln
+- den Reiter **Zu tun**
+- den Bestand mit den Ansichten **Material** und **Bewegungen**
+- im Reiter **Bestellen** nur die Bedarfsprüfung
+
+Unter „Was ist zu tun“ folgt der Abschnitt **Verbrauch**. Mehr dazu: [Verbrauch (Soll und Ist)](hilfe:lager#verbrauch).
 
 ## Bestand lesen {#bestand}
 
-Der Reiter **Bestand** hat oben die Auswahl **Ansicht** mit **Material**, **Chargen** (mit der Zahl offener Chargen, z. B. „Chargen (2)“, nur mit dem Recht für den Standort) und **Bewegungen**. Das Feld **Lagerort** rechts daneben gilt für Material und Bewegungen. Die Ansicht **Material** zeigt vier Spalten: **Material**, **Bestand** mit einem Balken gegen den Mindestbestand (voll bei dem Doppelten des Mindestbestands), **Reicht für** (Behandlungen laut Richtwert des Materials, bei gewähltem Lagerort mit der Menge an diesem Ort) und **Status**. Unter der Überschrift steht klein der Lagerwert.
-![Der Bestand mit vier Spalten und dem Seitenpanel einer Zeile](images/app/verwaltung-lager-bestand.png)
+Der Reiter **Bestand** hat oben die Auswahl **Ansicht**. Zur Auswahl stehen **Material**, **Chargen** und **Bewegungen**. Die Ansicht **Chargen** zeigt die Zahl offener Chargen (Lieferpartien mit eigener Nummer), zum Beispiel „Chargen (2)“. Die Ansicht **Chargen** gibt es nur mit dem Recht für den Standort.
 
-- Ein Klick auf eine Zeile öffnet rechts das Seitenpanel mit den übrigen Werten: Einheit, Mindestbestand, Verbrauch geplant, Bestellt, Bestellvorschlag, Läuft ab, Wert und die Mengen je Lagerort. Dort stehen auch **Buchen**, **Nachfüllen** und **Ändern**.
-- Bei **Alle Lagerorte** ist der Bestand die Summe des Standorts. Mit einem gewählten **Lagerort** zeigt er nur dessen Bestand, Mindestmenge und Wert; „Verbrauch geplant“, „Bestellt“ und „Bestellvorschlag“ gelten nur für den ganzen Standort und entfallen dort.
-- Der Chip **nachbestellen** steht, wenn der Bestand unter der Mindestmenge liegt oder nur noch für wenige Behandlungen reicht; **abgelaufen**, wenn eine Charge abgelaufen ist. **Nur unter Minimum** zeigt nur Zeilen unter der Mindestmenge.
-- Das Feld **Material suchen oder scannen** oben im Lager filtert den Bestand beim Tippen nach dem Namen; tippt man im Reiter **Zu tun**, wechselt das Lager zum Bestand.
+Das Feld **Lagerort** rechts daneben gilt für Material und Bewegungen. Die Ansicht **Material** zeigt vier Spalten:
+
+- **Material**
+- **Bestand** mit einem Balken gegen den Mindestbestand. Der Balken ist voll beim Doppelten des Mindestbestands.
+- **Reicht für**: die Zahl der Behandlungen laut Richtwert des Materials. Bei gewähltem Lagerort steht dort die Menge an diesem Ort.
+- **Status**
+
+Unter der Überschrift steht klein der Lagerwert.
+
+![Der Bestand mit vier Spalten und dem Seitenfenster einer Zeile](images/app/verwaltung-lager-bestand.png)
+
+- Ein Klick auf eine Zeile öffnet rechts das Seitenfenster mit den übrigen Werten: Einheit, Mindestbestand, Verbrauch geplant, Bestellt, Bestellvorschlag, Läuft ab, Wert und die Mengen je Lagerort. Dort stehen auch **Buchen**, **Nachfüllen** und **Ändern**.
+- Bei **Alle Lagerorte** ist der Bestand die Summe des Standorts. Mit einem gewählten **Lagerort** zeigt der Bestand nur dessen Bestand, Mindestmenge und Wert. „Verbrauch geplant“, „Bestellt“ und „Bestellvorschlag“ gelten nur für den ganzen Standort und entfallen dort.
+- Der Chip **nachbestellen** steht bei zwei Bedingungen: Der Bestand liegt unter der Mindestmenge, oder er reicht nur noch für wenige Behandlungen. Der Chip **abgelaufen** steht, wenn eine Charge abgelaufen ist. **Nur unter Minimum** zeigt nur Zeilen unter der Mindestmenge.
+- Das Feld **Material suchen oder scannen** oben im Lager filtert den Bestand beim Tippen nach dem Namen. Beim Tippen im Reiter **Zu tun** wechselt das Lager zum Bestand.
 
 ## Material anlegen {#material-anlegen}
 
-Legt ein neues Material an. Es gilt für alle Standorte; den Bestand führt das Lager je Standort. Anlegen dürfen Inhaber und Standortleitung, nur sie sehen diesen Abschnitt. **Ändern** in der Zeile des Materials lädt es in dasselbe Formular.
+Das Formular legt ein neues Material an. Das Material gilt für alle Standorte. Das Lager führt den Bestand je Standort. Anlegen dürfen Inhaber, Manager und Standortleitung. Nur sie sehen diesen Abschnitt. **Ändern** in der Zeile des Materials lädt das Material in dasselbe Formular.
 
 ### Nicht mehr verwenden {#material-nicht-mehr-verwenden}
 
-Im Kopf der Karte steht beim Ändern das Menü **⋯** mit **Nicht mehr verwenden**. Das Material bleibt im Stamm, Bestand und Bewegungen bleiben erhalten, aber es erscheint nicht mehr in Auswahl und Rezeptur. Es fragt nichts und lässt sich umkehren: Bei einem nicht mehr verwendeten Material heißt der Eintrag **Wieder verwenden**. Löschen lässt sich Material nie, denn Bewegungen und Rezepturen verweisen darauf. Der Schalter ändert nur diesen Zustand, nicht die ungespeicherten Eingaben im Formular.
+Im Kopf der Karte steht beim Ändern das Menü **⋯** mit **Nicht mehr verwenden**. Das Material bleibt gespeichert. Bestand und Bewegungen bleiben erhalten, aber das Material erscheint nicht mehr in Auswahl und Rezeptur.
+
+Der Eintrag fragt nichts nach und ist umkehrbar. Bei einem nicht mehr verwendeten Material heißt der Eintrag **Wieder verwenden**. Material löschen geht nie, denn Bewegungen und Rezepturen verweisen darauf. Der Schalter ändert nur diesen Zustand. Die ungespeicherten Eingaben im Formular ändert er nicht.
 
 ### Bezeichnung {#bezeichnung}
 
-Name des Materials, zum Beispiel „Massageöl Lavendel“. Pflicht, höchstens 200 Zeichen. Unter diesem Namen erscheint es im Bestand, in Bestellungen und in der Rezeptur einer Behandlung.
+Hier steht der Name des Materials, zum Beispiel „Massageöl Lavendel“. Das Feld ist Pflicht und hat höchstens 200 Zeichen. Unter diesem Namen erscheint das Material im Bestand und in Bestellungen. Der Name steht auch in der Rezeptur einer Behandlung.
 
 ### Einheit {#einheit}
 
-In welcher Einheit gezählt wird, zum Beispiel ml, g oder Stück. Pflicht, höchstens 20 Zeichen. Vorbelegt ist „Stück“. Alle Mengen dieses Materials, auch in der Rezeptur einer Behandlung, gelten in dieser Einheit.
+Hier steht die Einheit zum Zählen, zum Beispiel ml, g oder Stück. Das Feld ist Pflicht und hat höchstens 20 Zeichen. Vorbelegt ist „Stück“. Alle Mengen dieses Materials gelten in dieser Einheit, auch in der Rezeptur einer Behandlung.
 
 ### Einstandspreis je Einheit (netto) {#einstandspreis}
 
-Was eine Einheit im Einkauf kostet, ohne Umsatzsteuer. Ab 0, höchstens vier Nachkommastellen; leer zählt als 0.
+Hier steht, was eine Einheit im Einkauf kostet, ohne Umsatzsteuer. Erlaubt ist ein Wert ab 0 mit höchstens vier Nachkommastellen. Als 0 zählt ein leeres Feld.
 
-- Daraus rechnet das Lager den Lagerwert und die Seite „Kosten“ die Materialkosten einer Behandlung.
-- Wird beim Wareneingang ein Preis angegeben, schreibt das Lager den Einstandspreis als gleitenden Durchschnitt über den Bestand aller Standorte fort.
+- Daraus rechnet das Lager den Lagerwert. Daraus rechnet die Seite „Kosten“ die Materialkosten einer Behandlung.
+- Gibt jemand beim Wareneingang einen Preis an, aktualisiert das Lager den Einstandspreis. Es rechnet den Durchschnitt aus altem und neuem Preis, nach Menge gewichtet. Dabei gilt der Bestand aller Standorte.
 
 ### Mindestbestand je Standort {#mindestbestand}
 
-Wie viel an jedem Standort mindestens vorrätig sein soll, in der Einheit des Materials. Ab 0; leer zählt als 0. Der Wert gilt für jeden Standort gleich und für die Summe aller seiner Lagerorte. Mindestmengen je Lagerort stehen bei den [Lagerorten](hilfe:lager-lagerorte#mindestmengen).
+Hier steht die Menge, die jeder Standort mindestens vorrätig haben soll. Die Menge steht in der Einheit des Materials. Erlaubt ist ein Wert ab 0. Als 0 zählt ein leeres Feld. Der Wert gilt für jeden Standort gleich und für die Summe aller seiner Lagerorte. Mindestmengen je Lagerort stehen bei den [Lagerorten](hilfe:lager-lagerorte#mindestmengen).
 
 - Liegt der Bestand darunter, ist die Zeile im Bestand hervorgehoben („unter Mindestbestand“).
 - Fällt der erwartete Stand bis zur Lieferung darunter, schlägt das Lager eine Bestellung vor: [So rechnet der Vorschlag](hilfe:lager-bestellen#rechnung).
 
 ### Verkaufsprodukt der Kassa {#verkaufsprodukt}
 
-Verknüpft das Material mit einem Artikel der Kassa. Vorbelegt ist „keines“.
+Dieses Feld verknüpft das Material mit einem Artikel der Kassa. Vorbelegt ist „keines“.
 
-- Jeder Verkauf dieses Artikels bucht die verkaufte Stückzahl als Einheiten des Materials am Standort der Kassa ab, und zwar vom ersten aktiven Verkaufsregal des Standorts, ohne Verkaufsregal vom Hauptlager. Ein Storno bucht an denselben Lagerort zurück.
-- Ein Artikel kann nur mit einem Material verknüpft sein.
+- Jeder Verkauf dieses Artikels bucht die verkaufte Stückzahl ab. Das Lager zählt sie als Einheiten des Materials am Standort der Kassa. Es bucht sie vom ersten aktiven Verkaufsregal des Standorts ab, ohne Verkaufsregal vom Hauptlager.
+- Ein Storno bucht an denselben Lagerort zurück.
+- Ein Artikel ist nur mit einem Material verknüpft.
 
 ### Lieferant {#lieferant}
 
-Bei wem das Material bestellt wird. Freiwillig. Zur Auswahl stehen die aktiven Lieferanten aus **Einrichtung** › **Lieferanten**: [Lieferanten pflegen](hilfe:lager-lieferanten).
+Das Feld nennt den Lieferanten für die Bestellung des Materials. Das Feld ist freiwillig. Zur Auswahl stehen die aktiven Lieferanten aus **Einrichtung** › **Lieferanten**: [Lieferanten pflegen](hilfe:lager-lieferanten).
 
 - **Bestellung anlegen** legt je Lieferant eine Bestellung mit allen vorgeschlagenen Mengen an. Material ohne Lieferant kommt dort nicht hinein.
 
 ### Artikelnummer beim Lieferanten {#artikelnummer}
 
-Freiwillig, höchstens 50 Zeichen. Steht im Bestelltext vor der Bezeichnung, damit der Lieferant das Material eindeutig erkennt.
+Das Feld ist freiwillig und hat höchstens 50 Zeichen. Die Nummer steht im Bestelltext vor der Bezeichnung. So erkennt der Lieferant das Material eindeutig.
 
 ### Barcode {#barcode}
 
-Freiwillig, 3 bis 50 Zeichen ohne Leerzeichen, im eigenen Spa nur für ein Material. Das ist der Code auf der Verpackung, meist eine EAN. Mit dem Code finden Handscanner das Material im Lager und an der Kassa: [Mit dem Handscanner arbeiten](hilfe:lager#scanner). Die Prüfziffer wird nicht geprüft, denn auch Lieferantencodes sind erlaubt.
+Das Feld ist freiwillig. Es hat 3 bis 50 Zeichen ohne Leerzeichen. Im eigenen Spa gilt ein Barcode nur für ein Material. Das ist der Code auf der Verpackung, meist eine EAN (europäische Artikelnummer). Mit dem Code finden Handscanner das Material im Lager und an der Kassa: [Mit dem Handscanner arbeiten](hilfe:lager#scanner). AISPA Studio prüft die Prüfziffer (eine Ziffer zur Kontrolle der Zahl) nicht, denn auch Lieferantencodes sind erlaubt.
 
 ### Packung und Gebinde {#packung}
 
-Wie das Material geliefert wird, zum Beispiel Flasche mit 500 ml im Karton mit 4 Flaschen. Freiwillig. Packung und Menge je Packung gehören zusammen, ebenso Gebinde und Packungen je Gebinde; ein Gebinde braucht eine Packung.
+Das Feld nennt die Lieferform des Materials. Ein Beispiel ist eine Flasche mit 500 ml im Karton mit 4 Flaschen. Das Feld ist freiwillig. Packung und Menge je Packung gehören zusammen. Gebinde und Packungen je Gebinde gehören ebenso zusammen. Ein Gebinde braucht eine Packung.
 
-- Der Wareneingang lässt sich dann in Packungen oder Gebinden erfassen. Gebucht wird immer in der Einheit des Materials: [Wareneingang buchen](hilfe:lager-wareneingang-buchen#gebinde).
+- Den Wareneingang erfasst dann jemand in Packungen oder Gebinden. Das Lager bucht immer in der Einheit des Materials: [Wareneingang buchen](hilfe:lager-wareneingang-buchen#gebinde).
 
 ### Menge je Behandlung {#behandlung}
 
-Richtwert in der Einheit des Materials, zum Beispiel 15 ml. Freiwillig, größer als 0. Der Bestand nennt dann, für wie viele Behandlungen er reicht. Abgebucht wird weiter nach der Rezeptur der Behandlung.
+Das Feld nennt einen Richtwert in der Einheit des Materials, zum Beispiel 15 ml. Das Feld ist freiwillig. Erlaubt sind nur Werte, die größer als 0 sind. Der Bestand nennt dann, für wie viele Behandlungen er reicht. Das Lager bucht weiter nach der Rezeptur der Behandlung ab.
 
 ### Ablaufwarnung in Tagen {#ablaufwarnung}
 
-Wie viele Tage vor dem Ablauf eine Charge dieses Materials in der Ansicht **Chargen** steht. Von 1 bis 365, leer zählt als 30: [Bald ablaufende Chargen abarbeiten](hilfe:lager-ablauf-aufgaben).
+Hier steht die Zahl der Tage vor dem Ablauf. Ab dann steht eine Charge dieses Materials in der Ansicht **Chargen**. Erlaubt sind 1 bis 365 Tage. Bei einem leeren Feld gelten 30 Tage. Mehr dazu: [Bald ablaufende Chargen abarbeiten](hilfe:lager-ablauf-aufgaben).
 
 ## Mit dem Handscanner arbeiten {#scanner}
 
-Ein USB-Handscanner tippt den Code wie eine Tastatur und schließt mit Enter ab. Dafür braucht es keine Einstellung. In das Feld **Material suchen oder scannen** oben im Lager klicken und scannen. Dasselbe Feld filtert den Bestand, wenn man tippt und nicht Enter drückt.
+Ein USB-Handscanner tippt den Code wie eine Tastatur und schließt mit Enter ab. Dafür ist keine Einstellung nötig. In das Feld **Material suchen oder scannen** oben im Lager klicken und scannen. Dasselbe Feld filtert den Bestand beim Tippen ohne Enter.
 
-- Der Bestand wählt die Zeile des Materials. Mit dem Recht zu buchen öffnet sich zugleich die Buchung **Wareneingang**, und der Cursor steht im Feld **Menge**.
+- Die Zeile des Materials ist im Bestand gewählt. Mit dem Recht zu buchen öffnet sich zugleich die Buchung **Wareneingang**. Der Cursor steht im Feld **Menge**.
 - In der laufenden **Inventur** springt der Cursor in das Feld **Gezählt** der Zeile. Ohne gestartete Inventur erscheint ein Hinweis.
-- Gehört der Code zu keinem Material, fragt das Lager, ob man ein Material **anlegen** oder dem Code ein vorhandenes Material **zuordnen** will. Beim Anlegen steht der Code schon im Feld **Barcode**. Beim Zuordnen die Zeile des Materials wählen und im Seitenpanel auf **Ändern** klicken; der Code steht danach im Formular, und man speichert.
+- Gehört der Code zu keinem Material, fragt das Lager nach. Zur Wahl stehen **anlegen** und **zuordnen**. Beim Anlegen steht der Code schon im Feld **Barcode**.
+- Beim Zuordnen die Zeile des Materials wählen und im Seitenfenster auf **Ändern** klicken. Der Code steht danach im Formular. Dann speichern.
 
 Scannen an der Kassa: [Artikel verkaufen](hilfe:kassa-artikel-verkaufen#scannen).
 
 ## Bedarfsprüfung {#bedarfspruefung}
 
-Rechnet den Verbrauch der gebuchten, noch offenen Termine eines Zeitraums gegen den Bestand am gewählten Standort. Gezählt wird das Material im Rezept der Behandlungen (Kosten) und die Mengen bei „Zum Termin bereitstellen“. Die Prüfung bucht nichts; abgebucht wird weiter erst, wenn eine Behandlung abgeschlossen ist. Sehen dürfen sie alle, die buchen dürfen.
+Die Bedarfsprüfung rechnet zwei Dinge gegeneinander. Das eine ist der Verbrauch der gebuchten, noch offenen Termine eines Zeitraums. Das andere ist der Bestand am gewählten Standort. Die Bedarfsprüfung zählt das Material im Rezept der Behandlungen (Kosten). Dazu zählt sie die Mengen bei „Zum Termin bereitstellen“. Die Prüfung bucht nichts. AISPA Studio bucht weiter erst ab, wenn eine Behandlung abgeschlossen ist. Sehen dürfen die Prüfung alle, die buchen dürfen.
 
-Die Bedarfsprüfung steht im Reiter **Bestellen**. Mit **Zeitraum** wählt man heute, die nächsten 7 oder die nächsten 14 Tage. Darunter steht eine Zeile **Hinweise zur Bedarfsprüfung**, die man aufklappt, und eine Tabelle mit Bestand, Bedarf, „Fehlt“, Terminen und „Danach noch für“ (für wie viele weitere Behandlungen der Rest reicht):
+Die Bedarfsprüfung steht im Reiter **Bestellen**. Bei **Zeitraum** stehen heute, die nächsten 7 Tage und die nächsten 14 Tage zur Wahl. Darunter steht die aufklappbare Zeile **Hinweise zur Bedarfsprüfung**. Dort steht auch eine Tabelle mit Bestand, Bedarf, „Fehlt“, Terminen und „Danach noch für“. „Danach noch für“ zeigt, für wie viele weitere Behandlungen der Rest reicht. Die Hinweise sind:
 
 - „Bestand … reicht nicht für alle gebuchten Termine“, mit der Zeit, ab der es fehlt.
 - „Nach den gebuchten Terminen bleiben … unter der Mindestmenge“.
 - „Reicht … noch für N Behandlungen“, ab höchstens drei weiteren Behandlungen.
 
-Beim Buchen eines Termins erscheint dieselbe Warnung, wenn der neue Termin eine dieser Grenzen reißt. Es ist nur ein Hinweis, die Buchung bleibt gültig. Geprüft werden dabei die nächsten 14 Tage; was weiter entfernt liegt, wird nicht gemeldet, weil bis dahin nachbestellt werden kann. Bestellte, noch nicht gelieferte Ware zählt nicht mit.
+Dieselbe Warnung erscheint beim Buchen eines Termins, wenn der Termin eine dieser Grenzen nicht einhält. Es ist nur ein Hinweis. Die Buchung bleibt gültig. Dabei prüft AISPA Studio die nächsten 14 Tage. Was weiter entfernt liegt, meldet AISPA Studio nicht, weil bis dahin eine Nachbestellung möglich ist. Bestellte, noch nicht gelieferte Ware zählt nicht mit.
 
 ## Verbrauch (Soll und Ist) {#verbrauch}
 
-Zeigt je Material, wie viel laut Rezept verbraucht sein sollte und wie viel die Inventuren tatsächlich ergeben haben. So fällt Schwund auf. Der Abschnitt **Verbrauch** steht im Reiter **Zu tun** unter „Was ist zu tun“ und erscheint für Personen mit dem Recht, Kennzahlen des Betriebs zu sehen.
+Der Abschnitt **Verbrauch** zeigt je Material zwei Mengen. Die eine Menge ist der Verbrauch laut Rezept. Die andere ist der Verbrauch, den die Inventuren tatsächlich ergeben haben. So zeigt sich Schwund (Ware, die ohne Buchung fehlt). Der Abschnitt steht im Reiter **Zu tun** unter „Was ist zu tun“. Er erscheint für Personen mit dem Recht, Kennzahlen des Betriebs zu sehen.
 
 ![Der Abschnitt Verbrauch mit Soll, Ist, Abweichung und Mehrverbrauch](images/app/verwaltung-lager-verbrauch.png)
 
-Mit **Zeitraum** wählt man die letzten 7, 30 oder 90 Tage bis heute. Die Tabelle ist höchstens 900 Pixel breit und steht nach dem Mehrverbrauch sortiert, der größte zuerst. Je Material nennt sie:
+Bei **Zeitraum** stehen die letzten 7, 30 und 90 Tage bis heute zur Wahl. Die Tabelle ist höchstens 900 Pixel breit. Der größte Mehrverbrauch steht zuerst. Je Material nennt die Tabelle:
 
 - **Soll:** der Verbrauch, der laut Rezept der gebuchten Behandlungen entstanden ist.
 - **Ist:** das Soll plus die Abweichung.
-- **Abweichung:** was die Inventuren im Zeitraum darüber hinaus als Schwund gefunden haben, in Menge und in Prozent vom Soll, z. B. „+120 ml · 18 %“. Eine negative Zahl heißt, die Inventuren fanden mehr als erwartet.
-- **Mehrverbrauch:** die Abweichung zum Einstandspreis; ein negativer Betrag steht in Rot. Den Wert zeigt der Bericht nur mit dem Recht „Berichte mit Beträgen“; ohne das Recht steht ein Hinweis, und die Tabelle folgt dem Anteil statt dem Wert.
+- **Abweichung:** was die Inventuren im Zeitraum darüber hinaus als Schwund gefunden haben. Die Abweichung steht in Menge und in Prozent vom Soll, zum Beispiel „+120 ml · 18 %“. Eine positive Zahl steht in Warnfarbe. Eine negative Zahl heißt, die Inventuren fanden mehr als erwartet.
+- **Mehrverbrauch:** die Abweichung zum Einstandspreis. Ein negativer Betrag steht in Rot. Er heißt: Die Inventuren fanden mehr Ware als erwartet.
+- Den Wert des Mehrverbrauchs zeigt der Bericht nur mit dem Recht „Berichte mit Beträgen“. Ohne das Recht steht ein Hinweis. Die Tabelle ist dann nach dem Anteil statt nach dem Wert geordnet.
 
-Als Standard zeigt die Tabelle nur Materialien mit Abweichung. Unter der Tabelle steht, wie viele weitere Materialien genau nach Rezept verbraucht wurden; **Alle zeigen** oder der Schalter **Nur Abweichungen** nimmt sie in die Tabelle auf.
+Als Standard zeigt die Tabelle nur Materialien mit Abweichung. Unter der Tabelle steht, bei wie vielen weiteren Materialien der Verbrauch genau dem Rezept entspricht. **Alle zeigen** oder der Schalter **Nur Abweichungen** nimmt diese Materialien in die Tabelle auf.
 
-Ein Klick auf den Namen oder den Pfeil davor klappt die Behandlungen eines Materials auf, die es verbrauchen, mit ihrem Soll und der Zahl der Termine. Die Summe über alle Materialien steht nur in der Kachel **Mehrverbrauch** oben im Lager. Korrekturen mit Grund, z. B. Bruch, und Verkäufe an der Kassa zählen nicht mit. Ohne Inventur im Zeitraum gibt es keinen Mehrverbrauch. Der Bericht bucht nichts.
+Ein Klick auf den Namen oder den Pfeil davor klappt die Behandlungen eines Materials auf. Das sind die Behandlungen, die das Material verbrauchen. Dazu stehen ihr Soll und die Zahl der Termine. Die Summe über alle Materialien steht nur in der Kachel **Mehrverbrauch** oben im Lager. Korrekturen mit Grund, zum Beispiel Bruch, und Verkäufe an der Kassa zählen nicht mit. Ohne Inventur im Zeitraum gibt es keinen Mehrverbrauch. Der Bericht bucht nichts.
 
 ## Charge zurückverfolgen {#rueckverfolgung}
 
-Bei einem Rückruf zeigt diese Liste über alle Standorte, wer Material einer Charge in einer Behandlung oder beim Kauf bekommen hat. Verbrauch und Verkauf buchen zuerst die Charge, die zuerst abläuft. Die Liste steht im Reiter **Bestand** in der Ansicht **Bewegungen**; die App zeigt sie Inhabern und der Standortleitung.
+Bei einem Rückruf (der Hersteller holt Ware zurück) zeigt diese Liste über alle Standorte, wer Material einer Charge bekommen hat. Gemeint sind Behandlung und Kauf. Verbrauch und Verkauf buchen zuerst die Charge, die zuerst abläuft. Die Liste steht im Reiter **Bestand** in der Ansicht **Bewegungen**. Die App zeigt die Liste Inhabern, Managern und der Standortleitung.
 
 1. Bei **Material der Charge** das Material wählen.
 2. Bei **Chargennummer** die Nummer eintragen.
 3. Auf **Zurückverfolgen** klicken.
 
-Oben steht, wie viel erhalten und verwendet wurde und wie viele Kundinnen und Kunden betroffen sind. Darunter steht jede Buchung mit Zeit, Standort, Art, Menge, Kunde und Behandlung oder Beleg. Steht „Zu dieser Charge ist nichts gebucht.“, stimmen Material oder Nummer nicht oder die Charge wurde nie erfasst. Die Liste findet nur Chargen, die beim Wareneingang eingetragen wurden.
+Oben stehen die erhaltene und die verwendete Menge. Oben steht auch, wie viele Kundinnen und Kunden betroffen sind. Darunter steht jede Buchung mit Zeit, Standort, Art, Menge, Kunde und Behandlung oder Beleg. Steht „Zu dieser Charge ist nichts gebucht.“, stimmen Material oder Nummer nicht. Oder niemand hat die Charge je erfasst. Die Liste findet nur Chargen mit Eintrag beim Wareneingang.

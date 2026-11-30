@@ -8,9 +8,11 @@ stichwoerter: Ausstattung vollständig, Raumausstattung, unter Minimum, Tagessta
 ---
 # Tagesstart-Kontrolle abhaken
 
-Vor dem ersten Termin in einem Raum hakt das Team die Punkte der Checkliste ab, z. B. „Sauna aufheizen“. Jeder Haken wird mit Person und Uhrzeit festgehalten.
+Vor dem ersten Termin in einem Raum hakt das Team die Punkte der Checkliste ab. Ein Beispiel ist „Sauna aufheizen“. AISPA Studio hält jeden Haken mit Person und Uhrzeit fest.
 
 ## Schritte {#schritte}
+
+![Hygiene mit Tagesstart je Raum und dem Punkt Liege desinfiziert](images/app/verwaltung-berichte-hygiene.png)
 
 1. **Zahlen** öffnen und den Reiter **Hygiene** wählen.
 2. **Standort** und **Datum** wählen. Vorbelegt ist heute.
@@ -19,11 +21,15 @@ Vor dem ersten Termin in einem Raum hakt das Team die Punkte der Checkliste ab, 
 
 ## Ausstattung vollständig {#ausstattung}
 
-Hat der Raum einen Raumschrank mit Mindestmengen, steht beim Raum zusätzlich der Punkt **Ausstattung vollständig**. Ist im Schrank nichts unter der Mindestmenge, steht dort nur „Ausstattung vollständig“. Sonst steht dort in rot „Ausstattung unvollständig: 2 Materialien unter Minimum“ und darunter eine Liste, z. B. „Massageöl neutral: 200 von 500 ml, 300 ml nachfüllen“. Der Punkt ist eine Anzeige und kein Kästchen: Aufgefüllt wird nach der Behandlung ([Raum nach der Behandlung prüfen](hilfe:kalender-raumcheck)) oder im Lager ([Nachfüllen](hilfe:lager-nachfuellen)). Er hält weder den Tagesstart noch die Abnahme auf.
+Hat der Raum einen Raumschrank mit Mindestmengen, steht beim Raum zusätzlich der Punkt **Ausstattung vollständig**. Ist im Schrank nichts unter der Mindestmenge, steht dort nur „Ausstattung vollständig“.
+
+Sonst steht dort in rot „Ausstattung unvollständig: 2 Materialien unter Minimum“ und darunter eine Liste. Ein Beispiel für die Liste ist „Massageöl neutral: 200 von 500 ml, 300 ml nachfüllen“.
+
+Der Punkt ist eine Anzeige und kein Kästchen. Das Auffüllen geht nach der Behandlung ([Raum nach der Behandlung prüfen](hilfe:kalender-raumcheck)) oder im Lager ([Nachfüllen](hilfe:lager-nachfuellen)). Der Punkt blockiert weder den Tagesstart noch die Abnahme.
 
 ## Gut zu wissen {#hinweise}
 
-- Ein Haken lässt sich durch erneutes Anklicken zurücknehmen, bis die Leitung den Tagesstart [abgenommen](hilfe:hygiene-abnehmen) hat.
-- Abgehakt wird heute oder für vergangene Tage, nicht im Voraus.
-- Solange der Tagesstart eines Raums nicht abgeschlossen ist, erscheint beim Einchecken eines Termins dort ein Hinweis. Blockiert wird nichts.
+- Erneutes Anklicken nimmt einen Haken zurück, bis die Leitung den Tagesstart [abgenommen](hilfe:hygiene-abnehmen) hat.
+- Abhaken geht für heute oder für vergangene Tage, nicht im Voraus.
+- Ist der Tagesstart eines Raums nicht abgeschlossen, erscheint beim Einchecken eines Termins dort ein Hinweis. Der Hinweis blockiert nichts.
 - Die Punkte legt die Leitung fest: [Checkliste für den Tagesstart anlegen](hilfe:standorte-checkliste-tagesstart).

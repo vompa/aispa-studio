@@ -114,5 +114,6 @@ Neue Entscheidungen bekommen die nächste freie Nummer und die Vorlage [`vorlage
 | 0106 | [Web-Teil: Formatierung mit Prettier, knip gegen eine Baseline](0106-web-formatierung-und-knip-mit-baseline.md) | 28.11.2026 | Auftraggeber (beides, mit Baseline), Einzelheiten Claude, autonom nach ADR 0019 |
 | 0107 | [Berichte als Dashboard: Auffälligkeiten zuerst, Details in Reitern](0107-berichte-als-dashboard-mit-auffaelligkeiten.md) | 28.11.2026 | Auftraggeber, Einzelheiten Claude |
 | 0108 | [Schriftstufen aus dem Theme: drei Größen je Person](0108-schriftstufen-aus-dem-theme-drei-groessen-je-person.md) | 29.11.2026 | Auftraggeber, Einzelheiten Claude, autonom nach ADR 0019 |
+| 0109 | [Einfache Sprache in der Hilfe](0109-einfache-sprache-in-der-hilfe.md) | 30.11.2026 | Auftraggeber, Grenzwerte und Einzelheiten Claude nach fünf Reviewern, autonom nach ADR 0019 |
 
 Detailentscheidungen einzelner Pull Requests stehen im [PR-Protokoll](../umsetzung/pr-protokoll.md).

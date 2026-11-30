@@ -9,20 +9,22 @@ betrieb: server
 ---
 # Anfrage ohne Termin erledigen
 
-Nicht jede Nachricht braucht einen Termin oder eine Antwort, z. B. Werbung oder ein Dank. Solche Nachrichten schließt man ab, damit sie nicht mehr in der Zahl der offenen Anfragen stehen.
+Manche Nachrichten brauchen keinen Termin und keine Antwort, zum Beispiel Werbung oder ein Dank. Solche Nachrichten abschließen, damit sie nicht mehr in der Zahl der offenen Anfragen stehen.
 
 ## Schritte {#schritte}
 
+![Anfrage mit Knopf Erledigt, ohne Termin und Antwort](images/app/anfragen-erledigen.png)
+
 1. In **Anfragen** die Nachricht anklicken.
 2. Unten auf **Erledigt, ohne Termin und Antwort** klicken.
-3. Es erscheint „Als erledigt markiert.“; die Nachricht trägt den Status „Erledigt“.
+3. Es erscheint „Als erledigt markiert.“ Die Nachricht trägt dann den Status „Erledigt“.
 
 ## Bei „Fehler“: erneut verarbeiten {#erneut-verarbeiten}
 
-Ist die Verarbeitung fehlgeschlagen (Status „Fehler“), z. B. weil die KI gerade nicht erreichbar war:
+Ist die Verarbeitung fehlgeschlagen, hat die Nachricht den Status „Fehler“. Ein Grund ist zum Beispiel, dass die KI gerade nicht erreichbar war. So die Nachricht erneut verarbeiten:
 
 1. Die Nachricht anklicken.
-2. Auf **Erneut verarbeiten** klicken. Es erscheint „Wird erneut verarbeitet.“, der Status wechselt auf „In Arbeit“.
+2. Auf **Erneut verarbeiten** klicken. Es erscheint „Wird erneut verarbeitet.“ Der Status wechselt auf „In Arbeit“.
 
 ## Gut zu wissen {#hinweise}
 

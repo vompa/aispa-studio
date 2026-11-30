@@ -157,6 +157,7 @@ In der App zeigen die Kurzhinweise in der KI-Seitenleiste (`HelpTeaser`) nur Tit
 
 ## Schreibregeln
 
+- Hilfetexte stehen in Einfacher Sprache nach [docs/gestaltung/einfache-sprache.md](../../../docs/gestaltung/einfache-sprache.md) ([ADR 0109](../../../docs/entscheidungen/0109-einfache-sprache-in-der-hilfe.md)): Ziel 12 Wörter je Satz, harte Grenze 15, eine Aussage je Satz, aktiv, kein Konjunktiv, Fachbegriffe nach dem Glossar erklärt. `textRules.test.ts` prüft Satzgrenze und Konjunktiv für die Themen in `plainLanguageTopics`.
 - Schritte im Infinitiv („Termin anklicken“, „Auf **Kassieren** klicken“), Knöpfe und Felder fett und genau so geschrieben wie in der Oberfläche.
 - Nur beschreiben, was die Software heute tut. Ändert sich ein Ablauf, ist der Hilfetext Teil derselben Änderung.
 - Rechte nennen, wenn nicht jede Rolle den Ablauf ausführen darf.

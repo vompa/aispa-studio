@@ -1024,6 +1024,8 @@ public sealed partial class ViewTests
         await Pump();
         Assert.True(calendar.Selected!.HasServings);
         Assert.Equal(["Kräutertee", "Früchteteller"], calendar.Selected.Servings!.Rows.Select(r => r.Text));
+        // Das Hilfebild zeigt den Abschnitt Bereitstellen samt Hinweis auf die Anamnese, nicht den Kopf des Terminfensters.
+        await ScrollCardToTop(CardOf(Named<Border>(window, "SidePanel"), "Bereitstellen"), 60);
         return calendar;
     }, OperationsApi());
 
@@ -1495,6 +1497,8 @@ public sealed partial class ViewTests
         Assert.Equal("Vorab über Treatwell bezahlt: 35,00 €", panel.PaymentText);
         Assert.True(panel.ShowAcceptPending);
         await Pump();
+        // Das Hilfebild zeigt den orangen Hinweis „In Treatwell noch annehmen“.
+        await ScrollCardToTop(CardOf(Named<Border>(window, "SidePanel"), "In Treatwell noch annehmen"), 60);
         return calendar;
     }, Api().On($"GET /api/locations/{SpaSample.LocationId}/calendar?date=2026-10-19", SpaSample.CalendarDay() with
     {
@@ -1741,7 +1745,10 @@ public sealed partial class ViewTests
         Assert.NotNull(shell.Pos.Receipt);
         Assert.Equal("Signiert nach RKSV", shell.Pos.Receipt.SignatureText);
         return shell.Pos;
-    });
+    }, Api().On($"POST /api/pos/bills/{SpaSample.BillId}/checkout", SpaSample.Receipt() with
+    {
+        Payments = [new(PaymentMethod.Voucher, 50m, "BK7Q-M2XA-9RDT", null), new(PaymentMethod.Cash, 100m, null, null)],
+    }));
 
     [Fact]
     public Task Kassa_Eintritt_aus_dem_Bereich()
@@ -1798,17 +1805,14 @@ public sealed partial class ViewTests
     [Fact]
     public Task Anmeldung() => Render("hell", "anmeldung", async (window, main) =>
     {
+        // Betriebsumgebung ohne Testkonten: das Bild für die Hilfe zeigt nur die Anmeldung mit Code.
         var api = new StubApi()
-            .On("GET /api/system/status", new SystemStatus("0.9.0", "Development", DateTimeOffset.UtcNow))
-            .On("GET /api/auth/dev/accounts", new List<DevAccount>
-            {
-                new("inhaberin@demo.aispa.test", "Katrin Aigner", StaffRole.Owner, ["alle Standorte"]),
-                new("empfang.wien@demo.aispa.test", "Nina Kovač", StaffRole.Reception, ["Wien Innere Stadt"]),
-            });
+            .On("GET /api/system/status", new SystemStatus("0.9.0", "Production", DateTimeOffset.UtcNow));
         var signedOut = new MainViewModel(api.Client());
         window.DataContext = signedOut;
         await signedOut.StartAsync();
-        Assert.IsType<LoginViewModel>(signedOut.Content);
+        var login = Assert.IsType<LoginViewModel>(signedOut.Content);
+        Assert.False(login.HasTestAccounts);
         return signedOut;
     });
 

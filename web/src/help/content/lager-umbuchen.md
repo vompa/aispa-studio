@@ -8,19 +8,24 @@ stichwoerter: umbuchen, Umbuchung, anderer Standort, Ware verschieben, Filiale b
 ---
 # An einen anderen Standort umbuchen
 
-Eine Umbuchung nimmt Material von einem Lagerort des gewählten Standorts weg und bucht es am Ziel zu: im Hauptlager des Zielstandorts oder an einem anderen Lagerort desselben Standorts. Für Lagerorte desselben Standorts ist [Nachfüllen](hilfe:lager-nachfuellen) der kürzere Weg.
+Eine Umbuchung nimmt Material von einem Lagerort des gewählten Standorts weg. Dasselbe Material bucht sie am Ziel zu.
+
+Das Ziel ist das Hauptlager des Zielstandorts oder ein anderer Lagerort desselben Standorts. Für Lagerorte desselben Standorts ist [Nachfüllen](hilfe:lager-nachfuellen) der kürzere Weg.
 
 ## Schritte {#schritte}
 
-1. In der Verwaltung **Lager** öffnen und oben den Standort wählen, von dem das Material kommt.
-2. Auf **Bewegung buchen** klicken und in der Seitenleiste den Reiter **Umbuchen** wählen.
+![Bewegung buchen, Reiter Umbuchen: Von Lagerort, Ziel, Menge, Grund](images/app/verwaltung-lager-umbuchen.png)
+
+1. In der Verwaltung **Lager** öffnen. Oben den Standort wählen, von dem das Material kommt.
+2. Auf **Bewegung buchen** klicken. In der Seitenleiste den Reiter **Umbuchen** wählen.
 3. Bei **Material** das Material wählen.
 4. Bei mehreren Lagerorten bei **Von Lagerort** den Ausgang wählen.
-5. Bei **Ziel** den Zielstandort („Andere Standorte“, landet im Hauptlager) oder einen Lagerort dieses Standorts wählen.
-6. **Menge** eintragen und optional einen **Grund**; ohne Grund steht „Umbuchung“ in den Bewegungen.
+5. Bei **Ziel** den Zielstandort oder einen Lagerort dieses Standorts wählen.
+  Der Zielstandort steht unter „Andere Standorte“. Das Material kommt dort ins Hauptlager.
+6. **Menge** eintragen. Nach Wunsch einen **Grund** eintragen. Ohne Grund steht „Umbuchung“ in den Bewegungen.
 7. Auf **Buchen** klicken.
 
 ## Gut zu wissen {#hinweise}
 
 - Umbuchen geht nur, wenn es mehr als einen Standort oder Lagerort gibt. Die Menge muss größer als 0 sein.
-- In den Bewegungen beider Seiten steht die Umbuchung, am Ausgang mit negativer Menge.
+- Die Umbuchung steht in den Bewegungen beider Seiten. Am Ausgang steht sie mit negativer Menge.

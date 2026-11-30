@@ -12,16 +12,16 @@ Die Vollkosten zeigen, ob sich eine Behandlung an einem Standort rechnet.
 
 ## Schritte {#schritte}
 
-1. In der Windows-App unter „Verwaltung“ **Kosten** öffnen.
+1. In der Windows-App **Verwaltung** › **Kassa & Geld** › **Kosten** öffnen.
 2. Oben **Standort** und **Monat** wählen. Vorbelegt ist der aktuelle Monat.
-3. In der Tabelle die Zeile der Behandlung lesen: **Vollkosten** je Termin, **Marge** (Preis netto minus Vollkosten, dahinter in Prozent) und **Deckungsbeitrag** aller Termine im Monat.
+3. In der Tabelle die Zeile der Behandlung lesen: **Vollkosten** je Termin, **Marge** (Preis netto minus Vollkosten, dahinter in Prozent) und **Deckungsbeitrag** aller Termine im Monat. Die Vollkosten sind alle Kosten einer Behandlung. Der Deckungsbeitrag ist, was nach den Vollkosten vom Nettopreis übrig bleibt.
 4. Auf den Namen der Behandlung klicken, um die Rechnung Schritt für Schritt zu sehen.
 
-![Vollkosten mit aufgeklappter Rechnung](images/app/verwaltung-kosten.png)
+![Vollkosten der Klassischen Massage mit Personal, Raum, Gemeinkosten und Deckungsbeitrag](images/app/verwaltung-kosten-rechnung.png)
 
 ## Wenn ein Hinweis steht {#hinweis}
 
-Steht unter dem Namen z. B. „Kein Material erfasst.“, „Kein Stundensatz für das Personal.“ oder „Mietanteil fehlt für: …“, fehlt eine Angabe und der Teil zählt als 0. Dann die Angabe ergänzen:
+Unter dem Namen kann ein Hinweis stehen, zum Beispiel „Kein Material erfasst.“, „Kein Stundensatz für das Personal.“ oder „Mietanteil fehlt für: …“. Dann fehlt eine Angabe. Die Rechnung nimmt für das Fehlende 0 an, die Vollkosten fallen zu niedrig aus. Der Hinweis zum Personal erscheint nur, wenn der Stundensatz 0 ist. Es zählt der Satz der Person, sonst der **Standard-Stundensatz Personal (€)**. Die Angabe dann ergänzen:
 
 - Material: [Material einer Behandlung erfassen](hilfe:kosten-material-erfassen).
 - Stundensätze, Miete, Raumpflege: [Kostensätze pflegen](hilfe:kosten-kostensaetze-pflegen).
@@ -31,6 +31,6 @@ Steht unter dem Namen z. B. „Kein Material erfasst.“, „Kein Stundensatz f�
 
 - In der Tabelle stehen nur Behandlungen, die am Standort in mindestens einem Raum stattfinden können.
 - **Termine** zählt die Termine im Monat ohne stornierte und nicht erschienene, auch noch kommende.
-- Preise ändert man in den Stammdaten: [Preise festlegen](hilfe:stammdaten-preise-festlegen).
+- Die Preise stehen in den Stammdaten (die festen Angaben des Betriebs): [Preise festlegen](hilfe:stammdaten-preise-festlegen).
 
 Die Rechnung im Einzelnen: [Wie die Vollkosten gerechnet werden](hilfe:kosten-wie-gerechnet).
