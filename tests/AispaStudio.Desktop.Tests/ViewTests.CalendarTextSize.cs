@@ -88,6 +88,14 @@ public sealed partial class ViewTests
         await Pump(Settling);
         var body = BodyScrollOf(window);
         Assert.True(body.Extent.Width <= body.Viewport.Width + 0.5, $"Eingepasst: Inhalt {body.Extent.Width:0.#} breiter als sichtbar {body.Viewport.Width:0.#}");
+        // Eingepasst bleibt unter dem Raster Platz für die Rollleiste frei; die Zeitleiste darf deshalb nicht in die Mitte rutschen.
+        var host = window.GetVisualDescendants().OfType<Panel>().Single(p => p.Name == "Host");
+        foreach (var label in window.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible && calendar.Hours.Any(h => h.Label == t.Text)))
+        {
+            var labelCenter = label.TranslatePoint(new Point(0, label.Bounds.Height / 2), window)!.Value.Y;
+            var line = host.TranslatePoint(new Point(0, calendar.Hours.Single(h => h.Label == label.Text).Top), window)!.Value.Y;
+            Assert.True(Math.Abs(labelCenter - line) <= 3, $"{label.Text}: Beschriftung bei {labelCenter:0.#}, Linie bei {line:0.#}");
+        }
 
         calendar.ZoomInCommand.Execute(null);
         calendar.ZoomInCommand.Execute(null);

@@ -9265,7 +9265,8 @@ Wechselt das Speicherziel der Berichtsseite, übernimmt ein bereits geladenes Do
   - Der Platz für die Rollleiste (16 Pixel je Richtung) ist immer frei gehalten: Die Ränder um die Spalten sind rechts und unten 8 statt 24 (`CalendarView.axaml`: Kopfzeile, Zeitleiste, Raster). Die gemeldete Fläche bleibt gleich, die Spalten sind also so breit wie zuvor.
   - Ohne Rollleiste bleibt rechts derselbe Abstand von 24 wie bisher; mit Rollleiste stehen 8 zwischen letzter Spalte und Leiste.
 - **Geprüft:** neuer Test `Teamansicht_rollt_nicht_waagrecht_wenn_alle_Spalten_passen_auch_mit_senkrechter_Rollleiste` (vorher rot: Inhalt 1242 bei 1230 sichtbar), alle 290 Kalendertests grün, Bilder von Team- und Raumansicht angesehen.
-- **Nicht geprüft:** im echten Fenster, volle Suite, Handbuchbilder des Kalenders (der Abstand rechts neben der Rollleiste ändert sich um 16 Pixel).
+- **Nachprüfung im echten Fenster (30.11.2026):** Die Rollleisten sind weg, die Spalten so breit wie zuvor, auch am Standort Graz Zentrum mit zwei Personen im Dienst. Folgefehler der Änderung: Bei „Tag einpassen“ stand die Stundenbeschriftung rund 8 Pixel unter ihrer Linie, weil die Zeitleiste im frei gehaltenen Platz in die Mitte rutschte. Behoben: Die Zeitleiste ist oben verankert; der Test zur Teamansicht prüft jetzt auch Beschriftung gegen Linie (vorher rot: 199 gegen 190).
+- **Nicht geprüft:** der Folgefehler im echten Fenster, volle Suite, Handbuchbilder des Kalenders (der Abstand rechts neben der Rollleiste ändert sich um 16 Pixel).
 - **Beim Schreiben festgestellt** (aus dem Handtest, offen):
   - Halbe Karten bei gleichzeitigen Terminen in einer Spalte zeigen keinen Gastnamen („● 12:45–… ♀ ★“).
   - Am Ende der Raumansicht zählt „‹ +5“ eine nur angeschnittene Spalte mit.

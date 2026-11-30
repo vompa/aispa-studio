@@ -2770,7 +2770,7 @@
             <!-- Zeitleiste -->
             <ScrollViewer Grid.Row="1" x:Name="GutterScroll" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled"
                           BorderBrush="{DynamicResource LineBrush}">
-              <Canvas Height="{Binding DayHeight}" Margin="0,10,0,8" Width="60">
+              <Canvas Height="{Binding DayHeight}" Margin="0,10,0,8" Width="60" VerticalAlignment="Top">
                 <ItemsControl Classes="positioned" ItemsSource="{Binding Hours}" Height="{Binding DayHeight}" Width="60" ClipToBounds="False">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
