@@ -191,9 +191,12 @@ public sealed partial class ViewTests
         Assert.Equal("ganzer Betrieb, Stand heute", tiles[4].Hint);
         Assert.Contains("netto gesamt 15.800,00 €", tiles[0].Hint);
         var scroll = Named<ScrollViewer>(window, "FormScroll");
-        // Die Zeilen A bis C liegen vollständig im sichtbaren Bereich (ohne Rollen bei 1440 × 900); KI-Kommentar und Standorte dürfen darunter stehen
-        string[] rows = ["OverviewRowA", "ManagementLeadTiles", "OverviewEmployeeCard", "OverviewTreatmentCard", "OverviewForecastCard"];
+        // Die Zeilen A und B liegen bei 1440 × 900 vollständig im sichtbaren Bereich; Zeile C beginnt dort mit Überschrift und ersten Zeilen, ihr Rest braucht rund 30 px Rollen,
+        // seit der Bericht rechts 76 px für den Knopf „KI und Hilfe“ frei lässt (Entscheidung des Auftraggebers vom 30.11.2026: der Knopf verdeckt keine Werte)
+        string[] rows = ["OverviewRowA", "ManagementLeadTiles"];
         Assert.All(rows, name => Assert.True(BottomOf(window, Named<Control>(window, name)) <= BottomOf(window, scroll) + 0.5, $"{name} endet bei {BottomOf(window, Named<Control>(window, name)):F0}, Bereich bei {BottomOf(window, scroll):F0}"));
+        string[] started = ["OverviewEmployeeCard", "OverviewTreatmentCard", "OverviewForecastCard"];
+        Assert.All(started, name => Assert.True(TopOf(window, Named<Control>(window, name)) + 120 <= BottomOf(window, scroll), $"{name} beginnt bei {TopOf(window, Named<Control>(window, name)):F0}, Bereich endet bei {BottomOf(window, scroll):F0}"));
         Assert.Single(tiles.Select(t => Math.Round(t.Bounds.Width)).Distinct());
         Assert.All(DetailTabs, name => Assert.False(Named<StackPanel>(window, name).IsEffectivelyVisible, name));
         Assert.False(Shows(window, "Umsatz nach Erlöskonto"));
@@ -550,8 +553,8 @@ public sealed partial class ViewTests
         revenue.BringIntoView();
         await Pump(Settling);
         Assert.Equal(["1.180 €", "590 €", "0 €"], ScaleOf(revenue));
-        // (in der Karte von 400 px Breite entfällt „Mo 05.10.“, weil es an „Do 01.10.“ stößt)
-        Assert.Equal(["Do 01.10.", "Mo 12.10.", "Mo 19.10."], ShownDates(revenue));
+        // (die Karten stehen bei 1440 px in zwei Spalten, seit der Bericht rechts 76 px frei lässt; im Diagramm von rund 590 px Breite haben alle vier Marken Platz)
+        Assert.Equal(["Do 01.10.", "Mo 05.10.", "Mo 12.10.", "Mo 19.10."], ShownDates(revenue));
         AssertAxisInside(revenue);
         Assert.Equal(["17", "9", "0"], ScaleOf(Named<Controls.TrendBars>(window, "TrendAppointmentsChart")));
         SaveShot(window, "berichte-verlauf-umsatz", "hell");

@@ -9240,6 +9240,8 @@ Wechselt das Speicherziel der Berichtsseite, übernimmt ein bereits geladenes Do
   - Das Hilfebild `verwaltung-berichte-management-ki-auswertung.png` ist neu erzeugt.
 - **Detailentscheidungen:**
   - Der rechte Rand von 76 Pixel gilt nur in den Berichten; er nimmt allen Reitern 60 Pixel Breite.
+  - Folge des Rands, nachträglich festgestellt und entschieden (Auftraggeber, 30.11.2026: „Rand behalten“): Bei 1440 × 900 liegen im Überblick nur noch die Zeilen A und B ganz im Bild, die dritte Zeile braucht rund 30 Pixel Rollen (die Unterzeile von „Umsatz im Verlauf“ und die Beschriftung „Umsatz ohne Gutscheinverkauf“ brechen um). Im Reiter „Umsatz“ stehen die Karten dort in zwei statt drei Spalten. Schmalere Ränder lösen es nicht: Bei 40 Pixel liegt der Knopf wieder über Inhalt, ab 52 Pixel passt der Überblick nicht mehr. Zwei Tests waren seit `a12effe5` rot und sind an diese Lage angepasst.
+  - Die Köpfe der Tabellen in „No-Shows und Stornos“ dürfen 110 statt 80 Pixel breit sein (`a257f71d`), nachdem sie im echten Fenster dreizeilig standen; unter 1000 Pixel Breite stehen die beiden Tabellen untereinander.
   - Die Spalte der Kassa bleibt 232 Pixel breit, weil die Gesamtbreite daran hängt.
   - Ein Datumsfeld ohne eigene Breite wächst in allen Masken mit: Kalender, Verlauf, Buchhaltung, Kundenkarte, Personenkarte, Standorte, Pflichtberichte, Lager.
   - Das Anonymisieren räumt Zeile und Karte vor der Antwort des Servers weg und stellt sie bei einer Ablehnung wieder her.
