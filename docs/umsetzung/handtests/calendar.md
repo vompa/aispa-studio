@@ -10,7 +10,7 @@ Quelle: #139.4 (T-108) · Stand: gesehen 30.11.2026
 
 2. Eine freie Stelle anklicken (Panel **Neuer Termin**; Fenster nicht höher als Full HD), einen Gast und eine Behandlung wählen, als Beginn eine belegte Zeit eintragen, **Termin buchen** klicken.
 Expected: „Zeitraum ist belegt.“ steht ganz sichtbar direkt über **Termin buchen**; beide bleiben am unteren Rand des Panels, auch wenn die Eingaben darüber scrollen.
-Quelle: #043.1 (Kalender A4) · Stand: offen
+Quelle: #043.1 (Kalender A4) · Stand: gesehen 30.11.2026 (Fehlerkarte „Zeitraum ist belegt.“ mit Terminliste steht über „Termin buchen“, beide am unteren Rand, die Eingaben scrollen darüber)
 
 3. Einen Gast mit früherer Behandlung wählen.
 Expected: In der Karte **Vorschläge** stehen **Übernehmen** bzw. **Freie Zeit suchen** unter dem Text, der Text bricht nicht auf fünf Zeilen.
@@ -18,7 +18,7 @@ Quelle: #043.2 (Kalender A4) · Stand: gesehen 30.11.2026 (Karte „Vorschläge�
 
 4. Strg+S drücken.
 Expected: Bucht wie ein Klick auf **Termin buchen**.
-Quelle: #043.3 (Kalender A4) · Stand: offen
+Quelle: #043.3 (Kalender A4) · Stand: offen (Strg+S löst dieselbe Prüfung aus wie „Termin buchen“: „Zeitraum ist belegt.“ bzw. Sonderregelungs-Hinweis, mehrfach gesehen; eine erfolgreiche Buchung per Strg+S nicht, weil die gewählten Zeiten belegt oder außer Dienst waren)
 
 5. Bei **Neuer Termin** die Behandlung „Anti-Aging-Gesichtsbehandlung mit Gesichtsmassage“ wählen.
 Expected: Die Vorschau im Kalender bricht den Namen um, statt mit „…“ zu enden.
@@ -26,7 +26,7 @@ Quelle: #045.1 (B20) · Stand: gesehen 30.11.2026
 
 6. Unter **Kunden** eine Kundin nur mit Namen anlegen (ohne Telefon und E-Mail), im Kalender **Termin** wählen, im Buchungsbereich die neue Kundin suchen und wählen.
 Expected: Unter dem Gast steht die Pille **Keine Kontaktmöglichkeit**; beim Zeigen darauf „Ohne Telefon oder E-Mail gehen keine Erinnerung und keine Zusage hinaus, bis der Kontakt in der Kundenkarte ergänzt ist“; **Buchen** bleibt möglich.
-Quelle: #034.1 (Rezeptions-Lücken E) · Stand: nicht bestanden: Pille steht, aber beim Daraufzeigen erschien in zwei Versuchen mit je 3 Sekunden kein Tooltip
+Quelle: #034.1 (Rezeptions-Lücken E) · Stand: nicht bestanden: Pille „Keine Kontaktmöglichkeit“ steht unter dem Gast „Ohnekontakt Handtest“, aber beim Daraufzeigen erschien auch im dritten Versuch (je 2–3 Sekunden) kein Tooltip; „Buchen“ nicht geprüft
 
 7. **Ändern** klicken und eine Kundin mit Telefon wählen.
 Expected: Keine Pille.
@@ -38,7 +38,7 @@ Quelle: #042.1 (Kalender A2) · Stand: gesehen 30.11.2026
 
 9. **Termin** klicken, Gast und Behandlung für einen anderen Tag wählen, **Buchen**.
 Expected: Unten erscheint „Gebucht: <Gast>, <Tag> <HH:mm>“ wie nach der Freie-Zeit-Suche.
-Quelle: #035.1 (Rezeptions-Lücken F) · Stand: offen
+Quelle: #035.1 (Rezeptions-Lücken F) · Stand: offen (Meldung „Gebucht: Andrea Auer, Di 13:00“ nach der Freie-Zeit-Suche für morgen gesehen; über den Knopf „Termin buchen“ an einem anderen Tag kam nur „Zeitraum ist belegt“, die Meldung dazu nicht gesehen)
 
 10. Einen Termin für gestern buchen bzw. auf gestern verschieben (Tag per Hand eintippen).
 Expected: Beim Buchen steht am Feld **Datum** „Der Tag liegt vor heute. Bitte heute oder einen späteren Tag wählen.“ und unten „Der Termin ist nicht gebucht. Bitte die markierten Felder prüfen.“; beim Verschieben nennt die Meldung am Feld das früheste mögliche Datum.
@@ -64,7 +64,7 @@ Quelle: #035.2 (Rezeptions-Lücken F) · Stand: gesehen 30.11.2026
 
 15. Einen eingecheckten Termin markieren und **V** drücken.
 Expected: Nur der Hinweis „Verschieben: ziehen oder Alt + Pfeiltasten, zurück mit Strg+Z“.
-Quelle: #035.3 (Rezeptions-Lücken F) · Stand: offen (der Hinweis „Verschieben: ziehen oder Alt + Pfeiltasten, zurück mit Strg+Z“ erscheint; zugleich öffnet sich das Terminfenster, ob „nur“ der Hinweis erwartet ist, bleibt zu klären)
+Quelle: #035.3 (Rezeptions-Lücken F) · Stand: gesehen 30.11.2026 (Hinweis „Verschieben: ziehen oder Alt + Pfeiltasten, zurück mit Strg+Z“ erscheint, keine Verschieben-Karte; das Terminfenster öffnet schon durch den Klick zum Markieren, nicht durch V; Erwartung wohl so gemeint)
 
 16. **F1** drücken.
 Expected: In der Gruppe „Markierter Termin“ steht **V** „Verschieben-Karte: anderer Tag oder Beginn“.
@@ -72,7 +72,7 @@ Quelle: #035.4 (Rezeptions-Lücken F) · Stand: gesehen 30.11.2026
 
 17. In der 7-Tage-Ansicht einen Termin auf einen anderen Tag ziehen, dann in der Meldung **Rückgängig** klicken.
 Expected: „Verschoben auf Do 14:35“, danach „Zurück auf 14:35“ (am heutigen Tag nur die Uhrzeit).
-Quelle: #042.3 (Kalender A2) · Stand: offen
+Quelle: #042.3 (Kalender A2) · Stand: gesehen 30.11.2026 (7-Tage-Ansicht von Lena Huber: „Verschoben auf Di 14:30“, nach Rückgängig „Zurück auf Mi 13:30“; Ziehen auf belegte Zeit zeigt zuerst einen Schatten, dann „Nicht verschoben“ und der Termin bleibt)
 
 ## Lücken schließen
 
@@ -82,15 +82,15 @@ Quelle: #088.1, #088.2 (Lücken schließen, 7 Tage) · Stand: offen
 
 19. Im Menü neben **Termin** **Lücken schließen** wählen.
 Expected: Oben steht „7 Tage ab …, nur <Name>“. Beide Vorschläge stehen in der Liste, jeder mit seinem Tag vor „bei <Name> von … auf …“.
-Quelle: #088.3 (Lücken schließen, 7 Tage) · Stand: offen
+Quelle: #088.3 (Lücken schließen, 7 Tage) · Stand: gesehen 30.11.2026 (Zeile „7 Tage ab Mo. 30.11., nur Lena Huber“; jeder Vorschlag mit Tag vor „bei Lena Huber von … auf …“; zwei selbst gebuchte Vorschläge nicht, es gab schon mehrere)
 
 20. Bei einem Vorschlag **Auf … verschieben** klicken.
 Expected: Der Termin springt am richtigen Tag auf die neue Zeit; der Vorschlag verschwindet, der andere bleibt.
-Quelle: #088.4 (Lücken schließen, 7 Tage) · Stand: offen
+Quelle: #088.4 (Lücken schließen, 7 Tage) · Stand: gesehen 30.11.2026 (Paul Yılmaz Mo auf 13:05 verschoben, Meldung „Paul Yılmaz auf 13:05 verschoben“, Vorschlag weg, die anderen bleiben; danach wieder auf 13:15 zurückgestellt)
 
 21. **Filter aufheben** klicken und **Lücken schließen** erneut öffnen.
 Expected: Die Zeile „7 Tage ab …“ fehlt; die Liste gilt nur für den angezeigten Tag.
-Quelle: #088.5 (Lücken schließen, 7 Tage) · Stand: offen
+Quelle: #088.5 (Lücken schließen, 7 Tage) · Stand: gesehen 30.11.2026 (nach Filter aufheben fehlt die Zeile „7 Tage ab …“, Liste nur für den angezeigten Tag)
 
 22. Bei einer Person drei Massagen an einem Tag buchen (9:05, 10:30 und direkt danach 11:35); im Menü neben **Termin** **Lücken schließen** wählen.
 Expected: Ein Vorschlag für 10:30 auf 10:10 mit der Zeile „Danach: …, 11:35 auf 11:15“ und dem Knopf **Alle 2 verschieben**.
@@ -104,27 +104,27 @@ Quelle: #101.2 (Lücken schließen mit Kette) · Stand: offen
 
 24. Im Kalender auf morgen blättern, einen gebuchten Termin anklicken und das Terminfenster ansehen; den Termin markieren.
 Expected: Kein Knopf **Einchecken**; die Tastenleiste zeigt **E** gesperrt mit „Einchecken: nur am Tag des Termins“; Rechtsklick auf den Termin bietet kein **Einchecken**.
-Quelle: #031.1 (Rezeptions-Lücken B) · Stand: offen
+Quelle: #031.1 (Rezeptions-Lücken B) · Stand: gesehen 30.11.2026 (Termin morgen: kein Knopf „Einchecken“, in der Tastenleiste E gesperrt, Tooltip „Einchecken: nur am Tag des Termins“, Rechtsklick ohne „Einchecken“; im Kontextmenü stehen „Erledigt“ und „Nicht erschienen“ aber nicht gesperrt)
 
 25. Im Terminfenster **Mehr** aufklappen.
 Expected: **Erledigt** und **Nicht erschienen** sind gesperrt; beim Zeigen darauf steht „Verfügbar ab dem Tag des Termins.“
-Quelle: #031.2 (Rezeptions-Lücken B) · Stand: offen
+Quelle: #031.2 (Rezeptions-Lücken B) · Stand: offen (Im Terminfenster stehen unter „Mehr“ „Erledigt“ und „Nicht erschienen“ ausgegraut; der Tooltip „Verfügbar ab dem Tag des Termins.“ nicht gesehen, weil der Tooltip von „Mehr“ stehen bleibt und die Zeile verdeckt)
 
 26. Zurück auf heute, einen gebuchten Termin von heute anklicken.
 Expected: **Einchecken** ist da, **E** in der Tastenleiste bedienbar.
-Quelle: #031.3 (Rezeptions-Lücken B) · Stand: offen
+Quelle: #031.3 (Rezeptions-Lücken B) · Stand: gesehen 30.11.2026 (Termin heute: „Einchecken“ da, E in der Tastenleiste bedienbar)
 
 27. **Kassa** öffnen und in „Heute abzurechnen“ unter „Später heute“ die Zeile eines noch nicht eingecheckten Termins ansehen und anklicken.
 Expected: Die Zeile trägt „noch nicht eingecheckt“; es erscheint „Einchecken und kassieren?“ mit **Einchecken und kassieren** und **Abbrechen**.
-Quelle: #031.4 (Rezeptions-Lücken B) · Stand: offen
+Quelle: #031.4 (Rezeptions-Lücken B) · Stand: gesehen 30.11.2026 (Kassa › Kassieren, „Später heute“: Zeilen tragen „noch nicht eingecheckt“; Klick zeigt „Einchecken und kassieren?“ mit „Einchecken und kassieren“ und „Abbrechen“)
 
 28. **Abbrechen** wählen, dann erneut klicken und **Einchecken und kassieren** wählen.
 Expected: Nach Abbrechen ändert sich nichts; nach Bestätigen steht der Termin auf der Rechnung, im Kalender ist er eingecheckt, die Zeile hat den Zusatz nicht mehr.
-Quelle: #031.5 (Rezeptions-Lücken B) · Stand: offen
+Quelle: #031.5 (Rezeptions-Lücken B) · Stand: offen („Abbrechen“ lässt alles unverändert gesehen; „Einchecken und kassieren“ bewusst nicht bestätigt, weil es einen Beleg in der Übungskassa erzeugt)
 
 29. Als Inhaberin einen gebuchten Termin von heute in der **Kassa** kassieren und bar bezahlen.
 Expected: Statt der leeren Zahlungsmaske steht „Bezahlt · Beleg Nr. …“ mit Zahlungsart und bei Überzahlung „Rückgeld: …“; der Fokus liegt im Suchfeld, ein Satz nennt, womit die nächste Rechnung beginnt.
-Quelle: #116.3 (Masken-Durchsicht) · Stand: offen
+Quelle: #116.3 (Masken-Durchsicht) · Stand: offen (Kassa zeigt nach einer früheren Barzahlung „Bezahlt“ mit „Beleg Nr. 1268“, Trinkgeld und Bar; eine eigene Zahlung mit Rückgeld und Fokus im Suchfeld nicht ausgeführt, weil sie einen Beleg erzeugt)
 
 ## Termin stornieren
 
@@ -132,7 +132,7 @@ Start: als Inhaber unter **Verwaltung** › **Standorte** für Wien Stornofrist 
 
 30. Als Rezeption einen gebuchten Termin von heute Nachmittag anklicken, **Mehr** öffnen und **Termin stornieren …** klicken.
 Expected: Über dem Feld „Grund“ steht mit Warnsymbol „Absage innerhalb der Stornofrist (bis <gestern> HH:mm). Laut Regel fallen 50 % Ausfallgebühr an; belasten kann die Standortleitung.“; „Grund“ ist mit „Kurzfristig an der Rezeption storniert“ vorbelegt.
-Quelle: #032.1 (Rezeptions-Lücken C) · Stand: offen
+Quelle: #032.1 (Rezeptions-Lücken C) · Stand: offen (als Rezeption bei Paul Yılmaz heute: „Absage innerhalb der Stornofrist (bis 29.11. 13:15).“ mit Warnsymbol, „Grund“ mit „Kurzfristig an der Rezeption storniert“ vorbelegt; der Satz zu 50 % Ausfallgebühr fehlt, weil Stornofrist 24 Stunden und 50 % am Standort nicht eingestellt wurden)
 
 31. **Abbrechen**, dann als Inhaber anmelden und denselben Termin stornieren wollen.
 Expected: Der Hinweis endet mit „Belasten unter „Ausfallgebühr belasten …“ nach dem Stornieren.“
@@ -140,19 +140,19 @@ Quelle: #032.2 (Rezeptions-Lücken C) · Stand: offen
 
 32. Einen gebuchten Termin in zwei Wochen anklicken, **Mehr** öffnen und **Termin stornieren …** klicken.
 Expected: Keine Hinweiszeile, „Grund“ ist mit „An der Rezeption storniert“ vorbelegt.
-Quelle: #032.3 (Rezeptions-Lücken C) · Stand: offen
+Quelle: #032.3 (Rezeptions-Lücken C) · Stand: offen (Termin morgen 13:00 statt in zwei Wochen: „Termin stornieren?“ ohne Hinweiszeile, „Grund“ mit „An der Rezeption storniert“ vorbelegt; ein Termin in zwei Wochen nicht geprüft)
 
 33. Die Ausfallgebühr des Standorts auf 0 % stellen und einen Termin von heute Nachmittag stornieren wollen.
 Expected: Nur „Absage innerhalb der Stornofrist (bis <gestern> HH:mm).“
-Quelle: #032.4 (Rezeptions-Lücken C) · Stand: offen
+Quelle: #032.4 (Rezeptions-Lücken C) · Stand: offen (heute-Termin zeigt nur „Absage innerhalb der Stornofrist (bis 29.11. 13:15).“ ohne Gebührensatz; ob die Ausfallgebühr am Standort auf 0 % stand, wurde nicht nachgesehen)
 
 34. Das Terminfenster eines gebuchten Termins von heute als Inhaberin öffnen, **Mehr** öffnen; danach **Entf** drücken.
 Expected: Eine schlichte Liste mit einheitlichen Symbolen; **Termin stornieren …** steht darin und fragt nach. **Entf** fragt ebenfalls nach.
-Quelle: #116.1 (Masken-Durchsicht) · Stand: offen
+Quelle: #116.1 (Masken-Durchsicht) · Stand: gesehen 30.11.2026 (Terminfenster heute › „Mehr“: schlichte Liste mit einheitlichen Symbolen, „Termin stornieren …“ fragt nach; Entf fragt ebenfalls nach)
 
 35. Einen Termin für heute stornieren und in der Meldung mit **Rückgängig** klicken (Termin innerhalb des Dienstes der Person).
 Expected: „Wieder gebucht: Elisabeth Demir, 14:35“ in einer Zeile. Zu klären: Nach „Trotzdem buchen“ außerhalb des Dienstes (Dienst bis 17:00) scheiterte **Rückgängig** mit „Nicht zurückgenommen – Zu dieser Zeit ist nicht alles frei … nicht im Dienst“.
-Quelle: #042.2 (Kalender A2) · Stand: offen
+Quelle: #042.2 (Kalender A2) · Stand: gesehen 30.11.2026 (Paul Yılmaz heute 13:15 storniert, Rückgängig: „Wieder gebucht: Paul Yılmaz, 13:15“ in einer Zeile; der Fall „Trotzdem buchen“ außerhalb des Dienstes nicht geprüft)
 
 ## Ausfall und krank melden
 
@@ -200,7 +200,7 @@ Quelle: #033.4 (Rezeptions-Lücken D) · Stand: offen
 
 45. Im Kalender nacheinander einen gebuchten, einen eingecheckten und einen stornierten Termin anklicken und jeweils den Kopf des Seitenpanels ansehen (als Inhaberin).
 Expected: Unter dem Namen stehen nur Pillen mit Text (Status in der passenden Farbe, Dauer, bei vorhandener Anamnese deren Stand); keine leere Kapsel, kein Abstand ohne Inhalt.
-Quelle: #139.1, #139.2 (T-108) · Stand: offen
+Quelle: #139.1, #139.2 (T-108) · Stand: gesehen 30.11.2026 (gebucht, eingecheckt, storniert: Pillen mit Text in passender Farbe, Dauer, „Anamnese fehlt“; keine leere Kapsel)
 
 46. Im Posteingang Nachrichten mit und ohne Status ansehen, im Team die Seite Rechte und Zuständigkeiten und unter Erinnerungen den Verlauf.
 Expected: Wo eine Pille keinen Text hat, fehlt sie ganz; wo sie Text hat, sieht sie aus wie vorher.
@@ -208,15 +208,15 @@ Quelle: #139.3 (T-108) · Stand: offen
 
 47. Den Paartermin (z. B. „Nina Weiss“ mit „Jakob Weiss“ um 14:00) anklicken (als Inhaberin).
 Expected: Im Seitenpanel steht der Kasten **Paar** mit beiden Teilen direkt auf dem Kasten **Kunde**, noch vor **Verlauf**, Anzahlung, Ausfallgebühr, Erinnerungen und Anamnese. Zwischen den Kästen liegt der übliche Abstand.
-Quelle: #137.1 (T-107) · Stand: offen
+Quelle: #137.1 (T-107) · Stand: gesehen 30.11.2026 (Paartermin Agnieszka Rossi/Melanie Schneider statt Nina Weiss: Kasten „Paar“ mit beiden Teilen direkt unter „Kunde“, vor „Verlauf“, Erinnerungen und Anamnese)
 
 48. Mit der Tabulatortaste vom Kasten **Kunde** weitergehen.
 Expected: Der Fokus geht als Nächstes in den Kasten **Paar** (erster Teil, dann zweiter Teil, dann **Alle einchecken**), erst danach zu **Verlauf** und den weiteren Kästen.
-Quelle: #137.2 (T-107) · Stand: offen
+Quelle: #137.2 (T-107) · Stand: offen (Tab vom Kasten „Kunde“ aus lief im aufgeklappten Kasten durch die letzten Besuche; ob der Fokus danach in „Paar“ geht, nicht bis zum Ende verfolgt)
 
 49. Einen Einzeltermin ohne Paar öffnen.
 Expected: Kein Kasten **Paar**; **Kunde** und **Verlauf** folgen wie bisher aufeinander.
-Quelle: #137.3 (T-107) · Stand: offen
+Quelle: #137.3 (T-107) · Stand: gesehen 30.11.2026 (Einzeltermin Paul Yılmaz: kein Kasten „Paar“, „Kunde“ und „Verlauf“ folgen aufeinander)
 
 50. Am Standort ist in den Online-Regeln eine Anzahlung (z. B. 30 %) eingestellt, Zahlungskonto (Testbetrieb genügt) und Kassa sind eingerichtet. Für einen Gast mit Mailadresse einen Termin in den nächsten Tagen buchen und ihn öffnen.
 Expected: Im Abschnitt „Anzahlung“ steht „Der Standort verlangt 30 % (…)“ und der Knopf **Anzahlung per Link**.
@@ -232,7 +232,7 @@ Quelle: #114.3 (Anzahlung per Link) · Stand: Sonderumgebung: Browser
 
 53. Einen Gast ohne Mailadresse und ohne Handynummer buchen und öffnen.
 Expected: Kein Knopf **Anzahlung per Link** und kein Knopf **Karte per Link anfordern**. (Erwartung angepasst: Ein Gast ohne Mailadresse, aber mit Handynummer bekommt den Link seit der SMS-Anbindung per SMS; Code: „Der Gast bekommt einen Link (Mail, sonst SMS)“, `src/AispaStudio.Desktop/ViewModels/AppointmentViewModel.Deposit.cs:73`.)
-Quelle: #114.4 (Anzahlung per Link), #108.3 (Karten- und Anzahlungslink per SMS) · Stand: offen
+Quelle: #114.4 (Anzahlung per Link), #108.3 (Karten- und Anzahlungslink per SMS) · Stand: offen (Gast Jasmin Rossi ohne Mail und Handy im Terminfenster: kein Knopf „Anzahlung per Link“ und kein „Karte per Link anfordern“; am Standort ist aber keine Anzahlung eingestellt, daher nicht aussagekräftig)
 
 54. Mit eingerichtetem SMS-Anbieter (Twilio), Ausfallgebühr oder Anzahlung am Standort und einem Gast ohne Mailadresse mit eigener Handynummer: Termin buchen, öffnen und **Anzahlung per Link** (oder **Karte per Link anfordern**) klicken.
 Expected: Meldung „Link an den Gast verschickt“; aufs Handy kommt eine SMS „Anzahlung für …: <Link>“.
@@ -248,7 +248,7 @@ Start: am Standort gibt es eine Sauna als Bereich.
 
 56. **Paar oder Spa-Tag** öffnen, Gast 1 aus der Kartei wählen, bei Gast 2 **Name folgt** anhaken. Im ersten Schritt Gast 1 eine Massage und Gast 2 die Sauna (60 Min.) geben, im zweiten Schritt umgekehrt; eine Zeit suchen.
 Expected: Unter den Gästen steht „… Die Namen lassen sich später im Termin nachtragen, auch für Sauna und Ruheraum.“; **Buchen** ist nicht gesperrt.
-Quelle: #112.1 (Sauna für einen Gast ohne Namen) · Stand: offen
+Quelle: #112.1 (Sauna für einen Gast ohne Namen) · Stand: offen (Gast 1 aus der Kartei, bei Gast 2 „Name folgt“: Text „Gäste ohne Namen laufen auf Andrea Auer. Die Namen lassen sich später im Termin nachtragen, auch für Sauna und Ruheraum.“ gesehen; Sauna-Abschnitt, Zeitsuche und Buchen nicht ausgeführt, weil heute keine gemeinsame Zeit frei ist)
 
 57. Buchen und die Belegung **Sauna und Ruheraum** ansehen.
 Expected: Ein Eintritt steht als „Gast 2 · Name folgt“ mit **Namen nachtragen** darunter, der andere auf Gast 1.
@@ -306,7 +306,7 @@ Quelle: #048.3 (B8) · Stand: offen
 
 70. Tooltips der Knöpfe (z. B. „Einchecken (E)“) und die Meldung unten mit **Rückgängig** ansehen.
 Expected: Beide erscheinen wie bisher und sind lesbar.
-Quelle: #048.4 (B8) · Stand: offen
+Quelle: #048.4 (B8) · Stand: gesehen 30.11.2026 (Tooltips „Termin buchen (Strg+S)“, „Einchecken: nur am Tag des Termins“ und die Meldungen mit „Rückgängig“ erscheinen und sind lesbar; der Tooltip „Einchecken (E)“ am Knopf selbst nicht eigens gesehen)
 
 71. Als Inhaberin im **Kalender** auf **Räume** schalten und das Fenster so schmal ziehen, dass nicht alle Räume Platz haben.
 Expected: Ganz rechts in der zweiten Zeile der Kopfzeile steht ein Knopf mit „+n“ und Pfeil nach rechts. Über den Karten der letzten Spalte liegt kein Knopf; ihr Text ist ganz lesbar.
