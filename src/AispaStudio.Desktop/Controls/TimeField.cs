@@ -76,6 +76,8 @@ public sealed class TimeField : ParsedField
 
     protected override string MissingMessage => TimeInputParser.MissingError;
 
+    protected override bool ReplacesFullTextOnFirstInput => true;
+
     protected override FieldReading Read(string raw)
     {
         var result = TimeInputParser.Parse(raw);

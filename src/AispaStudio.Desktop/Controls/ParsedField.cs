@@ -213,6 +213,14 @@ public abstract class ParsedField : TextBox
         base.OnKeyDown(e);
     }
 
+    /// <summary>
+    /// Ein Klick markiert nicht, und ein volles Feld (<c>MaxLength</c>) nähme sonst keine Ziffer an: Mit <c>true</c> ersetzt die erste gültige Eingabe nach dem Fokus
+    /// den ganzen Text, statt still verworfen zu werden (T-162, Uhrzeit). Ab der ersten Eingabe bleibt der Text, wie getippt.
+    /// </summary>
+    protected virtual bool ReplacesFullTextOnFirstInput => false;
+
+    private bool _typedSinceFocus;
+
     protected override void OnTextInput(TextInputEventArgs e)
     {
         // Nur die Zeichen des Feldes kommen an; bei einem ganzen Stück Text (Einfügen, Eingabemethode) fallen die übrigen Zeichen weg.
@@ -228,12 +236,19 @@ public abstract class ParsedField : TextBox
             e.Text = allowed;
         }
 
+        if (ReplacesFullTextOnFirstInput && !_typedSinceFocus && e.Text is { Length: > 0 } && SelectionStart == SelectionEnd && Text?.Length >= MaxLength)
+        {
+            SelectAll();
+        }
+
+        _typedSinceFocus = true;
         base.OnTextInput(e);
     }
 
     protected override void OnGotFocus(FocusChangedEventArgs e)
     {
         base.OnGotFocus(e);
+        _typedSinceFocus = false;
         // Ein Klick setzt nur die Marke; alles andere (Tab, Umschalt+Tab, Fokus per Code) markiert, weil hier ersetzt wird.
         if (e.NavigationMethod != NavigationMethod.Pointer)
         {
