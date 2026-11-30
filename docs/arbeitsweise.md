@@ -150,7 +150,7 @@ Einmal am Ende der Runde auf `dev` die volle Prüfkette aus Abschnitt 3, das Web
 Der Projekt-Skill `task-close` (`.claude/skills/task-close/`) führt diese Schritte als Checkliste mit Befehlen und Prüfungen.
 
 1. Doku nach Abschnitt 2 Schritt 3; im [PR-Protokoll](umsetzung/pr-protokoll.md) ein Abschnitt `## <Titel> (Aufgabe T-NNN, TT.MM.JJJJ)` mit **Auftrag**, **Was**, **Detailentscheidungen**, **Geprüft**, **Nicht geprüft**, **Beim Schreiben festgestellt**; geschlossene Befunde dort als „erledigt in T-NNN“ kennzeichnen, wo ihre Ä-Nummer steht (Rundenakte unter `work/rounds/`, Stand).
-2. Handtestblock in [umsetzung/handtests.md](umsetzung/handtests.md): `### T-NNN – Titel`, eine Startzeile, nummerierte Schritte mit „Expected:“, `Closes: Ä…`, `Result: ☐`; ändert die Aufgabe nichts Sichtbares, stattdessen T-NNN in die Zeile „Ohne Block“ eintragen.
+2. Handtestblock in [umsetzung/handtests.md](umsetzung/handtests.md): `### T-NNN – Titel`, eine Startzeile, nummerierte Schritte mit „Expected:“, `Closes: Ä…`, `Result: ☐`; ändert die Aufgabe nichts Sichtbares, stattdessen T-NNN in die Zeile „Ohne Block“ eintragen. Die Datei ist der Eingang; beim Rundenabschluss wandern die Schritte in die Themendatei der Maske unter [umsetzung/handtests/](umsetzung/handtests/README.md), mit der Aufgabe als Quelle.
 3. Im Worktree committen, `dev` einmischen, Build und eigene Tests wiederholen.
 4. Squash im Hauptordner unter der Sperre `.test-logs/squash.lock/` (`mkdir -p .test-logs`, dann `mkdir .test-logs/squash.lock`; scheitert er, squasht gerade eine andere Sitzung, dann warten):
    - vorher `git status --porcelain` leer und kein `.git/SQUASH_MSG`;

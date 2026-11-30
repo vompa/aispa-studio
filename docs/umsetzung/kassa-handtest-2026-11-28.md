@@ -26,7 +26,7 @@ Getestet wird eine eigene leere PostgreSQL-17-Datenbank mit einer echten Release
 
 ## Prüfliste
 
-Die Nummer hinter der Aufgabe entspricht dem nummerierten Schritt in [handtests.md](handtests.md). „Kontrolliert“ bezeichnet einen ausgeführten Integrations-/Komponententest, keine native Bedienung dieses Teilfalls.
+Die Nummer hinter der Aufgabe entspricht dem nummerierten Schritt des Aufgabenblocks im [Archiv der Handtests](handtests/archive-2026-11.md); die Schritte stehen seit dem 30.11.2026 mit diesem Ergebnis in [handtests/pos-setup.md](handtests/pos-setup.md). „Kontrolliert“ bezeichnet einen ausgeführten Integrations-/Komponententest, keine native Bedienung dieses Teilfalls.
 
 | Fall | Ausgeführte Prüfung und Ergebnis | Verbleibende Grenze |
 |---|---|---|

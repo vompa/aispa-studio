@@ -177,7 +177,7 @@ Linsen: (a) Ausführung, (b) Absicht, (c) Umgebung.
 
 #### B11 „Diese Kundin nehmen“ — GEWOLLT
 
-Festgelegt in Slice 140 (`work/slices/140-app-customer-new-form.md:15`), Handbuch `kunden-anlegen.md:17`, Handtest `docs/umsetzung/handtests.md:109-110`, Live-Tester `ReceptionJourney.Customers.cs:116-120`. texte.md T12 erlaubt „Kundin/Kunde“ für den Stammdatensatz, eine Pflicht zur neutralen Form steht nirgends; die Maske selbst sagt „Neue Kundin / neuer Kunde“. Änderung nur nach Ja des Auftraggebers, dann mit Hilfe, Handtest und Tester im selben Commit (ADR 0056). Gleiches gilt für „Keine Kundin gefunden.“ (`CustomersView.axaml:35`).
+Festgelegt in Slice 140 (`work/slices/140-app-customer-new-form.md:15`), Handbuch `kunden-anlegen.md:17`, Handtest `docs/umsetzung/handtests/archive-2026-11.md:109-110`, Live-Tester `ReceptionJourney.Customers.cs:116-120`. texte.md T12 erlaubt „Kundin/Kunde“ für den Stammdatensatz, eine Pflicht zur neutralen Form steht nirgends; die Maske selbst sagt „Neue Kundin / neuer Kunde“. Änderung nur nach Ja des Auftraggebers, dann mit Hilfe, Handtest und Tester im selben Commit (ADR 0056). Gleiches gilt für „Keine Kundin gefunden.“ (`CustomersView.axaml:35`).
 
 #### B12 Hängendes Komma — BESTÄTIGT
 
@@ -391,7 +391,7 @@ Die Linsen weichen ab: vorne sieht eine schlüssige App-Ursache (Popup im Klickf
 
 #### B18: Grund für fehlendes „Einchecken“ nur als Tooltip
 
-Quellen: `docs/umsetzung/arbeitsanweisung-rezeption-luecken.md:76` (Knopf fehlt an anderen Tagen, Fußleiste nennt den Grund), `docs/umsetzung/handtests.md:449-451`, Hilfe `kalender-status-setzen.md:18`.
+Quellen: `docs/umsetzung/arbeitsanweisung-rezeption-luecken.md:76` (Knopf fehlt an anderen Tagen, Fußleiste nennt den Grund), `docs/umsetzung/handtests/archive-2026-11.md:449-451`, Hilfe `kalender-status-setzen.md:18`.
 
 **Urteil: GEWOLLT.** Verbesserung möglich (M3: Hinweis am Objekt sichtbar statt nur Tooltip; Tastatur- und Screenreader-Nutzerinnen sehen Tooltips schlecht). Nur mit Ja des Auftraggebers – A14, optional.
 
