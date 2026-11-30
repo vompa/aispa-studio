@@ -9365,4 +9365,16 @@ Wechselt das Speicherziel der Berichtsseite, übernimmt ein bereits geladenes Do
 - **Nicht geprüft:** volle Suite; die Meldung im echten Fenster.
 - **Ohne Block:** keine sichtbare Änderung.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Neue Texte gibt es nicht.
+
+## CI wieder grün: zwei Desktop-Tests (Aufgabe T-170, 01.12.2026)
+
+- **Auftrag:** „Wenn grün realese“; die CI zu 407b19bf war in zwei Desktop-Tests rot, lokal bei jedem Lauf nachgestellt.
+- **Was:**
+  - `CalendarCancelledCountTests.Die_Shell_wechselt_zur_Seite_Verlauf_…` erwartete noch Zeitraum „Benutzerdefiniert“ mit dem Tag. Seit e237b467 ersetzt der Termintag den Zeitraum (`appointmentDay=`); der Ansichtstest `Kalender_Kopf_Klick_auf_Storniert_…` prüft das schon so. Test angepasst.
+  - Behandlung, Bereich „Durchführung“: Die Entfernen-Knöpfe der Zeilen für Schritte, Material und Extras waren fest 32 px breit, der Platz im Spaltenkopf ist `ControlMinHeight` (seit T-155 34 px). Die Köpfe standen darum 2 px links der Felder. Die Knöpfe nehmen jetzt die Größe aus `Button.icon`, auch in „Groß“ und „Sehr groß“.
+- **Detailentscheidungen:** Die zwei Entfernen-Knöpfe ohne Spaltenkopf (Artikel, Preisregel) bleiben bei 32 px; sie gehören nicht zur Aufgabe.
+- **Geprüft:** beide Tests vorher dreimal rot, danach grün; 141 Tests zu Behandlungen und 85 zu Verlauf und Stornos grün; `dotnet format` Exitcode 0.
+- **Nicht geprüft:** volle Suite; Hilfebilder der Durchführung (2 px).
+- **Ohne Block:** 2 px, kein eigener Handtest.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Neue Texte gibt es nicht.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Neue Texte gibt es nicht.

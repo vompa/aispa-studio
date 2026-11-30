@@ -316,7 +316,7 @@
                                     AutomationProperties.Name="Material aus dem Lager" />
                           <TextBlock Text="{Binding QuantityText}" IsVisible="{Binding HasQuantity}" Classes="muted small" TextWrapping="Wrap" />
                         </StackPanel>
-                        <Button Grid.Column="3" Classes="ghost icon" Width="32" Height="32" Command="{Binding RemoveCommand}" ToolTip.Tip="Schritt entfernen"
+                        <Button Grid.Column="3" Classes="ghost icon" Command="{Binding RemoveCommand}" ToolTip.Tip="Schritt entfernen"
                                 AutomationProperties.Name="Schritt entfernen" VerticalAlignment="Top">
                           <ui:Icon Data="{x:Static ui:Icons.Trash}" Width="16" Height="16" />
                         </Button>
@@ -355,7 +355,7 @@
                                       AutomationProperties.Name="Preis je Einheit" />
                       <TextBlock Grid.Column="3" Text="{Binding UnitCostText}" Classes="num" VerticalAlignment="Center" IsVisible="{Binding IsFromStock}" />
                       <ui:NumberField Grid.Column="4" Value="{Binding Quantity}" Minimum="0" DecimalPlaces="3" PlaceholderText="Menge" Width="NaN" AutomationProperties.Name="Menge" />
-                      <Button Grid.Column="5" Classes="ghost icon" Width="32" Height="32" Command="{Binding RemoveCommand}" ToolTip.Tip="Material entfernen"
+                      <Button Grid.Column="5" Classes="ghost icon" Command="{Binding RemoveCommand}" ToolTip.Tip="Material entfernen"
                               AutomationProperties.Name="Material entfernen">
                         <ui:Icon Data="{x:Static ui:Icons.Trash}" Width="16" Height="16" />
                       </Button>
@@ -393,7 +393,7 @@
                                 AutomationProperties.Name="Lagerartikel" />
                       <ui:NumberField Grid.Column="4" Value="{Binding Quantity}" Minimum="0" DecimalPlaces="3" IsVisible="{Binding HasStock}" PlaceholderText="Menge" Width="NaN"
                                       AutomationProperties.Name="Menge je Termin" />
-                      <Button Grid.Column="5" Classes="ghost icon" Width="32" Height="32" Command="{Binding RemoveCommand}" ToolTip.Tip="Eintrag entfernen"
+                      <Button Grid.Column="5" Classes="ghost icon" Command="{Binding RemoveCommand}" ToolTip.Tip="Eintrag entfernen"
                               AutomationProperties.Name="Eintrag entfernen">
                         <ui:Icon Data="{x:Static ui:Icons.Trash}" Width="16" Height="16" />
                       </Button>
