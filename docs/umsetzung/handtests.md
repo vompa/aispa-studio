@@ -27,6 +27,7 @@ Expected: Die Zeiten des Tages öffnen sich; **Zeit nachtragen** ist da.
 4. **Zeit nachtragen** wählen, Beginn und Ende eintragen, bei **Grund (wird protokolliert)** „laut Stundenzettel“ eintragen und mit **Speichern** sichern.
 Expected: Der Abschnitt steht im Tag; ohne Grund erscheint „Grund angeben.“ und nichts wird gespeichert.
 Closes: – (T-015, Entscheidung des Auftraggebers 05.11.2026; R07 „Offene Entscheidungen“)
+Prüfung 30.11.2026, sechste Runde (Claude Code, App PID 35532, Inhaberin Katrin Aigner statt Leitung, Graz Zentrum, Normal, Dunkel): 1. und 2. nicht geprüft: Browser in Handybreite und Entwicklerleiste. 3. gesehen (10:33): Verwaltung › Team › Zeiten, Standort Graz Zentrum, Woche ab Mo. 30.11.: ein Klick auf die Zelle Daniel Url, Mo. 30.11. öffnet einen Abschnitt „Daniel Url, Mo. 30.11.“ mit „Soll 0 h · Ist 0 h · Pause 0 min“ und „Zeit nachtragen“ (Beginn 09:00, Ende 17:00, „Grund (wird protokolliert)“); der Knopf „Zeit nachtragen“ ist nicht einzeln da, der Abschnitt steht gleich offen. 4. teilweise gesehen (10:34): **Speichern** ohne Grund meldet „Grund angeben.“ am Feld, der Fokus steht im Feld, die Zelle bleibt „–“, nichts gespeichert; das Speichern mit Grund „laut Stundenzettel“ wurde nicht ausgeführt (Daten ließen sich nicht zurückstellen); mit **Verwerfen** geschlossen.
 Result: ☐
 
 ### T-017 – Dienstplan: Tag als Popover direkt unter der Zelle
@@ -77,6 +78,7 @@ Expected: Beide Abschnitte fehlen.
 3. Als Therapeutin anmelden und denselben Gast öffnen.
 Expected: „Offene Gutscheine“ und „Letzte Käufe“ fehlen (kein Recht zu buchen).
 Closes: Ä367
+Prüfung 30.11.2026, sechste Runde (Claude Code, App PID 35532, Inhaberin statt Rezeption, Graz Zentrum, Normal, Dunkel): 1. teilweise gesehen (10:31): bei Ádám Aigner (zuvor mit Zirbenkissen kassiert) steht rechts unter „Termine“ der Chip „Letzter Kauf: Zirbenkissen · 34,00 €“; einen Abschnitt „Offene Pakete“ mit „Offene Gutscheine“ und eine Liste „Letzte Käufe“ (bis zu fünf) gibt es nicht (Erwartung überholt?: es steht nur der letzte Kauf); einen Gast mit offenem Gutschein habe ich nicht gefunden, Gutschein wurde nicht verkauft (Belege lassen sich nicht zurückstellen). 2. gesehen (10:31): bei Claudia Aigner (keine Käufe) fehlen Gutscheine und Käufe, es steht nur „Termine“ mit „Demnächst“ und „Zuletzt“. 3. nicht geprüft: kein Wechsel zur Therapeutin (Anmeldemaske nötig, in dieser Runde nicht gewechselt).
 Result: ☐
 
 ### T-021 – Lager: „Reicht für“ auch bei gewähltem Lagerort
@@ -88,6 +90,7 @@ Expected: „Reicht für“ ist nicht leer, sondern rechnet mit der Menge an die
 3. Einen Ort mit sehr wenig Material wählen.
 Expected: Der Chip „nachbestellen“ erscheint für Material, das dort nur für wenige Behandlungen reicht.
 Closes: Ä374
+Prüfung 30.11.2026, sechste Runde (Claude Code, App PID 35532, Inhaberin, Graz Zentrum, Normal, Dunkel): 1. gesehen (10:31): Verwaltung › Lager › Bestand, ohne Lagerort: „Reicht für“ zeigt bei Aromaöl, Mischung nach Wahl 16 Behandlungen (mit Chip „nachbestellen“), bei Desinfektion Steine 75 Behandlungen; Material ohne hinterlegte Packung hat keine Zahl. 2. teilweise gesehen (10:32): Lagerort „Hauptlager“ zeigt „Reicht für“ (16 und 75 Behandlungen) wie ohne Lagerort; im Lagerort „Schrank Kosmetikraum Graz“ ist die Spalte „Reicht für“ bei allen vier Materialien (Einweg-Kosmetiktücher 4 Stk und drei weitere mit 0 Satz) leer, vermutlich weil diesen Materialien keine Packung hinterlegt ist. 3. gesehen (10:32): im Lagerort „Schrank Kosmetikraum Graz“ erscheint bei allen vier Materialien der Chip „nachbestellen“ (Bestand 4 Stk und 0 Satz). Lagerort danach wieder „Alle Lagerorte“. Hinweis: auf der Seite steht unter der Liste im Lagerort-Ansicht gleich das Formular „Material anlegen“ offen.
 Result: ☐
 
 ### T-022 – Assistent: „schick … den Bogen“ springt zur Anamnese
@@ -223,6 +226,7 @@ Expected: Der Betrag steht als „CHF 250.00“.
 5. Eine Kassa mit Warnung (z. B. Signatureinheit nicht erreichbar) ansehen.
 Expected: Die Warnung steht weiter als Warnband „Kassa <Kürzel>: …“ unter den Werten.
 Closes: Ä377
+Prüfung 30.11.2026, sechste Runde (Claude Code, App PID 35532, Inhaberin, Normal, Dunkel): 1. teilweise gesehen (10:33): Verwaltung › Zahlen › Tagesstart, Graz Zentrum: unter „Kassa“ steht „711,90 €“ mit „Kassa GRAZ-1: Anfangsbestand“, Salzburg Altstadt „430,10 €“ (keinen Tagesabschluss durchgeführt, der Betrag stammt aus den Beispieldaten). 2. nicht gesehen: bei Graz und Salzburg steht ein Betrag, eine Kassa ohne Abschluss (Text „kein Abschluss“) habe ich nicht gefunden, keine neue Kassa angelegt. 3. nicht geprüft: Abschluss über 1.000 € würde einen Tagesabschluss erzeugen. 4. nicht geprüft: keine Schweizer Kassa (CH) in den Beispieldaten gesehen. 5. gesehen (10:33): bei Graz steht unter dem Wert das Warnband „Kassa GRAZ-1: Test-Signatureinrichtung: nicht für den Echtbetrieb. Vor dem Start eine zertifizierte Signatureinrichtung anbinden, …“.
 Result: ☐
 
 ### T-039 – Dienstplan: Chips im dunklen Farbschema ruhiger
@@ -236,6 +240,7 @@ Expected: Die Chips sehen genau aus wie vor T-039 (Personenfarbe zu Weiß aufgeh
 4. Das Windows-Schema wieder auf Dunkel stellen.
 Expected: Die Chips folgen dem Windows-Schema ohne Neustart.
 Closes: Ä372
+Prüfung 30.11.2026, sechste Runde (Claude Code, App PID 35532, Inhaberin, Graz Zentrum, Normal, Dunkel): 1. teilweise gesehen (10:33): Verwaltung › Team › Wochenplan in „Dunkel“ (Windows dunkel): die Dienst-Chips sind dunkel getönt (grau mit leichtem Ton, nicht hellpastell), die Zeit steht klar lesbar in heller Schrift; die Farbe der Person ist an den Chips kaum zu erkennen. Entwurf und Abwesenheitsbalken in dieser Woche nicht zu sehen (keine in Graz). Der Farbschalter wurde nicht neu durchgeschaltet, er stand schon auf „System“ (Windows dunkel). 2. gesehen (10:33): in der Spalte „Heute · Mo. 30.11.“ (getönte Spalte) steht der Chip von Jana Wolf (10:00–18:00, Salzburg Altstadt) mit Rahmen, als Chip erkennbar; die übrigen Zellen der Spalte lauten „frei“. 3. und 4. nicht geprüft: Umstellung des Windows-Schemas auf Hell würde eine Windows-Einstellung ändern.
 Result: ☐
 
 ### T-038 – Zahlen: Kopf bei schmalem Fenster
