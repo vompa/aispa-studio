@@ -411,6 +411,42 @@ public sealed partial class ViewTests
     }, DashboardApi());
 
     [Fact]
+    public Task Management_Berichte_lassen_in_jeder_Bildlaufstellung_den_KI_Knopf_frei() => Render("hell", "berichte-ki-knopf-bildlauf", async (window, main) =>
+    {
+        // Given Überblick und Gäste bei Minimum und 1440, jeweils am Anfang, in der Mitte und am Ende des Bildlaufs
+        var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
+        window.MinWidth = window.MinHeight = 0;
+        var scroll = Named<ScrollViewer>(window, "FormScroll");
+        var covered = new List<string>();
+        foreach (var area in new[] { ReportArea.Overview, ReportArea.Guests })
+        {
+            reports.Management.SelectedSection = area;
+            foreach (var (width, height) in LossWindowSizes)
+            {
+                (window.Width, window.Height) = (width, height);
+                await Pump(Settling);
+                await Pump(Settling);
+                var maxOffset = Math.Max(0, scroll.Extent.Height - scroll.Viewport.Height);
+                foreach (var offset in new[] { 0, maxOffset / 2, maxOffset })
+                {
+                    scroll.Offset = new Vector(0, offset);
+                    await Pump(Settling);
+
+                    // Then überschneidet kein sichtbarer Text des Berichts den Knopf
+                    var knob = InWindow(window, Named<Button>(window, "CompanionFab"));
+                    var area2 = InWindow(window, scroll);
+                    covered.AddRange(VisibleBlocks(scroll).Where(t => !string.IsNullOrWhiteSpace(t.Text))
+                        .Where(t => InWindow(window, t) is var r && r.Intersects(area2) && r.Intersects(knob))
+                        .Select(t => $"{area} {width}x{height} @{offset:F0}: „{t.Text}“ {InWindow(window, t)}"));
+                }
+            }
+        }
+
+        Assert.True(covered.Count == 0, $"Der Knopf verdeckt Text: {string.Join("; ", covered)}");
+        return shell.AdminPage;
+    }, DashboardApi());
+
+    [Fact]
     public Task Management_Gaeste_Kanalkarte_endet_nahe_unter_ihrer_letzten_Zeile() => Render("hell", "berichte-dashboard-gaeste-kanaele", async (window, main) =>
     {
         // Given der Reiter „Gäste“ mit der kurzen Karte „Buchungen nach Kanal“ neben „Beste Gäste“

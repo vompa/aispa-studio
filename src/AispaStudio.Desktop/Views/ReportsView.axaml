@@ -41,8 +41,8 @@
     </ui:ReflowRow>
 
     <ScrollViewer Grid.Row="2" x:Name="FormScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" IsVisible="{Binding !IsBusinessInfoTab}">
-      <!-- Unten 72 px: die letzte Zeile endet über dem Knopf „KI und Hilfe“ (48 hoch, Rand 20), wie Kundenkarte und Anfragen -->
-      <StackPanel Spacing="16" Margin="0,0,16,72" IsVisible="{Binding IsLoaded}">
+      <!-- Unten 72 px: die letzte Zeile endet über dem Knopf „KI und Hilfe“ (48 hoch, Rand 20), wie Kundenkarte und Anfragen; rechts 76 px (48 + 20 + 8), damit er mitten im Bildlauf keine Werte verdeckt -->
+      <StackPanel Spacing="16" Margin="0,0,76,72" IsVisible="{Binding IsLoaded}">
         <ContentControl Content="{Binding CurrentTab}" IsVisible="{Binding !IsManagementTab}" />
         <StackPanel Spacing="20" IsVisible="{Binding IsManagementTab}">
           <!-- Titel „Management“ und Kopfzeile mit „Ausgabe“, „Mit KI auswerten“ und Hilfe stehen in der Ansicht des Berichts (T-104) -->

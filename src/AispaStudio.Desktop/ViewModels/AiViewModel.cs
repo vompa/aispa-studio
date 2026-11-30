@@ -208,6 +208,15 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
     [RelayCommand]
     private void CloseKeyMessage() => KeyMessage = null;
 
+    // Wer nach einer Ablehnung den Schlüssel ändert oder löscht, braucht die rote Meldung nicht mehr; die Erfolgsmeldung bleibt stehen, wenn das Programm das Feld nach dem Speichern leert.
+    partial void OnApiKeyInputChanged(string value)
+    {
+        if (KeyMessageSeverity == InfoBarSeverity.Error)
+        {
+            KeyMessage = null;
+        }
+    }
+
     private bool CanSaveKey() => CanEditKey && ApiKeyInput.Trim().Length > 0;
 
     [RelayCommand(CanExecute = nameof(CanSaveKey))]
