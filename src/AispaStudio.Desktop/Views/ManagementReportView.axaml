@@ -87,7 +87,7 @@
       <Border Classes="tablerow">
         <Grid ColumnSpacing="12">
           <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" MinWidth="140" />
+            <ColumnDefinition Width="*" MinWidth="80" />
             <ColumnDefinition Width="Auto" SharedSizeGroup="NoShows" />
             <ColumnDefinition Width="Auto" SharedSizeGroup="Cancellations" />
             <ColumnDefinition Width="Auto" SharedSizeGroup="ByBusiness" />
@@ -205,7 +205,7 @@
             <TextBlock Text="Mit KI auswerten" VerticalAlignment="Center" />
           </StackPanel>
         </Button>
-        <ui:HelpButton Topic="berichte-kennzahlen-ansehen" VerticalAlignment="Center" />
+        <ui:HelpButton Topic="berichte-mit-ki-auswerten" VerticalAlignment="Center" />
       </StackPanel>
     </Grid>
     <!-- Ergebnis eines Exports, klein unter der Kopfzeile (Drucken, PDF und Mail melden sich als Toast) -->
@@ -726,7 +726,7 @@
 
         <!-- Buchungen nach der Herkunft, die der Termin speichert -->
         <ui:MainSideColumns Share="0.5" Spacing="16" LineSpacing="16" StackBelow="800">
-          <Border Classes="card" Padding="16" IsVisible="{Binding Channels.Count}">
+          <Border Classes="card" Padding="16" VerticalAlignment="Top" IsVisible="{Binding Channels.Count}">
             <StackPanel x:Name="ManagementChannels" Spacing="8" Grid.IsSharedSizeScope="True">
               <TextBlock Text="Buchungen nach Kanal" Classes="h2" />
               <Grid ColumnSpacing="12" AutomationProperties.AccessibilityView="Raw">
@@ -887,7 +887,7 @@
               <TextBlock Text="Keine No-Shows oder Stornos im Zeitraum." Classes="muted" IsVisible="{Binding !LossesByEmployee.Count}" />
               <Grid ColumnSpacing="12" AutomationProperties.AccessibilityView="Raw" IsVisible="{Binding LossesByEmployee.Count}">
                 <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="*" MinWidth="140" />
+                  <ColumnDefinition Width="*" MinWidth="80" />
                   <ColumnDefinition Width="Auto" SharedSizeGroup="NoShows" />
                   <ColumnDefinition Width="Auto" SharedSizeGroup="Cancellations" />
                   <ColumnDefinition Width="Auto" SharedSizeGroup="ByBusiness" />
@@ -895,9 +895,9 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Person" Classes="tablehead" />
                 <TextBlock Grid.Column="1" Text="No-Shows" HorizontalAlignment="Right" TextAlignment="Right" Classes="tablehead" />
-                <TextBlock Grid.Column="2" Text="Stornos durch Gäste" HorizontalAlignment="Right" TextAlignment="Right" Classes="tablehead" />
-                <TextBlock Grid.Column="3" Text="Absagen durch den Betrieb" HorizontalAlignment="Right" TextAlignment="Right" Classes="tablehead" />
-                <TextBlock Grid.Column="4" Text="Entgangener Umsatz (brutto)" HorizontalAlignment="Right" TextAlignment="Right" Classes="tablehead" IsVisible="{Binding ShowAmounts}" />
+                <TextBlock Grid.Column="2" Text="Stornos durch Gäste" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="80" Classes="tablehead" />
+                <TextBlock Grid.Column="3" Text="Absagen durch den Betrieb" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="80" Classes="tablehead" />
+                <TextBlock Grid.Column="4" Text="Entgangener Umsatz (brutto)" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="80" Classes="tablehead" IsVisible="{Binding ShowAmounts}" />
               </Grid>
               <ItemsControl ItemsSource="{Binding LossesByEmployee}" ItemTemplate="{StaticResource LossRowTemplate}" />
             </StackPanel>
@@ -909,7 +909,7 @@
               <TextBlock Text="Keine No-Shows oder Stornos im Zeitraum." Classes="muted" IsVisible="{Binding !LossesByTreatment.Count}" />
               <Grid ColumnSpacing="12" AutomationProperties.AccessibilityView="Raw" IsVisible="{Binding LossesByTreatment.Count}">
                 <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="*" MinWidth="140" />
+                  <ColumnDefinition Width="*" MinWidth="80" />
                   <ColumnDefinition Width="Auto" SharedSizeGroup="NoShows" />
                   <ColumnDefinition Width="Auto" SharedSizeGroup="Cancellations" />
                   <ColumnDefinition Width="Auto" SharedSizeGroup="ByBusiness" />
@@ -917,9 +917,9 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Behandlung" Classes="tablehead" />
                 <TextBlock Grid.Column="1" Text="No-Shows" HorizontalAlignment="Right" TextAlignment="Right" Classes="tablehead" />
-                <TextBlock Grid.Column="2" Text="Stornos durch Gäste" HorizontalAlignment="Right" TextAlignment="Right" Classes="tablehead" />
-                <TextBlock Grid.Column="3" Text="Absagen durch den Betrieb" HorizontalAlignment="Right" TextAlignment="Right" Classes="tablehead" />
-                <TextBlock Grid.Column="4" Text="Entgangener Umsatz (brutto)" HorizontalAlignment="Right" TextAlignment="Right" Classes="tablehead" IsVisible="{Binding ShowAmounts}" />
+                <TextBlock Grid.Column="2" Text="Stornos durch Gäste" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="80" Classes="tablehead" />
+                <TextBlock Grid.Column="3" Text="Absagen durch den Betrieb" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="80" Classes="tablehead" />
+                <TextBlock Grid.Column="4" Text="Entgangener Umsatz (brutto)" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="80" Classes="tablehead" IsVisible="{Binding ShowAmounts}" />
               </Grid>
               <ItemsControl ItemsSource="{Binding LossesByTreatment}" ItemTemplate="{StaticResource LossRowTemplate}" />
             </StackPanel>

@@ -14,6 +14,10 @@ public sealed partial class ViewTests
 {
     private static readonly string[] DetailTabs = ["ManagementRevenueTab", "ManagementUtilizationTab", "ManagementStaffTab", "ManagementGuestsTab", "ManagementLossesTab", "ManagementBenchmarkTab"];
 
+    private static readonly (int Width, int Height)[] LossWindowSizes = [(1100, 680), (1440, 900)];
+
+    private static readonly string[] LossTables = ["LossesByEmployeeTable", "LossesByTreatmentTable"];
+
     private static readonly string[] LapsingNames = ["Karl Huber", "Anna Lechner", "Peter Maier", "Sonja Weiss", "Tobias Koch", "Julia Brandl", "Franz Aigner"];
 
     private static readonly string[] FollowUpNames = ["Maria Berger", "Eva Moser", "Lukas Pichler", "Sabine Roth", "Martin Haas", "Claudia Fink"];
@@ -374,6 +378,66 @@ public sealed partial class ViewTests
         var hints = Named<Control>(window, "ManagementLeadTiles").GetVisualDescendants().OfType<TextBlock>().Where(t => t.Name == "StatTileHint" && t.IsEffectivelyVisible).ToList();
         Assert.NotEmpty(hints);
         Assert.All(hints, t => Assert.Equal((2, t.Text), (t.MaxLines, ToolTip.GetTip(t))));
+        return shell.AdminPage;
+    }, DashboardApi());
+
+    [Fact]
+    public Task Management_Ausfaelle_halten_beide_Tabellen_bei_1100_und_1440_innerhalb_der_Karte() => Render("hell", "berichte-dashboard-ausfaelle-breite", async (window, main) =>
+    {
+        // Given der Reiter „No-Shows und Stornos“ mit Beträgen
+        var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
+        reports.Management.SelectedSection = ReportArea.Losses;
+        window.MinWidth = window.MinHeight = 0;
+        foreach (var (width, height) in LossWindowSizes)
+        {
+            (window.Width, window.Height) = (width, height);
+            await Pump(Settling);
+            await Pump(Settling);
+
+            // Then liegt in beiden Tabellen jeder Text ganz in der Karte, und kein Text ist schmaler als sein Inhalt
+            foreach (var name in LossTables)
+            {
+                var table = Named<StackPanel>(window, name);
+                var card = table.GetVisualAncestors().OfType<Border>().First(b => b.Classes.Contains("card"));
+                var limit = RightOf(window, card) - card.Padding.Right + 0.5;
+                var cut = VisibleBlocks(table).Where(t => !string.IsNullOrEmpty(t.Text))
+                    .Where(t => RightOf(window, t) > limit || t.Bounds.Width < t.DesiredSize.Width - 0.5)
+                    .Select(t => $"{width}: {name} „{t.Text}“ rechts {RightOf(window, t):F0} > {limit:F0}").ToList();
+                Assert.Empty(cut);
+            }
+        }
+
+        return shell.AdminPage;
+    }, DashboardApi());
+
+    [Fact]
+    public Task Management_Gaeste_Kanalkarte_endet_nahe_unter_ihrer_letzten_Zeile() => Render("hell", "berichte-dashboard-gaeste-kanaele", async (window, main) =>
+    {
+        // Given der Reiter „Gäste“ mit der kurzen Karte „Buchungen nach Kanal“ neben „Beste Gäste“
+        var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
+        reports.Management.SelectedSection = ReportArea.Guests;
+        await Pump(Settling);
+        await Pump(Settling);
+
+        // Then ist die Kanalkarte nicht auf die Höhe der Nachbarkarte gezogen, sondern endet nahe unter der letzten Zeile
+        var channels = Named<StackPanel>(window, "ManagementChannels");
+        var card = channels.GetVisualAncestors().OfType<Border>().First(b => b.Classes.Contains("card"));
+        var neighbour = Named<StackPanel>(window, "ManagementTopGuests").GetVisualAncestors().OfType<Border>().First(b => b.Classes.Contains("card"));
+        Assert.True(neighbour.Bounds.Height > card.Bounds.Height + 20, $"Kanalkarte {card.Bounds.Height:F0} hoch, Nachbarkarte {neighbour.Bounds.Height:F0}");
+        Assert.True(BottomOf(window, card) - BottomOf(window, channels) <= card.Padding.Bottom + 1, $"Karte endet {BottomOf(window, card) - BottomOf(window, channels):F0} unter dem Inhalt");
+        return shell.AdminPage;
+    }, DashboardApi());
+
+    [Fact]
+    public Task Management_Kopfzeile_verweist_beim_Fragezeichen_der_KI_Auswertung_auf_deren_Hilfe() => Render("hell", "berichte-dashboard-hilfe-ki", async (window, main) =>
+    {
+        // Given der Management-Bericht mit dem Knopf „Mit KI auswerten“
+        var (shell, _) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
+        var button = Named<Button>(window, "ManagementAnalyzeButton");
+
+        // Then öffnet das Fragezeichen direkt daneben das Hilfethema zur KI-Auswertung
+        var help = ((Panel)button.GetVisualParent()!).Children.OfType<Controls.HelpButton>().Single();
+        Assert.Equal("berichte-mit-ki-auswerten", help.Topic);
         return shell.AdminPage;
     }, DashboardApi());
 

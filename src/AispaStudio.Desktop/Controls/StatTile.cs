@@ -38,7 +38,7 @@ public sealed class StatTile : Button
     private readonly TextBlock _value = new() { Name = "StatTileValue" };
     private readonly TextBlock _hint = new() { Name = "StatTileHint", TextWrapping = Avalonia.Media.TextWrapping.Wrap };
     private readonly Icon _icon = new() { Name = "StatTileIcon", Width = 16, Height = 16, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(8, 0, 0, 0), IsVisible = false };
-    private readonly TextBlock _changeText = new() { Classes = { "num" } };
+    private readonly TextBlock _changeText = new() { Classes = { "num" }, TextWrapping = Avalonia.Media.TextWrapping.Wrap };
     private readonly Border _change = new() { Name = "StatTileChange", Margin = new Thickness(0, 4, 0, 2), IsVisible = false };
 
     static StatTile()
