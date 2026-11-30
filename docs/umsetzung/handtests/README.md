@@ -9,7 +9,7 @@ Je Maske ein Prüfgang, den eine Person in einem Zug an der laufenden App durchg
 | [Kalender](calendar.md) | 77 | 58 | 9 | 3 | 5 | 2 | 30.11.2026 | ☐ |
 | [Kunden](customers.md) | 20 | 13 | 1 | 0 | 5 | 1 | 30.11.2026 | ☐ |
 | [Verlauf und Anfragen](history-and-requests.md) | 41 | 21 | 10 | 3 | 4 | 3 | 30.11.2026 | ☐ |
-| [Kassa](pos.md) | 51 | 31 | 1 | 1 | 18 | 0 | 30.11.2026 | ☐ |
+| [Kassa](pos.md) | 51 | 18 | 13 | 0 | 20 | 0 | 30.11.2026 | ☐ |
 | [Kassa einrichten](pos-setup.md) | 23 | 0 | 17 | 0 | 6 | 0 | 28.11.2026 | ☑ |
 | [Lager](stock.md) | 11 | 3 | 8 | 0 | 0 | 0 | 30.11.2026 | ☐ |
 | [Team und Wochenplan](team.md) | 39 | 24 | 12 | 0 | 3 | 0 | 30.11.2026 | ☐ |
@@ -20,7 +20,7 @@ Je Maske ein Prüfgang, den eine Person in einem Zug an der laufenden App durchg
 | [Handy-Apps, Kundenbereich und Mails](web-apps.md) | 25 | 20 | 0 | 0 | 5 | 0 | – | ☐ |
 | [Export, Import und PDF-Ausgaben](export-and-pdf.md) | 67 | 53 | 0 | 0 | 14 | 0 | – | ☐ |
 | [Prüfungen mit eigener Umgebung](special-setups.md) | 72 | 1 | 0 | 0 | 71 | 0 | – | ☐ |
-| **Summe** | 583 | 305 | 80 | 9 | 183 | 6 | | |
+| **Summe** | 583 | 292 | 92 | 8 | 185 | 6 | | |
 
 Aus 779 Schritten in 161 Blöcken des Archivs sind 583 Schritte geworden. Die Zahlen schreibt ein Skript aus den Themendateien; nach einem Prüfgang werden sie neu erzeugt.
 

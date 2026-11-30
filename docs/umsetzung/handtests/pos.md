@@ -9,12 +9,12 @@ Der Auftraggeber hat am 30.11.2026 mitgeteilt, dass die Kassa in einem eigenen L
 Start-Abweichung: **Verwaltung** › **Buchhaltung** öffnen.
 
 1. Die Zuordnung der Konten ansehen.
-Expected: Unter „Kassenüberschuss (Tagesabschluss)“ steht „Trinkgeld für das Team (Verbindlichkeit)“ mit 3790.
-Quelle: #071.1 · Stand: offen
+Expected: Unter „Kontenzuordnung“ steht neben „Kassenüberschuss“ das eigene Feld „Trinkgeld für das Team“ mit 3790 und dem Hinweis „Verbindlichkeit gegenüber dem Team“.
+Quelle: #071.1 · Stand: gesehen 30.11.2026 (Erwartung an die heutige Maske angepasst)
 
 2. Den Wert auf 3795 ändern, speichern und die Seite neu öffnen.
 Expected: 3795 bleibt stehen. Das Feld **Trinkgeld** beim Bezahlen kommt mit den Schritten im Abschnitt „Bezahlen mit Trinkgeld“.
-Quelle: #071.2 · Stand: offen
+Quelle: #071.2 · Stand: gesehen 30.11.2026
 
 ## Gutschein verkaufen und Ablaufdatum
 
@@ -50,35 +50,35 @@ Start-Abweichung: **Kassa** öffnen, einen Termin unter „Heute abzurechnen“ 
 
 9. Bei **Karte** `100` eintragen.
 Expected: Unter den Feldern steht „Zu viel: 11,00 € über dem offenen Betrag“ und der Verweis **Als Trinkgeld eintragen**; **Bezahlen und Beleg erstellen** ist gesperrt.
-Quelle: #072.1 · Stand: offen
+Quelle: #072.1 · Stand: gesehen 30.11.2026
 
 10. Auf **Als Trinkgeld eintragen** klicken.
 Expected: Bei **Trinkgeld** steht `11,00`, darunter „Alles gedeckt, davon 11,00 € Trinkgeld“; der Verweis ist weg.
-Quelle: #072.2 · Stand: offen
+Quelle: #072.2 · Stand: gesehen 30.11.2026
 
 11. **Bezahlen und Beleg erstellen**.
 Expected: Der Beleg zeigt Summe 89,00 €, darunter „Trinkgeld (kein Umsatz) 11,00 €“ und „Karte 100,00 €“. Das Feld **Trinkgeld** ist wieder leer.
-Quelle: #072.3 · Stand: offen
+Quelle: #072.3 · Stand: gesehen 30.11.2026
 
 12. Einen zweiten Termin wählen, bei **Trinkgeld** `5` eintragen, bei **Bar gegeben** auf **Rest** klicken, dann einen glatten höheren Betrag eintragen und bezahlen.
 Expected: **Rest** trägt den offenen Betrag plus 5,00 ein; das Rückgeld rechnet das Trinkgeld ab. Der Beleg zeigt „Trinkgeld (kein Umsatz)“.
-Quelle: #072.4 · Stand: offen
+Quelle: #072.4 · Stand: gesehen 30.11.2026
 
 13. **Kassenlade & Abschluss** öffnen.
 Expected: Unter „Zahlungsarten“ steht als letzte Zeile „davon Trinkgeld (kein Umsatz) 16,00 €“; der Umsatz enthält das Trinkgeld nicht.
-Quelle: #072.5 · Stand: offen
+Quelle: #072.5 · Stand: gesehen 30.11.2026
 
 14. Den ersten Beleg unter **Belege** stornieren und den Bericht neu ansehen.
 Expected: Das Trinkgeld im Bericht sinkt um 11,00 €.
-Quelle: #072.6 · Stand: offen
+Quelle: #072.6 · Stand: gesehen 30.11.2026
 
 15. Nur einen Artikel mit `2,00` Trinkgeld kassieren (ohne Termin), dann **Kassenlade & Abschluss** öffnen.
 Expected: Der Beleg zeigt „Trinkgeld (kein Umsatz)“. Unter „Zahlungsarten“ steht „davon Trinkgeld (kein Umsatz) 7,00 €“, darunter „Trinkgeld <Name der behandelnden Person> 5,00 €“ und „Trinkgeld Team 2,00 €“.
-Quelle: #079.1, #079.2 · Stand: offen
+Quelle: #079.1, #079.2 · Stand: gesehen 30.11.2026
 
 16. Den Tagesabschluss als PDF speichern.
 Expected: Das PDF nennt dieselben beiden Zeilen.
-Quelle: #079.3 · Stand: offen
+Quelle: #079.3 · Stand: Sonderumgebung: Windows-Speicherdialog und PDF-Betrachter
 
 ## Tagesabschluss mit Rückfrage
 
@@ -86,19 +86,19 @@ Start-Abweichung: **Kassa** › **Kassenlade & Abschluss**.
 
 17. Bei „Gezählter Bestand“ einen Betrag eintragen, der vom Soll abweicht (z. B. 800,00), auf **Tagesabschluss durchführen** klicken.
 Expected: Rückfrage „Tagesabschluss durchführen?“, Text „Der Abschluss wird unveränderlich gespeichert. Differenz zum Soll: …“, Fokus auf **Abbrechen**.
-Quelle: #038.1 · Stand: offen
+Quelle: #038.1 · Stand: gesehen 30.11.2026
 
 18. **Abbrechen** (oder Esc).
 Expected: Nichts gespeichert, der Bericht links heißt weiter „Zwischenbericht seit dem letzten Abschluss“, der Zählbestand steht noch im Feld.
-Quelle: #038.2 · Stand: offen
+Quelle: #038.2 · Stand: gesehen 30.11.2026
 
 19. In einem zweiten Fenster einen Beleg bar kassieren, dann im ersten erneut **Tagesabschluss durchführen**.
 Expected: Die Differenz in der Rückfrage rechnet den neuen Beleg schon ein.
-Quelle: #038.3 · Stand: offen
+Quelle: #038.3 · Stand: Sonderumgebung: zweites Fenster
 
 20. **Abschließen**.
 Expected: „Tagesabschluss gespeichert“ mit der Differenz aus der Rückfrage.
-Quelle: #038.4 · Stand: offen
+Quelle: #038.4 · Stand: gesehen 30.11.2026
 
 ## Anfangsbestand in Zahlen
 
@@ -106,11 +106,11 @@ Start-Abweichung: **Zahlen** öffnen, Reiter **Tagesstart**.
 
 21. In der **Kassa** den Tagesabschluss mit einem gezählten Betrag über 1.000 € durchführen (z. B. 1.250,50 €), den Betrag merken, dann zu **Zahlen** wechseln.
 Expected: Unter **Kassa** steht „Kassa <Kürzel>: Anfangsbestand“ mit genau diesem Betrag, mit Tausenderpunkt: „1.250,50 €“. (Beispieldaten zeigen schon Werte, z. B. Graz „711,90 €“; ein eigener Abschluss ist damit noch nicht gesehen.)
-Quelle: #017.1, #017.3 · Stand: offen
+Quelle: #017.1, #017.3 · Stand: offen (am 30.11.2026 mit 800,00 € an der Kassa WIEN-1 gesehen: Zahlen › Tagesstart zeigt „Kassa WIEN-1: Anfangsbestand“ mit 800,00 €; ein Betrag über 1.000 € mit Tausenderpunkt fehlt noch)
 
 22. Eine Kassa ohne Abschluss ansehen (neue Kassa anlegen oder eine ohne Tagesabschluss wählen).
 Expected: Bei dieser Kassa steht „kein Abschluss“.
-Quelle: #017.2 · Stand: nicht bestanden: bei Graz und Salzburg steht ein Betrag, eine Kassa ohne Abschluss wurde in der sechsten Runde (30.11.2026) nicht gefunden
+Quelle: #017.2 · Stand: offen (in den Beispieldaten hat jede Kassa einen Abschluss; braucht eine neu angelegte Kassa)
 
 23. Eine Kassa in der Schweiz (Land CH) mit Abschluss ansehen.
 Expected: Der Betrag steht als „CHF 250.00“.

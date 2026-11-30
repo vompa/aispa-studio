@@ -38,4 +38,26 @@ public sealed partial class ViewTests
             return pos;
         }, Api().On("GET /api/pos/registers", new[] { practice ? PracticeRegister : SpaSample.Register }).On($"POST /api/pos/registers/{SpaSample.Register.Id}/day-closings",
             DayReport() with { Id = Guid.NewGuid(), CountedCash = 356.30m, Difference = -1.50m, IsPractice = practice }));
+
+    /// <summary>Handtest 30.11.2026: Die Zeile „Differenz“ erscheint erst mit dem gezählten Bestand; der Knopf darunter darf dabei nicht wandern, sonst trifft der Klick das Feld „Notiz“.</summary>
+    [Fact]
+    public Task Kassa_Given_Abschlussmaske_When_gezaehlter_Bestand_eingetragen_Then_Knopf_bleibt_an_seiner_Stelle() =>
+        Render("hell", "kassa-abschluss-differenz", async (window, main) =>
+        {
+            await SignedInCalendar(main);
+            var shell = (ShellViewModel)main.Content!;
+            var pos = shell.Pos;
+            await shell.CheckoutAsync(SpaSample.Paying);
+            pos.ShowClosingCommand.Execute(null);
+            await pos.LoadReportAsync();
+            await Pump(Settling);
+            var before = ButtonRect(window, "Tagesabschluss durchführen");
+
+            pos.CountedCash = "800,00";
+            await Pump(Settling);
+
+            Assert.NotEqual("", pos.DifferenceText);
+            Assert.Equal(before.Y, ButtonRect(window, "Tagesabschluss durchführen").Y);
+            return pos;
+        }, Api().On("GET /api/pos/registers", new[] { SpaSample.Register }));
 }

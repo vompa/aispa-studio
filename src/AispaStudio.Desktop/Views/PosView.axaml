@@ -1203,8 +1203,11 @@
             <ui:FormField Label="{Binding CurrencyUnit, StringFormat='Gezählter Bestand ({0})'}" IsRequired="True" Error="{Binding CountedCashError}">
               <ui:MoneyField x:Name="CountedCashBox" CommittedText="{Binding CountedCash}" PlaceholderText="0,00" />
             </ui:FormField>
-            <TextBlock Text="{Binding DifferenceText}" FontWeight="SemiBold"
-                       IsVisible="{Binding DifferenceText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <!-- Die Zeile behält ihren Platz, auch leer: Sonst wandert der Knopf darunter, sobald der Bestand eingetragen ist (Handtest 30.11.2026). -->
+            <Panel>
+              <TextBlock Text="0" FontWeight="SemiBold" Opacity="0" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
+              <TextBlock Text="{Binding DifferenceText}" FontWeight="SemiBold" />
+            </Panel>
             <ui:FormField Label="Notiz">
               <TextBox Text="{Binding ClosingNote}" PlaceholderText="z. B. Grund einer Differenz" />
             </ui:FormField>
