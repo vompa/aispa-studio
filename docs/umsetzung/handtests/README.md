@@ -14,13 +14,13 @@ Je Maske ein Prüfgang, den eine Person in einem Zug an der laufenden App durchg
 | [Lager](stock.md) | 11 | 3 | 8 | 0 | 0 | 0 | 30.11.2026 | ☐ |
 | [Team und Wochenplan](team.md) | 39 | 24 | 12 | 0 | 3 | 0 | 30.11.2026 | ☐ |
 | [Zahlen und Berichte](reports.md) | 61 | 27 | 11 | 1 | 22 | 0 | 30.11.2026 | ☐ |
-| [Verwaltung](admin.md) | 22 | 19 | 0 | 0 | 3 | 0 | – | ☐ |
+| [Verwaltung](admin.md) | 22 | 5 | 11 | 0 | 6 | 0 | 30.11.2026 | ☐ |
 | [Hilfe und Assistent](help-and-assistant.md) | 38 | 20 | 1 | 0 | 17 | 0 | 30.11.2026 | ☐ |
 | [Leiste, Farbschema, Schrift, Start und Beenden](shell.md) | 36 | 15 | 10 | 1 | 10 | 0 | 30.11.2026 | ☐ |
 | [Handy-Apps, Kundenbereich und Mails](web-apps.md) | 25 | 20 | 0 | 0 | 5 | 0 | – | ☐ |
 | [Export, Import und PDF-Ausgaben](export-and-pdf.md) | 67 | 53 | 0 | 0 | 14 | 0 | – | ☐ |
 | [Prüfungen mit eigener Umgebung](special-setups.md) | 72 | 1 | 0 | 0 | 71 | 0 | – | ☐ |
-| **Summe** | 583 | 292 | 92 | 8 | 185 | 6 | | |
+| **Summe** | 583 | 278 | 103 | 8 | 188 | 6 | | |
 
 Aus 779 Schritten in 161 Blöcken des Archivs sind 583 Schritte geworden. Die Zahlen schreibt ein Skript aus den Themendateien; nach einem Prüfgang werden sie neu erzeugt.
 
