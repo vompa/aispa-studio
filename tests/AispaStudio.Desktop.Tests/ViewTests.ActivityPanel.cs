@@ -179,7 +179,7 @@ public sealed partial class ViewTests
         await Pump(Settling);
         var shell = (ShellViewModel)main.Content!;
         Assert.Same(shell.Activity, shell.SelectedPage?.Page);
-        Assert.Equal((ActivityPeriod.Custom, new DateOnly(2026, 10, 19)), (shell.Activity.Period, shell.Activity.CustomFrom));
+        Assert.Equal((ActivityPeriod.None, new DateOnly(2026, 10, 19)), (shell.Activity.Period, shell.Activity.AppointmentDay));
         Assert.Equal(["Stornos"], shell.Activity.KindChips.Where(c => c.IsOn).Select(c => c.Label));
         return calendar;
     }, CancelledDayApi());
@@ -189,7 +189,7 @@ public sealed partial class ViewTests
         var day = SpaSample.CalendarDay();
         var cancelled = new[] { SpaSample.Selected with { Id = Guid.NewGuid(), Status = AppointmentStatus.Cancelled }, SpaSample.Selected with { Id = Guid.NewGuid(), Status = AppointmentStatus.Cancelled } };
         return Api().On($"GET /api/locations/{SpaSample.LocationId}/calendar?date=2026-10-19", day with { Appointments = [.. day.Appointments, .. cancelled] })
-            .On($"{ActivityToday}&kinds=Cancelled&kinds=Restored", new ActivityPage([PanelCancelled], null))
+            .On($"GET /api/locations/{SpaSample.LocationId}/history?appointmentDay=2026-10-19&kinds=Cancelled&kinds=Restored", new ActivityPage([PanelCancelled], null))
             .On(ActivityToday, new ActivityPage([PanelCancelled], null));
     }
 

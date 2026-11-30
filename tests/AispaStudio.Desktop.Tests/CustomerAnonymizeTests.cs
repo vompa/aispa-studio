@@ -99,6 +99,26 @@ public sealed class CustomerAnonymizeTests
     }
 
     [Fact]
+    public async Task Given_ein_langsamer_Server_When_bestaetigt_wird_Then_sind_Zeile_und_Karte_sofort_weg()
+    {
+        var gate = new TaskCompletionSource();
+        var stub = Api().On(Route, null, HttpStatusCode.NoContent).Hold(Route, gate.Task);
+        var customers = await OpenAsync(stub, TestData.Owner(), new FakeDialogs().Answer(ConfirmChoice.Confirmed));
+
+        var running = customers.AskAnonymizeCommand.ExecuteAsync(null);
+        for (var i = 0; i < 100 && stub.Calls.All(c => c.Route != Route); i++)
+        {
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
+
+        Assert.Single(stub.Calls, c => c.Route == Route);
+        Assert.Null(customers.Selected);
+        Assert.DoesNotContain(customers.Results, c => c.Id == Guest.Id);
+        gate.SetResult();
+        await running;
+    }
+
+    [Fact]
     public async Task Ein_409_zeigt_die_Meldung_und_laesst_die_Karte_offen()
     {
         var stub = Api().On(Route, new CustomerAnonymizeRejected(Message, ["1 künftiger Termin"]), HttpStatusCode.Conflict);

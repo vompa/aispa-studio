@@ -117,6 +117,16 @@ public partial class CalendarViewModel : ViewModelBase
     /// <summary>Der Termin steht auf einer bezahlten Rechnung; dann bietet der Kalender kein „Kassieren“ mehr an.</summary>
     private bool IsSettled(AppointmentDto appointment) => _day?.SettledAppointmentIds?.Contains(appointment.Id) == true;
 
+    /// <summary>Nach dem Neuladen des Tages (F5, Live-Meldung, Rückkehr aus der Kassa) übernimmt das offene Panel den Stand „abgerechnet“; sonst bliebe „Kassieren“ stehen.</summary>
+    private void RefreshSettledPanel()
+    {
+        if (Selected is { IsEditingCard: false } panel && _day?.Appointments.FirstOrDefault(a => a.Id == panel.Appointment.Id) is { } now && IsSettled(now) != panel.IsSettled)
+        {
+            Selected = PanelFor(now);
+            Rebuild();
+        }
+    }
+
     /// <summary>„Mit kassieren“ bei einem Vorschlag „Passt dazu“: Kassa mit dem Termin und dem Artikel (Slice 115).</summary>
     public Func<AppointmentDto, Guid, Task>? CheckoutWithArticleRequested { get; set; }
 
@@ -662,6 +672,7 @@ public partial class CalendarViewModel : ViewModelBase
         }
 
         AfterDayLoaded();
+        RefreshSettledPanel();
         NotifyDayFacts();
         await LoadOperationsAsync(location, date).ConfigureAwait(true);
         await LoadSubscriptionsAsync(location).ConfigureAwait(true);

@@ -18,7 +18,7 @@ public partial class CustomersViewModel
     /// <summary>Der Menüeintrag „Gast anonymisieren …“; der Server prüft dieselbe Ebene (403).</summary>
     public bool MayAnonymize => User?.Access?.Role is StaffRole.Owner or StaffRole.GeneralManager && !IsAnonymized;
 
-    /// <summary>Rückfrage, dann POST; bei Erfolg schließt die Karte und die Liste lädt neu, ein 409 zeigt das Offene.</summary>
+    /// <summary>Rückfrage, dann POST; Zeile und Karte schließen sofort, die Liste lädt nach dem Erfolg neu, ein 409 zeigt das Offene.</summary>
     [RelayCommand]
     private async Task AskAnonymizeAsync()
     {
@@ -36,21 +36,30 @@ public partial class CustomersViewModel
             return;
         }
 
+        // Die Anonymisierung braucht auf dem Server einige Sekunden: Zeile und Karte verschwinden gleich, ein Fehler stellt sie wieder her.
+        var index = Results.IndexOf(customer);
+        if (index >= 0)
+        {
+            Results.RemoveAt(index);
+        }
+
+        Selected = null;
         var result = await api.PostAsync<object>($"api/customers/{customer.Id}/anonymize", null).ConfigureAwait(true);
         if (!result.Ok)
         {
             Error = result.Error;
+            if (index >= 0 && Results.All(c => c.Id != customer.Id))
+            {
+                Results.Insert(Math.Min(index, Results.Count), customer);
+            }
+
+            Selected = customer;
             return;
         }
 
         // Der Stand für die Arbeit ohne Verbindung kennt den Gast noch mit Namen: sofort entfernen, nicht erst beim nächsten Laden.
         api.Offline?.RemoveCustomers([customer.Id]);
         Error = null;
-        Selected = null;
-        if (Results.FirstOrDefault(c => c.Id == customer.Id) is { } row)
-        {
-            Results.Remove(row);
-        }
 
         await SearchAsync(Query).ConfigureAwait(true);
     }

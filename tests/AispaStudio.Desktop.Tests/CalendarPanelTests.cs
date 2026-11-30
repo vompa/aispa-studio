@@ -153,6 +153,44 @@ public sealed class CalendarPanelTests
     }
 
     [Fact]
+    public async Task Given_ein_offenes_Panel_When_der_Tag_neu_geladen_wird_und_der_Termin_abgerechnet_ist_Then_bietet_es_kein_Kassieren_mehr()
+    {
+        var open = TestData.Appointment(12, TestData.Ben, AppointmentStatus.Completed);
+        var api = Api(DayWith(open));
+        var vm = await OpenAsync(api);
+        vm.CheckoutRequested = _ => Task.CompletedTask;
+        vm.OpenAppointment(open);
+        Assert.True(vm.Selected!.CanCheckout);
+
+        api.On($"GET /api/locations/{TestData.LocationId}/calendar?date=2027-03-01", DayWith(open) with { SettledAppointmentIds = [open.Id] });
+        await vm.LoadAsync();
+
+        Assert.False(vm.Selected!.CanCheckout);
+    }
+
+    [Fact]
+    public async Task Given_ein_offenes_Panel_When_die_Kassa_besucht_und_der_Kalender_wieder_gezeigt_wird_Then_ist_der_Termin_abgerechnet()
+    {
+        var open = TestData.Appointment(12, TestData.Ben, AppointmentStatus.Completed);
+        var api = Api(DayWith(open));
+        var shell = new ShellViewModel(api.Client(), TestData.Reception(), null, new FixedTime(), new ThemeController(new MemorySettingsStore()), "Test", () => Task.CompletedTask);
+        await shell.Calendar.InitializeAsync();
+        await shell.Calendar.LoadAsync();
+        shell.Calendar.OpenAppointment(open);
+        Assert.True(shell.Calendar.Selected!.CanCheckout);
+
+        shell.SelectedPage = Assert.Single(shell.Pages, p => p.Title == "Kassa");
+        api.On($"GET /api/locations/{TestData.LocationId}/calendar?date=2027-03-01", DayWith(open) with { SettledAppointmentIds = [open.Id] });
+        shell.SelectedPage = Assert.Single(shell.Pages, p => p.Page == shell.Calendar);
+        for (var i = 0; i < 100 && shell.Calendar.Selected!.CanCheckout; i++)
+        {
+            await Task.Delay(20, TestContext.Current.CancellationToken);
+        }
+
+        Assert.False(shell.Calendar.Selected!.CanCheckout);
+    }
+
+    [Fact]
     public async Task Einzeltermin_hat_keine_Gruppenaktionen()
     {
         var single = TestData.Appointment(10, TestData.Anna);

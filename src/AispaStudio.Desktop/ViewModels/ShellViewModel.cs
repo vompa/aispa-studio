@@ -972,6 +972,12 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
             SyncAssistantTab();
         }
 
+        // Wer in der Kassa war, hat dort vielleicht einen Termin abgerechnet; das offene Panel braucht den neuen Stand.
+        if (value.Page == Pos)
+        {
+            _calendarStale = true;
+        }
+
         if (value.Page == Calendar && _calendarStale)
         {
             // Der Dienstplan bestimmt die Verfügbarkeit im Kalender. Neu geladen wird nur der Tag; offene Termine und Eingaben bleiben, wie bei jedem Neuladen des Tages.
