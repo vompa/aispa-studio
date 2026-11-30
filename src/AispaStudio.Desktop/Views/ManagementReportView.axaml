@@ -880,7 +880,8 @@
         </ItemsControl>
         <ItemsControl x:Name="ManagementLossesKpiGroups" ItemsSource="{Binding LossesKpiGroups}" IsVisible="{Binding LossesKpiGroups.Count}" ItemTemplate="{StaticResource KpiGroupTemplate}" />
 
-        <ui:MainSideColumns Share="0.5" Spacing="16" LineSpacing="16" StackBelow="800">
+        <!-- Zwei Tabellen mit je drei zweizeiligen Köpfen brauchen nebeneinander rund 1000 px; darunter stehen sie untereinander -->
+        <ui:MainSideColumns Share="0.5" Spacing="16" LineSpacing="16" StackBelow="1000">
           <Border Classes="card" Padding="16">
             <StackPanel x:Name="LossesByEmployeeTable" Spacing="8" Grid.IsSharedSizeScope="True">
               <TextBlock Text="No-Shows und Stornos je Person" Classes="h2" />
@@ -895,9 +896,9 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Person" Classes="tablehead" />
                 <TextBlock Grid.Column="1" Text="No-Shows" HorizontalAlignment="Right" TextAlignment="Right" Classes="tablehead" />
-                <TextBlock Grid.Column="2" Text="Stornos durch Gäste" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="80" Classes="tablehead" />
-                <TextBlock Grid.Column="3" Text="Absagen durch den Betrieb" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="80" Classes="tablehead" />
-                <TextBlock Grid.Column="4" Text="Entgangener Umsatz (brutto)" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="80" Classes="tablehead" IsVisible="{Binding ShowAmounts}" />
+                <TextBlock Grid.Column="2" Text="Stornos durch Gäste" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="tablehead" />
+                <TextBlock Grid.Column="3" Text="Absagen durch den Betrieb" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="tablehead" />
+                <TextBlock Grid.Column="4" Text="Entgangener Umsatz (brutto)" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="tablehead" IsVisible="{Binding ShowAmounts}" />
               </Grid>
               <ItemsControl ItemsSource="{Binding LossesByEmployee}" ItemTemplate="{StaticResource LossRowTemplate}" />
             </StackPanel>
@@ -917,9 +918,9 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Behandlung" Classes="tablehead" />
                 <TextBlock Grid.Column="1" Text="No-Shows" HorizontalAlignment="Right" TextAlignment="Right" Classes="tablehead" />
-                <TextBlock Grid.Column="2" Text="Stornos durch Gäste" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="80" Classes="tablehead" />
-                <TextBlock Grid.Column="3" Text="Absagen durch den Betrieb" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="80" Classes="tablehead" />
-                <TextBlock Grid.Column="4" Text="Entgangener Umsatz (brutto)" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="80" Classes="tablehead" IsVisible="{Binding ShowAmounts}" />
+                <TextBlock Grid.Column="2" Text="Stornos durch Gäste" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="tablehead" />
+                <TextBlock Grid.Column="3" Text="Absagen durch den Betrieb" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="tablehead" />
+                <TextBlock Grid.Column="4" Text="Entgangener Umsatz (brutto)" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="tablehead" IsVisible="{Binding ShowAmounts}" />
               </Grid>
               <ItemsControl ItemsSource="{Binding LossesByTreatment}" ItemTemplate="{StaticResource LossRowTemplate}" />
             </StackPanel>

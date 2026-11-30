@@ -404,6 +404,11 @@ public sealed partial class ViewTests
                     .Where(t => RightOf(window, t) > limit || t.Bounds.Width < t.DesiredSize.Width - 0.5)
                     .Select(t => $"{width}: {name} „{t.Text}“ rechts {RightOf(window, t):F0} > {limit:F0}").ToList();
                 Assert.Empty(cut);
+
+                // And kein Spaltenkopf braucht mehr als zwei Zeilen (drei Zeilen heißt: ein Wort bricht in der Mitte)
+                var tall = VisibleBlocks(table).Where(t => t.Classes.Contains("tablehead") && t.TextLayout.TextLines.Count > 2)
+                    .Select(t => $"{width}: {name} „{t.Text}“ {t.TextLayout.TextLines.Count} Zeilen").ToList();
+                Assert.Empty(tall);
             }
         }
 

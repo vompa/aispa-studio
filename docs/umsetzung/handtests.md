@@ -21,7 +21,7 @@ Ohne Block, weil die Aufgabe nichts Sichtbares ändert: Antwortvorschläge auf F
 Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; Fenster 1100 × 680, Schrift „Normal“.
 1. Berichte › **Management** › Reiter **No-Shows und Stornos** öffnen.
 Expected: Die letzte Spalte „Entgangener Umsatz (brutto)“ liegt ganz in der Karte; die drei langen Spaltenköpfe stehen zweizeilig.
-Ergebnis: erster Teil bestanden (die letzte Spalte liegt in beiden Tabellen ganz in der Karte). Zweiter Teil weicht ab: Die drei langen Spaltenköpfe stehen dreizeilig, „Stornos / durch / Gäste“, „Absagen / durch den / Betrieb“ und „Entgangen / er Umsatz / (brutto)“; „Entgangener“ bricht mitten im Wort.
+Ergebnis: erster Teil bestanden (die letzte Spalte liegt in beiden Tabellen ganz in der Karte). Zweiter Teil weicht ab: Die drei langen Spaltenköpfe stehen dreizeilig, „Stornos / durch / Gäste“, „Absagen / durch den / Betrieb“ und „Entgangen / er Umsatz / (brutto)“; „Entgangener“ bricht mitten im Wort. Nacharbeit vom 30.11.2026: Die Köpfe dürfen 110 statt 80 Pixel breit sein und stehen damit zweizeilig; unter 1000 Pixel Breite des Berichts stehen die beiden Tabellen untereinander. Mit einem Test geprüft, noch nicht im echten Fenster.
 2. Reiter **Gäste** öffnen.
 Expected: Die Karte „Buchungen nach Kanal“ endet unter ihrer letzten Zeile und ist nicht auf die Höhe der Nachbarkarte gezogen.
 Ergebnis: bestanden (die Karte endet unter „Rezeption“, die Nachbarkarte „Beste Gäste“ ist deutlich höher).
