@@ -6,7 +6,7 @@ Je Maske ein Prüfgang, den eine Person in einem Zug an der laufenden App durchg
 
 | Thema | Schritte | offen | gesehen | nicht bestanden | Sonderumgebung | durch Test belegt | zuletzt gesehen | Result |
 |---|---:|---:|---:|---:|---:|---:|---|---|
-| [Kalender](calendar.md) | 77 | 51 | 16 | 3 | 5 | 2 | 30.11.2026 | ☐ |
+| [Kalender](calendar.md) | 77 | 51 | 17 | 2 | 5 | 2 | 30.11.2026 | ☐ |
 | [Kunden](customers.md) | 20 | 9 | 4 | 0 | 6 | 1 | 30.11.2026 | ☐ |
 | [Verlauf und Anfragen](history-and-requests.md) | 41 | 21 | 10 | 3 | 4 | 3 | 30.11.2026 | ☐ |
 | [Kassa](pos.md) | 51 | 18 | 13 | 0 | 20 | 0 | 30.11.2026 | ☐ |
@@ -20,7 +20,7 @@ Je Maske ein Prüfgang, den eine Person in einem Zug an der laufenden App durchg
 | [Handy-Apps, Kundenbereich und Mails](web-apps.md) | 25 | 20 | 0 | 0 | 5 | 0 | – | ☐ |
 | [Export, Import und PDF-Ausgaben](export-and-pdf.md) | 67 | 53 | 0 | 0 | 14 | 0 | – | ☐ |
 | [Prüfungen mit eigener Umgebung](special-setups.md) | 72 | 1 | 0 | 0 | 71 | 0 | – | ☐ |
-| **Summe** | 583 | 266 | 114 | 8 | 189 | 6 | | |
+| **Summe** | 583 | 266 | 115 | 7 | 189 | 6 | | |
 
 Aus 779 Schritten in 161 Blöcken des Archivs sind 583 Schritte geworden. Die Zahlen schreibt ein Skript aus den Themendateien; nach einem Prüfgang werden sie neu erzeugt.
 

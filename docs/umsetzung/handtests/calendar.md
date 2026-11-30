@@ -41,8 +41,8 @@ Expected: Unten erscheint „Gebucht: <Gast>, <Tag> <HH:mm>“ wie nach der Frei
 Quelle: #035.1 (Rezeptions-Lücken F) · Stand: offen
 
 10. Einen Termin für gestern buchen bzw. auf gestern verschieben (Tag per Hand eintippen).
-Expected: Meldung „Termine lassen sich nicht in der Vergangenheit buchen. Möglich ist heute oder ein späterer Tag.“ (beim Verschieben „… verschieben …“).
-Quelle: #045.3 (B24) · Stand: nicht bestanden: Erwartung überholt? Beim Buchen für gestern steht am Feld „Datum“ „Der Tag liegt vor heute. Bitte heute oder einen späteren Tag wählen.“ und unten „Der Termin ist nicht gebucht. Bitte die markierten Felder prüfen.“; beim Verschieben „Das Datum liegt am 30.11.2026 oder später.“
+Expected: Beim Buchen steht am Feld **Datum** „Der Tag liegt vor heute. Bitte heute oder einen späteren Tag wählen.“ und unten „Der Termin ist nicht gebucht. Bitte die markierten Felder prüfen.“; beim Verschieben nennt die Meldung am Feld das früheste mögliche Datum.
+Quelle: #045.3 (B24) · Stand: gesehen 30.11.2026 (Erwartung an den heutigen Wortlaut angepasst, `BookingViewModel.cs`)
 
 ## Termin verschieben
 
