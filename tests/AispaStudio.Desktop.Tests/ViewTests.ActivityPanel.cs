@@ -78,6 +78,26 @@ public sealed partial class ViewTests
     }, PanelApi());
 
     [Fact]
+    public Task Verlauf_Panel_bricht_lange_Zeilen_von_Gast_und_Termin_um_statt_sie_rechts_abzuschneiden() => Render("hell", "verlauf-panel-lange-zeilen", async (window, main) =>
+    {
+        var shell = await OpenPanel(main, 1);
+        var panel = Named<Border>(window, "SidePanel");
+
+        foreach (var name in (string[])["PanelGuest", "PanelAppointmentText"])
+        {
+            var text = Named<TextBlock>(panel, name);
+            Assert.True(text.Bounds.Width > 0 && Avalonia.VisualExtensions.TranslatePoint(text, new Avalonia.Point(text.Bounds.Width, 0), panel)!.Value.X <= panel.Bounds.Width, $"{name} ragt über das Panel hinaus");
+            Assert.True(text.Bounds.Height > text.FontSize * 1.5, $"{name} bricht nicht um");
+        }
+
+        return shell.Calendar;
+    }, Api().On(ActivityToday, new ActivityPage([PanelPaid with
+    {
+        CustomerName = "Brigitte Müller-Wallnöfer-Hohenwarter-Schmidt-Bergmann von und zu Altenmarkt-Zauchensee",
+        TreatmentName = "Ganzkörper-Hot-Stone-Massage mit ätherischen Ölen und anschließender Fußreflexzonenmassage",
+    }], null)).On($"GET /api/appointments/{SpaSample.Selected.Id}", SpaSample.Selected));
+
+    [Fact]
     public Task Verlauf_Panel_Zahlung_zeigt_Beleg_anzeigen_als_Primaerknopf() => Render("hell", "verlauf-panel-zahlung", async (window, main) =>
     {
         var shell = await OpenPanel(main, 1);

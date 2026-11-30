@@ -12,15 +12,15 @@ namespace AispaStudio.Api.Sync;
 /// </summary>
 internal static class ActivityExportEndpoints
 {
-    private const string Summary = "Der Verlauf als Excel (xlsx) oder CSV mit denselben Filtern wie die Liste, aber mit Pflichtzeitraum (from und until, höchstens ein Jahr). "
+    private const string Summary = "Der Verlauf als Excel (xlsx) oder CSV mit denselben Filtern wie die Liste, aber mit Pflichtzeitraum (from und until, höchstens ein Jahr); mit appointmentDay entfällt der Zeitraum. "
         + "Nur für die Leitung. Zeilen zu Gesundheitsdaten stehen nicht darin. Je geändertem Wert eine Zeile (Feld, Alt, Neu).";
 
     public static IEndpointRouteBuilder MapActivityExportEndpoints(this IEndpointRouteBuilder routes)
     {
         routes.MapGet("/api/locations/{locationId:guid}/history/export", async Task<Results<FileContentHttpResult, ValidationProblem, NotFound, ProblemHttpResult>> (
                 Guid locationId, string? format, DateOnly? from, DateOnly? until, ActivityKind[]? kinds, string? actor, ActivityChannel? channel, Guid? customerId, string? search,
-                TimeOnly? timeFrom, TimeOnly? timeUntil, Guid? appointmentId, AccessService accessService, ActivityFeed feed, ActivityExport export, ExportLog log, CancellationToken ct) =>
-            await ExportAsync([locationId], format, new ActivityEndpoints.Filter(from, until, kinds, actor, channel, customerId, search, timeFrom, timeUntil, appointmentId), accessService, feed, export, log, ct))
+                TimeOnly? timeFrom, TimeOnly? timeUntil, Guid? appointmentId, DateOnly? appointmentDay, AccessService accessService, ActivityFeed feed, ActivityExport export, ExportLog log, CancellationToken ct) =>
+            await ExportAsync([locationId], format, new ActivityEndpoints.Filter(from, until, kinds, actor, channel, customerId, search, timeFrom, timeUntil, appointmentId, appointmentDay), accessService, feed, export, log, ct))
             .WithTags("Verlauf")
             .WithName("ExportLocationHistory")
             .WithSummary("Verlauf eines Standorts als Datei. " + Summary)
@@ -28,8 +28,8 @@ internal static class ActivityExportEndpoints
 
         routes.MapGet("/api/history/export", async Task<Results<FileContentHttpResult, ValidationProblem, NotFound, ProblemHttpResult>> (
                 string? format, DateOnly? from, DateOnly? until, ActivityKind[]? kinds, string? actor, ActivityChannel? channel, Guid? customerId, string? search,
-                TimeOnly? timeFrom, TimeOnly? timeUntil, Guid? appointmentId, AccessService accessService, ActivityFeed feed, ActivityExport export, ExportLog log, CancellationToken ct) =>
-            await ExportAsync(null, format, new ActivityEndpoints.Filter(from, until, kinds, actor, channel, customerId, search, timeFrom, timeUntil, appointmentId), accessService, feed, export, log, ct))
+                TimeOnly? timeFrom, TimeOnly? timeUntil, Guid? appointmentId, DateOnly? appointmentDay, AccessService accessService, ActivityFeed feed, ActivityExport export, ExportLog log, CancellationToken ct) =>
+            await ExportAsync(null, format, new ActivityEndpoints.Filter(from, until, kinds, actor, channel, customerId, search, timeFrom, timeUntil, appointmentId, appointmentDay), accessService, feed, export, log, ct))
             .WithTags("Verlauf")
             .WithName("ExportHistory")
             .WithSummary("Verlauf aller Standorte mit Zugriff als Datei. " + Summary)
@@ -54,7 +54,8 @@ internal static class ActivityExportEndpoints
             return Problem("format", TableFormatsOnly);
         }
 
-        if (RangeError(filter.From, filter.Until) is { } rangeError)
+        // Mit appointmentDay entscheidet der Termintag, nicht die Änderungszeit: dann gibt es keinen Pflichtzeitraum.
+        if (filter.AppointmentDay is null && RangeError(filter.From, filter.Until) is { } rangeError)
         {
             return Problem("from", rangeError);
         }
@@ -71,7 +72,7 @@ internal static class ActivityExportEndpoints
             return Problem("from", TableExport.TooLargeMessage);
         }
 
-        var period = $"{Day(filter.From!.Value)} bis {Day(filter.Until!.Value)}";
-        return await FileAsync(table, fileFormat, "Verlauf", locationIds is null ? $"{period}, alle Standorte" : period, "Verlauf", filter.From, log, ct);
+        var period = filter.AppointmentDay is { } day ? $"Termine am {Day(day)}" : $"{Day(filter.From!.Value)} bis {Day(filter.Until!.Value)}";
+        return await FileAsync(table, fileFormat, "Verlauf", locationIds is null ? $"{period}, alle Standorte" : period, "Verlauf", filter.AppointmentDay ?? filter.From, log, ct);
     }
 }

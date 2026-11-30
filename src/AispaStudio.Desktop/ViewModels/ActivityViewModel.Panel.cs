@@ -393,7 +393,19 @@ public sealed partial class ActivityViewModel
 
     /// <summary>Der Filter „Termin“ im Chip: entfernen und neu laden.</summary>
     [RelayCommand]
-    private void ClearAppointmentFilter() => AppointmentFilter = null;
+    private void ClearAppointmentFilter()
+    {
+        // Ohne Termintag steht wieder ein Zeitraum da; das Neuladen löst die letzte Änderung aus.
+        if (AppointmentDay is not null && Period == ActivityPeriod.None)
+        {
+            _suspended = true;
+            Period = ActivityPeriod.Today;
+            _suspended = false;
+        }
+
+        AppointmentFilter = null;
+        AppointmentDay = null;
+    }
 
     /// <summary>„+ n weitere“ Behandlungen an einer Zahlung: der Server liefert nur die Zahl, die Zeile öffnet das Panel.</summary>
     private void ShowRowDetails(ActivityRow row)

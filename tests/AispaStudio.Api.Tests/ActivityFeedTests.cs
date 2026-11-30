@@ -367,6 +367,42 @@ public sealed class ActivityFeedTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task Termintag_zeigt_die_Stornos_der_Termine_dieses_Tages_egal_wann_storniert_wurde()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var nextWeek = TestSpa.Monday.AddDays(7);
+        var onDay = await spa.BookOkAsync(TestSpa.At(10), Ct, spa.Anna.Id);
+        var otherDay = await spa.BookOkAsync(TestSpa.At(10, 0, nextWeek), Ct, spa.Anna.Id);
+        _ = await spa.PostAsync<AppointmentDto>($"/api/appointments/{onDay.Id}/cancel", new CancelAppointmentRequest("Krank"), Ct);
+        _ = await spa.PostAsync<AppointmentDto>($"/api/appointments/{otherDay.Id}/cancel", new CancelAppointmentRequest("Verhindert"), Ct);
+
+        var byDay = await spa.GetAsync<ActivityPage>(Path(spa, $"?kinds=Cancelled&appointmentDay={TestSpa.Monday:yyyy-MM-dd}"), Ct);
+        var byChangeTime = await spa.GetAsync<ActivityPage>(Path(spa, $"?kinds=Cancelled&from={TestSpa.Monday:yyyy-MM-dd}&until={TestSpa.Monday:yyyy-MM-dd}"), Ct);
+        var emptyDay = await spa.GetAsync<ActivityPage>(Path(spa, $"?kinds=Cancelled&appointmentDay={TestSpa.Monday.AddDays(1):yyyy-MM-dd}"), Ct);
+
+        Assert.Equal([onDay.Id], byDay.Items.Select(i => i.AppointmentId));
+        Assert.Empty(byChangeTime.Items);
+        Assert.Empty(emptyDay.Items);
+    }
+
+    [Fact]
+    public async Task Der_Export_mit_Termintag_braucht_keinen_Zeitraum_und_liefert_die_Zeilen_der_Liste()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var onDay = await spa.BookOkAsync(TestSpa.At(10), Ct, spa.Anna.Id);
+        var otherDay = await spa.BookOkAsync(TestSpa.At(10, 0, TestSpa.Monday.AddDays(7)), Ct, spa.Anna.Id);
+        _ = await spa.PostAsync<AppointmentDto>($"/api/appointments/{onDay.Id}/cancel", new CancelAppointmentRequest("Krank"), Ct);
+        _ = await spa.PostAsync<AppointmentDto>($"/api/appointments/{otherDay.Id}/cancel", new CancelAppointmentRequest("Verhindert"), Ct);
+
+        var response = await spa.Client.GetAsync($"/api/locations/{spa.Location.Id}/history/export?format=csv&kinds=Cancelled&appointmentDay={TestSpa.Monday:yyyy-MM-dd}", Ct);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var csv = await response.Content.ReadAsStringAsync(Ct);
+        Assert.Contains("Krank", csv, StringComparison.Ordinal);
+        Assert.DoesNotContain("Verhindert", csv, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Kurzfristig_ist_eine_Minute_vor_der_Frist_wahr_und_eine_Minute_danach_falsch()
     {
         var spa = await TestSpa.CreateAsync(fixture, Ct);

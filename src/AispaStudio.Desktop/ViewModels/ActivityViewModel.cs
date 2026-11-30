@@ -216,6 +216,14 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
 
     private static string Shown(string? text) => string.IsNullOrWhiteSpace(text) ? "–" : text;
 
+    // Der Server nennt Räume mit vollem Namen („Raum Zeder“); beginnt ein Wert schon mit dem Feldnamen, steht dieser nicht noch einmal davor.
+    private static string ChangeText(ActivityValue value)
+    {
+        var pair = $"{Shown(value.Old)} → {Shown(value.New)}";
+        var repeatsLabel = new[] { value.Old, value.New }.Any(text => text?.StartsWith(value.Label, StringComparison.OrdinalIgnoreCase) == true);
+        return repeatsLabel ? pair : $"{value.Label} {pair}";
+    }
+
     private static string? Filled(string? text) => string.IsNullOrWhiteSpace(text) ? null : text;
 
     /// <summary>
@@ -311,7 +319,7 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
             }
 
             var changes = entry.Values.Where(v => v.Label != ReasonLabel && !(entry.Kind == ActivityKind.Cancelled && v.Label == "Status") && !(startInCore && v.Label == StartLabel)
-                && !(string.IsNullOrWhiteSpace(v.Old) && string.IsNullOrWhiteSpace(v.New))).Select(v => $"{v.Label} {Shown(v.Old)} → {Shown(v.New)}").ToList();
+                && !(string.IsNullOrWhiteSpace(v.Old) && string.IsNullOrWhiteSpace(v.New))).Select(ChangeText).ToList();
 
             var reason = entry.Values.FirstOrDefault(v => v.Label == ReasonLabel) is { } r ? r.New ?? r.Old : null;
             if (entry.Kind == ActivityKind.Cancelled && !string.IsNullOrWhiteSpace(reason))
@@ -489,6 +497,9 @@ public enum ActivityPeriod
     Week,
     Month,
     Custom,
+
+    /// <summary>Kein Zeitraum gewählt: der Filter „Termintag“ gilt (Sprung aus dem Kalender), unabhängig davon, wann die Einträge entstanden.</summary>
+    None,
 }
 
 /// <summary>Eine Person im Auswahlfeld „Person“; <c>UserId</c> ist leer bei „Alle Personen“.</summary>
@@ -603,6 +614,11 @@ public sealed partial class ActivityViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(HasFilter), nameof(HasAppointmentFilter), nameof(AppointmentFilterName), nameof(AppointmentFilterText))]
     public partial ActivityAppointmentFilter? AppointmentFilter { get; private set; }
 
+    /// <summary>Der Filter „Termintag“: nur Einträge zu Terminen, die an diesem Tag beginnen; der Chip des Termin-Filters zeigt ihn.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasFilter), nameof(HasAppointmentFilter), nameof(AppointmentFilterName), nameof(AppointmentFilterText))]
+    public partial DateOnly? AppointmentDay { get; private set; }
+
     [ObservableProperty]
     public partial ActivityRow? Selected { get; set; }
 
@@ -623,12 +639,14 @@ public sealed partial class ActivityViewModel : ViewModelBase
 
     public bool IsCustomPeriod => Period == ActivityPeriod.Custom;
 
-    public bool HasAppointmentFilter => AppointmentFilter is not null;
+    public bool HasAppointmentFilter => AppointmentFilter is not null || AppointmentDay is not null;
 
     /// <summary>Text des Chips; leer ohne Filter, damit die Bindung nie auf einen leeren Pfad zeigt.</summary>
-    public string AppointmentFilterText => AppointmentFilter?.Text ?? "";
+    public string AppointmentFilterText => AppointmentFilter?.Text ?? (AppointmentDay is { } day ? DayFilterText(day) : "");
 
-    public string AppointmentFilterName => AppointmentFilter is { } filter ? $"{filter.Label} entfernen" : "";
+    public string AppointmentFilterName => AppointmentFilter is { } filter ? $"{filter.Label} entfernen" : AppointmentDay is { } day ? $"{DayFilterText(day)} entfernen" : "";
+
+    private static string DayFilterText(DateOnly day) => $"Termine am {day.ToString("ddd dd.MM.", German)}";
 
     public bool HasError => Error is not null;
 
@@ -637,7 +655,7 @@ public sealed partial class ActivityViewModel : ViewModelBase
     public bool ShowMore => HasMore && !IsLoading;
 
     /// <summary>Ein Filter außer Zeitraum und Standort ist gesetzt: Art, Person, Kanal, Termin, Uhrzeit oder Suchtext.</summary>
-    public bool HasFilter => KindChips.Any(c => c.IsOn) || Person.UserId is not null || Channel.Channel is not null || AppointmentFilter is not null || HasTimeFilter || Query.Trim().Length > 0;
+    public bool HasFilter => KindChips.Any(c => c.IsOn) || Person.UserId is not null || Channel.Channel is not null || AppointmentFilter is not null || AppointmentDay is not null || HasTimeFilter || Query.Trim().Length > 0;
 
     public bool ShowEmpty => !IsLoading && Error is null && _loaded && Rows.Count == 0;
 
@@ -658,7 +676,18 @@ public sealed partial class ActivityViewModel : ViewModelBase
         }
     }
 
-    partial void OnPeriodChanged(ActivityPeriod value) => FilterChanged();
+    partial void OnPeriodChanged(ActivityPeriod value)
+    {
+        // Ein gewählter Zeitraum ersetzt den Termintag; beides zugleich zeigte einen Zeitraum, der nicht gilt.
+        if (!_suspended && value != ActivityPeriod.None && AppointmentDay is not null)
+        {
+            _suspended = true;
+            AppointmentDay = null;
+            _suspended = false;
+        }
+
+        FilterChanged();
+    }
 
     partial void OnCustomFromChanged(DateOnly? value) => FilterChanged(customOnly: true);
 
@@ -679,6 +708,8 @@ public sealed partial class ActivityViewModel : ViewModelBase
     partial void OnChannelChanged(ActivityChannelOption value) => FilterChanged();
 
     partial void OnAppointmentFilterChanged(ActivityAppointmentFilter? value) => FilterChanged();
+
+    partial void OnAppointmentDayChanged(DateOnly? value) => FilterChanged();
 
     partial void OnSelectedChanged(ActivityRow? value)
     {
@@ -828,13 +859,14 @@ public sealed partial class ActivityViewModel : ViewModelBase
         Person = People[0];
         Channel = Channels[0];
         AppointmentFilter = null;
+        AppointmentDay = null;
         TimeFrom = TimeUntil = null;
         foreach (var chip in KindChips)
         {
             chip.IsOn = false;
         }
 
-        if (resetPeriod)
+        if (resetPeriod || Period == ActivityPeriod.None)
         {
             Period = ActivityPeriod.Today;
         }

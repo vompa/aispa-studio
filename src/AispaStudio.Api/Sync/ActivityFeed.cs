@@ -29,11 +29,12 @@ internal sealed class ActivityFeed(
     /// <c>TimeFrom</c>/<c>TimeUntil</c> begrenzen die Uhrzeit (Ortszeit) an jedem Tag des Zeitraums, <c>TimeFrom</c> von, <c>TimeUntil</c> bis ausschließlich; ist <c>TimeFrom</c> später als
     /// <c>TimeUntil</c>, gilt die Spanne über Mitternacht. <c>AppointmentId</c> beschränkt auf einen Termin mit seinen Zahlungen. <c>Visible</c> sind alle Arten, die die Person sehen darf
     /// (Grundlage der Trefferzahlen je Art; ohne Angabe <c>Kinds</c>); <c>WithTotals</c> schaltet Trefferzahlen und Tagessummen auf der ersten Seite ein.
+    /// <c>AppointmentDay</c> beschränkt auf Einträge zu Terminen, die an diesem Tag (Ortszeit) beginnen, gleich wann der Eintrag entstand; Zahlungen und Anfragen fehlen dann.
     /// </summary>
     public sealed record Query(
         IReadOnlyList<Guid> LocationIds, DateOnly? From, DateOnly? Until, IReadOnlySet<ActivityKind> Kinds, string? Actor, ActivityChannel? Channel, Guid? CustomerId,
         string? Search, long? Before, int Take, bool ExcludeHealth = false, TimeOnly? TimeFrom = null, TimeOnly? TimeUntil = null, Guid? AppointmentId = null,
-        IReadOnlySet<ActivityKind>? Visible = null, bool WithTotals = true);
+        IReadOnlySet<ActivityKind>? Visible = null, bool WithTotals = true, DateOnly? AppointmentDay = null);
 
     private sealed class TotalRow
     {
@@ -408,6 +409,7 @@ internal sealed class ActivityFeed(
             new NpgsqlParameter("timeUntil", NpgsqlDbType.Time) { Value = (object?)query.TimeUntil ?? DBNull.Value },
             new NpgsqlParameter("zone", NpgsqlDbType.Text) { Value = zone.Id },
             new NpgsqlParameter("appointment", NpgsqlDbType.Uuid) { Value = (object?)query.AppointmentId ?? DBNull.Value },
+            new NpgsqlParameter("appointmentDay", NpgsqlDbType.Date) { Value = (object?)query.AppointmentDay ?? DBNull.Value },
         ];
     }
 
@@ -491,6 +493,7 @@ internal sealed class ActivityFeed(
                AND ({7}::text IS NULL OR {{HistoryChannelSql}} = {7})
                AND ({8}::uuid IS NULL OR h.customer_id = {8})
                AND {{TimeOfDaySql("h.changed_at")}}
+               AND ({19}::date IS NULL OR (h.table_name = 'Appointments' AND (a."Start" AT TIME ZONE {17}::text)::date = {19}))
                AND ({18}::uuid IS NULL
                     OR (h.table_name = 'Appointments' AND (h.row_key ->> 'Id')::uuid = {18})
                     OR (h.table_name = 'InboundMails' AND (h.context ->> 'AppointmentId')::uuid = {18}))
@@ -514,6 +517,7 @@ internal sealed class ActivityFeed(
               CROSS JOIN LATERAL (SELECT {{ReceiptKindSql}} AS kind) k
              WHERE g."LocationId" = ANY ({2})
                AND r."Kind" IN ('Sale', 'Void')
+               AND {19}::date IS NULL
                AND k.kind = ANY ({1})
                AND ({4}::timestamptz IS NULL OR r."IssuedAt" >= {4})
                AND ({5}::timestamptz IS NULL OR r."IssuedAt" < {5})

@@ -64,7 +64,7 @@ public sealed partial class ActivityViewModel
     }
 
     /// <summary>
-    /// „Storniert n“ im Kalender: der Verlauf zeigt genau diesen Tag und nur die Art <paramref name="kind"/>; alle anderen Filter sind aus.
+    /// „Storniert n“ im Kalender: der Verlauf zeigt die Einträge der Termine dieses Tages (egal, wann sie entstanden) und nur die Art <paramref name="kind"/>; alle anderen Filter sind aus.
     /// Die Filter stehen sofort, auch bevor die Antwort da ist.
     /// </summary>
     public async Task ShowDayAsync(DateOnly day, ActivityKind kind)
@@ -83,8 +83,8 @@ public sealed partial class ActivityViewModel
             chip.IsOn = chip.Kinds.Contains(kind);
         }
 
-        CustomFrom = CustomUntil = day;
-        Period = ActivityPeriod.Custom;
+        AppointmentDay = day;
+        Period = ActivityPeriod.None;
         _suspended = false;
         RaiseFilterState();
         await ReloadAsync().ConfigureAwait(true);
@@ -176,11 +176,10 @@ public sealed partial class ActivityViewModel
     /// <summary>Die Filter der Liste als Anfrageteile; der Export nimmt dieselben.</summary>
     private List<string> FilterParts(DateOnly from, DateOnly until)
     {
-        var query = new List<string>
-        {
-            $"from={from:yyyy-MM-dd}",
-            $"until={until:yyyy-MM-dd}",
-        };
+        // Der Termintag ersetzt den Zeitraum (Änderungszeit): beide zusammen zeigten nur Einträge, die am Termintag entstanden.
+        var query = AppointmentDay is { } appointmentDay
+            ? new List<string> { $"appointmentDay={appointmentDay:yyyy-MM-dd}" }
+            : [$"from={from:yyyy-MM-dd}", $"until={until:yyyy-MM-dd}"];
         if (TimeFrom is { } timeFrom)
         {
             query.Add($"timeFrom={Hhmm(timeFrom)}");

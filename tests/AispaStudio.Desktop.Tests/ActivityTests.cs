@@ -139,6 +139,15 @@ public sealed class ActivityTests
     }
 
     [Fact]
+    public async Task Verschoben_nennt_den_Feldnamen_nicht_doppelt_wenn_der_Wert_schon_damit_beginnt()
+    {
+        ActivityValue[] rooms = [new("Raum", "Raum Lavendel", "Raum Zeder")];
+        var moved = await RowOfAsync(Entry(2, Local(10, 5), ActivityKind.Moved, "Verschoben von Rita", values: rooms));
+
+        Assert.Equal("Rita · Rezeption · Raum Lavendel → Raum Zeder", moved.Meta);
+    }
+
+    [Fact]
     public async Task Eine_Zahlung_nennt_Behandlung_Termin_und_weitere_Behandlungen_der_Stornobeleg_den_Beleg_und_sein_Original()
     {
         var start = new DateTimeOffset(2027, 3, 3, 14, 0, 0, TimeSpan.Zero);
@@ -350,7 +359,7 @@ public sealed class ActivityTests
     {
         var api = Api($"from={Today}&until={Today}")
             .On($"{HistoryRoute}?from=2027-02-23&until={Today}&channel=Online", new ActivityPage([], null))
-            .On($"{HistoryRoute}?from=2027-02-28&until=2027-02-28&kinds=Cancelled&kinds=Restored", new ActivityPage([], null));
+            .On($"{HistoryRoute}?appointmentDay=2027-02-28&kinds=Cancelled&kinds=Restored", new ActivityPage([], null));
         var activity = Open(api);
         activity.SetPeriodCommand.Execute(ActivityPeriod.Week);
         activity.Channel = activity.Channels.Single(c => c.Channel == ActivityChannel.Online);
@@ -363,8 +372,8 @@ public sealed class ActivityTests
         await activity.ShowDayAsync(new DateOnly(2027, 2, 28), ActivityKind.Cancelled);
         await activity.OpenAsync();
 
-        Assert.Equal((ActivityPeriod.Custom, true), (activity.Period, activity.HasFilter));
-        Assert.Equal($"{HistoryRoute}?from=2027-02-28&until=2027-02-28&kinds=Cancelled&kinds=Restored", api.Calls[^1].Route);
+        Assert.Equal((ActivityPeriod.None, true), (activity.Period, activity.HasFilter));
+        Assert.Equal($"{HistoryRoute}?appointmentDay=2027-02-28&kinds=Cancelled&kinds=Restored", api.Calls[^1].Route);
     }
 
     [Fact]

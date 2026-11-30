@@ -275,14 +275,14 @@
             <Border Classes="panelcard">
               <StackPanel Spacing="8">
                 <TextBlock x:Name="PanelText" Text="{Binding PanelText}" FontWeight="Medium" TextWrapping="Wrap" />
-                <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasPanelGuest}" ToolTip.Tip="Gast">
-                  <ui:Icon Data="{x:Static ui:Icons.User}" Width="16" Height="16" Foreground="{DynamicResource Fg2Brush}" />
-                  <TextBlock x:Name="PanelGuest" Text="{Binding PanelGuest}" TextWrapping="Wrap" />
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasPanelAppointment}" ToolTip.Tip="Behandlung und Zeit des Termins">
-                  <ui:Icon Data="{x:Static ui:Icons.Calendar}" Width="16" Height="16" Foreground="{DynamicResource Fg2Brush}" />
-                  <TextBlock x:Name="PanelAppointmentText" Text="{Binding PanelAppointment}" TextWrapping="Wrap" />
-                </StackPanel>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" IsVisible="{Binding HasPanelGuest}" ToolTip.Tip="Gast">
+                  <ui:Icon VerticalAlignment="Top" Data="{x:Static ui:Icons.User}" Width="16" Height="16" Foreground="{DynamicResource Fg2Brush}" />
+                  <TextBlock Grid.Column="1" x:Name="PanelGuest" Text="{Binding PanelGuest}" TextWrapping="Wrap" />
+                </Grid>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" IsVisible="{Binding HasPanelAppointment}" ToolTip.Tip="Behandlung und Zeit des Termins">
+                  <ui:Icon VerticalAlignment="Top" Data="{x:Static ui:Icons.Calendar}" Width="16" Height="16" Foreground="{DynamicResource Fg2Brush}" />
+                  <TextBlock Grid.Column="1" x:Name="PanelAppointmentText" Text="{Binding PanelAppointment}" TextWrapping="Wrap" />
+                </Grid>
                 <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasPanelPhone}" ToolTip.Tip="Telefon des Gastes">
                   <ui:Icon Data="{x:Static ui:Icons.Phone}" Width="16" Height="16" Foreground="{DynamicResource Fg2Brush}" />
                   <SelectableTextBlock x:Name="PanelPhoneText" Text="{Binding PanelPhone}" Classes="num" AutomationProperties.Name="Telefon des Gastes" />
@@ -295,10 +295,10 @@
                   <ui:Icon Data="{x:Static ui:Icons.Globe}" Width="16" Height="16" Foreground="{DynamicResource Fg2Brush}" />
                   <TextBlock x:Name="PanelChannelText" Text="{Binding PanelChannel, StringFormat='Kanal: {0}'}" />
                 </StackPanel>
-                <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasPanelReason}">
-                  <ui:Icon Data="{x:Static ui:Icons.Note}" Width="16" Height="16" Foreground="{DynamicResource Fg2Brush}" />
-                  <TextBlock x:Name="PanelReasonText" Text="{Binding PanelReason, StringFormat='Grund: {0}'}" TextWrapping="Wrap" />
-                </StackPanel>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" IsVisible="{Binding HasPanelReason}">
+                  <ui:Icon VerticalAlignment="Top" Data="{x:Static ui:Icons.Note}" Width="16" Height="16" Foreground="{DynamicResource Fg2Brush}" />
+                  <TextBlock Grid.Column="1" x:Name="PanelReasonText" Text="{Binding PanelReason, StringFormat='Grund: {0}'}" TextWrapping="Wrap" />
+                </Grid>
               </StackPanel>
             </Border>
             <Border x:Name="LateHint" Classes="hint warn" IsVisible="{Binding HasLateNotice}">

@@ -710,17 +710,30 @@ public sealed class ActivityPanelTests
     public async Task ShowDayAsync_zeigt_genau_diesen_Tag_und_nur_die_Stornos()
     {
         var api = Api()
-            .On($"GET /api/locations/{TestData.LocationId}/history?from=2027-02-26&until=2027-02-26&kinds=Cancelled&kinds=Restored",
+            .On($"GET /api/locations/{TestData.LocationId}/history?appointmentDay=2027-02-26&kinds=Cancelled&kinds=Restored",
                 new ActivityPage([Entry(ActivityKind.Cancelled, "Storniert von Rita")], null));
         var activity = await OpenAsync(api);
         activity.Query = "Huber";
 
         await activity.ShowDayAsync(new DateOnly(2027, 2, 26), ActivityKind.Cancelled);
 
-        Assert.Equal((ActivityPeriod.Custom, new DateOnly(2027, 2, 26), new DateOnly(2027, 2, 26)), (activity.Period, activity.CustomFrom, activity.CustomUntil));
+        Assert.Equal((ActivityPeriod.None, new DateOnly(2027, 2, 26), "Termine am Fr 26.02."), (activity.Period, activity.AppointmentDay, activity.AppointmentFilterText));
         Assert.Equal("", activity.Query);
         Assert.Equal(["Stornos"], activity.KindChips.Where(c => c.IsOn).Select(c => c.Label));
         Assert.Equal(2, activity.Rows.Count);
+    }
+
+    [Fact]
+    public async Task Der_Chip_des_Termintags_entfernt_ihn_und_stellt_den_Zeitraum_Heute_wieder_her()
+    {
+        var api = Api().On($"GET /api/locations/{TestData.LocationId}/history?appointmentDay=2027-02-26&kinds=Cancelled&kinds=Restored", new ActivityPage([], null));
+        var activity = await OpenAsync(api);
+        await activity.ShowDayAsync(new DateOnly(2027, 2, 26), ActivityKind.Cancelled);
+
+        Assert.True(activity.HasAppointmentFilter);
+        activity.ClearAppointmentFilterCommand.Execute(null);
+
+        Assert.Equal((ActivityPeriod.Today, false, null), (activity.Period, activity.HasAppointmentFilter, activity.AppointmentDay));
     }
 
     [Fact]
