@@ -138,6 +138,21 @@ public sealed class CalendarPanelTests
     }
 
     [Fact]
+    public async Task Given_ein_abgerechneter_Termin_When_sein_Panel_geoeffnet_wird_Then_gibt_es_kein_Kassieren_mehr()
+    {
+        var settled = TestData.Appointment(10, TestData.Anna, AppointmentStatus.Completed);
+        var open = TestData.Appointment(12, TestData.Ben, AppointmentStatus.Completed);
+        var vm = await OpenAsync(Api(DayWith(settled, open) with { SettledAppointmentIds = [settled.Id] }));
+        vm.CheckoutRequested = _ => Task.CompletedTask;
+
+        vm.OpenAppointment(open);
+        Assert.True(vm.Selected!.CanCheckout);
+
+        vm.OpenAppointment(settled);
+        Assert.False(vm.Selected!.CanCheckout);
+    }
+
+    [Fact]
     public async Task Einzeltermin_hat_keine_Gruppenaktionen()
     {
         var single = TestData.Appointment(10, TestData.Anna);

@@ -37779,6 +37779,16 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "settledAppointmentIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         }
       },

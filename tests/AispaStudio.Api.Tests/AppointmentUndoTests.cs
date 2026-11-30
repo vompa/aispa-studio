@@ -171,6 +171,33 @@ public sealed class AppointmentUndoTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task Given_ein_bezahlter_ein_geparkter_und_ein_stornierter_Beleg_When_der_Kalendertag_geladen_wird_Then_nennt_er_nur_den_bezahlten_Termin_als_abgerechnet()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await spa.PostAsync<CashRegisterDto>("/api/pos/registers", new CashRegisterInput(
+            spa.Location.Id, $"A-{Guid.NewGuid():N}"[..14], FiscalCountry.AT, "Test-Spa GmbH\nTeststraße 1, 1010 Wien\nATU12345678",
+            "Test-Spa GmbH", "AT61 1904 3002 3457 3201", null), Ct);
+        var paid = await spa.BookOkAsync(TestSpa.At(10, 0, Day), Ct, spa.Anna.Id);
+        var parked = await spa.BookOkAsync(TestSpa.At(10, 0, Day), Ct, spa.Ben.Id);
+        var voided = await spa.BookOkAsync(TestSpa.At(14, 0, Day), Ct, spa.Anna.Id);
+        foreach (var appointment in new[] { paid, parked, voided })
+        {
+            await spa.SetStatusAsync(appointment.Id, AppointmentStatus.CheckedIn, Ct);
+        }
+
+        var paidBill = await spa.PostAsync<BillDto>("/api/pos/bills", new BillInput(register.Id, null, [paid.Id]), Ct);
+        await spa.PostAsync<ReceiptDto>($"/api/pos/bills/{paidBill.Id}/checkout", new CheckoutRequest(null, [new PaymentInput(PaymentMethod.Cash, paid.Price, null, null)]), Ct);
+        await spa.PostAsync<BillDto>("/api/pos/bills", new BillInput(register.Id, null, [parked.Id]), Ct);
+        var voidedBill = await spa.PostAsync<BillDto>("/api/pos/bills", new BillInput(register.Id, null, [voided.Id]), Ct);
+        var receipt = await spa.PostAsync<ReceiptDto>($"/api/pos/bills/{voidedBill.Id}/checkout", new CheckoutRequest(null, [new PaymentInput(PaymentMethod.Cash, voided.Price, null, null)]), Ct);
+        await spa.PostAsync<ReceiptDto>($"/api/pos/receipts/{receipt.Id}/void", new VoidRequest("Versehen"), Ct);
+
+        var day = await spa.GetAsync<CalendarDay>($"/api/locations/{spa.Location.Id}/calendar?date={Day:yyyy-MM-dd}", Ct);
+
+        Assert.Equal([paid.Id], day.SettledAppointmentIds);
+    }
+
+    [Fact]
     public async Task Ein_gebuchter_oder_nicht_erschienener_Termin_laesst_sich_nicht_auf_Gebucht_setzen()
     {
         var spa = await TestSpa.CreateAsync(fixture, Ct);

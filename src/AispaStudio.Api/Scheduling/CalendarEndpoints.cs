@@ -4,6 +4,7 @@ using AispaStudio.Api.Closures;
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Online;
 using AispaStudio.Api.Operations;
+using AispaStudio.Api.Pos;
 using AispaStudio.Api.Roster;
 using AispaStudio.Api.Stock;
 using AispaStudio.Contracts;
@@ -107,7 +108,8 @@ internal static class CalendarEndpoints
                     await holidays.FactsAsync(locationId, date, (await access.CurrentAsync(ct))?.UserId, ct),
                     [.. roomClosed.Select(c => RoomClosureService.ToBand(c, roomClosureNames, zone, openInRoomClosures[c.Id], time.GetUtcNow()))],
                     roomClosuresDue,
-                    billed));
+                    billed,
+                    await PosDayList.SettledAppointmentIdsAsync(db, appointmentIds, ct)));
             })
             .WithName("GetCalendarDay")
             .WithSummary("Ein Tag im Kalender eines Standorts: Öffnungszeit, Dienste, Termine (auch stornierte), Sperrzeiten, Abwesenheiten, "

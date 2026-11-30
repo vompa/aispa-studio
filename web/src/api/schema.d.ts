@@ -10202,6 +10202,7 @@ export interface components {
             roomClosures?: null | components["schemas"]["RoomClosureBand"][];
             roomClosuresDue?: null | components["schemas"]["RoomClosureBand"][];
             billedAppointmentIds?: null | string[];
+            settledAppointmentIds?: null | string[];
         };
         CalendarDayFact: {
             /** Format: uuid */

@@ -100,7 +100,7 @@ public partial class CalendarViewModel
             {
                 hints.Add(IsOnToday(marked) ? new("E", "Einchecken", Key.E) : new("E", "Einchecken", BlockedReason: "Einchecken: nur am Tag des Termins"));
             }
-            else if (CheckoutRequested is not null && CanBook && marked.Status is AppointmentStatus.CheckedIn or AppointmentStatus.Completed)
+            else if (CheckoutRequested is not null && CanBook && !IsSettled(marked) && marked.Status is AppointmentStatus.CheckedIn or AppointmentStatus.Completed)
             {
                 hints.Add(new("K", "Kassieren", Key.K));
             }
@@ -568,7 +568,7 @@ public partial class CalendarViewModel
             case Key.E when marked.Status == AppointmentStatus.Booked && CanChangeStatus(marked) && IsOnToday(marked):
                 _ = RunOnAppointmentAsync(marked, panel => panel.CheckInCommand.ExecuteAsync(null), $"{marked.CustomerName} eingecheckt.");
                 return true;
-            case Key.K when CheckoutRequested is not null && CanBook && marked.Status is AppointmentStatus.CheckedIn or AppointmentStatus.Completed:
+            case Key.K when CheckoutRequested is not null && CanBook && !IsSettled(marked) && marked.Status is AppointmentStatus.CheckedIn or AppointmentStatus.Completed:
                 _ = CheckoutRequested(marked);
                 return true;
             case Key.F when CanBook:
@@ -808,7 +808,7 @@ public partial class CalendarViewModel
                 $"{appointment.CustomerName} eingecheckt."), Icon: Icons.SignIn));
         }
 
-        if (CheckoutRequested is not null && CanBook && appointment.Status is AppointmentStatus.CheckedIn or AppointmentStatus.Completed)
+        if (CheckoutRequested is not null && CanBook && !IsSettled(appointment) && appointment.Status is AppointmentStatus.CheckedIn or AppointmentStatus.Completed)
         {
             actions.Add(new("Kassieren", "K", () => _ = CheckoutRequested(appointment)));
         }

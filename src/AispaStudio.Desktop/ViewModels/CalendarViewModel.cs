@@ -114,6 +114,9 @@ public partial class CalendarViewModel : ViewModelBase
     /// <summary>„Kassieren“ im Termin; die Arbeitsfläche wechselt dafür zur Kassa.</summary>
     public Func<AppointmentDto, Task>? CheckoutRequested { get; set; }
 
+    /// <summary>Der Termin steht auf einer bezahlten Rechnung; dann bietet der Kalender kein „Kassieren“ mehr an.</summary>
+    private bool IsSettled(AppointmentDto appointment) => _day?.SettledAppointmentIds?.Contains(appointment.Id) == true;
+
     /// <summary>„Mit kassieren“ bei einem Vorschlag „Passt dazu“: Kassa mit dem Termin und dem Artikel (Slice 115).</summary>
     public Func<AppointmentDto, Guid, Task>? CheckoutWithArticleRequested { get; set; }
 
@@ -932,6 +935,7 @@ public partial class CalendarViewModel : ViewModelBase
             MayReadHealthData = _user.Rights.Contains(AccessRight.ViewHealthData),
             MaySeeHealthAccesses = _user.Rights.Contains(AccessRight.ManageStaff),
             IsBilled = _day!.BilledAppointmentIds?.Contains(appointment.Id) == true,
+            IsSettled = IsSettled(appointment),
         };
         panel.Loads = Task.WhenAll(panel.LoadDepositAsync(), panel.LoadCardGuaranteeAsync(), panel.LoadRemindersAsync(), panel.LoadConsentAsync(), panel.LoadAnamnesisAsync(),
             panel.LoadRecommendationsAsync(Selected?.Appointment.Id == appointment.Id ? Selected : null));
