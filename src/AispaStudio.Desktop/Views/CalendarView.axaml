@@ -2677,7 +2677,7 @@
 
       <!-- Die Meldungen liegen über dem oberen Rand des Kalenders (gleiche Zeile, oben ausgerichtet) statt in einer eigenen Zeile: Das Gitter bleibt an seiner Stelle,
            wenn eine Meldung erscheint oder verschwindet, und der nächste Klick trifft dieselbe Zeit (T-162). -->
-      <StackPanel Grid.Row="2" Panel.ZIndex="10" VerticalAlignment="Top" Spacing="8" Margin="8">
+      <StackPanel Grid.Row="2" ZIndex="10" VerticalAlignment="Top" Spacing="8" Margin="8">
         <!-- Fehler und Warnungen einer Aktion (statt Toast, meldungen.md M1/M2): bleibt stehen, bis es geschlossen wird; Fehler zuerst -->
         <ui:InfoBar Severity="{Binding Problem?.Severity, TargetNullValue=Error}" Title="{Binding Problem?.Title, TargetNullValue=''}" Message="{Binding Problem?.Message, TargetNullValue=''}"
                     ActionText="{Binding Problem?.ActionText, TargetNullValue=''}" ActionCommand="{Binding Problem?.Action}"

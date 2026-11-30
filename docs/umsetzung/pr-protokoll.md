@@ -9356,4 +9356,13 @@ Wechselt das Speicherziel der Berichtsseite, übernimmt ein bereits geladenes Do
 - **Geprüft:** Test erst rot (Meldung mit Lage der Karte), danach grün; `dotnet format` Exitcode 0; Bild angesehen.
 - **Nicht geprüft:** volle Suite, echtes Fenster.
 - **Ohne Block:** nur Ansichtstest und Hilfebild.
+
+## CI wieder grün: Avalonia-Linter und knip (Aufgabe T-169, 30.11.2026)
+
+- **Auftrag:** „Wenn grün realese“; die CI zu 324b4b0f war in zwei Jobs rot, beide schon seit früheren Ständen auf `dev`.
+- **Was:** `CalendarView.axaml`: Die Meldungen über dem Kalender (T-162) tragen `ZIndex="10"` statt `Panel.ZIndex="10"` (Linterregel AV-LAYOUT-07, Stufe error). `web/src/help/helpScheme.ts`: `applyHelpScheme` wird nur in der Datei selbst gebraucht und ist nicht mehr exportiert (knip, Fund aus T-155).
+- **Geprüft:** Linter lokal Exitcode 0 ohne error; `npm run knip:check`, `typecheck`, `vitest src/help` Exitcode 0; Build und 64 Ansichtstests zu Meldungen und Problemen grün.
+- **Nicht geprüft:** volle Suite; die Meldung im echten Fenster.
+- **Ohne Block:** keine sichtbare Änderung.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Neue Texte gibt es nicht.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Neue Texte gibt es nicht.

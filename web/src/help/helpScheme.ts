@@ -11,7 +11,7 @@ declare global {
  * Stellt die Hilfe auf das Farbschema der Windows-App (ADR 0079, Nachtrag): `data-scheme` am Wurzelelement hat in `index.css`
  * Vorrang vor `prefers-color-scheme`. Der Adressparameter `schema` bleibt dabei erhalten, damit ein Neuladen dasselbe Schema zeigt.
  */
-export function applyHelpScheme(scheme: string | null | undefined): void {
+function applyHelpScheme(scheme: string | null | undefined): void {
   const value = scheme === 'hell' ? 'light' : scheme === 'dunkel' ? 'dark' : undefined
   const root = document.documentElement
   if (value) root.dataset.scheme = value
