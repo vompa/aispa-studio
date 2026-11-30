@@ -79,6 +79,25 @@ public sealed partial class ViewTests
         return calendar;
     });
 
+    // Handtest vom 30.11.2026: Sobald das Raster senkrecht rollt, nahm die senkrechte Rollleiste den Spalten 16 Pixel und der Kalender rollte auch waagrecht, obwohl alle Personen passen.
+    [Fact]
+    public Task Teamansicht_rollt_nicht_waagrecht_wenn_alle_Spalten_passen_auch_mit_senkrechter_Rollleiste() => Render("hell", "kalender-team-ohne-querrollen", async (window, main) =>
+    {
+        var calendar = await SignedInCalendar(main);
+        await Pump();
+        await Pump(Settling);
+        var body = BodyScrollOf(window);
+        Assert.True(body.Extent.Width <= body.Viewport.Width + 0.5, $"Eingepasst: Inhalt {body.Extent.Width:0.#} breiter als sichtbar {body.Viewport.Width:0.#}");
+
+        calendar.ZoomInCommand.Execute(null);
+        calendar.ZoomInCommand.Execute(null);
+        await Pump(Settling);
+        Assert.True(body.Extent.Height > body.Viewport.Height, "Das Raster rollt nach dem Vergrößern nicht senkrecht");
+        Assert.True(calendar.Scale.ColumnWidth > 160, $"Die Spalten stehen auf der Mindestbreite ({calendar.Scale.ColumnWidth})");
+        Assert.True(body.Extent.Width <= body.Viewport.Width + 0.5, $"Vergrößert: Inhalt {body.Extent.Width:0.#} breiter als sichtbar {body.Viewport.Width:0.#}");
+        return calendar;
+    });
+
     private sealed record NormalLines(Dictionary<Guid, (bool IsCompact, bool ShowSubtitle)> Lines);
 
     private static async Task RenderWithTextSize(string name, TextSize size, Func<Window, CalendarViewModel, NormalLines, Task> check)

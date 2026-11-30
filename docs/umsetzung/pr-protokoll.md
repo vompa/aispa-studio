@@ -9256,3 +9256,21 @@ Wechselt das Speicherziel der Berichtsseite, übernimmt ein bereits geladenes Do
   - Im Verlauf stand mit dem Chip „Termine am …“ einmal „Verschoben 2“ im Zähler, die Liste zeigte nach dem Zuschalten nur das Storno; nicht untersucht.
   - Im Panel „Buchung“ steht nach dem Öffnen mit **Enter** der Hinweis „Zeigt den Termin im Kalender.“ ohne Maus über dem zweiten Knopf.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Neue Oberflächentexte gibt es nicht.
+
+## Kalender: Teamansicht rollt nicht mehr waagrecht, wenn alle Spalten passen (Handtest, 30.11.2026)
+
+- **Auftrag:** „die spaltenbreite im kalender anschauen“, dazu ein Handtest im echten Fenster ([handtests.md](handtests.md), „Kalender: Spaltenbreiten im echten Fenster“).
+- **Was:** In der Teamansicht standen eine waagrechte und eine senkrechte Rollleiste, obwohl alle Personen ins Fenster passten; der Kalender rollte um rund 16 Pixel, die erste Spalte war angeschnitten. Ursache: Die Spaltenbreite wurde aus der ganzen Fläche des Rasters gerechnet. Sobald eine Rollleiste Platz nahm, war der Inhalt breiter oder höher als die sichtbare Fläche, und die eine Leiste machte die andere nötig.
+- **Detailentscheidungen:**
+  - Der Platz für die Rollleiste (16 Pixel je Richtung) ist immer frei gehalten: Die Ränder um die Spalten sind rechts und unten 8 statt 24 (`CalendarView.axaml`: Kopfzeile, Zeitleiste, Raster). Die gemeldete Fläche bleibt gleich, die Spalten sind also so breit wie zuvor.
+  - Ohne Rollleiste bleibt rechts derselbe Abstand von 24 wie bisher; mit Rollleiste stehen 8 zwischen letzter Spalte und Leiste.
+- **Geprüft:** neuer Test `Teamansicht_rollt_nicht_waagrecht_wenn_alle_Spalten_passen_auch_mit_senkrechter_Rollleiste` (vorher rot: Inhalt 1242 bei 1230 sichtbar), alle 290 Kalendertests grün, Bilder von Team- und Raumansicht angesehen.
+- **Nicht geprüft:** im echten Fenster, volle Suite, Handbuchbilder des Kalenders (der Abstand rechts neben der Rollleiste ändert sich um 16 Pixel).
+- **Beim Schreiben festgestellt** (aus dem Handtest, offen):
+  - Halbe Karten bei gleichzeitigen Terminen in einer Spalte zeigen keinen Gastnamen („● 12:45–… ♀ ★“).
+  - Am Ende der Raumansicht zählt „‹ +5“ eine nur angeschnittene Spalte mit.
+  - Mit „Alle zeigen“ und nur einer Person im Dienst ist jede Spalte eine Bildschirmbreite breit.
+  - Im Kopf ist über der senkrechten Rollleiste das Symbol der nächsten Spalte zu sehen.
+  - In der Teamansicht laufen bei Terminen mit Band waagrechte Linien durch den Text.
+  - Bei Mindestbreite 160 sind Raumnamen, die zweite Kopfzeile und einzeilige Karten gekürzt.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Neue Oberflächentexte gibt es nicht.

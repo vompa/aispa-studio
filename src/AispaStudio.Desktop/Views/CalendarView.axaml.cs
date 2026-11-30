@@ -926,7 +926,6 @@ public partial class CalendarView : UserControl
         return y <= EdgeGrip ? ResizeEdge.Top : y >= bar.Bounds.Height - EdgeGrip ? ResizeEdge.Bottom : null;
     }
 
-    /// <summary>Platz für die Spalten: sichtbare Fläche ohne die Ränder um die Spalten (8 + 24 waagrecht, 10 + 24 senkrecht).</summary>
     /// <summary>
     /// Die Rollleisten des Rasters sind dauerhaft sichtbar und nehmen Platz: Kopfzeile und Zeitleiste bekommen dieselbe Fläche als Innenabstand,
     /// sonst reicht ihr Weg bis zum Ende weniger weit und die Köpfe stehen am Rand über der falschen Spalte.
@@ -946,6 +945,10 @@ public partial class CalendarView : UserControl
         }
     }
 
+    /// <summary>
+    /// Platz für die Spalten: Fläche des Rasters ohne die Ränder um die Spalten (8 + 8 waagrecht, 10 + 8 senkrecht) und ohne 16 Pixel je Richtung für die Rollleiste.
+    /// Der Platz der Rollleiste ist immer abgezogen, sonst macht die eine Leiste die andere nötig, obwohl alle Spalten passen.
+    /// </summary>
     private void ReportViewport()
     {
         var size = BodyScroll.Bounds.Size;
