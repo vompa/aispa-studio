@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 
@@ -80,6 +81,59 @@ public sealed partial class ViewTests
         Press(window, PhysicalKey.ControlLeft);
         await Pump();
         Assert.False(ToolTip.GetIsOpen(anchor));
+    });
+
+    [Fact]
+    public Task Klick_auf_das_Ziel_schliesst_den_Tooltip_bis_die_Maus_das_Ziel_verlaesst() =>
+        InWindow("hell", () => new StackPanel { Children = { new Button { Content = "Ziel" }, new Button { Content = "Daneben" } } }, 300, 200, async window =>
+        {
+            var panel = (StackPanel)window.Content!;
+            var target = (Button)panel.Children[0];
+            ToolTip.SetTip(target, "Hinweis zum Ziel");
+            var center = target.TranslatePoint(new Point(target.Bounds.Width / 2, target.Bounds.Height / 2), window)!.Value;
+            var outside = new Point(280, 190);
+
+            window.MouseMove(center);
+            await Pump(Settling + 10);
+            Assert.True(ToolTip.GetIsOpen(target), "Der Hinweis erscheint beim Daraufzeigen");
+
+            ClickCenter(window, target);
+            await Pump(Settling + 10);
+            Assert.False(ToolTip.GetIsOpen(target), "Der Klick schließt den Hinweis");
+
+            window.MouseMove(new Point(center.X + 3, center.Y));
+            await Pump(Settling + 10);
+            Assert.False(ToolTip.GetIsOpen(target), "Eine kleine Bewegung auf dem Ziel öffnet ihn nicht wieder");
+
+            window.MouseMove(outside);
+            await Pump(Settling + 10);
+            window.MouseMove(center);
+            await Pump(Settling + 10);
+            Assert.True(ToolTip.GetIsOpen(target), "Nach dem Verlassen erscheint er wieder");
+        });
+
+    [Fact]
+    public Task Klick_auf_Mehr_im_Terminpanel_schliesst_dessen_Tooltip_bis_die_Maus_den_Knopf_verlaesst() => Render("hell", "tooltip-mehr", async (window, main) =>
+    {
+        var calendar = await SignedInCalendar(main);
+        calendar.OpenAppointment(SpaSample.Selected);
+        await Pump();
+        var more = window.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>().Single(t => t.Name == "MoreToggle");
+        var center = more.TranslatePoint(new Point(more.Bounds.Width / 2, more.Bounds.Height / 2), window)!.Value;
+
+        window.MouseMove(center);
+        await Pump(Settling + 10);
+        Assert.True(ToolTip.GetIsOpen(more), "Der Hinweis erscheint beim Daraufzeigen");
+
+        ClickCenter(window, more);
+        await Pump(Settling + 10);
+        Assert.True(more.IsChecked);
+        Assert.False(ToolTip.GetIsOpen(more), "Der Klick schließt den Hinweis");
+
+        window.MouseMove(new Point(center.X + 3, center.Y));
+        await Pump(Settling + 10);
+        Assert.False(ToolTip.GetIsOpen(more), "Eine kleine Bewegung auf dem Knopf öffnet ihn nicht wieder");
+        return calendar;
     });
 
     [Fact]
