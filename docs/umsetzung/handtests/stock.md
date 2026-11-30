@@ -6,7 +6,7 @@ Start: `dotnet run --project src/AispaStudio.AppHost` mit Beispieldaten, im Aspi
 
 1. Das Lager öffnen und die Schiene und die Kacheln ansehen.
 Expected: Die Schiene zeigt „Zu tun“, „Bestand“, „Bestellen“ und „Inventur“ („Übersicht“ gibt es nicht mehr). Über allen Reitern stehen die Kacheln „Lagerwert“, „Nachbestellen“, „Unter Minimum“, „Chargen laufen ab“ und „Mehrverbrauch“; im Reiter „Zu tun“ folgen „Was ist zu tun“ und der Abschnitt „Verbrauch“.
-Quelle: #082.1 (T-061) · Stand: offen
+Quelle: #082.1 (T-061) · Stand: gesehen 30.11.2026
 
 2. Auf die Kachel **Mehrverbrauch** klicken.
 Expected: Die Seite rollt zum Abschnitt „Verbrauch“.
@@ -20,7 +20,7 @@ Quelle: #006.1 (T-021) · Stand: gesehen 30.11.2026
 
 4. Einen Lagerort wählen (z. B. „Hauptlager“ und ein Kabinenregal).
 Expected: „Reicht für“ rechnet mit der Menge an diesem Ort und ist für Material mit hinterlegter Packung nicht leer. Bei Material ohne hinterlegte Packung bleibt die Spalte leer (am 30.11.2026 im Lagerort „Schrank Kosmetikraum Graz“ bei allen vier Materialien leer, Ursache nicht geklärt).
-Quelle: #006.2 (T-021) · Stand: offen
+Quelle: #006.2 (T-021) · Stand: offen (im Lagerort „Hauptlager“ ist „Reicht für“ gefüllt (16 und 75 Behandlungen); im Lagerort „Schrank Kosmetikraum Graz“ bleibt die Spalte bei allen vier Materialien leer, ob diese Materialien eine hinterlegte Packung haben, wurde nicht geprüft)
 
 5. Einen Ort mit sehr wenig Material wählen.
 Expected: Der Chip „nachbestellen“ erscheint für Material, das dort nur für wenige Behandlungen reicht oder unter dem Mindestbestand liegt.
@@ -32,7 +32,7 @@ Quelle: #082.2 (T-061) · Stand: gesehen 30.11.2026
 
 7. Bei **Ansicht** erst **Chargen**, dann **Bewegungen** wählen.
 Expected: Der Reiter „Bestand“ bleibt gewählt. Bei „Chargen“ stehen die Ablauflisten und das Feld „Lagerort“ fehlt; bei „Bewegungen“ steht die Liste mit „Charge zurückverfolgen“ darunter. Gibt es offene Chargen, steht ihre Zahl als „Chargen (n)“ in jeder Ansicht; ohne offene Chargen steht keine Zahl (Erwartung am 30.11.2026 an `StockViewModel.BatchesViewLabel` angepasst, mit offenen Chargen noch nicht gesehen).
-Quelle: #082.3 (T-061) · Stand: offen
+Quelle: #082.3 (T-061) · Stand: offen (Ansicht „Chargen“ zeigt die Ablaufliste ohne Feld „Lagerort“ und „Keine Aufgaben. Es läuft gerade keine Charge ab.“, ohne Zahl; Ansicht „Bewegungen“ zeigt die Liste, „Charge zurückverfolgen“ darunter wurde nicht gesehen; Beispieldaten haben keine offenen Chargen, „Chargen (n)“ nicht herstellbar)
 
 ## Einrichtung
 

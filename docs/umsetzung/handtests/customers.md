@@ -8,11 +8,11 @@ Start: **Kunden** › **Neue Kundin / neuer Kunde**.
 
 1. Im Nachnamen „Probe“ eintragen, im E-Mail-Feld „keine-adresse“ tippen und mit Tab verlassen. Danach auf **Anlegen** klicken.
 Expected: Unter dem E-Mail-Feld steht rot „Keine gültige E-Mail-Adresse. Mit @ angeben, z. B. name@beispiel.at.“; die Leiste über der Kundenliste bleibt leer. Nach **Anlegen** steht der Cursor im E-Mail-Feld, die Meldung bleibt unter dem Feld, es wird keine Kundin angelegt, links erscheint keine rote Leiste.
-Quelle: #046.1, #046.2 (Befunde Kunden A3) · Stand: offen
+Quelle: #046.1, #046.2 (Befunde Kunden A3) · Stand: gesehen 30.11.2026 (zusätzlich erscheint die Karte „Schon vorhanden? Probe“, weil „Probe“ aus einem früheren Test existiert)
 
 2. Die Adresse in „probe@beispiel.at“ ändern und auf **Anlegen** klicken. Die Kundin in der Liste links ansehen.
 Expected: Der Fehler verschwindet beim Tippen, die Kundin wird angelegt. Die Zeile heißt „Probe“ ohne Komma am Ende (die Kundin hat nur einen Nachnamen).
-Quelle: #046.3, #046.4 (Befunde Kunden A3) · Stand: offen
+Quelle: #046.3, #046.4 (Befunde Kunden A3) · Stand: offen (Kundin „Probe“ besteht bereits, ein Doppel wurde nicht angelegt; die Zeile „Probe“ ohne Komma ist deshalb nicht neu geprüft)
 
 ## Kundenkarte ansehen
 
@@ -20,15 +20,15 @@ Start: **Kunden**, „Brigitte Müller“ wählen.
 
 3. Die Kundenkarte bei mindestens 1440 px Breite ansehen.
 Expected: „Gut zu wissen“ steht links und ist breiter als „Verlauf“ rechts (3 : 2). Im Verlauf steht der nächste Termin als Kachel mit „Nächster Termin · in … Tagen“, unter „Zuletzt“ stehen drei Termine und rechts „meist bei Lena Huber“. Keine Zeile bricht um.
-Quelle: #070.1 (Kundenkarte 3 : 2) · Stand: offen
+Quelle: #070.1 (Kundenkarte 3 : 2) · Stand: offen („Brigitte Müller“ gibt es nicht; bei Viktoria Müller bei 1440 Breite gesehen: „Gut zu wissen“ links breiter als „Termine“ rechts, Kachel „Nächster Termin · in 2 Tagen“, drei Termine unter „Zuletzt“, keine Zeile bricht um; „meist bei Lena Huber“ nicht gesehen, rechts heißt der Bereich „Termine“, nicht „Verlauf“)
 
 4. Einen Gast mit „Nicht behandeln“ oder mit Ausfällen öffnen.
 Expected: Unter dem Kopf steht ein Hinweis „Warnung“ mit „Nicht behandeln: …“ und den Ausfällen; bei den Wünschen steht kein Warn-Chip mehr.
-Quelle: #070.3 (Kundenkarte 3 : 2) · Stand: offen
+Quelle: #070.3 (Kundenkarte 3 : 2) · Stand: offen (Viktoria Müller zeigt unter dem Kopf einen Hinweis „Zuverlässigkeit · 1 späte Absage“ statt „Warnung“; ein Gast mit „Nicht behandeln“ wurde nicht gefunden; Erwartung „Warnung“ vermutlich überholt)
 
 5. Einen Gast wählen, der an der Kassa einen Gutschein und einen Artikel ohne Termin gekauft hat (vorher selbst verkaufen, z. B. Massageöl). Mit der Maus auf den Namen im Kopf zeigen, dann auf jeden Chip rechts unter „Termine“.
 Expected: Am Namen erscheint die Anrede für Nachrichten. Es stehen Chips „Gutschein … €“ und „Letzter Kauf: <Ware> · <Betrag>“; der Tooltip des Gutscheins nennt die letzten vier Zeichen des Codes, den Restwert und „gültig bis“, der Tooltip des Kaufs die letzten Käufe, neueste zuerst, höchstens fünf (Erwartung überholt: früher „Offene Gutscheine“ und „Letzte Käufe“ als Abschnitte, heute Chips mit Tooltip, siehe `CustomersViewModel.Layout.cs`).
-Quelle: #005.1 (T-020), #070.2 (Kundenkarte 3 : 2) · Stand: offen
+Quelle: #005.1 (T-020), #070.2 (Kundenkarte 3 : 2) · Stand: offen (bei Ádám Aigner steht der Chip „Letzter Kauf: Zirbenkissen · 34,00 €“; ein Gast mit Gutschein wurde nicht gefunden und nicht erzeugt, Tooltips nicht geprüft)
 
 6. Einen Gast ohne Gutscheine und Käufe wählen.
 Expected: Es stehen keine Chips für Gutscheine und Käufe; rechts steht nur „Termine“ mit „Demnächst“ und „Zuletzt“.
@@ -60,7 +60,7 @@ Start: eine Kundin mit Eintritt, Wartelisteneintrag, Werbe-Einwilligung und zuge
 
 11. Im Menü **…** der Kundenkarte **Auskunft als PDF** wählen und das PDF speichern.
 Expected: Nach „Termine“ stehen „Eintritte“ und „Warteliste“, nach „Gutscheine auf den Namen“ stehen „Einwilligung in Werbung“ (Stand, Adresse, Zeitpunkte) und „Nachrichten“ (Zeitpunkt, Kanal, Absender, Betreff, kein Wortlaut). Keine Tabelle läuft über den Rand.
-Quelle: #078.1 (Datenschutz-Auskunft) · Stand: offen
+Quelle: #078.1 (Datenschutz-Auskunft) · Stand: Sonderumgebung: Windows-Speicherdialog und PDF-Betrachter
 
 12. Dasselbe für eine Kundin ohne diese Daten.
 Expected: „Keine Eintritte.“, „Keine Einträge auf der Warteliste.“, „Keine Einwilligung gespeichert.“, „Keine Nachrichten zugeordnet.“
@@ -72,15 +72,15 @@ Start: einen Testgast mit Termin in der Vergangenheit, Notiz und Mailadresse anl
 
 13. Kundenkarte öffnen, Menü **…**, **Gast anonymisieren …**, **Abbrechen**.
 Expected: Nichts passiert, der Gast bleibt.
-Quelle: #069.1 (Gast anonymisieren) · Stand: offen
+Quelle: #069.1 (Gast anonymisieren) · Stand: gesehen 30.11.2026 (Dialog „Gast anonymisieren?“ mit Fokus auf Abbrechen, Enter schließt ohne Änderung; Testgast hatte keinen Termin in der Vergangenheit)
 
 14. Dem Gast einen Termin morgen buchen, dann erneut **Gast anonymisieren …** und **Endgültig anonymisieren**.
 Expected: Meldung „Der Gast lässt sich noch nicht anonymisieren. Offen: 1 künftiger Termin …“.
-Quelle: #069.2 (Gast anonymisieren) · Stand: offen
+Quelle: #069.2 (Gast anonymisieren) · Stand: gesehen 30.11.2026 (Meldung „Der Gast lässt sich noch nicht anonymisieren. Offen: 1 künftiger Termin. Bitte zuerst stornieren oder abschließen.“; die Karte zeigte danach weiter „Noch keine Termine“, obwohl der Termin schon gebucht war)
 
 15. Den Termin stornieren und erneut anonymisieren.
 Expected: Die Karte schließt; die Suche nach dem Namen findet nichts. Im Kalender und im Verlauf steht der alte Termin mit „Gelöschter Gast“, ohne Notiz und Stornogrund; „Kundenkarte öffnen“ zeigt „Anonymisiert am …“ ohne Bearbeiten, Buchen und Kassieren.
-Quelle: #069.3 (Gast anonymisieren) · Stand: offen
+Quelle: #069.3 (Gast anonymisieren) · Stand: offen (gesehen: Karte schloss, die Suche „Müller“ findet den Gast nicht; im Verlauf stehen „Gelöschter Gast“ bei Storno, Buchung, „Neuer Kunde“ und „Kundendaten“, im Storno-Panel ohne Notiz und Grund; „Kundenkarte öffnen“ zeigt „Anonymisiert am 30.11.2026“ ohne Bearbeiten, Buchen und Kassieren; offen: der Kalender zeigt den stornierten Termin nicht mehr, ein alter vergangener Termin fehlte)
 
 ## Mit anderer Rolle
 
