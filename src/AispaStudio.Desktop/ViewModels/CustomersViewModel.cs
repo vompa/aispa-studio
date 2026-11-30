@@ -182,11 +182,7 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
         ShowNew = false;
         ClearNew();
         Matches.Clear();
-        if (Results.All(c => c.Id != customer.Id))
-        {
-            Results.Insert(0, customer);
-        }
-
+        InsertIntoResults(customer);
         Selected = customer;
         return Task.CompletedTask;
     }
@@ -568,14 +564,29 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
         var result = await api.GetAsync<CustomerDto>($"api/customers/{customerId}").ConfigureAwait(true);
         if (result.Value is { } customer)
         {
-            if (Results.All(c => c.Id != customer.Id))
+            InsertIntoResults(customer);
+            var shown = Results.FirstOrDefault(c => c.Id == customer.Id) ?? customer;
+            if (ReferenceEquals(Selected, shown))
             {
-                Results.Insert(0, customer);
+                await LoadVisitsAsync(shown).ConfigureAwait(true);
+                return;
             }
 
-            Selected = Results.First(c => c.Id == customer.Id);
+            Selected = shown;
         }
     }
+
+    /// <summary>Ein anonymisierter Gast kommt nie in die Liste; seine Karte lässt sich trotzdem öffnen.</summary>
+    private void InsertIntoResults(CustomerDto customer)
+    {
+        if (customer.DeletedAt is null && Results.All(c => c.Id != customer.Id))
+        {
+            Results.Insert(0, customer);
+        }
+    }
+
+    /// <summary>Lädt die Termine der offenen Karte neu, z. B. wenn die Seite „Kunden“ wieder gezeigt wird.</summary>
+    public Task ReloadVisitsAsync() => LoadVisitsAsync(Selected);
 
     public async Task LoadVisitsAsync(CustomerDto? customer)
     {
@@ -690,7 +701,7 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
         ShowNew = false;
         ClearNew();
         Matches.Clear();
-        Results.Insert(0, result.Value);
+        InsertIntoResults(result.Value);
         Selected = result.Value;
         if (thenBook)
         {

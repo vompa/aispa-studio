@@ -47,6 +47,11 @@ public partial class CustomersViewModel
         api.Offline?.RemoveCustomers([customer.Id]);
         Error = null;
         Selected = null;
+        if (Results.FirstOrDefault(c => c.Id == customer.Id) is { } row)
+        {
+            Results.Remove(row);
+        }
+
         await SearchAsync(Query).ConfigureAwait(true);
     }
 }

@@ -146,4 +146,46 @@ public sealed class CustomerAnonymizeTests
         Assert.Null(customers.AnonymizedNotice);
         Assert.True(customers.CanBook);
     }
+
+    [Fact]
+    public async Task Bestaetigen_entfernt_die_Zeile_auch_wenn_die_Suche_danach_scheitert()
+    {
+        var stub = Api().On(Route, null, HttpStatusCode.NoContent);
+        var customers = await OpenAsync(stub, TestData.Owner(), new FakeDialogs().Answer(ConfirmChoice.Confirmed));
+        stub.On("GET /api/customers?search=", null, HttpStatusCode.InternalServerError);
+
+        await customers.AskAnonymizeCommand.ExecuteAsync(null);
+
+        Assert.DoesNotContain(customers.Results, c => c.Id == Guest.Id);
+    }
+
+    [Fact]
+    public async Task Ein_anonymisierter_Gast_aus_dem_Kalender_oeffnet_die_Karte_ohne_Zeile_in_der_Liste()
+    {
+        var deleted = Guest with { FirstName = "Gelöschter", LastName = "Gast", DeletedAt = new DateTimeOffset(2026, 11, 5, 12, 0, 0, TimeSpan.Zero) };
+        var stub = new StubApi()
+            .On("GET /api/customers?search=", new List<CustomerDto>())
+            .On($"GET /api/customers/{Guest.Id}", deleted)
+            .On($"GET /api/customers/{Guest.Id}/appointments", new List<AppointmentDto>());
+        var customers = new CustomersViewModel(stub.Client(), TimeProvider.System) { User = TestData.Owner() };
+
+        await customers.ShowAsync(Guest.Id);
+
+        Assert.Empty(customers.Results);
+        Assert.Equal("Anonymisiert am 05.11.2026", customers.AnonymizedNotice);
+    }
+
+    [Fact]
+    public async Task Derselbe_Gast_erneut_gezeigt_laedt_seine_Termine_neu()
+    {
+        var stub = Api().On($"GET /api/customers/{Guest.Id}", Guest);
+        var customers = await OpenAsync(stub, TestData.Owner());
+        var route = $"GET /api/customers/{Guest.Id}/appointments";
+        var before = stub.Calls.Count(c => c.Route == route);
+
+        await customers.ShowAsync(Guest.Id);
+        await customers.ReloadVisitsAsync();
+
+        Assert.Equal(before + 2, stub.Calls.Count(c => c.Route == route));
+    }
 }

@@ -993,6 +993,7 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
         else if (value.Page == Customers)
         {
             _ = Customers.InitializeAsync();
+            _ = Customers.ReloadVisitsAsync();
         }
         else if (value.Page == Activity)
         {
