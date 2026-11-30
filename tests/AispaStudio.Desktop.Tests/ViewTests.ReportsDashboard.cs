@@ -189,7 +189,7 @@ public sealed partial class ViewTests
         var scroll = Named<ScrollViewer>(window, "FormScroll");
         // Die Zeilen A bis C liegen vollständig im sichtbaren Bereich (ohne Rollen bei 1440 × 900); KI-Kommentar und Standorte dürfen darunter stehen
         string[] rows = ["OverviewRowA", "ManagementLeadTiles", "OverviewEmployeeCard", "OverviewTreatmentCard", "OverviewForecastCard"];
-        Assert.All(rows, name => Assert.True(BottomOf(window, Named<Control>(window, name)) <= BottomOf(window, scroll) + 0.5, name));
+        Assert.All(rows, name => Assert.True(BottomOf(window, Named<Control>(window, name)) <= BottomOf(window, scroll) + 0.5, $"{name} endet bei {BottomOf(window, Named<Control>(window, name)):F0}, Bereich bei {BottomOf(window, scroll):F0}"));
         Assert.Single(tiles.Select(t => Math.Round(t.Bounds.Width)).Distinct());
         Assert.All(DetailTabs, name => Assert.False(Named<StackPanel>(window, name).IsEffectivelyVisible, name));
         Assert.False(Shows(window, "Umsatz nach Erlöskonto"));
@@ -368,7 +368,12 @@ public sealed partial class ViewTests
 
         // And „Das fällt auf“ und die Leitkennzahlen liegen vollständig im sichtbaren Bereich (Reihenfolge Auffälligkeiten, Kennzahlen, Verlauf)
         Assert.True(BottomOf(window, Named<Control>(window, "ManagementInsights")) <= BottomOf(window, scroll) + 0.5, "Das fällt auf");
-        Assert.True(BottomOf(window, Named<Control>(window, "ManagementLeadTiles")) <= BottomOf(window, scroll) + 0.5, "Leitkennzahlen");
+        Assert.True(BottomOf(window, Named<Control>(window, "ManagementLeadTiles")) <= BottomOf(window, scroll) + 0.5, $"Leitkennzahlen enden bei {BottomOf(window, Named<Control>(window, "ManagementLeadTiles")):F0}, Bereich bei {BottomOf(window, scroll):F0}, Tiles {Named<Control>(window, "ManagementLeadTiles").Bounds.Height:F0}, Auffälligkeiten {Named<Control>(window, "ManagementInsights").Bounds.Height:F0}");
+
+        // And die Hinweise der Leitkennzahlen sind auf zwei Zeilen gekürzt, der volle Text steht im Tooltip
+        var hints = Named<Control>(window, "ManagementLeadTiles").GetVisualDescendants().OfType<TextBlock>().Where(t => t.Name == "StatTileHint" && t.IsEffectivelyVisible).ToList();
+        Assert.NotEmpty(hints);
+        Assert.All(hints, t => Assert.Equal((2, t.Text), (t.MaxLines, ToolTip.GetTip(t))));
         return shell.AdminPage;
     }, DashboardApi());
 
@@ -393,7 +398,7 @@ public sealed partial class ViewTests
         var row = reports.Compliance.WorkingTime.Single();
         Assert.Contains(row.Name, VisibleBlocks(working).Select(t => t.Text));
         Assert.Contains(row.Hours, VisibleBlocks(working).Select(t => t.Text));
-        Assert.Equal(1, Controls.CardColumns.GetColumnSpan(working));
+        Assert.Equal(2, Controls.CardColumns.GetColumnSpan(working));
 
         // And die Karte nennt den Monat
         Assert.Contains(VisibleBlocks(working), t => t.Text?.Contains("Oktober 2026", StringComparison.Ordinal) == true);

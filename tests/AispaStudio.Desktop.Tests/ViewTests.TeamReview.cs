@@ -231,9 +231,9 @@ public sealed partial class ViewTests
         Assert.DoesNotContain("(s)", info.Text);
         Assert.False(string.IsNullOrEmpty(ToolTip.GetTip(info)?.ToString()));
 
-        // 87b: eine Zeile (Klein hat die Zeilenhöhe 16).
+        // 87b: eine Zeile (Klein hat die Zeilenhöhe 18).
         var help = window.GetVisualDescendants().OfType<TextBlock>().First(t => t.IsEffectivelyVisible && t.Text == "Für Kalender und Gäste, z. B. Lena.");
-        Assert.True(help.Bounds.Height <= 17, $"Hilfetext {help.Bounds.Height:0} hoch");
+        Assert.True(help.Bounds.Height <= 19, $"Hilfetext {help.Bounds.Height:0} hoch");
         return team;
     }, TeamApi());
 }

@@ -29,6 +29,11 @@ internal static class AuthEndpoints
             .AllowChannel(AccessChannel.StaffApp)
             .WithName("GetCurrentUser");
 
+        group.MapPut("/me/text-size", SetTextSize)
+            .RequireAuthorization()
+            .WithName("SetTextSize")
+            .WithSummary("Eigene Schriftgröße speichern; null stellt „Wie Windows“ wieder her.");
+
         passkeys.MapPost("/passkey/request-options", async (SignInManager<AispaUser> signIn) =>
                 TypedResults.Text(await signIn.MakePasskeyRequestOptionsAsync(user: null), "application/json"))
             .WithName("GetPasskeyRequestOptions")
@@ -214,6 +219,27 @@ internal static class AuthEndpoints
         db.Tenants.Add(tenant);
         await db.SaveChangesAsync(ct);
         return tenant.Id;
+    }
+
+    private static async Task<Results<NoContent, ValidationProblem, UnauthorizedHttpResult>> SetTextSize(
+        TextSizeChoice choice, ClaimsPrincipal principal, UserManager<AispaUser> users)
+    {
+        if (choice.TextSize is { } size && !Enum.IsDefined(size))
+        {
+            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["textSize"] = ["Unbekannte Schriftgröße."] });
+        }
+
+        var user = await users.GetUserAsync(principal);
+        if (user is null)
+        {
+            return TypedResults.Unauthorized();
+        }
+
+        user.TextSize = choice.TextSize;
+        var result = await users.UpdateAsync(user);
+        return result.Succeeded
+            ? TypedResults.NoContent()
+            : StandaloneAuth.Problem(result);
     }
 
     private static async Task<Results<Ok<CurrentUser>, UnauthorizedHttpResult>> GetCurrentUser(

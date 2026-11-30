@@ -44,7 +44,7 @@
 
       <!-- Suche und Zeitraum (zusammenhängender Umschalter, wie in den Schließzeiten) -->
       <WrapPanel Grid.Row="1" ItemSpacing="8" LineSpacing="8" Margin="0,0,0,8">
-        <ui:SearchField x:Name="SearchBox" Width="300" Text="{Binding Query}" PlaceholderText="Gast, Behandlung, Person oder Grund"
+        <ui:SearchField x:Name="SearchBox" Width="{DynamicResource SearchFieldWidth}" Text="{Binding Query}" PlaceholderText="Gast, Behandlung, Person oder Grund"
                         AutomationProperties.Name="Verlauf durchsuchen" ToolTip.Tip="Die Suche geht über Gast, Behandlung, Person und Grund (Strg+F)." />
         <Border x:Name="PeriodBar" Classes="segmented" AutomationProperties.Name="Zeitraum">
           <StackPanel Orientation="Horizontal">
@@ -85,12 +85,12 @@
             <ui:Icon Data="{x:Static ui:Icons.ChevronDown}" Width="12" Height="12" VerticalAlignment="Center" />
           </StackPanel>
         </Button>
-        <!-- Filter „Termin“ (aus „Alle Einträge zu diesem Termin“ im Panel): Chip mit Kreuz neben dem Zeitraum, ein Klick entfernt ihn; die zweite Zeile ist bei 1100 Breite voll -->
+        <!-- Filter „Termin“ (aus „Alles zu diesem Termin“ im Panel): Chip mit Kreuz neben dem Zeitraum, ein Klick entfernt ihn; die zweite Zeile ist bei 1100 Breite voll -->
         <Button x:Name="AppointmentChip" Classes="headchip on" MaxWidth="210" IsVisible="{Binding HasAppointmentFilter}" Command="{Binding ClearAppointmentFilterCommand}"
                 AutomationProperties.Name="{Binding AppointmentFilterName}" ToolTip.Tip="{Binding AppointmentFilterName}">
           <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
             <ui:Icon Data="{x:Static ui:Icons.Calendar}" Width="12" Height="12" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="1" Text="{Binding AppointmentFilter.Text}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{Binding AppointmentFilterText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
             <ui:Icon Grid.Column="2" Data="{x:Static ui:Icons.Close}" Width="12" Height="12" VerticalAlignment="Center" />
           </Grid>
         </Button>
@@ -204,12 +204,14 @@
                 <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,4">
                   <TextBlock Text="{Binding Title}" Classes="h3" />
                   <!-- Tagessumme der Zahlungen und Stornos (16 px, Tabellenziffern, dunkle Schrift) -->
-                  <TextBlock Grid.Column="1" Classes="num" FontSize="16" Text="{Binding Sum}" IsVisible="{Binding HasSum}" VerticalAlignment="Bottom" />
+                  <TextBlock Grid.Column="1" Classes="num" FontSize="{DynamicResource FontSizeSubheading}" Text="{Binding Sum}" IsVisible="{Binding HasSum}" VerticalAlignment="Bottom" />
                 </Grid>
               </DataTemplate>
               <DataTemplate DataType="vm:ActivityRow">
-                <Border Classes="relatedrow" Classes.related="{Binding IsRelated}" Margin="-10,-7" Padding="7,7,22,7">
-                <Grid MinHeight="40" ColumnSpacing="8">
+                <!-- Jeder Eintrag endet mit einer dünnen Linie (Muster Border.tablerow, 1 px Linienfarbe) -->
+                <Panel Margin="-10,-7">
+                <Border Classes="relatedrow" Classes.related="{Binding IsRelated}" Padding="7,7,24,7">
+                <Grid MinHeight="36" ColumnSpacing="8">
                     <Grid.ColumnDefinitions>
                       <ColumnDefinition Width="52" />
                       <ColumnDefinition Width="24" />
@@ -248,6 +250,8 @@
                     </StackPanel>
                   </Grid>
                 </Border>
+                <Border Classes="divider" VerticalAlignment="Bottom" IsHitTestVisible="False" />
+                </Panel>
               </DataTemplate>
             </ListBox.DataTemplates>
           </ListBox>
@@ -354,7 +358,7 @@
             </StackPanel>
             <Button x:Name="AppointmentEntriesLink" Classes="link" HorizontalAlignment="Left" Command="{Binding ShowAppointmentEntriesCommand}" IsVisible="{Binding ShowAppointmentEntries}"
                     ToolTip.Tip="Der Verlauf zeigt alle Einträge zu diesem Termin der letzten 30 Tage.">
-              <TextBlock Text="Alle Einträge zu diesem Termin" />
+              <TextBlock Text="Alles zu diesem Termin" />
             </Button>
           </StackPanel>
         </ScrollViewer>

@@ -3,6 +3,7 @@ using AispaStudio.Desktop.ViewModels;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
@@ -19,6 +20,7 @@ public partial class ActivityView : UserControl
         InitializeComponent();
         DataContextChanged += (_, _) => Subscribe();
         KeyDown += OnKeyDown;
+        AddHandler(KeyDownEvent, OnTunnelKey, RoutingStrategies.Tunnel);
         List.AddHandler(ScrollViewer.ScrollChangedEvent, OnScrollChanged);
         List.DoubleTapped += OnListDoubleTapped;
         SizeChanged += (_, e) => _activity?.SetBarWidth(e.NewSize.Width);
@@ -69,22 +71,58 @@ public partial class ActivityView : UserControl
         }
     }
 
+    /// <summary>
+    /// Strg+F und Enter auf einer Zeile kommen schon im Tunnel an, damit weder die Liste noch ein Chip mit Fokus die Taste vorher verbrauchen.
+    /// Hat nichts den Fokus (nach einem Klick auf eine freie Stelle), landet die Taste im Fenster; <see cref="OnKeyWithoutFocus"/> reicht sie dann hierher.
+    /// </summary>
+    private void OnTunnelKey(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.F && e.KeyModifiers == KeyModifiers.Control)
+        {
+            SearchBox.Focus(NavigationMethod.Tab);
+            SearchBox.SelectAll();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None && (e.Source is ListBoxItem || ReferenceEquals(e.Source, List)) && DataContext is ActivityViewModel activity)
+        {
+            activity.OpenSelected();
+            e.Handled = true;
+        }
+    }
+
+    private void OnKeyWithoutFocus(object? sender, KeyEventArgs e)
+    {
+        if (e.Handled || !IsEffectivelyVisible)
+        {
+            return;
+        }
+
+        // Strg+F gilt auch, wenn der Fokus außerhalb der Seite steht (nach dem Öffnen liegt er in der Navigation), nur nicht aus einem fremden Textfeld.
+        var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
+        var searchFromOutside = e.Key == Key.F && e.KeyModifiers == KeyModifiers.Control && focused is not TextBox && !IsInside(focused, this);
+        if (focused is null || searchFromOutside)
+        {
+            OnTunnelKey(sender, e);
+        }
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        TopLevel.GetTopLevel(this)?.AddHandler(KeyDownEvent, OnKeyWithoutFocus, RoutingStrategies.Tunnel);
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        TopLevel.GetTopLevel(this)?.RemoveHandler(KeyDownEvent, OnKeyWithoutFocus);
+        base.OnDetachedFromVisualTree(e);
+    }
+
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None && _activity is { HasPanel: true } && !IsInside(e.Source, SearchBox))
         {
             _activity.ClosePanel();
-            e.Handled = true;
-        }
-        else if (e.Key == Key.F && e.KeyModifiers == KeyModifiers.Control)
-        {
-            SearchBox.Focus();
-            SearchBox.SelectAll();
-            e.Handled = true;
-        }
-        else if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None && e.Source is ListBoxItem && DataContext is ActivityViewModel activity)
-        {
-            activity.OpenSelected();
             e.Handled = true;
         }
     }

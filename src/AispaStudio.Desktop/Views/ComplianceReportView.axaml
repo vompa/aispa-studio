@@ -28,7 +28,7 @@
             <Border Classes="card" Padding="12" Margin="0,0,0,8">
               <StackPanel Spacing="8">
                 <TextBlock Text="{Binding Title}" FontWeight="Medium" />
-                <TextBlock Text="{Binding Details}" Classes="muted" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Details}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding Details, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                 <ItemsControl ItemsSource="{Binding Duties}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="x:String">

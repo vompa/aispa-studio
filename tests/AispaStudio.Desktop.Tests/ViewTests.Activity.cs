@@ -322,7 +322,7 @@ public sealed partial class ViewTests
 
     /// <summary>
     /// Paket 4 (T-154): „+ n weitere“ klappt die Zeile auf, ohne das Panel zu öffnen (Klick und Tastatur); die Zeilen des gewählten Termins sind hervorgehoben;
-    /// „Alle Einträge zu diesem Termin“ setzt den Chip, der die Leiste bei 1100 Breite nicht in eine dritte Zeile bricht und sich mit einem Klick entfernen lässt.
+    /// „Alles zu diesem Termin“ setzt den Chip, der die Leiste bei 1100 Breite nicht in eine dritte Zeile bricht und sich mit einem Klick entfernen lässt.
     /// </summary>
     [Theory]
     [InlineData("hell")]

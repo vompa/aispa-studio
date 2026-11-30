@@ -29,7 +29,7 @@ public sealed partial class ViewTests
         var text = popup.GetVisualDescendants().OfType<TextBlock>().Single();
         Assert.True(Contrast(ColorOf(popup.Background), ColorOf(text.Foreground)) >= 4.5,
             $"Text {ColorOf(text.Foreground)} auf {ColorOf(popup.Background)}");
-        Assert.Equal(12, text.FontSize);
+        Assert.Equal(SizeOf(window, "FontSizeSmall"), text.FontSize);
         Assert.Equal(new Thickness(0), text.Margin);
         return calendar;
     });

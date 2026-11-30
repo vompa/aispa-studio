@@ -27,8 +27,11 @@ public sealed record ClosureBandItem(Guid Id, double Top, double Height, Closure
 
     public bool IsOutage => Kind == ClosureKind.Outage;
 
+    /// <summary>Faktor der Schriftstufe; die Schwellen in Pixeln wachsen mit ihm.</summary>
+    public double LayoutFactor { get; set; } = 1;
+
     /// <summary>Der Text oben im Band braucht mindestens eine Zeile Platz.</summary>
-    public bool ShowLabel => Height >= 20;
+    public bool ShowLabel => Height >= 20 * LayoutFactor;
 }
 
 /// <summary>
@@ -37,8 +40,11 @@ public sealed record ClosureBandItem(Guid Id, double Top, double Height, Closure
 /// </summary>
 public sealed record RoomClosureSpanItem(Guid Id, double Top, double Height, RoomClosureKind Kind, string Label, string Tip)
 {
+    /// <summary>Faktor der Schriftstufe; die Schwellen in Pixeln wachsen mit ihm.</summary>
+    public double LayoutFactor { get; set; } = 1;
+
     /// <summary>Der Text oben in der Fläche braucht mindestens eine Zeile Platz.</summary>
-    public bool ShowLabel => Height >= 20;
+    public bool ShowLabel => Height >= 20 * LayoutFactor;
 
     /// <summary>Farbe der Kapsel nach Art wie bei den Schließzeiten: Schaden wie Ausfall (Fehler), Umbau wie Sonderschließung (Warnung), sonst Akzent.</summary>
     public bool IsDamage => Kind == RoomClosureKind.Damage;
@@ -264,13 +270,16 @@ public sealed record CalendarStripe(double Top, double Height, string Text, Stri
     public LanePlace Place { get; init; } = LanePlace.Alone;
 
     /// <summary>Text nur, wenn der Streifen hoch und breit genug ist (nicht in einer schmalen Bahn); sonst steht er in der Hover-Karte.</summary>
-    public bool ShowText => Height >= 14 && Place.LaneCount <= 1;
+    public bool ShowText => Height >= 14 * LayoutFactor && Place.LaneCount <= 1;
+
+    /// <summary>Faktor der Schriftstufe; die Schwellen in Pixeln wachsen mit ihm.</summary>
+    public double LayoutFactor { get; set; } = 1;
 
     /// <summary>Ausführlicher Text („Vorb. 5 · Steine heizen“) für Streifen ab 20 Pixel Höhe; leer, wenn es nichts Ausführlicheres gibt.</summary>
     public string? LongText { get; init; }
 
     /// <summary>Der Text, der im Streifen steht: ausführlich, sobald die Höhe reicht.</summary>
-    public string DisplayText => Height >= 20 && LongText is not null ? LongText : Text;
+    public string DisplayText => Height >= 20 * LayoutFactor && LongText is not null ? LongText : Text;
 
     public bool IsPreparation => Kind == StripeKind.Preparation;
 
@@ -366,9 +375,12 @@ public sealed record CalendarItem(
     public bool IsNoShow => Status == AppointmentStatus.NoShow;
 
     /// <summary>Kurze Termine zeigen nur eine Zeile, mittlere Name und Zeit, lange zusätzlich die Behandlung.</summary>
-    public bool IsCompact => Height < 40;
+    public bool IsCompact => Height < 40 * LayoutFactor;
 
-    public bool ShowSubtitle => Height >= 62;
+    public bool ShowSubtitle => Height >= 62 * LayoutFactor;
+
+    /// <summary>Faktor der Schriftstufe; die Schwellen in Pixeln wachsen mit ihm.</summary>
+    public double LayoutFactor { get; set; } = 1;
 
     /// <summary>Wird gerade gezogen: bleibt blass an der alten Stelle stehen.</summary>
     public bool IsLifted { get; init; }
@@ -403,11 +415,19 @@ public sealed record CalendarItem(
     public Avalonia.Media.TextWrapping TitleWrapping => Place.LaneCount > 1 && ShowSubtitle ? Avalonia.Media.TextWrapping.Wrap : Avalonia.Media.TextWrapping.NoWrap;
 
     /// <summary>Dritte Zeile: zuerst, was Handeln verlangt (überfällig, umbuchen, Status, Verspätung, Zusage, vorgemerkt), dann Uhrzeit, Gruppe, Serie und Quelle. Schmale Karten kürzen von hinten. Wer behandelt, zeigt in der Raumansicht der Kreis vor dem Namen (Hover-Karte: voller Name).</summary>
-    public string MetaText => string.Join(" · ", new[]
+    public string MetaText => string.Join(" · ", MetaParts(withTime: true));
+
+    /// <summary>Die Uhrzeit der dritten Zeile steht allein in einem Element mit Breite „Auto“ und wird nie gekürzt; <see cref="MetaDetail"/> daneben kürzt mit „…“.</summary>
+    public string MetaTime => TimeText;
+
+    /// <summary>Alles in <see cref="MetaText"/> außer der Uhrzeit, in derselben Reihenfolge.</summary>
+    public string MetaDetail => string.Join(" · ", MetaParts(withTime: false));
+
+    private IEnumerable<string> MetaParts(bool withTime) => new[]
     {
         IsOverdue ? $"überfällig {OverdueMinutes} Min." : null, IsAffected ? "umbuchen" : null, StatusText, LateLabel, ConfirmedLabel, IsPending ? "vorgemerkt" : null,
-        TimeText, GroupLabel ?? (IsGroup ? "gemeinsam" : null), SeriesLabel, SourceLabel,
-    }.Where(s => !string.IsNullOrEmpty(s)));
+        withTime ? TimeText : null, GroupLabel ?? (IsGroup ? "gemeinsam" : null), SeriesLabel, SourceLabel,
+    }.Where(s => !string.IsNullOrEmpty(s))!;
 
     /// <summary>Begonnen, aber noch nicht eingecheckt: so viele Minuten.</summary>
     public int OverdueMinutes { get; init; }
@@ -451,7 +471,7 @@ public sealed record CalendarItem(
     /// Der Text im Band braucht mindestens 14 Pixel Höhe und steht am unteren Rand des Bandes; er erscheint nur, wenn er die Textzeilen der
     /// Karte (eine, zwei oder drei, je nach Höhe) nicht überdeckt. Sonst steht die Einwirkzeit in der Hover-Karte.
     /// </summary>
-    public bool ShowProcessingText => ProcessingHeight >= 14 && ProcessingTop + ProcessingHeight - 15 >= (IsCompact ? 22 : ShowSubtitle ? 54 : 38);
+    public bool ShowProcessingText => ProcessingHeight >= 14 * LayoutFactor && ProcessingTop + ProcessingHeight - 15 * LayoutFactor >= (IsCompact ? 22 : ShowSubtitle ? 54 : 38) * LayoutFactor;
 
     /// <summary>
     /// Lage des Bandes im Inhalt der Karte: ohne den Innenabstand der Karte (7 links, 6 rechts, 4 oben), damit es von Rand zu Rand reicht.
@@ -732,7 +752,13 @@ public sealed record GuestFlag(string Symbol, string Tip, GuestFlagKind Kind)
 }
 
 /// <summary>Beschriftung der Zeitleiste.</summary>
-public sealed record HourMark(string Label, double Top);
+public sealed record HourMark(string Label, double Top)
+{
+    /// <summary>Faktor der Schriftstufe; die Beschriftung rückt um die halbe Zeilenhöhe nach oben, damit ihre Mitte auf der Stundenlinie liegt.</summary>
+    public double LayoutFactor { get; init; } = 1;
+
+    public Avalonia.Thickness LabelMargin => new(0, -8 * LayoutFactor, 0, 0);
+}
 
 /// <summary>Vorschau beim Ziehen oder unter dem Mauszeiger, in Pixeln über den Spalten.</summary>
 public sealed record CalendarGhost(double Left, double Top, double Height, string Text, bool IsMove, double BeforeHeight = 0, double AfterHeight = 0,

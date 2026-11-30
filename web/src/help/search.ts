@@ -99,6 +99,9 @@ function parts(topic: HelpTopic): Part[] {
       const text = plain(block.spans)
       current.body.push(...words(text))
       current.excerpt ||= text
+    } else if (block.kind === 'table') {
+      for (const cell of [...block.header, ...block.rows.flat()]) current.body.push(...words(plain(cell)))
+      current.excerpt ||= plain(block.header[0] ?? [])
     } else {
       current.body.push(...words(block.alt))
     }

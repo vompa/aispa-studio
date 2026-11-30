@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 
 namespace AispaStudio.Desktop.Tests;
@@ -31,7 +32,7 @@ public sealed partial class ViewTests
         var (shell, _) = await OpenReports(window, main, ReportsViewModel.ComplianceTab);
 
         // Die Werte „160,5“ (Stunden) und der Kopf „Stunden“ teilen dieselbe rechte Kante (design.md 5.7).
-        var head = TextBlockShowing(window, "Stunden");
+        var head = TextBlockShowing(window, "Stunden (h)");
         var value = TextBlockShowing(window, "160,5");
         Assert.Equal(HorizontalAlignment.Right, head.HorizontalAlignment);
         Assert.Equal(HorizontalAlignment.Right, value.HorizontalAlignment);
@@ -179,6 +180,45 @@ public sealed partial class ViewTests
         Assert.DoesNotContain("ghost", Named<Button>(window, "HygieneLogButton").Classes);
         Assert.True(Shows(window, "Ausstattung unvollständig: 1 Material unter Minimum"));
         Assert.False(Shows(window, "Ausstattung vollständig"));
+        return shell.AdminPage;
+    }, ReportsApi());
+
+    [Theory]
+    [InlineData(1440, 900)]
+    [InlineData(1100, 680)]
+    public Task Pflichtberichte_Arbeitszeittabelle_hat_einzeilige_dunkle_Koepfe_Zeilen_ab_36_mit_Linie_und_den_Hinweis_in_Stufe_Text(double width, double height) => Render("hell", $"geld-pflichtberichte-tabelle-{width}", async (window, main) =>
+    {
+        var (shell, _) = await OpenReports(window, main, ReportsViewModel.ComplianceTab);
+        await SetWindowSize(window, width, height);
+        var table = Named<Controls.WorkingTimeTable>(window, "WorkingTimeTable");
+        table.BringIntoView();
+        await Pump(Settling);
+
+        // Köpfe: dunkle Schrift, eine Zeile, nicht gekürzt, Stufe Beschriftung (14).
+        var heads = table.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Classes.Contains("tablehead")).ToList();
+        Assert.Equal(["Person", "Stunden (h)", "Arbeitstage", "Urlaub (Tage)", "Krank (Tage)"], heads.Select(h => h.Text));
+        Assert.All(heads, h =>
+        {
+            Assert.Equal(ColorOf(h, "FgBrush"), ((ISolidColorBrush)h.Foreground!).Color);
+            Assert.Equal(SizeOf(h, "FontSizeLabel"), h.FontSize);
+            Assert.True(h.Bounds.Height <= h.LineHeight + 0.5, $"„{h.Text}“ ist mehrzeilig");
+            h.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            Assert.True(h.DesiredSize.Width <= h.Bounds.Width + 0.5, $"„{h.Text}“ ist gekürzt");
+        });
+
+        // Zeilen: mindestens 36 hoch, Linie unten 1 px; der Hinweis steht in Stufe Text (14).
+        var rows = table.GetVisualDescendants().OfType<Border>().Where(b => b.Classes.Contains("tablerow")).ToList();
+        Assert.NotEmpty(rows);
+        Assert.All(rows, r =>
+        {
+            Assert.True(r.Bounds.Height >= SizeOf(r, "RowMinHeight") - 0.5, $"Zeile {r.Bounds.Height:0} hoch");
+            Assert.Equal(new Thickness(0, 0, 0, 1), r.BorderThickness);
+        });
+        var warning = table.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "Pause fehlt am 3.10.");
+        Assert.True(warning.FontSize >= SizeOf(warning, "FontSizeText"));
+        Assert.True(warning.IsEffectivelyVisible);
+        var scroll = table.GetVisualAncestors().OfType<ScrollViewer>().First();
+        Assert.True(LeftEdge(window, table) + table.Bounds.Width <= LeftEdge(window, scroll) + scroll.Viewport.Width + 0.5, "Tabelle ragt waagrecht aus der Ansicht");
         return shell.AdminPage;
     }, ReportsApi());
 }

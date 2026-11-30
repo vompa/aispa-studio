@@ -119,8 +119,8 @@ a {
 }
 
 .stock-label-row label {
-  font-size: 12.5px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 500;
   color: var(--muted);
 }
@@ -128,7 +128,7 @@ a {
 .stock-hint,
 .stock-error {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 16px;
   color: var(--muted);
 }

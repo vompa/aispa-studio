@@ -42,7 +42,7 @@ Expected: Die Meldung nach dem Speichern steht als umbrechender Text unter den K
 5. **Schließen** klicken.
 Expected: Das Feld verschwindet; Zeilen darunter sind wieder frei.
 Closes: Ä370
-Result: ☐
+Result: ☒ (29.11.2026, Claude Code: Schritt 4 – nach Strg+S und „Trotzdem speichern“ (Sonderregelung „Keine Ersthelferin“) erscheint „Als Entwurf gespeichert“ als Toast unten links, nicht als umbrechender Text unter den Knöpfen; Erwartung vermutlich durch die spätere Umstellung auf Toasts überholt. Schritte 1 bis 3 und 5 stimmen, Fenster 1100 breit, Normal)
 
 ### T-018 – „Neu beginnen“ im Kopf der Leiste „KI und Hilfe“
 Start: `dotnet run --project src/AispaStudio.AppHost`, im Aspire-Dashboard die Ressource `windows-app` starten, als Rezeption anmelden, „KI und Hilfe“ mit Strg+Leertaste öffnen
@@ -55,7 +55,7 @@ Expected: Frage und Antwort sind weg, der Cursor steht im Fragefeld.
 4. Im Kalender einen Termin öffnen, dort „KI und Hilfe“ wählen und etwas fragen.
 Expected: Auch im Kalender-Reiter steht „Neu beginnen“ im Kopf neben dem Kreuz; der Titel ist nicht abgeschnitten.
 Closes: Ä359
-Result: ☐
+Result: ☑ (29.11.2026, geprüft von Claude Code an der laufenden App; ohne KI-Schlüssel antwortet der Assistent mit einer einfachen Antwort; Rezeption, 1440 breit, Normal)
 
 ### T-019 – Neue Kundin: Telefon schon beim Verlassen des Feldes formatiert
 Start: `dotnet run --project src/AispaStudio.AppHost`, im Aspire-Dashboard die Ressource `windows-app` starten, als Rezeption anmelden, **Kunden** öffnen und **Neue Kundin / neuer Kunde** klicken
@@ -66,7 +66,7 @@ Expected: Der Text bleibt wie getippt stehen, es erscheint kein Fehler.
 3. Eine gültige Nummer eintragen, Namen angeben und anlegen; auf der Kundenkarte die Nummer ansehen.
 Expected: Dieselbe Schreibweise „+43 664 1234567“ steht auf der Karte.
 Closes: Ä364
-Result: ☐
+Result: ☑ (29.11.2026, geprüft von Claude Code an der laufenden App)
 
 ### T-020 – Kundenkarte: offene Gutscheine und letzte Käufe
 Start: `dotnet run --project src/AispaStudio.AppHost`, im Aspire-Dashboard die Ressource `windows-app` starten, als Rezeption anmelden. Vorher an der Kassa für einen Gast einen Gutschein verkaufen und einen Artikel (z. B. Massageöl) ohne Termin kassieren. Dann **Kunden** öffnen
@@ -99,7 +99,7 @@ Expected: Der Kalender öffnet den Termin, und der Abschnitt „Anamnese“ lieg
 3. Den Hinweis oben im Panel ansehen.
 Expected: Der Hinweis „Vom KI-Assistenten geöffnet …“ steht noch da; kein Weg (Tablet, Papier, Foto) ist vorgewählt.
 Closes: Ä385
-Result: ☐
+Result: ☐ (geprüft: Schritt 1 (Michael Moser, Knopf „Termin mit Anamnese öffnen“, Inhaberin an Graz statt Rezeption); offen: Schritte 2 und 3, weil der Kalender den Termin an einem anderen Standort nicht zeigte: „Diesen Termin zeigt der Kalender am gewählten Standort nicht“; 30.11.2026, Claude Code)
 
 ### T-023 – Neue Kundin erkennt eine gleiche Mailadresse
 Start: `dotnet run --project src/AispaStudio.AppHost`, im Aspire-Dashboard die Ressource `windows-app` starten, als Rezeption anmelden, **Kunden** öffnen und **Neue Kundin / neuer Kunde** klicken. Vorher die Mailadresse einer bestehenden Kundin in der Kundenkarte nachsehen
@@ -112,7 +112,7 @@ Expected: Die vorhandene Karte öffnet sich, es wird keine zweite Kundin angeleg
 4. Erneut die Maske öffnen, dieselbe Adresse eintragen und trotzdem anlegen.
 Expected: Anlegen bleibt möglich (der Hinweis ist nur ein Vorschlag).
 Closes: Ä365
-Result: ☐
+Result: ☑ (29.11.2026, geprüft von Claude Code an der laufenden App; Demo-Gast „Handtest Baumgartner“ mit doppelter Mailadresse angelegt)
 
 ### T-024 – Kundenkarte bestätigt das Kopieren
 Start: `dotnet run --project src/AispaStudio.AppHost`, im Aspire-Dashboard die Ressource `windows-app` starten, als Rezeption anmelden, **Kunden** öffnen und eine Kundin mit Telefon und E-Mail wählen
@@ -123,7 +123,7 @@ Expected: „Kopiert.“ verschwindet von selbst.
 3. Auf die E-Mail-Adresse klicken, dann gleich noch einmal.
 Expected: „Kopiert.“ erscheint jeweils neu; die Adresse liegt in der Zwischenablage.
 Closes: Ä368
-Result: ☐
+Result: ☑ (29.11.2026, geprüft von Claude Code an der laufenden App)
 
 ### T-025 – Rezeption sieht Betriebsinfo und Bedarfsprüfung
 Start: `dotnet run --project src/AispaStudio.AppHost`, im Aspire-Dashboard die Ressource `windows-app` starten, als Rezeption anmelden, **Zahlen** öffnen
@@ -136,7 +136,7 @@ Expected: Die „Bedarfsprüfung“ mit „Zeitraum“ steht da; Bestellvorschla
 4. Als Therapeutin anmelden und **Zahlen** öffnen.
 Expected: Der Reiter „Betriebsinfo“ fehlt weiter.
 Closes: Ä376, Ä373
-Result: ☐
+Result: ☑ (29.11.2026, geprüft von Claude Code an der laufenden App)
 
 ### T-026 – Handbuchbilder neu erzeugt
 Start: `dotnet run --project src/AispaStudio.AppHost`, im Aspire-Dashboard die Ressource `windows-app` starten, als Rezeption anmelden, **Hilfe** öffnen; Bilder liegen in `web/src/help/images/app/`
@@ -149,7 +149,7 @@ Expected: Die Masken stimmen mit der laufenden App überein (gleiche Beschriftun
 4. Das Thema „Dienst für einen Tag planen oder ändern“ öffnen und `verwaltung-team-karte-dienstplan` ansehen.
 Expected: Der Tag steht als Feld an der Zelle.
 Closes: Ä358, Ä366, Ä382, Ä387
-Result: ☐
+Result: ☐ (geprüft: nichts abgeschlossen; die Suche öffnet nur Abschnitte („Die KI erkennen und bewerten“) ohne die Bilder `ki-und-hilfe-buchen` und `ki-auftrag-buchen`; offen: Schritte 1 bis 4; 30.11.2026, Claude Code)
 
 ### T-027 – Kassa per Tastatur
 Start: `dotnet run --project src/AispaStudio.AppHost`, im Aspire-Dashboard die Ressource `windows-app` starten, als Rezeption anmelden, **Kassa** öffnen
@@ -160,7 +160,7 @@ Expected: Der Fokus springt auf den ersten Artikeltreffer.
 3. Weiter mit Pfeil nach unten und nach oben, zuletzt mit Pfeil nach oben auf dem ersten Treffer (oder Esc).
 Expected: Der Fokus wandert durch die Artikel und kehrt ins Suchfeld zurück.
 Closes: – (Review Slice 137, ohne Ä-Nummer)
-Result: ☐
+Result: ☑ (29.11.2026, geprüft von Claude Code an der laufenden App)
 
 ### T-028 – Hilfe: „Erste Schritte“ als erste Gruppe der Navigation
 Start: `dotnet run --project src/AispaStudio.AppHost`, im Aspire-Dashboard die Ressource `windows-app` starten, als Rezeption anmelden, **Hilfe** öffnen
@@ -173,7 +173,7 @@ Expected: Nein, jedes Thema steht nur einmal.
 4. Zur Startseite der Hilfe gehen.
 Expected: Die Startseite zeigt „Erste Schritte“ wie bisher.
 Closes: Ä380
-Result: ☐
+Result: ☑ (29.11.2026, geprüft von Claude Code an der laufenden App)
 
 ### T-029 – „Zuletzt gefragt“ um Mitternacht auch bei offener Leiste leer
 Start: `dotnet run --project src/AispaStudio.AppHost`, im Aspire-Dashboard die Ressource `windows-app` starten, als Rezeption anmelden, „KI und Hilfe“ mit Strg+Leertaste öffnen (Test über Mitternacht: vor 24 Uhr beginnen)
@@ -197,7 +197,7 @@ Expected: „Kopiert.“ erscheint, und die Adresse liegt wirklich in der Zwisch
 4. Dasselbe im Posteingang (**Anfragen**) bei einer Anfrage mit Kundenübersicht.
 Expected: Gleiches Verhalten.
 Closes: Ä368 (Folgepunkt aus T-024)
-Result: ☐
+Result: ☑ (29.11.2026, geprüft von Claude Code an der laufenden App)
 
 ### T-032 – Kassieren von außen öffnet die Kassa auf „Kassieren“
 Start: `dotnet run --project src/AispaStudio.AppHost`, im Aspire-Dashboard die Ressource `windows-app` starten, als Rezeption anmelden, **Kassa** öffnen und den Reiter **Belege** wählen
@@ -208,7 +208,7 @@ Expected: Auch hier steht die Rechnung sichtbar auf „Kassieren“.
 3. Zu **Belege** wechseln, andere Seite öffnen und über die Seitenleiste wieder **Kassa** wählen.
 Expected: Die Kassa behält den zuletzt gewählten Reiter „Belege“.
 Closes: – (Nebenbefund aus T-027)
-Result: ☐
+Result: ☑ (29.11.2026, geprüft von Claude Code an der laufenden App; Beobachtung: Die rote Meldung „Dieser Termin steht schon auf einer Rechnung.“ blieb nach Verlassen und Wiederöffnen der Kassa stehen, weil der Termin schon auf der Rechnung lag)
 
 ### T-037 – Anfangsbestand der Kassa im Tagesstart kommt als Feld
 Start: `dotnet run --project src/AispaStudio.AppHost`, im Aspire-Dashboard die Ressource `windows-app` starten, als Inhaberin anmelden, **Zahlen** öffnen (Reiter **Tagesstart**)
@@ -251,7 +251,7 @@ Expected: Die Reihenfolge bleibt Reiter, Standort, Datum, in einer wie in zwei Z
 5. Den Reiter **Betriebsinfo** wählen.
 Expected: Standort und Datum fehlen, die Reiter stehen wie zuvor allein in der Zeile.
 Closes: Ä378
-Result: ☐
+Result: ☑ (29.11.2026, geprüft von Claude Code an der laufenden App)
 
 ### T-041 – Mehrinstanz: Rolle `Hosting:Role` für Api und Worker
 Start: `docker compose up -d --build` im Repository-Ordner, danach eine zweite API-Instanz in einem eigenen Terminal mit `docker compose run --rm -p 127.0.0.1:5087:8080 -e Hosting__Role=<Rolle> api` (Rolle je Schritt)
@@ -441,7 +441,7 @@ Expected: **Verschieben** ist wieder bedienbar, **−1 Tag** ist gesperrt.
 4. Mit einem zweiten Werkzeug (z. B. `curl`) `POST /api/appointments/{id}/move` mit einem Beginn von gestern senden.
 Expected: Antwort 409 mit „Termine lassen sich nicht in die Vergangenheit verschieben. Bitte heute oder einen späteren Tag wählen.“; der Termin bleibt an seinem Platz.
 Closes: L2 (live-tests-rezeption-onboarding.md, Abschnitt 3)
-Result: ☐
+Result: ☒ (29.11.2026, Claude Code: Schritt 2 – das Feld nennt „Das Datum liegt am 30.11.2026 oder später.“ und „Verschieben“ ist gesperrt, aber beim Daraufzeigen erschien in 2 Sekunden kein Tooltip „Verfügbar für heute oder einen späteren Tag.“; außerdem rutscht das Feld „Beginn“ bei der Fehlermeldung nach rechts aus dem Panel. Schritte 1 und 3 stimmen, Schritt 4 (curl) nicht geprüft. Rezeption, 1440 breit, Normal)
 
 ### Rezeptions-Lücken B – Einchecken nur am Tag des Termins, Rechnung nur eingecheckt oder erledigt
 Start: `dotnet run --project src/AispaStudio.AppHost`, im Aspire-Dashboard die Ressource `windows-app` starten, als Rezeption anmelden, im Kalender auf morgen blättern und einen gebuchten Termin anklicken
@@ -484,7 +484,7 @@ Expected: Spaltenkopf „krank gemeldet“, Meldung unten, der Ausfall-Assistent
 4. Rechtsklick auf eine Pause und auf eine Sperrzeit, jeweils **… löschen** wählen.
 Expected: Rückfrage „Pause löschen?“ bzw. „Sperrzeit löschen?“ mit der Zeit; erst **Löschen** entfernt den Eintrag.
 Closes: L10 (live-tests-rezeption-onboarding.md, Abschnitt 3)
-Result: ☐
+Result: ☒ (29.11.2026, Claude Code: Schritt 1 – die Rückfrage „Elif Demir krank melden?“ zeigt Datum und roten Knopf, aber der Fokus steht nicht erkennbar auf Abbrechen; Enter bewirkte nichts. Schritte 2 und 3 stimmen (nach dem Bestätigen Toast „krank gemeldet“, Spaltenkopf „4 Termine umbuchen“, Ausfall-Assistent offen). Schritt 4 nicht geprüft, weil es keine Pause und keine Sperrzeit im Kalender gab. Standortleitung Wien, 1440 breit, Normal)
 
 ### Rezeptions-Lücken E – Hinweis „Keine Kontaktmöglichkeit“ beim Buchen
 Start: `dotnet run --project src/AispaStudio.AppHost`, als Rezeption anmelden, unter **Kunden** eine Kundin nur mit Namen anlegen (ohne Telefon und E-Mail), dann im Kalender **Termin** wählen
@@ -493,7 +493,7 @@ Expected: Unter dem Gast steht die Pille **Keine Kontaktmöglichkeit**; beim Zei
 2. **Ändern** und eine Kundin mit Telefon wählen.
 Expected: Keine Pille.
 Closes: L5 (live-tests-rezeption-onboarding.md, Abschnitt 3)
-Result: ☐
+Result: ☒ (29.11.2026, Claude Code: Schritt 1 – die Pille „Keine Kontaktmöglichkeit“ steht unter dem Gast, aber beim Daraufzeigen erschien in zwei Versuchen mit je 3 Sekunden kein Tooltip; Schritt 2 stimmt (keine Pille bei Ádám Aigner). Rezeption Wien, 1440 breit, Normal)
 
 ### Rezeptions-Lücken F – Toast beim Buchen, Taste V, Automation-Namen
 Start: `dotnet run --project src/AispaStudio.AppHost`, als Rezeption anmelden, Kalender
@@ -517,7 +517,7 @@ Expected: Überschrift „Einlage“, kein Reiter (es gibt nur die Einlage), dar
 2. Abmelden, als Standortleitung anmelden, dieselbe Stelle öffnen.
 Expected: Überschrift „Einlage oder Entnahme“, Tabs **Einlage** und **Entnahme**.
 Closes: L6 (live-tests-rezeption-onboarding.md, Abschnitt 3)
-Result: ☐
+Result: ☑ (29.11.2026, geprüft von Claude Code an der laufenden App; Standortleitung Wien)
 
 ### Rezeptions-Lücken H – Handbuch an die App angleichen
 Start: `dotnet run --project src/AispaStudio.AppHost`, als Rezeption anmelden, Leiste **KI und Hilfe** öffnen
@@ -567,7 +567,7 @@ Expected: „Wertgutschein verkaufen“ steht ganz da (bei Platzmangel in zwei Z
 3. Einen Artikel anklicken.
 Expected: Er steht auf der Rechnung.
 Closes: B6 (live-sichtpruefung-2026-11-09.md)
-Result: ☐
+Result: ☑ (29.11.2026, geprüft von Claude Code an der laufenden App; Rezeption, 1440 breit, Normal)
 
 ### Befunde Kassa B19 – Kassenlade ohne einzelnen Reiter
 Start: `dotnet run --project src/AispaStudio.AppHost`, als Rezeption anmelden, **Kassa** › **Kassenlade & Abschluss**
@@ -586,7 +586,7 @@ Expected: „Wieder gebucht: Elif Demir, 14:35“ in einer Zeile.
 3. Einen Termin auf einen anderen Tag ziehen (7-Tage-Ansicht), dann **Rückgängig**.
 Expected: „Verschoben auf Do 14:35“, danach „Zurück auf 14:35“ (am heutigen Tag nur die Uhrzeit).
 Closes: B3, B4 (live-sichtpruefung-2026-11-09.md)
-Result: ☐
+Result: ☐ (geprüft: Schritt 1 – „Gebucht: Elisabeth Demir, 17:15“ ohne „…“ (Gast „Elif Demir“ gibt es in den Demo-Daten nicht), Schritt 2 teilweise – nach „Trotzdem buchen“ außerhalb des Dienstes (Lena Huber, Dienst bis 17:00) scheitert **Rückgängig** mit „Nicht zurückgenommen – Zu dieser Zeit ist nicht alles frei … nicht im Dienst“, die erwartete Meldung „Wieder gebucht“ erschien nicht; offen: Schritt 2 mit einem Termin innerhalb des Dienstes, Schritt 3; 30.11.2026, Claude Code, Inhaberin, Normal, 1440 breit)
 
 ### Kalender A4 – „Neuer Termin“ mit festem Fuß
 Start: `dotnet run --project src/AispaStudio.AppHost`, als Rezeption anmelden, Fenster nicht höher als Full HD, **Kalender**
@@ -606,7 +606,7 @@ Expected: „Änderungen verwerfen?“ mit dem Text „Die Eingaben gehen beim S
 2. Einen Termin an einem anderen Tag anklicken, **Stornieren** wählen.
 Expected: „Termin stornieren?“ mit „Der Termin von … am Do. 12.11., 14:35–15:20, ist danach storniert …“ (kurzes Datum).
 Closes: B9, B10 (live-sichtpruefung-2026-11-09.md)
-Result: ☐
+Result: ☑ (29.11.2026, geprüft von Claude Code an der laufenden App; Schritt 1 mit dem Kreuz bei „Neuer Termin“ mit Gast und Datum von gestern, Schritt 2 mit einem Termin von morgen; Rezeption, 1440 breit, Normal)
 
 ### Kalender – kleine Textbefunde B20, B23, B24
 Start: `dotnet run --project src/AispaStudio.AppHost`, als Rezeption anmelden, **Kalender**
@@ -687,7 +687,7 @@ Expected: Keine Chips „Dienstplan“ und „Zugänge“, kein Feld „Person�
 7. Dunkles Farbschema wählen.
 Expected: Chips, Pillen und Symbole lesbar, keine hellen Flächen.
 Closes: –
-Result: ☐
+Result: ☒ (30.11.2026, Claude Code: Schritt 4 – Strg+F fokussiert das Suchfeld nicht (zweimal versucht, getippter Text ging verloren; nach einem Klick ins Feld funktioniert die Suche); nach Angabe der Leitung ist die laufende App älter als einige Korrekturen. Schritte 1 bis 3 und 5 bis 7 stimmen: Chips „Stornos“ und „Zahlungen“ mit „Kurzfristig“-Pille, „Weitere laden“ lädt nach, „Nichts gefunden.“ mit Knopf „Filter zurücksetzen“, als Rezeption ohne „Dienstplan“, „Zugänge“ und „Person“ und mit sichtbaren Zahlungen, dunkles Schema lesbar. Inhaberin und Rezeption, Normal, 1440 breit)
 
 ### Verlauf C – Seitenpanel und Zähler „Storniert n“
 Start: `dotnet run --project src/AispaStudio.AppHost`, Windows-App, als Inhaberin anmelden, heute mindestens einen Termin stornieren und einen kassieren
@@ -704,7 +704,7 @@ Expected: In der Kopfzeile nach „Warteliste“ steht „Storniert 1“; Klick 
 6. Als Rezeption ohne Buchungsrecht anmelden und einen Storno öffnen.
 Expected: „Stornierung zurücknehmen“ ist gesperrt mit Hinweis auf das fehlende Recht.
 Closes: –
-Result: ☐
+Result: ☐ (geprüft: Schritt 1 teilweise – Enter auf der gewählten Storno-Zeile öffnet das Panel nicht (zweimal versucht), erst ein Doppelklick öffnet „Storno“ mit Satz, Gast, Behandlung, Telefon, Kanal, Hinweis „Kurzfristig“ und Wertetabelle, Knopf „Stornierung zurücknehmen“ als Primärknopf; nach Angabe der Leitung ist die laufende App älter als einige Korrekturen; Schritt 4 – Esc schließt das Panel, der Fokus steht wieder auf der Zeile; offen: Schritt 2 (heute keine Zahlung vorhanden), 3, 5, 6; 30.11.2026, Claude Code, Inhaberin, Normal, 1440 breit)
 
 ### Verlauf E – Zurücknehmen aus dem Verlauf, auch zu neuer Zeit
 Start: `dotnet run --project src/AispaStudio.AppHost`, Windows-App, als Inhaberin anmelden; heute einen Termin stornieren, einen zweiten stornieren und seine Zeit danach mit einem anderen Termin derselben Person belegen
@@ -734,7 +734,7 @@ Expected: „Seite „Verlauf““ bzw. „Im Verlauf suchen“ steht oben in d
 3. In „Im Verlauf suchen“ den Link „Stornierung zurücknehmen“ und in „Termin stornieren“ den Link „Aus dem Verlauf zurücknehmen“ anklicken.
 Expected: Beide führen zum richtigen Abschnitt.
 Closes: –
-Result: ☐
+Result: ☑ (30.11.2026, geprüft von Claude Code an der laufenden App; Hinweis: bei „Stornos heute“ steht „Im Verlauf suchen“ an zweiter Stelle hinter „Den KI-Assistenten fragen“, bei „bezahlt bar“ an erster, bei „Storno zurücknehmen“ an erster; der Link in „Im Verlauf suchen“ springt zu „Stornierung zurücknehmen“, der Link darin zu „Aus dem Verlauf zurücknehmen“; Inhaberin, Normal, 1440 breit)
 
 ### Verlauf F – Verkäufe ohne Termin
 Start: `dotnet run --project src/AispaStudio.AppHost`, Windows-App, als Inhaberin anmelden
@@ -745,7 +745,7 @@ Expected: Der Verkauf (und ein Storno dazu) steht in den Treffern.
 3. Als Rezeption ohne Recht „Termine buchen“ anmelden.
 Expected: Der Chip **Zahlungen** und die Verkäufe fehlen.
 Closes: –
-Result: ☐
+Result: ☐ (geprüft: Schritt 1 – Zirbenkissen (34,00 €) in der Übungskassa WIEN-1 bar verkauft; im Verlauf unter Heute steht „Zahlung · Bezahlt bar: 34,00 € von Katrin Aigner für Zirbenkissen (Beleg WIEN-1 Nr. 1/284)“, Chip „Zahlungen 1“, im Panel nur „Beleg anzeigen“, kein „Termin öffnen“; Schritt 2 teilweise – die Suche „Zirbenkissen“ findet den Verkauf, ein Storno dazu wurde nicht erzeugt; offen: Storno zum Verkauf, Schritt 3 (Rezeption ohne Recht „Termine buchen“, kein solches Demo-Konto gewählt); 30.11.2026, Claude Code, Inhaberin, Normal, 1440 breit)
 
 ### Verlauf H – Anfragen im Verlauf
 Start: `dotnet run --project src/AispaStudio.AppHost`, Windows-App, als Inhaberin anmelden
@@ -1096,7 +1096,7 @@ Expected: Unter „Schon vorhanden?“ steht die vorhandene Karte zuerst, mit de
 2. Nur einen häufigen Nachnamen eintragen.
 Expected: Karten aus der Suche erscheinen ohne Grund; erkennt die App einen ähnlichen Namen, steht dieser Grund dabei.
 Closes: L13 (erster Teil)
-Result: ☐
+Result: ☑ (29.11.2026, geprüft von Claude Code an der laufenden App)
 
 ### Datenschutz-Auskunft – Eintritte, Warteliste, Einwilligung und Nachrichten
 Start: `dotnet run --project src/AispaStudio.AppHost`, Windows-App, als Inhaberin anmelden, **Kunden** öffnen, eine Kundin mit Eintritt, Wartelisteneintrag, Werbe-Einwilligung und zugeordneter Mail wählen
@@ -1158,7 +1158,7 @@ Expected: Die Speichern-Leiste unten ist aktiv und gilt für Lohn und Akte zusam
 10. Als Rezeption anmelden und **Team** öffnen.
 Expected: Die Rezeption sieht nur den Wochenplan, keine Personenkarte. Inhaber und Manager sehen alle vier Bereiche, die Standortleitung nur die Bereiche, für die sie das Recht hat.
 Closes: –
-Result: ☐
+Result: ☒ (30.11.2026, Claude Code: Schritte 1 und 2 – die Karte beginnt bei „Profil“ und hat drei Bereiche (Profil, Arbeitszeit, Lohn und Akte) unter den fünf Kacheln, es gibt keinen Bereich „Übersicht“ (T-109 hat das umgestellt, Erwartung vermutlich überholt). Schritte 3 bis 6 stimmen (Resturlaub führt zu Arbeitszeit, Zertifikate zu Profil und Zuständigkeiten, Offene Anträge öffnet im Wochenplan die Seitenleiste „Anträge“, Verlauf-Leiste mit fünf Verläufen, Esc setzt den Fokus auf „Verlauf“ zurück); Schritte 7 bis 9 nicht geprüft, Schritt 10 für die Rezeption gesehen. Inhaberin, 1440 breit, Normal)
 
 ### T-061 – Lager: vier Reiter, Ansichten im Bestand und Einrichtung
 Start: `dotnet run --project src/AispaStudio.AppHost`, Windows-App, als Inhaberin anmelden, **Verwaltung** › **Lager** öffnen
@@ -1179,7 +1179,7 @@ Expected: Schmal steht die Schiene in einer Zeile, die Werkzeuge stehen rechtsb�
 8. Als Rezeption anmelden und das Lager öffnen.
 Expected: Die Schiene zeigt „Übersicht“, „Bestand“ und „Bestellen“; im Bestand gibt es die Ansichten „Material“ und „Bewegungen“. „Einrichtung“, die Kachel „Nachbestellen“ und der Abschnitt „Verbrauch“ fehlen.
 Closes: –
-Result: ☐
+Result: ☒ (30.11.2026, Claude Code: Schritt 1 – die erste Schiene heißt „Zu tun“ statt „Übersicht“ (T-109 nennt „Zu tun“, Erwartung vermutlich überholt); Schritt 3 – bei der Ansicht „Chargen“ steht keine Zahl (bei 0 Chargen vermutlich ausgeblendet). Schritte 2 und 4 bis 8 stimmen; Inhaberin und Rezeption, Normal, maximiert und 1100 breit)
 
 ### Verwaltung modernisieren – Behandlung mit vier Bereichen und Verlauf als Seitenleiste
 Start: `dotnet run --project src/AispaStudio.AppHost`, Windows-App, als Inhaberin anmelden, **Verwaltung** › **Angebot** › **Behandlungen** öffnen
@@ -1246,7 +1246,7 @@ Expected: Die Seite „Schließzeiten“ ist offen; ein neues Formular „Einzel
 9. Einen Standort ohne Schließzeit und Raumsperre wählen.
 Expected: Statt der Liste steht „<Standort> ist durchgehend offen“ mit den Knöpfen **Schließzeit anlegen** und **Raum sperren**.
 Closes: –
-Result: ☐
+Result: ☑ (29.11.2026, geprüft von Claude Code an der laufenden App; Inhaberin, 1440 breit, Normal, Schritt 4 mit einer beendeten Raumsperre in Wien; Wartezeit steht jetzt auf 15 Minuten, die Raumsperre vom Test ist gelöscht)
 
 ### T-064 – Firmendaten: Verlauf als Seitenleiste; Listen, Erinnerungen und Warnungen
 Start: Windows-App, als Inhaberin anmelden, **Verwaltung** › **Betrieb** › **Firmendaten** öffnen
@@ -1366,7 +1366,7 @@ Expected: Die Seite zeigt untereinander die Abschnitte **Wer darf was?** und **Z
 9. Als Rezeption anmelden und **Team** öffnen.
 Expected: Die Rezeption sieht nur den Wochenplan, ohne Schaltfläche **Anträge** und ohne **Rechte und Zuständigkeiten**. Als Standortleitung sieht man Wochenplan und Zeiten mit der Schaltfläche **Anträge**, aber nicht **Rechte und Zuständigkeiten**.
 Closes: –
-Result: ☐
+Result: ☒ (29.11.2026, Claude Code: Schritt 8 – die Seite zeigt einen gemeinsamen Abschnitt „Wer darf was, wer ist zuständig?“ mit Filtern „Alle 15 / Unbesetzt 12 / Schaltet etwas frei 2“ und einer Tabelle Wirkung/Personen, nicht zwei Abschnitte „Wer darf was?“ und „Zuständigkeiten“; die Erwartung ist vermutlich überholt. Schritte 1 bis 4 stimmen (fünf Ansichten in einer Zeile, „Anträge“ ohne Zahl, Leiste mit Fragezeichen und Kreuz, „Es gibt keine offenen Anträge.“, Esc und Kreuz schließen). Schritte 5 bis 7 und 9 nicht geprüft (kein offener Antrag). Inhaberin, 1440 breit, Normal)
 
 ### „Mein Tag“ – das eigene Urlaubskonto
 Start: In der Windows-App bei einer Person Anspruch 25 und Übertrag 2,5 für das laufende Jahr eingetragen und einen Urlaubstag an einem ihrer Arbeitstage veröffentlicht; „Mein Tag“ als diese Person
@@ -1658,7 +1658,7 @@ Expected: **Bezahlen und Beleg erstellen** bleibt grau; der Hinweis am Knopf lau
 7. Wieder in **Team** **Person hinzufügen**, den Namen leer lassen, **Strg+S** drücken.
 Expected: Dasselbe wie in Schritt 1: Das Namensfeld wird rot, nichts wird gespeichert.
 Closes: Regelfrage 2 der Masken-Durchsicht vom 19.11.2026 (Speichern ohne Pflichtangaben)
-Result: ☐
+Result: ☑ (29.11.2026, geprüft von Claude Code an der laufenden App; Schritt 4 als Rezeption mit 30 % Rabatt, Schritt 5 im Feld „Neues Terminal im Netz“)
 
 ### T-087 – Kalender: Knöpfe zu verdeckten Spalten stehen in der Kopfzeile
 Start: `dotnet run --project src/AispaStudio.AppHost`, Windows-App als Inhaberin anmelden
@@ -1671,6 +1671,8 @@ Expected: Beide Knöpfe stehen nebeneinander rechts in Zeile 2, kein Chip liegt 
 4. Das Fenster so breit ziehen, dass alle Spalten Platz haben.
 Expected: Beide Knöpfe verschwinden; die Chips der Zeile 2 stehen wie bisher.
 Closes: R1 der Masken-Durchsicht vom 19.11.2026 (Knopf am rechten Kalenderrand deckt Kartentext)
+Prüfung 30.11.2026 (Claude Code, App PID 21532, Inhaberin, Wien Innere Stadt, Ansicht „Räume“, 1440 breit, Normal, Dunkel): 1. gesehen (09:11): ganz rechts in der zweiten Zeile der Kopfzeile steht „+6 ›“; über den Karten der letzten sichtbaren Spalte (Raum Lavendel) liegt kein Knopf, der Kartentext ist lesbar (Karte „Agnieszka Rossi … Paar mit Melanie Schnei…“ ist am Kartenrand gekürzt, das ist der Karteninhalt, kein Knopf). 2. gesehen (09:11): Klick auf „+6 ›“ blättert eine Fensterbreite weiter (Raum Lotus bis Thai-Raum); links erscheint „‹ +4“ neben „+2 ›“; der Tooltip des rechten Knopfes nennt die verdeckten Räume („Weiter zu 2 Spalten: Finnische Sauna, Ruheraum“). 3. und 4. nicht geprüft: das Fenster bleibt maximiert (nicht auf 1100 px gezogen, nicht breiter gezogen).
+Prüfung 30.11.2026, zweite Runde (Claude Code, App PID 21532, 1100 × 680, Inhaberin, Wien Innere Stadt, Normal, Dunkel): 3. gesehen (09:13): in „Räume“ in die Mitte gescrollt: „‹ +3“ und „+4 ›“ stehen nebeneinander rechts in Zeile 2, kein Chip darunter oder darüber, die Kopfzeile bleibt zwei Zeilen hoch (in der Ansicht „Team“ ebenso: „‹ +3“ und „+1 ›“). 4. nicht geprüft: das Fenster wurde nicht breiter gezogen (kein Maximieren, damit die übrigen Prüfungen bei 1100 px möglich bleiben).
 Result: ☐
 
 ### T-088 – Begriffe: „Kassa“, „Haupt-PC“, „Server“
@@ -1688,7 +1690,7 @@ Expected: Die Seiten zur Kassa erscheinen (Suchwort bleibt), im Text steht „Ka
 6. Gegenprobe: **System** › **Netz** öffnen.
 Expected: „Mit Server verbinden“ und „Haupt-PC“ stehen dort wie bisher.
 Closes: Regelfrage „einheitliche Begriffe“ der Masken-Durchsicht vom 19.11.2026
-Result: ☐
+Result: ☐ (geprüft: Schritt 1 („Kassa GRAZ-1“, „Kassa WIEN-1“), Schritt 4 (Warteliste: „Wird etwas frei, schreibt AISPA Studio den Wartenden selbst.“), Schritt 5 (die Suche nach „Kasse“ findet die Seiten zur Kassa, im Text steht „Kassa“) und Schritt 6 teilweise (die Seite Netz verweist wegen der Umgebungsvariable `AISPA_API_URL` auf „Verbindung“ und „Verbindung lösen“, „Mit Server verbinden“ und „Haupt-PC“ erscheinen dort nicht; die Erwartung gilt vermutlich nur für eine App ohne feste Serveradresse); offen: Schritte 2 und 3 (PDF des Tagesabschlusses, API anhalten); 30.11.2026, Claude Code)
 
 ### T-091 – Veraltete Beispieldaten beim Start neu einspielen
 Start: Visual Studio, Startprojekt `AispaStudio.AppHost`, Konfiguration Debug
@@ -1729,6 +1731,7 @@ Expected: Gleicher Aufbau wie in Schritt 1, Umlaute stimmen.
 4. „Aushang als PDF“ speichern.
 Expected: Der Aushang hat unverändert die Personen als Zeilen und die Tage als Spalten.
 Closes: Auftrag vom 26.11.2026 (Export gedreht)
+Prüfung 30.11.2026 (Claude Code, App PID 21532): 1 bis 4. nicht geprüft: Speicherdialog von Windows, Excel und PDF-Betrachter sind hier nicht bedienbar (das Menü „Ausgabe“ im Wochenplan mit „Dienstplan der Woche als Excel/CSV“ und „Als PDF speichern“ wurde bei T-101 gesehen).
 Result: ☐
 
 ### T-100 – Wochenplan lesbar
@@ -1746,7 +1749,7 @@ Expected: Dieselben Chips auf der Kartenfläche ohne zweite Karte; die Tabelle l
 6. In **System** auf das dunkle Farbschema wechseln und den Wochenplan ansehen. Danach mit **Tab** durch eine Zeile gehen.
 Expected: Chips, Balken, „Frei“ und „Besetzung“ sind gut lesbar. In der Zelle mit Standort gibt es nur einen Tab-Stopp (die Zelle), keinen zweiten für den Standort.
 Closes: –
-Result: ☐
+Result: ☒ (29.11.2026, Claude Code: Schritt 4 – Esc schloss das Feld zum Planen nicht, weder mit dem Fokus im Feld „Notiz“ noch auf dem Reiter „Dienst“; geöffnet unter der Zelle von heute, vollständig sichtbar; Schritte 1 bis 3 und 5 stimmen (Zeit eines fetten Dienstes bricht in zwei Zeilen um, der Streifen für heute liegt unter dem Kopf von heute), Schritt 6 nicht geprüft)
 
 ### T-092 – Management-Bericht: Zahlen richtigstellen
 Start: `dotnet run --project src/AispaStudio.AppHost` mit Beispieldaten, im Aspire-Dashboard die Ressource `windows-app` starten, als Inhaberin anmelden, **Verwaltung** › **Zahlen** › **Berichte** › Management-Bericht für den laufenden Monat öffnen
@@ -1795,11 +1798,13 @@ Expected: Der Druckdialog von Windows öffnet sich nach ein bis zwei Sekunden (A
 4. Nacheinander **Als PDF speichern**, den Dienstplan als Excel, als CSV und die Abwesenheiten als Excel speichern, jeweils im Speicherdialog bestätigen und die Datei öffnen.
 Expected: Nach jedem Speichern erscheint die Meldung „Gespeichert: <Dateiname>“, die Kopfzeile bleibt unverändert. Das PDF enthält nur veröffentlichte Dienste, die Listen auch Entwürfe.
 5. Als Standortleitung und als Rezeptionistin anmelden und den Wochenplan öffnen.
-Expected: Die Standortleitung sieht in **Ausgabe** nur die Gruppe „Aushang“. Die Rezeptionistin sieht keinen Knopf **Ausgabe**; **Anträge** und das Fragezeichen stehen weiter rechtsbündig. Notieren, ob die Rezeptionistin den Aushang lieber ausgegraut mit Hinweis sehen soll.
+Expected: Die Standortleitung sieht in **Ausgabe** nur die Gruppe „Aushang“. Die Rezeptionistin sieht keinen Knopf **Ausgabe** und keinen Knopf **Anträge** (den hat nur, wer Anträge entscheiden darf); das Fragezeichen steht weiter rechtsbündig (Erwartung am 30.11.2026 berichtigt). Notieren, ob die Rezeptionistin den Aushang lieber ausgegraut mit Hinweis sehen soll.
 6. Als Inhaberin **Personen**, eine Person, Reiter **Arbeitszeit** öffnen und **Ausgabe** ansehen.
 Expected: Der Knopf steht am rechten Rand der Wochenzeile; das Menü hat nur die Gruppe „Liste · mit Entwürfen“, keinen Aushang.
 Closes: Auftrag vom 26.11.2026 (Kopfzeile Wochenplan)
-Result: ☐
+Prüfung 30.11.2026 (Claude Code, App PID 21532, Inhaberin, Graz Zentrum, 1440 breit, Normal, Dunkel): 2. teilweise gesehen (09:10): **Ausgabe** mit der Maus geöffnet, das Menü liegt rechtsbündig über dem Plan und schiebt die Tabelle nicht, Gruppen „Aushang · veröffentlichter Stand“ (Drucken …, Als PDF speichern) und „Liste · mit Entwürfen“ (Dienstplan der Woche und Abwesenheiten je als Excel und CSV); drei Pfeil-ab-Schritte landen auf dem vierten Eintrag „Dienstplan der Woche als CSV“, die Überschriften werden übersprungen; nach Esc ist das Menü zu und **Ausgabe** trägt den Fokus (der Tooltip des Knopfes erscheint). Nicht geprüft: Anwahl mit Tab und Enter, 1100 px, Schritte 3 bis 5 (Druckdialog, Dateien, Rollenwechsel).
+Prüfung 30.11.2026, zweite Runde (Claude Code, App PID 21532, 1100 × 680, Normal, Dunkel): 1. teilweise gesehen (09:14): bei 1100 × 680 ist die Zeile mit Standort, ‹, „Diese Woche“, ›, „Woche ab Mo. 30.11.“, „Anträge“, „Ausgabe“ und Fragezeichen vollständig sichtbar. 2. gesehen (09:14): bei 1100 px liegt das Menü „Ausgabe“ ganz im Fenster, rechtsbündig unter dem Knopf, und schiebt die Tabelle nicht; mit Maus geöffnet und nach Esc mit Klick auf „Diese Woche“ und dreimal Tab bis „Ausgabe“, Enter öffnet das Menü ebenfalls. 5. gesehen, teilweise (09:19 bis 09:22, Inhaberin ↔ andere Konten): als Standortleitung Wien (Markus Steiner) zeigt **Ausgabe** nur die Gruppe „Aushang · veröffentlichter Stand“ (Drucken …, Als PDF speichern), „Anträge“ und das Fragezeichen stehen rechts; als Rezeption (Lisa Hofer, Wien) gibt es im Wochenplan keinen Knopf **Ausgabe** und auch keinen Knopf **Anträge**, nur das Fragezeichen rechts außen (Erwartung: „Anträge“ weiter rechtsbündig – Erwartung überholt?); die Rezeption sieht oben nur „Team“, „Lager“, „Zahlen“, der Wochenplan ist dort die erste Ansicht ohne die Reiter „Personen“, „Zeiten“. Zur Frage „Aushang ausgegraut mit Hinweis“: kein ausgegrauter Eintrag zu sehen, der Knopf fehlt. Nicht geprüft: Druckdialog.
+Result: ☐ (geprüft: Schritt 1 (vier Wochen vorgeblättert, Kopfzeile und Oberkante der Tabelle stehen still, 1440 breit), Schritt 2 teilweise (Menü „Ausgabe“ mit den Gruppen „Aushang · veröffentlichter Stand“ (Drucken …, Als PDF speichern) und „Liste · mit Entwürfen“ (Dienstplan und Abwesenheiten je als Excel und CSV)) und Schritt 6 (auf der Karte der Person, Bereich Arbeitszeit, hat „Ausgabe“ nur die Gruppe „Liste · mit Entwürfen“, keinen Aushang); offen: Tastaturbedienung und Esc-Fokus, Schritte 3 bis 5 (Druckdialog, Dateien, Rollen); 30.11.2026, Claude Code)
 
 ### T-102 – Besetzung über den Tag im Wochenplan
 Start: `dotnet run --project src/AispaStudio.AppHost`, im Aspire-Dashboard die Ressource `windows-app` starten, als Inhaberin anmelden, **Verwaltung** › **Team** › **Wochenplan** öffnen (Standort mit Öffnungszeiten und mindestens einem Dienst in der Woche)
@@ -1816,6 +1821,7 @@ Expected: Die Ansage nennt Tag, Stunde und Besetzung, z. B. „Mi. 25.11., 18 bi
 6. Bei einem Standort ohne eingetragene Öffnungszeiten den Wochenplan öffnen, dann eine Person öffnen (Reiter **Arbeitszeit**, **Dienstplan und Abwesenheit**) und das Fragezeichen am Zwischentitel anklicken.
 Expected: Im Wochenplan steht statt der Matrix ein Satz mit dem Weg zu **Stammdaten** › **Standorte & Räume**. Auf der Karte der Person fehlt der Abschnitt. Das Fragezeichen öffnet die Hilfe „Besetzung über den Tag“.
 Closes: Auftrag vom 26.11.2026 (Besetzung über den Tag)
+Prüfung 30.11.2026 (Claude Code, App PID 21532, Inhaberin, Graz Zentrum, 1440 breit, Normal, Dunkel): 1. gesehen (09:10): „Besetzung über den Tag“ unter der Zeile „Besetzung“, je Tag eine Spalte genau unter den Tagen des Plans, Zeilen „10–11“ bis „18–19“; die Spalte von heute (Mo. 30.11.) läuft als getönte Fläche bis ans Ende der Matrix durch; die Matrix hat keinen eigenen Rollbalken (Seite passt ins Fenster, Rollen nicht ausgelöst). 2. nicht geprüft: in Graz gibt es in dieser Woche keine Stunde mit Öffnung ohne Dienst (keine Zelle mit „0“ und Warndreieck gesehen), Dienst unter 30 Minuten nicht geplant (würde Daten ändern). Gesehen: Di bis Fr 10–11 mit 2 und 11–18 mit 3, Sa 3 und 4, 18–19 mit 1 (Jana Wolf arbeitet am anderen Standort und zählt nicht mit, die Besetzungszeile zeigt 3). 3. teilweise gesehen: Montag (heute) und Sonntag sind Zellen ohne Zahl und ohne Warndreieck, keine Lücke; ob Montag Ruhetag ist, nicht geprüft, die Montagszellen haben eine dunkle Fläche mit Rahmen und sehen anders aus als die Sonntagszellen (Hinweis, Wochenplan, Matrix, Dunkel). 4 bis 6. nicht geprüft: Daten würden geändert, Sprachausgabe nicht ausgeführt, kein Standort ohne Öffnungszeiten gewählt.
 Result: ☐
 
 ### T-094 – Management-Bericht: neue Kennzahlen und Verlauf
@@ -1904,9 +1910,9 @@ Expected: Je der Speicherdialog von Windows, danach klein unter der Kopfzeile �
 4. **Zeitraum** auf **Letzter Monat** stellen, dann **Bis** von Hand um einen Tag ändern.
 Expected: Zeitraum, Von und Bis stehen in einer Zeile. Nach der Änderung von Hand zeigt **Zeitraum** „Eigener Zeitraum“, nie ein leeres Feld.
 5. **Zeitraum** auf **Dieser Monat** stellen.
-Expected: Unter dem Zeitraum stehen in einer Zeile **Vergleichen mit**, „Mit anderen Spas vergleichen“ und klein „Vergleich: …“ sowie „Heute läuft noch, die Zahlen können sich ändern.“.
+Expected: In der Zeile des Zeitraums steht **Vergleichen mit**, rechts daneben klein „Vergleichszeitraum …“ und „Heute läuft noch, die Zahlen können sich ändern.“. Der Vergleich mit anderen Spas ist seit dem Dashboard (ADR 0107) ein eigener Reiter (Erwartung am 30.11.2026 berichtigt).
 6. Die Kacheln ansehen, das Fenster auf volle Breite und auf 1100 px stellen.
-Expected: Die Kacheln füllen die Breite in gleich breiten Spalten. Unter dem Wert steht die Veränderung als Pille: ungünstig orange, günstig grün, ohne Richtung grau; darunter klein „Vorperiode …“. Keine Kachel ist grün gefüllt, kein einzelnes Warnzeichen. Erlöskonto und Zahlungsart stehen nebeneinander.
+Expected: Die Kacheln füllen die Breite in gleich breiten Spalten. Unter dem Wert steht die Veränderung als Pille: ungünstig orange, günstig grün, ohne Richtung grau; darunter klein der gewählte Vergleich („Vormonat …“, bei „Zeitraum davor“ „Vorperiode …“). Keine Kachel ist grün gefüllt, kein einzelnes Warnzeichen. Erlöskonto und Zahlungsart stehen nebeneinander.
 7. **Mit KI auswerten** klicken, Schwerpunkt **Gesamt**, **Auswerten**.
 Expected: Untertitel „Management-Bericht · <Von>–<Bis>“. Nach der Auswertung steht statt des Formulars die Zeile „KI · Schwerpunkt Gesamt · Ändern“; das Ergebnis nimmt die übrige Höhe. Kernaussagen und Maßnahmen als Liste, jede Auffälligkeit als Karte mit Pille „Vermutung“ vor der Ursache und der Kennzahl als Chip.
 8. Auf einen Kennzahl-Chip klicken.
@@ -1916,6 +1922,8 @@ Expected: Unter „Was die Zahlen nicht zeigen“ steht die Hinweiszeile „Von 
 10. **Ändern** klicken, Schwerpunkt **Umsatz und Ertrag** wählen, **Neu auswerten**.
 Expected: Das Formular geht auf; nach der neuen Auswertung klappt es wieder zu und die Zeile nennt „Schwerpunkt Umsatz und Ertrag“.
 Closes: Änderungswunsch 26.11.2026 (Mockup)
+Prüfung 30.11.2026 (Claude Code, App PID 21532, Inhaberin, Graz Zentrum, 1440 breit, Normal, Dunkel): 1. gesehen (09:09): links „Management“, rechts in einer Linie **Ausgabe**, **Mit KI auswerten** mit Pille „KI“ (ausgegraut, kein Claude-Schlüssel) und das Fragezeichen; kein Knopf „Exportieren“, keine eigene Knopfreihe. 2. gesehen (09:09): **Ausgabe** zeigt Drucken …, Als PDF speichern, Per Mail senden …, Trenner, Bericht (Excel), Bericht (Word), Kennzahlen (CSV), Trenner und das Kästchen „Wochen- und Monatsbericht per Mail“ (angehakt); das Menü liegt über der Seite und schiebt nichts. 3. nicht geprüft: Windows-Speicherdialog und Dateiablage. 4. gesehen (09:09): „Letzter Monat“ setzt Von 01.10.2026 und Bis 31.10.2026, Zeitraum, Von und Bis stehen in einer Zeile; nach Änderung von Bis auf 30.10.2026 zeigt Zeitraum „Eigener Zeitraum“. 5. teilweise gesehen (09:10): „Dieser Monat“ gewählt; **Vergleichen mit** steht in der Zeile, „Mit anderen Spas vergleichen“ ist inzwischen der Reiter „Vergleich mit anderen Spas“ (Erwartung überholt?); „Vergleichszeitraum 1.10. bis 31.10.2026“ und „Heute läuft noch, die Zahlen können sich ändern.“ stehen rechts neben den Feldern, nicht unter dem Zeitraum (Erwartung überholt?). 6. teilweise gesehen (09:10): bei voller Breite (1440) füllen fünf gleich breite Kacheln je Reihe die Breite; Veränderung als Pille (ungünstig orange, günstig grün, ohne Richtung grau), darunter „Vormonat …“ (statt „Vorperiode“, Erwartung überholt?); keine grüne Kachel, kein Warnzeichen. Nicht geprüft: Breite 1100 px und die Reihe „Erlöskonto/Zahlungsart nebeneinander“ in dieser Ansicht (am Seitenende gesehen: beide nebeneinander). 7 bis 10. nicht geprüft: kein Claude-Schlüssel hinterlegt, „Mit KI auswerten“ ist ausgegraut.
+Prüfung 30.11.2026, zweite Runde (Claude Code, App PID 21532, 1100 × 680, Inhaberin, Graz Zentrum, Normal, Dunkel): 6. gesehen (09:14): bei 1100 px stehen in Umsatz und im Überblick je fünf gleich breite Kacheln je Reihe in der vollen Breite, nichts abgeschnitten, Pillen orange, grün und grau wie erwartet, darunter „Vormonat …“. Hinweis (Berichte, Überblick, „Umsatz je Behandlung“, Dunkel): die Behandlungsnamen „Lava-Hot-Stone-Massa…“ und „Anti-Aging-Gesichtsbeha…“ sind mit „…“ gekürzt, der Wert daneben ist vollständig.
 Result: ☐
 
 ### T-097 – Berichte: Hilfe, Bilder, Entscheidungen
@@ -1929,7 +1937,7 @@ Expected: Die Einträge des Menüs stehen in der Hilfe in derselben Benennung. D
 4. In der Hilfe „Bericht mit KI auswerten“ öffnen.
 Expected: Das Bild zeigt die Seitenleiste neben dem Bericht mit Kernaussagen, Auffälligkeiten, Maßnahmen und Hinweiszeile; keine Schrift ist abgeschnitten.
 Closes: Arbeitsanweisung Berichte-Ausbau, Aufgabe F
-Result: ☐
+Result: ☒ (29.11.2026, Claude Code: Schritt 2 – auf der Seite „Kennzahlen im Management ansehen“ gibt es keinen Abschnitt „So wird gerechnet“ (Inhaltsverzeichnis: … Veränderung auf den Kacheln, Gutscheine in den Kennzahlen, Kommentar der KI, Aktionen, Bericht per Mail, Gut zu wissen); im Abschnitt „Das fällt auf“ erscheint die Tabelle als roher Text mit „| --- |“. Schritt 1 stimmt, Schritte 3 und 4 nicht geprüft. Inhaberin, Hilfe maximiert 1440 breit, Normal; die Hilfe war dunkel, obwohl die App „Hell“ zeigte)
 
 ### T-106 – Netz über System
 Start: `dotnet run --project src/AispaStudio.AppHost` mit Beispieldaten, im Aspire-Dashboard die Ressource `windows-app` starten, als Inhaberin anmelden. Für Schritt 3 die App mit einem Server als Ziel starten.
@@ -2042,7 +2050,7 @@ Expected: Die Kacheln stehen über der Leiste in jedem Reiter; **Zu tun** zeigt 
 6. Die Listen in **Aktionen**, **Team**, **Behandlungen**, **Lager** › **Bestand**, **Einrichtung** (Lagerorte, Lieferanten), **Betrieb** › **Standorte** (Geräte), **Betriebsinfo**, **Handbuch** und **Kalender-Abos** ansehen.
 Expected: Der Name jedes Eintrags steht fett und etwas größer als die Unterzeile; die Unterzeile sieht aus wie vorher; lange Namen enden mit „…“. In **Behandlungen** stehen Dauer und Preis als Unterzeile unter dem Namen; „Fußreflexzonenmassage“ und „Gesichtsbehandlung Classic“ brechen nicht mitten im Wort.
 Closes: T-098 Punkte 7 und 8
-Result: ☐
+Result: ☑ (29.11.2026, geprüft von Claude Code an der laufenden App, Fenster 1100 breit, Normal)
 
 ### T-110 – Berichte zuerst, Server-Funktionen im Einzelplatz ausgeblendet
 Start (Server): `dotnet run --project src/AispaStudio.AppHost` mit Beispieldaten, im Aspire-Dashboard die Ressource `windows-app` starten, als Inhaberin anmelden.
@@ -2064,7 +2072,7 @@ Expected: „Person einladen“ steht als normaler Text da, ohne Link; unter „
 7. **Verwaltung** › **Betrieb** › **Kalender-Abos** öffnen und **Verwaltung** › **Team** › **Zugang anlegen** ansehen.
 Expected: Die Kalender-Abos sind da (sie holen Feiertage aus dem Internet). Im Team heißt der Knopf **Zugang anlegen**, nicht „Person einladen“.
 Closes: T-110 (Auftraggeber, 26.11.2026, Punkte 10 und 12)
-Result: ☐
+Result: ☐ (geprüft: Schritte 1 bis 3 im Server-Betrieb – Reiter in der Reihenfolge Berichte, Tagesstart, Mein Tag, Hygiene, Betriebsinfo; „Wochen- und Monatsbericht per Mail“ im Menü „Ausgabe“; „Online-Buchung“ und „Anfrage annehmen“ in der Hilfe auffindbar; „Mit anderen Spas vergleichen“ ist inzwischen der Reiter „Vergleich mit anderen Spas“ statt eines Kästchens, Erwartung vermutlich überholt; offen: Schritte 4 bis 7 (Einzelplatz); 30.11.2026, Claude Code)
 
 ### T-119 – Stichprobe vor dem ersten Betrieb: kleines Modell gegen großes beim Auslesen
 Zweck: Der Auftraggeber prüft vor dem ersten echten Betrieb, ob `claude-haiku-5-5` handschriftliche Anamnesebögen und Lieferscheine so gut liest wie `claude-opus-5-5` (Entscheidung 27.11.2026: Haiku bleibt Vorgabe bis zur Messung).
@@ -2283,6 +2291,7 @@ Expected: Mit getippten Eingaben fragt die Kassa „Eingaben verwerfen?“ mit *
 10. Eine UID eintragen, ohne **UID prüfen** zu klicken, und **Empfänger übernehmen** wählen. In der Rückfrage **Zurück und prüfen** wählen.
 Expected: Die Rückfrage zeigt Anschrift mit Land und „Die UID ist nicht geprüft.“, die Knöpfe heißen **Trotzdem übernehmen** und **Zurück und prüfen**. Nach **Zurück und prüfen** liegt der Fokus auf **UID prüfen**, alle Eingaben sind noch da.
 Closes: T-153 (Rechnung mit Empfänger, UID-Nachweis, A4- und Bondruck)
+Prüfung 30.11.2026 (Claude Code, App PID 21532): nicht geprüft – der Block verlangt Bondrucker, A4-Drucker, ein Postfach für Testmails und eine VIES-Abfrage; die Schritte 1 bis 5 hängen daran, die Schritte 6 bis 10 setzen einen bezahlten Beleg mit Empfänger voraus und wurden in diesem Lauf nicht begonnen.
 Result: ☐
 
 ### T-152 – Berichte: Karten im Überblick, Gutscheine, Arbeitszeit und Verlauf
@@ -2296,6 +2305,8 @@ Expected: Der Verlauf hat eine Datumsachse und eine Werteskala, nichts überlapp
 4. Als Benutzer ohne „Berichte mit Beträgen“ anmelden und den Überblick öffnen.
 Expected: Bei den Gutscheinen steht nur die Anzahl, kein Betrag.
 Closes: T-152 (Berichte: Karten, Gutscheine, Arbeitszeit, Verlaufsachsen)
+Prüfung 30.11.2026 (Claude Code, App PID 21532, Inhaberin, Standort Graz Zentrum, 1440 breit, Normal): 1. teilweise gesehen (09:07): bei 1440 Pixeln füllen die Karten im Überblick und in Umsatz die Breite, nichts abgeschnitten, kein Wert gekürzt; die Karte „Standorte“ steht da (drei Standorte mit Bericht). Nicht geprüft: das Ziehen zwischen 1100 und 2000 Pixeln (Fenster maximiert, nicht verkleinert). 2. gesehen (09:08): „Gutscheine“ (69, 7.441,30 €) und „Arbeitszeit laut Dienstplan“ (152,0 / 160,0 / 200,0 / 160,0 h, Stunden mit Komma) oben stimmen mit den Abschnitten der Pflichtberichte überein; Datum der Pflichtberichte auf 31.10.2026 ändert beide Stellen (184,0 / 184,0 / 216,0 / 184,0 h, Gutscheine unverändert, aktueller Stand); der Hinweis „Mehr als 48 Stunden pro Woche (48,8 h).“ steht unter der Zeile von Jana Wolf, keine eigene Spalte; Datum danach auf 30.11.2026 zurückgestellt. 3. gesehen (09:08): Reiter Umsatz, Verlauf mit drei Diagrammen, Datumsachse („So 01.11. … Mo 30.11.“) und Werteskala (z. B. 1.405 €, 703 €, 0 €), nichts überlappt, in Dunkel und in Hell gut lesbar. 4. nicht geprüft: kein Konto mit Pflichtberichten ohne „Berichte mit Beträgen“ in den Demo-Daten gewählt, Rollenwechsel hier nicht ausgeführt.
+Prüfung 30.11.2026, zweite Runde (Claude Code, App PID 21532, Normal, Dunkel): 1. gesehen (09:14, 1100 × 680): im Überblick und in Umsatz füllen die Karten die Breite, kein Wert gekürzt (nur Behandlungsnamen in den Balken mit „…“). 4. gesehen (09:21, Standortleitung Wien, Markus Steiner, hat kein Recht „Berichte mit Beträgen“): Berichte zeigt den Hinweis „Beträge nur mit Berechtigung: Umsätze, Kosten und Margen sieht, wer das Recht „Berichte mit Beträgen“ hat …“, im Überblick nur Kennzahlen ohne Euro-Beträge (Auslastung, No-Shows, offene Anfragen), in den Pflichtberichten steht bei den Gutscheinen „69 offene Gutscheine.“ ohne Betrag; die Rezeption (Lisa Hofer) hat in „Zahlen“ keine Reiter „Berichte“, nur „Tagesstart“, „Mein Tag“, „Hygiene“, „Betriebsinfo“. Die Karte „Gutscheine“ im Überblick der Standortleitung wurde nicht einzeln angesehen.
 Result: ☐
 
 ### T-154 – Verlauf: Leiste, Zeilen, Termin, Standort und Ausgabe
@@ -2309,7 +2320,7 @@ Expected: Die Zeile klappt auf und zeigt alle Behandlungen oder Änderungen, „
 4. Einen Storno-Beleg wählen und „zu Beleg Nr. …“ anklicken.
 Expected: Die Kassa öffnet sich im Reiter Belege auf dem Originalbeleg. „zu Beleg Nr. …“ ist unterstrichen; als Rezeption ohne Recht für die Kassa steht dort nur Text, nicht unterstrichen.
 5. Eine Zeile mit Termin wählen.
-Expected: Alle anderen Zeilen desselben Termins sind hervorgehoben, nichts wird umsortiert. Im Panel **Alle Einträge zu diesem Termin** klicken: Die Liste zeigt nur diesen Termin, in der Leiste steht der Chip mit Kalendersymbol und „Mo 19.10., 09:00 · Name“ (Datum vorn; ist der Chip zu schmal, wird der Name gekürzt); der Tooltip nennt „Termin: …“ ganz, ein Klick auf den Chip hebt ihn auf. Das Panel nennt unter dem Gast Behandlung und Zeit des Termins, auch bei einem Storno.
+Expected: Alle anderen Zeilen desselben Termins sind hervorgehoben, nichts wird umsortiert. Im Panel **Alles zu diesem Termin** klicken: Die Liste zeigt nur diesen Termin, in der Leiste steht der Chip mit Kalendersymbol und „Mo 19.10., 09:00 · Name“ (Datum vorn; ist der Chip zu schmal, wird der Name gekürzt); der Tooltip nennt „Termin: …“ ganz, ein Klick auf den Chip hebt ihn auf. Das Panel nennt unter dem Gast Behandlung und Zeit des Termins, auch bei einem Storno.
 6. Die Uhrzeit 08:00 bis 12:00 und **7 Tage** wählen.
 Expected: Die Liste zeigt an jedem der Tage nur Einträge zwischen 08:00 und 12:00; der Knopf zeigt „08:00–12:00“.
 7. Im Feld Person den ersten Eintrag „Ich (Name)“ wählen.
@@ -2319,6 +2330,48 @@ Expected: Einen Storno mit belasteter Ausfallgebühr nennt die zweite Zeile „A
 9. **Ausgabe** › **Als Excel speichern** und **Als CSV speichern** wählen, mit den Filtern aus Schritt 6 bis 8; danach als Rezeption anmelden.
 Expected: Die Dateien enthalten dieselben Einträge wie die Liste, je geändertem Wert eine Zeile, keine Zeilen zu Gesundheitsdaten; „Gespeichert: …“ erscheint. Als Rezeption fehlt der Knopf **Ausgabe**.
 10. Als Inhaberin Standort Wien und **Heute** wählen und die Tagessumme mit der Kassa vergleichen.
-Expected: Die Tagessumme im Tageskopf (dunkle Schrift, mindestens 14) stimmt mit den Zahlungen des Tages in der Kassa überein; ein Beleg mit mehreren Anzahlungen nennt in Zeile und Tagessumme die Summe der Anzahlungen. Als Rezeption ohne „Berichte mit Beträgen“ stehen die Zahlungszeilen, aber keine Tagessumme. Bei „Alle Standorte“ steht „· Wien Innere Stadt“ nie allein am Anfang einer Zeile, und „Alle Einträge zu diesem Termin“ zeigt bei gesetzter Uhrzeit alle Einträge des Termins.
+Expected: Die Tagessumme im Tageskopf (dunkle Schrift, mindestens 14) stimmt mit den Zahlungen des Tages in der Kassa überein; ein Beleg mit mehreren Anzahlungen nennt in Zeile und Tagessumme die Summe der Anzahlungen. Als Rezeption ohne „Berichte mit Beträgen“ stehen die Zahlungszeilen, aber keine Tagessumme. Bei „Alle Standorte“ steht „· Wien Innere Stadt“ nie allein am Anfang einer Zeile, und „Alles zu diesem Termin“ zeigt bei gesetzter Uhrzeit alle Einträge des Termins.
 Closes: T-154 (Verlauf lesbar, filterbar und als Datei ausgebbar)
+Result: ☒ (30.11.2026, Claude Code: Schritt 8 – bei „Alle Standorte“ nennt die Zeile „Zahlung“ ihren Standort („· Graz Zentrum“), die Zeile „Beleg storniert“ darüber nicht; „Zahlungen … (gefiltert)“ im Tageskopf steht bei gesetztem Filter. Schritte 1, 2, 6 und 7 stimmen (Chips mit Trefferzahlen, „Stornos 3“ zeigt drei Zeilen, „Alle Arten · 1 gewählt“, Uhrzeit „08:00–12:00“, Person „Ich (Katrin Aigner)“); „Terminstatus“ statt „Status“ ist vermutlich eine überholte Erwartung. Nicht geprüft: Schritt 3 (keine Zeile mit „+ n weitere“ gefunden), Schritt 5 (Enter öffnete kein Panel), Schritte 4, 9 und 10. Inhaberin, Normal, 1440 breit)
+
+### T-155 – Schriftgröße: drei Stufen je Person
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; Fenster 1440 × 900. Für Schritt 5 ein zweiter Rechner, für Schritt 6 Zugriff auf die Windows-Einstellung Barrierefreiheit › Textgröße.
+1. In der Navigationsleiste unten **Aa Schrift** öffnen.
+Expected: Vier Möglichkeiten: Wie Windows, Normal, Groß, Sehr groß; die gewählte ist erkennbar. Bei einem Konto ohne Wahl gilt „Wie Windows“.
+2. Nacheinander **Groß** und **Sehr groß** wählen, danach den Kalender, die Kassa und Verwaltung › Zahlen › Berichte › Pflichtberichte ansehen.
+Expected: Schrift und Navigationsleiste wachsen sofort (Leiste 100, 108, 120 breit), kein Titel in der Leiste ist gekürzt. Tabellenköpfe stehen dunkel und einzeilig, die Zeilen haben eine Linie. Nichts ist abgeschnitten oder überlappt. In „Sehr groß“ rollt der Kalender bei sechs Spalten waagrecht.
+3. Mit **Groß** abmelden und wieder anmelden.
+Expected: Die App startet in „Groß“.
+4. Verwaltung › Zahlen › Berichte öffnen, das Fenster auf 1100 × 680 verkleinern, erst **Normal**, dann **Groß** wählen.
+Expected: Die Leitkennzahlen sind kompakt, der Hinweis der Karten steht auf zwei Zeilen, der Tooltip zeigt den vollen Text. Nichts ist abgeschnitten.
+5. Auf einem zweiten Rechner mit derselben Person anmelden.
+Expected: Die Wahl gilt auch dort, ohne erneut zu wählen.
+6. **Wie Windows** wählen. In Windows die Textgröße auf 100 %, 120 % und 150 % stellen und die App jeweils neu starten.
+Expected: 100 % ergibt Normal, 120 % Groß, 150 % Sehr groß. Vor der Anmeldung und nach dem Abmelden gilt dieselbe Windows-Stufe. Die Windows-Größe wird nicht zusätzlich vergrößert.
+7. Die Verbindung zur API trennen und im Menü **Aa Schrift** eine andere Größe wählen.
+Expected: Die Größe gilt sofort und bis zum Abmelden; die App meldet, dass die Wahl nicht gespeichert werden konnte.
+8. Die Hilfe öffnen, in **Sehr groß** das Fenster verkleinern und vergrößern.
+Expected: Die Hilfe bleibt vergrößert (Zoom 1,3), auch nach einem Stufenwechsel (1,0 / 1,15 / 1,3).
+Nachprüfung 30.11.2026 (Claude Code, Release-Stand der neu gestarteten App, Inhaberin, Normal, 1440 breit; Farbschalter links unten schaltet System › Hell › Dunkel):
+1. Hilfe und Farbschema: Dunkel – gesehen, die Hilfe-Seite ist nach kurzer Ladezeit (unter 4 s, erst leere Fläche) dunkel. „Wie Windows“ (Windows dunkel) – gesehen, dunkel. **Hell bei offener Hilfe: nicht gesehen** – Leiste, Navigation und Fuß wurden hell, die Hilfe-Seite blieb dunkel, auch nach 5 s und nach Wechsel zum Kalender und zurück zur Hilfe. Das Panel „KI und Hilfe“ der Leiste war in Hell hell. Kein Absturz.
+2. Hilfe-Suche („Verlauf“, 11 Treffer): gesehen – Treffer untereinander mit Bereich, Titel (bis drei Zeilen) und Auszug auf zwei Zeilen; Pfeil ab geht in die Treffer, Pfeil auf zurück ins Feld; Enter öffnet den ersten Treffer („Im Verlauf suchen: Aus dem Verlauf zurücknehmen“).
+3. Tabelle im Hilfetext: kein Thema mit Tabelle gefunden (Suche „Tabelle“ ohne Treffer; „Seite Zugänge“, „Rolle oder Standorte ändern“ und „Im Verlauf suchen“ ohne Tabelle).
+4. Krank melden (Wien, Spaltenmenü Lena Huber): gesehen – der Fokusring steht auf „Abbrechen“, Enter schließt die Rückfrage, Lena Huber blieb im Dienst.
+5. Wochenplan (Graz Zentrum, Tag Di, Daniel Uri): gesehen – Esc schließt den Tag, die Zelle trägt den Fokusrahmen.
+6. Verlauf: Enter auf einer gewählten Zeile öffnet das Panel (gesehen, nach Klick auf die Zeile). **Strg+F: nicht gesehen** – weder mit frischem Seitenaufruf (nichts fokussiert) noch bei offenem Panel geht der Fokus ins Suchfeld, ein getipptes Zeichen landete nicht im Feld. Ohne Fokus in der Liste wirken Pfeil ab und Enter auf die Navigation (Enter öffnete „Anfragen“).
+7. Tooltips: gesehen am gesperrten „Verschieben“ der Fußleiste („Ziehen mit der Maus oder Alt + Pfeiltasten“) und am gesperrten „Einchecken“ („Einchecken: nur am Tag des Termins“) bei einem Termin von gestern, nach rund 2,5 s. Die Pille „Keine Kontaktmöglichkeit“ nicht gefunden, nicht geprüft.
+8. Panel „Verschieben“ (Termin von gestern): gesehen – Tag und Beginn stehen nebeneinander (Tag breiter), die Fehlermeldung „Das Datum liegt am 30.11.2026 oder später.“ bricht auf drei Zeilen um und ist nicht abgeschnitten; nichts gespeichert (Abbrechen).
+Zweite Nachprüfung 30.11.2026 (Claude Code): Farbschema der Hilfe über die Seite (neu gestartete App PID 30712, Inhaberin, Windows dunkel, Normal, 1440 breit):
+1. „System“, Hilfe öffnen – gesehen, nach etwa 6 s dunkel und geladen (07:04).
+2. Bei offener Hilfe auf „Hell“ – gesehen, die Hilfe-Seite wurde ohne Neuladen hell, das offene Thema „Tagesabschluss“ blieb stehen (07:04:18, 5 s gewartet).
+3. In „Hell“ anderes Thema („Gutschein verkaufen“) öffnen und Suche („Storno“, 12 Treffer) – gesehen, bleibt hell (07:04:37).
+4. „Dunkel“, dann wieder „Hell“ – gesehen, Dunkel dunkel (07:04:43), Hell wieder hell (07:04:53).
+5. In „Hell“ zum Kalender und die Hilfe über die Navigation neu öffnen – **nicht gesehen**: erst eine leere schwarze Fläche, dann die Hilfe **dunkel**, obwohl der Schalter auf „Hell“ stand (07:05:17; auch nach 4 s noch dunkel). Das Dunkel-Aufblitzen ist hier kein Aufblitzen, die Seite bleibt dunkel.
+6. In „Hell“ das Panel „KI und Hilfe“ – gesehen, hell; es zeigt auf der Hilfe-Seite nur „Assistent“, keinen Hilfe-Bereich.
+7. Zurück auf „System“ – gesehen, Hilfe dunkel (07:05:34, nach Zwischenschritt „Dunkel“).
+Kein Absturz.
+Nachprüfung zu Punkt 5 (App PID 32132, Inhaberin, Windows dunkel): A – gesehen (07:11:33), „Hell“ und Hilfe über die Navigation: hell; davor etwa 1 Sekunde schwarze Fläche, dann hell mit „Wird geladen …“ (rund 2 Sekunden), dann die Übersicht. B – gesehen (07:11:53), in „Hell“ Thema „Tagesabschluss“ geöffnet, Kalender, Hilfe wieder geöffnet: hell (nach etwa 1 Sekunde schwarzer Fläche); zu sehen war die Übersicht, nicht das zuvor offene Thema. C – gesehen (07:12:13), in „Hell“ zum Kalender, dort „Dunkel“, Hilfe: dunkel. D – gesehen (07:12:29), „System“, Kalender, Hilfe: dunkel. E – Schalter steht auf „System“.
+Nachprüfung der Fläche vor dem Laden (App PID 38752, Inhaberin, Windows dunkel): A – gesehen, aber **schwarze Fläche weiter da** (08:57:52): „Hell“, Hilfe über die Navigation, Foto unmittelbar nach dem Klick zeigt die Fläche des Browsers schwarz (etwa 1 Sekunde), das nächste Foto die helle Seite. B – gesehen (08:58:08): in „Hell“ Kalender und zurück zur Hilfe, dieselbe schwarze Fläche vor der hellen Seite. C – gesehen (08:58:19): „Dunkel“, Kalender, Hilfe: Fläche vor dem Laden dunkel, kein helles Aufblitzen, Seite danach dunkel. D – gesehen (08:58:37 und 08:58:50): bei offener Hilfe „Hell“ und wieder „Dunkel“, die Seite wechselt ohne Neuladen und ohne sichtbares Flackern (Fotos 0 und 3 Sekunden nach dem Klick). E – gesehen (08:59:12): „System“, Kalender, Hilfe: dunkel; Schalter steht auf „System“.
+Zweite Nachprüfung der Fläche vor dem Laden (App PID 21532, Inhaberin, Windows dunkel): A – gesehen (09:03:21): „Hell“, Hilfe über die Navigation; Foto direkt nach dem Klick zeigt die helle App-Fläche mit der Karte „Hilfe … Wird geladen …“, kein Schwarz; nach 5 s erscheint die Hilfe-Seite hell. B – gesehen (09:03:36): in „Hell“ Kalender und zurück zur Hilfe, vor der Seite die helle App-Fläche (Karte „Wird geladen …“), keine schwarze Fläche, danach die Seite. C – gesehen (09:03:47): „Dunkel“, Kalender, Hilfe: davor die dunkle Karte „Wird geladen …“, nichts Helles, danach die Seite dunkel. D – gesehen (09:04:10): Fragezeichen neben „Firmendaten“ (Verwaltung › Betrieb) öffnet das Panel „KI und Hilfe“ mit „Hilfe: Firmendaten“ und dem Text, sichtbar und dunkel (F1 nicht versucht). E – gesehen (09:04:31): Strg+Leertaste im Kalender: das Panel zeigt den Hilfe-Bereich „Kalender“ mit Text und „Ganze Beschreibung öffnen“ und darunter den Assistenten, dunkel. F – gesehen (09:05:01 bis 09:05:13): bei offener Hilfe „Hell“ (Fotos 0 und 3 s) und „Dunkel“ wechselt die Seite ohne Neuladen und ohne Flackern, „System“ wieder dunkel; Schalter steht auf „System“.
+Dritte Nachprüfung 30.11.2026 (Claude Code, App PID 21532): Schriftgröße je Person. Als Rezeption (Lisa Hofer, Wien) stand „Schrift“ zuerst auf „Wie Windows (derzeit Normal)“; **Groß** gewählt (09:15, Tooltip „Schriftgröße: Groß“, die Oberfläche wird größer). Abmelden: die Anmeldeseite sieht unverändert aus. Als Inhaberin angemeldet (09:16): „Schrift“ zeigt **Normal** (die eigene Wahl der Inhaberin, nicht „Groß“) – gesehen. Wieder als Rezeption (09:17): „Groß“ gilt wieder, die Oberfläche ist groß – gesehen. Am Ende die Rezeption auf „Wie Windows“ zurückgestellt (09:23, Oberfläche wieder normal), die Inhaberin ist angemeldet und steht auf „Normal“. Zusatz: als Standortleitung (Markus Steiner) ist die Größe Normal (eigene Wahl, nicht „Groß“ der Rezeption).
 Result: ☐

@@ -113,10 +113,18 @@ public partial class AdminPageView : UserControl
         Children =
         {
             new Icon { Data = icon, Width = 22, Height = 22, HorizontalAlignment = HorizontalAlignment.Center },
-            new TextBlock { Text = title, Classes = { "navtitle" }, FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center },
+            NavTitle(title),
             new Border { Classes = { "barmark" }, Width = 20, Height = 3, CornerRadius = new CornerRadius(2), HorizontalAlignment = HorizontalAlignment.Center },
         },
     };
+
+    /// <summary>Titel unter dem Symbol in der Stufe „Klein“ (Größe aus der Ressource, damit sie zur Laufzeit umschaltbar bleibt).</summary>
+    private static TextBlock NavTitle(string title)
+    {
+        var block = new TextBlock { Text = title, Classes = { "navtitle" }, HorizontalAlignment = HorizontalAlignment.Center };
+        block.Bind(TextBlock.FontSizeProperty, block.GetResourceObservable("FontSizeSmall"));
+        return block;
+    }
 
     /// <summary>Das Menü „Mehr“ sieht aus wie ein Eintrag seiner Schiene, nicht wie der Chip der Kalender-Kopfzeile.</summary>
     private static void DressOverflow(OverflowStrip strip, object content, string? entryClass)

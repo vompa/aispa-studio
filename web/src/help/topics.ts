@@ -90,7 +90,9 @@ export function forOperation(topics: HelpTopic[], operation: string | undefined)
       ? { ...b, spans: unlink(b.spans) }
       : b.kind === 'list'
         ? { ...b, items: b.items.map(unlink) }
-        : b
+        : b.kind === 'table'
+          ? { ...b, header: b.header.map(unlink), rows: b.rows.map((r) => r.map(unlink)) }
+          : b
   return topics.filter((t) => !hidden.has(t.id)).map((t) => ({ ...t, blocks: t.blocks.map(withoutHidden) }))
 }
 
@@ -153,6 +155,7 @@ export function relatedTopics(topic: HelpTopic, all: HelpTopic[]): HelpTopic[] {
   for (const b of topic.blocks) {
     if (b.kind === 'paragraph' || b.kind === 'callout') take(b.spans)
     else if (b.kind === 'list') b.items.forEach(take)
+    else if (b.kind === 'table') [...b.header, ...b.rows.flat()].forEach(take)
   }
   return ids.flatMap((id) => all.find((t) => t.id === id) ?? [])
 }

@@ -292,6 +292,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/me/text-size": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Eigene Schriftgröße speichern; null stellt „Wie Windows“ wieder her. */
+        put: operations["SetTextSize"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/logout": {
         parameters: {
             query?: never;
@@ -10910,6 +10927,7 @@ export interface components {
             mustChangePassword: boolean;
             userName?: null | string;
             channel?: components["schemas"]["AccessChannel"];
+            textSize?: null | components["schemas"]["TextSize"];
         };
         CustomerAddress: {
             street: null | string;
@@ -15277,6 +15295,11 @@ export interface components {
             paid: boolean;
         };
         /** @enum {unknown} */
+        TextSize: "Normal" | "Large" | "ExtraLarge" | null;
+        TextSizeChoice: {
+            textSize: null | components["schemas"]["TextSize"];
+        };
+        /** @enum {unknown} */
         TherapistGender: "Female" | "Male" | null;
         TimeRange: {
             /** Format: date-time */
@@ -16359,6 +16382,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CurrentUser"];
+                };
+            };
+        };
+    };
+    SetTextSize: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TextSizeChoice"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
                 };
             };
         };

@@ -34,6 +34,7 @@ public sealed partial class NavItem(string title, string icon, ViewModelBase pag
 public partial class ShellViewModel : ViewModelBase, IDisposable
 {
     private readonly ThemeController _theme;
+    private readonly ITypeScaleController _typeScale;
     private readonly Func<Task> _signOut;
     private readonly IWorkstationApi _api;
     private readonly TimeProvider _time;
@@ -51,8 +52,9 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
     public ShellViewModel(IWorkstationApi api, CurrentUser user, ILiveUpdates? live, TimeProvider time, ThemeController theme,
         string connection, Func<Task> signOut, TimeSpan? checkInterval = null, SystemModules? modules = null,
         SharedDeviceDto? device = null, Action<SharedDeviceDto?>? deviceChanged = null, ILocalServer? local = null, IConfirmDialogs? dialogs = null,
-        ServerLinkViewModel? serverLink = null, Action? closeApp = null)
+        ServerLinkViewModel? serverLink = null, Action? closeApp = null, ITypeScaleController? typeScale = null)
     {
+        _typeScale = typeScale ?? new TypeScaleController(SystemTextScale.Default);
         _demoDialogs = dialogs;
         _closeApp = closeApp;
         _runsLocally = local is not null;
@@ -67,7 +69,7 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
         HasInbox = user.Rights.Contains(AccessRight.Book) && modules?.BookingIntake != false;
         Connection = connection;
         Confirmation = new ToastState(time);
-        Calendar = new CalendarViewModel(api, user, live, time, theme.Store, Confirmation) { CanAskAssistant = modules?.Assistant != false };
+        Calendar = new CalendarViewModel(api, user, live, time, theme.Store, Confirmation, _typeScale) { CanAskAssistant = modules?.Assistant != false };
         Customers = new CustomersViewModel(api, time, Confirmation) { User = user, BookRequested = BookForCustomer };
         Activity = new ActivityViewModel(api, user, time, Confirmation) { LocationSource = () => Calendar.Location, LocationsSource = () => Calendar.Locations };
         Pos = new PosViewModel(api, time, theme.Store, toast: Confirmation) { OwnerLevel = user.Access?.Role is StaffRole.Owner or StaffRole.GeneralManager, MaySuperviseCash = user.Rights.Contains(AccessRight.SuperviseCash), MaySeeAmountReports = user.Rights.Contains(AccessRight.ViewAmountReports) };
@@ -149,7 +151,9 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
         AdminPage = new AdminPageViewModel(api, user, time, live, modules, Confirmation) { Dialogs = dialogs };
         pages.Add(new NavItem("Verwaltung", Icons.Sliders, AdminPage));
         _web = new ServerWeb(api);
-        Help = new HelpViewModel(() => _web.Address, time: time, prepare: _web.LookUpAsync);
+        Help = new HelpViewModel(() => _web.Address, time: time, prepare: _web.LookUpAsync, typeScale: _typeScale, theme: theme);
+        Help.FollowTypeScale();
+        Help.FollowTheme();
         pages.Add(new NavItem("Hilfe", Icons.Help, Help));
         // Unten, direkt über dem Farbschema (T-106): Netz gehört zur Verbindung, nicht zu den Fachbereichen.
         if (Network is not null)
@@ -169,7 +173,9 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
         HelpContent.ShowInApp = ShowHelpInPanel;
         HelpContent.ShowManualInApp = ShowHelp;
         // Hilfe in der Leiste (ADR 0079, Nachtrag): dieselbe Hilfe-Seite im Modus „ansicht=leiste“, mit eigenem eingebetteten Browser.
-        var helpArea = new HelpViewModel(() => _web.Address, time: time, prepare: _web.LookUpAsync) { Role = user.Access?.Role, Standalone = modules?.Standalone == true, InPanel = true };
+        var helpArea = new HelpViewModel(() => _web.Address, time: time, prepare: _web.LookUpAsync, typeScale: _typeScale, theme: theme) { Role = user.Access?.Role, Standalone = modules?.Standalone == true, InPanel = true };
+        helpArea.FollowTypeScale();
+        helpArea.FollowTheme();
         Companion = new CompanionViewModel(api, theme.Store,
             // Das Backoffice hat keinen Kalender, aber Auswertungen: der Assistent beantwortet ihm nur diese und Fragen zur Bedienung (ADR 0072).
             (user.Rights.Contains(AccessRight.ViewCalendar) || user.Rights.Contains(AccessRight.ViewFinance)) && modules?.Assistant != false,
@@ -643,6 +649,23 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
 
     public bool ThemeIsSystem => _theme.Choice == ThemeChoice.System;
 
+    /// <summary>Die vier Möglichkeiten im Menü „Schriftgröße“: „Wie Windows“ (mit der wirksamen Stufe dahinter) und die drei Stufen; die gewählte ist markiert.</summary>
+    public IReadOnlyList<TextSizeOption> TextSizeOptions =>
+    [
+        new(null, $"Wie Windows (derzeit {TextSizeName(_typeScale.SystemSize)})", _typeScale.Choice is null),
+        .. Enum.GetValues<TextSize>().Select(size => new TextSizeOption(size, TextSizeName(size), _typeScale.Choice == size)),
+    ];
+
+    /// <summary>Name des Knopfs in der Navigation für den Screenreader und die Kurzinfo: „Schriftgröße: Wie Windows (derzeit Groß)“.</summary>
+    public string TextSizeText => _typeScale.Choice is null ? $"Wie Windows (derzeit {TextSizeName(_typeScale.Effective)})" : TextSizeName(_typeScale.Effective);
+
+    private static string TextSizeName(TextSize size) => size switch
+    {
+        TextSize.Large => "Groß",
+        TextSize.ExtraLarge => "Sehr groß",
+        _ => "Normal",
+    };
+
     /// <summary>Kalender laden; mit Buchungsrecht auch die Geräte, damit ein hier gewähltes Kartenterminal sofort angesteuert wird.</summary>
     public async Task InitializeAsync()
     {
@@ -886,6 +909,11 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
             HelpContent.ShowManualInApp = null;
         }
 
+        Calendar.UnfollowTypeScale();
+        Help.UnfollowTypeScale();
+        Companion.HelpArea?.UnfollowTypeScale();
+        Help.UnfollowTheme();
+        Companion.HelpArea?.UnfollowTheme();
         Companion.Dispose();
         if (!_stop.IsCancellationRequested)
         {
@@ -1361,6 +1389,29 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
 
     [RelayCommand]
     private void NextTheme() => _theme.Next();
+
+    internal const string TextSizeNotSavedText = "Schriftgröße nicht gespeichert: gilt bis zum Abmelden";
+
+    /// <summary>
+    /// Wählt die Schriftgröße (null = „Wie Windows“); sie wirkt sofort, ohne Neustart, und wird je Person auf dem Server gespeichert.
+    /// Scheitert das Speichern, bleibt die Größe für die Sitzung, und die Meldung nennt die Folge.
+    /// </summary>
+    [RelayCommand]
+    private async Task SetTextSizeAsync(TextSizeOption option)
+    {
+        _typeScale.Choose(option.Size);
+        OnPropertyChanged(nameof(TextSizeOptions));
+        OnPropertyChanged(nameof(TextSizeText));
+        var result = await _api.PutAsync<object>("api/auth/me/text-size", new TextSizeChoice(option.Size)).ConfigureAwait(true);
+        if (!result.Ok)
+        {
+            Toast = TextSizeNotSavedText;
+            return;
+        }
+
+        // Der Stand der Anmeldung im Offline-Speicher zieht nach, sonst startet die App ohne Verbindung mit der alten Stufe.
+        await _api.GetAsync<CurrentUser>("api/auth/me").ConfigureAwait(true);
+    }
 
     [RelayCommand]
     private Task SignOutAsync()

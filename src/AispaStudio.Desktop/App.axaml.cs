@@ -55,12 +55,15 @@ public partial class App : Application
             api.LocalStateFailed += error => CrashLog.Default.Write("Lokaler Sitzungs- oder Gerätestand", error);
             var theme = new ThemeController(FileSettingsStore.Default);
             theme.Apply();
+            // „Wie Windows“ gilt schon auf der Anmeldemaske; die Wahl je Person kommt nach der Anmeldung.
+            var typeScale = new TypeScaleController(new WindowsTextScale());
+            typeScale.Apply();
             MainViewModel? viewModel = null;
             var connection = new ConnectionSettings(FileSettingsStore.Default, () => Restart(desktop), apiUrl,
                 () => viewModel!.EndConnectionContextAsync(api.ForgetSignIn),
                 (title, message) => viewModel!.ShowLocalSessionFailure(title, message),
                 error => CrashLog.Default.Write("Serverwechsel", error));
-            viewModel = new MainViewModel(api, () => new LiveUpdates(api), theme: theme, local: local, facts: new SystemFacts())
+            viewModel = new MainViewModel(api, () => new LiveUpdates(api), theme: theme, local: local, facts: new SystemFacts(), typeScale: typeScale)
             {
                 CloseApp = () => Dispatcher.UIThread.Post(() => desktop.Shutdown()),
                 LogDeviceLoadFailure = error => CrashLog.Default.Write("Geräte laden", error),

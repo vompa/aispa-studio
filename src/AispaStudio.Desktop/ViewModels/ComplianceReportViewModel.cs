@@ -13,7 +13,7 @@ public sealed partial class ComplianceReportViewModel(IWorkstationApi api, TimeP
 {
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowAmountsHint), nameof(Reminders), nameof(Vouchers), nameof(NoRegisters), nameof(WorkingTime),
-        nameof(HasReport), nameof(WorkingTimeMonth), nameof(OpenVoucherText), nameof(VoucherAmountText), nameof(OpenPackageText), nameof(PackageUnitsText), nameof(HasOpenVouchersOrPackages), nameof(WorkingTimeCardSpan))]
+        nameof(HasReport), nameof(WorkingTimeMonth), nameof(OpenVoucherText), nameof(VoucherAmountText), nameof(OpenPackageText), nameof(PackageUnitsText), nameof(HasOpenVouchersOrPackages))]
     public partial ComplianceReportDto? Report { get; private set; }
 
     [ObservableProperty]
@@ -43,11 +43,6 @@ public sealed partial class ComplianceReportViewModel(IWorkstationApi api, TimeP
     }
 
     public bool HasReport => Report is not null;
-
-    /// <summary>Ab so vielen Zeilen liegt die Karte „Arbeitszeit laut Dienstplan“ im Überblick über zwei Spalten, davor genügt eine.</summary>
-    public const int WideWorkingTimeRows = 5;
-
-    public int WorkingTimeCardSpan => (Report?.WorkingTime.Count ?? 0) > WideWorkingTimeRows ? 2 : 1;
 
     /// <summary>Der Monat der Arbeitszeitaufzeichnung (der Dienstplan wird je Monat des Datums gelesen).</summary>
     public string WorkingTimeMonth => Report is { } report ? report.Date.ToString("MMMM yyyy", CultureInfo.GetCultureInfo("de-AT")) : "";

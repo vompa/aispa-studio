@@ -18,8 +18,8 @@ public sealed partial class ViewTests
             new TextBlock { Text = "Überschrift 18/24 Semibold", Classes = { "h2" } },
             new TextBlock { Text = "Zwischentitel 16/22 Semibold", Classes = { "h3" } },
             new TextBlock { Text = "Text 14/20 Regular: Der Termin von Mia Muster beginnt um 10:30." },
-            new TextBlock { Text = "Klein 12/16 Regular: Hilfetext unter einem Feld.", Classes = { "small" } },
-            new TextBlock { Text = "Beschriftung 13/18 Semibold", Classes = { "label" } },
+            new TextBlock { Text = "Klein 13/18 Regular: Hilfetext unter einem Feld.", Classes = { "small" } },
+            new TextBlock { Text = "Beschriftung 14/20 Semibold", Classes = { "label" } },
             new TextBlock { Text = "Gruppentitel in Satzschreibweise", Classes = { "group" } },
             new Border { Classes = { "pill", "accent" }, Child = new TextBlock { Text = "Mini 12/14 Medium" } },
         },
@@ -37,9 +37,41 @@ public sealed partial class ViewTests
         Assert.Equal((18, 24, FontWeight.SemiBold), Of("Überschrift"));
         Assert.Equal((16, 22, FontWeight.SemiBold), Of("Zwischentitel"));
         Assert.Equal((14, double.NaN, FontWeight.Normal), Of("Text 14"));
-        Assert.Equal((12, 16, FontWeight.Normal), Of("Klein"));
-        Assert.Equal((13, 18, FontWeight.SemiBold), Of("Beschriftung"));
-        Assert.Equal((13, 18, FontWeight.SemiBold), Of("Gruppentitel"));
+        Assert.Equal((13, 18, FontWeight.Normal), Of("Klein"));
+        Assert.Equal((14, 20, FontWeight.SemiBold), Of("Beschriftung"));
+        Assert.Equal((14, 20, FontWeight.SemiBold), Of("Gruppentitel"));
         Assert.Equal((12, 14, FontWeight.Medium), Of("Mini"));
     }, "schriftstufen");
+
+    /// <summary>Die Stufen stehen als Ressourcen in Themes/Type.axaml: ein anderer Wert zur Laufzeit ändert angezeigte Stile (a) und die vom Fenster geerbte Schrift (b).</summary>
+    [Fact]
+    public Task Schriftstufen_wechseln_zur_Laufzeit() => InWindow("hell", TypeSample, 420, 340, async window =>
+    {
+        await Pump();
+        var resources = Application.Current!.Resources;
+        var blocks = window.GetVisualDescendants().OfType<TextBlock>().ToList();
+        var title = blocks.Single(t => t.Text!.StartsWith("Titel", StringComparison.Ordinal));
+        var plain = blocks.Single(t => t.Text!.StartsWith("Text 14", StringComparison.Ordinal));
+        var small = blocks.Single(t => t.Text!.StartsWith("Klein", StringComparison.Ordinal));
+        try
+        {
+            resources["FontSizeTitle"] = 30d;
+            resources["LineHeightSmall"] = 21d;
+            resources["FontSizeText"] = 20d;
+            await Pump();
+            Assert.Equal(30, title.FontSize);
+            Assert.Equal(21, small.LineHeight);
+            Assert.Equal(20, plain.FontSize);
+        }
+        finally
+        {
+            resources.Remove("FontSizeTitle");
+            resources.Remove("LineHeightSmall");
+            resources.Remove("FontSizeText");
+        }
+
+        await Pump();
+        Assert.Equal(22, title.FontSize);
+        Assert.Equal(14, plain.FontSize);
+    });
 }

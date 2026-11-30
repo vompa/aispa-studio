@@ -53,8 +53,8 @@
         </ItemsControl>
         <Border Classes="divider" Margin="0,4" />
         <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="Summe" FontWeight="SemiBold" FontSize="16" />
-          <TextBlock Grid.Column="1" Text="{Binding Total}" FontWeight="SemiBold" FontSize="16" Classes="num" />
+          <TextBlock Text="Summe" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSubheading}" />
+          <TextBlock Grid.Column="1" Text="{Binding Total}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSubheading}" Classes="num" />
         </Grid>
         <ItemsControl ItemsSource="{Binding Payments}">
           <ItemsControl.ItemTemplate>

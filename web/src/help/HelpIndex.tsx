@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { openHelp } from './help'
 import { highlight, queryWords, searchHelp, type HelpContext } from './search'
 import { firstStepIds, orderedRoleEntries } from './roleEntries'
@@ -95,6 +95,7 @@ export function HelpIndex({
     () => (ownRoleOnly && role ? topics.filter((t) => t.meta.roles.includes(role)) : topics),
     [topics, ownRoleOnly, role],
   )
+  const hitList = useRef<HTMLUListElement>(null)
   const hits = useMemo(() => (query.trim() ? searchHelp(topics, query, context, maxHits) : null), [topics, query, context])
 
   // T-028: „Erste Schritte“ als eigene Gruppe; ihre Themen stehen nicht noch einmal in ihrem Bereich.
@@ -112,15 +113,31 @@ export function HelpIndex({
   const byId = useMemo(() => new Map(topics.map((t) => [t.id, t])), [topics])
   const areas = useMemo(() => [...new Set(topics.map(areaOf))].sort((a, b) => a.localeCompare(b, 'de')), [topics])
 
+  /** Pfeil runter führt aus dem Suchfeld in die Trefferliste, Pfeile bewegen darin, Pfeil hoch vom ersten Treffer zurück ins Feld. */
+  const moveHit = (event: KeyboardEvent<HTMLElement>) => {
+    const buttons = [...(hitList.current?.querySelectorAll('button') ?? [])]
+    const index = buttons.indexOf(document.activeElement as HTMLButtonElement)
+    const next = event.key === 'ArrowDown' ? index + 1 : event.key === 'ArrowUp' ? index - 1 : null
+    if (next === null || buttons.length === 0) return
+    event.preventDefault()
+    if (next < 0) (event.currentTarget.closest('.help-index')?.querySelector('input.help-search') as HTMLInputElement | null)?.focus()
+    else buttons[Math.min(next, buttons.length - 1)].focus()
+  }
+
   return (
     <div className="help-index">
       <input
         type="search"
         className="help-search"
-        placeholder="Suchen, z. B. Termin verschieben"
+        placeholder="Suchen, z. B. Storno"
         aria-label="Hilfe durchsuchen"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
+        onKeyDown={(e) => {
+          if (!hits?.length) return
+          if (e.key === 'ArrowDown') moveHit(e)
+          else if (e.key === 'Enter') openHelp(hits[0].topic.id, hits[0].section)
+        }}
       />
       {/* Steht schon vor der ersten Suche im Dokument, sonst sagt ein Screenreader die erste Zahl nicht an. */}
       <p className="muted" role="status" aria-live="polite">
@@ -128,16 +145,15 @@ export function HelpIndex({
       </p>
       {hits ? (
         hits.length ? (
-          <ul className="help-topics">
+          <ul className="help-topics" ref={hitList} onKeyDown={moveHit}>
             {hits.map((h) => (
               <li key={`${h.topic.id}#${h.section ?? ''}`}>
-                <button className="ghost" onClick={() => openHelp(h.topic.id, h.section)}>
+                <button className="ghost help-hit" onClick={() => openHelp(h.topic.id, h.section)}>
                   <span className="help-hit-area">{h.area}</span>
                   <strong>
                     <Marked text={h.title} words={words} />
                   </strong>
-                  <span className="muted">
-                    {' '}
+                  <span className="muted help-hit-excerpt">
                     <Marked text={h.excerpt} words={words} />
                   </span>
                 </button>

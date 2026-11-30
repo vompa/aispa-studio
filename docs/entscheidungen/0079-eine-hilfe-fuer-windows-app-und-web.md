@@ -33,7 +33,7 @@ Eine Darstellung heißt: Suche, Anker, Bilder und Rangfolge ändern sich an eine
 
 - Code: `web/help/index.html`, `web/src/help/` (`HelpApp.tsx`, `HelpIndex.tsx`, `helpUrl.ts`, `helpPage.css`), `src/AispaStudio.Desktop/Views/HelpView.axaml(.cs)`, `ViewModels/HelpViewModel.cs`, `Services/HelpContent.cs`; Auslieferung in `docker/nginx.conf` und `System/TeamWebRoot.cs` (`help`).
 - Die Windows-App zeigt die Hilfe nur mit echtem WebView2; die Tests prüfen die Adresse (virtueller Host, Thema, Abschnitt, Rolle), nicht das Bild im WebView2. Die Zuordnung und das Laden der gebauten Seite wurden mit einem kleinen Avalonia-Probeprogramm gegen das echte WebView2 geprüft (Navigation erfolgreich, Thema „Kassa“, Abschnitt „Barzahlungsrabatt“ markiert), nicht in der ganzen App.
-- Die Hilfe folgt dem Farbschema des Betriebssystems, nicht dem Schema aus den Einstellungen der App (wie die Verwaltung im WebView2).
+- Die Hilfe folgt dem Farbschema des Betriebssystems, nicht dem Schema aus den Einstellungen der App (wie die Verwaltung im WebView2). Geändert mit dem Nachtrag vom 30.11.2026.
 - Offen: Handbuchbilder neu erzeugen (Skripte laufen weiter, aber nur mit Testdaten bzw. Aspire); Hilfe im Kundenbereich; eine Vorlesehilfe-Prüfung der Hilfe-Seite mit Narrator.
 
 ## Nachtrag 17.11.2026: Hilfe als Leiste
@@ -46,6 +46,14 @@ Der Auftraggeber hat bei der Durchsicht der Masken entschieden: Das Fragezeichen
 - **Tasten.** F1 zeigt außerhalb des Kalenders die Hilfe zum Fokus: das Fragezeichen im kleinsten Bereich um das Feld, wenn dort genau eines steht, sonst das im Kopf der Maske. Im Kalender bleibt F1 die Tastenhilfe. Im eingebetteten Browser meldet die Seite F1 (`{"type":"f1"}`) und in der Leiste Esc (`{"type":"escape"}`) an die App, wie schon Strg+Leertaste.
 - **Immer nur eine Leiste rechts.** Solange die Hilfe steht, blenden sich offene Seitenleisten der Masken (`SidePanel`, z. B. „Verlauf“) aus und bleiben offen; schließt die Hilfe, sind sie wieder da. Öffnet man eine solche Leiste, macht die Hilfe ihr Platz (`SidePanelLayer`).
 - **Weniger Fragezeichen.** Je Seitenkopf eines, je Abschnitt nur dort, wo der Hilfetext einen eigenen Abschnitt hat; ein Regeltest prüft je Ansicht höchstens ein Fragezeichen ohne Abschnitt und keine zwei mit gleichem Thema und Abschnitt.
+
+## Nachtrag 30.11.2026: Hilfe folgt dem Farbschema der App
+
+Der Auftraggeber hat nach einem Handtest entschieden: Die Hilfe in der Windows-App zeigt dasselbe Farbschema wie die App. Bisher blieb sie dunkel, wenn Windows dunkel war und die App auf „Hell“ stand.
+
+- Steht die App auf „Hell“ oder „Dunkel“, zeigt die Hilfe auf der Seite „Hilfe“ und in der Leiste dieses Schema; bei „Wie Windows“ folgt sie weiter dem Betriebssystem. Ein Wechsel wirkt sofort, ohne die Seite neu zu laden.
+- Die Hilfe im Browser (ohne App) folgt wie bisher dem Betriebssystem bzw. dem Browser.
+- Umsetzung: Die App sagt der Seite das Schema, die Seite stellt sich um. Die Adresse trägt `schema=hell` oder `schema=dunkel` (bei „Wie Windows“ fehlt der Parameter). Beim Wechsel ruft die App `window.aispaHelpScheme` auf; die Seite setzt `data-scheme` am Wurzelelement, das in `index.css` Vorrang vor `prefers-color-scheme` hat, und führt den Parameter in der Adresse nach. Drei Wege über das Profil des eingebetteten Browsers selbst sind an der echten App gescheitert und entfallen.
 
 ## Quellen
 

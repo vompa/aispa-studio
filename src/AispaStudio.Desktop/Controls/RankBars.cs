@@ -61,6 +61,7 @@ public sealed class RankBars : StackPanel
     {
         Spacing = 8;
         _title.Classes.Add("h3");
+        _title.TextWrapping = TextWrapping.Wrap;
         _more.Classes.Add("link");
         // Die Spalte mit dem Wert ist in allen Zeilen gleich breit, damit alle Balken dieselbe Länge als Skala haben.
         Grid.SetIsSharedSizeScope(_list, true);

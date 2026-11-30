@@ -15,6 +15,12 @@ export interface HelpPageParams extends HelpTarget {
   view?: 'leiste'
   /** `einzelplatz`: die Windows-App läuft im Einzelplatz; Themen mit `betrieb: server` fehlen (T-110). */
   operation?: 'einzelplatz'
+  /** `hell` oder `dunkel`: die Windows-App gibt ihr Farbschema weiter; ohne Angabe folgt die Hilfe dem System (`helpScheme.ts`). */
+  scheme?: 'hell' | 'dunkel'
+}
+
+function schemeOf(value: string | null): 'hell' | 'dunkel' | undefined {
+  return value === 'hell' || value === 'dunkel' ? value : undefined
 }
 
 export function readHelpUrl(search: string): HelpPageParams {
@@ -26,10 +32,11 @@ export function readHelpUrl(search: string): HelpPageParams {
     role: q.get('rolle') ?? undefined,
     view: q.get('ansicht') === 'leiste' ? 'leiste' : undefined,
     operation: q.get('betrieb') === 'einzelplatz' ? 'einzelplatz' : undefined,
+    scheme: schemeOf(q.get('schema')),
   }
 }
 
-/** Die Adresse zu einem Ziel; Oberfläche, Rolle, Ansicht und Betrieb bleiben erhalten, `n` entfällt. */
+/** Die Adresse zu einem Ziel; Oberfläche, Rolle, Ansicht, Betrieb und Schema bleiben erhalten, `n` entfällt. */
 export function buildHelpUrl(target: HelpTarget, keep: HelpPageParams): string {
   const q = new URLSearchParams()
   if (target.topic) q.set('thema', target.topic)
@@ -38,6 +45,7 @@ export function buildHelpUrl(target: HelpTarget, keep: HelpPageParams): string {
   if (keep.role) q.set('rolle', keep.role)
   if (keep.view) q.set('ansicht', keep.view)
   if (keep.operation) q.set('betrieb', keep.operation)
+  if (keep.scheme) q.set('schema', keep.scheme)
   const text = q.toString()
   return text ? `?${text}` : ''
 }

@@ -13,35 +13,35 @@
   <Style Selector="Window">
     <Setter Property="Background" Value="{DynamicResource BgBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeText}" />
   </Style>
 
   <!-- Schrift -->
-  <!-- Schriftstufen (Design-Brief 3, Größe/Zeilenhöhe): Titel 22/28, Überschrift 18/24, Zwischentitel 16/22, Text 14, Klein 12/16, Beschriftung 12/16 (500), Mini 12/14 (500) -->
+  <!-- Schriftstufen (Design-Brief 3): Größen und Zeilenhöhen stehen in Themes/Type.axaml -->
   <Style Selector="TextBlock.h1">
-    <Setter Property="FontSize" Value="22" />
-    <Setter Property="LineHeight" Value="28" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeTitle}" />
+    <Setter Property="LineHeight" Value="{DynamicResource LineHeightTitle}" />
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
   <Style Selector="TextBlock.h2">
-    <Setter Property="FontSize" Value="18" />
-    <Setter Property="LineHeight" Value="24" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeHeading}" />
+    <Setter Property="LineHeight" Value="{DynamicResource LineHeightHeading}" />
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
   <Style Selector="TextBlock.h3">
-    <Setter Property="FontSize" Value="16" />
-    <Setter Property="LineHeight" Value="22" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeSubheading}" />
+    <Setter Property="LineHeight" Value="{DynamicResource LineHeightSubheading}" />
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
   <!-- Name eines Eintrags in den Listen der Verwaltung (T-109, Auftraggeber 26.11.2026): Stufe „Zwischentitel“ 16/22/600, die Unterzeile bleibt „Klein“ -->
   <Style Selector="TextBlock.listname">
-    <Setter Property="FontSize" Value="16" />
-    <Setter Property="LineHeight" Value="22" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeSubheading}" />
+    <Setter Property="LineHeight" Value="{DynamicResource LineHeightSubheading}" />
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
   <Style Selector="TextBlock.heading">
-    <Setter Property="FontSize" Value="18" />
-    <Setter Property="LineHeight" Value="24" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeHeading}" />
+    <Setter Property="LineHeight" Value="{DynamicResource LineHeightHeading}" />
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
   <Style Selector="TextBlock.muted">
@@ -60,22 +60,41 @@
     <Setter Property="Foreground" Value="{DynamicResource WarnBrush}" />
   </Style>
   <Style Selector="TextBlock.small">
-    <Setter Property="FontSize" Value="12" />
-    <Setter Property="LineHeight" Value="16" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
+    <Setter Property="LineHeight" Value="{DynamicResource LineHeightSmall}" />
   </Style>
   <Style Selector="TextBlock.label">
-    <Setter Property="FontSize" Value="13" />
-    <Setter Property="LineHeight" Value="18" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
+    <Setter Property="LineHeight" Value="{DynamicResource LineHeightLabel}" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Foreground" Value="{DynamicResource Fg2Brush}" />
     <Setter Property="Margin" Value="0,0,0,4" />
   </Style>
   <!-- Gruppentitel über Listen und Abschnitten (Design-Brief 3 und 5.6): Stufe „Beschriftung“ in Satzschreibweise, ohne den Feldabstand von TextBlock.label -->
   <Style Selector="TextBlock.group">
-    <Setter Property="FontSize" Value="13" />
-    <Setter Property="LineHeight" Value="18" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
+    <Setter Property="LineHeight" Value="{DynamicResource LineHeightLabel}" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Foreground" Value="{DynamicResource Fg2Brush}" />
+  </Style>
+  <!-- Tabellenkopf (Brief 5.7): Stufe Beschriftung in dunkler Schrift, immer eine Zeile und nie gekürzt; die Spalte ist so breit wie der Kopf -->
+  <Style Selector="TextBlock.tablehead">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
+    <Setter Property="LineHeight" Value="{DynamicResource LineHeightLabel}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
+    <Setter Property="TextWrapping" Value="NoWrap" />
+    <Setter Property="TextTrimming" Value="None" />
+  </Style>
+  <!-- Tabellenzeile (Brief 5.7): Höhe mindestens RowMinHeight, Linie unten 1 px line, Inhalt senkrecht mittig -->
+  <Style Selector="Border.tablerow">
+    <Setter Property="MinHeight" Value="{DynamicResource RowMinHeight}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="Padding" Value="0,8" />
+  </Style>
+  <Style Selector="Border.tablerow > Control">
+    <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
   <Style Selector="TextBlock.num">
     <Setter Property="FontFeatures" Value="+tnum" />
@@ -139,8 +158,8 @@
   </Style>
   <!-- Wertezeile in „Zahlen“ (R07 Slice 144): der Wert groß in der Hauptfarbe (22/600, tabellarische Ziffern), die Bezeichnung darunter klein in fg-2 (muted small) -->
   <Style Selector="TextBlock.bigvalue">
-    <Setter Property="FontSize" Value="22" />
-    <Setter Property="LineHeight" Value="28" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeTitle}" />
+    <Setter Property="LineHeight" Value="{DynamicResource LineHeightTitle}" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="FontFeatures" Value="+tnum" />
     <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
@@ -238,7 +257,7 @@
   </Style>
   <Style Selector="TextBlock.closurelabel">
     <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="TextTrimming" Value="CharacterEllipsis" />
   </Style>
@@ -275,8 +294,8 @@
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
   <Style Selector="Border.kbd > TextBlock">
-    <Setter Property="FontSize" Value="12" />
-    <Setter Property="LineHeight" Value="14" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMini}" />
+    <Setter Property="LineHeight" Value="{DynamicResource LineHeightMini}" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="HorizontalAlignment" Value="Center" />
     <Setter Property="Foreground" Value="{DynamicResource Fg2Brush}" />
@@ -291,8 +310,8 @@
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
   <Style Selector="Border.pill > TextBlock">
-    <Setter Property="FontSize" Value="12" />
-    <Setter Property="LineHeight" Value="14" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMini}" />
+    <Setter Property="LineHeight" Value="{DynamicResource LineHeightMini}" />
     <Setter Property="FontWeight" Value="Medium" />
     <Setter Property="Foreground" Value="{DynamicResource Fg2Brush}" />
   </Style>
@@ -378,7 +397,7 @@
   </Style>
   <Style Selector="Border.avatar > TextBlock">
     <Setter Property="Foreground" Value="White" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMini}" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="HorizontalAlignment" Value="Center" />
     <Setter Property="VerticalAlignment" Value="Center" />
@@ -393,7 +412,7 @@
   <!-- Schaltflächen -->
   <Style Selector="Button, ToggleButton">
     <Setter Property="CornerRadius" Value="8" />
-    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="MinHeight" Value="{DynamicResource ControlMinHeight}" />
     <Setter Property="Padding" Value="12,6" />
     <Setter Property="FontWeight" Value="Medium" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -584,8 +603,8 @@
   </Style>
 
   <Style Selector="Button.icon">
-    <Setter Property="Width" Value="34" />
-    <Setter Property="Height" Value="34" />
+    <Setter Property="Width" Value="{DynamicResource ControlMinHeight}" />
+    <Setter Property="MinHeight" Value="{DynamicResource ControlMinHeight}" />
     <Setter Property="Padding" Value="0" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
   </Style>
@@ -593,11 +612,10 @@
   <!-- Hilfe: Fragezeichen neben Einstellungen -->
   <Style Selector="Button.help">
     <Setter Property="Width" Value="22" />
-    <Setter Property="Height" Value="22" />
-    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="MinHeight" Value="22" />
     <Setter Property="Padding" Value="0" />
     <Setter Property="CornerRadius" Value="11" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeText}" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Foreground" Value="{DynamicResource Fg2Brush}" />
     <Setter Property="Background" Value="Transparent" />
@@ -635,7 +653,7 @@
   <!-- Vorschläge und Antworten als Chips (die Kopfzeile des Kalenders nutzt headchip) -->
   <Style Selector="Button.chip">
     <Setter Property="CornerRadius" Value="999" />
-    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="MinHeight" Value="{DynamicResource ItemMinHeight}" />
     <Setter Property="Padding" Value="12,4" />
     <Setter Property="FontWeight" Value="Normal" />
     <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
@@ -645,10 +663,9 @@
        Zustände nur über die weiche Fläche: on (aktiver Filter, gewählter Umschalter), warn, crit -->
   <Style Selector="Button.headchip">
     <Setter Property="CornerRadius" Value="999" />
-    <Setter Property="Height" Value="34" />
-    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="MinHeight" Value="{DynamicResource ControlMinHeight}" />
     <Setter Property="Padding" Value="12,0" />
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeText}" />
     <Setter Property="FontWeight" Value="Normal" />
     <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
@@ -682,9 +699,9 @@
   <!-- Auswahl-Chip (Personenkarte, P5): ein Umschalter in Kapselform für Qualifikationen, Standorte und Sprachen. Gewählt: weiche Akzentfläche, Akzentrand und ein Haken, damit der Zustand
        nicht nur an der Farbe hängt; der Screenreader liest ihn als Umschalter mit Zustand. Höhe 32, Schrift 14/400 -->
   <Style Selector="ToggleButton.choicechip">
-    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="MinHeight" Value="{DynamicResource ItemMinHeight}" />
     <Setter Property="Padding" Value="12,0" />
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeText}" />
     <Setter Property="FontWeight" Value="Normal" />
     <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
     <Setter Property="Template">
@@ -722,7 +739,7 @@
   <Style Selector="Button.small">
     <Setter Property="MinHeight" Value="28" />
     <Setter Property="Padding" Value="8,0" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeText}" />
   </Style>
 
   <!-- Karte einer Meldung (Button.messagecard in einer Border.panelcard): der Kopfteil der Karte ist der Knopf, Hover wie eine Listenzeile; Aktion und „Ausblenden“ liegen darunter -->
@@ -749,7 +766,7 @@
   <!-- Wochentag in den Buchungsvorlieben der Kundenkarte -->
   <Style Selector="ToggleButton.day">
     <Setter Property="CornerRadius" Value="999" />
-    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="MinHeight" Value="{DynamicResource ItemMinHeight}" />
     <Setter Property="MinWidth" Value="44" />
     <Setter Property="Padding" Value="10,4" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -780,6 +797,11 @@
     <Setter Property="CornerRadius" Value="12" />
     <Setter Property="FontWeight" Value="Normal" />
     <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+  </Style>
+  <!-- Bei wenig Platz (Überblick unter 1150 Breite) zeigt die Kachel die Hinweiszeilen auf höchstens zwei Zeilen gekürzt; der volle Text steht im Tooltip und im Namen für Screenreader -->
+  <Style Selector="ItemsControl.compact Button.stattile TextBlock#StatTileHint">
+    <Setter Property="MaxLines" Value="2" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
   </Style>
   <Style Selector="Button.stattile.static:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.stattile.static:pressed /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
@@ -826,12 +848,12 @@
     <Setter Property="BoxShadow" Value="{DynamicResource SegmentShadow}" />
   </Style>
 
-  <!-- Tooltip (Design-Brief 5.22): Fläche wie die Meldung unten (toast), Text 12, Radius 8, Innenabstand 6/10, Höchstbreite 240, keine Bedienelemente darin.
+  <!-- Tooltip (Design-Brief 5.22): Fläche wie die Meldung unten (toast), Schrift FontSizeSmall (wächst mit der Schriftstufe), Radius 8, Innenabstand 6/10, Höchstbreite 240, keine Bedienelemente darin.
        Verzögerung 250 ms, Abstand 4 und Esc/Strg stehen in Controls/ToolTipBehavior. Hover-Karten im Kalender (Klasse hovercard) sind reich und bleiben hell und breiter. -->
   <Style Selector="ToolTip">
     <Setter Property="MaxWidth" Value="240" />
     <Setter Property="Padding" Value="10,6" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
     <Setter Property="Background" Value="{DynamicResource ToastBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource ToastFgBrush}" />
     <Setter Property="BorderThickness" Value="0" />
@@ -843,7 +865,7 @@
   </Style>
   <Style Selector="ToolTip.hovercard">
     <Setter Property="MaxWidth" Value="420" />
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeText}" />
     <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
@@ -865,7 +887,7 @@
     <Setter Property="c:FieldBehaviors.IsActive" Value="True" />
     <Setter Property="c:FieldChrome.IsEnabled" Value="True" />
     <Setter Property="CornerRadius" Value="8" />
-    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="MinHeight" Value="{DynamicResource ControlMinHeight}" />
     <Setter Property="Padding" Value="10,6" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -1050,7 +1072,7 @@
   <Style Selector="ComboBox">
     <Setter Property="c:FieldChrome.IsEnabled" Value="True" />
     <Setter Property="CornerRadius" Value="8" />
-    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="MinHeight" Value="{DynamicResource ControlMinHeight}" />
     <Setter Property="Padding" Value="10,6,0,6" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="MaxDropDownHeight" Value="266" />
@@ -1097,7 +1119,7 @@
   </Style>
   <!-- Einträge der geöffneten Liste (5.3): 32 hoch, Radius 6, Hover surface-2, markiert per Tastatur surface-3, gewählt accent-soft -->
   <Style Selector="ComboBoxItem">
-    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="MinHeight" Value="{DynamicResource ItemMinHeight}" />
     <Setter Property="Padding" Value="10,6" />
     <Setter Property="CornerRadius" Value="6" />
     <Setter Property="Margin" Value="4,0" />
@@ -1175,7 +1197,7 @@
   <Style Selector="CalendarDayButton, CalendarButton">
     <Setter Property="Margin" Value="2" />
     <Setter Property="MinWidth" Value="36" />
-    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="MinHeight" Value="{DynamicResource ControlMinHeight}" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderBrush" Value="Transparent" />
   </Style>
@@ -1333,15 +1355,15 @@
 
   <!-- Raumansicht: Kürzel der Person, die behandelt -->
   <Style Selector="Border.who">
-    <Setter Property="Width" Value="20" />
-    <Setter Property="Height" Value="20" />
+    <Setter Property="MinWidth" Value="20" />
+    <Setter Property="MinHeight" Value="20" />
     <Setter Property="CornerRadius" Value="10" />
     <Setter Property="Margin" Value="0,0,5,0" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
   <Style Selector="Border.who > TextBlock">
-    <Setter Property="FontSize" Value="12" />
-    <Setter Property="LineHeight" Value="14" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMini}" />
+    <Setter Property="LineHeight" Value="{DynamicResource LineHeightMini}" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Foreground" Value="White" />
     <Setter Property="HorizontalAlignment" Value="Center" />
@@ -1354,16 +1376,16 @@
 
   <!-- Kennzeichen oben rechts im Termin -->
   <Style Selector="Border.flag">
-    <Setter Property="Width" Value="16" />
-    <Setter Property="Height" Value="16" />
+    <Setter Property="MinWidth" Value="16" />
+    <Setter Property="MinHeight" Value="16" />
     <Setter Property="CornerRadius" Value="8" />
     <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource LineStrongBrush}" />
     <Setter Property="BorderThickness" Value="1" />
   </Style>
   <Style Selector="Border.flag > TextBlock">
-    <Setter Property="FontSize" Value="12" />
-    <Setter Property="LineHeight" Value="14" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMini}" />
+    <Setter Property="LineHeight" Value="{DynamicResource LineHeightMini}" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="HorizontalAlignment" Value="Center" />
     <Setter Property="VerticalAlignment" Value="Center" />
@@ -1374,7 +1396,7 @@
     <Setter Property="Padding" Value="4,0" />
   </Style>
   <Style Selector="Border.flag.wide > TextBlock">
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMini}" />
   </Style>
   <Style Selector="Border.flag.note">
     <Setter Property="Background" Value="{DynamicResource WarnSoftBrush}" />
@@ -1417,8 +1439,8 @@
     <Setter Property="IsHitTestVisible" Value="False" />
   </Style>
   <Style Selector="Border.processing TextBlock">
-    <Setter Property="FontSize" Value="12" />
-    <Setter Property="LineHeight" Value="14" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMini}" />
+    <Setter Property="LineHeight" Value="{DynamicResource LineHeightMini}" />
     <Setter Property="Foreground" Value="{DynamicResource Fg2Brush}" />
     <Setter Property="Margin" Value="11,0,6,1" />
     <Setter Property="VerticalAlignment" Value="Bottom" />
@@ -1438,8 +1460,8 @@
   </Style>
   <!-- Nur das direkte Kind: der Tooltip des Streifens hängt logisch unter ihm, und „Border.stripe TextBlock“ färbte seinen Text in fg auf die dunkle Meldungsfläche (Runde 5, Ä28). -->
   <Style Selector="Border.stripe > TextBlock">
-    <Setter Property="FontSize" Value="12" />
-    <Setter Property="LineHeight" Value="14" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMini}" />
+    <Setter Property="LineHeight" Value="{DynamicResource LineHeightMini}" />
     <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
     <Setter Property="Margin" Value="7,0,4,0" />
     <Setter Property="VerticalAlignment" Value="Center" />
@@ -1494,16 +1516,16 @@
     <Setter Property="BorderBrush" Value="{DynamicResource CritBrush}" />
   </Style>
   <Style Selector="Border.keynum">
-    <Setter Property="Width" Value="20" />
-    <Setter Property="Height" Value="20" />
+    <Setter Property="MinWidth" Value="20" />
+    <Setter Property="MinHeight" Value="20" />
     <Setter Property="CornerRadius" Value="4" />
     <Setter Property="Background" Value="{DynamicResource Surface3Brush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource LineStrongBrush}" />
     <Setter Property="BorderThickness" Value="1" />
   </Style>
   <Style Selector="Border.keynum TextBlock">
-    <Setter Property="FontSize" Value="12" />
-    <Setter Property="LineHeight" Value="14" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMini}" />
+    <Setter Property="LineHeight" Value="{DynamicResource LineHeightMini}" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="HorizontalAlignment" Value="Center" />
     <Setter Property="VerticalAlignment" Value="Center" />
@@ -1672,8 +1694,8 @@
 
   <!-- Zeitbalken im Termin-Panel (Design-Brief 5.12, Punkt 5): Vorbereitung schraffiert, Behandlung in der Statusfarbe der Karte, Einwirken halbtransparent, Puffer warn -->
   <Style Selector="c|TimeBar TextBlock.tbmin">
-    <Setter Property="FontSize" Value="12" />
-    <Setter Property="LineHeight" Value="14" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMini}" />
+    <Setter Property="LineHeight" Value="{DynamicResource LineHeightMini}" />
     <Setter Property="FontWeight" Value="Medium" />
     <Setter Property="Foreground" Value="{DynamicResource Fg2Brush}" />
   </Style>
@@ -1728,9 +1750,8 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="MinHeight" Value="28" />
-    <Setter Property="Height" Value="28" />
     <Setter Property="Padding" Value="8,0" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeText}" />
     <Setter Property="Foreground" Value="{DynamicResource Fg2Brush}" />
   </Style>
   <Style Selector="Button.paneltab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
@@ -1757,9 +1778,8 @@
   <Style Selector="Button.chipx">
     <Setter Property="Padding" Value="0" />
     <Setter Property="MinWidth" Value="0" />
-    <Setter Property="MinHeight" Value="0" />
     <Setter Property="Width" Value="20" />
-    <Setter Property="Height" Value="20" />
+    <Setter Property="MinHeight" Value="20" />
     <Setter Property="CornerRadius" Value="10" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -1768,7 +1788,7 @@
   <!-- Kontrollkästchen und Optionsfelder (Design-Brief 5.2): Rand 1 px in fg-3 (3:1), Hover fg-2; gewählt bleibt die Akzentfläche des Themes. Die ganze Zeile samt Beschriftung ist klickbar, Höhe 34.
        Eine Optionsgruppe ist ein Tab-Stopp, Pfeile bewegen und wählen (Controls/RadioGroupBehavior). -->
   <Style Selector="CheckBox, RadioButton">
-    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="MinHeight" Value="{DynamicResource ControlMinHeight}" />
   </Style>
   <Style Selector="CheckBox:unchecked /template/ Border#NormalRectangle">
     <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
@@ -1798,7 +1818,7 @@
   <!-- Schalter (Design-Brief 5.23): Spur 40 × 20, Radius 999, Rand 1 px, Daumen 18, 200 ms mit (0.33,0,0.67,1); nur für sofort wirkende Einstellungen in Masken ohne Speichern-Knopf.
        Aus: Fläche surface, Rand und Daumen fg-3; an: Fläche und Rand accent, Daumen on-accent; Hover: Rand fg-2 bzw. Fläche accent-hover. Die Beschriftung steht rechts mit 8 px Abstand. -->
   <Style Selector="ToggleSwitch">
-    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="MinHeight" Value="{DynamicResource ControlMinHeight}" />
     <Setter Property="HorizontalAlignment" Value="Left" />
     <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
     <Setter Property="Template">
@@ -1874,14 +1894,14 @@
     <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="8" />
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeText}" />
     <Setter Property="Foreground" Value="{DynamicResource FgBrush}" />
   </Style>
   <Style Selector="MenuFlyoutPresenter /template/ Border#LayoutRoot">
     <Setter Property="BoxShadow" Value="{DynamicResource CardShadow}" />
   </Style>
   <Style Selector="MenuItem">
-    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="MinHeight" Value="{DynamicResource ItemMinHeight}" />
     <Setter Property="Padding" Value="10,6" />
     <Setter Property="Margin" Value="0,1" />
     <Setter Property="CornerRadius" Value="6" />
@@ -1899,12 +1919,12 @@
     <Setter Property="Margin" Value="0,0,8,0" />
   </Style>
   <Style Selector="MenuItem /template/ TextBlock#PART_InputGestureText">
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
     <Setter Property="Foreground" Value="{DynamicResource Fg2Brush}" />
     <Setter Property="Margin" Value="24,0,0,0" />
   </Style>
   <Style Selector="TextBlock.menugesture">
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
     <Setter Property="Foreground" Value="{DynamicResource Fg2Brush}" />
     <Setter Property="Margin" Value="24,0,0,0" />
   </Style>
@@ -1946,7 +1966,7 @@
   <Style Selector="MenuItem.menugroup:disabled">
     <Setter Property="Opacity" Value="1" />
     <Setter Property="MinHeight" Value="24" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
     <Setter Property="Foreground" Value="{DynamicResource Fg2Brush}" />
   </Style>
   <Style Selector="MenuItem.menugroup:disabled /template/ ContentPresenter#PART_HeaderPresenter">

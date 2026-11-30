@@ -6,6 +6,7 @@ namespace AispaStudio.Contracts;
 /// <param name="MustChangePassword">Einzelplatz-Betrieb: das Startpasswort gilt noch und muss vor dem Weiterarbeiten geändert werden.</param>
 /// <param name="UserName">Benutzername im Einzelplatz-Betrieb; sonst die E-Mail.</param>
 /// <param name="Channel">Über welchen Weg die Anmeldung läuft (Arbeitsplatz oder Mitarbeiter-App, Slice 104).</param>
+/// <param name="TextSize">Die eigene Schriftgröße der Person; <c>null</c> heißt „Wie Windows“ (Vorgabe).</param>
 public sealed record CurrentUser(
     string Id,
     string Email,
@@ -17,7 +18,19 @@ public sealed record CurrentUser(
     bool HasPin = false,
     bool MustChangePassword = false,
     string? UserName = null,
-    AccessChannel Channel = AccessChannel.Workstation);
+    AccessChannel Channel = AccessChannel.Workstation,
+    TextSize? TextSize = null);
+
+/// <summary>Die drei wählbaren Schriftgrößen der App. „Normal“ ist die Vorgabe des Briefs, kleiner gibt es nicht.</summary>
+public enum TextSize
+{
+    Normal,
+    Large,
+    ExtraLarge,
+}
+
+/// <summary>Setzt die eigene Schriftgröße; <c>null</c> stellt „Wie Windows“ wieder her.</summary>
+public sealed record TextSizeChoice(TextSize? TextSize);
 
 /// <summary>Zugang im eigenen Spa-Unternehmen (Mandant).</summary>
 /// <param name="LockedAt">Gesetzt, wenn der Betreiber das Spa gesperrt hat: alles lesbar und exportierbar, Ändern geht nicht.</param>

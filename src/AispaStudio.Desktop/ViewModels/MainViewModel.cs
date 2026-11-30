@@ -8,7 +8,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Rahmen der App: Verbindung prüfen, dann Anmeldung oder die Arbeitsfläche mit Navigation.</summary>
 /// <param name="local">Einzelplatz-Betrieb: Datenbank und API auf diesem PC, die App startet sie selbst (ADR 0041).</param>
 public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? liveFactory = null, TimeProvider? time = null, ThemeController? theme = null,
-    ILocalServer? local = null, ISystemFacts? facts = null)
+    ILocalServer? local = null, ISystemFacts? facts = null, ITypeScaleController? typeScale = null)
     : ViewModelBase
 {
     /// <summary>So lange vor dem Abmelden ohne Eingabe warnt die App (wie im Browser).</summary>
@@ -24,6 +24,7 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
     public Action<Exception>? LogDeviceLoadFailure { get; init; }
 
     private readonly ThemeController _theme = theme ?? new ThemeController(new MemorySettingsStore());
+    private readonly ITypeScaleController _typeScale = typeScale ?? new TypeScaleController(SystemTextScale.Default);
     private readonly TimeProvider _time = time ?? TimeProvider.System;
     private DateTimeOffset _lastActivity;
 
@@ -153,6 +154,15 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AreHintsShown), nameof(CanShowContent), nameof(IsOffline), nameof(CanShowDialogs))]
     public partial ViewModelBase? Content { get; private set; }
+
+    // Die Schriftgröße gehört zur angemeldeten Person; ohne Arbeitsfläche (Abmeldung, Anmeldeseite) gilt „Wie Windows“.
+    partial void OnContentChanged(ViewModelBase? value)
+    {
+        if (value is not ShellViewModel)
+        {
+            _typeScale.Choose(null);
+        }
+    }
 
     public bool IsSignedIn => User is not null;
 
@@ -555,6 +565,7 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
         Device = api.DeviceAccess.Device;
         IsDeviceAccessBlocked = false;
         User = user;
+        _typeScale.Choose(user.TextSize);
         NoteActivity();
         var shell = new ShellViewModel(api, user, liveFactory?.Invoke(), _time, _theme, StatusText, () => api.SignOutAsync(),
             modules: modules, device: Device, deviceChanged: device =>
@@ -563,7 +574,7 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
                 {
                     Device = device;
                 }
-            }, local: local, dialogs: DialogHost, serverLink: ServerLink, closeApp: CloseApp)
+            }, local: local, dialogs: DialogHost, serverLink: ServerLink, closeApp: CloseApp, typeScale: _typeScale)
         { SignOutScope = CompleteSignOutAsync, LogDeviceLoadFailure = LogDeviceLoadFailure };
         Content = shell;
         await shell.InitializeAsync().ConfigureAwait(true);

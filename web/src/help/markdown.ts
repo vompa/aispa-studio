@@ -1,7 +1,7 @@
 /**
  * Kleiner Markdown-Leser für die Hilfetexte (dieselbe Teilmenge liest die Windows-App): Überschriften mit optionalem
  * Anker `## Titel {#anker}`, Absätze, Aufzählungen (`-`) und nummerierte Schritte (`1.`), dazu **fett**, `Code` und
- * [Links](https://…), Verweise in die Hilfe `[Text](hilfe:thema#anker)` und Bilder in eigener Zeile `![Text](images/app/name.png)` bzw. `images/web/name.png`.
+ * [Links](https://…), Tabellen mit Kopfzeile `| A | B |` und Trennzeile `| --- | --- |`, Verweise in die Hilfe `[Text](hilfe:thema#anker)` und Bilder in eigener Zeile `![Text](images/app/name.png)` bzw. `images/web/name.png`.
  * Kopfangaben stehen zwischen `---` (siehe `splitFrontMatter`). Mehr brauchen die Hilfetexte nicht, deshalb keine eigene Bibliothek.
  */
 export type Span = {
@@ -17,6 +17,7 @@ export type Block =
   | { kind: 'list'; ordered: boolean; items: Span[][] }
   | { kind: 'image'; name: string; alt: string }
   | { kind: 'callout'; type: CalloutType; spans: Span[] }
+  | { kind: 'table'; header: Span[][]; rows: Span[][][] }
 
 /** Hinweiskasten: `> Hinweis:` (neutral), `> Tipp:` (grün), `> Achtung:` (Warnung, nie rot; Design-Brief 5.9). */
 export type CalloutType = 'hint' | 'tip' | 'warning'
@@ -128,7 +129,13 @@ export function parseMarkdown(source: string): Block[] {
   let paragraph: string[] = []
   let list: { ordered: boolean; items: string[] } | null = null
   let callout: { type: CalloutType; lines: string[] } | null = null
+  let table: string[][] | null = null
   const flush = () => {
+    if (table) {
+      const [header, ...rows] = table.map((cells) => cells.map(parseInline))
+      blocks.push({ kind: 'table', header, rows })
+    }
+    table = null
     if (callout)
       blocks.push({
         kind: 'callout',
@@ -158,8 +165,14 @@ export function parseMarkdown(source: string): Block[] {
     const image = /^!\[([^\]]*)\]\(images\/((?:app|web)\/[a-z0-9-]+)\.png\)$/.exec(line)
     const quote = /^>\s?(.*)$/.exec(line)
     const label = quote && /^(Hinweis|Tipp|Achtung):\s*(.*)$/.exec(quote[1])
+    const row = /^\|(.*)\|$/.exec(line)
     if (!line) {
       flush()
+    } else if (row) {
+      if (!table) flush()
+      table ??= []
+      const cells = row[1].split('|').map((c) => c.trim())
+      if (!cells.every((c) => /^:?-{3,}:?$/.test(c))) table.push(cells)
     } else if (label) {
       flush()
       callout = { type: calloutTypes[label[1]], lines: [label[2]] }

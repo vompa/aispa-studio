@@ -18,7 +18,7 @@
                   ActionText="Verstanden" ActionCommand="{Binding CodeNotedCommand}">
         <ui:InfoBar.Detail>
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <SelectableTextBlock Text="{Binding NewCode}" FontFamily="Consolas, Menlo, monospace" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <SelectableTextBlock Text="{Binding NewCode}" FontFamily="Consolas, Menlo, monospace" FontSize="{DynamicResource FontSizeTitle}" FontWeight="SemiBold" VerticalAlignment="Center" />
             <ui:HelpButton Topic="sicherung" Section="wiederherstellungsschluessel" VerticalAlignment="Center" />
           </StackPanel>
         </ui:InfoBar.Detail>

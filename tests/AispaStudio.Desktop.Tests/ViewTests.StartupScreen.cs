@@ -458,7 +458,7 @@ public sealed partial class ViewTests
 
         Assert.IsType<ShellViewModel>(startup.Main.Content);
         var rail = Brand(startup.Window, "BrandSurface");
-        Assert.Equal(88, rail.Bounds.Width);
+        Assert.Equal(100, rail.Bounds.Width);
         Assert.NotNull(handover);
         AssertNear(PlaceOf(rail, startup.Window), handover.Value.Surface);
         AssertNear(PlaceOf(Brand(startup.Window, "BrandTile"), startup.Window), handover.Value.Tile);

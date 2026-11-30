@@ -57,6 +57,7 @@ public partial class CalendarView : UserControl
         InitializeComponent();
         BodyScroll.ScrollChanged += (_, _) =>
         {
+            AlignHeaderScrolls();
             HeaderScroll.Offset = new Vector(BodyScroll.Offset.X, 0);
             GutterScroll.Offset = new Vector(0, BodyScroll.Offset.Y);
             ViewModel?.SetHorizontalView(BodyScroll.Offset.X - Host.Margin.Left, BodyScroll.Viewport.Width);
@@ -565,6 +566,12 @@ public partial class CalendarView : UserControl
         var menu = new ContextMenu { ItemsSource = items };
         menu.Closed += (_, _) => Dispatcher.UIThread.Post(() =>
         {
+            // Hat der gewählte Eintrag eine Rückfrage geöffnet (krank melden), behält ihr Knopf den Fokus.
+            if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is Visual focused && focused.GetSelfAndVisualAncestors().Any(a => a is Control { Name: "DialogCard" }))
+            {
+                return;
+            }
+
             if (previous is Visual { IsEffectivelyVisible: true } visual && TopLevel.GetTopLevel(visual) is not null)
             {
                 previous.Focus();
@@ -920,6 +927,25 @@ public partial class CalendarView : UserControl
     }
 
     /// <summary>Platz für die Spalten: sichtbare Fläche ohne die Ränder um die Spalten (8 + 24 waagrecht, 10 + 24 senkrecht).</summary>
+    /// <summary>
+    /// Die Rollleisten des Rasters sind dauerhaft sichtbar und nehmen Platz: Kopfzeile und Zeitleiste bekommen dieselbe Fläche als Innenabstand,
+    /// sonst reicht ihr Weg bis zum Ende weniger weit und die Köpfe stehen am Rand über der falschen Spalte.
+    /// </summary>
+    private void AlignHeaderScrolls()
+    {
+        var header = new Thickness(0, 0, Math.Max(0, BodyScroll.Bounds.Width - BodyScroll.Viewport.Width), 0);
+        if (HeaderScroll.Padding != header)
+        {
+            HeaderScroll.Padding = header;
+        }
+
+        var gutter = new Thickness(0, 0, 0, Math.Max(0, BodyScroll.Bounds.Height - BodyScroll.Viewport.Height));
+        if (GutterScroll.Padding != gutter)
+        {
+            GutterScroll.Padding = gutter;
+        }
+    }
+
     private void ReportViewport()
     {
         var size = BodyScroll.Bounds.Size;

@@ -79,7 +79,8 @@ export function HelpApp() {
   // Anzeige → Adresse: das erste Ziel ersetzt den Eintrag (ohne `n`), jedes weitere kommt neu in den Verlauf.
   useEffect(() => {
     if (!request) return
-    const next = buildHelpUrl(request, params)
+    // Das Schema kann sich seit dem Start geändert haben (`aispaHelpScheme`); die Adresse hält den aktuellen Stand.
+    const next = buildHelpUrl(request, { ...params, scheme: readHelpUrl(window.location.search).scheme })
     if (next === window.location.search) {
       synced.current = true
       return

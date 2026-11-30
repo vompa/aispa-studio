@@ -1,0 +1,41 @@
+<!--
+  Schriftstufen der Rezeptions-App (Design-Brief 3, docs/design-tokens.json „schriftstufen“): Größe und Zeilenhöhe je Stufe und die Schriftfamilie.
+  Alle Stile und Ansichten verweisen darauf (DynamicResource), nie auf eine Zahl; so lässt sich die Schrift zur Laufzeit umschalten.
+  Diese Datei ist die Vorgabe „Normal“; die drei Stufen stehen in Services/TypeScale.cs (ein Test hält beide gleich).
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="using:System">
+  <FontFamily x:Key="FontFamilyText">fonts:Inter#Inter, Segoe UI Variable Text, Segoe UI</FontFamily>
+
+  <!-- Titel -->
+  <sys:Double x:Key="FontSizeTitle">22</sys:Double>
+  <sys:Double x:Key="LineHeightTitle">28</sys:Double>
+  <!-- Überschrift -->
+  <sys:Double x:Key="FontSizeHeading">18</sys:Double>
+  <sys:Double x:Key="LineHeightHeading">24</sys:Double>
+  <!-- Zwischentitel -->
+  <sys:Double x:Key="FontSizeSubheading">16</sys:Double>
+  <sys:Double x:Key="LineHeightSubheading">22</sys:Double>
+  <!-- Text -->
+  <sys:Double x:Key="FontSizeText">14</sys:Double>
+  <sys:Double x:Key="LineHeightText">20</sys:Double>
+  <!-- Klein -->
+  <sys:Double x:Key="FontSizeSmall">13</sys:Double>
+  <sys:Double x:Key="LineHeightSmall">18</sys:Double>
+  <!-- Beschriftung -->
+  <sys:Double x:Key="FontSizeLabel">14</sys:Double>
+  <sys:Double x:Key="LineHeightLabel">20</sys:Double>
+  <!-- Mini -->
+  <sys:Double x:Key="FontSizeMini">12</sys:Double>
+  <sys:Double x:Key="LineHeightMini">14</sys:Double>
+  <!-- Tabellenzeile: Mindesthöhe (Brief 5.7), eigene Ressource, weil sie mit der Schriftstufe wachsen soll -->
+  <sys:Double x:Key="RowMinHeight">36</sys:Double>
+  <!-- Mindesthöhe von Schaltflächen, Feldern und Auswahllisten sowie von Listeneinträgen und Menüpunkten: wächst mit der Schriftgröße -->
+  <sys:Double x:Key="ControlMinHeight">34</sys:Double>
+  <sys:Double x:Key="ItemMinHeight">32</sys:Double>
+  <!-- Breite der Navigationsleiste: wächst mit der Schrift, damit kein Titel gekürzt wird -->
+  <sys:Double x:Key="RailWidth">100</sys:Double>
+  <!-- Breite des Suchfelds im Verlauf: der Platzhalter steht in jeder Stufe ganz -->
+  <sys:Double x:Key="SearchFieldWidth">300</sys:Double>
+</ResourceDictionary>

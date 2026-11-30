@@ -6,41 +6,56 @@
              x:Name="Root"
              x:DataType="ui:WorkingTimeTable">
   <!-- Arbeitszeit je Person laut Dienstplan; die Zeilen kommen von außen, das Control lädt nichts und kennt keine Maske (Pflichtberichte und Karte im Überblick) -->
-  <StackPanel Spacing="4" Grid.IsSharedSizeScope="True">
+  <UserControl.Styles>
+    <!-- Zahlen, nach denen abgestimmt wird: Stufe Zwischentitel (16), Namen und Hinweise bleiben Text (14) -->
+    <Style Selector="TextBlock.num">
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeSubheading}" />
+      <Setter Property="LineHeight" Value="{DynamicResource LineHeightSubheading}" />
+    </Style>
+  </UserControl.Styles>
+  <StackPanel Grid.IsSharedSizeScope="True">
     <TextBlock Text="Keine Dienste im Zeitraum." Classes="muted" IsVisible="{Binding !#Root.Rows.Count}" />
-    <Grid ColumnSpacing="12" AutomationProperties.AccessibilityView="Raw" IsVisible="{Binding #Root.Rows.Count}">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="Auto" SharedSizeGroup="Person" />
-        <ColumnDefinition Width="Auto" SharedSizeGroup="Hours" />
-        <ColumnDefinition Width="Auto" SharedSizeGroup="Work" />
-        <ColumnDefinition Width="Auto" SharedSizeGroup="Vacation" />
-        <ColumnDefinition Width="Auto" SharedSizeGroup="Sick" />
-      </Grid.ColumnDefinitions>
-      <TextBlock Text="Person" Classes="group" />
-      <TextBlock Grid.Column="1" Text="Stunden (h)" Classes="group" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="72" />
-      <TextBlock Grid.Column="2" Text="Arbeitstage" Classes="group" HorizontalAlignment="Right" />
-      <TextBlock Grid.Column="3" Text="Urlaub (Tage)" Classes="group" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="72" />
-      <TextBlock Grid.Column="4" Text="Krank (Tage)" Classes="group" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="72" />
-    </Grid>
+    <Border BorderBrush="{DynamicResource LineStrongBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,8" IsVisible="{Binding #Root.Rows.Count}">
+      <Grid ColumnSpacing="24" AutomationProperties.AccessibilityView="Raw">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" SharedSizeGroup="Person" />
+          <ColumnDefinition Width="Auto" SharedSizeGroup="Hours" />
+          <ColumnDefinition Width="Auto" SharedSizeGroup="Work" />
+          <ColumnDefinition Width="Auto" SharedSizeGroup="Vacation" />
+          <ColumnDefinition Width="Auto" SharedSizeGroup="Sick" />
+        </Grid.ColumnDefinitions>
+        <TextBlock Text="Person" Classes="tablehead" />
+        <TextBlock Grid.Column="1" Text="Stunden (h)" Classes="tablehead" HorizontalAlignment="Right" />
+        <TextBlock Grid.Column="2" Text="Arbeitstage" Classes="tablehead" HorizontalAlignment="Right" />
+        <TextBlock Grid.Column="3" Text="Urlaub (Tage)" Classes="tablehead" HorizontalAlignment="Right" />
+        <TextBlock Grid.Column="4" Text="Krank (Tage)" Classes="tablehead" HorizontalAlignment="Right" />
+      </Grid>
+    </Border>
     <ItemsControl ItemsSource="{Binding #Root.Rows}">
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="vm:WorkingTimeRow">
-          <Grid ColumnSpacing="12" RowDefinitions="Auto,Auto" Margin="0,0,0,4">
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="Auto" SharedSizeGroup="Person" />
-              <ColumnDefinition Width="Auto" SharedSizeGroup="Hours" />
-              <ColumnDefinition Width="Auto" SharedSizeGroup="Work" />
-              <ColumnDefinition Width="Auto" SharedSizeGroup="Vacation" />
-              <ColumnDefinition Width="Auto" SharedSizeGroup="Sick" />
-            </Grid.ColumnDefinitions>
-            <TextBlock Text="{Binding Name}" />
-            <TextBlock Grid.Column="1" Text="{Binding Hours}" Classes="num" HorizontalAlignment="Right" />
-            <TextBlock Grid.Column="2" Text="{Binding WorkDays}" Classes="num" HorizontalAlignment="Right" />
-            <TextBlock Grid.Column="3" Text="{Binding VacationDays}" Classes="num" HorizontalAlignment="Right" />
-            <TextBlock Grid.Column="4" Text="{Binding SickDays}" Classes="num" HorizontalAlignment="Right" />
-            <!-- Hinweise nach dem Arbeitszeitrecht stehen unter der Zeile über die ganze Breite: in einer schmalen Karte hätte eine eigene Spalte keinen Platz -->
-            <TextBlock Grid.Row="1" Grid.ColumnSpan="5" Text="{Binding Warnings}" Classes="error" TextWrapping="Wrap" IsVisible="{Binding Warnings, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-          </Grid>
+          <Border Classes="tablerow">
+            <Grid ColumnSpacing="24" RowDefinitions="Auto,Auto">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" SharedSizeGroup="Person" />
+                <ColumnDefinition Width="Auto" SharedSizeGroup="Hours" />
+                <ColumnDefinition Width="Auto" SharedSizeGroup="Work" />
+                <ColumnDefinition Width="Auto" SharedSizeGroup="Vacation" />
+                <ColumnDefinition Width="Auto" SharedSizeGroup="Sick" />
+              </Grid.ColumnDefinitions>
+              <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{Binding Hours}" Classes="num" HorizontalAlignment="Right" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="2" Text="{Binding WorkDays}" Classes="num" HorizontalAlignment="Right" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="3" Text="{Binding VacationDays}" Classes="num" HorizontalAlignment="Right" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="4" Text="{Binding SickDays}" Classes="num" HorizontalAlignment="Right" VerticalAlignment="Center" />
+              <!-- Hinweise nach dem Arbeitszeitrecht stehen unter der Zeile über die ganze Breite, in Stufe Text mit Warnsymbol (Farbe nie allein, Brief 5.9) -->
+              <Grid Grid.Row="1" Grid.ColumnSpan="5" ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="0,4,0,0"
+                          IsVisible="{Binding Warnings, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <ui:Icon Data="{x:Static ui:Icons.Warning}" Width="16" Height="16" Foreground="{DynamicResource CritBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                <TextBlock Grid.Column="1" Text="{Binding Warnings}" Classes="error" />
+              </Grid>
+            </Grid>
+          </Border>
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>

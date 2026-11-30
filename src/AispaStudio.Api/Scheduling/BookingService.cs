@@ -250,8 +250,9 @@ internal sealed partial class BookingService(AispaDbContext db, RosterService ro
     /// <param name="toLocationId">Anderer Standort desselben Spas (nur Ausfall-Assistent); sonst bleibt der Termin, wo er ist.</param>
     /// <param name="restore">Nimmt eine Stornierung zurück (Ä95): derselbe Weg wie das Verschieben, aber für einen stornierten Termin, der danach wieder „Gebucht“ ist.</param>
     /// <param name="check">Nur prüfen, ob die Zeit geht: die Antwort ist der unveränderte Termin oder die Ablehnung, gespeichert wird nichts.</param>
+    /// <param name="keepConfirmation">Nur beim Zurücknehmen zur alten Zeit: Die Rezeption hatte „Trotzdem buchen“ bestätigt, also prüft der Planer Dienst und Öffnungszeit nicht erneut; die Belegung bleibt voll geprüft.</param>
     public async Task<BookingOutcome> MoveAsync(Guid id, MoveAppointmentRequest request, CancellationToken ct, Guid? toLocationId = null, bool restore = false, bool house = false,
-        bool check = false)
+        bool check = false, bool keepConfirmation = false)
     {
         var appointment = await LoadAsync(id, ct);
         if (appointment is null)
@@ -289,7 +290,7 @@ internal sealed partial class BookingService(AispaDbContext db, RosterService ro
         }
 
         var context = await LoadContextAsync(
-            locationId, appointment.TreatmentId, LocalTime.LocalDate(start, LocalTime.Zone(zoneId)), appointment.Id, ct, house);
+            locationId, appointment.TreatmentId, LocalTime.LocalDate(start, LocalTime.Zone(zoneId)), appointment.Id, ct, house || keepConfirmation);
         if (context is null)
         {
             return new BookingOutcome.NotFound("Behandlung");
@@ -304,7 +305,7 @@ internal sealed partial class BookingService(AispaDbContext db, RosterService ro
         // Dauer: die bisherige (ein Termin mit eigener Dauer behält sie).
         var full = context.Treatment.DurationMinutes;
         var duration = (int)(appointment.End - appointment.Start).TotalMinutes;
-        context = WithTimesOf(appointment, rules.Apply(context, request.EmployeeId ?? appointment.EmployeeId));
+        context = WithTimesOf(appointment, rules.Apply(context, request.EmployeeId ?? appointment.EmployeeId)) with { OutsideHours = keepConfirmation };
 
         // Bisherige Ressourcen behalten, wenn sie zur neuen Zeit frei sind; sonst passende andere wählen.
         var planner = new ResourcePlanner(context with { DurationMinutes = duration == full ? null : duration });
@@ -391,7 +392,8 @@ internal sealed partial class BookingService(AispaDbContext db, RosterService ro
         var move = start is { } at
             ? new MoveAppointmentRequest(at, null, null, null)
             : new MoveAppointmentRequest(appointment.Start, appointment.EmployeeId, appointment.RoomId, appointment.EquipmentId);
-        return await MoveAsync(id, move, ct, restore: true, check: check);
+        // Ohne neuen Beginn gilt die frühere Bestätigung „Trotzdem buchen“ weiter; sonst scheitert ein außerhalb des Dienstes gebuchter Termin beim Zurücknehmen.
+        return await MoveAsync(id, move, ct, restore: true, check: check, keepConfirmation: start is null);
     }
 
     /// <param name="byBusiness">Der Betrieb sagt ab (Schließzeit, ADR 0073): nie eine Ausfallgebühr, die Anzahlung ist zu erstatten.</param>

@@ -54,7 +54,7 @@ public sealed partial class ViewTests
             Assert.Equal(ColorOf(window, "ToastFgBrush"), ColorOf(tip.Foreground));
             Assert.Equal(new CornerRadius(8), tip.CornerRadius);
             Assert.Equal(new Thickness(10, 6), tip.Padding);
-            Assert.Equal(12, tip.FontSize);
+            Assert.Equal(SizeOf(window, "FontSizeSmall"), tip.FontSize);
             Assert.Equal(240, tip.MaxWidth);
             Assert.True(tip.Bounds.Width <= 240.5, $"Breite {tip.Bounds.Width}");
             Assert.True(tip.Bounds.Height > 40, "Der lange Text bricht um, statt abgeschnitten zu werden");

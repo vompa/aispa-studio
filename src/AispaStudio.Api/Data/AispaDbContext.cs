@@ -157,6 +157,7 @@ public sealed class AispaDbContext(DbContextOptions<AispaDbContext> options, Ten
     {
         base.OnModelCreating(builder);
         builder.HasDefaultSchema("aispa");
+        builder.Entity<AispaUser>().Property(u => u.TextSize).HasConversion<string>().HasMaxLength(16);
         SchedulingModel.Configure(builder);
         AccessModel.Configure(builder);
         PosModel.Configure(builder);

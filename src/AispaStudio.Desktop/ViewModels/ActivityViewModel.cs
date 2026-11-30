@@ -598,9 +598,9 @@ public sealed partial class ActivityViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(HasFilter))]
     public partial ActivityChannelOption Channel { get; set; }
 
-    /// <summary>Nur Einträge zu einem Termin („Alle Einträge zu diesem Termin“ im Panel); <c>null</c>, wenn der Filter aus ist.</summary>
+    /// <summary>Nur Einträge zu einem Termin („Alles zu diesem Termin“ im Panel); <c>null</c>, wenn der Filter aus ist.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasFilter), nameof(HasAppointmentFilter), nameof(AppointmentFilterName))]
+    [NotifyPropertyChangedFor(nameof(HasFilter), nameof(HasAppointmentFilter), nameof(AppointmentFilterName), nameof(AppointmentFilterText))]
     public partial ActivityAppointmentFilter? AppointmentFilter { get; private set; }
 
     [ObservableProperty]
@@ -624,6 +624,9 @@ public sealed partial class ActivityViewModel : ViewModelBase
     public bool IsCustomPeriod => Period == ActivityPeriod.Custom;
 
     public bool HasAppointmentFilter => AppointmentFilter is not null;
+
+    /// <summary>Text des Chips; leer ohne Filter, damit die Bindung nie auf einen leeren Pfad zeigt.</summary>
+    public string AppointmentFilterText => AppointmentFilter?.Text ?? "";
 
     public string AppointmentFilterName => AppointmentFilter is { } filter ? $"{filter.Label} entfernen" : "";
 

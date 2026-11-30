@@ -37,7 +37,7 @@ public sealed class StatTile : Button
     private readonly TextBlock _label = new() { Name = "StatTileLabel", TextWrapping = Avalonia.Media.TextWrapping.Wrap };
     private readonly TextBlock _value = new() { Name = "StatTileValue" };
     private readonly TextBlock _hint = new() { Name = "StatTileHint", TextWrapping = Avalonia.Media.TextWrapping.Wrap };
-    private readonly Icon _icon = new() { Name = "StatTileIcon", Width = 16, Height = 16, VerticalAlignment = VerticalAlignment.Top, IsVisible = false };
+    private readonly Icon _icon = new() { Name = "StatTileIcon", Width = 16, Height = 16, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(8, 0, 0, 0), IsVisible = false };
     private readonly TextBlock _changeText = new() { Classes = { "num" } };
     private readonly Border _change = new() { Name = "StatTileChange", Margin = new Thickness(0, 4, 0, 2), IsVisible = false };
 
@@ -60,7 +60,7 @@ public sealed class StatTile : Button
         _value.Classes.Add("bigvalue");
         _hint.Classes.Add("muted");
         _hint.Classes.Add("small");
-        var head = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 8 };
+        var head = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
         Grid.SetColumn(_icon, 1);
         head.Children.Add(_label);
         head.Children.Add(_icon);
@@ -131,6 +131,7 @@ public sealed class StatTile : Button
         _label.Text = Label;
         _value.Text = Value;
         _hint.Text = Hint;
+        ToolTip.SetTip(_hint, Hint);
         _hint.IsVisible = !string.IsNullOrEmpty(Hint);
         _changeText.Text = Change;
         _change.IsVisible = !string.IsNullOrEmpty(Change);

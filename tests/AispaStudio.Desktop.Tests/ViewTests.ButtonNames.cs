@@ -79,7 +79,7 @@ public sealed partial class ViewTests
         // Farbschema und Konto: was der Knopf ist, nicht „Hell“ oder die Initialen.
         var theme = Assert.Single(ButtonsFor(window, shell.NextThemeCommand));
         Assert.Equal($"Farbschema: {shell.ThemeText}", ButtonName(theme));
-        var account = window.GetVisualDescendants().OfType<Button>().Single(b => b.Classes.Contains("navbtn") && b.Flyout is not null);
+        var account = window.GetVisualDescendants().OfType<Button>().Single(b => b.Classes.Contains("navbtn") && b.Flyout is not null && b.Name != "TextSizeButton");
         Assert.Equal($"Konto {shell.UserText.Replace("\n", ", ", StringComparison.Ordinal)}", ButtonName(account));
         Assert.DoesNotContain("\n", ButtonName(account), StringComparison.Ordinal);
         return shell;

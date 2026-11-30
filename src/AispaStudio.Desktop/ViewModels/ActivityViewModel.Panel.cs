@@ -168,7 +168,7 @@ public sealed partial class ActivityViewModel
 
     public bool ShowOriginalReceipt => CanOpenReceipt && PanelEntry is { Kind: ActivityKind.ReceiptVoided, OriginalReceiptId: not null };
 
-    /// <summary>„Alle Einträge zu diesem Termin“: nur bei Einträgen mit Termin.</summary>
+    /// <summary>„Alles zu diesem Termin“: nur bei Einträgen mit Termin.</summary>
     public bool ShowAppointmentEntries => PanelEntry is { AppointmentId: not null };
 
     public bool ShowRequest => PanelEntry is { Kind: ActivityKind.Request, RequestId: not null } && RequestRequested is not null;
@@ -371,7 +371,7 @@ public sealed partial class ActivityViewModel
         }
     }
 
-    /// <summary>„Alle Einträge zu diesem Termin“: der Verlauf filtert auf den Termin der Zeile, 30 Tage, alle anderen Filter aus.</summary>
+    /// <summary>„Alles zu diesem Termin“: der Verlauf filtert auf den Termin der Zeile, 30 Tage, alle anderen Filter aus.</summary>
     [RelayCommand]
     private async Task ShowAppointmentEntriesAsync()
     {

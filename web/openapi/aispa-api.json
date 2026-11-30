@@ -534,6 +534,40 @@
         }
       }
     },
+    "/api/v1/auth/me/text-size": {
+      "put": {
+        "tags": [
+          "Anmeldung"
+        ],
+        "summary": "Eigene Schriftgröße speichern; null stellt „Wie Windows“ wieder her.",
+        "operationId": "SetTextSize",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TextSizeChoice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/logout": {
       "post": {
         "tags": [
@@ -40418,6 +40452,16 @@
           },
           "channel": {
             "$ref": "#/components/schemas/AccessChannel"
+          },
+          "textSize": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TextSize"
+              }
+            ]
           }
         }
       },
@@ -56687,6 +56731,32 @@
         "properties": {
           "paid": {
             "type": "boolean"
+          }
+        }
+      },
+      "TextSize": {
+        "enum": [
+          "Normal",
+          "Large",
+          "ExtraLarge",
+          null
+        ]
+      },
+      "TextSizeChoice": {
+        "required": [
+          "textSize"
+        ],
+        "type": "object",
+        "properties": {
+          "textSize": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TextSize"
+              }
+            ]
           }
         }
       },

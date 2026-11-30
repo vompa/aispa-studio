@@ -198,7 +198,7 @@
           <!-- Kopf: Avatar, Name, Stammgast; Telefon und E-Mail als schlichte Zeile (Klick kopiert); rechts „Kassieren“, „Termin buchen“, „…“ und ein Fragezeichen -->
           <Grid x:Name="CardHead" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
             <Border Classes="avatar" Width="56" Height="56" CornerRadius="28" Background="{DynamicResource AccentGradientBrush}" VerticalAlignment="Top">
-              <TextBlock Text="{Binding SelectedInitials}" FontSize="18" Foreground="{DynamicResource AccentFgBrush}" />
+              <TextBlock Text="{Binding SelectedInitials}" FontSize="{DynamicResource FontSizeHeading}" Foreground="{DynamicResource AccentFgBrush}" />
             </Border>
             <StackPanel Grid.Column="1" Spacing="6" IsVisible="{Binding !IsEditingContact}">
               <WrapPanel>
@@ -732,7 +732,7 @@
                 <Border x:Name="NextVisitTile" Background="{DynamicResource Surface2Brush}" CornerRadius="8" Padding="16,12">
                   <StackPanel Spacing="2">
                     <TextBlock Text="{Binding NextVisit?.Relative, StringFormat='Nächster Termin · {0}', FallbackValue='', TargetNullValue=''}" Classes="secondary" />
-                    <TextBlock Text="{Binding NextVisit?.When, FallbackValue='', TargetNullValue=''}" Classes="value num" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding NextVisit?.When, FallbackValue='', TargetNullValue=''}" Classes="value num" FontSize="{DynamicResource FontSizeSubheading}" FontWeight="SemiBold" />
                     <TextBlock Text="{Binding NextVisit?.Text, FallbackValue='', TargetNullValue=''}" Classes="value" TextTrimming="CharacterEllipsis"
                                ToolTip.Tip="{Binding NextVisit?.Text, FallbackValue='', TargetNullValue=''}" />
                   </StackPanel>

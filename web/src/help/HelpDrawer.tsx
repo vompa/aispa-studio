@@ -98,6 +98,33 @@ export function HelpBlocks({
             </p>
           )
         }
+        if (b.kind === 'table')
+          return (
+            <div key={i} className="help-table">
+              <table>
+                <thead>
+                  <tr>
+                    {b.header.map((cell, j) => (
+                      <th key={j} scope="col">
+                        <Inline spans={cell} />
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {b.rows.map((row, j) => (
+                    <tr key={j}>
+                      {row.map((cell, k) => (
+                        <td key={k}>
+                          <Inline spans={cell} />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )
         const List = b.ordered ? 'ol' : 'ul'
         return (
           <List key={i}>

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 using AispaStudio.Contracts;
 
@@ -70,4 +71,42 @@ public sealed class AuthEndpointTests(ApiFixture fixture)
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
+
+    [Fact]
+    public async Task Schriftgroesse_ist_je_Person_gespeichert_und_laesst_sich_zuruecksetzen()
+    {
+        using var client = await TestUsers.ClientAsync(fixture, Ct);
+        using var other = await TestUsers.ClientAsync(fixture, Ct);
+
+        Assert.Null((await Me(client)).TextSize);
+
+        var set = await client.PutAsJsonAsync("/api/auth/me/text-size", new TextSizeChoice(TextSize.Large), TestSpa.Json, Ct);
+        Assert.Equal(HttpStatusCode.NoContent, set.StatusCode);
+        Assert.Equal(TextSize.Large, (await Me(client)).TextSize);
+        Assert.Null((await Me(other)).TextSize);
+
+        var reset = await client.PutAsJsonAsync("/api/auth/me/text-size", new TextSizeChoice(null), TestSpa.Json, Ct);
+        Assert.Equal(HttpStatusCode.NoContent, reset.StatusCode);
+        Assert.Null((await Me(client)).TextSize);
+
+        using var anonymous = fixture.CreateClient();
+        var denied = await anonymous.PutAsJsonAsync("/api/auth/me/text-size", new TextSizeChoice(TextSize.Large), TestSpa.Json, Ct);
+        Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("""{"textSize":"Gigantisch"}""")]
+    [InlineData("""{"textSize":7}""")]
+    public async Task Ungueltige_Schriftgroesse_wird_mit_400_abgelehnt(string body)
+    {
+        using var client = await TestUsers.ClientAsync(fixture, Ct);
+
+        var response = await client.PutAsync("/api/auth/me/text-size", new StringContent(body, Encoding.UTF8, "application/json"), Ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Null((await Me(client)).TextSize);
+    }
+
+    private static async Task<CurrentUser> Me(HttpClient client) =>
+        (await client.GetFromJsonAsync<CurrentUser>("/api/auth/me", TestSpa.Json, Ct))!;
 }

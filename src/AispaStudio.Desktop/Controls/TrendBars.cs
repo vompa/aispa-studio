@@ -55,6 +55,7 @@ public sealed class TrendBars : StackPanel
     {
         Spacing = 4;
         _title.Classes.Add("group");
+        _title.TextWrapping = TextWrapping.Wrap;
         AutomationProperties.SetAccessibilityView(_plot, AccessibilityView.Raw);
         AutomationProperties.SetAccessibilityView(_scale, AccessibilityView.Raw);
         AutomationProperties.SetAccessibilityView(_axis, AccessibilityView.Raw);

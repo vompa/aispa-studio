@@ -49,7 +49,7 @@ Jede Zeile hat zwei Zeilen Text:
 
 **Enter** oder ein Doppelklick auf eine Zeile öffnet rechts das Panel des Eintrags: Satz, Gast mit Telefon, bei Einträgen mit Termin die Behandlung und die Zeit des Termins (bei einem Storno der stornierte Termin), Person, Kanal, bei Stornos der Grund und darunter die Werte vorher und nachher. Nur im Panel stehen das Telefon des Gastes, die Zeilen „Person:“, „Kanal:“ und „Grund:“ mit Beschriftung und bei einem Storno innerhalb der Frist der Hinweis „Kurzfristig abgesagt: …“. Ist das Panel offen, folgt es der Auswahl in der Liste. **Esc** oder das Kreuz schließen es.
 
-Je nach Eintrag stehen dort **Stornierung zurücknehmen**, **Beleg anzeigen**, **Originalbeleg öffnen**, **Anfrage öffnen**, **Termin öffnen**, **Kundenkarte öffnen**, **Behandlung öffnen**, **Dienstplan öffnen** oder **Zugang öffnen**. Bei Einträgen mit Termin kommt **Alle Einträge zu diesem Termin** dazu: Der Verlauf zeigt dann nur diesen Termin (30 Tage, alle anderen Filter aus), der Chip „Termin: …“ in der Leiste benennt ihn. Wie das geht, steht unter [Im Verlauf suchen](hilfe:verlauf-suchen).
+Je nach Eintrag stehen dort **Stornierung zurücknehmen**, **Beleg anzeigen**, **Originalbeleg öffnen**, **Anfrage öffnen**, **Termin öffnen**, **Kundenkarte öffnen**, **Behandlung öffnen**, **Dienstplan öffnen** oder **Zugang öffnen**. Bei Einträgen mit Termin kommt **Alles zu diesem Termin** dazu: Der Verlauf zeigt dann nur diesen Termin (30 Tage, alle anderen Filter aus), der Chip „Termin: …“ in der Leiste benennt ihn. Wie das geht, steht unter [Im Verlauf suchen](hilfe:verlauf-suchen).
 
 ## Ausgabe als Excel oder CSV {#ausgabe}
 

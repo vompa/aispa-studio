@@ -180,20 +180,6 @@ public sealed partial class AdminReportsTests
         Assert.Empty(reports.Compliance.WorkingTime);
     }
 
-    [Theory]
-    [InlineData(5, 1)]
-    [InlineData(6, 2)]
-    public async Task Die_Karte_Arbeitszeit_im_Ueberblick_liegt_erst_ab_sechs_Zeilen_ueber_zwei_Spalten(int rows, int span)
-    {
-        var people = Enumerable.Range(0, rows).Select(i => new WorkingTimeRecord(Guid.NewGuid(), $"Person {i}", 160m, 20, 0, 0, [])).ToList();
-        var reports = Reports(AddReports(new StubApi()).On(ComplianceRoute, Compliance() with { WorkingTime = people }));
-        await reports.EnsureLoadedAsync();
-        reports.SelectTabCommand.Execute(ReportsViewModel.ManagementTab);
-        await Task.Yield();
-
-        Assert.Equal(span, reports.Management.Compliance!.WorkingTimeCardSpan);
-    }
-
     [Fact]
     public async Task Ohne_Recht_auf_Pflichtberichte_gibt_es_im_Ueberblick_keine_Pflichtkarten()
     {

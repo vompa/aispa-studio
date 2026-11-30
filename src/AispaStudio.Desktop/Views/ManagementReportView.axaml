@@ -55,26 +55,28 @@
             <ColumnDefinition Width="Auto" SharedSizeGroup="Revenue" />
             <ColumnDefinition Width="Auto" SharedSizeGroup="Use" />
           </Grid.ColumnDefinitions>
-          <TextBlock Text="Woche" Classes="group" />
-          <TextBlock Grid.Column="1" Text="Termine" HorizontalAlignment="Right" Classes="group" />
-          <TextBlock Grid.Column="2" Text="Gebuchter Umsatz (brutto)" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="group" IsVisible="{Binding ShowAmounts}" />
-          <TextBlock Grid.Column="3" Text="Gebuchte Auslastung" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="90" Classes="group" />
+          <TextBlock Text="Woche" Classes="tablehead" />
+          <TextBlock Grid.Column="1" Text="Termine" HorizontalAlignment="Right" Classes="tablehead" />
+          <TextBlock Grid.Column="2" Text="Gebuchter Umsatz (brutto)" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="tablehead" IsVisible="{Binding ShowAmounts}" />
+          <TextBlock Grid.Column="3" Text="Gebuchte Auslastung" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="tablehead" />
         </Grid>
         <ItemsControl ItemsSource="{Binding Forecast}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:ReportRow">
-              <Grid ColumnSpacing="12" Margin="0,0,0,4">
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="*" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="Count" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="Revenue" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="Use" />
-                </Grid.ColumnDefinitions>
-                <TextBlock Text="{Binding Name}" />
-                <TextBlock Grid.Column="1" Text="{Binding First}" HorizontalAlignment="Right" Classes="num" />
-                <TextBlock Grid.Column="2" Text="{Binding Second}" HorizontalAlignment="Right" Classes="num" IsVisible="{Binding #ReportRoot.((vm:ManagementReportViewModel)DataContext)?.ShowAmounts, TargetNullValue=True}" />
-                <TextBlock Grid.Column="3" Text="{Binding Third}" HorizontalAlignment="Right" Classes="num" />
-              </Grid>
+              <Border Classes="tablerow">
+                <Grid ColumnSpacing="12">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="Count" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="Revenue" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="Use" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                  <TextBlock Grid.Column="1" Text="{Binding First}" HorizontalAlignment="Right" Classes="num" />
+                  <TextBlock Grid.Column="2" Text="{Binding Second}" HorizontalAlignment="Right" Classes="num" IsVisible="{Binding #ReportRoot.((vm:ManagementReportViewModel)DataContext)?.ShowAmounts, TargetNullValue=True}" />
+                  <TextBlock Grid.Column="3" Text="{Binding Third}" HorizontalAlignment="Right" Classes="num" />
+                </Grid>
+              </Border>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
@@ -82,20 +84,22 @@
     </DataTemplate>
     <!-- Zeile der Tabellen „je Person“ und „je Behandlung“; die Spalte „Entgangener Umsatz“ fehlt ohne das Recht „Berichte mit Beträgen“ -->
     <DataTemplate x:Key="LossRowTemplate" x:DataType="vm:LossRow">
-      <Grid ColumnSpacing="12" Margin="0,0,0,4">
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="*" MinWidth="140" />
-          <ColumnDefinition Width="Auto" SharedSizeGroup="NoShows" />
-          <ColumnDefinition Width="Auto" SharedSizeGroup="Cancellations" />
-          <ColumnDefinition Width="Auto" SharedSizeGroup="ByBusiness" />
-          <ColumnDefinition Width="Auto" SharedSizeGroup="Lost" />
-        </Grid.ColumnDefinitions>
-        <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
-        <TextBlock Grid.Column="1" Text="{Binding NoShows}" HorizontalAlignment="Right" Classes="num" />
-        <TextBlock Grid.Column="2" Text="{Binding Cancellations}" HorizontalAlignment="Right" Classes="num" />
-        <TextBlock Grid.Column="3" Text="{Binding CancelledByBusiness}" HorizontalAlignment="Right" Classes="num" />
-        <TextBlock Grid.Column="4" Text="{Binding LostRevenue}" HorizontalAlignment="Right" Classes="num" IsVisible="{Binding #ReportRoot.((vm:ManagementReportViewModel)DataContext)?.ShowAmounts, TargetNullValue=True}" />
-      </Grid>
+      <Border Classes="tablerow">
+        <Grid ColumnSpacing="12">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MinWidth="140" />
+            <ColumnDefinition Width="Auto" SharedSizeGroup="NoShows" />
+            <ColumnDefinition Width="Auto" SharedSizeGroup="Cancellations" />
+            <ColumnDefinition Width="Auto" SharedSizeGroup="ByBusiness" />
+            <ColumnDefinition Width="Auto" SharedSizeGroup="Lost" />
+          </Grid.ColumnDefinitions>
+          <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+          <TextBlock Grid.Column="1" Text="{Binding NoShows}" HorizontalAlignment="Right" Classes="num" />
+          <TextBlock Grid.Column="2" Text="{Binding Cancellations}" HorizontalAlignment="Right" Classes="num" />
+          <TextBlock Grid.Column="3" Text="{Binding CancelledByBusiness}" HorizontalAlignment="Right" Classes="num" />
+          <TextBlock Grid.Column="4" Text="{Binding LostRevenue}" HorizontalAlignment="Right" Classes="num" IsVisible="{Binding #ReportRoot.((vm:ManagementReportViewModel)DataContext)?.ShowAmounts, TargetNullValue=True}" />
+        </Grid>
+      </Border>
     </DataTemplate>
   </UserControl.Resources>
 
@@ -233,7 +237,8 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
       </Border>
-        <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center" IsVisible="{Binding !#ReportRoot.IsNarrow}">
+        <!-- Zwei Zeilen untereinander, damit der Hinweis bei 1440 neben den Reitern Platz hat und keine eigene Zeile braucht -->
+        <StackPanel Orientation="Vertical" Spacing="0" VerticalAlignment="Center" HorizontalAlignment="Right" IsVisible="{Binding !#ReportRoot.IsNarrow}">
         <TextBlock x:Name="ManagementCompareInfo" Text="{Binding CompareRangeText, StringFormat='Vergleichszeitraum {0}'}" Classes="muted small" VerticalAlignment="Center"
                    IsVisible="{Binding CompareRangeText, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <!-- Dass der heutige Tag noch läuft -->
@@ -249,7 +254,7 @@
     <StackPanel x:Name="ManagementContent" Spacing="16">
       <!-- Überblick bei 1440 × 900 ohne Rollen: Zeile A „Das fällt auf“ und Verlauf, Zeile B die Leitkennzahlen, darunter die Karten im Spaltenraster (je Person, Behandlungen, Vorschau, Räume, Standorte, Gutscheine, Arbeitszeit); der KI-Kommentar steht unter allen Karten -->
       <StackPanel x:Name="ManagementOverview" Spacing="8" IsVisible="{Binding IsOverview}">
-        <ui:MainSideColumns x:Name="OverviewRowA" Share="0.5" Spacing="8" LineSpacing="8" StackBelow="1000">
+        <ui:MainSideColumns x:Name="OverviewRowA" Share="0.48" Spacing="8" LineSpacing="8" StackBelow="1000">
           <Border x:Name="ManagementInsights" Classes="card" Padding="12,8">
             <StackPanel Spacing="4">
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
@@ -261,10 +266,17 @@
           </Border>
           <Border Classes="card" Padding="12,8" IsVisible="{Binding !#ReportRoot.IsNarrow}">
             <StackPanel Spacing="0">
-              <TextBlock Text="Umsatz im Verlauf" Classes="h3" IsVisible="{Binding !HasTrendAppointmentsOnly}" />
-              <TextBlock Text="Behandlungen im Verlauf" Classes="h3" IsVisible="{Binding HasTrendAppointmentsOnly}" />
-              <TextBlock Text="Keine Umsätze im Zeitraum." Classes="muted" IsVisible="{Binding !HasTrend}" />
-              <TextBlock Text="{Binding TrendSummary}" Classes="muted small" IsVisible="{Binding HasTrend}" />
+              <!-- Überschrift und Zusammenfassung in einer Zeile (bei 1440 × 900 spart das eine Zeile; reicht die Breite nicht, bricht die Zusammenfassung um) -->
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                <StackPanel>
+                  <TextBlock Text="Umsatz im Verlauf" Classes="h3" IsVisible="{Binding !HasTrendAppointmentsOnly}" />
+                  <TextBlock Text="Behandlungen im Verlauf" Classes="h3" IsVisible="{Binding HasTrendAppointmentsOnly}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" VerticalAlignment="Bottom">
+                  <TextBlock Text="Keine Umsätze im Zeitraum." Classes="muted" IsVisible="{Binding !HasTrend}" />
+                  <TextBlock Text="{Binding TrendSummary}" Classes="muted small" TextWrapping="Wrap" IsVisible="{Binding HasTrend}" />
+                </StackPanel>
+              </Grid>
               <ui:TrendBars Classes="compact" Unit="€" Bars="{Binding TrendRevenue}" AutomationProperties.Name="Umsatz im Verlauf" IsVisible="{Binding HasTrendRevenue}" />
               <ui:TrendBars Classes="compact" Bars="{Binding TrendAppointments}" AutomationProperties.Name="Behandlungen im Verlauf" IsVisible="{Binding HasTrendAppointmentsOnly}" />
             </StackPanel>
@@ -326,27 +338,29 @@
                 <ColumnDefinition Width="Auto" SharedSizeGroup="LocationLoss" />
                 <ColumnDefinition Width="Auto" SharedSizeGroup="LocationRevenue" />
               </Grid.ColumnDefinitions>
-              <TextBlock Text="Standort" Classes="group" />
-              <TextBlock Grid.Column="1" Text="Auslastung Personal" Classes="group" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="96" />
-              <TextBlock Grid.Column="2" Text="No-Shows und Stornos" Classes="group" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="96" />
-              <TextBlock Grid.Column="3" Text="Umsatz netto" Classes="group" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="96" IsVisible="{Binding ShowAmounts}" ToolTip.Tip="Umsatz ohne Gutscheinverkauf" />
+              <TextBlock Text="Standort" Classes="tablehead" />
+              <TextBlock Grid.Column="1" Text="Auslastung Personal" Classes="tablehead" HorizontalAlignment="Right" TextAlignment="Right" />
+              <TextBlock Grid.Column="2" Text="No-Shows und Stornos" Classes="tablehead" HorizontalAlignment="Right" TextAlignment="Right" />
+              <TextBlock Grid.Column="3" Text="Umsatz netto" Classes="tablehead" HorizontalAlignment="Right" TextAlignment="Right" IsVisible="{Binding ShowAmounts}" ToolTip.Tip="Umsatz ohne Gutscheinverkauf" />
             </Grid>
             <ItemsControl ItemsSource="{Binding LocationRows}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:LocationRow">
-                  <Grid ColumnSpacing="16" Margin="0,0,0,4">
-                    <Grid.ColumnDefinitions>
-                      <ColumnDefinition Width="*" MinWidth="120" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="LocationUse" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="LocationLoss" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="LocationRevenue" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="{Binding IsCurrent}" />
-                    <TextBlock Text="{Binding Name}" TextWrapping="Wrap" IsVisible="{Binding !IsCurrent}" />
-                    <TextBlock Grid.Column="1" Text="{Binding StaffUtilization}" Classes="num" HorizontalAlignment="Right" />
-                    <TextBlock Grid.Column="2" Text="{Binding Losses}" Classes="num" HorizontalAlignment="Right" />
-                    <TextBlock Grid.Column="3" Text="{Binding Revenue}" Classes="num" HorizontalAlignment="Right" IsVisible="{Binding HasRevenue}" />
-                  </Grid>
+                  <Border Classes="tablerow">
+                    <Grid ColumnSpacing="16">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" MinWidth="120" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="LocationUse" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="LocationLoss" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="LocationRevenue" />
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="{Binding IsCurrent}" />
+                      <TextBlock Text="{Binding Name}" TextWrapping="Wrap" IsVisible="{Binding !IsCurrent}" />
+                      <TextBlock Grid.Column="1" Text="{Binding StaffUtilization}" Classes="num" HorizontalAlignment="Right" />
+                      <TextBlock Grid.Column="2" Text="{Binding Losses}" Classes="num" HorizontalAlignment="Right" />
+                      <TextBlock Grid.Column="3" Text="{Binding Revenue}" Classes="num" HorizontalAlignment="Right" IsVisible="{Binding HasRevenue}" />
+                    </Grid>
+                  </Border>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
@@ -364,7 +378,7 @@
                          IsVisible="{Binding Compliance.OpenPackageText, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
           </StackPanel>
         </Border>
-        <Border x:Name="OverviewWorkingTimeCard" Classes="card" Padding="12,8" ui:CardColumns.ColumnSpan="{Binding Compliance.WorkingTimeCardSpan, FallbackValue=1}" IsVisible="{Binding Compliance.HasReport, FallbackValue=False}">
+        <Border x:Name="OverviewWorkingTimeCard" Classes="card" Padding="12,8" ui:CardColumns.ColumnSpan="2" IsVisible="{Binding Compliance.HasReport, FallbackValue=False}">
           <StackPanel Spacing="8">
             <TextBlock Text="Arbeitszeit laut Dienstplan" Classes="h3" />
             <TextBlock Text="{Binding Compliance.WorkingTimeMonth, StringFormat='Monat {0}, nach dem Datum der Pflichtberichte.'}" Classes="muted small" TextWrapping="Wrap" />
@@ -457,26 +471,28 @@
                 <ColumnDefinition Width="Auto" SharedSizeGroup="Revenue" />
                 <ColumnDefinition Width="Auto" SharedSizeGroup="Margin" />
               </Grid.ColumnDefinitions>
-              <TextBlock Text="Behandlung" Classes="group" />
-              <TextBlock Grid.Column="1" Text="Termine" HorizontalAlignment="Right" Classes="group" />
-              <TextBlock Grid.Column="2" Text="Umsatz (netto)" HorizontalAlignment="Right" Classes="group" IsVisible="{Binding ShowAmounts}" />
-              <TextBlock Grid.Column="3" Text="Marge je Termin (Vollkosten)" HorizontalAlignment="Right" Classes="group" IsVisible="{Binding ShowAmounts}" />
+              <TextBlock Text="Behandlung" Classes="tablehead" />
+              <TextBlock Grid.Column="1" Text="Termine" HorizontalAlignment="Right" Classes="tablehead" />
+              <TextBlock Grid.Column="2" Text="Umsatz (netto)" HorizontalAlignment="Right" Classes="tablehead" IsVisible="{Binding ShowAmounts}" />
+              <TextBlock Grid.Column="3" Text="Marge je Termin (Vollkosten)" HorizontalAlignment="Right" Classes="tablehead" IsVisible="{Binding ShowAmounts}" />
             </Grid>
             <ItemsControl ItemsSource="{Binding Treatments}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:TreatmentKpiRow">
-                  <Grid ColumnSpacing="12" Margin="0,0,0,4">
-                    <Grid.ColumnDefinitions>
-                      <ColumnDefinition Width="*" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="Count" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="Revenue" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="Margin" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
-                    <TextBlock Grid.Column="1" Text="{Binding Appointments}" HorizontalAlignment="Right" Classes="num" />
-                    <TextBlock Grid.Column="2" Text="{Binding Revenue}" HorizontalAlignment="Right" Classes="num" />
-                    <TextBlock Grid.Column="3" Text="{Binding Margin}" HorizontalAlignment="Right" Classes="num" Classes.error="{Binding IsLoss}" />
-                  </Grid>
+                  <Border Classes="tablerow">
+                    <Grid ColumnSpacing="12">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Count" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Revenue" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Margin" />
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                      <TextBlock Grid.Column="1" Text="{Binding Appointments}" HorizontalAlignment="Right" Classes="num" />
+                      <TextBlock Grid.Column="2" Text="{Binding Revenue}" HorizontalAlignment="Right" Classes="num" />
+                      <TextBlock Grid.Column="3" Text="{Binding Margin}" HorizontalAlignment="Right" Classes="num" Classes.error="{Binding IsLoss}" />
+                    </Grid>
+                  </Border>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
@@ -496,32 +512,34 @@
                 <ColumnDefinition Width="Auto" SharedSizeGroup="Discount" />
                 <ColumnDefinition Width="Auto" SharedSizeGroup="Revenue" />
               </Grid.ColumnDefinitions>
-              <TextBlock Text="Aktion" Classes="group" />
-              <TextBlock Grid.Column="1" Text="Positionen" HorizontalAlignment="Right" Classes="group" />
-              <TextBlock Grid.Column="2" Text="Gäste" HorizontalAlignment="Right" Classes="group" />
-              <TextBlock Grid.Column="3" Text="davon neu" HorizontalAlignment="Right" Classes="group" />
-              <TextBlock Grid.Column="4" Text="Rabatt" HorizontalAlignment="Right" Classes="group" IsVisible="{Binding ShowAmounts}" />
-              <TextBlock Grid.Column="5" Text="Umsatz brutto" HorizontalAlignment="Right" Classes="group" IsVisible="{Binding ShowAmounts}" />
+              <TextBlock Text="Aktion" Classes="tablehead" />
+              <TextBlock Grid.Column="1" Text="Positionen" HorizontalAlignment="Right" Classes="tablehead" />
+              <TextBlock Grid.Column="2" Text="Gäste" HorizontalAlignment="Right" Classes="tablehead" />
+              <TextBlock Grid.Column="3" Text="davon neu" HorizontalAlignment="Right" Classes="tablehead" />
+              <TextBlock Grid.Column="4" Text="Rabatt" HorizontalAlignment="Right" Classes="tablehead" IsVisible="{Binding ShowAmounts}" />
+              <TextBlock Grid.Column="5" Text="Umsatz brutto" HorizontalAlignment="Right" Classes="tablehead" IsVisible="{Binding ShowAmounts}" />
             </Grid>
             <ItemsControl ItemsSource="{Binding Promotions}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:PromotionKpiRow">
-                  <Grid ColumnSpacing="12" Margin="0,0,0,4">
-                    <Grid.ColumnDefinitions>
-                      <ColumnDefinition Width="*" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="Positions" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="Guests" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="New" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="Discount" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="Revenue" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
-                    <TextBlock Grid.Column="1" Text="{Binding Positions}" HorizontalAlignment="Right" Classes="num" />
-                    <TextBlock Grid.Column="2" Text="{Binding Guests}" HorizontalAlignment="Right" Classes="num" />
-                    <TextBlock Grid.Column="3" Text="{Binding NewGuests}" HorizontalAlignment="Right" Classes="num" />
-                    <TextBlock Grid.Column="4" Text="{Binding Discount}" HorizontalAlignment="Right" Classes="num" />
-                    <TextBlock Grid.Column="5" Text="{Binding Revenue}" HorizontalAlignment="Right" Classes="num" />
-                  </Grid>
+                  <Border Classes="tablerow">
+                    <Grid ColumnSpacing="12">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Positions" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Guests" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="New" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Discount" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Revenue" />
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                      <TextBlock Grid.Column="1" Text="{Binding Positions}" HorizontalAlignment="Right" Classes="num" />
+                      <TextBlock Grid.Column="2" Text="{Binding Guests}" HorizontalAlignment="Right" Classes="num" />
+                      <TextBlock Grid.Column="3" Text="{Binding NewGuests}" HorizontalAlignment="Right" Classes="num" />
+                      <TextBlock Grid.Column="4" Text="{Binding Discount}" HorizontalAlignment="Right" Classes="num" />
+                      <TextBlock Grid.Column="5" Text="{Binding Revenue}" HorizontalAlignment="Right" Classes="num" />
+                    </Grid>
+                  </Border>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
@@ -546,37 +564,39 @@
                 <ColumnDefinition Width="Auto" SharedSizeGroup="Part" />
                 <ColumnDefinition Width="Auto" SharedSizeGroup="Part" />
               </Grid.ColumnDefinitions>
-              <TextBlock Text="Wochentag" Classes="group" />
-              <TextBlock Grid.Column="1" Text="Vormittag (bis 11)" HorizontalAlignment="Center" Classes="group" />
-              <TextBlock Grid.Column="2" Text="Mittag (11–14)" HorizontalAlignment="Center" Classes="group" />
-              <TextBlock Grid.Column="3" Text="Nachmittag (14–17)" HorizontalAlignment="Center" Classes="group" />
-              <TextBlock Grid.Column="4" Text="Abend (ab 17)" HorizontalAlignment="Center" Classes="group" />
+              <TextBlock Text="Wochentag" Classes="tablehead" />
+              <TextBlock Grid.Column="1" Text="Vormittag (bis 11)" HorizontalAlignment="Center" Classes="tablehead" />
+              <TextBlock Grid.Column="2" Text="Mittag (11–14)" HorizontalAlignment="Center" Classes="tablehead" />
+              <TextBlock Grid.Column="3" Text="Nachmittag (14–17)" HorizontalAlignment="Center" Classes="tablehead" />
+              <TextBlock Grid.Column="4" Text="Abend (ab 17)" HorizontalAlignment="Center" Classes="tablehead" />
             </Grid>
             <ItemsControl ItemsSource="{Binding LoadByWeekday}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:WeekdayLoadRow">
-                  <Grid ColumnSpacing="12" Margin="0,0,0,4">
-                    <Grid.ColumnDefinitions>
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="Day" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="Part" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="Part" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="Part" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="Part" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Text="{Binding Day}" VerticalAlignment="Center" />
-                    <Border Grid.Column="1" Classes="loadcell" HorizontalAlignment="Stretch" Classes.weak="{Binding Morning.IsWeak}" AutomationProperties.Name="{Binding Morning.Spoken}">
-                      <TextBlock Text="{Binding Morning.Text}" HorizontalAlignment="Center" Classes="num" />
-                    </Border>
-                    <Border Grid.Column="2" Classes="loadcell" HorizontalAlignment="Stretch" Classes.weak="{Binding Midday.IsWeak}" AutomationProperties.Name="{Binding Midday.Spoken}">
-                      <TextBlock Text="{Binding Midday.Text}" HorizontalAlignment="Center" Classes="num" />
-                    </Border>
-                    <Border Grid.Column="3" Classes="loadcell" HorizontalAlignment="Stretch" Classes.weak="{Binding Afternoon.IsWeak}" AutomationProperties.Name="{Binding Afternoon.Spoken}">
-                      <TextBlock Text="{Binding Afternoon.Text}" HorizontalAlignment="Center" Classes="num" />
-                    </Border>
-                    <Border Grid.Column="4" Classes="loadcell" HorizontalAlignment="Stretch" Classes.weak="{Binding Evening.IsWeak}" AutomationProperties.Name="{Binding Evening.Spoken}">
-                      <TextBlock Text="{Binding Evening.Text}" HorizontalAlignment="Center" Classes="num" />
-                    </Border>
-                  </Grid>
+                  <Border Classes="tablerow">
+                    <Grid ColumnSpacing="12">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Day" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Part" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Part" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Part" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Part" />
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Text="{Binding Day}" VerticalAlignment="Center" />
+                      <Border Grid.Column="1" Classes="loadcell" HorizontalAlignment="Stretch" Classes.weak="{Binding Morning.IsWeak}" AutomationProperties.Name="{Binding Morning.Spoken}">
+                        <TextBlock Text="{Binding Morning.Text}" HorizontalAlignment="Center" Classes="num" />
+                      </Border>
+                      <Border Grid.Column="2" Classes="loadcell" HorizontalAlignment="Stretch" Classes.weak="{Binding Midday.IsWeak}" AutomationProperties.Name="{Binding Midday.Spoken}">
+                        <TextBlock Text="{Binding Midday.Text}" HorizontalAlignment="Center" Classes="num" />
+                      </Border>
+                      <Border Grid.Column="3" Classes="loadcell" HorizontalAlignment="Stretch" Classes.weak="{Binding Afternoon.IsWeak}" AutomationProperties.Name="{Binding Afternoon.Spoken}">
+                        <TextBlock Text="{Binding Afternoon.Text}" HorizontalAlignment="Center" Classes="num" />
+                      </Border>
+                      <Border Grid.Column="4" Classes="loadcell" HorizontalAlignment="Stretch" Classes.weak="{Binding Evening.IsWeak}" AutomationProperties.Name="{Binding Evening.Spoken}">
+                        <TextBlock Text="{Binding Evening.Text}" HorizontalAlignment="Center" Classes="num" />
+                      </Border>
+                    </Grid>
+                  </Border>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
@@ -603,23 +623,25 @@
                   <ColumnDefinition Width="Auto" SharedSizeGroup="Use" />
                   <ColumnDefinition Width="Auto" SharedSizeGroup="Count" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="Raum" Classes="group" />
-                <TextBlock Grid.Column="1" Text="Auslastung" HorizontalAlignment="Right" Classes="group" />
-                <TextBlock Grid.Column="2" Text="Termine" HorizontalAlignment="Right" Classes="group" />
+                <TextBlock Text="Raum" Classes="tablehead" />
+                <TextBlock Grid.Column="1" Text="Auslastung" HorizontalAlignment="Right" Classes="tablehead" />
+                <TextBlock Grid.Column="2" Text="Termine" HorizontalAlignment="Right" Classes="tablehead" />
               </Grid>
               <ItemsControl ItemsSource="{Binding Rooms}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:ReportRow">
-                    <Grid ColumnSpacing="12" Margin="0,0,0,4">
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Use" />
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Count" />
-                      </Grid.ColumnDefinitions>
-                      <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
-                      <TextBlock Grid.Column="1" Text="{Binding First}" HorizontalAlignment="Right" Classes="num" />
-                      <TextBlock Grid.Column="2" Text="{Binding Second}" HorizontalAlignment="Right" Classes="num" />
-                    </Grid>
+                    <Border Classes="tablerow">
+                      <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="Use" />
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="Count" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                        <TextBlock Grid.Column="1" Text="{Binding First}" HorizontalAlignment="Right" Classes="num" />
+                        <TextBlock Grid.Column="2" Text="{Binding Second}" HorizontalAlignment="Right" Classes="num" />
+                      </Grid>
+                    </Border>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
@@ -650,29 +672,31 @@
                 <ColumnDefinition Width="Auto" SharedSizeGroup="Use" />
                 <ColumnDefinition Width="Auto" SharedSizeGroup="PerHour" />
               </Grid.ColumnDefinitions>
-              <TextBlock Text="Person" Classes="group" />
-              <TextBlock Grid.Column="1" Text="Dienststunden" HorizontalAlignment="Right" Classes="group" />
-              <TextBlock Grid.Column="2" Text="Behandlungsstunden" HorizontalAlignment="Right" Classes="group" />
-              <TextBlock Grid.Column="3" Text="Auslastung" HorizontalAlignment="Right" Classes="group" />
-              <TextBlock Grid.Column="4" Text="Umsatz je Behandlungsstunde (netto)" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="130" Classes="group" IsVisible="{Binding ShowAmounts}" />
+              <TextBlock Text="Person" Classes="tablehead" />
+              <TextBlock Grid.Column="1" Text="Dienststunden" HorizontalAlignment="Right" Classes="tablehead" />
+              <TextBlock Grid.Column="2" Text="Behandlungsstunden" HorizontalAlignment="Right" Classes="tablehead" />
+              <TextBlock Grid.Column="3" Text="Auslastung" HorizontalAlignment="Right" Classes="tablehead" />
+              <TextBlock Grid.Column="4" Text="Umsatz je Behandlungsstunde (netto)" HorizontalAlignment="Right" TextAlignment="Right" Classes="tablehead" IsVisible="{Binding ShowAmounts}" />
             </Grid>
             <ItemsControl ItemsSource="{Binding Employees}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:EmployeeKpiRow">
-                  <Grid ColumnSpacing="12" Margin="0,0,0,4">
-                    <Grid.ColumnDefinitions>
-                      <ColumnDefinition Width="*" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="Shift" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="Treatment" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="Use" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="PerHour" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Text="{Binding Name}" />
-                    <TextBlock Grid.Column="1" Text="{Binding ShiftHours}" HorizontalAlignment="Right" Classes="num" />
-                    <TextBlock Grid.Column="2" Text="{Binding TreatmentHours}" HorizontalAlignment="Right" Classes="num" />
-                    <TextBlock Grid.Column="3" Text="{Binding Utilization}" HorizontalAlignment="Right" Classes="num" />
-                    <TextBlock Grid.Column="4" Text="{Binding RevenuePerHour}" HorizontalAlignment="Right" Classes="num" />
-                  </Grid>
+                  <Border Classes="tablerow">
+                    <Grid ColumnSpacing="12">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Shift" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Treatment" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Use" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="PerHour" />
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Text="{Binding Name}" />
+                      <TextBlock Grid.Column="1" Text="{Binding ShiftHours}" HorizontalAlignment="Right" Classes="num" />
+                      <TextBlock Grid.Column="2" Text="{Binding TreatmentHours}" HorizontalAlignment="Right" Classes="num" />
+                      <TextBlock Grid.Column="3" Text="{Binding Utilization}" HorizontalAlignment="Right" Classes="num" />
+                      <TextBlock Grid.Column="4" Text="{Binding RevenuePerHour}" HorizontalAlignment="Right" Classes="num" />
+                    </Grid>
+                  </Border>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
@@ -710,20 +734,22 @@
                   <ColumnDefinition Width="*" />
                   <ColumnDefinition Width="Auto" SharedSizeGroup="Count" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="Kanal" Classes="group" />
-                <TextBlock Grid.Column="1" Text="Termine" HorizontalAlignment="Right" Classes="group" />
+                <TextBlock Text="Kanal" Classes="tablehead" />
+                <TextBlock Grid.Column="1" Text="Termine" HorizontalAlignment="Right" Classes="tablehead" />
               </Grid>
               <ItemsControl ItemsSource="{Binding Channels}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:ReportRow">
-                    <Grid ColumnSpacing="12" Margin="0,0,0,4">
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Count" />
-                      </Grid.ColumnDefinitions>
-                      <TextBlock Text="{Binding Name}" />
-                      <TextBlock Grid.Column="1" Text="{Binding First}" HorizontalAlignment="Right" Classes="num" />
-                    </Grid>
+                    <Border Classes="tablerow">
+                      <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="Count" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Name}" />
+                        <TextBlock Grid.Column="1" Text="{Binding First}" HorizontalAlignment="Right" Classes="num" />
+                      </Grid>
+                    </Border>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
@@ -740,23 +766,25 @@
                   <ColumnDefinition Width="Auto" SharedSizeGroup="Visits" />
                   <ColumnDefinition Width="Auto" SharedSizeGroup="Spent" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="Gast" Classes="group" />
-                <TextBlock Grid.Column="1" Text="Besuche" HorizontalAlignment="Right" Classes="group" />
-                <TextBlock Grid.Column="2" Text="Ausgaben (brutto)" HorizontalAlignment="Right" Classes="group" IsVisible="{Binding ShowAmounts}" />
+                <TextBlock Text="Gast" Classes="tablehead" />
+                <TextBlock Grid.Column="1" Text="Besuche" HorizontalAlignment="Right" Classes="tablehead" />
+                <TextBlock Grid.Column="2" Text="Ausgaben (brutto)" HorizontalAlignment="Right" Classes="tablehead" IsVisible="{Binding ShowAmounts}" />
               </Grid>
               <ItemsControl ItemsSource="{Binding TopGuests}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:ReportRow">
-                    <Grid ColumnSpacing="12" Margin="0,0,0,4">
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Visits" />
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Spent" />
-                      </Grid.ColumnDefinitions>
-                      <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
-                      <TextBlock Grid.Column="1" Text="{Binding First}" HorizontalAlignment="Right" Classes="num" />
-                      <TextBlock Grid.Column="2" Text="{Binding Second}" HorizontalAlignment="Right" Classes="num" />
-                    </Grid>
+                    <Border Classes="tablerow">
+                      <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="Visits" />
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="Spent" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                        <TextBlock Grid.Column="1" Text="{Binding First}" HorizontalAlignment="Right" Classes="num" />
+                        <TextBlock Grid.Column="2" Text="{Binding Second}" HorizontalAlignment="Right" Classes="num" />
+                      </Grid>
+                    </Border>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
@@ -776,23 +804,25 @@
                   <ColumnDefinition Width="Auto" SharedSizeGroup="Last" />
                   <ColumnDefinition Width="Auto" SharedSizeGroup="Visits" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="Gast" Classes="group" />
-                <TextBlock Grid.Column="1" Text="Letzter Besuch" HorizontalAlignment="Right" Classes="group" />
-                <TextBlock Grid.Column="2" Text="Besuche" HorizontalAlignment="Right" Classes="group" />
+                <TextBlock Text="Gast" Classes="tablehead" />
+                <TextBlock Grid.Column="1" Text="Letzter Besuch" HorizontalAlignment="Right" Classes="tablehead" />
+                <TextBlock Grid.Column="2" Text="Besuche" HorizontalAlignment="Right" Classes="tablehead" />
               </Grid>
               <ItemsControl ItemsSource="{Binding LapsingGuests}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:ReportRow">
-                    <Grid ColumnSpacing="12" Margin="0,0,0,4">
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Last" />
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Visits" />
-                      </Grid.ColumnDefinitions>
-                      <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
-                      <TextBlock Grid.Column="1" Text="{Binding First}" HorizontalAlignment="Right" Classes="num" />
-                      <TextBlock Grid.Column="2" Text="{Binding Second}" HorizontalAlignment="Right" Classes="num" />
-                    </Grid>
+                    <Border Classes="tablerow">
+                      <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="Last" />
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="Visits" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                        <TextBlock Grid.Column="1" Text="{Binding First}" HorizontalAlignment="Right" Classes="num" />
+                        <TextBlock Grid.Column="2" Text="{Binding Second}" HorizontalAlignment="Right" Classes="num" />
+                      </Grid>
+                    </Border>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
@@ -811,23 +841,25 @@
                   <ColumnDefinition Width="Auto" SharedSizeGroup="FollowLast" />
                   <ColumnDefinition Width="Auto" SharedSizeGroup="FollowTreatment" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="Gast" Classes="group" />
-                <TextBlock Grid.Column="1" Text="Letzter Besuch" HorizontalAlignment="Right" Classes="group" />
-                <TextBlock Grid.Column="2" Text="Behandlung" HorizontalAlignment="Right" Classes="group" />
+                <TextBlock Text="Gast" Classes="tablehead" />
+                <TextBlock Grid.Column="1" Text="Letzter Besuch" HorizontalAlignment="Right" Classes="tablehead" />
+                <TextBlock Grid.Column="2" Text="Behandlung" HorizontalAlignment="Right" Classes="tablehead" />
               </Grid>
               <ItemsControl ItemsSource="{Binding GuestsWithoutFollowUp}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:ReportRow">
-                    <Grid ColumnSpacing="12" Margin="0,0,0,4">
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="FollowLast" />
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="FollowTreatment" />
-                      </Grid.ColumnDefinitions>
-                      <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
-                      <TextBlock Grid.Column="1" Text="{Binding First}" HorizontalAlignment="Right" Classes="num" />
-                      <TextBlock Grid.Column="2" Text="{Binding Second}" HorizontalAlignment="Right" Classes="num" />
-                    </Grid>
+                    <Border Classes="tablerow">
+                      <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="FollowLast" />
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="FollowTreatment" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                        <TextBlock Grid.Column="1" Text="{Binding First}" HorizontalAlignment="Right" Classes="num" />
+                        <TextBlock Grid.Column="2" Text="{Binding Second}" HorizontalAlignment="Right" Classes="num" />
+                      </Grid>
+                    </Border>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
@@ -861,11 +893,11 @@
                   <ColumnDefinition Width="Auto" SharedSizeGroup="ByBusiness" />
                   <ColumnDefinition Width="Auto" SharedSizeGroup="Lost" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="Person" Classes="group" />
-                <TextBlock Grid.Column="1" Text="No-Shows" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="group" />
-                <TextBlock Grid.Column="2" Text="Stornos durch Gäste" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="group" />
-                <TextBlock Grid.Column="3" Text="Absagen durch den Betrieb" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="group" />
-                <TextBlock Grid.Column="4" Text="Entgangener Umsatz (brutto)" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="group" IsVisible="{Binding ShowAmounts}" />
+                <TextBlock Text="Person" Classes="tablehead" />
+                <TextBlock Grid.Column="1" Text="No-Shows" HorizontalAlignment="Right" TextAlignment="Right" Classes="tablehead" />
+                <TextBlock Grid.Column="2" Text="Stornos durch Gäste" HorizontalAlignment="Right" TextAlignment="Right" Classes="tablehead" />
+                <TextBlock Grid.Column="3" Text="Absagen durch den Betrieb" HorizontalAlignment="Right" TextAlignment="Right" Classes="tablehead" />
+                <TextBlock Grid.Column="4" Text="Entgangener Umsatz (brutto)" HorizontalAlignment="Right" TextAlignment="Right" Classes="tablehead" IsVisible="{Binding ShowAmounts}" />
               </Grid>
               <ItemsControl ItemsSource="{Binding LossesByEmployee}" ItemTemplate="{StaticResource LossRowTemplate}" />
             </StackPanel>
@@ -883,11 +915,11 @@
                   <ColumnDefinition Width="Auto" SharedSizeGroup="ByBusiness" />
                   <ColumnDefinition Width="Auto" SharedSizeGroup="Lost" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="Behandlung" Classes="group" />
-                <TextBlock Grid.Column="1" Text="No-Shows" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="group" />
-                <TextBlock Grid.Column="2" Text="Stornos durch Gäste" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="group" />
-                <TextBlock Grid.Column="3" Text="Absagen durch den Betrieb" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="group" />
-                <TextBlock Grid.Column="4" Text="Entgangener Umsatz (brutto)" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="110" Classes="group" IsVisible="{Binding ShowAmounts}" />
+                <TextBlock Text="Behandlung" Classes="tablehead" />
+                <TextBlock Grid.Column="1" Text="No-Shows" HorizontalAlignment="Right" TextAlignment="Right" Classes="tablehead" />
+                <TextBlock Grid.Column="2" Text="Stornos durch Gäste" HorizontalAlignment="Right" TextAlignment="Right" Classes="tablehead" />
+                <TextBlock Grid.Column="3" Text="Absagen durch den Betrieb" HorizontalAlignment="Right" TextAlignment="Right" Classes="tablehead" />
+                <TextBlock Grid.Column="4" Text="Entgangener Umsatz (brutto)" HorizontalAlignment="Right" TextAlignment="Right" Classes="tablehead" IsVisible="{Binding ShowAmounts}" />
               </Grid>
               <ItemsControl ItemsSource="{Binding LossesByTreatment}" ItemTemplate="{StaticResource LossRowTemplate}" />
             </StackPanel>
@@ -905,26 +937,28 @@
                 <ColumnDefinition Width="Auto" SharedSizeGroup="LostTreatment" />
                 <ColumnDefinition Width="Auto" SharedSizeGroup="LostKind" />
               </Grid.ColumnDefinitions>
-              <TextBlock Text="Gast" Classes="group" />
-              <TextBlock Grid.Column="1" Text="Tag" HorizontalAlignment="Right" Classes="group" />
-              <TextBlock Grid.Column="2" Text="Behandlung" HorizontalAlignment="Right" Classes="group" />
-              <TextBlock Grid.Column="3" Text="Art" HorizontalAlignment="Right" Classes="group" />
+              <TextBlock Text="Gast" Classes="tablehead" />
+              <TextBlock Grid.Column="1" Text="Tag" HorizontalAlignment="Right" Classes="tablehead" />
+              <TextBlock Grid.Column="2" Text="Behandlung" HorizontalAlignment="Right" Classes="tablehead" />
+              <TextBlock Grid.Column="3" Text="Art" HorizontalAlignment="Right" Classes="tablehead" />
             </Grid>
             <ItemsControl ItemsSource="{Binding LostGuests}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:ReportRow">
-                  <Grid ColumnSpacing="12" Margin="0,0,0,4">
-                    <Grid.ColumnDefinitions>
-                      <ColumnDefinition Width="*" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="LostDay" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="LostTreatment" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="LostKind" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
-                    <TextBlock Grid.Column="1" Text="{Binding First}" HorizontalAlignment="Right" Classes="num" />
-                    <TextBlock Grid.Column="2" Text="{Binding Second}" HorizontalAlignment="Right" Classes="num" />
-                    <TextBlock Grid.Column="3" Text="{Binding Third}" HorizontalAlignment="Right" Classes="num" />
-                  </Grid>
+                  <Border Classes="tablerow">
+                    <Grid ColumnSpacing="12">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="LostDay" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="LostTreatment" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="LostKind" />
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                      <TextBlock Grid.Column="1" Text="{Binding First}" HorizontalAlignment="Right" Classes="num" />
+                      <TextBlock Grid.Column="2" Text="{Binding Second}" HorizontalAlignment="Right" Classes="num" />
+                      <TextBlock Grid.Column="3" Text="{Binding Third}" HorizontalAlignment="Right" Classes="num" />
+                    </Grid>
+                  </Border>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>

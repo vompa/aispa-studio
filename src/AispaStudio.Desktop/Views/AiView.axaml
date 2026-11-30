@@ -84,33 +84,35 @@
                   <ColumnDefinition Width="Auto" SharedSizeGroup="CacheRead" />
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="Aufgabe" Classes="group" />
-                <TextBlock Grid.Column="1" Text="Modell" Classes="group" />
-                <TextBlock Grid.Column="2" Text="Aufrufe" Classes="group" HorizontalAlignment="Right" />
-                <TextBlock Grid.Column="3" Text="Tokens Eingang" Classes="group" HorizontalAlignment="Right" />
-                <TextBlock Grid.Column="4" Text="Tokens Ausgang" Classes="group" HorizontalAlignment="Right" />
-                <TextBlock Grid.Column="5" Text="Cache gelesen" Classes="group" HorizontalAlignment="Right" />
+                <TextBlock Text="Aufgabe" Classes="tablehead" />
+                <TextBlock Grid.Column="1" Text="Modell" Classes="tablehead" />
+                <TextBlock Grid.Column="2" Text="Aufrufe" Classes="tablehead" HorizontalAlignment="Right" />
+                <TextBlock Grid.Column="3" Text="Tokens Eingang" Classes="tablehead" HorizontalAlignment="Right" />
+                <TextBlock Grid.Column="4" Text="Tokens Ausgang" Classes="tablehead" HorizontalAlignment="Right" />
+                <TextBlock Grid.Column="5" Text="Cache gelesen" Classes="tablehead" HorizontalAlignment="Right" />
               </Grid>
               <ItemsControl x:Name="UsageList" ItemsSource="{Binding UsageLines}" AutomationProperties.Name="Verbrauch von Claude">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:AiUsageLine">
-                    <Grid Margin="0,4" ColumnSpacing="12" AutomationProperties.Name="{Binding SpokenName}">
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Task" />
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Model" />
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Calls" />
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Input" />
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Output" />
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="CacheRead" />
-                        <ColumnDefinition Width="*" />
-                      </Grid.ColumnDefinitions>
-                      <TextBlock Text="{Binding Task}" />
-                      <TextBlock Grid.Column="1" Text="{Binding Model}" />
-                      <TextBlock Grid.Column="2" Text="{Binding Calls}" Classes="num" HorizontalAlignment="Right" />
-                      <TextBlock Grid.Column="3" Text="{Binding InputTokens}" Classes="num" HorizontalAlignment="Right" />
-                      <TextBlock Grid.Column="4" Text="{Binding OutputTokens}" Classes="num" HorizontalAlignment="Right" />
-                      <TextBlock Grid.Column="5" Text="{Binding CacheReadTokens}" Classes="num" HorizontalAlignment="Right" />
-                    </Grid>
+                    <Border Classes="tablerow">
+                      <Grid ColumnSpacing="12" AutomationProperties.Name="{Binding SpokenName}">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="Task" />
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="Model" />
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="Calls" />
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="Input" />
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="Output" />
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="CacheRead" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Task}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Model}" />
+                        <TextBlock Grid.Column="2" Text="{Binding Calls}" Classes="num" HorizontalAlignment="Right" />
+                        <TextBlock Grid.Column="3" Text="{Binding InputTokens}" Classes="num" HorizontalAlignment="Right" />
+                        <TextBlock Grid.Column="4" Text="{Binding OutputTokens}" Classes="num" HorizontalAlignment="Right" />
+                        <TextBlock Grid.Column="5" Text="{Binding CacheReadTokens}" Classes="num" HorizontalAlignment="Right" />
+                      </Grid>
+                    </Border>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>

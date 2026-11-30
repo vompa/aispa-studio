@@ -349,7 +349,7 @@
           <StackPanel Spacing="8">
             <TextBlock Text="Alle Termine und Eintritte von heute sind abgerechnet." Classes="muted small" Margin="8,4" TextWrapping="Wrap" IsVisible="{Binding ShowAllBilled}" />
             <TextBlock Text="Nichts passt zur Suche. Enter sucht den Text als Code." Classes="muted small" Margin="8,4" TextWrapping="Wrap" IsVisible="{Binding ShowNoHits}" />
-            <ListBox x:Name="TodayList" Classes="plain today" ItemsSource="{Binding Unbilled}" AutomationProperties.Name="Heute abzurechnen"
+            <ListBox x:Name="TodayList" Classes="plain today" Grid.IsSharedSizeScope="True" ItemsSource="{Binding Unbilled}" AutomationProperties.Name="Heute abzurechnen"
                      IsVisible="{Binding Unbilled.Count}" Tapped="OnTodayListTapped">
               <ListBox.Styles>
                 <Style Selector="ListBoxItem" x:DataType="vm:UnbilledItem">
@@ -362,7 +362,12 @@
                   <StackPanel>
                     <TextBlock x:Name="GroupTitleText" Text="{Binding GroupTitle}" Classes="group" Margin="10,10,10,4" IsVisible="{Binding HasGroupTitle}" />
                     <Border Classes="dayrow" Classes.waiting="{Binding IsDone}">
-                      <Grid ColumnDefinitions="44,*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8">
+                      <Grid RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="TodayTime" />
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
                         <TextBlock Text="{Binding Time}" FontWeight="SemiBold" Classes="num" />
                         <TextBlock Grid.Column="1" Text="{Binding Customer}" FontWeight="SemiBold" TextWrapping="Wrap" />
                         <TextBlock Grid.Column="2" Text="{Binding Price}" Classes="num" FontWeight="Medium" />
@@ -575,7 +580,7 @@
                         <TextBlock Text="{Binding Tax}" Classes="muted small" />
                       </StackPanel>
                       <TextBlock Grid.Column="1" Text="{Binding Amount}" FontWeight="SemiBold" Classes="num" VerticalAlignment="Center" Margin="12,0" />
-                      <StackPanel Grid.Column="2" Orientation="Horizontal">
+                      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
                         <Button Classes="ghost icon" ToolTip.Tip="Rabatt auf diese Position" IsVisible="{Binding CanDiscount}"
                                 AutomationProperties.Name="{Binding Description, StringFormat='Rabatt auf {0}'}"
                                 Command="{Binding #Root.((vm:PosViewModel)DataContext)?.EditDiscountCommand}" CommandParameter="{Binding}">
@@ -683,8 +688,8 @@
               </StackPanel>
             </Border>
             <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
-              <TextBlock Text="Summe" FontSize="18" FontWeight="SemiBold" />
-              <TextBlock Grid.Column="1" Text="{Binding TotalText}" FontSize="22" FontWeight="SemiBold" Classes="num" Foreground="{DynamicResource AccentBrush}" />
+              <TextBlock Text="Summe" FontSize="{DynamicResource FontSizeHeading}" FontWeight="SemiBold" />
+              <TextBlock Grid.Column="1" Text="{Binding TotalText}" FontSize="{DynamicResource FontSizeTitle}" FontWeight="SemiBold" Classes="num" Foreground="{DynamicResource AccentBrush}" />
               <TextBlock x:Name="BillOpenLabel" Grid.Row="1" Text="davon offen" Classes="muted small" IsVisible="{Binding ShowOpenRemainder}" />
               <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding OpenText}" Classes="muted small num" HorizontalAlignment="Right" IsVisible="{Binding ShowOpenRemainder}" />
             </Grid>
@@ -718,7 +723,7 @@
             <Panel>
               <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" IsVisible="{Binding IsSalesColumnOpen}">
                 <ui:Icon Data="{x:Static ui:Icons.Register}" Width="20" Height="20" />
-                <TextBlock x:Name="SalesColumnTitle" Grid.Column="1" Text="Artikel und Gutscheine" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="SalesColumnTitle" Grid.Column="1" Text="Artikel und Gutscheine" FontSize="{DynamicResource FontSizeSmall}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                 <ui:Icon Grid.Column="2" Classes="chevron" Data="{x:Static ui:Icons.ChevronRight}" Width="14" Height="14" Foreground="{DynamicResource Fg3Brush}" VerticalAlignment="Center" />
               </Grid>
               <StackPanel Spacing="10" HorizontalAlignment="Center" IsVisible="{Binding !IsSalesColumnOpen}">
@@ -749,10 +754,10 @@
                   </ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="c:ArticleDto">
-                      <Button Classes="tile" MinHeight="34" Padding="10,6" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" VerticalContentAlignment="Center"
+                      <Button Classes="tile" MinHeight="34" Padding="6,6" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" VerticalContentAlignment="Center"
                               Command="{Binding #Root.((vm:PosViewModel)DataContext)?.AddArticleCommand}" CommandParameter="{Binding}">
                         <StackPanel>
-                          <TextBlock Text="{Binding Name}" TextWrapping="Wrap" FontSize="12" />
+                          <TextBlock Text="{Binding Name}" TextWrapping="Wrap" FontSize="{DynamicResource FontSizeSmall}" />
                           <TextBlock Classes="num muted small">
                             <TextBlock.Text>
                               <MultiBinding Converter="{x:Static vm:Converters.MoneyText}">
@@ -827,13 +832,13 @@
         <StackPanel x:Name="PayFooter" DockPanel.Dock="Bottom" Spacing="12" Margin="0,12,0,0" IsVisible="{Binding ShowPayForm}">
           <Border Classes="divider" />
           <TextBlock Text="{Binding CoverText}" Classes="secondary" />
-          <TextBlock Text="{Binding ChangeText}" AutomationProperties.LiveSetting="Polite" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource OkBrush}"
+          <TextBlock Text="{Binding ChangeText}" AutomationProperties.LiveSetting="Polite" FontSize="{DynamicResource FontSizeTitle}" FontWeight="SemiBold" Foreground="{DynamicResource OkBrush}"
                      IsVisible="{Binding ChangeText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           <Button x:Name="PayButton" Classes="primary" Command="{Binding PayCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="46"
                   ui:DisabledHint.Text="Verfügbar, sobald die Zahlungen den Betrag decken und jeder Betrag lesbar ist.">
             <StackPanel Orientation="Horizontal" Spacing="8">
               <ui:Icon Data="{x:Static ui:Icons.Check}" />
-              <TextBlock Text="Bezahlen und Beleg erstellen" FontSize="14" />
+              <TextBlock Text="Bezahlen und Beleg erstellen" FontSize="{DynamicResource FontSizeText}" />
             </StackPanel>
           </Button>
           <TextBlock x:Name="PayFooterNote" Text="Der Beleg wird signiert und im Kassenjournal gespeichert." Classes="muted small" TextWrapping="Wrap" Margin="0,0,56,0" />
@@ -855,7 +860,7 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <TextBlock x:Name="PaidChange" Text="{Binding PaidChangeText}" AutomationProperties.LiveSetting="Polite" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource OkBrush}"
+          <TextBlock x:Name="PaidChange" Text="{Binding PaidChangeText}" AutomationProperties.LiveSetting="Polite" FontSize="{DynamicResource FontSizeTitle}" FontWeight="SemiBold" Foreground="{DynamicResource OkBrush}"
                      IsVisible="{Binding PaidChangeText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           <TextBlock Text="Die nächste Rechnung beginnt mit einem Termin oder Artikel." Classes="muted small" TextWrapping="Wrap" />
         </StackPanel>
@@ -1124,8 +1129,8 @@
             <ui:InfoBar x:Name="PracticeClosingBand" Severity="Warning" Title="Übungskassa" Message="Dieser Abschluss enthält Übungsumsätze."
                         IsVisible="{Binding IsPracticeReport}" />
             <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
-              <TextBlock Text="Umsatz" FontSize="16" FontWeight="SemiBold" />
-              <TextBlock Grid.Column="1" Text="{Binding ReportRevenue}" FontSize="22" FontWeight="SemiBold" Classes="num" />
+              <TextBlock Text="Umsatz" FontSize="{DynamicResource FontSizeSubheading}" FontWeight="SemiBold" />
+              <TextBlock Grid.Column="1" Text="{Binding ReportRevenue}" FontSize="{DynamicResource FontSizeTitle}" FontWeight="SemiBold" Classes="num" />
             </Grid>
             <TextBlock Text="Zahlungsarten" Classes="group" Margin="0,8,0,0" />
             <ItemsControl ItemsSource="{Binding ReportPayments}">

@@ -26,8 +26,10 @@ public sealed class HelpBrowser : Panel
         set => SetValue(ModelProperty, value);
     }
 
-    /// <summary>Der Browser steht; ein Platzhalter darunter kann weg.</summary>
+    /// <summary>Der Browser zeigt seine erste Seite; ein Platzhalter darunter kann weg.</summary>
     public event Action? Created;
+
+    private bool _shownOnce;
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -47,6 +49,8 @@ public sealed class HelpBrowser : Panel
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         Watch(null);
+        // Beim Wiedereinblenden lädt die Seite neu; bis dahin bleibt der Browser aus dem Bild (siehe ShowBrowser).
+        _browser?.IsVisible = false;
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -71,6 +75,33 @@ public sealed class HelpBrowser : Panel
         {
             ShowBrowser();
         }
+        else if (e.PropertyName == nameof(HelpViewModel.ZoomFactor) && _browser is not null && sender is HelpViewModel model)
+        {
+            EmbeddedBrowser.TrySetZoom(_browser, model.ZoomFactor);
+        }
+        else if (e.PropertyName == nameof(HelpViewModel.ColorScheme) && _browser is not null && sender is HelpViewModel themed)
+        {
+            _ = ApplySchemeAsync(_browser, themed.ColorScheme);
+        }
+    }
+
+    // Die Seite stellt sich selbst um (web/src/help/helpScheme.ts); ohne laufende Seite oder bei einem Skriptfehler bleibt es beim alten Schema.
+    private static async Task ApplySchemeAsync(NativeWebView browser, BrowserColorScheme scheme)
+    {
+        var value = scheme switch
+        {
+            BrowserColorScheme.Light => "hell",
+            BrowserColorScheme.Dark => "dunkel",
+            _ => string.Empty,
+        };
+        try
+        {
+            await browser.InvokeScript($"window.aispaHelpScheme?.('{value}')");
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or NotSupportedException or System.Runtime.InteropServices.COMException)
+        {
+            // Der Browser ist noch nicht bereit oder schon geschlossen: die nächste Adresse trägt das Schema.
+        }
     }
 
     // Vom Server prüft die App die Seite vorher: eine 404 der API oder JSON bekommt der Browser sonst roh zu sehen (Ä155).
@@ -92,8 +123,7 @@ public sealed class HelpBrowser : Panel
 
             if (model.Address == address)
             {
-                browser.IsVisible = true;
-                browser.Navigate(address);
+                browser.Navigate(model.WithCurrentScheme(address));
             }
         }
         catch (InvalidOperationException ex)
@@ -117,7 +147,22 @@ public sealed class HelpBrowser : Panel
             return;
         }
 
-        var browser = new NativeWebView();
+        // Das leere Browserfenster ist schwarz, auch im hellen Schema: es kommt erst ins Bild, wenn die Seite geladen ist.
+        var browser = new NativeWebView { IsVisible = false };
+        browser.NavigationCompleted += (_, _) =>
+        {
+            if (model.Address is null)
+            {
+                return;
+            }
+
+            browser.IsVisible = true;
+            if (!_shownOnce)
+            {
+                _shownOnce = true;
+                Created?.Invoke();
+            }
+        };
         browser.EnvironmentRequested += (_, e) =>
         {
             e.EnableDevTools = false;
@@ -139,6 +184,7 @@ public sealed class HelpBrowser : Panel
                 return;
             }
 
+            EmbeddedBrowser.TrySetZoom(browser, model.ZoomFactor);
             _ = NavigateAsync(browser, model, model.Address ?? address);
         };
         browser.NavigationStarted += (_, e) =>
@@ -162,6 +208,5 @@ public sealed class HelpBrowser : Panel
 
         _browser = browser;
         Children.Add(browser);
-        Created?.Invoke();
     }
 }

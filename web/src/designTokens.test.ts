@@ -24,7 +24,7 @@ function webValues(theme: Theme, name: string): string[] {
   const block =
     theme === 'hell'
       ? /:root\s*\{([^}]*)\}/.exec(indexCss)?.[1]
-      : /@media \(prefers-color-scheme: dark\)\s*\{\s*:root\s*\{([^}]*)\}/.exec(indexCss)?.[1]
+      : /@media \(prefers-color-scheme: dark\)\s*\{\s*:root:not\(\[data-scheme='light'\]\)\s*\{([^}]*)\}/.exec(indexCss)?.[1]
   const value = new RegExp(`${name}:\\s*([^;]+);`).exec(block ?? '')?.[1]
   return value === undefined ? [] : hexColors(value)
 }

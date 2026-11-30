@@ -1,3 +1,4 @@
+using System.Net;
 using System.Runtime.Versioning;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
@@ -85,6 +86,7 @@ public sealed partial class ViewTests
     private static StubApi Api() => new StubApi()
         .On("GET /api/system/status", new SystemStatus("0.9.0+abc", "Development", DateTimeOffset.UtcNow))
         .On("GET /api/auth/me", Owner())
+        .On("PUT /api/auth/me/text-size", null, HttpStatusCode.NoContent)
         .On("GET /api/tenant", SpaTenant)
         .On("GET /api/tenant/history", CompanyHistory)
         .On("GET /api/tenant/embedding", new EmbeddingSettings([]))

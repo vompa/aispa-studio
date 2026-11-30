@@ -1,6 +1,7 @@
 using AispaStudio.Desktop.ViewModels;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
@@ -24,6 +25,7 @@ public partial class RosterPlanView : UserControl
     {
         InitializeComponent();
         PlanRoot.LayoutUpdated += (_, _) => PlaceDay();
+        AddHandler(KeyDownEvent, OnKeyDown);
         DataContextChanged += (_, _) =>
         {
             if (DataContext is RosterPlanViewModel plan)
@@ -31,6 +33,20 @@ public partial class RosterPlanView : UserControl
                 plan.Files ??= new StorageFileSaver(this);
             }
         };
+    }
+
+    /// <summary>Esc schließt den offenen Tag (wie „Schließen“, mit der Rückfrage bei Änderungen) und setzt den Fokus auf seine Zelle zurück; ein offenes Feld oder eine Liste hat Esc vorher verbraucht.</summary>
+    private void OnKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Escape || e.Handled || !DayHost.IsVisible || DataContext is not RosterPlanViewModel { Day: { } day })
+        {
+            return;
+        }
+
+        var cell = _anchor;
+        day.CloseCommand.Execute(null);
+        cell?.Focus(NavigationMethod.Tab);
+        e.Handled = true;
     }
 
     /// <summary>

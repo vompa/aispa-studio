@@ -188,7 +188,7 @@ public partial class CalendarViewModel
     }
 
     private CalendarGhost PreviewAt(int column, DateTimeOffset start, DateTimeOffset end, string text, int beforeMinutes, int afterMinutes, bool warning) =>
-        new(DayLayout.ColumnLeft(column, Scale), DayLayout.Top(DayStartOf(column), start, Scale), Math.Max(18, (end - start).TotalMinutes * Scale.PixelsPerMinute), text,
+        new(DayLayout.ColumnLeft(column, Scale), DayLayout.Top(DayStartOf(column), start, Scale), Math.Max(18 * Scale.LayoutFactor, (end - start).TotalMinutes * Scale.PixelsPerMinute), text,
             IsMove: false, BeforeHeight: beforeMinutes * Scale.PixelsPerMinute, AfterHeight: afterMinutes * Scale.PixelsPerMinute, IsWarning: warning);
 
     // ---------- Vorschau ziehen (Ä83, Slice 71) ----------

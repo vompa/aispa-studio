@@ -55,6 +55,7 @@ public partial class ManagementReportView : UserControl
         if (change.Property == IsNarrowProperty)
         {
             ManagementHeader.Classes.Set("narrow", IsNarrow);
+            ManagementLeadTiles.Classes.Set("compact", IsNarrow);
         }
     }
 

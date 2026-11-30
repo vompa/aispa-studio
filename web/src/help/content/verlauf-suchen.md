@@ -37,7 +37,7 @@ Findet die Suche nichts, steht „Nichts gefunden.“ da, mit dem Knopf **Filter
    - **Termin öffnen** wechselt in den Kalender auf den Tag des Termins und wählt ihn. Bei einem stornierten Termin öffnet sich das Panel des stornierten Termins.
    - **Beleg anzeigen** wechselt in die **Kassa**, Reiter **Belege**, auf den Tag des Belegs und wählt ihn.
    - **Originalbeleg öffnen** (an einem Storno-Beleg) öffnet den Beleg, der storniert wurde. Der Verweis „zu Beleg Nr. …“ in der Zeile tut dasselbe, ohne das Panel zu öffnen. Beides braucht das Recht für die Kassa.
-   - **Alle Einträge zu diesem Termin** zeigt den ganzen Weg eines Termins: Buchung, Änderungen, Zahlungen und Storno. Der Chip „Termin: Mo 19.10., 09:00 · Brigitte Müller“ in der Leiste benennt ihn, das Datum steht vorn; ein Klick darauf hebt die Eingrenzung auf.
+   - **Alles zu diesem Termin** zeigt den ganzen Weg eines Termins: Buchung, Änderungen, Zahlungen und Storno. Der Chip „Termin: Mo 19.10., 09:00 · Brigitte Müller“ in der Leiste benennt ihn, das Datum steht vorn; ein Klick darauf hebt die Eingrenzung auf.
    - **Anfrage öffnen** wechselt zu **Anfragen** und zeigt die Nachricht mit Antwort.
    - **Behandlung öffnen**, **Dienstplan öffnen** (auf der Woche) und **Zugang öffnen** führen in die Verwaltung.
 
