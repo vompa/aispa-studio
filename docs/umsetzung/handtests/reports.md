@@ -14,7 +14,7 @@ Quelle: #134.2 (T-104), #132.1 (T-095) · Stand: gesehen 30.11.2026
 
 3. Im Feld **Zeitraum** nacheinander **Dieser Monat**, **Letzter Monat**, **Dieses Quartal**, **Dieses Jahr** und **Letzte 12 Monate** wählen.
 Expected: Von und Bis ändern sich passend (Letzter Monat ist der ganze Vormonat, Letzte 12 Monate endet heute); der Bericht lädt jedes Mal neu. Reicht Bis bis heute, steht „Heute läuft noch, die Zahlen können sich ändern.“, beim Letzten Monat nicht (Erwartung überholt: früher „Heute ist noch nicht abgeschlossen …“). Bei **Dieser Monat** steht rechts neben den Reitern „Vergleichszeitraum …“ und der Hinweis „Heute läuft noch …“, nicht unter dem Zeitraum (Erwartung überholt?).
-Quelle: #128.1 (T-093), #134.5 (T-104) · Stand: offen
+Quelle: #128.1 (T-093), #134.5 (T-104) · Stand: gesehen 30.11.2026 (Letzter Monat 01.10.–31.10. ohne „Heute läuft noch“, Dieses Quartal 01.10.–30.11., Dieses Jahr 01.01.–30.11., Letzte 12 Monate 01.12.2025–30.11.2026, jeweils mit „Heute läuft noch, die Zahlen können sich ändern.“; „Vergleichszeitraum …“ und Hinweis stehen rechts neben den Reitern)
 
 4. **Zeitraum** auf **Letzter Monat** stellen, dann **Bis** (oder **Von**) von Hand um einen Tag ändern.
 Expected: Zeitraum, Von und Bis stehen in einer Zeile. Nach der Änderung von Hand zeigt **Zeitraum** „Eigener Zeitraum“, nie ein leeres Feld (Erwartung überholt: früher Platzhalter „Schnellwahl“).
@@ -48,7 +48,7 @@ Quelle: #159.1 (T-152) · Stand: gesehen 30.11.2026
 
 11. Die Kacheln ansehen.
 Expected: Jede Kachel mit Vergleichswert zeigt unter dem Wert die Veränderung als Pille mit Pfeil („↓ 33 %“, bei Quoten „↑ 1,6 Prozentpunkte“, gleiche Werte „→ unverändert“): ungünstig orange, günstig grün, ohne Richtung grau (mehr Umsatz und weniger No-Shows sind besser). Darunter steht klein der gewählte Vergleich („Vormonat …“, bei „Zeitraum davor“ „Vorperiode …“). Keine Kachel ist grün gefüllt, es gibt kein einzelnes Warnzeichen (Erwartung „Haken und grüne Fläche, Warnzeichen“ überholt). „Offene Gutscheine“ und „Offene Anfragen“ haben keinen Vergleich. Pfeil und Text sagen dasselbe wie die Farbe. Erlöskonto und Zahlungsart stehen nebeneinander.
-Quelle: #128.4 (T-093), #134.6 (T-104) · Stand: offen
+Quelle: #128.4 (T-093), #134.6 (T-104) · Stand: offen (Kacheln im Überblick: Pillen „↓ 31 %“ orange, „↑ 0,9 Prozentpunkte“ grün, „↓ 20 %“ orange, darunter „Vormonat …“; „Offene Gutscheine (heute)“ ohne Vergleich; Erlöskonto und Zahlungsart nebeneinander nicht angesehen)
 
 12. Mit Tab zu einer Kachel gehen und den Namen vom Screenreader (Erzähler) lesen lassen.
 Expected: Zum Beispiel „Umsatz brutto 19.250,97 €, 24 % unter dem Vorjahr“ (ohne Pfeilzeichen).
@@ -118,7 +118,7 @@ Start: ohne Claude-Schlüssel nur Schritt 26; Schritte 27 bis 40 mit eingetragen
 
 26. Ohne Claude-Schlüssel auf **Mit KI auswerten** zeigen.
 Expected: Der Knopf mit der Pille „KI“ ist gesperrt; der Tooltip sagt „Verfügbar, sobald auf dem Server ein Claude-Schlüssel eingetragen ist.“. Daneben führt das Fragezeichen zur Hilfe „Bericht mit KI auswerten“.
-Quelle: #133.1 (T-096) · Stand: offen
+Quelle: #133.1 (T-096) · Stand: offen (Knopf „Mit KI auswerten“ mit Pille „KI“ ist gesperrt; ein Tooltip erschien über die Computersteuerung nicht, das Fragezeichen nicht geklickt)
 
 27. Das Management mit einem Zeitraum ab sieben Tagen öffnen und den KI-Kommentar abwarten.
 Expected: Zuerst „Die KI kommentiert den Zeitraum …“, nach ein paar Sekunden drei bis fünf Sätze mit der Pille „KI“ und dem Hinweis „Maßgeblich sind die Zahlen selbst.“; jede Zahl darin steht auch in den Kennzahlen, der Kommentar nennt keine Gästenamen.
@@ -232,7 +232,7 @@ Quelle: #132.9 (T-095), #135.3 (T-097) · Stand: offen
 
 53. In der Hilfe die Erklärung zu den Kennzahlen öffnen („So wird gerechnet“, heute die Seite „Wie die Kennzahlen gerechnet werden“, verlinkt unter „Gut zu wissen“ in „Kennzahlen im Management ansehen“).
 Expected: Jede Kennzahl der Kacheln hat dort eine Zeile, in Gruppen (Umsatz und Ertrag, Auslastung, Gäste, Ausfälle). Die Zeilen stimmen mit den Namen auf den Kacheln überein. Tabellen erscheinen als Tabellen, nicht als roher Text mit „| --- |“. (Erwartung überholt?: früher stand „So wird gerechnet“ auf der Seite „Kennzahlen im Management ansehen“.)
-Quelle: #135.2 (T-097) · Stand: nicht bestanden: Auf der Seite „Kennzahlen im Management ansehen“ gab es keinen Abschnitt „So wird gerechnet“; im Abschnitt „Das fällt auf“ erschien die Tabelle als roher Text mit „| --- |“ (29.11.2026, Hilfe war dunkel, obwohl die App „Hell“ zeigte)
+Quelle: #135.2 (T-097) · Stand: offen (Suche „gerechnet“ findet „Wie die Kennzahlen gerechnet werden“ mit Abschnitt „So wird gerechnet“; Gruppen „Umsatz und Ertrag“ und „Auslastung“ als Listen ohne rohes „| --- |“ gesehen; Gruppen Gäste und Ausfälle nicht angesehen)
 
 54. In der Hilfe „Bericht mit KI auswerten“ öffnen.
 Expected: Das Bild zeigt die Seitenleiste neben dem Bericht mit Kernaussagen, Auffälligkeiten, Maßnahmen und Hinweiszeile; keine Schrift ist abgeschnitten.

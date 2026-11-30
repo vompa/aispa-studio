@@ -112,13 +112,13 @@ Quelle: #055.1 (Verlauf H) · Stand: offen (Test-Anfrage nicht eingespielt, kein
 
 26. Die Zeile öffnen (Enter) und **Anfrage öffnen** wählen.
 Expected: Die Seite **Anfragen** zeigt die Anfrage.
-Quelle: #055.2 (Verlauf H) · Stand: offen
+Quelle: #055.2 (Verlauf H) · Stand: offen (Test-Anfrage und Mail-Eingang nicht möglich, ohne Mail zu versenden)
 
 ## Ausgabe und Tagessumme
 
 27. **Ausgabe** › **Als Excel speichern** und **Als CSV speichern** wählen, mit den Filtern aus den Schritten 7 bis 9; danach als Rezeption anmelden.
 Expected: Die Dateien enthalten dieselben Einträge wie die Liste, je geändertem Wert eine Zeile, keine Zeilen zu Gesundheitsdaten; „Gespeichert: …“ erscheint. Als Rezeption fehlt der Knopf **Ausgabe**.
-Quelle: #160.9 (T-154) · Stand: offen
+Quelle: #160.9 (T-154) · Stand: offen (Ausgabe und Rollenwechsel zur Rezeption nicht ausgeführt: Speicherdialog und Zugangsdaten fehlen)
 
 28. Als Inhaberin Standort Wien und **Heute** wählen und die Tagessumme mit der Kassa vergleichen.
 Expected: Die Tagessumme im Tageskopf (dunkle Schrift, mindestens 14) stimmt mit den Zahlungen des Tages in der Kassa überein; ein Beleg mit mehreren Anzahlungen nennt in Zeile und Tagessumme die Summe der Anzahlungen. Als Rezeption ohne „Berichte mit Beträgen“ stehen die Zahlungszeilen, aber keine Tagessumme. Bei „Alle Standorte“ steht „· Wien Innere Stadt“ nie allein am Anfang einer Zeile, und „Alles zu diesem Termin“ zeigt bei gesetzter Uhrzeit alle Einträge des Termins.
@@ -130,7 +130,7 @@ Start: Windows-App als Rezeption; ein Gast mit Mailadresse und zwei gebuchten Te
 
 29. Eine Mail des Gastes „den zweiten Termin muss ich absagen“ einspielen, **Anfragen** öffnen und die Nachricht anklicken.
 Expected: Über „Termin stornieren“ steht **Welcher Termin?** mit beiden Terminen; gewählt ist der frühere mit „(nächster Termin)“.
-Quelle: #096.1 (Anfragen: späteren Termin absagen) · Stand: offen
+Quelle: #096.1 (Anfragen: späteren Termin absagen) · Stand: offen (Mails des Gastes nicht einspielbar, ohne Mail zu versenden)
 
 30. Den späteren Termin wählen, **Termin stornieren** klicken und die Rückfrage bestätigen.
 Expected: Die Rückfrage nennt Tag, Uhrzeit und Behandlung des späteren Termins. Nach dem Bestätigen steht „Termin storniert. Die Antwort wird neu entworfen.“; im Kalender ist der spätere Termin storniert, der frühere steht noch; der Antwortentwurf nennt den späteren Termin.
@@ -138,7 +138,7 @@ Quelle: #096.2, #096.3 (Anfragen: späteren Termin absagen) · Stand: offen
 
 31. Vom Gast (Termin in den nächsten Tagen) eine Mail an das Test-Postfach schicken: „Hallo, ich muss meinen Termin leider verschieben, geht Dienstag nachmittags?“
 Expected: In **Anfragen** steht die Nachricht mit „Prüfen“; der Hinweis nennt den Termin, darunter **Freie Zeiten zum Verschieben** mit bis zu drei Knöpfen „Auf … verschieben“, möglichst am Dienstagnachmittag.
-Quelle: #106.1 (Posteingang: Verschiebungswunsch) · Stand: offen
+Quelle: #106.1 (Posteingang: Verschiebungswunsch) · Stand: offen (Mails des Gastes nicht einspielbar, ohne Mail zu versenden)
 
 32. Eine Zeit anklicken und in der Rückfrage **Verschieben** wählen.
 Expected: „Termin auf … verschoben. Die Antwort wird neu entworfen.“; im Kalender liegt der Termin auf der neuen Zeit; der Entwurf an den Gast nennt die neue Zeit.
@@ -148,19 +148,19 @@ Quelle: #106.2 (Posteingang: Verschiebungswunsch) · Stand: offen
 
 33. Als Rezeption anmelden und **Verlauf** öffnen.
 Expected: Keine Chips „Dienstplan“ und „Zugänge“; Zahlungen sind sichtbar. Das Feld „Person“ steht, sobald außer „Ich“ noch jemand etwas getan hat, und nennt die Personen, die im Zeitraum etwas getan haben (Erwartung überholt: früher „kein Feld Person“, heute `HasPersonChoice`). „Dienstplan öffnen“ und „Zugang öffnen“ gibt es nicht.
-Quelle: #050.6 (Verlauf B), #052.7 (Verlauf E) · Stand: Sonderumgebung: Rollenwechsel
+Quelle: #050.6 (Verlauf B), #052.7 (Verlauf E) · Stand: offen (Rollenwechsel nicht ausgeführt: Zugangsdaten der Demo-Konten fehlen)
 
 34. Als Rezeption ohne Buchungsrecht anmelden und einen Storno im **Verlauf** öffnen.
 Expected: „Stornierung zurücknehmen“ ist gesperrt mit Hinweis auf das fehlende Recht.
-Quelle: #051.6 (Verlauf C) · Stand: Sonderumgebung: Rollenwechsel
+Quelle: #051.6 (Verlauf C) · Stand: offen (Rollenwechsel nicht ausgeführt: Zugangsdaten der Demo-Konten fehlen)
 
 35. Als Rezeption ohne Recht „Termine buchen“ anmelden und den **Verlauf** öffnen.
 Expected: Der Chip **Zahlungen** und die Verkäufe fehlen.
-Quelle: #054.3 (Verlauf F) · Stand: Sonderumgebung: Rollenwechsel
+Quelle: #054.3 (Verlauf F) · Stand: offen (Rollenwechsel nicht ausgeführt: Zugangsdaten der Demo-Konten fehlen)
 
 36. Als Therapeutin ohne Recht „Termine buchen“ anmelden und den **Verlauf** öffnen.
 Expected: Kein Chip **Anfragen**, keine Anfrage-Zeilen.
-Quelle: #055.3 (Verlauf H) · Stand: Sonderumgebung: Rollenwechsel
+Quelle: #055.3 (Verlauf H) · Stand: offen (Rollenwechsel nicht ausgeführt: Zugangsdaten der Demo-Konten fehlen)
 
 ## Technische Prüfung (API)
 
@@ -168,7 +168,7 @@ Start: als Inhaberin angemeldet, Standort-Id aus `GET /api/v1/locations`; Aufruf
 
 37. `GET /api/v1/locations/{id}/history?take=20` aufrufen.
 Expected: 20 Einträge, neueste zuerst, `nextBefore` gesetzt; Buchungen, Verschiebungen und Stornos tragen Gast, Behandlung und Person.
-Quelle: #049.1 (Verlauf A) · Stand: offen
+Quelle: #049.1 (Verlauf A) · Stand: offen (API-Aufruf ohne Sitzungs-Cookie nicht möglich, nicht ausgeführt)
 
 38. Dieselbe Adresse mit `&before=<nextBefore>` wiederholen.
 Expected: Die nächsten 20 Einträge ohne Doppelte und ohne Lücke.
@@ -176,7 +176,7 @@ Quelle: #049.2 (Verlauf A) · Stand: durch Test belegt: ActivityFeedTests.Seiten
 
 39. `?kinds=Paid&kinds=Deposit&kinds=ReceiptVoided` aufrufen.
 Expected: Nur Zahlungen zum Termin („Bezahlt bar: … (Beleg … Nr. …)“, „Anzahlung …“, „Beleg … storniert …“), `seq` negativ.
-Quelle: #049.3 (Verlauf A) · Stand: offen
+Quelle: #049.3 (Verlauf A) · Stand: offen (API-Aufruf ohne Sitzungs-Cookie nicht möglich, nicht ausgeführt)
 
 40. `?search=<Nachname eines Gastes>` und `?search=<Storno-Grund>` aufrufen.
 Expected: Nur Einträge zu diesem Gast bzw. der Storno mit diesem Grund; Groß- und Kleinschreibung egal.
