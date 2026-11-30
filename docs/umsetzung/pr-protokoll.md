@@ -9289,7 +9289,7 @@ Wechselt das Speicherziel der Berichtsseite, übernimmt ein bereits geladenes Do
   3. Berichte, abgeschnittene Texte: Erklärzeile bei 1100 Pixeln; „Umsatz ohne Gutscheinverkauf“ bricht in „Groß“ im Wort, Eurozeichen fehlt; in „Sehr groß“ Zeile zum Vergleichszeitraum und Reiter „Vergleich mit anderen Spas“; Kacheln im Reiter Gäste bei 1100 Pixeln mit offenem Panel; Marke „Mo 23.11.“ fehlt im ersten Verlaufsdiagramm.
   4. Kleinigkeiten: Hinweis am gesperrten „Mit KI auswerten“ kommt bei ruhendem Zeiger nicht wieder (T-160); Kopf ragt über die senkrechte Rollleiste; Fußleiste in „Sehr groß“ läuft unter den Knopf „KI und Hilfe“; Demo-Daten ohne Regel mit Ausfallgebühr.
   5. Fragen an den Auftraggeber: Spaltenbreite mit „Alle zeigen“ bei wenigen Personen im Dienst; breite Karten nutzen die Breite nicht; gekürzte Texte bei Mindestbreite 160; „Warum diese Antwort?“ neben oder unter dem Pflichthinweis; Hilfe-Rückmeldung an die Inhaberin.
-- **Für den Bildlauf der Hilfe:** Kalenderbilder, die vor diesem Stand erzeugt wurden, sind veraltet (Ränder 8 statt 24, Rollleisten, halbe Karten); ebenso die Reiter der Berichte (Spaltenköpfe, rechter Rand).
+- **Für den Bildlauf der Hilfe:** Kalenderbilder, die vor diesem Stand erzeugt wurden, sind veraltet (Ränder 8 statt 24, Rollleisten, halbe Karten); ebenso die Reiter der Berichte (Spaltenköpfe, rechter Rand). Erledigt in T-167 (außer `kalender-alle-mitarbeitende`, siehe dort).
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Neue Oberflächentexte gibt es nicht.
 
 ## Hilfe in Einfacher Sprache (Aufgabe T-164, 30.11.2026)
@@ -9332,3 +9332,17 @@ Wechselt das Speicherziel der Berichtsseite, übernimmt ein bereits geladenes Do
   - Wörter ohne Glossareintrag: Pille, Band, Schiene, Chip, Zettel, Kassenjournal, Erlöskonto, ELSTER, DATEV, vCard, Stammdaten.
 - **Ohne Block:** nur Texte und Bilder der Hilfe sowie Bildtests; Anker und Verweise sind unverändert und durch Tests gedeckt.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Neue Oberflächentexte gibt es nicht. Die Hilfetexte folgen dem Leitfaden Einfache Sprache; `textRules.test.ts` ist grün.
+
+## Hilfebilder der geänderten Masken neu (Aufgabe T-167, 30.11.2026)
+
+- **Auftrag:** „du brauchst keinen ganzen bildlauf es reichen die masken was sich geändert haben“, danach „Ja, alle 229“.
+- **Was:** 228 Bilder der Windows-App in `web/src/help/images/app` neu erzeugt und auf 256 Farben verkleinert; 226 davon unterscheiden sich vom alten Stand. Keine Änderung an Texten, Tests oder der App.
+- **Detailentscheidungen:**
+  - Auswahl je Bild: letzter Commit des Bildes gegen die seither geänderten Views, ViewModels, Controls und Themes der gezeigten Maske, dazu die Breite der Navigationsleiste im PNG. Ergebnis: 226 veraltet, 3 unsicher (nur Schriftgröße), 47 unverändert. Die unsicheren sind mit erzeugt.
+  - Hauptgrund war nicht Kalender oder Berichte, sondern T-155 (`dea21f06`): Die Navigationsleiste ist 100 statt 88 px breit und hat unten den Knopf „Schrift“; die kleinsten Schriftstufen sind größer. 211 Bilder zeigten noch die alte Leiste. Dazu kamen Kalender (Ränder, Rollleiste, halbe Karten), Berichte (rechter Rand, Spaltenköpfe) und zwei Kassa-Bilder.
+  - Erzeugt mit einem gezielten Lauf über die 192 Testmethoden dieser Bilder (13:34 min), nicht mit dem vollen Bildlauf.
+- **Geprüft:** Lauf 272 von 273 Tests grün; `npx vitest run src/help` Exitcode 0; Stichproben `kalender`, `kassa`, `verwaltung-berichte-management` angesehen (neue Leiste, neue Ränder).
+- **Nicht geprüft:** Bildunterschriften gegen jedes neue Bild (die Masken haben sich bis auf Leiste und Schrift nur in Kalender und Berichten geändert); volle Suite.
+- **Beim Schreiben festgestellt:** `ViewTests.Alle_Mitarbeitenden_zeigt_Spalten_ohne_Dienst_schraffiert_mit_Grund` ist auf `dev` (85cf3e22) rot, auch ohne Bildschirmfotos: „EdgeFadePrevious 177, 122, 8, 703 liegt über „“ 177, 209, 11, 17“ (`ViewTests.CalendarReview1.cs:309`). Darum ist `kalender-alle-mitarbeitende.png` noch alt. Als T-168 vorgemerkt.
+- **Ohne Block:** nur Bilder der Hilfe.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Neue Texte gibt es nicht.
