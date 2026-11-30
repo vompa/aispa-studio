@@ -1345,6 +1345,9 @@ public partial class CalendarViewModel : ViewModelBase
         await MoveAsync(drag.Appointment, drag.Start, drag.Column).ConfigureAwait(true);
     }
 
+    /// <summary>Das Problem „Nicht verschoben“ des letzten Verschiebens; ein erfolgreiches Verschieben räumt es weg, ein anderes Problem bleibt.</summary>
+    private CalendarProblem? _moveProblem;
+
     /// <summary>Verschiebt einen Termin an einen neuen Beginn in einer Spalte (Ziehen oder Alt + Pfeiltasten).</summary>
     private async Task MoveAsync(AppointmentDto before, DateTimeOffset start, int column)
     {
@@ -1383,15 +1386,23 @@ public partial class CalendarViewModel : ViewModelBase
             {
                 Apply(current);
                 ShowProblem("Nicht verschoben", stale.Message);
+                _moveProblem = Problem;
                 return;
             }
 
             var notice = ConflictNotice.From(result.Rejection, _zone, Date, ConflictLinksOf);
             ShowProblem("Nicht verschoben", notice?.Summary ?? result.Error,
                 actionText: notice?.ActionText, action: notice?.ActionCommand is { } go ? () => go.Execute(null) : null);
+            _moveProblem = Problem;
             return;
         }
 
+        if (ReferenceEquals(Problem, _moveProblem))
+        {
+            Problem = null;
+        }
+
+        _moveProblem = null;
         if (result.Queued)
         {
             ShowPending();

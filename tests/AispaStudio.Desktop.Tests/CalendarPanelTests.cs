@@ -352,4 +352,21 @@ public sealed class CalendarPanelTests
         Assert.Equal("Gebunden 12:00–13:00 · Nachb. 10 Min. (geändert)", second);
         Assert.Equal("Keine Vor- und Nachbereitung", third);
     }
+
+    [Fact]
+    public async Task Beim_Umschalten_von_Termin_auf_Sperrzeit_melden_Booking_und_Entry_die_Aenderung()
+    {
+        var vm = await OpenAsync(Api(TestData.Day()));
+        vm.StartBookingAt(10, 100);
+        Assert.NotNull(vm.Booking);
+        var changes = new List<string?>();
+        vm.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
+
+        Assert.True(vm.SelectNewEntry(4));
+
+        Assert.NotNull(vm.Entry);
+        Assert.Null(vm.Booking);
+        Assert.Contains(nameof(CalendarViewModel.Booking), changes);
+        Assert.Contains(nameof(CalendarViewModel.Entry), changes);
+    }
 }

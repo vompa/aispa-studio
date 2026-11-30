@@ -281,6 +281,7 @@ public partial class CalendarViewModel
                     CanBook ? CheckoutVisitRequested : null)
                 {
                     FocusRequested = RequestPanelFocus,
+                    Dialogs = Dialogs,
                 };
                 _ = areas.LoadAsync();
                 return areas;

@@ -19,6 +19,14 @@ public sealed class CalendarKeyboardTests
         public override TimeZoneInfo LocalTimeZone => Vienna;
     }
 
+    /// <summary>Einen Tag vor dem Termin: der Termin liegt dann an einem künftigen Tag.</summary>
+    private sealed class DayBefore : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => TestData.At(10).AddDays(-1);
+
+        public override TimeZoneInfo LocalTimeZone => Vienna;
+    }
+
     private static StubApi Api(params AppointmentDto[] appointments) => new StubApi()
         .On("GET /api/locations", new List<LocationDto> { TestData.Location })
         .On($"GET /api/locations/{TestData.LocationId}/resources", TestData.Resources)
@@ -410,5 +418,62 @@ public sealed class CalendarKeyboardTests
         Assert.Equal("13:00", vm.Booking?.StartText);
         Assert.Equal(TestData.MassageTreatment.Id, vm.Booking?.Treatment?.Id);
         Assert.Equal("bei Ben", vm.Booking?.ColumnText);
+    }
+
+    [Fact]
+    public async Task An_einem_kuenftigen_Tag_stehen_Erledigt_und_Nicht_erschienen_nicht_im_Menue()
+    {
+        var appointment = TestData.Appointment(10, TestData.Anna);
+        var vm = new CalendarViewModel(Api(appointment).Client(), TestData.Reception(), null, new DayBefore()) { Date = new DateOnly(2027, 3, 1) };
+        await vm.InitializeAsync();
+        await vm.LoadAsync();
+
+        var headers = vm.ActionsFor(vm.Columns[0].Items.Single()).Select(a => a.Header).ToList();
+
+        Assert.Contains("Stornieren …", headers);
+        Assert.DoesNotContain("Erledigt", headers);
+        Assert.DoesNotContain("Nicht erschienen", headers);
+    }
+
+    [Fact]
+    public async Task Ein_erfolgreiches_Verschieben_raeumt_die_Meldung_Nicht_verschoben_weg()
+    {
+        var appointment = TestData.Appointment(10, TestData.Anna);
+        var api = Api(appointment);
+        var vm = await OpenAsync(api);
+        api.On($"POST /api/appointments/{appointment.Id}/move",
+            new BookingRejected("Zu dieser Zeit ist nicht alles frei, was die Behandlung braucht.", []), HttpStatusCode.Conflict);
+        vm.Mark(vm.Columns[0].Items[0]);
+        vm.HandleKey(Key.Down, KeyModifiers.Alt);
+        await Until(() => vm.Problem is not null);
+
+        api.On($"POST /api/appointments/{appointment.Id}/move", appointment with { Start = TestData.At(10, 15), End = TestData.At(11, 5), UpdatedAt = TestData.At(9) });
+        vm.HandleKey(Key.Down, KeyModifiers.Alt);
+        await Until(() => vm.CanUndo);
+
+        Assert.Null(vm.Problem);
+    }
+
+    [Fact]
+    public async Task Entf_fragt_erst_nach_dem_Laden_damit_die_Ausfallgebuehr_in_der_Rueckfrage_steht()
+    {
+        var appointment = TestData.Appointment(10, TestData.Anna);
+        var offerLoaded = new TaskCompletionSource();
+        var api = Api(appointment)
+            .On($"GET /api/appointments/{appointment.Id}/card-guarantee/offer", new CardRequestOffer(false, 39.50m, "EUR", 50, null, TestData.At(10).AddHours(-24)))
+            .Hold($"GET /api/appointments/{appointment.Id}/card-guarantee/offer", offerLoaded.Task);
+        var vm = await OpenAsync(api);
+        var dialogs = new FakeDialogs().Answer(ConfirmChoice.Cancelled);
+        vm.Dialogs = dialogs;
+        vm.Mark(vm.Columns[0].Items[0]);
+
+        vm.HandleKey(Key.Delete, KeyModifiers.None);
+        await Task.Delay(50, TestContext.Current.CancellationToken);
+        Assert.Empty(dialogs.Asked);
+
+        offerLoaded.SetResult();
+        await Until(() => dialogs.Asked.Count == 1);
+
+        Assert.Contains("50 %", dialogs.Asked[0].Notice, StringComparison.Ordinal);
     }
 }
