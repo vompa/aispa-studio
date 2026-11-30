@@ -305,7 +305,15 @@ public sealed partial class ViewTests
         var host = window.GetVisualDescendants().OfType<Panel>().Single(p => p.Name == "Host");
         foreach (var text in VisibleTextBlocks(host))
         {
-            var textBox = BoundsIn(text, window).Intersect(view);
+            var full = BoundsIn(text, window);
+            if (full.X < view.X)
+            {
+                // Text einer Spalte, die links aus dem Bild gerollt ist: den schneidet schon der Rand des Rasters ab, nicht der Verlauf.
+                // Wie breit dieser Rest ist, hängt nur von der Fensterbreite ab (seit dem Rand 8 statt 24 rechts ein Stück von „Elif Berger“).
+                continue;
+            }
+
+            var textBox = full.Intersect(view);
             Assert.False(textBox.Width > 1 && textBox.Height > 1 && textBox.Intersects(box), $"EdgeFadePrevious {box} liegt über „{text.Text}“ {textBox}");
         }
     }

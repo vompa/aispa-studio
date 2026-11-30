@@ -9343,6 +9343,17 @@ Wechselt das Speicherziel der Berichtsseite, übernimmt ein bereits geladenes Do
   - Erzeugt mit einem gezielten Lauf über die 192 Testmethoden dieser Bilder (13:34 min), nicht mit dem vollen Bildlauf.
 - **Geprüft:** Lauf 272 von 273 Tests grün; `npx vitest run src/help` Exitcode 0; Stichproben `kalender`, `kassa`, `verwaltung-berichte-management` angesehen (neue Leiste, neue Ränder).
 - **Nicht geprüft:** Bildunterschriften gegen jedes neue Bild (die Masken haben sich bis auf Leiste und Schrift nur in Kalender und Berichten geändert); volle Suite.
-- **Beim Schreiben festgestellt:** `ViewTests.Alle_Mitarbeitenden_zeigt_Spalten_ohne_Dienst_schraffiert_mit_Grund` ist auf `dev` (85cf3e22) rot, auch ohne Bildschirmfotos: „EdgeFadePrevious 177, 122, 8, 703 liegt über „“ 177, 209, 11, 17“ (`ViewTests.CalendarReview1.cs:309`). Darum ist `kalender-alle-mitarbeitende.png` noch alt. Als T-168 vorgemerkt.
+- **Beim Schreiben festgestellt:** `ViewTests.Alle_Mitarbeitenden_zeigt_Spalten_ohne_Dienst_schraffiert_mit_Grund` ist auf `dev` (85cf3e22) rot, auch ohne Bildschirmfotos: „EdgeFadePrevious 177, 122, 8, 703 liegt über „“ 177, 209, 11, 17“ (`ViewTests.CalendarReview1.cs:309`). Darum ist `kalender-alle-mitarbeitende.png` noch alt. Erledigt in T-168.
 - **Ohne Block:** nur Bilder der Hilfe.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Neue Texte gibt es nicht.
+
+## Kalender „Alle Mitarbeitenden“: Ansichtstest wieder grün (Aufgabe T-168, 30.11.2026)
+
+- **Auftrag:** „Ja, beheben“ (roter Test aus T-167).
+- **Was:** `AssertEdgesDoNotCoverText` (`ViewTests.CalendarReview1.cs`) übergeht Text, der links aus dem Raster gerollt ist. Hilfebild `kalender-alle-mitarbeitende` neu.
+- **Ursache:** Seit 0886f0c0 ist der rechte Rand des Rasters 8 statt 24 px. Ganz nach rechts gerollt liegt die Spalte davor darum 16 px weiter im Bild: Von der Karte „Elif Berger“ (Text 16–188 px) bleiben 11 px sichtbar, und der 8 px breite Verlauf liegt darüber. Vorher endete die Karte zufällig vor dem Rand.
+- **Detailentscheidungen:** Der Test war falsch, nicht die Ansicht. Den Rest einer angeschnittenen Spalte schneidet schon der Rand des Rasters ab; der Verlauf verdeckt dort nichts Lesbares. Wie breit der Rest ist, hängt nur von der Fensterbreite ab. Der Test prüft weiter, dass der Verlauf keinen Text verdeckt, der im Bild beginnt. Verworfen: Rollen in ganzen Spalten (ändert das Verhalten für alle und war nicht verlangt).
+- **Geprüft:** Test erst rot (Meldung mit Lage der Karte), danach grün; `dotnet format` Exitcode 0; Bild angesehen.
+- **Nicht geprüft:** volle Suite, echtes Fenster.
+- **Ohne Block:** nur Ansichtstest und Hilfebild.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Neue Texte gibt es nicht.
