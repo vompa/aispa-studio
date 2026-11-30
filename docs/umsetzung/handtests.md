@@ -21,26 +21,36 @@ Ohne Block, weil die Aufgabe nichts Sichtbares ändert: Antwortvorschläge auf F
 Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; Fenster 1100 × 680, Schrift „Normal“.
 1. Berichte › **Management** › Reiter **No-Shows und Stornos** öffnen.
 Expected: Die letzte Spalte „Entgangener Umsatz (brutto)“ liegt ganz in der Karte; die drei langen Spaltenköpfe stehen zweizeilig.
+Ergebnis: erster Teil bestanden (die letzte Spalte liegt in beiden Tabellen ganz in der Karte). Zweiter Teil weicht ab: Die drei langen Spaltenköpfe stehen dreizeilig, „Stornos / durch / Gäste“, „Absagen / durch den / Betrieb“ und „Entgangen / er Umsatz / (brutto)“; „Entgangener“ bricht mitten im Wort.
 2. Reiter **Gäste** öffnen.
 Expected: Die Karte „Buchungen nach Kanal“ endet unter ihrer letzten Zeile und ist nicht auf die Höhe der Nachbarkarte gezogen.
+Ergebnis: bestanden (die Karte endet unter „Rezeption“, die Nachbarkarte „Beste Gäste“ ist deutlich höher).
 3. Auf das Fragezeichen neben **Mit KI auswerten** klicken.
 Expected: Das Thema „Bericht mit KI auswerten“ öffnet.
+Ergebnis: bestanden (das Panel öffnet mit „Hilfe: Bericht mit KI auswerten“).
 4. Die Berichte (Überblick und Gäste) durchrollen und den Knopf „KI und Hilfe“ im Blick behalten.
 Expected: Der Knopf liegt über keinem Wert und keinem Text.
+Ergebnis: bestanden (der Knopf steht unten rechts neben dem rechten Rand der Karten, in beiden Reitern über keinem Wert).
 5. Schrift **Groß** wählen (Fenster 1100 × 680) und die Kachel „Auslastung Personal“ ansehen.
 Expected: Der Text der Pille steht vollständig da.
+Ergebnis: bestanden („↑ 1,7 Prozentpunkte“ steht zweizeilig und vollständig da).
 6. Schrift **Sehr groß** wählen, Kassa öffnen, im Feld **Einzulösen bis** den Platzhalter ansehen.
 Expected: Der Platzhalter ist ganz zu sehen.
+Ergebnis: bestanden („z.B. 15.05.2027“ ist ganz zu sehen).
 7. In der Kassa in „Sehr groß“ die Überschrift „Artikel und Gutscheine“ ansehen.
 Expected: Die Überschrift bricht in zwei Zeilen um und ist vollständig; die Spalte bleibt gleich breit.
+Ergebnis: bestanden („Artikel und / Gutscheine“).
 8. Einstellungen › KI: einen falschen Schlüssel speichern, dann ein Zeichen im Feld ändern.
 Expected: Nach dem Speichern steht die rote Meldung da; mit der nächsten Eingabe verschwindet sie.
+Ergebnis: bestanden (rote Meldung „Das sieht nicht nach einem Claude-Schlüssel aus …“; nach einem getippten Zeichen ist sie weg).
 9. Einen Termin im Panel offen lassen, ihn in der Kassa kassieren, zurück zum Kalender gehen; danach **Aktualisieren (F5)** drücken.
 Expected: Im Panel steht kein **Kassieren** mehr, auch nach **Aktualisieren (F5)**.
+Ergebnis: bestanden (eingecheckter Termin von heute, bar bezahlt in der Übungskassa; das noch offene Panel zeigt weder **Kassieren** noch den Hinweis „K Kassieren“, auch nach **Aktualisieren (F5)**; **K** tut nichts).
 10. Kunden: einen Gast öffnen und **Endgültig anonymisieren** bestätigen.
 Expected: Zeile und Karte des Gastes verschwinden sofort, ohne neue Suche.
+Ergebnis: bestanden (Testgast aus den Handtests; im ersten Bild direkt nach der Bestätigung sind Zeile und Karte weg, die Suche blieb unverändert stehen).
 Closes: Ä… T-165, Nacharbeit zu T-161 und T-163
-Result: ☐
+Result: ☒ Geprüft am 30.11.2026 im echten Fenster per Computersteuerung (1100 × 680, Standort Graz Zentrum). Abweichung: Schritt 1, zweiter Teil (Spaltenköpfe dreizeilig, „Entgangener“ bricht im Wort). Alle anderen Schritte bestanden. Beim Prüfen gesehen, nicht Teil des Blocks: Im Reiter **No-Shows und Stornos** ist die Erklärzeile rechts abgeschnitten („… zählt Absagen durch den Betr“). Mit offenem Panel „KI und Hilfe“ sind bei 1100 px im Reiter **Gäste** die Kacheln links abgeschnitten und überlappen, die Reiterleiste ist abgeschnitten. Schrift **Groß**, Überblick: Die Kachel „Umsatz ohne Gutscheinverkauf“ bricht im Wort, am Wert fehlt das Eurozeichen. Schrift **Sehr groß**: Im Überblick sind zwei Werte ohne Eurozeichen abgeschnitten, ebenso der Vergleichszeitraum und der Reiter **Vergleich mit anderen Spas**; in der Kassa ist der Knopf „Behandlung verkaufen“ abgeschnitten. Kassa bei 1100 px: Vom Gastnamen im Rechnungskopf steht nur „…“, die Belegvorschau ist seitlich abgeschnitten. Kalender mit offenem Terminpanel: Der Titel mit dem Datum fehlt in der Kopfzeile.
 
 ### T-160 bis T-163 – Befunde aus den Handtests behoben
 Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; Fenster 1440 × 900.
@@ -67,7 +77,7 @@ Expected: Das Feld zeigt „14:30“; die erste Eingabe nach dem Klick ersetzt d
 Ergebnis: bestanden („1430“ ergibt 14:30, danach Klick ins gefüllte Feld und „1330“ ergibt 13:30).
 8. Einen Termin kassieren und bezahlen, zurück zum Kalender, den Termin öffnen.
 Expected: Weder im Panel noch im Rechtsklick-Menü steht **Kassieren**; die Taste **K** tut nichts (T-163).
-Ergebnis: weicht ab. Nach dem Schließen und erneuten Öffnen des Panels fehlt **Kassieren** im Panel und im Rechtsklick-Menü, **K** tut nichts. Bleibt das Panel während der Zahlung offen, zeigt es nach der Rückkehr weiter **Kassieren** und den Hinweis „K Kassieren“, auch nach **Aktualisieren (F5)**; **K** springt dann in die Kassa mit „Dieser Termin steht schon auf einer Rechnung.“
+Ergebnis: weicht ab. Nach dem Schließen und erneuten Öffnen des Panels fehlt **Kassieren** im Panel und im Rechtsklick-Menü, **K** tut nichts. Bleibt das Panel während der Zahlung offen, zeigt es nach der Rückkehr weiter **Kassieren** und den Hinweis „K Kassieren“, auch nach **Aktualisieren (F5)**; **K** springt dann in die Kassa mit „Dieser Termin steht schon auf einer Rechnung.“ Nachprüfung nach `9f917fba` (30.11.2026, echtes Fenster): bestanden, das offene Panel zeigt nach der Zahlung kein **Kassieren** mehr, siehe Block T-165, Schritt 9.
 9. Im Kalender an einem Tag mit stornierten Terminen (auch an einem künftigen Tag) auf den Chip **Storniert n** klicken.
 Expected: Der Verlauf öffnet mit dem Chip „Termine am …“ und zeigt genau diese Stornos, nicht „Stornos 0“. Ein Klick auf den Chip nimmt den Filter weg (T-163).
 Ergebnis: bestanden (künftiger Tag, „Storniert 1“: Chip „Termine am Di 01.12.“, „Stornos 1“ mit genau diesem Storno; der Klick auf den Chip nimmt den Filter weg). Nicht geklärt: Mit dem Chip stand „Verschoben 2“ im Zähler, die Liste zeigte nach dem Zuschalten von **Verschoben** aber nur das Storno.
@@ -79,6 +89,6 @@ Expected: Die Leiste mit **Speichern** bleibt an derselben Stelle; der Entwurfsh
 Ergebnis: bestanden.
 12. Kunden: eine Kundenkarte öffnen, im Kalender für diesen Gast einen Termin buchen, zur Seite **Kunden** zurückkehren. Danach einen Gast anonymisieren.
 Expected: Die Karte zeigt den neuen Termin ohne „Noch keine Termine.“. Nach dem Anonymisieren steht die Zeile „Gast, Gelöschter“ nicht in der Liste (T-161).
-Ergebnis: erster Teil bestanden (die offene Karte zeigt „Nächster Termin“ und „Alle Termine (1)“). Zweiter Teil weicht ab: Nach **Endgültig anonymisieren** stehen Zeile und Karte des Gastes noch mindestens 3 Sekunden unverändert da; erst nach einer neuen Suche ist die Zeile weg, „Gast, Gelöschter“ steht nicht in der Liste.
+Ergebnis: erster Teil bestanden (die offene Karte zeigt „Nächster Termin“ und „Alle Termine (1)“). Zweiter Teil weicht ab: Nach **Endgültig anonymisieren** stehen Zeile und Karte des Gastes noch mindestens 3 Sekunden unverändert da; erst nach einer neuen Suche ist die Zeile weg, „Gast, Gelöschter“ steht nicht in der Liste. Nachprüfung nach `9f917fba` (30.11.2026, echtes Fenster): bestanden, Zeile und Karte sind sofort weg, siehe Block T-165, Schritt 10.
 Closes: Ä… T-160 (Tooltips: nicht nachstellbar, Prüfung im echten Fenster offen: Hinweis an **Verlauf** und **Mehr** schließt nach dem Aufklappen), T-161, T-162, T-163
-Result: ☒ Geprüft am 30.11.2026 im echten Fenster per Computersteuerung. Abweichungen: Schritt 8 (offenes Panel lädt nach der Zahlung nicht neu), Schritt 12 (Liste lädt nach dem Anonymisieren nicht sofort neu), Schritt 5 (Satz zur Ausfallgebühr nicht zu sehen) und T-160: Nach dem Klick auf **Mehr** im Terminpanel und auf **Änderungen** in der Kundenkarte bleibt der Hinweis stehen, bis der Zeiger den Knopf verlässt, und verdeckt die erste aufgeklappte Zeile; **Verlauf** im Terminpanel zeigt nach dem Klick keinen Hinweis. Am gesperrten Knopf **Mit KI auswerten** erscheint kein Hinweis. Einschränkung: Reines Überfahren mit dem Zeiger löst unter der Computersteuerung keinen Hinweis aus, erst ein Klick; der Fall „Hinweis offen, dann Klick“ ist deshalb nicht genau nachgestellt. Nacharbeit zu Schritt 8 und 12 in `9f917fba`, erneut zu prüfen mit dem Block T-165. Die Meldung über den Spaltenköpfen (Schritt 6) ist so gewollt (Auftraggeber, 30.11.2026).
+Result: ☒ Geprüft am 30.11.2026 im echten Fenster per Computersteuerung. Abweichungen: Schritt 8 (offenes Panel lädt nach der Zahlung nicht neu), Schritt 12 (Liste lädt nach dem Anonymisieren nicht sofort neu), Schritt 5 (Satz zur Ausfallgebühr nicht zu sehen) und T-160: Nach dem Klick auf **Mehr** im Terminpanel und auf **Änderungen** in der Kundenkarte bleibt der Hinweis stehen, bis der Zeiger den Knopf verlässt, und verdeckt die erste aufgeklappte Zeile; **Verlauf** im Terminpanel zeigt nach dem Klick keinen Hinweis. Am gesperrten Knopf **Mit KI auswerten** erscheint kein Hinweis. Einschränkung: Reines Überfahren mit dem Zeiger löst unter der Computersteuerung keinen Hinweis aus, erst ein Klick; der Fall „Hinweis offen, dann Klick“ ist deshalb nicht genau nachgestellt. Nacharbeit zu Schritt 8 und 12 in `9f917fba`, erneut zu prüfen mit dem Block T-165; beide dort bestanden. Zweite Messung zu T-160 (30.11.2026, echtes Fenster, 1100 × 680), sie berichtigt die Einschränkung oben: Reines Überfahren löst den Hinweis aus. Ruht der Zeiger rund 1 bis 2 Sekunden auf **Mehr**, auf **Änderungen** oder auf dem gesperrten **Mit KI auswerten**, erscheint der Hinweis und bleibt stehen, solange der Zeiger ruht (gemessen 7 bis 12 Sekunden). Der Klick ohne Zeigerbewegung schließt ihn sofort; er kommt nicht wieder, solange der Zeiger danach still auf dem Knopf bleibt (10 Sekunden gemessen), die aufgeklappten Zeilen sind frei. Verdeckt wird die erste aufgeklappte Zeile nur so: Zeiger nach dem Aufklappen vom Knopf weg und wieder darauf, dann erscheint der Hinweis nach rund 2 Sekunden über „Erledigt“ und „Nicht erschienen“ (**Mehr**) und über „Angelegt von …“ (**Änderungen**). Am gesperrten **Mit KI auswerten** steht der Hinweis „Verfügbar, sobald auf dem Server ein Claude-Schlüssel eingetragen ist.“ Die Meldung über den Spaltenköpfen (Schritt 6) ist so gewollt (Auftraggeber, 30.11.2026).
