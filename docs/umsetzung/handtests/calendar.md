@@ -18,7 +18,7 @@ Quelle: #043.2 (Kalender A4) · Stand: gesehen 30.11.2026 (Karte „Vorschläge�
 
 4. Strg+S drücken.
 Expected: Bucht wie ein Klick auf **Termin buchen**.
-Quelle: #043.3 (Kalender A4) · Stand: offen (Strg+S löst dieselbe Prüfung aus wie „Termin buchen“: „Zeitraum ist belegt.“ bzw. Sonderregelungs-Hinweis, mehrfach gesehen; eine erfolgreiche Buchung per Strg+S nicht, weil die gewählten Zeiten belegt oder außer Dienst waren)
+Quelle: #043.3 (Kalender A4) · Stand: gesehen 30.11.2026 (Strg+S im Panel „Neuer Termin“ bucht: „Gebucht: Andrea Auer, Fr 12:05“; erst nach Verlassen des Beginn-Felds, direkt nach dem Tippen gilt noch der alte Wert)
 
 5. Bei **Neuer Termin** die Behandlung „Anti-Aging-Gesichtsbehandlung mit Gesichtsmassage“ wählen.
 Expected: Die Vorschau im Kalender bricht den Namen um, statt mit „…“ zu enden.
@@ -38,7 +38,7 @@ Quelle: #042.1 (Kalender A2) · Stand: gesehen 30.11.2026
 
 9. **Termin** klicken, Gast und Behandlung für einen anderen Tag wählen, **Buchen**.
 Expected: Unten erscheint „Gebucht: <Gast>, <Tag> <HH:mm>“ wie nach der Freie-Zeit-Suche.
-Quelle: #035.1 (Rezeptions-Lücken F) · Stand: offen (Meldung „Gebucht: Andrea Auer, Di 13:00“ nach der Freie-Zeit-Suche für morgen gesehen; über den Knopf „Termin buchen“ an einem anderen Tag kam nur „Zeitraum ist belegt“, die Meldung dazu nicht gesehen)
+Quelle: #035.1 (Rezeptions-Lücken F) · Stand: gesehen 30.11.2026 (anderer Tag per „Termin buchen“: „Gebucht: Andrea Auer, Fr 13:30“, ebenso nach 14:45)
 
 10. Einen Termin für gestern buchen bzw. auf gestern verschieben (Tag per Hand eintippen).
 Expected: Beim Buchen steht am Feld **Datum** „Der Tag liegt vor heute. Bitte heute oder einen späteren Tag wählen.“ und unten „Der Termin ist nicht gebucht. Bitte die markierten Felder prüfen.“; beim Verschieben nennt die Meldung am Feld das früheste mögliche Datum.
@@ -78,7 +78,7 @@ Quelle: #042.3 (Kalender A2) · Stand: gesehen 30.11.2026 (7-Tage-Ansicht von Le
 
 18. Bei einer Person an zwei Tagen der Woche je zwei Termine so buchen, dass dazwischen 20 Minuten frei bleiben; auf den Namen der Person in der Kopfzeile klicken.
 Expected: Die Termine stehen im Kalender; die 7-Tage-Ansicht der Person erscheint.
-Quelle: #088.1, #088.2 (Lücken schließen, 7 Tage) · Stand: offen
+Quelle: #088.1, #088.2 (Lücken schließen, 7 Tage) · Stand: offen (Klick auf den Namen im Spaltenkopf öffnet die 7-Tage-Ansicht der Person, gesehen; zwei Tage mit je zwei Terminen und 20 Minuten Lücke nicht gebucht, nur drei Termine am Fr 11.12. bei Marco Berger, danach wieder storniert)
 
 19. Im Menü neben **Termin** **Lücken schließen** wählen.
 Expected: Oben steht „7 Tage ab …, nur <Name>“. Beide Vorschläge stehen in der Liste, jeder mit seinem Tag vor „bei <Name> von … auf …“.
@@ -94,11 +94,11 @@ Quelle: #088.5 (Lücken schließen, 7 Tage) · Stand: gesehen 30.11.2026 (nach F
 
 22. Bei einer Person drei Massagen an einem Tag buchen (9:05, 10:30 und direkt danach 11:35); im Menü neben **Termin** **Lücken schließen** wählen.
 Expected: Ein Vorschlag für 10:30 auf 10:10 mit der Zeile „Danach: …, 11:35 auf 11:15“ und dem Knopf **Alle 2 verschieben**.
-Quelle: #101.1 (Lücken schließen mit Kette) · Stand: offen
+Quelle: #101.1 (Lücken schließen mit Kette) · Stand: gesehen 30.11.2026 (Fr 11.12. bei Malee Chaiyasit: Vorschlag Viktoria Kovačević 11:30 auf 11:15 mit „Danach: Tanja Hackl, … 13:30 auf 13:15“ und Knopf „Alle 2 verschieben“; selbst gebuchte Kette bei Marco Berger 13:50 auf 13:20 mit „Danach … 15:05 auf 14:35“ ebenso; die Uhrzeiten weichen von 9:05/10:30/11:35 ab)
 
 23. **Alle 2 verschieben** klicken.
 Expected: Beide Termine stehen im Kalender 20 Minuten früher; die Meldung „2 Termine bei … verschoben“; der Vorschlag ist weg.
-Quelle: #101.2 (Lücken schließen mit Kette) · Stand: offen
+Quelle: #101.2 (Lücken schließen mit Kette) · Stand: gesehen 30.11.2026 („Alle 2 verschieben“: Meldung „2 Termine bei Malee Chaiyasit verschoben“, beide Termine 15 Minuten früher, Vorschlag weg; danach von Hand auf 11:30 und 13:30 zurückgestellt, ein Rückgängig gab es hier nicht)
 
 ## Einchecken, Status und Kassa
 
@@ -160,7 +160,7 @@ Start: als Standortleitung, Kalender mit Team-Spalten.
 
 36. Rechtsklick auf den Spaltenkopf einer Person mit offenen Terminen, **… krank melden** wählen.
 Expected: Rückfrage „<Name> krank melden?“ mit dem Datum des Tages, Knopf **Krank melden** rot, Fokus auf **Abbrechen**.
-Quelle: #033.1 (Rezeptions-Lücken D) · Stand: nicht bestanden: Rückfrage zeigt Datum und roten Knopf, aber der Fokus steht nicht erkennbar auf Abbrechen; Enter bewirkte nichts
+Quelle: #033.1 (Rezeptions-Lücken D) · Stand: gesehen 30.11.2026 (Rechtsklick auf Spaltenkopf › „Malee Chaiyasit krank melden“: Rückfrage mit Datum 11.12., Knopf „Krank melden“ rot, Fokus auf „Abbrechen“, Enter bricht ab)
 
 37. **Abbrechen** wählen.
 Expected: Der Spaltenkopf ist unverändert, kein Krankenstand, kein Assistent.
@@ -194,7 +194,7 @@ Quelle: #045.2 (B23) · Stand: gesehen 30.11.2026 (über den Reiter „Sperrzeit
 
 44. Rechtsklick auf eine Pause und auf eine Sperrzeit (als Standortleitung, Team-Spalten), jeweils **… löschen** wählen.
 Expected: Rückfrage „Pause löschen?“ bzw. „Sperrzeit löschen?“ mit der Zeit; erst **Löschen** entfernt den Eintrag.
-Quelle: #033.4 (Rezeptions-Lücken D) · Stand: offen
+Quelle: #033.4 (Rezeptions-Lücken D) · Stand: gesehen 30.11.2026 (Rechtsklick auf Pause und Sperrzeit › „Pause löschen“ bzw. „Sperrzeit löschen“: Rückfrage „Pause löschen? Die Zeit 16:30–16:55 ist danach wieder frei.“ bzw. 12:45–13:45, Fokus auf „Abbrechen“; erst „Löschen“ entfernt den Eintrag)
 
 ## Termin-Panel: Kopf, Paar und Anzahlung
 
@@ -204,7 +204,7 @@ Quelle: #139.1, #139.2 (T-108) · Stand: gesehen 30.11.2026 (gebucht, eingecheck
 
 46. Im Posteingang Nachrichten mit und ohne Status ansehen, im Team die Seite Rechte und Zuständigkeiten und unter Erinnerungen den Verlauf.
 Expected: Wo eine Pille keinen Text hat, fehlt sie ganz; wo sie Text hat, sieht sie aus wie vorher.
-Quelle: #139.3 (T-108) · Stand: offen
+Quelle: #139.3 (T-108) · Stand: offen (Posteingang: alle Pillen („Prüfen“, „KI“, Kanal) tragen Text, keine leere Pille; Nachrichten ohne Status, die Seite Rechte und Zuständigkeiten und der Verlauf unter Erinnerungen nicht angesehen)
 
 47. Den Paartermin (z. B. „Nina Weiss“ mit „Jakob Weiss“ um 14:00) anklicken (als Inhaberin).
 Expected: Im Seitenpanel steht der Kasten **Paar** mit beiden Teilen direkt auf dem Kasten **Kunde**, noch vor **Verlauf**, Anzahlung, Ausfallgebühr, Erinnerungen und Anamnese. Zwischen den Kästen liegt der übliche Abstand.
@@ -264,7 +264,7 @@ Quelle: #112.3 (Sauna für einen Gast ohne Namen) · Stand: offen
 
 60. In der Sauna (Eintritt mit zwei Gästen, als Inhaberin) auf **⋯** an der Zeile eines Gastes klicken.
 Expected: Das Menü bietet **Stornieren**; der Name in der Zeile bricht um, statt gekürzt zu werden.
-Quelle: #116.2 (Masken-Durchsicht) · Stand: offen
+Quelle: #116.2 (Masken-Durchsicht) · Stand: offen (Sauna-Eintritt „Elisabeth Demir, 2 Personen“ gebucht: Menü „⋯“ bietet „Stornieren …“; ein Klick darauf bewirkte in vier Versuchen nichts, kein Dialog; Umbruch langer Namen nicht prüfbar, weil der Eintritt eine Zeile für zwei Personen ist)
 
 61. Mit Ausfallgebühr am Standort, Zahlungsanbieter im Testbetrieb und einer buchenden Person mit Mailadresse: **Paar oder Spa-Tag** mit Gast 1 aus der Kartei und Gast 2 mit **Name folgt** buchen, den Termin von Gast 2 öffnen und **Karte per Link anfordern** klicken.
 Expected: Die Mail geht an die buchende Person und nennt „… – für Gast 2 Ihrer Buchung“.
@@ -282,11 +282,11 @@ Quelle: #110.3 (Ausfallgebühr für einen Gast ohne Namen) · Stand: Sonderumgeb
 
 64. Im Kalender einen Tag mit einer Packung oder Maske öffnen (Beispieldaten: „Reismilch-Körperpackung“, „Gesichtsbehandlung Klassik“), bei Bedarf mit dem Zoom hineingehen. Das Band „Einwirkzeit … Min. · frei“ im Termin der Person ansehen, zuerst hell, dann im dunklen Aussehen (Einstellungen).
 Expected: Das Band ist eine flache Fläche im selben Ton wie die Streifen „Vorb.“ und „Nachb.“, ohne Schraffur, mit feinen Linien oben und unten; der Text steht klein am unteren Rand und ist gut lesbar.
-Quelle: #047.1 (Einwirkzeit-Band) · Stand: offen
+Quelle: #047.1 (Einwirkzeit-Band) · Stand: offen (Zoom per Strg+Mausrad und Strg+= ließ sich über die Computersteuerung nicht auslösen, das Band daher nicht beurteilt)
 
 65. Mit der Maus über das Band und über den Termin fahren.
 Expected: Das Band ändert sich nicht; die Hover-Karte des Termins erscheint wie bisher und nennt den Ablauf.
-Quelle: #047.2 (Einwirkzeit-Band) · Stand: offen
+Quelle: #047.2 (Einwirkzeit-Band) · Stand: offen (Zoom nicht möglich, siehe Schritt 64; Hover-Karte erschien bei der Computersteuerung nicht verlässlich)
 
 66. Einen zweiten Termin derselben Person in die Einwirkzeit legen.
 Expected: Die Spalte teilt sich in zwei Bahnen; das Band bleibt im ersten Termin flach und lesbar.
@@ -294,7 +294,7 @@ Quelle: #047.3 (Einwirkzeit-Band) · Stand: offen
 
 67. Tag „Heute“ mit einem Termin im Status „Gebucht“: den Zeiger auf eine Termin-Karte setzen und warten, bis die Hover-Karte erscheint; dann den Zeiger langsam nach rechts zum Seitenpanel führen und dabei über einer anderen Karte eine Sekunde stehen bleiben, bis deren Hover-Karte aufgeht.
 Expected: Die Hover-Karte ist sichtbar und lesbar, auch dort, wo sie das Panel überdeckt.
-Quelle: #048.1 (B8) · Stand: offen
+Quelle: #048.1 (B8) · Stand: offen (Hover-Karte erschien über die Computersteuerung auch nach 3 Sekunden Warten nicht verlässlich; ein früher gesehener Tooltip „Ádám Aigner“ zeigte sie lesbar)
 
 68. Den Termin anklicken (Panel öffnet), den Zeiger in einem Zug auf **Einchecken** führen und klicken. Zehnmal wiederholen (jedes Mal **Einchecken zurücknehmen**).
 Expected: Jedes Mal wird der Termin eingecheckt; kein Klick verpufft.
@@ -336,7 +336,7 @@ Quelle: #031.6 (Rezeptions-Lücken B) · Stand: durch Test belegt: StatusDayTest
 
 77. Mit einem UI-Automation-Werkzeug (z. B. Accessibility Insights) den Knopf **Termin** und den Text der Meldung unten ansehen.
 Expected: Name „Termin“ bzw. „Meldung“.
-Quelle: #035.5 (Rezeptions-Lücken F) · Stand: offen
+Quelle: #035.5 (Rezeptions-Lücken F) · Stand: offen (kein UI-Automation-Werkzeug in der Sitzung; nicht geprüft)
 
 ## Gestrichen
 
