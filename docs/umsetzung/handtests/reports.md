@@ -48,27 +48,27 @@ Quelle: #159.1 (T-152) · Stand: gesehen 30.11.2026
 
 11. Die Kacheln ansehen.
 Expected: Jede Kachel mit Vergleichswert zeigt unter dem Wert die Veränderung als Pille mit Pfeil („↓ 33 %“, bei Quoten „↑ 1,6 Prozentpunkte“, gleiche Werte „→ unverändert“): ungünstig orange, günstig grün, ohne Richtung grau (mehr Umsatz und weniger No-Shows sind besser). Darunter steht klein der gewählte Vergleich („Vormonat …“, bei „Zeitraum davor“ „Vorperiode …“). Keine Kachel ist grün gefüllt, es gibt kein einzelnes Warnzeichen (Erwartung „Haken und grüne Fläche, Warnzeichen“ überholt). „Offene Gutscheine“ und „Offene Anfragen“ haben keinen Vergleich. Pfeil und Text sagen dasselbe wie die Farbe. Erlöskonto und Zahlungsart stehen nebeneinander.
-Quelle: #128.4 (T-093), #134.6 (T-104) · Stand: offen (Kacheln im Überblick: Pillen „↓ 31 %“ orange, „↑ 0,9 Prozentpunkte“ grün, „↓ 20 %“ orange, darunter „Vormonat …“; „Offene Gutscheine (heute)“ ohne Vergleich; Erlöskonto und Zahlungsart nebeneinander nicht angesehen)
+Quelle: #128.4 (T-093), #134.6 (T-104) · Stand: gesehen 30.11.2026 (Pillen mit Pfeil orange/grün/grau, „Vormonat …“ darunter, „Offene Gutscheine (heute)“ und „Offene Anfragen (heute)“ ohne Vergleich, Erlöskonto und Zahlungsart nebeneinander)
 
 12. Mit Tab zu einer Kachel gehen und den Namen vom Screenreader (Erzähler) lesen lassen.
 Expected: Zum Beispiel „Umsatz brutto 19.250,97 €, 24 % unter dem Vorjahr“ (ohne Pfeilzeichen).
-Quelle: #128.5 (T-093) · Stand: offen
+Quelle: #128.5 (T-093) · Stand: offen (Erzähler/Screenreader nicht bedient)
 
 13. Zeitraum **Letzter Monat**; die Reiter Überblick, Umsatz, Auslastung, Personal, Gäste und No-Shows und Stornos nacheinander öffnen.
 Expected: Die Kennzahlen stehen auf diesen Reitern, nicht mehr in vier Gruppen auf einer Seite (Erwartung überholt?). Umsatz: Deckungsbeitrag, Deckungsbeitrag in Prozent, Umsatz je Dienststunde, Umsatz je Behandlungsstunde, Produktanteil am Umsatz, Produktumsatz je Behandlung, Umsatz je Gast. Auslastung: Behandlungen, Auslastung Personal, Räume, „Offene Anfragen (heute)“. Gäste: „Abwandernde Stammgäste (heute)“ ohne Vergleich. No-Shows und Stornos: weniger ist besser; „Entgangen durch No-Show“ und „Entgangen durch Storno“ stehen heute als Spalte „Entgangener Umsatz (brutto)“ der Tabellen (Erwartung überholt?).
-Quelle: #131.1 (T-094) · Stand: offen
+Quelle: #131.1 (T-094) · Stand: nicht bestanden: Reiter Umsatz, Auslastung, Personal, Gäste stimmen; auf No-Shows und Stornos ist die Spalte „Entgangener Umsatz (brutto)“ in beiden Tabellen (je Person, je Behandlung) am rechten Rand abgeschnitten (Kopf „(brutt…“, Werte wie „95“, „1.03“ unvollständig); zusätzlich stehen „Entgangen durch No-Show“ und „Entgangen durch Storno“ weiter als Kacheln (Pille „↑ von 0 %“), nicht nur als Spalte (Erwartung überholt?)
 
 14. Im Reiter Umsatz den Verlauf ansehen (Hell und Dunkel), mit der Maus auf eine Säule zeigen und **Werte als Tabelle** aufklappen; danach **Letzte 12 Monate** wählen.
 Expected: Drei Säulendiagramme (Umsatz ohne Gutscheinverkauf, Behandlungen, Auslastung Personal), eine Säule je Tag, mit Datumsachse und Werteskala; nichts überlappt, beide Farbschemata sind gut lesbar. Der Tooltip nennt Tag und Wert, die Tabelle dieselben Werte. Mit **Letzte 12 Monate** steht jede Säule für eine Woche.
-Quelle: #131.2 (T-094), #159.3 (T-152) · Stand: offen
+Quelle: #131.2 (T-094), #159.3 (T-152) · Stand: gesehen 30.11.2026 (drei Säulendiagramme mit Datumsachse, Tooltip „Fr 06.11.: 1.405,42 €“, Tabelle mit denselben Werten, Hell und Dunkel lesbar, Letzte 12 Monate eine Säule je Woche)
 
 15. Die Tabelle **Auslastung nach Wochentag und Tageszeit** ansehen; mit dem Erzähler ein Feld lesen lassen.
 Expected: Je Wochentag mit Diensten Vormittag (bis 11), Mittag (11–14), Nachmittag (14–17), Abend (ab 17) in Prozent; Felder unter 50 % zeigen „… · schwach“ auf Warnfläche, Abschnitte ohne Dienst einen Strich; die Zeile darunter erklärt „– kein Dienst in dieser Tageszeit · schwach = unter 50 %“. Der Erzähler liest ein Feld „Montag Vormittag: 40,0 %, schwach“.
-Quelle: #131.3 (T-094) · Stand: offen
+Quelle: #131.3 (T-094) · Stand: offen (Tabelle mit Prozent, „… · schwach“ auf Warnfläche und Erklärzeile gesehen; kein Abschnitt ohne Dienst mit Strich in den Beispieldaten; Erzähler nicht bedient)
 
 16. Die **Vorschau nächste vier Wochen** ansehen, dann im Kalender einen Termin in der nächsten Woche buchen und den Bericht neu laden.
 Expected: Vier Zeilen zu je sieben Tagen ab heute mit Terminen, gebuchtem Umsatz (brutto) und gebuchter Auslastung, darüber „Stand heute, …: nur, was schon gebucht ist.“. Nach der Buchung steigen Termine und Umsatz der zweiten Zeile.
-Quelle: #131.4 (T-094) · Stand: offen
+Quelle: #131.4 (T-094) · Stand: offen (Vorschau mit vier Wochenzeilen und „Stand heute, 30.11.2026: nur, was schon gebucht ist.“ gesehen; Buchung im Kalender nicht gemacht)
 
 17. Die Tabellen **Räume** (Reiter Auslastung) und **Buchungen nach Kanal** (Reiter Gäste) ansehen.
 Expected: Je Raum Auslastung und Termine (ohne Sauna und Ruheraum); je Herkunft (Rezeption, Online-Buchung, Mail …) die Termine, zusammen so viele wie die Kachel „Behandlungen“.
@@ -76,11 +76,11 @@ Quelle: #131.5 (T-094) · Stand: gesehen 30.11.2026
 
 18. Die Tabellen **Beste Gäste** und **Abwandernde Stammgäste** ansehen.
 Expected: Höchstens zehn beste Gäste mit Besuchen und Ausgaben; abwandernde Stammgäste mit Name, letztem Besuch (über 90 Tage her) und mindestens drei Besuchen, so viele wie die Kachel zählt (höchstens 50 in der Liste). Kein Gast der Liste hat einen künftigen Termin (Stichprobe in der Kundenkarte).
-Quelle: #131.6 (T-094) · Stand: offen
+Quelle: #131.6 (T-094) · Stand: nicht bestanden: Erwartung überholt? Beste Gäste (zehn, mit Besuchen und Ausgaben brutto) stehen da; statt „Abwandernde Stammgäste“ gibt es die Tabelle „Gäste ohne Folgetermin“ („Liste zeigt 50 von 83“, Spalten Gast, Letzter Besuch, Behandlung), die Kachel „Abwandernde Stammgäste (heute)“ zeigt 0; Stichprobe in der Kundenkarte nicht gemacht
 
 19. Einen vergangenen Termin ohne Beleg lassen und die Warnungen im Überblick ansehen.
 Expected: „1 Termin noch nicht kassiert.“ (bzw. die Anzahl); künftige Termine zählen nicht mit. Eine Kassendifferenz unter 5,00 € im Zeitraum erzeugt keine Warnung.
-Quelle: #127.4 (T-092) · Stand: offen
+Quelle: #127.4 (T-092) · Stand: offen (Warnung „51 Termine noch nicht kassiert.“ im Überblick gesehen; künftige Termine und Kassendifferenz unter 5,00 € nicht geprüft)
 
 ## Pflichtberichte, Gutscheine und Arbeitszeit
 
@@ -90,7 +90,7 @@ Quelle: #084.2 (T-063) · Stand: gesehen 30.11.2026
 
 21. Die Karten „Gutscheine“ und „Arbeitszeit laut Dienstplan“ im Überblick mit den Abschnitten der Pflichtberichte vergleichen. Dann bei den Pflichtberichten ein anderes **Datum** wählen.
 Expected: Beide Stellen zeigen gleiche Zahlen (Stunden mit Komma). Das neue Datum ändert die Pflichtberichte und beide Karten (so gewollt laut T-152), die übrigen Kennzahlen des Managements bleiben stehen. Die Hinweise der Arbeitszeit stehen unter der Zeile der Person, nicht in einer eigenen Spalte.
-Quelle: #084.3 (T-063), #159.2 (T-152) · Stand: offen
+Quelle: #084.3 (T-063), #159.2 (T-152) · Stand: gesehen 30.11.2026 (Gutscheine 69 / 7.441,30 € und Arbeitszeit-Stunden gleich in Überblick und Pflichtberichten; Datum 15.10.2026 ändert Arbeitszeit auf „Monat Oktober 2026“ in beiden Karten, Warnhinweis „Mehr als 48 Stunden pro Woche (48,8 h).“ unter der Zeile der Person; Gutscheine bleiben „Stand heute“; Datum danach auf heute zurückgestellt)
 
 ## Mit Belegen aus der Kassa
 
@@ -98,19 +98,19 @@ Hinweis: Die Schritte 22 bis 25 erzeugen fiskalische Belege in der Übungskassa,
 
 22. In der Kassa einen Wertgutschein über 50 € verkaufen und den Bericht neu laden.
 Expected: „Umsatz brutto“ steigt um 50 €, „Umsatz ohne Gutscheinverkauf (netto)“ und „Durchschnittsbon ohne Gutscheinverkauf (netto)“ bleiben gleich, „Gutscheine verkauft“ steigt um 50 €.
-Quelle: #127.1 (T-092) · Stand: offen
+Quelle: #127.1 (T-092) · Stand: offen (nicht bedient: erzeugt fiskalische Belege)
 
 23. Eine Behandlung mit diesem Gutschein bezahlen und den Bericht neu laden.
 Expected: „Gutscheine eingelöst“ steigt um den bezahlten Betrag; in der Tabelle je Behandlung zählt die Behandlung mit ihrem Betrag aus dem Beleg.
-Quelle: #127.2 (T-092) · Stand: offen
+Quelle: #127.2 (T-092) · Stand: offen (nicht bedient: erzeugt fiskalische Belege)
 
 24. Eine Behandlung mit Rabatt kassieren und die Tabellen je Behandlung und je Person ansehen.
 Expected: Der Umsatz entspricht dem Beleg nach Rabatt (netto), nicht dem Terminpreis.
-Quelle: #127.3 (T-092) · Stand: offen
+Quelle: #127.3 (T-092) · Stand: offen (nicht bedient: erzeugt fiskalische Belege)
 
 25. Bei einer laufenden Aktion „Herbst“ für alle Behandlungen zwei Termine (ein Stammgast, ein neuer Gast) abrechnen, jeweils **Anwenden** beim Hinweis zur Aktion, bezahlen. Einen dritten mit Aktion bezahlen und stornieren. Dann im Management mit Zeitraum heute die Tabelle „Aktionen“ ansehen.
 Expected: Herbst: 2 Positionen, 2 Gäste, davon 1 neu, Rabatt und Umsatz brutto passend zu den Belegen.
-Quelle: #104.1, #104.2 (Berichte – Wirkung von Aktionen) · Stand: offen
+Quelle: #104.1, #104.2 (Berichte – Wirkung von Aktionen) · Stand: offen (nicht bedient: erzeugt fiskalische Belege)
 
 ## KI im Bericht
 
@@ -118,7 +118,7 @@ Start: ohne Claude-Schlüssel nur Schritt 26; Schritte 27 bis 40 mit eingetragen
 
 26. Ohne Claude-Schlüssel auf **Mit KI auswerten** zeigen.
 Expected: Der Knopf mit der Pille „KI“ ist gesperrt; der Tooltip sagt „Verfügbar, sobald auf dem Server ein Claude-Schlüssel eingetragen ist.“. Daneben führt das Fragezeichen zur Hilfe „Bericht mit KI auswerten“.
-Quelle: #133.1 (T-096) · Stand: offen (Knopf „Mit KI auswerten“ mit Pille „KI“ ist gesperrt; ein Tooltip erschien über die Computersteuerung nicht, das Fragezeichen nicht geklickt)
+Quelle: #133.1 (T-096) · Stand: nicht bestanden: Erwartung überholt? Knopf „Mit KI auswerten“ mit Pille „KI“ ist gesperrt, ein Tooltip erschien über die Computersteuerung nicht; das Fragezeichen daneben öffnet die Hilfe „Kennzahlen im Management ansehen“, nicht „Bericht mit KI auswerten“
 
 27. Das Management mit einem Zeitraum ab sieben Tagen öffnen und den KI-Kommentar abwarten.
 Expected: Zuerst „Die KI kommentiert den Zeitraum …“, nach ein paar Sekunden drei bis fünf Sätze mit der Pille „KI“ und dem Hinweis „Maßgeblich sind die Zahlen selbst.“; jede Zahl darin steht auch in den Kennzahlen, der Kommentar nennt keine Gästenamen.
@@ -182,15 +182,15 @@ Start: Excel und Word zum Ansehen auf diesem Rechner installiert, Zeitraum **Let
 
 41. **Ausgabe** › **Als PDF speichern**, dann **Ausgabe** › **Bericht (Excel)**; danach **Wochen- und Monatsbericht per Mail** zweimal wählen.
 Expected: Je der Speicherdialog von Windows, danach klein unter der Kopfzeile „Gespeichert: …“ mit **Ordner öffnen**. Das Kästchen wechselt jedes Mal und bleibt nach dem Neuladen der Seite so.
-Quelle: #134.3 (T-104) · Stand: offen
+Quelle: #134.3 (T-104) · Stand: Sonderumgebung: Windows-Speicherdialog
 
 42. **Bericht (Excel)** (mit **Vorjahr** als Vergleich) speichern, **Ordner öffnen** klicken und die Datei in Excel öffnen.
 Expected: `Bericht_<von>_bis_<bis>.xlsx` mit einem Blatt je Abschnitt (der Dateiname `Kennzahlen_<von>_bis_<bis>.xlsx` aus dem alten Schritt gilt heute für **Kennzahlen (CSV)**, Erwartung überholt?); das erste Blatt „Übersicht“ hat die Spalte „Veränderung (bei % in Prozentpunkten)“ und die Spalte „Vorjahr“ mit den Werten des Vorjahreszeitraums; Euro-Werte stehen als Währung; Umsatz und Auslastung haben graue Datenbalken, bei Prozent reicht 100 % über die ganze Breite der Zelle. Neben „Gespeichert: …“ steht **Ordner öffnen**; ein Klick öffnet den Explorer mit der Datei.
-Quelle: #127.6 (T-092), #128.6 (T-093), #132.2 (T-095) · Stand: offen
+Quelle: #127.6 (T-092), #128.6 (T-093), #132.2 (T-095) · Stand: Sonderumgebung: Excel zum Ansehen, Windows-Speicherdialog
 
 43. **Als PDF speichern** wählen und das PDF öffnen.
 Expected: `Management-Bericht-<Standort>-<von>-bis-<bis>.pdf` auf A4 hoch; Titel, Zeitraum, Alarme, Kennzahlen in vier Gruppen; der Verlauf folgt ohne leere halbe Seite direkt auf die Kennzahlen; Auslastung als graue Balken (100 % = ganze Breite); „Seite n von m“ im Fuß.
-Quelle: #132.3 (T-095) · Stand: offen
+Quelle: #132.3 (T-095) · Stand: Sonderumgebung: Windows-Speicherdialog, PDF-Betrachter
 
 44. **Drucken …** wählen, im Windows-Druckdialog abbrechen.
 Expected: Der Druckdialog öffnet sich mit dem Bericht; nach dem Abbrechen wird nichts gedruckt und kein Fehler gezeigt.
@@ -198,19 +198,19 @@ Quelle: #132.4 (T-095) · Stand: Sonderumgebung: Drucker
 
 45. **Per Mail senden …** wählen, die vorbelegte eigene Adresse stehen lassen und senden.
 Expected: Toast „Gesendet an …“; die Mail mit dem PDF-Anhang kommt im eigenen Postfach an. Im Export-Protokoll steht „Export Bericht per Mail (PDF, …, an <Adresse>)“.
-Quelle: #132.5 (T-095) · Stand: offen
+Quelle: #132.5 (T-095) · Stand: Sonderumgebung: Mailversand
 
 46. **Bericht (Word)** speichern und die Datei in Word öffnen.
 Expected: `Management-Bericht-<Standort>-<von>-bis-<bis>.docx` auf A4 hoch, schwarz-weiß; Titel, Zeitraum, Alarme, Kennzahlen in vier Gruppen mit Tabellen; nach jeder Gruppe „Anmerkungen:“ mit einem leeren Absatz, in den man schreiben kann; der Verlauf steht als Tabelle, ohne Balken; Kopf mit Betrieb und Standort; Fuß mit „Erstellt am …“ und „Seite n von m“, die Zahlen stimmen nach dem Öffnen (bei „Seite 1 von 1“ mit F9 aktualisieren, wenn Word sie nicht selbst füllt). Word meldet keine Beschädigung.
-Quelle: #132.6 (T-095) · Stand: offen
+Quelle: #132.6 (T-095) · Stand: Sonderumgebung: Word zum Ansehen, Windows-Speicherdialog
 
 47. Die Zahlen der drei Dateien mit der Seite vergleichen: Kachel „Behandlungen“ und Zeile „Behandlungen“ in der Übersicht.
 Expected: Dieselben Zahlen in Excel, PDF und Word wie auf der Seite.
-Quelle: #132.7 (T-095) · Stand: offen
+Quelle: #132.7 (T-095) · Stand: Sonderumgebung: Excel, Word und PDF zum Ansehen
 
 48. Als Inhaberin im Bereich **Verlauf** das Export-Protokoll ansehen.
 Expected: Je Datei ein Eintrag („Export Bericht (Excel, …)“, „(PDF, …)“, „(Word, …)“, die Sendung mit der Adresse).
-Quelle: #132.11 (T-095) · Stand: offen
+Quelle: #132.11 (T-095) · Stand: offen (in dieser Sitzung wurde nichts exportiert; Export-Protokoll nicht angesehen)
 
 49. Mit **Server-Uhr auf einem Montag nach 7 Uhr**, KI-Schlüssel und Mailversand (Mailpit): eine Stunde warten (oder den Server neu starten) und das Postfach des Inhabers öffnen.
 Expected: Eine Mail „Wochenbericht {Standort}: … bis …“ mit KI-Kommentar, „Worauf achten:“, Kennzahlen mit „(Woche davor: …)“ und dem Hinweis zum Abbestellen; die Rezeption bekommt keine.
@@ -228,15 +228,15 @@ Quelle: #103.3 (Berichte – Wochen- und Monatsbericht per Mail) · Stand: Sonde
 
 52. Im Management das Fragezeichen der Kopfzeile öffnen, in der Hilfe „Bericht als Dokument ausgeben“ wählen (Link in „Kennzahlen im Management ansehen“, Schritt 7) und mit dem Menü **Ausgabe** vergleichen.
 Expected: Die Einträge des Menüs stehen in der Hilfe in derselben Benennung. Die Hilfe nennt je Format Dateiname und Inhalt (Abschnitt „Was in welcher Datei steht“); sie beschreibt bei Word Anmerkungen, Verlauf als Tabelle sowie Kopf und Fuß so, wie die Datei sie zeigt (der frühere Abschnitt „Bericht als Word-Datei“ heißt heute anders, Erwartung überholt?).
-Quelle: #132.9 (T-095), #135.3 (T-097) · Stand: offen
+Quelle: #132.9 (T-095), #135.3 (T-097) · Stand: gesehen 30.11.2026 (Menü-Einträge in der Hilfe wortgleich; Abschnitt „Was in welcher Datei steht“ nennt Dateiname und Inhalt je Format, bei Word Anmerkungen, Verlauf als Tabelle, Kopf und Fuß)
 
 53. In der Hilfe die Erklärung zu den Kennzahlen öffnen („So wird gerechnet“, heute die Seite „Wie die Kennzahlen gerechnet werden“, verlinkt unter „Gut zu wissen“ in „Kennzahlen im Management ansehen“).
 Expected: Jede Kennzahl der Kacheln hat dort eine Zeile, in Gruppen (Umsatz und Ertrag, Auslastung, Gäste, Ausfälle). Die Zeilen stimmen mit den Namen auf den Kacheln überein. Tabellen erscheinen als Tabellen, nicht als roher Text mit „| --- |“. (Erwartung überholt?: früher stand „So wird gerechnet“ auf der Seite „Kennzahlen im Management ansehen“.)
-Quelle: #135.2 (T-097) · Stand: offen (Suche „gerechnet“ findet „Wie die Kennzahlen gerechnet werden“ mit Abschnitt „So wird gerechnet“; Gruppen „Umsatz und Ertrag“ und „Auslastung“ als Listen ohne rohes „| --- |“ gesehen; Gruppen Gäste und Ausfälle nicht angesehen)
+Quelle: #135.2 (T-097) · Stand: gesehen 30.11.2026 (Seite „Wie die Kennzahlen gerechnet werden“ mit Gruppen Umsatz und Ertrag, Auslastung, Gäste, Ausfälle; Namen wie auf den Kacheln, keine rohen Tabellenzeichen)
 
 54. In der Hilfe „Bericht mit KI auswerten“ öffnen.
 Expected: Das Bild zeigt die Seitenleiste neben dem Bericht mit Kernaussagen, Auffälligkeiten, Maßnahmen und Hinweiszeile; keine Schrift ist abgeschnitten.
-Quelle: #135.4 (T-097) · Stand: offen
+Quelle: #135.4 (T-097) · Stand: gesehen 30.11.2026 (Bild zeigt Seitenleiste mit Kernaussagen, Auffälligkeiten mit Pille „Vermutung“, Maßnahmen, Hinweiszeile mit „Warum?“, nichts abgeschnitten; die Erlöskonten im Bild („Behandlungen (SPA)“, „Waren“) weichen von der heutigen Maske ab: „4000 Erlöse Behandlungen“ …)
 
 ## Rollen ohne „Berichte mit Beträgen“ und ohne Berichte
 

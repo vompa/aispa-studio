@@ -14,7 +14,7 @@ Quelle: #007.2, #007.3 (T-022) · Stand: offen
 
 3. Zwei Fragen stellen, z. B. „wer ist heute noch frei“, und unter dem Fragefeld „Zuletzt gefragt“ ansehen.
 Expected: „Zuletzt gefragt“ zeigt beide Fragen.
-Quelle: #014.1 (T-029) · Stand: offen
+Quelle: #014.1 (T-029) · Stand: nicht bestanden: Erwartung überholt? Der Assistent antwortet auch ohne Claude-Schlüssel; nach zwei Fragen steht unter „Zuletzt gefragt“ nur die frühere Frage („wer ist heute noch frei“), die letzte steht als offene Antwort mit Quelle darüber; die Überschrift „Zuletzt gefragt“ ist beim Rollen am oberen Rand des Panels abgeschnitten
 
 4. Die Leiste offen lassen und über Mitternacht (bis höchstens eine Stunde danach) warten; danach im Fragefeld Pfeil nach oben drücken. Der Test beginnt vor 24 Uhr.
 Expected: „Zuletzt gefragt“ ist leer, ohne dass die Leiste geschlossen oder etwas gefragt wurde; eine offene Frage mit Antwort bleibt stehen. Pfeil nach oben bringt die Fragen von gestern nicht zurück.
@@ -32,7 +32,7 @@ Quelle: #105.2 (Leiste „KI und Hilfe“, neuer Gast) · Stand: Sonderumgebung:
 
 7. In der Leiste **KI und Hilfe** „Termin buchen“ aufschlagen und den Kalenderkopf daneben vergleichen.
 Expected: Das Handbuch nennt den Knopf **Termin**, so steht er im Kopf.
-Quelle: #037.1 (Rezeptions-Lücken H) · Stand: offen
+Quelle: #037.1 (Rezeptions-Lücken H) · Stand: gesehen 30.11.2026 (Handbuch „Termin buchen“ nennt im Abschnitt „Mit Taste oder Knopf“ den Knopf „Termin“ im Kalenderkopf; so steht er dort: „+ Termin“)
 
 8. „Paar und Spa-Tag“ und „Termin stornieren“ aufschlagen, einen Teil einer Paarbuchung anklicken.
 Expected: Der Kasten im Terminfenster heißt **Paar**; **Ganze Buchung stornieren** fragt nach, wie beschrieben.
@@ -44,7 +44,7 @@ Quelle: #037.3 (Rezeptions-Lücken H) · Stand: offen
 
 10. „Kunden“ aufschlagen und eine Kundenkarte öffnen.
 Expected: Kein Knopf **Bearbeiten** neben dem Kopf; der Weg geht über **…** › **Bearbeiten (Name, Anrede, Kontakt, Notiz)** oder den Stift **Notiz ändern**, wie beschrieben.
-Quelle: #037.4 (Rezeptions-Lücken H) · Stand: offen
+Quelle: #037.4 (Rezeptions-Lücken H) · Stand: offen (Kundenkarte gesehen: kein Knopf „Bearbeiten“ neben dem Kopf, im Menü „…“ steht „Bearbeiten (Name, Anrede, Kontakt, Notiz)“; Handbuchtext „Kunden“ und der Stift „Notiz ändern“ nicht gegengelesen)
 
 11. In der **Hilfe** das Thema `ki-assistent-fragen` öffnen und die Bilder `ki-und-hilfe-buchen`, `ki-auftrag-buchen`, `ki-antwort-liste`, `ki-antwort-fehler` und `ki-betrieb-*` ansehen.
 Expected: „Neu beginnen“ steht im Kopf neben dem Kreuz; `ki-auftrag-buchen` zeigt „Neuer Termin“ vorausgefüllt mit Hinweis über „Termin buchen“. Alle Bilder zeigen die aktuelle Leiste (Kopf mit Kreuz, ohne alten Knopf in der Zeile „Assistent“).
@@ -60,15 +60,15 @@ Quelle: #011.4 (T-026) · Stand: offen
 
 14. Als Inhaberin die Hilfe aus der App öffnen (WebView2; alternativ im Browser `/help/`) und in der linken Themenliste eine Gruppe wie „Kalender“ aufklappen.
 Expected: Gruppentitel („Kalender“, „Erste Schritte“) sind deutlich lesbar (14 px, fett, grau), die Themeneinträge darunter größer (16 px), keine Zeile wirkt gedrängt, Zeilen mit zwei Zeilen Text sind lesbar.
-Quelle: #142.1 (T-114) · Stand: offen
+Quelle: #142.1 (T-114) · Stand: gesehen 30.11.2026 (Gruppentitel grau und halbfett kleiner, Themeneinträge darunter größer, zweizeilige Einträge lesbar; Pixelgrößen nicht gemessen)
 
 15. Ein Thema öffnen und rechts (ab 1180 px Fensterbreite) „Auf dieser Seite“ ansehen; das Fenster schmal ziehen und „Inhalt“ über dem Text ansehen.
 Expected: Titel und Einträge haben 14 px; der gelesene Abschnitt ist fett mit Strich in der Akzentfarbe.
-Quelle: #142.2 (T-114) · Stand: offen
+Quelle: #142.2 (T-114) · Stand: offen („Auf dieser Seite“ rechts mit fettem gelesenem Abschnitt und Strich in der Akzentfarbe gesehen; „Inhalt“ über dem Text bei schmalem Fenster nicht geprüft, Pixelgröße nicht gemessen)
 
 16. Mit Tab durch die Liste gehen, einen Eintrag mit Enter öffnen.
 Expected: Fokusring sichtbar, Thema öffnet; der gewählte Eintrag bleibt als Pille hervorgehoben.
-Quelle: #142.3 (T-114) · Stand: offen
+Quelle: #142.3 (T-114) · Stand: gesehen 30.11.2026 (Tab bis zum Eintrag mit sichtbarem Fokusring, Enter öffnet das Thema, der gewählte Eintrag bleibt als Pille umrandet)
 
 17. Die Hilfe auf Handybreite (etwa 400 px) ansehen.
 Expected: Nichts läuft über den Rand, kein waagerechtes Scrollen.
@@ -84,11 +84,11 @@ Start dieses Abschnitts: als Inhaberin anmelden, **Verwaltung** › **Kontakt** 
 
 19. Die Maske ansehen.
 Expected: Bei Claude steht „Aus: es ist kein API-Schlüssel gesetzt.“, darunter „API-Schlüssel“ mit Fragezeichen und „Kein Schlüssel eingetragen.“. **Speichern** ist gesperrt, solange das Feld leer ist; **Prüfen** und **Entfernen** sind gesperrt.
-Quelle: #138.1 (T-111) · Stand: offen
+Quelle: #138.1 (T-111) · Stand: gesehen 30.11.2026
 
 20. Einen ungültigen Text wie „hallo“ eintragen und **Speichern** klicken.
 Expected: Eine rote Meldung erklärt, dass der Schlüssel mit „sk-ant-“ beginnt und wo er steht. Nichts ist gespeichert.
-Quelle: #138.2 (T-111) · Stand: offen
+Quelle: #138.2 (T-111) · Stand: gesehen 30.11.2026 (rote Meldung: „Das sieht nicht nach einem Claude-Schlüssel aus. Er beginnt mit „sk-ant-“ und steht in der Claude Console unter „API Keys“.“; nichts gespeichert; die Meldung bleibt stehen, auch nachdem das Feld wieder geleert ist)
 
 21. Den echten Schlüssel einfügen und **Speichern** klicken.
 Expected: Das Feld ist wieder leer, die Zeile zeigt „Eingetragen: sk-ant-…“ mit den letzten vier Zeichen, bei Claude steht „Eingeschaltet.“, ohne Neustart. Der Schlüssel steht nirgends im Klartext, auch nicht im Log der API im Aspire-Dashboard.
@@ -108,7 +108,7 @@ Quelle: #138.6 (T-111) · Stand: Sonderumgebung: Claude-Schlüssel
 
 25. Beim Fragezeichen neben „API-Schlüssel“ klicken.
 Expected: Die Hilfe „Claude-Schlüssel eintragen“ öffnet sich.
-Quelle: #138.8 (T-111) · Stand: offen
+Quelle: #138.8 (T-111) · Stand: gesehen 30.11.2026
 
 26. Mit gültigem Claude-Schlüssel (in der App eingetragen oder `Ai:Claude:ApiKey`), ohne `Ai:Claude:Model` und `Ai:Claude:ModelExtract`: die Maske **KI** öffnen.
 Expected: Unter „Eingeschaltet.“ steht „Modelle: claude-opus-5-5 für Texte, claude-haiku-5-5 zum Auslesen von Mails, Lieferscheinen und Bögen.“
@@ -132,7 +132,7 @@ Quelle: #141.3 (T-112b) · Stand: Sonderumgebung: Claude-Schlüssel
 
 31. Beim Fragezeichen neben „Verbrauch (letzte 30 Tage)“ klicken.
 Expected: Die Hilfe „KI“ öffnet sich beim Abschnitt „Verbrauch“.
-Quelle: #140.5 (T-112a) · Stand: offen
+Quelle: #140.5 (T-112a) · Stand: gesehen 30.11.2026 (Hilfe „Verbrauch“ aus dem Thema KI öffnet sich im Panel)
 
 ## Stichprobe vor dem ersten Betrieb: kleines Modell gegen großes beim Auslesen
 

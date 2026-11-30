@@ -10,7 +10,7 @@ Quelle: #122.1 (T-088) · Stand: gesehen 30.11.2026
 
 2. Einen Termin kassieren und den Beleg ansehen; danach den Tagesabschluss als PDF öffnen.
 Expected: Auf Beleg und Tagesabschluss steht „Kassa“ vor der Kassen-ID. „Kassenlade“ und „Kassenjournal“ heißen wie bisher.
-Quelle: #122.2 (T-088) · Stand: offen
+Quelle: #122.2 (T-088) · Stand: offen (nicht bedient: erzeugt fiskalische Belege)
 
 3. Im **Kalender** die **Warteliste** öffnen.
 Expected: Der Hinweis lautet „Wird etwas frei, schreibt AISPA Studio den Wartenden selbst.“
@@ -28,7 +28,7 @@ Quelle: #144.1 (T-110) · Stand: gesehen 30.11.2026
 
 6. Unter dem Zeitraum auf **Mit anderen Spas vergleichen** achten und im Menü **Ausgabe** nachsehen; unten links in der Leiste die Pille ansehen.
 Expected: Das Kästchen **Mit anderen Spas vergleichen** steht da (Erwartung überholt?: im Management gibt es auch den Reiter **Vergleich mit anderen Spas**; das Kästchen erscheint nur mit dem Modul Vergleich); im Menü **Ausgabe** steht **Wochen- und Monatsbericht per Mail**. Unten links in der Leiste steht die Pille **Online**.
-Quelle: #144.2 (T-110) · Stand: offen
+Quelle: #144.2 (T-110) · Stand: nicht bestanden: Erwartung überholt? In Zahlen › Berichte gibt es kein Kästchen „Mit anderen Spas vergleichen“, sondern den Reiter „Vergleich mit anderen Spas“ im Management; im Menü Ausgabe steht „Wochen- und Monatsbericht per Mail“, unten links in der Leiste die Pille „Online“
 
 7. **Hilfe** öffnen und nach „Online-Buchung“ und „Anfrage annehmen“ suchen.
 Expected: Beide Themen erscheinen.
@@ -42,21 +42,21 @@ Quelle: #136.3 (T-106) · Stand: gesehen 30.11.2026
 
 9. **Netz** klicken, danach mit der Tabulatortaste in die Leiste und mit den Pfeiltasten wechseln.
 Expected: Die aktive Markierung (orange Strich) steht links an **Netz** (im Einzelplatz **Im Netz**). Die Pfeiltasten gehen in der Reihenfolge der Leiste von **Hilfe** zu **Netz** und zurück.
-Quelle: #136.2 (T-106) · Stand: offen
+Quelle: #136.2 (T-106) · Stand: gesehen 30.11.2026 (orange Strich links an „Netz“; Tab von Netz geht zum Farbschema, mit Pfeil nach oben zu „Hilfe“, nach unten zurück zu „Netz“)
 
 10. Die Fensterhöhe auf etwa 720 px verkleinern.
 Expected: Alle Einträge sind weiter erreichbar (die Liste scrollt); Farbschema, Pille und Konto bleiben sichtbar.
-Quelle: #136.4 (T-106) · Stand: offen
+Quelle: #136.4 (T-106) · Stand: offen (nicht bedient: Fensterhöhe nicht verändert)
 
 ## Schrift, Farbschema und Tastatur
 
 11. In der Navigationsleiste unten **Aa Schrift** öffnen.
 Expected: Vier Möglichkeiten: Wie Windows, Normal, Groß, Sehr groß; die gewählte ist erkennbar. Bei einem Konto ohne Wahl gilt „Wie Windows“.
-Quelle: #161.1 (T-155) · Stand: offen
+Quelle: #161.1 (T-155) · Stand: gesehen 30.11.2026 (Schriftgröße-Menü mit Wie Windows (derzeit Normal), Normal, Groß, Sehr groß; Haken an der gewählten Größe; Konto hatte die Wahl „Normal“, ein Konto ohne Wahl nicht geprüft)
 
 12. Nacheinander **Groß** und **Sehr groß** wählen, danach den Kalender, die Kassa und Verwaltung › Zahlen › Berichte › Pflichtberichte ansehen.
 Expected: Schrift und Navigationsleiste wachsen sofort (Leiste 100, 108, 120 breit), kein Titel in der Leiste ist gekürzt. Tabellenköpfe stehen dunkel und einzeilig, die Zeilen haben eine Linie. Nichts ist abgeschnitten oder überlappt. In „Sehr groß“ rollt der Kalender bei sechs Spalten waagrecht.
-Quelle: #161.2 (T-155) · Stand: offen
+Quelle: #161.2 (T-155) · Stand: nicht bestanden: Schrift und Leiste wachsen sofort, Kalender, Verwaltung › Berichte (Pflichtberichte: Tabellenköpfe einzeilig, Zeilen mit Linie) und Hilfe sehen in Groß und Sehr groß gut aus; in Sehr groß ist in der Kassa der Platzhalter im Feld „Einzulösen bis“ abgeschnitten („z.B. 15.05.2…“) und die Überschrift „Artikel und Gutsch…“ gekürzt, in Berichte › Überblick verdeckt der runde KI-Knopf den Wert „35,3 %“ der Vorschau; Kalender mit sechs Spalten nicht geprüft (vier Personen in den Beispieldaten); Größe danach auf Normal zurückgestellt
 
 13. Mit **Groß** abmelden und wieder anmelden; danach mit einer anderen Person anmelden und zurück.
 Expected: Die App startet in „Groß“; die Wahl gilt je Person (eine andere Person behält ihre eigene Größe).
@@ -64,7 +64,7 @@ Quelle: #161.3 (T-155) · Stand: gesehen 30.11.2026
 
 14. Verwaltung › Zahlen › Berichte öffnen, das Fenster auf 1100 × 680 verkleinern, erst **Normal**, dann **Groß** wählen.
 Expected: Die Leitkennzahlen sind kompakt, der Hinweis der Karten steht auf zwei Zeilen, der Tooltip zeigt den vollen Text. Nichts ist abgeschnitten.
-Quelle: #161.4 (T-155) · Stand: offen
+Quelle: #161.4 (T-155) · Stand: offen (nicht bedient: Fenster nicht auf 1100 × 680 verkleinert)
 
 15. Auf einem zweiten Rechner mit derselben Person anmelden.
 Expected: Die Wahl gilt auch dort, ohne erneut zu wählen.
@@ -80,7 +80,7 @@ Quelle: #161.7 (T-155) · Stand: offen
 
 18. Die Hilfe öffnen, in **Sehr groß** das Fenster verkleinern und vergrößern.
 Expected: Die Hilfe bleibt vergrößert (Zoom 1,3), auch nach einem Stufenwechsel (1,0 / 1,15 / 1,3).
-Quelle: #161.8 (T-155) · Stand: offen
+Quelle: #161.8 (T-155) · Stand: offen (Hilfe in Sehr groß sichtbar vergrößert, Stufenwechsel wirkt sofort; Fenster verkleinern und vergrößern nicht geprüft)
 
 19. Bei offener Hilfe den Farbschalter links unten nacheinander auf **Hell**, **Dunkel** und **System** stellen; danach in **Hell** zum Kalender wechseln und die Hilfe über die Navigation neu öffnen.
 Expected: Die Hilfe-Seite wechselt ohne Neuladen und ohne Flackern mit dem Schalter, auch nach dem Neuöffnen über die Navigation; vor dem Laden steht die Fläche in der gewählten Farbe (hell: Karte „Wird geladen …“, kein Schwarz). Das Panel „KI und Hilfe“ folgt dem Schalter.
@@ -88,7 +88,7 @@ Quelle: #161 (Nachprüfungen 30.11.2026 zu Hilfe und Farbschema) · Stand: geseh
 
 20. Im **Verlauf** Strg+F drücken (mit frischem Seitenaufruf und bei offenem Panel).
 Expected: Der Fokus geht ins Suchfeld des Verlaufs.
-Quelle: #161 (Nachprüfung 30.11.2026, Punkt 6, Strg+F) · Stand: nicht bestanden: Strg+F setzt den Fokus nicht ins Suchfeld, ein getipptes Zeichen landete nicht im Feld
+Quelle: #161 (Nachprüfung 30.11.2026, Punkt 6, Strg+F) · Stand: gesehen 30.11.2026 (Strg+F setzt den Fokus ins Suchfeld des Verlaufs, ein getipptes Zeichen landet im Feld, auch bei offenem Panel „KI und Hilfe“; der frühere Fehler zeigt sich nach dem Neustart der App nicht mehr)
 
 ## Einzelplatz (eigener lokaler Server der App)
 
