@@ -34,7 +34,7 @@ Quelle: #135.1 (T-097) · Stand: gesehen 29.11.2026
 
 8. Das Fenster auf die kleinste Größe ziehen und „KI und Hilfe“ öffnen.
 Expected: Die fünf Reiter stehen in einer Zeile; der Standort rutscht rechtsbündig darunter.
-Quelle: #084.6 (T-063) · Stand: offen
+Quelle: #084.6 (T-063) · Stand: gesehen 30.11.2026 (Mindestgröße des Fensters 1100 × 680 mit „KI und Hilfe“ offen: fünf Reiter in einer Zeile, Standort rechtsbündig darunter; Abweichung dabei: der Text „Vergleichszeitraum … / Vergleich reicht vor den Beginn …“ wird in eine so schmale Spalte gequetscht, dass er mit einem Wort je Zeile umbricht und die Zeile „Management“ weit nach unten schiebt)
 
 9. Im Kopf der Maske den **Standort** wechseln (zum Beispiel auf Wien Innere Stadt).
 Expected: Beide Abschnitte zeigen den neuen Standort: das Management die Zahlen des Standorts, die Pflichtberichte „Kassa WIEN-1 (AT)“ und die Arbeitszeitliste des Standorts.

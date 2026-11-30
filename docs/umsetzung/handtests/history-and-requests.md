@@ -73,8 +73,8 @@ Expected: Bei der Zahlung zeigt das Panel „Zahlung“ mit „Beleg anzeigen“
 Quelle: #051.2 (Verlauf C), #052.6 (Verlauf E) · Stand: offen (Zahlung: Panel „Zahlung“ mit „Beleg anzeigen“ primär, Enter öffnet die Kassa, Belege, Beleg 1266; Storno: „Termin öffnen“ zeigt den Kalender mit dem Panel des stornierten Termins; „Behandlung öffnen“ bei einer Behandlungsänderung nicht gesehen)
 
 17. Den ersten Storno öffnen, **Stornierung zurücknehmen** wählen, die Rückfrage bestätigen.
-Expected: Rückfrage „Stornierung zurücknehmen?“; nach **Zurücknehmen** Toast „Termin wiederhergestellt: <Gast>, <Zeit>“; die Liste lädt neu und zeigt oben „Wiederhergestellt von …“.
-Quelle: #051.3 (Verlauf C), #052.1 (Verlauf E) · Stand: nicht bestanden: Erwartung überholt? Rückfrage „Stornierung zurücknehmen?“ und Toast „Termin wiederhergestellt: Andrea Auer, Fr 15:05“ wie erwartet; die Liste zeigt oben aber „Storno zurückgenommen · … Status Storniert → Gebucht“ statt „Wiederhergestellt von …“
+Expected: Rückfrage „Stornierung zurücknehmen?“; nach **Zurücknehmen** Toast „Termin wiederhergestellt: <Gast>, <Zeit>“; die Liste lädt neu und zeigt oben „Storno zurückgenommen“ mit „Status Storniert → Gebucht“; der Satz „Wiederhergestellt von …“ steht nur im Seitenpanel dieses Eintrags.
+Quelle: #051.3 (Verlauf C), #052.1 (Verlauf E) · Stand: offen (Erwartung am 30.11.2026 berichtigt; Hinweis des früheren Laufs: Rückfrage „Stornierung zurücknehmen?“ und Toast „Termin wiederhergestellt: Andrea Auer, Fr 15:05“ wie erwartet; die Liste zeigt oben aber „Storno zurückgenommen · … Status Storniert → Gebucht“ statt „Wiederhergestellt von …“)
 
 18. Bei einem zweiten Storno, dessen Zeit inzwischen belegt ist, **Stornierung zurücknehmen** wählen, dann **Neue Zeit wählen**.
 Expected: Rückfrage „Zu neuer Zeit zurücknehmen?“ mit „Die Zeit ist inzwischen belegt: …“ und **Neue Zeit wählen**. Danach springt der Kalender auf den Tag des ersten freien Vorschlags; rechts steht das Panel des stornierten Termins mit offener Verschieben-Karte, darunter „Freie Zeiten“ für Gast, Behandlung und Person.

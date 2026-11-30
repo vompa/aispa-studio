@@ -34,7 +34,7 @@ Auf **Einchecken** klicken oder **E** drücken. Unten erscheint „… eingechec
 
 ### 3. Erledigt oder Nicht erschienen setzen
 
-Nach der Behandlung im Panel unten auf **Mehr** und dann auf **Erledigt** klicken. Kommt der Gast nicht, stattdessen **Nicht erschienen** wählen. Auch das geht per Rechtsklick unter **Mehr**.
+Nach der Behandlung im Panel unten auf **Mehr** und dann auf **Erledigt** klicken. Kommt der Gast nicht, stattdessen **Nicht erschienen** wählen. Auch das geht per Rechtsklick unter **Mehr**; an künftigen Tagen fehlen beide Einträge im Menü.
 
 ![Terminfenster mit aufgeklapptem Mehr und markierten Knöpfen Erledigt und Nicht erschienen](images/app/status-setzen-3.png)
 

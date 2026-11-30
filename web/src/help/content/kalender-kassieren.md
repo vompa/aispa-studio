@@ -19,7 +19,7 @@ Oder: Termin anklicken und im Panel **Kassieren** klicken, oder per Rechtsklick 
 
 3. Die App wechselt zur **Kassa**, immer auf den Reiter **Kassieren**, auch wenn zuletzt „Belege“ offen war. Die Behandlung steht mit dem Gast auf der Rechnung; dort weiter kassieren.
 
-- **Kassieren** erscheint nur bei „Eingecheckt“ oder „Erledigt“.
+- **Kassieren** erscheint nur bei „Eingecheckt“ oder „Erledigt“ und solange der Termin nicht bezahlt ist. Am bezahlten Termin fehlt der Knopf im Panel und im Menü, und **K** tut nichts.
 - Hat der Gast den Termin vorab über Treatwell bezahlt, schlägt die Kassa den Betrag als Zahlungsart „Über Treatwell bezahlt“ vor: [Über Treatwell bezahlt](hilfe:kassa-bezahlen#treatwell).
 - Ist an der Kassa schon eine Rechnung offen, kommt der Termin dazu. So zahlt ein Paar gemeinsam: den ersten Termin kassieren, zurück zum Kalender, den zweiten kassieren.
 - Kassieren ändert den Status des Termins nicht; **Erledigt** ist ein eigener Schritt.

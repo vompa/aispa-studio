@@ -46,7 +46,7 @@ Quelle: #136.2 (T-106) · Stand: gesehen 30.11.2026 (orange Strich links an „N
 
 10. Die Fensterhöhe auf etwa 720 px verkleinern.
 Expected: Alle Einträge sind weiter erreichbar (die Liste scrollt); Farbschema, Pille und Konto bleiben sichtbar.
-Quelle: #136.4 (T-106) · Stand: offen (nicht bedient: Fensterhöhe nicht verändert)
+Quelle: #136.4 (T-106) · Stand: gesehen 30.11.2026 (bei 1100 × 680, dem Mindestmaß des Fensters: Leiste scrollt, Farbschema, Schrift, Pille Online und Konto bleiben sichtbar; Fensterhöhe 720 px nicht eigens eingestellt)
 
 ## Schrift, Farbschema und Tastatur
 
@@ -64,7 +64,7 @@ Quelle: #161.3 (T-155) · Stand: gesehen 30.11.2026
 
 14. Verwaltung › Zahlen › Berichte öffnen, das Fenster auf 1100 × 680 verkleinern, erst **Normal**, dann **Groß** wählen.
 Expected: Die Leitkennzahlen sind kompakt, der Hinweis der Karten steht auf zwei Zeilen, der Tooltip zeigt den vollen Text. Nichts ist abgeschnitten.
-Quelle: #161.4 (T-155) · Stand: offen (nicht bedient: Fenster nicht auf 1100 × 680 verkleinert)
+Quelle: #161.4 (T-155) · Stand: nicht bestanden: bei 1100 × 680 in Groß ist in der Kachel „Auslastung Personal“ die Pille abgeschnitten („↑ 42,3 Prozentpunkt“ statt „Prozentpunkte“); die Kachel „Offene Gutscheine (heute)“ ist in Groß vom runden KI-Knopf überdeckt („ganzer Betrieb, Sta…“); in Normal nichts abgeschnitten; Tooltip der Karten nicht geprüft; Größe danach auf Normal
 
 15. Auf einem zweiten Rechner mit derselben Person anmelden.
 Expected: Die Wahl gilt auch dort, ohne erneut zu wählen.
@@ -80,7 +80,7 @@ Quelle: #161.7 (T-155) · Stand: offen
 
 18. Die Hilfe öffnen, in **Sehr groß** das Fenster verkleinern und vergrößern.
 Expected: Die Hilfe bleibt vergrößert (Zoom 1,3), auch nach einem Stufenwechsel (1,0 / 1,15 / 1,3).
-Quelle: #161.8 (T-155) · Stand: offen (Hilfe in Sehr groß sichtbar vergrößert, Stufenwechsel wirkt sofort; Fenster verkleinern und vergrößern nicht geprüft)
+Quelle: #161.8 (T-155) · Stand: gesehen 30.11.2026 (Hilfe in Sehr groß bleibt nach Verkleinern auf das Mindestmaß und Maximieren vergrößert; der Stufenwechsel wirkt sofort; danach auf Normal zurückgestellt)
 
 19. Bei offener Hilfe den Farbschalter links unten nacheinander auf **Hell**, **Dunkel** und **System** stellen; danach in **Hell** zum Kalender wechseln und die Hilfe über die Navigation neu öffnen.
 Expected: Die Hilfe-Seite wechselt ohne Neuladen und ohne Flackern mit dem Schalter, auch nach dem Neuöffnen über die Navigation; vor dem Laden steht die Fläche in der gewählten Farbe (hell: Karte „Wird geladen …“, kein Schwarz). Das Panel „KI und Hilfe“ folgt dem Schalter.

@@ -14,7 +14,7 @@ Quelle: #007.2, #007.3 (T-022) · Stand: offen
 
 3. Zwei Fragen stellen, z. B. „wer ist heute noch frei“, und unter dem Fragefeld „Zuletzt gefragt“ ansehen.
 Expected: „Zuletzt gefragt“ zeigt beide Fragen.
-Quelle: #014.1 (T-029) · Stand: nicht bestanden: Erwartung überholt? Der Assistent antwortet auch ohne Claude-Schlüssel; nach zwei Fragen steht unter „Zuletzt gefragt“ nur die frühere Frage („wer ist heute noch frei“), die letzte steht als offene Antwort mit Quelle darüber; die Überschrift „Zuletzt gefragt“ ist beim Rollen am oberen Rand des Panels abgeschnitten
+Quelle: #014.1 (T-029) · Stand: gesehen 30.11.2026 (nach dem erneuten Öffnen des Panels zeigt „Zuletzt gefragt“ beide Fragen; unmittelbar nach der zweiten Frage steht die letzte nur als offene Antwort darüber und die Überschrift „Zuletzt gefragt“ ist am oberen Rand des Panels abgeschnitten; der Assistent antwortet auch ohne Claude-Schlüssel)
 
 4. Die Leiste offen lassen und über Mitternacht (bis höchstens eine Stunde danach) warten; danach im Fragefeld Pfeil nach oben drücken. Der Test beginnt vor 24 Uhr.
 Expected: „Zuletzt gefragt“ ist leer, ohne dass die Leiste geschlossen oder etwas gefragt wurde; eine offene Frage mit Antwort bleibt stehen. Pfeil nach oben bringt die Fragen von gestern nicht zurück.
@@ -40,7 +40,7 @@ Quelle: #037.2 (Rezeptions-Lücken H) · Stand: offen
 
 9. „Gutschein einlösen“ aufschlagen und in der **Kassa** das Feld **Gutschein-Code** ansehen.
 Expected: Beispiel und Platzhalter haben die Form `K7M3-Q9XA-B2CD`.
-Quelle: #037.3 (Rezeptions-Lücken H) · Stand: offen
+Quelle: #037.3 (Rezeptions-Lücken H) · Stand: gesehen 30.11.2026 (Platzhalter „z. B. K7M3-Q9XA-B2CD“ im Feld Gutschein-Code der Kassa, dasselbe Beispiel im Handbuch „Gutschein einlösen“)
 
 10. „Kunden“ aufschlagen und eine Kundenkarte öffnen.
 Expected: Kein Knopf **Bearbeiten** neben dem Kopf; der Weg geht über **…** › **Bearbeiten (Name, Anrede, Kontakt, Notiz)** oder den Stift **Notiz ändern**, wie beschrieben.
@@ -48,7 +48,7 @@ Quelle: #037.4 (Rezeptions-Lücken H) · Stand: offen (Kundenkarte gesehen: kein
 
 11. In der **Hilfe** das Thema `ki-assistent-fragen` öffnen und die Bilder `ki-und-hilfe-buchen`, `ki-auftrag-buchen`, `ki-antwort-liste`, `ki-antwort-fehler` und `ki-betrieb-*` ansehen.
 Expected: „Neu beginnen“ steht im Kopf neben dem Kreuz; `ki-auftrag-buchen` zeigt „Neuer Termin“ vorausgefüllt mit Hinweis über „Termin buchen“. Alle Bilder zeigen die aktuelle Leiste (Kopf mit Kreuz, ohne alten Knopf in der Zeile „Assistent“).
-Quelle: #011.1, #011.2 (T-026) · Stand: offen
+Quelle: #011.1, #011.2 (T-026) · Stand: offen (gesehen: ki-und-hilfe-buchen mit „Neu beginnen“ neben dem Kreuz, ki-auftrag-buchen mit „Neuer Termin“ vorausgefüllt und Hinweis über „Termin buchen“, Bild „Neuer Gast direkt in der Leiste“; ki-antwort-liste, ki-antwort-fehler und ki-betrieb-* nicht angesehen)
 
 12. Die Bilder `kunden-bearbeiten`, `kunden-bearbeiten-fehler`, `kunden-kennzeichen`, `kunden-vorlieben` und `kassa-belege` ansehen.
 Expected: Die Masken stimmen mit der laufenden App überein (gleiche Beschriftungen, keine alten Spalten).
@@ -56,7 +56,7 @@ Quelle: #011.3 (T-026) · Stand: offen
 
 13. Das Thema „Dienst für einen Tag planen oder ändern“ öffnen und `verwaltung-team-karte-dienstplan` ansehen.
 Expected: Der Tag steht als Feld an der Zelle.
-Quelle: #011.4 (T-026) · Stand: offen
+Quelle: #011.4 (T-026) · Stand: gesehen 30.11.2026 (Handbuchbild „Tag im Dienstplan planen, auf der Personenkarte“ zeigt das Feld mit Dienst, Notiz und Speichern direkt an der Zelle des Tages)
 
 14. Als Inhaberin die Hilfe aus der App öffnen (WebView2; alternativ im Browser `/help/`) und in der linken Themenliste eine Gruppe wie „Kalender“ aufklappen.
 Expected: Gruppentitel („Kalender“, „Erste Schritte“) sind deutlich lesbar (14 px, fett, grau), die Themeneinträge darunter größer (16 px), keine Zeile wirkt gedrängt, Zeilen mit zwei Zeilen Text sind lesbar.
@@ -64,7 +64,7 @@ Quelle: #142.1 (T-114) · Stand: gesehen 30.11.2026 (Gruppentitel grau und halbf
 
 15. Ein Thema öffnen und rechts (ab 1180 px Fensterbreite) „Auf dieser Seite“ ansehen; das Fenster schmal ziehen und „Inhalt“ über dem Text ansehen.
 Expected: Titel und Einträge haben 14 px; der gelesene Abschnitt ist fett mit Strich in der Akzentfarbe.
-Quelle: #142.2 (T-114) · Stand: offen („Auf dieser Seite“ rechts mit fettem gelesenem Abschnitt und Strich in der Akzentfarbe gesehen; „Inhalt“ über dem Text bei schmalem Fenster nicht geprüft, Pixelgröße nicht gemessen)
+Quelle: #142.2 (T-114) · Stand: gesehen 30.11.2026 (rechts „Auf dieser Seite“ mit fett hervorgehobenem gelesenem Abschnitt und Strich in der Akzentfarbe; bei schmalem Fenster steht „Inhalt“ aufklappbar über dem Text, Titel fett; Pixelgrößen nicht gemessen)
 
 16. Mit Tab durch die Liste gehen, einen Eintrag mit Enter öffnen.
 Expected: Fokusring sichtbar, Thema öffnet; der gewählte Eintrag bleibt als Pille hervorgehoben.

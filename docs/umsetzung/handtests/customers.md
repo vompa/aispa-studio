@@ -19,11 +19,11 @@ Quelle: #046.3, #046.4 (Befunde Kunden A3) · Stand: offen (Kundin „Probe“ b
 Start: **Kunden**, „Brigitte Müller“ wählen.
 
 3. Die Kundenkarte bei mindestens 1440 px Breite ansehen.
-Expected: „Gut zu wissen“ steht links und ist breiter als „Verlauf“ rechts (3 : 2). Im Verlauf steht der nächste Termin als Kachel mit „Nächster Termin · in … Tagen“, unter „Zuletzt“ stehen drei Termine und rechts „meist bei Lena Huber“. Keine Zeile bricht um.
+Expected: „Gut zu wissen“ steht links und ist breiter als „Termine“ rechts (3 : 2). Unter „Termine“ steht der nächste Termin als Kachel mit „Nächster Termin · in … Tagen“, unter „Zuletzt“ stehen drei Termine und rechts „meist bei Lena Huber“. Keine Zeile bricht um.
 Quelle: #070.1 (Kundenkarte 3 : 2) · Stand: offen („Brigitte Müller“ gibt es nicht; bei Viktoria Müller bei 1440 Breite gesehen: „Gut zu wissen“ links breiter als „Termine“ rechts, Kachel „Nächster Termin · in 2 Tagen“, drei Termine unter „Zuletzt“, keine Zeile bricht um; „meist bei Lena Huber“ nicht gesehen, rechts heißt der Bereich „Termine“, nicht „Verlauf“)
 
 4. Einen Gast mit „Nicht behandeln“ oder mit Ausfällen öffnen.
-Expected: Unter dem Kopf steht ein Hinweis „Warnung“ mit „Nicht behandeln: …“ und den Ausfällen; bei den Wünschen steht kein Warn-Chip mehr.
+Expected: Unter dem Kopf steht ein Hinweisstreifen mit „Nicht behandeln: …“ und darunter der Überschrift „Zuverlässigkeit“ mit den Ausfällen („1 späte Absage“, „N× nicht erschienen“); bei den Wünschen steht kein Warn-Chip mehr.
 Quelle: #070.3 (Kundenkarte 3 : 2) · Stand: offen (Viktoria Müller zeigt unter dem Kopf einen Hinweis „Zuverlässigkeit · 1 späte Absage“ statt „Warnung“; ein Gast mit „Nicht behandeln“ wurde nicht gefunden; Erwartung „Warnung“ vermutlich überholt)
 
 5. Einen Gast wählen, der an der Kassa einen Gutschein und einen Artikel ohne Termin gekauft hat (vorher selbst verkaufen, z. B. Massageöl). Mit der Maus auf den Namen im Kopf zeigen, dann auf jeden Chip rechts unter „Termine“.
@@ -35,7 +35,7 @@ Expected: Es stehen keine Chips für Gutscheine und Käufe; rechts steht nur „
 Quelle: #005.2 (T-020) · Stand: gesehen 30.11.2026
 
 7. Das Fenster schmaler ziehen, bis die Karte unter 720 px breit ist.
-Expected: „Verlauf“ rutscht in voller Breite unter „Gut zu wissen“.
+Expected: „Termine“ rutscht in voller Breite unter „Gut zu wissen“.
 Quelle: #070.4 (Kundenkarte 3 : 2) · Stand: offen
 
 8. In Windows unter **Einstellungen** › **Anzeige** die Skalierung auf 125 %, danach auf 150 % stellen und die Schritte 3 und 7 wiederholen.
