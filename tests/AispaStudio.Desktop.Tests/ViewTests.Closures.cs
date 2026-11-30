@@ -406,6 +406,8 @@ public sealed partial class ViewTests
         Assert.Equal("Anzahlung retournieren …", button.Content);
         Assert.Contains("danger", button.Classes);
         Assert.True(button.IsEnabled);
+        // Das Hilfebild zeigt den Abschnitt Anzahlung mit dem Knopf.
+        await ScrollCardToTop(card, 60);
         return calendar;
     }, Api().On($"GET /api/appointments/{SpaSample.Selected.Id}/deposit-return", SampleDeposit));
 

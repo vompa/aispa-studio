@@ -56,38 +56,40 @@
                 <ColumnDefinition Width="Auto" SharedSizeGroup="Center" />
                 <ColumnDefinition Width="*" />
               </Grid.ColumnDefinitions>
-              <TextBlock Text="Datum" Classes="group" />
-              <TextBlock Grid.Column="1" Text="Beleg" Classes="group" />
-              <TextBlock Grid.Column="2" Text="Soll" Classes="group" />
-              <TextBlock Grid.Column="3" Text="Haben" Classes="group" />
-              <TextBlock Grid.Column="4" Text="Betrag" Classes="group" HorizontalAlignment="Right" />
-              <TextBlock Grid.Column="5" Text="USt" Classes="group" HorizontalAlignment="Right" />
-              <TextBlock Grid.Column="6" Text="Kostenstelle" Classes="group" />
-              <TextBlock Grid.Column="7" Text="Text" Classes="group" />
+              <TextBlock Text="Datum" Classes="tablehead" />
+              <TextBlock Grid.Column="1" Text="Beleg" Classes="tablehead" />
+              <TextBlock Grid.Column="2" Text="Soll" Classes="tablehead" />
+              <TextBlock Grid.Column="3" Text="Haben" Classes="tablehead" />
+              <TextBlock Grid.Column="4" Text="Betrag" Classes="tablehead" HorizontalAlignment="Right" />
+              <TextBlock Grid.Column="5" Text="USt" Classes="tablehead" HorizontalAlignment="Right" />
+              <TextBlock Grid.Column="6" Text="Kostenstelle" Classes="tablehead" />
+              <TextBlock Grid.Column="7" Text="Text" Classes="tablehead" />
             </Grid>
             <ItemsControl x:Name="PostingList" ItemsSource="{Binding Postings}" AutomationProperties.Name="Buchungen">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:PostingRow">
-                  <Grid Margin="0,4" ColumnSpacing="12" AutomationProperties.Name="{Binding SpokenName}">
-                    <Grid.ColumnDefinitions>
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="Date" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="Document" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="Debit" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="Credit" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="Amount" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="Tax" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="Center" />
-                      <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Text="{Binding Date}" Classes="num" />
-                    <TextBlock Grid.Column="1" Text="{Binding Document}" />
-                    <TextBlock Grid.Column="2" Text="{Binding DebitAccount}" Classes="num" />
-                    <TextBlock Grid.Column="3" Text="{Binding CreditAccount}" Classes="num" />
-                    <TextBlock Grid.Column="4" Text="{Binding Amount}" Classes="num" HorizontalAlignment="Right" />
-                    <TextBlock Grid.Column="5" Text="{Binding Tax}" Classes="num" HorizontalAlignment="Right" />
-                    <TextBlock Grid.Column="6" Text="{Binding CostCenter}" />
-                    <TextBlock Grid.Column="7" Text="{Binding Text}" TextWrapping="Wrap" />
-                  </Grid>
+                  <Border Classes="tablerow">
+                    <Grid ColumnSpacing="12" AutomationProperties.Name="{Binding SpokenName}">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Date" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Document" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Debit" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Credit" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Amount" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Tax" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Center" />
+                        <ColumnDefinition Width="*" />
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Text="{Binding Date}" Classes="num" />
+                      <TextBlock Grid.Column="1" Text="{Binding Document}" />
+                      <TextBlock Grid.Column="2" Text="{Binding DebitAccount}" Classes="num" />
+                      <TextBlock Grid.Column="3" Text="{Binding CreditAccount}" Classes="num" />
+                      <TextBlock Grid.Column="4" Text="{Binding Amount}" Classes="num" HorizontalAlignment="Right" />
+                      <TextBlock Grid.Column="5" Text="{Binding Tax}" Classes="num" HorizontalAlignment="Right" />
+                      <TextBlock Grid.Column="6" Text="{Binding CostCenter}" />
+                      <TextBlock Grid.Column="7" Text="{Binding Text}" TextWrapping="Wrap" />
+                    </Grid>
+                  </Border>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>

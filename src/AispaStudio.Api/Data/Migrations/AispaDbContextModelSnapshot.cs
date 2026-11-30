@@ -1194,6 +1194,10 @@ namespace AispaStudio.Api.Data.Migrations
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("text");
 
+                    b.Property<string>("TextSize")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("boolean");
 
@@ -2804,11 +2808,18 @@ namespace AispaStudio.Api.Data.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("FiscalProvider")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
                     b.Property<string>("Iban")
                         .HasMaxLength(34)
                         .HasColumnType("character varying(34)");
 
                     b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsPractice")
                         .HasColumnType("boolean");
 
                     b.Property<string>("LastChainValue")
@@ -2906,6 +2917,28 @@ namespace AispaStudio.Api.Data.Migrations
                     b.ToTable("DayClosings", "aispa");
                 });
 
+            modelBuilder.Entity("AispaStudio.Api.Pos.Fiscal.FiscalCredential", b =>
+                {
+                    b.Property<Guid>("RegisterId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ProtectedValues")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("RegisterId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("FiscalCredential", "aispa");
+                });
+
             modelBuilder.Entity("AispaStudio.Api.Pos.Fiscal.TestTseClientState", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2913,8 +2946,8 @@ namespace AispaStudio.Api.Data.Migrations
 
                     b.Property<string>("ClientId")
                         .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("character varying(30)");
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<string>("PrivateKey")
                         .IsRequired()
@@ -2950,8 +2983,8 @@ namespace AispaStudio.Api.Data.Migrations
 
                     b.Property<string>("ClientId")
                         .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("character varying(30)");
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<DateTimeOffset>("End")
                         .HasColumnType("timestamp with time zone");
@@ -3056,6 +3089,9 @@ namespace AispaStudio.Api.Data.Migrations
                     b.Property<decimal>("Change")
                         .HasPrecision(10, 2)
                         .HasColumnType("numeric(10,2)");
+
+                    b.Property<int?>("ClosingYear")
+                        .HasColumnType("integer");
 
                     b.Property<string>("CreatedByUserId")
                         .HasMaxLength(450)
@@ -3301,6 +3337,39 @@ namespace AispaStudio.Api.Data.Migrations
                     b.HasIndex("VatIdCheckId");
 
                     b.ToTable("ReceiptRecipients", "aispa");
+                });
+
+            modelBuilder.Entity("AispaStudio.Api.Pos.RegisterConfirmation", b =>
+                {
+                    b.Property<Guid>("RegisterId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("YearKey")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("ConfirmedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ConfirmedBy")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("ReceiptId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("RegisterId", "Kind", "YearKey");
+
+                    b.HasIndex("ReceiptId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("RegisterConfirmation", "aispa");
                 });
 
             modelBuilder.Entity("AispaStudio.Api.Pos.RevenueAccount", b =>
@@ -4111,6 +4180,11 @@ namespace AispaStudio.Api.Data.Migrations
                     b.Property<bool>("Amounts")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("Compare")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
                     b.Property<string>("Fingerprint")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -4144,7 +4218,7 @@ namespace AispaStudio.Api.Data.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.HasIndex("LocationId", "From", "Until", "Amounts")
+                    b.HasIndex("LocationId", "From", "Until", "Amounts", "Compare")
                         .IsUnique();
 
                     b.ToTable("ManagementSummaries", "aispa");
@@ -7740,6 +7814,21 @@ namespace AispaStudio.Api.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("AispaStudio.Api.Pos.Fiscal.FiscalCredential", b =>
+                {
+                    b.HasOne("AispaStudio.Api.Pos.CashRegister", null)
+                        .WithOne()
+                        .HasForeignKey("AispaStudio.Api.Pos.Fiscal.FiscalCredential", "RegisterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AispaStudio.Api.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("AispaStudio.Api.Pos.Fiscal.TestTseClientState", b =>
                 {
                     b.HasOne("AispaStudio.Api.Tenancy.Tenant", null)
@@ -7847,6 +7936,26 @@ namespace AispaStudio.Api.Data.Migrations
                         .WithMany()
                         .HasForeignKey("VatIdCheckId")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("AispaStudio.Api.Pos.RegisterConfirmation", b =>
+                {
+                    b.HasOne("AispaStudio.Api.Pos.Receipt", null)
+                        .WithMany()
+                        .HasForeignKey("ReceiptId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("AispaStudio.Api.Pos.CashRegister", null)
+                        .WithMany()
+                        .HasForeignKey("RegisterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AispaStudio.Api.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("AispaStudio.Api.Pos.RevenueAccount", b =>

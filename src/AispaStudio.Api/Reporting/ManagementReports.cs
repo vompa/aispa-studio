@@ -15,7 +15,7 @@ namespace AispaStudio.Api.Reporting;
 /// Management-Cockpit und Pflichtberichte. Umsätze kommen aus den signierten Belegen (nie aus Schätzungen),
 /// Termine und Auslastung aus Kalender und Dienstplan, Margen aus der Vollkostenrechnung.
 /// </summary>
-internal sealed partial class ManagementReports(AispaDbContext db, RosterService roster, CostAnalysis costs, TimeProvider time)
+internal sealed partial class ManagementReports(AispaDbContext db, RosterService roster, CostAnalysis costs, TimeProvider time, PosService pos)
 {
     /// <summary>Ab dieser Summe der Kassendifferenzen (Beträge, Überschuss wie Fehlbetrag) im Zeitraum steht eine Warnung im Bericht.</summary>
     private const decimal CashDifferenceThreshold = 5.00m;
@@ -56,7 +56,7 @@ internal sealed partial class ManagementReports(AispaDbContext db, RosterService
 
     /// <summary>
     /// Kennzahlen eines Zeitraums. Ohne <paramref name="amounts"/> (Recht „Berichte mit Beträgen“) fehlen alle Geldbeträge schon hier,
-    /// nicht erst in der Oberfläche. Gästenamen (beste und abwandernde Gäste) nur mit <paramref name="guests"/> (Recht wie die Kundenliste); KI-Kommentar und Mail
+    /// nicht erst in der Oberfläche. Gästenamen (beste, abwandernde und verlorene Gäste, Gäste ohne Folgetermin) nur mit <paramref name="guests"/> (Recht wie die Kundenliste); KI-Kommentar und Mail
     /// rufen ohne auf.
     /// </summary>
     public async Task<ManagementReportDto?> ManagementAsync(Guid locationId, DateOnly from, DateOnly until, bool amounts, CancellationToken ct,
@@ -69,7 +69,7 @@ internal sealed partial class ManagementReports(AispaDbContext db, RosterService
 
         report = guests
             ? report with { TopGuests = await TopGuestsAsync(locationId, from, until, amounts, TopGuestCount, ct) }
-            : report with { LapsingGuests = null };
+            : report with { LapsingGuests = null, LostGuests = null, GuestsWithoutFollowUp = null };
         return amounts ? report : WithoutAmounts(report);
     }
 
@@ -105,8 +105,8 @@ internal sealed partial class ManagementReports(AispaDbContext db, RosterService
     }
 
     /// <summary>
-    /// Entfernt Geldbeträge: Umsatz-Kennzahlen, Umsatz nach Konto und Zahlart, Umsatz je Person und Behandlung, Margen, Warnungen mit Beträgen, Ausgaben der besten Gäste
-    /// und den gebuchten Umsatz der Vorschau.
+    /// Entfernt Geldbeträge: Umsatz-Kennzahlen, Umsatz nach Konto und Zahlart, Umsatz je Person und Behandlung, Margen, Warnungen mit Beträgen, Ausgaben der besten Gäste,
+    /// den gebuchten Umsatz der Vorschau und den entgangenen Umsatz je Person und Behandlung.
     /// </summary>
     internal static ManagementReportDto WithoutAmounts(ManagementReportDto report) =>
         report with
@@ -119,10 +119,13 @@ internal sealed partial class ManagementReports(AispaDbContext db, RosterService
             Treatments = [.. report.Treatments.OrderByDescending(t => t.Appointments).ThenBy(t => t.Name, StringComparer.CurrentCulture)
                 .Select(t => t with { NetRevenue = null, MarginPerAppointment = null })],
             Alerts = [.. report.Alerts.Where(a => !a.Contains('€'))],
+            Insights = report.Insights is null ? null : [.. report.Insights.Where(i => !i.HasAmount)],
             Promotions = report.Promotions is null ? null : [.. report.Promotions.Select(p => p with { Discount = null, Revenue = null })],
             AmountsHidden = true,
             TopGuests = report.TopGuests is null ? null : [.. report.TopGuests.Select(g => g with { Spent = null })],
             Forecast = report.Forecast is null ? null : [.. report.Forecast.Select(w => w with { BookedRevenue = null })],
+            LossesByEmployee = report.LossesByEmployee is null ? null : [.. report.LossesByEmployee.Select(l => l with { LostRevenue = null })],
+            LossesByTreatment = report.LossesByTreatment is null ? null : [.. report.LossesByTreatment.Select(l => l with { LostRevenue = null })],
         };
 
     internal async Task<ManagementReportDto?> ManagementAsync(Guid locationId, DateOnly from, DateOnly until, CancellationToken ct, string compare = CompareModes.Previous)
@@ -213,10 +216,12 @@ internal sealed partial class ManagementReports(AispaDbContext db, RosterService
         var cashDifference = closings.Select(r => JsonSerializer.Deserialize<DayClosingDto>(r, PosJson.Options)!).Sum(c => Math.Abs(c.Difference));
 
         // Mails der Terminannahme, über die die Rezeption noch entscheiden muss: Stand jetzt, nicht je Zeitraum, deshalb ohne Vergleich.
-        var openRequests = await db.InboundMails.AsNoTracking()
-            .CountAsync(m => m.Status == InboundMailStatus.NeedsReview && (m.LocationId == locationId || m.LocationId == null), ct);
+        var openMails = db.InboundMails.AsNoTracking().Where(m => m.Status == InboundMailStatus.NeedsReview && (m.LocationId == locationId || m.LocationId == null));
+        var openRequests = await openMails.CountAsync(ct);
+        var oldestOpenRequest = await openMails.MinAsync(m => (DateTimeOffset?)m.ReceivedAt, ct);
         var now = time.GetUtcNow();
         var (lapsingCount, lapsingGuests) = await LapsingGuestsAsync(locationId, zone, now, ct);
+        var (withoutFollowUpCount, withoutFollowUp) = await GuestsWithoutFollowUpAsync(locationId, zone, start, end, now, ct);
 
         var all = current.Appointments + current.NoShows + current.Cancellations;
         var previousAll = previous.Appointments + previous.NoShows + previous.Cancellations;
@@ -258,6 +263,16 @@ internal sealed partial class ManagementReports(AispaDbContext db, RosterService
             [.. plans.SelectMany(p => p.Value.Shifts.Where(s => s.LocationId == locationId).Select(s => (p.Key.Item2, (s.End!.Value - s.Start!.Value).TotalMinutes)))]);
 
         var alerts = new List<string>();
+        var practiceRegister = false;
+        var compareStart = LocalTime.Day(compareFrom, zone).From;
+        var compareEnd = LocalTime.Day(compareUntil, zone).Until;
+        if (await db.Receipts.AnyAsync(r => ((r.IssuedAt >= start && r.IssuedAt < end) || (r.IssuedAt >= compareStart && r.IssuedAt < compareEnd))
+            && (r.Kind == ReceiptKind.Sale || r.Kind == ReceiptKind.Void)
+            && db.CashRegisters.Any(c => c.Id == r.RegisterId && c.LocationId == locationId && c.IsPractice), ct))
+        {
+            practiceRegister = true;
+            alerts.Add("Die Auswertung einschließlich Vergleichszeitraum enthält Umsätze von Übungskassen.");
+        }
         if (Rate(current.NoShows, all) > 10)
         {
             alerts.Add($"No-Show-Quote {Rate(current.NoShows, all).ToString("0.#", German)} %: Anzahlung oder Ausfallgebühr erwägen.");
@@ -282,18 +297,44 @@ internal sealed partial class ManagementReports(AispaDbContext db, RosterService
             alerts.Add($"Kassendifferenzen im Zeitraum zusammen {cashDifference.ToString("0.00", German)} €.");
         }
 
+        var comparisonIncomplete = false;
         // Liegt der Beginn der Vorperiode vor dem ersten Termin des Standorts, fehlt ihr Verlauf: Neue Gäste und Stammgäste sind dann nicht vergleichbar.
         var firstAppointment = await db.Appointments.AsNoTracking().Where(a => a.LocationId == locationId).MinAsync(a => (DateTimeOffset?)a.Start, ct);
         if (firstAppointment is { } first && LocalTime.LocalDate(first, zone) > compareFrom)
         {
+            comparisonIncomplete = true;
             alerts.Add($"Vergleich reicht vor den Beginn der Aufzeichnung am {LocalTime.LocalDate(first, zone).ToString("dd.MM.yyyy", German)}: "
                 + "Die Vorperiode ist unvollständig.");
         }
 
+        var losses = await LossesAsync(locationId, start, end, ct);
         var today = LocalTime.LocalDate(now, zone);
+        var insights = Insights(new InsightFacts
+        {
+            AllAppointments = all,
+            NoShows = current.NoShows,
+            Cancellations = current.Cancellations,
+            CancelledByBusiness = losses.CancelledByBusiness,
+            StaffUtilization = current.StaffUtilization,
+            RoomUtilization = current.RoomUtilization,
+            ServiceNet = current.ServiceNet,
+            ServiceNetPrevious = previous.ServiceNet,
+            ComparisonIncomplete = comparisonIncomplete,
+            MarginRate = current.ContributionBasis == 0 ? null : Math.Round(current.ContributionMargin * 100 / current.ContributionBasis, 1),
+            MarginRatePrevious = previous.ContributionBasis == 0 ? null : Math.Round(previous.ContributionMargin * 100 / previous.ContributionBasis, 1),
+            UncashedAppointments = uncashed,
+            CashDifference = cashDifference,
+            PracticeRegister = practiceRegister,
+            Employees = employeeKpis,
+            Treatments = treatments,
+        });
         return new(locationId, from, until, Grouped(kpis), byAccount, byPayment, employeeKpis, treatments, alerts, NoShows: current.NoShows, Cancellations: current.Cancellations,
             Promotions: promotions, CompareFrom: compareFrom, CompareUntil: compareUntil, Trend: trend)
         {
+            ComparisonIncomplete = comparisonIncomplete,
+            LossesByEmployee = losses.ByEmployee,
+            LossesByTreatment = losses.ByTreatment,
+            CancelledByBusiness = losses.CancelledByBusiness,
             LoadByWeekday = LoadByWeekday(
                 appointments.Select(a => (TimeZoneInfo.ConvertTime(a.Start, zone).DateTime, TimeZoneInfo.ConvertTime(a.End, zone).DateTime)),
                 plans.SelectMany(p => p.Value.Shifts.Where(s => s.LocationId == locationId)
@@ -302,8 +343,14 @@ internal sealed partial class ManagementReports(AispaDbContext db, RosterService
             Rooms = await RoomsAsync(locationId, from, until, ct),
             Channels = Channels(appointments.Select(a => a.Source)),
             LapsingGuests = lapsingGuests,
+            LostGuests = await LostGuestsAsync(locationId, zone, start, end, ct),
+            GuestsWithoutFollowUp = withoutFollowUp,
+            GuestsWithoutFollowUpCount = withoutFollowUpCount,
+            OldestOpenRequestDays = oldestOpenRequest is { } received ? Math.Max(0, (int)(now - received).TotalDays) : null,
+            RoomLoadAhead = await RoomLoadAheadAsync(locationId, zone, today, ct),
             Forecast = await ForecastAsync(locationId, zone, today, ct),
             ForecastAsOf = today,
+            Insights = insights,
         };
     }
 
@@ -534,10 +581,15 @@ internal sealed partial class ManagementReports(AispaDbContext db, RosterService
                 .GroupBy(x => x.Kind).Select(g => new { Kind = g.Key, Last = g.Max(x => x.IssuedAt) }).ToListAsync(ct);
             DateTimeOffset? Last(ReceiptKind kind) => special.FirstOrDefault(s => s.Kind == kind)?.Last;
             var duties = new List<string>();
+            if (r.IsPractice)
+            {
+                duties.Add("Übungskassa – ihre Umsätze sind im Bericht enthalten.");
+            }
             string? export = null;
             switch (r.Country)
             {
                 case FiscalCountry.AT:
+                    reminders.AddRange((await pos.ClosingStatusAsync(r, date, ct)).Warnings);
                     duties.Add("Registrierkasse und Signatureinrichtung in FinanzOnline registriert halten; Startbeleg mit der BMF-Belegcheck-App prüfen.");
                     duties.Add("Jahresbeleg (Dezember-Monatsbeleg) ausdrucken, 7 Jahre aufbewahren und bis 15. Februar mit der Belegcheck-App prüfen.");
                     duties.Add("Datenerfassungsprotokoll (DEP) mindestens vierteljährlich extern sichern.");
@@ -562,10 +614,6 @@ internal sealed partial class ManagementReports(AispaDbContext db, RosterService
                 Last(ReceiptKind.Yearly), duties, export));
         }
 
-        if (registers.Any(r => r.Country == FiscalCountry.AT && r.IsActive) && date.Month <= 2)
-        {
-            reminders.Add($"Bis 15.02.{date.Year}: Jahresbeleg {date.Year - 1} jeder österreichischen Kassa mit der Belegcheck-App prüfen.");
-        }
 
         var vouchers = await db.Vouchers.AsNoTracking().Where(v => v.Status == VoucherStatus.Active && v.Balance > 0)
             .GroupBy(_ => 1).Select(g => new { Count = g.Count(), Sum = g.Sum(v => v.Balance) }).FirstOrDefaultAsync(ct);

@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-const sources = import.meta.glob(['./signin/*.tsx', './operator/*.tsx', './myday/*.tsx', './dashboard/*.tsx', './components/*.tsx', '!./**/*.test.tsx'], {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-}) as Record<string, string>
+const sources = import.meta.glob(
+  ['./signin/*.tsx', './operator/*.tsx', './myday/*.tsx', './dashboard/*.tsx', './components/*.tsx', '!./**/*.test.tsx'],
+  {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  },
+) as Record<string, string>
 
 /** Gibt die Zeilen aller `<button`-Tags zurück, die kein `type` tragen (Klammern in Ausdrücken werden übersprungen). */
 function buttonsWithoutType(source: string): number[] {

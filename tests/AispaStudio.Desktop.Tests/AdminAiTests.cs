@@ -1,5 +1,6 @@
 using System.Net;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Controls;
 using AispaStudio.Desktop.ViewModels;
 
 namespace AispaStudio.Desktop.Tests;
@@ -64,6 +65,31 @@ public sealed class AdminAiTests
         Assert.Equal("Eingetragen: sk-ant-…a1b2", ai.KeyStatusText);
         Assert.Equal("Eingeschaltet.", ai.ClaudeText);
         Assert.True(ai.CanRemoveKey);
+    }
+
+    [Fact]
+    public async Task Given_abgelehnter_Schluessel_When_das_Feld_geleert_wird_Then_verschwindet_die_rote_Meldung_die_gruene_nach_dem_Speichern_nicht()
+    {
+        var api = new StubApi()
+            .On($"GET {StatusRoute}", Status(claude: false))
+            .On("GET /api/system/ai/claude-key", new ClaudeKeyStatus(false, ClaudeKeySource.None, null, false))
+            .On("PUT /api/system/ai/claude-key", new { title = "Der Schlüssel wurde abgelehnt." }, HttpStatusCode.BadRequest);
+        using var ai = await Open(api);
+        ai.ApiKeyInput = TestKey;
+        await ai.SaveKeyCommand.ExecuteAsync(null);
+        Assert.Equal(InfoBarSeverity.Error, ai.KeyMessageSeverity);
+        Assert.True(ai.HasKeyMessage);
+
+        ai.ApiKeyInput = "";
+
+        Assert.False(ai.HasKeyMessage);
+
+        // Das Leeren nach dem Speichern macht das Programm selbst; die Erfolgsmeldung bleibt stehen.
+        api.On("PUT /api/system/ai/claude-key", new ClaudeKeyStatus(true, ClaudeKeySource.App, "sk-ant-…a1b2", true));
+        ai.ApiKeyInput = TestKey;
+        await ai.SaveKeyCommand.ExecuteAsync(null);
+        Assert.Equal(InfoBarSeverity.Success, ai.KeyMessageSeverity);
+        Assert.True(ai.HasKeyMessage);
     }
 
     [Theory]

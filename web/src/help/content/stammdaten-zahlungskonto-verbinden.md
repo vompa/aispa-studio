@@ -8,7 +8,7 @@ stichwoerter: Zahlungskonto, Stripe verbinden, Online-Zahlung, Kreditkarte onlin
 ---
 # Zahlungskonto verbinden
 
-Damit Gäste online Gutscheine kaufen und für eine Ausfallgebühr eine Karte hinterlegen können, braucht das Spa ein Stripe-Konto. Das Geld geht direkt auf dieses Konto; jede Zahlung bekommt trotzdem ihren Beleg an der Kassa. Einrichten darf das nur der Inhaber.
+Das Spa braucht ein Stripe-Konto. Damit können Gäste online Gutscheine kaufen und für eine Ausfallgebühr eine Karte eintragen. Das Geld geht direkt auf dieses Konto. Jede Zahlung bekommt trotzdem ihren Beleg an der Kassa. Einrichten dürfen das nur Inhaber und Manager.
 
 ## Mit Stripe verbinden (empfohlen) {#connect}
 
@@ -28,11 +28,12 @@ Ist die Einrichtung unterbrochen, setzt **Einrichtung bei Stripe fortsetzen** do
 1. Reiter **Zahlungen**, **Eigene Stripe-Schlüssel** wählen.
 2. **Geheimer Schlüssel** und **Webhook-Geheimnis** aus dem Stripe-Dashboard eintragen.
 3. Auf **Speichern** klicken.
-4. Die danach angezeigte Webhook-Adresse im Stripe-Dashboard als Webhook mit den angezeigten Ereignissen eintragen.
+4. Danach erscheinen eine Webhook-Adresse und Ereignisse.
+   Die Adresse im Stripe-Dashboard als Webhook mit diesen Ereignissen eintragen.
 
 ## Gut zu wissen {#hinweise}
 
-- Oben steht immer der Stand des Zahlungskontos, z. B. ob es verbunden ist.
+- Oben steht immer der Stand des Zahlungskontos, zum Beispiel ob es verbunden ist.
 - Beim Wechsel des Kontos warnt die Seite: Hinterlegte Karten und frühere Zahlungen gehören zum bisherigen Konto.
 - **Keine Online-Zahlung** schaltet Online-Gutscheine und Ausfallgebühren ab.
 

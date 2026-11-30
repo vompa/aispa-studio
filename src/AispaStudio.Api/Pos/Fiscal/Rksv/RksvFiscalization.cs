@@ -8,11 +8,16 @@ namespace AispaStudio.Api.Pos.Fiscal.Rksv;
 /// Fällt die Signatureinrichtung aus, wird weiter kassiert; die Belege tragen „Sicherheitseinrichtung ausgefallen“,
 /// nach der Behebung folgt ein Nullbeleg (Sammelbeleg). Ab 48 Stunden Ausfall muss die Meldung an FinanzOnline erfolgen.
 /// </summary>
-internal sealed class RksvFiscalization(IRksvSignatureDevice device) : IFiscalization
+internal sealed class RksvFiscalization(IEnumerable<IRksvSignatureDevice> devices) : IFiscalization
 {
     public FiscalCountry Country => FiscalCountry.AT;
 
-    public string? Notice => device.ZdaId == "AT0"
+    private IRksvSignatureDevice Device(CashRegister register) =>
+        devices.Single(d => d.ProviderId == (register.FiscalProvider ?? "test"));
+
+    public bool IsTestProvider(CashRegister register) => Device(register).ZdaId == "AT0";
+
+    public string? Notice(CashRegister register) => IsTestProvider(register)
         ? "Test-Signatureinrichtung: nicht für den Echtbetrieb. Vor dem Start eine zertifizierte Signatureinrichtung anbinden, " +
           "Kassa und Signatureinrichtung in FinanzOnline registrieren und den Startbeleg mit der BMF-Belegcheck-App prüfen."
         : null;
@@ -20,16 +25,19 @@ internal sealed class RksvFiscalization(IRksvSignatureDevice device) : IFiscaliz
     public async Task<string?> InitializeAsync(CashRegister register, CancellationToken ct)
     {
         register.TurnoverKey = Convert.ToBase64String(RksvCode.NewTurnoverKey());
-        register.CertificateSerial = await device.SetUpAsync(register, ct);
-        return null;
+        register.CertificateSerial = await FiscalAdapterCalls.TryAsync(() => Device(register).SetUpAsync(register, ct), "", ct);
+        return string.IsNullOrEmpty(register.CertificateSerial) ? "Die Signatureinrichtung hat die Anmeldung der Kassa nicht bestätigt." : null;
     }
 
-    public Task<bool> IsDeviceAvailableAsync(CashRegister register, CancellationToken ct) => device.IsAvailableAsync(register, ct);
+    public Task<bool> IsDeviceAvailableAsync(CashRegister register, CancellationToken ct) =>
+        FiscalAdapterCalls.TryAsync(() => Device(register).IsAvailableAsync(register, ct), false, ct);
 
-    public Task<byte[]?> GetCertificateAsync(CashRegister register, CancellationToken ct) => device.GetCertificateAsync(register, ct);
+    public Task<byte[]?> GetCertificateAsync(CashRegister register, CancellationToken ct) =>
+        FiscalAdapterCalls.TryAsync(() => Device(register).GetCertificateAsync(register, ct), null, ct);
 
     public async Task<FiscalResult> SignAsync(CashRegister register, FiscalInput input, CancellationToken ct)
     {
+        var device = Device(register);
         var amounts = new RksvAmounts(
             Sum(input, TaxCategory.Normal), Sum(input, TaxCategory.Reduced1), Sum(input, TaxCategory.Reduced2),
             Sum(input, TaxCategory.Zero), Sum(input, TaxCategory.Special));
@@ -51,7 +59,7 @@ internal sealed class RksvFiscalization(IRksvSignatureDevice device) : IFiscaliz
             RksvCode.ChainValue(register.LastChainValue, register.Code));
         var signingInput = RksvCode.SigningInput(machineCode);
 
-        var signature = await device.SignAsync(register, Encoding.ASCII.GetBytes(signingInput), ct);
+        var signature = await FiscalAdapterCalls.TryAsync(() => device.SignAsync(register, Encoding.ASCII.GetBytes(signingInput), ct), null, ct);
         var failed = signature is null;
         signature ??= RksvCode.DeviceFailedSignature;
 

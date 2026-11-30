@@ -17,6 +17,8 @@ public sealed class HelpButton : Button
 
     public static readonly StyledProperty<string?> SectionProperty = AvaloniaProperty.Register<HelpButton, string?>(nameof(Section));
 
+    public static readonly StyledProperty<bool> IsPageHelpProperty = AvaloniaProperty.Register<HelpButton, bool>(nameof(IsPageHelp));
+
     /// <summary>Das Fragezeichen will seine Hilfe zeigen; steigt bis zum Rahmen der App auf, der die Leiste öffnet und <c>Handled</c> setzt.</summary>
     public static readonly RoutedEvent<RoutedEventArgs> RequestedEvent = RoutedEvent.Register<HelpButton, RoutedEventArgs>("Requested", RoutingStrategies.Bubble);
 
@@ -49,7 +51,7 @@ public sealed class HelpButton : Button
     /// <summary>
     /// F1: das Fragezeichen zum Fokus. Gesucht wird im kleinsten Bereich um den Fokus, der ein sichtbares Fragezeichen enthält: Ist es genau eines, gehört es
     /// zum Abschnitt des Fokus. Enthält der Bereich mehrere (der Fokus liegt in keinem Abschnitt mit eigenem Fragezeichen) oder ist der Fokus nicht auf der Seite,
-    /// gilt das Fragezeichen im Seitenkopf: das erste ohne Abschnitt, sonst das erste der Seite.
+    /// gilt das Fragezeichen im Seitenkopf. Ohne ausdrückliche Zuordnung gilt das erste ohne Abschnitt, sonst das erste der Seite.
     /// </summary>
     public static HelpButton? NearestTo(Visual? focus, Visual page)
     {
@@ -73,7 +75,9 @@ public sealed class HelpButton : Button
             }
         }
 
-        return buttons.FirstOrDefault(b => b.Section is null) ?? buttons.FirstOrDefault();
+        return buttons.FirstOrDefault(b => b.IsPageHelp)
+            ?? buttons.FirstOrDefault(b => b.Section is null)
+            ?? buttons.FirstOrDefault();
     }
 
     /// <summary>Der Name nennt, wozu die Hilfe gehört („Hilfe zu Kontakt“), sonst klingen mehrere Fragezeichen einer Maske für den Screenreader gleich.</summary>
@@ -96,5 +100,12 @@ public sealed class HelpButton : Button
     {
         get => GetValue(SectionProperty);
         set => SetValue(SectionProperty, value);
+    }
+
+    /// <summary>Dieses Fragezeichen liefert die Seitenhilfe, wenn beim Fokus keine eigene Abschnittshilfe liegt.</summary>
+    public bool IsPageHelp
+    {
+        get => GetValue(IsPageHelpProperty);
+        set => SetValue(IsPageHelpProperty, value);
     }
 }

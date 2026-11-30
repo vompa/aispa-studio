@@ -8,15 +8,20 @@ stichwoerter: befristen, befristeter Zugang, Ablaufdatum, Aushilfe, Praktikum, S
 ---
 # Zugang befristen oder verlängern
 
-Ein befristeter Zugang gilt bis einschließlich zu einem bestimmten Tag, z. B. für Aushilfen oder Praktika. Danach wirkt er wie gesperrt.
+Ein befristeter Zugang gilt bis einschließlich zu einem bestimmten Tag. Danach wirkt er wie gesperrt.
+
+Eine Befristung passt zum Beispiel für Aushilfen oder Praktika.
 
 ## Befristung setzen {#setzen}
 
-1. In der Windows-App **Verwaltung** › **Team** öffnen, die Person wählen und den Bereich **Profil** öffnen; dort steht **Zugang und Rolle**.
+![Personenkarte, Weitere Angaben aufgeklappt mit dem Feld Befristet bis einschließlich](images/app/verwaltung-team-befristen.png)
+
+1. In der Windows-App **Verwaltung** › **Team** öffnen und die Person wählen.
+  Dann den Bereich **Profil** öffnen. Dort steht **Zugang und Rolle**.
 2. Unter **Weitere Angaben** bei **Befristet bis einschließlich** den letzten gültigen Tag wählen. Ist der Zugang schon befristet, steht **Weitere Angaben** aufgeklappt.
 3. Auf **Speichern** klicken.
 
-Beim Einladen oder Anlegen lässt sich die Befristung gleich mitgeben.
+Auch beim Einladen oder Anlegen ist die Befristung schon wählbar.
 
 ## Um 30 Tage verlängern {#verlaengern}
 
@@ -33,8 +38,8 @@ Beim Einladen oder Anlegen lässt sich die Befristung gleich mitgeben.
 ## Gut zu wissen {#hinweise}
 
 - Der Tag muss in der Zukunft liegen und höchstens zwei Jahre entfernt sein.
-- Sieben Tage vor dem Ende steht in der Liste „endet bald“. Die Person und alle, die ihren Zugang verwalten, bekommen dann einmal eine Mail, sofern eine Mailadresse hinterlegt ist.
+- Sieben Tage vor dem Ende steht in der Liste „endet bald“. Dann bekommen die Person und alle, die ihren Zugang verwalten, einmal eine Mail. Das gilt nur, wenn eine Mailadresse eingetragen ist.
 - Nach dem letzten Tag steht in der Liste „abgelaufen“.
-- Inhaber-Zugänge lassen sich nicht befristen; das Feld fehlt dort.
+- Für Inhaber-Zugänge gibt es keine Befristung. Das Feld fehlt dort.
 
 Mehr dazu: [Befristet bis einschließlich](hilfe:zugaenge#befristung).

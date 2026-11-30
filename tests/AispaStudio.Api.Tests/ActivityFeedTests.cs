@@ -2,9 +2,12 @@ using System.Net;
 using System.Net.Http.Json;
 using AispaStudio.Api.Data;
 using AispaStudio.Api.MailIntake;
+using AispaStudio.Api.Online;
+using AispaStudio.Api.Pos;
 using AispaStudio.Api.Sync;
 using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
@@ -47,6 +50,10 @@ public sealed class ActivityFeedTests(ApiFixture fixture)
         Assert.Equal(("Test Person", ActivityChannel.Reception, spa.Customer.Id, spa.MassageTreatment.Id, spa.Anna.Id),
             (moved.Actor, moved.Channel, moved.CustomerId, moved.TreatmentId, moved.EmployeeId));
         Assert.StartsWith("Eva Muster", moved.CustomerName, StringComparison.Ordinal);
+        Assert.Equal((spa.MassageTreatment.Name, spa.Anna.DisplayName, (DateTimeOffset?)TestSpa.At(15, 30)), (moved.TreatmentName, moved.EmployeeName, moved.AppointmentStart));
+        var booked = page.Items.Single(i => i.Kind == ActivityKind.Booked);
+        Assert.Equal((spa.MassageTreatment.Name, spa.Anna.DisplayName, (DateTimeOffset?)TestSpa.At(14)), (booked.TreatmentName, booked.EmployeeName, booked.AppointmentStart));
+        Assert.All(page.Items, i => Assert.Null(i.Amount));
         Assert.Equal(new ActivityValue("Beginn", "1.3.2027 14:00", "1.3.2027 15:30"), Assert.Single(moved.Values));
         var cancelled = page.Items.Single(i => i.Kind == ActivityKind.Cancelled);
         Assert.Contains(new ActivityValue("Grund", null, "Gast krank"), cancelled.Values);
@@ -82,6 +89,8 @@ public sealed class ActivityFeedTests(ApiFixture fixture)
         Assert.Equal(card.Id, page.Items[0].AppointmentId);
         Assert.Equal((voided.Id, cardReceipt.Id), (page.Items[0].ReceiptId, page.Items[1].ReceiptId));
         Assert.All(page.Items, i => Assert.True(i.Seq < 0));
+        Assert.Equal((-79m, "Karte", $"{register.Code} Nr. {voided.Number}"), (page.Items[0].Amount, page.Items[0].PaymentMethod, page.Items[0].ReceiptNumber));
+        Assert.Equal((79m, "bar", $"{register.Code} Nr. {cashReceipt.Number}"), (paid.Amount, paid.PaymentMethod, paid.ReceiptNumber));
         Assert.Equal(voided.Id, (await spa.GetAsync<ReceiptDto>($"/api/pos/receipts/{cardReceipt.Id}", Ct)).VoidedByReceiptId);
 
         // Dieselben Sätze im Verlauf des Termins, zeitlich einsortiert (neueste oben).
@@ -147,6 +156,7 @@ public sealed class ActivityFeedTests(ApiFixture fixture)
         var entry = Assert.Single(page.Items);
         var receipt = await spa.GetAsync<ReceiptDto>($"/api/pos/receipts/{deposit.ReceiptId}", Ct);
         Assert.Equal($"Anzahlung 23,70 € Karte (Beleg {register.Code} Nr. {receipt.Number})", entry.Text);
+        Assert.Equal((23.70m, "Karte", $"{register.Code} Nr. {receipt.Number}"), (entry.Amount, entry.PaymentMethod, entry.ReceiptNumber));
         Assert.Equal((booked.Appointment.Id, (string?)null, ActivityChannel.Online), (entry.AppointmentId, entry.Actor, entry.Channel));
         var history = await spa.GetAsync<List<HistoryEntry>>($"/api/appointments/{booked.Appointment.Id}/history", Ct);
         Assert.Contains(history.Select(e => e.Text), t => t.StartsWith("Anzahlung 23,70 € Karte", StringComparison.Ordinal));
@@ -357,6 +367,42 @@ public sealed class ActivityFeedTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task Termintag_zeigt_die_Stornos_der_Termine_dieses_Tages_egal_wann_storniert_wurde()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var nextWeek = TestSpa.Monday.AddDays(7);
+        var onDay = await spa.BookOkAsync(TestSpa.At(10), Ct, spa.Anna.Id);
+        var otherDay = await spa.BookOkAsync(TestSpa.At(10, 0, nextWeek), Ct, spa.Anna.Id);
+        _ = await spa.PostAsync<AppointmentDto>($"/api/appointments/{onDay.Id}/cancel", new CancelAppointmentRequest("Krank"), Ct);
+        _ = await spa.PostAsync<AppointmentDto>($"/api/appointments/{otherDay.Id}/cancel", new CancelAppointmentRequest("Verhindert"), Ct);
+
+        var byDay = await spa.GetAsync<ActivityPage>(Path(spa, $"?kinds=Cancelled&appointmentDay={TestSpa.Monday:yyyy-MM-dd}"), Ct);
+        var byChangeTime = await spa.GetAsync<ActivityPage>(Path(spa, $"?kinds=Cancelled&from={TestSpa.Monday:yyyy-MM-dd}&until={TestSpa.Monday:yyyy-MM-dd}"), Ct);
+        var emptyDay = await spa.GetAsync<ActivityPage>(Path(spa, $"?kinds=Cancelled&appointmentDay={TestSpa.Monday.AddDays(1):yyyy-MM-dd}"), Ct);
+
+        Assert.Equal([onDay.Id], byDay.Items.Select(i => i.AppointmentId));
+        Assert.Empty(byChangeTime.Items);
+        Assert.Empty(emptyDay.Items);
+    }
+
+    [Fact]
+    public async Task Der_Export_mit_Termintag_braucht_keinen_Zeitraum_und_liefert_die_Zeilen_der_Liste()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var onDay = await spa.BookOkAsync(TestSpa.At(10), Ct, spa.Anna.Id);
+        var otherDay = await spa.BookOkAsync(TestSpa.At(10, 0, TestSpa.Monday.AddDays(7)), Ct, spa.Anna.Id);
+        _ = await spa.PostAsync<AppointmentDto>($"/api/appointments/{onDay.Id}/cancel", new CancelAppointmentRequest("Krank"), Ct);
+        _ = await spa.PostAsync<AppointmentDto>($"/api/appointments/{otherDay.Id}/cancel", new CancelAppointmentRequest("Verhindert"), Ct);
+
+        var response = await spa.Client.GetAsync($"/api/locations/{spa.Location.Id}/history/export?format=csv&kinds=Cancelled&appointmentDay={TestSpa.Monday:yyyy-MM-dd}", Ct);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var csv = await response.Content.ReadAsStringAsync(Ct);
+        Assert.Contains("Krank", csv, StringComparison.Ordinal);
+        Assert.DoesNotContain("Verhindert", csv, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Kurzfristig_ist_eine_Minute_vor_der_Frist_wahr_und_eine_Minute_danach_falsch()
     {
         var spa = await TestSpa.CreateAsync(fixture, Ct);
@@ -446,9 +492,452 @@ public sealed class ActivityFeedTests(ApiFixture fixture)
     private static string CancelledAt(Guid appointmentId, DateTimeOffset at) =>
         $$"""UPDATE sync.history SET changed_at = '{{at:O}}' WHERE table_name = 'Appointments' AND row_key = '{"Id": "{{appointmentId}}"}'::jsonb AND changes ? 'Status'""";
 
-    private static async Task<CashRegisterDto> CreateRegisterAsync(TestSpa spa) =>
+    [Fact]
+    public async Task Alle_Standorte_zeigt_nur_Standorte_mit_Zugriff_mit_Standortnamen_und_mandantenweites_einmal()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var graz = await spa.CreateLocationAsync("Graz", [DayOfWeek.Monday], Ct);
+        _ = await SellTeaAsync(spa, await CreateRegisterAsync(spa), PaymentMethod.Cash);
+        _ = await SellTeaAsync(spa, await CreateRegisterAsync(spa, graz.Id), PaymentMethod.Card);
+        var (lena, _) = await StaffAsync(spa, "Lena", StaffRole.Reception);
+        using var client = lena;
+
+        var all = await spa.GetAsync<ActivityPage>("/api/history", Ct);
+        var paid = all.Items.Where(i => i.Kind == ActivityKind.Paid).Select(i => (i.LocationName, i.PaymentMethod)).ToList();
+        Assert.Equal(2, paid.Count);
+        Assert.Contains((spa.Location.Name, "bar"), paid);
+        Assert.Contains(("Graz", "Karte"), paid);
+        var created = Assert.Single(all.Items, i => i.Kind == ActivityKind.CustomerCreated && i.CustomerId == spa.Customer.Id);
+        Assert.Null(created.LocationName);
+
+        var inGraz = await spa.GetAsync<ActivityPage>($"/api/locations/{graz.Id}/history?kinds=Paid", Ct);
+        Assert.Equal(["Graz"], inGraz.Items.Select(i => i.LocationName));
+
+        var receptionOnly = (await lena.GetFromJsonAsync<ActivityPage>("/api/history?kinds=Paid", TestSpa.Json, Ct))!;
+        Assert.Equal([spa.Location.Name], receptionOnly.Items.Select(i => i.LocationName));
+    }
+
+    [Fact]
+    public async Task Export_gibt_nur_die_Leitung_mit_Spalten_Standort_Zahlart_und_Beleg_und_steht_im_Protokoll()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await CreateRegisterAsync(spa);
+        var receipt = await SellTeaAsync(spa, register, PaymentMethod.Cash);
+        var (lena, _) = await StaffAsync(spa, "Lena", StaffRole.Reception);
+        using var client = lena;
+        var range = $"format=csv&from={ViennaToday:yyyy-MM-dd}&until={ViennaToday:yyyy-MM-dd}";
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await lena.GetAsync($"/api/history/export?{range}", Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await lena.GetAsync($"/api/locations/{spa.Location.Id}/history/export?{range}", Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await spa.Client.GetAsync("/api/history/export?format=csv", Ct)).StatusCode);
+
+        foreach (var url in new[] { $"/api/history/export?{range}", $"/api/locations/{spa.Location.Id}/history/export?{range}" })
+        {
+            var lines = (await spa.Client.GetStringAsync(url, Ct)).TrimStart('﻿').Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+            Assert.Equal("Datum;Uhrzeit;Standort;Art;Text;Gast;Person;Kanal;Feld;Alt;Neu;Betrag;Zahlart;Beleg;Originalbeleg", lines[0]);
+            var cells = lines.Skip(1).Select(l => l.Split(';')).Single(c => c[3] == "Zahlung");
+            Assert.Equal((spa.Location.Name, "Rezeption", "Bar", $"{register.Code} Nr. {receipt.Number}"), (cells[2], cells[7], cells[12], cells[13]));
+        }
+    }
+
+    [Fact]
+    public async Task Export_laesst_Zeilen_zu_Gesundheitsdaten_weg_die_Liste_zeigt_sie()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var (lena, lenaId) = await StaffAsync(spa, "Lena", StaffRole.Reception);
+        using var client = lena;
+        await using (var db = await OpenAsync())
+        {
+            await ExecuteAsync(db, $"SELECT set_config('{ChangeHistory.UserSetting}', '{lenaId}', false), set_config('{ChangeHistory.ChannelSetting}', 'Team', false)");
+            await ExecuteAsync(db, $"""
+                INSERT INTO health."AnamnesisRecords" ("Id", "CustomerId", "FormVersion", "Channel", "SubmittedAt", "ConsentGivenAt", "Payload")
+                VALUES ('{Guid.NewGuid()}', '{spa.Customer.Id}', 'v1', 'Tablet', now(), now(), '\x01'::bytea)
+                """);
+        }
+
+        var page = await spa.GetAsync<ActivityPage>(Path(spa, "?kinds=CustomerChanged"), Ct);
+        Assert.Contains(page.Items, i => i.Text.StartsWith("Anamnese", StringComparison.Ordinal));
+
+        var csv = await spa.Client.GetStringAsync($"/api/history/export?format=csv&from={ViennaToday:yyyy-MM-dd}&until={ViennaToday:yyyy-MM-dd}", Ct);
+        Assert.Contains("Neuer Kunde", csv, StringComparison.Ordinal);
+        Assert.DoesNotContain("Anamnese", csv, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Suche_findet_die_Zahlart_wie_der_Nutzer_sie_liest()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await CreateRegisterAsync(spa);
+        var cash = await SellTeaAsync(spa, register, PaymentMethod.Cash);
+        var card = await SellTeaAsync(spa, register, PaymentMethod.Card);
+
+        var byCash = await spa.GetAsync<ActivityPage>(Path(spa, "?kinds=Paid&search=bar"), Ct);
+        Assert.Equal([cash.Id], byCash.Items.Select(i => i.ReceiptId));
+        var byCard = await spa.GetAsync<ActivityPage>(Path(spa, "?kinds=Paid&search=KARTE"), Ct);
+        Assert.Equal([card.Id], byCard.Items.Select(i => i.ReceiptId));
+    }
+
+    [Fact]
+    public async Task Zahlung_mit_zwei_Terminen_nennt_den_fruehesten_und_zaehlt_die_weiteren_Warenverkauf_bleibt_leer()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await CreateRegisterAsync(spa);
+        var later = await spa.BookOkAsync(TestSpa.At(12), Ct, spa.Ben.Id);
+        var earlier = await spa.BookOkAsync(TestSpa.At(10), Ct, spa.Anna.Id);
+        foreach (var id in new[] { later.Id, earlier.Id })
+        {
+            await spa.SetStatusAsync(id, AppointmentStatus.CheckedIn, Ct);
+        }
+
+        var bill = await spa.PostAsync<BillDto>("/api/pos/bills", new BillInput(register.Id, null, [later.Id, earlier.Id]), Ct);
+        var receipt = await CheckoutAsync(spa, bill.Id, new PaymentInput(PaymentMethod.Cash, 158m, null, null));
+        var tea = await SellTeaAsync(spa, register, PaymentMethod.Cash);
+
+        var page = await spa.GetAsync<ActivityPage>(Path(spa, "?kinds=Paid"), Ct);
+
+        var treatments = page.Items.Single(i => i.ReceiptId == receipt.Id);
+        Assert.Equal((spa.MassageTreatment.Name, spa.Anna.DisplayName, (DateTimeOffset?)TestSpa.At(10), (int?)1),
+            (treatments.TreatmentName, treatments.EmployeeName, treatments.AppointmentStart, treatments.MoreTreatments));
+        var goods = page.Items.Single(i => i.ReceiptId == tea.Id);
+        Assert.Equal((null, null, null, null), (goods.TreatmentName, goods.EmployeeName, goods.AppointmentStart, goods.MoreTreatments));
+    }
+
+    [Fact]
+    public async Task Storno_Beleg_traegt_die_eigene_Nummer_und_nennt_den_Original_beleg_im_Eintrag_und_im_Export()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await CreateRegisterAsync(spa);
+        var receipt = await SellTeaAsync(spa, register, PaymentMethod.Cash);
+        var voided = await spa.PostAsync<ReceiptDto>($"/api/pos/receipts/{receipt.Id}/void", new VoidRequest("Doppelt gebucht"), Ct);
+
+        var page = await spa.GetAsync<ActivityPage>(Path(spa, "?kinds=Paid&kinds=ReceiptVoided"), Ct);
+
+        var entry = page.Items.Single(i => i.Kind == ActivityKind.ReceiptVoided);
+        Assert.Equal($"Beleg {register.Code} Nr. {receipt.Number} storniert von Test Person: Doppelt gebucht", entry.Text);
+        Assert.Equal(($"{register.Code} Nr. {voided.Number}", $"{register.Code} Nr. {receipt.Number}"), (entry.ReceiptNumber, entry.OriginalReceiptNumber));
+        Assert.Equal((receipt.Id, receipt.IssuedAt), (entry.OriginalReceiptId, entry.OriginalReceiptIssuedAt));
+        Assert.Equal((null, null), (page.Items.Single(i => i.Kind == ActivityKind.Paid).OriginalReceiptId, page.Items.Single(i => i.Kind == ActivityKind.Paid).OriginalReceiptIssuedAt));
+        Assert.Null(page.Items.Single(i => i.Kind == ActivityKind.Paid).OriginalReceiptNumber);
+        var csv = await spa.Client.GetStringAsync($"/api/history/export?format=csv&from={ViennaToday:yyyy-MM-dd}&until={ViennaToday:yyyy-MM-dd}", Ct);
+        var cells = csv.TrimStart('﻿').Split("\r\n", StringSplitOptions.RemoveEmptyEntries).Skip(1).Select(l => l.Split(';')).Single(c => c[3] == "Beleg storniert");
+        Assert.Equal(($"{register.Code} Nr. {voided.Number}", $"{register.Code} Nr. {receipt.Number}"), (cells[13], cells[14]));
+    }
+
+    [Fact]
+    public async Task Belastete_Ausfallgebuehr_steht_an_Storno_und_nicht_erschienen_und_am_Gebuehrenbeleg_ohne_Garantie_bleibt_alles_leer()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await CreateRegisterAsync(spa);
+        var cancelled = await spa.BookOkAsync(TestSpa.At(10), Ct, spa.Anna.Id);
+        var noShow = await spa.BookOkAsync(TestSpa.At(12), Ct, spa.Ben.Id);
+        var plain = await spa.BookOkAsync(TestSpa.At(14), Ct, spa.Anna.Id);
+        _ = await spa.PostAsync<AppointmentDto>($"/api/appointments/{cancelled.Id}/cancel", new CancelAppointmentRequest("Krank"), Ct);
+        _ = await spa.PostAsync<AppointmentDto>($"/api/appointments/{plain.Id}/cancel", new CancelAppointmentRequest("Verhindert"), Ct);
+        await spa.SetStatusAsync(noShow.Id, AppointmentStatus.NoShow, Ct);
+        var feeReceipts = new Dictionary<Guid, ReceiptDto>();
+        foreach (var id in new[] { cancelled.Id, noShow.Id })
+        {
+            var receipt = await SellTeaAsync(spa, register, PaymentMethod.Card);
+            feeReceipts[id] = receipt;
+            await using var scope = spa.Fixture.Factory.Services.CreateAsyncScope();
+            scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+            var online = scope.ServiceProvider.GetRequiredService<OnlineDbContext>();
+            online.CardGuarantees.Add(new CardGuarantee
+            {
+                AppointmentId = id,
+                LocationId = spa.Location.Id,
+                CustomerId = spa.Customer.Id,
+                Email = "gast@example.at",
+                Language = "de",
+                Currency = "EUR",
+                Provider = "Test",
+                FeeAmount = 23.70m,
+                Status = CardGuaranteeStatus.Charged,
+                ReceiptId = receipt.Id,
+                ChargedAt = DateTimeOffset.UtcNow,
+            });
+            await online.SaveChangesAsync(Ct);
+        }
+
+        var page = await spa.GetAsync<ActivityPage>(Path(spa, "?kinds=Cancelled&kinds=StatusChanged&kinds=Paid"), Ct);
+
+        foreach (var id in new[] { cancelled.Id, noShow.Id })
+        {
+            var entry = page.Items.Single(i => i.AppointmentId == id && i.Kind is ActivityKind.Cancelled or ActivityKind.StatusChanged);
+            Assert.Equal((23.70m, $"{register.Code} Nr. {feeReceipts[id].Number}"), (entry.FeeAmount, entry.FeeReceiptNumber));
+            var fee = page.Items.Single(i => i.ReceiptId == feeReceipts[id].Id);
+            Assert.Equal((true, spa.MassageTreatment.Name, (DateTimeOffset?)(id == cancelled.Id ? TestSpa.At(10) : TestSpa.At(12))), (fee.IsNoShowFee, fee.TreatmentName, fee.AppointmentStart));
+        }
+
+        var without = page.Items.Single(i => i.AppointmentId == plain.Id && i.Kind == ActivityKind.Cancelled);
+        Assert.Equal((null, null, null), (without.FeeAmount, without.FeeReceiptNumber, without.UnrefundedDeposit));
+    }
+
+    [Fact]
+    public async Task Nicht_erstattete_Anzahlung_steht_am_Storno_und_faellt_nach_dem_Storno_des_Anzahlungsbelegs_weg()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await CreateRegisterAsync(spa);
+        var appointment = await spa.BookOkAsync(TestSpa.At(10), Ct, spa.Anna.Id);
+        var receipt = await SellTeaAsync(spa, register, PaymentMethod.Card);
+        await using (var scope = spa.Fixture.Factory.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+            var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
+            var line = await db.Receipts.Where(r => r.Id == receipt.Id).SelectMany(r => r.Lines).FirstAsync(Ct);
+            db.AppointmentDeposits.Add(new AppointmentDeposit
+            {
+                AppointmentId = appointment.Id,
+                Amount = 23.70m,
+                TaxCategory = TaxCategory.Normal,
+                TaxPercent = 20m,
+                RevenueAccountId = line.RevenueAccountId,
+                ReceiptId = receipt.Id,
+                CreatedAt = DateTimeOffset.UtcNow,
+            });
+            await db.SaveChangesAsync(Ct);
+        }
+
+        _ = await spa.PostAsync<AppointmentDto>($"/api/appointments/{appointment.Id}/cancel", new CancelAppointmentRequest("Krank"), Ct);
+        var before = (await spa.GetAsync<ActivityPage>(Path(spa, "?kinds=Cancelled"), Ct)).Items.Single();
+        await using (var db = await OpenAsync())
+        {
+            await ExecuteAsync(db, $"""UPDATE aispa."AppointmentDeposits" SET "VoidedAt" = now() WHERE "AppointmentId" = '{appointment.Id}'""");
+        }
+
+        var after = (await spa.GetAsync<ActivityPage>(Path(spa, "?kinds=Cancelled"), Ct)).Items.Single();
+
+        Assert.Equal((23.70m, (decimal?)null), (before.UnrefundedDeposit, after.UnrefundedDeposit));
+    }
+
+    [Fact]
+    public async Task Uhrzeit_gilt_an_jedem_Tag_des_Zeitraums_und_eine_Spanne_von_spaet_bis_frueh_geht_ueber_Mitternacht()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var morning1 = await spa.BookOkAsync(TestSpa.At(10), Ct, spa.Anna.Id);
+        var morning2 = await spa.BookOkAsync(TestSpa.At(12), Ct, spa.Ben.Id);
+        var night1 = await spa.BookOkAsync(TestSpa.At(14), Ct, spa.Anna.Id);
+        var night2 = await spa.BookOkAsync(TestSpa.At(16), Ct, spa.Ben.Id);
+        await using (var db = await OpenAsync())
+        {
+            foreach (var (id, at) in new[] { (morning1.Id, "2027-01-10T09:00:00+01:00"), (morning2.Id, "2027-01-11T09:30:00+01:00"), (night1.Id, "2027-01-11T23:30:00+01:00"), (night2.Id, "2027-01-12T01:00:00+01:00") })
+            {
+                await ExecuteAsync(db, $$"""UPDATE sync.history SET changed_at = '{{at}}' WHERE table_name = 'Appointments' AND row_key = '{"Id": "{{id}}"}'::jsonb AND operation = 'I'""");
+            }
+        }
+
+        async Task<List<Guid?>> BookedAsync(string times) =>
+            [.. (await spa.GetAsync<ActivityPage>(Path(spa, $"?kinds=Booked&from=2027-01-10&until=2027-01-12&{times}"), Ct)).Items.Select(i => i.AppointmentId).Order()];
+
+        Assert.Equal([.. new Guid?[] { morning1.Id, morning2.Id }.Order()], await BookedAsync("timeFrom=09:00&timeUntil=10:00"));
+        Assert.Equal([.. new Guid?[] { night1.Id, night2.Id }.Order()], await BookedAsync("timeFrom=22:00&timeUntil=02:00"));
+        Assert.Equal([night1.Id], await BookedAsync("timeFrom=23:00"));
+        Assert.Equal([.. new Guid?[] { morning1.Id, night2.Id }.Order()], await BookedAsync("timeUntil=09:15"));
+        Assert.Equal(4, (await BookedAsync("timeFrom=00:00")).Count);
+    }
+
+    [Fact]
+    public async Task Termin_Filter_liefert_Buchung_Verschiebung_Zahlung_und_Gebuehrenbeleg_des_Termins_und_nichts_von_anderen()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await CreateRegisterAsync(spa);
+        var wanted = await spa.BookOkAsync(TestSpa.At(10), Ct, spa.Anna.Id);
+        var other = await spa.BookOkAsync(TestSpa.At(12), Ct, spa.Ben.Id);
+        _ = await spa.PostAsync<AppointmentDto>($"/api/appointments/{wanted.Id}/move", new MoveAppointmentRequest(TestSpa.At(11), spa.Anna.Id, null, null), Ct);
+        await spa.SetStatusAsync(wanted.Id, AppointmentStatus.CheckedIn, Ct);
+        var bill = await spa.PostAsync<BillDto>("/api/pos/bills", new BillInput(register.Id, null, [wanted.Id]), Ct);
+        var payment = await CheckoutAsync(spa, bill.Id, new PaymentInput(PaymentMethod.Cash, 100m, null, null));
+        var fee = await SellTeaAsync(spa, register, PaymentMethod.Card);
+        var unrelated = await SellTeaAsync(spa, register, PaymentMethod.Cash);
+        await using (var scope = spa.Fixture.Factory.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+            var online = scope.ServiceProvider.GetRequiredService<OnlineDbContext>();
+            online.CardGuarantees.Add(new CardGuarantee
+            {
+                AppointmentId = wanted.Id,
+                LocationId = spa.Location.Id,
+                CustomerId = spa.Customer.Id,
+                Email = "gast@example.at",
+                Language = "de",
+                Currency = "EUR",
+                Provider = "Test",
+                FeeAmount = 24m,
+                Status = CardGuaranteeStatus.Charged,
+                ReceiptId = fee.Id,
+                ChargedAt = DateTimeOffset.UtcNow,
+            });
+            await online.SaveChangesAsync(Ct);
+        }
+
+        var page = await spa.GetAsync<ActivityPage>(Path(spa, $"?appointmentId={wanted.Id}"), Ct);
+
+        Assert.Contains(ActivityKind.Booked, page.Items.Select(i => i.Kind));
+        Assert.Contains(ActivityKind.Moved, page.Items.Select(i => i.Kind));
+        Assert.Equal(new[] { payment.Id, fee.Id }.Order(), page.Items.Where(i => i.ReceiptId is not null).Select(i => i.ReceiptId!.Value).Order());
+        Assert.DoesNotContain(page.Items, i => i.ReceiptId == unrelated.Id || i.AppointmentId == other.Id);
+        Assert.All(page.Items, i => Assert.Equal(wanted.Id, i.AppointmentId));
+    }
+
+    [Fact]
+    public async Task Trefferzahlen_je_Art_sind_die_Zeilenzahl_der_Liste_mit_genau_dieser_Art_und_nur_auf_der_ersten_Seite()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await CreateRegisterAsync(spa);
+        var (lena, lenaId) = await StaffAsync(spa, "Lena", StaffRole.Reception);
+        using var client = lena;
+        var first = await spa.BookOkAsync(TestSpa.At(10), Ct, spa.Anna.Id);
+        _ = await spa.BookOkAsync(TestSpa.At(12), Ct, spa.Ben.Id);
+        _ = await spa.PostAsync<AppointmentDto>($"/api/appointments/{first.Id}/cancel", new CancelAppointmentRequest("Krank"), Ct);
+        var receipt = await SellTeaAsync(spa, register, PaymentMethod.Cash);
+        _ = await spa.PostAsync<ReceiptDto>($"/api/pos/receipts/{receipt.Id}/void", new VoidRequest("Doppelt"), Ct);
+        _ = await TestSpa.ReadAsync<AppointmentDto>(await lena.PostAsJsonAsync("/api/appointments",
+            new AppointmentRequest(spa.Location.Id, spa.MassageTreatment.Id, spa.Customer.Id, TestSpa.At(14), spa.Anna.Id, null, null, null), TestSpa.Json, Ct), Ct);
+
+        foreach (var filter in new[] { "", "&search=Eva", $"&actor={lenaId}", "&search=Tee" })
+        {
+            var page = await spa.GetAsync<ActivityPage>(Path(spa, $"?take=200{filter}"), Ct);
+            Assert.NotEmpty(page.KindCounts!);
+            foreach (var (kind, count) in page.KindCounts!)
+            {
+                var byKind = await spa.GetAsync<ActivityPage>(Path(spa, $"?take=200{filter}&kinds={kind}"), Ct);
+                Assert.Equal(count, byKind.Items.Count);
+            }
+        }
+
+        var unfiltered = await spa.GetAsync<ActivityPage>(Path(spa, "?take=200"), Ct);
+        Assert.Equal(unfiltered.KindCounts, (await spa.GetAsync<ActivityPage>(Path(spa, "?take=200&kinds=Booked"), Ct)).KindCounts);
+        Assert.Equal((3, 1), (unfiltered.KindCounts![ActivityKind.Booked], unfiltered.KindCounts[ActivityKind.ReceiptVoided]));
+        var firstOfMany = await spa.GetAsync<ActivityPage>(Path(spa, "?take=1"), Ct);
+        Assert.Null((await spa.GetAsync<ActivityPage>(Path(spa, $"?take=1&before={firstOfMany.NextBefore}"), Ct)).KindCounts);
+
+        var (tom, _) = await StaffAsync(spa, "Tom", StaffRole.Therapist);
+        using var therapist = tom;
+        var asTherapist = (await tom.GetFromJsonAsync<ActivityPage>(Path(spa), TestSpa.Json, Ct))!;
+        Assert.DoesNotContain(asTherapist.KindCounts!.Keys, k => k is ActivityKind.Paid or ActivityKind.Deposit or ActivityKind.ReceiptVoided or ActivityKind.Request or ActivityKind.RosterChanged);
+        Assert.Null(asTherapist.DaySums);
+    }
+
+    [Fact]
+    public async Task Tagessummen_sind_die_Betraege_der_Eintraege_je_Tag_mit_Filter_und_stimmen_ohne_Filter_mit_den_Belegen_des_Tages_ueberein()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await CreateRegisterAsync(spa);
+        var cash = await SellTeaAsync(spa, register, PaymentMethod.Cash);
+        var card = await SellTeaAsync(spa, register, PaymentMethod.Card);
+        var voided = await spa.PostAsync<ReceiptDto>($"/api/pos/receipts/{card.Id}/void", new VoidRequest("Doppelt"), Ct);
+        var depositReceipt = await SellTeaAsync(spa, register, PaymentMethod.Card);
+        var appointment = await spa.BookOkAsync(TestSpa.At(10), Ct, spa.Anna.Id);
+        await using (var scope = spa.Fixture.Factory.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+            var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
+            var line = await db.Receipts.Where(r => r.Id == depositReceipt.Id).SelectMany(r => r.Lines).FirstAsync(Ct);
+            db.AppointmentDeposits.Add(new AppointmentDeposit
+            {
+                AppointmentId = appointment.Id,
+                Amount = depositReceipt.Total,
+                TaxCategory = TaxCategory.Normal,
+                TaxPercent = 20m,
+                RevenueAccountId = line.RevenueAccountId,
+                ReceiptId = depositReceipt.Id,
+                CreatedAt = DateTimeOffset.UtcNow,
+            });
+            await db.SaveChangesAsync(Ct);
+        }
+
+        var page = await spa.GetAsync<ActivityPage>(Path(spa, "?take=200"), Ct);
+
+        var day = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(cash.IssuedAt, Vienna).DateTime);
+        var amounts = page.Items.Where(i => i.Amount is not null).ToList();
+        var sums = Assert.Single(page.DaySums!);
+        Assert.Equal((day, amounts.Where(i => i.Kind != ActivityKind.ReceiptVoided).Sum(i => i.Amount!.Value), amounts.Where(i => i.Kind == ActivityKind.ReceiptVoided).Sum(i => i.Amount!.Value)),
+            (sums.Day, sums.Payments, sums.Voids));
+        Assert.Equal((72m, -24m), (sums.Payments, sums.Voids));
+
+        // Abstimmprobe: Zahlungen plus Stornos eines Tages sind die Summe der Belege des Tages an den Kassen des Standorts (Stornobelege negativ).
+        await using (var db = await OpenAsync())
+        {
+            await using var command = new NpgsqlCommand($"""
+                SELECT COALESCE(SUM(r."Total"), 0) FROM aispa."Receipts" r JOIN aispa."CashRegisters" g ON g."Id" = r."RegisterId"
+                 WHERE g."LocationId" = '{spa.Location.Id}' AND (r."IssuedAt" AT TIME ZONE 'Europe/Vienna')::date = '{day:yyyy-MM-dd}'
+                """, db);
+            Assert.Equal(sums.Payments + sums.Voids, (decimal)(await command.ExecuteScalarAsync(Ct))!);
+        }
+
+        var onlyVoids = await spa.GetAsync<ActivityPage>(Path(spa, "?kinds=ReceiptVoided"), Ct);
+        Assert.Equal((0m, -24m), (onlyVoids.DaySums!.Single().Payments, onlyVoids.DaySums!.Single().Voids));
+        var viaSearch = await spa.GetAsync<ActivityPage>(Path(spa, $"?search={Uri.EscapeDataString($"{register.Code} Nr. {cash.Number}")}"), Ct);
+        Assert.Equal((24m, 0m), (viaSearch.DaySums!.Single().Payments, viaSearch.DaySums!.Single().Voids));
+        Assert.Empty((await spa.GetAsync<ActivityPage>(Path(spa, "?kinds=Booked"), Ct)).DaySums!);
+        Assert.Equal(-card.Total, voided.Total);
+    }
+
+    [Fact]
+    public async Task Ein_Beleg_mit_zwei_Anzahlungen_nennt_in_Zeile_und_Tagessumme_deren_Summe()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await CreateRegisterAsync(spa);
+        var receipt = await SellTeaAsync(spa, register, PaymentMethod.Card);
+        var first = await spa.BookOkAsync(TestSpa.At(10), Ct, spa.Anna.Id);
+        var second = await spa.BookOkAsync(TestSpa.At(12), Ct, spa.Anna.Id);
+        await using (var scope = spa.Fixture.Factory.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+            var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
+            var line = await db.Receipts.Where(r => r.Id == receipt.Id).SelectMany(r => r.Lines).FirstAsync(Ct);
+            foreach (var (appointment, amount) in new[] { (first.Id, 10m), (second.Id, 14m) })
+            {
+                db.AppointmentDeposits.Add(new AppointmentDeposit
+                {
+                    AppointmentId = appointment,
+                    Amount = amount,
+                    TaxCategory = TaxCategory.Normal,
+                    TaxPercent = 20m,
+                    RevenueAccountId = line.RevenueAccountId,
+                    ReceiptId = receipt.Id,
+                    CreatedAt = DateTimeOffset.UtcNow,
+                });
+            }
+
+            await db.SaveChangesAsync(Ct);
+        }
+
+        var page = await spa.GetAsync<ActivityPage>(Path(spa, "?take=200"), Ct);
+
+        var entry = Assert.Single(page.Items, i => i.Kind == ActivityKind.Deposit);
+        Assert.Equal(24m, entry.Amount);
+        Assert.Equal(24m, Assert.Single(page.DaySums!).Payments);
+    }
+
+    [Fact]
+    public async Task Tagessummen_liefert_der_Verlauf_nur_mit_dem_Recht_Berichte_mit_Betraegen_die_Zahlungszeilen_bleiben_fuer_die_Rezeption_sichtbar()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await CreateRegisterAsync(spa);
+        await SellTeaAsync(spa, register, PaymentMethod.Cash);
+        var (lena, _) = await StaffAsync(spa, "Lena", StaffRole.Reception);
+        using var reception = lena;
+
+        var asReception = (await lena.GetFromJsonAsync<ActivityPage>(Path(spa, "?take=200"), TestSpa.Json, Ct))!;
+        var asOwner = await spa.GetAsync<ActivityPage>(Path(spa, "?take=200"), Ct);
+
+        Assert.Contains(asReception.Items, i => i.Kind == ActivityKind.Paid);
+        Assert.Null(asReception.DaySums);
+        Assert.Equal(24m, Assert.Single(asOwner.DaySums!).Payments);
+    }
+
+    private static async Task<ReceiptDto> SellTeaAsync(TestSpa spa, CashRegisterDto register, PaymentMethod method)
+    {
+        var bill = await spa.PostAsync<BillDto>("/api/pos/bills", new BillInput(register.Id, null, []), Ct);
+        await spa.PostAsync<BillDto>($"/api/pos/bills/{bill.Id}/lines",
+            new BillLineInput(BillLineKind.Custom, null, null, 1, 24m, 0, "Tee", TaxCategory.Normal, null, null, null), Ct);
+        return await CheckoutAsync(spa, bill.Id, new PaymentInput(method, 24m, null, null));
+    }
+
+    private static async Task<CashRegisterDto> CreateRegisterAsync(TestSpa spa, Guid? locationId = null) =>
         await spa.PostAsync<CashRegisterDto>("/api/pos/registers", new CashRegisterInput(
-            spa.Location.Id, $"V-{Guid.NewGuid():N}"[..14], FiscalCountry.AT, "Test-Spa GmbH\nTeststraße 1, 1010 Wien\nATU12345678",
+            locationId ?? spa.Location.Id, $"V-{Guid.NewGuid():N}"[..14], FiscalCountry.AT, "Test-Spa GmbH\nTeststraße 1, 1010 Wien\nATU12345678",
             "Test-Spa GmbH", "AT61 1904 3002 3457 3201", null), Ct);
 
     private static Task<ReceiptDto> CheckoutAsync(TestSpa spa, Guid billId, params PaymentInput[] payments) =>

@@ -325,6 +325,9 @@ public partial class AppointmentViewModel(
     /// <summary>Der Termin steht auf einer Rechnung der Kassa (auch einer offenen): kassiert, das Einchecken lässt sich nicht mehr zurücknehmen.</summary>
     public bool IsBilled { get; init; }
 
+    /// <summary>Der Termin steht auf einer bezahlten Rechnung: es gibt kein „Kassieren“ mehr (der Server lehnt es ohnehin ab).</summary>
+    public bool IsSettled { get; init; }
+
     [RelayCommand]
     private Task UndoCheckInAsync() => SetStatusAsync(AppointmentStatus.Booked);
 
@@ -452,7 +455,7 @@ public partial class AppointmentViewModel(
     }
 
     /// <summary>Kassieren direkt aus dem Termin, sobald die Kundin da ist.</summary>
-    public bool CanCheckout => checkout is not null && Appointment.Status is AppointmentStatus.CheckedIn or AppointmentStatus.Completed;
+    public bool CanCheckout => checkout is not null && !IsSettled && Appointment.Status is AppointmentStatus.CheckedIn or AppointmentStatus.Completed;
 
     public bool CanShowCustomer => showCustomer is not null;
 

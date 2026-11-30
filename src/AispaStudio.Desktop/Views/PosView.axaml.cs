@@ -72,11 +72,11 @@ public partial class PosView : UserControl
         if (e.PropertyName == nameof(PosViewModel.FocusTarget) && _pos is { FocusTarget: { } field } pos)
         {
             pos.FocusTarget = null;
-            Dispatcher.UIThread.Post(() => this.FindControl<Control>(field)?.Focus(), DispatcherPriority.Loaded);
+            Dispatcher.UIThread.Post(() => (this.FindControl<Control>(field) ?? RecipientForm.FindControl<Control>(field))?.Focus(), DispatcherPriority.Loaded);
         }
 
-        // Nach dem Bezahlen verschwindet der Knopf mit dem Fokus: die nächste Rechnung beginnt im Suchfeld.
-        if (e.PropertyName == nameof(PosViewModel.ShowPayForm) && _pos is { IsCheckout: true, ShowPayForm: false })
+        // Nach dem Bezahlen verschwindet der Knopf mit dem Fokus: die nächste Rechnung beginnt im Suchfeld; steht die Rechnung mit Empfänger bereit, bekommt „Rechnung drucken“ den Fokus.
+        if (e.PropertyName == nameof(PosViewModel.ShowPayForm) && _pos is { IsCheckout: true, ShowPayForm: false, Receipt.HasInvoiceNotice: not true })
         {
             FocusSearch(DispatcherPriority.Background);
         }

@@ -13,6 +13,8 @@ In „Mein Tag“ sieht die Leitung auf einer Seite, wie der heutige Tag läuft:
 
 ## Schritte {#schritte}
 
+![„Heute im Spa“ mit Auslastung Personal, Auslastung Räume, Absagen und Offene Anfragen](images/web/myday-today-in-spa.png)
+
 1. „Mein Tag“ am Handy öffnen und anmelden.
 2. In der Leiste oben **Heute im Spa** antippen.
 3. Bei mehreren Standorten vorher unter **Standort** den Standort wählen.
@@ -20,15 +22,15 @@ In „Mein Tag“ sieht die Leitung auf einer Seite, wie der heutige Tag läuft:
 
 ## Was die Seite zeigt {#zahlen}
 
-- **Umsatz laut Kassa**: der Bruttoumsatz von heute, wie im Bericht der Leitung. Ohne das Recht „Berichte mit Beträgen“ fehlt diese Zeile, dafür steht ein Hinweis.
+- **Umsatz laut Kassa**: der Bruttoumsatz von heute, wie im Bericht der Leitung. Ohne das Recht „Berichte mit Beträgen“ fehlt diese Zeile. Dafür steht dort ein Hinweis.
 - **Auslastung Personal** und **Auslastung Räume** in Prozent.
-- **Absagen** und **Nicht erschienen**: die Termine von heute, die abgesagt wurden oder bei denen der Gast nicht kam.
+- **Absagen** und **Nicht erschienen**: die Termine von heute, die abgesagt sind oder bei denen der Gast nicht kam.
 - **Offene Anfragen**: Anfragen der Terminannahme, über die die Rezeption noch entscheiden muss. Der Stand gilt für den Moment des Öffnens.
 
 Die Zahlen stammen aus demselben Bericht wie unter [Berichte der Leitung](hilfe:seite-reports). Die Seite rechnet nichts selbst und enthält keine KI-Zahlen.
 
 ## Gut zu wissen {#hinweise}
 
-- Die Seite sehen nur Personen mit dem Recht für die Berichte der Leitung, also Inhaberin und Managerin. Die Rezeption und das Behandlungsteam sehen den Reiter nicht.
-- Die Kennzahlen brauchen eine Verbindung. Ohne Netz steht ein Hinweis, und es bleibt nichts auf dem Handy gespeichert.
+- Die Seite sehen nur Personen mit dem Recht für die Berichte der Leitung. Das sind Inhaber und Manager. Die Rezeption und das Behandlungsteam sehen den Reiter nicht.
+- Die Kennzahlen brauchen eine Verbindung. Ohne Netz steht ein Hinweis. Auf dem Handy bleibt nichts gespeichert.
 - Eingaben gibt es hier nicht. Anfragen beantwortet die Rezeption in der Windows-App, siehe [„Mein Tag“ am Handy](hilfe:seite-myday).

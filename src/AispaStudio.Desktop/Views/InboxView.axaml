@@ -96,7 +96,7 @@
                       <Button x:Name="SenderAvatar" Classes="ghost" Padding="0" MinHeight="0" MinWidth="0" CornerRadius="22" VerticalAlignment="Top"
                               Click="OnSenderOverviewClick" IsVisible="{Binding HasAssigned}" ToolTip.Tip="Kundenübersicht" AutomationProperties.Name="Kundenübersicht">
                         <Border Classes="avatar" Width="44" Height="44" CornerRadius="22" Background="{DynamicResource AccentSoftBrush}">
-                          <TextBlock Text="{Binding AssignedInitials}" FontSize="16" Foreground="{DynamicResource AccentBrush}" />
+                          <TextBlock Text="{Binding AssignedInitials}" FontSize="{DynamicResource FontSizeSubheading}" Foreground="{DynamicResource AccentBrush}" />
                         </Border>
                         <Button.Flyout>
                           <Flyout Placement="BottomEdgeAlignedLeft">

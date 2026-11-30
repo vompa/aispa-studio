@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -26,6 +27,8 @@ public sealed class DateField : ParsedField
     /// <summary>Geburtstag: ein zweistelliges Jahr und das Datum selbst liegen nie in der Zukunft.</summary>
     public static readonly StyledProperty<bool> NotInFutureProperty = AvaloniaProperty.Register<DateField, bool>(nameof(NotInFuture));
 
+    private const double DefaultWidth = 130;
+
     private bool _readingValue;
 
     static DateField()
@@ -38,9 +41,9 @@ public sealed class DateField : ParsedField
     public DateField()
     {
         MaxLength = DateInputParser.MaxLength;
-        Width = 160;
+        this.Bind(WidthProperty, this.GetResourceObservable("DateFieldWidth", value => value is double width ? width : DefaultWidth));
         HorizontalAlignment = HorizontalAlignment.Left;
-        PlaceholderText = "z. B. 21.10.2026";
+        PlaceholderText = "z.B. 15.05.2027";
     }
 
     public DateOnly? Value

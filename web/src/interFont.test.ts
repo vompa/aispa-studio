@@ -33,13 +33,16 @@ describe('Hausschrift Inter (Design-Brief 3, B62)', () => {
 
   it('Given die Seite der Hilfe When ihr Kopf gelesen wird Then lädt sie die Inter-Datei mit preload und crossorigin vor', () => {
     expect(read('src/help/main.tsx')).toMatch(/import ['"]\.\.\/index\.css['"]/)
-    expect(read('help/index.html')).toContain(
-      `<link rel="preload" href="/${fontPath}" as="font" type="font/woff2" crossorigin />`,
-    )
+    expect(read('help/index.html')).toContain(`<link rel="preload" href="/${fontPath}" as="font" type="font/woff2" crossorigin />`)
   })
 
   it('Given der Kundenbereich und die Anmeldung When Seite und CSS gelesen werden Then nennen sie weder Inter noch eine Schriftdatei', () => {
-    for (const text of [read('buchen/index.html'), read('src/booking/booking.css'), read('anmelden/index.html'), read('src/signin/signIn.css')]) {
+    for (const text of [
+      read('buchen/index.html'),
+      read('src/booking/booking.css'),
+      read('anmelden/index.html'),
+      read('src/signin/signIn.css'),
+    ]) {
       expect(text).not.toMatch(/@font-face|\.woff2?\b|\.ttf\b|\bInter\b/)
     }
   })

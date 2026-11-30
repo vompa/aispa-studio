@@ -87,7 +87,7 @@ public sealed partial class ViewTests
             await Pump();
             var recipient = ScanPosFields(window, "Rechnungsempfänger nach dem Bezahlen", problems);
             Assert.Contains("Name oder Firma", recipient);
-            Assert.Contains("Anschrift", recipient);
+            Assert.Contains("Straße und Nr.", recipient);
             Assert.Contains("UID-Nummer", recipient);
             pos.CancelInvoiceCommand.Execute(null);
             pos.CloseReceiptCommand.Execute(null);

@@ -7,26 +7,37 @@ seite: sicherung
 ---
 # Sicherung
 
-Die Seite „Sicherung“ gibt es nur im Einzelplatz-Betrieb der Windows-App, also wenn die Datenbank auf diesem PC liegt. Solange keine zentrale Datenbank für den Abgleich eingetragen ist, ist dieser PC die einzige Kopie aller Daten, auch der Kassa-Daten. Kassa-Daten müssen sieben Jahre (Österreich) bzw. zehn Jahre (Deutschland) aufbewahrt werden. Deshalb sichert die App jeden Tag in einen Ordner, den die Leitung festlegt.
+Die Seite „Sicherung“ gibt es nur im Einzelplatz-Betrieb der Windows-App. Im Einzelplatz-Betrieb liegt die Datenbank auf diesem PC.
 
-Den Stand sehen alle, die angemeldet sind. Den Ordner wählen und einen neuen Wiederherstellungsschlüssel erzeugen darf nur, wer den Standort verwalten darf (Inhaber, Standortleitung).
+Im Einzelplatz (AISPA Studio läuft nur auf einem PC, ohne Server) ist das Einrichten der Sicherung Sache der Leitung oder der IT-Betreuung.
+
+Ohne zentrale Datenbank für den Abgleich ist dieser PC die einzige Kopie aller Daten. Das gilt auch für die Kassa-Daten. Kassa-Daten haben eine Aufbewahrungsfrist von sieben Jahren in Österreich oder zehn Jahren in Deutschland. Deshalb sichert die App jeden Tag in einen Ordner. Den Ordner legt die Leitung fest.
+
+Den Stand sehen alle, die angemeldet sind. Den Ordner wählt nur, wer den Standort verwalten darf. Das sind Inhaber, Manager und Standortleitung. Nur diese Personen erzeugen auch einen neuen Wiederherstellungsschlüssel.
 
 ## Wie die Sicherung arbeitet {#ablauf}
 
-- Solange die App offen ist, prüft sie laufend, ob die letzte Sicherung 24 Stunden oder älter ist, und sichert dann selbst. Schlägt eine Sicherung fehl, versucht sie es frühestens nach 30 Minuten wieder.
-- Unter Windows legt die App zusätzlich eine Windows-Aufgabe „AISPA Studio Sicherung“ an. Sie startet jeden Abend um 23:00 Uhr, auch wenn die App geschlossen ist, und sichert, wenn die letzte Sicherung mindestens 12 Stunden zurückliegt. War der PC um 23:00 Uhr aus, holt Windows die Sicherung beim nächsten Start nach. Die Aufgabe läuft im angemeldeten Windows-Konto, weil nur dieses die geschützten Zugangsdaten der Datenbank lesen kann.
-- Im Ordner bleiben die letzten 14 Sicherungen; ältere löscht die App. Andere Dateien im Ordner fasst sie nicht an.
-- Gesichert wird erst, wenn ein Ordner gewählt und ein Wiederherstellungsschlüssel erzeugt ist. Beides passiert zusammen mit „Speichern und sichern“.
+- Solange die App offen ist, prüft sie laufend das Alter der letzten Sicherung. Ist die letzte Sicherung 24 Stunden oder älter, sichert die App selbst. Schlägt eine Sicherung fehl, versucht die App es frühestens nach 30 Minuten wieder.
+- Unter Windows legt die App zusätzlich eine Windows-Aufgabe „AISPA Studio Sicherung“ an. Die Aufgabe startet jeden Abend um 23:00 Uhr, auch bei geschlossener App. Die Aufgabe sichert, wenn die letzte Sicherung mindestens 12 Stunden zurückliegt.
+- War der PC um 23:00 Uhr aus, holt Windows die Sicherung beim nächsten Start nach. Die Windows-Aufgabe läuft im angemeldeten Windows-Konto. Nur dieses Konto kann die geschützten Zugangsdaten der Datenbank lesen.
+- Im Ordner bleiben die letzten 14 Sicherungen. Ältere Sicherungen löscht die App. Andere Dateien im Ordner fasst die App nicht an.
+- Die App sichert erst mit einem gewählten Ordner und einem erzeugten Wiederherstellungsschlüssel. Beides passiert zusammen mit „Speichern und sichern“.
 
 ## Stand {#stand}
 
-Zeigt, wohin gesichert wird („Sicherung täglich nach …“ oder „Noch kein Ordner für die Sicherung gewählt.“), wann die letzte Sicherung gelang, und ob Windows auch bei geschlossener App sichert. Ließ sich die Windows-Aufgabe nicht anlegen, steht hier der Grund; die App sichert dann weiter, solange sie läuft.
+Der Stand zeigt:
 
-Ist die letzte Sicherung fehlgeschlagen, steht die Fehlermeldung darunter, z. B. wenn der Ordner nicht erreichbar ist.
+- wohin die Sicherung geht: „Sicherung täglich nach …“ oder „Noch kein Ordner für die Sicherung gewählt.“
+- wann die letzte Sicherung gelang,
+- ob Windows auch bei geschlossener App sichert.
+
+Konnte die App die Windows-Aufgabe nicht anlegen, steht hier der Grund. Die App sichert dann weiter, solange sie läuft.
+
+Ist die letzte Sicherung fehlgeschlagen, steht die Fehlermeldung darunter. Das passiert zum Beispiel, wenn der Ordner nicht erreichbar ist.
 
 ### Jetzt sichern {#jetzt-sichern}
 
-Sichert sofort, unabhängig vom Zeitplan. Der Knopf geht, sobald ein Ordner eingetragen ist, und steht allen zur Verfügung, die die Seite sehen. Daneben steht danach der Name der neuen Datei, z. B. „Gesichert: aispa-20261019-080000.dump“.
+Dieser Knopf sichert sofort, unabhängig vom Zeitplan. Der Knopf ist bedienbar, sobald ein Ordner eingetragen ist. Alle, die die Seite sehen, können den Knopf benutzen. Danach steht daneben der Name der neuen Datei, zum Beispiel „Gesichert: aispa-20261019-080000.dump“.
 
 ### Erinnerung {#erinnerung}
 
@@ -40,36 +51,43 @@ Der Hinweis verschwindet von selbst nach der nächsten gelungenen Sicherung.
 
 ## Ordner {#ordner}
 
-Nur für Inhaber und Standortleitung sichtbar.
+Nur für Inhaber, Manager und Standortleitung sichtbar.
 
 ### Ordner für die Sicherung {#ordner-feld}
 
-Der vollständige Pfad des Ordners, z. B. `D:\Sicherung` oder `\\server\freigabe\aispa`. Ein Pfad ohne Laufwerk oder Server (z. B. nur `Sicherung`) wird abgelehnt. Standard: leer, also keine Sicherung.
+Der vollständige Pfad des Ordners, zum Beispiel `D:\Sicherung` oder `\\server\freigabe\aispa`. AISPA Studio lehnt einen Pfad ohne Laufwerk oder Server ab, zum Beispiel nur `Sicherung`. Standard: leer, also keine Sicherung.
 
-- Am besten ein zweites Laufwerk, ein USB-Laufwerk, das angesteckt bleibt, oder ein Netzordner.
-- Nicht dieselbe Festplatte wie Windows: fällt sie aus, ist sonst auch die Sicherung weg.
-- Der Ordner muss für das Windows-Konto, mit dem die App läuft, beschreibbar sein.
+- Am besten ein zweites Laufwerk, ein USB-Laufwerk, das angesteckt bleibt, oder ein Netzordner (ein Ordner auf einem anderen Gerät im Netz).
+- Nicht dieselbe Festplatte wie Windows nehmen. Fällt diese Festplatte aus, ist sonst auch die Sicherung weg.
+- Das Windows-Konto, mit dem die App läuft, muss in den Ordner schreiben dürfen.
 
-„Speichern und sichern“ merkt sich den Ordner auf diesem PC, erzeugt beim ersten Mal den Wiederherstellungsschlüssel, richtet die Windows-Aufgabe ein (oder erneuert sie) und sichert sofort. Ein späterer Wechsel des Ordners erzeugt keinen neuen Schlüssel; die bisherigen Sicherungen bleiben im alten Ordner liegen.
+„Speichern und sichern“ hat diese Wirkung:
+
+- Die App merkt sich den Ordner auf diesem PC.
+- Beim ersten Mal erzeugt die App den Wiederherstellungsschlüssel.
+- Die App richtet die Windows-Aufgabe ein oder erneuert sie.
+- Die App sichert sofort.
+
+Ein späterer Wechsel des Ordners erzeugt keinen neuen Schlüssel. Die bisherigen Sicherungen bleiben im alten Ordner liegen.
 
 ## Wiederherstellungsschlüssel {#wiederherstellungsschluessel}
 
-Ein Code aus 24 Zeichen in sechs Vierergruppen, z. B. `K7QM-2XRT-H9PW-4CNE-YB3D-ZF6A`. Er entsteht beim ersten „Speichern und sichern“ und wird in der Warnung „Wiederherstellungsschlüssel notieren“ genau einmal angezeigt. Die App speichert ihn nicht; nach „Verstanden“ ist er nirgends mehr zu sehen.
+Der Wiederherstellungsschlüssel ist ein Code aus 24 Zeichen in sechs Vierergruppen. Ein Beispiel: `K7QM-2XRT-H9PW-4CNE-YB3D-ZF6A`. Der Schlüssel entsteht beim ersten „Speichern und sichern“. Die Warnung „Wiederherstellungsschlüssel notieren“ zeigt ihn genau einmal an. Die App speichert den Schlüssel nicht. Nach „Verstanden“ ist er nirgends mehr zu sehen.
 
-Wozu er gebraucht wird:
+Wozu der Schlüssel nötig ist:
 
-- **Wiederherstellen**: Die Gesundheitsdaten (Anamnesen) in einer Sicherung sind verschlüsselt. Auf einem anderen PC sind sie nur mit diesem Schlüssel lesbar; ohne ihn lässt sich eine Sicherung nicht einspielen.
-- **Passwort vergessen**: Am Haupt-PC setzt der Schlüssel das Passwort jeder Person neu, auch das der Inhaberin.
+- **Wiederherstellen**: Die Gesundheitsdaten (Anamnesen) in einer Sicherung sind verschlüsselt. Auf einem anderen PC sind sie nur mit diesem Schlüssel lesbar. Ohne den Schlüssel geht das Einspielen einer Sicherung nicht.
+- **Passwort vergessen**: Am Haupt-PC (der PC im Spa mit den Daten) setzt der Schlüssel das Passwort jeder Person neu, auch das des Inhabers.
 
-Ausdrucken oder aufschreiben und bei der Leitung aufbewahren, getrennt vom PC und nicht am Empfang. Wer den Schlüssel hat, kann jedes Konto übernehmen.
+Den Schlüssel ausdrucken oder aufschreiben und bei der Leitung aufbewahren. Den Schlüssel getrennt vom PC aufbewahren, nicht am Empfang. Wer den Schlüssel hat, kann jedes Konto übernehmen.
 
 ### Neuen Wiederherstellungsschlüssel erzeugen {#neuer-schluessel}
 
-Nur für Inhaber und Standortleitung. Für den Fall, dass der alte Schlüssel verloren ist oder jemand ihn gesehen hat, der ihn nicht kennen soll. Der neue Schlüssel wird einmal angezeigt.
+Nur für Inhaber, Manager und Standortleitung. Einen neuen Schlüssel erzeugen, wenn der alte Schlüssel verloren ist. Dasselbe gilt, wenn jemand den alten Schlüssel gesehen hat, der ihn nicht kennen soll. Die App zeigt den neuen Schlüssel einmal an.
 
 - Ab sofort gilt nur noch der neue Schlüssel für „Passwort vergessen“.
 - Neue Sicherungen brauchen ab der nächsten Sicherung den neuen Schlüssel.
-- Ältere Sicherungen brauchen weiter den alten Schlüssel. Wer den alten nicht mehr hat, sollte gleich „Jetzt sichern“ wählen, damit es eine Sicherung mit dem neuen gibt.
+- Ältere Sicherungen brauchen weiter den alten Schlüssel. Wer den alten Schlüssel nicht mehr hat: gleich „Jetzt sichern“ wählen. Dann gibt es eine Sicherung mit dem neuen Schlüssel.
 
 ## Was im Ordner liegt {#dateien}
 
@@ -78,4 +96,4 @@ Jede Sicherung besteht aus zwei Dateien mit Datum und Uhrzeit im Namen:
 - `aispa-JJJJMMTT-HHMMSS.dump`: die ganze Datenbank des Spas.
 - `aispa-JJJJMMTT-HHMMSS.schluessel.json`: der Schlüssel für die Gesundheitsdaten, mit dem Wiederherstellungsschlüssel verschlüsselt. Ohne den Code ist diese Datei nutzlos.
 
-Zum Wiederherstellen braucht es beide Dateien und den Wiederherstellungsschlüssel; siehe „Einzelplatz“, Abschnitt „Aus einer Sicherung wiederherstellen“. Ein Protokoll der Sicherungen bei geschlossener App steht in `%LOCALAPPDATA%\AispaStudio\daten\protokolle\sicherung.log`.
+Zum Wiederherstellen braucht es beide Dateien und den Wiederherstellungsschlüssel. Mehr dazu steht unter „Einzelplatz“, Abschnitt „Aus einer Sicherung wiederherstellen“. Ein Protokoll der Sicherungen bei geschlossener App steht in `%LOCALAPPDATA%\AispaStudio\daten\protokolle\sicherung.log`.

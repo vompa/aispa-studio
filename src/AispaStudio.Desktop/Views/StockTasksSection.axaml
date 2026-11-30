@@ -56,32 +56,34 @@
             <ColumnDefinition Width="Auto" SharedSizeGroup="ExpiringExpiry" />
             <ColumnDefinition Width="Auto" SharedSizeGroup="ExpiringQuantity" />
           </Grid.ColumnDefinitions>
-          <TextBlock Text="Material" Classes="group" />
-          <TextBlock Grid.Column="1" Text="Charge" Classes="group" MinWidth="80" Margin="12,0,0,0" />
-          <TextBlock Grid.Column="2" Text="Lagerort" Classes="group" MinWidth="120" Margin="12,0,0,0" />
-          <TextBlock Grid.Column="3" Text="Ablauf" Classes="group" MinWidth="176" Margin="12,0,0,0" />
-          <TextBlock Grid.Column="4" Text="Bestand" Classes="group" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" />
+          <TextBlock Text="Material" Classes="tablehead" />
+          <TextBlock Grid.Column="1" Text="Charge" Classes="tablehead" MinWidth="80" Margin="12,0,0,0" />
+          <TextBlock Grid.Column="2" Text="Lagerort" Classes="tablehead" MinWidth="120" Margin="12,0,0,0" />
+          <TextBlock Grid.Column="3" Text="Ablauf" Classes="tablehead" MinWidth="176" Margin="12,0,0,0" />
+          <TextBlock Grid.Column="4" Text="Bestand" Classes="tablehead" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" />
         </Grid>
         <ItemsControl x:Name="TaskExpiringList" ItemsSource="{Binding Expiring}" AutomationProperties.Name="Bald ablaufend">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:StockTaskRow">
-              <Grid Margin="0,4">
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="*" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="ExpiringBatch" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="ExpiringPlace" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="ExpiringExpiry" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="ExpiringQuantity" />
-                </Grid.ColumnDefinitions>
-                <TextBlock Text="{Binding Material}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="1" Text="{Binding BatchText}" MinWidth="80" Margin="12,0,0,0" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="2" Text="{Binding PlaceName}" MinWidth="120" Margin="12,0,0,0" VerticalAlignment="Center" />
-                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" MinWidth="176" Margin="12,0,0,0" VerticalAlignment="Center">
-                  <TextBlock Text="{Binding ExpiryText}" Classes="num" />
-                  <TextBlock Text="{Binding DueText}" Classes="warn small" VerticalAlignment="Center" />
-                </StackPanel>
-                <TextBlock Grid.Column="4" Text="{Binding QuantityText}" Classes="num" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
-              </Grid>
+              <Border Classes="tablerow">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="ExpiringBatch" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="ExpiringPlace" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="ExpiringExpiry" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="ExpiringQuantity" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="{Binding Material}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding BatchText}" MinWidth="80" Margin="12,0,0,0" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2" Text="{Binding PlaceName}" MinWidth="120" Margin="12,0,0,0" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" MinWidth="176" Margin="12,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding ExpiryText}" Classes="num" />
+                    <TextBlock Text="{Binding DueText}" Classes="warn small" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="4" Text="{Binding QuantityText}" Classes="num" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
+                </Grid>
+              </Border>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
@@ -99,26 +101,28 @@
             <ColumnDefinition Width="Auto" SharedSizeGroup="SellOffDue" />
             <ColumnDefinition Width="Auto" SharedSizeGroup="SellOffQuantity" />
           </Grid.ColumnDefinitions>
-          <TextBlock Text="Artikel" Classes="group" />
-          <TextBlock Grid.Column="1" Text="Lagerort" Classes="group" MinWidth="120" Margin="12,0,0,0" />
-          <TextBlock Grid.Column="2" Text="Ablauf" Classes="group" MinWidth="96" Margin="12,0,0,0" />
-          <TextBlock Grid.Column="3" Text="Bestand" Classes="group" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" />
+          <TextBlock Text="Artikel" Classes="tablehead" />
+          <TextBlock Grid.Column="1" Text="Lagerort" Classes="tablehead" MinWidth="120" Margin="12,0,0,0" />
+          <TextBlock Grid.Column="2" Text="Ablauf" Classes="tablehead" MinWidth="96" Margin="12,0,0,0" />
+          <TextBlock Grid.Column="3" Text="Bestand" Classes="tablehead" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" />
         </Grid>
         <ItemsControl x:Name="TaskSellOffList" ItemsSource="{Binding SellOff}" AutomationProperties.Name="Abverkaufsliste">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:StockTaskRow">
-              <Grid Margin="0,4">
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="*" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="SellOffPlace" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="SellOffDue" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="SellOffQuantity" />
-                </Grid.ColumnDefinitions>
-                <TextBlock Text="{Binding ArticleText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="1" Text="{Binding PlaceName}" MinWidth="120" Margin="12,0,0,0" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="2" Text="{Binding DueText}" Classes="warn small" MinWidth="96" Margin="12,0,0,0" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="3" Text="{Binding QuantityText}" Classes="num" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
-              </Grid>
+              <Border Classes="tablerow">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="SellOffPlace" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="SellOffDue" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="SellOffQuantity" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="{Binding ArticleText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding PlaceName}" MinWidth="120" Margin="12,0,0,0" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2" Text="{Binding DueText}" Classes="warn small" MinWidth="96" Margin="12,0,0,0" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="3" Text="{Binding QuantityText}" Classes="num" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
+                </Grid>
+              </Border>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
@@ -138,32 +142,34 @@
             <ColumnDefinition Width="Auto" SharedSizeGroup="ExpiredQuantity" />
             <ColumnDefinition Width="Auto" SharedSizeGroup="ExpiredAction" />
           </Grid.ColumnDefinitions>
-          <TextBlock Text="Material" Classes="group" />
-          <TextBlock Grid.Column="1" Text="Charge" Classes="group" MinWidth="80" Margin="12,0,0,0" />
-          <TextBlock Grid.Column="2" Text="Lagerort" Classes="group" MinWidth="120" Margin="12,0,0,0" />
-          <TextBlock Grid.Column="3" Text="Ablauf" Classes="group" MinWidth="176" Margin="12,0,0,0" />
-          <TextBlock Grid.Column="4" Text="Bestand" Classes="group" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" />
+          <TextBlock Text="Material" Classes="tablehead" />
+          <TextBlock Grid.Column="1" Text="Charge" Classes="tablehead" MinWidth="80" Margin="12,0,0,0" />
+          <TextBlock Grid.Column="2" Text="Lagerort" Classes="tablehead" MinWidth="120" Margin="12,0,0,0" />
+          <TextBlock Grid.Column="3" Text="Ablauf" Classes="tablehead" MinWidth="176" Margin="12,0,0,0" />
+          <TextBlock Grid.Column="4" Text="Bestand" Classes="tablehead" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" />
           <Border Grid.Column="5" Margin="12,0,0,0" />
         </Grid>
         <ItemsControl x:Name="TaskExpiredList" ItemsSource="{Binding Expired}" AutomationProperties.Name="Abgelaufen">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:StockTaskRow">
-              <Grid Margin="0,4">
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="*" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="ExpiredBatch" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="ExpiredPlace" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="ExpiredDue" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="ExpiredQuantity" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="ExpiredAction" />
-                </Grid.ColumnDefinitions>
-                <TextBlock Text="{Binding Material}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="1" Text="{Binding BatchText}" MinWidth="80" Margin="12,0,0,0" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="2" Text="{Binding PlaceName}" MinWidth="120" Margin="12,0,0,0" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="3" Text="{Binding DueText}" Classes="crit small" MinWidth="176" Margin="12,0,0,0" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="4" Text="{Binding QuantityText}" Classes="num" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
-                <Button Grid.Column="5" Content="Ausbuchen" Classes="small" Margin="12,0,0,0" Command="{Binding WriteOffCommand}" AutomationProperties.Name="{Binding WriteOffName}" />
-              </Grid>
+              <Border Classes="tablerow">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="ExpiredBatch" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="ExpiredPlace" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="ExpiredDue" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="ExpiredQuantity" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="ExpiredAction" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="{Binding Material}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding BatchText}" MinWidth="80" Margin="12,0,0,0" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2" Text="{Binding PlaceName}" MinWidth="120" Margin="12,0,0,0" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="3" Text="{Binding DueText}" Classes="crit small" MinWidth="176" Margin="12,0,0,0" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="4" Text="{Binding QuantityText}" Classes="num" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
+                  <Button Grid.Column="5" Content="Ausbuchen" Classes="small" Margin="12,0,0,0" Command="{Binding WriteOffCommand}" AutomationProperties.Name="{Binding WriteOffName}" />
+                </Grid>
+              </Border>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>

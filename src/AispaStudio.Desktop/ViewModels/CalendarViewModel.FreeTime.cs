@@ -132,7 +132,7 @@ public partial class CalendarViewModel
     }
 
     private SlotMark Mark(int column, DateTimeOffset from, DateTimeOffset until, string? text, bool isActive) =>
-        new(DayLayout.ColumnLeft(column, Scale), DayLayout.Top(_dayStart, from, Scale), Math.Max(18, (until - from).TotalMinutes * Scale.PixelsPerMinute),
+        new(DayLayout.ColumnLeft(column, Scale), DayLayout.Top(_dayStart, from, Scale), Math.Max(18 * Scale.LayoutFactor, (until - from).TotalMinutes * Scale.PixelsPerMinute),
             Scale.ItemWidth, text, isActive);
 
     /// <summary>Ist gebucht, ist die Suche erledigt: ihr Reiter fällt weg, statt mit der alten Liste wiederzukommen.</summary>

@@ -50,6 +50,35 @@ internal static class EmbeddedBrowser
         }
     }
 
+    // Der Zoom (ICoreWebView2Controller.ZoomFactor) steht in Avalonia 12.1.2 nur an der nicht öffentlichen COM-Schnittstelle des Controllers (wie die Ordnerzuordnung).
+    internal const string ControllerInterface = "Avalonia.Controls.Win.WebView2.Interop.ICoreWebView2Controller";
+
+    /// <summary>
+    /// Zoomt die Seite im WebView2 (<c>ZoomFactor</c> des Controllers, 1,0 = 100 %). Auf anderen Systemen und ohne laufenden Browser wirkungslos:
+    /// <c>false</c>, nie ein Fehler. Nach <see cref="NativeWebView.AdapterCreated"/> und bei jedem Wechsel des Faktors aufrufen.
+    /// </summary>
+    public static bool TrySetZoom(NativeWebView browser, double factor)
+    {
+        if (!OperatingSystem.IsWindows()
+            || browser.TryGetPlatformHandle() is not IWindowsWebView2PlatformHandle { CoreWebView2Controller: var controller }
+            || controller == IntPtr.Zero
+            || typeof(NativeWebView).Assembly.GetType(ControllerInterface)?.GetMethod("SetZoomFactor") is not { } method)
+        {
+            return false;
+        }
+
+        try
+        {
+            var webView = new StrategyBasedComWrappers().GetOrCreateObjectForComInstance(controller, CreateObjectFlags.None);
+            method.Invoke(webView, [factor]);
+            return true;
+        }
+        catch (Exception ex) when (ex is InvalidCastException or COMException or System.Reflection.TargetInvocationException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>Fremde Adressen öffnen sich im Standardbrowser, nie in der App.</summary>
     public static void OpenOutside(Control owner, Uri uri)
     {

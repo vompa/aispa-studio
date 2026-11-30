@@ -8,19 +8,21 @@ stichwoerter: Stammdaten, Grunddaten, Einrichtung, Setup, Standorte, Räume, Tea
 ---
 # Seite „Stammdaten“
 
-Die Einrichtung des Spas steht in der Windows-App unter **Verwaltung**: Standorte und Räume, Team, Behandlungen und die Einstellungen für das ganze Unternehmen. Einen eigenen Bereich „Stammdaten“ gibt es dort nicht; die Masken liegen in Gruppen im Balken oben und, wenn eine Gruppe mehrere hat, in Reitern darunter ([Seite „Verwaltung“](hilfe:seite-verwaltung)). Jede Rolle sieht nur, was sie pflegen darf.
+Die Einrichtung des Spas steht in der Windows-App unter **Verwaltung**: Standorte und Räume, Team, Behandlungen und die Einstellungen für das ganze Unternehmen.
+
+Einen eigenen Bereich „Stammdaten“ gibt es dort nicht. „Stammdaten“ sind die festen Angaben des Betriebs. Die Seiten stehen in Gruppen im Balken oben. Hat eine Gruppe mehrere Seiten, stehen sie in Reitern darunter ([Seite „Verwaltung“](hilfe:seite-verwaltung)). Jede Rolle sieht nur, was sie pflegen darf.
 
 ## Aufbau {#aufbau}
 
-- **Betrieb**: **Firmendaten** (nur Inhaber, [Firmendaten](hilfe:firmendaten)), **Standorte & Räume** ([Standorte & Räume](hilfe:standorte)), **Schließzeiten** ([Schließzeiten](hilfe:schliesszeiten); in derselben Liste stehen die [Raumsperren](hilfe:raumsperren)), **Kalender-Abos** und **Handbuch**. Außer den Firmendaten auch für die Standortleitung.
-- **Behandlungen** ([Behandlungen](hilfe:behandlungen)) und **Aktionen**: je eine eigene Gruppe im Balken der Verwaltung.
-- **Team**: **Team** mit der Personenkarte, dazu **Qualifikationen** und **Zugang und Rolle** als Abschnitte im Bereich **Profil** der Karte ([Team](hilfe:team), [Qualifikationen](hilfe:qualifikationen)).
-- **Kassa & Geld**: **Kassa** ([Kassa](hilfe:kassa)) und **Zahlungen** ([Zahlungen](hilfe:zahlungen)), nur Inhaber.
-- **Kontakt**: **Erinnerungen** ([Erinnerungen](hilfe:erinnerungen)), **Postfach & Nummern** ([Postfach & Nummern](hilfe:postfach)) und **KI** ([KI](hilfe:ki)), nur Inhaber.
+- **Betrieb**: **Firmendaten** (nur Inhaber und Manager, [Firmendaten](hilfe:firmendaten)), **Standorte & Räume** ([Standorte & Räume](hilfe:standorte)), **Schließzeiten** ([Schließzeiten](hilfe:schliesszeiten)), **Kalender-Abos** und **Handbuch**. In derselben Liste wie die Schließzeiten stehen die [Raumsperren](hilfe:raumsperren). Alle außer den Firmendaten sind auch für die Standortleitung da.
+- **Behandlungen** ([Behandlungen](hilfe:behandlungen)) und **Aktionen** sind je eine eigene Gruppe im Balken der Verwaltung.
+- **Team**: **Team** mit der Personenkarte. **Qualifikationen** und **Zugang und Rolle** sind Abschnitte im Bereich **Profil** der Karte ([Team](hilfe:team), [Qualifikationen](hilfe:qualifikationen)).
+- **Kassa & Geld**: **Kassa** ([Kassa](hilfe:kassa)) und **Zahlungen** ([Zahlungen](hilfe:zahlungen)). Kassa und Zahlungen sehen nur Inhaber und Manager.
+- **Kontakt**: **Erinnerungen** ([Erinnerungen](hilfe:erinnerungen)), **Postfach & Nummern** ([Postfach & Nummern](hilfe:postfach)) und **KI** ([KI](hilfe:ki)). Diese drei Seiten sehen nur Inhaber und Manager.
 
-Beim Öffnen einer Gruppe ist die erste erlaubte Maske gewählt. Kommt man von der Einrichtung bei Stripe zurück, geht es in der Windows-App unter **Kassa & Geld** › **Zahlungen** weiter.
+Beim Öffnen einer Gruppe ist die erste erlaubte Seite gewählt. Nach der Einrichtung bei Stripe geht es in der Windows-App unter **Kassa & Geld** › **Zahlungen** weiter.
 
-In den Masken Standorte & Räume, Team und Behandlungen steht links eine Liste, rechts die Maske zum gewählten Eintrag. Neben vielen Feldern öffnet ein Fragezeichen die Erklärung dazu.
+Auf den Seiten Standorte & Räume, Team und Behandlungen steht links eine Liste. Rechts stehen die Eingabefelder zum gewählten Eintrag. Neben vielen Feldern öffnet ein Fragezeichen die Erklärung dazu.
 
 ![Behandlungen in der Windows-App](images/app/verwaltung-behandlungen.png)
 
@@ -55,7 +57,7 @@ Team, Behandlungen, Qualifikationen:
 - [Behandlung nicht mehr anbieten](hilfe:stammdaten-behandlung-entfernen)
 - [Qualifikation anlegen oder umbenennen](hilfe:stammdaten-qualifikation-anlegen)
 
-Unternehmen (nur Inhaber):
+Unternehmen (nur Inhaber und Manager):
 
 - [Firmendaten pflegen](hilfe:stammdaten-firmendaten-pflegen)
 - [Zahlungskonto verbinden](hilfe:stammdaten-zahlungskonto-verbinden)

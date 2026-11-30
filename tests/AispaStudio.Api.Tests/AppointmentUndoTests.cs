@@ -78,6 +78,54 @@ public sealed class AppointmentUndoTests(ApiFixture fixture)
         Assert.Equal(TestSpa.At(15, 0, Day), restored.Start);
     }
 
+    /// <summary>Anna arbeitet montags nur bis 17 Uhr, das Spa hat bis 20 Uhr offen: 18 Uhr geht nur mit „Trotzdem buchen“ der Rezeption.</summary>
+    private static async Task<AppointmentDto> BookOutsideDutyAsync(TestSpa spa)
+    {
+        var response = await spa.Client.PostAsJsonAsync("/api/appointments", new AppointmentRequest(
+            spa.Location.Id, spa.MassageTreatment.Id, spa.Customer.Id, TestSpa.At(18, 0, Day), spa.Anna.Id, null, null, null, OutsideHoursConfirmed: true), TestSpa.Json, Ct);
+        return await TestSpa.ReadAsync<AppointmentDto>(response, Ct);
+    }
+
+    [Fact]
+    public async Task Given_ein_ausserhalb_des_Dienstes_bestaetigt_gebuchter_Termin_When_die_Stornierung_zur_alten_Zeit_zurueckgenommen_wird_Then_steht_er_wieder_auf_Gebucht()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var booked = await BookOutsideDutyAsync(spa);
+        var cancelled = await CancelAsync(spa, booked);
+
+        var restored = await RestoreAsync(spa, cancelled);
+
+        Assert.Equal(AppointmentStatus.Booked, restored.Status);
+        Assert.Equal((booked.Start, booked.EmployeeId), (restored.Start, restored.EmployeeId));
+    }
+
+    [Fact]
+    public async Task Given_ein_ausserhalb_des_Dienstes_gebuchter_Termin_When_mit_neuem_Beginn_ausserhalb_des_Dienstes_zurueckgenommen_Then_bleibt_die_Ablehnung()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var cancelled = await CancelAsync(spa, await BookOutsideDutyAsync(spa));
+
+        var response = await RestoreRawAsync(spa, cancelled, new RestoreAppointmentRequest(TestSpa.At(19, 0, Day)));
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        var again = await spa.GetAsync<AppointmentDto>($"/api/appointments/{cancelled.Id}", Ct);
+        Assert.Equal(AppointmentStatus.Cancelled, again.Status);
+    }
+
+    [Fact]
+    public async Task Given_ein_ausserhalb_des_Dienstes_gebuchter_Termin_dessen_Zeit_inzwischen_belegt_ist_When_zur_alten_Zeit_zurueckgenommen_Then_bleibt_die_Ablehnung()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var booked = await BookOutsideDutyAsync(spa);
+        var cancelled = await CancelAsync(spa, booked);
+        await spa.Client.PostAsJsonAsync("/api/appointments", new AppointmentRequest(
+            spa.Location.Id, spa.MassageTreatment.Id, spa.Customer.Id, booked.Start, spa.Anna.Id, booked.RoomId, null, null, OutsideHoursConfirmed: true), TestSpa.Json, Ct);
+
+        var response = await RestoreRawAsync(spa, cancelled);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
     [Fact]
     public async Task Ein_Termin_der_nicht_storniert_ist_laesst_sich_nicht_zuruecknehmen()
     {
@@ -120,6 +168,33 @@ public sealed class AppointmentUndoTests(ApiFixture fixture)
         // Der Kalender des Tages nennt den kassierten Termin, damit die App den Eintrag gar nicht erst anbietet.
         var day = await spa.GetAsync<CalendarDay>($"/api/locations/{spa.Location.Id}/calendar?date={Day:yyyy-MM-dd}", Ct);
         Assert.Equal([billed.Id], day.BilledAppointmentIds);
+    }
+
+    [Fact]
+    public async Task Given_ein_bezahlter_ein_geparkter_und_ein_stornierter_Beleg_When_der_Kalendertag_geladen_wird_Then_nennt_er_nur_den_bezahlten_Termin_als_abgerechnet()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await spa.PostAsync<CashRegisterDto>("/api/pos/registers", new CashRegisterInput(
+            spa.Location.Id, $"A-{Guid.NewGuid():N}"[..14], FiscalCountry.AT, "Test-Spa GmbH\nTeststraße 1, 1010 Wien\nATU12345678",
+            "Test-Spa GmbH", "AT61 1904 3002 3457 3201", null), Ct);
+        var paid = await spa.BookOkAsync(TestSpa.At(10, 0, Day), Ct, spa.Anna.Id);
+        var parked = await spa.BookOkAsync(TestSpa.At(10, 0, Day), Ct, spa.Ben.Id);
+        var voided = await spa.BookOkAsync(TestSpa.At(14, 0, Day), Ct, spa.Anna.Id);
+        foreach (var appointment in new[] { paid, parked, voided })
+        {
+            await spa.SetStatusAsync(appointment.Id, AppointmentStatus.CheckedIn, Ct);
+        }
+
+        var paidBill = await spa.PostAsync<BillDto>("/api/pos/bills", new BillInput(register.Id, null, [paid.Id]), Ct);
+        await spa.PostAsync<ReceiptDto>($"/api/pos/bills/{paidBill.Id}/checkout", new CheckoutRequest(null, [new PaymentInput(PaymentMethod.Cash, paid.Price, null, null)]), Ct);
+        await spa.PostAsync<BillDto>("/api/pos/bills", new BillInput(register.Id, null, [parked.Id]), Ct);
+        var voidedBill = await spa.PostAsync<BillDto>("/api/pos/bills", new BillInput(register.Id, null, [voided.Id]), Ct);
+        var receipt = await spa.PostAsync<ReceiptDto>($"/api/pos/bills/{voidedBill.Id}/checkout", new CheckoutRequest(null, [new PaymentInput(PaymentMethod.Cash, voided.Price, null, null)]), Ct);
+        await spa.PostAsync<ReceiptDto>($"/api/pos/receipts/{receipt.Id}/void", new VoidRequest("Versehen"), Ct);
+
+        var day = await spa.GetAsync<CalendarDay>($"/api/locations/{spa.Location.Id}/calendar?date={Day:yyyy-MM-dd}", Ct);
+
+        Assert.Equal([paid.Id], day.SettledAppointmentIds);
     }
 
     [Fact]

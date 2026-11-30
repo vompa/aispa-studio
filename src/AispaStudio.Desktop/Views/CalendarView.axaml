@@ -41,7 +41,7 @@
             <StackPanel Orientation="Horizontal" Spacing="10">
               <ui:Icon Data="{x:Static ui:Icons.Clock}" Foreground="{DynamicResource AccentBrush}" Width="20" Height="20" />
               <StackPanel>
-                <TextBlock Text="{Binding TimeText}" FontSize="18" FontWeight="SemiBold" Classes="num" />
+                <TextBlock Text="{Binding TimeText}" FontSize="{DynamicResource FontSizeHeading}" FontWeight="SemiBold" Classes="num" />
                 <TextBlock Text="{Binding DateText}" Classes="muted small" />
               </StackPanel>
             </StackPanel>
@@ -203,14 +203,14 @@
           <Border Classes="panelcard" IsVisible="{Binding IsMovingToDay}">
             <StackPanel Spacing="8">
               <TextBlock Text="Verschieben" FontWeight="Medium" />
-              <StackPanel Orientation="Horizontal" Spacing="12">
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                 <ui:FormField Label="Tag">
                   <ui:DateField x:Name="MoveDateBox" CommittedText="{Binding MoveDateText}" Minimum="{Binding Today}" />
                 </ui:FormField>
-                <ui:FormField Label="Beginn">
+                <ui:FormField Grid.Column="1" Label="Beginn">
                   <ui:TimeField CommittedText="{Binding MoveTimeText}" />
                 </ui:FormField>
-              </StackPanel>
+              </Grid>
               <UniformGrid Columns="3" ColumnSpacing="6">
                 <Button Classes="ghost" Content="+1 Tag" Command="{Binding MoveDaysCommand}" CommandParameter="1" HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Center" />
@@ -1024,22 +1024,22 @@
               <UniformGrid Columns="2" RowSpacing="6" ColumnSpacing="8" IsVisible="{Binding ShowStats}" ui:ToolTipBehavior.ReachableGroup="True">
                 <StackPanel ToolTip.Tip="Erledigte Besuche insgesamt" ui:ToolTipBehavior.Reachable="True" AutomationProperties.Name="{Binding VisitsText, StringFormat='Besuche gesamt {0}'}"
                             AutomationProperties.ControlTypeOverride="Text" AutomationProperties.AccessibilityView="Content">
-                  <TextBlock Text="{Binding VisitsText}" FontSize="22" FontWeight="SemiBold" Classes="num" AutomationProperties.AccessibilityView="Raw" />
+                  <TextBlock Text="{Binding VisitsText}" FontSize="{DynamicResource FontSizeTitle}" FontWeight="SemiBold" Classes="num" AutomationProperties.AccessibilityView="Raw" />
                   <TextBlock Text="Besuche gesamt" Classes="group" AutomationProperties.AccessibilityView="Raw" />
                 </StackPanel>
                 <StackPanel ToolTip.Tip="{Binding LastVisitTip}" ui:ToolTipBehavior.Reachable="True" AutomationProperties.Name="{Binding LastVisitText, StringFormat='Letzter Besuch {0}'}"
                             AutomationProperties.ControlTypeOverride="Text" AutomationProperties.AccessibilityView="Content">
-                  <TextBlock Text="{Binding LastVisitText}" FontSize="22" FontWeight="SemiBold" Classes="num" AutomationProperties.AccessibilityView="Raw" />
+                  <TextBlock Text="{Binding LastVisitText}" FontSize="{DynamicResource FontSizeTitle}" FontWeight="SemiBold" Classes="num" AutomationProperties.AccessibilityView="Raw" />
                   <TextBlock Text="Letzter Besuch" Classes="group" AutomationProperties.AccessibilityView="Raw" />
                 </StackPanel>
                 <StackPanel ToolTip.Tip="Termine, zu denen der Gast nicht erschienen ist" ui:ToolTipBehavior.Reachable="True" AutomationProperties.Name="{Binding NoShowsText, StringFormat='Nicht erschienen {0}'}"
                             AutomationProperties.ControlTypeOverride="Text" AutomationProperties.AccessibilityView="Content">
-                  <TextBlock Text="{Binding NoShowsText}" FontSize="22" FontWeight="SemiBold" Classes="num" Classes.warn="{Binding HasNoShows}" AutomationProperties.AccessibilityView="Raw" />
+                  <TextBlock Text="{Binding NoShowsText}" FontSize="{DynamicResource FontSizeTitle}" FontWeight="SemiBold" Classes="num" Classes.warn="{Binding HasNoShows}" AutomationProperties.AccessibilityView="Raw" />
                   <TextBlock Text="Nicht erschienen" Classes="group" AutomationProperties.AccessibilityView="Raw" />
                 </StackPanel>
                 <StackPanel ToolTip.Tip="{Binding NextTip}" ui:ToolTipBehavior.Reachable="True" AutomationProperties.Name="{Binding NextText, StringFormat='Nächster Termin {0}'}"
                             AutomationProperties.ControlTypeOverride="Text" AutomationProperties.AccessibilityView="Content">
-                  <TextBlock Text="{Binding NextText}" FontSize="22" FontWeight="SemiBold" Classes="num" AutomationProperties.AccessibilityView="Raw" />
+                  <TextBlock Text="{Binding NextText}" FontSize="{DynamicResource FontSizeTitle}" FontWeight="SemiBold" Classes="num" AutomationProperties.AccessibilityView="Raw" />
                   <TextBlock Text="Nächster Termin" Classes="group" AutomationProperties.AccessibilityView="Raw" />
                 </StackPanel>
               </UniformGrid>
@@ -1771,7 +1771,7 @@
                           </StackPanel>
                           <!-- Gast ohne Namen aus einer Gruppe: Namen direkt am Eintritt nachtragen, auch wenn der Gast keinen Termin hat -->
                           <Button Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Classes="ghost" Content="Namen nachtragen" Command="{Binding NameGuestCommand}"
-                                  IsVisible="{Binding CanName}" Padding="0,2" FontSize="12" HorizontalAlignment="Left" />
+                                  IsVisible="{Binding CanName}" Padding="0,2" FontSize="{DynamicResource FontSizeSmall}" HorizontalAlignment="Left" />
                           <Button Grid.Column="2" Classes="ghost icon" ToolTip.Tip="Eintritt an der Kassa abrechnen" Command="{Binding CheckoutCommand}"
                                   AutomationProperties.Name="{Binding Name, StringFormat='Eintritt an der Kassa abrechnen: {0}'}" IsVisible="{Binding CanCheckout}">
                             <ui:Icon Data="{x:Static ui:Icons.Register}" Width="16" Height="16" />
@@ -2015,7 +2015,7 @@
         <StackPanel Spacing="2">
           <Grid ColumnDefinitions="*,Auto">
             <WrapPanel Orientation="Horizontal" ItemSpacing="6" VerticalAlignment="Center">
-              <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Title}" FontSize="{DynamicResource FontSizeText}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
               <ui:Icon Data="{Binding SymbolIcon}" Width="14" Height="14" Foreground="{DynamicResource Fg2Brush}" VerticalAlignment="Center"
                        IsVisible="{Binding HasSymbol}" />
               <Border Classes="pill" VerticalAlignment="Center" IsVisible="{Binding HasTag}">
@@ -2027,15 +2027,15 @@
             </Border>
           </Grid>
           <!-- Hauptangaben in Grundschrift (14) und fett: Behandlung, Tag mit Uhrzeit, Raum; Dauer und Person normal, in der Raumansicht die Person fett (Ä158) -->
-          <TextBlock Text="{Binding Treatment}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="{Binding Treatment, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <TextBlock Text="{Binding Treatment}" FontSize="{DynamicResource FontSizeText}" FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="{Binding Treatment, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <WrapPanel Orientation="Horizontal" IsVisible="{Binding HasParts}">
-            <TextBlock Text="{Binding DayTime}" Classes="num" FontSize="14" FontWeight="SemiBold" Margin="0,0,6,0" />
-            <TextBlock Text="{Binding Duration}" Classes="num" FontSize="14" Margin="0,0,6,0" />
-            <TextBlock Text="{Binding Person}" FontSize="14" Margin="0,0,6,0" IsVisible="{Binding PersonNormal}" />
-            <TextBlock Text="{Binding Person}" FontSize="14" FontWeight="SemiBold" Margin="0,0,6,0" IsVisible="{Binding PersonStrong}" />
-            <TextBlock Text="{Binding Room}" FontSize="14" FontWeight="SemiBold" IsVisible="{Binding HasRoom}" />
+            <TextBlock Text="{Binding DayTime}" Classes="num" FontSize="{DynamicResource FontSizeText}" FontWeight="SemiBold" Margin="0,0,6,0" />
+            <TextBlock Text="{Binding Duration}" Classes="num" FontSize="{DynamicResource FontSizeText}" Margin="0,0,6,0" />
+            <TextBlock Text="{Binding Person}" FontSize="{DynamicResource FontSizeText}" Margin="0,0,6,0" IsVisible="{Binding PersonNormal}" />
+            <TextBlock Text="{Binding Person}" FontSize="{DynamicResource FontSizeText}" FontWeight="SemiBold" Margin="0,0,6,0" IsVisible="{Binding PersonStrong}" />
+            <TextBlock Text="{Binding Room}" FontSize="{DynamicResource FontSizeText}" FontWeight="SemiBold" IsVisible="{Binding HasRoom}" />
           </WrapPanel>
-          <TextBlock Text="{Binding When}" FontSize="14" FontWeight="SemiBold" Classes="num" TextWrapping="Wrap" IsVisible="{Binding !HasParts}" />
+          <TextBlock Text="{Binding When}" FontSize="{DynamicResource FontSizeText}" FontWeight="SemiBold" Classes="num" TextWrapping="Wrap" IsVisible="{Binding !HasParts}" />
         </StackPanel>
 
         <!-- Ein oranges Band für alles, was Handeln verlangt, eine Zeile je Punkt -->
@@ -2048,7 +2048,7 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="x:String">
-                <TextBlock Text="{Binding}" Foreground="{DynamicResource WarnBrush}" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding}" Foreground="{DynamicResource WarnBrush}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSmall}" TextWrapping="Wrap" />
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
@@ -2064,7 +2064,7 @@
         <!-- Geburtstag heute (mit Alter) oder in den drei Tagen davor und danach (Ä45) -->
         <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasBirthday}">
           <ui:Icon Data="{x:Static ui:Icons.Gift}" Width="14" Height="14" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
-          <TextBlock Text="{Binding Birthday}" FontSize="12" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding Birthday}" FontSize="{DynamicResource FontSizeSmall}" VerticalAlignment="Center" />
         </StackPanel>
 
         <StackPanel Spacing="4" IsVisible="{Binding HasAppointment}">
@@ -2073,7 +2073,7 @@
               <DataTemplate x:DataType="vm:HoverFact">
                 <Grid ColumnDefinitions="96,*" Margin="0,1">
                   <TextBlock Text="{Binding Label}" Classes="muted small" />
-                  <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="12" TextWrapping="Wrap" />
+                  <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="{DynamicResource FontSizeSmall}" TextWrapping="Wrap" />
                 </Grid>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
@@ -2090,7 +2090,7 @@
                           VerticalAlignment="Top" Margin="0,0,8,0">
                     <TextBlock Text="{Binding Symbol}" />
                   </Border>
-                  <TextBlock Grid.Column="1" Text="{Binding Tip}" FontSize="12" TextWrapping="Wrap" />
+                  <TextBlock Grid.Column="1" Text="{Binding Tip}" FontSize="{DynamicResource FontSizeSmall}" TextWrapping="Wrap" />
                 </Grid>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
@@ -2105,7 +2105,7 @@
               <DataTemplate x:DataType="vm:HoverFact">
                 <Grid ColumnDefinitions="96,*" Margin="0,1">
                   <TextBlock Text="{Binding Label}" Classes="muted small" />
-                  <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="{DynamicResource FontSizeSmall}" TextTrimming="CharacterEllipsis" />
                 </Grid>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
@@ -2114,17 +2114,17 @@
 
         <StackPanel Spacing="2" IsVisible="{Binding HasFlowBlock}">
           <TextBlock Text="Ablauf" Classes="group" />
-          <TextBlock Text="{Binding Flow}" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding HasFlow}" />
+          <TextBlock Text="{Binding Flow}" FontSize="{DynamicResource FontSizeSmall}" TextWrapping="Wrap" IsVisible="{Binding HasFlow}" />
           <TextBlock Text="{Binding Preparation}" Classes="secondary small" TextWrapping="Wrap" IsVisible="{Binding HasPreparation}" />
         </StackPanel>
 
         <StackPanel Spacing="2" IsVisible="{Binding HasServing}">
           <TextBlock Text="Bereitstellen" Classes="group" />
-          <TextBlock Text="{Binding Serving}" FontSize="12" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding Serving}" FontSize="{DynamicResource FontSizeSmall}" TextWrapping="Wrap" />
         </StackPanel>
 
         <Border CornerRadius="8" Padding="12,10" Background="{DynamicResource Surface3Brush}" IsVisible="{Binding HasNote}">
-          <TextBlock FontSize="12" TextWrapping="Wrap">
+          <TextBlock FontSize="{DynamicResource FontSizeSmall}" TextWrapping="Wrap">
             <Run Text="Notiz: " FontWeight="SemiBold" />
             <Run Text="{Binding Note, Mode=OneWay}" />
           </TextBlock>
@@ -2172,7 +2172,7 @@
     <!-- Weitere Spalten am Rand des Rasters (R04 Slice 86, Ä154, Variante 2): schmaler Verlauf über Kopf und Raster. Die Knöpfe „Zurück“/„Weiter“ mit „+n“ liegen seit T-087
          als Paar in Zeile 2 der Kopfzeile (Befund R1 der Durchsicht vom 19.11.2026: im Raster verdeckten sie Kartentext) -->
     <Style Selector="Border.edgefade">
-      <Setter Property="Width" Value="14" />
+      <Setter Property="Width" Value="8" />
       <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
       <Setter Property="IsHitTestVisible" Value="False" />
     </Style>
@@ -2469,14 +2469,14 @@
                       <Button Classes="ghost stat" Command="{Binding FocusOnCommand}" CommandParameter="{x:Static vm:CalendarFocus.Appointments}" Click="OnOverviewAction"
                               ToolTip.Tip="Im Kalender hervorheben" AutomationProperties.Name="{Binding Overview?.Appointments, StringFormat='Termine, {0}', TargetNullValue='Termine, 0'}">
                         <StackPanel>
-                          <TextBlock Text="{Binding Overview.Appointments, FallbackValue=0}" FontSize="22" FontWeight="SemiBold" Classes="num" />
+                          <TextBlock Text="{Binding Overview.Appointments, FallbackValue=0}" FontSize="{DynamicResource FontSizeTitle}" FontWeight="SemiBold" Classes="num" />
                           <TextBlock Text="Termine" Classes="group" />
                         </StackPanel>
                       </Button>
                       <Button Classes="ghost stat" Command="{Binding FocusOnCommand}" CommandParameter="{x:Static vm:CalendarFocus.CheckedIn}" Click="OnOverviewAction"
                               ToolTip.Tip="Im Kalender hervorheben" AutomationProperties.Name="{Binding Overview?.CheckedIn, StringFormat='Eingecheckt, {0}', TargetNullValue='Eingecheckt, 0'}">
                         <StackPanel>
-                          <TextBlock Text="{Binding Overview.CheckedIn, FallbackValue=0}" FontSize="22" FontWeight="SemiBold" Classes="num"
+                          <TextBlock Text="{Binding Overview.CheckedIn, FallbackValue=0}" FontSize="{DynamicResource FontSizeTitle}" FontWeight="SemiBold" Classes="num"
                                      Foreground="{DynamicResource OkBrush}" />
                           <TextBlock Text="Eingecheckt" Classes="group" />
                         </StackPanel>
@@ -2484,14 +2484,14 @@
                       <Button Classes="ghost stat" Command="{Binding FocusOnCommand}" CommandParameter="{x:Static vm:CalendarFocus.Expected}" Click="OnOverviewAction"
                               ToolTip.Tip="Im Kalender hervorheben" AutomationProperties.Name="{Binding Overview?.Open, StringFormat='Noch erwartet, {0}', TargetNullValue='Noch erwartet, 0'}">
                         <StackPanel>
-                          <TextBlock Text="{Binding Overview.Open, FallbackValue=0}" FontSize="22" FontWeight="SemiBold" Classes="num" />
+                          <TextBlock Text="{Binding Overview.Open, FallbackValue=0}" FontSize="{DynamicResource FontSizeTitle}" FontWeight="SemiBold" Classes="num" />
                           <TextBlock Text="Noch erwartet" Classes="group" />
                         </StackPanel>
                       </Button>
                       <Button Classes="ghost stat" Command="{Binding OpenFreeTimeCommand}" Click="OnOverviewAction" ToolTip.Tip="Freie Zeit suchen: wo ist noch Platz?"
                               AutomationProperties.Name="{Binding Overview?.Utilization, StringFormat='Auslastung Team, {0}', TargetNullValue='Auslastung Team, –'}">
                         <StackPanel>
-                          <TextBlock Text="{Binding Overview.Utilization, FallbackValue='–'}" FontSize="22" FontWeight="SemiBold" Classes="num" />
+                          <TextBlock Text="{Binding Overview.Utilization, FallbackValue='–'}" FontSize="{DynamicResource FontSizeTitle}" FontWeight="SemiBold" Classes="num" />
                           <TextBlock Text="Auslastung Team" Classes="group" />
                         </StackPanel>
                       </Button>
@@ -2548,7 +2548,7 @@
                     <!-- Geburtstag heute (Ä45): nur wenn ein Gast mit Termin Geburtstag hat -->
                     <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding BirthdayLine, Converter={x:Static ObjectConverters.IsNotNull}}">
                       <ui:Icon Data="{x:Static ui:Icons.Gift}" Width="14" Height="14" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
-                      <TextBlock Text="{Binding BirthdayLine}" FontSize="12" TextWrapping="Wrap" MaxWidth="260" />
+                      <TextBlock Text="{Binding BirthdayLine}" FontSize="{DynamicResource FontSizeSmall}" TextWrapping="Wrap" MaxWidth="260" />
                     </StackPanel>
                     <TextBlock Text="Als Nächstes" Classes="group" />
                     <TextBlock Text="Keine weiteren Termine." Classes="muted small" IsVisible="{Binding !Upcoming.Count}" />
@@ -2660,14 +2660,14 @@
                   ToolTip.Tip="{Binding LeftEdge?.Tip, TargetNullValue=''}" AutomationProperties.Name="{Binding LeftEdge?.Tip, TargetNullValue=''}">
             <StackPanel Orientation="Horizontal" Spacing="4">
               <ui:Icon Data="{x:Static ui:Icons.ChevronLeft}" Width="16" Height="16" />
-              <TextBlock Text="{Binding LeftEdge?.Badge, TargetNullValue=''}" Classes="num" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding LeftEdge?.Badge, TargetNullValue=''}" Classes="num" FontSize="{DynamicResource FontSizeMini}" FontWeight="SemiBold" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
           <Button x:Name="EdgeNext" Classes="headchip" Margin="8,0,0,0" IsTabStop="False" Click="OnEdgeNextClick"
                   IsVisible="{Binding RightEdge, Converter={x:Static ObjectConverters.IsNotNull}}"
                   ToolTip.Tip="{Binding RightEdge?.Tip, TargetNullValue=''}" AutomationProperties.Name="{Binding RightEdge?.Tip, TargetNullValue=''}">
             <StackPanel Orientation="Horizontal" Spacing="4">
-              <TextBlock Text="{Binding RightEdge?.Badge, TargetNullValue=''}" Classes="num" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding RightEdge?.Badge, TargetNullValue=''}" Classes="num" FontSize="{DynamicResource FontSizeMini}" FontWeight="SemiBold" VerticalAlignment="Center" />
               <ui:Icon Data="{x:Static ui:Icons.ChevronRight}" Width="16" Height="16" />
             </StackPanel>
           </Button>
@@ -2675,7 +2675,9 @@
         </Grid>
       </StackPanel>
 
-      <StackPanel Grid.Row="1" Spacing="8" Margin="0,0,0,10">
+      <!-- Die Meldungen liegen über dem oberen Rand des Kalenders (gleiche Zeile, oben ausgerichtet) statt in einer eigenen Zeile: Das Gitter bleibt an seiner Stelle,
+           wenn eine Meldung erscheint oder verschwindet, und der nächste Klick trifft dieselbe Zeit (T-162). -->
+      <StackPanel Grid.Row="2" ZIndex="10" VerticalAlignment="Top" Spacing="8" Margin="8">
         <!-- Fehler und Warnungen einer Aktion (statt Toast, meldungen.md M1/M2): bleibt stehen, bis es geschlossen wird; Fehler zuerst -->
         <ui:InfoBar Severity="{Binding Problem?.Severity, TargetNullValue=Error}" Title="{Binding Problem?.Title, TargetNullValue=''}" Message="{Binding Problem?.Message, TargetNullValue=''}"
                     ActionText="{Binding Problem?.ActionText, TargetNullValue=''}" ActionCommand="{Binding Problem?.Action}"
@@ -2695,7 +2697,7 @@
           <Grid x:Name="CalendarBody" ColumnDefinitions="60,*" RowDefinitions="Auto,*" Classes="blurhost" Classes.blurred="{Binding ShowKeyHelp}">
             <Border Grid.ColumnSpan="2" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" />
             <ScrollViewer Grid.Column="1" x:Name="HeaderScroll" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
-              <ItemsControl ItemsSource="{Binding Columns}" Margin="8,10,24,10">
+              <ItemsControl ItemsSource="{Binding Columns}" Margin="8,10,8,10">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate>
                     <StackPanel Orientation="Horizontal" Spacing="8" />
@@ -2704,7 +2706,7 @@
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:CalendarColumn">
                     <!-- Kopf einer Spalte, Personen und Räume gleich (Design-Brief 7, Ä12): genau zwei Zeilen bei fester Höhe, Name gekürzt, darunter die Kurzinfo -->
-                    <Grid Width="{Binding #Root.((vm:CalendarViewModel)DataContext)?.Scale.ColumnWidth, TargetNullValue=0}" Height="38" ColumnDefinitions="Auto,*"
+                    <Grid Width="{Binding #Root.((vm:CalendarViewModel)DataContext)?.Scale.ColumnWidth, TargetNullValue=0}" Height="{Binding #Root.((vm:CalendarViewModel)DataContext)?.HeaderHeight, TargetNullValue=38}" ColumnDefinitions="Auto,*"
                           Background="Transparent" PointerPressed="OnColumnHeaderPressed" Classes.filterable="{Binding CanClick}"
                           AutomationProperties.Name="{Binding HeaderTipText}">
                       <ToolTip.Tip>
@@ -2768,7 +2770,7 @@
             <!-- Zeitleiste -->
             <ScrollViewer Grid.Row="1" x:Name="GutterScroll" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled"
                           BorderBrush="{DynamicResource LineBrush}">
-              <Canvas Height="{Binding DayHeight}" Margin="0,10,0,24" Width="60">
+              <Canvas Height="{Binding DayHeight}" Margin="0,10,0,8" Width="60" VerticalAlignment="Top">
                 <ItemsControl Classes="positioned" ItemsSource="{Binding Hours}" Height="{Binding DayHeight}" Width="60" ClipToBounds="False">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -2782,20 +2784,20 @@
                   </ItemsControl.Styles>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:HourMark">
-                      <TextBlock Text="{Binding Label}" Classes="muted small num" Width="50" TextAlignment="Right" Margin="0,-8,0,0" />
+                      <TextBlock Text="{Binding Label}" Classes="muted small num" Width="50" TextAlignment="Right" Margin="{Binding LabelMargin}" />
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <Border Canvas.Top="{Binding NowTop, TargetNullValue=0}" IsVisible="{Binding ShowNow}" Background="{DynamicResource CritBrush}"
                         CornerRadius="3" Padding="4,1" Canvas.Left="8" Margin="0,-9,0,0">
-                  <TextBlock Text="{Binding NowText}" Foreground="{DynamicResource AccentFgBrush}" FontSize="12" FontWeight="SemiBold" Classes="num" />
+                  <TextBlock Text="{Binding NowText}" Foreground="{DynamicResource AccentFgBrush}" FontSize="{DynamicResource FontSizeMini}" FontWeight="SemiBold" Classes="num" />
                 </Border>
               </Canvas>
             </ScrollViewer>
 
             <!-- Spalten -->
-            <ScrollViewer Grid.Row="1" Grid.Column="1" x:Name="BodyScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-              <Panel x:Name="Host" Width="{Binding ColumnsWidth}" Height="{Binding DayHeight}" Margin="8,10,24,24"
+            <ScrollViewer Grid.Row="1" Grid.Column="1" x:Name="BodyScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" AllowAutoHide="False">
+              <Panel x:Name="Host" Width="{Binding ColumnsWidth}" Height="{Binding DayHeight}" Margin="8,10,8,8"
                      HorizontalAlignment="Left" VerticalAlignment="Top" Background="Transparent">
                 <ItemsControl ItemsSource="{Binding Columns}">
                   <ItemsControl.ItemsPanel>
@@ -2894,8 +2896,8 @@
                                       </Border>
                                       <Ellipse Grid.Column="1" Width="7" Height="7" Fill="{Binding GroupColor}" Margin="0,0,5,0" VerticalAlignment="Center"
                                                IsVisible="{Binding IsGroup}" />
-                                      <TextBlock Grid.Column="2" TextTrimming="CharacterEllipsis" FontSize="12" VerticalAlignment="Center">
-                                        <Run Text="{Binding TimeText, Mode=OneWay}" Foreground="{DynamicResource Fg2Brush}" />
+                                      <TextBlock Grid.Column="2" TextTrimming="CharacterEllipsis" FontSize="{DynamicResource FontSizeSmall}" VerticalAlignment="Center">
+                                        <Run Text="{Binding CompactTime, Mode=OneWay}" Foreground="{DynamicResource Fg2Brush}" />
                                         <Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold" />
                                       </TextBlock>
                                       <!-- ♀/♂ aus der Anrede: eigene Spalte vor den Kennzeichen, bleibt beim Kürzen des Namens stehen -->
@@ -2967,10 +2969,16 @@
                                             </DataTemplate>
                                           </ItemsControl.ItemTemplate>
                                         </ItemsControl>
-                                        <TextBlock Grid.Column="1" Text="{Binding Subtitle}" FontSize="12" Foreground="{DynamicResource Fg2Brush}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Subtitle}" FontSize="{DynamicResource FontSizeSmall}" Foreground="{DynamicResource Fg2Brush}" TextTrimming="CharacterEllipsis" />
                                       </Grid>
-                                      <TextBlock Text="{Binding MetaText}" FontSize="12" Foreground="{DynamicResource Fg2Brush}"
-                                                 TextTrimming="CharacterEllipsis" Classes="num" Classes.overdue="{Binding IsOverdue}" />
+                                      <!-- Die Uhrzeit steht allein in einer Auto-Spalte und wird nie gekürzt; Status, Gruppe, Serie und Quelle daneben kürzen mit „…“ (der volle Text steht in der Hover-Karte) -->
+                                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4">
+                                        <TextBlock Text="{Binding MetaTime}" FontSize="{DynamicResource FontSizeSmall}" Foreground="{DynamicResource Fg2Brush}"
+                                                   Classes="num" Classes.overdue="{Binding IsOverdue}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding MetaDetail, StringFormat='· {0}'}" FontSize="{DynamicResource FontSizeSmall}" Foreground="{DynamicResource Fg2Brush}"
+                                                   TextTrimming="CharacterEllipsis" Classes="num" Classes.overdue="{Binding IsOverdue}"
+                                                   IsVisible="{Binding MetaDetail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                      </Grid>
                                     </StackPanel>
                                   </Panel>
                                 </ui:AppointmentCard>
@@ -3008,7 +3016,7 @@
                                     <Binding Path="Place" />
                                   </MultiBinding>
                                 </Border.Margin>
-                                <TextBlock TextTrimming="CharacterEllipsis" FontSize="12">
+                                <TextBlock TextTrimming="CharacterEllipsis" FontSize="{DynamicResource FontSizeSmall}">
                                   <Run Text="{Binding Time, Mode=OneWay}" FontWeight="SemiBold" />
                                   <Run Text="{Binding Text, Mode=OneWay}" />
                                 </TextBlock>
@@ -3088,7 +3096,7 @@
                           <Rectangle RadiusX="5" RadiusY="5" Fill="{DynamicResource OkSoftBrush}" Opacity="0.75" IsVisible="{Binding !IsActive}" />
                           <Rectangle RadiusX="5" RadiusY="5" Fill="{DynamicResource AccentSoftBrush}" Stroke="{DynamicResource AccentBrush}"
                                      StrokeThickness="2" IsVisible="{Binding IsActive}" />
-                          <TextBlock Text="{Binding Text}" Foreground="{DynamicResource AccentBrush}" FontSize="12" FontWeight="SemiBold"
+                          <TextBlock Text="{Binding Text}" Foreground="{DynamicResource AccentBrush}" FontSize="{DynamicResource FontSizeSmall}" FontWeight="SemiBold"
                                      Margin="8,3" Classes="num" TextTrimming="CharacterEllipsis"
                                      IsVisible="{Binding Text, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         </Panel>
@@ -3126,9 +3134,9 @@
                                      StrokeThickness="1.5" StrokeDashArray="4,3" IsVisible="{Binding !IsWarning}" />
                           <Rectangle RadiusX="5" RadiusY="5" Fill="{DynamicResource WarnSoftBrush}" Stroke="{DynamicResource WarnBrush}"
                                      StrokeThickness="1.5" StrokeDashArray="4,3" IsVisible="{Binding IsWarning}" />
-                          <TextBlock Text="{Binding Text}" Foreground="{DynamicResource AccentBrush}" FontSize="12" FontWeight="SemiBold" Margin="8,2" Classes="num"
+                          <TextBlock Text="{Binding Text}" Foreground="{DynamicResource AccentBrush}" FontSize="{DynamicResource FontSizeSmall}" FontWeight="SemiBold" Margin="8,2" Classes="num"
                                      TextWrapping="Wrap" TextTrimming="CharacterEllipsis" IsVisible="{Binding !IsWarning}" />
-                          <TextBlock Text="{Binding Text}" Foreground="{DynamicResource WarnBrush}" FontSize="12" FontWeight="SemiBold" Margin="8,2" Classes="num"
+                          <TextBlock Text="{Binding Text}" Foreground="{DynamicResource WarnBrush}" FontSize="{DynamicResource FontSizeSmall}" FontWeight="SemiBold" Margin="8,2" Classes="num"
                                      TextWrapping="Wrap" TextTrimming="CharacterEllipsis" IsVisible="{Binding IsWarning}" />
                         </Panel>
                       </DataTemplate>
@@ -3142,9 +3150,9 @@
                                StrokeThickness="1.5" StrokeDashArray="4,3" IsVisible="{Binding Ghost?.IsWarning, Converter={x:Static BoolConverters.Not}, TargetNullValue=False}" />
                     <Rectangle RadiusX="5" RadiusY="5" Fill="{DynamicResource WarnSoftBrush}" Stroke="{DynamicResource WarnBrush}"
                                StrokeThickness="1.5" StrokeDashArray="4,3" IsVisible="{Binding Ghost?.IsWarning, TargetNullValue=False}" />
-                    <TextBlock Text="{Binding Ghost?.Text, TargetNullValue=''}" Foreground="{DynamicResource AccentBrush}" FontSize="12"
+                    <TextBlock Text="{Binding Ghost?.Text, TargetNullValue=''}" Foreground="{DynamicResource AccentBrush}" FontSize="{DynamicResource FontSizeSmall}"
                                FontWeight="SemiBold" Margin="8,2" Classes="num" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" IsVisible="{Binding Ghost?.IsWarning, Converter={x:Static BoolConverters.Not}, TargetNullValue=False}" />
-                    <TextBlock Text="{Binding Ghost?.Text, TargetNullValue=''}" Foreground="{DynamicResource WarnBrush}" FontSize="12"
+                    <TextBlock Text="{Binding Ghost?.Text, TargetNullValue=''}" Foreground="{DynamicResource WarnBrush}" FontSize="{DynamicResource FontSizeSmall}"
                                FontWeight="SemiBold" Margin="8,2" Classes="num" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" IsVisible="{Binding Ghost?.IsWarning, TargetNullValue=False}" />
                   </Panel>
                 </Canvas>
@@ -3178,7 +3186,7 @@
           <!-- avalonia-lint-disable AV-APP-39 (Tastatur schließt mit Esc, der Scrim ist nur die Maus-Alternative) -->
           <Border x:Name="KeyHelpScrim" Classes="scrim" IsVisible="{Binding ShowKeyHelp}" PointerPressed="OnKeyHelpScrimPressed" />
           <Border IsVisible="{Binding ShowKeyHelp}" HorizontalAlignment="Stretch" VerticalAlignment="Center" Classes="card" Padding="20,16" Margin="24,8"
-                  BoxShadow="{DynamicResource CardShadow}" MaxWidth="900" x:Name="KeyHelp">
+                  BoxShadow="{DynamicResource CardShadow}" MaxWidth="1100" x:Name="KeyHelp">
             <Border.Resources>
               <DataTemplate x:Key="KeyGroup" x:DataType="vm:KeyHintGroup">
                 <StackPanel Spacing="6" Margin="0,0,0,12">
@@ -3281,7 +3289,7 @@
                 <Button Classes="ghost" Padding="0" MinHeight="0" MinWidth="0" CornerRadius="22" VerticalAlignment="Top" Click="OnGuestOverviewClick"
                         IsEnabled="{Binding CanShowOverview}" ToolTip.Tip="Kundenübersicht" AutomationProperties.Name="Kundenübersicht">
                   <Border Classes="avatar" Width="44" Height="44" CornerRadius="22" Background="{DynamicResource AccentSoftBrush}">
-                    <TextBlock Text="{Binding Initials}" FontSize="16" Foreground="{DynamicResource AccentBrush}" />
+                    <TextBlock Text="{Binding Initials}" FontSize="{DynamicResource FontSizeSubheading}" Foreground="{DynamicResource AccentBrush}" />
                   </Border>
                   <!-- Die Karte endet vor der Seitenleiste: 21 px Rand und Kante der Leiste links vom Knopf zurück (Durchsicht, Befund 13c) -->
                   <Button.Flyout>
@@ -3293,7 +3301,7 @@
                 <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                   <!-- Name (höchstens zwei Zeilen), ♀/♂ und Stift stehen direkt dahinter und bleiben auch bei langem Namen sichtbar -->
                   <StackPanel Orientation="Horizontal" Spacing="6">
-                    <TextBlock x:Name="GuestName" Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" MaxWidth="212"
+                    <TextBlock x:Name="GuestName" Text="{Binding Title}" FontSize="{DynamicResource FontSizeTitle}" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" MaxWidth="212"
                                TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Cursor="Hand" PointerPressed="OnGuestNamePressed"
                                ToolTip.Tip="Kundenübersicht">
                       <FlyoutBase.AttachedFlyout>

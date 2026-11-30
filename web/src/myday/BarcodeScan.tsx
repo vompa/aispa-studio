@@ -21,7 +21,9 @@ export function BarcodeScan({ onCode }: { onCode: (code: string) => Promise<stri
   const supported = detectorConstructor() !== null
   const [typed, setTyped] = useState('')
   const [running, setRunning] = useState(false)
-  const [message, setMessage] = useState<string | null>(supported ? null : 'Kamera-Scan ist auf diesem Gerät nicht verfügbar. Bitte den Code eingeben.')
+  const [message, setMessage] = useState<string | null>(
+    supported ? null : 'Kamera-Scan ist auf diesem Gerät nicht verfügbar. Bitte den Code eingeben.',
+  )
   const videoRef = useRef<HTMLVideoElement>(null)
   const onCodeRef = useRef(onCode)
   const inputId = useId()
@@ -113,7 +115,15 @@ export function BarcodeScan({ onCode }: { onCode: (code: string) => Promise<stri
       <div className="scan-code">
         <div className="field">
           <label htmlFor={inputId}>Code eingeben</label>
-          <input id={inputId} type="text" inputMode="text" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} onKeyDown={onKeyDown} />
+          <input
+            id={inputId}
+            type="text"
+            inputMode="text"
+            autoComplete="off"
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            onKeyDown={onKeyDown}
+          />
         </div>
         <button type="button" className="secondary" onClick={submitTyped}>
           Suchen

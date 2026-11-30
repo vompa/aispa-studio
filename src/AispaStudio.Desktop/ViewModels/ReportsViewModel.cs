@@ -51,8 +51,8 @@ public sealed partial class ReportsViewModel : ViewModelBase, ITargetedArea, ISa
         DayPlan = new DayPlanReportViewModel(api, time, user.EmployeeId);
         Briefing = new BriefingReportViewModel(api, time);
         Hygiene = new HygieneReportViewModel(api, time, user);
-        Management = new ManagementReportViewModel(api, time) { ShowToast = text => Toast.Show(text), CanCompare = benchmarkOn };
         Compliance = new ComplianceReportViewModel(api, time);
+        Management = new ManagementReportViewModel(api, time) { ShowToast = text => Toast.Show(text), CanCompare = benchmarkOn, Compliance = CanSeeCompliance ? Compliance : null };
         if (CanSeeBusinessInfo)
         {
             BusinessInfo = new BusinessInfoViewModel(api, user, Toast);
@@ -92,7 +92,15 @@ public sealed partial class ReportsViewModel : ViewModelBase, ITargetedArea, ISa
     public IFileSaver? Files
     {
         get => Compliance.Files;
-        set => Compliance.Files = Hygiene.Files = Management.Files = Management.Export.Files = value;
+        set
+        {
+            var previous = Files;
+            Compliance.Files = Hygiene.Files = Management.Files = Management.Export.Files = value;
+            if (Management.Document is { } document && (document.Files is null || ReferenceEquals(document.Files, previous)))
+            {
+                document.Files = value;
+            }
+        }
     }
 
     /// <summary>Die Rückfragen des Fensters gelten auch für die Betriebsinfo (Archivieren, ungespeicherte Änderungen) und für „Per Mail senden“ im Management-Bericht.</summary>
@@ -275,6 +283,7 @@ public sealed partial class ReportsViewModel : ViewModelBase, ITargetedArea, ISa
         }
 
         Locations = list;
+        Management.AllLocations = list;
         SelectedLocation = list.FirstOrDefault(l => l.Id == _targetLocation) ?? list.FirstOrDefault();
         _isReady = true;
         IsLoaded = true;

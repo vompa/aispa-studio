@@ -1,3 +1,4 @@
+using AispaStudio.Contracts;
 using AispaStudio.Desktop.ViewModels;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
@@ -27,4 +28,20 @@ public sealed partial class ViewTests
         Assert.True(item.IsVisible);
         return calendar;
     });
+
+    [Fact]
+    public Task Kundenkarte_eines_anonymisierten_Gastes_aus_dem_Kalender_bleibt_offen_ohne_Zeile_in_der_Liste() => Render("hell", "kunden-anonymisiert-offen", async (window, main) =>
+    {
+        var calendar = await SignedInCalendar(main);
+        var shell = (ShellViewModel)main.Content!;
+
+        await shell.ShowCustomerAsync(EmptyGuest.Id);
+        await Pump(Settling);
+
+        Assert.Equal(EmptyGuest.Id, shell.Customers.Selected?.Id);
+        Assert.DoesNotContain(shell.Customers.Results, c => c.Id == EmptyGuest.Id);
+        var notice = window.GetVisualDescendants().OfType<Control>().Single(c => c.Name == "AnonymizedNotice");
+        Assert.True(notice.IsEffectivelyVisible);
+        return calendar;
+    }, EmptyGuestApi().On("GET /api/customers?search=", new List<CustomerDto> { SpaSample.Customers[0] }).On($"GET /api/customers/{EmptyGuest.Id}", EmptyGuest with { DeletedAt = new DateTimeOffset(2026, 11, 5, 12, 0, 0, TimeSpan.Zero) }));
 }

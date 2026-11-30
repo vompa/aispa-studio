@@ -80,7 +80,8 @@ internal sealed partial class TseExports(AispaDbContext db, IEnumerable<ITseClie
     public async Task<List<TseExportDto>> ListAsync(Guid registerId, CancellationToken ct) =>
         await db.Set<TseExport>().AsNoTracking().Where(e => e.RegisterId == registerId)
             .OrderByDescending(e => e.RequestedAt).Take(Shown)
-            .Select(e => new TseExportDto(e.Id, e.RegisterId, e.From, e.Until, e.Status, e.RequestedAt, e.CompletedAt, e.FileName,
+            .Select(e => new TseExportDto(e.Id, e.RegisterId, e.From, e.Until, e.Status, e.RequestedAt, e.CompletedAt,
+                MarkFileName(e.FileName, db.CashRegisters.Any(r => r.Id == e.RegisterId && r.IsPractice)),
                 e.Content == null ? null : e.Content.Length, e.Error))
             .ToListAsync(ct);
 
@@ -97,15 +98,13 @@ internal sealed partial class TseExports(AispaDbContext db, IEnumerable<ITseClie
         var (from, _) = LocalTime.Day(export.From, zone);
         var (_, until) = LocalTime.Day(export.Until, zone);
         byte[]? content = null;
-        if (clients.FirstOrDefault() is { } client)
+        var client = KassenSichVFiscalization.SelectClient(clients, register);
+        if (client is not null)
         {
-            try
+            content = await FiscalAdapterCalls.TryAsync(() => client.ExportAsync(register.Code, from, until, ct), null, ct);
+            if (content is null)
             {
-                content = await client.ExportAsync(register.Code, from, until, ct);
-            }
-            catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or TimeoutException)
-            {
-                ExportFailed(log, ex, register.Code);
+                ExportFailed(log, register.Code);
             }
         }
 
@@ -113,13 +112,13 @@ internal sealed partial class TseExports(AispaDbContext db, IEnumerable<ITseClie
         if (content is null)
         {
             export.Status = TseExportStatus.Failed;
-            export.Error = clients.Any() ? "Die TSE hat den Export nicht geliefert. Bitte erneut anfordern." : "Für Deutschland ist keine TSE angebunden.";
+            export.Error = client is not null ? "Die TSE hat den Export nicht geliefert. Bitte erneut anfordern." : "Für Deutschland ist keine TSE angebunden.";
         }
         else
         {
             export.Status = TseExportStatus.Done;
             export.Content = content;
-            export.FileName = $"tse-export-{register.Code}-{export.From:yyyyMMdd}-{export.Until:yyyyMMdd}.tar";
+            export.FileName = MarkFileName($"tse-export-{register.Code}-{export.From:yyyyMMdd}-{export.Until:yyyyMMdd}.tar", register.IsPractice);
         }
 
         await db.SaveChangesAsync(ct);
@@ -127,13 +126,17 @@ internal sealed partial class TseExports(AispaDbContext db, IEnumerable<ITseClie
 
     public async Task<(byte[] Content, string FileName)?> FileAsync(Guid exportId, CancellationToken ct) =>
         await db.Set<TseExport>().AsNoTracking().Where(e => e.Id == exportId && e.Status == TseExportStatus.Done)
-            .Select(e => new { e.Content, e.FileName }).FirstOrDefaultAsync(ct) is { Content: { } content, FileName: { } name }
-            ? (content, name)
+            .Select(e => new { e.Content, e.FileName, Practice = db.CashRegisters.Any(r => r.Id == e.RegisterId && r.IsPractice) })
+            .FirstOrDefaultAsync(ct) is { Content: { } content, FileName: { } name } file
+            ? (content, MarkFileName(name, file.Practice)!)
             : null;
+
+    private static string? MarkFileName(string? name, bool practice) =>
+        practice && name is not null && !name.StartsWith("uebungskassa-", StringComparison.Ordinal) ? $"uebungskassa-{name}" : name;
 
     private static TseExportDto ToDto(TseExport e) =>
         new(e.Id, e.RegisterId, e.From, e.Until, e.Status, e.RequestedAt, e.CompletedAt, e.FileName, e.Content?.Length, e.Error);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "TSE-Export der Kasse {Code} fehlgeschlagen")]
-    private static partial void ExportFailed(ILogger logger, Exception ex, string code);
+    private static partial void ExportFailed(ILogger logger, string code);
 }

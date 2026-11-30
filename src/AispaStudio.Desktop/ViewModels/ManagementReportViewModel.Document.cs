@@ -48,7 +48,7 @@ public sealed partial class ManagementReportViewModel
     /// </summary>
     internal static DocumentSource DocumentSourceFor(LocationDto location, DateOnly from, DateOnly until, CompareChoice comparison, bool withAi, Guid? analysisId = null)
     {
-        var query = $"from={Iso(from)}&until={Iso(until)}{(comparison.IsDefault ? "" : $"&compare={comparison.Key}")}{(withAi ? "&ai=true" : "")}{AnalysisQuery(analysisId)}";
+        var query = $"from={Iso(from)}&until={Iso(until)}&compare={comparison.Key}{(withAi ? "&ai=true" : "")}{AnalysisQuery(analysisId)}";
         var root = $"api/reports/locations/{location.Id}/management";
         return new DocumentSource($"Management-Bericht {location.Name} {from:dd.MM.yyyy} bis {until:dd.MM.yyyy}", $"{root}/pdf?{query}", $"{root}/send?{query}");
     }

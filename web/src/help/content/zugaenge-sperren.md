@@ -8,11 +8,16 @@ stichwoerter: sperren, entsperren, deaktivieren, Zugang entfernen, Zugang lösch
 ---
 # Zugang sperren oder wieder freischalten
 
-Sperrt den Zugang einer Person sofort, auch auf Geräten, auf denen sie gerade angemeldet ist. Einen Zugang ganz löschen gibt es nicht; gesperrte Zugänge bleiben in der Liste und lassen sich wieder freischalten.
+Sperren sperrt den Zugang einer Person sofort. Das gilt auch auf Geräten, auf denen sie gerade angemeldet ist.
+
+Einen Zugang ganz löschen gibt es nicht. Gesperrte Zugänge bleiben in der Liste und sind wieder freischaltbar.
 
 ## Sperren {#sperren}
 
-1. In der Windows-App **Verwaltung** › **Team** öffnen, die Person wählen und den Bereich **Profil** öffnen; dort steht **Zugang und Rolle**.
+![Personenkarte mit Zugang und Rolle und dem Schalter Zugang aktiv](images/app/verwaltung-team.png)
+
+1. In der Windows-App **Verwaltung** › **Team** öffnen und die Person wählen.
+  Dann den Bereich **Profil** öffnen. Dort steht **Zugang und Rolle**.
 2. Den Schalter **Zugang aktiv** ausschalten. Ausschalten sperrt sofort, auch auf angemeldeten Geräten. Dasselbe geht im Menü **⋯** im Kopf der Karte mit **Zugang sperren**.
 3. Auf **Speichern** klicken. Gesperrt ist der Zugang erst danach.
 
@@ -26,9 +31,9 @@ In der Liste und im Kopf der Karte steht danach das Kennzeichen „Gesperrt“.
 
 ## Gut zu wissen {#hinweise}
 
-- Den eigenen Zugang kann man nicht sperren.
+- Den eigenen Zugang kann niemand selbst sperren.
 - Eine Standortleitung kann nur Zugänge ihrer eigenen Standorte sperren, keine Inhaber.
-- Verlässt jemand das Spa, zusätzlich in den Stammdaten [die Person aus dem Team nehmen](hilfe:stammdaten-person-entfernen), damit sie nicht mehr eingeplant wird.
+- Verlässt jemand das Spa, zusätzlich in den Stammdaten (die festen Angaben des Betriebs) [die Person aus dem Team nehmen](hilfe:stammdaten-person-entfernen). Damit ist die Person nicht mehr einplanbar.
 - Für ein festes Ende im Voraus eignet sich eine Befristung: [Zugang befristen](hilfe:zugaenge-befristen).
 
 Mehr dazu: [Zugang aktiv](hilfe:zugaenge#zugang-aktiv).

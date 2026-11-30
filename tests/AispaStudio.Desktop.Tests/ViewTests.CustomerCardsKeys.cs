@@ -110,6 +110,7 @@ public sealed partial class ViewTests
             var calendar = await SignedInCalendar(main);
             var (customers, _) = await OpenDiscountCard(window, (ShellViewModel)main.Content!);
             var putsBefore = stub.Calls.Count(c => c.Route.StartsWith("PUT ", StringComparison.Ordinal));
+            SaveShot(window, "kunden-rabatt", "hell");
 
             // Given die Karte „Rabatt“ im Bearbeiten-Zustand; When im Feld „15“ getippt und Enter gedrückt wird
             window.KeyTextInput("15");

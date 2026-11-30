@@ -14,5 +14,66 @@
         "index": 0
       }
     ]
+  },
+  {
+    "name": "signin-web",
+    "role": "Owner",
+    "path": "/anmelden/"
+  },
+  {
+    "name": "dashboard-board",
+    "pairDisplay": true,
+    "path": "/dashboard/"
+  },
+  {
+    "name": "myday-absence",
+    "role": "Therapist",
+    "path": "/mein-tag/",
+    "steps": [
+      {
+        "click": "Abwesenheit",
+        "exact": true
+      }
+    ]
+  },
+  {
+    "name": "myday-today-in-spa",
+    "role": "Manager",
+    "path": "/mein-tag/",
+    "steps": [
+      {
+        "click": "Heute im Spa",
+        "exact": true,
+        "wait": 3000
+      }
+    ]
+  },
+  {
+    "name": "customer-app-appointments",
+    "customer": "elif.aigner@example.ch",
+    "phone": true,
+    "path": "/buchen/#/termine"
+  },
+  {
+    "name": "myday-count",
+    "role": "Therapist",
+    "path": "/mein-tag/",
+    "steps": [
+      {
+        "click": "Inventur",
+        "exact": true
+      }
+    ]
+  },
+  {
+    "name": "myday-next-appointment",
+    "role": "sophie.gruber",
+    "path": "/mein-tag/",
+    "steps": [
+      {
+        "scroll": "Als Nächstes",
+        "exact": true
+      }
+    ]
   }
 ]

@@ -2,6 +2,8 @@ using System.Runtime.Versioning;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using AispaStudio.Contracts;
 
 namespace AispaStudio.Desktop.Services;
@@ -18,7 +20,83 @@ public sealed record CachedResponse(string Json, DateTimeOffset SavedAt);
 /// Ersatzbeleg, den die Kassa ohne Verbindung ausgegeben hat (ADR 0096): die Zweitschrift bleibt hier, bis der Server ihn nacherfasst hat.
 /// </param>
 public sealed record PendingChange(Guid Id, string Path, string Body, string Description, DateTimeOffset CreatedAt, AppointmentDto? Preview,
-    AreaVisitDto? Visit = null, Guid? TenantId = null, ReceiptDto? Substitute = null);
+    AreaVisitDto? Visit = null, Guid? TenantId = null, ReceiptDto? Substitute = null)
+{
+    [JsonInclude, JsonPropertyName("body")]
+    internal string RawBody { get; private init; } = Body;
+
+    [JsonInclude, JsonPropertyName("preview")]
+    internal AppointmentDto? RawPreview { get; private init; } = Preview;
+
+    [JsonInclude, JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    internal uint? EffectiveExpectedVersion { get; init; }
+
+    private readonly uint? _rawVersion = Preview is null ? null : ReadVersion(Body);
+
+    [JsonConstructor]
+    internal PendingChange(Guid id, string path, string rawBody, string description, DateTimeOffset createdAt, AppointmentDto? rawPreview,
+        AreaVisitDto? visit, Guid? tenantId, ReceiptDto? substitute, uint? effectiveExpectedVersion)
+        : this(id, path, rawBody, description, createdAt, rawPreview, visit, tenantId, substitute)
+    {
+        EffectiveExpectedVersion = effectiveExpectedVersion;
+    }
+
+    internal uint? ExpectedVersion => _rawVersion is null ? null : EffectiveExpectedVersion ?? _rawVersion;
+
+    // Nur der tatsächliche Versand braucht den fortgeschriebenen JSON-Text. Beim Speichern bleiben die Rohfelder erhalten.
+    [JsonIgnore]
+    public string Body
+    {
+        get
+        {
+            if (ExpectedVersion is not { } version || version == _rawVersion)
+            {
+                return RawBody;
+            }
+
+            var json = JsonNode.Parse(RawBody)!.AsObject();
+            json["expectedVersion"] = version;
+            return json.ToJsonString();
+        }
+        init
+        {
+            RawBody = value;
+            _rawVersion = RawPreview is null ? null : ReadVersion(value);
+            EffectiveExpectedVersion = null;
+        }
+    }
+
+    [JsonIgnore]
+    public AppointmentDto? Preview
+    {
+        get => RawPreview is { } preview && ExpectedVersion is { } version && version != preview.Version
+            ? preview with { Version = version } : RawPreview;
+        init
+        {
+            if (RawPreview is null && value is not null)
+            {
+                _rawVersion = ReadVersion(RawBody);
+            }
+
+            RawPreview = value;
+        }
+    }
+
+    private static uint? ReadVersion(string body)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            return document.RootElement.ValueKind == JsonValueKind.Object
+                && document.RootElement.TryGetProperty("expectedVersion", out var field) && field.ValueKind == JsonValueKind.Number
+                && field.TryGetUInt32(out var version) ? version : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+}
 
 /// <summary>Vorgemerkte Änderung, die der Server beim Abgleich abgelehnt hat (z. B. Raum inzwischen belegt).</summary>
 /// <param name="Substitute">
@@ -39,6 +117,9 @@ public sealed record OfflineState(
     List<PendingChange> Pending,
     List<FailedChange> Failed)
 {
+    public SharedDeviceDto? SharedDevice { get; init; }
+    public DeviceBindingState? DeviceBinding { get; init; }
+
     public static OfflineState Empty() => new([], [], []);
 }
 
@@ -46,6 +127,7 @@ public sealed record OfflineState(
 public interface IOfflineStore
 {
     OfflineState Load();
+    OfflineState LoadStrict() => Load();
 
     void Save(OfflineState state);
 
@@ -77,15 +159,25 @@ public sealed class WindowsOfflineStore : IOfflineStore
     {
         try
         {
-            if (!File.Exists(FilePath))
-            {
-                return OfflineState.Empty();
-            }
-
-            var json = Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(FilePath), null, DataProtectionScope.CurrentUser));
-            return JsonSerializer.Deserialize<OfflineState>(json, ApiClient.Json) ?? OfflineState.Empty();
+            return File.Exists(FilePath) ? LoadStrict() : OfflineState.Empty();
         }
         catch (Exception ex) when (ex is CryptographicException or JsonException or IOException)
+        {
+            return OfflineState.Empty();
+        }
+    }
+
+    public OfflineState LoadStrict()
+    {
+        try
+        {
+            var json = Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(FilePath), null, DataProtectionScope.CurrentUser));
+            var state = JsonSerializer.Deserialize<OfflineState>(json, ApiClient.Json);
+            return state is { Responses: not null, Pending: not null, Failed: not null }
+                ? state
+                : throw new JsonException("Der lokale Bestand ist unvollständig.");
+        }
+        catch (Exception error) when (error is FileNotFoundException or DirectoryNotFoundException)
         {
             return OfflineState.Empty();
         }
@@ -107,7 +199,7 @@ public sealed class WindowsOfflineStore : IOfflineStore
 /// Hält die zuletzt geladenen Antworten (Kalender, Stammdaten, Kunden) und die ohne Verbindung vorgemerkten Änderungen.
 /// Gesundheitsdaten werden nie zwischengespeichert. Beim Abmelden wird das Gelesene gelöscht; Vorgemerktes bleibt, bis es gesendet ist.
 /// </summary>
-public sealed class OfflineCache(IOfflineStore store, TimeProvider? time = null)
+public sealed partial class OfflineCache
 {
     /// <summary>Was älter ist, wird nicht mehr gezeigt und beim Speichern verworfen.</summary>
     public static readonly TimeSpan MaxAge = TimeSpan.FromDays(14);
@@ -116,6 +208,7 @@ public sealed class OfflineCache(IOfflineStore store, TimeProvider? time = null)
     public const string AnonymizedPath = "api/customers/anonymized";
 
     private const string CustomerSearch = "api/customers?search=";
+    private const string RegistersPath = "api/pos/registers";
 
     // Antworten, die Name oder Mailadresse eines Gastes ohne seine Kunden-Id tragen können (gehaltene Termine, Lückenvorschläge,
     // Schließzeiten und Raumsperren mit betroffenen Terminen, Gutscheinbestellungen); beim Bereinigen fallen sie ganz weg und laden
@@ -132,11 +225,68 @@ public sealed class OfflineCache(IOfflineStore store, TimeProvider? time = null)
         "api/pos/locations",
     ];
 
-    private readonly TimeProvider _time = time ?? TimeProvider.System;
+    private readonly IOfflineStore _store;
+    private readonly TimeProvider _time;
     private readonly Lock _lock = new();
-    private OfflineState? _state;
+    internal Lock SyncRoot => _lock;
+    private readonly HashSet<Guid> _decommissionedRegisters = [];
+    private readonly Dictionary<Guid, PendingChange> _posting = [];
+    private OfflineState _state = OfflineState.Empty();
+    private Exception? _initialReadFailure;
     private DateTimeOffset _lastSave = DateTimeOffset.MinValue;
     private bool _dirty;
+
+    public OfflineCache(IOfflineStore store, TimeProvider? time = null)
+    {
+        _store = store;
+        _time = time ?? TimeProvider.System;
+        ReadInitialState();
+    }
+
+    private void ReadInitialState()
+    {
+        try
+        {
+            _state = _store.LoadStrict();
+            _initialReadFailure = null;
+        }
+        catch (Exception error) when (IsOfflineStoreError(error))
+        {
+            _initialReadFailure = error;
+            return;
+        }
+
+        var protectedKeys = _state.Responses.Keys.Where(IsProtected).ToArray();
+        foreach (var key in protectedKeys)
+        {
+            _state.Responses.Remove(key);
+        }
+
+        var pending = _state.Pending.RemoveAll(change => !CanQueue(change.Path));
+        var failed = _state.Failed.RemoveAll(change => change.Path is { } path && !CanQueue(path));
+        if (protectedKeys.Length != 0 || pending != 0 || failed != 0)
+        {
+            Persist();
+        }
+    }
+
+    private bool TryRecoverState()
+    {
+        if (_initialReadFailure is not null)
+        {
+            ReadInitialState();
+        }
+
+        return _initialReadFailure is null;
+    }
+
+    private void RequireLoadedState()
+    {
+        if (!TryRecoverState())
+        {
+            throw new IOException("Der vorhandene Offlinebestand ist nicht lesbar.", _initialReadFailure);
+        }
+    }
 
     /// <summary>Vorgemerkte oder abgelehnte Änderungen haben sich geändert.</summary>
     public event Action? Changed;
@@ -172,18 +322,80 @@ public sealed class OfflineCache(IOfflineStore store, TimeProvider? time = null)
     public static bool IsCacheable(string path)
     {
         var p = path.TrimStart('/');
-        return Cacheable.Any(prefix => p == prefix || p.StartsWith(prefix + "/", StringComparison.Ordinal) || p.StartsWith(prefix + "?", StringComparison.Ordinal))
+        return !IsProtected(path)
+            && Cacheable.Any(prefix => p == prefix || p.StartsWith(prefix + "/", StringComparison.Ordinal) || p.StartsWith(prefix + "?", StringComparison.Ordinal))
             && !p.Contains("anamnes", StringComparison.OrdinalIgnoreCase)
             && !p.Contains("health", StringComparison.OrdinalIgnoreCase)
             && !p.StartsWith(AnonymizedPath, StringComparison.Ordinal);
     }
 
-    private OfflineState State => _state ??= store.Load();
+    internal static bool CanQueue(string path) =>
+        !IsProtected(path) && !string.Equals(EndpointPath(path), RegistersPath, StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsProtected(string path)
+    {
+        var endpoint = EndpointPath(path);
+        return endpoint.StartsWith(RegistersPath + "/", StringComparison.OrdinalIgnoreCase)
+            && (endpoint.EndsWith("/fiscal-credentials", StringComparison.OrdinalIgnoreCase)
+                || endpoint.EndsWith("/fiscal-registration", StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static string EndpointPath(string path)
+    {
+        var route = Uri.TryCreate(path, UriKind.Absolute, out var uri) && !uri.IsFile ? uri.AbsolutePath : path.Split('?', '#')[0];
+        route = Uri.UnescapeDataString(route).Trim('/');
+        return route.StartsWith("api/v1/", StringComparison.OrdinalIgnoreCase) ? "api/" + route["api/v1/".Length..] : route;
+    }
+
+    private OfflineState State => _state;
+
+    /// <summary>Bestätigte Gerätevorgabe für die Abmeldung ohne Verbindung. Sie gehört zum PC und überdauert einen Personenwechsel.</summary>
+    public SharedDeviceDto? SharedDevice
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return TryRecoverState() ? State.SharedDevice : null;
+            }
+        }
+        set
+        {
+            lock (_lock)
+            {
+                RequireLoadedState();
+                if (State.SharedDevice != value)
+                {
+                    var previous = State;
+                    _state = previous with { SharedDevice = value };
+                    try
+                    {
+                        Persist();
+                    }
+                    catch
+                    {
+                        _state = previous;
+                        throw;
+                    }
+                }
+            }
+        }
+    }
 
     public void Put(string path, string json)
     {
+        if (IsProtected(path))
+        {
+            return;
+        }
+
         lock (_lock)
         {
+            if (!TryRecoverState())
+            {
+                return;
+            }
+
             if (Key(path).StartsWith(CustomerSearch, StringComparison.Ordinal))
             {
                 // Eine Suchliste liegt je Gast als Kundenkarte im Stand, nie unter dem Suchbegriff: der wäre ein Name im Schlüssel.
@@ -194,7 +406,8 @@ public sealed class OfflineCache(IOfflineStore store, TimeProvider? time = null)
             }
             else
             {
-                State.Responses[Key(path)] = new CachedResponse(json, _time.GetUtcNow());
+                var key = Key(path);
+                State.Responses[key] = new CachedResponse(ApplyDecommissionedRegisters(key, json), _time.GetUtcNow());
             }
 
             _dirty = true;
@@ -206,6 +419,75 @@ public sealed class OfflineCache(IOfflineStore store, TimeProvider? time = null)
             }
         }
     }
+
+    internal bool HasUnresolvedSubstitute(Guid registerId)
+    {
+        lock (_lock)
+        {
+            return !TryRecoverState() || State.Pending.Any(change => Mine(change.TenantId) && change.Substitute?.RegisterId == registerId)
+                || State.Failed.Any(change => Mine(change.TenantId) && change.Substitute?.RegisterId == registerId);
+        }
+    }
+
+    internal void MarkRegisterDecommissioned(Guid registerId)
+    {
+        lock (_lock)
+        {
+            RequireLoadedState();
+            _decommissionedRegisters.Add(registerId);
+            foreach (var (key, response) in State.Responses.ToArray())
+            {
+                var json = ApplyDecommissionedRegisters(key, response.Json);
+                if (json != response.Json)
+                {
+                    State.Responses[key] = response with { Json = json };
+                    _dirty = true;
+                }
+            }
+
+            if (_dirty)
+            {
+                Persist();
+            }
+        }
+    }
+
+    private string ApplyDecommissionedRegisters(string key, string json)
+    {
+        if (_decommissionedRegisters.Count == 0 || !key.StartsWith(RegistersPath, StringComparison.Ordinal))
+        {
+            return json;
+        }
+
+        var queryStart = key.IndexOf('?');
+        var path = queryStart < 0 ? key : key[..queryStart];
+        try
+        {
+            if (path == RegistersPath && JsonSerializer.Deserialize<List<CashRegisterDto>>(json, ApiClient.Json) is { } registers
+                && registers.Any(IsDecommissioned))
+            {
+                return JsonSerializer.Serialize(registers.Select(register => IsDecommissioned(register) ? Decommissioned(register) : register), ApiClient.Json);
+            }
+
+            if (path.StartsWith(RegistersPath + "/", StringComparison.Ordinal)
+                && Guid.TryParse(path.AsSpan(RegistersPath.Length + 1), out var id)
+                && _decommissionedRegisters.Contains(id)
+                && JsonSerializer.Deserialize<CashRegisterDto>(json, ApiClient.Json) is { } register && IsDecommissioned(register))
+            {
+                return JsonSerializer.Serialize(Decommissioned(register), ApiClient.Json);
+            }
+        }
+        catch (JsonException)
+        {
+            // GetAsync behandelt einen nicht lesbaren Eintrag wie eine fehlende Offline-Antwort.
+        }
+
+        return json;
+    }
+
+    private bool IsDecommissioned(CashRegisterDto register) => register.IsActive && _decommissionedRegisters.Contains(register.Id);
+
+    private static CashRegisterDto Decommissioned(CashRegisterDto register) => register with { IsActive = false, Readiness = null };
 
     /// <summary>Noch nicht Gespeichertes jetzt schreiben, z. B. nach dem Vorausladen.</summary>
     public void Flush()
@@ -221,8 +503,18 @@ public sealed class OfflineCache(IOfflineStore store, TimeProvider? time = null)
 
     public CachedResponse? Get(string path)
     {
+        if (IsProtected(path))
+        {
+            return null;
+        }
+
         lock (_lock)
         {
+            if (!TryRecoverState())
+            {
+                return null;
+            }
+
             if (State.Responses.TryGetValue(Key(path), out var hit) && !IsExpired(hit))
             {
                 return hit;
@@ -246,6 +538,24 @@ public sealed class OfflineCache(IOfflineStore store, TimeProvider? time = null)
         }
     }
 
+    internal ApiResult<T>? Read<T>(string path)
+    {
+        if (!IsCacheable(path) || Get(path) is not { } cached)
+        {
+            return null;
+        }
+
+        try
+        {
+            return new(JsonSerializer.Deserialize<T>(cached.Json, ApiClient.Json), null, 0) { CachedAt = cached.SavedAt };
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+
     /// <summary>Wann zuletzt etwas vom Server kam, für den Hinweis „Stand …“.</summary>
     public DateTimeOffset? LastSaved
     {
@@ -264,7 +574,7 @@ public sealed class OfflineCache(IOfflineStore store, TimeProvider? time = null)
         {
             lock (_lock)
             {
-                return [.. State.Pending.Where(p => Mine(p.TenantId))];
+                return TryRecoverState() ? [.. State.Pending.Where(p => Mine(p.TenantId))] : [];
             }
         }
     }
@@ -275,37 +585,107 @@ public sealed class OfflineCache(IOfflineStore store, TimeProvider? time = null)
         {
             lock (_lock)
             {
-                return [.. State.Failed.Where(f => Mine(f.TenantId))];
+                return TryRecoverState() ? [.. State.Failed.Where(f => Mine(f.TenantId))] : [];
             }
         }
     }
 
     public void Enqueue(PendingChange change)
     {
+        if (!CanQueue(change.Path))
+        {
+            return;
+        }
+
         lock (_lock)
         {
-            State.Pending.Add(change.TenantId is null ? change with { TenantId = _tenant } : change);
+            RequireLoadedState();
+            State.Pending.Add(change with { TenantId = change.TenantId ?? _tenant });
             Persist();
         }
 
         Changed?.Invoke();
     }
 
-    public void Complete(Guid id, FailedChange? failure = null)
+    // Aufrufe vor dem ersten POST registrieren. So erreicht der Anschluss auch einen noch ausstehenden Offline-Fallback.
+    internal void TrackPost(PendingChange change, Guid tenant)
     {
         lock (_lock)
         {
-            var tenant = State.Pending.FirstOrDefault(p => p.Id == id)?.TenantId ?? _tenant;
+            if (change.ExpectedVersion.HasValue)
+            {
+                _posting.Add(change.Id, change with { TenantId = tenant });
+            }
+        }
+    }
+
+    internal PendingChange FinishPost(PendingChange change)
+    {
+        lock (_lock)
+        {
+            return _posting.Remove(change.Id, out var current) ? current : change;
+        }
+    }
+
+    internal PendingChange? FindPending(Guid id)
+    {
+        lock (_lock)
+        {
+            return TryRecoverState() ? State.Pending.Find(change => change.Id == id) : null;
+        }
+    }
+
+    public void Complete(Guid id, FailedChange? failure = null) => Complete(id, failure, null, null);
+
+    internal void Complete(Guid id, FailedChange? failure, Guid? sendingTenant, AppointmentDto? confirmed)
+    {
+        lock (_lock)
+        {
+            RequireLoadedState();
+            var change = State.Pending.Find(p => p.Id == id);
+            var tenant = change?.TenantId ?? sendingTenant ?? _tenant;
             State.Pending.RemoveAll(p => p.Id == id);
-            if (failure is not null)
+            if (failure is not null && (failure.Path is null || CanQueue(failure.Path)))
             {
                 State.Failed.Add(failure.TenantId is null ? failure with { TenantId = tenant } : failure);
+            }
+
+            if (confirmed is not null && change?.RawPreview?.Id == confirmed.Id
+                && change.ExpectedVersion is { } used && used != confirmed.Version)
+            {
+                AdvancePendingVersions(tenant, confirmed, used);
             }
 
             Persist();
         }
 
         Changed?.Invoke();
+    }
+
+    // Den bestätigten Versionsanschluss zusammen mit dem Abschluss speichern, auch wenn der Abgleich danach pausiert.
+    private void AdvancePendingVersions(Guid? tenant, AppointmentDto confirmed, uint used)
+    {
+        for (var i = 0; i < State.Pending.Count; i++)
+        {
+            var next = State.Pending[i];
+            if (Matches(next))
+            {
+                State.Pending[i] = Advance(next);
+            }
+        }
+
+        foreach (var (id, next) in _posting)
+        {
+            if (Matches(next))
+            {
+                _posting[id] = Advance(next);
+            }
+        }
+
+        bool Matches(PendingChange next) => next.RawPreview?.Id == confirmed.Id
+            && (next.TenantId is null || next.TenantId == tenant) && next.ExpectedVersion == used;
+
+        PendingChange Advance(PendingChange next) => next with { TenantId = tenant, EffectiveExpectedVersion = confirmed.Version };
     }
 
     /// <summary>Abgelehnte Vormerkung als erledigt abhaken; ein abgelehnter Ersatzbeleg bleibt (ADR 0096).</summary>
@@ -313,6 +693,7 @@ public sealed class OfflineCache(IOfflineStore store, TimeProvider? time = null)
     {
         lock (_lock)
         {
+            RequireLoadedState();
             State.Failed.RemoveAll(f => f.Id == id && f.CanDismiss);
             Persist();
         }
@@ -325,6 +706,7 @@ public sealed class OfflineCache(IOfflineStore store, TimeProvider? time = null)
     {
         lock (_lock)
         {
+            RequireLoadedState();
             if (State.Failed.FirstOrDefault(f => f.Id == id) is not { CanRetry: true } failed)
             {
                 return;
@@ -343,18 +725,24 @@ public sealed class OfflineCache(IOfflineStore store, TimeProvider? time = null)
     /// genutzten PC nichts davon zurückbleibt. Vorgemerkte und abgelehnte Änderungen bleiben und gehen mit der nächsten Anmeldung
     /// im selben Spa an den Server; sonst wäre ohne Verbindung Eingetragenes verloren.
     /// </summary>
-    public void Clear()
+    public void Clear(bool keepDevice = true)
     {
         lock (_lock)
         {
-            var kept = OfflineState.Empty();
+            RequireLoadedState();
+            var kept = OfflineState.Empty() with
+            {
+                SharedDevice = keepDevice ? State.SharedDevice : null,
+                DeviceBinding = keepDevice ? State.DeviceBinding : null,
+            };
             kept.Pending.AddRange(State.Pending);
             kept.Failed.AddRange(State.Failed);
             _state = kept;
             _tenant = null;
-            if (kept.Pending.Count == 0 && kept.Failed.Count == 0)
+            _decommissionedRegisters.Clear();
+            if (kept.Pending.Count == 0 && kept.Failed.Count == 0 && kept.SharedDevice is null && kept.DeviceBinding is null)
             {
-                store.Clear();
+                _store.Clear();
             }
             else
             {
@@ -381,6 +769,7 @@ public sealed class OfflineCache(IOfflineStore store, TimeProvider? time = null)
         var ids = customers.Select(id => id.ToString("D")).ToList();
         lock (_lock)
         {
+            RequireLoadedState();
             var hits = State.Responses
                 .Where(r => r.Key.StartsWith(CustomerSearch, StringComparison.Ordinal)
                     || NamedWithoutId.Any(part => PathOf(r.Key).Contains(part, StringComparison.Ordinal))
@@ -396,12 +785,12 @@ public sealed class OfflineCache(IOfflineStore store, TimeProvider? time = null)
             for (var i = 0; i < State.Pending.Count; i++)
             {
                 var p = State.Pending[i];
-                if (p.Substitute is null && ids.Any(id => p.Body.Contains(id, StringComparison.OrdinalIgnoreCase) || p.Path.Contains(id, StringComparison.OrdinalIgnoreCase)))
+                if (p.Substitute is null && ids.Any(id => p.RawBody.Contains(id, StringComparison.OrdinalIgnoreCase) || p.Path.Contains(id, StringComparison.OrdinalIgnoreCase)))
                 {
                     State.Pending[i] = p with
                     {
                         Description = $"{DeletedGuest}: vorgemerkte Änderung",
-                        Preview = p.Preview is null ? null : p.Preview with { CustomerName = DeletedGuest },
+                        Preview = p.RawPreview is null ? null : p.RawPreview with { CustomerName = DeletedGuest },
                         Visit = p.Visit is null ? null : p.Visit with { CustomerName = DeletedGuest },
                     };
                 }
@@ -478,13 +867,18 @@ public sealed class OfflineCache(IOfflineStore store, TimeProvider? time = null)
 
     private void Persist()
     {
+        if (_initialReadFailure is not null)
+        {
+            throw new IOException("Der vorhandene Offlinebestand ist nicht lesbar.", _initialReadFailure);
+        }
+
         var limit = _time.GetUtcNow() - MaxAge;
         foreach (var old in State.Responses.Where(r => r.Value.SavedAt < limit).Select(r => r.Key).ToList())
         {
             State.Responses.Remove(old);
         }
 
-        store.Save(State);
+        _store.Save(State);
         _dirty = false;
         _lastSave = _time.GetUtcNow();
     }

@@ -292,6 +292,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/me/text-size": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Eigene Schriftgröße speichern; null stellt „Wie Windows“ wieder her. */
+        put: operations["SetTextSize"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/logout": {
         parameters: {
             query?: never;
@@ -1339,8 +1356,59 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Verlauf eines Standorts, neueste zuerst: Buchungen, Verschiebungen, Stornos, Status, Zahlungen (auch Verkäufe ohne Termin), Anfragen, Kunden, Behandlungen, Dienstplan und Zugänge mit Filtern nach Zeitraum (Ortszeit), Arten, Person, Kanal, Gast und Suchtext; seitenweise über before und take (höchstens 200). Arten außerhalb der Rechte fehlen; 403 nur, wenn ausschließlich verbotene Arten angefragt sind. */
+        /** Verlauf eines Standorts. Neueste zuerst: Buchungen, Verschiebungen, Stornos, Status, Zahlungen (auch Verkäufe ohne Termin), Anfragen, Kunden, Behandlungen, Dienstplan und Zugänge mit Filtern nach Zeitraum (Ortszeit), Uhrzeit (timeFrom bis timeUntil, an jedem Tag des Zeitraums; timeFrom nach timeUntil gilt über Mitternacht), Arten, Person, Kanal, Gast, Termin (appointmentId), Termintag (appointmentDay) und Suchtext; seitenweise über before und take (höchstens 200). appointmentDay zeigt nur Einträge zu Terminen, die an diesem Tag (Ortszeit) beginnen, gleich wann der Eintrag entstand (zum Beispiel alle Stornos der Termine eines Tages); Zahlungen und Anfragen fehlen dann. Arten außerhalb der Rechte fehlen; 403 nur, wenn ausschließlich verbotene Arten angefragt sind. Die erste Seite (ohne before) nennt zusätzlich die Treffer je Art ohne den Filter Art (kindCounts) und die Tagessummen der Zahlungen und Stornos (daySums, nur mit dem Recht „Berichte mit Beträgen“). Jeder Eintrag nennt seinen Standort (locationName), außer mandantenweite Einträge. */
         get: operations["GetLocationHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Verlauf aller Standorte, auf die die angemeldete Person Zugriff hat. Neueste zuerst: Buchungen, Verschiebungen, Stornos, Status, Zahlungen (auch Verkäufe ohne Termin), Anfragen, Kunden, Behandlungen, Dienstplan und Zugänge mit Filtern nach Zeitraum (Ortszeit), Uhrzeit (timeFrom bis timeUntil, an jedem Tag des Zeitraums; timeFrom nach timeUntil gilt über Mitternacht), Arten, Person, Kanal, Gast, Termin (appointmentId), Termintag (appointmentDay) und Suchtext; seitenweise über before und take (höchstens 200). appointmentDay zeigt nur Einträge zu Terminen, die an diesem Tag (Ortszeit) beginnen, gleich wann der Eintrag entstand (zum Beispiel alle Stornos der Termine eines Tages); Zahlungen und Anfragen fehlen dann. Arten außerhalb der Rechte fehlen; 403 nur, wenn ausschließlich verbotene Arten angefragt sind. Die erste Seite (ohne before) nennt zusätzlich die Treffer je Art ohne den Filter Art (kindCounts) und die Tagessummen der Zahlungen und Stornos (daySums, nur mit dem Recht „Berichte mit Beträgen“). Einträge anderer Standorte fehlen; mandantenweite Einträge (Kunden, Behandlungen, Zugänge, Firmendaten) stehen einmal darin. */
+        get: operations["GetHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{locationId}/history/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Verlauf eines Standorts als Datei. Der Verlauf als Excel (xlsx) oder CSV mit denselben Filtern wie die Liste, aber mit Pflichtzeitraum (from und until, höchstens ein Jahr); mit appointmentDay entfällt der Zeitraum. Nur für die Leitung. Zeilen zu Gesundheitsdaten stehen nicht darin. Je geändertem Wert eine Zeile (Feld, Alt, Neu). */
+        get: operations["ExportLocationHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/history/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Verlauf aller Standorte mit Zugriff als Datei. Der Verlauf als Excel (xlsx) oder CSV mit denselben Filtern wie die Liste, aber mit Pflichtzeitraum (from und until, höchstens ein Jahr); mit appointmentDay entfällt der Zeitraum. Nur für die Leitung. Zeilen zu Gesundheitsdaten stehen nicht darin. Je geändertem Wert eine Zeile (Feld, Alt, Neu). */
+        get: operations["ExportHistory"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2827,6 +2895,118 @@ export interface paths {
         get: operations["GetTreatmentPosSettings"];
         /** Steuersatz und Erlöskonto einer Behandlung an der Kassa; gilt für neue Rechnungen. */
         put: operations["SetTreatmentPosSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/fiscal/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListFiscalProviders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/registers/{registerId}/yearly-receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CreateYearlyReceipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/registers/{registerId}/confirmations/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["SetRegisterConfirmation"];
+        post?: never;
+        delete: operations["DeleteRegisterConfirmation"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/registers/{registerId}/fiscal-registration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetFiscalRegistration"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/registers/{registerId}/fiscal-credentials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetFiscalCredentials"];
+        put: operations["SetFiscalCredentials"];
+        post?: never;
+        delete: operations["DeleteFiscalCredentials"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/registers/{registerId}/fiscal-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CheckFiscalProvider"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetPosSetup"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -9046,6 +9226,14 @@ export interface components {
         };
         /** @enum {unknown} */
         ActivityChannel: "Reception" | "Online" | "Assistant" | "Background";
+        ActivityDaySum: {
+            /** Format: date */
+            day: string;
+            /** Format: double */
+            payments: number;
+            /** Format: double */
+            voids: number;
+        };
         ActivityEntry: {
             /** Format: int64 */
             seq: number;
@@ -9070,6 +9258,28 @@ export interface components {
             receiptId?: null | string;
             /** Format: uuid */
             requestId?: null | string;
+            /** Format: double */
+            amount?: null | number;
+            paymentMethod?: null | string;
+            receiptNumber?: null | string;
+            treatmentName?: null | string;
+            employeeName?: null | string;
+            /** Format: date-time */
+            appointmentStart?: null | string;
+            locationName?: null | string;
+            /** Format: int32 */
+            moreTreatments?: null | number;
+            originalReceiptNumber?: null | string;
+            /** Format: double */
+            feeAmount?: null | number;
+            feeReceiptNumber?: null | string;
+            isNoShowFee?: null | boolean;
+            /** Format: double */
+            unrefundedDeposit?: null | number;
+            /** Format: uuid */
+            originalReceiptId?: null | string;
+            /** Format: date-time */
+            originalReceiptIssuedAt?: null | string;
         };
         /** @enum {unknown} */
         ActivityKind: "Booked" | "Moved" | "Cancelled" | "Restored" | "StatusChanged" | "AppointmentChanged" | "Paid" | "Deposit" | "ReceiptVoided" | "CustomerCreated" | "CustomerChanged" | "TreatmentChanged" | "RosterChanged" | "AccessChanged" | "CompanyChanged" | "Request";
@@ -9078,6 +9288,10 @@ export interface components {
             /** Format: int64 */
             nextBefore: null | number;
             actors?: null | components["schemas"]["ActivityActor"][];
+            kindCounts?: null | {
+                [key: string]: number;
+            };
+            daySums?: null | components["schemas"]["ActivityDaySum"][];
         };
         ActivityValue: {
             label: string;
@@ -9988,6 +10202,7 @@ export interface components {
             roomClosures?: null | components["schemas"]["RoomClosureBand"][];
             roomClosuresDue?: null | components["schemas"]["RoomClosureBand"][];
             billedAppointmentIds?: null | string[];
+            settledAppointmentIds?: null | string[];
         };
         CalendarDayFact: {
             /** Format: uuid */
@@ -10351,6 +10566,13 @@ export interface components {
             paymentMethods: components["schemas"]["PaymentMethod"][];
             /** @default false */
             otherSite: boolean;
+            fiscalProvider?: null | string;
+            /** @default false */
+            isPractice: boolean;
+            readiness?: null | components["schemas"]["FiscalReadinessDto"];
+            confirmations?: null | components["schemas"]["RegisterConfirmationDto"][];
+            yearlyReceipt?: null | components["schemas"]["YearlyReceiptStatusDto"];
+            pendingYearlyReceipts?: null | components["schemas"]["YearlyReceiptStatusDto"][];
         };
         CashRegisterInput: {
             /** Format: uuid */
@@ -10361,6 +10583,11 @@ export interface components {
             payeeName: null | string;
             iban: null | string;
             bic: null | string;
+            fiscalProvider?: null | string;
+            practice?: null | boolean;
+            fiscalCredentials?: null | {
+                [key: string]: string;
+            };
         };
         ChannelKpi: {
             source: components["schemas"]["AppointmentSource"];
@@ -10701,6 +10928,7 @@ export interface components {
             mustChangePassword: boolean;
             userName?: null | string;
             channel?: components["schemas"]["AccessChannel"];
+            textSize?: null | components["schemas"]["TextSize"];
         };
         CustomerAddress: {
             street: null | string;
@@ -11039,6 +11267,8 @@ export interface components {
              */
             tips: number;
             tipsByEmployee?: null | components["schemas"]["TipTotal"][];
+            /** @default false */
+            isPractice: boolean;
         };
         DayClosingInput: {
             /** Format: double */
@@ -11476,8 +11706,52 @@ export interface components {
         };
         /** @enum {unknown} */
         ExtraTiming: "OnArrival" | "BeforeEnd" | "AfterTreatment";
+        FiscalCheckDto: {
+            available: boolean;
+            message: string;
+        };
         /** @enum {unknown} */
         FiscalCountry: "AT" | "DE" | "CH";
+        FiscalCredentialFieldDto: {
+            key: string;
+            label: string;
+            secret: boolean;
+        };
+        FiscalCredentialsDto: {
+            configuredFields: string[];
+            /** Format: date-time */
+            updatedAt: null | string;
+        };
+        FiscalCredentialsInput: {
+            values: {
+                [key: string]: string;
+            };
+        };
+        FiscalProviderDto: {
+            id: string;
+            name: string;
+            kind: components["schemas"]["FiscalProviderKind"];
+            isTest: boolean;
+            fields: components["schemas"]["FiscalCredentialFieldDto"][];
+            helpTopic: string;
+        };
+        /** @enum {unknown} */
+        FiscalProviderKind: "Test" | "OnlineService" | "Device" | "NoSignature";
+        FiscalReadinessDto: {
+            state: components["schemas"]["FiscalReadinessState"];
+            reasons: string[];
+        };
+        /** @enum {unknown} */
+        FiscalReadinessState: "NotReady" | "Practice" | "Ready";
+        FiscalRegistrationDto: {
+            registerCode: string;
+            turnoverKey: string;
+            checksum: string;
+            certificateSerial: null | string;
+            fiscalProvider: string;
+            isPractice: boolean;
+            notice: null | string;
+        };
         FollowUpNote: {
             note: string;
         };
@@ -11678,6 +11952,14 @@ export interface components {
             currency: string;
             /** Format: date */
             validUntil: null | string;
+        };
+        GuestWithoutFollowUp: {
+            /** Format: uuid */
+            customerId: string;
+            name: string;
+            /** Format: date */
+            lastVisit: string;
+            treatment: string;
         };
         HandbookEntryDto: {
             /** Format: uuid */
@@ -12210,6 +12492,28 @@ export interface components {
             treatments: components["schemas"]["TreatmentDto"][];
             qualifications: components["schemas"]["QualificationDto"][];
         };
+        LossBreakdown: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: int32 */
+            noShows: number;
+            /** Format: int32 */
+            cancellations: number;
+            /** Format: int32 */
+            cancelledByBusiness: number;
+            /** Format: double */
+            lostRevenue: null | number;
+        };
+        LostGuest: {
+            /** Format: uuid */
+            customerId: string;
+            name: string;
+            /** Format: date */
+            date: string;
+            treatment: string;
+            noShow: boolean;
+        };
         /** @enum {unknown} */
         MailboxKind: "Imap" | "Graph";
         /** @enum {unknown} */
@@ -12291,14 +12595,27 @@ export interface components {
             loadByWeekday?: null | components["schemas"]["WeekdayLoad"][];
             /** Format: double */
             weakLoadBelow?: null | number;
+            lossesByEmployee?: null | components["schemas"]["LossBreakdown"][];
+            lossesByTreatment?: null | components["schemas"]["LossBreakdown"][];
+            /** Format: int32 */
+            cancelledByBusiness?: number;
             rooms?: null | components["schemas"]["RoomKpi"][];
             channels?: null | components["schemas"]["ChannelKpi"][];
             topGuests?: null | components["schemas"]["GuestKpi"][];
             lapsingGuests?: null | components["schemas"]["LapsingGuest"][];
+            lostGuests?: null | components["schemas"]["LostGuest"][];
+            guestsWithoutFollowUp?: null | components["schemas"]["GuestWithoutFollowUp"][];
+            /** Format: int32 */
+            guestsWithoutFollowUpCount?: number;
+            /** Format: int32 */
+            oldestOpenRequestDays?: null | number;
+            roomLoadAhead?: null | components["schemas"]["RoomDayLoad"][];
             forecast?: null | components["schemas"]["ForecastWeek"][];
             /** Format: date */
             forecastAsOf?: null | string;
             aiAnalysisAvailable?: boolean;
+            insights?: null | components["schemas"]["ReportInsight"][];
+            comparisonIncomplete?: boolean;
         };
         MarketingConsentDecision: {
             state: components["schemas"]["MarketingConsentState"];
@@ -12928,6 +13245,10 @@ export interface components {
             /** Format: double */
             cashDiscountPercent?: null | number;
         };
+        PosSetupDto: {
+            state: components["schemas"]["FiscalReadinessState"];
+            nextStep: string;
+        };
         PowerHolderDto: {
             /** Format: uuid */
             employeeId: string;
@@ -13275,6 +13596,9 @@ export interface components {
             substituteNumber?: null | string;
             /** Format: date-time */
             substituteIssuedAt?: null | string;
+            /** @default false */
+            isPractice: boolean;
+            recipientVatCheck?: null | components["schemas"]["RecipientVatCheck"];
         };
         /** @enum {unknown} */
         ReceiptKind: "Sale" | "Void" | "Start" | "Monthly" | "Yearly" | "Null" | "Closing";
@@ -13301,6 +13625,13 @@ export interface components {
         };
         /** @enum {unknown} */
         ReceiptPrintFormat: "Text" | "EscPos" | null;
+        RecipientVatCheck: {
+            /** Format: date-time */
+            checkedAt: null | string;
+            status: components["schemas"]["VatIdCheckStatus"];
+            name: null | string;
+            consultationNumber: null | string;
+        };
         RecommendedArticleDto: {
             /** Format: uuid */
             articleId: string;
@@ -13327,6 +13658,19 @@ export interface components {
             duties: string[];
             exportPath: null | string;
         };
+        RegisterConfirmationDto: {
+            kind: components["schemas"]["RegisterConfirmationKind"];
+            /** Format: int32 */
+            year: null | number;
+            /** Format: uuid */
+            receiptId: null | string;
+            /** Format: date-time */
+            confirmedAt: string;
+            confirmedBy: string;
+            confirmedByName?: null | string;
+        };
+        /** @enum {unknown} */
+        RegisterConfirmationKind: "FinanzOnlineRegistration" | "StartReceiptCheck" | "YearlyReceiptCheck" | "ElsterRegistration";
         /** @enum {unknown} */
         ReminderChannel: "Email" | "Sms" | "WhatsApp";
         ReminderSettingsDto: {
@@ -13375,6 +13719,12 @@ export interface components {
         ReplyRevisionKind: "Friendlier" | "Shorter" | "Formal" | "Informal" | "Apology" | "Custom";
         /** @enum {unknown} */
         ReplyStatus: "None" | "Draft" | "Sending" | "Sent";
+        ReportInsight: {
+            key: string;
+            text: string;
+            section: string;
+            hasAmount: boolean;
+        };
         ReportLateRequest: {
             /** Format: int32 */
             minutes: number;
@@ -13576,6 +13926,14 @@ export interface components {
             monthlyCost: number;
             /** Format: double */
             cleaningMaterialCost: number;
+        };
+        RoomDayLoad: {
+            /** Format: date */
+            date: string;
+            /** Format: int32 */
+            utilization: number;
+            /** Format: int32 */
+            appointments: number;
         };
         RoomDayStateDto: {
             /** Format: uuid */
@@ -14938,6 +15296,11 @@ export interface components {
             paid: boolean;
         };
         /** @enum {unknown} */
+        TextSize: "Normal" | "Large" | "ExtraLarge" | null;
+        TextSizeChoice: {
+            textSize: null | components["schemas"]["TextSize"];
+        };
+        /** @enum {unknown} */
         TherapistGender: "Female" | "Male" | null;
         TimeRange: {
             /** Format: date-time */
@@ -15518,6 +15881,14 @@ export interface components {
             sickDays: number;
             warnings: string[];
         };
+        YearlyReceiptStatusDto: {
+            /** Format: int32 */
+            year: number;
+            /** Format: uuid */
+            receiptId: null | string;
+            confirmed: boolean;
+            canCreate: boolean;
+        };
     };
     responses: never;
     parameters: never;
@@ -16012,6 +16383,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CurrentUser"];
+                };
+            };
+        };
+    };
+    SetTextSize: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TextSizeChoice"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
                 };
             };
         };
@@ -16662,6 +17064,7 @@ export interface operations {
         parameters: {
             query?: {
                 readiness?: boolean;
+                includeRegister?: boolean;
             };
             header?: never;
             path?: never;
@@ -19096,6 +19499,10 @@ export interface operations {
                 channel?: components["schemas"]["ActivityChannel"];
                 customerId?: string;
                 search?: string;
+                timeFrom?: string;
+                timeUntil?: string;
+                appointmentId?: string;
+                appointmentDay?: string;
                 before?: number;
                 take?: number;
             };
@@ -19133,6 +19540,149 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
+            };
+        };
+    };
+    GetHistory: {
+        parameters: {
+            query?: {
+                from?: string;
+                until?: string;
+                kinds?: components["schemas"]["ActivityKind"][];
+                actor?: string;
+                channel?: components["schemas"]["ActivityChannel"];
+                customerId?: string;
+                search?: string;
+                timeFrom?: string;
+                timeUntil?: string;
+                appointmentId?: string;
+                appointmentDay?: string;
+                before?: number;
+                take?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityPage"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ExportLocationHistory: {
+        parameters: {
+            query?: {
+                format?: string;
+                from?: string;
+                until?: string;
+                kinds?: components["schemas"]["ActivityKind"][];
+                actor?: string;
+                channel?: components["schemas"]["ActivityChannel"];
+                customerId?: string;
+                search?: string;
+                timeFrom?: string;
+                timeUntil?: string;
+                appointmentId?: string;
+                appointmentDay?: string;
+            };
+            header?: never;
+            path: {
+                locationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExportHistory: {
+        parameters: {
+            query?: {
+                format?: string;
+                from?: string;
+                until?: string;
+                kinds?: components["schemas"]["ActivityKind"][];
+                actor?: string;
+                channel?: components["schemas"]["ActivityChannel"];
+                customerId?: string;
+                search?: string;
+                timeFrom?: string;
+                timeUntil?: string;
+                appointmentId?: string;
+                appointmentDay?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -23114,6 +23664,522 @@ export interface operations {
             };
         };
     };
+    ListFiscalProviders: {
+        parameters: {
+            query: {
+                country: components["schemas"]["FiscalCountry"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FiscalProviderDto"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CreateYearlyReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                registerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SetRegisterConfirmation: {
+        parameters: {
+            query?: {
+                year?: number;
+                receiptId?: string;
+            };
+            header?: never;
+            path: {
+                registerId: string;
+                kind: components["schemas"]["RegisterConfirmationKind"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegisterConfirmationDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    DeleteRegisterConfirmation: {
+        parameters: {
+            query?: {
+                year?: number;
+                receiptId?: string;
+            };
+            header?: never;
+            path: {
+                registerId: string;
+                kind: components["schemas"]["RegisterConfirmationKind"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetFiscalRegistration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                registerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FiscalRegistrationDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetFiscalCredentials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                registerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FiscalCredentialsDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SetFiscalCredentials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                registerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FiscalCredentialsInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FiscalCredentialsDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    DeleteFiscalCredentials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                registerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CheckFiscalProvider: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                registerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FiscalCheckDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetPosSetup: {
+        parameters: {
+            query?: {
+                locationId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosSetupDto"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     ListCashRegisters: {
         parameters: {
             query?: {
@@ -23451,6 +24517,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
             };
         };
     };

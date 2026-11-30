@@ -5,7 +5,7 @@
 - Worktree mit `git worktree add .claude/worktrees/slice-NN -b slice-NN dev` anlegen, nicht mit EnterWorktree: dort lehnt der Bash-Schutz jeden Befehl ab, in dem „git“ vorkommt.
 - `web/node_modules` im Worktree als Junction auf den Hauptordner anlegen (PowerShell `New-Item -ItemType Junction`) und vor `git worktree remove` mit `cmd /c rmdir` lösen.
 - Basisprüfung (`dotnet format AispaStudio.slnx --verify-no-changes`, `dotnet build AispaStudio.slnx -c Release`) und lange Testläufe im Hintergrund mit Log im Scratchpad starten.
-- Web-Prüfungen aus `web/`: `npm run lint`, `npm run typecheck`, Vitest mit `node node_modules/vitest/vitest.mjs run --maxWorkers=3` (`npx` scheitert in Git Bash am Leerzeichen im Pfad), `npm run build`, `npm run check:bundle`. Wird `help/helpPage.test.tsx` unter Last zufällig rot, die Datei einzeln wiederholen.
+- Web-Prüfungen aus `web/`: `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run knip:check`, Vitest mit `node node_modules/vitest/vitest.mjs run --maxWorkers=3` (`npx` scheitert in Git Bash am Leerzeichen im Pfad), `npm run build`, `npm run check:bundle`. Wird `help/helpPage.test.tsx` unter Last zufällig rot, die Datei einzeln wiederholen.
 - Windows-App: `dotnet test --project tests/AispaStudio.Desktop.Tests -c Release` im Hintergrund (unter Last bis zu 20 Minuten), nur ein `dotnet build` zugleich im Worktree.
 - Plan unter `work/plans/<JJJJ-MM-TT>-slice-NN.md` nach dem Vorbild `work/plans/2026-10-24-slice-12.md`; vor dem Abschluss eine frische Durchsicht des ganzen Branches durch einen lesenden Prüfer (Subagent, Modell Opus).
 - Beim Squash auf `dev` sind Konflikte in `work/checklist.md`, der Rundenakte, dem PR-Protokoll und der Stand-Seite zu erwarten: alle Haken und Einträge beider Seiten behalten.

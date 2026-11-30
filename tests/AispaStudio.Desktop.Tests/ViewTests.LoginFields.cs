@@ -35,13 +35,13 @@ public sealed partial class ViewTests
             .On("GET /api/auth/dev/accounts", new List<DevAccount> { new("inhaberin@demo.aispa.test", "Katrin Aigner", StaffRole.Owner, ["alle Standorte"]) });
         if (state.StartsWith("Empfangsgerät", StringComparison.Ordinal))
         {
-            stub.On("GET /api/auth/quick-switch", new QuickSwitchState(QuickSwitchTests.Device, QuickSwitchTests.People));
+            stub.OnDeviceCheck(QuickSwitchTests.Device, QuickSwitchTests.People);
         }
         else if (state != "Anmeldung mit Code")
         {
             stub.On("GET /api/system/modules", StandaloneModules)
                 .On("GET /api/auth/standalone/setup", new StandaloneSetupState(state.StartsWith("Einrichtung", StringComparison.Ordinal)))
-                .On("POST /api/auth/standalone/login", StartPasswordUser());
+                .OnSignIn("POST /api/auth/standalone/login", StartPasswordUser());
         }
 
         var local = new SampleLocal();

@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -52,6 +53,9 @@ public partial class PosViewModel
     [NotifyPropertyChangedFor(nameof(IsCheckout), nameof(IsReceipts), nameof(IsClosing))]
     public partial PosMode Mode { get; set; }
 
+    // Die Erfassung des Rechnungsempfängers gehört zum Beleg im Reiter, in dem sie begann.
+    partial void OnModeChanged(PosMode value) => CancelInvoice();
+
     public bool IsCheckout => Mode == PosMode.Checkout;
 
     public bool IsReceipts => Mode == PosMode.Receipts;
@@ -98,7 +102,7 @@ public partial class PosViewModel
     // ---------- Tagesabschluss ----------
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasReport), nameof(ReportRevenue), nameof(ReportPayments), nameof(ReportTaxes), nameof(ReportAccounts),
+    [NotifyPropertyChangedFor(nameof(HasReport), nameof(IsPracticeReport), nameof(ReportRevenue), nameof(ReportPayments), nameof(ReportTaxes), nameof(ReportAccounts),
         nameof(ReportCash), nameof(ReportTitle), nameof(ReportPeriod), nameof(ExpectedCashText), nameof(DifferenceText), nameof(IsClosed))]
     [NotifyCanExecuteChangedFor(nameof(CloseDayCommand))]
     public partial DayClosingDto? Report { get; private set; }
@@ -145,6 +149,8 @@ public partial class PosViewModel
     }
 
     public bool HasReport => Report is not null;
+
+    public bool IsPracticeReport => Report?.IsPractice == true;
 
     public string ReportTitle => IsClosed ? "Tagesabschluss gespeichert" : "Zwischenbericht seit dem letzten Abschluss";
 
@@ -204,48 +210,91 @@ public partial class PosViewModel
 
     private string Signed(decimal amount) => amount > 0 ? $"+{Format(amount)}" : $"−{Format(-amount)}";
 
-    [RelayCommand]
-    private Task ShowCheckout()
+    /// <summary>Wechsel auf einen anderen Beleg der Liste bei offener Leiste mit Eingaben: der bisherige bleibt gewählt, bis „Verwerfen“ beantwortet ist.</summary>
+    private async Task SwitchReceiptAsync(ReceiptListItem current, ReceiptListItem wanted)
     {
-        Mode = PosMode.Checkout;
-        return Task.CompletedTask;
+        SelectedReceiptItem = current;
+        // Die Liste schreibt ihre Auswahl erst nach diesem Setter zurück und zeigt sonst weiter den angeklickten Beleg; ein Zwischenschritt „keiner“ zwingt sie, den bisherigen wieder zu zeigen.
+        Dispatcher.UIThread.Post(() =>
+        {
+            _restoringSelection = true;
+            SelectedReceiptItem = null;
+            SelectedReceiptItem = current;
+            _restoringSelection = false;
+        });
+        if (await ConfirmDiscardInvoiceInputAsync().ConfigureAwait(true))
+        {
+            CancelInvoice();
+            SelectedReceiptItem = wanted;
+        }
     }
 
     [RelayCommand]
-    private Task ShowReceiptsAsync()
+    private async Task ShowCheckoutAsync()
     {
+        if (await ConfirmDiscardInvoiceInputAsync().ConfigureAwait(true))
+        {
+            Mode = PosMode.Checkout;
+        }
+    }
+
+    [RelayCommand]
+    private async Task ShowReceiptsAsync()
+    {
+        if (!await ConfirmDiscardInvoiceInputAsync().ConfigureAwait(true))
+        {
+            return;
+        }
+
         Mode = PosMode.Receipts;
         ReceiptDaysBack = 0;
-        return LoadReceiptsAsync();
+        await LoadReceiptsAsync().ConfigureAwait(true);
     }
 
     [RelayCommand]
-    private Task ShowPreviousReceiptDayAsync()
+    private async Task ShowPreviousReceiptDayAsync()
     {
+        if (!await ConfirmLeaveInvoiceAsync().ConfigureAwait(true))
+        {
+            return;
+        }
+
         ReceiptDaysBack++;
-        return LoadReceiptsAsync();
+        await LoadReceiptsAsync().ConfigureAwait(true);
     }
 
     [RelayCommand(CanExecute = nameof(CanShowNextReceiptDay))]
-    private Task ShowNextReceiptDayAsync()
+    private async Task ShowNextReceiptDayAsync()
     {
+        if (!await ConfirmLeaveInvoiceAsync().ConfigureAwait(true))
+        {
+            return;
+        }
+
         ReceiptDaysBack--;
-        return LoadReceiptsAsync();
+        await LoadReceiptsAsync().ConfigureAwait(true);
     }
 
     private bool CanShowNextReceiptDay() => ReceiptDaysBack > 0;
 
     [RelayCommand]
-    private Task ShowClosingAsync()
+    private async Task ShowClosingAsync()
     {
+        if (!await ConfirmDiscardInvoiceInputAsync().ConfigureAwait(true))
+        {
+            return;
+        }
+
         Mode = PosMode.Closing;
         IsClosed = false;
         ClosingDocument = null;
-        return LoadReportAsync();
+        await LoadReportAsync().ConfigureAwait(true);
     }
 
     private void OnRegisterChangedForModes()
     {
+        SelectedReceiptItem = null;
+        SelectedSubstitute = null;
         Receipts.Clear();
         Report = null;
         IsClosed = false;
@@ -454,7 +503,7 @@ public partial class PosViewModel
 
     /// <summary>Pfad des PDFs des gespeicherten Abschlusses; Speichern und Drucken, kein Versand.</summary>
     internal static DocumentSource ClosingDocumentSource(DayClosingDto closing, bool mayReadAmounts) =>
-        new("Tagesabschluss", $"api/pos/registers/{closing.RegisterId}/day-closings/{closing.Id}/pdf", IsAllowed: mayReadAmounts,
+        new(closing.IsPractice ? "Tagesabschluss · Übungskassa" : "Tagesabschluss", $"api/pos/registers/{closing.RegisterId}/day-closings/{closing.Id}/pdf", IsAllowed: mayReadAmounts,
             DisabledHint: "Dafür braucht es das Recht „Berichte mit Beträgen“.");
 
     private string ClosingConsequence(DayClosingDto fresh)
@@ -464,8 +513,24 @@ public partial class PosViewModel
         return $"Der Abschluss wird unveränderlich gespeichert. {state}";
     }
 
+    private bool _restoringSelection;
+
     partial void OnSelectedReceiptItemChanged(ReceiptListItem? value)
     {
+        if (_restoringSelection)
+        {
+            return;
+        }
+
+        if (value is not null && HasUnsavedInvoiceInput && InvoiceTarget is { } target && target.Receipt.Id != value.Receipt.Id
+            && Receipts.FirstOrDefault(i => i.Receipt.Id == target.Receipt.Id) is { } current)
+        {
+            // Getippte Eingaben: den bisherigen Beleg wieder wählen und erst nach „Verwerfen“ wechseln.
+            _ = SwitchReceiptAsync(current, value);
+            return;
+        }
+
+        CancelInvoiceUnless(value?.Receipt.Id);
         VoidReasonInput = "";
         VoidReasonError = null;
         VoidReceiptCommand.NotifyCanExecuteChanged();

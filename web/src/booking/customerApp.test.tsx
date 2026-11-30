@@ -48,7 +48,10 @@ beforeEach(() => {
       const url = new URL(request.url)
       requests.push({ method: request.method, url: url.pathname + url.search })
       const reply = routes[`${request.method} ${url.pathname}`]?.() ?? { status: 404 }
-      return new Response(reply.body === undefined ? null : JSON.stringify(reply.body), { status: reply.status, headers: { 'Content-Type': 'application/json' } })
+      return new Response(reply.body === undefined ? null : JSON.stringify(reply.body), {
+        status: reply.status,
+        headers: { 'Content-Type': 'application/json' },
+      })
     }),
   )
 })
@@ -69,7 +72,10 @@ async function expectAccessible() {
 describe('Kunden-App', () => {
   it('Given ein Termin in 12 Stunden und Absagefrist 24 Stunden When der Gast absagen will Then zeigt die App die Gebühr aus der API vor dem Bestätigen', async () => {
     routes['GET /api/online/me/appointments'] = () => ({ status: 200, body: [late] })
-    routes['POST /api/online/me/appointments/ap-1/cancel'] = () => ({ status: 200, body: { ...late, state: 'Cancelled', canCancelLate: false } })
+    routes['POST /api/online/me/appointments/ap-1/cancel'] = () => ({
+      status: 200,
+      body: { ...late, state: 'Cancelled', canCancelLate: false },
+    })
     render(<BookingApp />)
 
     expect(await screen.findByText(/Eine Absage kostet jetzt € 39,50/)).toBeTruthy()
@@ -85,7 +91,10 @@ describe('Kunden-App', () => {
   })
 
   it('Given die Frist läuft noch When der Gast absagt Then stimmt er keiner Gebühr zu', async () => {
-    routes['POST /api/online/me/appointments/ap-1/cancel'] = () => ({ status: 200, body: { ...appointment, state: 'Cancelled', canCancel: false } })
+    routes['POST /api/online/me/appointments/ap-1/cancel'] = () => ({
+      status: 200,
+      body: { ...appointment, state: 'Cancelled', canCancel: false },
+    })
     render(<BookingApp />)
 
     fireEvent.click(await screen.findByRole('button', { name: 'Termin stornieren' }))
@@ -142,8 +151,30 @@ describe('Kunden-App', () => {
     routes['GET /api/online/me/vouchers'] = () => ({
       status: 200,
       body: [
-        { code: 'K7QM-2XPA', kind: 'MultiPurpose', initialValue: 50, balance: 20, currency: 'EUR', status: 'Active', validUntil: null, treatmentName: null, units: null, unitsLeft: null },
-        { code: 'PK10-AAAA', kind: 'SinglePurpose', initialValue: 500, balance: 300, currency: 'EUR', status: 'Active', validUntil: null, treatmentName: 'Hot Stone', units: 10, unitsLeft: 6 },
+        {
+          code: 'K7QM-2XPA',
+          kind: 'MultiPurpose',
+          initialValue: 50,
+          balance: 20,
+          currency: 'EUR',
+          status: 'Active',
+          validUntil: null,
+          treatmentName: null,
+          units: null,
+          unitsLeft: null,
+        },
+        {
+          code: 'PK10-AAAA',
+          kind: 'SinglePurpose',
+          initialValue: 500,
+          balance: 300,
+          currency: 'EUR',
+          status: 'Active',
+          validUntil: null,
+          treatmentName: 'Hot Stone',
+          units: 10,
+          unitsLeft: 6,
+        },
       ],
     })
     render(<BookingApp />)
@@ -251,14 +282,24 @@ describe('Installierbar', () => {
       keys: async () => [...entries.keys()].map((url) => ({ url })),
       delete: async (k: string | { url: string }) => entries.delete(keyOf(k)),
     }
-    const self = { location: { origin: 'https://spa.example' }, addEventListener: (n: string, f: (e: unknown) => void) => (listeners[n] = f), clients: {} }
+    const self = {
+      location: { origin: 'https://spa.example' },
+      addEventListener: (n: string, f: (e: unknown) => void) => (listeners[n] = f),
+      clients: {},
+    }
     const network = async () => {
       if (!online.value) throw new TypeError('offline')
       return new Response('<html>')
     }
-    new Function('self', 'caches', 'fetch', readFileSync(join(publicDir, 'sw.js'), 'utf8'))(self, { open: async () => cache, keys: async () => [] }, network)
+    new Function('self', 'caches', 'fetch', readFileSync(join(publicDir, 'sw.js'), 'utf8'))(
+      self,
+      { open: async () => cache, keys: async () => [] },
+      network,
+    )
     const request = (url: string, mode = 'no-cors') =>
-      new Promise<Response>((resolve) => listeners.fetch({ request: { method: 'GET', mode, url }, respondWith: (p: Promise<Response>) => void p.then(resolve) }))
+      new Promise<Response>((resolve) =>
+        listeners.fetch({ request: { method: 'GET', mode, url }, respondWith: (p: Promise<Response>) => void p.then(resolve) }),
+      )
     return { entries, request }
   }
 

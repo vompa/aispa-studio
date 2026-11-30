@@ -94,6 +94,33 @@ public sealed class ReceiptPdfTests(ApiFixture fixture)
         Assert.Contains("1010 Wien", text, StringComparison.Ordinal);
         Assert.Contains("UID ATU99999999", text, StringComparison.Ordinal);
         Assert.Contains("Rechnungs- und Leistungsdatum", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("UID geprüft", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Rechnung_mit_gueltiger_UID_Pruefung_traegt_den_Nachweis_mit_Abfragenummer()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var location = (await spa.GetAsync<List<LocationDto>>("/api/locations", Ct)).Single(l => l.Id == spa.Location.Id);
+        await spa.PutAsync<LocationDto>($"/api/locations/{location.Id}", new LocationInput(location.Name, location.TimeZone,
+            location.Currency, location.OpeningHours, location.Region, null, new LocationCompany("Test-Spa GmbH", "ATU12345678", null, null)), Ct);
+        var receipt = await SellTeaAsync(spa);
+        var check = await spa.PostAsync<VatIdCheckDto>("/api/pos/vat-checks", new VatIdCheckInput("ATU87654321", receipt.RegisterId), Ct);
+        while (check.Status == VatIdCheckStatus.Pending)
+        {
+            await Task.Delay(100, Ct);
+            check = await spa.GetAsync<VatIdCheckDto>($"/api/pos/vat-checks/{check.Id}", Ct);
+        }
+
+        var invoice = await spa.PostAsync<ReceiptDto>($"/api/pos/receipts/{receipt.Id}/recipient", new InvoiceRecipient("Muster GmbH", "Graben 1\n1010 Wien", "ATU87654321", check.Id), Ct);
+
+        var (response, pdf) = await PdfAsync(spa.Client, invoice.Id);
+
+        response.EnsureSuccessStatusCode();
+        PdfText.Keep(pdf, "rechnung-uid-nachweis");
+        var text = PdfText.Text(pdf);
+        Assert.Matches(@"UID geprüft am \d\d\.\d\d\.\d{4} \(VIES\): gültig", text);
+        Assert.Contains($"Abfragenummer: {check.ConsultationNumber}", text, StringComparison.Ordinal);
     }
 
     [Fact]

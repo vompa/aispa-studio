@@ -8,22 +8,29 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Rahmen der App: Verbindung prüfen, dann Anmeldung oder die Arbeitsfläche mit Navigation.</summary>
 /// <param name="local">Einzelplatz-Betrieb: Datenbank und API auf diesem PC, die App startet sie selbst (ADR 0041).</param>
 public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? liveFactory = null, TimeProvider? time = null, ThemeController? theme = null,
-    ILocalServer? local = null, ISystemFacts? facts = null)
+    ILocalServer? local = null, ISystemFacts? facts = null, ITypeScaleController? typeScale = null)
     : ViewModelBase
 {
     /// <summary>So lange vor dem Abmelden ohne Eingabe warnt die App (wie im Browser).</summary>
     public const int IdleWarningSeconds = 30;
 
     /// <summary>Der eine Rückfragedialog des Fensters (Design-Brief 5.27); die Arbeitsfläche stellt ihre Rückfragen darüber.</summary>
-    public ConfirmDialogHost DialogHost { get; } = new();
+    [ObservableProperty]
+    public partial ConfirmDialogHost DialogHost { get; private set; } = new();
 
     /// <summary>Schließt die App (nach dem Löschen der Beispieldaten im Einzelplatz); sie beendet dabei API und Datenbank geordnet.</summary>
     public Action? CloseApp { get; init; }
 
+    public Action<Exception>? LogDeviceLoadFailure { get; init; }
+
     private readonly ThemeController _theme = theme ?? new ThemeController(new MemorySettingsStore());
+    private readonly ITypeScaleController _typeScale = typeScale ?? new TypeScaleController(SystemTextScale.Default);
     private readonly TimeProvider _time = time ?? TimeProvider.System;
     private DateTimeOffset _lastActivity;
-    private bool _idleSigningOut;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanShowContent), nameof(IsOffline), nameof(IsIdleWarning), nameof(IdleText), nameof(IdleActionText))]
+    public partial bool IsIdleSigningOut { get; private set; }
 
     /// <summary>Gesetzt, wenn dieser PC ein Empfangsgerät ist: dann meldet die App nach der Leerlaufzeit ab (ADR 0042).</summary>
     [ObservableProperty]
@@ -34,13 +41,20 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
     [NotifyPropertyChangedFor(nameof(IsIdleWarning), nameof(IdleText))]
     public partial int? IdleSecondsLeft { get; private set; }
 
-    public bool IsIdleWarning => IdleSecondsLeft is not null;
+    public bool IsIdleWarning => IsIdleSigningOut || IdleSecondsLeft is not null;
 
-    public string IdleText => IdleSecondsLeft is { } s ? $"Ohne Eingabe wird in {s} Sekunden abgemeldet." : "";
+    public string IdleText => IsIdleSigningOut ? "Sie werden abgemeldet." : IdleSecondsLeft is { } s ? $"Ohne Eingabe wird in {s} Sekunden abgemeldet." : "";
+
+    public string? IdleActionText => IsIdleSigningOut ? null : "Weiter arbeiten";
 
     /// <summary>Maus, Tastatur oder Berührung: der Leerlauf beginnt neu.</summary>
     public void NoteActivity()
     {
+        if (IsIdleSigningOut || IsDeviceAccessBlocked)
+        {
+            return;
+        }
+
         _lastActivity = _time.GetUtcNow();
         IdleSecondsLeft = null;
     }
@@ -54,7 +68,12 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
     /// </summary>
     public async Task TickAsync()
     {
-        if (Device is not { } device || Content is not ShellViewModel shell || _idleSigningOut)
+        if (IsIdleSigningOut)
+        {
+            return;
+        }
+
+        if (Device is not { } device || Content is not ShellViewModel shell)
         {
             IdleSecondsLeft = null;
             return;
@@ -67,15 +86,14 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
             return;
         }
 
-        IdleSecondsLeft = null;
-        _idleSigningOut = true;
+        IsIdleSigningOut = true;
         try
         {
             await shell.SignOutCommand.ExecuteAsync(null).ConfigureAwait(true);
         }
         finally
         {
-            _idleSigningOut = false;
+            IsIdleSigningOut = false;
         }
     }
 
@@ -125,7 +143,7 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
     public partial string StatusText { get; set; } = "Noch nicht geprüft.";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsOffline))]
+    [NotifyPropertyChangedFor(nameof(CanShowContent), nameof(IsOffline))]
     public partial bool IsConnected { get; set; }
 
     [ObservableProperty]
@@ -134,8 +152,17 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
 
     /// <summary>Anmeldung oder Arbeitsfläche.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(AreHintsShown))]
+    [NotifyPropertyChangedFor(nameof(AreHintsShown), nameof(CanShowContent), nameof(IsOffline), nameof(CanShowDialogs))]
     public partial ViewModelBase? Content { get; private set; }
+
+    // Die Schriftgröße gehört zur angemeldeten Person; ohne Arbeitsfläche (Abmeldung, Anmeldeseite) gilt „Wie Windows“.
+    partial void OnContentChanged(ViewModelBase? value)
+    {
+        if (value is not ShellViewModel)
+        {
+            _typeScale.Choose(null);
+        }
+    }
 
     public bool IsSignedIn => User is not null;
 
@@ -162,12 +189,12 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
     /// </summary>
     public TimeSpan SignInTimeout { get; init; } = TimeSpan.FromSeconds(20);
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanStart))]
     private async Task CheckStatusAsync()
     {
         StatusText = "Verbinde …";
         var started = _time.GetTimestamp();
-        while (true)
+        while (CanStart)
         {
             SystemStatus? status;
             try
@@ -177,6 +204,10 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
             }
             catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
             {
+                if (!CanStart)
+                {
+                    return;
+                }
                 // Der Server nimmt die Verbindung nicht an, antwortet nicht oder noch mit einem Fehler (er fährt vielleicht noch hoch): kurz warten und
                 // es noch einmal versuchen. Mit lokalem Stand (ADR 0005) gibt es nichts zu warten, die App arbeitet gleich ohne Verbindung weiter.
                 ShowStartupStep(ConnectingStep, ServerStartingText);
@@ -191,6 +222,10 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
                 return;
             }
 
+            if (!CanStart)
+            {
+                return;
+            }
             IsConnected = status is not null;
             if (status?.Startup is { Phase: StartupPhase.Migrating or StartupPhase.Seeding } startup)
             {
@@ -205,9 +240,7 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
                 IsConnected = true;
             }
 
-            StatusText = status is null
-                ? "Leere Antwort."
-                : $"Verbunden · Version {status.Version.Split('+')[0]} · {status.Environment}";
+            StatusText = status is null ? "Leere Antwort." : ConnectedText(status);
             return;
         }
     }
@@ -215,7 +248,7 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
     /// <summary>Zeigt „Verbindung wird aufgebaut …“ mit dem Grund und wartet bis zum nächsten Versuch; <c>false</c>, wenn die Wartezeit <paramref name="limit"/> um ist.</summary>
     private async Task<bool> WaitForServerAsync(long started, TimeSpan limit, string reason)
     {
-        if (_time.GetElapsedTime(started) >= limit)
+        if (!CanStart || _time.GetElapsedTime(started) >= limit)
         {
             return false;
         }
@@ -226,10 +259,18 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
         return true;
     }
 
+    private static string ConnectedText(SystemStatus status) => $"Verbunden · Version {status.Version.Split('+')[0]} · {status.Environment}";
+
     /// <summary>Beim Start: mit gemerkter Anmeldung direkt in den Kalender, sonst zur Anmeldung. Solange steht der Startbildschirm.</summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanStart))]
     public async Task StartAsync()
     {
+        if (!CanStart)
+        {
+            return;
+        }
+
+        ObserveDeviceAccess();
         using var startup = BeginStartup();
         try
         {
@@ -253,32 +294,52 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
             return;
         }
 
-        if (await ShowStartChoiceIfNoServerAsync().ConfigureAwait(true))
+        if (!CanStart || await ShowStartChoiceIfNoServerAsync().ConfigureAwait(true) || !CanStart)
         {
             return;
         }
 
         await CheckStatusAsync().ConfigureAwait(true);
+        if (!CanStart)
+        {
+            return;
+        }
 
         // Ohne Verbindung, aber mit lokalem Stand: mit der zuletzt angemeldeten Person weiterarbeiten (ADR 0005).
         if (!IsConnected && api.Offline?.Get("api/auth/me") is null)
         {
             Content = null;
+            if (!api.HasConfirmedOfflineDeviceState && (api.HasDeviceCookie || api.HasUnresolvedDeviceChange))
+            {
+                BlockDeviceAccess();
+            }
             return;
         }
 
         var signIn = await LoadSignInAsync().ConfigureAwait(true);
-        if (signIn.Value is { Access: not null } user)
+        if (!CanStart)
+        {
+            return;
+        }
+        if (signIn.CachedAt is not null)
+        {
+            IsConnected = false;
+            if (!api.HasConfirmedOfflineDeviceState)
+            {
+                StatusText = "Zum Bestätigen der Leerlaufzeit dieses PCs ist eine Verbindung zum Server nötig.";
+                BlockDeviceAccess();
+                return;
+            }
+        }
+
+        if (signIn.Value is { Access: not null, MustChangePassword: false } user && (signIn.CachedAt is null || !string.IsNullOrWhiteSpace(api.SessionCookie)))
         {
             await ShowShellAsync(user).ConfigureAwait(true);
         }
-        else if (signIn.Status == 0 && signIn.Value is null)
+        else if (signIn.Status == 0)
         {
             // Der Server antwortet auf die Anmeldung nicht: „keine Verbindung“ statt der Anmeldeseite, die eine gültige Anmeldung nur verdecken würde.
-            IsConnected = false;
-            ConnectionTitle = NoConnectionTitle;
-            StatusText = "AISPA Studio antwortet nicht.";
-            Content = null;
+            ShowConnectionFailure("AISPA Studio antwortet nicht.");
         }
         else
         {
@@ -304,10 +365,15 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
             }
             catch (OperationCanceledException)
             {
+                if (api.Offline?.Read<CurrentUser>("api/auth/me") is { } cached)
+                {
+                    return cached;
+                }
+
                 result = new(null, "AISPA Studio antwortet nicht.", 0);
             }
 
-            if (result.Status != 0 || result.Value is not null
+            if (!CanStart || result.Status != 0 || result.Value is not null
                 || !await WaitForServerAsync(started, StartupWindow, "Die Anmeldung wird geladen. AISPA Studio antwortet noch nicht, die App versucht es weiter.").ConfigureAwait(true))
             {
                 return result;
@@ -337,38 +403,194 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
         }
     }
 
+    private Task _endingShell = Task.CompletedTask;
+
     [RelayCommand]
-    private async Task SignOutAsync()
+    private Task SignOutAsync() => Content is ShellViewModel shell
+        ? shell.SignOutCommand.ExecuteAsync(null)
+        : CompleteSignOutAsync(() => api.SignOutAsync());
+
+    private async Task CompleteSignOutAsync(Func<Task> signOut)
     {
-        await api.SignOutAsync().ConfigureAwait(true);
-        User = null;
-        await ShowLoginAsync().ConfigureAwait(true);
+        if (!CanStart)
+        {
+            return;
+        }
+        // Bei Leerlauf umfasst die äußere Sperre auch den noch laufenden Geräteabbau der Shell.
+        var idleSignOut = IsIdleSigningOut;
+        IsIdleSigningOut = true;
+        CloseSessionUi();
+        try
+        {
+            _endingShell = signOut();
+            await _endingShell.ConfigureAwait(true);
+            await ShowLoginAsync().ConfigureAwait(true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or AggregateException)
+        {
+            ShowLocalSessionFailure("Abmeldung konnte nicht gespeichert werden",
+                "Die Arbeitsfläche ist geschlossen. Prüfen Sie den lokalen Speicher und die Zugriffsrechte, bevor Sie AISPA Studio erneut starten.");
+            throw;
+        }
+        finally
+        {
+            IsIdleSigningOut = idleSignOut;
+        }
     }
 
-    private async Task ShowLoginAsync()
+    public async Task EndConnectionContextAsync(Action revoke)
     {
-        var login = new LoginViewModel(api, ShowShellAsync) { Restore = Restore, Join = Join };
+        CanStart = false;
+        if (_observingDeviceAccess)
+        {
+            api.DeviceAccessChanged -= OnDeviceAccessChangedAsync;
+            _observingDeviceAccess = false;
+        }
+        var shell = Content as ShellViewModel;
+        CloseSessionUi();
+        Device = null;
+        await ShellViewModel.EndSessionAsync(() =>
+        {
+            revoke();
+            return Task.CompletedTask;
+        }, shell, forgetHistory: false, _endingShell).ConfigureAwait(true);
+    }
+
+    private void CloseSessionUi()
+    {
+        IdleSecondsLeft = null;
+        User = null;
+        Content = null;
+        var dialog = DialogHost.Current;
+        DialogHost = new();
+        if (dialog?.CancelCommand.CanExecute(null) == true)
+        {
+            dialog.CancelCommand.Execute(null);
+        }
+    }
+
+    public void ShowLocalSessionFailure(string title, string message)
+    {
+        CanStart = false;
+        LocalFailureMessage = message;
+        LocalFailureTitle = title;
+    }
+
+    private Task ShowLoginAsync() => ShowLoginAsync(deviceRecovery: false);
+
+    private async Task ShowLoginAsync(bool deviceRecovery)
+    {
+        if (!CanStart)
+        {
+            return;
+        }
+        if (IsDeviceAccessBlocked && !deviceRecovery)
+        {
+            return;
+        }
+
+        ObserveDeviceAccess();
+        LoginViewModel? login = null;
+        login = new LoginViewModel(api, user => ReferenceEquals(Content, login)
+            ? (deviceRecovery ? CompleteDeviceRecoveryAsync(user) : ShowShellAsync(user))
+            : Task.CompletedTask)
+        {
+            IsDeviceRecovery = deviceRecovery,
+            Restore = deviceRecovery ? null : Restore,
+            Join = deviceRecovery ? null : Join,
+        };
         Content = login;
-        await login.LoadAsync().ConfigureAwait(true);
-        Device = login.Device;
+        var result = await login.LoadAsync().ConfigureAwait(true);
+        if (!CanStart || !ReferenceEquals(Content, login))
+        {
+            return;
+        }
+        if (!deviceRecovery && api.HasUnresolvedDeviceChange && !api.DeviceAccess.IsConfirmed)
+        {
+            Content = null;
+            BlockDeviceAccess();
+            return;
+        }
+
+        IsConnected = result.Value is not null;
+        if (result.Value is { } status)
+        {
+            StatusText = ConnectedText(status);
+        }
+        else
+        {
+            ConnectionTitle = local is null ? NoConnectionTitle : StartingTitle;
+            StatusText = result.Error ?? "Leere Antwort.";
+            if (deviceRecovery)
+            {
+                DeviceAccessMessage = "Für die Neuanmeldung des Empfangsgeräts ist eine Verbindung zum Server nötig.";
+            }
+        }
+
+        Device = api.DeviceAccess.Device;
     }
 
     private async Task ShowShellAsync(CurrentUser user)
     {
-        User = user;
+        if (!CanStart)
+        {
+            return;
+        }
         var openSetupWizard = Content is LoginViewModel { SetupJustCompleted: true };
+        ObserveDeviceAccess();
+        var from = Content;
         // Ohne Antwort (älterer Server) alles zeigen wie bisher; ausgeschaltete Module antworten ohnehin mit 404 (ADR 0041).
         var modules = (await api.GetAsync<SystemModules>("api/system/modules").ConfigureAwait(true)).Value;
-        Device = (await api.GetAsync<QuickSwitchState>("api/auth/quick-switch").ConfigureAwait(true)).Value?.Device;
+        if (!CanStart || !ReferenceEquals(Content, from))
+        {
+            return;
+        }
+        var deviceResult = await api.GetAsync<QuickSwitchState>("api/auth/quick-switch").ConfigureAwait(true);
+        if (!CanStart || !ReferenceEquals(Content, from))
+        {
+            return;
+        }
+        if (!api.DeviceAccess.IsConfirmed || (!IsConnected && !api.HasConfirmedOfflineDeviceState))
+        {
+            User = null;
+            Content = null;
+            if (!deviceResult.Ok && deviceResult.Status != 0)
+            {
+                StatusText = $"Der Server hat die Gerätebestätigung nicht geliefert (HTTP {(int)deviceResult.Status}).";
+            }
+            BlockDeviceAccess(!deviceResult.Ok && deviceResult.Status != 0 ? StatusText : null);
+            return;
+        }
+
+        Device = api.DeviceAccess.Device;
+        IsDeviceAccessBlocked = false;
+        User = user;
+        _typeScale.Choose(user.TextSize);
         NoteActivity();
-        var shell = new ShellViewModel(api, user, liveFactory?.Invoke(), _time, _theme, StatusText, SignOutAsync,
-            modules: modules, device: Device, deviceChanged: device => Device = device, local: local, dialogs: DialogHost, serverLink: ServerLink, closeApp: CloseApp);
+        var shell = new ShellViewModel(api, user, liveFactory?.Invoke(), _time, _theme, StatusText, () => api.SignOutAsync(),
+            modules: modules, device: Device, deviceChanged: device =>
+            {
+                if (CanStart && ReferenceEquals(User, user))
+                {
+                    Device = device;
+                }
+            }, local: local, dialogs: DialogHost, serverLink: ServerLink, closeApp: CloseApp, typeScale: _typeScale)
+        { SignOutScope = CompleteSignOutAsync, LogDeviceLoadFailure = LogDeviceLoadFailure };
         Content = shell;
         await shell.InitializeAsync().ConfigureAwait(true);
-        if (openSetupWizard)
+        if (openSetupWizard && ReferenceEquals(Content, shell))
         {
             await shell.OpenSetupWizardAsync().ConfigureAwait(true);
         }
+    }
+
+    private void ShowConnectionFailure(string message)
+    {
+        User = null;
+        Content = null;
+        IsConnected = false;
+        ConnectionTitle = NoConnectionTitle;
+        StatusText = message;
     }
 
     /// <summary>

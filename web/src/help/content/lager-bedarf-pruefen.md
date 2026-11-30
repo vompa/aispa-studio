@@ -12,14 +12,19 @@ Die Bedarfsprüfung zeigt, ob der Bestand für die gebuchten Termine reicht, bev
 
 ## Schritte {#schritte}
 
+![Lager, Reiter Bestellen mit der Bedarfsprüfung, Zeitraum und Tabelle](images/app/verwaltung-lager-bedarf.png)
+
 1. In der Verwaltung **Lager** öffnen und bei mehreren Standorten oben den **Standort** wählen.
-2. Den Reiter **Bestellen** öffnen. Oben steht die **Bedarfsprüfung**; die Rezeption sieht dort nur sie, Bestellvorschlag und Bestellungen bleiben der Leitung.
+2. Den Reiter **Bestellen** öffnen. Oben steht die **Bedarfsprüfung**.
+   Die Rezeption sieht dort nur die Bedarfsprüfung. Bestellvorschlag und Bestellungen bleiben der Leitung.
 3. Bei **Zeitraum** „Heute“, „Nächste 7 Tage“ oder „Nächste 14 Tage“ wählen.
-4. Die Warnungen lesen, z. B. „Massageöl: Bestand 20 ml reicht nicht für alle gebuchten Termine …“. Die Tabelle darunter zeigt je Material Bestand, Bedarf, was fehlt, Termine und für wie viele weitere Behandlungen der Rest danach reicht.
+4. Die Warnungen lesen, zum Beispiel „Massageöl: Bestand 20 ml reicht nicht für alle gebuchten Termine …“.
+   Die Tabelle darunter zeigt je Material Bestand, Bedarf, was fehlt und Termine.
+   Die Tabelle zeigt auch, für wie viele weitere Behandlungen der Rest danach reicht.
 
 ## Gut zu wissen {#hinweise}
 
-- Gezählt werden gebuchte, noch nicht abgeschlossene Termine mit dem Material im Rezept der Behandlung und den Mengen bei „Zum Termin bereitstellen“. Die Prüfung bucht nichts.
-- Bestellte, noch nicht gelieferte Ware zählt nicht mit. Was fehlt, bestellt man über [Bestellen und Lieferung buchen](hilfe:lager-bestellen).
-- Beim Buchen eines Termins weist der Kalender mit demselben Text darauf hin, wenn der neue Termin eine Grenze reißt; die Buchung bleibt gültig.
+- Die Bedarfsprüfung zählt gebuchte, noch nicht abgeschlossene Termine. Dazu zählt die Bedarfsprüfung das Material im Rezept der Behandlung und die Mengen bei „Zum Termin bereitstellen“. Die Prüfung bucht nichts.
+- Bestellte, noch nicht gelieferte Ware zählt nicht mit. Fehlende Ware bestellen: [Bestellen und Lieferung buchen](hilfe:lager-bestellen).
+- Beim Buchen eines Termins weist der Kalender mit demselben Text darauf hin. Das geschieht, wenn der neue Termin eine Grenze nicht einhält. Die Buchung bleibt gültig.
 - Die Einzelheiten der Meldungen: [Lager, Bedarfsprüfung](hilfe:lager#bedarfspruefung).

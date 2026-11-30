@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using AispaStudio.Contracts;
 using AispaStudio.Desktop.Services;
 
 namespace AispaStudio.Desktop.Tests;
@@ -10,11 +11,12 @@ internal sealed class StubApi : HttpMessageHandler
 {
     private readonly Dictionary<string, Func<HttpRequestMessage, HttpResponseMessage>> _routes = [];
     private readonly Dictionary<string, Task> _gates = [];
+    private MemorySessionStore? _deviceStore;
 
     public List<(string Route, string? Body)> Calls { get; } = [];
 
     /// <summary>Anfragen, für die es keine Antwort gibt (die API hätte geantwortet, der Test hat nur nichts vorbereitet); ohne Wiederholungen.</summary>
-    public IReadOnlyList<string> Unrouted => [.. Calls.Select(c => c.Route).Where(r => !_routes.ContainsKey(r)).Distinct()];
+    public IReadOnlyList<string> Unrouted => [.. Calls.Select(c => c.Route).Where(r => !_routes.ContainsKey(r) && !_routes.ContainsKey(WithoutCompare(r))).Distinct()];
 
     /// <summary>Die echten Adressen der Anfragen (mit Version); <see cref="Calls"/> und der Abgleich lesen den Pfad ohne <c>/v1</c>.</summary>
     public List<string> Requests { get; } = [];
@@ -26,6 +28,35 @@ internal sealed class StubApi : HttpMessageHandler
     {
         _routes[route] = _ => new HttpResponseMessage(status) { Content = body is null ? null : JsonContent.Create(body, body.GetType(), options: ApiClient.Json) };
         return this;
+    }
+
+    public StubApi OnSignIn(string route, CurrentUser user)
+    {
+        _routes[route] = _ =>
+        {
+            var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(user, options: ApiClient.Json) };
+            response.Headers.Add("Set-Cookie", $"aispa.auth={Guid.NewGuid():N}; Path=/; HttpOnly");
+            return response;
+        };
+        return this;
+    }
+
+    public StubApi OnDeviceRegistration(SharedDeviceDto device)
+    {
+        _routes["POST /api/auth/shared-device"] = _ =>
+        {
+            var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(device, options: ApiClient.Json) };
+            response.Headers.Add("Set-Cookie", $"aispa.device={Guid.NewGuid():N}; Path=/; HttpOnly");
+            return response;
+        };
+        return this;
+    }
+
+    public StubApi OnDeviceCheck(SharedDeviceDto device, IReadOnlyList<QuickSwitchPerson> people)
+    {
+        _deviceStore = new MemorySessionStore();
+        _deviceStore.Save("test-device");
+        return On("GET /api/auth/quick-switch", new QuickSwitchState(device, people));
     }
 
     /// <summary>Antwortet je nach Körper der Anfrage (zum Beispiel ein Schalter, der den gesendeten Wert zurückgibt).</summary>
@@ -77,7 +108,14 @@ internal sealed class StubApi : HttpMessageHandler
         return this;
     }
 
-    public ApiClient Client(OfflineCache? offline = null) => new(new Uri("http://localhost/"), new MemorySessionStore(), this, offline);
+    public ApiClient Client(OfflineCache? offline = null, ISessionStore? session = null, ISessionStore? deviceStore = null) =>
+        new(new Uri("http://localhost/"), session ?? new MemorySessionStore(), this, offline, deviceStore: deviceStore ?? _deviceStore);
+
+    /// <summary>
+    /// Die Maske „Berichte“ sendet <c>compare</c> immer (ADR 0107); eine Route ohne den Parameter bedient darum auch einen Pfad mit <c>&amp;compare=…</c>, solange kein Test genau diesen Pfad
+    /// registriert hat. Ein Test, der den Vergleich prüft, registriert die Route mit <c>compare</c>.
+    /// </summary>
+    private static string WithoutCompare(string route) => System.Text.RegularExpressions.Regex.Replace(route, "&compare=[^&]*", "");
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
@@ -94,13 +132,18 @@ internal sealed class StubApi : HttpMessageHandler
         Calls.Add((route, request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken)));
         if (_gates.TryGetValue(route, out var gate))
         {
-            await gate.ConfigureAwait(false);
+            await gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         }
 
         // „GET localhost:5173/“ gilt nur für diesen Rechner und Port, „GET /“ für jede Adresse.
         var hostRoute = $"{request.Method} {request.RequestUri.Authority}{path}";
         return _routes.TryGetValue(hostRoute, out var exact) ? exact(request)
             : request.RequestUri.Authority != "localhost" ? new HttpResponseMessage(HttpStatusCode.NotFound)
-            : _routes.TryGetValue(route, out var respond) ? respond(request) : new HttpResponseMessage(HttpStatusCode.NotFound);
+            : _routes.TryGetValue(route, out var respond) || _routes.TryGetValue(WithoutCompare(route), out respond) ? respond(request)
+            : route == "GET /api/auth/quick-switch" ? new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = JsonContent.Create(new QuickSwitchState(null, []), options: ApiClient.Json),
+            }
+            : new HttpResponseMessage(HttpStatusCode.NotFound);
     }
 }

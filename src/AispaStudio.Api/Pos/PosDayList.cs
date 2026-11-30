@@ -41,6 +41,14 @@ internal static class PosDayList
             .Select(c => c.Entry with { FinishedAt = null }),
     ];
 
+    /// <summary>Welche der Termine auf einer bezahlten Rechnung stehen (Anzahlungen zählen nicht, ein Storno des Belegs öffnet die Rechnung wieder); eine Abfrage für alle.</summary>
+    public static Task<List<Guid>> SettledAppointmentIdsAsync(AispaDbContext db, IReadOnlyCollection<Guid> appointmentIds, CancellationToken ct) =>
+        db.BillLines.AsNoTracking()
+            .Where(l => l.Kind != BillLineKind.Deposit && l.AppointmentId != null && appointmentIds.Contains(l.AppointmentId.Value))
+            .Join(db.Bills, l => l.BillId, b => b.Id, (l, b) => new { l.AppointmentId, b.Status })
+            .Where(x => x.Status == BillStatus.Settled)
+            .Select(x => x.AppointmentId!.Value).Distinct().ToListAsync(ct);
+
     /// <summary>Termine und Eintritte eines Tages am Standort (ohne stornierte) mit Person, Raum, Preis und ihrem Stand auf Rechnungen.</summary>
     public static async Task<PosDayListDto> LoadAsync(AispaDbContext db, Guid locationId, DateOnly date, DateTimeOffset now, CancellationToken ct)
     {

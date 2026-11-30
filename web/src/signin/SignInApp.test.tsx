@@ -67,7 +67,8 @@ function at(search: string) {
 function standaloneSignedOut(mustChangePassword = false) {
   let signedIn = false
   routes['GET /api/v1/system/modules'] = () => ({ status: 200, body: modules(true) })
-  routes['GET /api/v1/auth/me'] = () => (signedIn ? { status: 200, body: { ...owner, userName: 'katrin', mustChangePassword } } : { status: 401 })
+  routes['GET /api/v1/auth/me'] = () =>
+    signedIn ? { status: 200, body: { ...owner, userName: 'katrin', mustChangePassword } } : { status: 401 }
   routes['POST /api/v1/auth/standalone/login'] = () => {
     signedIn = true
     return { status: 200, body: {} }
@@ -145,7 +146,11 @@ describe('Seite „Anmelden“', () => {
     await signInWithPassword()
 
     expect(await screen.findByRole('button', { name: 'Code für die Windows-App' })).toBeTruthy()
-    expect(requests.find((r) => r.path === '/api/v1/auth/standalone/login')?.body).toEqual({ userName: 'katrin', password: 'geheim123', persistent: true })
+    expect(requests.find((r) => r.path === '/api/v1/auth/standalone/login')?.body).toEqual({
+      userName: 'katrin',
+      password: 'geheim123',
+      persistent: true,
+    })
     expect(screen.queryByRole('button', { name: 'Neues Spa registrieren' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Mit Passkey anmelden' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Passkey hinzufügen' })).toBeNull()
@@ -161,7 +166,15 @@ describe('Seite „Anmelden“', () => {
     cleanup()
 
     // Tab, Zeilenumbruch und Wagenrücklauf entfernt der URL-Parser: aus „/\t/host“ wird „//host“.
-    for (const foreign of ['//boese.example/', '/\\boese.example/', 'https://boese.example/', 'mein-tag/', '/\t/boese.example/', '/\n/boese.example/', '/\r/boese.example/']) {
+    for (const foreign of [
+      '//boese.example/',
+      '/\\boese.example/',
+      'https://boese.example/',
+      'mein-tag/',
+      '/\t/boese.example/',
+      '/\n/boese.example/',
+      '/\r/boese.example/',
+    ]) {
       const navigate = vi.fn()
       standaloneSignedOut()
       at(`?zurueck=${encodeURIComponent(foreign)}`)
@@ -204,7 +217,9 @@ describe('Seite „Anmelden“', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Einladung annehmen und Passkey anlegen' }))
 
     expect(await screen.findByRole('button', { name: 'Code für die Windows-App' })).toBeTruthy()
-    expect(screen.getByRole('alert').textContent).toBe('Konto angelegt. Der Passkey ist noch nicht gespeichert. Vor dem Abmelden „Passkey hinzufügen“ wählen.')
+    expect(screen.getByRole('alert').textContent).toBe(
+      'Konto angelegt. Der Passkey ist noch nicht gespeichert. Vor dem Abmelden „Passkey hinzufügen“ wählen.',
+    )
   })
 
   it('Ungueltige_Einladung_entfernt_den_Link_aus_der_Adresse', async () => {

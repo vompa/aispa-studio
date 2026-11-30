@@ -64,6 +64,11 @@ web/dist/
 .vs/
 *.user
 
+# Lokale Arbeitsverzeichnisse und Einstellungen von Codex und Claude Code
+/.codex/
+/.claude/
+CLAUDE.local.md
+
 # Datenbanksicherungen aus dem Aspire-Dashboard (koennen Personen- und Gesundheitsdaten des Beispiel-Spas enthalten)
 .aispa-backups/
 

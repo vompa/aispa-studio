@@ -89,8 +89,9 @@ public sealed class CalendarCancelledCountTests
         }
 
         Assert.Same(shell.Activity, shell.SelectedPage?.Page);
-        Assert.Equal((ActivityPeriod.Custom, TestData.Monday, TestData.Monday), (shell.Activity.Period, shell.Activity.CustomFrom, shell.Activity.CustomUntil));
+        // Seit e237b467 ersetzt der Termintag den Zeitraum: der Verlauf zeigt die Einträge der Termine dieses Tages, egal wann sie entstanden.
+        Assert.Equal((ActivityPeriod.None, TestData.Monday), (shell.Activity.Period, shell.Activity.AppointmentDay));
         Assert.Equal(["Stornos"], shell.Activity.KindChips.Where(c => c.IsOn).Select(c => c.Label));
-        Assert.Contains(api.Calls, c => c.Route.EndsWith("history?from=2027-03-01&until=2027-03-01&kinds=Cancelled&kinds=Restored", StringComparison.Ordinal));
+        Assert.Contains(api.Calls, c => c.Route.EndsWith("history?appointmentDay=2027-03-01&kinds=Cancelled&kinds=Restored", StringComparison.Ordinal));
     }
 }

@@ -1,0 +1,2 @@
+# Erzeugt von `npm run gen:api`; die CI vergleicht die Datei mit dem frischen Ergebnis.
+src/api/schema.d.ts

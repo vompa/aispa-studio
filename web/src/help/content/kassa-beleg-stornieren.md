@@ -9,12 +9,18 @@ stichwoerter: Storno, stornieren, Beleg stornieren, Rechnung stornieren, rückg�
 ---
 # Beleg stornieren
 
-Ein falscher Beleg wird nicht gelöscht, sondern mit einem Stornobeleg aufgehoben. Der Stornobeleg nennt einen Grund und wird wie jeder Beleg signiert.
+Die Kassa löscht einen falschen Beleg nicht, sondern hebt ihn mit einem Stornobeleg auf. Der Stornobeleg nennt einen Grund. Wie jeder Beleg bekommt er eine Signatur.
+
+Ein Stornobeleg ist ein Gegenbeleg, der einen Beleg aufhebt. Die Signatur ist der vorgeschriebene Prüfcode auf jedem Beleg.
 
 ## Voraussetzungen {#voraussetzungen}
 
-- Inhaber und Standortleitung stornieren jeden Verkaufsbeleg (einen Anzahlungsbeleg nur Inhaber und Manager). Die Rezeption storniert nur eigene Belege und nur bis 15 Minuten nach dem Kassieren, siehe [Wer darf stornieren](hilfe:kassa-beleg-stornieren#rechte).
-- Der Beleg ist ein Verkaufsbeleg, noch nicht storniert, und ein mit ihm verkaufter Gutschein ist noch nicht eingelöst.
+- Inhaber, Manager und Standortleitung stornieren jeden Verkaufsbeleg.
+- Einen Anzahlungsbeleg stornieren nur Inhaber und Manager.
+- Die Rezeption storniert nur eigene Belege und nur bis 15 Minuten nach dem Kassieren. Mehr dazu unter [Wer darf stornieren](hilfe:kassa-beleg-stornieren#rechte).
+- Hat das Spa einmal die Vollmacht **Kassa-Storno** erteilt, gilt eine Zusatzregel. Alle außer Inhaber und Manager brauchen dann eine heute gültige Vollmacht. Das gilt auch für die Standortleitung und die Rezeption. Mehr dazu unter [Gut zu wissen](hilfe:kassa-beleg-stornieren#hinweise). Eine Vollmacht erlaubt einer Person eine bestimmte Aufgabe für eine bestimmte Zeit.
+- Der Beleg ist ein Verkaufsbeleg und noch nicht storniert.
+- Ein mit dem Beleg verkaufter Gutschein ist noch nicht eingelöst.
 
 ## Schritte {#schritte}
 
@@ -32,7 +38,7 @@ Links den Beleg anklicken.
 
 ### 3. Grund eintragen
 
-Rechts unter „Beleg stornieren“ den Grund eintragen, z. B. „falsche Behandlung erfasst“ (mindestens drei Zeichen).
+Rechts unter „Beleg stornieren“ den Grund eintragen, zum Beispiel „falsche Behandlung erfasst“. Der Grund hat mindestens drei Zeichen.
 
 ![Kassa mit markiertem Feld für den Grund des Stornos](images/app/beleg-stornieren-3.png)
 
@@ -44,40 +50,53 @@ Auf **Stornieren** klicken.
 
 ## Was danach {#was-danach}
 
-- Der Stornobeleg erscheint oben in der Liste mit „Stornobeleg“, der alte Beleg trägt „storniert“. Fährt man mit der Maus über eine dieser Marken, nennt der Hinweis die Nummer des zugehörigen Belegs. Mit automatischem Druck wird der Stornobeleg gleich gedruckt.
-- Die Rechnung ist wieder offen und steht links unter „Geparkte Rechnungen“. Die Positionen lassen sich neu bezahlen, ändern oder entfernen, oder die Rechnung **Verwerfen**.
-- Eingelöste Gutscheine bekommen ihren Wert zurück. Mit dem Beleg verkaufte Gutscheine werden ungültig.
-- Wurde am angebundenen Kartenterminal bezahlt, schickt die Kassa die Gutschrift von selbst an das Terminal. Bar Bezahltes gibt man aus der Lade zurück.
+- Der Stornobeleg erscheint oben in der Liste mit der Marke „Stornobeleg“. Der alte Beleg trägt die Marke „storniert“.
+- Mit der Maus über eine dieser Marken fahren: Ein Hinweis nennt dann die Nummer des zugehörigen Belegs.
+- Ist der automatische Druck eingeschaltet, druckt die Kassa den Stornobeleg gleich.
+- Die Rechnung ist wieder offen und steht links unter „Geparkte Rechnungen“.
+- Mit der offenen Rechnung gibt es drei Möglichkeiten:
+  - Die Rechnung neu bezahlen.
+  - Jede Position (eine Zeile der Rechnung) ändern oder entfernen.
+  - Mit **Verwerfen** die ganze Rechnung entfernen.
+- Eingelöste Gutscheine bekommen ihren Wert zurück. Mit dem Beleg verkaufte Gutscheine sind danach ungültig.
+- Bei Zahlung am angebundenen Kartenterminal schickt die Kassa die Gutschrift von selbst an das Terminal.
+- Bar Bezahltes aus der Lade zurückgeben.
 
 ## Wenn etwas schiefgeht {#wenn-etwas-schiefgeht}
 
-- „Stornieren darf die Standortleitung. Eigene Belege kann die Rezeption bis 15 Minuten nach dem Kassieren selbst stornieren.“ Dann die Leitung stornieren lassen.
-- Nur Verkaufsbelege lassen sich stornieren, und jeder nur einmal. Bei Stornobelegen und stornierten Belegen fehlt „Beleg stornieren“.
-- Ist von einem mit dem Beleg verkauften Gutschein schon etwas eingelöst, geht kein Storno: „Gutschein … wurde schon eingelöst; der Beleg kann nicht storniert werden.“
-- Eine noch nicht bezahlte Rechnung storniert man nicht, man verwirft sie: [Rechnung parken und verwerfen](hilfe:kassa-rechnung-parken#verwerfen).
-
-
+- Bei der Meldung „Stornieren darf die Standortleitung. Eigene Belege kann die Rezeption bis 15 Minuten nach dem Kassieren selbst stornieren.“ die Standortleitung stornieren lassen. Auch Inhaber und Manager stornieren.
+- Die Kassa storniert nur Verkaufsbelege, und jeden nur einmal. Bei Stornobelegen und stornierten Belegen fehlt „Beleg stornieren“.
+- Ist von einem mit dem Beleg verkauften Gutschein schon etwas eingelöst, geht kein Storno. Die Meldung lautet dann: „Gutschein … wurde schon eingelöst; der Beleg kann nicht storniert werden.“
+- Eine noch nicht bezahlte Rechnung nicht stornieren, sondern verwerfen: [Rechnung parken und verwerfen](hilfe:kassa-rechnung-parken#verwerfen).
 
 ## Online bezahlte Belege {#online}
 
-Unter „Belege“ nennt die Karte über **Beleg stornieren**, was online bezahlt wurde und über welchen Zahlungsanbieter. Ein Storno gibt das Geld über den Anbieter zurück und schickt dem Gast den Stornobeleg. Danach zeigt die Karte den Stand der Erstattung.
+Unter „Belege“ nennt die Karte über **Beleg stornieren**, was online bezahlt ist. Die Karte nennt auch den Zahlungsanbieter. Ein Storno gibt das Geld über den Anbieter zurück. Der Storno schickt dem Gast auch den Stornobeleg. Danach zeigt die Karte den Stand der Erstattung.
 
-Steht dort „Nicht erstattet: …“, klickt die Kassenaufsicht auf **Erstattung erneut anstoßen**.
+Steht dort „Nicht erstattet: …“, klickt die Kassenaufsicht auf **Erstattung erneut anstoßen**. „Kassenaufsicht“ heißt: jeden Beleg stornieren und Bargeld aus der Lade entnehmen.
 
-Alle Online-Zahlungen des Standorts zeigt das Weltkugel-Symbol **Online-Zahlungen** oben in der Kassa, neben dem Menü **Ausgabe**. Die Karte listet die neuesten 100 online gekauften Gutscheine mit Stand („Ausgestellt“, „Bezahlt, aber nicht ausgestellt“, „Storniert und erstattet“) und Beleg. Darunter stehen die Erstattungen mit Beleg, Stornobeleg und Stand. Fehlgeschlagenes steht in Rot. Die Karte dient nur zum Nachsehen: Erstattet wird weiter über das Storno des Belegs.
+Alle Online-Zahlungen des Standorts zeigt das Weltkugel-Symbol **Online-Zahlungen**. Das Symbol steht oben in der Kassa, neben dem Menü **Ausgabe**. Die Karte listet die neuesten 100 online gekauften Gutscheine mit Stand und Beleg. Der Stand ist einer von diesen:
+
+- „Ausgestellt“
+- „Bezahlt, aber nicht ausgestellt“
+- „Storniert und erstattet“
+
+Darunter stehen die Erstattungen mit Beleg, Stornobeleg und Stand. Fehlgeschlagenes steht in Rot. Die Karte dient nur zum Nachsehen. Erstatten geht weiterhin über das Storno des Belegs.
 
 ![Karte Online-Zahlungen in der Kassa](images/app/kassa-online-zahlungen.png)
 
 ## Wer darf stornieren {#rechte}
 
-- Inhaber und Standortleitung stornieren jeden Beleg, **außer einen Anzahlungsbeleg**: den stornieren nur Inhaber und Manager.
-- „Kassenaufsicht“ heißt: jeden Beleg stornieren und Bargeld aus der Lade entnehmen. Das ist ein Recht von Inhaber, Manager und Standortleitung.
-- Die Rezeption storniert nur eigene Belege und nur bis 15 Minuten nach dem Kassieren. Sonst kommt „Stornieren darf die Standortleitung. Eigene Belege kann die Rezeption bis 15 Minuten nach dem Kassieren selbst stornieren.“ Dann die Leitung stornieren lassen.
+- Inhaber, Manager und Standortleitung stornieren jeden Beleg, **außer einen Anzahlungsbeleg**: Den stornieren nur Inhaber und Manager.
+- Das Recht „Kassenaufsicht“ haben Inhaber, Manager und Standortleitung.
+- Die Rezeption storniert nur eigene Belege und nur bis 15 Minuten nach dem Kassieren. Sonst erscheint „Stornieren darf die Standortleitung. Eigene Belege kann die Rezeption bis 15 Minuten nach dem Kassieren selbst stornieren.“ Dann die Leitung stornieren lassen.
 
 ## Gut zu wissen {#hinweise}
 
-- Hat im Spa jemand eine Vollmacht **Kassa-Storno**, auch eine abgelaufene, braucht jede Rolle außer Inhaber und Manager eine heute gültige. Sonst lehnt die App ab und nennt den Grund. Die Vollmacht vergibt die Leitung.
-- Ein **Anzahlungsbeleg** (die Einzahlung einer Anzahlung auf einen Termin) lässt sich nur als Inhaber oder Manager stornieren. Bei Standortleitung und Rezeption ist **Stornieren** gesperrt, der Tooltip nennt den Grund („Anzahlungsbelege storniert nur die Leitung.“), und AISPA Studio lehnt den Aufruf mit 403 ab. Üblicher Weg ist der Knopf **Anzahlung retournieren …** (mit Pflichtgrund): [Anzahlung retournieren](hilfe:kassa-anzahlung-retournieren).
-- Nur Verkaufsbelege lassen sich stornieren, und jeder nur einmal. Bei Stornobelegen und stornierten Belegen fehlt „Beleg stornieren“.
-- Ist von einem mit dem Beleg verkauften Gutschein schon etwas eingelöst, geht kein Storno: „Gutschein … wurde schon eingelöst; der Beleg kann nicht storniert werden.“
-- Eine noch nicht bezahlte Rechnung storniert man nicht, man verwirft sie: [Rechnung parken und verwerfen](hilfe:kassa-rechnung-parken#verwerfen).
+- Eine Vollmacht erlaubt einer Person eine bestimmte Aufgabe für eine bestimmte Zeit.
+- Gab es im Spa je eine Vollmacht **Kassa-Storno**, gilt eine besondere Regel. Eine abgelaufene Vollmacht zählt dabei mit.
+- Dann brauchen alle außer Inhaber und Manager zusätzlich zur Rolle eine heute gültige Vollmacht. Das gilt auch für die Standortleitung und die Rezeption. Die Regeln unter „Wer darf stornieren“ gelten weiter.
+- Ohne heute gültige Vollmacht lehnt die App ab und nennt den Grund. Die Vollmacht vergeben Inhaber oder Manager.
+- Ein **Anzahlungsbeleg** ist die Einzahlung einer Anzahlung auf einen Termin.
+- Bei einem Anzahlungsbeleg ist **Stornieren** für Standortleitung und Rezeption gesperrt. Der Hinweis am Knopf nennt den Grund: „Anzahlungsbelege storniert nur die Leitung.“ Gemeint sind hier Inhaber und Manager. AISPA Studio lehnt das Stornieren ab.
+- Üblich ist der Knopf **Anzahlung retournieren …**, siehe [Anzahlung retournieren](hilfe:kassa-anzahlung-retournieren). Dort ist ein Grund Pflicht.

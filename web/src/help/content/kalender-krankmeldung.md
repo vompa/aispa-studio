@@ -8,39 +8,46 @@ stichwoerter: krank, Krankmeldung, krank melden, Krankenstand, ausgefallen, Ausf
 ---
 # Krank melden und Ausfall-Assistent
 
-Fällt eine Person aus, schlägt der Ausfall-Assistent für jeden ihrer offenen Termine Ersatz vor: zuerst dieselbe Zeit bei einer qualifizierten Kollegin, sonst die nächste freie Zeit am selben Tag. Die Rezeption wählt aus und übernimmt.
+Fällt eine Person aus, schlägt der Ausfall-Assistent für jeden ihrer offenen Termine Ersatz vor. Die Rezeption wählt aus und übernimmt.
+
+Der Assistent sucht zuerst dieselbe Zeit bei einer qualifizierten Kollegin. Sonst nimmt er die nächste freie Zeit am selben Tag.
 
 ## Krank melden {#krank-melden}
 
 1. Mit der rechten Maustaste auf den Spaltenkopf der Person klicken.
-2. **… krank melden** wählen (z. B. „Lena Huber krank melden“). Eine Rückfrage „Lena Huber krank melden?“ erscheint; **Krank melden** bestätigt, **Abbrechen** lässt alles, wie es ist.
+2. **… krank melden** wählen (zum Beispiel „Lena Huber krank melden“). Eine Rückfrage „Lena Huber krank melden?“ erscheint. **Krank melden** bestätigt. **Abbrechen** lässt alles, wie es ist.
 3. Der Dienstplan bekommt für den angezeigten Tag einen Krankenstand. Der Spaltenkopf zeigt „krank gemeldet“.
 4. Hat die Person offene Termine, öffnet sich gleich der Ausfall-Assistent.
 
-- Krank melden dürfen nur Standortleitung und Inhaber, weil es den Dienstplan ändert.
-- Eine Krankmeldung lässt sich im Kalender nicht zurücknehmen; die Leitung löscht den Krankenstand im Dienstplan der Verwaltung, siehe [Abwesenheit eintragen](hilfe:dienstplan-abwesenheit-eintragen).
-- Gemeldet wird nur der angezeigte Tag. Längere Krankenstände und Urlaub werden im Dienstplan der Verwaltung eingetragen.
+- Krank melden dürfen nur Standortleitung, Manager und Inhaber, weil die Krankmeldung den Dienstplan ändert.
+- Im Kalender gibt es für eine Krankmeldung kein Zurücknehmen. Die Leitung löscht den Krankenstand im Dienstplan der Verwaltung. Mehr dazu unter [Abwesenheit eintragen](hilfe:dienstplan-abwesenheit-eintragen).
+- Die Krankmeldung gilt nur für den angezeigten Tag. Längere Krankenstände und Urlaub im Dienstplan der Verwaltung eintragen.
 
 ## Ausfall-Assistent {#ausfall-assistent}
 
-1. Den Assistenten öffnen: im Spaltenkopf der abwesenden Person auf „… Termine umbuchen“ klicken, oder Rechtsklick auf den Spaltenkopf und **Ersatz für die Termine suchen**.
-2. Das Panel **Ersatz für …** listet je Termin den Gast, die bisherige Zeit und darunter den Vorschlag, z. B. „→ gleiche Zeit bei Anna Kern, Lotus“ oder „→ 15:30 bei Anna Kern, Lotus“, mit einem Satz zur Begründung.
-3. Häkchen bei den Vorschlägen setzen bzw. entfernen. Alle möglichen am eigenen Standort sind vorgewählt.
-4. **Gäste per Mail über die Änderung informieren** ist gesetzt; bei Bedarf abwählen.
+1. Den Assistenten öffnen: Im Spaltenkopf der abwesenden Person auf „… Termine umbuchen“ klicken.
+   Anderer Weg: Rechtsklick auf den Spaltenkopf, dann **Ersatz für die Termine suchen** wählen.
+2. Das Seitenfenster **Ersatz für …** zeigt je Termin den Gast und die bisherige Zeit. Darunter steht der Vorschlag mit einem Satz zur Begründung. Ein Vorschlag lautet zum Beispiel „→ gleiche Zeit bei Anna Kern, Lotus“ oder „→ 15:30 bei Anna Kern, Lotus“.
+3. Häkchen bei den Vorschlägen setzen oder entfernen. AISPA Studio wählt alle möglichen Vorschläge am eigenen Standort vor.
+4. Das Häkchen **Gäste per Mail über die Änderung informieren** ist gesetzt. Bei Bedarf das Häkchen abwählen.
 5. Auf **Gewählte übernehmen** klicken.
-6. An jeder Zeile steht danach „Verschoben“ oder „Nicht verschoben: …“, oben eine Zusammenfassung wie „3 Termine umgebucht, 2 Gäste per Mail informiert.“
+6. An jeder Zeile steht danach „Verschoben“ oder „Nicht verschoben: …“. Oben steht eine Zusammenfassung, zum Beispiel „3 Termine umgebucht, 2 Gäste per Mail informiert.“
 
 ![Ausfall-Assistent mit drei Vorschlägen](images/app/kalender-ausfall.png)
 
-- „kein Ersatz an diesem Tag“ lässt sich nicht wählen; diesen Gast anrufen und den Termin [verschieben](hilfe:kalender-termin-verschieben) oder [stornieren](hilfe:kalender-termin-stornieren).
-- Geht am eigenen Standort gar nichts, zeigt der Abschnitt **Andere Standorte** Vorschläge von den anderen Standorten, die man selbst sieht (mit Standort, Zeit, Person und Raum). Sie sind **nicht** vorgewählt, weil der Gast zustimmen muss: erst anrufen, dann anhaken. **Gewählte übernehmen** verlegt den Termin an den anderen Standort; der Preis bleibt, die Mail nennt den neuen Standort, und der Termin verschwindet aus dem Kalender des alten Standorts. Verlegt werden nur einzeln gebuchte Termine, die noch nicht eingecheckt sind.
+- „kein Ersatz an diesem Tag“ ist nicht wählbar. Diesen Gast anrufen und den Termin [verschieben](hilfe:kalender-termin-verschieben) oder [stornieren](hilfe:kalender-termin-stornieren).
+- Geht am eigenen Standort nichts, zeigt **Andere Standorte** Vorschläge von anderen Standorten, die die Person sieht. Jeder Vorschlag nennt Standort, Zeit, Person und Raum.
+- Die Vorschläge unter **Andere Standorte** sind **nicht** vorgewählt, weil der Gast zustimmen muss. Erst anrufen, dann anhaken.
+- **Gewählte übernehmen** verlegt den Termin an den anderen Standort. Der Termin verschwindet aus dem Kalender des alten Standorts.
+- Beim Verlegen an einen anderen Standort bleibt der Preis. Die Mail nennt den neuen Standort.
+- AISPA Studio verlegt nur einzeln gebuchte Termine, die noch nicht eingecheckt sind.
 - Mails gehen nur an Gäste mit Mailadresse.
-- Der Assistent geht auch ohne Krankmeldung, z. B. wenn eine Person früher gehen muss: Rechtsklick auf den Spaltenkopf, **Ersatz für die Termine suchen**.
+- Der Assistent geht auch ohne Krankmeldung, zum Beispiel wenn eine Person früher gehen muss. Dafür Rechtsklick auf den Spaltenkopf, dann **Ersatz für die Termine suchen**.
 
 ## Gut zu wissen {#hinweise}
 
-- Den Ausfall-Assistenten dürfen Rezeption, Standortleitung und Inhaber verwenden.
-- Gesucht wird nur am selben Tag, zuerst am selben Standort, notfalls an einem anderen.
-- Verschoben wird mit derselben Prüfung wie beim Ziehen; was inzwischen belegt ist, wird abgelehnt.
+- Den Ausfall-Assistenten dürfen Rezeption, Standortleitung, Manager und Inhaber verwenden.
+- AISPA Studio sucht nur am selben Tag. Es sucht zuerst am selben Standort, notfalls an einem anderen.
+- AISPA Studio verschiebt mit derselben Prüfung wie beim Ziehen. Es lehnt ab, was inzwischen belegt ist.
 - Krank melden und der Assistent brauchen eine Verbindung.
-- Termine bei abwesenden Personen tragen im Kalender „umbuchen“ und in der Hover-Karte „… ist krank gemeldet: bitte umbuchen“.
+- Termine bei abwesenden Personen tragen im Kalender „umbuchen“. Die Infokarte erscheint, wenn die Maus auf dem Termin steht. Sie zeigt „… ist krank gemeldet: bitte umbuchen“.

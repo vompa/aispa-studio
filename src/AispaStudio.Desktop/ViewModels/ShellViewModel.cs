@@ -34,6 +34,7 @@ public sealed partial class NavItem(string title, string icon, ViewModelBase pag
 public partial class ShellViewModel : ViewModelBase, IDisposable
 {
     private readonly ThemeController _theme;
+    private readonly ITypeScaleController _typeScale;
     private readonly Func<Task> _signOut;
     private readonly IWorkstationApi _api;
     private readonly TimeProvider _time;
@@ -42,12 +43,18 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
     private readonly CancellationTokenSource _stop = new();
     private DateTimeOffset _lastPrefetch = DateTimeOffset.MinValue;
     private Task? _loop;
+    private Task? _deviceInitialization;
+
+    internal Func<Func<Task>, Task>? SignOutScope { private get; init; }
+
+    internal Action<Exception>? LogDeviceLoadFailure { private get; init; }
 
     public ShellViewModel(IWorkstationApi api, CurrentUser user, ILiveUpdates? live, TimeProvider time, ThemeController theme,
         string connection, Func<Task> signOut, TimeSpan? checkInterval = null, SystemModules? modules = null,
         SharedDeviceDto? device = null, Action<SharedDeviceDto?>? deviceChanged = null, ILocalServer? local = null, IConfirmDialogs? dialogs = null,
-        ServerLinkViewModel? serverLink = null, Action? closeApp = null)
+        ServerLinkViewModel? serverLink = null, Action? closeApp = null, ITypeScaleController? typeScale = null)
     {
+        _typeScale = typeScale ?? new TypeScaleController(SystemTextScale.Default);
         _demoDialogs = dialogs;
         _closeApp = closeApp;
         _runsLocally = local is not null;
@@ -62,9 +69,9 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
         HasInbox = user.Rights.Contains(AccessRight.Book) && modules?.BookingIntake != false;
         Connection = connection;
         Confirmation = new ToastState(time);
-        Calendar = new CalendarViewModel(api, user, live, time, theme.Store, Confirmation) { CanAskAssistant = modules?.Assistant != false };
+        Calendar = new CalendarViewModel(api, user, live, time, theme.Store, Confirmation, _typeScale) { CanAskAssistant = modules?.Assistant != false };
         Customers = new CustomersViewModel(api, time, Confirmation) { User = user, BookRequested = BookForCustomer };
-        Activity = new ActivityViewModel(api, user, time, Confirmation) { LocationSource = () => Calendar.Location };
+        Activity = new ActivityViewModel(api, user, time, Confirmation) { LocationSource = () => Calendar.Location, LocationsSource = () => Calendar.Locations };
         Pos = new PosViewModel(api, time, theme.Store, toast: Confirmation) { OwnerLevel = user.Access?.Role is StaffRole.Owner or StaffRole.GeneralManager, MaySuperviseCash = user.Rights.Contains(AccessRight.SuperviseCash), MaySeeAmountReports = user.Rights.Contains(AccessRight.ViewAmountReports) };
         HasPin = user.HasPin;
         Devices = new DevicesViewModel(api, theme.Store)
@@ -105,6 +112,7 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
             Calendar.CheckoutWithArticleRequested = CheckoutAsync;
             Calendar.CheckoutVisitRequested = CheckoutVisitAsync;
             Activity.ReceiptRequested = ShowReceiptAsync;
+            Activity.LocationSwitch = id => Calendar.Location = Calendar.Locations.FirstOrDefault(l => l.Id == id) ?? Calendar.Location;
         }
 
         if (local is not null)
@@ -143,7 +151,9 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
         AdminPage = new AdminPageViewModel(api, user, time, live, modules, Confirmation) { Dialogs = dialogs };
         pages.Add(new NavItem("Verwaltung", Icons.Sliders, AdminPage));
         _web = new ServerWeb(api);
-        Help = new HelpViewModel(() => _web.Address, time: time, prepare: _web.LookUpAsync);
+        Help = new HelpViewModel(() => _web.Address, time: time, prepare: _web.LookUpAsync, typeScale: _typeScale, theme: theme);
+        Help.FollowTypeScale();
+        Help.FollowTheme();
         pages.Add(new NavItem("Hilfe", Icons.Help, Help));
         // Unten, direkt über dem Farbschema (T-106): Netz gehört zur Verbindung, nicht zu den Fachbereichen.
         if (Network is not null)
@@ -163,7 +173,9 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
         HelpContent.ShowInApp = ShowHelpInPanel;
         HelpContent.ShowManualInApp = ShowHelp;
         // Hilfe in der Leiste (ADR 0079, Nachtrag): dieselbe Hilfe-Seite im Modus „ansicht=leiste“, mit eigenem eingebetteten Browser.
-        var helpArea = new HelpViewModel(() => _web.Address, time: time, prepare: _web.LookUpAsync) { Role = user.Access?.Role, Standalone = modules?.Standalone == true, InPanel = true };
+        var helpArea = new HelpViewModel(() => _web.Address, time: time, prepare: _web.LookUpAsync, typeScale: _typeScale, theme: theme) { Role = user.Access?.Role, Standalone = modules?.Standalone == true, InPanel = true };
+        helpArea.FollowTypeScale();
+        helpArea.FollowTheme();
         Companion = new CompanionViewModel(api, theme.Store,
             // Das Backoffice hat keinen Kalender, aber Auswertungen: der Assistent beantwortet ihm nur diese und Fragen zur Bedienung (ADR 0072).
             (user.Rights.Contains(AccessRight.ViewCalendar) || user.Rights.Contains(AccessRight.ViewFinance)) && modules?.Assistant != false,
@@ -191,6 +203,17 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
         {
             company.Saved += Companion.OnDataSaved;
             company.SetupWizardRequested += () => _ = OpenSetupWizardAsync();
+            company.RegisterWizardRequested += () => _ = OpenRegisterWizardAsync();
+        }
+
+        if (AdminPage.Registers is { } registers)
+        {
+            registers.RegisterChanged += register =>
+            {
+                _ = Pos.ApplyRegisterChangeAsync(register);
+                _ = AdminPage.Company?.LoadRegisterSetupAsync();
+            };
+            registers.RegisterWizardRequested += () => _ = OpenRegisterWizardAsync();
         }
 
         if (AdminPage.Locations is { } locations)
@@ -524,6 +547,12 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
     [NotifyPropertyChangedFor(nameof(SignOutText))]
     public partial SharedDeviceDto? Device { get; private set; }
 
+    internal void ApplyDeviceAccess(SharedDeviceDto? device)
+    {
+        Device = device;
+        Devices.SharedDevice = device;
+    }
+
     public string SignOutText => Device is null ? "Abmelden" : "Person wechseln";
 
     [ObservableProperty]
@@ -620,12 +649,29 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
 
     public bool ThemeIsSystem => _theme.Choice == ThemeChoice.System;
 
+    /// <summary>Die vier Möglichkeiten im Menü „Schriftgröße“: „Wie Windows“ (mit der wirksamen Stufe dahinter) und die drei Stufen; die gewählte ist markiert.</summary>
+    public IReadOnlyList<TextSizeOption> TextSizeOptions =>
+    [
+        new(null, $"Wie Windows (derzeit {TextSizeName(_typeScale.SystemSize)})", _typeScale.Choice is null),
+        .. Enum.GetValues<TextSize>().Select(size => new TextSizeOption(size, TextSizeName(size), _typeScale.Choice == size)),
+    ];
+
+    /// <summary>Name des Knopfs in der Navigation für den Screenreader und die Kurzinfo: „Schriftgröße: Wie Windows (derzeit Groß)“.</summary>
+    public string TextSizeText => _typeScale.Choice is null ? $"Wie Windows (derzeit {TextSizeName(_typeScale.Effective)})" : TextSizeName(_typeScale.Effective);
+
+    private static string TextSizeName(TextSize size) => size switch
+    {
+        TextSize.Large => "Groß",
+        TextSize.ExtraLarge => "Sehr groß",
+        _ => "Normal",
+    };
+
     /// <summary>Kalender laden; mit Buchungsrecht auch die Geräte, damit ein hier gewähltes Kartenterminal sofort angesteuert wird.</summary>
     public async Task InitializeAsync()
     {
-        if (User.Rights.Contains(AccessRight.Book))
+        if (User.Rights.Contains(AccessRight.Book) && !_stop.IsCancellationRequested)
         {
-            _ = Devices.InitializeAsync();
+            _deviceInitialization ??= ObserveDeviceInitializationAsync(_stop.Token);
         }
 
         if (HasInbox)
@@ -651,6 +697,22 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
 
         // Nach Dispose ist die Quelle freigegeben; ihr Token darf nicht mehr gelesen werden.
         _loop ??= _stop.IsCancellationRequested ? Task.CompletedTask : RunAsync(_stop.Token);
+    }
+
+    private async Task ObserveDeviceInitializationAsync(CancellationToken ct)
+    {
+        try
+        {
+            await Devices.InitializeForSessionAsync(ct).ConfigureAwait(true);
+        }
+        catch (OperationCanceledException ex) when (ct.IsCancellationRequested && ex.CancellationToken == ct && ex.InnerException is null)
+        {
+        }
+        catch (Exception ex)
+        {
+            LogDeviceLoadFailure?.Invoke(ex);
+            Toast = "Die Geräte konnten nicht geladen werden.";
+        }
     }
 
     /// <summary>Im Hintergrund: Verbindung prüfen, Vorgemerktes senden und den Stand für den Betrieb ohne Internet auffrischen.</summary>
@@ -847,6 +909,11 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
             HelpContent.ShowManualInApp = null;
         }
 
+        Calendar.UnfollowTypeScale();
+        Help.UnfollowTypeScale();
+        Companion.HelpArea?.UnfollowTypeScale();
+        Help.UnfollowTheme();
+        Companion.HelpArea?.UnfollowTheme();
         Companion.Dispose();
         if (!_stop.IsCancellationRequested)
         {
@@ -880,6 +947,12 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
             return;
         }
 
+        if (RegisterWizard is { IsBusy: true } && _shown is { } shown && value != shown)
+        {
+            ReturnTo(shown);
+            return;
+        }
+
         if (_shown?.Page == AdminPage && value != _shown && AdminPage.HasUnsavedChanges)
         {
             // Ungespeicherte Änderungen in der Verwaltung: erst fragen, dann wechseln; bis dahin bleibt die Seite stehen.
@@ -890,12 +963,19 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
 
         _shown = value;
         CloseSetupWizard();
+        RegisterWizard?.Close();
 
         Companion.InCalendar = value.Page == Calendar;
         Companion.ShowPage(PageKey(value.Title));
         if (Companion.InCalendar)
         {
             SyncAssistantTab();
+        }
+
+        // Wer in der Kassa war, hat dort vielleicht einen Termin abgerechnet; das offene Panel braucht den neuen Stand.
+        if (value.Page == Pos)
+        {
+            _calendarStale = true;
         }
 
         if (value.Page == Calendar && _calendarStale)
@@ -919,10 +999,11 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
         else if (value.Page == Customers)
         {
             _ = Customers.InitializeAsync();
+            _ = Customers.ReloadVisitsAsync();
         }
         else if (value.Page == Activity)
         {
-            _ = Activity.RefreshAsync();
+            _ = Activity.OpenAsync();
         }
         else if (value.Page == Pos)
         {
@@ -1014,6 +1095,11 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
     /// <summary>„Beleg anzeigen“ im Verlauf: Kassa, Reiter Belege, Tag des Belegs, Beleg gewählt.</summary>
     internal async Task ShowReceiptAsync(Guid receiptId, DateTimeOffset issuedAt)
     {
+        if (!await Pos.ConfirmLeaveInvoiceAsync().ConfigureAwait(true))
+        {
+            return;
+        }
+
         var zone = Calendar.Location is { } location ? TimeZoneInfo.FindSystemTimeZoneById(location.TimeZone) : TimeZoneInfo.Local;
         var day = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(issuedAt, zone).DateTime);
         var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(_time.GetUtcNow(), zone).DateTime);
@@ -1068,7 +1154,11 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
         {
             if (order.TargetId is { } bill)
             {
-                await OpenCheckoutAsync(order.LocationId).ConfigureAwait(true);
+                if (!await OpenCheckoutAsync(order.LocationId).ConfigureAwait(true))
+                {
+                    return;
+                }
+
                 await Pos.OpenBillByIdAsync(bill).ConfigureAwait(true);
             }
 
@@ -1088,24 +1178,37 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
     /// Kassa mit einer Rechnung von außen öffnen (Kalender, Kundenkarte, Gruppe, Eintritt, Assistent): immer auf dem Reiter „Kassieren“, sonst läge die
     /// Rechnung unsichtbar hinter „Belege“ oder „Kassenlade &amp; Abschluss“ (T-032). Die Navigation über die Seitenleiste behält den Reiter.
     /// </summary>
-    private Task OpenCheckoutAsync(Guid? locationId)
+    private async Task<bool> OpenCheckoutAsync(Guid? locationId)
     {
+        // Getippte Eingaben zum Rechnungsempfänger gehen nur nach „Eingaben verwerfen?“ verloren; „Weiter bearbeiten“ lässt alles, wie es ist.
+        if (!await Pos.ConfirmLeaveInvoiceAsync().ConfigureAwait(true))
+        {
+            return false;
+        }
+
         SelectedPage = Pages.First(p => p.Page == Pos);
         Pos.Mode = PosMode.Checkout;
-        return Pos.InitializeAsync(locationId);
+        await Pos.InitializeAsync(locationId).ConfigureAwait(true);
+        return true;
     }
 
-    public async Task CheckoutAsync(AppointmentDto appointment)
+    public async Task CheckoutAsync(AppointmentDto appointment) => await TryCheckoutAsync(appointment).ConfigureAwait(true);
+
+    private async Task<bool> TryCheckoutAsync(AppointmentDto appointment)
     {
-        await OpenCheckoutAsync(appointment.LocationId).ConfigureAwait(true);
+        if (!await OpenCheckoutAsync(appointment.LocationId).ConfigureAwait(true))
+        {
+            return false;
+        }
+
         await Pos.AddAppointmentAsync(appointment).ConfigureAwait(true);
+        return true;
     }
 
     /// <summary>„Mit kassieren“ im Termin-Panel: der Termin auf die Rechnung, danach der vorgeschlagene Artikel (Slice 115).</summary>
     public async Task CheckoutAsync(AppointmentDto appointment, Guid articleId)
     {
-        await CheckoutAsync(appointment).ConfigureAwait(true);
-        if (Pos.Bill is not null && Pos.Error is null)
+        if (await TryCheckoutAsync(appointment).ConfigureAwait(true) && Pos.Bill is not null && Pos.Error is null)
         {
             await Pos.AddArticleByIdAsync(articleId).ConfigureAwait(true);
         }
@@ -1119,7 +1222,11 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        await OpenCheckoutAsync(parts[0].LocationId).ConfigureAwait(true);
+        if (!await OpenCheckoutAsync(parts[0].LocationId).ConfigureAwait(true))
+        {
+            return;
+        }
+
         foreach (var part in parts)
         {
             await Pos.AddAppointmentAsync(part).ConfigureAwait(true);
@@ -1128,7 +1235,11 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
 
     public async Task CheckoutVisitAsync(AreaVisitDto visit)
     {
-        await OpenCheckoutAsync(visit.LocationId).ConfigureAwait(true);
+        if (!await OpenCheckoutAsync(visit.LocationId).ConfigureAwait(true))
+        {
+            return;
+        }
+
         await Pos.AddVisitAsync(visit).ConfigureAwait(true);
     }
 
@@ -1179,15 +1290,40 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
 
     /// <summary>Der Assistent „Betrieb einrichten“ (ADR 0104); er liegt über der gewählten Seite, solange er offen ist.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsSetupWizardOpen))]
+    [NotifyPropertyChangedFor(nameof(IsSetupWizardOpen), nameof(IsWizardOpen))]
     public partial SetupWizardViewModel? SetupWizard { get; private set; }
 
     public bool IsSetupWizardOpen => SetupWizard is not null;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsRegisterWizardOpen), nameof(IsWizardOpen))]
+    public partial RegisterWizardViewModel? RegisterWizard { get; private set; }
+
+    public bool IsRegisterWizardOpen => RegisterWizard is not null;
+
+    public bool IsWizardOpen => IsSetupWizardOpen || IsRegisterWizardOpen;
+
+    private async Task OpenRegisterWizardAsync()
+    {
+        if (IsWizardOpen || AdminPage.Registers is not { } registers || User.Access is not { } access)
+        {
+            return;
+        }
+
+        registers.Fiscal?.HideSecrets();
+        var wizard = new RegisterWizardViewModel(_api, access, Calendar.Location?.Id, Confirmation, _time) { Dialogs = Pos.Dialogs };
+        wizard.CloseRequested += () => RegisterWizard = null;
+        wizard.RegisterCreated += register => Task.WhenAll(registers.RefreshAfterCreationAsync(register, wizard.Location?.Name),
+            Pos.ApplyRegisterChangeAsync(register), AdminPage.Company?.LoadRegisterSetupAsync() ?? Task.CompletedTask);
+        wizard.RegisterUpdated += registers.ApplyFiscalChange;
+        RegisterWizard = wizard;
+        await wizard.LoadAsync().ConfigureAwait(true);
+    }
+
     /// <summary>Öffnet den Assistenten: auf der Karte „Betrieb einrichten“ und einmal direkt nach „Spa einrichten“.</summary>
     public async Task OpenSetupWizardAsync()
     {
-        if (SetupWizard is not null)
+        if (IsWizardOpen)
         {
             return;
         }
@@ -1261,13 +1397,84 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void NextTheme() => _theme.Next();
 
+    internal const string TextSizeNotSavedText = "Schriftgröße nicht gespeichert: gilt bis zum Abmelden";
+
+    /// <summary>
+    /// Wählt die Schriftgröße (null = „Wie Windows“); sie wirkt sofort, ohne Neustart, und wird je Person auf dem Server gespeichert.
+    /// Scheitert das Speichern, bleibt die Größe für die Sitzung, und die Meldung nennt die Folge.
+    /// </summary>
     [RelayCommand]
-    private async Task SignOutAsync()
+    private async Task SetTextSizeAsync(TextSizeOption option)
     {
-        Companion.ForgetHistory();
+        _typeScale.Choose(option.Size);
+        OnPropertyChanged(nameof(TextSizeOptions));
+        OnPropertyChanged(nameof(TextSizeText));
+        var result = await _api.PutAsync<object>("api/auth/me/text-size", new TextSizeChoice(option.Size)).ConfigureAwait(true);
+        if (!result.Ok)
+        {
+            Toast = TextSizeNotSavedText;
+            return;
+        }
+
+        // Der Stand der Anmeldung im Offline-Speicher zieht nach, sonst startet die App ohne Verbindung mit der alten Stufe.
+        await _api.GetAsync<CurrentUser>("api/auth/me").ConfigureAwait(true);
+    }
+
+    [RelayCommand]
+    private Task SignOutAsync()
+    {
+        Task EndAsync() => EndSessionAsync(_signOut, this, forgetHistory: true);
+        return SignOutScope is { } scope ? scope(EndAsync) : EndAsync();
+    }
+
+    // Der Widerruf läuft vor dem Speichern des Verlaufs und vor jedem Warten auf das Terminal.
+    internal static async Task EndSessionAsync(Func<Task> revoke, ShellViewModel? shell, bool forgetHistory, Task? pending = null)
+    {
+        async Task RevokeAsync() => await revoke().ConfigureAwait(true);
+        var revoking = RevokeAsync();
+        var history = Task.CompletedTask;
+        if (forgetHistory && shell is not null)
+        {
+            try
+            {
+                shell.Companion.ForgetHistory();
+            }
+            catch (Exception ex)
+            {
+                history = Task.FromException(ex);
+            }
+        }
+
+        await AwaitAllAsync(revoking, history, shell?.StopAsync() ?? Task.CompletedTask, pending ?? Task.CompletedTask).ConfigureAwait(true);
+    }
+
+    private static async Task AwaitAllAsync(params Task[] tasks)
+    {
+        var ending = Task.WhenAll(tasks);
+        try
+        {
+            await ending.ConfigureAwait(true);
+        }
+        catch when (ending.Exception is { InnerExceptions.Count: > 1 } failures)
+        {
+            throw failures;
+        }
+    }
+
+    private async Task StopAsync()
+    {
         Dispose();
-        await Devices.DisposeAsync().ConfigureAwait(true);
-        await _signOut().ConfigureAwait(true);
+        try
+        {
+            if (_deviceInitialization is not null)
+            {
+                await _deviceInitialization.ConfigureAwait(true);
+            }
+        }
+        finally
+        {
+            await AwaitAllAsync(Devices.DisposeAsync().AsTask(), _loop ?? Task.CompletedTask).ConfigureAwait(true);
+        }
     }
 
     internal static string RoleText(StaffRole role) => role switch

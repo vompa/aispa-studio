@@ -317,4 +317,27 @@ public sealed partial class ViewTests
         Assert.Equal(entry.EndText, fields[1].Text);
         return calendar;
     });
+
+    [Theory]
+    [InlineData(5)]
+    [InlineData(2)]
+    public Task Klick_in_ein_gefuelltes_Zeitfeld_und_Tippen_ersetzt_die_Zeit_statt_Ziffern_still_zu_verwerfen(int caret) => Session.Dispatch(async () =>
+    {
+        // T-162: „1330“ in ein volles Feld „17:00“ (Klick markiert nicht, MaxLength 5) blieb unbemerkt bei 17:00.
+        var anchor = new Button { Content = "Anker" };
+        var field = new TimeField { CommittedText = "17:00" };
+        var window = await ShowAsync("hell", anchor, field);
+
+        field.Focus(NavigationMethod.Pointer);
+        await Pump();
+        field.CaretIndex = caret;
+        window.KeyTextInput("1330");
+        await Blur(anchor);
+
+        Assert.Equal("13:30", field.Text);
+        Assert.Equal(new TimeOnly(13, 30), field.Value);
+        Assert.Null(field.Error);
+        window.Close();
+        return true;
+    }, CancellationToken.None);
 }

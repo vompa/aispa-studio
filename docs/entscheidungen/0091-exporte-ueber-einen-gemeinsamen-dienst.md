@@ -39,6 +39,10 @@ Gleiche Dateien aus allen Listen, ein Protokoll für den Datenschutz und ein Kno
 - Stand 09.11.2026: Der Kunden-Import ist gebaut (`src/AispaStudio.Api/Imports/`, Namespace `AispaStudio.Api.Importing`). Er liest Excel mit ClosedXML und CSV mit einem eigenen kleinen Leser, prüft jede Zeile mit denselben Methoden wie `POST /api/customers`, speichert in Blöcken zu 200 mit dem Kanal `Import` und protokolliert jeden Lauf in `aispa.Imports`; das Export-Protokoll zeigt Exporte und Importe gemeinsam.
 - Offen: automatische Übertragung an Portale oder Newsletter-Dienste über deren Schnittstellen; Import von Terminen, Gutscheinen und Lagerdaten.
 
+## Nachtrag 29.11.2026 (T-154): Verlauf
+
+Der Verlauf ist als Excel und CSV ausgegeben (`GET /api/locations/{id}/history/export` und `GET /api/history/export`). Nur die Leitung exportiert, mit denselben Filtern wie die Liste (Zeitraum, Uhrzeit, Arten, Person, Kanal, Suche, Termin), mit Pflichtzeitraum von höchstens einem Jahr und höchstens 50.000 Zeilen. „Alle Standorte“ nimmt alle Standorte, auf die die Person zugreift. Je geändertem Wert steht eine Zeile (Feld, alt, neu). **Zeilen zu Gesundheitsdaten fehlen in der Datei** (Entscheidung des Auftraggebers, 29.11.2026); jede Datei steht im Export-Protokoll. Die Windows-App zeigt den Knopf „Ausgabe“ nur der Leitung.
+
 ## Quellen
 
 - [Arbeitsanweisung Export/Import](../umsetzung/arbeitsanweisung-export-import.md)

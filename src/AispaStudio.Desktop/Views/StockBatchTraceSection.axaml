@@ -37,32 +37,34 @@
               <ColumnDefinition Width="*" MinWidth="120" />
               <ColumnDefinition Width="*" MinWidth="120" />
             </Grid.ColumnDefinitions>
-            <TextBlock Text="Zeit" Classes="group" MinWidth="104" />
-            <TextBlock Grid.Column="1" Text="Standort" Classes="group" MinWidth="112" Margin="12,0,0,0" />
-            <TextBlock Grid.Column="2" Text="Art" Classes="group" MinWidth="104" Margin="12,0,0,0" />
-            <TextBlock Grid.Column="3" Text="Menge" Classes="group" MinWidth="72" Margin="12,0,0,0" TextAlignment="Right" />
-            <TextBlock Grid.Column="4" Text="Kunde" Classes="group" Margin="12,0,0,0" />
-            <TextBlock Grid.Column="5" Text="Behandlung oder Beleg" Classes="group" Margin="12,0,0,0" />
+            <TextBlock Text="Zeit" Classes="tablehead" MinWidth="104" />
+            <TextBlock Grid.Column="1" Text="Standort" Classes="tablehead" MinWidth="112" Margin="12,0,0,0" />
+            <TextBlock Grid.Column="2" Text="Art" Classes="tablehead" MinWidth="104" Margin="12,0,0,0" />
+            <TextBlock Grid.Column="3" Text="Menge" Classes="tablehead" MinWidth="72" Margin="12,0,0,0" TextAlignment="Right" />
+            <TextBlock Grid.Column="4" Text="Kunde" Classes="tablehead" Margin="12,0,0,0" />
+            <TextBlock Grid.Column="5" Text="Behandlung oder Beleg" Classes="tablehead" Margin="12,0,0,0" />
           </Grid>
           <ItemsControl x:Name="BatchUsageList" ItemsSource="{Binding Rows}" AutomationProperties.Name="Buchungen zur Charge">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:BatchUsageRow">
-                <Grid Margin="0,4" AutomationProperties.Name="{Binding Summary}">
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" SharedSizeGroup="At" />
-                    <ColumnDefinition Width="Auto" SharedSizeGroup="Location" />
-                    <ColumnDefinition Width="Auto" SharedSizeGroup="Kind" />
-                    <ColumnDefinition Width="Auto" SharedSizeGroup="Quantity" />
-                    <ColumnDefinition Width="*" MinWidth="120" />
-                    <ColumnDefinition Width="*" MinWidth="120" />
-                  </Grid.ColumnDefinitions>
-                  <TextBlock Text="{Binding AtText}" Classes="num" MinWidth="104" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="1" Text="{Binding Location}" MinWidth="112" Margin="12,0,0,0" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="2" Text="{Binding KindText}" MinWidth="104" Margin="12,0,0,0" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="3" Text="{Binding QuantityText}" Classes="num" MinWidth="72" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="4" Text="{Binding Customer}" Margin="12,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="5" Text="{Binding Detail}" Classes="muted" Margin="12,0,0,0" TextWrapping="Wrap" VerticalAlignment="Center" />
-                </Grid>
+                <Border Classes="tablerow">
+                  <Grid AutomationProperties.Name="{Binding Summary}">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" SharedSizeGroup="At" />
+                      <ColumnDefinition Width="Auto" SharedSizeGroup="Location" />
+                      <ColumnDefinition Width="Auto" SharedSizeGroup="Kind" />
+                      <ColumnDefinition Width="Auto" SharedSizeGroup="Quantity" />
+                      <ColumnDefinition Width="*" MinWidth="120" />
+                      <ColumnDefinition Width="*" MinWidth="120" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding AtText}" Classes="num" MinWidth="104" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding Location}" MinWidth="112" Margin="12,0,0,0" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{Binding KindText}" MinWidth="104" Margin="12,0,0,0" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="3" Text="{Binding QuantityText}" Classes="num" MinWidth="72" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="4" Text="{Binding Customer}" Margin="12,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="5" Text="{Binding Detail}" Classes="muted" Margin="12,0,0,0" TextWrapping="Wrap" VerticalAlignment="Center" />
+                  </Grid>
+                </Border>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>

@@ -133,15 +133,16 @@ public sealed partial class HelpTests
     public void Jedes_Fragezeichen_der_App_zeigt_auf_ein_vorhandenes_Thema_und_einen_vorhandenen_Abschnitt()
     {
         var views = Directory.GetFiles(Path.Combine(RepoRoot(), "src", "AispaStudio.Desktop", "Views"), "*.axaml");
-        var links = views.SelectMany(f => HelpLink().Matches(File.ReadAllText(f)).Select(m => (File: Path.GetFileName(f), Topic: m.Groups[1].Value,
-            Section: m.Groups[2].Success ? m.Groups[2].Value : null))).ToList();
+        var links = views.SelectMany(file => HelpButtonTag().Matches(File.ReadAllText(file)).Select(match =>
+                (File: Path.GetFileName(file), Topic: AttributeOf(match.Value, "Topic"), Section: AttributeOf(match.Value, "Section"))))
+            .Where(link => link.Topic is { Length: > 0 } topic && !topic.StartsWith('{')).ToList();
 
         Assert.NotEmpty(links);
         Assert.All(links, l =>
         {
-            var topic = HelpContent.Find(l.Topic);
+            var topic = HelpContent.Find(l.Topic!);
             Assert.True(topic is not null, $"{l.File}: Thema {l.Topic}");
-            Assert.True(l.Section is null || topic.HasSection(l.Section), $"{l.File}: Abschnitt {l.Topic}#{l.Section}");
+            Assert.True(l.Section is null || l.Section.StartsWith('{') || topic.HasSection(l.Section), $"{l.File}: Abschnitt {l.Topic}#{l.Section}");
         });
     }
 
@@ -264,7 +265,63 @@ public sealed partial class HelpTests
         var method = type.GetMethod("SetVirtualHostNameToFolderMapping");
         Assert.NotNull(method);
         Assert.Equal([typeof(string), typeof(string), typeof(int)], method.GetParameters().Select(p => p.ParameterType));
+        var zoom = typeof(Avalonia.Controls.NativeWebView).Assembly.GetType(Views.EmbeddedBrowser.ControllerInterface)?.GetMethod("SetZoomFactor");
+        Assert.NotNull(zoom);
+        Assert.Equal([typeof(double)], zoom.GetParameters().Select(p => p.ParameterType));
     }
+
+    [Fact]
+    public Task Das_Farbschema_der_Hilfe_folgt_der_Wahl_beim_Start_und_beim_Wechsel_zur_Laufzeit() => ViewTests.Session.Dispatch(() =>
+    {
+        var theme = new ThemeController(new MemorySettingsStore());
+        var help = new HelpViewModel(() => null, theme: theme);
+        help.FollowTheme();
+        var changes = new List<BrowserColorScheme>();
+        help.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(HelpViewModel.ColorScheme))
+            {
+                changes.Add(help.ColorScheme);
+            }
+        };
+        Assert.Equal(BrowserColorScheme.Auto, help.ColorScheme);
+
+        theme.Set(ThemeChoice.Light);
+        theme.Set(ThemeChoice.Dark);
+        theme.Set(ThemeChoice.System);
+        help.UnfollowTheme();
+        theme.Set(ThemeChoice.Light);
+
+        Assert.Equal([BrowserColorScheme.Light, BrowserColorScheme.Dark, BrowserColorScheme.Auto], changes);
+        Assert.Equal(BrowserColorScheme.Light, new HelpViewModel(() => null, theme: theme).ColorScheme);
+        Assert.Equal(BrowserColorScheme.Auto, new HelpViewModel(() => null).ColorScheme);
+
+        // Die Adresse trägt das Schema für den Start der Seite; ein Wechsel ändert die offene Adresse nicht (kein Neuladen).
+        var root = Path.Combine(Path.GetTempPath(), $"aispa-hilfe-{Guid.NewGuid():N}", "web");
+        Directory.CreateDirectory(Path.Combine(root, "help"));
+        File.WriteAllText(Path.Combine(root, "help", "index.html"), "<!doctype html>");
+        string? SchemaAfter(ThemeChoice choice)
+        {
+            var chosen = new ThemeController(new MemorySettingsStore());
+            var themed = new HelpViewModel(() => null, root, theme: chosen);
+            themed.FollowTheme();
+            themed.Show("kassa", null);
+            var open = themed.Address;
+            chosen.Set(choice);
+            Assert.Equal(open, themed.Address);
+            // Kommt die Seite später wieder ins Bild, lädt der Browser die offene Adresse neu: dann mit dem Schema von jetzt (Handtest 30.11.2026).
+            var reloaded = themed.WithCurrentScheme(open!);
+            Assert.Equal("kassa", System.Web.HttpUtility.ParseQueryString(reloaded.Query)["thema"]);
+            themed.Show("kassa", null);
+            var schema = System.Web.HttpUtility.ParseQueryString(themed.Address!.Query)["schema"];
+            Assert.Equal(schema, System.Web.HttpUtility.ParseQueryString(reloaded.Query)["schema"]);
+            return schema;
+        }
+
+        Assert.Equal("hell", SchemaAfter(ThemeChoice.Light));
+        Assert.Equal("dunkel", SchemaAfter(ThemeChoice.Dark));
+        Assert.Null(SchemaAfter(ThemeChoice.System));
+    }, CancellationToken.None);
 
     [Fact]
     public void Ohne_Hilfe_neben_der_App_und_ohne_Server_steht_ein_Hinweis_da_und_mit_Server_die_Seite_des_Servers()
@@ -401,6 +458,4 @@ public sealed partial class HelpTests
     }
 
     // Nur feste Themen: ein gebundenes Thema ({Binding HelpTopic}) steht im ViewModel und lässt sich aus der AXAML-Datei nicht auflösen
-    [GeneratedRegex("<ui:HelpButton\\s+Topic=\"([^\"{][^\"]*)\"(?:\\s+Section=\"([^\"]+)\")?")]
-    private static partial Regex HelpLink();
 }

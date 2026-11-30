@@ -58,7 +58,7 @@ public sealed partial class ViewTests
             Assert.Equal(FontWeight.SemiBold, title.FontWeight);
             Assert.True(Contrast(ColorOf(window, "FgBrush"), ColorOf(box.Background)) >= 4.5, "Titel gegen die Fläche des Hinweises");
             Assert.True(Contrast(ColorOf(window, "Fg2Brush"), ColorOf(box.Background)) >= 4.5, "Nebentext gegen die Fläche des Hinweises");
-            Assert.Equal(12, detail.FontSize);
+            Assert.Equal(SizeOf(window, "FontSizeSmall"), detail.FontSize);
 
             // Der Hinweis steht in der Fußzeile der Rechnung, über der Summe, und nimmt dem Knopf „Bezahlen“ nichts weg.
             var total = window.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == "Summe");

@@ -40,7 +40,8 @@ const de = {
   noTreatments: 'An diesem Standort gibt es zurzeit keine online buchbaren Behandlungen.',
   noOnlineBooking: 'Termine sind zurzeit nicht online buchbar. Bitte rufen Sie uns an.',
   guestNote: 'Hinweis vom Spa:',
-  cancelPolicy: (hours: number) => (hours === 0 ? 'Online stornierbar bis zum Beginn.' : `Online stornierbar bis ${hours} Stunden vor Beginn.`),
+  cancelPolicy: (hours: number) =>
+    hours === 0 ? 'Online stornierbar bis zum Beginn.' : `Online stornierbar bis ${hours} Stunden vor Beginn.`,
   wishTitle: 'Oder sagen Sie uns Ihren Wunsch',
   wishLabel: 'Ihr Wunsch in eigenen Worten',
   wishHint: 'Zum Beispiel: „Massage nächsten Freitag am Nachmittag“. Ein KI-Assistent schlägt freie Zeiten vor.',
@@ -80,7 +81,8 @@ const de = {
   therapistWishAny: 'Egal',
   therapistWishFemale: 'Therapeutin',
   therapistWishMale: 'Therapeut',
-  marketing: 'Ich möchte per E-Mail an meine nächste Behandlung erinnert werden (freiwillig). Ich bestätige das über einen Link in einer E-Mail und kann mich jederzeit abmelden.',
+  marketing:
+    'Ich möchte per E-Mail an meine nächste Behandlung erinnert werden (freiwillig). Ich bestätige das über einen Link in einer E-Mail und kann mich jederzeit abmelden.',
   formErrors: (n: number) => (n === 1 ? 'Bitte prüfen Sie 1 Angabe.' : `Bitte prüfen Sie ${n} Angaben.`),
   signedInAs: (email: string) => `Angemeldet als ${email}`,
   guestOrSignIn: 'Sie können ohne Konto buchen. Mit Anmeldung sehen Sie später alle Ihre Termine.',
@@ -119,7 +121,12 @@ const de = {
   consentWithdraw: 'Keine Erinnerungen mehr',
   consentConfirmed: 'Danke, Ihre Einwilligung ist bestätigt.',
   consentWithdrawn: 'Sie bekommen keine Erinnerungen an die nächste Behandlung mehr.',
-  waitlistStatus: { Waiting: 'Wartet auf einen freien Termin', Booked: 'Erledigt: Termin gebucht', Cancelled: 'Ausgetragen', Expired: 'Abgelaufen' },
+  waitlistStatus: {
+    Waiting: 'Wartet auf einen freien Termin',
+    Booked: 'Erledigt: Termin gebucht',
+    Cancelled: 'Ausgetragen',
+    Expired: 'Abgelaufen',
+  },
   waitlistRange: (from: string, until: string) => `${from} bis ${until}`,
   waitlistLastOffer: (when: string) => `Zuletzt freie Termine gemeldet: ${when}`,
 
@@ -201,7 +208,8 @@ const de = {
   depositPayUntil: (when: string) => `Bitte bis ${when} bezahlen, sonst geben wir den Termin für andere Gäste frei.`,
   depositFailed: 'Die Zahlung wurde abgebrochen. Es wurde nichts abgebucht.',
   depositPaid: (amount: string) => `${amount} bezahlt. Der Beleg wird gerade ausgestellt.`,
-  depositReceipted: (amount: string, receipt: string) => `${amount} bezahlt, Beleg ${receipt}. Der Betrag wird beim Bezahlen vor Ort abgezogen.`,
+  depositReceipted: (amount: string, receipt: string) =>
+    `${amount} bezahlt, Beleg ${receipt}. Der Betrag wird beim Bezahlen vor Ort abgezogen.`,
   depositRefunded: (amount: string) => `${amount} wurden zurückerstattet.`,
   depositReleased: 'Ohne Zahlung haben wir den Termin freigegeben. Abgebucht wurde nichts.',
   depositCancelled: 'Der Termin ist storniert. Abgebucht wurde nichts.',
@@ -255,7 +263,8 @@ const de = {
   moveTitle: 'Termin verschieben',
   moveSubmit: 'Auf diese Zeit verschieben',
   moveDone: 'Der Termin ist verschoben. Sie bekommen eine Bestätigung per E-Mail.',
-  moveTaken: 'Diese Zeit ist nicht mehr frei oder der Termin lässt sich online nicht mehr verschieben. Bitte wählen Sie eine andere Zeit oder rufen Sie uns an.',
+  moveTaken:
+    'Diese Zeit ist nicht mehr frei oder der Termin lässt sich online nicht mehr verschieben. Bitte wählen Sie eine andere Zeit oder rufen Sie uns an.',
   moveNotOnline: 'Diese Behandlung ist online gerade nicht buchbar. Bitte rufen Sie uns zum Verschieben an.',
   cancelDone: 'Der Termin ist storniert. Sie bekommen eine Bestätigung per E-Mail.',
   cancelUntil: (when: string) => `Online stornierbar bis ${when}`,

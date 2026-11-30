@@ -81,6 +81,26 @@ public sealed class CalendarLaneTests
         Assert.Equal(new LanePlace(0, 1, true, true), column.Items.Single(i => i.IsBlock).Place);
     }
 
+    // Handtest vom 30.11.2026: Die halbe einzeilige Karte zeigte „12:45–…“ und keinen Gastnamen.
+    [Fact]
+    public void Kurze_Karte_in_halber_Breite_zeigt_den_Namen_ohne_Uhrzeit_in_voller_Breite_mit_Uhrzeit()
+    {
+        var first = TestData.Appointment(10, TestData.Anna);
+        var second = TestData.Appointment(10, TestData.Anna) with { Start = TestData.At(10, 20), End = TestData.At(10, 40), BlockedFrom = TestData.At(10, 20), BlockedUntil = TestData.At(10, 40) };
+        var alone = TestData.Appointment(14, TestData.Anna) with { End = TestData.At(14, 20), BlockedUntil = TestData.At(14, 20) };
+
+        var column = Anna(TestData.Day(first, second, alone));
+
+        var half = column.Items.Single(i => i.Id == second.Id);
+        Assert.True(half.IsCompact);
+        Assert.Equal(2, half.LaneCount);
+        Assert.Equal("", half.CompactTime);
+        Assert.Contains("10:20", half.AccessibleName, StringComparison.Ordinal);
+        var full = column.Items.Single(i => i.Id == alone.Id);
+        Assert.True(full.IsCompact);
+        Assert.Equal(full.TimeText, full.CompactTime);
+    }
+
     [Fact]
     public void Zwei_Termine_stehen_je_halb_der_frueheren_links_und_ein_Zettel_daneben_rechts()
     {

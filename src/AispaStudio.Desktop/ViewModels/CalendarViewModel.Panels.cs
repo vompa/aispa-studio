@@ -55,6 +55,10 @@ public partial class CalendarViewModel
         if (e.PropertyName == nameof(NewEntryViewModel.Content))
         {
             OnPropertyChanged(nameof(ActivePanel));
+            OnPropertyChanged(nameof(Booking));
+            OnPropertyChanged(nameof(GroupBooking));
+            OnPropertyChanged(nameof(Areas));
+            OnPropertyChanged(nameof(Entry));
             WatchEntryInput();
         }
     }

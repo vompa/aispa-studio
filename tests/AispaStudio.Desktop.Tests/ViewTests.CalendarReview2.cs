@@ -42,12 +42,12 @@ public sealed partial class ViewTests
             Assert.InRange(row.Bounds.Height, 28, 40);
         }
 
-        // Dichter als sechs große Knöpfe: Der Kopf der Karte „Kunde“ bleibt im Bild.
+        // Dichter als sechs große Knöpfe: Der Kopf der Karte „Kunde“ bleibt im Bild (mindestens 4 px; die Schriftstufe 13/14 macht die Kopfzeile des Panels um 1 px höher, T-155).
         var scroll = Named<ScrollViewer>(window, "PanelScroll");
         var header = Named<AccordionHeader>(window, "CustomerHeader");
         var view = BoundsIn(scroll, window);
         var headerBox = BoundsIn(header, window);
-        Assert.True(headerBox.Top >= view.Top && headerBox.Top < view.Bottom - 8, $"Kunde steht bei {headerBox}, sichtbar ist {view}");
+        Assert.True(headerBox.Top >= view.Top && headerBox.Top < view.Bottom - 4, $"Kunde steht bei {headerBox}, sichtbar ist {view}");
         return calendar;
     });
 
@@ -329,9 +329,10 @@ public sealed partial class ViewTests
         Assert.Equal(4, cards.Count);
         var scroll = Named<ScrollViewer>(window, "PanelScroll");
         var view = BoundsIn(scroll, window);
-        // Vier Wartende ohne Rollen sichtbar (vorher drei) und jede Aktion bleibt da.
+        // Drei Wartende ohne Rollen sichtbar und jede Aktion bleibt da. Mit Schrift 14 passen „Freie Zeiten zeigen“ und „Anfrage abschließen …“
+        // (316 px) nicht mehr in die 301 px der Karte, die Knöpfe stehen in zwei Zeilen (T-155); vier Karten (36 px zu hoch) gehen nur bei breiterer Leiste.
         var visible = cards.Count(c => BoundsIn(c, window).Bottom <= view.Bottom);
-        Assert.True(visible >= 4, $"Nur {visible} Karten sichtbar; Karten: {string.Join(", ", cards.Select(c => c.Bounds.Height))}");
+        Assert.True(visible >= 3, $"Nur {visible} Karten sichtbar; Karten: {string.Join(", ", cards.Select(c => c.Bounds.Height))}");
         foreach (var card in cards)
         {
             var buttons = card.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible).Select(b => b.Content as string).ToList();

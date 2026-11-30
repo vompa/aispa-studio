@@ -30,7 +30,10 @@ describe('Offene Fragen an die Hilfe im Browser', () => {
   })
 
   it('fremde Einträge im Speicher fallen weg statt zu werfen', () => {
-    localStorage.setItem('aispa.help.unanswered', JSON.stringify([{ question: 3 }, null, { question: 'Gut', page: null, at: '2027-03-01T10:00:00.000Z', count: 1 }]))
+    localStorage.setItem(
+      'aispa.help.unanswered',
+      JSON.stringify([{ question: 3 }, null, { question: 'Gut', page: null, at: '2027-03-01T10:00:00.000Z', count: 1 }]),
+    )
 
     recordUnanswered('Neu', 'pos', day('2027-03-02'))
     expect(listUnanswered(day('2027-03-02')).map((q) => q.question)).toEqual(['Neu', 'Gut'])

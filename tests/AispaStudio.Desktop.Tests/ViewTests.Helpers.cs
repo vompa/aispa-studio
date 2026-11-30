@@ -46,6 +46,10 @@ public sealed partial class ViewTests
     private static Color ColorOf(Control owner, string key) =>
         owner.TryFindResource(key, owner.ActualThemeVariant, out var value) && value is ISolidColorBrush brush ? brush.Color : throw new InvalidOperationException(key);
 
+    /// <summary>Schriftgröße oder Zeilenhöhe einer Stufe aus Themes/Type.axaml (Schlüssel wie „FontSizeSmall“).</summary>
+    private static double SizeOf(Control owner, string key) =>
+        owner.TryFindResource(key, owner.ActualThemeVariant, out var value) && value is double size ? size : throw new InvalidOperationException(key);
+
     private static Color ColorOf(IBrush? brush) => brush is ISolidColorBrush solid ? solid.Color : throw new InvalidOperationException("Keine einfarbige Fläche");
 
     /// <summary>Kontrast nach WCAG (hell gegen dunkel, 1 bis 21).</summary>

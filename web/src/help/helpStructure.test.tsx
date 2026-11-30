@@ -54,10 +54,18 @@ describe('Seitenaufbau der Hilfe', () => {
     expect(within(crumbs).getByText('Kalender')).toBeTruthy()
     expect(within(crumbs).getByText('Probe').getAttribute('aria-current')).toBe('page')
     const toc = screen.getByRole('navigation', { name: 'Auf dieser Seite' })
-    expect(within(toc).getAllByRole('link').map((a) => a.textContent)).toEqual(['Eins', 'Zwei', 'Drei'])
+    expect(
+      within(toc)
+        .getAllByRole('link')
+        .map((a) => a.textContent),
+    ).toEqual(['Eins', 'Zwei', 'Drei'])
     const related = screen.getByRole('navigation', { name: 'Verwandte Themen' })
     // Zwei Ziele, einmal je Thema; der Verweis auf das Thema selbst zählt nicht.
-    expect(within(related).getAllByRole('button').map((b) => b.textContent)).toEqual(['Kassa', 'Anmelden'])
+    expect(
+      within(related)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['Kassa', 'Anmelden'])
     expect(screen.getByText(/Für:.*Rezeption.*Leitung/)).toBeTruthy()
   })
 
@@ -120,7 +128,34 @@ describe('Hinweiskästen', () => {
   })
 })
 
+describe('Tabellen', () => {
+  it('zeichnet eine Markdown-Tabelle als table mit Spaltenköpfen und zeigt keine Trennzeile', () => {
+    const topic = topicOf('# T\n\n| Art | Wert |\n| --- | --- |\n| Eins | 1 |\n')
+    const { container } = render(<HelpBlocks blocks={topic.blocks} />)
+    expect(screen.getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Art', 'Wert'])
+    expect(screen.getByRole('cell', { name: 'Eins' })).toBeTruthy()
+    expect(container.textContent).not.toContain('---')
+  })
+})
+
 describe('Suche', () => {
+  it('führt Pfeil runter aus dem Suchfeld in die Treffer, Pfeil hoch zurück, und Enter öffnet den ersten Treffer', async () => {
+    const topics = await loadTopics()
+    render(<HelpIndex topics={topics} />)
+    const box = screen.getByRole('searchbox', { name: 'Hilfe durchsuchen' })
+    fireEvent.change(box, { target: { value: 'Termin verschieben' } })
+    const hits = screen.getAllByRole('button').filter((b) => b.classList.contains('help-hit'))
+    expect(hits.length).toBeGreaterThan(1)
+    box.focus()
+    fireEvent.keyDown(box, { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(hits[0])
+    fireEvent.keyDown(hits[0], { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(hits[1])
+    fireEvent.keyDown(hits[1], { key: 'ArrowUp' })
+    fireEvent.keyDown(hits[0], { key: 'ArrowUp' })
+    expect(document.activeElement).toBe(box)
+  })
+
   it('Given die Suche nach „Kasse“ When Treffer da sind Then nennt ein role="status" die Zahl und jeder Treffer hebt „Kasse“ hervor', async () => {
     const topics = await loadTopics()
     render(<HelpIndex topics={topics} />)

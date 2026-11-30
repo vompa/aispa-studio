@@ -32,32 +32,34 @@
               <ColumnDefinition Width="Auto" SharedSizeGroup="Appointments" />
               <ColumnDefinition Width="Auto" SharedSizeGroup="Left" />
             </Grid.ColumnDefinitions>
-            <TextBlock Text="Material" Classes="group" />
-            <TextBlock Grid.Column="1" Text="Bestand" Classes="group" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" />
-            <TextBlock Grid.Column="2" Text="Bedarf" Classes="group" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" />
-            <TextBlock Grid.Column="3" Text="Fehlt" Classes="group" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" />
-            <TextBlock Grid.Column="4" Text="Termine" Classes="group" MinWidth="80" Margin="12,0,0,0" />
-            <TextBlock Grid.Column="5" Text="Danach noch für" Classes="group" MinWidth="120" Margin="12,0,0,0" />
+            <TextBlock Text="Material" Classes="tablehead" />
+            <TextBlock Grid.Column="1" Text="Bestand" Classes="tablehead" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" />
+            <TextBlock Grid.Column="2" Text="Bedarf" Classes="tablehead" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" />
+            <TextBlock Grid.Column="3" Text="Fehlt" Classes="tablehead" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" />
+            <TextBlock Grid.Column="4" Text="Termine" Classes="tablehead" MinWidth="80" Margin="12,0,0,0" />
+            <TextBlock Grid.Column="5" Text="Danach noch für" Classes="tablehead" MinWidth="120" Margin="12,0,0,0" />
           </Grid>
           <ItemsControl x:Name="DemandList" ItemsSource="{Binding Rows}" AutomationProperties.Name="Bedarf je Material">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:DemandRow">
-                <Grid Margin="0,4" AutomationProperties.Name="{Binding Summary}">
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" MinWidth="160" />
-                    <ColumnDefinition Width="Auto" SharedSizeGroup="OnHand" />
-                    <ColumnDefinition Width="Auto" SharedSizeGroup="Needed" />
-                    <ColumnDefinition Width="Auto" SharedSizeGroup="Shortfall" />
-                    <ColumnDefinition Width="Auto" SharedSizeGroup="Appointments" />
-                    <ColumnDefinition Width="Auto" SharedSizeGroup="Left" />
-                  </Grid.ColumnDefinitions>
-                  <TextBlock Text="{Binding Material}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="1" Text="{Binding OnHandText}" Classes="num" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="2" Text="{Binding NeededText}" Classes="num" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="3" Text="{Binding ShortfallText}" Classes="num warn" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="4" Text="{Binding AppointmentsText}" MinWidth="80" Margin="12,0,0,0" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="5" Text="{Binding LeftText}" MinWidth="120" Margin="12,0,0,0" VerticalAlignment="Center" />
-                </Grid>
+                <Border Classes="tablerow">
+                  <Grid AutomationProperties.Name="{Binding Summary}">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" MinWidth="160" />
+                      <ColumnDefinition Width="Auto" SharedSizeGroup="OnHand" />
+                      <ColumnDefinition Width="Auto" SharedSizeGroup="Needed" />
+                      <ColumnDefinition Width="Auto" SharedSizeGroup="Shortfall" />
+                      <ColumnDefinition Width="Auto" SharedSizeGroup="Appointments" />
+                      <ColumnDefinition Width="Auto" SharedSizeGroup="Left" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Material}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding OnHandText}" Classes="num" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{Binding NeededText}" Classes="num" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="3" Text="{Binding ShortfallText}" Classes="num warn" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="4" Text="{Binding AppointmentsText}" MinWidth="80" Margin="12,0,0,0" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="5" Text="{Binding LeftText}" MinWidth="120" Margin="12,0,0,0" VerticalAlignment="Center" />
+                  </Grid>
+                </Border>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>

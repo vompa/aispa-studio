@@ -39,7 +39,12 @@ export function FormField({
           {required && <span aria-hidden="true"> *</span>}
         </label>
       </div>
-      {children({ id, 'aria-invalid': !!error, 'aria-describedby': error || hint ? noteId : undefined, 'aria-required': required || undefined })}
+      {children({
+        id,
+        'aria-invalid': !!error,
+        'aria-describedby': error || hint ? noteId : undefined,
+        'aria-required': required || undefined,
+      })}
       {error ? (
         <p id={noteId} className="stock-error form-message">
           <Icon path={ICON.error} size={14} />

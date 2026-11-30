@@ -1,0 +1,62 @@
+using AispaStudio.Contracts;
+
+namespace AispaStudio.Desktop.Services;
+
+/// <summary>
+/// Die Wertetabelle der Schriftstufen (Größe, Zeilenhöhe, Mindesthöhen) je <see cref="TextSize"/> als reine Daten.
+/// <c>Themes/Type.axaml</c> ist die Vorgabe für „Normal“; ein Test hält beide gleich.
+/// </summary>
+public static class TypeScale
+{
+    private static readonly string[] Keys =
+    [
+        "FontSizeTitle", "LineHeightTitle", "FontSizeHeading", "LineHeightHeading", "FontSizeSubheading", "LineHeightSubheading",
+        "FontSizeText", "LineHeightText", "FontSizeSmall", "LineHeightSmall", "FontSizeLabel", "LineHeightLabel",
+        "FontSizeMini", "LineHeightMini", "RowMinHeight", "ControlMinHeight", "ItemMinHeight", "RailWidth", "SearchFieldWidth", "DateFieldWidth",
+        "TableHeadWrapWidth", "WideTablesStackBelow",
+    ];
+
+    private static readonly double[] Normal = [22, 28, 18, 24, 16, 22, 14, 20, 13, 18, 14, 20, 12, 14, 36, 34, 32, 100, 300, 130, 110, 1000];
+
+    private static readonly double[] Large = [24, 30, 20, 26, 18, 24, 16, 22, 14, 20, 16, 22, 13, 16, 40, 38, 36, 108, 340, 144, 126, 1120];
+
+    private static readonly double[] ExtraLarge = [28, 34, 22, 28, 20, 26, 18, 24, 16, 22, 18, 24, 14, 18, 44, 42, 40, 120, 380, 160, 142, 1240];
+
+    /// <summary>Alle Ressourcen der Stufe: Schlüssel in <c>Type.axaml</c> auf Wert.</summary>
+    public static IReadOnlyDictionary<string, double> For(TextSize size)
+    {
+        var values = size switch
+        {
+            TextSize.Large => Large,
+            TextSize.ExtraLarge => ExtraLarge,
+            _ => Normal,
+        };
+        return Keys.Zip(values).ToDictionary(pair => pair.First, pair => pair.Second);
+    }
+
+    /// <summary>Faktor der Kalender-Geometrie (Minutenhöhe, Spaltenbreite, Zeilenmaße): Normal 1,0, Groß 1,15, Sehr groß 1,3.</summary>
+    public static double LayoutFactor(TextSize size) => size switch
+    {
+        TextSize.Large => 1.15,
+        TextSize.ExtraLarge => 1.3,
+        _ => 1.0,
+    };
+
+    /// <summary>
+    /// Ordnet die Windows-Textgröße (Faktor 1,0 bis 2,25) einer Stufe zu: bis 110 % Normal, bis 130 % Groß, darüber Sehr groß.
+    /// Der Faktor selbst wird nicht zusätzlich angewendet.
+    /// </summary>
+    public static TextSize ForFactor(double factor) => factor switch
+    {
+        <= 1.10 => TextSize.Normal,
+        <= 1.30 => TextSize.Large,
+        _ => TextSize.ExtraLarge,
+    };
+}
+
+/// <summary>Eine Möglichkeit im Menü „Schriftgröße“; <c>Size</c> ist <c>null</c> bei „Wie Windows“.</summary>
+public sealed record TextSizeOption(TextSize? Size, string Text, bool Selected)
+{
+    /// <summary>Name für den Screenreader: „Groß, gewählt“.</summary>
+    public string AccessibleName => Selected ? $"{Text}, gewählt" : Text;
+}

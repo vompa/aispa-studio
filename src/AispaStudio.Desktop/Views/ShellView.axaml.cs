@@ -21,6 +21,7 @@ public partial class ShellView : UserControl
     private CompanionViewModel? _companion;
     private ShellViewModel? _shell;
     private TopLevel? _topLevel;
+    private bool _navSpacingPending;
 
     /// <summary>Das Fragezeichen, dessen Hilfe gerade in der Leiste steht (Stil-Klasse <c>active</c>).</summary>
     private HelpButton? _activeHelp;
@@ -44,6 +45,53 @@ public partial class ShellView : UserControl
         }, RoutingStrategies.Tunnel);
         DataContextChanged += (_, _) => Subscribe();
         AddHandler(HelpButton.RequestedEvent, OnHelpRequested);
+        BrandSurface.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == BoundsProperty)
+            {
+                ScheduleNavSpacing();
+            }
+        };
+        NavList.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == ItemsControl.ItemCountProperty)
+            {
+                ScheduleNavSpacing();
+            }
+        };
+    }
+
+    // Die Einträge sind erst nach dem Layout da: gemessen wird danach, einmal je Welle von Änderungen.
+    private void ScheduleNavSpacing()
+    {
+        if (_navSpacingPending)
+        {
+            return;
+        }
+
+        _navSpacingPending = true;
+        Dispatcher.UIThread.Post(() =>
+        {
+            _navSpacingPending = false;
+            UpdateNavSpacing();
+        }, DispatcherPriority.Loaded);
+    }
+
+    /// <summary>
+    /// Die Einträge rücken enger zusammen, sobald die Leiste für alle bei normalem Abstand zu niedrig ist; erst danach rollt die Liste.
+    /// Gemessen wird die Höhe, die die Leiste mit normalem Abstand wirklich braucht (Symbole wachsen nicht mit der Schriftstufe, die Titel schon), nicht geschätzt.
+    /// </summary>
+    private void UpdateNavSpacing()
+    {
+        SetNavCompact(false);
+        BrandSurface.Measure(new Size(BrandSurface.Bounds.Width, double.PositiveInfinity));
+        SetNavCompact(BrandSurface.DesiredSize.Height > BrandSurface.Bounds.Height + 0.5);
+    }
+
+    private void SetNavCompact(bool compact)
+    {
+        NavList.Classes.Set("compact", compact);
+        BrandSurface.Classes.Set("compact", compact);
     }
 
     // Der Mauszeiger über dem Toast hält seine Frist an (meldungen.md M1).
@@ -79,6 +127,7 @@ public partial class ShellView : UserControl
         {
             oldShell.HelpKeyRequested -= ShowHelpForFocus;
             oldShell.FocusRequested -= FocusField;
+            oldShell.PropertyChanged -= OnShellChanged;
         }
 
         _shell = DataContext as ShellViewModel;
@@ -93,6 +142,16 @@ public partial class ShellView : UserControl
         {
             shell.HelpKeyRequested += ShowHelpForFocus;
             shell.FocusRequested += FocusField;
+            shell.PropertyChanged += OnShellChanged;
+        }
+    }
+
+    // Eine andere Schriftstufe ändert die Höhe der Einträge, nicht die der Leiste: neu messen, sobald die Ressourcen gelten.
+    private void OnShellChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ShellViewModel.TextSizeText))
+        {
+            ScheduleNavSpacing();
         }
     }
 

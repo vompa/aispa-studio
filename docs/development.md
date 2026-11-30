@@ -101,7 +101,7 @@ Was der PC dafür braucht, steht im Hilfethema „Systemanforderungen“.
 dotnet format AispaStudio.slnx --verify-no-changes
 dotnet build AispaStudio.slnx -c Release
 dotnet test --solution AispaStudio.slnx -c Release
-cd web && npm run gen:api && npm run lint && npm run typecheck && npm test && npm run build
+cd web && npm run gen:api && npm run format:check && npm run lint && npm run typecheck && npm run knip:check && npm test && npm run build && npm run check:bundle
 ```
 
 ## Konventionen

@@ -1,3 +1,5 @@
+using System.Data.Common;
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
@@ -12,6 +14,9 @@ using AispaStudio.Api.Sync;
 using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
@@ -23,6 +28,189 @@ public sealed class PosTests(ApiFixture fixture)
 
     private static DateOnly ViennaToday =>
         DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("Europe/Vienna")).DateTime);
+
+    [Theory]
+    [InlineData(FiscalCountry.AT, "test", null, true)]
+    [InlineData(FiscalCountry.DE, "test", true, true)]
+    [InlineData(FiscalCountry.CH, "none", false, false)]
+    [InlineData(FiscalCountry.CH, "none", true, true)]
+    public async Task Fiskalanbieter_bestimmt_Uebungsstatus_und_Startbeleg(FiscalCountry country, string providerId, bool? practice, bool expected)
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var providers = await spa.GetAsync<List<FiscalProviderDto>>($"/api/pos/fiscal/providers?country={country}", Ct);
+        Assert.Equal(providerId, Assert.Single(providers).Id);
+        var input = RegisterInput(spa, country) with { Code = Guid.NewGuid().ToString("N").PadRight(50, 'A'), FiscalProvider = providerId, Practice = practice };
+        var register = await spa.PostAsync<CashRegisterDto>("/api/pos/registers", input, Ct);
+        Assert.Equal(expected, register.IsPractice);
+        Assert.Equal(providerId, register.FiscalProvider);
+        Assert.Equal(expected ? FiscalReadinessState.Practice : FiscalReadinessState.Ready, register.Readiness!.State);
+        var receipts = await spa.GetAsync<List<ReceiptDto>>($"/api/pos/registers/{register.Id}/receipts?date={ViennaToday:yyyy-MM-dd}", Ct);
+        var receipt = Assert.Single(receipts);
+        Assert.Equal(expected, receipt.IsPractice);
+        var path = $"/api/pos/receipts/{receipt.Id}";
+        var pdf = PdfText.Text(await spa.Client.GetByteArrayAsync($"{path}/pdf", Ct));
+        const string Label = "ÜBUNGSKASSA – kein gültiger Beleg";
+        Assert.Equal(expected, pdf.Contains(Label, StringComparison.Ordinal));
+        foreach (var width in new[] { 32, 42, 64 })
+        {
+            var print = await spa.Client.GetStringAsync($"{path}/print?width={width}", Ct);
+            Assert.All(print.Split('\n'), line => Assert.True(line.Length <= width));
+            Assert.Contains(register.Code, print.Replace("\n", "", StringComparison.Ordinal), StringComparison.Ordinal);
+            Assert.Contains("0,00", print, StringComparison.Ordinal);
+            Assert.Equal(expected, print.Replace('\n', ' ').Contains(Label, StringComparison.Ordinal));
+            var escPos = await spa.Client.GetByteArrayAsync($"{path}/print?format=EscPos&width={width}", Ct);
+            Assert.Contains(print, Encoding.GetEncoding(1252).GetString(escPos), StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public async Task Fiskalanbieter_validiert_Anbieter_Uebungswunsch_und_Recht()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        foreach (var input in new[]
+        {
+            RegisterInput(spa, FiscalCountry.CH) with { FiscalProvider = "test" },
+            RegisterInput(spa, FiscalCountry.AT) with { FiscalProvider = "test", Practice = false },
+            RegisterInput(spa, FiscalCountry.DE) with { FiscalProvider = "test", Practice = false },
+        })
+        {
+            using var invalid = await spa.Client.PostAsJsonAsync("/api/pos/registers", input, TestSpa.Json, Ct);
+            Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        }
+
+        using var reception = await TestUsers.ClientAsync(fixture, Ct, StaffRole.Reception, [spa.Location.Id]);
+        using var denied = await reception.PostAsJsonAsync("/api/pos/registers", RegisterInput(spa, FiscalCountry.CH), TestSpa.Json, Ct);
+        Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
+    }
+
+    [Fact]
+    public async Task Fiskalanbieter_DE_ohne_Testschalter_braucht_explizite_Wahl()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        await using var scope = fixture.Factory.Services.CreateAsyncScope();
+        var services = scope.ServiceProvider;
+        services.GetRequiredService<TenantContext>().Use(spa.TenantId);
+        var configuration = new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build();
+        var pos = new PosService(services.GetRequiredService<AispaDbContext>(), services.GetRequiredService<FiscalizationResolver>(),
+            TimeProvider.System, services.GetRequiredService<IOptions<PaymentOptions>>(), services.GetRequiredService<SiteIdentity>(),
+            services.GetRequiredService<FiscalProviderCatalog>(), services.GetRequiredService<FiscalCredentialStore>(), configuration);
+        var legacy = await pos.CreateRegisterAsync(RegisterInput(spa, FiscalCountry.DE), Ct);
+        Assert.NotNull(legacy.Error);
+        var explicitPractice = await pos.CreateRegisterAsync(RegisterInput(spa, FiscalCountry.DE) with { Practice = true }, Ct);
+        Assert.True(explicitPractice.Value!.IsPractice);
+        Assert.NotNull(explicitPractice.Value.CertificateSerial);
+    }
+
+    [Fact]
+    public async Task Fiskalanbieter_Karte_beruecksichtigt_nur_erlaubte_Standorte()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var own = await spa.CreateLocationAsync("Zweitstandort", [DayOfWeek.Monday], Ct);
+        using var manager = await TestUsers.ClientAsync(fixture, Ct, StaffRole.Manager, [own.Id]);
+        var otherRegister = await CreateRegisterAsync(spa, FiscalCountry.CH);
+        using var denied = await manager.PostAsync($"/api/pos/registers/{otherRegister.Id}/decommission?locationId={own.Id}", null, Ct);
+        Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
+        var setup = await manager.GetFromJsonAsync<PosSetupDto>("/api/pos/setup", TestSpa.Json, Ct);
+        Assert.Equal(FiscalReadinessState.NotReady, setup!.State);
+        var list = await manager.GetFromJsonAsync<List<CashRegisterDto>>("/api/pos/registers", TestSpa.Json, Ct);
+        Assert.Empty(list!);
+        using var created = await manager.PostAsJsonAsync("/api/pos/registers", RegisterInput(spa, FiscalCountry.AT) with { LocationId = own.Id }, TestSpa.Json, Ct);
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        setup = await manager.GetFromJsonAsync<PosSetupDto>("/api/pos/setup", TestSpa.Json, Ct);
+        Assert.Equal(FiscalReadinessState.Practice, setup!.State);
+
+        var legacyProgress = await spa.GetAsync<SetupProgressDto>("/api/setup/progress", Ct);
+        var progress = await spa.GetAsync<SetupProgressDto>("/api/setup/progress?includeRegister=false", Ct);
+        Assert.Contains(legacyProgress.Steps, s => s.Key == "register");
+        Assert.Equal(legacyProgress.Steps.Where(s => s.Key != "register"), progress.Steps);
+    }
+
+    [Fact]
+    public async Task Fiskalanbieter_Migration_kennzeichnet_bestehende_AT_und_DE_Kassen()
+    {
+        var connection = await fixture.CreateDatabaseAsync(Ct);
+        await using var db = new AispaDbContextDesignTimeFactory().CreateDbContext([]);
+        db.Database.SetConnectionString(connection);
+        await db.Database.ExecuteSqlRawAsync("""
+            CREATE SCHEMA aispa;
+            CREATE TABLE aispa."CashRegisters" ("Id" int PRIMARY KEY, "Country" varchar(2));
+            CREATE TABLE aispa."TestTseLog" ("ClientId" varchar(30) NOT NULL);
+            CREATE TABLE aispa."TestTseClientState" ("ClientId" varchar(30) NOT NULL);
+            INSERT INTO aispa."CashRegisters" VALUES (1, 'AT'), (2, 'CH'), (3, 'DE');
+            """, Ct);
+        var migration = new AispaStudio.Api.Data.Migrations.FiscalProviders();
+        var model = db.GetService<IDesignTimeModel>().Model;
+        foreach (var command in db.GetService<IMigrationsSqlGenerator>().Generate(migration.UpOperations, model))
+        {
+            await db.Database.ExecuteSqlRawAsync(command.CommandText, Ct);
+        }
+
+        var practice = await db.Database.SqlQueryRaw<bool>("""SELECT "IsPractice" AS "Value" FROM aispa."CashRegisters" ORDER BY "Country" """).ToListAsync(Ct);
+        Assert.Equal([true, false, true], practice);
+        var widths = await db.Database.SqlQueryRaw<int>("""
+            SELECT character_maximum_length AS "Value" FROM information_schema.columns
+            WHERE table_schema = 'aispa' AND table_name IN ('TestTseLog', 'TestTseClientState') AND column_name = 'ClientId'
+            """).ToListAsync(Ct);
+        Assert.Equal([50, 50], widths);
+
+        await db.Database.OpenConnectionAsync(Ct);
+        await db.Database.ExecuteSqlRawAsync("""SELECT set_config('aispa.sync_origin', 'altstandort', false)""", Ct);
+        const string Receive = """
+            INSERT INTO aispa."CashRegisters" ("Id", "Country", "FiscalProvider", "IsPractice")
+            SELECT "Id", "Country", "FiscalProvider", "IsPractice" FROM jsonb_populate_record(NULL::aispa."CashRegisters", {0}::jsonb)
+            ON CONFLICT ("Id") DO UPDATE SET ("Country", "FiscalProvider", "IsPractice") =
+                ROW(EXCLUDED."Country", EXCLUDED."FiscalProvider", EXCLUDED."IsPractice")
+            """;
+        foreach (var row in new[]
+        {
+            """{"Id":4,"Country":"AT"}""",
+            """{"Id":5,"Country":"DE"}""",
+            """{"Id":6,"Country":"CH"}""",
+            """{"Id":7,"Country":"CH","FiscalProvider":"none","IsPractice":true}""",
+            """{"Id":7,"Country":"CH"}""",
+        })
+        {
+            await db.Database.ExecuteSqlRawAsync(Receive, [row], Ct);
+        }
+
+        var received = await db.Database.SqlQueryRaw<bool>("""SELECT "IsPractice" AS "Value" FROM aispa."CashRegisters" WHERE "Id" >= 4 ORDER BY "Id" """).ToListAsync(Ct);
+        Assert.Equal([true, true, false, true], received);
+        Assert.Equal("none", await db.Database.SqlQueryRaw<string>("""SELECT "FiscalProvider" AS "Value" FROM aispa."CashRegisters" WHERE "Id" = 7""").SingleAsync(Ct));
+        var fullId = new string('A', 50);
+        await db.Database.ExecuteSqlAsync($"""INSERT INTO aispa."TestTseClientState" ("ClientId") VALUES ({fullId})""", Ct);
+        await db.Database.ExecuteSqlAsync($"""INSERT INTO aispa."TestTseLog" ("ClientId") VALUES ({fullId})""", Ct);
+        await using (var rollback = await db.Database.BeginTransactionAsync(Ct))
+        {
+            foreach (var command in db.GetService<IMigrationsSqlGenerator>().Generate(migration.DownOperations, model))
+            {
+                await db.Database.ExecuteSqlRawAsync(command.CommandText, Ct);
+            }
+
+            await rollback.CommitAsync(Ct);
+        }
+
+        Assert.True(await db.Database.SqlQueryRaw<bool>("""SELECT to_regprocedure('aispa.legacy_register_fiscal_fields()') IS NULL AS "Value" """).SingleAsync(Ct));
+        var retainedIds = await db.Database.SqlQueryRaw<string>("""
+            SELECT "ClientId" AS "Value" FROM aispa."TestTseClientState"
+            UNION ALL SELECT "ClientId" FROM aispa."TestTseLog"
+            """).ToListAsync(Ct);
+        Assert.Equal([fullId, fullId], retainedIds);
+
+        foreach (var command in db.GetService<IMigrationsSqlGenerator>().Generate(migration.UpOperations, model))
+        {
+            await db.Database.ExecuteSqlRawAsync(command.CommandText, Ct);
+        }
+
+        var incompatible = await db.Database.SqlQueryRaw<int>("""
+            SELECT COUNT(*)::int AS "Value" FROM aispa."CashRegisters"
+            WHERE "Id" <> 7 AND ("IsPractice" <> ("Country" IN ('AT','DE')) OR "FiscalProvider" IS NOT NULL)
+            """).SingleAsync(Ct);
+        Assert.Equal(0, incompatible);
+        Assert.True(await db.Database.SqlQueryRaw<bool>("""SELECT "IsPractice" AND "FiscalProvider" = 'none' AS "Value" FROM aispa."CashRegisters" WHERE "Id" = 7""").SingleAsync(Ct));
+        await db.Database.ExecuteSqlRawAsync(Receive, ["""{"Id":8,"Country":"CH","FiscalProvider":"none","IsPractice":true}"""], Ct);
+        await db.Database.ExecuteSqlRawAsync(Receive, ["""{"Id":8,"Country":"CH"}"""], Ct);
+        Assert.True(await db.Database.SqlQueryRaw<bool>("""SELECT "IsPractice" AND "FiscalProvider" = 'none' AS "Value" FROM aispa."CashRegisters" WHERE "Id" = 8""").SingleAsync(Ct));
+    }
 
     [Fact]
     public async Task Neue_Kasse_hat_einen_signierten_Startbeleg()
@@ -658,6 +846,66 @@ public sealed class PosTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task Jahresbelegstatus_beginnt_mit_der_Faelligkeit_der_Kassa()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        await using var scope = fixture.Factory.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+        var clock = new MovableTime(new(2026, 11, 28, 10, 0, 0, TimeSpan.Zero));
+        var pos = ActivatorUtilities.CreateInstance<PosService>(scope.ServiceProvider, clock);
+        var created = (await pos.CreateRegisterAsync(RegisterInput(spa, FiscalCountry.AT), Ct)).Value!;
+        Assert.Null(created.YearlyReceipt);
+        Assert.Empty(created.PendingYearlyReceipts!);
+
+        var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
+        var register = await db.CashRegisters.SingleAsync(r => r.Id == created.Id, Ct);
+        clock.Now = new(2026, 12, 14, 10, 0, 0, TimeSpan.Zero);
+        Assert.Null((await pos.RegisterDtoAsync(register, Ct)).YearlyReceipt);
+        clock.Now = clock.Now.AddDays(1);
+        Assert.Equal(new YearlyReceiptStatusDto(2026, null, false, true), (await pos.RegisterDtoAsync(register, Ct)).YearlyReceipt);
+
+        clock.Now = new(2027, 1, 1, 10, 0, 0, TimeSpan.Zero);
+        Assert.Equal(new YearlyReceiptStatusDto(2026, null, false, false), (await pos.RegisterDtoAsync(register, Ct)).YearlyReceipt);
+        clock.Now = new(2027, 12, 15, 10, 0, 0, TimeSpan.Zero);
+        Assert.Equal(new YearlyReceiptStatusDto(2027, null, false, true), (await pos.RegisterDtoAsync(register, Ct)).YearlyReceipt);
+        register.IsActive = false;
+        Assert.Null((await pos.RegisterDtoAsync(register, Ct)).YearlyReceipt);
+    }
+
+    [Fact]
+    public async Task Ausserbetriebnahme_erhaelt_den_offenen_Abschluss_eines_frueheren_Betriebsjahres()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        await using var scope = fixture.Factory.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+        var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
+        var clock = new MovableTime(new(2026, 12, 27, 10, 0, 0, TimeSpan.Zero));
+        var pos = ActivatorUtilities.CreateInstance<PosService>(scope.ServiceProvider, clock);
+        var register = (await pos.CreateRegisterAsync(RegisterInput(spa, FiscalCountry.AT), Ct)).Value!;
+
+        await SellAsync(pos, register.Id, 10m);
+        var device = fixture.Factory.Services.GetRequiredService<TestSignatureDeviceSwitch>();
+        device.SetFailing(register.Id, true);
+        clock.Now = new(2027, 1, 2, 10, 0, 0, TimeSpan.Zero);
+        await SellAsync(pos, register.Id, 3m);
+        device.SetFailing(register.Id, false);
+
+        Assert.Equal(ReceiptKind.Closing, (await pos.DecommissionAsync(register.Id, Ct)).Value!.Kind);
+        var inactive = await db.CashRegisters.AsNoTracking().SingleAsync(r => r.Id == register.Id, Ct);
+        var closed = await pos.RegisterDtoAsync(inactive, Ct);
+        Assert.False(closed.IsActive);
+        Assert.Equal(new YearlyReceiptStatusDto(2026, null, false, false), closed.YearlyReceipt);
+        foreach (var date in new[] { new DateOnly(2027, 11, 30), new(2027, 12, 1), new(2028, 1, 2) })
+        {
+            clock.Now = new(date, new TimeOnly(10, 0), TimeSpan.Zero);
+            var later = await pos.RegisterDtoAsync(inactive, Ct);
+            var visible = later.PendingYearlyReceipts!.Append(later.YearlyReceipt).OfType<YearlyReceiptStatusDto>();
+            Assert.Equal(closed.YearlyReceipt, Assert.Single(visible));
+            Assert.DoesNotContain(later.Warnings, w => w.Contains("Jahresbeleg 2026", StringComparison.Ordinal));
+        }
+    }
+
+    [Fact]
     public async Task Monats_und_Jahresbeleg_entstehen_beim_ersten_Beleg_im_neuen_Zeitraum()
     {
         var spa = await TestSpa.CreateAsync(fixture, Ct);
@@ -667,9 +915,12 @@ public sealed class PosTests(ApiFixture fixture)
         scope.ServiceProvider.GetRequiredService<TenantContext>().Use((await spa.GetAsync<CurrentUser>("/api/auth/me", Ct)).Access!.TenantId);
         var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
         var pos = new PosService(db, scope.ServiceProvider.GetRequiredService<FiscalizationResolver>(), clock, scope.ServiceProvider.GetRequiredService<IOptions<PaymentOptions>>(),
-            scope.ServiceProvider.GetRequiredService<SiteIdentity>());
+            scope.ServiceProvider.GetRequiredService<SiteIdentity>(), scope.ServiceProvider.GetRequiredService<FiscalProviderCatalog>(),
+            scope.ServiceProvider.GetRequiredService<FiscalCredentialStore>());
         var register = (await pos.CreateRegisterAsync(RegisterInput(spa, FiscalCountry.AT), Ct)).Value!;
 
+        var scheduler = ActivatorUtilities.CreateInstance<YearlyReceiptScheduler>(scope.ServiceProvider, clock);
+        Assert.Equal(0, await CommandCount.OfAsync(() => scheduler.RunOnceAsync(Ct)));
         clock.Now = new(2027, 2, 1, 9, 0, 0, TimeSpan.Zero);
         var february = (await pos.NullReceiptAsync(register.Id, Ct)).Value!;
         clock.Now = new(2028, 1, 2, 9, 0, 0, TimeSpan.Zero);
@@ -679,6 +930,242 @@ public sealed class PosTests(ApiFixture fixture)
         Assert.Equal([ReceiptKind.Start, ReceiptKind.Monthly, ReceiptKind.Null, ReceiptKind.Yearly, ReceiptKind.Null], kinds);
         Assert.Equal(3, february.Number);
         Assert.Equal(5, nextYear.Number);
+
+        clock.Now = new(2028, 12, 14, 10, 0, 0, TimeSpan.Zero);
+        Assert.Equal(PosErrorKind.Conflict, (await pos.YearlyReceiptAsync(register.Id, Ct)).Error!.Kind);
+        clock.Now = clock.Now.AddDays(1);
+        var manual = (await pos.YearlyReceiptAsync(register.Id, Ct)).Value!;
+        Assert.Equal(manual.Id, (await pos.YearlyReceiptAsync(register.Id, Ct)).Value!.Id);
+        Assert.Null((await pos.ConfirmAsync(register.Id, RegisterConfirmationKind.YearlyReceiptCheck, 2028, manual.Id, "owner", false, Ct)).Error);
+        Assert.True((await pos.RegisterDtoAsync(await db.CashRegisters.FirstAsync(r => r.Id == register.Id, Ct), Ct)).YearlyReceipt!.Confirmed);
+        await pos.NullReceiptAsync(register.Id, Ct);
+        Assert.Equal(PosErrorKind.Conflict,
+            (await pos.ConfirmAsync(register.Id, RegisterConfirmationKind.YearlyReceiptCheck, 2028, manual.Id, "owner", false, Ct)).Error!.Kind);
+        clock.Now = new(2028, 12, 31, 22, 30, 0, TimeSpan.Zero);
+        await using var concurrentScope = fixture.Factory.Services.CreateAsyncScope();
+        concurrentScope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+        var concurrent = ActivatorUtilities.CreateInstance<PosService>(concurrentScope.ServiceProvider, clock);
+        var secondary = (await pos.CreateRegisterAsync(RegisterInput(spa, FiscalCountry.AT), Ct)).Value!;
+        var manualRace = concurrent.YearlyReceiptAsync(register.Id, Ct);
+        await Task.WhenAll(pos.ScheduleYearlyAsync(clock.Now, (id, error) => Assert.Fail($"{id}: {error}"), Ct), manualRace);
+        Assert.Equal(0, await CommandCount.OfAsync(() =>
+            pos.ScheduleYearlyAsync(clock.Now, (id, error) => Assert.Fail($"{id}: {error}"), Ct),
+            sql => sql.CommandText.Contains("WITH parts AS", StringComparison.Ordinal)));
+        var scheduledId = await db.Receipts.Where(r => r.RegisterId == register.Id && r.ClosingYear == 2028)
+            .OrderByDescending(r => r.Number).Select(r => r.Id).FirstAsync(Ct);
+        var scheduled = (await pos.YearlyReceiptAsync(register.Id, Ct)).Value!;
+        Assert.Equal(scheduledId, scheduled.Id);
+        Assert.Equal(scheduledId, (await manualRace).Value!.Id);
+        Assert.Equal(2, await db.Receipts.CountAsync(r => r.RegisterId == register.Id && r.ClosingYear == 2028, Ct));
+        var secondaryId = await db.Receipts.Where(r => r.RegisterId == secondary.Id && r.ClosingYear == 2028).Select(r => r.Id).SingleAsync(Ct);
+        await pos.ConfirmAsync(secondary.Id, RegisterConfirmationKind.YearlyReceiptCheck, 2028, secondaryId, "owner", false, Ct);
+        var reportPath = $"/api/reports/locations/{spa.Location.Id}/compliance?date=2029-01-02";
+        var reminders = (await spa.GetAsync<ComplianceReportDto>(reportPath, Ct)).Reminders;
+        Assert.Contains(reminders, r => r.Contains(register.Code, StringComparison.Ordinal) && r.Contains("2028", StringComparison.Ordinal));
+        Assert.DoesNotContain(reminders, r => r.Contains(secondary.Code, StringComparison.Ordinal) && r.Contains("2028", StringComparison.Ordinal));
+        await pos.ConfirmAsync(register.Id, RegisterConfirmationKind.YearlyReceiptCheck, 2028, scheduled.Id, "owner", false, Ct);
+        Assert.DoesNotContain((await spa.GetAsync<ComplianceReportDto>(reportPath, Ct)).Reminders, r => r.Contains("Jahresbeleg 2028", StringComparison.Ordinal));
+        Assert.NotEqual(manual.Id, scheduled.Id);
+        Assert.Equal(scheduled.Number, await db.Receipts.Where(r => r.RegisterId == register.Id).MaxAsync(r => r.Number, Ct));
+        clock.Now = clock.Now.AddDays(1);
+        Assert.Equal(scheduled.Number + 1, (await pos.NullReceiptAsync(register.Id, Ct)).Value!.Number);
+
+        clock.Now = new(2029, 12, 31, 22, 30, 0, TimeSpan.Zero);
+        var device = fixture.Factory.Services.GetRequiredService<TestSignatureDeviceSwitch>();
+        device.SetFailing(register.Id, true);
+        var failed = (await pos.YearlyReceiptAsync(register.Id, Ct)).Value!;
+        Assert.True(failed.SignatureDeviceFailed);
+        Assert.Equal(PosErrorKind.Conflict,
+            (await pos.ConfirmAsync(register.Id, RegisterConfirmationKind.YearlyReceiptCheck, 2029, failed.Id, "owner", false, Ct)).Error!.Kind);
+        clock.Now = clock.Now.AddDays(1);
+        var januaryBill = (await pos.CreateBillAsync(new(register.Id, null, []), Ct)).Value!;
+        await pos.AddLineAsync(januaryBill.Id, new(BillLineKind.Custom, null, null, 1, 3m, 0, "Januar",
+            TaxCategory.Normal, PosModel.Treatments.Id, null, null), true, Ct);
+        Assert.Null((await pos.CheckoutAsync(januaryBill.Id, new(null, [new(PaymentMethod.Cash, 3m, null, null)]), "owner", Ct)).Error);
+        device.SetFailing(register.Id, false);
+        await pos.NullReceiptAsync(register.Id, Ct);
+        Assert.Empty(await db.Receipts.Where(r => r.RegisterId == register.Id && r.ClosingYear == 2029 && !r.SignatureDeviceFailed).Select(r => r.Id).ToListAsync(Ct));
+        var open = await pos.RegisterDtoAsync(await db.CashRegisters.FirstAsync(r => r.Id == register.Id, Ct), Ct);
+        Assert.Contains(open.Warnings, w => w.Contains("Jahresbeleg 2029", StringComparison.Ordinal) && w.Contains("Umsatzzähler", StringComparison.Ordinal));
+        Assert.Null(open.YearlyReceipt!.ReceiptId);
+        clock.Now = new(2031, 12, 15, 10, 0, 0, TimeSpan.Zero);
+        Assert.Null((await pos.YearlyReceiptAsync(register.Id, Ct)).Error);
+        Assert.Single(await db.Receipts.Where(r => r.RegisterId == register.Id && r.ClosingYear == 2030 && !r.SignatureDeviceFailed).ToListAsync(Ct));
+
+        // Alter Jahreswechsel über eine Betriebspause. Am Standort war es schon der 1. Januar 2033.
+        clock.Now = new(2032, 12, 31, 23, 30, 0, TimeSpan.Zero);
+        var legacy = (await pos.CreateRegisterAsync(RegisterInput(spa, FiscalCountry.AT), Ct)).Value!;
+        clock.Now = new(2035, 1, 1, 9, 0, 0, TimeSpan.Zero);
+        await pos.NullReceiptAsync(legacy.Id, Ct);
+        var original = await db.Receipts.AsNoTracking().SingleAsync(r => r.RegisterId == legacy.Id && r.Kind == ReceiptKind.Yearly, Ct);
+        await db.Receipts.Where(r => r.Id == original.Id).ExecuteUpdateAsync(s => s.SetProperty(r => r.ClosingYear, (int?)null), Ct);
+        await db.Locations.Where(l => l.Id == spa.Location.Id).ExecuteUpdateAsync(s => s.SetProperty(l => l.TimeZone, "America/Los_Angeles"), Ct);
+        var legacyStatus = await pos.RegisterDtoAsync(await db.CashRegisters.SingleAsync(r => r.Id == legacy.Id, Ct), Ct);
+        Assert.Contains(legacyStatus.PendingYearlyReceipts!, r => r.Year == 2033 && r.ReceiptId == original.Id);
+        Assert.Null(legacyStatus.YearlyReceipt);
+        Assert.DoesNotContain(legacyStatus.Warnings, w => w.Contains("2034 fehlt", StringComparison.Ordinal));
+        Assert.Null((await pos.ConfirmAsync(legacy.Id, RegisterConfirmationKind.YearlyReceiptCheck, 2033, original.Id, "owner", false, Ct)).Error);
+        var checkedStatus = await pos.RegisterDtoAsync(await db.CashRegisters.SingleAsync(r => r.Id == legacy.Id, Ct), Ct);
+        Assert.Contains(checkedStatus.Confirmations!, c => c.Year == 2033 && c.ReceiptId == original.Id);
+        Assert.Null(checkedStatus.YearlyReceipt);
+        var preserved = await db.Receipts.AsNoTracking().SingleAsync(r => r.Id == original.Id, Ct);
+        Assert.Equal((original.FiscalCode, original.FiscalSignature), (preserved.FiscalCode, preserved.FiscalSignature));
+        Assert.Null(preserved.ClosingYear);
+    }
+
+    [Fact]
+    public async Task FinanzOnline_zeigt_den_amtlichen_Pruefwert_und_nur_AT_Registrierungsdaten()
+    {
+        Assert.Equal("qx6p", RksvCode.TurnoverKeyChecksum("cWhay3H4asTvRzXzXGZQ3KyBEu9BZaIxl8J+L4Bhr5A="));
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await CreateRegisterAsync(spa);
+        var route = $"/api/pos/registers/{register.Id}/fiscal-registration";
+        using var result = await spa.Client.GetAsync(route, Ct);
+        Assert.True(result.IsSuccessStatusCode);
+        Assert.True(result.Headers.CacheControl?.NoStore);
+        var data = (await result.Content.ReadFromJsonAsync<FiscalRegistrationDto>(TestSpa.Json, Ct))!;
+        Assert.Equal(register.Code, data.RegisterCode);
+        Assert.True(data.IsPractice);
+        Assert.Equal(RksvCode.TurnoverKeyChecksum(data.TurnoverKey), data.Checksum);
+        var swiss = await CreateRegisterAsync(spa, FiscalCountry.CH);
+        using var unavailable = await spa.Client.GetAsync($"/api/pos/registers/{swiss.Id}/fiscal-registration", Ct);
+        Assert.Equal(HttpStatusCode.Conflict, unavailable.StatusCode);
+        var foreign = await TestSpa.CreateAsync(fixture, Ct);
+        using var other = await foreign.Client.GetAsync(route, Ct);
+        Assert.Equal(HttpStatusCode.NotFound, other.StatusCode);
+        using var reception = await TestUsers.ClientAsync(fixture, Ct, StaffRole.Reception, [spa.Location.Id]);
+        using var denied = await reception.GetAsync(route, Ct);
+        Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
+        using var confirmation = await spa.Client.PutAsync($"/api/pos/registers/{register.Id}/confirmations/StartReceiptCheck", null, Ct);
+        var stored = await confirmation.Content.ReadFromJsonAsync<RegisterConfirmationDto>(TestSpa.Json, Ct);
+        Assert.False(string.IsNullOrWhiteSpace(stored!.ConfirmedByName));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Jahresende_bleibt_an_Fiskalzeit_und_Jahresendzaehler_gebunden(bool januarySale)
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        await using var scope = fixture.Factory.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+        var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
+        var clock = new MovableTime(new(2028, 12, 27, 10, 0, 0, TimeSpan.Zero));
+        var pos = ActivatorUtilities.CreateInstance<PosService>(scope.ServiceProvider, clock);
+        var register = (await pos.CreateRegisterAsync(RegisterInput(spa, FiscalCountry.AT), Ct)).Value!;
+        await SellAsync(pos, register.Id, 10m);
+        var device = fixture.Factory.Services.GetRequiredService<TestSignatureDeviceSwitch>();
+        device.SetFailing(register.Id, true);
+        clock.Now = new(2028, 12, 31, 23, 10, 0, TimeSpan.Zero);
+        if (januarySale)
+        {
+            await SellAsync(pos, register.Id, 3m);
+        }
+        else
+        {
+            await pos.NullReceiptAsync(register.Id, Ct);
+        }
+        device.SetFailing(register.Id, false);
+        if (januarySale)
+        {
+            await db.Locations.Where(l => l.Id == spa.Location.Id).ExecuteUpdateAsync(s => s.SetProperty(l => l.TimeZone, "America/Los_Angeles"), Ct);
+            clock.Now = clock.Now.AddDays(2);
+            await pos.NullReceiptAsync(register.Id, Ct);
+        }
+        else
+        {
+            clock.Now = new(2029, 12, 15, 10, 0, 0, TimeSpan.Zero);
+            Assert.Null((await pos.YearlyReceiptAsync(register.Id, Ct)).Error);
+            Assert.Null((await pos.YearlyReceiptAsync(register.Id, Ct)).Error);
+        }
+        var signed = await db.Receipts.Where(r => r.RegisterId == register.Id && r.ClosingYear == 2028 && !r.SignatureDeviceFailed)
+            .Select(r => r.Id).ToListAsync(Ct);
+        Assert.Equal(januarySale ? 0 : 1, signed.Count);
+        if (januarySale)
+        {
+            // Simuliert die frühere Fehlzuordnung eines echten 13-Euro-Zählerstands zum 10-Euro-Abschluss.
+            clock.Now = new(2029, 12, 15, 12, 0, 0, TimeSpan.Zero);
+            var misplaced = (await pos.YearlyReceiptAsync(register.Id, Ct)).Value!;
+            await db.Receipts.Where(r => r.Id == misplaced.Id).ExecuteUpdateAsync(s => s.SetProperty(r => r.ClosingYear, 2028), Ct);
+            var rejected = await pos.ConfirmAsync(register.Id, RegisterConfirmationKind.YearlyReceiptCheck, 2028, misplaced.Id, "owner", false, Ct);
+            Assert.Equal(PosErrorKind.Conflict, rejected.Error!.Kind);
+            await db.Receipts.Where(r => r.RegisterId == register.Id && r.Number == 1)
+                .ExecuteUpdateAsync(s => s.SetProperty(r => r.FiscalCode, (string?)null), Ct);
+            Assert.Equal(PosErrorKind.Conflict, (await pos.YearlyReceiptAsync(register.Id, Ct)).Error!.Kind);
+        }
+    }
+
+    [Fact]
+    public async Task Online_Kassenauswahl_bevorzugt_echte_lokale_Kassa_und_behaelt_Uebungsrueckfall()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var practice = await CreateRegisterAsync(spa);
+        var real = await CreateRegisterAsync(spa, FiscalCountry.CH);
+        await using var scope = fixture.Factory.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+        var pos = scope.ServiceProvider.GetRequiredService<PosService>();
+        Assert.Equal(real.Id, (await pos.SelectOnlineRegisterAsync(spa.Location.Id, Ct))!.Id);
+        var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
+        await db.CashRegisters.Where(r => r.Id == real.Id).ExecuteUpdateAsync(setters => setters.SetProperty(r => r.SiteId, Guid.NewGuid()), Ct);
+        Assert.Equal(practice.Id, (await pos.SelectOnlineRegisterAsync(spa.Location.Id, Ct))!.Id);
+    }
+
+    [Fact]
+    public async Task Jahresabschluss_Migration_erhaelt_Jahr_und_Person_beim_Downgrade()
+    {
+        var connection = await fixture.CreateDatabaseAsync(Ct);
+        await using var db = new AispaDbContextDesignTimeFactory().CreateDbContext([]);
+        db.Database.SetConnectionString(connection);
+        await db.Database.ExecuteSqlRawAsync("""
+            CREATE SCHEMA aispa;
+            CREATE TABLE aispa."Tenants" ("Id" uuid PRIMARY KEY);
+            CREATE TABLE aispa."CashRegisters" ("Id" uuid PRIMARY KEY, "TenantId" uuid REFERENCES aispa."Tenants");
+            CREATE TABLE aispa."Receipts" ("Id" uuid PRIMARY KEY, "RegisterId" uuid REFERENCES aispa."CashRegisters", "TenantId" uuid REFERENCES aispa."Tenants");
+            """, Ct);
+        var migration = new AispaStudio.Api.Data.Migrations.FiscalYearlyReceipts();
+        async Task MigrateAsync(bool up, Migration? selected = null)
+        {
+            await using var tx = await db.Database.BeginTransactionAsync(Ct);
+            selected ??= migration;
+            var ops = up ? selected.UpOperations : selected.DownOperations;
+            foreach (var command in db.GetService<IMigrationsSqlGenerator>().Generate(ops, db.GetService<IDesignTimeModel>().Model))
+            {
+                await db.Database.ExecuteSqlRawAsync(command.CommandText, Ct);
+            }
+            await tx.CommitAsync(Ct);
+        }
+        await MigrateAsync(true);
+        var tenant = Guid.NewGuid();
+        var register = Guid.NewGuid();
+        var receipt = Guid.NewGuid();
+        await db.Database.ExecuteSqlAsync($"""INSERT INTO aispa."Tenants" VALUES ({tenant})""", Ct);
+        await db.Database.ExecuteSqlAsync($"""INSERT INTO aispa."CashRegisters" VALUES ({register}, {tenant})""", Ct);
+        await db.Database.ExecuteSqlAsync($"""INSERT INTO aispa."Receipts" VALUES ({receipt}, {register}, {tenant}, 2028)""", Ct);
+        await db.Database.ExecuteSqlAsync($"""INSERT INTO aispa."RegisterConfirmation" VALUES ({register}, 2, 2028, {receipt}, now(), 'tester', {tenant})""", Ct);
+        await MigrateAsync(false);
+        await MigrateAsync(true);
+        Assert.Equal(2028, await db.Database.SqlQuery<int>($"""SELECT "ClosingYear" AS "Value" FROM aispa."Receipts" WHERE "Id" = {receipt}""").SingleAsync(Ct));
+        Assert.Equal("tester", await db.Database.SqlQuery<string>($"""SELECT "ConfirmedBy" AS "Value" FROM aispa."RegisterConfirmation" WHERE "ReceiptId" = {receipt}""").SingleAsync(Ct));
+
+        var checkpoints = new AispaStudio.Api.Data.Migrations.FiscalHistoryCheckpoint();
+        await db.Database.ExecuteSqlRawAsync("""ALTER TABLE aispa."Receipts" ADD COLUMN "Number" bigint NOT NULL DEFAULT 1""", Ct);
+        await MigrateAsync(true, checkpoints);
+        var backfill = Guid.NewGuid();
+        await db.Database.ExecuteSqlAsync($"""
+            INSERT INTO aispa_maintenance.fiscal_history_checkpoint (tenant_id,register_id,through_nr) VALUES ({tenant},{register},10);
+            INSERT INTO aispa."Receipts" ("Id","TenantId","RegisterId","Number") VALUES ({backfill},{tenant},{register},2)
+            """, Ct);
+        async Task<long> WatermarkAsync() => await db.Database.SqlQuery<long>($"""
+            SELECT through_nr AS "Value" FROM aispa_maintenance.fiscal_history_checkpoint WHERE tenant_id={tenant} AND register_id={register}
+            """).SingleAsync(Ct);
+        Assert.Equal(0, await WatermarkAsync());
+        await db.Database.ExecuteSqlAsync($"""
+            UPDATE aispa_maintenance.fiscal_history_checkpoint SET through_nr=10 WHERE tenant_id={tenant} AND register_id={register};
+            DELETE FROM aispa."Receipts" WHERE "Id"={backfill}
+            """, Ct);
+        Assert.Equal(0, await WatermarkAsync());
+        await MigrateAsync(false, checkpoints);
+        Assert.Equal(2028, await db.Database.SqlQuery<int>($"""SELECT "ClosingYear" AS "Value" FROM aispa."Receipts" WHERE "Id" = {receipt}""").SingleAsync(Ct));
     }
 
     [Fact]
@@ -742,7 +1229,8 @@ public sealed class PosTests(ApiFixture fixture)
         scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
         var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
         var pos = new PosService(db, scope.ServiceProvider.GetRequiredService<FiscalizationResolver>(), TimeProvider.System,
-            Options.Create(new PaymentOptions { DigitalEuro = true }), scope.ServiceProvider.GetRequiredService<SiteIdentity>());
+            Options.Create(new PaymentOptions { DigitalEuro = true }), scope.ServiceProvider.GetRequiredService<SiteIdentity>(), scope.ServiceProvider.GetRequiredService<FiscalProviderCatalog>(),
+            scope.ServiceProvider.GetRequiredService<FiscalCredentialStore>());
         var swiss = (await pos.CreateRegisterAsync(RegisterInput(spa, FiscalCountry.CH), Ct)).Value!;
         Assert.DoesNotContain(PaymentMethod.DigitalEuro, swiss.PaymentMethods);
         var austrian = pos.ToDto(await db.CashRegisters.AsNoTracking().FirstAsync(r => r.Id == register.Id, Ct));
@@ -837,6 +1325,8 @@ public sealed class PosTests(ApiFixture fixture)
         Assert.Equal(HttpStatusCode.Conflict, twice.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, ofVoided.StatusCode);
         Assert.Contains("Rechnung an:\nBeispiel Consulting GmbH\nRingstraße 1\n1010 Wien\nUID ATU87654321\n", text, StringComparison.Ordinal);
+        Assert.Null(invoiced.RecipientVatCheck);
+        Assert.DoesNotContain("UID geprüft", text, StringComparison.Ordinal);
         Assert.Contains($"Rechnung Nr. {register.Code}-{receipt.Number}", text, StringComparison.Ordinal);
         Assert.Contains("Rechnungs- und Leistungsdatum", text, StringComparison.Ordinal);
         Assert.All(text.TrimEnd('\n').Split('\n'), line => Assert.True(line.Length <= 42, line));
@@ -862,6 +1352,8 @@ public sealed class PosTests(ApiFixture fixture)
         var invoiced = await spa.PostAsync<ReceiptDto>($"/api/pos/receipts/{receipt.Id}/recipient",
             new InvoiceRecipient("Beispiel GmbH", "Ring 1", "ATU87654321", valid.Id), Ct);
         var history = await spa.GetAsync<List<VatIdCheckDto>>("/api/pos/vat-checks?vatId=ATU87654321", Ct);
+        var printed = await spa.Client.GetStringAsync($"/api/pos/receipts/{receipt.Id}/print?format=Text&width=42", Ct);
+        var checkedOn = TimeZoneInfo.ConvertTime(valid.CheckedAt!.Value, TimeZoneInfo.FindSystemTimeZoneById("Europe/Vienna")).ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
 
         Assert.Equal(HttpStatusCode.BadRequest, swiss.StatusCode);
         Assert.Equal(("ATU87654321", "ATU12345678", VatIdCheckStatus.Pending), (started.VatId, started.RequesterVatId, started.Status));
@@ -873,6 +1365,8 @@ public sealed class PosTests(ApiFixture fixture)
         Assert.Equal(HttpStatusCode.BadRequest, mismatch.StatusCode);
         Assert.Equal(valid.Id, invoiced.Recipient!.VatIdCheckId);
         Assert.Equal(valid.Id, Assert.Single(history).Id);
+        Assert.Equal(new RecipientVatCheck(valid.CheckedAt, VatIdCheckStatus.Valid, "Testfirma GmbH", "TESTU87654321"), invoiced.RecipientVatCheck);
+        Assert.Contains($"UID ATU87654321\nUID geprüft am {checkedOn} (VIES): gültig\nAbfragenummer: TESTU87654321\n", printed, StringComparison.Ordinal);
     }
 
     private static async Task<VatIdCheckDto> WaitCheckAsync(TestSpa spa, Guid id)
@@ -1029,8 +1523,173 @@ public sealed class PosTests(ApiFixture fixture)
         Assert.Equal(forOne, forThree);
     }
 
+    [Fact]
+    public async Task Scheduler_meldet_den_Kassenfehler_vor_dem_Abbruch_der_naechsten_Kassa()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        await using var scope = fixture.Factory.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+        var now = new DateTimeOffset(2028, 12, 31, 22, 30, 0, TimeSpan.Zero);
+        var pos = ActivatorUtilities.CreateInstance<PosService>(scope.ServiceProvider, new MovableTime(now));
+        var first = (await pos.CreateRegisterAsync(RegisterInput(spa, FiscalCountry.AT), Ct)).Value!;
+        var second = (await pos.CreateRegisterAsync(RegisterInput(spa, FiscalCountry.AT), Ct)).Value!;
+        var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
+        var firstYearly = (await pos.YearlyReceiptAsync(first.Id, Ct)).Value!;
+        var secondYearly = (await pos.YearlyReceiptAsync(second.Id, Ct)).Value!;
+        await using var writer = fixture.Factory.Services.CreateAsyncScope();
+        writer.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+        var other = ActivatorUtilities.CreateInstance<PosService>(writer.ServiceProvider, new MovableTime(now));
+        var otherDb = writer.ServiceProvider.GetRequiredService<AispaDbContext>();
+        Assert.Null((await other.NullReceiptAsync(second.Id, Ct)).Error);
+        await otherDb.CashRegisters.Where(r => r.Id == second.Id).ExecuteUpdateAsync(
+            set => set.SetProperty(r => r.LastReceiptNumber, secondYearly.Number), Ct);
+
+        var checkingMarker = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var written = new ManualResetEventSlim();
+        var rejected = new List<(Guid, PosErrorKind)>();
+        var scheduler = Task.Run(() => CommandCount.OfAsync(() =>
+            pos.ScheduleYearlyAsync(now, (id, error) => rejected.Add((id, error)), Ct), command =>
+            {
+                if (command.CommandText.Contains("scheduled_nr", StringComparison.Ordinal) && checkingMarker.TrySetResult())
+                {
+                    if (!written.Wait(TimeSpan.FromSeconds(30), Ct))
+                    {
+                        throw new TimeoutException("Der andere Kassenvorgang hat die Markerprüfung nicht erreicht.");
+                    }
+                }
+                return false;
+            }), Ct);
+        try
+        {
+            await checkingMarker.Task.WaitAsync(TimeSpan.FromSeconds(30), Ct);
+            Assert.Null((await other.NullReceiptAsync(first.Id, Ct)).Error);
+        }
+        finally
+        {
+            written.Set();
+        }
+        await scheduler;
+        var latestYearly = await db.Receipts.Where(r => r.RegisterId == first.Id && r.ClosingYear == 2028)
+            .MaxAsync(r => r.Number, Ct);
+        Assert.Multiple(
+            () => Assert.True(latestYearly > firstYearly.Number),
+            () => Assert.Contains((second.Id, PosErrorKind.Conflict), rejected));
+
+        await db.Receipts.Where(r => r.RegisterId == first.Id || r.RegisterId == second.Id)
+            .ExecuteUpdateAsync(set => set.SetProperty(r => r.FiscalCode, (string?)null), Ct);
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        var errors = new List<(Guid, PosErrorKind)>();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pos.ScheduleYearlyAsync(now, (id, error) =>
+        {
+            errors.Add((id, error));
+            cancellation.Cancel();
+        }, cancellation.Token));
+        var failure = Assert.Single(errors);
+        Assert.Contains(failure.Item1, new[] { first.Id, second.Id });
+        Assert.Equal(PosErrorKind.Conflict, failure.Item2);
+    }
+
+    [Theory]
+    [InlineData(365)]
+    [InlineData(7300)]
+    public async Task Normaler_Beleg_prueft_nur_den_neuen_Kettenabschnitt(int length)
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await CreateRegisterAsync(spa);
+        await using var scope = fixture.Factory.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+        var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
+        var pos = scope.ServiceProvider.GetRequiredService<PosService>();
+        await db.Database.ExecuteSqlAsync($$"""
+            INSERT INTO aispa."Receipts"
+            SELECT (jsonb_populate_record(NULL::aispa."Receipts", to_jsonb(r) || jsonb_build_object(
+                'Id', gen_random_uuid(), 'Kind', 'Null', 'Number', n,
+                'FiscalCode', replace(r."FiscalCode", '_' || r."Number" || '_', '_' || n || '_')))).*
+            FROM aispa."Receipts" r CROSS JOIN generate_series(2, {{length}}) n
+            WHERE r."RegisterId" = {{register.Id}} AND r."Number" = 1;
+            UPDATE aispa."CashRegisters" SET "LastReceiptNumber" = {{length}} WHERE "Id" = {{register.Id}};
+            ANALYZE aispa."Receipts";
+            """, Ct);
+        Assert.Null((await pos.NullReceiptAsync(register.Id, Ct)).Error);
+        await using var explain = db.Database.GetDbConnection().CreateCommand();
+        var scans = await CommandCount.OfAsync(async () => Assert.Null((await pos.NullReceiptAsync(register.Id, Ct)).Error),
+            command =>
+            {
+                if (command.CommandText.Contains("RKSV-Nachlauf", StringComparison.Ordinal))
+                {
+                    explain.CommandText = "EXPLAIN (ANALYZE, FORMAT JSON) " + command.CommandText;
+                    foreach (Npgsql.NpgsqlParameter parameter in command.Parameters)
+                    {
+                        explain.Parameters.Add(parameter.Clone());
+                    }
+                }
+                return IsFullHistory(command);
+            });
+        Assert.Equal(0, scans);
+        await db.Database.OpenConnectionAsync(Ct);
+        try
+        {
+            using var plan = JsonDocument.Parse((string)(await explain.ExecuteScalarAsync(Ct))!);
+            var scan = Assert.Single(ReceiptScans(plan.RootElement[0].GetProperty("Plan")));
+            Assert.Equal(1, scan.GetProperty("Actual Rows").GetInt32());
+            Assert.True(!scan.TryGetProperty("Rows Removed by Filter", out var removed) || removed.GetInt32() <= 2, scan.GetRawText());
+        }
+        finally
+        {
+            await db.Database.CloseConnectionAsync();
+        }
+
+        var access = new AispaStudio.Api.Access.UserAccess("tester", StaffRole.Owner, true, new HashSet<Guid>(), null);
+        Assert.Equal(0, await CommandCount.OfAsync(async () =>
+        {
+            Assert.Single(await pos.RegisterReadinessAsync(access, spa.Location.Id, Ct));
+            Assert.Equal(register.Id, (await pos.SelectOnlineRegisterAsync(spa.Location.Id, Ct))?.Id);
+        }, sql => IsFullHistory(sql) || sql.CommandText.Contains("RegisterConfirmation", StringComparison.Ordinal)
+            || sql.CommandText.Contains("TurnoverKey", StringComparison.Ordinal)));
+        await using var writer = fixture.Factory.Services.CreateAsyncScope();
+        writer.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+        var otherDb = writer.ServiceProvider.GetRequiredService<AispaDbContext>();
+        async Task TouchPrefixAsync() => await otherDb.Database.ExecuteSqlAsync($"""
+            UPDATE aispa."Receipts" SET "FiscalCode" = NULL WHERE "RegisterId" = {register.Id} AND "Number" = 2
+            """, Ct);
+        await using (var transaction = await otherDb.Database.BeginTransactionAsync(Ct))
+        {
+            await TouchPrefixAsync();
+            await transaction.RollbackAsync(Ct);
+        }
+        Assert.Equal(0, await CommandCount.OfAsync(() => pos.NullReceiptAsync(register.Id, Ct), IsFullHistory));
+        await TouchPrefixAsync();
+        Assert.Equal(1, await CommandCount.OfAsync(() => pos.NullReceiptAsync(register.Id, Ct), IsFullHistory));
+
+        static bool IsFullHistory(DbCommand command) => command.CommandText.Contains("WITH parts AS", StringComparison.Ordinal)
+            && !command.CommandText.Contains("RKSV-Nachlauf", StringComparison.Ordinal);
+
+        static IEnumerable<JsonElement> ReceiptScans(JsonElement node)
+        {
+            if (node.TryGetProperty("Relation Name", out var relation) && relation.GetString() == "Receipts")
+            {
+                yield return node;
+            }
+            if (node.TryGetProperty("Plans", out var children))
+            {
+                foreach (var child in children.EnumerateArray().SelectMany(ReceiptScans))
+                {
+                    yield return child;
+                }
+            }
+        }
+    }
+
     private static async Task<CashRegisterDto> CreateRegisterAsync(TestSpa spa, FiscalCountry country = FiscalCountry.AT) =>
         await spa.PostAsync<CashRegisterDto>("/api/pos/registers", RegisterInput(spa, country), Ct);
+
+    private static async Task SellAsync(PosService pos, Guid registerId, decimal amount)
+    {
+        var bill = (await pos.CreateBillAsync(new(registerId, null, []), Ct)).Value!;
+        await pos.AddLineAsync(bill.Id, new(BillLineKind.Custom, null, null, 1, amount, 0, "Ware",
+            TaxCategory.Normal, PosModel.Treatments.Id, null, null), true, Ct);
+        Assert.Null((await pos.CheckoutAsync(bill.Id, new(null, [Cash(amount)]), "owner", Ct)).Error);
+    }
 
     private static CashRegisterInput RegisterInput(TestSpa spa, FiscalCountry country) =>
         new(spa.Location.Id, $"T-{Guid.NewGuid():N}"[..14], country, "Test-Spa GmbH\nTeststraße 1, 1010 Wien\nATU12345678",

@@ -12,14 +12,23 @@ namespace AispaStudio.Api.Pos;
 /// die Quelle (RKSV/TSE); hier wird nur gelesen. Ein Beleg bekommt als Seitenzeiger eine negative Pseudo-Nummer aus seiner Id (<see cref="PseudoSeq"/>), damit er
 /// mit den Zeilen aus <c>sync.history</c> in einer Reihenfolge steht.
 /// </summary>
-public sealed class PaymentHistory(AispaDbContext db)
+public sealed class PaymentHistory(AispaDbContext db, OnlineDbContext online)
 {
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-AT");
 
-    /// <summary>Eine Zahlung im Verlauf: Satz, Art und die Verweise auf Termin, Gast und Behandlung.</summary>
+    /// <summary>Behandlung, Person und Beginn des frühesten Termins einer Zahlung.</summary>
+    public sealed record PaymentAppointment(Guid TreatmentId, Guid EmployeeId, DateTimeOffset Start);
+
+    /// <summary>
+    /// Eine Zahlung im Verlauf: Satz, Art, die Verweise auf Termin, Gast und Behandlung sowie Betrag (Storno negativ), Zahlart und Belegnummer als eigene Werte.
+    /// <c>First</c> ist der früheste Termin der Belegzeilen bzw. der Anzahlung (bei der Ausfallgebühr der Termin der Kartengarantie), <c>MoreTreatments</c> die Zahl der weiteren Termine;
+    /// <c>OriginalReceiptNumber</c>, <c>OriginalReceiptId</c> und <c>OriginalReceiptIssuedAt</c> nur beim Storno-Beleg.
+    /// </summary>
     public sealed record PaymentEvent(
         long Seq, Guid ReceiptId, DateTimeOffset At, ActivityKind Kind, string Text, string? UserId, string? Actor, ActivityChannel Channel,
-        Guid? CustomerId, Guid? AppointmentId, Guid? TreatmentId);
+        Guid? CustomerId, Guid? AppointmentId, Guid? TreatmentId, decimal Amount, string? Method, string ReceiptNumber,
+        PaymentAppointment? First = null, int MoreTreatments = 0, string? OriginalReceiptNumber = null, bool IsNoShowFee = false,
+        Guid? OriginalReceiptId = null, DateTimeOffset? OriginalReceiptIssuedAt = null);
 
     /// <summary>Die ersten 8 Bytes der Beleg-Id als negative Zahl; Belege mit Id nach Version 7 stehen damit in zeitlicher Reihenfolge. Gegenstück in SQL: <see cref="PseudoSeqSql"/>.</summary>
     public static long PseudoSeq(Guid receiptId) => -long.Parse(receiptId.ToString("N")[..16], NumberStyles.HexNumber, CultureInfo.InvariantCulture);
@@ -56,10 +65,17 @@ public sealed class PaymentHistory(AispaDbContext db)
         var allIds = all.Keys.ToList();
         var deposits = await db.AppointmentDeposits.AsNoTracking().Where(d => allIds.Contains(d.ReceiptId)).ToListAsync(ct);
         var depositByReceipt = deposits.GroupBy(d => d.ReceiptId).ToDictionary(g => g.Key, g => g.First());
+        // Ein Beleg kann mehrere Anzahlungen tragen (je Anzahlungszeile eine); die Zeile nennt deren Summe.
+        var depositSumByReceipt = deposits.GroupBy(d => d.ReceiptId).ToDictionary(g => g.Key, g => g.Sum(d => d.Amount));
         var registerIds = all.Values.Select(r => r.RegisterId).Distinct().ToList();
         var registers = await db.CashRegisters.AsNoTracking().Where(c => registerIds.Contains(c.Id)).ToDictionaryAsync(c => c.Id, c => c.Code, ct);
-        var appointmentIdsOfAll = all.Values.SelectMany(r => r.Lines).Select(l => l.AppointmentId).Concat(deposits.Select(d => (Guid?)d.AppointmentId)).OfType<Guid>().Distinct().ToList();
-        var treatments = await db.Appointments.AsNoTracking().Where(a => appointmentIdsOfAll.Contains(a.Id)).ToDictionaryAsync(a => a.Id, a => a.TreatmentId, ct);
+        // Die Ausfallgebühr hat eine Zeile ohne Termin; ihren Termin kennt nur die Kartengarantie des Online-Moduls (ohne das Modul ist die Tabelle leer).
+        var feeByReceipt = (await online.CardGuarantees.AsNoTracking().Where(g => g.ReceiptId != null && allIds.Contains(g.ReceiptId.Value)).Select(g => new { g.ReceiptId, g.AppointmentId }).ToListAsync(ct))
+            .ToDictionary(g => g.ReceiptId!.Value, g => g.AppointmentId);
+        var appointmentIdsOfAll = all.Values.SelectMany(r => r.Lines).Select(l => l.AppointmentId).Concat(deposits.Select(d => (Guid?)d.AppointmentId))
+            .Concat(feeByReceipt.Values.Select(id => (Guid?)id)).OfType<Guid>().Distinct().ToList();
+        var appointmentFacts = await db.Appointments.AsNoTracking().Where(a => appointmentIdsOfAll.Contains(a.Id))
+            .ToDictionaryAsync(a => a.Id, a => new PaymentAppointment(a.TreatmentId, a.EmployeeId, a.Start), ct);
         var userIds = receipts.Select(r => r.CreatedByUserId).OfType<string>().Distinct().ToList();
         var people = await db.Users.AsNoTracking().Where(u => userIds.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.DisplayName, ct);
 
@@ -80,14 +96,28 @@ public sealed class PaymentHistory(AispaDbContext db)
             var text = kind switch
             {
                 ActivityKind.ReceiptVoided => $"Beleg {code} Nr. {original.Number} storniert{by}: {receipt.VoidReason}",
-                ActivityKind.Deposit => $"Anzahlung {Money(deposit!.Amount)} {Way(receipt.Payments)}{by} (Beleg {code} Nr. {receipt.Number})",
+                ActivityKind.Deposit => $"Anzahlung {Money(depositSumByReceipt[original.Id])} {Way(receipt.Payments)}{by} (Beleg {code} Nr. {receipt.Number})",
                 _ => $"Bezahlt {Way(receipt.Payments)}: {Money(receipt.Total)}{by}{goods} (Beleg {code} Nr. {receipt.Number})",
             };
             var channel = actor is not null ? ActivityChannel.Reception : kind == ActivityKind.Deposit ? ActivityChannel.Online : ActivityChannel.Background;
             var appointmentId = deposit?.AppointmentId ?? (appointmentIds.Count == 1 ? appointmentIds[0] : null);
-            var treatmentId = appointmentId is { } a && treatments.TryGetValue(a, out var t) ? t : (Guid?)null;
+            Guid? fee = feeByReceipt.TryGetValue(original.Id, out var feeAppointmentId) ? feeAppointmentId : null;
+            appointmentId ??= fee;
+            var treatmentId = appointmentId is { } a && appointmentFacts.TryGetValue(a, out var t) ? t.TreatmentId : (Guid?)null;
+            var paidAppointments = appointmentIds.Concat(deposit is null ? [] : [deposit.AppointmentId]).Concat(fee is { } f ? [f] : []).Distinct()
+                .Where(appointmentFacts.ContainsKey).Select(id => appointmentFacts[id]).OrderBy(x => x.Start).ToList();
+            var amount = kind switch
+            {
+                ActivityKind.ReceiptVoided => -original.Total,
+                ActivityKind.Deposit => depositSumByReceipt[original.Id],
+                _ => receipt.Total,
+            };
+            var method = receipt.Payments.Count == 0 ? null : Way(receipt.Payments);
+            var ownNumber = $"{registers.GetValueOrDefault(receipt.RegisterId, "–")} Nr. {receipt.Number}";
             events.Add(new PaymentEvent(PseudoSeq(receipt.Id), receipt.Id, receipt.IssuedAt, kind, text, receipt.CreatedByUserId, actor, channel, receipt.CustomerId,
-                appointmentId, treatmentId));
+                appointmentId, treatmentId, amount, method, ownNumber, paidAppointments.FirstOrDefault(), Math.Max(0, paidAppointments.Count - 1),
+                kind == ActivityKind.ReceiptVoided ? $"{code} Nr. {original.Number}" : null, fee is not null,
+                kind == ActivityKind.ReceiptVoided ? original.Id : null, kind == ActivityKind.ReceiptVoided ? original.IssuedAt : null));
         }
 
         return events;

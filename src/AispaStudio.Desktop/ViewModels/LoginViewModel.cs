@@ -71,6 +71,8 @@ public partial class LoginViewModel(IWorkstationApi api, Func<CurrentUser, Task>
     /// <summary>Abstand, in dem die Anmeldung in der Entwicklung nachsieht, ob das Beispiel-Spa fertig eingespielt ist; <c>Zero</c> schaltet das ab (Tests).</summary>
     public TimeSpan StartupPoll { get; init; } = TimeSpan.FromSeconds(3);
 
+    internal bool IsDeviceRecovery { get; init; }
+
     /// <summary>Gesetzt, wenn dieser PC als Empfangsgerät angemeldet ist.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsQuickSwitch), nameof(DeviceText), nameof(ShowCodeForm), nameof(ShowPasswordLogin))]
@@ -130,12 +132,16 @@ public partial class LoginViewModel(IWorkstationApi api, Func<CurrentUser, Task>
     {
         var result = await api.GetAsync<QuickSwitchState>("api/auth/quick-switch").ConfigureAwait(true);
         People.Clear();
-        foreach (var person in result.Value?.People ?? [])
+        Device = api.DeviceAccess.Device;
+        if (Device is { } device && result.CachedAt is null && result.Value is { } state && state.Device == device)
         {
-            People.Add(new QuickSwitchChoice(person));
+            foreach (var person in state.People)
+            {
+                People.Add(new QuickSwitchChoice(person));
+            }
         }
 
-        Device = result.Value?.Device;
+        Person = null;
         OnPropertyChanged(nameof(HasPeople));
     }
 
@@ -161,7 +167,7 @@ public partial class LoginViewModel(IWorkstationApi api, Func<CurrentUser, Task>
         }
     }
 
-    private bool CanQuickSwitch => Person is not null && Pin.Length >= 4;
+    private bool CanQuickSwitch => !IsDeviceRecovery && Person is not null && Pin.Length >= 4;
 
     [RelayCommand(CanExecute = nameof(CanQuickSwitch))]
     private async Task QuickSwitchAsync()
@@ -379,7 +385,7 @@ public partial class LoginViewModel(IWorkstationApi api, Func<CurrentUser, Task>
     private bool _startupPending;
 
     /// <summary>Betriebsart, Einrichtungsstand, Empfangsgerät und Testkonten laden.</summary>
-    public async Task LoadAsync()
+    public async Task<ApiResult<SystemStatus>> LoadAsync()
     {
         var modules = await api.GetAsync<SystemModules>("api/system/modules").ConfigureAwait(true);
         IsStandalone = modules.Value?.Standalone == true;
@@ -394,12 +400,17 @@ public partial class LoginViewModel(IWorkstationApi api, Func<CurrentUser, Task>
             }
         }
 
-        await LoadQuickSwitchAsync().ConfigureAwait(true);
-        await RefreshStartupAsync().ConfigureAwait(true);
+        if (!IsDeviceRecovery)
+        {
+            await LoadQuickSwitchAsync().ConfigureAwait(true);
+        }
+        var status = await RefreshStartupAsync().ConfigureAwait(true);
         if (_startupPending && StartupPoll > TimeSpan.Zero)
         {
             _ = WaitForStartupAsync();
         }
+
+        return status;
     }
 
     /// <summary>
@@ -407,17 +418,20 @@ public partial class LoginViewModel(IWorkstationApi api, Func<CurrentUser, Task>
     /// leer, weil das Beispiel-Spa noch eingespielt wird. Auch bei bereitem Start kann ein Hinweis dastehen, z. B. abgelaufene
     /// Beispieldaten (T-091); die Testkonten laden dann trotzdem.
     /// </summary>
-    public async Task RefreshStartupAsync()
+    public async Task<ApiResult<SystemStatus>> RefreshStartupAsync()
     {
-        var status = (await api.GetAsync<SystemStatus>("api/system/status").ConfigureAwait(true)).Value;
+        var result = await api.GetAsync<SystemStatus>("api/system/status").ConfigureAwait(true);
+        var status = result.Value;
         var startup = status?.Environment == "Development" || IsDemo ? status?.Startup : null;
         _startupPending = startup is { Phase: not StartupPhase.Ready };
         StartupNotice = startup is null || startup is { Phase: StartupPhase.Ready, Text: StartupInfo.ReadyText } ? null : startup.Text;
         _startupFailed = startup?.Phase == StartupPhase.Failed;
-        if (!_startupPending && !HasTestAccounts)
+        if (!_startupPending && !HasTestAccounts && !IsDeviceRecovery)
         {
             await LoadTestAccountsAsync().ConfigureAwait(true);
         }
+
+        return result;
     }
 
     private async Task WaitForStartupAsync()

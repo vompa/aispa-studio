@@ -9,9 +9,11 @@ betrieb: server
 ---
 # Termin begonnen oder beendet melden
 
-Am Handy meldet man, dass eine Behandlung begonnen hat und dass sie fertig ist. Die Rezeption sieht das sofort im Kalender.
+Am Handy melden, dass eine Behandlung begonnen hat und dass sie fertig ist. Die Rezeption sieht das sofort im Kalender.
 
 ## Schritte {#schritte}
+
+![Karte mit Als Nächstes, Behandlung und Begonnen melden](images/web/myday-next-appointment.png)
 
 1. „Mein Tag“ öffnen. Der nächste Termin ist mit **Als Nächstes** markiert.
 2. Die Hinweise auf der Karte lesen: Vorlieben, Notiz vom letzten Mal und, wenn nötig, **Allergie angegeben**.

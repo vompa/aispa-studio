@@ -28,7 +28,7 @@ public sealed class QuickSwitchTests
 
     private static StubApi Api() => new StubApi()
         .On("GET /api/system/status", new SystemStatus("1", "Test", DateTimeOffset.UtcNow))
-        .On("GET /api/auth/quick-switch", new QuickSwitchState(Device, People))
+        .OnDeviceCheck(Device, People)
         .On("GET /api/locations", new List<LocationDto>());
 
     [Fact]
@@ -54,7 +54,7 @@ public sealed class QuickSwitchTests
         Assert.Contains("PIN falsch", login.Error, StringComparison.Ordinal);
         Assert.Equal("", login.Pin);
 
-        api.On("POST /api/auth/quick-switch", TestData.Reception()).On("GET /api/auth/me", TestData.Reception());
+        api.OnSignIn("POST /api/auth/quick-switch", TestData.Reception()).On("GET /api/auth/me", TestData.Reception());
         login.Pin = "1234";
         await login.QuickSwitchCommand.ExecuteAsync(null);
         var shell = Assert.IsType<ShellViewModel>(main.Content);
@@ -94,11 +94,73 @@ public sealed class QuickSwitchTests
     }
 
     [Fact]
+    public async Task Nur_die_bestaetigte_Geraetevorgabe_bleibt_beim_Abmelden_und_bis_zum_Widerruf_erhalten()
+    {
+        var store = new MemoryOfflineStore();
+        var cache = new OfflineCache(store);
+        var server = Api().On("POST /api/auth/logout", null);
+        var api = server.Client(cache);
+        await api.GetAsync<QuickSwitchState>("api/auth/quick-switch", TestContext.Current.CancellationToken);
+        Assert.Equal(Device, store.Load().SharedDevice);
+        Assert.DoesNotContain("api/auth/quick-switch", store.Load().Responses.Keys);
+
+        await api.SignOutAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(Device, store.Load().SharedDevice);
+        server.Down = true;
+        Assert.False((await api.RevokeDeviceAsync(TestContext.Current.CancellationToken)).Ok);
+        Assert.Equal(Device, store.Load().SharedDevice);
+        server.Down = false;
+        server.On("DELETE /api/auth/shared-device", null, HttpStatusCode.NoContent);
+        Assert.True((await api.RevokeDeviceAsync(TestContext.Current.CancellationToken)).Ok);
+        Assert.Null(store.Load().SharedDevice);
+    }
+
+    [Fact]
+    public async Task Ein_gemerktes_Empfangsgeraet_ohne_lokale_Leerlaufvorgabe_braucht_den_Server()
+    {
+        var session = new MemorySessionStore();
+        session.Save("test-session");
+        var cookie = new MemorySessionStore();
+        cookie.Save("test-device");
+        var cache = new OfflineCache(new MemoryOfflineStore());
+        var server = Api().On("GET /api/auth/me", TestData.Reception());
+        var api = new ApiClient(new Uri("http://localhost/"), session, server, cache, deviceStore: cookie);
+        Assert.NotNull((await api.GetAsync<CurrentUser>("api/auth/me", TestContext.Current.CancellationToken)).Value);
+        server.Down = true;
+        var main = new MainViewModel(api);
+
+        await main.StartAsync();
+
+        Assert.Null(main.Content);
+        Assert.False(main.IsSignedIn);
+        Assert.Contains("Leerlaufzeit", main.StatusText, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.InternalServerError)]
+    [InlineData(HttpStatusCode.ServiceUnavailable)]
+    public async Task Fehler_beim_Pruefen_des_Empfangsgeraets_nennt_den_HTTP_Status(HttpStatusCode status)
+    {
+        var session = new MemorySessionStore();
+        session.Save("test-session");
+        var device = new MemorySessionStore();
+        device.Save("test-device");
+        var server = Api().On("GET /api/auth/me", TestData.Reception()).On("GET /api/auth/quick-switch", null, status);
+        var api = new ApiClient(new Uri("http://localhost/"), session, server, deviceStore: device);
+        var main = new MainViewModel(api);
+        await main.StartAsync();
+        Assert.Null(main.Content);
+        Assert.False(main.CanShowContent);
+        Assert.True(main.IsConnected);
+        Assert.Contains($"HTTP {(int)status}", main.StatusText, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Ohne_Empfangsgeraet_meldet_die_App_nicht_ab()
     {
         var time = new MovingTime();
         var api = Api().On("GET /api/auth/me", TestData.Reception()).On("GET /api/auth/quick-switch", new QuickSwitchState(null, []));
-        var main = new MainViewModel(api.Client(), time: time);
+        var main = new MainViewModel(api.Client(deviceStore: new MemorySessionStore()), time: time);
         await main.StartAsync();
 
         time.Now += TimeSpan.FromHours(3);
@@ -164,10 +226,11 @@ public sealed class QuickSwitchTests
     {
         var api = Api()
             .On("GET /api/locations", new List<LocationDto> { TestData.Location })
-            .On("POST /api/auth/shared-device", Device)
+            .OnDeviceRegistration(Device)
             .On("DELETE /api/auth/shared-device", null, HttpStatusCode.NoContent);
         SharedDeviceDto? changed = Device;
-        var devices = new DevicesViewModel(api.Client(), new MemorySettingsStore()) { CanManageDevice = true, DeviceChanged = d => changed = d };
+        var devices = new DevicesViewModel(api.Client(new OfflineCache(new MemoryOfflineStore())), new MemorySettingsStore())
+        { CanManageDevice = true, DeviceChanged = d => changed = d };
         await devices.InitializeAsync();
 
         Assert.Equal(TestData.LocationId, devices.DeviceLocation?.Id);

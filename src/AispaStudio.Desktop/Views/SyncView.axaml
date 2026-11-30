@@ -84,7 +84,7 @@
                       Message="Jede weitere Stelle braucht ihn beim Verbinden. Sicher aufbewahren."
                       ActionText="Verstanden" ActionCommand="{Binding CodeNotedCommand}">
             <ui:InfoBar.Detail>
-              <SelectableTextBlock Text="{Binding ShownCode}" FontFamily="Consolas, Menlo, monospace" FontSize="22" FontWeight="SemiBold" />
+              <SelectableTextBlock Text="{Binding ShownCode}" FontFamily="Consolas, Menlo, monospace" FontSize="{DynamicResource FontSizeTitle}" FontWeight="SemiBold" />
             </ui:InfoBar.Detail>
           </ui:InfoBar>
           <StackPanel Orientation="Horizontal" Spacing="8">

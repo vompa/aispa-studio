@@ -40,6 +40,8 @@ public sealed class CashRegister
     public required string Code { get; init; }
 
     public FiscalCountry Country { get; init; }
+    public string? FiscalProvider { get; init; }
+    public bool IsPractice { get; init; }
     public required string ReceiptHeader { get; set; }
     public string? PayeeName { get; set; }
     public string? Iban { get; set; }
@@ -137,6 +139,7 @@ public sealed class BillLine
 
 public sealed class Receipt
 {
+    public int? ClosingYear { get; set; }
     public Guid Id { get; init; } = Guid.CreateVersion7();
     public Guid RegisterId { get; init; }
     public long Number { get; init; }

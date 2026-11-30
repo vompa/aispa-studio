@@ -25,9 +25,9 @@
           </Border>
           <StackPanel Spacing="6">
             <TextBlock x:Name="BrandName" Text="AISPA Studio" FontSize="34" FontWeight="SemiBold" Foreground="{DynamicResource RailFgBrush}" />
-            <TextBlock Text="Rezeption, Kalender und Kassa für Ihr Day-Spa." FontSize="16" Foreground="{DynamicResource RailFg2Brush}"
+            <TextBlock Text="Rezeption, Kalender und Kassa für Ihr Day-Spa." FontSize="{DynamicResource FontSizeSubheading}" Foreground="{DynamicResource RailFg2Brush}"
                        TextWrapping="Wrap" />
-            <TextBlock Text="Eine Konzeptstudie zur KI-nativen Softwareentwicklung." FontSize="14" Foreground="{DynamicResource RailFg2Brush}"
+            <TextBlock Text="Eine Konzeptstudie zur KI-nativen Softwareentwicklung." FontSize="{DynamicResource FontSizeText}" Foreground="{DynamicResource RailFg2Brush}"
                        TextWrapping="Wrap" />
           </StackPanel>
           <StackPanel Spacing="12" Margin="0,8,0,0">

@@ -160,6 +160,37 @@ public sealed partial class AdminReportsTests
     }
 
     [Fact]
+    public async Task Das_Datum_der_Pflichtberichte_aendert_die_Karten_im_Ueberblick_und_die_Pflichtberichte_mit_einem_Aufruf()
+    {
+        var earlier = Today.AddDays(-30);
+        var api = AddReports(new StubApi()).On($"GET /api/reports/locations/{LocationId}/compliance?date={earlier:yyyy-MM-dd}", Compliance() with { Date = earlier, WorkingTime = [] });
+        var reports = Reports(api);
+        await reports.EnsureLoadedAsync();
+        reports.SelectTabCommand.Execute(ReportsViewModel.ManagementTab);
+        await Task.Yield();
+        Assert.Same(reports.Compliance, reports.Management.Compliance);
+        Assert.Equal("Oktober 2026", reports.Management.Compliance!.WorkingTimeMonth);
+        var calls = api.Calls.Count(c => c.Route.Contains("/compliance", StringComparison.Ordinal));
+
+        reports.Date = earlier;
+        await Task.Yield();
+
+        Assert.Equal(calls + 1, api.Calls.Count(c => c.Route.Contains("/compliance", StringComparison.Ordinal)));
+        Assert.Equal("September 2026", reports.Management.Compliance.WorkingTimeMonth);
+        Assert.Empty(reports.Compliance.WorkingTime);
+    }
+
+    [Fact]
+    public async Task Ohne_Recht_auf_Pflichtberichte_gibt_es_im_Ueberblick_keine_Pflichtkarten()
+    {
+        var reports = Reports(AddReports(new StubApi()), Lead(PersonId));
+
+        Assert.False(reports.CanSeeCompliance);
+        Assert.Null(reports.Management.Compliance);
+        await reports.EnsureLoadedAsync();
+    }
+
+    [Fact]
     public async Task Ein_Sprung_zur_Betriebsinfo_oeffnet_Zahlen_beim_Reiter_Betriebsinfo()
     {
         var api = AddBusinessInfo(AddReports(new StubApi()));

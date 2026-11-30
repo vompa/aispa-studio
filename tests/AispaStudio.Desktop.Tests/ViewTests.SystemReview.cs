@@ -99,7 +99,7 @@ public sealed partial class ViewTests
         var field = window.GetVisualDescendants().OfType<FormField>().Single(f => f.Label == "Schlüsselcode des Spas");
         var connection = window.GetVisualDescendants().OfType<FormField>().Single(f => f.Label == "Verbindungsangabe");
         Assert.True(TopOf(window, help) >= BottomOf(window, field), "Der Hilfetext steht unter dem Schlüsselfeld");
-        Assert.True(help.Bounds.Height <= 17, $"Der Hilfetext braucht mehr als eine Zeile (Höhe {help.Bounds.Height:0})");
+        Assert.True(help.Bounds.Height <= 19, $"Der Hilfetext braucht mehr als eine Zeile (Höhe {help.Bounds.Height:0})");
         Assert.True(TopOf(window, field) - BottomOf(window, connection) < 30, "Zwischen Verbindungsangabe und Schlüsselcode steht nichts");
         Assert.DoesNotContain(window.GetVisualDescendants().OfType<TextBlock>(), t => t.IsEffectivelyVisible && t.Text?.StartsWith("Schlüsselcode des Spas:", StringComparison.Ordinal) == true);
 

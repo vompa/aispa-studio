@@ -2,7 +2,11 @@
    (Bedienelemente, Fokus) in hellem und dunklem Modus. */
 
 :root {
-  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
   line-height: 1.5;
   color: var(--fg);
   background: var(--bg);
@@ -87,8 +91,8 @@ p {
 
 /* Felder des Formularbausteins (components/FormField.tsx); die Werte von stock.css, das dieser Einstieg nicht lädt (Bundle-Budget). */
 .stock-label-row label {
-  font-size: 12.5px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 500;
   color: var(--muted);
 }
@@ -97,7 +101,7 @@ p {
 .stock-error {
   margin: 0;
   font-weight: 400;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 16px;
   color: var(--muted);
 }

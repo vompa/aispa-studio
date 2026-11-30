@@ -5,6 +5,9 @@ public interface ISessionStore
 {
     string? Load();
 
+    /// <summary>Liest den gespeicherten Wert. Nur eine fehlende Datei bedeutet, dass kein Wert gespeichert ist.</summary>
+    string? LoadStrict() => Load();
+
     void Save(string cookie);
 
     void Clear();

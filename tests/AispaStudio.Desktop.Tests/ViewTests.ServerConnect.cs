@@ -73,6 +73,7 @@ public sealed partial class ViewTests
         var button = window.GetVisualDescendants().OfType<Button>().Single(b => b.Content is "Server verbinden");
         var bottom = button.TranslatePoint(new Point(0, button.Bounds.Height), window)!.Value.Y;
         var top = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "Retry").TranslatePoint(new Point(0, 0), window)!.Value.Y;
+        SaveShot(window, "verwalten-von-zu-hause", "hell");
         window.Close();
 
         Assert.True(top >= 0, $"„Erneut versuchen“ liegt über dem Fenster ({top} px)");

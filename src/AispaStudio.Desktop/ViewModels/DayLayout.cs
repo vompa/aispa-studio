@@ -37,7 +37,8 @@ public static class DayLayout
         var (startHour, endHour) = sharedHours ?? VisibleHours(day, zone);
         var dayStart = LocalToUtc(day.Date, new TimeOnly(startHour, 0), zone);
         double Y(DateTimeOffset t) => (t - dayStart).TotalMinutes * ppm;
-        CalendarSpan Span(DateTimeOffset from, DateTimeOffset until) => new(Y(from), Math.Max(18, Y(until) - Y(from)));
+        var factor = (scale ?? CalendarScale.Default).LayoutFactor;
+        CalendarSpan Span(DateTimeOffset from, DateTimeOffset until) => new(Y(from), Math.Max(18 * factor, Y(until) - Y(from)));
 
         var employees = resources.Employees.ToDictionary(e => e.Id);
         var appointments = day.Appointments.Where(a => a.Status != AppointmentStatus.Cancelled).ToList();
@@ -140,7 +141,7 @@ public static class DayLayout
                 var room = rooms.GetValueOrDefault(a.RoomId);
                 var closedRoom = IsOpen(a) ? roomClosures.FirstOrDefault(c => c.RoomId == a.RoomId && InRoomClosure(a, c)) : null;
                 var info = a.SeriesId is { } seriesId ? series.GetValueOrDefault(seriesId) : null;
-                AddStripes(column, a, preparation, byRoom ? room?.CleaningMinutes ?? 0 : 0, Y, byRoom ? CareTaskOf(day, a) : null, zone);
+                AddStripes(column, a, preparation, byRoom ? room?.CleaningMinutes ?? 0 : 0, Y, byRoom ? CareTaskOf(day, a) : null, zone, factor);
                 column.Items.Add(new CalendarItem(a.Id, a.PlaceholderGuest is { } number ? $"Gast {number} · Name folgt" : a.CustomerName, a.TreatmentName, TimeText(a.Start, a.End, zone),
                     span.Top, span.Height, employee?.Color ?? "#2f6f5e", a.Status, a)
                 {
@@ -202,18 +203,32 @@ public static class DayLayout
                 && byId.TryGetValue(resourceId, out var column))
             {
                 // Mit Ende wird der Zettel über die Dauer gezeichnet (mindestens 18 Pixel), sonst steht er nur zu seiner Uhrzeit.
-                var (time, height) = note.Until is { } until ? (TimeText(at, until, zone), Math.Max(MinNoteHeight, Y(until) - Y(at))) : ($"{Local(at, zone):HH:mm}", NoteHeight);
+                var (time, height) = note.Until is { } until ? (TimeText(at, until, zone), Math.Max(MinNoteHeight * factor, Y(until) - Y(at))) : ($"{Local(at, zone):HH:mm}", NoteHeight * factor);
                 column.Notes.Add(new CalendarNoteItem(note.Id, Y(at), time, note.Text, note.Done, note) { Height = height });
             }
         }
 
         columns.ForEach(AssignLanes);
         columns.ForEach(PlaceStripes);
+        columns.ForEach(column => ApplyFactor(column, factor));
 
         var hours = Enumerable.Range(startHour, endHour - startHour + 1)
-            .Select(h => new HourMark($"{h:00}:00", (h - startHour) * 60 * ppm))
+            .Select(h => new HourMark($"{h:00}:00", (h - startHour) * 60 * ppm) { LayoutFactor = factor })
             .ToList();
         return new(columns, hours, dayStart, dayHeight);
+    }
+
+    /// <summary>Gibt allen Elementen der Spalte den Faktor der Schriftstufe, nach dem sie ihre Zeilen- und Textschwellen in Pixeln messen.</summary>
+    private static void ApplyFactor(CalendarColumn column, double factor)
+    {
+        if (factor == 1)
+        {
+            return;
+        }
+
+        column.Items.ForEach(item => item.LayoutFactor = factor);
+        column.Stripes.ForEach(stripe => stripe.LayoutFactor = factor);
+        column.RoomClosures.ForEach(closure => closure.LayoutFactor = factor);
     }
 
     /// <summary>Breite, mit der die Bahnen zweier Elemente auf Überlappung verglichen werden (nur das Verhältnis zählt).</summary>
@@ -965,13 +980,13 @@ public static class DayLayout
     /// Vorbereitung vor dem Termin und danach ein einziger Streifen für die Nachbereitung, in der Raumansicht zusammen mit der Raumpflege.
     /// Der Streifen trägt seinen Text auch als Hinweis, falls der Platz im Kalender nicht reicht.
     /// </summary>
-    private static void AddStripes(CalendarColumn column, AppointmentDto a, string? preparation, int cleaningMinutes, Func<DateTimeOffset, double> y, RoomCareTaskDto? care = null, TimeZoneInfo? zone = null)
+    private static void AddStripes(CalendarColumn column, AppointmentDto a, string? preparation, int cleaningMinutes, Func<DateTimeOffset, double> y, RoomCareTaskDto? care = null, TimeZoneInfo? zone = null, double factor = 1)
     {
         var (minutes, followUp, extra) = TimesOf(a);
         if (minutes > 0)
         {
             // Auch bei kleinem Maßstab ein erkennbares Band; es wächst nach oben und endet am Termin.
-            var height = Math.Max(MinStripeHeight, y(a.Start) - y(a.Start.AddMinutes(-minutes)));
+            var height = Math.Max(MinStripeHeight * factor, y(a.Start) - y(a.Start.AddMinutes(-minutes)));
             column.Stripes.Add(new(y(a.Start) - height, height, $"Vorb. {minutes} Min.", StripeKind.Preparation)
             {
                 LongText = preparation is null ? null : $"Vorb. {minutes} · {preparation}",
@@ -995,7 +1010,7 @@ public static class DayLayout
                     ? string.Join(" · ", TimeParts(a).Where(p => !p.StartsWith("Vorb.", StringComparison.Ordinal)).Append($"Pflege {cleaningMinutes}"))
                     : $"{string.Join(" · ", TimeParts(a).Where(p => !p.StartsWith("Vorb.", StringComparison.Ordinal)))} Min."
                 : tip;
-            column.Stripes.Add(new(y(a.End), Math.Max(MinStripeHeight, y(until) - y(a.End)), text, followUp > 0 || extra > 0 ? StripeKind.FollowUp : StripeKind.Cleaning)
+            column.Stripes.Add(new(y(a.End), Math.Max(MinStripeHeight * factor, y(until) - y(a.End)), text, followUp > 0 || extra > 0 ? StripeKind.FollowUp : StripeKind.Cleaning)
             {
                 Tip = care is not null && zone is not null ? $"{tip}\n{CareTip(care, zone)}\nKlick: Raumpflege {(care.State == RoomCareState.Done ? "zurücknehmen" : "abhaken")}" : tip,
                 Appointment = a,
@@ -1248,7 +1263,10 @@ public static class DayLayout
             }
 
             items.Add(new ClosureBandItem(band.Id, top, bottom - top, band.Kind, band.Title,
-                string.IsNullOrWhiteSpace(band.InternalReason) ? $"{band.Title} · {band.Text}" : $"{band.Title} · {band.InternalReason}", string.Join('\n', lines), band.OpenAppointments));
+                string.IsNullOrWhiteSpace(band.InternalReason) ? $"{band.Title} · {band.Text}" : $"{band.Title} · {band.InternalReason}", string.Join('\n', lines), band.OpenAppointments)
+            {
+                LayoutFactor = scale.LayoutFactor,
+            });
         }
 
         return items;
@@ -1310,9 +1328,10 @@ public static class DayLayout
 
 /// <summary>
 /// Maßstab des Kalenders: Höhe einer Minute (Zoom) und Breite einer Spalte (füllt die Fensterbreite).
+/// <see cref="LayoutFactor"/> ist der Faktor der Schriftstufe (<c>TypeScale.LayoutFactor</c>); Minutenhöhe und Spaltenbreite enthalten ihn schon, er skaliert die festen Mindestmaße.
 /// Ohne Angabe gilt <see cref="Default"/>, wie vor dem Zoom.
 /// </summary>
-public sealed record CalendarScale(double PixelsPerMinute, double ColumnWidth)
+public sealed record CalendarScale(double PixelsPerMinute, double ColumnWidth, double LayoutFactor = 1)
 {
     public static CalendarScale Default { get; } = new(DayLayout.PixelsPerMinute, DayLayout.ColumnWidth);
 

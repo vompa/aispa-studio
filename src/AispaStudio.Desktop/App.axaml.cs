@@ -46,20 +46,30 @@ public partial class App : Application
                 : null;
             // Adresse der API im Server-Betrieb: Umgebungsvariable AISPA_API_URL, sonst der eingetragene Server oder Haupt-PC, sonst localhost.
             var server = ServerChoice.Resolve(FileSettingsStore.Default.Load(), apiUrl);
-            // Im Einzelplatz kein Offline-Stand: die Datenbank liegt ja auf diesem PC.
+            // Im Einzelplatz bleiben Personendaten in der lokalen Datenbank. Nur die Gerätebindung braucht den geschützten Bestand.
             var api = local is null
                 ? new ApiClient(server.Address, store, offline: new OfflineCache(offline), deviceStore: device, certificateCode: server.Code)
-                : new ApiClient(local.ApiAddress, store, deviceStore: device);
+                : new ApiClient(local.ApiAddress, store, deviceStore: device, deviceMetadata: new OfflineCache(offline));
             // Die Oberfläche nennt nur Problem und Weg; der Systemtext mit Host und Port steht im Protokoll der App.
             api.TransportFailed += error => CrashLog.Default.Write("Server nicht erreichbar", error);
+            api.LocalStateFailed += error => CrashLog.Default.Write("Lokaler Sitzungs- oder Gerätestand", error);
             var theme = new ThemeController(FileSettingsStore.Default);
             theme.Apply();
-            var viewModel = new MainViewModel(api, () => new LiveUpdates(api), theme: theme, local: local, facts: new SystemFacts())
+            // „Wie Windows“ gilt schon auf der Anmeldemaske; die Wahl je Person kommt nach der Anmeldung.
+            var typeScale = new TypeScaleController(new WindowsTextScale());
+            typeScale.Apply();
+            MainViewModel? viewModel = null;
+            var connection = new ConnectionSettings(FileSettingsStore.Default, () => Restart(desktop), apiUrl,
+                () => viewModel!.EndConnectionContextAsync(api.ForgetSignIn),
+                (title, message) => viewModel!.ShowLocalSessionFailure(title, message),
+                error => CrashLog.Default.Write("Serverwechsel", error));
+            viewModel = new MainViewModel(api, () => new LiveUpdates(api), theme: theme, local: local, facts: new SystemFacts(), typeScale: typeScale)
             {
                 CloseApp = () => Dispatcher.UIThread.Post(() => desktop.Shutdown()),
-                Connect = local is null ? new NetworkConnectViewModel(FileSettingsStore.Default, () => Restart(desktop)) : null,
-                ServerConnect = local is null ? new ServerConnectViewModel(FileSettingsStore.Default, () => Restart(desktop)) : null,
-                ServerLink = local is null ? new ServerLinkViewModel(FileSettingsStore.Default, server, () => Restart(desktop)) : null,
+                LogDeviceLoadFailure = error => CrashLog.Default.Write("Geräte laden", error),
+                Connect = local is null ? new NetworkConnectViewModel(FileSettingsStore.Default, () => Restart(desktop)) { Connection = connection } : null,
+                ServerConnect = local is null ? new ServerConnectViewModel(FileSettingsStore.Default, () => Restart(desktop)) { Connection = connection } : null,
+                ServerLink = local is null ? new ServerLinkViewModel(FileSettingsStore.Default, server, () => Restart(desktop)) { Connection = connection } : null,
                 StartChoice = local is null && showStartChoice ? new StartChoiceViewModel(FileSettingsStore.Default, demo => Restart(desktop, demo)) : null,
             };
             if (local is not null)

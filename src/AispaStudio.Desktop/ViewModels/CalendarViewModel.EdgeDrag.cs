@@ -95,7 +95,7 @@ public partial class CalendarViewModel
 
         var what = edge.Note is not null ? "Notiz" : "Pause";
         return new CalendarGhost(DayLayout.ColumnLeft(edge.Column, Scale), DayLayout.Top(DayStartOf(edge.Column), edge.From, Scale),
-            Math.Max(DayLayout.MinNoteHeight, (edge.Until - edge.From).TotalMinutes * Scale.PixelsPerMinute),
+            Math.Max(DayLayout.MinNoteHeight * Scale.LayoutFactor, (edge.Until - edge.From).TotalMinutes * Scale.PixelsPerMinute),
             $"{DayLayout.TimeText(edge.From, edge.Until, _zone)} · {what}", IsMove: true);
     }
 

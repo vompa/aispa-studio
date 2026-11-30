@@ -50,7 +50,9 @@ describe('Anmeldung mit Passwort im Einzelplatz', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Anmelden' }))
 
-    expect((await screen.findByRole('alert')).textContent).toBe('Benutzername oder Passwort stimmt nicht. Beides prüfen und noch einmal versuchen.')
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Benutzername oder Passwort stimmt nicht. Beides prüfen und noch einmal versuchen.',
+    )
     expect(onSignedIn).not.toHaveBeenCalled()
   })
 

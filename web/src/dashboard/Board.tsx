@@ -93,7 +93,11 @@ export function BoardView({ board, now }: { board: Board; now: Date }) {
             <li key={room.name} className={room.free ? 'free' : 'busy'}>
               <span>{room.name}</span>
               <span>
-                {room.free ? (room.until ? `frei bis ${timeIn(room.until, zone)}` : 'frei') : `belegt bis ${room.until ? timeIn(room.until, zone) : 'Tagesende'}`}
+                {room.free
+                  ? room.until
+                    ? `frei bis ${timeIn(room.until, zone)}`
+                    : 'frei'
+                  : `belegt bis ${room.until ? timeIn(room.until, zone) : 'Tagesende'}`}
               </span>
             </li>
           ))}

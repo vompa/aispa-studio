@@ -53,12 +53,12 @@ public sealed class AccessService(AispaDbContext db, IHttpContextAccessor http, 
         var hasPin = await db.Set<StaffPin>().AnyAsync(p => p.UserId == user.Id, ct);
         if (row is null)
         {
-            return new(user.Id, user.Email ?? "", user.DisplayName, passkeys, null, employeeId, [], hasPin, user.MustChangePassword, user.UserName);
+            return new(user.Id, user.Email ?? "", user.DisplayName, passkeys, null, employeeId, [], hasPin, user.MustChangePassword, user.UserName, TextSize: user.TextSize);
         }
 
         var access = row.Access;
         return new(user.Id, user.Email ?? "", user.DisplayName, passkeys,
             new(row.Tenant.Id, row.Tenant.Name, access.Role, access.AllLocations, [.. access.LocationIds], row.Tenant.LockedAt, row.Tenant.LockReason),
-            employeeId, Roles.RightsOf(access.Role, access.AmountReports), hasPin, user.MustChangePassword, user.UserName);
+            employeeId, Roles.RightsOf(access.Role, access.AmountReports), hasPin, user.MustChangePassword, user.UserName, TextSize: user.TextSize);
     }
 }

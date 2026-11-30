@@ -700,6 +700,8 @@ public sealed record EmployeeShift(Guid EmployeeId, DateTimeOffset Start, DateTi
 /// gleich wie fern sie beginnt und welcher Tag gezeigt wird; die Meldung „Termine in der Schließzeit“ stützt sich darauf.
 /// <c>RoomClosures</c>: Raumsperren, die den Tag schneiden (ADR 0076), schraffiert in der Spalte des Raums. <c>RoomClosuresDue</c>: laufende und kommende Raumsperren
 /// mit offenen Terminen im Raum, gleich wie fern; die Meldung „Termine im gesperrten Raum“ stützt sich darauf.
+/// <c>BilledAppointmentIds</c>: Termine mit einer Kassenzeile, auch auf offener Rechnung. <c>SettledAppointmentIds</c>: Termine, die auf einer bezahlten Rechnung stehen
+/// (wie „Erledigt“ in der Tagesliste der Kassa; ein Storno des Belegs öffnet die Rechnung wieder); für sie bietet die App kein „Kassieren“ mehr an.
 /// </summary>
 public sealed record CalendarDay(
     Guid LocationId,
@@ -723,7 +725,8 @@ public sealed record CalendarDay(
     IReadOnlyList<CalendarDayFact>? Facts = null,
     IReadOnlyList<RoomClosureBand>? RoomClosures = null,
     IReadOnlyList<RoomClosureBand>? RoomClosuresDue = null,
-    IReadOnlyList<Guid>? BilledAppointmentIds = null);
+    IReadOnlyList<Guid>? BilledAppointmentIds = null,
+    IReadOnlyList<Guid>? SettledAppointmentIds = null);
 
 /// <summary>
 /// Was der Kalender über einen Gast des Tages zeigt (Stammgast, Erstbesuch, Hinweis), gezählt über alle Standorte und nur vor diesem Tag.

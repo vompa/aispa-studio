@@ -9,57 +9,80 @@ betrieb: server
 ---
 # Seite „Anfragen“ in der Windows-App
 
-Die Seite „Anfragen“ ist der Posteingang der KI-Terminannahme: Anfragen per Mail, SMS, WhatsApp, Anruf und Treatwell. Die KI liest jede Nachricht, erkennt den Wunsch, sucht freie Zeiten und entwirft eine Antwort. Gesendet wird erst, wenn die Rezeption freigibt.
+Die Seite „Anfragen“ ist der Posteingang der KI-Terminannahme. Dort stehen Anfragen per Mail, SMS, WhatsApp, Anruf und Treatwell.
 
-Die Seite sehen alle, die Termine buchen dürfen (Inhaber, Standortleitung, Rezeption), und nur, wenn die Terminannahme eingeschaltet ist. Im Einzelplatz-Betrieb ist sie meist aus. Die Zahl am Symbol in der Navigation nennt die Nachrichten, die auf eine Entscheidung warten.
+Die KI liest jede Nachricht, erkennt den Wunsch, sucht freie Zeiten und entwirft eine Antwort. AISPA Studio sendet die Antwort erst, wenn die Rezeption freigibt.
+
+Die Seite sehen alle, die Termine buchen dürfen (Inhaber, Manager, Standortleitung, Rezeption). Sie erscheint nur, wenn die Terminannahme eingeschaltet ist. Im Einzelplatz-Betrieb (AISPA Studio läuft nur auf einem PC, ohne Server) ist die Terminannahme meist aus. Die Zahl am Symbol in der Navigation nennt die Nachrichten, die auf eine Entscheidung warten.
 
 ![Posteingang mit geöffneter Anfrage](images/app/posteingang.png)
 
 ## Kopfzeile {#kopfzeile}
 
-- **nur „Prüfen“**: zeigt nur Nachrichten, bei denen die Rezeption entscheiden muss.
-- „Live“ oder „Nicht live“: ob neue Nachrichten sofort erscheinen oder die App regelmäßig nachfragt.
+- **nur „Prüfen“** zeigt nur Nachrichten, bei denen die Rezeption entscheiden muss.
+- „Live“ oder „Nicht live“ sagt, ob neue Nachrichten sofort erscheinen oder die App regelmäßig nachfragt.
 - Der Knopf mit den Pfeilen (**Aktualisieren**) lädt die Liste neu.
 
 ## Liste {#liste}
 
-Links die Nachrichten mit Status, Absender, Kanal, Uhrzeit, Betreff und dem, was die KI erkannt hat. Die Status:
+Links stehen die Nachrichten. Jede zeigt Status, Absender, Kanal, Uhrzeit, Betreff und das, was die KI erkannt hat. Es gibt diese Status:
 
-- **In Arbeit**: die KI verarbeitet die Nachricht noch.
-- **Prüfen**: die Rezeption muss entscheiden.
-- **Vorschlag**: die KI hat freie Zeiten vorgeschlagen.
-- **Eingetragen**: der Termin steht im Kalender.
-- **Storniert**: ein Termin wurde auf Wunsch storniert.
-- **Erledigt**: ohne Termin und Antwort abgeschlossen.
-- **Fehler**: die Verarbeitung ist fehlgeschlagen.
+- **In Arbeit**: Die KI verarbeitet die Nachricht noch.
+- **Prüfen**: Die Rezeption muss entscheiden.
+- **Vorschlag**: Die KI hat freie Zeiten vorgeschlagen.
+- **Eingetragen**: Der Termin steht im Kalender.
+- **Storniert**: Der Termin ist auf Wunsch storniert.
+- **Erledigt**: Die Nachricht ist ohne Termin und Antwort abgeschlossen.
+- **Fehler**: Die Verarbeitung ist fehlgeschlagen.
 
 ## Einzelheiten {#einzelheiten}
 
-Rechts die gewählte Nachricht:
+Rechts steht die gewählte Nachricht.
 
-- Absender und Status (beim erkannten Kunden mit Initialen, siehe [Kundenübersicht](hilfe:seite-anfragen#kundenuebersicht)), darunter gleich die Nachricht selbst (bei fremder Sprache mit **DE**).
-- Was die KI erkannt hat.
-- Bei unbekanntem Absender „Wer ist das?“ mit Vorschlägen (**Zuordnen**, **Neu anlegen**, **Beim Zuordnen Adresse/Nummer merken**) bzw. nach der Entscheidung „Zugeordnet: …“ mit **Zuordnung lösen**.
+### Nachricht und Absender {#einzelheiten-nachricht}
+
+- Absender und Status, darunter gleich die Nachricht selbst. Bei fremder Sprache gibt es dort **DE**. Beim erkannten Kunden stehen Initialen, siehe [Kundenübersicht](hilfe:seite-anfragen#kundenuebersicht).
+- Das, was die KI erkannt hat.
+- Bei unbekanntem Absender steht dort „Wer ist das?“ mit Vorschlägen. Dazu gehören **Zuordnen**, **Neu anlegen** und **Beim Zuordnen Adresse/Nummer merken**. Nach der Entscheidung steht dort „Zugeordnet: …“ mit **Zuordnung lösen**.
+
+### Termin und Antwort {#einzelheiten-termin}
+
 - Eine vorgemerkte Zeit mit **Bestätigen** und **Freigeben**.
-- Bei einer Absage **Termin stornieren**.
+- Bei einer Absage steht dort **Termin stornieren**.
 - Der Antwortentwurf mit **Entwurf speichern**, **Senden** und den Knöpfen zum Überarbeiten mit KI.
 - Neben einer Terminanfrage steht rechts **Freie Zeit** mit **Vormerken und vorschlagen**.
-- Ganz unten **Erneut verarbeiten** (bei Fehler) und **Erledigt, ohne Termin und Antwort**.
-- Bei einer Treatwell-Buchung stehen dazu „Vorab über Treatwell bezahlt: …“ oder „Zahlt vor Ort“ und der Abschnitt „In Treatwell noch annehmen“ mit **In Treatwell angenommen**; siehe [Treatwell-Buchung im Posteingang](hilfe:anfragen-treatwell-buchung).
+
+### Abschluss und Treatwell {#einzelheiten-abschluss}
+
+- Ganz unten stehen **Erneut verarbeiten** und **Erledigt, ohne Termin und Antwort**. **Erneut verarbeiten** gibt es bei einem Fehler.
+- Bei einer Treatwell-Buchung stehen dazu „Vorab über Treatwell bezahlt: …“ oder „Zahlt vor Ort“. Dazu kommt der Abschnitt „In Treatwell noch annehmen“ mit **In Treatwell angenommen**. Mehr dazu unter [Treatwell-Buchung im Posteingang](hilfe:anfragen-treatwell-buchung).
 
 ## Kundenübersicht {#kundenuebersicht}
 
-Ist der Absender einem Kunden zugeordnet, stehen oben die **Initialen** und der Name aus der Kundenkarte, darunter der Absender, wie er geschrieben hat. Ein Klick auf Initialen oder Namen zeigt die Kundenübersicht, dieselbe wie im [Kalender](hilfe:seite-kalender#kundenuebersicht): Anrede, Telefon und Mailadresse zum Kopieren (daneben steht kurz „Kopiert.“), Besuche in zwölf Monaten, nächste Termine, Kennzeichen, Notiz, Wünsche und offene Pakete. **Kundenkarte öffnen** wechselt zu den Kunden, **Bearbeiten** öffnet dort gleich die Kundendaten. Unter „Wer ist das?“ zeigt ein Klick auf den Namen eines Vorschlags dieselbe Übersicht.
+Bei einem zugeordneten Absender stehen oben die **Initialen** und der Name aus der Kundenkarte. Darunter steht der Absender, wie er geschrieben hat.
+
+Ein Klick auf Initialen oder Namen zeigt die Kundenübersicht. Sie ist dieselbe wie im [Kalender](hilfe:seite-kalender#kundenuebersicht). Die Übersicht zeigt:
+
+- Anrede
+- Telefon und Mailadresse zum Kopieren. Daneben steht kurz „Kopiert.“
+- Besuche in zwölf Monaten
+- nächste Termine
+- Kennzeichen
+- Notiz
+- Wünsche
+- offene Pakete
+
+**Kundenkarte öffnen** wechselt zu den Kunden. **Bearbeiten** öffnet dort gleich die Kundendaten. Unter „Wer ist das?“ zeigt ein Klick auf den Namen eines Vorschlags dieselbe Übersicht.
 
 ![Erkannter Absender mit geöffneter Kundenübersicht](images/app/posteingang-kundenuebersicht.png)
 
-Bei einem unbekannten Absender stehen nur Name und Mailadresse bzw. Nummer; Initialen und Übersicht gibt es erst nach dem [Zuordnen](hilfe:anfragen-wer-ist-das#zuordnen).
+Bei einem unbekannten Absender stehen nur Name und Mailadresse oder Nummer. Initialen und Übersicht gibt es erst nach dem [Zuordnen](hilfe:anfragen-wer-ist-das#zuordnen).
 
 ## Tastenkürzel {#tasten}
 
-Außerhalb von Eingabefeldern:
+Diese Tasten gelten außerhalb von Eingabefeldern:
 
-- **O** wechselt bei übersetzten Nachrichten zwischen Original und Deutsch (wie **DE**).
+- **O** wechselt bei übersetzten Nachrichten zwischen Original und Deutsch. Die Taste wirkt wie **DE**.
 - **Strg+Z** holt die Fassung des Entwurfs vor der letzten KI-Überarbeitung zurück.
 
 ## Abläufe {#ablaeufe}

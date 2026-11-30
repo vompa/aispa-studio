@@ -27,7 +27,8 @@ public sealed partial class ActivityViewModel
         nameof(PanelChannel), nameof(PanelReason), nameof(HasPanelReason), nameof(PanelValues), nameof(HasPanelValues), nameof(ShowRestore), nameof(ShowReceipt), nameof(ShowAppointment),
         nameof(ShowCustomer), nameof(IsRestorePrimary), nameof(IsReceiptPrimary), nameof(IsAppointmentPrimary), nameof(IsCustomerPrimary), nameof(AppointmentTip),
         nameof(HasPanelPhone), nameof(HasLateNotice), nameof(ShowTreatment), nameof(ShowRoster), nameof(ShowAccess), nameof(IsTreatmentPrimary), nameof(IsRosterPrimary),
-        nameof(IsAccessPrimary), nameof(ShowRequest), nameof(IsRequestPrimary),
+        nameof(IsAccessPrimary), nameof(ShowRequest), nameof(IsRequestPrimary), nameof(ReceiptButtonText), nameof(ShowOriginalReceipt), nameof(ShowAppointmentEntries),
+        nameof(PanelAppointment), nameof(HasPanelAppointment),
     ];
 
     private int _panelVersion;
@@ -78,7 +79,8 @@ public sealed partial class ActivityViewModel
 
     public bool HasPanel => PanelEntry is not null;
 
-    public string PanelTitle => PanelEntry is { } entry ? KindTitle(entry.Kind) : "";
+    /// <summary>Die Art als Wort wie in der Zeile; der Beleg einer Ausfallgebühr heißt „Ausfallgebühr“.</summary>
+    public string PanelTitle => PanelEntry is { } entry ? ActivityRow.TitleOf(entry) : "";
 
     /// <summary>„Mo. 9.11., 10:30“ in der Ortszeit des Standorts.</summary>
     public string PanelSubtitle
@@ -101,6 +103,24 @@ public sealed partial class ActivityViewModel
 
     public bool HasPanelGuest => PanelGuest is not null;
 
+    /// <summary>Behandlung und Terminzeit, „Rückenmassage, Mo 19.10., 14:00“, wenn der Eintrag sie liefert (Termine und Zahlungen mit Termin); bei einem Storno der stornierte Termin.</summary>
+    public string? PanelAppointment
+    {
+        get
+        {
+            if (PanelEntry is not { } entry)
+            {
+                return null;
+            }
+
+            var start = entry.AppointmentStart is { } begin ? ActivityRow.StartText(DayLayout.Local(begin, Zone())) : null;
+            var text = string.Join(", ", new[] { entry.TreatmentName, start }.Where(p => !string.IsNullOrWhiteSpace(p)));
+            return text.Length > 0 ? text : null;
+        }
+    }
+
+    public bool HasPanelAppointment => PanelAppointment is not null;
+
     public bool HasPanelPhone => !string.IsNullOrWhiteSpace(PanelPhone);
 
     public string? PanelActor => string.IsNullOrWhiteSpace(PanelEntry?.Actor) ? null : PanelEntry.Actor;
@@ -112,7 +132,7 @@ public sealed partial class ActivityViewModel
     {
         ActivityChannel.Online => "Online",
         ActivityChannel.Assistant => "Terminannahme",
-        ActivityChannel.Background => "Hintergrund",
+        ActivityChannel.Background => "Automatisch",
         _ => "Rezeption",
     };
 
@@ -138,7 +158,18 @@ public sealed partial class ActivityViewModel
 
     public bool ShowRestore => PanelEntry is { Kind: ActivityKind.Cancelled, AppointmentId: not null };
 
-    public bool ShowReceipt => PanelEntry is { Kind: ActivityKind.Paid or ActivityKind.Deposit or ActivityKind.ReceiptVoided, ReceiptId: not null };
+    /// <summary>Kassenrecht für die Sprünge zu einem Beleg: dasselbe Recht, das die Zahlungen im Verlauf freigibt (Termine buchen).</summary>
+    public bool CanOpenReceipt => _user.Rights.Contains(AccessRight.Book);
+
+    public bool ShowReceipt => CanOpenReceipt && PanelEntry is { Kind: ActivityKind.Paid or ActivityKind.Deposit or ActivityKind.ReceiptVoided, ReceiptId: not null };
+
+    /// <summary>„Stornobeleg öffnen“ beim stornierten Beleg (der Beleg der Zeile ist der Storno-Beleg), sonst „Beleg anzeigen“.</summary>
+    public string ReceiptButtonText => PanelEntry?.Kind == ActivityKind.ReceiptVoided ? "Stornobeleg öffnen" : "Beleg anzeigen";
+
+    public bool ShowOriginalReceipt => CanOpenReceipt && PanelEntry is { Kind: ActivityKind.ReceiptVoided, OriginalReceiptId: not null };
+
+    /// <summary>„Alles zu diesem Termin“: nur bei Einträgen mit Termin.</summary>
+    public bool ShowAppointmentEntries => PanelEntry is { AppointmentId: not null };
 
     public bool ShowRequest => PanelEntry is { Kind: ActivityKind.Request, RequestId: not null } && RequestRequested is not null;
 
@@ -267,26 +298,6 @@ public sealed partial class ActivityViewModel
 
     partial void OnLateNoticeChanged(string? value) => OnPropertyChanged(nameof(HasLateNotice));
 
-    private static string KindTitle(ActivityKind kind) => kind switch
-    {
-        ActivityKind.Booked => "Buchung",
-        ActivityKind.Moved => "Verschoben",
-        ActivityKind.Cancelled => "Storno",
-        ActivityKind.Restored => "Storno zurückgenommen",
-        ActivityKind.StatusChanged => "Status",
-        ActivityKind.AppointmentChanged => "Termin geändert",
-        ActivityKind.Paid => "Zahlung",
-        ActivityKind.Deposit => "Anzahlung",
-        ActivityKind.ReceiptVoided => "Beleg storniert",
-        ActivityKind.CustomerCreated => "Neuer Kunde",
-        ActivityKind.CustomerChanged => "Kundendaten",
-        ActivityKind.TreatmentChanged => "Behandlung",
-        ActivityKind.RosterChanged => "Dienstplan",
-        ActivityKind.AccessChanged => "Zugang",
-        ActivityKind.Request => "Anfrage",
-        _ => "Firmendaten",
-    };
-
     // ---------- Sprünge ----------
 
     /// <summary>„Termin öffnen“: der Kalender zeigt den Tag und wählt den Termin; ein stornierter Termin öffnet mit seinem Panel (dort steht „Stornierung zurücknehmen“).</summary>
@@ -360,12 +371,83 @@ public sealed partial class ActivityViewModel
         }
     }
 
+    /// <summary>„Alles zu diesem Termin“: der Verlauf filtert auf den Termin der Zeile, 30 Tage, alle anderen Filter aus.</summary>
+    [RelayCommand]
+    private async Task ShowAppointmentEntriesAsync()
+    {
+        if (PanelEntry is not { AppointmentId: { } id } entry)
+        {
+            return;
+        }
+
+        var start = entry.AppointmentStart is { } begin ? ActivityRow.StartText(DayLayout.Local(begin, Zone())) : null;
+        var label = string.Join(" · ", new[] { start, entry.CustomerName }.Where(p => !string.IsNullOrWhiteSpace(p)));
+        ClearFilters(resetPeriod: false);
+        _suspended = true;
+        AppointmentFilter = new ActivityAppointmentFilter(id, label.Length > 0 ? $"Termin: {label}" : "Termin");
+        Period = ActivityPeriod.Month;
+        _suspended = false;
+        RaiseFilterState();
+        await ReloadAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>Der Filter „Termin“ im Chip: entfernen und neu laden.</summary>
+    [RelayCommand]
+    private void ClearAppointmentFilter()
+    {
+        // Ohne Termintag steht wieder ein Zeitraum da; das Neuladen löst die letzte Änderung aus.
+        if (AppointmentDay is not null && Period == ActivityPeriod.None)
+        {
+            _suspended = true;
+            Period = ActivityPeriod.Today;
+            _suspended = false;
+        }
+
+        AppointmentFilter = null;
+        AppointmentDay = null;
+    }
+
+    /// <summary>„+ n weitere“ Behandlungen an einer Zahlung: der Server liefert nur die Zahl, die Zeile öffnet das Panel.</summary>
+    private void ShowRowDetails(ActivityRow row)
+    {
+        Selected = row;
+        OpenSelected();
+    }
+
+    private async Task OpenOriginalReceiptAsync(ActivityEntry entry)
+    {
+        if (entry is { OriginalReceiptId: { } id } && CanOpenReceipt && ReceiptRequested is { } open)
+        {
+            SwitchToLocationOf(entry);
+            await open(id, entry.OriginalReceiptIssuedAt ?? entry.At).ConfigureAwait(true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task ShowOriginalReceiptAsync()
+    {
+        if (PanelEntry is { } entry && ShowOriginalReceipt)
+        {
+            await OpenOriginalReceiptAsync(entry).ConfigureAwait(true);
+        }
+    }
+
     [RelayCommand]
     private async Task ShowReceiptAsync()
     {
-        if (PanelEntry is { ReceiptId: { } id } entry && ReceiptRequested is { } open)
+        if (PanelEntry is { ReceiptId: { } id } entry && CanOpenReceipt && ReceiptRequested is { } open)
         {
+            SwitchToLocationOf(entry);
             await open(id, entry.At).ConfigureAwait(true);
+        }
+    }
+
+    /// <summary>Gehört der Beleg zu einem anderen Standort als dem des Kalenders (bei „Alle Standorte“ oder einem anderen gewählten), folgt der Kalender, denn die Kassa öffnet den Standort des Kalenders.</summary>
+    private void SwitchToLocationOf(ActivityEntry entry)
+    {
+        if (LocationOf(entry) is { } target && target.Id != LocationSource?.Invoke()?.Id)
+        {
+            LocationSwitch?.Invoke(target.Id);
         }
     }
 }

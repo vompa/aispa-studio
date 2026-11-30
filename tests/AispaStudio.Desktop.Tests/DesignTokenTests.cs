@@ -137,6 +137,6 @@ public sealed partial class DesignTokenTests
     [GeneratedRegex(@":root\s*\{([^}]*)\}")]
     private static partial Regex LightRoot();
 
-    [GeneratedRegex(@"@media \(prefers-color-scheme: dark\)\s*\{\s*:root\s*\{([^}]*)\}")]
+    [GeneratedRegex(@"@media \(prefers-color-scheme: dark\)\s*\{\s*:root:not\(\[data-scheme='light'\]\)\s*\{([^}]*)\}")]
     private static partial Regex DarkRoot();
 }

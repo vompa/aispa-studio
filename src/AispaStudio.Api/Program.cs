@@ -195,6 +195,7 @@ builder.Services.AddScoped<AppointmentHistory>();
 builder.Services.AddScoped<EntityHistory>();
 builder.Services.AddScoped<PaymentHistory>();
 builder.Services.AddScoped<ActivityFeed>();
+builder.Services.AddScoped<ActivityExport>();
 builder.Services.AddScoped<DocumentHeaders>();
 builder.Services.AddScoped<SentDocuments>();
 builder.Services.AddSingleton<HrFileCleanup>();
@@ -216,10 +217,11 @@ builder.Services.AddAccessExpiry(builder.Configuration, modules);
 builder.Services.AddReportMails(builder.Configuration, modules);
 builder.Services.AddCalendarSubscriptions(builder.Configuration, modules);
 
-// Kassa: Kassenrecht je Land. Österreich signiert für den Prototyp mit der Test-Signatureinrichtung;
-// eine zertifizierte Einrichtung (Signaturkarte, HSM, Cloud) ersetzt nur IRksvSignatureDevice. Deutschland braucht eine ITseClient-Umsetzung.
+// Fiskaladapter werden anhand des Landes und des beim Anlegen festgelegten Anbieters gewählt.
 builder.Services.Configure<PaymentOptions>(builder.Configuration.GetSection("Payments"));
 builder.Services.AddScoped<PosService>();
+builder.Services.AddSingleton<YearlyReceiptScheduler>();
+builder.Services.AddBackgroundService<YearlyReceiptScheduler>(modules);
 builder.Services.AddSingleton<SiteIdentity>();
 builder.Services.AddScoped<CardTerminalService>();
 builder.Services.AddSingleton<ICardTerminal, TestCardTerminal>();
@@ -281,14 +283,9 @@ builder.Services.AddScoped<DsfinvkExport>();
 builder.Services.AddScoped<TseExports>();
 builder.Services.AddScoped<IFiscalization, RksvFiscalization>();
 builder.Services.AddScoped<IFiscalization, KassenSichVFiscalization>();
-builder.Services.AddScoped<IFiscalization, SwissFiscalization>();
-builder.Services.AddScoped<IRksvSignatureDevice, TestSignatureDevice>();
+builder.Services.AddFiscalProviders();
+builder.Services.AddScoped<FiscalCredentialStore>();
 builder.Services.AddSingleton<TestSignatureDeviceSwitch>();
-if (builder.Configuration.GetValue<bool>("Fiscal:TestTse"))
-{
-    // Nur Entwicklung und Prototyp: deutsche Kassen signieren mit der Test-TSE. Nie in Produktion.
-    builder.Services.AddScoped<ITseClient, TestTseClient>();
-}
 
 // Startzustand für Health-Check „startup“ und /api/system/status; ohne Migration und Beispieldaten von Anfang an bereit.
 builder.Services.AddSingleton<StartupState>();
@@ -391,6 +388,7 @@ static void MapApplicationEndpoints(WebApplication app)
     app.MapStaffEndpoints();
     app.MapHistoryEndpoints();
     app.MapActivityEndpoints();
+    app.MapActivityExportEndpoints();
     app.MapDeviceSignIn();
     app.MapDisplayEndpoints();
     app.MapAccessChannelEndpoints();

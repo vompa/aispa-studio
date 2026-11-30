@@ -123,7 +123,16 @@ public sealed record CashRegisterInput(
     string ReceiptHeader,
     string? PayeeName,
     string? Iban,
-    string? Bic);
+    string? Bic,
+    string? FiscalProvider = null,
+    bool? Practice = null,
+    IReadOnlyDictionary<string, string>? FiscalCredentials = null);
+
+public sealed record FiscalCredentialsInput(IReadOnlyDictionary<string, string> Values);
+
+public sealed record FiscalCredentialsDto(IReadOnlyList<string> ConfiguredFields, DateTimeOffset? UpdatedAt);
+
+public sealed record FiscalCheckDto(bool Available, string Message);
 
 /// <summary>
 /// Kasse mit Zustand. <c>Warnings</c> nennt, was die Rezeption oder Leitung tun muss, z. B. einen Ausfall an FinanzOnline melden.
@@ -142,7 +151,36 @@ public sealed record CashRegisterDto(
     string? CertificateSerial,
     IReadOnlyList<string> Warnings,
     IReadOnlyList<PaymentMethod> PaymentMethods,
-    bool OtherSite = false);
+    bool OtherSite = false,
+    string? FiscalProvider = null,
+    bool IsPractice = false,
+    FiscalReadinessDto? Readiness = null,
+    IReadOnlyList<RegisterConfirmationDto>? Confirmations = null,
+    YearlyReceiptStatusDto? YearlyReceipt = null,
+    IReadOnlyList<YearlyReceiptStatusDto>? PendingYearlyReceipts = null);
+
+public sealed record FiscalRegistrationDto(string RegisterCode, string TurnoverKey, string Checksum,
+    string? CertificateSerial, string FiscalProvider, bool IsPractice, string? Notice);
+
+public enum RegisterConfirmationKind { FinanzOnlineRegistration, StartReceiptCheck, YearlyReceiptCheck, ElsterRegistration }
+
+public sealed record RegisterConfirmationDto(RegisterConfirmationKind Kind, int? Year, Guid? ReceiptId,
+    DateTimeOffset ConfirmedAt, string ConfirmedBy, string? ConfirmedByName = null);
+
+public sealed record YearlyReceiptStatusDto(int Year, Guid? ReceiptId, bool Confirmed, bool CanCreate);
+
+public enum FiscalReadinessState { NotReady, Practice, Ready }
+
+public sealed record FiscalReadinessDto(FiscalReadinessState State, IReadOnlyList<string> Reasons);
+
+public sealed record PosSetupDto(FiscalReadinessState State, string NextStep);
+
+public enum FiscalProviderKind { Test, OnlineService, Device, NoSignature }
+
+public sealed record FiscalCredentialFieldDto(string Key, string Label, bool Secret);
+
+public sealed record FiscalProviderDto(string Id, string Name, FiscalProviderKind Kind, bool IsTest,
+    IReadOnlyList<FiscalCredentialFieldDto> Fields, string HelpTopic);
 
 /// <summary>
 /// Position für eine offene Rechnung. Je nach <c>Kind</c>: Termin (<c>AppointmentId</c>), Artikel (<c>ArticleId</c>, <c>Quantity</c>),
@@ -306,6 +344,7 @@ public sealed record VoucherDto(
 /// <c>Company</c>: Unternehmensangaben des Standorts (UID, Firmenbuch) für den Druck. <c>Recipient</c>: Rechnungsempfänger, falls ergänzt.
 /// <c>SmallInvoiceLimit</c>: bis zu diesem Gesamtbetrag gilt der Beleg als Kleinbetragsrechnung (AT 400 €, DE 250 €, CH 400 CHF);
 /// darüber braucht eine Rechnung an ein Unternehmen Name und Anschrift des Empfängers.
+/// <c>RecipientVatCheck</c>: die UID-Abfrage (VIES) zum Empfänger als Nachweis, falls der Beleg auf eine gelesen wurde; gedruckt wird er nur bei Status gültig.
 /// <c>IsDepositReceipt</c>: der Beleg ist die Einzahlung einer Anzahlung; ihn storniert nur die Leitung (Inhaber und Manager, ADR 0073 Ä51).
 /// </summary>
 public sealed record ReceiptDto(
@@ -336,7 +375,9 @@ public sealed record ReceiptDto(
     IReadOnlyList<SentDocumentDto>? SentMails = null,
     decimal Tip = 0,
     string? SubstituteNumber = null,
-    DateTimeOffset? SubstituteIssuedAt = null);
+    DateTimeOffset? SubstituteIssuedAt = null,
+    bool IsPractice = false,
+    RecipientVatCheck? RecipientVatCheck = null);
 
 /// <summary>Artikel auf einem Ersatzbeleg.</summary>
 public sealed record SubstituteArticle(Guid ArticleId, int Quantity);
@@ -369,6 +410,9 @@ public sealed record SubstituteReceiptInput(
 /// <c>VatIdCheckId</c>: gültige UID-Abfrage zu genau dieser UID-Nummer als Nachweis (in Österreich über 10.000 € geboten).
 /// </summary>
 public sealed record InvoiceRecipient(string Name, string Address, string? VatId = null, Guid? VatIdCheckId = null);
+
+/// <summary>Nachweis der UID-Prüfung des Empfängers auf dem Beleg: wann, mit welchem Ergebnis und unter welcher Abfragenummer VIES geantwortet hat.</summary>
+public sealed record RecipientVatCheck(DateTimeOffset? CheckedAt, VatIdCheckStatus Status, string? Name, string? ConsultationNumber);
 
 public enum VatIdCheckStatus
 {
@@ -450,7 +494,8 @@ public sealed record DayClosingDto(
     decimal Difference,
     string? Note,
     decimal Tips = 0,
-    IReadOnlyList<TipTotal>? TipsByEmployee = null);
+    IReadOnlyList<TipTotal>? TipsByEmployee = null,
+    bool IsPractice = false);
 
 /// <summary>Inhalt für einen EPC-QR-Code („GiroCode“): Kunde scannt mit der Banking-App und überweist sofort.</summary>
 public sealed record InstantTransferQr(string Payload, decimal Amount, string Iban, string PayeeName);

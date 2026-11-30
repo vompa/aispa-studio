@@ -8,19 +8,23 @@ stichwoerter: Lohn, Lohnverrechnung, Lohnabrechnung, Gehalt, Personalverrechnung
 ---
 # Seite „Lohn“
 
-Die Seite „Lohn“ übergibt die Monatswerte jeder Person an die Lohnverrechnung. Sie hat drei Bereiche. In der Windows-App liegt sie im Bereich **Verwaltung** › **Team** (Ansicht **Lohn**, die Personalnummer auf der Karte der Person im Bereich **Lohn und Akte**).
+Die Seite „Lohn“ übergibt die Monatswerte jeder Person an die Lohnverrechnung. Sie hat drei Bereiche.
+
+In der Windows-App liegt die Seite unter **Verwaltung** › **Team** in der Ansicht **Lohn**. Die Personalnummer steht auf der Karte der Person im Bereich **Lohn und Akte**.
 
 ## Bereiche {#bereiche}
 
-- **Export für die Lohnverrechnung**: **Monat**, **Monatswerte anzeigen** und die Dateien **BMD Lohn**, **DATEV LODAS** und **DATEV Lohn und Gehalt**. Die Vorschau zeigt je Person Position, Menge und Lohnart, darüber Hinweise.
-- **Personalnummern**: ein Feld für die Nummer bei der Lohnverrechnung auf der Karte jeder Person, im Bereich **Lohn und Akte**.
-- **Einstellungen**: **Feiertage**, **Nacht ab**, **Nacht bis**, DATEV-Berater- und Mandantennummer und die Lohnarten; gespeichert mit **Einstellungen speichern**.
+![Team Lohn mit Export für die Lohnverrechnung und Einstellungen der Lohnverrechnung](images/app/verwaltung-team-lohn.png)
+
+- **Export für die Lohnverrechnung**: Dazu gehören **Monat**, **Monatswerte anzeigen** und die Dateien **BMD Lohn**, **DATEV Lodas** und **DATEV Lohn und Gehalt**. Die Vorschau zeigt je Person Position, Menge und Lohnart. Darüber stehen Hinweise.
+- **Personalnummern**: Jede Person hat auf ihrer Karte ein Feld für die Nummer bei der Lohnverrechnung. Das Feld steht im Bereich **Lohn und Akte**.
+- **Einstellungen**: **Feiertage**, **Nacht ab**, **Nacht bis**, DATEV-Berater- und Mandantennummer und die Lohnarten. **Einstellungen speichern** speichert sie.
 
 Die Fragezeichen öffnen die Erklärung der Felder unter [Lohn](hilfe:lohn).
 
 ## Wer die Seite sieht {#rechte}
 
-Ändern dürfen nur Inhaber und Manager, weil Seite und Einstellungen für das ganze Unternehmen gelten. Das Backoffice darf die Seite ansehen und den Export erstellen.
+Nur Inhaber und Manager dürfen ändern, weil Seite und Einstellungen für das ganze Unternehmen gelten. Das Backoffice darf die Seite ansehen und den Export erstellen.
 
 ## Abläufe {#ablaeufe}
 
@@ -29,5 +33,5 @@ Die Fragezeichen öffnen die Erklärung der Felder unter [Lohn](hilfe:lohn).
 
 ## Hinweise {#hinweise}
 
-- Übergeben werden nur Mengen (Stunden und Tage). Löhne, Zuschläge und Abgaben rechnet die Lohnverrechnung über die Lohnart.
-- Die Werte kommen aus Zeiterfassung und Dienstplan; fehlende Zeiten trägt die Leitung vorher in **Verwaltung** › **Team** › **Zeiten**.
+- Die Seite übergibt nur Mengen (Stunden und Tage). Die Lohnverrechnung rechnet Löhne, Zuschläge und Abgaben über die Lohnart.
+- Die Werte kommen aus Zeiterfassung und Dienstplan. Fehlende Zeiten trägt die Leitung vorher in **Verwaltung** › **Team** › **Zeiten** ein.

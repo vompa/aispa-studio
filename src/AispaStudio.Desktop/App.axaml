@@ -11,6 +11,7 @@
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="/Themes/Colors.axaml" />
+        <ResourceInclude Source="/Themes/Type.axaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </Application.Resources>
@@ -90,6 +91,14 @@
     <DataTemplate DataType="vm:SetupWizardViewModel">
       <views:SetupWizardView />
     </DataTemplate>
+    <DataTemplate DataType="vm:RegisterWizardViewModel">
+      <views:RegisterWizardView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:FiscalCredentialEntry" x:DataType="vm:FiscalCredentialEntry">
+      <ui:FormField Label="{Binding Label}" IsRequired="True" Help="{Binding Status}" Margin="0,0,0,8">
+        <TextBox Text="{Binding Value}" PasswordChar="{Binding PasswordChar}" />
+      </ui:FormField>
+    </DataTemplate>
     <DataTemplate DataType="vm:CompanyViewModel">
       <views:CompanyView />
     </DataTemplate>
@@ -113,6 +122,9 @@
     </DataTemplate>
     <DataTemplate DataType="vm:PosSettingsViewModel">
       <views:PosSettingsView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:RegistersViewModel">
+      <views:RegistersView />
     </DataTemplate>
     <DataTemplate DataType="vm:TreatmentEditorViewModel">
       <views:TreatmentEditorView />

@@ -62,8 +62,10 @@ public sealed partial class ViewTests
     [Fact]
     public Task Given_die_Karte_von_Lena_When_die_Personalnummer_getippt_und_Strg_S_gedrueckt_wird_Then_geht_sie_an_die_API()
     {
-        var api = PayrollApi();
-        return Render("hell", "verwaltung-team-person-lohn", async (window, main) =>
+        var api = PayrollApi()
+            .On($"GET /api/employees/{RosterLena.Id}/hr-file", new List<HrEntryDto>())
+            .On($"GET /api/employees/{RosterLena.Id}/regulations", new StaffRegulationsDto([], [], []));
+        return Render("hell", "verwaltung-team-person-lohn-gespeichert", async (window, main) =>
         {
             var team = await OpenTeam(window, main);
             await ClickRow(window, "Lena Huber");
@@ -79,7 +81,9 @@ public sealed partial class ViewTests
             await Pump();
             field.SelectAll();
             window.KeyTextInput("4712");
-            await Pump();
+            await Pump(Settling);
+            // Das Hilfebild zeigt das Feld mit der getippten Nummer, noch vor dem Speichern (danach steht der Hinweis „Gespeichert“ im Bild).
+            SaveShot(window, "verwaltung-team-person-lohn", "hell");
             PressSave(window);
             await Pump(Settling);
 

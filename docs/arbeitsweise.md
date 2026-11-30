@@ -29,7 +29,7 @@ Stand: 20.10.2026. Beschreibt, wie Claude im Projekt bis zur Übergabe gearbeite
 
 ## 3. Prüfen: CI und lokale Prüfkette
 
-Die CI (`.github/workflows/ci.yml`) läuft bei jedem PR und bei jedem Push auf `main`. Sie war von Tag eins an da. Jobs: Backend (Format, Release-Build mit Warnungen als Fehler, OpenAPI aktuell, API-Tests mit PostgreSQL), Web (Typen aktuell, Lint, Typecheck, Tests, Build, Bundle-Grenze des Kundenbereichs), Avalonia-Linter (`avalonia-lint` mit `--fail-on error` über das ganze Repository, Waivers in `.avalonia-lint.json`), Windows-App (Desktop-Tests ohne Ansichtstests und Veröffentlichung, danach Release-Tag `windows-app`), Windows-App-Ansichtstests (vier Jobs, je eine Gruppe aus `scripts/view-tests.ps1 -Group`) und Docker-Compose-Start. Seit 04.11.2026 so aufgeteilt, weil die Desktop-Suite in einem Prozess die 30 Minuten riss; jeder Windows-Job baut selbst.
+Die CI (`.github/workflows/ci.yml`) läuft bei jedem PR und bei jedem Push auf `main`. Sie war von Tag eins an da. Jobs: Backend (Format, Release-Build mit Warnungen als Fehler, OpenAPI aktuell, API-Tests mit PostgreSQL), Web (Typen aktuell, Formatierung, Lint, Typecheck, kein neuer unbenutzter Code, Tests, Build, Bundle-Grenze des Kundenbereichs), Avalonia-Linter (`avalonia-lint` mit `--fail-on error` über das ganze Repository, Waivers in `.avalonia-lint.json`), Windows-App (Desktop-Tests ohne Ansichtstests und Veröffentlichung, danach Release-Tag `windows-app`), Windows-App-Ansichtstests (vier Jobs, je eine Gruppe aus `scripts/view-tests.ps1 -Group`) und Docker-Compose-Start. Seit 04.11.2026 so aufgeteilt, weil die Desktop-Suite in einem Prozess die 30 Minuten riss; jeder Windows-Job baut selbst.
 
 **Die lokale Prüfkette entspricht der CI** und ist Voraussetzung für jeden Merge ohne CI:
 
@@ -38,8 +38,10 @@ dotnet format AispaStudio.slnx --verify-no-changes
 dotnet build AispaStudio.slnx -c Release
 dotnet test --solution AispaStudio.slnx -c Release --no-build -- --filter-not-class "AispaStudio.Desktop.Tests.ViewTests"
 pwsh scripts/view-tests.ps1
-cd web && npm run gen:api && npm run lint && npm run typecheck && npm test && npm run build && npm run check:bundle
+cd web && npm run gen:api && npm run format:check && npm run lint && npm run typecheck && npm run knip:check && npm test && npm run build && npm run check:bundle
 ```
+
+Im Web-Teil formatiert `npm run format` (Prettier), und `npm run knip:check` meldet nur unbenutzten Code, der nicht in `web/knip-baseline.json` steht ([ADR 0106](entscheidungen/0106-web-formatierung-und-knip-mit-baseline.md)).
 
 Die Ansichtstests laufen getrennt in vier Prozessen (`scripts/view-tests.ps1`, ein Oberflächen-Thread je Prozess). Nach API-Änderungen `web/openapi/aispa-api.json` und `web/src/api/schema.d.ts` mit committen, sonst scheitert die CI.
 
@@ -148,7 +150,7 @@ Einmal am Ende der Runde auf `dev` die volle Prüfkette aus Abschnitt 3, das Web
 Der Projekt-Skill `task-close` (`.claude/skills/task-close/`) führt diese Schritte als Checkliste mit Befehlen und Prüfungen.
 
 1. Doku nach Abschnitt 2 Schritt 3; im [PR-Protokoll](umsetzung/pr-protokoll.md) ein Abschnitt `## <Titel> (Aufgabe T-NNN, TT.MM.JJJJ)` mit **Auftrag**, **Was**, **Detailentscheidungen**, **Geprüft**, **Nicht geprüft**, **Beim Schreiben festgestellt**; geschlossene Befunde dort als „erledigt in T-NNN“ kennzeichnen, wo ihre Ä-Nummer steht (Rundenakte unter `work/rounds/`, Stand).
-2. Handtestblock in [umsetzung/handtests.md](umsetzung/handtests.md): `### T-NNN – Titel`, eine Startzeile, nummerierte Schritte mit „Expected:“, `Closes: Ä…`, `Result: ☐`; ändert die Aufgabe nichts Sichtbares, stattdessen T-NNN in die Zeile „Ohne Block“ eintragen.
+2. Handtestblock in [umsetzung/handtests.md](umsetzung/handtests.md): `### T-NNN – Titel`, eine Startzeile, nummerierte Schritte mit „Expected:“, `Closes: Ä…`, `Result: ☐`; ändert die Aufgabe nichts Sichtbares, stattdessen T-NNN in die Zeile „Ohne Block“ eintragen. Die Datei ist der Eingang; beim Rundenabschluss wandern die Schritte in die Themendatei der Maske unter [umsetzung/handtests/](umsetzung/handtests/README.md), mit der Aufgabe als Quelle.
 3. Im Worktree committen, `dev` einmischen, Build und eigene Tests wiederholen.
 4. Squash im Hauptordner unter der Sperre `.test-logs/squash.lock/` (`mkdir -p .test-logs`, dann `mkdir .test-logs/squash.lock`; scheitert er, squasht gerade eine andere Sitzung, dann warten):
    - vorher `git status --porcelain` leer und kein `.git/SQUASH_MSG`;

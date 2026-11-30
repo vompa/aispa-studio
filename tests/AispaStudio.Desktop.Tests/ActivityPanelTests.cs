@@ -76,6 +76,17 @@ public sealed class ActivityPanelTests
     }
 
     [Fact]
+    public async Task Das_Panel_nennt_Behandlung_und_Zeit_des_Termins_auch_bei_einem_Storno()
+    {
+        var cancelled = Entry(ActivityKind.Cancelled, "Storniert von Rita", Guid.NewGuid()) with { TreatmentName = "Rückenmassage", AppointmentStart = Local(14) };
+        var activity = await OpenAsync(Api(cancelled));
+
+        Open(activity);
+
+        Assert.Equal(("Rückenmassage, Mo 01.03., 14:00", true), (activity.PanelAppointment, activity.HasPanelAppointment));
+    }
+
+    [Fact]
     public async Task Ohne_Werte_gibt_es_keine_Tabelle()
     {
         var activity = await OpenAsync(Api(Entry(ActivityKind.StatusChanged, "Eingecheckt von Rita")));
@@ -296,9 +307,9 @@ public sealed class ActivityPanelTests
         Assert.False(named.HasPanelReason);
         Assert.True(plain.HasPanelActor);
         Assert.True(plain.HasPanelReason);
-        // In der Liste steht die Person nur, wenn der Satz sie nicht nennt.
-        Assert.Equal("Anna Huber", Assert.IsType<ActivityRow>(named.Rows[1]).Detail);
-        Assert.Equal("Anna Huber · von Rita", Assert.IsType<ActivityRow>(plain.Rows[1]).Detail);
+        // In der Liste steht in der zweiten Zeile die Person vorn, dahinter der Grund.
+        Assert.Equal("Rita · Rezeption · Grund: Gast krank", Assert.IsType<ActivityRow>(named.Rows[1]).Meta);
+        Assert.Equal("Rita · Rezeption · Grund: Gast krank", Assert.IsType<ActivityRow>(plain.Rows[1]).Meta);
     }
 
     [Theory]
@@ -699,17 +710,30 @@ public sealed class ActivityPanelTests
     public async Task ShowDayAsync_zeigt_genau_diesen_Tag_und_nur_die_Stornos()
     {
         var api = Api()
-            .On($"GET /api/locations/{TestData.LocationId}/history?from=2027-02-26&until=2027-02-26&kinds=Cancelled&kinds=Restored",
+            .On($"GET /api/locations/{TestData.LocationId}/history?appointmentDay=2027-02-26&kinds=Cancelled&kinds=Restored",
                 new ActivityPage([Entry(ActivityKind.Cancelled, "Storniert von Rita")], null));
         var activity = await OpenAsync(api);
         activity.Query = "Huber";
 
         await activity.ShowDayAsync(new DateOnly(2027, 2, 26), ActivityKind.Cancelled);
 
-        Assert.Equal((ActivityPeriod.Custom, new DateOnly(2027, 2, 26), new DateOnly(2027, 2, 26)), (activity.Period, activity.CustomFrom, activity.CustomUntil));
+        Assert.Equal((ActivityPeriod.None, new DateOnly(2027, 2, 26), "Termine am Fr 26.02."), (activity.Period, activity.AppointmentDay, activity.AppointmentFilterText));
         Assert.Equal("", activity.Query);
         Assert.Equal(["Stornos"], activity.KindChips.Where(c => c.IsOn).Select(c => c.Label));
         Assert.Equal(2, activity.Rows.Count);
+    }
+
+    [Fact]
+    public async Task Der_Chip_des_Termintags_entfernt_ihn_und_stellt_den_Zeitraum_Heute_wieder_her()
+    {
+        var api = Api().On($"GET /api/locations/{TestData.LocationId}/history?appointmentDay=2027-02-26&kinds=Cancelled&kinds=Restored", new ActivityPage([], null));
+        var activity = await OpenAsync(api);
+        await activity.ShowDayAsync(new DateOnly(2027, 2, 26), ActivityKind.Cancelled);
+
+        Assert.True(activity.HasAppointmentFilter);
+        activity.ClearAppointmentFilterCommand.Execute(null);
+
+        Assert.Equal((ActivityPeriod.Today, false, null), (activity.Period, activity.HasAppointmentFilter, activity.AppointmentDay));
     }
 
     [Fact]

@@ -125,7 +125,13 @@ export function AnamnesisPage({ token, navigatedHere }: { token?: string; naviga
     return (
       <>
         <Heading focus={navigatedHere}>{t.anamnesisTitle}</Heading>
-        {token ? <Alert>{t.linkInvalid}</Alert> : <a className="button" href={href({ page: 'signin' })}>{t.navSignIn}</a>}
+        {token ? (
+          <Alert>{t.linkInvalid}</Alert>
+        ) : (
+          <a className="button" href={href({ page: 'signin' })}>
+            {t.navSignIn}
+          </a>
+        )}
       </>
     )
   }
@@ -139,9 +145,8 @@ export function AnamnesisPage({ token, navigatedHere }: { token?: string; naviga
     )
   }
 
-  const what = info.treatmentName && info.start && info.timeZone
-    ? `${info.treatmentName}, ${formatDateTime(info.start, info.timeZone, lang)}`
-    : ''
+  const what =
+    info.treatmentName && info.start && info.timeZone ? `${info.treatmentName}, ${formatDateTime(info.start, info.timeZone, lang)}` : ''
   const errorCount = Object.keys(errors).length
 
   return (
@@ -149,7 +154,9 @@ export function AnamnesisPage({ token, navigatedHere }: { token?: string; naviga
       <Heading focus={navigatedHere}>{t.anamnesisTitle}</Heading>
       <p>{t.anamnesisFor(info.firstName, what)}</p>
       <p className="hint">{form.intro}</p>
-      {info.lastSubmittedAt && <p className="hint">{t.anamnesisLast(formatDateTime(info.lastSubmittedAt, info.timeZone ?? 'Europe/Vienna', lang))}</p>}
+      {info.lastSubmittedAt && (
+        <p className="hint">{t.anamnesisLast(formatDateTime(info.lastSubmittedAt, info.timeZone ?? 'Europe/Vienna', lang))}</p>
+      )}
       <div ref={summaryRef} tabIndex={-1}>
         {errorCount > 0 && <Alert>{t.formErrors(errorCount)}</Alert>}
         {failed && <Alert>{t.errorGeneric}</Alert>}
@@ -157,11 +164,7 @@ export function AnamnesisPage({ token, navigatedHere }: { token?: string; naviga
 
       {form.questions.map((q) =>
         q.kind === 'YesNo' ? (
-          <fieldset
-            key={q.key}
-            className="question"
-            aria-describedby={errors[q.key] ? `${q.key}-error` : undefined}
-          >
+          <fieldset key={q.key} className="question" aria-describedby={errors[q.key] ? `${q.key}-error` : undefined}>
             <legend>
               {q.label}
               <span className="required"> ({t.required})</span>
@@ -182,11 +185,23 @@ export function AnamnesisPage({ token, navigatedHere }: { token?: string; naviga
               </span>
             )}
             {answers[q.key]?.yes && q.detailsLabel && (
-              <Field label={q.detailsLabel} value={answers[q.key]?.details ?? ''} onChange={(v) => answer(q.key, { details: v })} maxLength={1000} />
+              <Field
+                label={q.detailsLabel}
+                value={answers[q.key]?.details ?? ''}
+                onChange={(v) => answer(q.key, { details: v })}
+                maxLength={1000}
+              />
             )}
           </fieldset>
         ) : (
-          <Field key={q.key} label={q.label} value={answers[q.key]?.details ?? ''} onChange={(v) => answer(q.key, { details: v })} multiline maxLength={1000} />
+          <Field
+            key={q.key}
+            label={q.label}
+            value={answers[q.key]?.details ?? ''}
+            onChange={(v) => answer(q.key, { details: v })}
+            multiline
+            maxLength={1000}
+          />
         ),
       )}
 
@@ -211,7 +226,15 @@ export function AnamnesisPage({ token, navigatedHere }: { token?: string; naviga
           </span>
         )}
       </fieldset>
-      <Field label={t.signature} value={signature} onChange={setSignature} autoComplete="name" required error={errors.signature} maxLength={200} />
+      <Field
+        label={t.signature}
+        value={signature}
+        onChange={setSignature}
+        autoComplete="name"
+        required
+        error={errors.signature}
+        maxLength={200}
+      />
       <div className="actions">
         <button type="submit" disabled={busy}>
           {busy ? t.submitting : t.submitAnamnesis}

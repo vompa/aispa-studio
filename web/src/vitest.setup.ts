@@ -3,7 +3,8 @@
 // und schließt, wenn niemand es verhindert; `close()` entfernt `open` und meldet `close`. Er ist eine Näherung:
 // kein inerter Hintergrund, keine Sichtbarkeitsprüfung, kein Fokus auf den Dialog selbst, keine Rückgabe des Fokus
 // beim Schließen und kein `InvalidStateError` beim zweiten Aufruf.
-const focusable = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+const focusable =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 if (typeof HTMLDialogElement !== 'undefined' && typeof HTMLDialogElement.prototype.showModal !== 'function') {
   HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
     this.setAttribute('open', '')

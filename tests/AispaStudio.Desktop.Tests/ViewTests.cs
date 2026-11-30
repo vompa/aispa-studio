@@ -1,3 +1,5 @@
+using System.Net;
+using System.Runtime.Versioning;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
 using AispaStudio.Desktop.Services;
@@ -5,6 +7,7 @@ using AispaStudio.Desktop.ViewModels;
 using AispaStudio.Desktop.Views;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Dialogs;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Media;
@@ -18,6 +21,9 @@ namespace AispaStudio.Desktop.Tests;
 /// <summary>Startet die echte App ohne Bildschirm und zeichnet mit Skia, damit Ansichten wie unter Windows gerendert werden.</summary>
 public sealed class HeadlessApp
 {
+    [SupportedOSPlatform("linux")]
+    [SupportedOSPlatform("macos")]
+    [SupportedOSPlatform("windows")]
     public static AppBuilder BuildAvaloniaApp()
     {
         // Vor dem Start der App (sie liest die Einstellung in OnFrameworkInitializationCompleted): die Tests laufen immer mit „Animationen an“,
@@ -29,7 +35,8 @@ public sealed class HeadlessApp
         return AppBuilder.Configure<App>()
             .UseSkia()
             .WithInterFont()
-            .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
+            .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
+            .UseManagedSystemDialogs();
     }
 }
 
@@ -39,7 +46,8 @@ public sealed class HeadlessApp
 /// </summary>
 public sealed partial class ViewTests
 {
-    private static readonly HeadlessUnitTestSession Session = HeadlessUnitTestSession.StartNew(typeof(HeadlessApp));
+    // Avalonia hält App und Plattform pro Prozess: Auch Dateidialogtests müssen denselben UI-Thread verwenden.
+    internal static readonly HeadlessUnitTestSession Session = HeadlessUnitTestSession.StartNew(typeof(HeadlessApp));
 
     private sealed class SampleTime : TimeProvider
     {
@@ -78,6 +86,7 @@ public sealed partial class ViewTests
     private static StubApi Api() => new StubApi()
         .On("GET /api/system/status", new SystemStatus("0.9.0+abc", "Development", DateTimeOffset.UtcNow))
         .On("GET /api/auth/me", Owner())
+        .On("PUT /api/auth/me/text-size", null, HttpStatusCode.NoContent)
         .On("GET /api/tenant", SpaTenant)
         .On("GET /api/tenant/history", CompanyHistory)
         .On("GET /api/tenant/embedding", new EmbeddingSettings([]))
@@ -1015,6 +1024,8 @@ public sealed partial class ViewTests
         await Pump();
         Assert.True(calendar.Selected!.HasServings);
         Assert.Equal(["Kräutertee", "Früchteteller"], calendar.Selected.Servings!.Rows.Select(r => r.Text));
+        // Das Hilfebild zeigt den Abschnitt Bereitstellen samt Hinweis auf die Anamnese, nicht den Kopf des Terminfensters.
+        await ScrollCardToTop(CardOf(Named<Border>(window, "SidePanel"), "Bereitstellen"), 60);
         return calendar;
     }, OperationsApi());
 
@@ -1486,6 +1497,8 @@ public sealed partial class ViewTests
         Assert.Equal("Vorab über Treatwell bezahlt: 35,00 €", panel.PaymentText);
         Assert.True(panel.ShowAcceptPending);
         await Pump();
+        // Das Hilfebild zeigt den orangen Hinweis „In Treatwell noch annehmen“.
+        await ScrollCardToTop(CardOf(Named<Border>(window, "SidePanel"), "In Treatwell noch annehmen"), 60);
         return calendar;
     }, Api().On($"GET /api/locations/{SpaSample.LocationId}/calendar?date=2026-10-19", SpaSample.CalendarDay() with
     {
@@ -1732,7 +1745,10 @@ public sealed partial class ViewTests
         Assert.NotNull(shell.Pos.Receipt);
         Assert.Equal("Signiert nach RKSV", shell.Pos.Receipt.SignatureText);
         return shell.Pos;
-    });
+    }, Api().On($"POST /api/pos/bills/{SpaSample.BillId}/checkout", SpaSample.Receipt() with
+    {
+        Payments = [new(PaymentMethod.Voucher, 50m, "BK7Q-M2XA-9RDT", null), new(PaymentMethod.Cash, 100m, null, null)],
+    }));
 
     [Fact]
     public Task Kassa_Eintritt_aus_dem_Bereich()
@@ -1777,8 +1793,9 @@ public sealed partial class ViewTests
             Assert.Contains("Über 400,00 €", shell.Pos.Receipt!.InvoiceHint);
             await shell.Pos.StartInvoiceCommand.ExecuteAsync(shell.Pos.Receipt);
             shell.Pos.RecipientName = SpaSample.Recipient.Name;
-            shell.Pos.RecipientAddress = SpaSample.Recipient.Address;
+            shell.Pos.SetRecipientAddress(SpaSample.Recipient.Address);
             shell.Pos.RecipientVatId = SpaSample.Recipient.VatId!;
+            shell.Pos.Dialogs = new FakeDialogs().Answer(ConfirmChoice.Confirmed);
             await shell.Pos.AddRecipientCommand.ExecuteAsync(null);
             Assert.Equal("Rechnung Nr. WIEN-1-1842", shell.Pos.Receipt!.Title);
             return shell.Pos;
@@ -1788,17 +1805,14 @@ public sealed partial class ViewTests
     [Fact]
     public Task Anmeldung() => Render("hell", "anmeldung", async (window, main) =>
     {
+        // Betriebsumgebung ohne Testkonten: das Bild für die Hilfe zeigt nur die Anmeldung mit Code.
         var api = new StubApi()
-            .On("GET /api/system/status", new SystemStatus("0.9.0", "Development", DateTimeOffset.UtcNow))
-            .On("GET /api/auth/dev/accounts", new List<DevAccount>
-            {
-                new("inhaberin@demo.aispa.test", "Katrin Aigner", StaffRole.Owner, ["alle Standorte"]),
-                new("empfang.wien@demo.aispa.test", "Nina Kovač", StaffRole.Reception, ["Wien Innere Stadt"]),
-            });
+            .On("GET /api/system/status", new SystemStatus("0.9.0", "Production", DateTimeOffset.UtcNow));
         var signedOut = new MainViewModel(api.Client());
         window.DataContext = signedOut;
         await signedOut.StartAsync();
-        Assert.IsType<LoginViewModel>(signedOut.Content);
+        var login = Assert.IsType<LoginViewModel>(signedOut.Content);
+        Assert.False(login.HasTestAccounts);
         return signedOut;
     });
 
@@ -1807,7 +1821,7 @@ public sealed partial class ViewTests
     {
         var api = new StubApi()
             .On("GET /api/system/status", new SystemStatus("0.9.0", "Production", DateTimeOffset.UtcNow))
-            .On("GET /api/auth/quick-switch", new QuickSwitchState(QuickSwitchTests.Device, QuickSwitchTests.People));
+            .OnDeviceCheck(QuickSwitchTests.Device, QuickSwitchTests.People);
         var signedOut = new MainViewModel(api.Client());
         window.DataContext = signedOut;
         await signedOut.StartAsync();

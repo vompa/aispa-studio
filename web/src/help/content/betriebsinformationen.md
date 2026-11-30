@@ -8,60 +8,78 @@ stichwoerter: Betriebsinformationen, Betriebsinfo, Kontakte, Ansprechpartner, An
 ---
 # Betriebsinformationen
 
-Die Betriebsinformationen sind das Verzeichnis der Kontakte rund um den Betrieb: Versicherung, Installateur, Elektriker, Lieferanten, Buchhaltung, Lohnverrechnung, Steuerberatung, Notdienste und Vertrauenspersonen außerhalb des Betriebs, jeweils mit Ansprechperson, Telefon, Mail und dem, wofür sie zuständig sind („Wasserschaden, Heizung“). Gäste stehen nicht hier, sondern in der Kundenkartei.
+Die Betriebsinformationen sind das Verzeichnis der Kontakte rund um den Betrieb.
 
-**Keine Passwörter oder Zugangsdaten eintragen.** Das Verzeichnis ist für Nummern und Zuständigkeiten gedacht, nicht für Geheimnisse.
+Das Verzeichnis enthält Kontakte zu diesen Stellen:
 
-Im Reiter „Betriebsinfo“ lesen Inhaber, Manager, Standortleitung, das Backoffice und die Rezeption; die Rezeption sieht nur Einträge mit der Sichtbarkeit „Team“. Eintragen, ändern und archivieren dürfen Inhaber, Manager und Standortleitung (Recht „Standort verwalten“), die Standortleitung nur Einträge ihrer eigenen Standorte. Der Assistent beantwortet damit Fragen wie „Wer ist unser Installateur?“, „Nummer der Versicherung“ oder „Wer ist für die Heizung zuständig?“ ([KI-Assistent fragen](hilfe:ki-assistent-fragen#kontakte)).
+- Versicherung, Installateur und Elektriker,
+- Lieferanten, Buchhaltung, Lohnverrechnung und Steuerberatung,
+- Notdienste und Vertrauenspersonen außerhalb des Betriebs.
+
+Jeder Eintrag hat Ansprechperson, Telefon, Mail und die Zuständigkeit, zum Beispiel „Wasserschaden, Heizung“. Gäste stehen nicht hier, sondern in der Kundenkartei.
+
+**Keine Passwörter oder Zugangsdaten eintragen.** Das Verzeichnis ist für Nummern und Zuständigkeiten da, nicht für Geheimnisse.
+
+- Im Reiter „Betriebsinfo“ lesen Inhaber, Manager, Standortleitung, das Backoffice und die Rezeption.
+- Die Rezeption sieht nur Einträge mit der Sichtbarkeit „Team“.
+- Eintragen, ändern und archivieren dürfen Inhaber, Manager und Standortleitung (Recht „Standort verwalten“).
+- Die Standortleitung darf nur Einträge ihrer eigenen Standorte eintragen, ändern und archivieren.
+- Der Assistent beantwortet mit diesen Einträgen Fragen wie „Wer ist unser Installateur?“, „Nummer der Versicherung“ oder „Wer ist für die Heizung zuständig?“ ([KI-Assistent fragen](hilfe:ki-assistent-fragen#kontakte)).
 
 ## Nachschlagen und verwalten {#verwalten}
 
 1. In der Windows-App unter „Verwaltung“ **Zahlen** öffnen und den Reiter **Betriebsinfo** wählen.
-2. Links stehen die Einträge nach Kategorie. Mit **Suchen** (Bezeichnung, Firma, Ansprechperson, Zuständigkeit) und **Kategorie** engt man die Liste ein.
-3. Einen Eintrag anklicken. Rechts stehen Telefon, Mobil und E-Mail als Links zum Anrufen und Schreiben; **Kopieren** legt die Nummer oder die Adresse in die Zwischenablage, **Alles kopieren** alle Angaben.
-4. Wer verwalten darf, ändert die Felder und klickt auf **Speichern**, oder legt mit **Neuer Eintrag** einen neuen an. Hat eine gewählte Kategorie, z. B. „Handwerker und Technik“, noch keinen Eintrag, steht in der Liste ein Satz dazu; **Neuer Eintrag** legt dann einen Eintrag in dieser Kategorie an. Im Menü **⋯** im Kopf des Eintrags steht **Archivieren**; damit verschwindet ein Eintrag aus der Liste. Über **Archivierte zeigen** und **Zurückholen** kommt er wieder.
+2. Links stehen die Einträge nach Kategorie. **Suchen** (Bezeichnung, Firma, Ansprechperson, Zuständigkeit) und **Kategorie** engen die Liste ein.
+3. Einen Eintrag anklicken. Rechts stehen Telefon, Mobil und E-Mail als Links zum Anrufen und Schreiben.
+  **Kopieren** legt die Nummer oder die Adresse in die Zwischenablage. **Alles kopieren** legt alle Angaben dort ab.
+4. Wer verwalten darf, ändert die Felder und klickt auf **Speichern**. Mit **Neuer Eintrag** legt diese Person einen neuen Eintrag an.
+  Hat eine gewählte Kategorie noch keinen Eintrag, steht in der Liste ein Satz dazu. Das gilt zum Beispiel für „Handwerker und Technik“. **Neuer Eintrag** legt dann einen Eintrag in dieser Kategorie an.
+  Im Menü **⋯** im Kopf des Eintrags steht **Archivieren**. **Archivieren** entfernt den Eintrag aus der Liste. **Archivierte zeigen** und **Zurückholen** holen ihn zurück.
 
-Archivieren löscht nichts: der Eintrag bleibt erhalten, steht aber nicht mehr in der Liste, und der Assistent nennt ihn nicht mehr.
+Archivieren löscht nichts. Der Eintrag bleibt erhalten. Er steht nicht mehr in der Liste, und der Assistent nennt ihn nicht mehr.
 
 ![Betriebsinformationen nach Kategorie](images/app/verwaltung-betriebsinfo.png)
 
 ## Eintrag {#eintrag}
 
-- **Kategorie**: Versicherung, Handwerker und Technik, Lieferant, Behörde, Buchhaltung, Lohnverrechnung, Steuerberatung, Vertrauensperson, Notfall oder Sonstiges. Die Kategorie ordnet die Liste und lässt den Assistenten eingrenzen („Nummer der Versicherung“).
-- **Bezeichnung**: wofür der Eintrag steht, z. B. „Installateur“. Pflicht, höchstens 80 Zeichen.
-- **Firma** und **Ansprechperson**: Name der Firma und der Person, die man dort anruft.
-- **Zuständig für**: Freitext, wofür man den Kontakt anruft, z. B. „Wasserschaden, Heizung“. Der Assistent sucht auch hier („Wer ist für die Heizung zuständig?“).
+- **Kategorie**: Zur Wahl stehen Versicherung, Handwerker und Technik, Lieferant, Behörde und Buchhaltung. Ebenfalls zur Wahl stehen Lohnverrechnung, Steuerberatung, Vertrauensperson, Notfall und Sonstiges. Die Kategorie ordnet die Liste. Damit grenzt der Assistent ein, zum Beispiel bei „Nummer der Versicherung“.
+- **Bezeichnung**: Sie nennt, wofür der Eintrag steht, zum Beispiel „Installateur“. Das Feld ist Pflicht und darf höchstens 80 Zeichen haben.
+- **Firma** und **Ansprechperson**: Name der Firma und Name der Person, die der Betrieb dort anruft.
+- **Zuständig für**: Das ist Freitext. Er nennt, wofür der Betrieb den Kontakt anruft, zum Beispiel „Wasserschaden, Heizung“. Der Assistent sucht auch hier („Wer ist für die Heizung zuständig?“).
 
-Mindestens eines von Firma, Ansprechperson, Telefon, Mobil und E-Mail muss ausgefüllt sein, sonst wüsste niemand, wen man erreicht.
+Mindestens eines von Firma, Ansprechperson, Telefon, Mobil und E-Mail muss ausgefüllt sein. Sonst weiß niemand, wen der Betrieb erreicht.
 
 ## Erreichbarkeit {#erreichbarkeit}
 
-- **Telefon** und **Mobil**: mit Landesvorwahl, z. B. „+43 1 234 56 78“. Erlaubt sind Ziffern, Leerzeichen und die Zeichen + ( ) / . -; mindestens drei Ziffern.
-- **E-Mail**: eine gültige Mailadresse.
-- **Adresse**: Anschrift als Freitext.
+- **Telefon** und **Mobil** mit Landesvorwahl eintragen, zum Beispiel „+43 1 234 56 78“. Die Zeichen + ( ) / . - sind erlaubt, dazu Ziffern und Leerzeichen. Mindestens drei Ziffern sind nötig.
+- **E-Mail**: eine gültige Mailadresse eintragen.
+- **Adresse**: die Anschrift als Freitext eintragen.
 
-Telefon und Mail erscheinen in der Liste und im Eintrag als Links (`tel:` und `mailto:`): ein Klick ruft an bzw. öffnet das Mailprogramm, sofern der Computer das kann.
+Telefon und Mail erscheinen in der Liste und im Eintrag als Links (`tel:` und `mailto:`). Ein Klick auf die Telefonnummer ruft an. Ein Klick auf die Mailadresse öffnet das Mailprogramm. Beides geht nur, sofern der Computer das kann.
 
 ## Versicherung {#versicherung}
 
 Diese Gruppe erscheint nur bei der Kategorie **Versicherung**.
 
-- **Versicherer**: die Gesellschaft, bei der die Polizze liegt.
-- **Polizzennummer**: die Nummer der Polizze.
-- **Schadenshotline**: die Nummer, die man im Schadensfall anruft.
-- **Deckung**: frei beschrieben, z. B. „Betriebshaftpflicht bis 3 Mio. EUR, Selbstbehalt 500 EUR“.
+- **Versicherer** ist die Gesellschaft, bei der die Polizze liegt.
+- **Polizzennummer** ist die Nummer der Polizze.
+- **Schadenshotline** ist die Nummer, die der Betrieb im Schadensfall anruft.
+- **Deckung** beschreibt die Deckung frei, zum Beispiel „Betriebshaftpflicht bis 3 Mio. EUR, Selbstbehalt 500 EUR“.
 
-Wechselt man die Kategorie, fallen die Versicherungsfelder beim Speichern weg.
+Bei einem Wechsel der Kategorie fallen die Versicherungsfelder beim Speichern weg.
 
 ## Sichtbarkeit und Standorte {#sichtbarkeit}
 
-- **Team**: alle Zugänge lesen den Eintrag (Rezeption, Therapeut:innen, Standortleitung, Manager, Inhaber, Backoffice).
-- **Leitung**: nur Inhaber, Manager, Standortleitung und Backoffice lesen den Eintrag. Für alle anderen schickt AISPA Studio ihn gar nicht erst; auch der Assistent nennt ihn ihnen nicht und antwortet „Dafür fehlt die Berechtigung“. Geeignet für Polizzennummern, Steuerberatung, Lohnverrechnung und Vertrauenspersonen.
-- **Alle Standorte** oder **Ausgewählte Standorte**: wo der Eintrag gilt. Einträge für alle Standorte legt nur der Inhaber (oder Manager) an; die Standortleitung liest sie, ändert aber nur Einträge, die ganz in ihren Standorten liegen. Der Assistent nennt am gefragten Standort die Einträge für alle Standorte und die für diesen Standort ausgewählten.
+- **Team**: Alle Zugänge lesen den Eintrag. Das sind Rezeption, Therapeut:innen, Standortleitung, Manager, Inhaber und Backoffice.
+- **Leitung**: Nur Inhaber, Manager, Standortleitung und Backoffice lesen den Eintrag. AISPA Studio schickt ihn allen anderen gar nicht erst. Auch der Assistent nennt ihn ihnen nicht und antwortet „Dafür fehlt die Berechtigung“. Das ist geeignet für Polizzennummern, Steuerberatung, Lohnverrechnung und Vertrauenspersonen.
+- **Alle Standorte** oder **Ausgewählte Standorte**: Beide legen fest, wo der Eintrag gilt.
+- Einträge für alle Standorte legt nur der Inhaber oder ein Manager an.
+- Die Standortleitung liest Einträge für alle Standorte. Sie ändert nur Einträge, die ganz in ihren Standorten liegen.
+- Am gefragten Standort nennt der Assistent die Einträge für alle Standorte. Er nennt auch die Einträge, die für diesen Standort ausgewählt sind.
 
 ## Weitere Angaben {#weitere-angaben}
 
-- **Kunden-/Vertragsnummer**: die Nummer, unter der das Spa dort geführt wird. Nur eintragen, wenn man sie am Telefon nennen muss.
-- **Notizen**: alles Weitere, z. B. „Schaden innerhalb von 48 Stunden melden.“ Keine Passwörter oder Zugangsdaten.
+- **Kunden-/Vertragsnummer**: Das ist die Nummer, die das Spa dort hat. Nur eintragen, wenn das Spa sie am Telefon nennen muss.
+- **Notizen**: Hier steht alles Weitere, zum Beispiel „Schaden innerhalb von 48 Stunden melden.“ Keine Passwörter oder Zugangsdaten eintragen.
 
 ![Eintrag bearbeiten](images/app/verwaltung-betriebsinfo.png)

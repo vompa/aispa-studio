@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -44,8 +45,16 @@ public partial class CalendarViewModel : ViewModelBase
     /// <param name="After">Version des Termins nach der eigenen Änderung (Ä281): „Rückgängig“ schickt sie mit, hat inzwischen jemand anders geändert, meldet der Server den Konflikt.</param>
     private sealed record MoveUndo(AppointmentDto Before, UndoKind Kind = UndoKind.Move, uint? After = null);
 
-    public CalendarViewModel(IWorkstationApi api, CurrentUser user, ILiveUpdates? live, TimeProvider time, ISettingsStore? settings = null, ToastState? toast = null)
+    public CalendarViewModel(IWorkstationApi api, CurrentUser user, ILiveUpdates? live, TimeProvider time, ISettingsStore? settings = null, ToastState? toast = null,
+        ITypeScaleController? typeScale = null)
     {
+        _typeScale = typeScale;
+        if (typeScale is not null)
+        {
+            _typeScaleHandler = (_, e) => OnTextSizeChanged(e.PropertyName);
+            typeScale.PropertyChanged += _typeScaleHandler;
+        }
+
         Toast = toast ?? new ToastState(time);
         Toast.PropertyChanged += (_, _) => EndUndoWhenToastEnds();
         _api = api;
@@ -64,6 +73,35 @@ public partial class CalendarViewModel : ViewModelBase
         }
     }
 
+    private readonly ITypeScaleController? _typeScale;
+    private readonly PropertyChangedEventHandler? _typeScaleHandler;
+
+    /// <summary>Meldet den Kalender beim Regler der Schriftstufe ab (der Regler lebt so lange wie die App, der Kalender nur bis zur Abmeldung).</summary>
+    public void UnfollowTypeScale()
+    {
+        if (_typeScale is not null && _typeScaleHandler is not null)
+        {
+            _typeScale.PropertyChanged -= _typeScaleHandler;
+        }
+    }
+
+    /// <summary>Faktor der Schriftstufe für Minutenhöhe, Spaltenbreite und die festen Maße der Karten (<see cref="TypeScale.LayoutFactor"/>); ohne Regler 1.</summary>
+    private double LayoutFactor => _typeScale is null ? 1 : TypeScale.LayoutFactor(_typeScale.Effective);
+
+    /// <summary>Höhe der Spaltenköpfe: zwei Textzeilen der Stufe.</summary>
+    public double HeaderHeight => 38 * LayoutFactor;
+
+    private void OnTextSizeChanged(string? property)
+    {
+        if (property is not (nameof(ITypeScaleController.Effective) or null))
+        {
+            return;
+        }
+
+        OnPropertyChanged(nameof(HeaderHeight));
+        Rebuild();
+    }
+
     /// <summary>Ohne Verbindung: von wann der angezeigte Stand ist; sonst leer.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsOfflineView))]
@@ -75,6 +113,19 @@ public partial class CalendarViewModel : ViewModelBase
 
     /// <summary>„Kassieren“ im Termin; die Arbeitsfläche wechselt dafür zur Kassa.</summary>
     public Func<AppointmentDto, Task>? CheckoutRequested { get; set; }
+
+    /// <summary>Der Termin steht auf einer bezahlten Rechnung; dann bietet der Kalender kein „Kassieren“ mehr an.</summary>
+    private bool IsSettled(AppointmentDto appointment) => _day?.SettledAppointmentIds?.Contains(appointment.Id) == true;
+
+    /// <summary>Nach dem Neuladen des Tages (F5, Live-Meldung, Rückkehr aus der Kassa) übernimmt das offene Panel den Stand „abgerechnet“; sonst bliebe „Kassieren“ stehen.</summary>
+    private void RefreshSettledPanel()
+    {
+        if (Selected is { IsEditingCard: false } panel && _day?.Appointments.FirstOrDefault(a => a.Id == panel.Appointment.Id) is { } now && IsSettled(now) != panel.IsSettled)
+        {
+            Selected = PanelFor(now);
+            Rebuild();
+        }
+    }
 
     /// <summary>„Mit kassieren“ bei einem Vorschlag „Passt dazu“: Kassa mit dem Termin und dem Artikel (Slice 115).</summary>
     public Func<AppointmentDto, Guid, Task>? CheckoutWithArticleRequested { get; set; }
@@ -476,10 +527,10 @@ public partial class CalendarViewModel : ViewModelBase
     private void Today() => Date = DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
 
     [RelayCommand]
-    private void ZoomIn() => SetZoom(ZoomSteps.FirstOrDefault(z => z > Scale.PixelsPerMinute + 0.01, ZoomSteps[^1]));
+    private void ZoomIn() => SetZoom(ZoomSteps.FirstOrDefault(z => z > Scale.PixelsPerMinute / LayoutFactor + 0.01, ZoomSteps[^1]));
 
     [RelayCommand]
-    private void ZoomOut() => SetZoom(ZoomSteps.LastOrDefault(z => z < Scale.PixelsPerMinute - 0.01, ZoomSteps[0]));
+    private void ZoomOut() => SetZoom(ZoomSteps.LastOrDefault(z => z < Scale.PixelsPerMinute / LayoutFactor - 0.01, ZoomSteps[0]));
 
     /// <summary>Zurück zu „Tag einpassen“.</summary>
     [RelayCommand]
@@ -540,7 +591,7 @@ public partial class CalendarViewModel : ViewModelBase
 
     private void ResizeColumns()
     {
-        Scale = new CalendarScale(Scale.PixelsPerMinute, ColumnWidthFor(Columns.Count));
+        Scale = new CalendarScale(Scale.PixelsPerMinute, ColumnWidthFor(Columns.Count), LayoutFactor);
         ColumnsWidth = ColumnsWidthFor(Columns.Count, Scale);
         UpdateSlotMarks();
         UpdateGhost();
@@ -555,9 +606,9 @@ public partial class CalendarViewModel : ViewModelBase
     /// Spaltenbreite: Spalten teilen sich die Breite, aber nie schmaler als 160 Pixel; dann scrollt der Kalender waagrecht.
     /// </summary>
     private double MinuteHeight(CalendarDay day) =>
-        Zoom ?? (_viewportHeight > 0
+        LayoutFactor * (Zoom ?? (_viewportHeight > 0
             ? Math.Clamp(_viewportHeight / Math.Max(60, DayLayout.VisibleMinutes(day, _zone)), ZoomSteps[0], ZoomSteps[^1])
-            : DayLayout.PixelsPerMinute);
+            : DayLayout.PixelsPerMinute));
 
     private double ColumnWidthFor(int columns)
     {
@@ -566,8 +617,8 @@ public partial class CalendarViewModel : ViewModelBase
         // Mit „Alle zeigen“ behalten die Spalten die Breite, die sie ohne die zusätzlichen hätten: nichts wird gestaucht, der Kalender scrollt waagrecht.
         var shown = _teamColumns > 0 ? _teamColumns : ShowAllStaff ? columns - HiddenStaffCount : columns;
         return shown > 0 && _viewportWidth > 0
-            ? Math.Max(160, Math.Floor((_viewportWidth - (shown - 1) * DayLayout.ColumnGap) / shown))
-            : DayLayout.ColumnWidth;
+            ? Math.Max(160 * LayoutFactor, Math.Floor((_viewportWidth - (shown - 1) * DayLayout.ColumnGap) / shown))
+            : DayLayout.ColumnWidth * LayoutFactor;
     }
 
     [RelayCommand]
@@ -621,6 +672,7 @@ public partial class CalendarViewModel : ViewModelBase
         }
 
         AfterDayLoaded();
+        RefreshSettledPanel();
         NotifyDayFacts();
         await LoadOperationsAsync(location, date).ConfigureAwait(true);
         await LoadSubscriptionsAsync(location).ConfigureAwait(true);
@@ -894,6 +946,7 @@ public partial class CalendarViewModel : ViewModelBase
             MayReadHealthData = _user.Rights.Contains(AccessRight.ViewHealthData),
             MaySeeHealthAccesses = _user.Rights.Contains(AccessRight.ManageStaff),
             IsBilled = _day!.BilledAppointmentIds?.Contains(appointment.Id) == true,
+            IsSettled = IsSettled(appointment),
         };
         panel.Loads = Task.WhenAll(panel.LoadDepositAsync(), panel.LoadCardGuaranteeAsync(), panel.LoadRemindersAsync(), panel.LoadConsentAsync(), panel.LoadAnamnesisAsync(),
             panel.LoadRecommendationsAsync(Selected?.Appointment.Id == appointment.Id ? Selected : null));
@@ -1045,7 +1098,7 @@ public partial class CalendarViewModel : ViewModelBase
 
         // Die Spaltenbreite ändert die Lage der Termine nicht, deshalb erst nach dem Aufbau aus der Spaltenzahl.
         var ppm = MinuteHeight(_day);
-        var layoutScale = new CalendarScale(ppm, DayLayout.ColumnWidth);
+        var layoutScale = new CalendarScale(ppm, DayLayout.ColumnWidth * LayoutFactor, LayoutFactor);
         // Filter aufgehoben, der Tag aber noch nicht neu geladen (Antwort unterwegs oder ohne Verbindung): aus den sieben geladenen Tagen nur den
         // angezeigten nehmen; der zusammengefasste Tag enthält Personen sonst mehrfach.
         var day = _week is not null && Filter is null ? WeekDays().FirstOrDefault(d => d.Date == Date) ?? WeekDays()[0] : _day;
@@ -1057,7 +1110,7 @@ public partial class CalendarViewModel : ViewModelBase
         HiddenStaffCount = ByRoom || Filter is not null ? 0 : DayLayout.HiddenStaffCount(day, _resources);
         UnavailableRoomCount = ByRoom && Filter is null ? DayLayout.UnavailableRoomCount(day, _resources) : 0;
         _teamColumns = ByRoom && Filter is null ? DayLayout.TeamColumnCount(day, _resources) : 0;
-        var scale = new CalendarScale(ppm, ColumnWidthFor(layout.Columns.Count));
+        var scale = new CalendarScale(ppm, ColumnWidthFor(layout.Columns.Count), LayoutFactor);
         Scale = scale;
         _dayStart = layout.DayStart;
         Hours = layout.Hours;
@@ -1307,6 +1360,9 @@ public partial class CalendarViewModel : ViewModelBase
         await MoveAsync(drag.Appointment, drag.Start, drag.Column).ConfigureAwait(true);
     }
 
+    /// <summary>Das Problem „Nicht verschoben“ des letzten Verschiebens; ein erfolgreiches Verschieben räumt es weg, ein anderes Problem bleibt.</summary>
+    private CalendarProblem? _moveProblem;
+
     /// <summary>Verschiebt einen Termin an einen neuen Beginn in einer Spalte (Ziehen oder Alt + Pfeiltasten).</summary>
     private async Task MoveAsync(AppointmentDto before, DateTimeOffset start, int column)
     {
@@ -1345,15 +1401,23 @@ public partial class CalendarViewModel : ViewModelBase
             {
                 Apply(current);
                 ShowProblem("Nicht verschoben", stale.Message);
+                _moveProblem = Problem;
                 return;
             }
 
             var notice = ConflictNotice.From(result.Rejection, _zone, Date, ConflictLinksOf);
             ShowProblem("Nicht verschoben", notice?.Summary ?? result.Error,
                 actionText: notice?.ActionText, action: notice?.ActionCommand is { } go ? () => go.Execute(null) : null);
+            _moveProblem = Problem;
             return;
         }
 
+        if (ReferenceEquals(Problem, _moveProblem))
+        {
+            Problem = null;
+        }
+
+        _moveProblem = null;
         if (result.Queued)
         {
             ShowPending();
@@ -1572,7 +1636,7 @@ public partial class CalendarViewModel : ViewModelBase
         var before = (drag.Appointment.Start - drag.Appointment.BlockedFrom).TotalMinutes;
         var after = (drag.Appointment.BlockedUntil - drag.Appointment.End).TotalMinutes;
         Ghost = new CalendarGhost(DayLayout.ColumnLeft(drag.Column, Scale), DayLayout.Top(DayStartOf(drag.Column), drag.Start, Scale),
-            Math.Max(18, length.TotalMinutes * Scale.PixelsPerMinute),
+            Math.Max(18 * Scale.LayoutFactor, length.TotalMinutes * Scale.PixelsPerMinute),
             $"{DayLayout.TimeText(drag.Start, end, _zone)} · {Columns[drag.Column].Title}", IsMove: true,
             BeforeHeight: Math.Max(0, before) * Scale.PixelsPerMinute, AfterHeight: Math.Max(0, after) * Scale.PixelsPerMinute);
     }

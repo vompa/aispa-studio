@@ -107,24 +107,29 @@ public partial class DevicesViewModel(
             return;
         }
 
-        var result = await api.RegisterDeviceAsync(new SharedDeviceInput(DeviceName.Trim(), DeviceLocation!.Id, DeviceIdleMinutes)).ConfigureAwait(true);
-        DeviceError = result.Error;
-        if (result.Value is { } device)
-        {
-            SharedDevice = device;
-            DeviceChanged?.Invoke(device);
-        }
+        await ChangeDeviceAsync(() => api.RegisterDeviceAsync(new SharedDeviceInput(DeviceName.Trim(), DeviceLocation!.Id, DeviceIdleMinutes)))
+            .ConfigureAwait(true);
     }
 
     [RelayCommand]
-    private async Task RevokeDeviceAsync()
+    private Task RevokeDeviceAsync() => ChangeDeviceAsync(() => api.RevokeDeviceAsync());
+
+    private async Task ChangeDeviceAsync<T>(Func<Task<ApiResult<T>>> change)
     {
-        var result = await api.RevokeDeviceAsync().ConfigureAwait(true);
-        DeviceError = result.Error;
-        if (result.Ok)
+        DeviceError = null;
+        try
         {
-            SharedDevice = null;
-            DeviceChanged?.Invoke(null);
+            var result = await change().ConfigureAwait(true);
+            DeviceError = result.Error;
+            if (result.Ok && api.DeviceAccess is { IsConfirmed: true } confirmed)
+            {
+                SharedDevice = confirmed.Device;
+                DeviceChanged?.Invoke(confirmed.Device);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or AggregateException)
+        {
+            DeviceError = "Die Geräteänderung konnte auf diesem PC nicht gespeichert werden. Prüfen Sie den lokalen Speicher.";
         }
     }
 
@@ -371,10 +376,13 @@ public partial class DevicesViewModel(
     public bool HasAgent => Agent is not null;
 
     /// <summary>Einstellungen laden und, falls hier ein Terminal gewählt ist, die Ansteuerung starten.</summary>
-    public Task InitializeAsync() => _initialization ??= LoadAsync();
+    public Task InitializeAsync() => InitializeForSessionAsync(default);
 
-    private async Task LoadAsync()
+    internal Task InitializeForSessionAsync(CancellationToken ct) => _initialization ??= LoadAsync(ct);
+
+    private async Task LoadAsync(CancellationToken ct)
     {
+        ct.ThrowIfCancellationRequested();
         var current = settings.Load();
         PrinterAddress = current.PrinterAddress ?? "";
         PrinterWidth = current.PrinterWidth;
@@ -382,7 +390,8 @@ public partial class DevicesViewModel(
 
         Terminals.Clear();
         Terminals.Add(new TerminalChoice("Keines (Karte am eigenständigen Gerät oder anderer PC)", null));
-        var locations = await api.GetAsync<List<LocationDto>>("api/locations").ConfigureAwait(true);
+        var locations = await api.GetAsync<List<LocationDto>>("api/locations", ct).ConfigureAwait(true);
+        ct.ThrowIfCancellationRequested();
         Locations.Clear();
         foreach (var location in locations.Value ?? [])
         {
@@ -393,21 +402,24 @@ public partial class DevicesViewModel(
         NewTerminalLocation ??= DeviceLocation;
         NewTerminalProtocol ??= Protocols[0];
         DisplayLocation ??= DeviceLocation;
-        await LoadDisplaysAsync().ConfigureAwait(true);
+        await LoadDisplaysAsync(ct).ConfigureAwait(true);
         foreach (var location in locations.Value ?? [])
         {
-            var terminals = await api.GetAsync<List<PaymentTerminalDto>>($"api/pos/terminals?locationId={location.Id}").ConfigureAwait(true);
+            ct.ThrowIfCancellationRequested();
+            var terminals = await api.GetAsync<List<PaymentTerminalDto>>($"api/pos/terminals?locationId={location.Id}", ct).ConfigureAwait(true);
+            ct.ThrowIfCancellationRequested();
             foreach (var terminal in (terminals.Value ?? []).Where(t => t.Provider == TerminalProvider.Local))
             {
                 Terminals.Add(Choice(terminal, location));
             }
         }
 
+        ct.ThrowIfCancellationRequested();
         Terminal = Terminals.FirstOrDefault(t => t.Terminal?.Id == current.TerminalId) ?? Terminals[0];
-        await RestartAgentAsync(Terminal.Terminal).ConfigureAwait(true);
+        await RestartAgentAsync(Terminal.Terminal, ct).ConfigureAwait(true);
     }
 
-    private async Task LoadDisplaysAsync()
+    private async Task LoadDisplaysAsync(CancellationToken ct)
     {
         Displays.Clear();
         if (!CanManageDisplays)
@@ -417,7 +429,9 @@ public partial class DevicesViewModel(
 
         foreach (var location in Locations)
         {
-            var displays = await api.GetAsync<List<DisplayDeviceDto>>($"api/locations/{location.Id}/displays").ConfigureAwait(true);
+            ct.ThrowIfCancellationRequested();
+            var displays = await api.GetAsync<List<DisplayDeviceDto>>($"api/locations/{location.Id}/displays", ct).ConfigureAwait(true);
+            ct.ThrowIfCancellationRequested();
             foreach (var display in displays.Value ?? [])
             {
                 Displays.Add(display);
@@ -457,8 +471,9 @@ public partial class DevicesViewModel(
         PrinterText = await _printer(address).PrintAsync(TestPage(), CancellationToken.None).ConfigureAwait(true) ?? "Probedruck geschickt.";
     }
 
-    private async Task RestartAgentAsync(PaymentTerminalDto? terminal)
+    private async Task RestartAgentAsync(PaymentTerminalDto? terminal, CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         if (Agent is { } running)
         {
             if (running.TerminalId == terminal?.Id)
@@ -468,14 +483,17 @@ public partial class DevicesViewModel(
 
             Agent = null;
             await running.DisposeAsync().ConfigureAwait(true);
+            ct.ThrowIfCancellationRequested();
         }
 
         if (terminal is not null)
         {
             var driver = _driver?.Invoke(terminal)
                 ?? CardTerminalDrivers.Create(terminal, Locations.FirstOrDefault(l => l.Id == terminal.LocationId)?.Currency ?? "EUR");
-            Agent = new TerminalAgent(api, terminal.Id, driver);
-            Agent.Start();
+            ct.ThrowIfCancellationRequested();
+            var agent = new TerminalAgent(api, terminal.Id, driver);
+            agent.Start();
+            Agent = agent;
         }
     }
 

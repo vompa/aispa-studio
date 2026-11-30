@@ -59,9 +59,7 @@ export function ConsentPage({ token, navigatedHere }: { token: string; navigated
       {consent && (
         <>
           <p>{t.consentIntro(consent.spaName)}</p>
-          <p>
-            {consent.state === 'Confirmed' ? t.consentActive : consent.state === 'Pending' ? t.consentPending : t.consentInactive}
-          </p>
+          <p>{consent.state === 'Confirmed' ? t.consentActive : consent.state === 'Pending' ? t.consentPending : t.consentInactive}</p>
           <div className="actions">
             {consent.state !== 'Confirmed' && (
               <button type="button" onClick={() => void change('confirm')} aria-disabled={busy}>

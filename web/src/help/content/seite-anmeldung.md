@@ -13,21 +13,21 @@ Die Anmeldeseite erscheint beim Start der App und nach dem Abmelden. Was sie zei
 
 ## Mit Server: Code aus dem Browser {#code}
 
-„Diesen PC verbinden“ mit drei Schritten:
+Die Seite zeigt „Diesen PC verbinden“ mit drei Schritten:
 
 1. Im Browser die Seite „Anmelden“ öffnen ([Seite „Anmelden“ im Browser](hilfe:anmelden-web)).
 2. **Code für die Windows-App** wählen und den angezeigten Code (Form „ABCD-EFGH“) hier eintippen.
-3. Dann **Anmelden**.
+3. Dann **Anmelden** wählen.
 
 Danach bleibt die App auf diesem PC angemeldet.
 
 ## Einzelplatz: Benutzername und Passwort {#passwort}
 
-„Anmelden“ mit Benutzername und Passwort, darunter **Passwort vergessen?**. Beim ersten Start steht hier stattdessen „Spa einrichten“, siehe [Einzelplatz](hilfe:einzelplatz#einrichten). Mit einem Startpasswort folgt zuerst „Eigenes Passwort wählen“.
+Die Seite zeigt „Anmelden“ mit Benutzername und Passwort. Darunter steht **Passwort vergessen?**. Beim ersten Start steht dort stattdessen „Spa einrichten“, siehe [Einzelplatz](hilfe:einzelplatz#einrichten). Mit einem Startpasswort folgt zuerst „Eigenes Passwort wählen“.
 
 ## Am Empfangsgerät: Wer meldet sich an? {#empfangsgeraet}
 
-Ist der PC ein Empfangsgerät, steht oben „Wer meldet sich an?“ mit dem Namen des Geräts und den Personen, die per PIN wechseln können. Darunter **Anderes Konto: mit Code anmelden** bzw. im Einzelplatz **Anderes Konto: mit Passwort anmelden**.
+Ist der PC ein Empfangsgerät, steht oben „Wer meldet sich an?“. Dort stehen der Name des Geräts und die Personen, die per PIN wechseln können. Darunter steht **Anderes Konto: mit Code anmelden**. Im Einzelplatz (AISPA Studio läuft nur auf einem PC, ohne Server) steht dort **Anderes Konto: mit Passwort anmelden**.
 
 ![Anmeldung am Empfangsgerät mit PIN](images/app/anmeldung-empfang.png)
 

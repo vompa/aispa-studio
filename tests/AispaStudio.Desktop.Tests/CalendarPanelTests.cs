@@ -138,6 +138,59 @@ public sealed class CalendarPanelTests
     }
 
     [Fact]
+    public async Task Given_ein_abgerechneter_Termin_When_sein_Panel_geoeffnet_wird_Then_gibt_es_kein_Kassieren_mehr()
+    {
+        var settled = TestData.Appointment(10, TestData.Anna, AppointmentStatus.Completed);
+        var open = TestData.Appointment(12, TestData.Ben, AppointmentStatus.Completed);
+        var vm = await OpenAsync(Api(DayWith(settled, open) with { SettledAppointmentIds = [settled.Id] }));
+        vm.CheckoutRequested = _ => Task.CompletedTask;
+
+        vm.OpenAppointment(open);
+        Assert.True(vm.Selected!.CanCheckout);
+
+        vm.OpenAppointment(settled);
+        Assert.False(vm.Selected!.CanCheckout);
+    }
+
+    [Fact]
+    public async Task Given_ein_offenes_Panel_When_der_Tag_neu_geladen_wird_und_der_Termin_abgerechnet_ist_Then_bietet_es_kein_Kassieren_mehr()
+    {
+        var open = TestData.Appointment(12, TestData.Ben, AppointmentStatus.Completed);
+        var api = Api(DayWith(open));
+        var vm = await OpenAsync(api);
+        vm.CheckoutRequested = _ => Task.CompletedTask;
+        vm.OpenAppointment(open);
+        Assert.True(vm.Selected!.CanCheckout);
+
+        api.On($"GET /api/locations/{TestData.LocationId}/calendar?date=2027-03-01", DayWith(open) with { SettledAppointmentIds = [open.Id] });
+        await vm.LoadAsync();
+
+        Assert.False(vm.Selected!.CanCheckout);
+    }
+
+    [Fact]
+    public async Task Given_ein_offenes_Panel_When_die_Kassa_besucht_und_der_Kalender_wieder_gezeigt_wird_Then_ist_der_Termin_abgerechnet()
+    {
+        var open = TestData.Appointment(12, TestData.Ben, AppointmentStatus.Completed);
+        var api = Api(DayWith(open));
+        var shell = new ShellViewModel(api.Client(), TestData.Reception(), null, new FixedTime(), new ThemeController(new MemorySettingsStore()), "Test", () => Task.CompletedTask);
+        await shell.Calendar.InitializeAsync();
+        await shell.Calendar.LoadAsync();
+        shell.Calendar.OpenAppointment(open);
+        Assert.True(shell.Calendar.Selected!.CanCheckout);
+
+        shell.SelectedPage = Assert.Single(shell.Pages, p => p.Title == "Kassa");
+        api.On($"GET /api/locations/{TestData.LocationId}/calendar?date=2027-03-01", DayWith(open) with { SettledAppointmentIds = [open.Id] });
+        shell.SelectedPage = Assert.Single(shell.Pages, p => p.Page == shell.Calendar);
+        for (var i = 0; i < 100 && shell.Calendar.Selected!.CanCheckout; i++)
+        {
+            await Task.Delay(20, TestContext.Current.CancellationToken);
+        }
+
+        Assert.False(shell.Calendar.Selected!.CanCheckout);
+    }
+
+    [Fact]
     public async Task Einzeltermin_hat_keine_Gruppenaktionen()
     {
         var single = TestData.Appointment(10, TestData.Anna);
@@ -351,5 +404,22 @@ public sealed class CalendarPanelTests
         Assert.Equal("Gebunden 09:55–10:50 · Vorb. 5 Min. (geändert)", first);
         Assert.Equal("Gebunden 12:00–13:00 · Nachb. 10 Min. (geändert)", second);
         Assert.Equal("Keine Vor- und Nachbereitung", third);
+    }
+
+    [Fact]
+    public async Task Beim_Umschalten_von_Termin_auf_Sperrzeit_melden_Booking_und_Entry_die_Aenderung()
+    {
+        var vm = await OpenAsync(Api(TestData.Day()));
+        vm.StartBookingAt(10, 100);
+        Assert.NotNull(vm.Booking);
+        var changes = new List<string?>();
+        vm.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
+
+        Assert.True(vm.SelectNewEntry(4));
+
+        Assert.NotNull(vm.Entry);
+        Assert.Null(vm.Booking);
+        Assert.Contains(nameof(CalendarViewModel.Booking), changes);
+        Assert.Contains(nameof(CalendarViewModel.Entry), changes);
     }
 }

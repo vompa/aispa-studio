@@ -16,7 +16,7 @@
     <DockPanel x:Name="HelpArea" IsVisible="{Binding ShowsHelp}" ui:RegionNavigation.IsRegion="True" AutomationProperties.Name="{Binding HelpTitle}">
       <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="16,12,12,8">
         <StackPanel Spacing="2" VerticalAlignment="Center">
-          <TextBlock x:Name="HelpTitle" Text="{Binding HelpTitle}" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap" />
+          <TextBlock x:Name="HelpTitle" Text="{Binding HelpTitle}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSubheading}" TextWrapping="Wrap" />
           <TextBlock x:Name="HelpSubtitle" Text="{Binding HelpSubtitle}" Classes="muted small" TextWrapping="Wrap"
                      IsVisible="{Binding HelpSubtitle, Converter={x:Static ObjectConverters.IsNotNull}}" />
         </StackPanel>
@@ -49,7 +49,7 @@
     <!-- Diese Seite; auf der Seite „Hilfe“ entfällt der Teil, dort bleibt nur der Assistent (Ä347) -->
     <StackPanel Spacing="12" IsVisible="{Binding ShowsPageSection}">
     <StackPanel Spacing="6" IsVisible="{Binding HasTopic}">
-      <TextBlock Text="{Binding Topic.Title, FallbackValue=''}" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding Topic.Title, FallbackValue=''}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSubheading}" TextWrapping="Wrap" />
       <ItemsControl ItemsSource="{Binding Intro}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
@@ -78,7 +78,7 @@
       <!-- „Neu beginnen“ steht im Kopf der Leiste neben dem Kreuz (Ä359) -->
       <StackPanel Orientation="Horizontal" Spacing="8">
         <views:AiPill />
-        <TextBlock Text="Assistent" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center" />
+        <TextBlock Text="Assistent" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSubheading}" VerticalAlignment="Center" />
       </StackPanel>
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
         <!-- Pfeil nach oben im leeren Feld holt die letzte Frage zurück (Ä316, Code-Behind) -->

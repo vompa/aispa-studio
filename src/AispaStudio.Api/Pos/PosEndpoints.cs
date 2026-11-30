@@ -28,7 +28,8 @@ internal static class PosEndpoints
     public static IEndpointRouteBuilder MapPosEndpoints(this IEndpointRouteBuilder routes)
     {
         // Kassieren darf, wer buchen darf (Rezeption aufwärts); Konten, Artikel, Preise und Kassen anlegen nur Inhaber und Standortleitung.
-        var group = routes.MapGroup("/api/pos").WithTags("Kassa").RequirePermission(AccessRight.Book);
+        var group = routes.MapGroup("/api/pos").WithTags("Kassa").RequirePermission(AccessRight.Book)
+            .AddEndpointFilter(CheckRegisterLocationAsync);
 
         // ---------- Stammdaten ----------
 
@@ -128,16 +129,77 @@ internal static class PosEndpoints
 
         // ---------- Kassen ----------
 
-        group.MapGet("/registers", async (Guid? locationId, AispaDbContext db, PosService pos, CancellationToken ct) =>
-                (await db.CashRegisters.AsNoTracking().Where(r => locationId == null || r.LocationId == locationId)
-                    .OrderBy(r => r.Code).ToListAsync(ct)).Select(pos.ToDto).ToList())
+        group.MapGet("/fiscal/providers", (FiscalCountry country, FiscalProviderCatalog providers) => providers.For(country))
+            .WithName("ListFiscalProviders");
+
+        group.MapPost("/registers/{registerId:guid}/yearly-receipt", async (Guid registerId, PosService pos, CancellationToken ct) =>
+                Respond(await pos.YearlyReceiptAsync(registerId, ct)))
+            .WithName("CreateYearlyReceipt").RequirePermission(AccessRight.ManageLocation)
+            .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
+
+        group.MapPut("/registers/{registerId:guid}/confirmations/{kind}", async (Guid registerId, RegisterConfirmationKind kind,
+                int? year, Guid? receiptId, ClaimsPrincipal user, PosService pos, CancellationToken ct) =>
+                Respond(await pos.ConfirmAsync(registerId, kind, year, receiptId, UserId(user), false, ct)))
+            .WithName("SetRegisterConfirmation").RequirePermission(AccessRight.ManageLocation)
+            .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
+
+        group.MapDelete("/registers/{registerId:guid}/confirmations/{kind}", async Task<Results<NoContent, ProblemHttpResult>> (Guid registerId,
+                RegisterConfirmationKind kind, int? year, Guid? receiptId, ClaimsPrincipal user, PosService pos, CancellationToken ct) =>
+                (await pos.ConfirmAsync(registerId, kind, year, receiptId, UserId(user), true, ct)).Error is { } error ? Problem(error) : TypedResults.NoContent())
+            .WithName("DeleteRegisterConfirmation").RequirePermission(AccessRight.ManageLocation)
+            .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
+
+        group.MapGet("/registers/{registerId:guid}/fiscal-registration", async (Guid registerId, HttpContext http, PosService pos, CancellationToken ct) =>
+            {
+                http.Response.Headers.CacheControl = "no-store";
+                return Respond(await pos.FiscalRegistrationAsync(registerId, ct));
+            })
+            .WithName("GetFiscalRegistration").RequirePermission(AccessRight.ManageLocation)
+            .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
+
+        group.MapGet("/registers/{registerId:guid}/fiscal-credentials", async (Guid registerId, PosService pos, CancellationToken ct) =>
+                Respond(await pos.FiscalCredentialsAsync(registerId, ct)))
+            .WithName("GetFiscalCredentials").RequirePermission(AccessRight.ManageLocation)
+            .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
+
+        group.MapPut("/registers/{registerId:guid}/fiscal-credentials", async (Guid registerId, FiscalCredentialsInput input, PosService pos, CancellationToken ct) =>
+                Respond(await pos.SaveFiscalCredentialsAsync(registerId, input, ct)))
+            .WithName("SetFiscalCredentials").RequirePermission(AccessRight.ManageLocation)
+            .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
+
+        group.MapDelete("/registers/{registerId:guid}/fiscal-credentials", async Task<Results<NoContent, ProblemHttpResult>> (Guid registerId, PosService pos, CancellationToken ct) =>
+                await pos.DeleteFiscalCredentialsAsync(registerId, ct) is { } error ? Problem(error) : TypedResults.NoContent())
+            .WithName("DeleteFiscalCredentials").RequirePermission(AccessRight.ManageLocation)
+            .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
+
+        group.MapPost("/registers/{registerId:guid}/fiscal-check", async (Guid registerId, PosService pos, CancellationToken ct) =>
+                Respond(await pos.CheckFiscalAsync(registerId, ct)))
+            .WithName("CheckFiscalProvider").RequirePermission(AccessRight.ManageLocation)
+            .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
+
+        group.MapGet("/setup", async (Guid? locationId, AccessService access, PosService pos, CancellationToken ct) =>
+            {
+                var registers = await pos.RegisterReadinessAsync((await access.CurrentAsync(ct))!, locationId, ct);
+                var state = registers.Select(r => r.Readiness!.State).DefaultIfEmpty(FiscalReadinessState.NotReady).Max();
+                return new PosSetupDto(state, state switch
+                {
+                    FiscalReadinessState.Ready => "Die Kassa ist für den Echtbetrieb bereit.",
+                    FiscalReadinessState.Practice => "Für den Echtbetrieb eine eigene Kassa einrichten.",
+                    _ when registers.Count > 0 => string.Join(" ", registers.Select(r => $"{r.Code}: {string.Join(" ", r.Readiness!.Reasons)}")),
+                    _ => "Eine Kassa einrichten.",
+                });
+            })
+            .WithName("GetPosSetup");
+
+        group.MapGet("/registers", async (Guid? locationId, AccessService access, PosService pos, CancellationToken ct) =>
+                await pos.RegistersAsync((await access.CurrentAsync(ct))!, locationId, ct))
             .WithName("ListCashRegisters")
             .AlsoAllow(AccessRight.ViewReceipts, insteadOf: AccessRight.Book);
 
         group.MapGet("/registers/{registerId:guid}", async Task<Results<Ok<CashRegisterDto>, NotFound>> (
                 Guid registerId, AispaDbContext db, PosService pos, CancellationToken ct) =>
                 await db.CashRegisters.AsNoTracking().FirstOrDefaultAsync(r => r.Id == registerId, ct) is { } r
-                    ? TypedResults.Ok(pos.ToDto(r))
+                    ? TypedResults.Ok(await pos.RegisterDtoAsync(r, ct))
                     : TypedResults.NotFound())
             .WithName("GetCashRegister")
             .AlsoAllow(AccessRight.ViewReceipts, insteadOf: AccessRight.Book);
@@ -208,7 +270,7 @@ internal static class PosEndpoints
             .WithName("ListOpenBills");
 
         group.MapGet("/registers/{registerId:guid}/dep", async Task<Results<Ok<DepExport>, NotFound, ProblemHttpResult>> (
-                Guid registerId, AispaDbContext db, FiscalizationResolver fiscal, CancellationToken ct) =>
+                Guid registerId, HttpContext http, AispaDbContext db, FiscalizationResolver fiscal, CancellationToken ct) =>
             {
                 var register = await db.CashRegisters.AsNoTracking().FirstOrDefaultAsync(r => r.Id == registerId, ct);
                 if (register is null)
@@ -222,11 +284,21 @@ internal static class PosEndpoints
                 }
 
                 var certificate = await fiscal.For(register.Country).GetCertificateAsync(register, ct);
+                if (certificate is null)
+                {
+                    return TypedResults.Problem(statusCode: StatusCodes.Status409Conflict, title: "Das Zertifikat der Signatureinrichtung ist nicht verfügbar.");
+                }
+
                 var receipts = await db.Receipts.AsNoTracking().Where(r => r.RegisterId == registerId)
                     .OrderBy(r => r.Number).Select(r => r.FiscalSignature!).ToListAsync(ct);
-                return TypedResults.Ok(new DepExport([new DepGroup(Convert.ToBase64String(certificate ?? []), [], receipts)]));
+                if (register.IsPractice)
+                {
+                    http.Response.Headers.ContentDisposition = "attachment; filename=uebungskassa-dep.json";
+                }
+                return TypedResults.Ok(new DepExport([new DepGroup(Convert.ToBase64String(certificate), [], receipts)]));
             })
             .WithName("ExportDep")
+            .ProducesProblem(StatusCodes.Status409Conflict)
             .RequirePermission(AccessRight.ViewAmountReports).AlsoAllow(AccessRight.ViewAmountReports, insteadOf: AccessRight.Book)
             .WithSummary("Datenerfassungsprotokoll (RKSV) für die Betriebsprüfung.");
 
@@ -246,7 +318,7 @@ internal static class PosEndpoints
                 }
 
                 var (content, name) = (await export.ZipAsync(registerId, from, until, ct))!.Value;
-                return TypedResults.File(content, "application/zip", name);
+                return TypedResults.File(content, "application/zip", register.IsPractice ? $"uebungskassa-{name}" : name);
             })
             .WithName("ExportDsfinvk")
             .RequirePermission(AccessRight.ViewAmountReports).AlsoAllow(AccessRight.ViewAmountReports, insteadOf: AccessRight.Book)
@@ -290,8 +362,8 @@ internal static class PosEndpoints
 
         group.MapGet("/registers/{registerId:guid}/day-closings", async (Guid registerId, AispaDbContext db, CancellationToken ct) =>
                 (await db.DayClosings.AsNoTracking().Where(c => c.RegisterId == registerId).OrderByDescending(c => c.Until).Take(60)
-                    .Select(c => c.Report).ToListAsync(ct))
-                .Select(r => JsonSerializer.Deserialize<DayClosingDto>(r, PosJson.Options)!).ToList())
+                    .Select(c => new { c.Report, Practice = db.CashRegisters.Any(r => r.Id == c.RegisterId && r.IsPractice) }).ToListAsync(ct))
+                .Select(r => JsonSerializer.Deserialize<DayClosingDto>(r.Report, PosJson.Options)! with { IsPractice = r.Practice }).ToList())
             .WithName("ListDayClosings")
             .RequirePermission(AccessRight.ViewAmountReports)
             .AlsoAllow(AccessRight.ViewAmountReports, insteadOf: AccessRight.Book)
@@ -308,7 +380,9 @@ internal static class PosEndpoints
                 }
 
                 var closing = JsonSerializer.Deserialize<DayClosingDto>(stored, PosJson.Options)!;
-                var code = await db.CashRegisters.Where(r => r.Id == registerId).Select(r => r.Code).FirstAsync(ct);
+                var register = await db.CashRegisters.Where(r => r.Id == registerId).Select(r => new { r.Code, r.IsPractice }).FirstAsync(ct);
+                var code = register.Code;
+                closing = closing with { IsPractice = register.IsPractice };
                 var location = await RegisterLocationAsync(db, registerId, ct);
                 var zone = LocalTime.Zone(location.TimeZone);
                 var numbers = await db.Receipts.AsNoTracking()
@@ -705,6 +779,29 @@ internal static class PosEndpoints
     private sealed record RegisterLocation(Guid Id, string TimeZone, string Currency);
 
     private sealed record PreparedReceiptMail(ReceiptDto Receipt, DocumentHeader Header, TimeZoneInfo Zone, string Currency, DocumentMailDraft Draft);
+
+    private static async ValueTask<object?> CheckRegisterLocationAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
+    {
+        var http = context.HttpContext;
+        var ct = http.RequestAborted;
+        Guid? location = context.Arguments.OfType<CashRegisterInput>().FirstOrDefault()?.LocationId;
+        if (Guid.TryParse(http.Request.RouteValues["registerId"]?.ToString(), out var registerId))
+        {
+            var db = http.RequestServices.GetRequiredService<AispaDbContext>();
+            location = await db.CashRegisters.Where(r => r.Id == registerId).Select(r => (Guid?)r.LocationId).FirstOrDefaultAsync(ct);
+        }
+
+        if (location is { } id)
+        {
+            var access = await http.RequestServices.GetRequiredService<AccessService>().CurrentAsync(ct);
+            if (access?.CanSee(id) != true)
+            {
+                return PermissionExtensions.Forbidden("Kein Zugang zu diesem Standort.");
+            }
+        }
+
+        return await next(context);
+    }
 
     private static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 

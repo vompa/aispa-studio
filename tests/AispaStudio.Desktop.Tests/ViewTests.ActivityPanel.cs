@@ -15,7 +15,12 @@ public sealed partial class ViewTests
 
     private static readonly ActivityEntry PanelCancelled = PanelEntry(3, ActivityKind.Cancelled, "Storniert von Rita: Grund „Krank“",
         [new ActivityValue("Grund", null, "Krank"), new ActivityValue("Status", "Gebucht", "Storniert"), new ActivityValue("Ausfallgebühr", null, null)],
-        SpaSample.Selected.Id, late: true);
+        SpaSample.Selected.Id, late: true) with
+    {
+        TreatmentName = "Rückenmassage",
+        EmployeeName = "Lena",
+        AppointmentStart = SpaSample.At(14, 0),
+    };
 
     private static readonly ActivityEntry PanelPaid = PanelEntry(2, ActivityKind.Paid, "Bezahlt bar: 85,00 € (Beleg 2026-0412)", [], SpaSample.Selected.Id, Guid.NewGuid());
 
@@ -64,13 +69,33 @@ public sealed partial class ViewTests
         Assert.Equal(["Status", "Gebucht", "Storniert"], values);
         Assert.Equal("Stornierung zurücknehmen", Label(Assert.Single(VisiblePrimaries(panel))));
         Assert.True(Named<Button>(panel, "RestoreButton").IsEnabled);
-        Assert.Equal(["Stornierung zurücknehmen", "Termin öffnen", "Kundenkarte öffnen"], panel.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && b.Name is not null).Select(Label));
+        Assert.Equal(["Stornierung zurücknehmen", "Termin öffnen", "Kundenkarte öffnen", "Alles zu diesem Termin"], panel.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && b.Name is not null).Select(Label));
         // Für das Handbuchbild: der Tooltip des fokussierten Primärknopfs verdeckt sonst „Termin öffnen“.
         var restore = Named<Button>(panel, "RestoreButton");
         ToolTip.SetIsOpen(restore, false);
         Assert.False(ToolTip.GetIsOpen(restore));
         return shell.Calendar;
     }, PanelApi());
+
+    [Fact]
+    public Task Verlauf_Panel_bricht_lange_Zeilen_von_Gast_und_Termin_um_statt_sie_rechts_abzuschneiden() => Render("hell", "verlauf-panel-lange-zeilen", async (window, main) =>
+    {
+        var shell = await OpenPanel(main, 1);
+        var panel = Named<Border>(window, "SidePanel");
+
+        foreach (var name in (string[])["PanelGuest", "PanelAppointmentText"])
+        {
+            var text = Named<TextBlock>(panel, name);
+            Assert.True(text.Bounds.Width > 0 && Avalonia.VisualExtensions.TranslatePoint(text, new Avalonia.Point(text.Bounds.Width, 0), panel)!.Value.X <= panel.Bounds.Width, $"{name} ragt über das Panel hinaus");
+            Assert.True(text.Bounds.Height > text.FontSize * 1.5, $"{name} bricht nicht um");
+        }
+
+        return shell.Calendar;
+    }, Api().On(ActivityToday, new ActivityPage([PanelPaid with
+    {
+        CustomerName = "Brigitte Müller-Wallnöfer-Hohenwarter-Schmidt-Bergmann von und zu Altenmarkt-Zauchensee",
+        TreatmentName = "Ganzkörper-Hot-Stone-Massage mit ätherischen Ölen und anschließender Fußreflexzonenmassage",
+    }], null)).On($"GET /api/appointments/{SpaSample.Selected.Id}", SpaSample.Selected));
 
     [Fact]
     public Task Verlauf_Panel_Zahlung_zeigt_Beleg_anzeigen_als_Primaerknopf() => Render("hell", "verlauf-panel-zahlung", async (window, main) =>
@@ -81,7 +106,7 @@ public sealed partial class ViewTests
         Assert.Contains("Zahlung", VisibleTexts(panel));
         Assert.Equal("Beleg anzeigen", Label(Assert.Single(VisiblePrimaries(panel))));
         Assert.DoesNotContain(panel.GetVisualDescendants().OfType<Control>(), c => c.Name == "ValuesCard" && c.IsEffectivelyVisible);
-        Assert.Equal(["Beleg anzeigen", "Termin öffnen", "Kundenkarte öffnen"], panel.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && b.Name is not null).Select(Label));
+        Assert.Equal(["Beleg anzeigen", "Termin öffnen", "Kundenkarte öffnen", "Alles zu diesem Termin"], panel.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && b.Name is not null).Select(Label));
         return shell.Calendar;
     }, PanelApi());
 
@@ -154,7 +179,7 @@ public sealed partial class ViewTests
         await Pump(Settling);
         var shell = (ShellViewModel)main.Content!;
         Assert.Same(shell.Activity, shell.SelectedPage?.Page);
-        Assert.Equal((ActivityPeriod.Custom, new DateOnly(2026, 10, 19)), (shell.Activity.Period, shell.Activity.CustomFrom));
+        Assert.Equal((ActivityPeriod.None, new DateOnly(2026, 10, 19)), (shell.Activity.Period, shell.Activity.AppointmentDay));
         Assert.Equal(["Stornos"], shell.Activity.KindChips.Where(c => c.IsOn).Select(c => c.Label));
         return calendar;
     }, CancelledDayApi());
@@ -164,7 +189,7 @@ public sealed partial class ViewTests
         var day = SpaSample.CalendarDay();
         var cancelled = new[] { SpaSample.Selected with { Id = Guid.NewGuid(), Status = AppointmentStatus.Cancelled }, SpaSample.Selected with { Id = Guid.NewGuid(), Status = AppointmentStatus.Cancelled } };
         return Api().On($"GET /api/locations/{SpaSample.LocationId}/calendar?date=2026-10-19", day with { Appointments = [.. day.Appointments, .. cancelled] })
-            .On($"{ActivityToday}&kinds=Cancelled&kinds=Restored", new ActivityPage([PanelCancelled], null))
+            .On($"GET /api/locations/{SpaSample.LocationId}/history?appointmentDay=2026-10-19&kinds=Cancelled&kinds=Restored", new ActivityPage([PanelCancelled], null))
             .On(ActivityToday, new ActivityPage([PanelCancelled], null));
     }
 

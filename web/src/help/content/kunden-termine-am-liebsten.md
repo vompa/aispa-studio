@@ -8,24 +8,28 @@ stichwoerter: Termine am liebsten, Vorliebe, feste Therapeut:in, bevorzugte Ther
 ---
 # Termine am liebsten
 
-In der Kundenkarte unter „Termine am liebsten“ steht, wann und bei wem der Gast gebucht werden möchte; ändern über den Stift, ohne Eintrag über **+ Termine am liebsten** unter „Noch nicht erfasst“. Kalender, Online-Buchung und KI-Terminannahme richten sich danach.
+Die Kundenkarte zeigt unter „Termine am liebsten“, wann und bei wem der Gast einen Termin möchte. Kalender, Online-Buchung und KI-Terminannahme richten sich danach.
+
+Zum Ändern den Stift anklicken. Ohne Eintrag unter „Noch nicht erfasst“ auf **+ Termine am liebsten** klicken.
 
 ## Person, Tage und Zeiten {#person}
 
-1. Unter **Person** die Therapeut:in wählen. Mit **fest (nur diese Person)** wandert der Termin nicht stillschweigend zu jemand anderem; der Kalender zeigt **FEST** und warnt beim Verschieben.
+1. Unter **Person** die Therapeut:in wählen.
+  Mit **fest (nur diese Person)** wechselt der Termin nicht stillschweigend zu jemand anderem. Der Kalender zeigt **FEST** und warnt beim Verschieben.
 2. Wunschtage anklicken und unter **Frühester Beginn** und **Spätestes Ende** die Wunschzeit eintragen.
-3. **Speichern**.
+3. Auf **Speichern** klicken.
 
 ![Termine am liebsten bearbeiten](images/app/kunden-vorlieben.png)
 
-**Übernehmen** neben „Aus den Besuchen“ füllt das Formular mit dem, was die bisherigen Besuche zeigen; gespeichert wird erst mit **Speichern**.
+**Übernehmen** neben „Aus den Besuchen“ füllt das Formular mit dem, was die bisherigen Besuche zeigen. Das Formular speichert erst mit **Speichern**.
 
 ## Therapeutin oder Therapeut {#therapeutin}
 
-Unter **Wünscht** **Therapeutin** oder **Therapeut** wählen, Standard ist **egal**.
+Unter **Wünscht** **Therapeutin** oder **Therapeut** wählen. Standard ist **egal**.
 
-- Kalender, Online-Buchung und KI-Terminannahme schlagen dann nur Personen vor, die unter „Verwaltung“ › „Team“ passend eingetragen sind oder keine Angabe haben, siehe [Team](hilfe:team#therapeutin).
-- Im Kalender steht am Termin das Kennzeichen **♀** oder **♂** (mit Rahmen). Liegt der Termin bei einer Person mit anderer Angabe, wird das Zeichen gelb und die Hover-Karte sagt es oben im orangen Band.
-- Nicht verwechseln: das kleine graue **♀**/**♂** direkt hinter dem Namen kommt aus der [Anrede](hilfe:kunden-name-und-anrede#anrede) und sagt nichts über den Wunsch.
-- Bei **Freie Zeit suchen** (Strg+N) gibt es dafür das Feld „Gast wünscht“, sobald im Team jemand eine Angabe hat; Zeiten bei Personen mit anderer Angabe fallen weg.
-- Die Rezeption kann trotzdem bewusst bei jemand anderem buchen, z. B. wenn der Gast am Telefon zustimmt.
+- Kalender, Online-Buchung und KI-Terminannahme schlagen dann nur Personen vor. Die Personen müssen unter „Verwaltung“ › „Team“ passend eingetragen sein oder keine Angabe haben. Mehr dazu unter [Team](hilfe:team#therapeutin).
+- Im Kalender steht am Termin das Kennzeichen **♀** oder **♂** (mit Rahmen). Liegt der Termin bei einer Person mit anderer Angabe, färbt sich das Zeichen gelb.
+- Die Infokarte erscheint, wenn die Maus auf dem Termin steht. Hat die Person des Termins eine andere Angabe, sagt die Infokarte das im orangen Band.
+- Nicht verwechseln: Das kleine graue **♀**/**♂** direkt hinter dem Namen kommt aus der [Anrede](hilfe:kunden-name-und-anrede#anrede). Das Zeichen sagt nichts über den Wunsch.
+- Bei **Freie Zeit suchen** (Strg+N) gibt es dafür das Feld „Gast wünscht“, sobald im Team jemand eine Angabe hat. Zeiten bei Personen mit anderer Angabe fallen weg.
+- Die Rezeption kann trotzdem bewusst bei jemand anderem buchen. Beispiel: Der Gast stimmt am Telefon zu.

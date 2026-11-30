@@ -298,10 +298,11 @@
                   <TextBlock Text="Vorbereitungsschritte" Classes="h3" VerticalAlignment="Center" />
                   <ui:HelpButton Grid.Column="1" Topic="behandlungen" Section="vorbereitungsschritte" />
                 </Grid>
-                <Grid x:Name="StepHeader" ColumnDefinitions="*,100,200,32" ColumnSpacing="8" IsVisible="{Binding PreparationSteps.Count}">
+                <Grid x:Name="StepHeader" ColumnDefinitions="*,100,200,Auto" ColumnSpacing="8" IsVisible="{Binding PreparationSteps.Count}">
                   <TextBlock Text="Schritt" Classes="label" />
                   <TextBlock Grid.Column="1" Text="Min. vorher" Classes="label" />
                   <TextBlock Grid.Column="2" Text="Material aus dem Lager" Classes="label" />
+                  <Border Grid.Column="3" MinWidth="{DynamicResource ControlMinHeight}" />
                 </Grid>
                 <ItemsControl ItemsSource="{Binding PreparationSteps}">
                   <ItemsControl.ItemTemplate>
@@ -315,7 +316,7 @@
                                     AutomationProperties.Name="Material aus dem Lager" />
                           <TextBlock Text="{Binding QuantityText}" IsVisible="{Binding HasQuantity}" Classes="muted small" TextWrapping="Wrap" />
                         </StackPanel>
-                        <Button Grid.Column="3" Classes="ghost icon" Width="32" Height="32" Command="{Binding RemoveCommand}" ToolTip.Tip="Schritt entfernen"
+                        <Button Grid.Column="3" Classes="ghost icon" Command="{Binding RemoveCommand}" ToolTip.Tip="Schritt entfernen"
                                 AutomationProperties.Name="Schritt entfernen" VerticalAlignment="Top">
                           <ui:Icon Data="{x:Static ui:Icons.Trash}" Width="16" Height="16" />
                         </Button>
@@ -333,12 +334,13 @@
                 <TextBlock Text="Material je Termin" Classes="h3" VerticalAlignment="Center" />
                 <ui:HelpButton Grid.Column="1" Topic="behandlungen" Section="material" />
               </Grid>
-              <Grid x:Name="MaterialHeader" ColumnDefinitions="180,*,80,110,90,32" ColumnSpacing="8" IsVisible="{Binding Materials.Count}">
+              <Grid x:Name="MaterialHeader" ColumnDefinitions="180,*,80,110,90,Auto" ColumnSpacing="8" IsVisible="{Binding Materials.Count}">
                 <TextBlock Text="Aus dem Lager" Classes="label" />
                 <TextBlock Grid.Column="1" Text="Bezeichnung" Classes="label" />
                 <TextBlock Grid.Column="2" Text="Einheit" Classes="label" />
                 <TextBlock Grid.Column="3" Text="Je Einheit (€)" Classes="label" />
                 <TextBlock Grid.Column="4" Text="Menge" Classes="label" />
+                <Border Grid.Column="5" MinWidth="{DynamicResource ControlMinHeight}" />
               </Grid>
               <ItemsControl ItemsSource="{Binding Materials}">
                 <ItemsControl.ItemTemplate>
@@ -353,7 +355,7 @@
                                       AutomationProperties.Name="Preis je Einheit" />
                       <TextBlock Grid.Column="3" Text="{Binding UnitCostText}" Classes="num" VerticalAlignment="Center" IsVisible="{Binding IsFromStock}" />
                       <ui:NumberField Grid.Column="4" Value="{Binding Quantity}" Minimum="0" DecimalPlaces="3" PlaceholderText="Menge" Width="NaN" AutomationProperties.Name="Menge" />
-                      <Button Grid.Column="5" Classes="ghost icon" Width="32" Height="32" Command="{Binding RemoveCommand}" ToolTip.Tip="Material entfernen"
+                      <Button Grid.Column="5" Classes="ghost icon" Command="{Binding RemoveCommand}" ToolTip.Tip="Material entfernen"
                               AutomationProperties.Name="Material entfernen">
                         <ui:Icon Data="{x:Static ui:Icons.Trash}" Width="16" Height="16" />
                       </Button>
@@ -370,12 +372,13 @@
                 <TextBlock Text="Zum Termin bereitstellen" Classes="h3" VerticalAlignment="Center" />
                 <ui:HelpButton Grid.Column="1" Topic="behandlungen" Section="zum-termin-bereitstellen" />
               </Grid>
-              <Grid x:Name="ExtraHeader" ColumnDefinitions="*,190,80,160,90,32" ColumnSpacing="8" IsVisible="{Binding Extras.Count}">
+              <Grid x:Name="ExtraHeader" ColumnDefinitions="*,190,80,160,90,Auto" ColumnSpacing="8" IsVisible="{Binding Extras.Count}">
                 <TextBlock Text="Bezeichnung" Classes="label" />
                 <TextBlock Grid.Column="1" Text="Zeitpunkt" Classes="label" />
                 <TextBlock Grid.Column="2" Text="Minuten" Classes="label" />
                 <TextBlock Grid.Column="3" Text="Lagerartikel" Classes="label" />
                 <TextBlock Grid.Column="4" Text="Menge" Classes="label" />
+                <Border Grid.Column="5" MinWidth="{DynamicResource ControlMinHeight}" />
               </Grid>
               <ItemsControl ItemsSource="{Binding Extras}">
                 <ItemsControl.ItemTemplate>
@@ -390,7 +393,7 @@
                                 AutomationProperties.Name="Lagerartikel" />
                       <ui:NumberField Grid.Column="4" Value="{Binding Quantity}" Minimum="0" DecimalPlaces="3" IsVisible="{Binding HasStock}" PlaceholderText="Menge" Width="NaN"
                                       AutomationProperties.Name="Menge je Termin" />
-                      <Button Grid.Column="5" Classes="ghost icon" Width="32" Height="32" Command="{Binding RemoveCommand}" ToolTip.Tip="Eintrag entfernen"
+                      <Button Grid.Column="5" Classes="ghost icon" Command="{Binding RemoveCommand}" ToolTip.Tip="Eintrag entfernen"
                               AutomationProperties.Name="Eintrag entfernen">
                         <ui:Icon Data="{x:Static ui:Icons.Trash}" Width="16" Height="16" />
                       </Button>

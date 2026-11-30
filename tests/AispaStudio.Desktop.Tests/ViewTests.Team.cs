@@ -181,6 +181,11 @@ public sealed partial class ViewTests
             Assert.Equal("Team", shell.AdminPage.SelectedArea?.Title);
             Assert.Equal("Lena Huber", shell.AdminPage.Team?.Card?.Title);
             Assert.True(Named<Control>(window, "QualificationsSection").IsEffectivelyVisible);
+            var manage = window.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == "Qualifikationen verwalten");
+            Named<Button>(window, "AddQualificationButton").BringIntoView();
+            await Pump(Settling);
+            Assert.True(manage.IsEffectivelyVisible);
+            SaveShot(window, "stammdaten-qualifikation-anlegen", "hell");
             return treatments;
         }, TeamApi());
 

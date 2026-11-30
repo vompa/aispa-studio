@@ -8,6 +8,93 @@ namespace AispaStudio.Desktop.Tests;
 /// <summary>Rezeption ohne Internet (ADR 0005): letzter Stand lesen, Änderungen vormerken, danach abgleichen.</summary>
 public sealed class OfflineTests
 {
+    [Fact]
+    public async Task Fiscal_secrets_never_enter_or_escape_the_offline_cache_or_queue()
+    {
+        var register = SpaSample.Register;
+        var registration = $"api/pos/registers/{register.Id}/fiscal-registration";
+        var credentials = $"api/pos/registers/{register.Id}/fiscal-credentials";
+        var normal = $"api/pos/registers/{register.Id}/receipts?date=2026-10-19";
+        var calendar = $"api/locations/{SpaSample.LocationId}/calendar?date=2026-10-19";
+        var store = new MemoryOfflineStore();
+        var old = OfflineState.Empty();
+        var now = DateTimeOffset.UtcNow;
+        old.Responses[registration] = new CachedResponse("{}", now);
+        old.Responses[credentials] = new CachedResponse("{}", now);
+        old.Responses[normal] = new CachedResponse("[]", now);
+        old.Pending.Add(new PendingChange(Guid.NewGuid(), credentials, "{}", "Test", now, null));
+        old.Failed.Add(new FailedChange(Guid.NewGuid(), "Test", "Test", now, Path: "/" + registration, Body: "{}"));
+        store.Save(old);
+
+        var offline = new OfflineCache(store);
+        var stub = new StubApi().On($"GET /{registration}", new FiscalRegistrationDto(register.Code, "", "", null, "test", true, null))
+            .On($"GET /{credentials}", new FiscalCredentialsDto([], null))
+            .On($"GET /{calendar}", SpaSample.CalendarDay());
+        var api = stub.Client(offline);
+        var ct = TestContext.Current.CancellationToken;
+        Assert.NotNull((await api.GetAsync<FiscalRegistrationDto>(registration, ct)).Value);
+        Assert.NotNull((await api.GetAsync<FiscalCredentialsDto>(credentials, ct)).Value);
+        Assert.NotNull((await api.GetAsync<object>(calendar, ct)).Value);
+        offline.Put(registration, "{}");
+        offline.Enqueue(new PendingChange(Guid.NewGuid(), "api/pos/registers", "{}", "Test", now, null));
+        offline.Flush();
+
+        var persisted = store.Load();
+        Assert.Null(offline.Get(registration));
+        Assert.Null(offline.Get(credentials));
+        Assert.Equal(new[] { calendar, normal }.Order(), persisted.Responses.Keys.Order());
+        Assert.Empty(persisted.Pending);
+        Assert.Empty(persisted.Failed);
+        stub.Down = true;
+        Assert.Null((await api.GetAsync<FiscalRegistrationDto>(registration, ct)).Value);
+        Assert.Null((await api.GetAsync<FiscalCredentialsDto>(credentials, ct)).Value);
+        Assert.NotNull((await api.GetAsync<object>(calendar, ct)).CachedAt);
+        Assert.NotNull((await api.GetAsync<List<ReceiptDto>>(normal, ct)).CachedAt);
+    }
+
+    private sealed class RetryStore : IOfflineStore
+    {
+        private readonly MemoryOfflineStore _store = new();
+        public bool FailNextSave { get; set; }
+        public OfflineState Load() => _store.Load();
+        public void Clear() => _store.Clear();
+
+        public void Save(OfflineState state)
+        {
+            if (FailNextSave)
+            {
+                FailNextSave = false;
+                throw new IOException("Test: Speichern unterbrochen");
+            }
+
+            _store.Save(state);
+        }
+    }
+
+    [Fact]
+    public async Task Geraetevorgabe_ist_nach_Schreibfehler_mit_gleicher_Serverantwort_erneut_speicherbar()
+    {
+        var store = new RetryStore();
+        var previous = QuickSwitchTests.Device with { IdleMinutes = 15 };
+        var updated = previous with { IdleMinutes = 2 };
+        var offline = new OfflineCache(store) { SharedDevice = previous };
+        var deviceStore = new MemorySessionStore();
+        deviceStore.Save("device");
+        var server = new StubApi().On("GET /api/auth/quick-switch", new QuickSwitchState(updated, []));
+        var api = new ApiClient(new Uri("http://localhost"), new MemorySessionStore(), server, offline, deviceStore);
+        store.FailNextSave = true;
+
+        await Assert.ThrowsAsync<IOException>(() => api.GetAsync<QuickSwitchState>("api/auth/quick-switch", Ct));
+        var afterFailure = offline.SharedDevice;
+        var confirmed = await api.GetAsync<QuickSwitchState>("api/auth/quick-switch", Ct);
+        offline.Flush();
+
+        Assert.Equal(HttpStatusCode.OK, confirmed.Status);
+        Assert.Equal(updated, confirmed.Value?.Device);
+        Assert.Equal(updated, new OfflineCache(store).SharedDevice);
+        Assert.Equal(previous, afterFailure);
+    }
+
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private sealed class SampleTime : TimeProvider
@@ -29,9 +116,9 @@ public sealed class OfflineTests
         .On($"GET /api/locations/{SpaSample.LocationId}/calendar?date=2026-10-19", SpaSample.CalendarDay())
         .On("GET /api/customers?search=", SpaSample.Customers.ToList());
 
-    private static async Task<ShellViewModel> StartAsync(StubApi stub, OfflineCache cache)
+    private static async Task<ShellViewModel> StartAsync(StubApi stub, OfflineCache cache, ISessionStore? session = null)
     {
-        var main = new MainViewModel(stub.Client(cache), time: new SampleTime());
+        var main = new MainViewModel(stub.Client(cache, session), time: new SampleTime());
         await main.StartAsync();
         var shell = Assert.IsType<ShellViewModel>(main.Content);
         await shell.Calendar.LoadAsync();
@@ -98,7 +185,9 @@ public sealed class OfflineTests
         var stub = Api();
         var store = new MemoryOfflineStore();
         var cache = new OfflineCache(store, new SampleTime());
-        var shell = await StartAsync(stub, cache);
+        var session = new MemorySessionStore();
+        session.Save("test-session");
+        var shell = await StartAsync(stub, cache, session);
         Assert.Null(shell.Calendar.OfflineNote);
 
         stub.Down = true;
@@ -117,7 +206,7 @@ public sealed class OfflineTests
         Assert.Equal(1, shell.PendingCount);
 
         // App neu gestartet, Netz immer noch weg: angemeldet bleiben, Stand und Vorgemerktes sind noch da.
-        var restarted = await StartAsync(stub, new OfflineCache(store, new SampleTime()));
+        var restarted = await StartAsync(stub, new OfflineCache(store, new SampleTime()), session);
         Assert.True(Item(restarted.Calendar, SpaSample.Selected.Id).IsPending);
         Assert.Equal(1, restarted.PendingCount);
 

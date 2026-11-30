@@ -9,9 +9,11 @@ betrieb: server
 ---
 # Abwesenheit am Handy beantragen
 
-In „Mein Tag“ beantragt man Urlaub, einen freien Tag, eine Schulung oder einen Krankenstand. Die Leitung entscheidet in der Windows-App.
+In „Mein Tag“ Urlaub, einen freien Tag, eine Schulung oder einen Krankenstand beantragen. Die Leitung entscheidet in der Windows-App.
 
 ## Schritte {#schritte}
+
+![„Mein Tag“ mit Reiter Abwesenheit, Urlaubskonto und Formular mit Art, Von, Bis](images/web/myday-absence.png)
 
 1. „Mein Tag“ öffnen und oben **Abwesenheit** antippen.
 2. **Art**, **Von** und **Bis** wählen. Eine Anmerkung für die Leitung ist freiwillig.
@@ -26,6 +28,7 @@ Unter **Meine Anträge** steht **Genehmigt** oder **Abgelehnt**, sobald die Leit
 ## Gut zu wissen {#hinweise}
 
 - Anträge gehen nur mit Verbindung.
-- Ein Antrag umfasst höchstens 60 Tage und beginnt nicht in der Vergangenheit.
-- Für denselben Tag gibt es höchstens einen Antrag, außer ein früherer wurde abgelehnt.
-- Über dem Formular steht das eigene **Urlaubskonto** des Jahres: Rest, Anspruch mit Übertrag, genommen und geplant. Gezählt wird genehmigter Urlaub aus dem Dienstplan an den eigenen Arbeitstagen; offene Anträge zählen noch nicht. Den Anspruch trägt die Leitung ein.
+- Ein Antrag umfasst höchstens 60 Tage. Er beginnt nicht in der Vergangenheit.
+- Für denselben Tag gibt es höchstens einen Antrag, außer ein früherer Antrag ist abgelehnt.
+- Über dem Formular steht das eigene **Urlaubskonto** des Jahres: Rest, Anspruch mit Übertrag, genommen und geplant. Den Anspruch trägt die Leitung ein.
+- Das Urlaubskonto zählt genehmigten Urlaub aus dem Dienstplan an den eigenen Arbeitstagen. Offene Anträge zählen noch nicht.

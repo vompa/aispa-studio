@@ -48,12 +48,17 @@ public sealed partial class ViewTests
     {
         var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
         reports.Management.Compare = true;
+        reports.Management.SelectedSection = ReportArea.Revenue;
         await Pump(Settling);
-        Assert.True(Shows(window, "12.345,50 €"));
+        Assert.True(Shows(window, "18.780,00 €"));
         Assert.True(Shows(window, "Umsatz nach Erlöskonto"));
+        reports.Management.SelectedSection = ReportArea.Benchmark;
+        await Pump(Settling);
         Assert.True(Shows(window, "Beispieldaten"));
+        reports.Management.SelectedSection = ReportArea.Overview;
+        await Pump(Settling);
         return shell.AdminPage;
-    }, ReportsApi());
+    }, DashboardApi());
 
     [Theory]
     [InlineData(true)]
@@ -64,6 +69,8 @@ public sealed partial class ViewTests
             // T-110: Im Einzelplatz fehlen der Vergleich mit anderen Spas (Modul aus) und die Pille „Online“ (sie zeigte nur den eigenen PC).
             var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
             Assert.True(reports.IsManagementTab);
+            reports.Management.SelectedSection = ReportArea.Benchmark;
+            await Pump(Settling);
             Assert.Equal(!standalone, Named<CheckBox>(window, "ManagementCompareField").IsEffectivelyVisible);
             Assert.Equal(!standalone, Named<Border>(window, "ConnectionPill").IsEffectivelyVisible);
             return shell.AdminPage;
@@ -75,29 +82,30 @@ public sealed partial class ViewTests
     {
         var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
         await Pump(Settling);
-        Assert.True(Shows(window, "Mehr Umsatz als im Zeitraum davor bei etwas höherer Auslastung. Die Klassische Massage bringt je Termin Verlust: Preis oder Vollkosten prüfen."));
+        Assert.True(Shows(window, "Mehr Umsatz als im Vormonat bei etwas höherer Auslastung. Das Hamam-Ritual bringt je Termin Verlust: Preis oder Vollkosten prüfen."));
         Named<Border>(window, "ManagementAiSummary").BringIntoView();
         await Pump();
         return shell.AdminPage;
-    }, ReportsApi().On($"GET /api/reports/locations/{ReportSample.LocationId}/management?from=2026-10-01&until={ReportSample.Today:yyyy-MM-dd}",
-        ReportSample.Management() with
+    }, ReportsApi().On($"GET /api/reports/locations/{ReportSample.LocationId}/management?from=2026-10-01&until={ReportSample.Today:yyyy-MM-dd}&compare=month",
+        DashboardReport(hidden: false) with
         {
-            AiSummary = "Mehr Umsatz als im Zeitraum davor bei etwas höherer Auslastung. Die Klassische Massage bringt je Termin Verlust: Preis oder Vollkosten prüfen.",
+            AiSummary = "Mehr Umsatz als im Vormonat bei etwas höherer Auslastung. Das Hamam-Ritual bringt je Termin Verlust: Preis oder Vollkosten prüfen.",
             AiNotice = "Von der KI aus den Zahlen dieses Berichts kommentiert. Maßgeblich sind die Zahlen selbst.",
         }));
 
     [Fact]
     public Task Verwaltung_Berichte_Management_mit_Aktionen() => Render("hell", "verwaltung-berichte-management-aktionen", async (window, main) =>
     {
-        var (shell, _) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
+        var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
+        reports.Management.SelectedSection = ReportArea.Revenue;
         await Pump(Settling);
         Assert.True(Shows(window, "Last Minute"));
         Assert.True(Shows(window, "davon neu"));
         Named<StackPanel>(window, "ManagementPromotions").BringIntoView();
         await Pump();
         return shell.AdminPage;
-    }, ReportsApi().On($"GET /api/reports/locations/{ReportSample.LocationId}/management?from=2026-10-01&until={ReportSample.Today:yyyy-MM-dd}",
-        ReportSample.Management() with { Promotions = ReportSample.Promotions() }));
+    }, ReportsApi().On($"GET /api/reports/locations/{ReportSample.LocationId}/management?from=2026-10-01&until={ReportSample.Today:yyyy-MM-dd}&compare=month",
+        DashboardReport(hidden: false)));
 
     [Theory]
     [InlineData("hell")]
@@ -141,6 +149,9 @@ public sealed partial class ViewTests
         var (shell, _) = await OpenReports(window, main, ReportsViewModel.ComplianceTab);
         Assert.True(Shows(window, "Kassa AT1 (AT)"));
         Assert.True(Shows(window, "Arbeitszeitaufzeichnung laut Dienstplan"));
+        Assert.True(Shows(window, "160,5"));
+        Named<WorkingTimeTable>(window, "WorkingTimeTable").BringIntoView();
+        await Pump();
         return shell.AdminPage;
     }, ReportsApi());
 
@@ -152,8 +163,24 @@ public sealed partial class ViewTests
         var shell = await OpenArea(window, main, "Kosten");
         Assert.Same(shell.AdminPage.Costs, shell.AdminPage.Content);
         Assert.True(Shows(window, "Klassische Massage"));
+        // Zweites Hilfebild: die aufgeklappte Rechnung einer Behandlung; danach steht die Tabelle wieder zu.
+        var row = shell.AdminPage.Costs!.Rows.Single(r => r.Name == "Klassische Massage");
+        row.IsOpen = true;
+        await Pump(Settling);
+        SaveShot(window, "verwaltung-kosten-rechnung", theme);
+        row.IsOpen = false;
+        await Pump(Settling);
         return shell.AdminPage;
-    }, ReportsApi());
+    }, ReportsApi().On($"GET /api/costs/locations/{LocationId}/analysis?month=2026-10", CostAnalysisWithStaffRate()));
+
+    /// <summary>
+    /// Vollkosten ohne fehlende Angaben und mit den Werten, die der Standard-Stundensatz ergibt (30 € ÷ 60 × 50 Minuten ÷ 80 % Produktivität = 31,25 €);
+    /// ein Hinweis „Kein Stundensatz“ gibt es nur, wenn dieser Satz 0 ist (CostAnalysis.cs).
+    /// </summary>
+    private static CostAnalysisDto CostAnalysisWithStaffRate() => CostAnalysis("2026-10") with
+    {
+        Treatments = [.. CostAnalysis("2026-10").Treatments.Select(t => t with { Staff = 31.25m, Total = 55.45m, Margin = 19.55m, MarginPercent = 26.07m, ContributionTotal = 527.85m, Missing = [] })],
+    };
 
     [Theory]
     [InlineData("hell")]

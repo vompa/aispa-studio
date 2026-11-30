@@ -73,7 +73,7 @@ Kopfangaben (alle optional, Werte durch Kommas getrennt):
 - `stichwoerter`: Wörter, mit denen jemand danach fragen würde, auch umgangssprachlich und auf Englisch.
 - `betrieb`: nur der Wert `server`, für Themen, die es nur mit Server bzw. einem Webmodul gibt (Online-Buchung, Terminannahme, Dashboard im Pausenraum, Handy-Apps, Einladungen, Vergleich mit anderen Spas). Im Einzelplatz blendet die Hilfe-Seite sie aus (`forOperation` in `topics.ts`). Ohne Angabe gilt das Thema in beiden Betriebsarten; „Abgleich“, „Sicherung“ und „KI“ bekommen die Angabe nie. Andere Werte lehnt `help.test.tsx` ab. Ein `hilfe:`-Verweis eines sichtbaren Themas auf ein ausgeblendetes erscheint im Einzelplatz als normaler Text ohne Link und ohne Hinweis.
 
-Erlaubtes Markdown: Überschriften `#` bis `####` mit optionalem Anker `{#anker}`, Absätze, Aufzählungen `-`, nummerierte Schritte `1.`, **fett**, `Code`, Links und Bilder in eigener Zeile `![Beschreibung](images/app/name.png)` bzw. `![Beschreibung](images/web/name.png)`.
+Erlaubtes Markdown: Überschriften `#` bis `####` mit optionalem Anker `{#anker}`, Absätze, Aufzählungen `-`, nummerierte Schritte `1.`, **fett**, `Code`, Links und Bilder in eigener Zeile `![Beschreibung](images/app/name.png)` bzw. `![Beschreibung](images/web/name.png)`. Tabellen zum Nachschlagen in der üblichen Form: Kopfzeile `| Spalte | Spalte |`, darunter die Trennzeile `| --- | --- |`, dann je Zeile `| Wert | Wert |`; die erste Zeile wird der Tabellenkopf.
 
 Hinweiskästen: ein Absatz, der mit `> Hinweis:`, `> Tipp:` oder `> Achtung:` beginnt, wird ein Kasten mit Symbol und `role="note"` (Hinweis neutral, Tipp grün, Achtung gelb, Werte in [docs/design.md](../../../docs/design.md) 5.30). Weitere Zeilen, die mit `>` beginnen, gehören dazu; eine Leerzeile beendet den Kasten. Die Bildunterschrift ist der Beschreibungstext des Bildes.
 
@@ -157,6 +157,7 @@ In der App zeigen die Kurzhinweise in der KI-Seitenleiste (`HelpTeaser`) nur Tit
 
 ## Schreibregeln
 
+- Hilfetexte stehen in Einfacher Sprache nach [docs/gestaltung/einfache-sprache.md](../../../docs/gestaltung/einfache-sprache.md) ([ADR 0109](../../../docs/entscheidungen/0109-einfache-sprache-in-der-hilfe.md)): Ziel 12 Wörter je Satz, harte Grenze 15, eine Aussage je Satz, aktiv, kein Konjunktiv, Fachbegriffe nach dem Glossar erklärt. `textRules.test.ts` prüft Satzgrenze und Konjunktiv für die Themen in `plainLanguageTopics`.
 - Schritte im Infinitiv („Termin anklicken“, „Auf **Kassieren** klicken“), Knöpfe und Felder fett und genau so geschrieben wie in der Oberfläche.
 - Nur beschreiben, was die Software heute tut. Ändert sich ein Ablauf, ist der Hilfetext Teil derselben Änderung.
 - Rechte nennen, wenn nicht jede Rolle den Ablauf ausführen darf.

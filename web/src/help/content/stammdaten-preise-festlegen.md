@@ -12,7 +12,9 @@ Eine Behandlung hat einen Grundpreis. Davon abweichend sind ein eigener Preis je
 
 ## Grundpreis ändern {#grundpreis}
 
-1. In der Verwaltung **Stammdaten** öffnen, Reiter **Behandlungen**, links die Behandlung anklicken.
+![Behandlung Hot Stone 60, Reiter Grunddaten und Preis mit Feld Preis](images/app/verwaltung-behandlungen-grunddaten.png)
+
+1. In der Verwaltung **Behandlungen** öffnen und links die Behandlung anklicken.
 2. Bei **Preis** den neuen Preis eintragen.
 3. Auf **Speichern** klicken.
 
@@ -20,24 +22,25 @@ Eine Behandlung hat einen Grundpreis. Davon abweichend sind ein eigener Preis je
 
 Der Abschnitt erscheint nur, wenn es mehr als einen Standort gibt.
 
-1. Die Behandlung anklicken und zu **Preis je Standort** gehen.
+1. Die Behandlung anklicken und **Weitere Angaben** aufklappen. Dort zu **Preis je Standort** gehen.
 2. Beim Standort den abweichenden Preis eintragen. Leer lassen, wenn der Grundpreis gilt.
 3. Auf **Speichern** klicken.
 
 ## Preise nach Wochentag und Uhrzeit {#nach-uhrzeit}
 
 1. Die Behandlung anklicken und zu **Preise nach Wochentag und Uhrzeit** gehen.
-2. Auf **Preisregel hinzufügen** klicken. Die neue Regel ist mit Montag bis Freitag, 09:00 bis 12:00 Uhr und dem Grundpreis vorbelegt.
-3. **Bezeichnung** (z. B. „Vormittag“), **Von**, **Bis**, **Preis** und die Wochentage einstellen. Bei mehreren Standorten zusätzlich **Standort** wählen oder „Alle Standorte“ lassen.
+2. Auf **Preisregel hinzufügen** klicken. Die neue Regel ist vorbelegt: Montag bis Freitag, 09:00 bis 12:00 Uhr und der Grundpreis.
+3. **Bezeichnung** (zum Beispiel „Vormittag“), **Von**, **Bis**, **Preis** und die Wochentage einstellen.
+   Bei mehreren Standorten zusätzlich **Standort** wählen oder „Alle Standorte“ lassen.
 4. Auf **Speichern** klicken. Unten in der App erscheint „Gespeichert“. Die Regeln gelten für neue Buchungen.
 
-**Entfernen** in einer Regel löscht sie; danach ebenfalls **Speichern**.
+**Entfernen** in einer Regel löscht sie. Danach ebenfalls **Speichern** klicken.
 
 ## Gut zu wissen {#hinweise}
 
-- Preisregeln werden mit eigenem Knopf gespeichert, nicht mit **Speichern** der Behandlung.
+- Preisregeln speichert ein eigener Knopf, nicht **Speichern** der Behandlung.
 - Maßgeblich ist der Beginn des Termins. Ohne passende Regel gilt der Preis von oben.
-- Gebuchte Termine behalten ihren Preis, auch wenn sie verschoben werden.
+- Gebuchte Termine behalten ihren Preis, auch nach einer Verschiebung.
 - Eine Standortleitung ändert Preise und Preisregeln nur an ihren eigenen Standorten.
 
 Mehr dazu: [Preis je Standort](hilfe:behandlungen#preis-je-standort), [Preise nach Wochentag und Uhrzeit](hilfe:behandlungen#preise-nach-zeit).

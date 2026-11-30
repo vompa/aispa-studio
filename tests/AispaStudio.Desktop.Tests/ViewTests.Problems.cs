@@ -122,6 +122,23 @@ public sealed partial class ViewTests
     }, MovedAwayFromFixedTherapist(), time: new StoppedTime());
 
     [Fact]
+    public Task Erscheint_eine_Meldung_bleibt_das_Kalendergitter_an_seiner_Stelle() => Render("hell", "meldung-gitter-fest", async (window, main) =>
+    {
+        // T-162: Ein Banner über dem Gitter schob es nach unten, der nächste Klick traf eine andere Zeit.
+        var calendar = await SignedInCalendar(main);
+        await Pump(Settling);
+        var grid = window.GetVisualDescendants().OfType<ScrollViewer>().First(x => x.Name == "BodyScroll");
+        var before = TopOf(window, grid);
+
+        await DragSelectedToSecondColumnAsync(calendar);
+        await Pump(Settling);
+        Assert.True(ProblemBar(window).IsEffectivelyVisible);
+
+        Assert.Equal(before, TopOf(window, grid));
+        return calendar;
+    }, RejectedMove());
+
+    [Fact]
     public Task Schliessen_blendet_die_InfoBar_aus_und_der_Toast_bleibt()
     {
         // Die Frist des Toasts läuft über die Uhr der App; mit echter Zeit ist sie unter Last schon vor dem Schließen abgelaufen.

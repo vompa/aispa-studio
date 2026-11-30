@@ -28,7 +28,7 @@
             </StackPanel>
             <StackPanel>
               <TextBlock Text="Verbindungscode" Classes="label" />
-              <SelectableTextBlock Text="{Binding Code}" FontFamily="Consolas, Menlo, monospace" FontSize="22" FontWeight="SemiBold" />
+              <SelectableTextBlock Text="{Binding Code}" FontFamily="Consolas, Menlo, monospace" FontSize="{DynamicResource FontSizeTitle}" FontWeight="SemiBold" />
             </StackPanel>
             <TextBlock Text="Am anderen PC eine Adresse und den Verbindungscode unter „Mit Haupt-PC im Netz verbinden“ eintragen. Angemeldet wird dort wie hier mit Benutzername und Passwort, am Empfangsgerät mit Name und PIN."
                        Classes="muted small" TextWrapping="Wrap" />

@@ -95,7 +95,10 @@ export function SignupForm({ onSignedUp }: { onSignedUp: (message: string | null
           />
         )}
       </FormField>
-      <p className="muted">Die registrierende Person wird Inhaber:in und meldet sich danach mit einem Passkey an, ohne Passwort. Das Team lädt die Leitung in der Windows-App im Bereich „Team“ ein.</p>
+      <p className="muted">
+        Die registrierende Person wird Inhaber:in und meldet sich danach mit einem Passkey an, ohne Passwort. Das Team lädt die Leitung in
+        der Windows-App im Bereich „Team“ ein.
+      </p>
       <div className="actions">
         <button className="primary" type="submit" aria-disabled={busy || undefined}>
           Spa registrieren und Passkey anlegen

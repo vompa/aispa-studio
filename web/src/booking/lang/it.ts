@@ -34,7 +34,8 @@ const it: Texts = {
   noTreatments: 'In questa sede al momento non ci sono trattamenti prenotabili online.',
   noOnlineBooking: 'Al momento non è possibile prenotare appuntamenti online. La preghiamo di chiamarci.',
   guestNote: 'Avviso della spa:',
-  cancelPolicy: (hours: number) => (hours === 0 ? 'Annullabile online fino all’inizio.' : `Annullabile online fino a ${hours} ore prima dell’inizio.`),
+  cancelPolicy: (hours: number) =>
+    hours === 0 ? 'Annullabile online fino all’inizio.' : `Annullabile online fino a ${hours} ore prima dell’inizio.`,
   wishTitle: 'Oppure ci dica che cosa desidera',
   wishLabel: 'Il Suo desiderio, con parole Sue',
   wishHint: 'Per esempio: «massaggio venerdì prossimo nel pomeriggio». Un assistente IA propone orari liberi.',
@@ -74,7 +75,8 @@ const it: Texts = {
   therapistWishAny: 'Nessuna preferenza',
   therapistWishFemale: 'Una terapista',
   therapistWishMale: 'Un terapista',
-  marketing: 'Desidero ricevere via e-mail un promemoria per il mio prossimo trattamento (facoltativo). Confermo tramite un link ricevuto via e-mail e posso annullare l’iscrizione in qualsiasi momento.',
+  marketing:
+    'Desidero ricevere via e-mail un promemoria per il mio prossimo trattamento (facoltativo). Confermo tramite un link ricevuto via e-mail e posso annullare l’iscrizione in qualsiasi momento.',
   formErrors: (n: number) => (n === 1 ? 'Verifichi 1 campo.' : `Verifichi ${n} campi.`),
   signedInAs: (email: string) => `Accesso effettuato come ${email}`,
   guestOrSignIn: 'Può prenotare senza account. Se accede, potrà vedere in seguito tutti i Suoi appuntamenti.',
@@ -92,7 +94,12 @@ const it: Texts = {
   waitlistRangeHint: (n: number) => `Al massimo ${n} giorni.`,
   waitlistUntilInvalid: 'Scelga un giorno uguale o successivo al primo giorno possibile e all’interno del periodo.',
   dayPart: 'Fascia oraria',
-  dayParts: { Any: 'Indifferente', Morning: 'Mattina (fino alle 12:00)', Afternoon: 'Pomeriggio (dalle 12:00 alle 17:00)', Evening: 'Sera (dalle 17:00)' },
+  dayParts: {
+    Any: 'Indifferente',
+    Morning: 'Mattina (fino alle 12:00)',
+    Afternoon: 'Pomeriggio (dalle 12:00 alle 17:00)',
+    Evening: 'Sera (dalle 17:00)',
+  },
   privacyWaitlist: 'Ho letto l’informativa sulla privacy. I miei dati vengono utilizzati solo per la lista d’attesa e la prenotazione.',
   waitlistSubmit: 'Iscrivermi alla lista d’attesa',
   waitlistJoining: 'Iscrizione in corso …',
@@ -113,7 +120,12 @@ const it: Texts = {
   consentWithdraw: 'Nessun altro promemoria',
   consentConfirmed: 'Grazie, il Suo consenso è confermato.',
   consentWithdrawn: 'Non riceverà più promemoria per il prossimo trattamento.',
-  waitlistStatus: { Waiting: 'In attesa di un appuntamento libero', Booked: 'Completato: appuntamento prenotato', Cancelled: 'Iscrizione annullata', Expired: 'Scaduto' },
+  waitlistStatus: {
+    Waiting: 'In attesa di un appuntamento libero',
+    Booked: 'Completato: appuntamento prenotato',
+    Cancelled: 'Iscrizione annullata',
+    Expired: 'Scaduto',
+  },
   waitlistRange: (from: string, until: string) => `dal ${from} al ${until}`,
   waitlistLastOffer: (when: string) => `Ultima segnalazione di orari liberi: ${when}`,
 
@@ -144,7 +156,8 @@ const it: Texts = {
   voucherUnavailable: 'Al momento i buoni regalo non possono essere acquistati online qui.',
   voucherOrderTitle: 'Il Suo buono regalo',
   voucherTestPayment: 'Pagamento di prova',
-  voucherTestPaymentText: 'Qui il fornitore del servizio di pagamento chiederebbe i dati della carta. In modalità di prova è Lei a confermare il pagamento.',
+  voucherTestPaymentText:
+    'Qui il fornitore del servizio di pagamento chiederebbe i dati della carta. In modalità di prova è Lei a confermare il pagamento.',
   voucherTestPay: 'Conferma pagamento (prova)',
   voucherTestCancel: 'Annulla pagamento',
   voucherWaitingPayment: 'Attendiamo la conferma del pagamento …',
@@ -168,10 +181,12 @@ const it: Texts = {
   feeRequired: 'La preghiamo di accettare la penale.',
   feeNewGuestsOnly: 'La penale vale solo per chi viene da noi per la prima volta; i clienti abituali non registrano alcuna carta.',
   cardTitle: 'Carta per la penale',
-  cardMissing: 'La preghiamo di registrare ancora una carta. Viene addebitata solo in caso di mancata presentazione o annullamento tardivo.',
+  cardMissing:
+    'La preghiamo di registrare ancora una carta. Viene addebitata solo in caso di mancata presentazione o annullamento tardivo.',
   cardPreparing: 'Stiamo preparando la pagina per registrare la carta …',
   cardSave: 'Registrare la carta',
-  cardSaved: (amount: string) => `Carta registrata. ${amount} vengono addebitati solo in caso di mancata presentazione o annullamento tardivo.`,
+  cardSaved: (amount: string) =>
+    `Carta registrata. ${amount} vengono addebitati solo in caso di mancata presentazione o annullamento tardivo.`,
   cardFailed: 'La registrazione è stata annullata. Non è stato addebitato nulla.',
   cardRetry: 'Riprova',
   cardAccept: 'Accettare e registrare una carta',

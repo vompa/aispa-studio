@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
+using AispaStudio.Api.Access;
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Documents;
 using AispaStudio.Api.Pos.Fiscal;
@@ -24,7 +25,7 @@ namespace AispaStudio.Api.Pos;
 /// auch wenn an zwei Plätzen gleichzeitig kassiert wird.
 /// </summary>
 internal sealed partial class PosService(AispaDbContext db, FiscalizationResolver fiscal, TimeProvider time, IOptions<PaymentOptions> paymentOptions,
-    SiteIdentity site)
+    SiteIdentity site, FiscalProviderCatalog providers, FiscalCredentialStore credentials, IConfiguration? configuration = null)
 {
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-AT");
 
@@ -57,44 +58,84 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
                 throw PosFailure.Invalid(nameof(input.Code), "Diese Kassen-ID gibt es schon.");
             }
 
-            var register = new CashRegister
+            var provider = providers.Select(input.Country, input.FiscalProvider)
+                ?? throw PosFailure.Invalid(nameof(input.FiscalProvider), "Dieser Anbieter steht für das gewählte Land nicht zur Verfügung.");
+            if (provider.IsTest && input.Practice == false)
             {
-                LocationId = location.Id,
-                Code = input.Code,
-                Country = input.Country,
-                ReceiptHeader = input.ReceiptHeader.Trim(),
-                PayeeName = Blank(input.PayeeName),
-                Iban = string.IsNullOrEmpty(iban) ? null : iban,
-                Bic = Blank(input.Bic)?.ToUpperInvariant(),
-                CreatedAt = time.GetUtcNow(),
-                SiteId = site.Get(db),
-            };
-
-            var fiscalization = fiscal.For(register.Country);
-            if (await fiscalization.InitializeAsync(register, ct) is { } problem)
-            {
-                throw PosFailure.Invalid(nameof(input.Country), problem);
+                throw PosFailure.Invalid(nameof(input.Practice), "Mit einer Testeinrichtung ist nur Übungsbetrieb möglich.");
             }
 
-            var strategy = db.Database.CreateExecutionStrategy();
-            await strategy.ExecuteAsync(async () =>
+            if (input.Country == FiscalCountry.DE && provider.IsTest && string.IsNullOrEmpty(input.FiscalProvider)
+                && input.Practice is null && configuration?.GetValue<bool>("Fiscal:TestTse") != true)
             {
+                throw PosFailure.Invalid(nameof(input.Practice), "Für eine deutsche Übungskassa die Test-TSE ausdrücklich wählen.");
+            }
+
+            var registerId = Guid.CreateVersion7();
+            var strategy = db.Database.CreateExecutionStrategy();
+            var retry = false;
+            var created = await strategy.ExecuteAsync(async () =>
+            {
+                if (retry)
+                {
+                    db.ChangeTracker.Clear();
+                    if (await db.CashRegisters.AsNoTracking().FirstOrDefaultAsync(r => r.Id == registerId, ct) is { } committed)
+                    {
+                        return committed;
+                    }
+                }
+
+                retry = true;
                 await using var tx = await db.Database.BeginTransactionAsync(ct);
+                var register = new CashRegister
+                {
+                    Id = registerId,
+                    LocationId = location.Id,
+                    Code = input.Code,
+                    Country = input.Country,
+                    FiscalProvider = provider.Id,
+                    IsPractice = provider.IsTest || input.Practice == true,
+                    ReceiptHeader = input.ReceiptHeader.Trim(),
+                    PayeeName = Blank(input.PayeeName),
+                    Iban = string.IsNullOrEmpty(iban) ? null : iban,
+                    Bic = Blank(input.Bic)?.ToUpperInvariant(),
+                    CreatedAt = time.GetUtcNow(),
+                    SiteId = site.Get(db),
+                };
+                if (fiscal.For(register.Country).IsTestProvider(register) != provider.IsTest)
+                {
+                    throw PosFailure.Conflict("Der Übungsstatus des Fiskalanbieters stimmt nicht mit der Einrichtung überein.");
+                }
+
                 db.CashRegisters.Add(register);
+                await credentials.StageAsync(register.Id, provider, input.FiscalCredentials, ct);
                 await db.SaveChangesAsync(ct);
 
-                // Der Startbeleg (Betrag 0) eröffnet die Signaturkette; ohne funktionierende Signatureinrichtung geht die Kasse nicht in Betrieb.
-                var start = await IssueAsync(register, ReceiptKind.Start, ct, automatic: false);
-                if (start.SignatureDeviceFailed)
+                try
                 {
-                    throw PosFailure.Invalid(nameof(input.Country), "Die Signatureinrichtung ist nicht erreichbar; der Startbeleg muss signiert sein.");
+                    if (await fiscal.For(register.Country).InitializeAsync(register, ct) is { } problem)
+                    {
+                        throw PosFailure.Invalid(nameof(input.Country), problem);
+                    }
+
+                    var start = await IssueAsync(register, ReceiptKind.Start, ct, automatic: false);
+                    if (start.SignatureDeviceFailed)
+                    {
+                        throw PosFailure.Invalid(nameof(input.Country), "Die Signatureinrichtung ist nicht erreichbar; der Startbeleg muss signiert sein.");
+                    }
+                }
+                catch (Exception ex) when (provider.Fields.Count > 0 && ex is not OperationCanceledException)
+                {
+                    // Antworten externer Anbieter können Zugangsdaten enthalten.
+                    throw PosFailure.Invalid("fiscalCredentials", "Die Einrichtung hat den Startbeleg nicht bestätigt. Bitte Zugangsdaten und Verbindung prüfen.");
                 }
 
                 await db.SaveChangesAsync(ct);
                 await tx.CommitAsync(ct);
+                return register;
             });
 
-            return new PosResult<CashRegisterDto>(ToDto(register), null);
+            return new PosResult<CashRegisterDto>(await RegisterDtoAsync(created, ct), null);
         }
         catch (PosFailure f)
         {
@@ -134,7 +175,7 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
             warnings.Add("Kassa außer Betrieb (Schlussbeleg erstellt).");
         }
 
-        if (fiscal.For(r.Country).Notice is { } notice)
+        if (fiscal.For(r.Country).Notice(r) is { } notice)
         {
             warnings.Add(notice);
         }
@@ -146,8 +187,243 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
         }
 
         return new(r.Id, r.LocationId, r.Code, r.Country, r.ReceiptHeader, r.IsActive, r.LastReceiptNumber,
-            r.SignatureDeviceFailedSince, r.CertificateSerial, warnings, PaymentMethods.Available(r.Country, paymentOptions.Value), otherSite);
+            r.SignatureDeviceFailedSince, r.CertificateSerial, warnings, PaymentMethods.Available(r.Country, paymentOptions.Value), otherSite,
+            r.FiscalProvider ?? providers.Select(r.Country, null)?.Id, r.IsPractice);
     }
+
+    public async Task<CashRegisterDto> RegisterDtoAsync(CashRegister register, CancellationToken ct) =>
+        await RegisterDtoAsync(register, await db.Receipts.AnyAsync(r => r.RegisterId == register.Id && r.Kind == ReceiptKind.Start, ct), ct);
+
+    private async Task<FiscalReadinessDto> ReadinessAsync(CashRegister register, bool hasStart, CancellationToken ct)
+    {
+        var reasons = new List<string>();
+        if (!register.IsActive)
+        {
+            reasons.Add("Die Kassa ist außer Betrieb.");
+        }
+
+        if (!hasStart)
+        {
+            reasons.Add("Der Startbeleg fehlt.");
+        }
+
+        if (IsOtherSite(register))
+        {
+            reasons.Add(OtherSiteMessage);
+        }
+        if (reasons.Count == 0 && !await FiscalReadyAsync(register, ct))
+        {
+            reasons.Add("Die Signatureinrichtung ist nicht erreichbar.");
+        }
+
+        var state = FiscalReadinessState.NotReady;
+        if (reasons.Count == 0)
+        {
+            state = register.IsPractice ? FiscalReadinessState.Practice : FiscalReadinessState.Ready;
+            if (register.IsPractice)
+            {
+                reasons.Add("Diese Kassa ist für den Übungsbetrieb eingerichtet.");
+            }
+        }
+
+        return new(state, reasons);
+    }
+
+    private async Task<CashRegisterDto> RegisterDtoAsync(CashRegister register, bool hasStart, CancellationToken ct)
+    {
+        var dto = ToDto(register);
+        var readiness = await ReadinessAsync(register, hasStart, ct);
+        var zone = await ZoneAsync(register, ct);
+        var closing = await ClosingStatusAsync(register, LocalTime.LocalDate(time.GetUtcNow(), zone), ct);
+        return dto with
+        {
+            Readiness = readiness,
+            Confirmations = closing.Confirmations,
+            YearlyReceipt = closing.Status,
+            PendingYearlyReceipts = closing.Pending,
+            Warnings = [.. dto.Warnings, .. closing.Warnings]
+        };
+    }
+
+    private static IQueryable<CashRegister> ReadinessRegisters(IQueryable<CashRegister> rows) => rows.Select(r => new CashRegister
+    {
+        Id = r.Id,
+        LocationId = r.LocationId,
+        Code = r.Code,
+        Country = r.Country,
+        SiteId = r.SiteId,
+        FiscalProvider = r.FiscalProvider,
+        CertificateSerial = r.CertificateSerial,
+        IsPractice = r.IsPractice,
+        IsActive = r.IsActive,
+        ReceiptHeader = ""
+    });
+
+    public async Task<CashRegister?> SelectOnlineRegisterAsync(Guid locationId, CancellationToken ct)
+    {
+        var here = site.Get(db);
+        var candidates = await ReadinessRegisters(db.CashRegisters.AsNoTracking()
+            .Where(r => r.LocationId == locationId && r.IsActive && (here == null || r.SiteId == null || r.SiteId == here)
+                && db.Receipts.Any(receipt => receipt.RegisterId == r.Id && receipt.Kind == ReceiptKind.Start))
+            .OrderBy(r => r.IsPractice).ThenBy(r => r.Code).ThenBy(r => r.Id)).ToListAsync(ct);
+        foreach (var register in candidates)
+        {
+            if (await FiscalReadyAsync(register, ct))
+            {
+                return register;
+            }
+        }
+
+        return null;
+    }
+
+    private IQueryable<CashRegister> AccessibleRegisters(UserAccess access, Guid? locationId)
+    {
+        var query = db.CashRegisters.AsNoTracking().Where(r => locationId == null || r.LocationId == locationId);
+        if (!access.AllLocations)
+        {
+            var allowed = access.LocationIds.ToArray();
+            query = query.Where(r => allowed.Contains(r.LocationId));
+        }
+
+        return query.OrderBy(r => r.Code);
+    }
+
+    public async Task<List<(string Code, FiscalReadinessDto Readiness)>> RegisterReadinessAsync(UserAccess access, Guid? locationId, CancellationToken ct)
+    {
+        var result = new List<(string, FiscalReadinessDto)>();
+        var rows = await ReadinessRegisters(AccessibleRegisters(access, locationId)).Select(r => new
+        {
+            Register = r,
+            HasStart = db.Receipts.Any(s => s.RegisterId == r.Id && s.Kind == ReceiptKind.Start)
+        }).ToListAsync(ct);
+        foreach (var row in rows)
+        {
+            result.Add((row.Register.Code, await ReadinessAsync(row.Register, row.HasStart, ct)));
+        }
+        return result;
+    }
+
+    public async Task<List<CashRegisterDto>> RegistersAsync(UserAccess access, Guid? locationId, CancellationToken ct)
+    {
+        var result = new List<CashRegisterDto>();
+        var rows = await AccessibleRegisters(access, locationId).Select(r => new
+        {
+            Register = r,
+            HasStart = db.Receipts.Any(receipt => receipt.RegisterId == r.Id && receipt.Kind == ReceiptKind.Start),
+        }).ToListAsync(ct);
+        foreach (var row in rows)
+        {
+            result.Add(await RegisterDtoAsync(row.Register, row.HasStart, ct));
+        }
+
+        return result;
+    }
+
+    public async Task<PosResult<FiscalRegistrationDto>> FiscalRegistrationAsync(Guid registerId, CancellationToken ct)
+    {
+        var register = await db.CashRegisters.AsNoTracking().SingleOrDefaultAsync(r => r.Id == registerId, ct);
+        if (register is null)
+        {
+            return PosFailure.NotFound("Kassa").Error;
+        }
+
+        if (IsOtherSite(register))
+        {
+            return PosFailure.Conflict(OtherSiteMessage).Error;
+        }
+
+        if (register.Country != FiscalCountry.AT || register.TurnoverKey is not { Length: > 0 } key)
+        {
+            return PosFailure.Conflict("Für diese Kassa liegen keine FinanzOnline-Registrierungsdaten vor.").Error;
+        }
+
+        return new(new(register.Code, key, Fiscal.Rksv.RksvCode.TurnoverKeyChecksum(key), register.CertificateSerial,
+            register.FiscalProvider ?? "test", register.IsPractice, register.IsPractice ? "Übungskassa – bitte nicht bei FinanzOnline registrieren." : null), null);
+    }
+
+    public async Task<PosResult<FiscalCredentialsDto>> FiscalCredentialsAsync(Guid registerId, CancellationToken ct)
+    {
+        if (!await db.CashRegisters.AnyAsync(r => r.Id == registerId, ct))
+        {
+            return PosFailure.NotFound("Kassa").Error;
+        }
+
+        try
+        {
+            return new(await credentials.StatusAsync(registerId, ct), null);
+        }
+        catch (PosFailure failure)
+        {
+            return failure.Error;
+        }
+    }
+
+    public async Task<PosResult<FiscalCredentialsDto>> SaveFiscalCredentialsAsync(Guid registerId, FiscalCredentialsInput input, CancellationToken ct)
+    {
+        FiscalCredentialsDto? status = null;
+        var (_, error) = await InRegisterAsync(registerId, async register =>
+        {
+            if (input.Values is null)
+            {
+                throw PosFailure.Invalid("values", "Bitte die Zugangsfelder angeben.");
+            }
+
+            var provider = providers.Select(register.Country, register.FiscalProvider) ?? throw PosFailure.Conflict("Anbieter nicht verfügbar.");
+            status = await credentials.StageAsync(register.Id, provider, input.Values, ct);
+            return register.Id;
+        }, ct);
+        return new(status, error);
+    }
+
+    public async Task<PosError?> DeleteFiscalCredentialsAsync(Guid registerId, CancellationToken ct)
+    {
+        var (_, error) = await InRegisterAsync(registerId, async register =>
+        {
+            await db.Set<FiscalCredential>().Where(c => c.RegisterId == register.Id).ExecuteDeleteAsync(ct);
+            return register.Id;
+        }, ct);
+        return error;
+    }
+
+    public async Task<PosResult<FiscalCheckDto>> CheckFiscalAsync(Guid registerId, CancellationToken ct)
+    {
+        var register = await db.CashRegisters.AsNoTracking().FirstOrDefaultAsync(r => r.Id == registerId, ct);
+        if (register is null)
+        {
+            return PosFailure.NotFound("Kassa").Error;
+        }
+
+        if (IsOtherSite(register))
+        {
+            return PosFailure.Conflict(OtherSiteMessage).Error;
+        }
+
+        try
+        {
+            var available = await FiscalAvailableAsync(register, ct);
+            return new(new(available, available ? "Die Einrichtung ist erreichbar." : "Die Einrichtung ist nicht erreichbar. Bitte Zugangsdaten und Verbindung prüfen."), null);
+        }
+        catch (PosFailure failure)
+        {
+            return failure.Error;
+        }
+    }
+
+    private async Task<bool> FiscalReadyAsync(CashRegister register, CancellationToken ct)
+    {
+        try
+        {
+            return await FiscalAvailableAsync(register, ct);
+        }
+        catch (PosFailure)
+        {
+            return false;
+        }
+    }
+
+    private Task<bool> FiscalAvailableAsync(CashRegister register, CancellationToken ct) =>
+        fiscal.For(register.Country).IsDeviceAvailableAsync(register, ct);
 
     /// <summary>Nullbeleg auf Wunsch, z. B. zur Prüfung mit der Belegcheck-App.</summary>
     public Task<PosResult<ReceiptDto>> NullReceiptAsync(Guid registerId, CancellationToken ct) =>
@@ -1668,7 +1944,9 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
 
                 var tipped = receipts.Where(r => r.TipEmployeeId is not null).Select(r => r.TipEmployeeId!.Value).Distinct().ToList();
                 var tipNames = (await db.Employees.AsNoTracking().Where(e => tipped.Contains(e.Id)).ToListAsync(ct)).ToDictionary(e => e.Id, e => e.InHouseName);
-                var report = BuildDayReport(registerId, from, until, opening, receipts, movements, accounts, close, tipNames);
+                var report = BuildDayReport(registerId, from, until, opening, receipts, movements, accounts, close, tipNames)
+                    with
+                { IsPractice = register.IsPractice };
 
                 if (close is not null)
                 {
@@ -1793,6 +2071,9 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
         var recipients = (await db.ReceiptRecipients.AsNoTracking().Where(r => ids.Contains(r.ReceiptId))
                 .Select(r => new { r.ReceiptId, Recipient = new InvoiceRecipient(r.Name, r.Address, r.VatId, r.VatIdCheckId) }).ToListAsync(ct))
             .GroupBy(r => r.ReceiptId).ToDictionary(g => g.Key, g => g.First().Recipient);
+        var checkIds = recipients.Values.Select(r => r.VatIdCheckId).OfType<Guid>().ToList();
+        var vatChecks = await db.VatIdChecks.AsNoTracking().Where(c => checkIds.Contains(c.Id))
+            .ToDictionaryAsync(c => c.Id, c => new RecipientVatCheck(c.CheckedAt, c.Status, c.Name, c.ConsultationNumber), ct);
         var locationIds = registers.Values.Select(r => r.LocationId).Distinct().ToList();
         var locations = await db.Locations.AsNoTracking().Where(l => locationIds.Contains(l.Id)).ToDictionaryAsync(l => l.Id, ct);
         var tenant = await db.Tenants.AsNoTracking().FirstOrDefaultAsync(t => t.Id == db.CurrentTenantId, ct);
@@ -1838,7 +2119,9 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
                 sentMails.GetValueOrDefault(receipt.Id),
                 receipt.Tip,
                 receipt.SubstituteNumber,
-                receipt.SubstituteIssuedAt);
+                receipt.SubstituteIssuedAt,
+                register.IsPractice,
+                recipients.GetValueOrDefault(receipt.Id)?.VatIdCheckId is { } checkId ? vatChecks.GetValueOrDefault(checkId) : null);
         }
 
         static IEnumerable<Guid> VoucherIdsOf(Receipt receipt) =>
@@ -1989,23 +2272,37 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
         ReceiptKind kind,
         CancellationToken ct,
         Func<long, DateTimeOffset, Receipt>? build = null,
-        bool automatic = true) =>
-        await IssueCoreAsync(register, kind, fiscal.For(register.Country), await ZoneAsync(register, ct), time.GetUtcNow(), build, automatic,
-            receipt => db.Receipts.Add(receipt), ct);
+        bool automatic = true)
+    {
+        var zone = await ZoneAsync(register, ct);
+        var now = time.GetUtcNow();
+        DateOnly? previousFiscalDate = null;
+        if (automatic && register.Country == FiscalCountry.AT && register.LastReceiptNumber > 0)
+        {
+            previousFiscalDate = await PrepareYearsAsync(register, now, zone, ct);
+        }
+        return await IssueCoreAsync(register, kind, fiscal.For(register.Country), zone, now, build, automatic,
+            receipt => db.Receipts.Add(receipt), ct, previousFiscalDate);
+    }
 
     /// <summary>Wie <see cref="IssueAsync"/>, aber ohne Datenbank: Nummer, Signatur und Kassenstand; <paramref name="add"/> nimmt jeden fertigen Beleg entgegen.</summary>
     internal static async Task<Receipt> IssueCoreAsync(CashRegister register, ReceiptKind kind, IFiscalization fiscalization, TimeZoneInfo zone,
-        DateTimeOffset now, Func<long, DateTimeOffset, Receipt>? build, bool automatic, Action<Receipt> add, CancellationToken ct)
+        DateTimeOffset now, Func<long, DateTimeOffset, Receipt>? build, bool automatic, Action<Receipt> add, CancellationToken ct,
+        DateOnly? previousFiscalDate = null)
     {
         if (automatic)
         {
-            if (register.LastReceiptAt is { } last)
+            var previousDate = register.Country == FiscalCountry.AT ? previousFiscalDate
+                : register.LastReceiptAt is { } last ? LocalTime.LocalDate(last, zone) : (DateOnly?)null;
+            if (previousDate is { } previous)
             {
-                var previous = LocalTime.LocalDate(last, zone);
                 var current = LocalTime.LocalDate(now, zone);
                 if (previous.Year != current.Year)
                 {
-                    await IssueCoreAsync(register, ReceiptKind.Yearly, fiscalization, zone, now, null, false, add, ct);
+                    if (register.Country != FiscalCountry.AT)
+                    {
+                        await IssueCoreAsync(register, ReceiptKind.Yearly, fiscalization, zone, now, null, false, add, ct);
+                    }
                 }
                 else if (previous.Month != current.Month)
                 {

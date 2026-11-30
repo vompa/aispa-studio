@@ -30,7 +30,7 @@ Beide Leitfäden sind englisch. Die Regeln unten sind auf Deutsch übertragen un
 - Gut: „Der Dienstplan bekommt für den angezeigten Tag einen Krankenstand.“ (`kalender-krankmeldung`)
 - Schlecht: „Der Dienstplan wird einen Krankenstand bekommen.“ (Muster)
 
-**T4. Ein Gedanke je Satz.** Höchstens etwa 25 Wörter; Aufzählungen, Bedingungen und Ausnahmen in eine Liste. Klammern nicht für ganze Regeln.
+**T4. Ein Gedanke je Satz.** Höchstens etwa 25 Wörter; Aufzählungen, Bedingungen und Ausnahmen in eine Liste. Klammern nicht für ganze Regeln. Für Hilfetexte gilt die strengere Grenze aus [einfache-sprache.md](einfache-sprache.md): Ziel 12 Wörter, höchstens 15 ([ADR 0109](../entscheidungen/0109-einfache-sprache-in-der-hilfe.md)). Dort entfallen auch „man“ aus T1 und die Ausnahme für bekannte Abkürzungen aus T13.
 - Gut: „Mails gehen nur an Gäste mit Mailadresse.“ (`kalender-krankmeldung`)
 - Schlecht: „… eine CSV-Liste mit „Datum;Titel“ oder „Von;Bis;Titel“ (Trenner Strichpunkt, Komma oder Tabulator, Datum als 26.10.2026 oder 2026-10-26, eine Kopfzeile ist erlaubt), höchstens 2 MB.“ (vorher, `kalender-abos`; Altbestand, bei der nächsten Änderung des Absatzes in eine Liste umbauen)
 

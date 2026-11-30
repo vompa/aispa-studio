@@ -8,24 +8,29 @@ stichwoerter: Material anlegen, Artikel anlegen, Produkt anlegen, neues Material
 ---
 # Material anlegen
 
-Neues Material gilt für alle Standorte; den Bestand führt das Lager je Standort.
+Neues Material gilt für alle Standorte. Den Bestand führt das Lager je Standort.
 
 ## Schritte {#schritte}
 
-1. In der Windows-App unter „Verwaltung“ **Lager** öffnen und im Reiter **Bestand** bei der Ansicht **Material** über der Liste auf **Material anlegen** klicken. Das Formular **Material anlegen** darunter ist dann leer, der Cursor steht in **Bezeichnung**.
-2. **Bezeichnung** und **Einheit** eintragen, z. B. „Massageöl Lavendel“ und „ml“. Vorbelegt ist „Stück“.
-3. **Einstandspreis je Einheit (netto)** und **Mindestbestand je Standort** eintragen.
-4. Wird das Material an der Kassa verkauft, bei **Verkaufsprodukt der Kassa** den Artikel wählen.
-5. Optional **Lieferant** wählen und **Artikelnummer Lieferant** eintragen. Ohne Lieferant kommt das Material nicht in den Bestellvorschlag.
-6. Optional den **Barcode** von der Verpackung eintragen oder mit dem Handscanner in das Feld lesen. Dann findet der Scanner das Material im Lager und an der Kassa.
-7. Optional **Packung**, **Menge je Packung**, **Gebinde** und **Packungen je Gebinde** eintragen, z. B. Flasche, 500, Karton und 4. Dazu **Menge je Behandlung** und **Ablaufwarnung in Tagen**.
+![Lager mit dem Formular Material anlegen: Bezeichnung, Einheit, Einstandspreis](images/app/verwaltung-lager-material.png)
+
+1. In der Windows-App unter „Verwaltung“ **Lager** öffnen. Im Reiter **Bestand** bei der Ansicht **Material** über der Liste auf **Material anlegen** klicken.
+  Das Formular **Material anlegen** darunter ist dann leer. Der Cursor steht in **Bezeichnung**.
+2. **Bezeichnung** und **Einheit** eintragen, zum Beispiel „Massageöl Lavendel“ und „ml“. Vorbelegt ist „Stück“.
+3. **Einstandspreis netto** und **Mindestbestand je Standort** eintragen.
+4. Ist das Material ein Verkaufsprodukt der Kassa, bei **Verkaufsprodukt der Kassa** den Artikel wählen.
+5. Nach Wunsch **Lieferant** wählen und **Artikelnummer Lieferant** eintragen. Ohne Lieferant steht das Material nicht im Bestellvorschlag.
+6. Nach Wunsch den **Barcode** von der Verpackung eintragen.
+  Anderer Weg: Den Barcode mit dem Handscanner in das Feld lesen. Dann findet der Scanner das Material im Lager und an der Kassa.
+7. Nach Wunsch **Packung**, **Menge je Packung**, **Gebinde** und **Packungen je Gebinde** eintragen. Flasche, 500, Karton und 4 sind ein Beispiel dafür.
+  Dazu nach Wunsch **Menge je Behandlung** und **Ablaufwarnung in Tagen** eintragen.
 8. Auf **Material anlegen** klicken.
 
 ## Gut zu wissen {#hinweise}
 
-- Der Anfangsbestand kommt danach per Wareneingang oder Inventur: [Wareneingang buchen](hilfe:lager-wareneingang-buchen), [Inventur buchen](hilfe:lager-inventur).
-- Damit Behandlungen Material verbrauchen, es bei der Behandlung (**Verwaltung** › **Behandlungen**, Bereich „Durchführung“, Gruppe „Material je Termin“) aufnehmen: [Material einer Behandlung erfassen](hilfe:kosten-material-erfassen).
-- Ein angelegtes Material lässt sich mit **Ändern** im Seitenpanel seiner Zeile im Bestand bearbeiten. Lieferanten stehen unter [Lieferanten pflegen](hilfe:lager-lieferanten).
-- Ein Kassa-Artikel kann nur mit einem Material verknüpft sein.
+- Den Anfangsbestand danach über Wareneingang oder Inventur buchen: [Wareneingang buchen](hilfe:lager-wareneingang-buchen), [Inventur buchen](hilfe:lager-inventur).
+- Damit Behandlungen Material verbrauchen, das Material bei der Behandlung aufnehmen. Das geht unter **Verwaltung** › **Behandlungen**, Bereich „Durchführung“, Gruppe „Material je Termin“: [Material einer Behandlung erfassen](hilfe:kosten-material-erfassen).
+- Ein angelegtes Material bearbeiten: Im Bestand die Zeile wählen und im Seitenfenster auf **Ändern** klicken. Lieferanten stehen unter [Lieferanten pflegen](hilfe:lager-lieferanten).
+- Mit einem Kassa-Artikel ist höchstens ein Material verknüpft.
 
 Felder im Einzelnen: [Material anlegen](hilfe:lager#material-anlegen).

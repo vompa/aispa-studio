@@ -1,4 +1,5 @@
 using System.Net;
+using AispaStudio.Contracts;
 using AispaStudio.Desktop.Services;
 using AispaStudio.Desktop.ViewModels;
 using AispaStudio.Desktop.Views;
@@ -97,8 +98,241 @@ public sealed partial class ViewTests
 
         Assert.False(main.IsStartupScreenShown);
         Assert.False(window.GetVisualDescendants().OfType<StartupScreen>().Single().IsVisible);
-        Assert.Equal(1, window.GetVisualDescendants().OfType<ShellView>().Single().Opacity);
+        var shell = window.GetVisualDescendants().OfType<ShellView>().Single();
+        Assert.True(shell.IsEffectivelyVisible);
+        Assert.Equal(1, shell.Opacity);
         window.Close();
+        return true;
+    }, CancellationToken.None);
+
+    [Theory]
+    [InlineData(true, true, false)]
+    [InlineData(true, true, true)]
+    [InlineData(false, true, false)]
+    [InlineData(true, false, false)]
+    [InlineData(true, false, true)]
+    public Task Startbildschirm_offline_nach_Neustart_zeigt_die_Arbeitsflaeche_nur_mit_gemerktem_Zugriff(bool hasAccess, bool hasSession, bool statusAvailable) => Session.Dispatch(async () =>
+    {
+        var time = new StoppedTime();
+        var store = new MemoryOfflineStore();
+        var cache = new OfflineCache(store, time);
+        var stub = Api();
+        if (!hasAccess)
+        {
+            stub.On("GET /api/auth/me", Owner() with { Access = null });
+        }
+
+        var session = new MemorySessionStore();
+        session.Save("test-session");
+        await new MainViewModel(stub.Client(cache, session), time: time).StartAsync();
+        cache.Flush();
+        Assert.NotNull(cache.Get("api/auth/me"));
+
+        if (!hasSession)
+        {
+            session.Clear();
+        }
+
+        if (statusAvailable)
+        {
+            stub.OnJson("GET /api/system/status", _ =>
+            {
+                stub.Down = true;
+                return new SystemStatus("0.9.0", "Development", time.GetUtcNow());
+            });
+        }
+        else
+        {
+            stub.Down = true;
+        }
+
+        var main = new MainViewModel(stub.Client(new OfflineCache(store, time), session), time: time) { ProbeWindow = TimeSpan.Zero };
+        var window = new MainWindow { DataContext = main };
+        window.Show();
+        try
+        {
+            await main.StartAsync();
+            await Pump();
+
+            Assert.False(main.IsConnected);
+            var screen = window.GetVisualDescendants().OfType<StartupScreen>().Single();
+            var card = screen.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "OfflineCard");
+            if (hasAccess && hasSession)
+            {
+                Assert.IsType<ShellViewModel>(main.Content);
+                Assert.Contains(window.GetVisualDescendants().OfType<ShellView>(), shell => shell.IsEffectivelyVisible);
+                Assert.False(screen.IsEffectivelyVisible);
+                Assert.False(main.IsStartupScreenShown);
+            }
+            else
+            {
+                Assert.Null(main.User);
+                Assert.True(card.IsEffectivelyVisible);
+                Assert.False(window.FindControl<ContentControl>("Main")!.IsEffectivelyVisible);
+            }
+        }
+        finally
+        {
+            window.Close();
+        }
+
+        return true;
+    }, CancellationToken.None);
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public Task Startbildschirm_offline_am_Empfangsgeraet_warnt_und_sperrt_die_Arbeitsflaeche_nach_Leerlauf(bool serverReturns, bool statusTimesOut) => Session.Dispatch(async () =>
+    {
+        var time = new StoppedTime();
+        var store = new MemoryOfflineStore();
+        var session = new MemorySessionStore();
+        session.Save("test-session");
+        var cache = new OfflineCache(store, time);
+        var device = QuickSwitchTests.Device;
+        var stub = Api().OnDeviceRegistration(device);
+        var deviceStore = new MemorySessionStore();
+        var online = stub.Client(cache, session, deviceStore);
+        await new MainViewModel(online, time: time).StartAsync();
+        Assert.True((await online.RegisterDeviceAsync(new SharedDeviceInput(device.Name, device.LocationId, device.IdleMinutes))).Ok);
+        cache.Flush();
+
+        stub.Down = true;
+        var main = new MainViewModel(stub.Client(new OfflineCache(store, time), session, deviceStore), time: time);
+        var window = new MainWindow { DataContext = main };
+        window.Show();
+        try
+        {
+            await main.StartAsync();
+            await Pump();
+            Assert.False(main.IsConnected);
+            Assert.Contains(window.GetVisualDescendants().OfType<ShellView>(), shell => shell.IsEffectivelyVisible);
+            var dialog = main.DialogHost.AskAsync(new ConfirmRequest("Termin stornieren?", "Der Termin entfällt.", "Stornieren"));
+            time.Advance(TimeSpan.FromSeconds(280));
+            await main.TickAsync();
+            await Pump();
+            Assert.Equal(20, main.IdleSecondsLeft);
+            Assert.True(window.FindControl<Panel>("IdleOverlay")!.IsEffectivelyVisible);
+
+            var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            stub.Down = !serverReturns;
+            stub.On("POST /api/auth/logout", null, HttpStatusCode.NoContent);
+            if (statusTimesOut)
+            {
+                stub.OnJson("GET /api/system/status", _ => throw new TaskCanceledException("Test: Status antwortet nicht"));
+            }
+
+            stub.Hold("POST /api/auth/logout", release.Task);
+            time.Advance(TimeSpan.FromSeconds(20));
+            var signingOut = main.TickAsync();
+            try
+            {
+                if (serverReturns)
+                {
+                    await PumpUntil(() => stub.Calls.Any(call => call.Route == "POST /api/auth/logout"));
+                    main.NoteActivity();
+                    await main.TickAsync();
+                    await Pump();
+                    Assert.False(signingOut.IsCompleted);
+                    Assert.True(window.FindControl<Panel>("IdleOverlay")!.IsEffectivelyVisible);
+                }
+
+                Assert.Null(session.Load());
+                Assert.Null(new OfflineCache(store, time).Get("api/auth/me"));
+                Assert.False(main.IsSignedIn);
+                Assert.False(main.DialogHost.HasDialog);
+                Assert.Equal(ConfirmChoice.Cancelled, (await dialog).Choice);
+                Assert.False(window.FindControl<ContentControl>("Main")!.IsEffectivelyVisible);
+            }
+            finally
+            {
+                release.TrySetResult();
+                await signingOut;
+            }
+
+            await Pump();
+            Assert.Single(stub.Requests, path => path.EndsWith("/auth/logout", StringComparison.Ordinal));
+            Assert.IsType<LoginViewModel>(main.Content);
+            Assert.False(main.IsSignedIn);
+            Assert.Null(session.Load());
+            Assert.DoesNotContain(window.GetVisualDescendants().OfType<ShellView>(), shell => shell.IsEffectivelyVisible);
+            var loginReachable = serverReturns && !statusTimesOut;
+            Assert.Equal(loginReachable, main.IsConnected);
+            Assert.Equal(loginReachable, window.FindControl<ContentControl>("Main")!.IsEffectivelyVisible);
+            Assert.Equal(loginReachable, window.GetVisualDescendants().OfType<LoginView>().Any(view => view.IsEffectivelyVisible));
+            var screen = window.GetVisualDescendants().OfType<StartupScreen>().Single();
+            var offlineCard = screen.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "OfflineCard");
+            Assert.Equal(!loginReachable, offlineCard.IsEffectivelyVisible);
+        }
+        finally
+        {
+            window.Close();
+        }
+
+        return true;
+    }, CancellationToken.None);
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public Task Manuelles_Abmelden_schliesst_die_Offline_Arbeitsflaeche_vor_der_Serverantwort(bool saveFails) => Session.Dispatch(async () =>
+    {
+        var time = new StoppedTime();
+        var store = new MemoryOfflineStore();
+        var session = new MemorySessionStore();
+        session.Save("test-session");
+        var cache = new OfflineCache(store, time);
+        var stub = Api();
+        await new MainViewModel(stub.Client(cache, session), time: time).StartAsync();
+        cache.Flush();
+        stub.Down = true;
+        var main = new MainViewModel(stub.Client(new OfflineCache(store, time), session), time: time);
+        var window = new MainWindow { DataContext = main };
+        window.Show();
+        try
+        {
+            await main.StartAsync();
+            await Pump();
+            var shell = Assert.IsType<ShellViewModel>(main.Content);
+            Assert.Contains(window.GetVisualDescendants().OfType<ShellView>(), view => view.IsEffectivelyVisible);
+            var prompt = main.DialogHost.AskAsync(new ConfirmRequest("Termin stornieren?", "Der Termin entfällt.", "Stornieren"));
+            var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            stub.Down = false;
+            stub.On("POST /api/auth/logout", null, HttpStatusCode.NoContent).Hold("POST /api/auth/logout", release.Task);
+            var logout = shell.SignOutCommand.ExecuteAsync(null);
+            await PumpUntil(() => stub.Calls.Any(call => call.Route == "POST /api/auth/logout"));
+            main.NoteActivity();
+            await main.TickAsync();
+            await Pump();
+            var stillOpen = main.IsSignedIn || main.Content is ShellViewModel || main.DialogHost.HasDialog
+                || window.FindControl<ContentControl>("Main")!.IsEffectivelyVisible;
+            var locallyRevoked = session.Load() is null;
+            if (saveFails)
+            {
+                release.SetException(new IOException("Test: Abschluss fehlgeschlagen"));
+                await Assert.ThrowsAsync<IOException>(() => logout);
+            }
+            else
+            {
+                release.SetResult();
+                await logout;
+            }
+
+            await Pump();
+            Assert.True(locallyRevoked);
+            Assert.False(stillOpen);
+            Assert.True(prompt.IsCompleted);
+            Assert.Equal(ConfirmChoice.Cancelled, (await prompt).Choice);
+            Assert.False(main.IsSignedIn);
+            Assert.False(main.DialogHost.HasDialog);
+            Assert.DoesNotContain(window.GetVisualDescendants().OfType<ShellView>(), view => view.IsEffectivelyVisible);
+        }
+        finally
+        {
+            window.Close();
+        }
+
         return true;
     }, CancellationToken.None);
 
@@ -109,6 +343,7 @@ public sealed partial class ViewTests
 
         // Kein heller Blitz: die Fläche steht sofort, Logo und Stand noch nicht.
         Assert.True(startup.Screen.IsVisible);
+        Assert.False(startup.Part<Border>("OfflineCard").IsEffectivelyVisible);
         Assert.True(startup.Part<Border>("Surface").IsEffectivelyVisible);
         Assert.False(startup.Part<Border>("Tile").IsEffectivelyVisible);
 
@@ -197,6 +432,7 @@ public sealed partial class ViewTests
         Assert.True(startup.Main.IsOffline);
         var card = startup.Part<Border>("OfflineCard");
         Assert.True(card.IsEffectivelyVisible);
+        Assert.False(startup.Window.FindControl<ContentControl>("Main")!.IsEffectivelyVisible);
         Assert.Equal(12, card.CornerRadius.TopLeft);
         Assert.True(startup.Part<Border>("Tile").IsEffectivelyVisible);
         Assert.False(startup.Part<StackPanel>("Status").IsEffectivelyVisible);
@@ -222,7 +458,7 @@ public sealed partial class ViewTests
 
         Assert.IsType<ShellViewModel>(startup.Main.Content);
         var rail = Brand(startup.Window, "BrandSurface");
-        Assert.Equal(88, rail.Bounds.Width);
+        Assert.Equal(100, rail.Bounds.Width);
         Assert.NotNull(handover);
         AssertNear(PlaceOf(rail, startup.Window), handover.Value.Surface);
         AssertNear(PlaceOf(Brand(startup.Window, "BrandTile"), startup.Window), handover.Value.Tile);

@@ -2,6 +2,7 @@ using AispaStudio.Desktop.ViewModels;
 using AispaStudio.Desktop.Views;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
 using Avalonia.VisualTree;
 
 namespace AispaStudio.Desktop.Tests;
@@ -28,6 +29,15 @@ public sealed partial class ViewTests
 
         await ClickIntoView(window, window.GetVisualDescendants().OfType<ToggleButton>().Single(t => t.Name == "MoreToggle"));
         Assert.True(button.IsEffectivelyVisible);
+        Assert.True(Named<Button>(window, "CalendarFileButton").IsEffectivelyVisible);
+        window.MouseMove(new Avalonia.Point(1, 1));
+        foreach (var open in window.GetVisualDescendants().OfType<Control>().Where(ToolTip.GetIsOpen))
+        {
+            ToolTip.SetIsOpen(open, false);
+        }
+
+        await Pump(Settling);
+        SaveShot(window, "kalender-kalenderdatei", theme);
         Assert.False(Named<Border>(window, "ConfirmationCard").IsEffectivelyVisible);
         await ClickIntoView(window, button);
         await Pump(Settling);

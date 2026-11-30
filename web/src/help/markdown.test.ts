@@ -15,3 +15,16 @@ describe('Hinweiskästen im Leser', () => {
     expect(parseMarkdown('> Irgendein Zitat\n').map((b) => b.kind)).toEqual(['paragraph'])
   })
 })
+
+describe('Tabellen im Leser', () => {
+  it('liest Kopfzeile und Zeilen, überspringt die Trennzeile und lässt Text davor und danach Absatz bleiben', () => {
+    const blocks = parseMarkdown('Vorher.\n\n| Name | Wert |\n| --- | --- |\n| **Eins** | 1 |\n| Zwei | `2` |\nNachher.\n')
+    expect(blocks.map((b) => b.kind)).toEqual(['paragraph', 'table', 'paragraph'])
+    const table = blocks[1]
+    if (table.kind !== 'table') throw new Error('keine Tabelle')
+    expect(table.header.map((c) => c[0].text)).toEqual(['Name', 'Wert'])
+    expect(table.rows).toHaveLength(2)
+    expect(table.rows[0][0][0]).toEqual({ text: 'Eins', bold: true })
+    expect(table.rows[1][1][0]).toEqual({ text: '2', code: true })
+  })
+})

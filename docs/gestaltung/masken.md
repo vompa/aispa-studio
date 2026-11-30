@@ -54,6 +54,9 @@ Begründung: Fünf Ziele erfasst man mit einem Blick, zehn in zwei Zeilen muss m
 
 *Nachtrag T-109 (Auftraggeber, 26.11.2026):* Die Kennzahl-Kacheln sind kein Bereich und kein Reiter mehr. Sie stehen über der Schiene und bleiben in jedem Bereich und Reiter sichtbar (Personenkarte, Behandlung, Lager), als eine Zeile, die bei schmaler Fläche umbricht (Behandlung und Lager im `TileGrid`; die Personenkarte im `WrapPanel`, weil „Di. 20.10., 09:00–17:00“ in einer Spalte von 160 abgeschnitten wäre). Die Adresse der früheren Übersicht führt in den ersten Bereich; im Lager heißt der erste Reiter „Zu tun“ und behält „Was ist zu tun“ und den Verbrauch. Der Name eines Eintrags in den Listen der Verwaltung steht in `TextBlock.listname` (Stufe „Zwischentitel“ 16/22/600), die Unterzeile bleibt „Klein“.
 
+**R16. Schrift aus dem Theme, Elemente ohne feste Maße.** Eine Ansicht nennt keine Schriftgröße: Größe und Zeilenhöhe kommen aus den Ressourcen von `Themes/Type.axaml` (`FontSize*`, `LineHeight*`) oder aus einer Klasse (`TextBlock.h1`, `small`, `label`, `tablehead`); die Stufe wählt die Person (drei Stufen, design.md 3). Nichts Lesbares steht unter 13 px; 12 px sind nur für Pillen, Kennzeichen und Tasten erlaubt. Ein beschriftetes Element (Knopf, Chip, Reiter, Spaltenkopf, Feld) hat keine feste `Width` und `Height`, nur `MinWidth` und `MinHeight`; sein Text kürzt mit Tooltip oder bricht um. Jede neue Maske sieht man in „Sehr groß“ bei 1440 × 900 an. Das ist zugleich die Probe für längere Texte anderer Sprachen.
+Begründung: Eine Maske, die in „Sehr groß“ nichts abschneidet, hält auch längere Wörter anderer Sprachen aus. Quelle: Auftraggeber, 29.11.2026 ([ADR 0108](../entscheidungen/0108-schriftstufen-aus-dem-theme-drei-groessen-je-person.md)).
+
 ### 2.2 Felder
 
 **R6. Beschriftung über dem Feld, Hilfetext darunter.** Beschriftung `TextBlock.label` (Stufe „Beschriftung“, design.md Abschnitt 3), linksbündig, **Substantiv** („Vorname“, nicht „Bitte Vornamen eingeben“), ohne Doppelpunkt, ohne Klammerzusatz außer für Einheiten („Vorname“ statt „Vorname (gültiger Name)“, aber „Dauer (min)“; die Erklärung steht im Hilfetext). Hilfetext: `TextBlock.small` (Stufe „Klein“, `Fg2`) **unter** dem Feld, höchstens eine Zeile; erscheint nur, wo er wirklich hilft. Kein Platzhalter als Beschriftung; der Platzhalter darf nur ein Beispiel zeigen („z. B. 1010“).
@@ -128,6 +131,9 @@ Feldhöhe ist 34 px (design.md 4.4). Die Gruppenabstände bleiben größer als d
 15. Abstände und Maße nur aus design.md 4.1 und 4.4; Web mit `fieldset`, `details`, `dialog`, `datalist`.
 16. Haupt- und Nebeninhalt 3 : 2, untereinander bei zu schmaler Nebenspalte; Warnungen im oberen Drittel als ein Hinweis (R14).
 17. Verwaltung: höchstens eine Schiene mit höchstens fünf Einträgen; Karte mit Kennzahl-Kacheln über der Schiene (Nachtrag T-109) und höchstens vier Bereichen; Namen in Listen `TextBlock.listname`; Verlauf als Seitenleiste; alte Sprungadressen führen weiter ans Ziel (R15).
+18. Schrift nur über Ressourcen und Klassen des Themes (`FontSize*`, `LineHeight*`, `TextBlock.h1`, `small`, `label`, `tablehead`), keine wörtliche Größe in der Ansicht; nichts Lesbares unter 13 px, 12 px nur Pillen, Kennzeichen und Tasten (R16, ADR 0108).
+19. Beschriftete Elemente (Knopf, Chip, Reiter, Spaltenkopf) ohne feste Breite und Höhe, nur `MinWidth`/`MinHeight`; Text kürzt mit Tooltip oder bricht um (R16).
+20. Maske in „Sehr groß“ bei 1440 × 900 ansehen: nichts abgeschnitten, nichts überlappt. Das ist zugleich die Probe für längere Texte anderer Sprachen (R16).
 
 ## 7. Umbauvorschlag Kundendaten-Maske
 

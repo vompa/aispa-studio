@@ -346,8 +346,13 @@ internal sealed partial class MemoryDemoOps
     }
 
     private async Task<Receipt> IssueAsync(CashRegister register, ReceiptKind kind, TimeZoneInfo zone, DateTimeOffset now, Func<long, DateTimeOffset, Receipt> build,
-        CancellationToken ct) =>
-        await PosService.IssueCoreAsync(register, kind, Fiscal(register), zone, now, build, true, _world.AddReceipt, ct);
+        CancellationToken ct)
+    {
+        var adapter = Fiscal(register);
+        var previous = await PosService.PrepareMemoryYearsAsync(register, _world.ReceiptsByRegister.GetValueOrDefault(register.Id, []),
+            adapter, zone, now, _world.AddReceipt, ct);
+        return await PosService.IssueCoreAsync(register, kind, adapter, zone, now, build, true, _world.AddReceipt, ct, previous);
+    }
 
     private ReceiptDto ReceiptOf(Guid receiptId)
     {
@@ -383,7 +388,7 @@ internal sealed partial class MemoryDemoOps
                 : [],
             null,
             CompanyProfiles.CompanyFor(location, _snapshot.Tenant),
-            PosService.SmallInvoiceLimit(register.Country));
+            PosService.SmallInvoiceLimit(register.Country), IsPractice: register.IsPractice);
     }
 
     // ---------- Kassenlade und Tagesabschluss ----------
@@ -445,7 +450,9 @@ internal sealed partial class MemoryDemoOps
             var receipts = _world.ReceiptsByRegister.GetValueOrDefault(registerId, [])
                 .Where(r => r.IssuedAt >= from && r.IssuedAt < until && r.Kind is ReceiptKind.Sale or ReceiptKind.Void).ToList();
             var movements = _world.CashMovements.Where(m => m.RegisterId == registerId && m.At >= from && m.At < until).ToList();
-            var report = PosService.BuildDayReport(registerId, from, until, last?.CountedCash ?? 0, receipts, movements, _snapshot.Accounts, close);
+            var report = PosService.BuildDayReport(registerId, from, until, last?.CountedCash ?? 0, receipts, movements, _snapshot.Accounts, close)
+                with
+            { IsPractice = register.IsPractice };
             if (close is not null)
             {
                 if (close.CountedCash < 0)

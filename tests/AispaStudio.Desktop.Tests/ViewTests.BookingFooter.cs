@@ -1,4 +1,5 @@
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.ViewModels;
 
 using Avalonia.Controls;
 using Avalonia.VisualTree;
@@ -48,6 +49,33 @@ public sealed partial class ViewTests
 
         Assert.True(BoundsIn(search, window).Top >= BoundsIn(text, window).Bottom - 0.5, "Der Knopf steht unter dem Text, nicht daneben");
         Assert.True(BoundsIn(text, window).Width >= BoundsIn(search, window).Width, "Der Text hat die ganze Breite");
+        return calendar;
+    });
+
+    [Fact]
+    public Task Buchen_mit_ungueltigem_Datum_zeigt_das_fokussierte_Feld_ganz_im_Rollbereich_auch_bei_niedrigem_Fenster() => Render("hell", "kalender-termin-fehlerfokus", async (window, main) =>
+    {
+        // T-162: Der Fehler im Fuß lässt den Rollbereich schrumpfen, während das Feld in den Blick geholt wird.
+        window.Width = 1100;
+        window.Height = 680;
+        var calendar = await SignedInCalendar(main);
+        calendar.StartBooking(calendar.Columns[1], 330 * DayLayout.PixelsPerMinute);
+        calendar.Booking!.CustomerQuery = "mül";
+        await Pump();
+        calendar.Booking.Customer = calendar.Booking.Customers[0];
+        calendar.Booking.Treatment = calendar.Booking.Treatments[0];
+        calendar.Booking.DateText = "xx.yy.";
+        await Pump(Settling);
+
+        var scroll = Named<ScrollViewer>(window, "PanelScroll");
+        calendar.Booking.BookCommand.Execute(null);
+        await Pump(Settling);
+
+        Assert.NotNull(calendar.Booking.Error);
+        var field = Named<Control>(window, BookingViewModel.DateField);
+        var view = BoundsIn(scroll, window);
+        var box = BoundsIn(field, window);
+        Assert.True(box.Top >= view.Top - 0.5 && box.Bottom <= view.Bottom + 0.5, $"Datumsfeld steht bei {box}, sichtbar ist {view}, Rollversatz {scroll.Offset}");
         return calendar;
     });
 }

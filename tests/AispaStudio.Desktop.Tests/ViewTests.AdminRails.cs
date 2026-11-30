@@ -15,6 +15,9 @@ public sealed partial class ViewTests
     private const int MaxRailEntries = 5;
     private const int MaxCardAreas = 4;
 
+    /// <summary>Die Reiterleiste im Management-Bericht ist die zweite Ebene des Dashboards (ADR 0107) und zählt nicht als Schiene der Seite; ihre Zeile prüft <c>ViewTests.ReportsDashboard</c>.</summary>
+    private const string ManagementSectionsName = "ManagementSections";
+
     private static readonly string[] CardRailNames = ["CardTabs", "SectionTabs"];
 
     /// <summary>Die Schiene der Seite (Bereichsleiste der Gruppe oder eigene Schiene der Maske) und die Schienen der Karten, die gerade sichtbar sind.</summary>
@@ -30,7 +33,7 @@ public sealed partial class ViewTests
         }
 
         var host = Named<ContentControl>(window, "AreaHost");
-        foreach (var rail in host.GetVisualDescendants().OfType<Border>().Where(b => b.Classes.Contains("segmented") && b.IsEffectivelyVisible && b.FindAncestorOfType<MovementBookingPanel>() is null))
+        foreach (var rail in host.GetVisualDescendants().OfType<Border>().Where(b => b.Classes.Contains("segmented") && b.IsEffectivelyVisible && b.Name != ManagementSectionsName && b.FindAncestorOfType<MovementBookingPanel>() is null))
         {
             var entries = rail.GetVisualDescendants().OfType<TabButton>().Where(t => t.IsEffectivelyVisible).ToList();
             (CardRailNames.Contains(rail.Name) ? cards : pages).Add(entries);

@@ -16,13 +16,13 @@ Die Grundlage gibt es: Seit [ADR 0082](../entscheidungen/0082-aenderungsverlauf-
 
 1. `GET /api/locations/{locationId}/history` liefert die Einträge eines Zeitraums seitenweise, neueste zuerst, mit Art, Satz, Gast, Person, Kanal und Verweis auf das Objekt; Filter nach Arten, Person, Kanal, Gast und Suchtext; wer welche Arten sieht, folgt den Rechten der bestehenden Verlauf-Endpunkte (Abschnitt 2).
 2. Zahlungen zum Termin erscheinen als eigene Art („Bezahlt bar: 85,00 €“, „Bezahlt Karte + Gutschein: 120,00 €“, „Anzahlung 30,00 € bar“, „Beleg storniert“) in der Verlaufsseite **und** im Verlauf des Termin-Panels.
-3. In der App gibt es den Navigationseintrag **Verlauf** mit Suchfeld, Zeitraum-Chips, Art-Chips, Auswahl Person und Kanal, einer nach Tagen gruppierten Liste mit Nachladen beim Scrollen und einem Seitenpanel je Eintrag mit allen Werten alt → neu und den Sprüngen „Termin öffnen“, „Kundenkarte öffnen“, bei Stornos „Stornierung zurücknehmen“.
+3. In der App gibt es den Navigationseintrag **Verlauf** mit Suchfeld, Zeitraum-Chips, vier Schnell-Arten mit Trefferzahl und der Liste „Alle Arten“, Auswahl Person (mit „Ich“), Kanal, Uhrzeit und Standort (mit „Alle Standorte“), einer nach Tagen gruppierten Liste mit Tagessummen mit Nachladen beim Scrollen und einem Seitenpanel je Eintrag mit allen Werten alt → neu und den Sprüngen „Termin öffnen“, „Kundenkarte öffnen“, bei Stornos „Stornierung zurücknehmen“.
 4. In der Kalender-Kopfzeile steht neben „Warteliste n“ der Zähler „Storniert n“ für den angezeigten Tag; er öffnet den Verlauf mit vorgewähltem Filter „Stornos, dieser Tag“.
 5. Jeder Eintrag ist verlinkt: zum Gast (Kundenkarte), zum Termin (Kalender, auch bei stornierten Terminen) und zur Rechnung (Beleg in der Kassa). Aus dem Verlauf lässt sich eine Stornierung zurücknehmen; ist die Zeit inzwischen belegt oder liegt der Termin in der Vergangenheit, führt die App ohne Umweg zur Wahl einer neuen Zeit und nimmt die Stornierung zu dieser Zeit zurück (Aufgabe E).
 6. Hilfe: eine Seitenbeschreibung `seite-verlauf.md` und ein Ablauf `verlauf-suchen.md`, Handbuchbilder in Hell, Verweise aus `kalender-termin-verlauf.md`, `kalender-termin-stornieren.md` und `kunden-kundenkarte.md`.
 7. Alle bestehenden Tests bleiben grün; jede Regel (Rechte, Filter, Suche, Seitenweise) hat einen Test, der ohne die Regel rot ist; die Ansicht hat Tests in Hell und Dunkel; `DesignTokenTests`, `TermsAndTooltipTests`, `GridValueTests` und die AXAML-Regeltests laufen grün.
 
-**Nicht Teil dieser Anweisung:** Anfragen (Mail-Eingang, Treatwell), Lagerbewegungen, Kassen-Einlagen und -Entnahmen ohne Terminbezug, Abgleich-Vorgänge, Export (CSV, Druck), Anonymisieren im Verlauf, Verlauf im Web. Alles davon nur im PR-Protokoll als „bewusst offen“ nennen.
+**Nicht Teil dieser Anweisung:** Anfragen (Mail-Eingang, Treatwell), Lagerbewegungen, Kassen-Einlagen und -Entnahmen ohne Terminbezug, Abgleich-Vorgänge, Druck (der Export als Excel und CSV kam mit T-154, siehe unten), Anonymisieren im Verlauf, Verlauf im Web. Alles davon nur im PR-Protokoll als „bewusst offen“ nennen.
 
 ## 2. Leitplanken für alle Aufgaben
 
@@ -116,3 +116,7 @@ Die Grundlage gibt es: Seit [ADR 0082](../entscheidungen/0082-aenderungsverlauf-
 ## 4. Fertigmeldung
 
 An die beauftragende Sitzung, in dieser Reihenfolge: Branch und Commits je Aufgabe; was geprüft wurde (Testklassen mit Zahlen, Bildtests in beiden Rollen); was **nicht** geprüft wurde; offene Fragen mit Empfehlung; bewusst offen gelassene Punkte aus Abschnitt 1. Dazu eine Übergabenotiz im Notizordner der Sitzungsfamilie, wenn einer genannt ist.
+
+## Stand T-154 (29.11.2026)
+
+Die Seite ist umgesetzt: Zeilen mit Symbol, Termin, alt → neu und Betrag, Aufklappen, Sprung zum Originalbeleg, Hervorheben der Zeilen desselben Termins, Termin-Filter, Uhrzeit von bis, „Ich“ im Personenfeld, „Alle Standorte“ und die Ausgabe als Excel oder CSV für die Leitung. Zeilen zu Gesundheitsdaten stehen nicht in der Ausgabe. Maßgeblich sind [design.md 5.36](../design.md), die Hilfe `seite-verlauf` und [ADR 0091](../entscheidungen/0091-exporte-ueber-einen-gemeinsamen-dienst.md) (Nachtrag).

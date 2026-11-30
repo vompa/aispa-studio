@@ -25,6 +25,9 @@ public sealed class ManagementSummary
     /// <summary>Mit Geldbeträgen geschrieben (Recht „Berichte mit Beträgen“); ohne dieses Recht gibt es einen eigenen Text ohne Beträge.</summary>
     public bool Amounts { get; init; }
 
+    /// <summary>Vergleich des Berichts (<c>previous</c>, <c>month</c> oder <c>year</c>, siehe <see cref="ManagementReports.CompareModes"/>); jeder Vergleich hat seinen eigenen Kommentar.</summary>
+    public string Compare { get; init; } = ManagementReports.CompareModes.Previous;
+
     public required string Fingerprint { get; set; }
     public BriefingSummaryStatus Status { get; set; }
     public string? Text { get; set; }
@@ -111,7 +114,7 @@ internal sealed partial class ManagementSummaries(
 
     public const string Notice = "Von der KI aus den Zahlen dieses Berichts kommentiert. Maßgeblich sind die Zahlen selbst.";
 
-    public async Task<ManagementReportDto> AttachAsync(ManagementReportDto report, CancellationToken ct)
+    public async Task<ManagementReportDto> AttachAsync(ManagementReportDto report, CancellationToken ct, string compare = ManagementReports.CompareModes.Previous)
     {
         if (!summarizer.Enabled || report.Until.DayNumber - report.From.DayNumber + 1 < MinDays)
         {
@@ -119,10 +122,10 @@ internal sealed partial class ManagementSummaries(
         }
 
         var amounts = !report.AmountsHidden;
-        var fingerprint = Fingerprint(report);
+        var fingerprint = Fingerprint(report, compare);
         var now = time.GetUtcNow();
         var row = await db.ManagementSummaries.FirstOrDefaultAsync(
-            s => s.LocationId == report.LocationId && s.From == report.From && s.Until == report.Until && s.Amounts == amounts, ct);
+            s => s.LocationId == report.LocationId && s.From == report.From && s.Until == report.Until && s.Amounts == amounts && s.Compare == compare, ct);
         if (row?.Fingerprint == fingerprint && (row.Status != BriefingSummaryStatus.Pending || now - row.RequestedAt < RequeueAfter))
         {
             return With(report, row);
@@ -130,7 +133,7 @@ internal sealed partial class ManagementSummaries(
 
         if (row is null)
         {
-            row = new ManagementSummary { LocationId = report.LocationId, From = report.From, Until = report.Until, Amounts = amounts, Fingerprint = fingerprint };
+            row = new ManagementSummary { LocationId = report.LocationId, From = report.From, Until = report.Until, Amounts = amounts, Compare = compare, Fingerprint = fingerprint };
             db.ManagementSummaries.Add(row);
         }
 
@@ -156,9 +159,9 @@ internal sealed partial class ManagementSummaries(
     /// Für den Bericht per Mail: den Kommentar gleich schreiben, statt über die Queue; einen schon passenden nimmt er. Ohne KI, bei kurzem Zeitraum
     /// oder wenn der Text verworfen wird: <c>null</c>, die Mail kommt dann ohne Kommentar.
     /// </summary>
-    public async Task<string?> CommentNowAsync(ManagementReportDto report, CancellationToken ct)
+    public async Task<string?> CommentNowAsync(ManagementReportDto report, CancellationToken ct, string compare = ManagementReports.CompareModes.Previous)
     {
-        var attached = await AttachAsync(report, ct);
+        var attached = await AttachAsync(report, ct, compare);
         if (attached.AiSummary is { } done || !attached.AiSummaryPending)
         {
             return attached.AiSummary;
@@ -166,7 +169,7 @@ internal sealed partial class ManagementSummaries(
 
         var amounts = !report.AmountsHidden;
         var row = await db.ManagementSummaries.AsNoTracking().FirstOrDefaultAsync(
-            s => s.LocationId == report.LocationId && s.From == report.From && s.Until == report.Until && s.Amounts == amounts, ct);
+            s => s.LocationId == report.LocationId && s.From == report.From && s.Until == report.Until && s.Amounts == amounts && s.Compare == compare, ct);
         if (row is null)
         {
             return null;
@@ -181,12 +184,12 @@ internal sealed partial class ManagementSummaries(
     /// Der schon geschriebene Kommentar zu genau diesen Zahlen, ohne einen neuen anzustoßen (für die Dokumente, T-095 D2); <c>null</c>, wenn es keinen gibt
     /// oder sich die Zahlen seitdem geändert haben.
     /// </summary>
-    public async Task<string?> StoredAsync(ManagementReportDto report, CancellationToken ct)
+    public async Task<string?> StoredAsync(ManagementReportDto report, CancellationToken ct, string compare = ManagementReports.CompareModes.Previous)
     {
         var amounts = !report.AmountsHidden;
-        var fingerprint = Fingerprint(report);
+        var fingerprint = Fingerprint(report, compare);
         return await db.ManagementSummaries.AsNoTracking()
-            .Where(s => s.LocationId == report.LocationId && s.From == report.From && s.Until == report.Until && s.Amounts == amounts
+            .Where(s => s.LocationId == report.LocationId && s.From == report.From && s.Until == report.Until && s.Amounts == amounts && s.Compare == compare
                 && s.Fingerprint == fingerprint && s.Status == BriefingSummaryStatus.Done)
             .Select(s => s.Text).FirstOrDefaultAsync(ct);
     }
@@ -195,14 +198,14 @@ internal sealed partial class ManagementSummaries(
     {
         var row = await db.ManagementSummaries.FirstOrDefaultAsync(s => s.Id == id, ct);
         if (row is not { Status: BriefingSummaryStatus.Pending }
-            || await reports.ManagementAsync(row.LocationId, row.From, row.Until, row.Amounts, ct) is not { } report
-            || Fingerprint(report) != row.Fingerprint)
+            || await reports.ManagementAsync(row.LocationId, row.From, row.Until, row.Amounts, ct, row.Compare) is not { } report
+            || Fingerprint(report, row.Compare) != row.Fingerprint)
         {
             // Inzwischen geändert: der neuere Auftrag schreibt.
             return;
         }
 
-        var facts = FactsText(report);
+        var facts = FactsText(report, row.Compare);
         try
         {
             var text = (await summarizer.SummarizeAsync(facts, ct))?.Trim();
@@ -227,13 +230,16 @@ internal sealed partial class ManagementSummaries(
     }
 
     /// <summary>
-    /// Was die KI sieht: Zeitraum, Kennzahlen mit dem Wert des Zeitraums davor, die Hinweise und die Behandlungen und Personen mit Anzahlen. Ohne das
+    /// Was die KI sieht: Zeitraum, Kennzahlen mit dem Wert des Vergleichszeitraums (bei <c>month</c> und <c>year</c> mit dessen Datum; „davor“ bleibt wie bisher ohne), die Hinweise und die Behandlungen und Personen mit Anzahlen. Ohne das
     /// Recht „Berichte mit Beträgen“ fehlen die Beträge schon im Bericht und damit auch hier. Keine Gästenamen, keine Gesundheitsdaten.
     /// </summary>
-    internal static string FactsText(ManagementReportDto report)
+    internal static string FactsText(ManagementReportDto report, string compare = ManagementReports.CompareModes.Previous)
     {
         var text = new StringBuilder();
-        text.AppendLine(CultureInfo.InvariantCulture, $"Zeitraum: {report.From:dd.MM.yyyy} bis {report.Until:dd.MM.yyyy}, verglichen mit dem gleich langen Zeitraum davor.");
+        var compared = compare != ManagementReports.CompareModes.Previous && report is { CompareFrom: { } compareFrom, CompareUntil: { } compareUntil }
+            ? $"dem Zeitraum {compareFrom:dd.MM.yyyy} bis {compareUntil:dd.MM.yyyy}"
+            : "dem gleich langen Zeitraum davor";
+        text.AppendLine(CultureInfo.InvariantCulture, $"Zeitraum: {report.From:dd.MM.yyyy} bis {report.Until:dd.MM.yyyy}, verglichen mit {compared}.");
         text.AppendLine("Kennzahlen:");
         foreach (var kpi in report.Kpis.Where(k => !(report.AmountsHidden && k.Unit == "€")))
         {
@@ -256,8 +262,8 @@ internal sealed partial class ManagementSummaries(
         return text.ToString();
     }
 
-    internal static string Fingerprint(ManagementReportDto report) =>
-        Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(FactsText(report))));
+    internal static string Fingerprint(ManagementReportDto report, string compare) =>
+        Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(FactsText(report, compare))));
 
     private static string Number(decimal value) => value.ToString("0.##", German);
 

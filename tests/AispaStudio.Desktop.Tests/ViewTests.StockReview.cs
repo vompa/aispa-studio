@@ -32,7 +32,7 @@ public sealed partial class ViewTests
     {
         var list = Named<ItemsControl>(window, listName);
         var card = CardOf(list);
-        var header = card.GetVisualDescendants().OfType<Grid>().First(g => g.Children.OfType<TextBlock>().Any(t => t.Classes.Contains("group")));
+        var header = card.GetVisualDescendants().OfType<Grid>().First(g => g.Children.OfType<TextBlock>().Any(t => t.Classes.Contains("tablehead")));
         var row = list.GetVisualDescendants().OfType<Grid>().First(g => g.Children.Count >= header.Children.Count);
         Assert.Equal(header.Children.Count, row.Children.Count);
         for (var column = 0; column < header.Children.Count; column++)
@@ -55,7 +55,7 @@ public sealed partial class ViewTests
         AssertHeaderAbovePlace(window, "TaskExpiringList");
         AssertHeaderAbovePlace(window, "TaskSellOffList");
         AssertHeaderAbovePlace(window, "TaskExpiredList");
-        var expiringHeader = CardOf(Named<ItemsControl>(window, "TaskExpiringList")).GetVisualDescendants().OfType<TextBlock>().Where(t => t.Classes.Contains("group")).Select(t => t.Text);
+        var expiringHeader = CardOf(Named<ItemsControl>(window, "TaskExpiringList")).GetVisualDescendants().OfType<TextBlock>().Where(t => t.Classes.Contains("tablehead")).Select(t => t.Text);
         Assert.Equal(["Material", "Charge", "Lagerort", "Ablauf", "Bestand"], expiringHeader);
 
         // Und die Anrede im Satz zu den abgelaufenen Chargen ist unpersönlich (texte.md T1)

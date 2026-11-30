@@ -100,7 +100,7 @@ public partial class CalendarViewModel
             {
                 hints.Add(IsOnToday(marked) ? new("E", "Einchecken", Key.E) : new("E", "Einchecken", BlockedReason: "Einchecken: nur am Tag des Termins"));
             }
-            else if (CheckoutRequested is not null && CanBook && marked.Status is AppointmentStatus.CheckedIn or AppointmentStatus.Completed)
+            else if (CheckoutRequested is not null && CanBook && !IsSettled(marked) && marked.Status is AppointmentStatus.CheckedIn or AppointmentStatus.Completed)
             {
                 hints.Add(new("K", "Kassieren", Key.K));
             }
@@ -331,6 +331,10 @@ public partial class CalendarViewModel
     /// <summary>Einchecken nur am Tag des Termins (L1), gerechnet in der Zeitzone des Standorts wie am Server.</summary>
     private bool IsOnToday(AppointmentDto appointment) =>
         DateOnly.FromDateTime(DayLayout.Local(appointment.Start, _zone)) == DateOnly.FromDateTime(DayLayout.Local(_time.GetUtcNow(), _zone));
+
+    /// <summary>Erledigt und Nicht erschienen gibt es erst ab dem Tag des Termins, wie im Panel (<c>AppointmentViewModel.ShowComplete</c>).</summary>
+    private bool IsOnFutureDay(AppointmentDto appointment) =>
+        DateOnly.FromDateTime(DayLayout.Local(appointment.Start, _zone)) > DateOnly.FromDateTime(DayLayout.Local(_time.GetUtcNow(), _zone));
 
     // ---------- Tasten ----------
 
@@ -564,7 +568,7 @@ public partial class CalendarViewModel
             case Key.E when marked.Status == AppointmentStatus.Booked && CanChangeStatus(marked) && IsOnToday(marked):
                 _ = RunOnAppointmentAsync(marked, panel => panel.CheckInCommand.ExecuteAsync(null), $"{marked.CustomerName} eingecheckt.");
                 return true;
-            case Key.K when CheckoutRequested is not null && CanBook && marked.Status is AppointmentStatus.CheckedIn or AppointmentStatus.Completed:
+            case Key.K when CheckoutRequested is not null && CanBook && !IsSettled(marked) && marked.Status is AppointmentStatus.CheckedIn or AppointmentStatus.Completed:
                 _ = CheckoutRequested(marked);
                 return true;
             case Key.F when CanBook:
@@ -699,8 +703,15 @@ public partial class CalendarViewModel
         OpenAppointment(appointment);
         if (Selected is { } panel)
         {
-            _ = panel.AskCancelAsync();
+            _ = AskCancelWhenLoadedAsync(panel);
         }
+    }
+
+    /// <summary>Frist und Ausfallgebühr stehen erst nach dem Laden des Panels fest; vorher fehlte der Satz dazu in der Rückfrage.</summary>
+    private static async Task AskCancelWhenLoadedAsync(AppointmentViewModel panel)
+    {
+        await panel.Loads.ConfigureAwait(true);
+        await panel.AskCancelAsync().ConfigureAwait(true);
     }
 
     /// <summary>Statuswechsel ohne das Panel zu öffnen; Fehler erscheinen als Rückmeldung.</summary>
@@ -797,7 +808,7 @@ public partial class CalendarViewModel
                 $"{appointment.CustomerName} eingecheckt."), Icon: Icons.SignIn));
         }
 
-        if (CheckoutRequested is not null && CanBook && appointment.Status is AppointmentStatus.CheckedIn or AppointmentStatus.Completed)
+        if (CheckoutRequested is not null && CanBook && !IsSettled(appointment) && appointment.Status is AppointmentStatus.CheckedIn or AppointmentStatus.Completed)
         {
             actions.Add(new("Kassieren", "K", () => _ = CheckoutRequested(appointment)));
         }
@@ -825,13 +836,13 @@ public partial class CalendarViewModel
         }
 
         actions.AddRange(PreparationActions(appointment));
-        if (canStatus && appointment.Status is AppointmentStatus.Booked or AppointmentStatus.CheckedIn)
+        if (canStatus && appointment.Status is AppointmentStatus.Booked or AppointmentStatus.CheckedIn && !IsOnFutureDay(appointment))
         {
             actions.Add(new("Erledigt", null, () => _ = RunOnAppointmentAsync(appointment, p => p.CompleteCommand.ExecuteAsync(null),
                 $"{appointment.CustomerName}: erledigt."), Icon: Icons.Check));
         }
 
-        if (canStatus && appointment.Status == AppointmentStatus.Booked)
+        if (canStatus && appointment.Status == AppointmentStatus.Booked && !IsOnFutureDay(appointment))
         {
             actions.Add(new("Nicht erschienen", null, () => _ = RunOnAppointmentAsync(appointment, p => p.NoShowCommand.ExecuteAsync(null),
                 $"{appointment.CustomerName}: nicht erschienen."), Icon: Icons.UserX));

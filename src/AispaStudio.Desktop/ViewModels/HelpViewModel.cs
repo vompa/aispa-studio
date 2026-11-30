@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Globalization;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Services;
@@ -16,8 +17,10 @@ namespace AispaStudio.Desktop.ViewModels;
 /// virtuellen Host <see cref="VirtualHost"/> zu, die Hilfe-Seite liegt dann unter <c>https://help.aispa.local/help/index.html</c>.</param>
 /// <param name="questions">Ablage der offenen Fragen an die Hilfe (Slice 56); ohne Angabe <see cref="UnansweredQuestionLog.Current"/>.</param>
 /// <param name="prepare">Läuft vor dem ersten Anzeigen (<see cref="ShowAsync"/>), z. B. die Frage nach der Web-Adresse des Servers (<see cref="ServerWeb.LookUpAsync"/>).</param>
+/// <param name="typeScale">Schriftstufe der App; der eingebettete Browser zoomt die Seite mit (<see cref="ZoomFactor"/>, T-155).</param>
+/// <param name="theme">Farbschema der App; der eingebettete Browser zeigt dasselbe, bei „Wie Windows“ das des Systems (<see cref="ColorScheme"/>, ADR 0079 Nachtrag).</param>
 public sealed partial class HelpViewModel(Func<Uri?>? serverWeb = null, string? webRoot = null, IUnansweredQuestionStore? questions = null,
-    TimeProvider? time = null, Func<Task>? prepare = null) : ViewModelBase
+    TimeProvider? time = null, Func<Task>? prepare = null, ITypeScaleController? typeScale = null, ThemeController? theme = null) : ViewModelBase
 {
     /// <summary>Virtueller Hostname, dem der eingebettete Browser den Ordner <see cref="LocalFolder"/> zuordnet.</summary>
     public const string VirtualHost = "help.aispa.local";
@@ -25,6 +28,86 @@ public sealed partial class HelpViewModel(Func<Uri?>? serverWeb = null, string? 
     private readonly Func<Uri?> _serverWeb = serverWeb ?? ConfiguredServer;
     private readonly string _webRoot = webRoot ?? LocalServerPaths.Default.WebRoot;
     private int _shown;
+
+    /// <summary>Zoom der Hilfe-Seite im Browser: derselbe Faktor wie in der App (<see cref="TypeScale.LayoutFactor"/>), 1,0 ohne Stufe.</summary>
+    [ObservableProperty]
+    public partial double ZoomFactor { get; private set; } = typeScale is null ? 1.0 : TypeScale.LayoutFactor(typeScale.Effective);
+
+    /// <summary>Farbschema der Hilfe-Seite im Browser: Hell und Dunkel der App, bei „Wie Windows“ <see cref="BrowserColorScheme.Auto"/> (folgt dem System).</summary>
+    [ObservableProperty]
+    public partial BrowserColorScheme ColorScheme { get; private set; } = theme is null ? BrowserColorScheme.Auto : SchemeOf(theme.Choice);
+
+    private static BrowserColorScheme SchemeOf(ThemeChoice choice) => choice switch
+    {
+        ThemeChoice.Light => BrowserColorScheme.Light,
+        ThemeChoice.Dark => BrowserColorScheme.Dark,
+        _ => BrowserColorScheme.Auto,
+    };
+
+    private PropertyChangedEventHandler? _themeHandler;
+
+    /// <summary>Beginnt, auf Wechsel des Farbschemas der App zu hören (wie <see cref="FollowTypeScale"/>).</summary>
+    public void FollowTheme()
+    {
+        if (theme is null || _themeHandler is not null)
+        {
+            return;
+        }
+
+        _themeHandler = (_, e) =>
+        {
+            if (e.PropertyName == nameof(ThemeController.Choice))
+            {
+                ColorScheme = SchemeOf(theme.Choice);
+            }
+        };
+        theme.PropertyChanged += _themeHandler;
+    }
+
+    /// <summary>Hört nicht mehr auf das Farbschema; der Besitzer ruft es beim Abmelden.</summary>
+    public void UnfollowTheme()
+    {
+        if (theme is not null && _themeHandler is not null)
+        {
+            theme.PropertyChanged -= _themeHandler;
+        }
+
+        _themeHandler = null;
+    }
+
+    private ITypeScaleController? _typeScaleWatched;
+    private PropertyChangedEventHandler? _typeScaleHandler;
+
+    /// <summary>Beginnt, auf Wechsel der Schriftstufe zu hören; der Aufruf kommt vom Besitzer, solange die Seite lebt.</summary>
+    public void FollowTypeScale()
+    {
+        if (typeScale is null || _typeScaleWatched is not null)
+        {
+            return;
+        }
+
+        _typeScaleWatched = typeScale;
+        _typeScaleHandler = (_, e) =>
+        {
+            if (e.PropertyName == nameof(ITypeScaleController.Effective))
+            {
+                ZoomFactor = TypeScale.LayoutFactor(typeScale.Effective);
+            }
+        };
+        typeScale.PropertyChanged += _typeScaleHandler;
+    }
+
+    /// <summary>Hört nicht mehr auf die Schriftstufe; der Besitzer ruft es beim Abmelden, denn der Regler lebt länger als die Seite.</summary>
+    public void UnfollowTypeScale()
+    {
+        if (_typeScaleWatched is not null && _typeScaleHandler is not null)
+        {
+            _typeScaleWatched.PropertyChanged -= _typeScaleHandler;
+        }
+
+        _typeScaleWatched = null;
+        _typeScaleHandler = null;
+    }
 
     /// <summary>Rolle der angemeldeten Person; die Suche der Hilfe reiht passende Abläufe vor.</summary>
     public StaffRole? Role { get; set; }
@@ -156,8 +239,38 @@ public sealed partial class HelpViewModel(Func<Uri?>? serverWeb = null, string? 
             query.Add("betrieb=einzelplatz");
         }
 
+        // Die Seite stellt sich nach dem Farbschema der App um (web/src/help/helpScheme.ts); ohne Angabe folgt sie dem System.
+        // Ein späterer Wechsel läuft über das Skript (HelpBrowser), die Adresse ändert sich dafür nicht; sie gilt für den nächsten Aufruf.
+        if (SchemeParameter is { } scheme)
+        {
+            query.Add(scheme);
+        }
+
         query.Add($"n={++_shown}");
         Address = new UriBuilder(page) { Query = string.Join('&', query) }.Uri;
+    }
+
+    private string? SchemeParameter => ColorScheme switch
+    {
+        BrowserColorScheme.Light => "schema=hell",
+        BrowserColorScheme.Dark => "schema=dunkel",
+        _ => null,
+    };
+
+    /// <summary>
+    /// Die Adresse mit dem Farbschema von jetzt: Lädt der Browser eine offene Adresse neu (die Seite kommt wieder ins Bild),
+    /// trägt sie sonst noch das Schema vom Öffnen.
+    /// </summary>
+    public Uri WithCurrentScheme(Uri address)
+    {
+        var query = address.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries)
+            .Where(part => !part.StartsWith("schema=", StringComparison.Ordinal)).ToList();
+        if (SchemeParameter is { } scheme)
+        {
+            query.Add(scheme);
+        }
+
+        return new UriBuilder(address) { Query = string.Join('&', query) }.Uri;
     }
 
     /// <summary>Wie <see cref="Show"/>, aber erst, wenn die Vorbereitung (Web-Adresse des Servers) fertig ist.</summary>
@@ -252,4 +365,12 @@ public sealed record OpenQuestionRow(UnansweredQuestion Entry, string Meta)
     public string Question => Entry.Question;
 
     public string DoneLabel => $"Erledigt: {Entry.Question}";
+}
+
+/// <summary>Farbschema, das die App der Hilfe-Seite sagt: in der Adresse (<c>schema</c>) und beim Wechsel per Skript; <c>Auto</c> lässt die Seite dem System folgen.</summary>
+public enum BrowserColorScheme
+{
+    Auto = 0,
+    Light = 1,
+    Dark = 2,
 }

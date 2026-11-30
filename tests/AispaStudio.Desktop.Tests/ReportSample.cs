@@ -27,7 +27,7 @@ internal static class ReportSample
     public static string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     public static string ManagementRoute(DateOnly from, DateOnly until) =>
-        $"GET /api/reports/locations/{LocationId}/management?from={Iso(from)}&until={Iso(until)}";
+        $"GET /api/reports/locations/{LocationId}/management?from={Iso(from)}&until={Iso(until)}&compare=month";
 
     public static string BriefingRoute => $"GET /api/reports/locations/{LocationId}/briefing?date={Day}";
 

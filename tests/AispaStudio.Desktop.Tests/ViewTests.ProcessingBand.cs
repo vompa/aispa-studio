@@ -41,7 +41,7 @@ public sealed partial class ViewTests
             Assert.False(band.IsHitTestVisible);
 
             // Text klein am unteren Rand, lesbar auf der Fläche.
-            Assert.Equal(12, text.FontSize);
+            Assert.Equal(SizeOf(window, "FontSizeMini"), text.FontSize);
             Assert.Equal(VerticalAlignment.Bottom, text.VerticalAlignment);
             Assert.True(Contrast(ColorOf(text.Foreground), fill) >= 4.5, $"Text {ColorOf(text.Foreground)} auf {fill}: {Contrast(ColorOf(text.Foreground), fill):0.00}:1");
             return calendar;

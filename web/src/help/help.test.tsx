@@ -23,7 +23,9 @@ describe('Hilfe', () => {
   })
 
   it('liest Überschriften mit Anker, Absätze, Listen und Hervorhebungen', () => {
-    const blocks = parseMarkdown('# Titel\n\n## Erster Teil {#erst}\nText mit **fett**, `Code` und [Link](https://x.test).\nweiter\n\n- eins\n- zwei\n  noch zwei\n\n1. Schritt')
+    const blocks = parseMarkdown(
+      '# Titel\n\n## Erster Teil {#erst}\nText mit **fett**, `Code` und [Link](https://x.test).\nweiter\n\n- eins\n- zwei\n  noch zwei\n\n1. Schritt',
+    )
     expect(blocks[1]).toEqual({ kind: 'heading', level: 2, text: 'Erster Teil', id: 'erst' })
     expect(blocks[2]).toEqual({
       kind: 'paragraph',
@@ -80,7 +82,11 @@ describe('Hilfe', () => {
   it('jeder Verweis findet sein Thema und jedes Bild ist erzeugt', () => {
     for (const topic of topics) {
       for (const block of topic.blocks) {
-        if (block.kind === 'image') expect(imageUrl(block.name), `${topic.id}: Bild images/${block.name}.png fehlt (scripts/help-images.sh bzw. web/scripts/help-images.mjs)`).toBeDefined()
+        if (block.kind === 'image')
+          expect(
+            imageUrl(block.name),
+            `${topic.id}: Bild images/${block.name}.png fehlt (scripts/help-images.sh bzw. web/scripts/help-images.mjs)`,
+          ).toBeDefined()
         const spans = block.kind === 'paragraph' ? block.spans : block.kind === 'list' ? block.items.flat() : []
         for (const span of spans) {
           const link = helpLink(span.href)
@@ -88,15 +94,34 @@ describe('Hilfe', () => {
           const target = topics.find((t) => t.id === link.topic)
           expect(target, `${topic.id}: Verweis auf ${link.topic}`).toBeDefined()
           if (link.section)
-            expect(target!.blocks.some((b) => b.kind === 'heading' && b.id === link.section), `${topic.id}: Verweis auf ${link.topic}#${link.section}`).toBe(true)
+            expect(
+              target!.blocks.some((b) => b.kind === 'heading' && b.id === link.section),
+              `${topic.id}: Verweis auf ${link.topic}#${link.section}`,
+            ).toBe(true)
         }
       }
     }
   })
 
   it('jede Seite der Windows-App und der Web-Apps hat eine Erklärung', () => {
-    for (const page of ['kalender', 'kunden', 'anfragen', 'kassa', 'geraete', 'abgleich', 'sicherung', 'im-netz', 'netz', 'verwaltung', 'anmeldung', 'myday'])
-      expect(topics.some((t) => t.meta.kind === 'seite' && t.meta.page === page), `Seitenthema für ${page}`).toBe(true)
+    for (const page of [
+      'kalender',
+      'kunden',
+      'anfragen',
+      'kassa',
+      'geraete',
+      'abgleich',
+      'sicherung',
+      'im-netz',
+      'netz',
+      'verwaltung',
+      'anmeldung',
+      'myday',
+    ])
+      expect(
+        topics.some((t) => t.meta.kind === 'seite' && t.meta.page === page),
+        `Seitenthema für ${page}`,
+      ).toBe(true)
   })
 
   it('Themen mit „betrieb: server“ fehlen im Einzelplatz und erscheinen mit Server; andere Werte von „betrieb“ gibt es nicht', () => {
@@ -106,7 +131,8 @@ describe('Hilfe', () => {
     expect(forOperation([online, backup], 'einzelplatz').map((t) => t.id)).toEqual(['sicherung-probe'])
     expect(forOperation([online, backup], undefined).map((t) => t.id)).toEqual(['online-probe', 'sicherung-probe'])
     for (const topic of topics)
-      if (topic.meta.operation !== undefined) expect(operationValues, `${topic.id}: betrieb „${topic.meta.operation}“`).toContain(topic.meta.operation)
+      if (topic.meta.operation !== undefined)
+        expect(operationValues, `${topic.id}: betrieb „${topic.meta.operation}“`).toContain(topic.meta.operation)
     for (const kept of ['abgleich', 'sicherung', 'ki']) expect(topics.find((t) => t.id === kept)?.meta.operation, kept).toBeUndefined()
   })
 
@@ -158,7 +184,9 @@ describe('Hilfe', () => {
     )
     // Firmendaten: die Gruppen nennen ihren Abschnitt in der Liste der Gruppen.
     const company = sources['../admin/CompanyTab.tsx'] ?? ''
-    links.push(...[...company.matchAll(/help: '([^']+)'/g)].map((m) => ({ file: '../admin/CompanyTab.tsx', topic: 'firmendaten', section: m[1] })))
+    links.push(
+      ...[...company.matchAll(/help: '([^']+)'/g)].map((m) => ({ file: '../admin/CompanyTab.tsx', topic: 'firmendaten', section: m[1] })),
+    )
     expect(links.length).toBeGreaterThan(0)
     for (const link of links) {
       const topic = topics.find((t) => t.id === link.topic)

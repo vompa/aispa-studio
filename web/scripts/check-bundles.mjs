@@ -54,7 +54,10 @@ for (const entry of entries) {
 
 // Hausschrift der Hilfe (B62): Preload im Kopf und @font-face im CSS zeigen auf dieselbe Inter-Datei.
 const helpHtml = readFileSync(join(dist, 'help', 'index.html'), 'utf8')
-const preload = /<link rel="preload" href="(?:\.\.)?\/(assets\/inter-latin-var-[^"]+\.woff2)" as="font" type="font\/woff2" crossorigin\s*\/?>/.exec(helpHtml)?.[1]
+const preload =
+  /<link rel="preload" href="(?:\.\.)?\/(assets\/inter-latin-var-[^"]+\.woff2)" as="font" type="font\/woff2" crossorigin\s*\/?>/.exec(
+    helpHtml,
+  )?.[1]
 console.log(`\n/help/ Hausschrift: ${preload ?? 'kein Preload'}`)
 if (preload === undefined) {
   problems.push('Hilfe: kein Preload für Inter in help/index.html')

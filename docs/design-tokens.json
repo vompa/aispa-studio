@@ -1,5 +1,5 @@
 {
-  "quelle": "docs/design.md, Abschnitt 2.1 bis 2.4 (Farben), 3 (Schriftstufen) und 4.1 (Abstände). Die Tests web/src/designTokens.test.ts und tests/AispaStudio.Desktop.Tests/DesignTokenTests.cs vergleichen je Eintrag unter tokens den Wert in web/src/index.css (Variable, hell und dunkel) mit dem in src/AispaStudio.Desktop/Themes/Colors.axaml (Brush, Light und Dark), je Eintrag unter schriftstufen Größe, Zeilenhöhe und Gewicht in index.css und Styles.axaml und prüfen, dass nur die Größen aus schriftgroessen und die Abstände aus abstaende vorkommen. Ein neues Token aus dem Brief kommt zuerst hier hinein.",
+  "quelle": "docs/design.md, Abschnitt 2.1 bis 2.4 (Farben), 3 (Schriftstufen) und 4.1 (Abstände). Die Tests web/src/designTokens.test.ts und tests/AispaStudio.Desktop.Tests/DesignTokenTests.cs vergleichen je Eintrag unter tokens den Wert in web/src/index.css (Variable, hell und dunkel) mit dem in src/AispaStudio.Desktop/Themes/Colors.axaml (Brush, Light und Dark), je Eintrag unter schriftstufen Größe, Zeilenhöhe und Gewicht in index.css und Styles.axaml und prüfen, dass nur die Größen aus schriftgroessen und die Abstände aus abstaende vorkommen. Unter textgroessen und mindesthoehen stehen die drei wählbaren Schriftgrößen (Normal, Groß, Sehr groß, T-155); Normal ist der Brief, ein Test vergleicht sie mit Services/TypeScale.cs und Themes/Type.axaml. Ein neues Token aus dem Brief kommt zuerst hier hinein.",
   "tokens": [
     { "web": "--bg", "app": "BgBrush" },
     { "web": "--surface", "app": "SurfaceBrush" },
@@ -46,9 +46,27 @@
     { "name": "Titel", "groesse": 22, "zeile": 28, "gewicht": 600, "web": "h1", "app": "TextBlock.h1" },
     { "name": "Überschrift", "groesse": 18, "zeile": 24, "gewicht": 600, "web": "h2", "app": "TextBlock.h2" },
     { "name": "Zwischentitel", "groesse": 16, "zeile": 22, "gewicht": 600, "web": "h3", "app": "TextBlock.h3" },
-    { "name": "Klein", "groesse": 12, "zeile": 16, "gewicht": 400, "app": "TextBlock.small" },
-    { "name": "Beschriftung", "groesse": 13, "zeile": 18, "gewicht": 600, "app": "TextBlock.label" },
+    { "name": "Klein", "groesse": 13, "zeile": 18, "gewicht": 400, "app": "TextBlock.small" },
+    { "name": "Beschriftung", "groesse": 14, "zeile": 20, "gewicht": 600, "app": "TextBlock.label" },
     { "name": "Mini", "groesse": 12, "zeile": 14, "gewicht": 500, "app": "Border.pill > TextBlock" }
+  ],
+  "textgroessen": [
+    { "ressource": "Title", "groessen": {"normal": 22, "gross": 24, "sehrGross": 28}, "zeilen": {"normal": 28, "gross": 30, "sehrGross": 34} },
+    { "ressource": "Heading", "groessen": {"normal": 18, "gross": 20, "sehrGross": 22}, "zeilen": {"normal": 24, "gross": 26, "sehrGross": 28} },
+    { "ressource": "Subheading", "groessen": {"normal": 16, "gross": 18, "sehrGross": 20}, "zeilen": {"normal": 22, "gross": 24, "sehrGross": 26} },
+    { "ressource": "Text", "groessen": {"normal": 14, "gross": 16, "sehrGross": 18}, "zeilen": {"normal": 20, "gross": 22, "sehrGross": 24} },
+    { "ressource": "Small", "groessen": {"normal": 13, "gross": 14, "sehrGross": 16}, "zeilen": {"normal": 18, "gross": 20, "sehrGross": 22} },
+    { "ressource": "Label", "groessen": {"normal": 14, "gross": 16, "sehrGross": 18}, "zeilen": {"normal": 20, "gross": 22, "sehrGross": 24} },
+    { "ressource": "Mini", "groessen": {"normal": 12, "gross": 13, "sehrGross": 14}, "zeilen": {"normal": 14, "gross": 16, "sehrGross": 18} }
+  ],
+  "mindesthoehen": [
+    { "ressource": "RowMinHeight", "normal": 36, "gross": 40, "sehrGross": 44 },
+    { "ressource": "ControlMinHeight", "normal": 34, "gross": 38, "sehrGross": 42 },
+    { "ressource": "ItemMinHeight", "normal": 32, "gross": 36, "sehrGross": 40 },
+    { "ressource": "RailWidth", "normal": 100, "gross": 108, "sehrGross": 120 },
+    { "ressource": "DateFieldWidth", "normal": 130, "gross": 144, "sehrGross": 160 },
+    { "ressource": "TableHeadWrapWidth", "normal": 110, "gross": 126, "sehrGross": 142 },
+    { "ressource": "WideTablesStackBelow", "normal": 1000, "gross": 1120, "sehrGross": 1240 }
   ],
   "abstaende": { "raster": [4, 8, 12, 16, 20, 24, 32], "ausgleich": [2, 6, 10] },
   "ausgenommen": [

@@ -13,6 +13,8 @@ internal static class ReceiptDocument
     /// <summary>Zeile für Trinkgeld auf Beleg und Bon: kurz genug für 42 Zeichen Bonbreite, sagt, dass es kein Umsatz ist (ADR 0095).</summary>
     public const string TipLabel = "Trinkgeld (kein Umsatz)";
 
+    public const string PracticeLabel = "ÜBUNGSKASSA – kein gültiger Beleg";
+
     /// <summary>„Nacherfassung zu Ersatzbeleg E-… vom 16.11.2026 10:42“ (ADR 0096), sonst null.</summary>
     public static string? SubstituteNote(ReceiptDto receipt, TimeZoneInfo zone) =>
         receipt is { SubstituteNumber: { } number, SubstituteIssuedAt: { } at }
@@ -59,6 +61,11 @@ internal static class ReceiptDocument
     {
         var narrow = format == DocumentPageFormat.Receipt;
         var pdf = new DocumentBuilder(narrow ? PaperFormat.Receipt80 : PaperFormat.A4Portrait, header);
+        if (receipt.IsPractice)
+        {
+            pdf.Paragraph(PracticeLabel, bold: true, align: DocumentAlign.Center);
+        }
+
         pdf.Title(Title(receipt));
         if (copy)
         {
@@ -119,9 +126,9 @@ internal static class ReceiptDocument
     private static List<(string Key, string Value)> Facts(ReceiptDto receipt, TimeZoneInfo zone)
     {
         var facts = new List<(string, string)>();
-        if (receipt.Recipient is { } recipient)
+        if (receipt.Recipient is not null)
         {
-            facts.Add(("Rechnung an", string.Join('\n', RecipientLines(recipient))));
+            facts.Add(("Rechnung an", string.Join('\n', RecipientText.Lines(receipt, zone))));
             facts.Add(("Rechnungs- und Leistungsdatum", DocumentBuilder.Date(receipt.IssuedAt, zone)));
             facts.Add(("Beleg", $"{ReceiptPrinter.KindLabel(receipt.Kind)} Nr. {receipt.Number}, Kassa {receipt.RegisterCode}"));
         }
@@ -149,20 +156,6 @@ internal static class ReceiptDocument
             {
                 yield return new DocumentRow([$"   {line.DiscountNote ?? "Rabatt"}", DocumentBuilder.Money(-line.Discount)], Muted: true);
             }
-        }
-    }
-
-    private static IEnumerable<string> RecipientLines(InvoiceRecipient recipient)
-    {
-        yield return recipient.Name;
-        foreach (var part in recipient.Address.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
-        {
-            yield return part;
-        }
-
-        if (recipient.VatId is { } vatId)
-        {
-            yield return $"UID {vatId}";
         }
     }
 

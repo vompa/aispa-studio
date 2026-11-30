@@ -91,11 +91,13 @@ export function AbsencePanel({ today, onSignedOut }: { today: string; onSignedOu
             </p>
           ) : (
             <p>
-              <strong>Rest {days(leave.remaining ?? 0)}</strong> von {days(leave.entitlement + leave.carriedOver)} (genommen {days(leave.taken)}, geplant{' '}
-              {days(leave.planned)}).
+              <strong>Rest {days(leave.remaining ?? 0)}</strong> von {days(leave.entitlement + leave.carriedOver)} (genommen{' '}
+              {days(leave.taken)}, geplant {days(leave.planned)}).
             </p>
           )}
-          <p className="muted">Gezählt wird genehmigter Urlaub aus dem Dienstplan an Ihren Arbeitstagen. Offene Anträge zählen noch nicht.</p>
+          <p className="muted">
+            Gezählt wird genehmigter Urlaub aus dem Dienstplan an Ihren Arbeitstagen. Offene Anträge zählen noch nicht.
+          </p>
         </div>
       )}
       <form className="panel" onSubmit={(e) => void submit(e)} noValidate>

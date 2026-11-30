@@ -12,8 +12,9 @@ namespace AispaStudio.Api.Pos.Fiscal;
 internal sealed class SwissFiscalization : IFiscalization
 {
     public FiscalCountry Country => FiscalCountry.CH;
+    public bool IsTestProvider(CashRegister register) => false;
 
-    public string? Notice => null;
+    public string? Notice(CashRegister register) => null;
 
     public Task<string?> InitializeAsync(CashRegister register, CancellationToken ct) => Task.FromResult<string?>(null);
 

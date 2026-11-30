@@ -30,7 +30,7 @@ describe('Hilfe in der Leiste (ansicht=leiste)', () => {
   it('zeigt nur den Abschnitt ohne Navigation, Titel und Überschrift des Abschnitts', async () => {
     openPanel('?thema=firmendaten&abschnitt=unternehmen&ansicht=leiste&eingebettet=1&oberflaeche=windows-app')
 
-    expect(await screen.findByText(/Angaben, die das Gesetz auf Rechnungen/)).toBeTruthy()
+    expect(await screen.findByText(/Das Gesetz verlangt diese Angaben auf Rechnungen/)).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Firmenwortlaut mit Rechtsform' }).tagName).toBe('H4')
     expect(screen.queryByRole('navigation')).toBeNull()
     expect(screen.queryByRole('heading', { level: 1 })).toBeNull()

@@ -75,32 +75,34 @@
             <ColumnDefinition Width="Auto" SharedSizeGroup="Difference" />
             <ColumnDefinition Width="Auto" SharedSizeGroup="Worth" />
           </Grid.ColumnDefinitions>
-          <TextBlock Text="Material" Classes="group" />
-          <TextBlock Grid.Column="1" Text="Einheit" Classes="group" MinWidth="56" Margin="12,0,0,0" />
-          <TextBlock Grid.Column="2" Text="Soll" Classes="group" MinWidth="72" Margin="12,0,0,0" TextAlignment="Right" IsVisible="{Binding ShowTarget}" />
-          <TextBlock Grid.Column="3" Text="Gezählt" Classes="group" Width="104" Margin="12,0,0,0" TextAlignment="Right" />
-          <TextBlock Grid.Column="4" Text="Differenz" Classes="group" MinWidth="80" Margin="12,0,0,0" TextAlignment="Right" IsVisible="{Binding ShowTarget}" />
-          <TextBlock Grid.Column="5" Text="Wert" Classes="group" MinWidth="88" Margin="12,0,0,0" TextAlignment="Right" IsVisible="{Binding ShowTarget}" />
+          <TextBlock Text="Material" Classes="tablehead" />
+          <TextBlock Grid.Column="1" Text="Einheit" Classes="tablehead" MinWidth="56" Margin="12,0,0,0" />
+          <TextBlock Grid.Column="2" Text="Soll" Classes="tablehead" MinWidth="72" Margin="12,0,0,0" TextAlignment="Right" IsVisible="{Binding ShowTarget}" />
+          <TextBlock Grid.Column="3" Text="Gezählt" Classes="tablehead" Width="104" Margin="12,0,0,0" TextAlignment="Right" />
+          <TextBlock Grid.Column="4" Text="Differenz" Classes="tablehead" MinWidth="80" Margin="12,0,0,0" TextAlignment="Right" IsVisible="{Binding ShowTarget}" />
+          <TextBlock Grid.Column="5" Text="Wert" Classes="tablehead" MinWidth="88" Margin="12,0,0,0" TextAlignment="Right" IsVisible="{Binding ShowTarget}" />
         </Grid>
         <ItemsControl x:Name="CountList" ItemsSource="{Binding Rows}" IsEnabled="{Binding CanEditRows}" AutomationProperties.Name="Zählliste">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:CountRow">
-              <Grid Margin="0,2">
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="*" MinWidth="160" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="Unit" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="Target" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="Counted" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="Difference" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="Worth" />
-                </Grid.ColumnDefinitions>
-                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="1" Text="{Binding Unit}" MinWidth="56" Margin="12,0,0,0" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="2" Text="{Binding TargetText}" Classes="num" MinWidth="72" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding ShowTarget}" />
-                <TextBox Grid.Column="3" Text="{Binding Entered}" IsReadOnly="{Binding IsReadOnly}" Classes="num" Width="104" Margin="12,0,0,0" TextAlignment="Right" AutomationProperties.Name="{Binding Name, StringFormat='Gezählt {0}'}" />
-                <TextBlock Grid.Column="4" Text="{Binding DifferenceText}" Classes="num" Classes.crit="{Binding DifferenceIsNegative}" MinWidth="80" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding ShowTarget}" />
-                <TextBlock Grid.Column="5" Text="{Binding WorthText}" Classes="num" Classes.crit="{Binding WorthIsNegative}" MinWidth="88" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding ShowTarget}" />
-              </Grid>
+              <Border Classes="tablerow">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="160" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="Unit" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="Target" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="Counted" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="Difference" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="Worth" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding Unit}" MinWidth="56" Margin="12,0,0,0" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2" Text="{Binding TargetText}" Classes="num" MinWidth="72" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding ShowTarget}" />
+                  <TextBox Grid.Column="3" Text="{Binding Entered}" IsReadOnly="{Binding IsReadOnly}" Classes="num" Width="104" Margin="12,0,0,0" TextAlignment="Right" AutomationProperties.Name="{Binding Name, StringFormat='Gezählt {0}'}" />
+                  <TextBlock Grid.Column="4" Text="{Binding DifferenceText}" Classes="num" Classes.crit="{Binding DifferenceIsNegative}" MinWidth="80" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding ShowTarget}" />
+                  <TextBlock Grid.Column="5" Text="{Binding WorthText}" Classes="num" Classes.crit="{Binding WorthIsNegative}" MinWidth="88" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding ShowTarget}" />
+                </Grid>
+              </Border>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>

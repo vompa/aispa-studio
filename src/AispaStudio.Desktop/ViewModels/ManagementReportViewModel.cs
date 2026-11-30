@@ -24,8 +24,6 @@ public sealed record KpiRow(string Label, string Value, string? Previous, string
 /// <summary>Wählbarer Vergleich (API-Parameter <c>compare</c>): Zeitraum davor, Vormonat bis zum selben Tag oder Vorjahr. <c>Noun</c> beschriftet den Vergleichswert, <c>Dative</c> den Satz für Screenreader.</summary>
 public sealed record CompareChoice(string Key, string Label, string Noun, string Dative)
 {
-    public bool IsDefault => Key == "previous";
-
     public override string ToString() => Label;
 }
 
@@ -36,7 +34,11 @@ public sealed record QuickRange(string Label, Func<DateOnly, (DateOnly From, Dat
 }
 
 /// <summary>Kacheln einer Gruppe mit ihrer Überschrift („Umsatz und Ertrag“, „Auslastung“, „Gäste“, „Ausfälle“), wie die API sie ordnet.</summary>
-public sealed record KpiGroupRow(string Title, IReadOnlyList<KpiRow> Kpis);
+public sealed record KpiGroupRow(string Title, IReadOnlyList<KpiRow> Kpis, bool ShowTitle = true)
+{
+    /// <summary>Spalten des Rasters: so viele wie Kacheln, höchstens fünf, damit eine Reihe die ganze Breite füllt.</summary>
+    public int Columns => Math.Clamp(Kpis.Count, 1, 5);
+}
 
 public sealed record RevenueRow(string Label, string Gross, string Net);
 
@@ -71,6 +73,9 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
 {
     /// <summary>So oft fragt der Reiter nach dem KI-Kommentar, solange er aussteht (wie im Tagesstart).</summary>
     private const int AiAttempts = 15;
+
+    /// <summary>Die Pflichtberichte für die Karten Gutscheine und Arbeitszeit im Überblick (ohne Recht darauf null); sie laden selbst und folgen dem Datum der Pflichtberichte, nicht dem Zeitraum hier.</summary>
+    public ComplianceReportViewModel? Compliance { get; init; }
 
     /// <summary>Kommentar der KI aus genau diesen Zahlen (ab sieben Tagen, nur mit KI); die Zahlen selbst kommen nie von der KI.</summary>
     [ObservableProperty]
@@ -107,6 +112,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
     public void MarkKpi(string label)
     {
         MarkedKpi = label;
+        ShowSectionOf(label);
         OnPropertyChanged(nameof(MarkedKpi));
     }
 
@@ -154,11 +160,13 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
         CustomRange,
     ];
 
-    /// <summary>Womit der Zeitraum verglichen wird; wirkt auf alle Kacheln. Standard ist der gleich lange Zeitraum davor, wie bisher.</summary>
+    /// <summary>Womit der Zeitraum verglichen wird; wirkt auf alle Kacheln. Die Maske beginnt mit dem Vormonat im selben Abschnitt (ADR 0107) und sendet <c>compare</c> immer.</summary>
     [ObservableProperty]
-    public partial CompareChoice? SelectedComparison { get; set; } = CompareChoices[0];
+    public partial CompareChoice? SelectedComparison { get; set; } = DefaultComparison;
 
-    private CompareChoice Comparison => SelectedComparison ?? CompareChoices[0];
+    private static CompareChoice DefaultComparison => CompareChoices[1];
+
+    private CompareChoice Comparison => SelectedComparison ?? DefaultComparison;
 
     /// <summary>Schnellwahl für Von und Bis; sie bleibt stehen, solange die Daten ihrem Zeitraum entsprechen.</summary>
     [ObservableProperty]
@@ -259,11 +267,11 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
 
     public bool HasTrendRevenue => Trend.Any(p => p.RevenueNet is not null);
 
-    public IReadOnlyList<TrendBar> TrendRevenue => [.. Trend.Select(p => new TrendBar(TrendLabel(p), (double)(p.RevenueNet ?? 0), Money.Format(p.RevenueNet ?? 0)))];
+    public IReadOnlyList<TrendBar> TrendRevenue => [.. Trend.Select(p => new TrendBar(TrendLabel(p), (double)(p.RevenueNet ?? 0), Money.Format(p.RevenueNet ?? 0), p.From))];
 
-    public IReadOnlyList<TrendBar> TrendAppointments => [.. Trend.Select(p => new TrendBar(TrendLabel(p), p.Appointments, Number(p.Appointments)))];
+    public IReadOnlyList<TrendBar> TrendAppointments => [.. Trend.Select(p => new TrendBar(TrendLabel(p), p.Appointments, Number(p.Appointments), p.From))];
 
-    public IReadOnlyList<TrendBar> TrendUtilization => [.. Trend.Select(p => new TrendBar(TrendLabel(p), (double)p.StaffUtilization, $"{Number(p.StaffUtilization, 1)} %"))];
+    public IReadOnlyList<TrendBar> TrendUtilization => [.. Trend.Select(p => new TrendBar(TrendLabel(p), (double)p.StaffUtilization, $"{Number(p.StaffUtilization, 1)} %", p.From))];
 
     /// <summary>„Mo 02.11.“ für einen Tag, „02.11.–08.11.“ für eine Woche.</summary>
     private static string TrendLabel(TrendPoint point) => point.From == point.Until
@@ -368,7 +376,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
             var metrics = Benchmark?.Metrics ?? [];
             var top = metrics.Count(m => m.Rating == BenchmarkRating.Top);
             var levers = metrics.Count(m => m.Rating is BenchmarkRating.BelowMedian or BenchmarkRating.Bottom);
-            return $"{top} {(top == 1 ? "Kennzahl" : "Kennzahlen")} im stärksten Viertel, {levers} Hebel unter der Mitte.";
+            return $"{top} {(top == 1 ? "Kennzahl" : "Kennzahlen")} im stärksten Viertel, {levers} Hebel schlechter als die Mitte.";
         }
     }
 
@@ -429,6 +437,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
             Forecast = [];
             ForecastInfo = null;
             CompareInfo = null;
+            ClearDashboard();
             Document = null;
             return;
         }
@@ -437,6 +446,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
         Analysis.SetScope(new AnalysisScope(location.Id, from, until, comparison.Key));
         UpdateDocument(location, from, until, comparison);
         IsLoaded = true;
+        await LoadLocationRowsAsync(location, from, until, comparison, report, version).ConfigureAwait(true);
         await LoadBenchmarkAsync().ConfigureAwait(true);
         await LoadMailSubscriptionAsync().ConfigureAwait(true);
 
@@ -505,7 +515,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
     }
 
     private static string ReportPath(LocationDto location, DateOnly from, DateOnly until, CompareChoice comparison) =>
-        $"api/reports/locations/{location.Id}/management?from={Iso(from)}&until={Iso(until)}{(comparison.IsDefault ? "" : $"&compare={comparison.Key}")}";
+        $"api/reports/locations/{location.Id}/management?from={Iso(from)}&until={Iso(until)}&compare={comparison.Key}";
 
     partial void OnCompareChanged(bool value)
     {
@@ -572,6 +582,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
         Forecast = [.. (report.Forecast ?? []).Select(w => new ReportRow($"{w.From:dd.MM.}–{w.Until:dd.MM.}", Number(w.Appointments),
             w.BookedRevenue is { } revenue ? Money.Format(revenue) : "–", $"{Number(w.StaffUtilization, 1)} %"))];
         ForecastInfo = report.ForecastAsOf is { } asOf ? $"Stand heute, {StockFormat.Date(asOf)}: nur, was schon gebucht ist." : null;
+        ApplyDashboard(report);
     }
 
     /// <summary>„33,3 %“, unter der Schwelle „33,3 % · schwach“, ohne Dienst „–“; der Screenreader hört Tag, Tageszeit und Wert.</summary>
@@ -682,8 +693,8 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
     private static string RatingText(BenchmarkRating? rating) => rating switch
     {
         BenchmarkRating.Top => "Stärkstes Viertel",
-        BenchmarkRating.AboveMedian => "Über der Mitte",
-        BenchmarkRating.BelowMedian => "Unter der Mitte",
+        BenchmarkRating.AboveMedian => "Besser als die Mitte",
+        BenchmarkRating.BelowMedian => "Schlechter als die Mitte",
         BenchmarkRating.Bottom => "Schwächstes Viertel",
         _ => "Keine Daten",
     };

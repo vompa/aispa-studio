@@ -184,7 +184,7 @@ public sealed partial class ViewTests
         shell.Pos.Payments.First(p => p.Method == PaymentMethod.Card).Amount = "89";
         await Pump();
         await shots.Shot(4, ButtonRect(window, "Bezahlen und Beleg erstellen"));
-    });
+    }, PayingSummaryApi());
 
     [Fact]
     public Task Handbuch_Beleg_stornieren() => HelpCalendarFlow("beleg-stornieren", async (shots, calendar) =>
@@ -255,6 +255,9 @@ public sealed partial class ViewTests
         // Schritt 3: bezahlen; der Code des Gutscheins steht danach auf dem Beleg.
         shell.Pos.Payments.First(p => p.Method == PaymentMethod.Card).Amount = shell.Pos.Bill!.Total.ToString("0.00", System.Globalization.CultureInfo.GetCultureInfo("de-AT"));
         await Pump();
+        // Bezahlen steht in dieser Fensterbreite unter der Rechnung; der Ablauf rollt dorthin.
+        ButtonWithText(window, "Bezahlen und Beleg erstellen").BringIntoView();
+        await Pump(Settling);
         await shots.Shot(3, ButtonRect(window, "Bezahlen und Beleg erstellen"));
     }, Api().On($"POST /api/pos/bills/{SpaSample.BillId}/lines", SpaSample.Bill(voucher: 50m)));
 }

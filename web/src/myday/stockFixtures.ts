@@ -14,10 +14,30 @@ export const therapist = {
   employeeId: 'emp-1',
   rights: ['ViewCalendar', 'ChangeStatus'],
 }
-export const manager = { ...therapist, id: 'u-3', displayName: 'Mara Leitung', access: { ...therapist.access, role: 'Manager' }, rights: ['ViewCalendar', 'ChangeStatus', 'Book', 'ManageLocation'] }
-export const reception = { ...therapist, id: 'u-2', displayName: 'Rita Rezeption', access: { ...therapist.access, role: 'Reception' }, rights: ['ViewCalendar', 'ChangeStatus', 'Book'] }
+export const manager = {
+  ...therapist,
+  id: 'u-3',
+  displayName: 'Mara Leitung',
+  access: { ...therapist.access, role: 'Manager' },
+  rights: ['ViewCalendar', 'ChangeStatus', 'Book', 'ManageLocation'],
+}
+export const reception = {
+  ...therapist,
+  id: 'u-2',
+  displayName: 'Rita Rezeption',
+  access: { ...therapist.access, role: 'Reception' },
+  rights: ['ViewCalendar', 'ChangeStatus', 'Book'],
+}
 
-export const oil = { id: 'm-1', name: 'Massageöl neutral', unit: 'ml', unitCost: 0.02, minimumQuantity: 500, isActive: true, barcode: '9001234567890' }
+export const oil = {
+  id: 'm-1',
+  name: 'Massageöl neutral',
+  unit: 'ml',
+  unitCost: 0.02,
+  minimumQuantity: 500,
+  isActive: true,
+  barcode: '9001234567890',
+}
 export const towel = { id: 'm-2', name: 'Handtuch', unit: 'Stk', unitCost: 3, minimumQuantity: 6, isActive: true, barcode: '4006381333931' }
 
 const place = (id: string, name: string, kind: string, position: number, minimums: { itemId: string; minimumQuantity: number }[]) => ({
@@ -67,7 +87,10 @@ export function stubApi(user: typeof therapist, extra: Record<string, Handler> =
   requests.length = 0
   routes = {
     'GET /api/v1/auth/me': () => ({ status: 200, body: user }),
-    'GET /api/v1/locations': () => ({ status: 200, body: [{ id: 'loc-1', name: 'Wien Innere Stadt', timeZone: 'Europe/Vienna', currency: 'EUR', openingHours: [] }] }),
+    'GET /api/v1/locations': () => ({
+      status: 200,
+      body: [{ id: 'loc-1', name: 'Wien Innere Stadt', timeZone: 'Europe/Vienna', currency: 'EUR', openingHours: [] }],
+    }),
     'POST /api/v1/auth/channel/staff-app': () => ({ status: 200, body: { ...user, channel: 'StaffApp' } }),
     'GET /api/v1/reports/locations/loc-1/day-plan': () => ({
       status: 200,
@@ -85,7 +108,12 @@ export function stubApi(user: typeof therapist, extra: Record<string, Handler> =
       const text = request.method === 'GET' ? '' : await request.clone().text()
       // Ein Foto kommt als multipart/form-data und ist kein JSON: Dann zählt nur, dass es gesendet wurde.
       const isJson = (request.headers.get('Content-Type') ?? '').includes('json')
-      requests.push({ method: request.method, path: url.pathname, query: url.search, body: text && isJson ? JSON.parse(text) : text ? 'multipart' : undefined })
+      requests.push({
+        method: request.method,
+        path: url.pathname,
+        query: url.search,
+        body: text && isJson ? JSON.parse(text) : text ? 'multipart' : undefined,
+      })
       const handler = routes[`${request.method} ${url.pathname}`]
       const reply = handler ? await handler(request) : { status: 404 }
       return new Response(reply.body === undefined ? null : JSON.stringify(reply.body), {

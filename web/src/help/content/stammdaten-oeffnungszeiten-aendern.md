@@ -12,10 +12,12 @@ Die Öffnungszeiten gelten je Wochentag für einen Standort. Termine sind nur bu
 
 ## Schritte {#schritte}
 
-1. In der Verwaltung **Stammdaten** öffnen, Reiter **Standorte & Räume**.
+![Standorte & Räume mit Öffnungszeiten je Wochentag und Knopf Speichern](images/app/verwaltung-standorte-samstag.png)
+
+1. In der Verwaltung **Betrieb** › **Standorte & Räume** öffnen.
 2. Links den Standort anklicken.
 3. Bei **Öffnungszeiten** je Tag die Zeit für „öffnet“ und „schließt“ ändern.
-4. Für einen Ruhetag das Häkchen beim Tag entfernen; daneben steht dann „geschlossen“. Ein neu angehakter Tag beginnt mit 09:00 bis 18:00 Uhr.
+4. Für einen Ruhetag das Häkchen beim Tag entfernen. Daneben steht dann „geschlossen“. Ein neu angehakter Tag beginnt mit 09:00 bis 18:00 Uhr.
 5. Auf **Speichern** klicken.
 
 ## Gut zu wissen {#hinweise}

@@ -80,12 +80,12 @@ public sealed partial class ViewTests
 
         foreach (var text in descriptions)
         {
-            Assert.True(text.Bounds.Height <= 32.5, $"„{text.Text}“ braucht {text.Bounds.Height:0} px");
+            Assert.True(text.Bounds.Height <= 36.5, $"„{text.Text}“ braucht {text.Bounds.Height:0} px");
             var (lines, trimming, width) = (text.MaxLines, text.TextTrimming, text.Bounds.Width);
             text.MaxLines = 0;
             text.TextTrimming = TextTrimming.None;
             text.Measure(new Size(width, double.PositiveInfinity));
-            Assert.True(text.DesiredSize.Height - text.Margin.Top <= 32.5, $"„{text.Text}“ bricht auf mehr als zwei Zeilen um");
+            Assert.True(text.DesiredSize.Height - text.Margin.Top <= 36.5, $"„{text.Text}“ bricht auf mehr als zwei Zeilen um");
             text.MaxLines = lines;
             text.TextTrimming = trimming;
         }
@@ -94,7 +94,8 @@ public sealed partial class ViewTests
         var link = Named<Button>(window, "KeyManualLink");
         Assert.Equal("Alle Tasten im Handbuch", link.Content);
         Assert.True(link.IsEffectivelyVisible);
-        Assert.True(TopOf(window, link) > TopOf(window, descriptions.OrderBy(d => TopOf(window, d)).Last()));
+        var sv = card.GetVisualDescendants().OfType<ScrollViewer>().First();
+        Assert.True(TopOf(window, link) > TopOf(window, descriptions.OrderBy(d => TopOf(window, d)).Last()), $"Karte {card.Bounds.Height:0} von Fenster {window.Bounds.Height:0}, Extent {sv.Extent.Height:0}, Viewport {sv.Viewport.Height:0}");
         Assert.DoesNotContain(card.GetVisualDescendants().OfType<ScrollViewer>(), s => s.Extent.Height > s.Viewport.Height + 0.5);
         return calendar;
     });
