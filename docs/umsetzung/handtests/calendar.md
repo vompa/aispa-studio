@@ -6,7 +6,7 @@ Start: `dotnet run --project src/AispaStudio.AppHost` mit Beispieldaten, im Aspi
 
 1. Eine freie Zeit im Kalender anklicken, sodass das Panel **Neuer Eintrag** aufgeht, und nacheinander die Reiter **Termin**, **Paar/Spa**, **Pause**, **Sperrzeit**, **Notiz** und **Sauna** wählen (als Inhaberin).
 Expected: Unter dem Titel und dem Datum folgen direkt die Reiter; keine leeren farbigen Pillen und keine leere Zeile.
-Quelle: #139.4 (T-108) · Stand: offen
+Quelle: #139.4 (T-108) · Stand: gesehen 30.11.2026
 
 2. Eine freie Stelle anklicken (Panel **Neuer Termin**; Fenster nicht höher als Full HD), einen Gast und eine Behandlung wählen, als Beginn eine belegte Zeit eintragen, **Termin buchen** klicken.
 Expected: „Zeitraum ist belegt.“ steht ganz sichtbar direkt über **Termin buchen**; beide bleiben am unteren Rand des Panels, auch wenn die Eingaben darüber scrollen.
@@ -14,7 +14,7 @@ Quelle: #043.1 (Kalender A4) · Stand: offen
 
 3. Einen Gast mit früherer Behandlung wählen.
 Expected: In der Karte **Vorschläge** stehen **Übernehmen** bzw. **Freie Zeit suchen** unter dem Text, der Text bricht nicht auf fünf Zeilen.
-Quelle: #043.2 (Kalender A4) · Stand: offen
+Quelle: #043.2 (Kalender A4) · Stand: gesehen 30.11.2026 (Karte „Vorschläge“ bei Andrea Auer: Text über vier Zeilen, darunter „Freie Zeit suchen“)
 
 4. Strg+S drücken.
 Expected: Bucht wie ein Klick auf **Termin buchen**.
@@ -22,7 +22,7 @@ Quelle: #043.3 (Kalender A4) · Stand: offen
 
 5. Bei **Neuer Termin** die Behandlung „Anti-Aging-Gesichtsbehandlung mit Gesichtsmassage“ wählen.
 Expected: Die Vorschau im Kalender bricht den Namen um, statt mit „…“ zu enden.
-Quelle: #045.1 (B20) · Stand: offen
+Quelle: #045.1 (B20) · Stand: gesehen 30.11.2026
 
 6. Unter **Kunden** eine Kundin nur mit Namen anlegen (ohne Telefon und E-Mail), im Kalender **Termin** wählen, im Buchungsbereich die neue Kundin suchen und wählen.
 Expected: Unter dem Gast steht die Pille **Keine Kontaktmöglichkeit**; beim Zeigen darauf „Ohne Telefon oder E-Mail gehen keine Erinnerung und keine Zusage hinaus, bis der Kontakt in der Kundenkarte ergänzt ist“; **Buchen** bleibt möglich.
@@ -42,7 +42,7 @@ Quelle: #035.1 (Rezeptions-Lücken F) · Stand: offen
 
 10. Einen Termin für gestern buchen bzw. auf gestern verschieben (Tag per Hand eintippen).
 Expected: Meldung „Termine lassen sich nicht in der Vergangenheit buchen. Möglich ist heute oder ein späterer Tag.“ (beim Verschieben „… verschieben …“).
-Quelle: #045.3 (B24) · Stand: offen
+Quelle: #045.3 (B24) · Stand: nicht bestanden: Erwartung überholt? Beim Buchen für gestern steht am Feld „Datum“ „Der Tag liegt vor heute. Bitte heute oder einen späteren Tag wählen.“ und unten „Der Termin ist nicht gebucht. Bitte die markierten Felder prüfen.“; beim Verschieben „Das Datum liegt am 30.11.2026 oder später.“
 
 ## Termin verschieben
 
@@ -52,7 +52,7 @@ Quelle: #030.1 (Rezeptions-Lücken A) · Stand: gesehen 29.11.2026
 
 12. Bei „Tag“ das Datum von gestern eintippen und das Feld verlassen.
 Expected: Das Feld nennt, ab wann das Datum gilt („Das Datum liegt am <heute> oder später.“), **Verschieben** ist gesperrt; beim Zeigen darauf steht „Verfügbar für heute oder einen späteren Tag.“; das Feld „Beginn“ bleibt im Panel.
-Quelle: #030.2 (Rezeptions-Lücken A) · Stand: nicht bestanden: Tooltip „Verfügbar für heute oder einen späteren Tag.“ erschien in 2 Sekunden nicht; das Feld „Beginn“ rutscht bei der Fehlermeldung nach rechts aus dem Panel
+Quelle: #030.2 (Rezeptions-Lücken A) · Stand: gesehen 30.11.2026 (Tooltip „Verfügbar für heute oder einen späteren Tag.“ am gesperrten Verschieben-Knopf erscheint, das Feld „Beginn“ bleibt im Panel)
 
 13. Das Datum auf heute setzen.
 Expected: **Verschieben** ist wieder bedienbar, **−1 Tag** ist gesperrt.
@@ -60,15 +60,15 @@ Quelle: #030.3 (Rezeptions-Lücken A) · Stand: gesehen 29.11.2026
 
 14. Einen gebuchten Termin anklicken und **V** drücken.
 Expected: Das Terminfenster öffnet sich mit der Verschieben-Karte (Tag, Beginn).
-Quelle: #035.2 (Rezeptions-Lücken F) · Stand: offen
+Quelle: #035.2 (Rezeptions-Lücken F) · Stand: gesehen 30.11.2026
 
 15. Einen eingecheckten Termin markieren und **V** drücken.
 Expected: Nur der Hinweis „Verschieben: ziehen oder Alt + Pfeiltasten, zurück mit Strg+Z“.
-Quelle: #035.3 (Rezeptions-Lücken F) · Stand: offen
+Quelle: #035.3 (Rezeptions-Lücken F) · Stand: offen (der Hinweis „Verschieben: ziehen oder Alt + Pfeiltasten, zurück mit Strg+Z“ erscheint; zugleich öffnet sich das Terminfenster, ob „nur“ der Hinweis erwartet ist, bleibt zu klären)
 
 16. **F1** drücken.
 Expected: In der Gruppe „Markierter Termin“ steht **V** „Verschieben-Karte: anderer Tag oder Beginn“.
-Quelle: #035.4 (Rezeptions-Lücken F) · Stand: offen
+Quelle: #035.4 (Rezeptions-Lücken F) · Stand: gesehen 30.11.2026
 
 17. In der 7-Tage-Ansicht einen Termin auf einen anderen Tag ziehen, dann in der Meldung **Rückgängig** klicken.
 Expected: „Verschoben auf Do 14:35“, danach „Zurück auf 14:35“ (am heutigen Tag nur die Uhrzeit).
@@ -190,7 +190,7 @@ Quelle: #115.2, #115.3 (Ausfall-Assistent, ohne Ersatz) · Stand: offen
 
 43. Rechtsklick auf eine freie Stelle › **Sperrzeit hier**, den Grund leer lassen, **Sperren** klicken.
 Expected: Unter dem Feld **Grund** steht „Der Grund fehlt.“; keine rote Leiste.
-Quelle: #045.2 (B23) · Stand: offen
+Quelle: #045.2 (B23) · Stand: gesehen 30.11.2026 (über den Reiter „Sperrzeit“ im Panel „Neuer Termin“ statt über den Rechtsklick; „Der Grund fehlt.“ unter dem Feld, keine rote Leiste)
 
 44. Rechtsklick auf eine Pause und auf eine Sperrzeit (als Standortleitung, Team-Spalten), jeweils **… löschen** wählen.
 Expected: Rückfrage „Pause löschen?“ bzw. „Sperrzeit löschen?“ mit der Zeit; erst **Löschen** entfernt den Eintrag.
