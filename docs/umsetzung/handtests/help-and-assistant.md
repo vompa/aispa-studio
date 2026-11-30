@@ -13,8 +13,8 @@ Expected: Der Kalender öffnet den Termin, und der Abschnitt „Anamnese“ lieg
 Quelle: #007.2, #007.3 (T-022) · Stand: offen
 
 3. Zwei Fragen stellen, z. B. „wer ist heute noch frei“, und unter dem Fragefeld „Zuletzt gefragt“ ansehen.
-Expected: „Zuletzt gefragt“ zeigt beide Fragen.
-Quelle: #014.1 (T-029) · Stand: gesehen 30.11.2026 (nach dem erneuten Öffnen des Panels zeigt „Zuletzt gefragt“ beide Fragen; unmittelbar nach der zweiten Frage steht die letzte nur als offene Antwort darüber und die Überschrift „Zuletzt gefragt“ ist am oberen Rand des Panels abgeschnitten; der Assistent antwortet auch ohne Claude-Schlüssel)
+Expected: „Zuletzt gefragt“ zeigt die frühere Frage; die gerade gestellte Frage steht mit ihrer Antwort darüber und nicht noch einmal in der Liste (Befund 21c). Nach dem erneuten Öffnen des Panels stehen beide Fragen in der Liste.
+Quelle: #014.1 (T-029) · Stand: gesehen 30.11.2026 (nach dem erneuten Öffnen des Panels zeigt „Zuletzt gefragt“ beide Fragen; unmittelbar nach der zweiten Frage steht die letzte nur als offene Antwort darüber und die Überschrift „Zuletzt gefragt“ ist am oberen Rand des Panels abgeschnitten; der Assistent antwortet auch ohne Claude-Schlüssel; Erwartung am 30.11.2026 berichtigt)
 
 4. Die Leiste offen lassen und über Mitternacht (bis höchstens eine Stunde danach) warten; danach im Fragefeld Pfeil nach oben drücken. Der Test beginnt vor 24 Uhr.
 Expected: „Zuletzt gefragt“ ist leer, ohne dass die Leiste geschlossen oder etwas gefragt wurde; eine offene Frage mit Antwort bleibt stehen. Pfeil nach oben bringt die Fragen von gestern nicht zurück.

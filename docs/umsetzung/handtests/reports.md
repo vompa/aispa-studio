@@ -74,9 +74,9 @@ Quelle: #131.4 (T-094) · Stand: offen (Vorschau mit vier Wochenzeilen und „St
 Expected: Je Raum Auslastung und Termine (ohne Sauna und Ruheraum); je Herkunft (Rezeption, Online-Buchung, Mail …) die Termine, zusammen so viele wie die Kachel „Behandlungen“.
 Quelle: #131.5 (T-094) · Stand: gesehen 30.11.2026
 
-18. Die Tabellen **Beste Gäste** und **Abwandernde Stammgäste** ansehen.
-Expected: Höchstens zehn beste Gäste mit Besuchen und Ausgaben; abwandernde Stammgäste mit Name, letztem Besuch (über 90 Tage her) und mindestens drei Besuchen, so viele wie die Kachel zählt (höchstens 50 in der Liste). Kein Gast der Liste hat einen künftigen Termin (Stichprobe in der Kundenkarte).
-Quelle: #131.6 (T-094) · Stand: nicht bestanden: Erwartung überholt? Beste Gäste (zehn, mit Besuchen und Ausgaben brutto) stehen da; statt „Abwandernde Stammgäste“ gibt es die Tabelle „Gäste ohne Folgetermin“ („Liste zeigt 50 von 83“, Spalten Gast, Letzter Besuch, Behandlung), die Kachel „Abwandernde Stammgäste (heute)“ zeigt 0; Stichprobe in der Kundenkarte nicht gemacht
+18. Die Tabellen **Beste Gäste** und **Gäste ohne Folgetermin** ansehen.
+Expected: Höchstens zehn beste Gäste mit Besuchen und Ausgaben (brutto); **Gäste ohne Folgetermin** mit Gast, letztem Besuch und Behandlung, höchstens 50 in der Liste („Liste zeigt 50 von …“). Kein Gast der Liste hat einen künftigen Termin (Stichprobe in der Kundenkarte). Die Kachel **Abwandernde Stammgäste (heute)** zählt getrennt davon.
+Quelle: #131.6 (T-094) · Stand: offen (Erwartung am 30.11.2026 berichtigt: Die Tabelle heißt „Gäste ohne Folgetermin“; gesehen sind zehn beste Gäste und „Liste zeigt 50 von 83“, die Stichprobe in der Kundenkarte fehlt)
 
 19. Einen vergangenen Termin ohne Beleg lassen und die Warnungen im Überblick ansehen.
 Expected: „1 Termin noch nicht kassiert.“ (bzw. die Anzahl); künftige Termine zählen nicht mit. Eine Kassendifferenz unter 5,00 € im Zeitraum erzeugt keine Warnung.

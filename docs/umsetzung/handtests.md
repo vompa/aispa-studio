@@ -17,6 +17,31 @@ Beim Rundenabschluss wird geprüft, dass jede Aufgabe der Runde einen vollständ
 Ohne Block, weil die Aufgabe nichts Sichtbares ändert: Antwortvorschläge auf Fragen kennen Anreise, Schließtage, Hinweise der Behandlungen und den Gutscheinkauf (19.11.2026); Erinnerung vor Ablauf der Frist für Karte oder Anzahlung (Mail an den Gast nach Stunden Wartezeit; durch Tests gedeckt), Obergrenze von 2 Erinnerungen je Gast und Tag (greift nur bei nachgebuchten Terminen; durch Test gedeckt), Entscheidung zur Mindestlücke (nur Doku), Kopfzeile `List-Unsubscribe` in der Erinnerung an die nächste Behandlung, Lückenvorschläge mit Treatwell-Hinweis und Einwirkzeit (ein Treatwell-Termin lässt sich ohne echtes Postfach nicht von Hand erzeugen; durch Ansichtstest gedeckt), Erinnerung nach 48 Stunden mit Verbindung (derselbe Satz wie im Block „Hinweis nach 48 Stunden“, nur unter „Beim Abgleich nicht übernommen“), Kassa ohne Verbindung Schritt 1 (nur Schnittstelle; der Block kommt mit Schritt 2), T-013 (Entscheidung, nur Doku), T-014 (Entscheidung, keine Änderung), T-016 (Sichtung der zurückgestellten Kleinigkeiten), T-030 (CI-Zeitlimits), T-033 (Beispieldaten und Test), T-034 (Werkzeug knip, unbenutztes Paket entfernt), T-035 (Skill und Doku), T-040 (ADR und Konzept, nur Doku), Export/Import Aufgabe A (Export-Dienst, Knopf ohne Seite; der Knopf ist im Block „Export/Import B“ geprüft), Verwaltungsmasken Schritt 1 (T-060: Regeln und zwei Bausteine, noch in keiner Maske verwendet), T-085 (Bildskript der Handbuchbilder, nur Werkzeug), T-089 und T-090 (Beispieldaten nur für die Vorschau im Designer), T-134a (API der Ersteinrichtung: feinere Schritte und Bereitschaftsprüfung, die App zeigt sie erst mit T-135), T-134b (API des Startkatalogs, die App zeigt ihn erst mit T-135b), T-137 (Befund zum Kassa-Assistenten, nur ein Dokument).
 
 
+### T-165 – Befunde aus Berichten, Leiste und Hilfe behoben
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; Fenster 1100 × 680, Schrift „Normal“.
+1. Berichte › **Management** › Reiter **No-Shows und Stornos** öffnen.
+Expected: Die letzte Spalte „Entgangener Umsatz (brutto)“ liegt ganz in der Karte; die drei langen Spaltenköpfe stehen zweizeilig.
+2. Reiter **Gäste** öffnen.
+Expected: Die Karte „Buchungen nach Kanal“ endet unter ihrer letzten Zeile und ist nicht auf die Höhe der Nachbarkarte gezogen.
+3. Auf das Fragezeichen neben **Mit KI auswerten** klicken.
+Expected: Das Thema „Bericht mit KI auswerten“ öffnet.
+4. Die Berichte (Überblick und Gäste) durchrollen und den Knopf „KI und Hilfe“ im Blick behalten.
+Expected: Der Knopf liegt über keinem Wert und keinem Text.
+5. Schrift **Groß** wählen (Fenster 1100 × 680) und die Kachel „Auslastung Personal“ ansehen.
+Expected: Der Text der Pille steht vollständig da.
+6. Schrift **Sehr groß** wählen, Kassa öffnen, im Feld **Einzulösen bis** den Platzhalter ansehen.
+Expected: Der Platzhalter ist ganz zu sehen.
+7. In der Kassa in „Sehr groß“ die Überschrift „Artikel und Gutscheine“ ansehen.
+Expected: Die Überschrift bricht in zwei Zeilen um und ist vollständig; die Spalte bleibt gleich breit.
+8. Einstellungen › KI: einen falschen Schlüssel speichern, dann ein Zeichen im Feld ändern.
+Expected: Nach dem Speichern steht die rote Meldung da; mit der nächsten Eingabe verschwindet sie.
+9. Einen Termin im Panel offen lassen, ihn in der Kassa kassieren, zurück zum Kalender gehen; danach **Aktualisieren (F5)** drücken.
+Expected: Im Panel steht kein **Kassieren** mehr, auch nach **Aktualisieren (F5)**.
+10. Kunden: einen Gast öffnen und **Endgültig anonymisieren** bestätigen.
+Expected: Zeile und Karte des Gastes verschwinden sofort, ohne neue Suche.
+Closes: Ä… T-165, Nacharbeit zu T-161 und T-163
+Result: ☐
+
 ### T-160 bis T-163 – Befunde aus den Handtests behoben
 Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; Fenster 1440 × 900.
 1. In der Kopfzeile des Kalenders den Bereichs-Knopf der Sauna öffnen (einen Eintritt mit Gast vorher buchen), an der Zeile des Gastes auf **⋯** klicken und **Stornieren …** wählen.
@@ -56,4 +81,4 @@ Ergebnis: bestanden.
 Expected: Die Karte zeigt den neuen Termin ohne „Noch keine Termine.“. Nach dem Anonymisieren steht die Zeile „Gast, Gelöschter“ nicht in der Liste (T-161).
 Ergebnis: erster Teil bestanden (die offene Karte zeigt „Nächster Termin“ und „Alle Termine (1)“). Zweiter Teil weicht ab: Nach **Endgültig anonymisieren** stehen Zeile und Karte des Gastes noch mindestens 3 Sekunden unverändert da; erst nach einer neuen Suche ist die Zeile weg, „Gast, Gelöschter“ steht nicht in der Liste.
 Closes: Ä… T-160 (Tooltips: nicht nachstellbar, Prüfung im echten Fenster offen: Hinweis an **Verlauf** und **Mehr** schließt nach dem Aufklappen), T-161, T-162, T-163
-Result: ☒ Geprüft am 30.11.2026 im echten Fenster per Computersteuerung. Abweichungen: Schritt 8 (offenes Panel lädt nach der Zahlung nicht neu), Schritt 12 (Liste lädt nach dem Anonymisieren nicht sofort neu), Schritt 5 (Satz zur Ausfallgebühr nicht zu sehen) und T-160: Nach dem Klick auf **Mehr** im Terminpanel und auf **Änderungen** in der Kundenkarte bleibt der Hinweis stehen, bis der Zeiger den Knopf verlässt, und verdeckt die erste aufgeklappte Zeile; **Verlauf** im Terminpanel zeigt nach dem Klick keinen Hinweis. Am gesperrten Knopf **Mit KI auswerten** erscheint kein Hinweis. Einschränkung: Reines Überfahren mit dem Zeiger löst unter der Computersteuerung keinen Hinweis aus, erst ein Klick; der Fall „Hinweis offen, dann Klick“ ist deshalb nicht genau nachgestellt.
+Result: ☒ Geprüft am 30.11.2026 im echten Fenster per Computersteuerung. Abweichungen: Schritt 8 (offenes Panel lädt nach der Zahlung nicht neu), Schritt 12 (Liste lädt nach dem Anonymisieren nicht sofort neu), Schritt 5 (Satz zur Ausfallgebühr nicht zu sehen) und T-160: Nach dem Klick auf **Mehr** im Terminpanel und auf **Änderungen** in der Kundenkarte bleibt der Hinweis stehen, bis der Zeiger den Knopf verlässt, und verdeckt die erste aufgeklappte Zeile; **Verlauf** im Terminpanel zeigt nach dem Klick keinen Hinweis. Am gesperrten Knopf **Mit KI auswerten** erscheint kein Hinweis. Einschränkung: Reines Überfahren mit dem Zeiger löst unter der Computersteuerung keinen Hinweis aus, erst ein Klick; der Fall „Hinweis offen, dann Klick“ ist deshalb nicht genau nachgestellt. Nacharbeit zu Schritt 8 und 12 in `9f917fba`, erneut zu prüfen mit dem Block T-165. Die Meldung über den Spaltenköpfen (Schritt 6) ist so gewollt (Auftraggeber, 30.11.2026).

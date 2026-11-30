@@ -9228,3 +9228,29 @@ Wechselt das Speicherziel der Berichtsseite, übernimmt ein bereits geladenes Do
   - Der Test `CustomerCardsEditTests.Termine_mit_langsamer_Antwort_dann_Stammdaten_bearbeiten_laesst_nur_Stammdaten_offen` war einmal rot (`IndexOutOfRange` in `LoadEmployeesAsync`) und beim zweiten Lauf grün; nicht untersucht.
   - Nicht umgesetzt: Ein Rückgängig für „Alle 2 verschieben“ ist eine neue Funktion. „Falsch melden“ ist nach ADR 0075 gewollt. Die Meldung „Zeitraum ist belegt.“ beim Zurücknehmen auf eine neue Zeit ist gewollt und getestet. Das Entwurfsband im Wochenplan hat seit `b475ba14` einen festen Platz.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Neue Oberflächentexte gibt es nicht; die Rückfrage „Eintritt stornieren?“ bestand schon. Das Handbuch nennt die Änderungen unpersönlich und ohne Richtungswörter, `textRules.test.ts` ist grün.
+
+## Befunde aus Berichten, Leiste und Hilfe behoben, Nacharbeit zur Prüfung im echten Fenster (Aufgabe T-165, 30.11.2026)
+
+- **Auftrag:** Der Auftraggeber antwortete „Ja, T-165 beheben“; später: „Die Meldung im Kalender darf die Spaltenköpfe verdecken“.
+- **Was:**
+  - `594ebb12`: Berichte, Reiter „No-Shows und Stornos“: Die letzte Spalte „Entgangener Umsatz (brutto)“ ragte bei 1100 Pixel über die Karte. Die drei langen Köpfe brechen um (höchstens 80 Pixel), die erste Spalte darf bis 80 Pixel schmal werden. Reiter „Gäste“: Die Karte „Buchungen nach Kanal“ wurde auf die Höhe der Nachbarkarte gezogen und endet jetzt unter ihrer letzten Zeile. Das Fragezeichen neben **Mit KI auswerten** öffnet „Bericht mit KI auswerten“. Der Pillentext der Kachel bricht um (ohne roten Test; ohne echtes Fenster bleibt 1 Pixel Reserve).
+  - `a12effe5`: Der Inhalt der Berichte endet 76 statt 16 Pixel vor dem rechten Rand, damit der Knopf „KI und Hilfe“ keine Werte verdeckt (vorher zehn verdeckte Texte im Test). In der KI-Maske verschwindet die rote Meldung nach einem abgelehnten Schlüssel mit der nächsten Eingabe; die Erfolgsmeldung bleibt.
+  - `0a28871b`: Die Breite des Datumsfelds kommt aus der Schriftstufe (`DateFieldWidth` 130, 144, 160; auch in `docs/design-tokens.json`). Die Kassa-Überschrift „Artikel und Gutscheine“ bricht in „Sehr groß“ um, die Spalte bleibt 232 Pixel breit.
+  - `9f917fba` (Nacharbeit zu T-161 und T-163 nach der Prüfung im echten Fenster, Ergebnisse in `b31db97a`): Ein offenes Terminpanel übernimmt nach dem Neuladen des Tages den Stand „abgerechnet“, und der Besuch der Kassa merkt den Kalender zum Neuladen vor. Zeile und Karte eines anonymisierten Gastes verschwinden sofort nach der Bestätigung; lehnt der Server ab, stehen beide wieder da. Der Test zum Sprung „Storniert“ erwartete noch den Zeitraum statt des Termintags und ist berichtigt.
+  - Das Hilfebild `verwaltung-berichte-management-ki-auswertung.png` ist neu erzeugt.
+- **Detailentscheidungen:**
+  - Der rechte Rand von 76 Pixel gilt nur in den Berichten; er nimmt allen Reitern 60 Pixel Breite.
+  - Die Spalte der Kassa bleibt 232 Pixel breit, weil die Gesamtbreite daran hängt.
+  - Ein Datumsfeld ohne eigene Breite wächst in allen Masken mit: Kalender, Verlauf, Buchhaltung, Kundenkarte, Personenkarte, Standorte, Pflichtberichte, Lager.
+  - Das Anonymisieren räumt Zeile und Karte vor der Antwort des Servers weg und stellt sie bei einer Ablehnung wieder her.
+  - Die Meldung im Kalender darf die Spaltenköpfe verdecken (Auftraggeber, 30.11.2026).
+- **Geprüft:** Gezielte Tests je Paket, Zahlen aus den Commit-Texten. `594ebb12`: drei neue Tests (vorher rot), 79 Tests zu Berichten und Kacheln. `a12effe5`: zwei neue Tests, drei Breitentests, 21 Tests der KI-Maske. `0a28871b`: drei neue Tests, 26 Tests zu Datumsfeld, Schriftstufen, Artikelspalte und Token-Test. `9f917fba`: vier neue Tests (drei vorher rot), 134 Tests zu Panel, Kassa, Anonymisieren und Kalenderkopf. Im echten Fenster (Commit `b31db97a`): acht von zwölf Schritten des Blocks T-160 bis T-163 bestanden.
+- **Nicht geprüft:** Alles aus T-165 und die Nacharbeit an der laufenden App. Volle Suite. Die übrigen Reiter der Berichte mit dem neuen Rand. Andere Masken mit Datumsfeld in den großen Stufen. Die Kassa bei 1280 Pixel in „Sehr groß“. Handbuchbilder außer dem einen.
+- **Beim Schreiben festgestellt:**
+  - Seite „Netz“: Der Abstand der Überschrift ist im Test wie auf „Geräte“ (unter 0,5 Pixel Unterschied); nicht nachgestellt.
+  - Der Hinweis nach dem Klick (T-160) ließ sich auch mit „Zeiger betritt das Ziel, sofort Klick“ ohne echtes Fenster nicht nachstellen und bleibt offen; ebenso der fehlende Hinweis am gesperrten **Mit KI auswerten**.
+  - „Zuletzt gefragt“ lässt die gerade gestellte Frage bewusst aus (Befund 21c). „Warum diese Antwort?“ neben dem Pflichthinweis ist eine Vorgabe vom 19.11.2026 und bleibt; offen als Frage.
+  - Der Satz zur Ausfallgebühr war im echten Fenster nicht zu sehen, weil in den Demo-Daten keine Regel mit Gebühr greift.
+  - Im Verlauf stand mit dem Chip „Termine am …“ einmal „Verschoben 2“ im Zähler, die Liste zeigte nach dem Zuschalten nur das Storno; nicht untersucht.
+  - Im Panel „Buchung“ steht nach dem Öffnen mit **Enter** der Hinweis „Zeigt den Termin im Kalender.“ ohne Maus über dem zweiten Knopf.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Neue Oberflächentexte gibt es nicht.

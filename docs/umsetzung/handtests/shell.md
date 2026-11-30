@@ -26,9 +26,9 @@ Quelle: #122.5 (T-088) · Stand: gesehen 30.11.2026
 Expected: Die Reiter stehen in der Reihenfolge **Berichte**, **Tagesstart**, **Mein Tag**, **Hygiene**, **Betriebsinfo**; **Berichte** ist gewählt und zeigt Management und Pflichtberichte. Ein Sprung aus dem Assistenten („Im Bericht öffnen“) oder auf die Pflichtberichte führt weiter dorthin.
 Quelle: #144.1 (T-110) · Stand: gesehen 30.11.2026
 
-6. Unter dem Zeitraum auf **Mit anderen Spas vergleichen** achten und im Menü **Ausgabe** nachsehen; unten links in der Leiste die Pille ansehen.
-Expected: Das Kästchen **Mit anderen Spas vergleichen** steht da (Erwartung überholt?: im Management gibt es auch den Reiter **Vergleich mit anderen Spas**; das Kästchen erscheint nur mit dem Modul Vergleich); im Menü **Ausgabe** steht **Wochen- und Monatsbericht per Mail**. Unten links in der Leiste steht die Pille **Online**.
-Quelle: #144.2 (T-110) · Stand: nicht bestanden: Erwartung überholt? In Zahlen › Berichte gibt es kein Kästchen „Mit anderen Spas vergleichen“, sondern den Reiter „Vergleich mit anderen Spas“ im Management; im Menü Ausgabe steht „Wochen- und Monatsbericht per Mail“, unten links in der Leiste die Pille „Online“
+6. In Zahlen › Berichte die Reiter des Managements ansehen und im Menü **Ausgabe** nachsehen; unten links in der Leiste die Pille ansehen.
+Expected: Der Reiter **Vergleich mit anderen Spas** steht da; im Menü **Ausgabe** steht **Wochen- und Monatsbericht per Mail**. Unten links in der Leiste steht die Pille **Online**.
+Quelle: #144.2 (T-110) · Stand: gesehen 30.11.2026 (Erwartung berichtigt: Den Vergleich öffnet seit dem Berichte-Dashboard ein Reiter, kein Kästchen)
 
 7. **Hilfe** öffnen und nach „Online-Buchung“ und „Anfrage annehmen“ suchen.
 Expected: Beide Themen erscheinen.
