@@ -21,27 +21,39 @@ Ohne Block, weil die Aufgabe nichts Sichtbares ändert: Antwortvorschläge auf F
 Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; Fenster 1440 × 900.
 1. In der Kopfzeile des Kalenders den Bereichs-Knopf der Sauna öffnen (einen Eintritt mit Gast vorher buchen), an der Zeile des Gastes auf **⋯** klicken und **Stornieren …** wählen.
 Expected: Rückfrage „Eintritt stornieren?“; nach der Bestätigung ist der Eintritt storniert (T-162).
+Ergebnis: bestanden (Standort Wien Innere Stadt, Finnische Sauna; Graz Zentrum hat keinen Bereich). Die Zeile steht danach grau mit „storniert“ da.
 2. Einen Termin öffnen, im Panel den Reiter **Sperrzeit** wählen (vorher **Termin** offen).
 Expected: Der Fuß mit **Termin buchen** verschwindet (T-162).
+Ergebnis: bestanden.
 3. Einen Termin an einem künftigen Tag markieren und mit der rechten Maustaste das Menü öffnen, dann **Mehr** wählen.
 Expected: Weder **Erledigt** noch **Nicht erschienen** stehen im Menü; heute oder an einem früheren Tag stehen beide dort (T-162).
+Ergebnis: erster Teil bestanden (künftiger Tag: das Menü hat keinen Eintrag **Mehr**, weder **Erledigt** noch **Nicht erschienen**). Die Gegenprobe ist nur an einem eingecheckten Termin von heute gesehen: dort steht **Erledigt** direkt im Menü, **Nicht erschienen** nicht.
 4. Einen Termin auf eine belegte Zeit verschieben (Meldung „Nicht verschoben“), dann auf eine freie Zeit verschieben.
 Expected: Nach dem erfolgreichen Verschieben steht die Meldung „Nicht verschoben“ nicht mehr da (T-162).
+Ergebnis: bestanden. Der Konflikttext nennt denselben Termin zweimal mit verschiedener Endzeit („14:45–16:45 · … ; 14:45–16:55 · …“).
 5. Einen Termin mit Rechtsklick oder **Entf** stornieren, wenn der Gast eine Ausfallgebühr hat (späte Absage).
 Expected: Die Rückfrage öffnet erst nach dem Laden des Panels und nennt den Satz zur Ausfallgebühr (T-162).
+Ergebnis: erster Teil bestanden (Rechtsklick und **Entf**: das Panel ist geladen, dann erst steht die Rückfrage da). Der Satz zur Ausfallgebühr war nicht zu sehen: Bei drei kurzfristigen Absagen in Graz und Wien steht nur „Absage innerhalb der Stornofrist (bis …)“; in den Demo-Daten greift offenbar keine Regel mit Ausfallgebühr.
 6. Die Meldung „Kein Dienst“ auslösen (in der Spalte einer Person ohne Dienst an diesem Tag eine freie Zeit anklicken) und dabei die Zeilen des Gitters im Blick behalten.
 Expected: Die Meldung liegt über dem oberen Rand der Kalenderkarte; das Gitter rutscht nicht nach unten. Solange die Meldung steht, verdeckt sie die Spaltenköpfe (T-162).
+Ergebnis: bestanden. Die Meldung liegt als Band über der Kopfzeile der Kalenderkarte, die Zeile 08:00 bleibt an ihrer Stelle. Verdeckt sind Namen und Dienstzeiten aller Spalten; der Text der Meldung nennt die betroffene Person, sonst fehlt nichts. „Nicht verschoben“ liegt genauso.
 7. Im Panel **Neuer Termin** in das Feld für den Beginn klicken und sofort „1430“ tippen.
 Expected: Das Feld zeigt „14:30“; die erste Eingabe nach dem Klick ersetzt die ganze Zeit, die alte bleibt nicht stehen (T-162).
+Ergebnis: bestanden („1430“ ergibt 14:30, danach Klick ins gefüllte Feld und „1330“ ergibt 13:30).
 8. Einen Termin kassieren und bezahlen, zurück zum Kalender, den Termin öffnen.
 Expected: Weder im Panel noch im Rechtsklick-Menü steht **Kassieren**; die Taste **K** tut nichts (T-163).
+Ergebnis: weicht ab. Nach dem Schließen und erneuten Öffnen des Panels fehlt **Kassieren** im Panel und im Rechtsklick-Menü, **K** tut nichts. Bleibt das Panel während der Zahlung offen, zeigt es nach der Rückkehr weiter **Kassieren** und den Hinweis „K Kassieren“, auch nach **Aktualisieren (F5)**; **K** springt dann in die Kassa mit „Dieser Termin steht schon auf einer Rechnung.“
 9. Im Kalender an einem Tag mit stornierten Terminen (auch an einem künftigen Tag) auf den Chip **Storniert n** klicken.
 Expected: Der Verlauf öffnet mit dem Chip „Termine am …“ und zeigt genau diese Stornos, nicht „Stornos 0“. Ein Klick auf den Chip nimmt den Filter weg (T-163).
+Ergebnis: bestanden (künftiger Tag, „Storniert 1“: Chip „Termine am Di 01.12.“, „Stornos 1“ mit genau diesem Storno; der Klick auf den Chip nimmt den Filter weg). Nicht geklärt: Mit dem Chip stand „Verschoben 2“ im Zähler, die Liste zeigte nach dem Zuschalten von **Verschoben** aber nur das Storno.
 10. Im Verlauf eine Zeile „Verschoben“ mit Raumwechsel ansehen, dann einen Eintrag **Buchung** öffnen (Panel).
 Expected: Die Zeile lautet „Raum Lavendel → Raum Zeder“ ohne doppeltes „Raum“. Im Panel brechen Gast, Termin und Grund um, nichts ist rechts abgeschnitten (T-163).
+Ergebnis: bestanden („Raum Mur → Raum Schloßberg“; im Panel **Buchung** ist nichts abgeschnitten, geprüft nur mit kurzen Texten ohne Grund). Öffnet das Panel über **Enter**, steht der Hinweis „Zeigt den Termin im Kalender.“ ohne Maus über dem zweiten Knopf und verdeckt ihn.
 11. Team › Wochenplan: einen Tag einer Person im Tag-Editor öffnen, **Sofort gültig, ohne Veröffentlichen** an- und abhaken.
 Expected: Die Leiste mit **Speichern** bleibt an derselben Stelle; der Entwurfshinweis wird nur unsichtbar (T-163).
+Ergebnis: bestanden.
 12. Kunden: eine Kundenkarte öffnen, im Kalender für diesen Gast einen Termin buchen, zur Seite **Kunden** zurückkehren. Danach einen Gast anonymisieren.
 Expected: Die Karte zeigt den neuen Termin ohne „Noch keine Termine.“. Nach dem Anonymisieren steht die Zeile „Gast, Gelöschter“ nicht in der Liste (T-161).
+Ergebnis: erster Teil bestanden (die offene Karte zeigt „Nächster Termin“ und „Alle Termine (1)“). Zweiter Teil weicht ab: Nach **Endgültig anonymisieren** stehen Zeile und Karte des Gastes noch mindestens 3 Sekunden unverändert da; erst nach einer neuen Suche ist die Zeile weg, „Gast, Gelöschter“ steht nicht in der Liste.
 Closes: Ä… T-160 (Tooltips: nicht nachstellbar, Prüfung im echten Fenster offen: Hinweis an **Verlauf** und **Mehr** schließt nach dem Aufklappen), T-161, T-162, T-163
-Result: ☐
+Result: ☒ Geprüft am 30.11.2026 im echten Fenster per Computersteuerung. Abweichungen: Schritt 8 (offenes Panel lädt nach der Zahlung nicht neu), Schritt 12 (Liste lädt nach dem Anonymisieren nicht sofort neu), Schritt 5 (Satz zur Ausfallgebühr nicht zu sehen) und T-160: Nach dem Klick auf **Mehr** im Terminpanel und auf **Änderungen** in der Kundenkarte bleibt der Hinweis stehen, bis der Zeiger den Knopf verlässt, und verdeckt die erste aufgeklappte Zeile; **Verlauf** im Terminpanel zeigt nach dem Klick keinen Hinweis. Am gesperrten Knopf **Mit KI auswerten** erscheint kein Hinweis. Einschränkung: Reines Überfahren mit dem Zeiger löst unter der Computersteuerung keinen Hinweis aus, erst ein Klick; der Fall „Hinweis offen, dann Klick“ ist deshalb nicht genau nachgestellt.
