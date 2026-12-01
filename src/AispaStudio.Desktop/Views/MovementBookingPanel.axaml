@@ -25,7 +25,7 @@
       </Grid>
 
       <Border Classes="segmented" x:Name="KindTabs" HorizontalAlignment="Left">
-        <StackPanel Orientation="Horizontal">
+        <WrapPanel Orientation="Horizontal">
           <ui:TabButton x:Name="ReceiptTab" Content="Wareneingang" IsSelected="{Binding IsReceipt}" Command="{Binding ShowKindCommand}"
                         CommandParameter="{x:Static contracts:StockMovementKind.GoodsReceipt}" Padding="8,3" AutomationProperties.Name="Wareneingang" />
           <ui:TabButton x:Name="RefillTab" Content="Nachfüllen" IsSelected="{Binding IsRefill}" Command="{Binding ShowKindCommand}" IsVisible="{Binding ShowRefillTab}"
@@ -34,7 +34,7 @@
                         CommandParameter="{x:Static contracts:StockMovementKind.Transfer}" Padding="8,3" AutomationProperties.Name="Umbuchen" />
           <ui:TabButton x:Name="CorrectionTab" Content="Korrektur" IsSelected="{Binding IsCorrection}" Command="{Binding ShowKindCommand}"
                         CommandParameter="{x:Static contracts:StockMovementKind.Correction}" Padding="8,3" AutomationProperties.Name="Korrektur" />
-        </StackPanel>
+        </WrapPanel>
       </Border>
 
       <ui:FormField Label="Material" IsRequired="True" Error="{Binding ItemError}">

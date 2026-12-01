@@ -224,6 +224,7 @@ public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarg
         _applying = false;
         RebuildTargets(preset.TargetPlaceId);
         IsOpen = true;
+        NotifyPlaceDependentTabs();
         Refresh();
         FocusTarget = ItemField;
     }
@@ -357,10 +358,15 @@ public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarg
         }
 
         RebuildTargets(null);
+        NotifyPlaceDependentTabs();
+        OnPropertyChanged(nameof(LocationName));
+    }
+
+    private void NotifyPlaceDependentTabs()
+    {
         OnPropertyChanged(nameof(ShowRefillTab));
         OnPropertyChanged(nameof(ShowTransferTab));
         OnPropertyChanged(nameof(ShowPlace));
-        OnPropertyChanged(nameof(LocationName));
     }
 
     /// <summary>Die Ebenen des gewählten Materials; ohne gewünschte Ebene steht die Einheit vorn.</summary>

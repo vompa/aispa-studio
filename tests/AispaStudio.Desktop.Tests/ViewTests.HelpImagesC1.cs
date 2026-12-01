@@ -23,8 +23,6 @@ public sealed partial class ViewTests
             var (shell, stock) = await OpenStock(window, main);
             await ClickScrolled(window, "BookMovementButton");
             await Pump(Settling);
-            // Beim ersten Öffnen stehen nur Wareneingang und Korrektur in der Leiste (Nachfüllen und Umbuchen fehlen, Befund, siehe Bericht): so ist Korrektur sichtbar.
-            // Mit allen vier Reitern ist die Leiste breiter als die Spalte (340 px) und Korrektur abgeschnitten (Befund der Oberfläche).
             Assert.True(Named<TabButton>(window, "CorrectionTab").IsEffectivelyVisible);
             Named<TabButton>(window, "CorrectionTab").Command!.Execute(StockMovementKind.Correction);
             await Pump(Settling);
@@ -35,9 +33,6 @@ public sealed partial class ViewTests
             await Pump(Settling);
             SaveShot(window, "verwaltung-lager-korrektur", "hell");
 
-            // Das Neuaufbauen beim Neuladen des Bestands zeigt Nachfüllen und Umbuchen.
-            stock.Booking.Rebuild();
-            await Pump(Settling);
             Assert.True(Named<TabButton>(window, "RefillTab").IsEffectivelyVisible, "vor Auswahl");
             Assert.True(stock.Booking.ShowRefillTab);
             Assert.True(stock.Booking.ShowTransferTab);

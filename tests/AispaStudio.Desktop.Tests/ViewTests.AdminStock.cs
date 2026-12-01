@@ -69,6 +69,29 @@ public sealed partial class ViewTests
         return shell.AdminPage;
     }, StockApi());
 
+    private static readonly string[] KindTabNames = ["ReceiptTab", "RefillTab", "TransferTab", "CorrectionTab"];
+
+    [Fact]
+    public Task Verwaltung_Lager_Bewegung_buchen_zeigt_bei_mehreren_Lagerorten_alle_vier_Reiter_in_der_Leiste() => Render("hell", "verwaltung-lager-reiter", async (window, main) =>
+    {
+        var (shell, _) = await OpenStock(window, main);
+        await ClickScrolled(window, "BookMovementButton");
+        await Pump(Settling);
+
+        var card = Named<Border>(window, "BookingCard");
+        var innerWidth = card.Bounds.Width - card.Padding.Right;
+        var innerHeight = card.Bounds.Height - card.Padding.Bottom;
+        foreach (var name in KindTabNames)
+        {
+            var tab = Named<TabButton>(window, name);
+            Assert.True(tab.IsEffectivelyVisible, $"{name} sichtbar");
+            var corner = tab.TranslatePoint(new Point(tab.Bounds.Width, tab.Bounds.Height), card)!.Value;
+            Assert.True(corner.X <= innerWidth && corner.Y <= innerHeight, $"{name} liegt innerhalb der Karte ({corner.X:F0} von {innerWidth:F0})");
+        }
+
+        return shell.AdminPage;
+    }, StockApi());
+
     [Fact]
     public Task Material_anlegen_ueber_Klick()
     {

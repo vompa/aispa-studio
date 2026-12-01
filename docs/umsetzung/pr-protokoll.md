@@ -9431,3 +9431,17 @@ Wechselt das Speicherziel der Berichtsseite, übernimmt ein bereits geladenes Do
 - **Nicht geprüft:** dass Windows keine Firewall-Abfrage mehr zeigt (nicht maschinell prüfbar; Probe: nach dem Löschen der alten Regeln die `LocalServerTests` aus einem neuen Worktree laufen lassen, die Zahl der Regeln bleibt 0); volle Desktop-Suite; Freigabe im Netz von Hand.
 - **Beim Schreiben festgestellt:** Der alte Code hätte einen Port, den ein anderes Programm nur auf Loopback belegt, als frei gewählt; die API wäre dann beim Start an diesem Port gescheitert. Die neue Prüfung behebt das mit. Die 219 vorhandenen Regeln löscht der Auftraggeber selbst.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen Oberflächentexte; Doku in kurzen Sätzen, „der Auftraggeber“ statt Name.
+
+## Lager: Reiter „Korrektur“ bei mehreren Lagerorten erreichbar (Aufgabe T-166, 01.12.2026)
+
+- **Auftrag:** „Lager: Reiter ‚Korrektur‘ in ‚Bewegung buchen‘ bei mehreren Lagerorten erreichbar machen“ (Wirkung K: wer eine Korrektur buchen will, erreicht den Reiter bei mehreren Lagerorten nicht).
+- **Was:** zwei gemessene Ursachen.
+  - `MovementBookingViewModel.Open()` meldete `ShowRefillTab`, `ShowTransferTab` und `ShowPlace` nicht; nur `Rebuild()` tat das, und es läuft bei geschlossener Leiste nicht. Beim ersten Öffnen fehlten „Nachfüllen“ und „Umbuchen“ deshalb. Neue private Methode `NotifyPlaceDependentTabs()`, von `Open()` und `Rebuild()` gerufen.
+  - Mit allen vier Reitern ist die Leiste 425 px breit (gemessen), die Spalte hat 340 px: „Korrektur“ war abgeschnitten. Die Reiter stehen jetzt in einem `WrapPanel` und brechen in eine zweite Zeile um; die Spalte bleibt 340 px.
+  - Die Hilfebilder `verwaltung-lager-korrektur`, `-nachfuellen` und `-umbuchen` sind neu erzeugt (nur diese drei, kein voller Bildlauf) und angesehen. Im Bildtest entfällt der Umweg über `Rebuild()`; er zeigt die Reiter jetzt wie ein Nutzer sie beim ersten Öffnen sieht.
+- **Detailentscheidungen:**
+  - Umbruch statt breiterer Spalte: design.md 5.12 Punkt 10 verbietet Inhalte über die Breite hinaus („Umbruch statt Kürzen“); die Spalte der anderen Leisten wird nicht angefasst. Beschriftungen und Reiterform bleiben. Die Abweichung der Spalte (340 statt 360 px nach 5.12 Punkt 1) bleibt unverändert und wird hier nur genannt.
+  - Hilfetext unverändert: der Ablauf (Bewegung buchen, Reiter Korrektur wählen) bleibt gleich.
+- **Geprüft:** neuer Ansichtstest `Verwaltung_Lager_Bewegung_buchen_zeigt_bei_mehreren_Lagerorten_alle_vier_Reiter_in_der_Leiste` vor der Änderung rot (erst „RefillTab sichtbar“, nach der ersten Korrektur „CorrectionTab liegt innerhalb der Karte (425 von 340)“), danach grün; Lager- und Bewegungs-Ansichtstests und die ganze Klasse `AdminStockTests` grün (Exitcode 0); `dotnet format AispaStudio.slnx --verify-no-changes` Exitcode 0; der Test prüft gegen die Innenkante der Karte (ohne Innenabstand); Release-Build ohne Warnungen; die drei Hilfebilder angesehen (vier Reiter vollständig, in zwei Zeilen; Korrektur mit Menge und Grund). Testläufe: sechs langsame statt drei (Budget überschritten, ein Lauf scheiterte an einer Analyse-Warnung, einer lief breit mit 63 Tests in 5,7 Minuten, einer nach der Korrektur der Lösung).
+- **Nicht geprüft:** volle Desktop-Suite und voller Bildlauf; schmale Fenster unter 1440 px; das echte Fenster von Hand.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen Oberflächentexte; Doku in kurzen Sätzen, „der Auftraggeber“ statt Name.
