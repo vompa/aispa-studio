@@ -9418,3 +9418,16 @@ Wechselt das Speicherziel der Berichtsseite, übernimmt ein bereits geladenes Do
 - **Nicht geprüft:** Hilfe im echten WebView2 der Windows-App; volle Web-Kette.
 - **Beim Schreiben festgestellt:** Die Probe meldet zwei ältere Abweichungen, die diese Aufgabe nicht ändert: Das Suchfeld der Hilfe hebt sich als Fläche nicht von der Navigation ab (1,00 : 1, nur Rahmen), und die Themen in den Gruppen sind 28 px eingerückt, ein Wert, den design.md Abschnitt 4 nicht erlaubt.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen Oberflächentexte; Doku in kurzen Sätzen, „der Auftraggeber“ statt Name.
+
+## Port-Suche ohne Listener auf allen Netzwerkkarten (Aufgabe T-178, 01.12.2026)
+
+- **Auftrag:** „T-178 umsetzen“. Auf dem Entwicklungsrechner standen 219 eingehende Firewall-Regeln „AispaStudio.Desktop.Tests“ (Zulassen, Profil Öffentlich, 109 Programmpfade aus Worktrees, je TCP und UDP).
+- **Was:** `LocalServer.SetSharedAsync` suchte den Port für „Weitere PCs im Spa“ mit einem kurzen `TcpListener` auf `IPAddress.Any`. Windows fragt dann je Programmpfad nach einer Firewall-Freigabe: im Test für jede Test-Exe, beim Kunden zusätzlich für `AispaStudio.Desktop.exe`, obwohl nur die API im Netz lauscht. Neu prüft `FreeNetworkPort` die Liste der lauschenden Endpunkte (`IPGlobalProperties.GetActiveTcpListeners`, jede Adresse) und bindet zur Probe nur noch auf Loopback; `FreePort` hat keinen Adress-Parameter mehr. Neuer Test `LocalServerTests.Freigabe_im_Netz_waehlt_einen_anderen_Port_wenn_der_Standardport_belegt_ist`.
+- **Detailentscheidungen:**
+  - Liste der lauschenden Endpunkte statt nur Bind auf Loopback, weil sie eine Belegung auf jeder Adresse erkennt, ohne selbst zu lauschen. Der Bind auf Loopback bleibt und fängt von Windows reservierte Portbereiche ab.
+  - Kein Interface für die Port-Suche: private Hilfe mit einem Verwender, die kein Test ersetzt.
+  - Dass `SetSharedAsync(false)` bei Port 0 ebenfalls einen Port sucht, bleibt unverändert.
+- **Geprüft:** neuer Test vor der Änderung rot (der alte Code nahm 55443, obwohl der Port auf Loopback belegt war: der Bind auf `Any` gelang trotzdem), danach `LocalServerTests` grün; `dotnet format` der beiden Dateien; `IPAddress.Any` kommt in `src/AispaStudio.Desktop` nicht mehr vor.
+- **Nicht geprüft:** dass Windows keine Firewall-Abfrage mehr zeigt (nicht maschinell prüfbar; Probe: nach dem Löschen der alten Regeln die `LocalServerTests` aus einem neuen Worktree laufen lassen, die Zahl der Regeln bleibt 0); volle Desktop-Suite; Freigabe im Netz von Hand.
+- **Beim Schreiben festgestellt:** Der alte Code hätte einen Port, den ein anderes Programm nur auf Loopback belegt, als frei gewählt; die API wäre dann beim Start an diesem Port gescheitert. Die neue Prüfung behebt das mit. Die 219 vorhandenen Regeln löscht der Auftraggeber selbst.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen Oberflächentexte; Doku in kurzen Sätzen, „der Auftraggeber“ statt Name.

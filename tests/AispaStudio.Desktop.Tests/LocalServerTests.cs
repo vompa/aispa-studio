@@ -239,6 +239,38 @@ public sealed class LocalServerTests : IDisposable
         Assert.Equal($"https://*:{port}", again.ApiEnvironment!["Kestrel__Endpoints__Netz__Url"]);
     }
 
+    [Fact]
+    public async Task Freigabe_im_Netz_waehlt_einen_anderen_Port_wenn_der_Standardport_belegt_ist()
+    {
+        InstallPackage();
+        var runner = new FakeRunner(Paths);
+        var server = new LocalServer(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        await server.StartAsync(ct: Ct);
+
+        // Nur auf Loopback belegen: ein Listener auf allen Netzwerkkarten löst die Firewall-Abfrage von Windows aus (T-178).
+        var blocker = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, NetworkShare.DefaultPort);
+        try
+        {
+            blocker.Start();
+        }
+        catch (System.Net.Sockets.SocketException)
+        {
+            // Schon von einem anderen Programm belegt: Die Erwartung gilt genauso.
+        }
+
+        try
+        {
+            Assert.True(await server.SetSharedAsync(true, Ct));
+        }
+        finally
+        {
+            blocker.Stop();
+        }
+
+        Assert.True(server.Config.NetworkPort > 0);
+        Assert.NotEqual(NetworkShare.DefaultPort, server.Config.NetworkPort);
+    }
+
     [Theory]
     [InlineData("Host=db.spa.at;Username=gmunden", "Server (Host), Datenbank")]
     [InlineData("Host=127.0.0.1;Port={0};Database=aispadb;Username=aispa_app", "Datenbank dieses PCs")]
