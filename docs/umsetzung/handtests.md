@@ -22,6 +22,15 @@ Start: Windows-App, als Inhaberin angemeldet, Standort mit mindestens zwei Lager
 Expected: Gleich beim ersten Öffnen stehen alle vier Reiter „Wareneingang“, „Nachfüllen“, „Umbuchen“ und „Korrektur“ nebeneinander (oder untereinander umgebrochen) und vollständig in der Leiste, bei Platzmangel in zwei Zeilen; keiner ist abgeschnitten.
 2. Den Reiter **Korrektur** anklicken, Material, Menge „-2“ und Grund eintragen.
 Expected: Die Felder „Lagerort“, „Menge mit Vorzeichen“ und „Grund“ erscheinen; **Buchen** ist bedienbar.
+
+### T-158 – Team › Personen: Kennzahlen bei Personen anderer Standorte
+Start: Windows-App mit Demo-Daten, als Standortleitung Wien angemeldet; Navigation **Team**, Bereich **Personen**.
+1. Eine Person aus Graz in der Liste wählen.
+Expected: Statt des roten Balkens „Kennzahlen nicht geladen“ steht ein grauer Hinweis „Kennzahlen zu dieser Person sind für dich nicht freigegeben.“; kein Knopf „Erneut laden“.
+2. Eine Person aus Wien wählen.
+Expected: Die Kennzahl-Kacheln erscheinen wie bisher, kein Hinweis.
+3. Zurück zur Person aus Graz wählen.
+Expected: Wieder der graue Hinweis, kein Balken.
 Closes: –
 Result: ☐
 
