@@ -9399,3 +9399,22 @@ Wechselt das Speicherziel der Berichtsseite, übernimmt ein bereits geladenes Do
 - **Beim Schreiben festgestellt:** Zwei Namens-Scans stehen noch außerhalb von `ScanNames` (`ViewTests.LoginFields.cs`, `ViewTests.ListRowNames.cs`). Rund 80 bis 100 Ansichtstests haben kein Oberflächen-Assert; sie ziehen nach Regel 1 nur um, wenn eine Aufgabe die Datei anfasst. Im Abschnitt zu T-170 steht die Zeile „Text-Prüfsatz“ doppelt. In den Tests der Schienen zeigen neun Bereiche die Meldung „nicht geladen“, weil der Test-Server ihre Abfragen nicht beantwortet (Betrieb: Handbuch, Kalender-Abos, Standorte & Räume; Kassa & Geld: Kassen, Kosten, Buchhaltung; Kontakt: Postfach & Nummern, KI; Team). Der Namens-Scan dort sieht also die Fehlermeldung; Kassen hat damit weiter keinen Scan im geladenen Zustand. `ThemeRunTests` liest zeilenweise und nur `ViewTests*.cs`; Attribute in einer Zeile, die Reihenfolge dunkel vor hell, einen Kommentar zwischen den Attributen oder ein Farbwort nur im Kommentar erkennt er nicht.
 - **Ohne Block:** nur Tests und Doku.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Regel und ADR geprüft: kurze Sätze, Aktiv, „der Auftraggeber“ statt Name, keine neuen Oberflächentexte.
+
+## Hilfe: Texte und Struktur besser lesbar (Aufgabe T-173, 01.12.2026)
+
+- **Auftrag:** „Wie würdest du die Schriftgrößen einstellen, überlege dir Lesbarkeit, Übersicht, Gewichtung“, danach Mockup, „Die Bilder sollen bleiben, nur die Texte und Struktur soll besser lesbar sein“ und Freigabe zur Umsetzung.
+- **Was:** nur `web/src/help/helpPage.css` und der Abschnitt „Hilfeseite“ in [design.md](../design.md) Abschnitt 3.
+  - Artikel: Absätze und Listen 16/26 statt 14 mit Zeilenhöhe 1,5; Textspalte höchstens 68 Zeichen.
+  - Navigation: Themen 14/20 Gewicht 400 in fg-2 statt 16/22 Gewicht 500; Gruppentitel 14/600 in fg statt fg-2, damit sie stärker sind als die Einträge; gewähltes Thema 14/600 fg. Mindesthöhe der Einträge 36 statt 44.
+  - „Auf dieser Seite“: Einträge 13/18 statt 14/20, Kopf 14/600 fg-2.
+  - Brotkrumen und Rollen-Pille 13/18; „Hilfe“ in den Brotkrumen ohne Rahmen, als Link in accent.
+  - Rollen-Chip 14/20 statt 12/16 (Knopf mit Funktion, Mindestregel vom 29.11.2026).
+- **Detailentscheidungen:**
+  - Bilder bleiben unverändert (Auftraggeber); sie behalten die volle Spaltenbreite, nur der Text ist auf 68 Zeichen begrenzt.
+  - Keine neue Schriftgröße: 16, 14 und 13 sind Stufen des Briefs, neu ist nur die Zeilenhöhe 26 für Lesetext in der Hilfe. `design-tokens.json` bleibt, weil der Größen-Scan nur `index.css` prüft.
+  - Die Seitenleiste der Windows-App (`ansicht=leiste`) bleibt unverändert; alle Regeln greifen nur unter `.help-page` bzw. `.help-article`.
+  - Die Schrittnummer im Kreis bleibt 12 px (Kennzeichen, Stufe Mini).
+- **Geprüft:** Vite-Dev-Server, `/help/?thema=kassa-tagesabschluss` bei 1600 × 1000 hell und 1100 × 800 dunkel, berechnete Größen per Skript; Zustands-Probe (design-beweis): 977 Messungen, kein Befund zu Textkontrast, Fokus oder Zielgröße, Reflow bei 320 px ohne waagrechtes Rollen; `cssRules.test.ts`, `designTokens.test.ts` und die Hilfe-Tests, `npm run lint`, `npm run format:check`.
+- **Nicht geprüft:** Hilfe im echten WebView2 der Windows-App; volle Web-Kette.
+- **Beim Schreiben festgestellt:** Die Probe meldet zwei ältere Abweichungen, die diese Aufgabe nicht ändert: Das Suchfeld der Hilfe hebt sich als Fläche nicht von der Navigation ab (1,00 : 1, nur Rahmen), und die Themen in den Gruppen sind 28 px eingerückt, ein Wert, den design.md Abschnitt 4 nicht erlaubt.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen Oberflächentexte; Doku in kurzen Sätzen, „der Auftraggeber“ statt Name.

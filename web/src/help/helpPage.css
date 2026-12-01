@@ -37,7 +37,7 @@
   font-size: 14px;
   font-weight: 600;
   line-height: 20px;
-  color: var(--muted);
+  color: var(--fg);
 }
 
 .help-index h4 {
@@ -54,11 +54,13 @@
 
 .help-page-nav .help-topics button {
   justify-content: flex-start;
-  min-height: 44px;
-  padding: 10px 12px;
+  min-height: 36px;
+  padding: 8px 12px;
   border-color: transparent;
-  font-size: 16px;
-  line-height: 22px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var(--muted);
   border-left: 3px solid transparent;
   border-radius: 8px;
   background: transparent;
@@ -67,6 +69,7 @@
 
 @media (hover: hover) {
   .help-page-nav .help-topics button:hover:not(:disabled) {
+    color: var(--fg);
     background: var(--surface-2);
     border-color: transparent;
     border-left-color: transparent;
@@ -74,6 +77,7 @@
 }
 
 .help-page-nav .help-topics button[aria-current='page'] {
+  color: var(--fg);
   background: var(--accent-soft);
   border-left-color: var(--accent);
 }
@@ -84,8 +88,8 @@
   margin: 4px 4px 8px;
   padding: 4px 12px;
   border-radius: 999px;
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 20px;
 }
 
 .help-role-chip[aria-pressed='true'] {
@@ -103,7 +107,7 @@
   font-size: 14px;
   font-weight: 600;
   line-height: 20px;
-  color: var(--muted);
+  color: var(--fg);
   cursor: pointer;
   list-style: none;
 }
@@ -188,15 +192,17 @@
   display: block;
   padding: 6px 12px;
   border-left: 2px solid var(--border);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 13px;
+  line-height: 18px;
   color: var(--muted);
   text-decoration: none;
 }
 
 .help-toc-side .help-toc-title {
   font-size: 14px;
+  font-weight: 600;
   line-height: 20px;
+  color: var(--muted);
 }
 
 .help-toc-side .help-toc a[aria-current='location'] {
@@ -225,13 +231,32 @@
   background: none;
 }
 
+/* Lesetext 16/26, Textspalte höchstens 68 Zeichen (Auftraggeber, 01.12.2026, T-173); Bilder und Tabellen behalten die volle Spaltenbreite. */
+.help-article :is(p, li):where(:not(.help-toc *)) {
+  font-size: 16px;
+  line-height: 26px;
+}
+
+.help-article :is(p, ul, ol:not(.help-crumbs ol)) {
+  max-width: 68ch;
+}
+
 /* Brotkrumen schlicht als kleiner Text, Rollen als Chips unter dem Titel */
 .help-article .help-crumbs ol {
   margin: 0 0 8px;
 }
 
+.help-article .help-crumbs :is(li, button) {
+  font-size: 13px;
+  line-height: 18px;
+}
+
 .help-article .help-crumbs button {
-  color: var(--muted);
+  min-height: 24px;
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  color: var(--accent);
   text-decoration: none;
 }
 
@@ -240,6 +265,8 @@
   padding: 2px 10px;
   border-radius: 999px;
   background: var(--surface-2);
+  font-size: 13px;
+  line-height: 18px;
 }
 
 /* Schritte als nummerierte Blöcke, Bilder mit runden Ecken, Links im Fließtext unterstrichen */

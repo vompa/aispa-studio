@@ -155,6 +155,8 @@ Text auf seiner Fläche erreicht mindestens 4,5:1. 3:1 gilt für Rahmen von Feld
 
 Die Zeilenhöhen stehen als `LineHeight` an den Stilen der App und in `index.css` am Web; die Stufen mit Größe, Zeilenhöhe und Gewicht führt `docs/design-tokens.json` (Test in Web und App, Fluent 2 F23). Außerhalb der Stufen kommt keine Schriftgröße vor (Ausnahme: die Anmeldemaske mit Markenname 34 und Eingabe 24, im Test benannt; dieselben Größen trägt der Seitentitel der Erklärseite `/ueber/`, 34 und unter 480 px Breite 24, in `web/src/about/about.css`) und kein Gewicht außer 400, 500 und 600. Texte, die vorher in Versalien standen, stehen jetzt in Satzschreibweise auf der Stufe Beschriftung (F24).
 
+**Hilfeseite** (`/help/`, *Auftraggeber, 01.12.2026, T-173*): Lesetext im Artikel 16/26 (Absätze und Listen), Textspalte höchstens 68 Zeichen; Bilder und Tabellen behalten die volle Spaltenbreite. Navigation: Gruppentitel 14/600 fg, Thema 14/400 fg-2, gewähltes Thema 14/600 fg auf accent-soft. „Auf dieser Seite“: Kopf 14/600 fg-2, Einträge 13/18. Brotkrumen und Rollen-Pille 13/18. Artikeltitel 28/36 und Abschnitte 20/28 bleiben. Die Seitenleiste der Windows-App (`ansicht=leiste`) ist davon nicht betroffen.
+
 Zwischen Titel und erstem Inhalt stehen 12 px, zwischen Überschrift und Inhalt 12 px, zwischen Zwischentitel und Inhalt 8 px. Lange Texte brechen um; eine Zeile wird nur in Tabellenzellen und Terminkarten mit „…“ gekürzt, und dann steht der volle Text im Hinweis (Tooltip).
 
 ## 4. Raster, Formen, Bewegung

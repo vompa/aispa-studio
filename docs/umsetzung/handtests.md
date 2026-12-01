@@ -16,6 +16,18 @@ Beim Rundenabschluss wird geprüft, dass jede Aufgabe der Runde einen vollständ
 
 Ohne Block, weil die Aufgabe nichts Sichtbares ändert: Antwortvorschläge auf Fragen kennen Anreise, Schließtage, Hinweise der Behandlungen und den Gutscheinkauf (19.11.2026); Erinnerung vor Ablauf der Frist für Karte oder Anzahlung (Mail an den Gast nach Stunden Wartezeit; durch Tests gedeckt), Obergrenze von 2 Erinnerungen je Gast und Tag (greift nur bei nachgebuchten Terminen; durch Test gedeckt), Entscheidung zur Mindestlücke (nur Doku), Kopfzeile `List-Unsubscribe` in der Erinnerung an die nächste Behandlung, Lückenvorschläge mit Treatwell-Hinweis und Einwirkzeit (ein Treatwell-Termin lässt sich ohne echtes Postfach nicht von Hand erzeugen; durch Ansichtstest gedeckt), Erinnerung nach 48 Stunden mit Verbindung (derselbe Satz wie im Block „Hinweis nach 48 Stunden“, nur unter „Beim Abgleich nicht übernommen“), Kassa ohne Verbindung Schritt 1 (nur Schnittstelle; der Block kommt mit Schritt 2), T-013 (Entscheidung, nur Doku), T-014 (Entscheidung, keine Änderung), T-016 (Sichtung der zurückgestellten Kleinigkeiten), T-030 (CI-Zeitlimits), T-033 (Beispieldaten und Test), T-034 (Werkzeug knip, unbenutztes Paket entfernt), T-035 (Skill und Doku), T-040 (ADR und Konzept, nur Doku), Export/Import Aufgabe A (Export-Dienst, Knopf ohne Seite; der Knopf ist im Block „Export/Import B“ geprüft), Verwaltungsmasken Schritt 1 (T-060: Regeln und zwei Bausteine, noch in keiner Maske verwendet), T-085 (Bildskript der Handbuchbilder, nur Werkzeug), T-089 und T-090 (Beispieldaten nur für die Vorschau im Designer), T-134a (API der Ersteinrichtung: feinere Schritte und Bereitschaftsprüfung, die App zeigt sie erst mit T-135), T-134b (API des Startkatalogs, die App zeigt ihn erst mit T-135b), T-137 (Befund zum Kassa-Assistenten, nur ein Dokument), T-164 (Hilfe in Einfacher Sprache mit Bildern: nur Texte, Bilder und Bildtests der Hilfe), T-167 (Hilfebilder neu erzeugt, keine Änderung an der App), T-168 (nur Ansichtstest und ein Hilfebild), T-169 (CI: Linter und knip, kein sichtbarer Unterschied), T-170 (CI: ein veralteter Test, Entfernen-Knöpfe der Behandlung 2 px breiter), T-171 (Testregel und Ansichtstests: nur Tests und Doku).
 
+### T-173 – Hilfe: Texte und Struktur besser lesbar
+Start: Windows-App, als Inhaberin angemeldet, Schrift „Normal“; Navigation **Hilfe**, Thema **Tagesabschluss**.
+1. Die Navigation links ansehen.
+Expected: Gruppentitel („Erste Schritte“, „Kalender“) stehen halbfett und dunkel, die Themen darunter kleiner und heller; das gewählte Thema ist halbfett auf grüner Fläche. Lange Titel brechen höchstens auf zwei Zeilen um.
+2. Den Artikel lesen.
+Expected: Der Text ist größer als vorher (16 px) und läuft nicht über die ganze Breite; die Bilder sind unverändert so breit wie die Spalte.
+3. „Auf dieser Seite“ rechts ansehen, einen Eintrag anklicken.
+Expected: Die Einträge sind kleiner als der Artikeltext, der gewählte ist halbfett mit Leiste; der Klick springt zum Abschnitt.
+4. Schrift auf „Groß“ und „Sehr groß“ stellen, dazu dunkles Design.
+Expected: Die Hilfe wächst mit, nichts wird abgeschnitten, alles bleibt lesbar.
+Closes: –
+Result: ☐
 
 ### Kalender: Spaltenbreiten im echten Fenster (30.11.2026)
 Start: laufende Windows-App (Release-Build, Demo-Daten), als Inhaberin angemeldet; Kalender, Standort Wien Innere Stadt, Dienstag 01.12.2026 (6 Personen im Dienst, 1 weitere ohne Dienst, 10 Räume), Schrift „Normal“, wenn nichts anderes dasteht. Reine Prüfung ohne Änderung am Code; gemessen über UI Automation in Pixeln der App (Anzeige 150 %), dazu Bildschirmfotos. Fenstergrößen: maximiert 1707 × 996, „1440 × 900“ (Inhalt 1425 × 863), Mindestgröße 1100 × 680.
