@@ -23,8 +23,7 @@ public sealed partial class ViewTests
     }
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Personenkarte_Kopf_und_Schiene_stehen_fest_und_nur_die_Bereiche_rollen(string theme) => Render(theme, "verwaltung-team-profil", async (window, main) =>
     {
         var team = await OpenTeam(window, main);
@@ -51,8 +50,7 @@ public sealed partial class ViewTests
     }, TeamApi());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Teamliste_hat_Person_hinzufuegen_fest_ueber_der_Liste_und_Kennzeichen_nur_bei_Abweichung(string theme) => Render(theme, "verwaltung-team-liste", async (window, main) =>
     {
         var team = await OpenTeam(window, main);

@@ -17,8 +17,7 @@ public sealed partial class ViewTests
         [.. area.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && b.Name is "PrintButton" or "SaveButton" or "SendButton").Select(b => b.Name!)];
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Termin_Panel_Mehr_oeffnet_die_Terminbestaetigung_mit_Drucken_Speichern_und_Senden(string theme) => Render(theme, "termin-bestaetigung", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);

@@ -5,7 +5,6 @@ using AispaStudio.Desktop.ViewModels;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.VisualTree;
@@ -43,8 +42,7 @@ public sealed partial class ViewTests
         window.GetVisualDescendants().OfType<TextBox>().First(t => AutomationProperties.GetName(t) == $"Gezählt {material}");
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Lager(string theme) => Render(theme, "verwaltung-lager", async (window, main) =>
     {
         var (shell, stock) = await OpenStock(window, main);
@@ -58,8 +56,7 @@ public sealed partial class ViewTests
     }, StockApi());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Lager_Inventur(string theme) => Render(theme, "verwaltung-lager-inventur", async (window, main) =>
     {
         var (shell, stock) = await OpenStock(window, main);
@@ -942,13 +939,7 @@ public sealed partial class ViewTests
 
         async Task Scan(string state)
         {
-            foreach (var control in window.GetVisualDescendants().OfType<Control>().Where(c => c is Button or ToggleButton or CheckBox or TextBox or ComboBox or ListBoxItem))
-            {
-                if (control.IsEffectivelyVisible && control.IsEffectivelyEnabled && control.Focusable && HasUnreadableName(control, out var name))
-                {
-                    problems.Add($"{state}: {control.GetType().Name}#{control.Name} \"{name}\"");
-                }
-            }
+            ScanNames(window, state, problems, onlyEnabled: true);
 
             foreach (var problem in await TabProblems(window, $"Lager, {state}"))
             {

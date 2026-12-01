@@ -165,8 +165,7 @@ public sealed partial class ViewTests
     }
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Kassa_Rechnung_fragt_vor_dem_Uebernehmen_nach_und_zeigt_danach_Rechnung_drucken_mit_dem_Fokus(string theme)
     {
         var stub = PaidStub();

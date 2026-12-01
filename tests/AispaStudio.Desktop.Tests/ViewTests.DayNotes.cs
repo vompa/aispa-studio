@@ -25,8 +25,7 @@ public sealed partial class ViewTests
     private static T Named<T>(Control root, string name) where T : Control => root.GetVisualDescendants().OfType<T>().First(c => c.Name == name);
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Kein_Heute_Band_mehr_die_Gruppe_Notizen_heute_steht_ganz_oben_in_den_Meldungen(string theme) => Render(theme, "meldungen-notizen", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);

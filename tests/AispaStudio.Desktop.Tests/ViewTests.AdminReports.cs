@@ -42,8 +42,7 @@ public sealed partial class ViewTests
     }
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Berichte_Management(string theme) => Render(theme, "verwaltung-berichte-management", async (window, main) =>
     {
         var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
@@ -108,8 +107,7 @@ public sealed partial class ViewTests
         DashboardReport(hidden: false)));
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Berichte_Tagesstart(string theme) => Render(theme, "verwaltung-berichte-tagesstart", async (window, main) =>
     {
         var (shell, _) = await OpenReports(window, main, ReportsViewModel.BriefingTab);
@@ -120,8 +118,7 @@ public sealed partial class ViewTests
     }, ReportsApi());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Berichte_Tagesplan(string theme) => Render(theme, "verwaltung-berichte-tagesplan", async (window, main) =>
     {
         var (shell, _) = await OpenReports(window, main, ReportsViewModel.DayTab);
@@ -131,8 +128,7 @@ public sealed partial class ViewTests
     }, ReportsApi().On(DayPlanRoute, LavaDay()));
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Berichte_Hygiene(string theme) => Render(theme, "verwaltung-berichte-hygiene", async (window, main) =>
     {
         var (shell, _) = await OpenReports(window, main, ReportsViewModel.HygieneTab);
@@ -142,8 +138,7 @@ public sealed partial class ViewTests
     }, ReportsApi());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Berichte_Pflichtberichte(string theme) => Render(theme, "verwaltung-berichte-pflichtberichte", async (window, main) =>
     {
         var (shell, _) = await OpenReports(window, main, ReportsViewModel.ComplianceTab);
@@ -156,8 +151,7 @@ public sealed partial class ViewTests
     }, ReportsApi());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Kosten(string theme) => Render(theme, "verwaltung-kosten", async (window, main) =>
     {
         var shell = await OpenArea(window, main, "Kosten");
@@ -183,8 +177,7 @@ public sealed partial class ViewTests
     };
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Betriebsinfo(string theme) => Render(theme, "verwaltung-betriebsinfo", async (window, main) =>
     {
         var (shell, reports) = await OpenReports(window, main, ReportsViewModel.BusinessInfoTab);
@@ -252,8 +245,7 @@ public sealed partial class ViewTests
     }
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Buchhaltung(string theme) => Render(theme, "verwaltung-buchhaltung", async (window, main) =>
     {
         var shell = await OpenArea(window, main, "Buchhaltung");
@@ -332,13 +324,7 @@ public sealed partial class ViewTests
 
         void Scan(string state)
         {
-            foreach (var control in window.GetVisualDescendants().OfType<Control>().Where(c => c is Button or CheckBox or RadioButton or TextBox or ComboBox or ListBoxItem))
-            {
-                if (control.IsEffectivelyVisible && control.IsEffectivelyEnabled && control.Focusable && HasUnreadableName(control, out var name))
-                {
-                    problems.Add($"{state}: {control.GetType().Name}#{control.Name} \"{name}\"");
-                }
-            }
+            ScanNames(window, state, problems, onlyEnabled: true);
         }
 
         var (shell, reports) = await OpenReports(window, main, ReportsViewModel.DayTab);

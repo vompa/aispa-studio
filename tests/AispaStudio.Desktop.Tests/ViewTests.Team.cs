@@ -5,7 +5,6 @@ using AispaStudio.Desktop.Services;
 using AispaStudio.Desktop.ViewModels;
 using AispaStudio.Desktop.Views;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.VisualTree;
@@ -68,8 +67,7 @@ public sealed partial class ViewTests
     }
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Team_Inhaberin_klickt_Lena_und_findet_alle_Bereiche_mit_den_Kacheln_auf_derselben_Karte(string theme) => Render(theme, "verwaltung-team", async (window, main) =>
     {
         var team = await OpenTeam(window, main);
@@ -260,14 +258,7 @@ public sealed partial class ViewTests
             await VisitTeam(window, team, async state =>
             {
                 var view = window.GetVisualDescendants().OfType<TeamView>().Single();
-                foreach (var control in view.GetVisualDescendants().OfType<Control>()
-                    .Where(c => c is Button or ToggleButton or CheckBox or TextBox or ComboBox or ListBoxItem))
-                {
-                    if (control.IsEffectivelyVisible && control.IsEffectivelyEnabled && control.Focusable && HasUnreadableName(control, out var name))
-                    {
-                        problems.Add($"{state}: {control.GetType().Name}#{control.Name} \"{name}\"");
-                    }
-                }
+                ScanNames(view, state, problems, onlyEnabled: true);
 
                 problems.AddRange(await TabProblems(window, $"Team, {state}"));
             });

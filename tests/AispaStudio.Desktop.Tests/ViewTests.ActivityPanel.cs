@@ -41,8 +41,7 @@ public sealed partial class ViewTests
     }
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verlauf_Panel_Storno_zeigt_Kopf_Hauptkarte_Hinweis_Werte_und_genau_einen_Primaerknopf(string theme) => Render(theme, "verlauf-panel-storno", async (window, main) =>
     {
         // Zeile 0 ist der Tageskopf, 1 die Zahlung, 2 der Storno.
@@ -199,8 +198,7 @@ public sealed partial class ViewTests
         PanelApi().On($"GET /api/appointments/{SpaSample.Selected.Id}/restoration", restoration);
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verlauf_Rueckfrage_zu_neuer_Zeit_nennt_bei_einem_vergangenen_Termin_den_Grund_und_bietet_Neue_Zeit_waehlen_an(string theme) =>
         Render(theme, "verlauf-rueckfrage-neue-zeit", async (window, main) =>
         {
@@ -234,8 +232,7 @@ public sealed partial class ViewTests
         [new BookingConflict(ResourceKind.Employee, SpaSample.Lena.Id, "Lena Huber", "ist zu dieser Zeit schon belegt", SpaSample.At(10, 30), SpaSample.At(11, 30), Guid.NewGuid())]))));
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Kalender_Panel_Stornierung_zu_neuer_Zeit_zeigt_die_Verschieben_Karte_mit_den_Vorschlaegen_des_Gastes(string theme)
     {
         var api = PanelApi().On($"GET /api/customers/{SpaSample.Selected.CustomerId}", SpaSample.Customers[0] with { Id = SpaSample.Selected.CustomerId })

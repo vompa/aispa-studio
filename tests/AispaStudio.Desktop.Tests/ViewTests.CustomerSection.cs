@@ -69,8 +69,7 @@ public sealed partial class ViewTests
     private static ExpandCollapseState StateOf(Control header) => ((IExpandCollapseProvider)ControlAutomationPeer.CreatePeerForElement(header)).ExpandCollapseState;
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Kunde_Abschnitt_ist_zu_mit_vier_Kennzahlen_in_zwei_Spalten_und_einer_Zeile_Offen(string theme) => Render(theme, "termin-kunde-zu", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);

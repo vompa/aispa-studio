@@ -15,13 +15,13 @@ namespace AispaStudio.Desktop.Tests;
 /// </summary>
 public sealed partial class ViewTests
 {
-    /// <summary>Alle sichtbaren, bedienbaren Elemente unter <paramref name="root"/>, deren Name leer, ein Typname oder ein Modellname ist; gibt die Zahl der geprüften Elemente zurück.</summary>
-    private static int ScanNames(Visual root, string state, List<string> problems)
+    /// <summary>Der eine Namens-Scan: alle sichtbaren, fokussierbaren Elemente unter <paramref name="root"/>, deren Name leer, ein Typname oder ein Modellname ist; mit <paramref name="onlyEnabled"/> zählen nur aktivierte. Gibt die Zahl der geprüften Elemente zurück.</summary>
+    private static int ScanNames(Visual root, string state, ICollection<string> problems, bool onlyEnabled = false)
     {
         var scanned = 0;
         foreach (var control in root.GetVisualDescendants().OfType<Control>().Where(c => c is Button or ToggleButton or CheckBox or RadioButton or TextBox or ComboBox or ListBoxItem or MenuItem or Slider or TabItem))
         {
-            if (!control.IsEffectivelyVisible || !control.Focusable)
+            if (!control.IsEffectivelyVisible || !control.Focusable || (onlyEnabled && !control.IsEffectivelyEnabled))
             {
                 continue;
             }
@@ -52,13 +52,16 @@ public sealed partial class ViewTests
                 new Button { Content = new StackPanel(), [Avalonia.Automation.AutomationProperties.NameProperty] = "Benannt" },
             },
         };
+        host.Children.Add(new Button { Content = new StackPanel(), IsEnabled = false });
         var problems = new List<string>();
         var probe = new Window { Content = host, Width = 300, Height = 200 };
         probe.Show();
         await Pump(Settling);
-        Assert.Equal(2, ScanNames(host, "Gegenprobe", problems));
-        probe.Close();
+        Assert.Equal(2, ScanNames(host, "Gegenprobe", problems, onlyEnabled: true));
         Assert.Single(problems);
+        Assert.Equal(3, ScanNames(host, "Gegenprobe", problems));
+        probe.Close();
+        Assert.Equal(1 + 2, problems.Count);
         return calendar;
     });
 

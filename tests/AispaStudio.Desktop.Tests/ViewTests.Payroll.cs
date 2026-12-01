@@ -28,8 +28,7 @@ public sealed partial class ViewTests
     }
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Team_Lohn_exportiert_den_Monat_ueber_den_Speicherdialog(string theme)
     {
         var api = PayrollApi();

@@ -76,6 +76,18 @@ pwsh scripts/live-tests.ps1 -Gui
 - Zusätzliche Themen der Sichtprüfung (Schlüssel `extra-…`, vor den Themen der Kassa): `extra-cancel-late` (Stornofrist 24 Stunden und 50 % über die API setzen, Rückfrage als Rezeption und als Standortleitung, Regel danach zurücksetzen), `extra-sick-pause-block`, `extra-reschedule-yesterday`, `extra-checkin-tomorrow`, `extra-pos-checkin-prompt`, `extra-withdrawal-tab`, `extra-no-contact-pill-and-key-v`, `extra-api-errors` (Statuscodes und Texte vom Server) und `extra-offline`. Die Texte der Dialoge, Meldungen und Hinweise stehen wörtlich im Bericht („DIALOG …“, „MENÜ …“, „KNÖPFE …“, „OFFLINE …“); was fehlt, steht als „BEFUND: …“ im Bericht, der Lauf geht weiter. Die API-Proben melden sich über `/api/auth/dev/login` mit einem Testkonto an (Datei `LiveApi.cs`).
 - `extra-offline` hält den API-Container an und startet ihn wieder (`docker compose -p aispa-sicht … stop|start api`); dafür muss `AISPA_LIVE_COMPOSE_OVERRIDE` auf die Override-Datei des Projekts `aispa-sicht` zeigen und der Lauf im Repo-Ordner starten. Nie gegen den Stack einer anderen Sitzung.
 
+### Welcher Test wohin
+
+Jeder neue oder geänderte Test gehört auf die tiefste Ebene, die ihn prüfen kann ([ADR 0110](entscheidungen/0110-welcher-test-wohin.md)).
+
+1. **Tiefste Ebene.** Was die API entscheidet, prüft ein API-Test. Was das ViewModel entscheidet, prüft ein ViewModel-Test. Ein Ansichtstest prüft nur, was erst die Oberfläche zeigt.
+2. **Oberflächen-Assert.** Ein Ansichtstest braucht mindestens eine Prüfung an einem Steuerelement: Sichtbarkeit, Name, Fokus, Lage oder Zustand. Sonst gehört er eine Ebene tiefer.
+3. **Design als Regel, nicht als Zahl.** Keine festen Pixel-, Schrift- oder Farbwerte je Maske. Feste Werte prüfen die Token-Tests (`DesignTokenTests`) einmal. Ein fester Wert, der eine Entscheidung festhält und in keinem Token steht, hat genau einen Test am Stil. Masken prüfen Verhältnisse: bündig, nicht abgeschnitten, Kontrast mindestens 4,5 zu 1.
+4. **„Jede“, „alle“, „keine“ ist ein globaler Test.** Er nimmt seine Liste aus dem Produktivcode (zum Beispiel `shell.Pages`, `AdminPage.Groups`) und führt Ausnahmen mit Begründung. Es gibt keinen Test je Maske. Zustands-Scans je Bereich nutzen den gemeinsamen Helfer `ScanNames`.
+5. **Zwei Farbschemata nur bei Farb- oder Kontrastprüfung.** Alle anderen Bildtests nehmen `ImageThemes`: hell im normalen Lauf, dunkel zusätzlich nur im Bildlauf (wenn `AISPA_SCREENSHOTS` gesetzt ist). Ein Quelltext-Test sichert das.
+
+Die Regel gilt für neue und geänderte Tests. Bestehende Ansichtstests ohne Oberflächen-Assert ziehen nur um, wenn eine Aufgabe die Datei ohnehin anfasst.
+
 ## 4. Commits und Pull Requests
 
 - **Mergen per Squash.** Der Titel des PRs wird zum Commit auf `main`, mit der PR-Nummer in Klammern: „Rechnungsempfänger in der Kundenkarte der Windows-App ändern (#104)“. Der Titel beschreibt, was die Nutzerin danach kann, in einem deutschen Satz; keine Präfixe wie `feat:`.

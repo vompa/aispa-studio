@@ -13,8 +13,7 @@ namespace AispaStudio.Desktop.Tests;
 public sealed partial class ViewTests
 {
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Startauswahl_zeigt_Hauptknopf_mit_Fokus_und_drei_Nebenwege(string theme) => Session.Dispatch(async () =>
     {
         Application.Current!.RequestedThemeVariant = theme == "dunkel" ? ThemeVariant.Dark : ThemeVariant.Light;

@@ -40,8 +40,7 @@ public sealed partial class ViewTests
     private static StubApi LoginApi() => Api().On("GET /api/auth/me", null, HttpStatusCode.Unauthorized);
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Startpruefung_Karte_nennt_alle_Funde_und_bietet_nur_Beenden(string theme) => Session.Dispatch(async () =>
     {
         var facts = new StartupRequirementsTests.Facts(Build: 19044, WebView2: false);
@@ -71,8 +70,7 @@ public sealed partial class ViewTests
     }, CancellationToken.None);
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Startpruefung_Hinweise_stehen_als_schliessbare_Warnungen_ueber_der_Anmeldung(string theme) => Session.Dispatch(async () =>
     {
         var facts = new StartupRequirementsTests.Facts(Build: 19045, Memory: 2 * OneGb, WebView2: false);
@@ -111,8 +109,7 @@ public sealed partial class ViewTests
     }, CancellationToken.None);
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Startpruefung_Offline_Karte_nennt_den_Weg_zu_einem_Server_auf_diesem_PC(string theme) => Session.Dispatch(async () =>
     {
         var api = Api();

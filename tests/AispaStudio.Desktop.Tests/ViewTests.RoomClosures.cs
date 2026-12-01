@@ -107,8 +107,7 @@ public sealed partial class ViewTests
     }, RoomClosureApi(LotusMaintenance()));
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Meldungen_zeigen_n_Termine_im_gesperrten_Raum_mit_dem_Knopf_Umbuchen(string theme) => Render(theme, "meldung-raumsperre", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);

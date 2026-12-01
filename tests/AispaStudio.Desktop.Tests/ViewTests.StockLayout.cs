@@ -157,8 +157,7 @@ public sealed partial class ViewTests
     }, StockApi());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Lager_Bestand_wechselt_die_Ansicht_ueber_Optionsfelder(string theme) => Render(theme, "verwaltung-lager-chargen", async (window, main) =>
     {
         // Given der Bestand in der Ansicht „Material“
@@ -186,8 +185,7 @@ public sealed partial class ViewTests
     }, StockApi());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Lager_Einrichtung_ist_eine_eigene_Seite_mit_Zurueck(string theme) => Render(theme, "verwaltung-lager-einrichtung", async (window, main) =>
     {
         // Given der Bestand; When „Einrichtung“ geklickt wird

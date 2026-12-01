@@ -109,8 +109,7 @@ public sealed partial class ViewTests
     });
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Meldungen_zeigen_n_Termine_in_der_Schliesszeit_mit_dem_Knopf_Termine_absagen(string theme) => Render(theme, "meldung-schliesszeit", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);
@@ -357,8 +356,7 @@ public sealed partial class ViewTests
     });
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Meldung_ist_ein_Fehler_wenn_die_Schliesszeit_bald_beginnt_und_eine_Warnung_wenn_sie_fern_ist(string theme) => Render(theme, "meldung-schliesszeit-dringend", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);
@@ -387,8 +385,7 @@ public sealed partial class ViewTests
     private static readonly DepositReturnInfo SampleDeposit = new(Guid.NewGuid(), "K1 Nr. 12, 19.10.2026", 30m, "Karte", SpaSample.At(9), true);
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Termin_Panel_zeigt_dem_Inhaber_den_Abschnitt_Anzahlung_mit_dem_Knopf_Anzahlung_retournieren(string theme) => Render(theme, "termin-anzahlung-retournieren", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);

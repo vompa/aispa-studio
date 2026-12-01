@@ -54,8 +54,7 @@ public sealed partial class ViewTests
         }, TeamApi());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Team_Verlauf_oeffnet_per_Klick_als_Seitenleiste_und_Esc_bringt_den_Fokus_zurueck(string theme) =>
         Render(theme, "verwaltung-team-verlauf", async (window, main) =>
         {

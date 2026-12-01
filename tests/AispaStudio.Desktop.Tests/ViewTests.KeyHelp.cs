@@ -24,8 +24,7 @@ public sealed partial class ViewTests
     }
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Tastenhilfe_zwei_gleich_breite_Spalten_feste_Tastenspalte_Beschreibungen_buendig_hoechstens_zwei_Zeilen(string theme) => Render(theme, "tastenhilfe", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);

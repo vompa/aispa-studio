@@ -126,8 +126,7 @@ public sealed partial class ViewTests
     }
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Schliesszeiten(string theme) => Render(theme, "verwaltung-schliesszeiten", async (window, main) =>
     {
         var shell = await OpenClosures(window, main);
@@ -152,8 +151,7 @@ public sealed partial class ViewTests
     }, ClosuresApi());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Schliesszeiten_Formular(string theme) => Render(theme, "verwaltung-schliesszeiten-formular", async (window, main) =>
     {
         var shell = await OpenClosures(window, main);
@@ -482,13 +480,7 @@ public sealed partial class ViewTests
 
         void Scan(string state)
         {
-            foreach (var control in window.GetVisualDescendants().OfType<Control>().Where(c => c is Button or CheckBox or RadioButton or TextBox or ComboBox or ListBoxItem))
-            {
-                if (control.IsEffectivelyVisible && control.IsEffectivelyEnabled && control.Focusable && HasUnreadableName(control, out var name))
-                {
-                    problems.Add($"{state}: {control.GetType().Name}#{control.Name} \"{name}\"");
-                }
-            }
+            ScanNames(window, state, problems, onlyEnabled: true);
         }
 
         Scan("Liste");

@@ -76,8 +76,7 @@ public sealed partial class ViewTests
     }
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Kalender_Abos(string theme) => Render(theme, "verwaltung-kalender-abos", async (window, main) =>
     {
         var shell = await OpenAdminSubscriptions(window, main);
@@ -353,13 +352,7 @@ public sealed partial class ViewTests
 
         void Scan(string state)
         {
-            foreach (var control in window.GetVisualDescendants().OfType<Control>().Where(c => c is Button or CheckBox or RadioButton or TextBox or ComboBox or ListBoxItem))
-            {
-                if (control.IsEffectivelyVisible && control.IsEffectivelyEnabled && control.Focusable && HasUnreadableName(control, out var name))
-                {
-                    problems.Add($"{state}: {control.GetType().Name}#{control.Name} \"{name}\"");
-                }
-            }
+            ScanNames(window, state, problems, onlyEnabled: true);
         }
 
         Scan("Feiertags-Abo mit Widerspruch");

@@ -88,8 +88,7 @@ public sealed partial class ViewTests
     }
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task KI_und_Hilfe_beantwortet_die_Oeffnungszeiten_mit_Quelle(string theme) => Render(theme, "ki-betrieb-oeffnungszeiten", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);
@@ -100,8 +99,7 @@ public sealed partial class ViewTests
     }, Api().On("POST /api/assistant", BlockReply(HoursBlock)));
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task KI_und_Hilfe_zeigt_Kontaktdaten_als_Tabelle_mit_Kopieren(string theme) => Render(theme, "ki-betrieb-kontakt", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);
@@ -122,8 +120,7 @@ public sealed partial class ViewTests
     }, Api().On("POST /api/assistant", BlockReply(ContactBlock)));
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task KI_und_Hilfe_nennt_einen_Kontakt_des_Betriebs_mit_Kopieren_und_Link_zu_den_Betriebsinformationen(string theme) => Render(theme, "ki-betrieb-kontakte-nach-link", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);
@@ -146,8 +143,7 @@ public sealed partial class ViewTests
     }, Api().On("POST /api/assistant", BlockReply(BusinessContactBlock)));
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task KI_und_Hilfe_zeigt_eine_Auswertung_als_Liste_mit_Zeitraum_und_Link_zum_Bericht(string theme) => Render(theme, "ki-betrieb-auswertung-nach-link", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);
@@ -170,8 +166,7 @@ public sealed partial class ViewTests
     }, Api().On("POST /api/assistant", BlockReply(ReportBlock)));
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task KI_und_Hilfe_sagt_bei_fehlender_Berechtigung_was_moeglich_ist_und_bietet_die_Auswertung_ohne_Betraege_an(string theme) => Render(theme, "ki-betrieb-rechte-nach-angebot", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);
@@ -199,8 +194,7 @@ public sealed partial class ViewTests
         ]);
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task KI_und_Hilfe_nennt_fehlende_Angaben_mit_Ort_Link_und_Hinweis_Nur_Leitung(string theme) => Render(theme, "ki-betrieb-unvollstaendig-verwaltung", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);

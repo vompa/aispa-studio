@@ -12,8 +12,7 @@ namespace AispaStudio.Desktop.Tests;
 public sealed partial class ViewTests
 {
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task InfoBar_hat_Radius_8_und_Innenabstand_10_12(string theme) => InWindow(theme,
         () => new InfoBar { Severity = InfoBarSeverity.Warning, Message = "Nur mit Verbindung." }, 400, 120, async window =>
         {

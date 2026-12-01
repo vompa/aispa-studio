@@ -70,8 +70,7 @@ public sealed partial class ViewTests
     }, CancellationToken.None);
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Kundendaten_Notiz_ist_ein_mehrzeiliges_Feld_mit_Zaehler_und_Limit_500(string theme) => Render(theme, "kunden-bearbeiten-notiz", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);

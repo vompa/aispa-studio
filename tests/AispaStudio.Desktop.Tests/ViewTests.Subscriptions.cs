@@ -122,8 +122,7 @@ public sealed partial class ViewTests
     });
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Der_Tagesueberblick_nennt_Feiertag_und_Ferien_in_der_ersten_Zeile(string theme) => WithSubscriptions(theme, "kalender-abos-tagesueberblick", async (window, calendar) =>
     {
         var chip = Named<Button>(window, "OverviewChip");
@@ -144,8 +143,7 @@ public sealed partial class ViewTests
     // ---------- Chip „Kalender“ ----------
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Der_Chip_Kalender_oeffnet_die_Liste_der_Abos_mit_Schaltern_und_der_Leitung_mit_Aktiv_fuer_alle(string theme) => WithSubscriptions(theme, "kalender-abos-liste", async (window, calendar) =>
     {
         var chip = Named<Button>(window, "HeadSubscriptions");
@@ -242,8 +240,7 @@ public sealed partial class ViewTests
         });
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Falsch_melden_schliesst_die_Liste_und_oeffnet_die_Rueckfrage_mit_Grund(string theme) => WithSubscriptions(theme, "kalender-abos-falsch-melden", async (window, _) =>
     {
         var chip = Named<Button>(window, "HeadSubscriptions");

@@ -46,8 +46,7 @@ public sealed partial class ViewTests
     }
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Team_Zustaendigkeiten_legt_per_Tippen_ein_Zertifikat_an_und_warnt_beim_abgelaufenen(string theme)
     {
         var api = DutiesApi();
@@ -84,8 +83,7 @@ public sealed partial class ViewTests
     }
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Team_Zustaendigkeiten_zeigt_wer_wofuer_zustaendig_ist_und_was_ablaeuft(string theme) =>
         Render(theme, "verwaltung-team-zustaendigkeiten", async (window, main) =>
         {

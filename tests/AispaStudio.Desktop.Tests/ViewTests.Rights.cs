@@ -61,8 +61,7 @@ public sealed partial class ViewTests
     }
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Team_Wer_darf_was_zeigt_eine_Tabelle_nach_Themen_mit_Personen_in_der_Zeile(string theme) =>
         Render(theme, "verwaltung-team-wer-darf-was", async (window, main) =>
         {

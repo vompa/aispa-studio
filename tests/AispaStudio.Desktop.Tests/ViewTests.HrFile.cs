@@ -14,8 +14,7 @@ public sealed partial class ViewTests
     private static readonly HrEntryDto HrSample = new(Guid.NewGuid(), HrEntryKind.Warning, new DateOnly(2026, 9, 1), "Dreimal zu spät zum Dienst.", null, null, [], null, false, "Katrin", true, new DateOnly(2028, 9, 1));
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Team_Personalakte_legt_ein_Gespraech_an_und_die_Reiter_passen_in_die_Karte(string theme)
     {
         // Lohn und Regelungen stehen im selben Bereich „Lohn und Akte“ (ADR 0098) und laden mit.

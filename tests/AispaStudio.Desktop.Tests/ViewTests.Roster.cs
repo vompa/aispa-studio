@@ -67,8 +67,7 @@ public sealed partial class ViewTests
     }
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Team_Wochenplan_zeigt_die_Woche_mit_Lena_und_den_Umschalter(string theme)
     {
         var (api, roster) = RosterWeekApi();

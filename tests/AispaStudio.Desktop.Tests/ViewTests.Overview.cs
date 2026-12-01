@@ -30,8 +30,7 @@ public sealed partial class ViewTests
         target.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key, KeyModifiers = KeyModifiers.None });
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Tagesueberblick_ist_420_breit_und_zeigt_Behandlung_und_Person_einzeilig_ungekuerzt(string theme) => WithOverview(theme, "kalender-tagesueberblick", (window, calendar, content) =>
     {
         Assert.Equal(420, content.Bounds.Width, 0.5);

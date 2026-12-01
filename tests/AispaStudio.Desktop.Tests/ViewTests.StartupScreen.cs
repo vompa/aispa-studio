@@ -535,8 +535,7 @@ public sealed partial class ViewTests
     }, CancellationToken.None);
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Startbildschirm_Bild_beim_Warten_und_ohne_Verbindung(string theme) => Session.Dispatch(async () =>
     {
         var waiting = await StartSlowlyAsync(theme);

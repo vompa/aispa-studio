@@ -135,8 +135,7 @@ public sealed partial class ViewTests
         JsonSerializer.Deserialize<TimeRecordInput>(Assert.Single(api.Calls, c => c.Route == route).Body!, ApiClient.Json)!;
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Team_Zeiten_zeigt_die_Woche_mit_Soll_Ist_und_dem_Umschalter(string theme)
     {
         var (api, roster, _) = TimesApi();

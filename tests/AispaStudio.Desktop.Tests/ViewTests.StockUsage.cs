@@ -36,8 +36,7 @@ public sealed partial class ViewTests
         [.. Named<ItemsControl>(window, "UsageList").GetVisualDescendants().OfType<Button>().Where(b => b.Name == "UsageDetailsButton")];
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Given_der_Abschnitt_Verbrauch_When_er_laedt_Then_zeigt_er_nur_Abweichungen_mit_Menge_und_Prozent_und_die_Summe_nur_einmal(string theme) =>
         Render(theme, "verwaltung-lager-verbrauch", async (window, main) =>
         {
@@ -59,8 +58,7 @@ public sealed partial class ViewTests
         }, UsageApi(UsageWithDeviations));
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Given_die_Tabelle_When_ein_Material_aufgeklappt_wird_Then_stehen_die_Behandlungen_mit_Soll_und_Terminen_darunter(string theme) =>
         Render(theme, "verwaltung-lager-verbrauch-details-1100", async (window, main) =>
         {

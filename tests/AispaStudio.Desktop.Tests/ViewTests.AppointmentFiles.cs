@@ -9,8 +9,7 @@ namespace AispaStudio.Desktop.Tests;
 public sealed partial class ViewTests
 {
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Terminliste_exportieren_fragt_Zeitraum_und_Format(string theme) => Render(theme, "terminliste-exportieren", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);

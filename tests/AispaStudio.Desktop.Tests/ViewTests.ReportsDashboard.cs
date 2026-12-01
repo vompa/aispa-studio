@@ -506,8 +506,7 @@ public sealed partial class ViewTests
     }, DashboardApi());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Management_Ueberblick_zeigt_Gutscheine_und_Arbeitszeit_mit_denselben_Zahlen_wie_die_Pflichtberichte(string theme) => Render(theme, "berichte-dashboard-ueberblick-pflichtkarten", async (window, main) =>
     {
         // Given der Überblick mit den Pflichtberichten, die die Karten mit der Pflichtberichts-Ansicht teilen

@@ -9378,3 +9378,24 @@ Wechselt das Speicherziel der Berichtsseite, übernimmt ein bereits geladenes Do
 - **Ohne Block:** 2 px, kein eigener Handtest.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Neue Texte gibt es nicht.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Neue Texte gibt es nicht.
+
+## Testregel „Welcher Test wohin“ und Bereinigung der Ansichtstests (Aufgabe T-171, 01.12.2026)
+
+- **Auftrag:** „nach dieser auswertung welche tests würdest du streichen und welche regel für zukünftige entwicklungen einführen“, danach „wieder als orchestrator mit deinen agents und reviewern umsetzen die models vorgeben“.
+- **Was:**
+  - Regel mit fünf Punkten in [arbeitsweise.md](../arbeitsweise.md) Abschnitt 3 („Welcher Test wohin“) und [ADR 0110](../entscheidungen/0110-welcher-test-wohin.md).
+  - `ScanNames` ist der eine Namens-Scan. Die zwölf Scans je Verwaltungsbereich und der Scan über alle Seiten rufen ihn auf; vorher hatte jeder eine eigene Typliste. `CheckGroupRails` prüft jeden Bereich jeder Gruppe in dem Zustand, den der Test-Server der Gruppe liefert, und verlangt mindestens ein bedienbares Element im Inhalt. Der Bereich Kassen hatte vorher keinen Scan.
+  - 113 Bildtests ohne Farbprüfung nehmen `ImageThemes`: hell im normalen Lauf, dunkel zusätzlich nur mit `AISPA_SCREENSHOTS`. Der neue Test `ThemeRunTests` meldet jede Theory in Hell und Dunkel ohne Farbbezug.
+  - Der Test `Breiten_der_Reiter_unten_aus_der_Breite_der_Seitenleiste` ist entfernt. Er wiederholte nur zwei Konstanten.
+- **Detailentscheidungen:**
+  - Dunkel nur im Bildlauf: Entscheidung des Auftraggebers vom 01.12.2026. Die dunklen Bilder für die Abnahme nach design.md Abschnitt 12 entstehen weiter.
+  - Die Scans je Bereich bleiben. Sie laufen bis zu 15 Zustände ab, ein Test über alle Bereiche sähe nur den Grundzustand.
+  - Kein neuer Test für die Bereiche: Die Schleife über die Gruppen hat schon den passenden Stub je Gruppe.
+  - Der Test zum Listennamen (16, halbfett) bleibt. Er hält eine Entscheidung des Auftraggebers fest, und kein anderer Test prüft sie.
+  - Wer nur das Schema setzt, prüft keine Farbe: `RequestedThemeVariant` zählt nicht als Farbbezug. Die Liste der Ausnahmen in `ThemeRunTests` ist leer. Neun Bildtests mit einem zweiten Parameter bleiben unverändert.
+  - Modelle: Planprüfung und Abschlussprüfung Opus, Writer und Kaltprüfung je Paket Sonnet.
+- **Geprüft:** Build und `dotnet format` Exitcode 0. Gezielt grün: die 12 Scan-Tests, 7 Tests der Schienen, der Scan über alle Seiten, 6 Tests `Namens_Scan_*`, `ThemeRunTests`, 10 umgestellte Tests einzeln (je 1 Fall), 3 im Bildlauf (je 2 Fälle, helles und dunkles Bild angesehen), die übrigen Tests der Reiter. Zahl der Testfälle 4652 ohne und 4765 mit `AISPA_SCREENSHOTS`, Differenz 113. Eine Kaltprüfung über den ganzen Diff fand drei Warnungen; zwei sind behoben oder berichtigt, eine steht unten. Gegenproben rot wie erwartet: Knopf ohne Namen in „Kassen“, Schalter `onlyEnabled` außer Kraft, `ThemeRunTests` vor der Umstellung.
+- **Nicht geprüft:** volle Desktop-Suite, voller Bildlauf, API- und Web-Kette (dort ist nichts geändert). Der Laufzeitgewinn in der CI ist nicht gemessen; die vier Gruppen aus `scripts/view-tests.ps1` können danach ungleich lang laufen.
+- **Beim Schreiben festgestellt:** Zwei Namens-Scans stehen noch außerhalb von `ScanNames` (`ViewTests.LoginFields.cs`, `ViewTests.ListRowNames.cs`). Rund 80 bis 100 Ansichtstests haben kein Oberflächen-Assert; sie ziehen nach Regel 1 nur um, wenn eine Aufgabe die Datei anfasst. Im Abschnitt zu T-170 steht die Zeile „Text-Prüfsatz“ doppelt. In den Tests der Schienen zeigen neun Bereiche die Meldung „nicht geladen“, weil der Test-Server ihre Abfragen nicht beantwortet (Betrieb: Handbuch, Kalender-Abos, Standorte & Räume; Kassa & Geld: Kassen, Kosten, Buchhaltung; Kontakt: Postfach & Nummern, KI; Team). Der Namens-Scan dort sieht also die Fehlermeldung; Kassen hat damit weiter keinen Scan im geladenen Zustand. `ThemeRunTests` liest zeilenweise und nur `ViewTests*.cs`; Attribute in einer Zeile, die Reihenfolge dunkel vor hell, einen Kommentar zwischen den Attributen oder ein Farbwort nur im Kommentar erkennt er nicht.
+- **Ohne Block:** nur Tests und Doku.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Regel und ADR geprüft: kurze Sätze, Aktiv, „der Auftraggeber“ statt Name, keine neuen Oberflächentexte.

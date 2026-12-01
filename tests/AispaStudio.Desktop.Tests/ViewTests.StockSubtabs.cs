@@ -13,8 +13,7 @@ public sealed partial class ViewTests
         window.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && b.Content as string == text);
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Lager_Uebersicht_sagt_was_zu_tun_ist_und_die_Reiter_stehen_in_der_Reihenfolge(string theme) => Render(theme, "verwaltung-lager-uebersicht", async (window, main) =>
     {
         var (shell, _) = await OpenStockOverview(window, main);
@@ -52,8 +51,7 @@ public sealed partial class ViewTests
     }, StockApi());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Lager_Bestand_hat_vier_Spalten_und_die_uebrigen_Werte_im_Seitenpanel(string theme) => Render(theme, "verwaltung-lager-bestand", async (window, main) =>
     {
         var (shell, stock) = await OpenStock(window, main);

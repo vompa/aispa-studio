@@ -59,8 +59,7 @@ public sealed partial class ViewTests
         window.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text?.Contains(text, StringComparison.Ordinal) == true);
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Firmendaten(string theme) => Render(theme, "verwaltung-firmendaten", async (window, main) =>
     {
         var shell = await OpenAdminPage(window, main);
@@ -70,8 +69,7 @@ public sealed partial class ViewTests
     }, Api().On("GET /api/pos/setup", new PosSetupDto(FiscalReadinessState.Ready, "Die Kassa ist bereit.")));
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Firmendaten_Verlauf(string theme) => Render(theme, "verwaltung-firmendaten-verlauf", async (window, main) =>
     {
         // ADR 0098: „Verlauf“ im Kopf öffnet die Seitenleiste rechts neben dem Formular; der Abschnitt darin ist aufgeklappt und geladen.

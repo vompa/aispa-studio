@@ -6,7 +6,6 @@ using Avalonia.Automation;
 using Avalonia.Automation.Peers;
 using Avalonia.Automation.Provider;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 
@@ -345,13 +344,7 @@ public sealed partial class ViewTests
             {
                 shell.SelectedPage = page;
                 await Pump(Settling);
-                foreach (var control in window.GetVisualDescendants().OfType<Control>().Where(c => c is Button or ToggleButton or CheckBox or RadioButton or TextBox or ComboBox or ListBoxItem or MenuItem or Slider))
-                {
-                    if (control.IsEffectivelyVisible && control.IsEffectivelyEnabled && control.Focusable && HasUnreadableName(control, out var name))
-                    {
-                        problems.Add($"{page.Title}: {control.GetType().Name}#{control.Name} [{string.Join(" ", control.Classes)}] \"{name}\"");
-                    }
-                }
+                ScanNames(window, page.Title, problems, onlyEnabled: true);
             }
         });
 

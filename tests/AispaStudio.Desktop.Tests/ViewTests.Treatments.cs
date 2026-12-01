@@ -186,8 +186,7 @@ public sealed partial class ViewTests
     }
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Behandlungen_Durchfuehrung(string theme) => Render(theme, "verwaltung-behandlungen-durchfuehrung", async (window, main) =>
     {
         var treatments = await OpenTreatments(window, main);
@@ -294,8 +293,7 @@ public sealed partial class ViewTests
         }, TreatmentApi());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Behandlungen(string theme) => Render(theme, "verwaltung-behandlungen", async (window, main) =>
     {
         // Die Karte einer gespeicherten Behandlung zeigt vier Kacheln über den Grunddaten (T-109), Speichern an der Karte, „Neue Behandlung“ über der Liste.
@@ -310,8 +308,7 @@ public sealed partial class ViewTests
     }, TreatmentApi());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Behandlungen_Grunddaten(string theme) => Render(theme, "verwaltung-behandlungen-grunddaten", async (window, main) =>
     {
         var treatments = await OpenTreatments(window, main);
@@ -473,14 +470,7 @@ public sealed partial class ViewTests
                 {
                     await AssertNoBindingErrors(log, $"Abschnitt {section}", () => ClickSection(window, section));
                     var view = window.GetVisualDescendants().OfType<TreatmentsView>().Single();
-                    foreach (var control in view.GetVisualDescendants().OfType<Control>()
-                        .Where(c => c is Button or ToggleButton or CheckBox or TextBox or ComboBox or ListBoxItem))
-                    {
-                        if (control.IsEffectivelyVisible && control.IsEffectivelyEnabled && control.Focusable && HasUnreadableName(control, out var name))
-                        {
-                            problems.Add($"{section}: {control.GetType().Name}#{control.Name} \"{name}\"");
-                        }
-                    }
+                    ScanNames(view, section, problems, onlyEnabled: true);
 
                     problems.AddRange(await TabProblems(window, $"Behandlungen, {section}"));
                 }
@@ -507,8 +497,7 @@ public sealed partial class ViewTests
         }, TreatmentApi());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Behandlungen_Liste_klappt_Kategorien_zu_und_zeigt_Dauer_und_Preis(string theme) => Render(theme, "verwaltung-behandlungen-liste", async (window, main) =>
     {
         // Given die Liste mit Kategorien: „Neue Behandlung“ fest oben, darunter Suche, Liste und der Schalter für nicht mehr angebotene

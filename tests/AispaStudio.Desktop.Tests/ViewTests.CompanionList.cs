@@ -51,8 +51,7 @@ public sealed partial class ViewTests
         [.. Named<ItemsControl>(panel, "AnswerRows").GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible)];
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Termine_morgen_zeigt_Kopfsatz_zehn_Zeilen_und_Alle_zeigen(string theme) => Render(theme, "ki-antwort-liste", async (window, main) =>
     {
         var (shell, panel) = await CompanionOpen(window, main);
@@ -102,8 +101,7 @@ public sealed partial class ViewTests
     }, ListApi());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Fehler_zeigt_InfoBar_mit_Erneut_fragen_und_die_Frage_bleibt(string theme) => Render(theme, "ki-antwort-fehler", async (window, main) =>
     {
         var (shell, panel) = await CompanionOpen(window, main);
