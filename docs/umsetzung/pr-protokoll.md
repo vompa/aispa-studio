@@ -10020,3 +10020,18 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Geprüft:** Test `Die_Karte_der_Auskunft_nennt_bei_Sitz_in_der_Schweiz_Art_25_DSG` vorher rot (Karte nannte Art. 15 DSGVO, Exitcode 2), nachher grün in `CustomerCardTests`.
 - **Nicht geprüft:** echtes Fenster, Ansichtstests und Bilder, das Feld `disclosureBasis` in einem API-Test.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Wortlaut des Satzes unverändert, nur die Rechtsgrundlage wechselt.
+
+## Registrierung: nur ein erstes Spa bei gleichzeitigen Anfragen (Aufgabe T-195, 02.12.2026)
+
+- **Auftrag:** Wirkung S. Erledigt den offenen Punkt aus T-179: Bei ausgeschaltetem `Tenancy:AllowSignup` konnten zwei gleichzeitige erste Registrierungen auf einer leeren Datenbank beide durchgehen (erst prüfen, dann anlegen, ohne Sperre).
+- **Lösung:** Ist der Schalter aus, nimmt die Anlege-Transaktion in `TenantEndpoints` zuerst `pg_advisory_xact_lock(hashtextextended('tenant-signup', 0))` und prüft dann erneut, ob es ein Spa gibt. Wenn ja, kommt dieselbe 403 wie bisher. Die Sperre liegt in der Datenbank, gilt also für alle API-Instanzen (ADR 0087), und endet mit der Transaktion. Muster wie in `SetupCatalog`.
+- **Detailentscheidungen:**
+  - Die frühe Prüfung vor der Eingabeprüfung bleibt, damit der geschlossene Endpunkt keine Konten verrät.
+  - Bei eingeschaltetem Schalter gibt es weder Sperre noch zweite Prüfung.
+  - `TenantLocks` ist die Sperre des Betreibers für Spas, kein gegenseitiger Ausschluss, und blieb unberührt.
+- **Test:** `TenantTests.Ohne_Schalter_entsteht_bei_zwei_gleichzeitigen_ersten_Registrierungen_nur_ein_Spa`: zwei Hosts auf einer leeren Datenbank; eine Schreibsperre des Tests auf `aispa."Tenants"` hält beide Anfragen an, bis die Datenbank zwei wartende Sitzungen meldet.
+- **Geprüft:** neuer Test vorher rot (beide 200, Exit 2), nachher grün in `TenantTests` 9 von 9 (Exit 0); `dotnet build AispaStudio.slnx -c Release` ohne Warnungen (Exit 0); `dotnet format AispaStudio.slnx --verify-no-changes` Exit 0.
+- **Testaufwand:** 1 neuer Test, 3 langsame Läufe statt höchstens 2 (im ersten fehlte im neuen Test das Schema vor dem Tabellennamen).
+- **Nicht geprüft:** zwei echte API-Instanzen als eigene Prozesse, volle Suiten.
+- **Beim Schreiben festgestellt** (aus T-179, nicht geändert): Die Einrichtung im Einzelplatz hat weiter keine solche Sperre.
+

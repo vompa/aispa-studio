@@ -29,8 +29,7 @@ internal static class TenantEndpoints
                 // Vor der Prüfung der Eingaben: Der geschlossene Endpunkt verrät nicht, welche E-Mail schon ein Konto hat.
                 if (!signup.AllowsFurtherSpas && await db.Tenants.IgnoreQueryFilters().AnyAsync(ct))
                 {
-                    return TypedResults.Problem(statusCode: StatusCodes.Status403Forbidden, title: "Registrierung geschlossen.",
-                        detail: "Auf diesem Server lassen sich keine weiteren Spas registrieren. Bitte an den Betreiber wenden.");
+                    return SignupClosed();
                 }
 
                 var errors = Validate(input.SpaName, input.Country);
@@ -46,9 +45,21 @@ internal static class TenantEndpoints
                 var now = time.GetUtcNow();
                 var tenant = new Tenant { Name = input.SpaName.Trim(), Country = input.Country.ToUpperInvariant(), CreatedAt = now };
                 var user = new AispaUser { UserName = email, Email = email, DisplayName = input.OwnerName.Trim() };
-                var result = await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+                // null: Inzwischen hat eine gleichzeitige Registrierung das erste Spa angelegt.
+                var result = await db.Database.CreateExecutionStrategy().ExecuteAsync<IdentityResult?>(async () =>
                 {
                     await using var transaction = await db.Database.BeginTransactionAsync(ct);
+                    if (!signup.AllowsFurtherSpas)
+                    {
+                        // Die Prüfung oben allein lässt zwei erste Registrierungen durch. Die Sperre in der Datenbank gilt für alle
+                        // API-Instanzen (ADR 0087) bis zum Ende der Transaktion, danach zählt erst die erneute Prüfung.
+                        await db.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(hashtextextended('tenant-signup', 0))", ct);
+                        if (await db.Tenants.IgnoreQueryFilters().AnyAsync(ct))
+                        {
+                            return null;
+                        }
+                    }
+
                     db.Tenants.Add(tenant);
                     await db.SaveChangesAsync(ct);
                     var created = await users.CreateAsync(user);
@@ -64,6 +75,11 @@ internal static class TenantEndpoints
                     await transaction.CommitAsync(ct);
                     return created;
                 });
+                if (result is null)
+                {
+                    return SignupClosed();
+                }
+
                 if (!result.Succeeded)
                 {
                     return TypedResults.ValidationProblem(result.Errors.ToDictionary(e => e.Code, e => new[] { e.Description }));
@@ -131,6 +147,10 @@ internal static class TenantEndpoints
         routes.MapEmbeddingPolicyEndpoint();
         return routes;
     }
+
+    private static ProblemHttpResult SignupClosed() => TypedResults.Problem(statusCode: StatusCodes.Status403Forbidden,
+        title: "Registrierung geschlossen.",
+        detail: "Auf diesem Server lassen sich keine weiteren Spas registrieren. Bitte an den Betreiber wenden.");
 
     private static TenantDto ToDto(Tenant t) => new(t.Id, t.Name, t.Country, CompanyProfiles.Of(t), DisclosureNotice.Basis(t.Country));
 
