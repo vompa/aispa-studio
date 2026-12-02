@@ -67,7 +67,7 @@ Diese Werte kommen in einen Geheimnisspeicher oder in Umgebungsvariablen. Die Um
 
 Ein öffentlich erreichbarer Server läuft immer mit `Production`.
 
-`ASPNETCORE_URLS` ist eine Umgebungsvariable mit Adresse und Port, an denen die API Anfragen annimmt. Das Docker-Image setzt `http://+:8080`. Davor gehört ein Webserver mit HTTPS, zum Beispiel nginx. Dieser Webserver liefert auch die Web-Oberfläche aus.
+`ASPNETCORE_URLS` ist eine Umgebungsvariable mit Adresse und Port, an denen die API Anfragen annimmt. Das Docker-Image setzt `http://+:8080`. Davor gehört ein Webserver mit HTTPS, zum Beispiel nginx. Dieser Webserver liefert auch die Web-Oberfläche aus. Mit Docker Compose übernimmt das Caddy, siehe [HTTPS mit Caddy](#https).
 
 ### Datenbank {#datenbank}
 
@@ -278,12 +278,67 @@ Wie `compose.yaml` läuft der Aufbau in der Entwicklungsumgebung mit Testkonten 
 
 - **Web, Mails und Anmeldung.** Die Web-Oberfläche liegt wie bisher unter `http://localhost:5173`. Die Mails liegen unter `http://localhost:8025`. Die API hat keinen eigenen Port, denn zwei Instanzen können sich keinen teilen.
 - Die Windows-App meldet sich an `http://localhost:5173` an. nginx leitet `/api/` reihum an die Instanzen. `/hubs/` leitet nginx mit fester Zuordnung je Client-Adresse weiter.
-- **Der Worker legt das Beispiel-Spa an** (`Database__SeedDemoData`), die API-Instanzen nicht. Die Testkonten erscheinen nach dem Einspielen. Bis dahin ist der Dienst `worker` nicht `healthy`.
+- **Der Worker legt das Beispiel-Spa an** (`Database__SeedDemoData`), die API-Instanzen nicht. Die Testkonten erscheinen nach dem Einspielen. Bis dahin ist der Dienst `web` nicht `healthy`.
 - **Adressen der Instanzen.** nginx löst den Namen `api` nur beim Start auf. Nach einem Neuanlegen der API-Instanzen deshalb `docker compose -f compose.yaml -f compose.scale.yaml restart web` ausführen. Neuanlegen heißt zum Beispiel `up -d --build` mit neuem Image, nicht `restart`.
 - Die Zahl der Instanzen steht in `compose.scale.yaml` bei `api` unter `deploy.replicas`. Der Worker bleibt bei einer Instanz.
-- **Healthchecks.** Das Image hat weder `curl` noch `wget`. Die Proben lesen die Statuszeile von `/health` über ein TCP-Socket von `bash`.
-- Die API-Instanzen warten auf `migrate` (erfolgreich beendet) und Redis. nginx wartet, bis die API-Instanzen `healthy` sind.
+- **Healthchecks.** Das Image der API hat keine Shell, kein `curl` und kein `wget`. Die Probe sitzt deshalb im Dienst `web`: Er ruft im internen Netz `/health` von `api` und `worker` auf (Port 8080, nicht über nginx). `web` gilt erst als `healthy`, wenn beide antworten; `api` und `worker` zeigen selbst keinen Zustand.
+- Die API-Instanzen warten auf `migrate` (erfolgreich beendet) und Redis. nginx wartet nur, bis sie gestartet sind. Der Zustand der API steht beim Dienst `web`.
 - **Redis** läuft in diesem Aufbau ohne Passwort und ohne Port nach außen. Im Betrieb ein Passwort setzen, siehe [Live-Meldungen mit mehreren Instanzen](#live-backplane).
+
+### Fertige Images statt Bauen {#fertige-images}
+
+Ein Server muss nicht aus dem Quellcode bauen. Bei jeder Version legt die CI beide Images in ghcr.io ab: `ghcr.io/vompa/aispa-studio-api` und `ghcr.io/vompa/aispa-studio-web`. Der Tag ist die Versionsnummer ohne `v`. Endgültige Versionen tragen zusätzlich `latest`.
+
+Neben `compose.yaml` genügt die Datei `compose.images.yaml`. Der Aufruf nennt die Version:
+
+```
+AISPA_VERSION=1.2.3 docker compose -f compose.yaml -f compose.images.yaml up -d
+```
+
+`AISPA_VERSION` ist Pflicht. Eine feste Nummer statt `latest` verhindert, dass ein Neustart still aktualisiert. Für einen neuen Stand die neue Nummer setzen, dann `pull` und `up -d` ausführen. Die Images sind zusammen etwa 341 MB groß. Für `compose.scale.yaml` gibt es keine Fassung mit Images.
+
+### HTTPS mit Caddy {#https}
+
+Ein Server im Netz braucht HTTPS. Die Datei `compose.https.yaml` stellt Caddy als Reverse Proxy vor nginx. Caddy holt das Zertifikat und erneuert es selbst. Nach außen hören nur die Ports 80 und 443. Port 80 leitet auf HTTPS um.
+
+Voraussetzung ist ein DNS-Name, der auf den Server zeigt. Die Ports 80 und 443 müssen frei sein. Die Einstellungen stehen in einer Datei `.env` neben `compose.yaml`:
+
+```
+AISPA_DOMAIN=spa.example.org
+AISPA_ACME_EMAIL=<mailadresse-des-betreibers>
+```
+
+Der Aufruf hängt die Datei an:
+
+```
+docker compose -f compose.yaml -f compose.https.yaml up -d --build
+```
+
+Mit fertigen Images kommt `compose.images.yaml` vor `compose.https.yaml`. Diese Images müssen aus einem Stand mit `compose.https.yaml` stammen.
+
+- `AISPA_TLS_MODE=acme` ist der Standard. Caddy holt das Zertifikat von Let's Encrypt. `AISPA_ACME_EMAIL` ist dann Pflicht.
+- `AISPA_TLS_MODE=internal` gilt für einen Server im Haus ohne öffentlichen Namen. Caddy stellt das Zertifikat selbst aus. `AISPA_DOMAIN` ist ein Name im Netz, nie eine IP-Adresse.
+- Bei `internal` muss jedes Gerät das Stammzertifikat annehmen. Sonst lehnt die Windows-App die Verbindung ab. Der Browser erlaubt dann auch keinen Passkey.
+- `AISPA_TLS_MODE=files` nutzt ein eigenes Zertifikat. `AISPA_CERTS` zeigt auf einen Ordner mit `fullchain.pem` und `privkey.pem`.
+- `AISPA_HTTP_PORT` und `AISPA_HTTPS_PORT` ändern die Ports auf dem Host. Bei einem anderen HTTPS-Port setzt `AISPA_PUBLIC_URL` die Adresse für Links in Mails.
+
+Die Datei setzt für den Betrieb hinter zwei Proxys:
+
+- `ASPNETCORE_ENVIRONMENT=Production` ohne Testkonten und ohne Beispiel-Spa
+- `Hosting__ForwardedHeaders__Enabled=true` mit `ForwardLimit` `2`
+- Caddy und nginx als einzige vertraute Proxys, mit festen Adressen im Netz `10.201.0.0/24`
+
+Das Volume `caddy-data` enthält die Zertifikate. Es nicht löschen, denn Let's Encrypt begrenzt neue Zertifikate je Name. `/health` und `/alive` bleiben von außen unerreichbar. Einen `Strict-Transport-Security`-Header setzt die Datei nicht. Die Windows-App verbindet sich mit `https://` und dem Namen des Servers, ohne Port.
+
+### Azure Container Apps {#azure}
+
+Für Azure liegt die Infrastruktur als Bicep im Repository unter `infra/azure/`. Die Anleitung ist `docs/installation/azure.md`.
+
+- Die Web-Oberfläche und die API laufen in einer App mit zwei Containern. Der Worker ist eine eigene App mit genau einer Instanz.
+- Das Ingress hat Sticky Sessions (`stickySessions` mit `affinity: sticky`). Die Proben prüfen `/health` und `/alive`.
+- Ein Job führt `migrate` aus. Er startet von Hand, vor jedem Update der Apps.
+- `minReplicas` ist ein Parameter. Bei `0` gibt es einen Kaltstart. Der Worker bleibt immer an.
+- Der Aufbau ist beschrieben, aber noch nicht in Azure ausgeführt.
 
 ### Nur für die Windows-App {#windows-app}
 

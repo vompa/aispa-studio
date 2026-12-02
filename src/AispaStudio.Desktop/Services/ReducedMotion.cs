@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Controls;
@@ -71,6 +72,7 @@ public static class ReducedMotion
 
     // DllImport statt LibraryImport: das bräuchte unsicheren Code im ganzen Projekt, für einen einzigen Aufruf.
 #pragma warning disable SYSLIB1054
+    [SupportedOSPlatform("windows")]
     [DllImport("user32.dll", EntryPoint = "SystemParametersInfoW")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SystemParametersInfo(uint action, uint param, [MarshalAs(UnmanagedType.Bool)] out bool value, uint winIni);

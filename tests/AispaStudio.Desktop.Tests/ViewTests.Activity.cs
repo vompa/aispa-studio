@@ -101,8 +101,7 @@ public sealed partial class ViewTests
     }
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verlauf_Seite_zeigt_als_Inhaberin_Eintraege_aller_Arten_nach_Tagen(string theme) => Render(theme, "verlauf-seite", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);
@@ -325,8 +324,7 @@ public sealed partial class ViewTests
     /// „Alles zu diesem Termin“ setzt den Chip, der die Leiste bei 1100 Breite nicht in eine dritte Zeile bricht und sich mit einem Klick entfernen lässt.
     /// </summary>
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verlauf_Verweise_klappen_auf_Zeilen_des_Termins_sind_hervorgehoben_und_der_Termin_Chip_bricht_nicht_um(string theme) => Render(theme, "verlauf-termin-chip-entfernt-1100", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);

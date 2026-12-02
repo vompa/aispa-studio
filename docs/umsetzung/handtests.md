@@ -14,8 +14,108 @@ Beim Rundenabschluss wird geprüft, dass jede Aufgabe der Runde einen vollständ
 
 ## Eingang
 
-Ohne Block, weil die Aufgabe nichts Sichtbares ändert: Antwortvorschläge auf Fragen kennen Anreise, Schließtage, Hinweise der Behandlungen und den Gutscheinkauf (19.11.2026); Erinnerung vor Ablauf der Frist für Karte oder Anzahlung (Mail an den Gast nach Stunden Wartezeit; durch Tests gedeckt), Obergrenze von 2 Erinnerungen je Gast und Tag (greift nur bei nachgebuchten Terminen; durch Test gedeckt), Entscheidung zur Mindestlücke (nur Doku), Kopfzeile `List-Unsubscribe` in der Erinnerung an die nächste Behandlung, Lückenvorschläge mit Treatwell-Hinweis und Einwirkzeit (ein Treatwell-Termin lässt sich ohne echtes Postfach nicht von Hand erzeugen; durch Ansichtstest gedeckt), Erinnerung nach 48 Stunden mit Verbindung (derselbe Satz wie im Block „Hinweis nach 48 Stunden“, nur unter „Beim Abgleich nicht übernommen“), Kassa ohne Verbindung Schritt 1 (nur Schnittstelle; der Block kommt mit Schritt 2), T-013 (Entscheidung, nur Doku), T-014 (Entscheidung, keine Änderung), T-016 (Sichtung der zurückgestellten Kleinigkeiten), T-030 (CI-Zeitlimits), T-033 (Beispieldaten und Test), T-034 (Werkzeug knip, unbenutztes Paket entfernt), T-035 (Skill und Doku), T-040 (ADR und Konzept, nur Doku), Export/Import Aufgabe A (Export-Dienst, Knopf ohne Seite; der Knopf ist im Block „Export/Import B“ geprüft), Verwaltungsmasken Schritt 1 (T-060: Regeln und zwei Bausteine, noch in keiner Maske verwendet), T-085 (Bildskript der Handbuchbilder, nur Werkzeug), T-089 und T-090 (Beispieldaten nur für die Vorschau im Designer), T-134a (API der Ersteinrichtung: feinere Schritte und Bereitschaftsprüfung, die App zeigt sie erst mit T-135), T-134b (API des Startkatalogs, die App zeigt ihn erst mit T-135b), T-137 (Befund zum Kassa-Assistenten, nur ein Dokument), T-164 (Hilfe in Einfacher Sprache mit Bildern: nur Texte, Bilder und Bildtests der Hilfe), T-167 (Hilfebilder neu erzeugt, keine Änderung an der App), T-168 (nur Ansichtstest und ein Hilfebild), T-169 (CI: Linter und knip, kein sichtbarer Unterschied), T-170 (CI: ein veralteter Test, Entfernen-Knöpfe der Behandlung 2 px breiter).
+Ohne Block, weil die Aufgabe nichts Sichtbares ändert: Antwortvorschläge auf Fragen kennen Anreise, Schließtage, Hinweise der Behandlungen und den Gutscheinkauf (19.11.2026); Erinnerung vor Ablauf der Frist für Karte oder Anzahlung (Mail an den Gast nach Stunden Wartezeit; durch Tests gedeckt), Obergrenze von 2 Erinnerungen je Gast und Tag (greift nur bei nachgebuchten Terminen; durch Test gedeckt), Entscheidung zur Mindestlücke (nur Doku), Kopfzeile `List-Unsubscribe` in der Erinnerung an die nächste Behandlung, Lückenvorschläge mit Treatwell-Hinweis und Einwirkzeit (ein Treatwell-Termin lässt sich ohne echtes Postfach nicht von Hand erzeugen; durch Ansichtstest gedeckt), Erinnerung nach 48 Stunden mit Verbindung (derselbe Satz wie im Block „Hinweis nach 48 Stunden“, nur unter „Beim Abgleich nicht übernommen“), Kassa ohne Verbindung Schritt 1 (nur Schnittstelle; der Block kommt mit Schritt 2), T-013 (Entscheidung, nur Doku), T-014 (Entscheidung, keine Änderung), T-016 (Sichtung der zurückgestellten Kleinigkeiten), T-030 (CI-Zeitlimits), T-033 (Beispieldaten und Test), T-034 (Werkzeug knip, unbenutztes Paket entfernt), T-035 (Skill und Doku), T-040 (ADR und Konzept, nur Doku), Export/Import Aufgabe A (Export-Dienst, Knopf ohne Seite; der Knopf ist im Block „Export/Import B“ geprüft), Verwaltungsmasken Schritt 1 (T-060: Regeln und zwei Bausteine, noch in keiner Maske verwendet), T-085 (Bildskript der Handbuchbilder, nur Werkzeug), T-089 und T-090 (Beispieldaten nur für die Vorschau im Designer), T-134a (API der Ersteinrichtung: feinere Schritte und Bereitschaftsprüfung, die App zeigt sie erst mit T-135), T-134b (API des Startkatalogs, die App zeigt ihn erst mit T-135b), T-137 (Befund zum Kassa-Assistenten, nur ein Dokument), T-164 (Hilfe in Einfacher Sprache mit Bildern: nur Texte, Bilder und Bildtests der Hilfe), T-167 (Hilfebilder neu erzeugt, keine Änderung an der App), T-168 (nur Ansichtstest und ein Hilfebild), T-169 (CI: Linter und knip, kein sichtbarer Unterschied), T-170 (CI: ein veralteter Test, Entfernen-Knöpfe der Behandlung 2 px breiter), T-171 (Testregel und Ansichtstests: nur Tests und Doku), T-178 (Port-Suche für die Freigabe im Netz ohne Listener auf allen Netzwerkkarten, durch Test gedeckt), T-177 (API-Image und Healthcheck im Mehrinstanz-Compose; per Compose-Lauf geprüft), T-157 (Windows-Code gekennzeichnet, ADR 0111; nur Attribute, Analyzer-Regel und ein Quelltext-Test, unter Windows unverändert), T-175 (Images von API und Web in ghcr.io: Workflow, Compose-Datei und Doku; der echte Lauf entsteht erst beim ersten Versions-Tag nach Freigabe).
 
+### T-147 – Grenzwerte von „Das fällt auf“ je Standort
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet, Standort Graz Zentrum, **Verwaltung** › **Zahlen** › **Berichte**.
+1. Bei **Das fällt auf** auf **Grenzwerte** klicken.
+Expected: Rechts geht die Leiste „Grenzwerte“ mit dem Namen des Standorts auf; zehn Felder mit den Vorgaben (5, 10, 55, 90, 35, 30, 3, 10, 20, 20); **Speichern** und **Abbrechen** stehen fest im Fuß und werden vom runden Knopf nicht verdeckt.
+2. Ein Feld leeren und **Speichern** klicken; dann bei **Auslastung Personal unter** 95 eintragen und wieder speichern.
+Expected: Die Leiste bleibt offen, das Feld nennt den Fehler und hat den Fokus; beim zweiten Mal „Die Untergrenze muss unter der Obergrenze liegen.“
+3. Eine Meldung der Liste abschalten oder verschieben (zum Beispiel **No-Show-Quote ab** 100) und **Speichern** klicken (Strg+S geht auch).
+Expected: Die Leiste schließt, Meldung „Grenzwerte gespeichert.“, der Bericht lädt neu, der Fund fehlt; eine andere Zeile nennt bei geändertem Wert den neuen Grenzwert. **Als PDF speichern** zeigt dieselbe Liste.
+4. Den Standort wechseln und **Grenzwerte** öffnen.
+Expected: Dort stehen die Vorgaben.
+5. **Grenzwerte** öffnen, **Mit KI auswerten** wählen (mit Claude-Schlüssel) und umgekehrt.
+Expected: Es ist immer nur eine der beiden Leisten offen.
+6. **Standardwerte einsetzen** wählen, dann **Abbrechen**; Leiste erneut öffnen.
+Expected: Die gespeicherten Werte stehen unverändert da.
+7. Das Fenster auf 1100 × 680 ziehen und die Leiste öffnen.
+Expected: Die Felder lassen sich rollen, der Fuß bleibt sichtbar.
+8. Als Backoffice den Bericht öffnen.
+Expected: Bei **Das fällt auf** fehlt **Grenzwerte**.
+Closes: Auftrag T-147
+Result: ☐
+
+### T-176 – Azure: Infrastruktur als Code (nur mit echtem Azure-Abonnement, kostet Geld)
+Start: Azure CLI mit Bicep angemeldet, eine leere Ressourcengruppe, die Images `ghcr.io/vompa/aispa-studio-api` und `-web` liegen mit einer Versionsnummer vor (siehe T-175), zwei Passwörter nur aus Buchstaben und Ziffern in `AISPA_POSTGRES_PASSWORD` und `AISPA_REDIS_PASSWORD`. Ablauf nach [docs/installation/azure.md](../installation/azure.md); `imageVersion` in `infra/azure/main.bicepparam` anpassen. Zeitaufwand rund 30 Minuten; die Ressourcen kosten, danach die Gruppe löschen.
+1. Schritt 1 der Anleitung ausführen (`deployApps=false`).
+Expected: Der Aufruf endet ohne Fehler. In der Gruppe stehen Log Analytics, Umgebung, PostgreSQL-Server, App `<präfix>-redis` und Job `<präfix>-migrate`; die Apps `-app` und `-worker` fehlen noch.
+2. Den Job starten und die Ausführungen auflisten (Schritt 2 und 3).
+Expected: Die Ausführung endet mit `Succeeded`. In der Datenbank `aispadb` gibt es das Schema `aispa` und die Erweiterung `btree_gist`.
+3. Schritt 4 ausführen (`deployApps=true`).
+Expected: Der Aufruf endet ohne Fehler und nennt `appUrl`. Beide Apps haben eine laufende Revision, API und Web sind bereit, der Worker läuft mit einer Instanz.
+4. `<appUrl>/anmelden/` im Browser öffnen, `<appUrl>/health` und `<appUrl>/alive` aufrufen.
+Expected: Die Anmeldeseite lädt über HTTPS ohne Warnung; `/health` und `/alive` antworten mit 404.
+5. **Neues Spa registrieren**, Passkey anlegen, die Windows-App mit `<appUrl>` verbinden und ein Kalender öffnen.
+Expected: Die Registrierung gelingt, die App verbindet sich, der Kalender lädt. Ein Termin, den ein zweites Gerät ändert, erscheint ohne Neuladen (Live-Meldung über Redis).
+6. Im Portal die Instanzen der App ansehen und das Protokoll von API und Worker in Log Analytics lesen.
+Expected: Der Worker meldet „Rolle Worker“ mit Hintergrunddiensten, die API-Instanzen „Rolle Api; Hintergrunddienste: keine“, keine Fehler zu Redis oder zur Datenbank.
+7. `minReplicas` auf `0` setzen, Schritt 4 wiederholen, zehn Minuten nichts aufrufen, dann `<appUrl>/anmelden/` öffnen.
+Expected: Die Seite lädt nach einer Wartezeit (Kaltstart, Dauer notieren); der Worker läuft weiter.
+Closes: –
+Result: ☐
+
+### T-174 – Server: HTTPS-Variante mit Caddy (nur mit echtem Server)
+Start: Cloud-Server oder Linux-Server im Haus mit Docker Compose 2.24 oder neuer, ein DNS-Name zeigt auf den Server, die Ports 80 und 443 sind offen; `.env` mit `AISPA_DOMAIN` und `AISPA_ACME_EMAIL`; `docker compose -f compose.yaml -f compose.https.yaml up -d --build`. Zeitaufwand rund 10 Minuten.
+1. Im Browser `https://<Name>/anmelden/` öffnen.
+Expected: Die Seite lädt ohne Zertifikatswarnung, das Schloss zeigt ein gültiges Zertifikat von Let's Encrypt.
+2. `http://<Name>/` öffnen.
+Expected: Der Browser landet auf `https://<Name>/anmelden/`.
+3. `https://<Name>/health` und `https://<Name>/alive` öffnen.
+Expected: Beide zeigen „404“.
+4. Von einem anderen Rechner `http://<Server>:5173` und `http://<Server>:5086` aufrufen.
+Expected: Keine Verbindung.
+5. Im Browser `https://<Name>/anmelden/` **Neues Spa registrieren** wählen, den Passkey anlegen und den Code für die Windows-App holen. Die App ohne `--standalone` mit `https://<Name>` verbinden und den Code eingeben.
+Expected: Die App verbindet sich ohne Zertifikatswarnung; es gibt keine Testkonten und kein Beispiel-Spa.
+6. Auf dem Server `docker compose logs caddy` ansehen.
+Expected: Eine Zeile „certificate obtained successfully“ für den Namen, keine Fehler.
+Closes: –
+Result: ☐
+
+### T-160 – Tooltips verdecken keinen aufgeklappten Inhalt
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; Fenster 1100 × 680.
+1. Verwaltung › Behandlungen: eine Behandlung öffnen, den Zeiger auf **Verlauf** ruhen lassen, bis der Hinweis steht, dann klicken. Zeiger still halten.
+Expected: Die Seitenleiste „Verlauf“ öffnet; kein Hinweis liegt über „Änderungen“ oder dem ersten Eintrag (T-160).
+2. Im Kalender einen Termin öffnen, im Panel **Mehr** aufklappen, den Zeiger vom Knopf weg und wieder darauf bewegen und 3 Sekunden warten.
+Expected: Kein Hinweis über „Erledigt“ und „Nicht erschienen“; nach dem Zuklappen erscheint der Hinweis am Knopf wieder (T-160).
+3. Eine Kundenkarte öffnen, **Änderungen** aufklappen, Zeiger weg und wieder darauf, 3 Sekunden warten.
+Expected: Kein Hinweis über „Angelegt von …“ (T-160).
+4. Mit Tab auf einen Knopf mit Hinweis gehen (etwa Verlauf in der Kopfzeile der Behandlung).
+Expected: Der Hinweis erscheint nach rund 250 ms wie bisher (T-160).
+Closes: Ä… T-160 (Hinweise über aufgeklapptem Inhalt; gesperrte Knöpfe und die Pille „Keine Kontaktmöglichkeit“ bleiben offen)
+Result: ☐
+
+### T-166 – Lager: Reiter „Korrektur“ bei mehreren Lagerorten erreichbar
+Start: Windows-App, als Inhaberin angemeldet, Standort mit mindestens zwei Lagerorten (z. B. Wien Innere Stadt mit Hauptlager und Verkaufsregal); Navigation **Verwaltung** › **Lager**, Reiter **Bestand**.
+1. Auf **Bewegung buchen** klicken und die Reiter oben in der Seitenleiste ansehen.
+Expected: Gleich beim ersten Öffnen stehen alle vier Reiter „Wareneingang“, „Nachfüllen“, „Umbuchen“ und „Korrektur“ nebeneinander (oder untereinander umgebrochen) und vollständig in der Leiste, bei Platzmangel in zwei Zeilen; keiner ist abgeschnitten.
+2. Den Reiter **Korrektur** anklicken, Material, Menge „-2“ und Grund eintragen.
+Expected: Die Felder „Lagerort“, „Menge mit Vorzeichen“ und „Grund“ erscheinen; **Buchen** ist bedienbar.
+
+### T-158 – Team › Personen: Kennzahlen bei Personen anderer Standorte
+Start: Windows-App mit Demo-Daten, als Standortleitung Wien angemeldet; Navigation **Team**, Bereich **Personen**.
+1. Eine Person aus Graz in der Liste wählen.
+Expected: Statt des roten Balkens „Kennzahlen nicht geladen“ steht ein grauer Hinweis „Kennzahlen zu dieser Person sind für dich nicht freigegeben.“; kein Knopf „Erneut laden“.
+2. Eine Person aus Wien wählen.
+Expected: Die Kennzahl-Kacheln erscheinen wie bisher, kein Hinweis.
+3. Zurück zur Person aus Graz wählen.
+Expected: Wieder der graue Hinweis, kein Balken.
+Closes: –
+Result: ☐
+
+### T-173 – Hilfe: Texte und Struktur besser lesbar
+Start: Windows-App, als Inhaberin angemeldet, Schrift „Normal“; Navigation **Hilfe**, Thema **Tagesabschluss**.
+1. Die Navigation links ansehen.
+Expected: Gruppentitel („Erste Schritte“, „Kalender“) stehen halbfett und dunkel, die Themen darunter kleiner und heller; das gewählte Thema ist halbfett auf grüner Fläche. Lange Titel brechen höchstens auf zwei Zeilen um.
+2. Den Artikel lesen.
+Expected: Der Text ist größer als vorher (16 px) und läuft nicht über die ganze Breite; die Bilder sind unverändert so breit wie die Spalte.
+3. „Auf dieser Seite“ rechts ansehen, einen Eintrag anklicken.
+Expected: Die Einträge sind kleiner als der Artikeltext, der gewählte ist halbfett mit Leiste; der Klick springt zum Abschnitt.
+4. Schrift auf „Groß“ und „Sehr groß“ stellen, dazu dunkles Design.
+Expected: Die Hilfe wächst mit, nichts wird abgeschnitten, alles bleibt lesbar.
+Closes: –
+Result: ☐
 
 ### Kalender: Spaltenbreiten im echten Fenster (30.11.2026)
 Start: laufende Windows-App (Release-Build, Demo-Daten), als Inhaberin angemeldet; Kalender, Standort Wien Innere Stadt, Dienstag 01.12.2026 (6 Personen im Dienst, 1 weitere ohne Dienst, 10 Räume), Schrift „Normal“, wenn nichts anderes dasteht. Reine Prüfung ohne Änderung am Code; gemessen über UI Automation in Pixeln der App (Anzeige 150 %), dazu Bildschirmfotos. Fenstergrößen: maximiert 1707 × 996, „1440 × 900“ (Inhalt 1425 × 863), Mindestgröße 1100 × 680.
@@ -130,3 +230,20 @@ Expected: Die Karte zeigt den neuen Termin ohne „Noch keine Termine.“. Nach 
 Ergebnis: erster Teil bestanden (die offene Karte zeigt „Nächster Termin“ und „Alle Termine (1)“). Zweiter Teil weicht ab: Nach **Endgültig anonymisieren** stehen Zeile und Karte des Gastes noch mindestens 3 Sekunden unverändert da; erst nach einer neuen Suche ist die Zeile weg, „Gast, Gelöschter“ steht nicht in der Liste. Nachprüfung nach `9f917fba` (30.11.2026, echtes Fenster): bestanden, Zeile und Karte sind sofort weg, siehe Block T-165, Schritt 10.
 Closes: Ä… T-160 (Tooltips: nicht nachstellbar, Prüfung im echten Fenster offen: Hinweis an **Verlauf** und **Mehr** schließt nach dem Aufklappen), T-161, T-162, T-163
 Result: ☒ Geprüft am 30.11.2026 im echten Fenster per Computersteuerung. Abweichungen: Schritt 8 (offenes Panel lädt nach der Zahlung nicht neu), Schritt 12 (Liste lädt nach dem Anonymisieren nicht sofort neu), Schritt 5 (Satz zur Ausfallgebühr nicht zu sehen) und T-160: Nach dem Klick auf **Mehr** im Terminpanel und auf **Änderungen** in der Kundenkarte bleibt der Hinweis stehen, bis der Zeiger den Knopf verlässt, und verdeckt die erste aufgeklappte Zeile; **Verlauf** im Terminpanel zeigt nach dem Klick keinen Hinweis. Am gesperrten Knopf **Mit KI auswerten** erscheint kein Hinweis. Einschränkung: Reines Überfahren mit dem Zeiger löst unter der Computersteuerung keinen Hinweis aus, erst ein Klick; der Fall „Hinweis offen, dann Klick“ ist deshalb nicht genau nachgestellt. Nacharbeit zu Schritt 8 und 12 in `9f917fba`, erneut zu prüfen mit dem Block T-165; beide dort bestanden. Zweite Messung zu T-160 (30.11.2026, echtes Fenster, 1100 × 680), sie berichtigt die Einschränkung oben: Reines Überfahren löst den Hinweis aus. Ruht der Zeiger rund 1 bis 2 Sekunden auf **Mehr**, auf **Änderungen** oder auf dem gesperrten **Mit KI auswerten**, erscheint der Hinweis und bleibt stehen, solange der Zeiger ruht (gemessen 7 bis 12 Sekunden). Der Klick ohne Zeigerbewegung schließt ihn sofort; er kommt nicht wieder, solange der Zeiger danach still auf dem Knopf bleibt (10 Sekunden gemessen), die aufgeklappten Zeilen sind frei. Verdeckt wird die erste aufgeklappte Zeile nur so: Zeiger nach dem Aufklappen vom Knopf weg und wieder darauf, dann erscheint der Hinweis nach rund 2 Sekunden über „Erledigt“ und „Nicht erschienen“ (**Mehr**) und über „Angelegt von …“ (**Änderungen**). Am gesperrten **Mit KI auswerten** steht der Hinweis „Verfügbar, sobald auf dem Server ein Claude-Schlüssel eingetragen ist.“ Die Meldung über den Spaltenköpfen (Schritt 6) ist so gewollt (Auftraggeber, 30.11.2026).
+
+### T-156 – Ersatztermin fehlt nach gescheitertem Zurücknehmen
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; ein Gast mit Mailadresse (Mailpit unter http://localhost:8025), Wartezeit vor der Nachricht an den Gast am Standort 0 Minuten; Navigation **Kalender**.
+1. Für den Gast einen Termin in drei Tagen buchen. Unter **Verwaltung** › **Betrieb** › **Schließzeiten** für diesen Tag eine Schließzeit anlegen und den Termin mit **Termine absagen …** absagen.
+Expected: Die Absage kommt in Mailpit an.
+2. Zur selben Zeit bei derselben Person und demselben Raum einen anderen Gast buchen. Den stornierten Termin öffnen, **Stornierung zurücknehmen** klicken und in der Rückfrage „Zu neuer Zeit zurücknehmen?“ **Abbrechen** wählen.
+Expected: Die Rückfrage nennt die Belegung; der Termin bleibt storniert; in Mailpit kommt keine Korrektur an.
+3. Im Kalender auf **Heute** gehen und **Meldungen** öffnen.
+Expected: In „Warnungen“ steht „Ersatztermin fehlt“ mit Gast, Behandlung und Zeit, Pille „Absage“ und dem Knopf **Ersatztermin suchen**; „Ausblenden“ fehlt. Auf einem anderen Tag fehlt die Warnung.
+4. Auf einem zweiten Rechner (oder nach Neustart der App) den Kalender heute öffnen.
+Expected: Die Warnung steht auch dort.
+5. **Ersatztermin suchen** klicken, eine vorgeschlagene Zeit wählen und bestätigen.
+Expected: Der Termin ist zur neuen Zeit wieder gebucht; erst jetzt kommt die Korrektur („Ihr Termin …“) in Mailpit an; die Warnung ist weg (spätestens nach dem nächsten Laden des Tages).
+6. Schritte 1 und 2 mit einem anderen Gast wiederholen, dann für diesen Gast einen neuen Termin mit derselben Behandlung buchen und ihn danach stornieren.
+Expected: Die Warnung zu diesem Gast verschwindet mit der Buchung und kommt nach dem Stornieren nicht zurück.
+Closes: Auftrag T-156 (Handtest T-155, 30.11.2026)
+Result: ☐

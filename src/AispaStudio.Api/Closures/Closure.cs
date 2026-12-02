@@ -153,5 +153,13 @@ internal static class ClosureModel
             e.HasOne<Closure>().WithMany().HasForeignKey(n => n.ClosureId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<Appointment>().WithMany().HasForeignKey(n => n.AppointmentId).OnDelete(DeleteBehavior.Restrict);
         });
+
+        builder.Entity<RestoreFailure>(e =>
+        {
+            e.ToTable("RestoreFailures");
+            e.Property(f => f.Id).ValueGeneratedNever();
+            e.HasIndex(f => f.AppointmentId).IsUnique();
+            e.HasOne<Appointment>().WithMany().HasForeignKey(f => f.AppointmentId).OnDelete(DeleteBehavior.Cascade);
+        });
     }
 }

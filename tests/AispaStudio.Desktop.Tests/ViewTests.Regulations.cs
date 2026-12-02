@@ -14,8 +14,7 @@ public sealed partial class ViewTests
         window.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && b.Content as string == content);
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Team_Regelungen_erteilt_eine_Vollmacht_und_zeigt_Kennzeichen_und_abgelaufene_Eintraege(string theme)
     {
         var (api, _) = RosterApi();

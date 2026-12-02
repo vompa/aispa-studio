@@ -1,4 +1,6 @@
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -39,6 +41,11 @@ public static class ToolTipBehavior
 
     /// <summary>Die erreichbaren Kinder des Panels sind <b>ein</b> Tab-Stopp; Pfeiltasten wechseln zwischen ihnen, ohne Umlauf.</summary>
     public static readonly AttachedProperty<bool> ReachableGroupProperty = AvaloniaProperty.RegisterAttached<Control, Panel, bool>("ReachableGroup");
+
+    /// <summary>Nach einem Mausklick so lange gilt ein Fokuswechsel als Folge des Klicks (öffnet er ein Seitenpanel, springt der Fokus hinein), nicht als Tastaturfokus.</summary>
+    private const int PointerFocusWindowMilliseconds = 500;
+
+    private static readonly ConditionalWeakTable<TopLevel, StrongBox<long>> LastPointerPress = new();
 
     private static bool Registered;
     private static Control? FocusTip;
@@ -159,8 +166,13 @@ public static class ToolTipBehavior
         // von ToolTip.Tip die neuen Werte mit Stil-Rang: ein am Steuerelement gesetzter Wert (Hover-Karten im Kalender) gewinnt.
         ToolTip.TipProperty.Changed.AddClassHandler<Control>((control, _) => ApplyDefaults(control));
         InputElement.KeyDownEvent.AddClassHandler<TopLevel>(OnKeyDown, RoutingStrategies.Tunnel, handledEventsToo: true);
+        InputElement.PointerPressedEvent.AddClassHandler<TopLevel>(OnPointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
         // Reicher Inhalt (Hover-Karte eines Termins, Hinweis am Spaltenkopf) bekommt die helle, breitere Karte; Text bleibt der schlichte Tooltip.
         ContentControl.ContentProperty.Changed.AddClassHandler<ToolTip>((tip, e) => tip.Classes.Set(RichClass, e.NewValue is not (null or string)));
+        // Ein aufgeklappter Kopf (Mehr, Änderungen) hat seinen Inhalt unter sich; sein Tooltip läge beim erneuten Daraufzeigen über der ersten Zeile (T-160).
+        // Nur das Akkordeon: Kontrollkästchen, Schalter und Chips sind ebenfalls ToggleButtons und behalten ihren Tooltip.
+        ToggleButton.IsCheckedProperty.Changed.AddClassHandler<AccordionHeader>((header, _) => SuppressWhileExpanded(header));
+        ToolTip.TipProperty.Changed.AddClassHandler<AccordionHeader>((header, _) => SuppressWhileExpanded(header));
         // Verschwindet das Ziel (Klick auf den Chip „Filter aufheben“ blendet ihn aus), bliebe der Tooltip sonst stehen.
         Visual.IsVisibleProperty.Changed.AddClassHandler<Control>((control, e) =>
         {
@@ -194,9 +206,26 @@ public static class ToolTipBehavior
         control.SetValue(ToolTip.VerticalOffsetProperty, Gap, BindingPriority.Style);
     }
 
+    /// <summary>Aufgeklappt zeigt der Kopf keinen Tooltip und schließt einen offenen; zugeklappt gilt wieder der Standard.</summary>
+    private static void SuppressWhileExpanded(AccordionHeader header)
+    {
+        if (ToolTip.GetTip(header) is null)
+        {
+            return;
+        }
+
+        var expanded = header.IsChecked is true;
+        header.SetValue(ToolTip.ServiceEnabledProperty, !expanded, BindingPriority.Style);
+        if (expanded && ToolTip.GetIsOpen(header))
+        {
+            ToolTip.SetIsOpen(header, false);
+        }
+    }
+
     /// <summary>Esc oder Strg blendet jeden offenen Tooltip aus. Die Taste bleibt unberührt, damit sie ihre eigentliche Wirkung behält.</summary>
     private static void OnKeyDown(TopLevel top, KeyEventArgs e)
     {
+        LastPointerPress.Remove(top);
         if (e.Key is Key.Escape or Key.LeftCtrl or Key.RightCtrl)
         {
             HideAll(top);
@@ -213,11 +242,16 @@ public static class ToolTipBehavior
         }
     }
 
-    /// <summary>Tastaturfokus (Tab, Pfeile) auf ein Steuerelement mit Tooltip: nach der Verzögerung erscheint er wie beim Überfahren mit der Maus.</summary>
+    private static void OnPointerPressed(TopLevel top, PointerPressedEventArgs e) =>
+        LastPointerPress.AddOrUpdate(top, new StrongBox<long>(Environment.TickCount64));
+
+    /// <summary>Tastaturfokus (Tab, Pfeile) auf ein Steuerelement mit Tooltip: nach der Verzögerung erscheint er wie beim Überfahren mit der Maus.
+    /// Nicht kurz nach einem Mausklick: der Fokus, den ein geöffnetes Seitenpanel in sich holt, ist kein Tastaturfokus, und sein Tooltip läge über dem ersten Eintrag (T-160).</summary>
     private static void OnGotFocus(TopLevel top, FocusChangedEventArgs e)
     {
         if (e.NavigationMethod is not (NavigationMethod.Tab or NavigationMethod.Directional) || e.Source is not Control control
-            || ToolTip.GetTip(control) is null || !ToolTip.GetServiceEnabled(control))
+            || ToolTip.GetTip(control) is null || !ToolTip.GetServiceEnabled(control)
+            || (LastPointerPress.TryGetValue(top, out var pressed) && Environment.TickCount64 - pressed.Value < PointerFocusWindowMilliseconds))
         {
             return;
         }
@@ -258,6 +292,7 @@ public static class ToolTipBehavior
     }
 
     /// <summary>Das Fenster nimmt keine Mausklicks an: sie gehen an das Fenster darunter. Ohne WS_EX_LAYERED wirkt WS_EX_TRANSPARENT allein nicht auf die Treffersuche.</summary>
+    [SupportedOSPlatform("windows")]
     internal static void MakeClickThrough(nint window)
     {
         SetWindowLongPtr(window, ExStyleIndex, GetWindowLongPtr(window, ExStyleIndex) | ClickThroughExStyle);
@@ -267,12 +302,15 @@ public static class ToolTipBehavior
 
     // DllImport statt LibraryImport: das bräuchte unsicheren Code im ganzen Projekt, für zwei Aufrufe.
 #pragma warning disable SYSLIB1054
+    [SupportedOSPlatform("windows")]
     [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
     private static extern nint GetWindowLongPtr(nint window, int index);
 
+    [SupportedOSPlatform("windows")]
     [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
     private static extern nint SetWindowLongPtr(nint window, int index, nint value);
 
+    [SupportedOSPlatform("windows")]
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SetLayeredWindowAttributes(nint window, uint colorKey, byte alpha, uint flags);

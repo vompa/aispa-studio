@@ -32,8 +32,7 @@ public sealed partial class ViewTests
     }
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Lager_exportieren_Dialog_mit_fuenf_Inhalten_und_Format(string theme) => Render(theme, "lager-exportieren-seite", async (window, main) =>
     {
         var (shell, stock) = await OpenStock(window, main);
@@ -73,8 +72,7 @@ public sealed partial class ViewTests
     }, StockExportApi(StockExportDialogTests.WithoutCount()));
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Lager_exportieren_meldet_Gespeichert_mit_Ordner_oeffnen(string theme) => Render(theme, "lager-exportiert-seite", async (window, main) =>
     {
         var (shell, stock) = await OpenStock(window, main);

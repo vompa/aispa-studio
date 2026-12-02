@@ -21,8 +21,7 @@ public sealed partial class ViewTests
         [.. root.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible && !string.IsNullOrEmpty(t.Text)).Select(t => t.Text!)];
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Kennzahl_Kachel_zeigt_Beschriftung_Wert_und_Hinweis(string theme) => InWindow(theme,
         () => new StatTile { Label = "Bestand", Value = "128", Hint = "Vormonat 120", Width = 200 }, 320, 200, window =>
     {
@@ -105,8 +104,7 @@ public sealed partial class ViewTests
     };
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verlauf_Leiste_geoeffnet_zeigt_Titel_und_alle_Abschnitte(string theme) => InWindow(theme, () => NewHistoryPanel(true), 600, 500, window =>
     {
         var panel = window.GetVisualDescendants().OfType<HistoryPanel>().First();

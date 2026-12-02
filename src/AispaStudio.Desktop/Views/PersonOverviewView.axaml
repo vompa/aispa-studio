@@ -10,6 +10,7 @@
   -->
   <StackPanel x:Name="OverviewSection" Spacing="12">
     <TextBlock Text="Wird geladen …" Classes="muted" IsVisible="{Binding ShowsLoading}" />
+    <TextBlock Text="Kennzahlen zu dieser Person sind für dich nicht freigegeben." Classes="muted" IsVisible="{Binding ShowsNoAccess}" />
     <ui:InfoBar Severity="Error" Title="Kennzahlen nicht geladen" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
                 ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
     <ItemsControl x:Name="OverviewTiles" ItemsSource="{Binding Tiles}" AutomationProperties.Name="Kennzahlen">

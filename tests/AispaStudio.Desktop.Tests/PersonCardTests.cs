@@ -164,6 +164,19 @@ public sealed class PersonCardTests
         Assert.Equal(5, card.Overview.Tiles.Count);
     }
 
+    [Fact]
+    public async Task Person_eines_fremden_Standorts_zeigt_keinen_Ladefehler_der_Uebersicht()
+    {
+        var api = Api().On(OverviewRoute(Lena), new { title = "Kein Zugang zu diesem Standort." }, HttpStatusCode.Forbidden);
+        var team = await Loaded(api);
+        var card = await Choose(team, "Lena Huber");
+        await Until(() => !card.Overview!.IsLoading);
+
+        Assert.False(card.Overview!.HasLoadError);
+        Assert.True(card.Overview.ShowsNoAccess);
+        Assert.Empty(card.Overview.Tiles);
+    }
+
     [Theory]
     [InlineData(0, PersonCardViewModel.WorkTimeArea, PersonCardViewModel.RosterTab)]
     [InlineData(1, PersonCardViewModel.WorkTimeArea, PersonCardViewModel.TimesTab)]

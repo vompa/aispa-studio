@@ -1,0 +1,58 @@
+# 0112. Mehrsprachigkeit im i18next-Format: eine Struktur für Web und Windows-App
+
+- **Status:** angenommen
+- **Datum:** 02.12.2026
+- **Entschieden von:** Auftraggeber („Die Webseite bekommt dann die gleiche Struktur“, 02.12.2026), Einzelheiten Claude, autonom nach [ADR 0019](0019-autonomes-arbeiten-bis-zum-prototyp.md)
+
+## Kontext
+
+Die Entscheidungsvorlage [Mehrsprachigkeit](../konzepte/mehrsprachigkeit.md) hält seit dem 27.10.2026 den Bestand, drei Wege und eine Schätzung fest. Am 31.10.2026 hat der Auftraggeber den Weg festgelegt: Die Wörterbücher kommen über die API, Deutsch ist in der App eingebaut und bleibt Standard und Rückfall, die Dateien entstehen im Build und werden vor der Auslieferung geprüft (Weg B). Offen blieb, in welcher Schreibweise die Texte stehen und womit die Oberflächen sie lesen. Der bisherige Entwurf in Abschnitt 4.1 der Vorlage sah dafür Platzhalter `{name}`, zwei Mehrzahlformen und je einen kleinen eigenen Formatierer in TypeScript und C# vor, ausdrücklich ohne neues Paket.
+
+Am 02.12.2026 hat der Auftraggeber [I18Next.Net](https://github.com/DarkLiKally/I18Next.Net) zur Prüfung für die Windows-App gegeben. Die Prüfung ergab: Die Bibliothek passt zur Festlegung vom 31.10.2026 (Wörterbücher über HTTP, eingebautes Deutsch als verkettetes Rückfall-Backend, Rückfall je Schlüssel), bringt die CLDR-Mehrzahlregeln, die Zahl-, Datums- und Listenformate des Browsers, eine Pseudosprache für die Bildtests und Prüfungen zur Bauzeit mit. Sie deckt aber nur die C#-Hälfte ab. Darauf hat der Auftraggeber entschieden, dass das Web dieselbe Struktur bekommt.
+
+Heute hat nur der Kundenbereich (`web/src/booking`) eigene Wörterbücher mit 264 Schlüsseln in vier Sprachen. Die Team-Oberfläche im Web, die Windows-App und die Hilfe sind einsprachig Deutsch, fest in TSX, AXAML und C#. Gebaut ist von der Mehrsprachigkeit nichts.
+
+## Optionen
+
+| Option | Bewertung |
+| --- | --- |
+| Eigenes Format `{name}` mit je einem kleinen Formatierer in TypeScript und C# (Entwurf 4.1 der Vorlage) | Verworfen. Kein neues Paket, aber zwei Umsetzungen desselben Verhaltens, eigene Mehrzahlregeln je Sprache und gemeinsame Testvektoren, damit beide gleich rechnen. Der Aufwand fällt dauerhaft an, nicht einmalig. |
+| `.resx` mit `ResourceManager` für die App, eigenes Format fürs Web | Verworfen. Zwei Formate statt einem, Satellitenassemblys, Sprache an der Kultur des Prozesses, Wechsel zur Laufzeit umständlich. Die Wörterbücher ließen sich schlecht über die API nachladen. |
+| ICU MessageFormat (`I18Next.Net.ICU`, im Web `intl-messageformat`) | Zurückgestellt. Mächtiger bei verschachtelten Fällen, aber eine fremdere Schreibweise für die Übersetzung und zwei weitere Pakete. Die Interpolatoren sind austauschbar; ein Wechsel bleibt später möglich, ohne die Schlüssel zu ändern. |
+| i18next-Format, im Web `i18next`, in der Windows-App `I18Next.Net` | Gewählt. |
+
+## Entscheidung
+
+1. **Ein Format für alles: i18next-JSON.** Platzhalter `{{name}}`, Verschachtelung `$t(schlüssel)`, Mehrzahl im JSON-Format v4 (`_one`, `_other`, dazu `_zero`, `_two`, `_few`, `_many`, wo die Sprache sie kennt), Kontext mit `_` (`friend_male`). Schlüssel sind englisch und klein, nach Bereich gegliedert (`calendar.`, `pos.`, `admin.staff.`), Namensräume trennen die Bereiche (`calendar:keyboard.undo`).
+2. **Eine Quelle.** Der Katalog `i18n/de.json` bleibt die einzige Quelle mit Text, Hinweis, Bereich und dem Kennzeichen `mandatory` je Schlüssel. Ein Werkzeug im Build erzeugt daraus je Sprache reine i18next-Dateien `{sprache}/{namensraum}.json`. Beide Oberflächen lesen dieselben erzeugten Dateien; es gibt keine zweite Schreibweise und keinen zweiten Formatierer mehr.
+3. **Web: `i18next` mit `react-i18next`.** Die Team-Oberfläche, die Verwaltung und die Hilfe-Oberfläche lesen ihr Wörterbuch über `i18next`; geladen wird nur die gewählte Sprache, damit das Bundle-Budget bleibt. Der Kundenbereich zieht erst nach, wenn sich der Katalog bewährt hat; sein Budget von 100 kB gzip gilt unverändert ([ADR 0041](0041-einzelplatz-standalone-und-zuschaltbare-webmodule.md) bleibt unberührt).
+4. **Windows-App: `I18Next.Net`.** Gelesen wird über einen `ChainedBackend`: zuerst die eingebettete deutsche Datei (`FuncBackend.FromStream`), dann die API über `HttpBackend`. Damit startet die App ohne Verbindung auf Deutsch und holt die übrigen Sprachen, sobald die API erreichbar ist.
+5. **Die API liefert die Wörterbücher** unter `/api/v1/i18n/{sprache}/{namensraum}.json`, wie am 31.10.2026 festgelegt, auch im Einzelplatz. Das eingebettete Web bekommt die Sprache wie `oberflaeche` und `rolle` als Parameter in der Adresse.
+6. **Deutsch bleibt Standard und Rückfall je Schlüssel.** Nie ein leerer Text, nie der Schlüssel selbst. Texte vor der Verbindung (Startbildschirm, Verbindungsfehler) bleiben eingebaut.
+7. **Die AXAML-Brücke ist Eigenbau.** `I18Next.Net` kennt kein XAML. Eine Markup-Erweiterung `{loc:T calendar.keyboard.undo}` liefert ein Binding, das auf den Sprachwechsel reagiert, damit die Sprache ohne Neustart wechselt. Sie gehört in die erste Umsetzungs-Slice, zusammen mit der Brücke für die ViewModels.
+8. **Prüfungen laufen im Build, nicht erst im Test.** In der Windows-App erzeugt `I18Next.Net.Generators` typisierte Schlüssel; die Regeln I18N001 bis I18N010 (ungültiges JSON, fehlender Schlüssel, abweichende Platzhalter, unbekannter Schlüssel in `T(...)`) sind Warnungen und damit über `TreatWarningsAsErrors` Fehler. Im Web prüft ein Test dieselben Punkte gegen den Katalog. Die Pseudosprache (`PseudoLocalizationPostProcessor`) und `cimode` gehören in die Bildtests von Kalender, Kassa und Tastenleiste.
+9. **Pflichttexte bleiben gesperrt.** Kassa, Belege, Steuer, Impressum, Datenschutz, Einwilligungen, Anamnese und die KI-Kennzeichnung tragen `mandatory`; das Werkzeug übersetzt sie nicht, ohne namentliche Freigabe bleiben sie Deutsch. Pflichtzahlen und Belege folgen weiter dem Land des Standorts, nicht der Sprache der Benutzerin; die Formate der Oberfläche (`number`, `currency`, `datetime`, `relativetime`, `list`) folgen der Sprache.
+10. **Drei neue Pakete, Versionen nur in `Directory.Packages.props`:** `I18Next.Net` und `I18Next.Net.Generators` (Apache-2.0) für die App, `i18next` mit `react-i18next` (MIT) fürs Web. Bevor die erste Umsetzungs-Slice beginnt, wird entschieden, ob `I18Next.Net` als Fork unter `vompa` gespiegelt wird; der Grund steht unter „Folgen“.
+11. **Diese Entscheidung gilt für jede weitere Änderung an Texten.** Neue oder geänderte Oberflächentexte in Web und Windows-App entstehen ab der ersten Umsetzungs-Slice als Katalogschlüssel, nicht als Literal. Bis dahin ändert sich nichts; deutsche Literale bleiben erlaubt, damit laufende Arbeit nicht blockiert.
+
+## Begründung
+
+Die Mischung aus Windows-App und Web war von Anfang an der teure Teil der Mehrsprachigkeit. Zwei Oberflächentechniken mit einem gemeinsamen Format zu bedienen, verlangte bisher zwei selbst gebaute Formatierer, die auf Dauer gleich bleiben müssen. `i18next` ist im Web der verbreitete Weg, und `I18Next.Net` liest dieselben Dateien mit denselben Regeln. Damit löst ein Format das Problem, nicht ein Vertrag zwischen zwei Eigenbauten.
+
+Dazu kommt, was ein Eigenbau sonst noch nachziehen müsste: die Mehrzahlregeln aller Sprachen (CLDR), Zahl-, Datums-, Relativzeit- und Listenformate passend zur Sprache, Rückfallketten je Sprache und Namensraum, eine Pseudosprache für den Test auf abgeschnittenen Text. Das ist in beiden Bibliotheken vorhanden und geprüft.
+
+Gegen ICU spricht nur die Schreibweise: Wer die Texte pflegt oder prüft, liest `{{name}}` leichter als `{count, plural, one {# Termin} other {# Termine}}`. Weil der Interpolator austauschbar ist, kostet ein späterer Wechsel die Texte, nicht die Schlüssel.
+
+## Folgen und Stand
+
+- **Gebaut ist nichts.** Diese Entscheidung legt die Struktur fest, damit die Umsetzungs-Slices der Vorlage darauf aufsetzen. Die fünf offenen Entscheidungen aus Abschnitt 8 der Vorlage (Sprachen, Hilfe und Bilder, Freigabe der Pflichttexte, Sprache je Benutzerin) bleiben offen.
+- **Abschnitt 4.1 und 4.2 der Vorlage sind überholt**, soweit sie `{name}`, eigene Formatierer und `.resx` nennen. Die Zahlen und die Slice-Schätzung sind nicht neu gerechnet.
+- **Der Aufwand verschiebt sich.** Die Slice für ein eigenes Prüfwerkzeug schrumpft (die Analyzer prüfen Vollständigkeit und Platzhalter zur Bauzeit), dafür kommt die Markup-Erweiterung für die rund 916 Textattribute in 26 AXAML-Dateien dazu. Die 1.365 Literale in C# und die rund 1.572 Textstellen im Web bleiben der große Posten.
+- **Risiko bei `I18Next.Net`:** ein Maintainer, 58 Sterne, von 2020 bis 2026 keine Veröffentlichung, Fassung 2.0.0 vom 04.10.2026 mit eigenem `net10.0`-Ziel und ohne Fremdabhängigkeit außer den eigenen Abstraktionen. Entschärft durch Apache-2.0 (Fork erlaubt), austauschbare Schnittstellen (`ITranslationBackend`, `IInterpolator`, `IFormatter`) und dadurch, dass die Texte gewöhnliches JSON im Repository bleiben. Fällt die Pflege aus, kostet ein Wechsel den Übersetzer, nicht die Texte.
+- **Nicht Teil:** die Hilfe selbst (189 Themen, rund 99.000 Wörter) und die Handbuchbilder; die Nachrichten an Gäste in der API, die weiter `Customer.Language` folgen; der Kundenbereich, der sein geprüftes Verfahren behält, bis der Katalog steht.
+
+## Quellen
+
+- [Mehrsprachigkeit: Entscheidungsvorlage mit Aufwand](../konzepte/mehrsprachigkeit.md), besonders die Festlegungen vom 31.10.2026 und 02.12.2026
+- [I18Next.Net](https://github.com/DarkLiKally/I18Next.Net) (Apache-2.0, Fassung 2.0.0 vom 04.10.2026), [i18next](https://www.i18next.com/)
+- [ADR 0084](0084-alle-masken-nativ-web-fuer-dashboard-und-handy.md) (Masken nativ, Web für Dashboard und Handy), [ADR 0085](0085-api-version-in-den-pfaden.md) (API-Version im Pfad), [ADR 0108](0108-schriftstufen-aus-dem-theme-drei-groessen-je-person.md) (Mehrsprachigkeit im Layout vorbereitet)

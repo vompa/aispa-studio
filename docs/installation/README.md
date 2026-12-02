@@ -1,23 +1,23 @@
 # Installation
 
-AISPA Studio läuft auf einem Windows-PC allein, mit mehreren PCs im eigenen Netz oder mit einem eigenen Server.
+AISPA Studio läuft auf einem Windows-PC allein, mit mehreren PCs im eigenen Netz, mit einem eigenen Server oder in Azure.
 Diese Seite hilft bei der Wahl und nennt, was der Rechner dafür braucht.
 
 > [!WARNING]
 > AISPA Studio ist ein **Prototyp**. Die Windows-App ist ein Vorabstand: das Setup mit Updates (empfohlen) und die
 > ZIP-Datei sind nicht signiert, die Kassa signiert nur mit einer Test-Signatur, und der Server-Betrieb ist noch nicht für den Echtbetrieb freigegeben
-> (keine fertige Produktions-Konfiguration, kein HTTPS im Paket). Zum Ausprobieren gedacht, nicht für den Alltag
+> (HTTPS gibt es mit `compose.https.yaml`, offene Punkte stehen in der [Server-Anleitung](server.md#vor-dem-echtbetrieb)). Zum Ausprobieren gedacht, nicht für den Alltag
 > eines Spas.
 
 ## Welche Betriebsart passt?
 
-| | Einzelplatz | Mehrere PCs im Spa | Eigener Server |
-| --- | --- | --- | --- |
-| **Für wen** | ein Empfang, ein PC | mehrere PCs im selben Netz | mehrere Standorte, Online-Buchung, Handy-Apps von unterwegs |
-| **Wo die Daten liegen** | auf dem PC | auf dem Haupt-PC | auf dem Server (Datenbank PostgreSQL) |
-| **Internet nötig** | nein | nein, nur das eigene Netz | ja, für alle Geräte außerhalb des Spas |
-| **Online-Buchung, KI, Erinnerungen** | aus (lassen sich einzeln einschalten) | wie Einzelplatz | ja, als zuschaltbare Module |
-| **Anleitung** | [Einzelplatz](standalone.md) | [Einzelplatz](standalone.md#weitere-pcs-im-spa-verbinden) | [Server](server.md) |
+| | Einzelplatz | Mehrere PCs im Spa | Eigener Server | Azure |
+| --- | --- | --- | --- | --- |
+| **Für wen** | ein Empfang, ein PC | mehrere PCs im selben Netz | mehrere Standorte, Online-Buchung, Handy-Apps von unterwegs | mehrere Standorte, Betrieb ohne eigenen Server im Haus, Azure ist schon da |
+| **Wo die Daten liegen** | auf dem PC | auf dem Haupt-PC | auf dem Server (Datenbank PostgreSQL) | Azure Database for PostgreSQL (PostgreSQL 17) |
+| **Internet nötig** | nein | nein, nur das eigene Netz | ja, für alle Geräte außerhalb des Spas | ja, für alle Geräte, auch im Spa |
+| **Online-Buchung, KI, Erinnerungen** | aus (lassen sich einzeln einschalten) | wie Einzelplatz | ja, als zuschaltbare Module | ja, als zuschaltbare Module |
+| **Anleitung** | [Einzelplatz](standalone.md) | [Einzelplatz](standalone.md#weitere-pcs-im-spa-verbinden) | [Server](server.md) | [Azure](azure.md) |
 
 Eine Browser-Fassung ohne Installation (WebAssembly) ist ein Versuch und noch nicht verfügbar.
 
@@ -66,11 +66,11 @@ Auf dem PC laufen dann auch die Datenbank und der Server von AISPA Studio. Die W
 | | Mindestens | Hinweis |
 | --- | --- | --- |
 | Betriebssystem | Linux mit Docker Engine oder Windows/macOS mit Docker Desktop | geprüft unter Linux (CI) und Windows |
-| Docker Compose | 2.24 oder neuer | nötig für `compose.scale.yaml` |
+| Docker Compose | 2.24 oder neuer | nötig für `compose.scale.yaml` und `compose.https.yaml` |
 | Prozessor, Speicher | wie „Einzelplatz“ oben | je weitere Instanz rund 300 MB Arbeitsspeicher (gemessen je Server-Prozess) |
 | Datenbank | PostgreSQL 17 | Image `postgres:17-alpine`, 424 MB |
 | Redis-Protokoll | Valkey 8 | nur bei mehreren Server-Instanzen, Image `valkey/valkey:8-alpine`, 42 MB |
-| HTTPS | eigener Reverse Proxy mit Zertifikat | nicht im Paket enthalten |
+| HTTPS | DNS-Name, Ports 80 und 443 | Caddy mit Zertifikat über `compose.https.yaml`, siehe [Server](server.md#mit-https-im-netz) |
 
 - **Docker Desktop** ist für Firmen ab 250 Mitarbeitenden oder 10 Mio. USD Umsatz kostenpflichtig; Day-Spas bis
   50 Mitarbeitende fallen nicht darunter.
@@ -109,5 +109,6 @@ Browser (Chrome, Edge, Firefox, Safari). Sie brauchen den Server bzw. den Haupt-
 - [Kassen im Standortverbund gemeinsam aktualisieren](cash-register-upgrade.md): Voraussetzung für Anbieterrahmen und neue Übungskassen, einschließlich zeitweise ausgeschalteter Stellen
 - [Einzelplatz und mehrere PCs im Spa](standalone.md)
 - [Eigener Server mit Docker](server.md)
+- [Server auf Azure Container Apps](azure.md): Infrastruktur als Code (Bicep), Ablauf, Scale-to-zero, Kosten, Grenzen
 - [Betriebsarten und Module: Referenz](operating-modes.md) mit allen technischen Einzelheiten
 - [Entwicklung](../development.md): bauen, starten und prüfen aus dem Quellcode

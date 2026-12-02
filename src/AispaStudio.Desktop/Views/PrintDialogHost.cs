@@ -75,7 +75,7 @@ internal sealed class PrintDialogHost
             }
 
             await Task.Delay(RenderTime, ct).ConfigureAwait(true);
-            return WebView2PrintDialog.TryShow(_browser);
+            return OperatingSystem.IsWindows() && WebView2PrintDialog.TryShow(_browser);
         }
         catch (TimeoutException)
         {

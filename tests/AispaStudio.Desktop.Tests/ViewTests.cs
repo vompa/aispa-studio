@@ -144,8 +144,7 @@ public sealed partial class ViewTests
         });
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Kalender_mit_ausgewaehltem_Termin(string theme) => Render(theme, "kalender", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);
@@ -1261,8 +1260,7 @@ public sealed partial class ViewTests
     });
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Paar_und_Spa_Tag(string theme) => Render(theme, "kalender-paar", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);
@@ -1332,8 +1330,7 @@ public sealed partial class ViewTests
     }
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Sauna_und_Ruheraum(string theme) => Render(theme, "sauna", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);
@@ -1348,8 +1345,7 @@ public sealed partial class ViewTests
     });
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Posteingang(string theme) => Render(theme, "posteingang", async (window, main) =>
     {
         await SignedInCalendar(main);
@@ -1556,8 +1552,7 @@ public sealed partial class ViewTests
     });
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task KI_und_Hilfe_rechts(string theme) => Render(theme, "ki-und-hilfe", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);
@@ -1637,8 +1632,7 @@ public sealed partial class ViewTests
         "Antwort einer KI. Zahlen und Zeiten kommen aus Kalender und Kassa.", [])));
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Kundenkarte(string theme) => Render(theme, "kunden", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);
@@ -1697,8 +1691,7 @@ public sealed partial class ViewTests
     });
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Kassa_mit_offener_Rechnung(string theme) => Render(theme, "kassa", async (window, main) =>
     {
         await SignedInCalendar(main);
@@ -1917,8 +1910,7 @@ public sealed partial class ViewTests
     });
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Kassa_Belege_und_Storno(string theme) => Render(theme, "kassa-belege", async (window, main) =>
     {
         await SignedInCalendar(main);
@@ -1933,8 +1925,7 @@ public sealed partial class ViewTests
     });
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Kassa_Anzahlungsbeleg_ohne_Leitungsrolle_gesperrt(string theme) => Render(theme, "kassa-belege-anzahlung", async (window, main) =>
     {
         await SignedInCalendar(main);
@@ -2118,6 +2109,12 @@ public sealed partial class ViewTests
         Assert.Equal(6, shell.Calendar.Columns.Count);
         return shell.Calendar;
     }
+
+    /// <summary>
+    /// Farbschemata für Ansichtstests ohne Farbbezug (ADR 0110): im normalen Lauf nur hell, beim Bildlauf (<c>AISPA_SCREENSHOTS</c> gesetzt) zusätzlich dunkel für das dunkle Bild.
+    /// Tests, die eine Farbe oder einen Kontrast prüfen, bleiben bei <c>InlineData("hell")</c> und <c>InlineData("dunkel")</c>.
+    /// </summary>
+    public static TheoryData<string> ImageThemes => Environment.GetEnvironmentVariable("AISPA_SCREENSHOTS") is { Length: > 0 } ? ["hell", "dunkel"] : ["hell"];
 
     private static Task<bool> Render(string theme, string name, Func<Window, MainViewModel, Task<object>> arrange, StubApi? stub = null,
         OfflineCache? offline = null, ILocalServer? local = null, NetworkConnectViewModel? connect = null, TimeProvider? time = null, ServerLinkViewModel? serverLink = null)

@@ -30,8 +30,7 @@ public sealed partial class ViewTests
     }
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_KI(string theme) => Render(theme, "verwaltung-ki", async (window, main) =>
     {
         var shell = await OpenAi(window, main);
@@ -101,11 +100,12 @@ public sealed partial class ViewTests
     {
         var shell = await OpenAi(window, main);
         var problems = new SortedSet<string>(StringComparer.Ordinal);
-        foreach (var control in window.GetVisualDescendants().OfType<Control>().Where(c => c is Button or CheckBox or RadioButton or TextBox or ComboBox or ListBoxItem or ProgressBar))
+        ScanNames(window, "KI", problems, onlyEnabled: true);
+        foreach (var bar in window.GetVisualDescendants().OfType<ProgressBar>())
         {
-            if (control.IsEffectivelyVisible && control.IsEffectivelyEnabled && (control.Focusable || control is ProgressBar) && HasUnreadableName(control, out var name))
+            if (bar.IsEffectivelyVisible && bar.IsEffectivelyEnabled && HasUnreadableName(bar, out var name))
             {
-                problems.Add($"KI: {control.GetType().Name}#{control.Name} \"{name}\"");
+                problems.Add($"KI: {bar.GetType().Name}#{bar.Name} \"{name}\"");
             }
         }
 

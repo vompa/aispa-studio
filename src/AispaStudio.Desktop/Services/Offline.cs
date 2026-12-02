@@ -211,9 +211,9 @@ public sealed partial class OfflineCache
     private const string RegistersPath = "api/pos/registers";
 
     // Antworten, die Name oder Mailadresse eines Gastes ohne seine Kunden-Id tragen können (gehaltene Termine, Lückenvorschläge,
-    // Schließzeiten und Raumsperren mit betroffenen Terminen, Gutscheinbestellungen); beim Bereinigen fallen sie ganz weg und laden
+    // Schließzeiten und Raumsperren mit betroffenen Terminen, Gutscheinbestellungen, gescheiterte Rücknahmen von Absagen); beim Bereinigen fallen sie ganz weg und laden
     // mit Verbindung neu. Die Tagesliste der Kassa gehört nicht dazu: jede Zeile trägt Termin oder Besuch mit der Kunden-Id.
-    private static readonly string[] NamedWithoutId = ["/appointment-holds", "/gap-suggestions", "/closure", "/room-closures", "/voucher-orders"];
+    private static readonly string[] NamedWithoutId = ["/appointment-holds", "/gap-suggestions", "/closure", "/room-closures", "/voucher-orders", "/failed-restores"];
 
     private const string DeletedGuest = "Gelöschter Gast";
 

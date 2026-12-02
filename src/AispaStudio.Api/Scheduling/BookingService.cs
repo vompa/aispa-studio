@@ -376,6 +376,16 @@ internal sealed partial class BookingService(AispaDbContext db, RosterService ro
     public async Task<BookingRejected?> RestoreConflictAsync(Guid id, CancellationToken ct) =>
         await RestoreAsync(id, null, null, check: true, ct) is BookingOutcome.Rejected rejected ? rejected.Reason : null;
 
+    /// <summary>Ob sich ein stornierter Termin zur alten Zeit nicht zurücknehmen lässt: der Tag ist vorbei, oder Zeit, Person oder Raum sind belegt (T-156); speichert nichts.</summary>
+    public async Task<bool> RestoreBlockedAsync(Guid id, CancellationToken ct)
+    {
+        var appointment = await db.Appointments.AsNoTracking().Where(a => a.Id == id && a.Status == AppointmentStatus.Cancelled)
+            .Select(a => new { a.LocationId, a.Start }).FirstOrDefaultAsync(ct);
+        return appointment is not null
+            && (await PastBookings.CheckAsync(db, time, appointment.LocationId, appointment.Start, ct, PastBookings.RestoreMessage) is not null
+                || await RestoreConflictAsync(id, ct) is not null);
+    }
+
     private async Task<BookingOutcome> RestoreAsync(Guid id, DateTimeOffset? start, uint? expectedVersion, bool check, CancellationToken ct)
     {
         var appointment = await LoadAsync(id, ct);

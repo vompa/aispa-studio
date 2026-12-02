@@ -109,8 +109,7 @@ public sealed partial class ViewTests
     });
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Meldungen_zeigen_n_Termine_in_der_Schliesszeit_mit_dem_Knopf_Termine_absagen(string theme) => Render(theme, "meldung-schliesszeit", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);
@@ -136,6 +135,22 @@ public sealed partial class ViewTests
         Assert.DoesNotContain(window.GetVisualDescendants().OfType<Button>(), b => b.IsEffectivelyVisible && b.Content as string == "Termine absagen …");
         return calendar;
     }, ClosureApi(SampleClosure()).On("GET /api/auth/me", Reception()));
+
+    [Fact]
+    public Task Ersatztermin_fehlt_steht_als_Warnung_mit_Ersatztermin_suchen_und_ohne_Ausblenden() => Render("hell", "meldung-ersatztermin-fehlt", async (window, main) =>
+    {
+        var calendar = await SignedInCalendar(main);
+        calendar.OpenMessagesCommand.Execute(null);
+        await Pump(Settling);
+
+        var buttons = window.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible).Select(b => b.Content as string).ToList();
+        Assert.Contains("Ersatztermin suchen", buttons);
+        Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Ersatztermin fehlt" && t.IsEffectivelyVisible);
+        // Die übrigen Meldungen lassen sich ausblenden, diese nicht: ein „Ausblenden“ weniger als Karten.
+        Assert.Equal(calendar.Messages.Count - 1, buttons.Count(b => b == "Ausblenden"));
+        return calendar;
+    }, Api().On($"GET /api/locations/{SpaSample.LocationId}/failed-restores",
+        new List<FailedRestoreDto> { new(Guid.NewGuid(), "Ida Mail", "Hot-Stone-Massage", SpaSample.At(9, 30).AddDays(-3), SpaSample.At(8, 15)) }));
 
     // ---------- Rückfrage ----------
 
@@ -357,8 +372,7 @@ public sealed partial class ViewTests
     });
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Meldung_ist_ein_Fehler_wenn_die_Schliesszeit_bald_beginnt_und_eine_Warnung_wenn_sie_fern_ist(string theme) => Render(theme, "meldung-schliesszeit-dringend", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);
@@ -387,8 +401,7 @@ public sealed partial class ViewTests
     private static readonly DepositReturnInfo SampleDeposit = new(Guid.NewGuid(), "K1 Nr. 12, 19.10.2026", 30m, "Karte", SpaSample.At(9), true);
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Termin_Panel_zeigt_dem_Inhaber_den_Abschnitt_Anzahlung_mit_dem_Knopf_Anzahlung_retournieren(string theme) => Render(theme, "termin-anzahlung-retournieren", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);

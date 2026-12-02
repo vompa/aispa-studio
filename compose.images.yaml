@@ -1,0 +1,15 @@
+# Ergänzung zu compose.yaml: fertige Images aus ghcr.io ziehen statt auf dem Server zu bauen (T-175). Kein Quellcode nötig, nur diese
+# beiden Dateien. Aufruf (beide Dateien, in dieser Reihenfolge):
+#   AISPA_VERSION=1.2.3 docker compose -f compose.yaml -f compose.images.yaml up -d
+# AISPA_VERSION ist Pflicht (Umgebung oder .env); eine feste Versionsnummer, nicht latest, damit ein Neustart nie still aktualisiert.
+# Die Images baut die CI bei einem Versions-Tag (.github/workflows/release-images.yml). Gilt für compose.yaml; mit compose.scale.yaml
+# zusammen nicht vorgesehen (dort bleibt es beim Bauen).
+name: aispa
+
+services:
+  api:
+    image: ghcr.io/vompa/aispa-studio-api:${AISPA_VERSION:?AISPA_VERSION setzen, z. B. 1.2.3}
+    build: !reset null
+  web:
+    image: ghcr.io/vompa/aispa-studio-web:${AISPA_VERSION:?AISPA_VERSION setzen, z. B. 1.2.3}
+    build: !reset null

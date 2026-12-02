@@ -28,8 +28,7 @@ public sealed partial class ViewTests
     }
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Aktionen(string theme) => Render(theme, "verwaltung-aktionen", async (window, main) =>
     {
         var (shell, promotions) = await OpenPromotions(window, main);
@@ -46,8 +45,7 @@ public sealed partial class ViewTests
     }, PromotionsApi());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Aktionen_schwache_Zeiten(string theme) => Render(theme, "verwaltung-aktionen-schwache-zeiten", async (window, main) =>
     {
         var (shell, promotions) = await OpenPromotions(window, main);
@@ -68,8 +66,7 @@ public sealed partial class ViewTests
     }, PromotionsApi());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Aktionen_kurzfristig(string theme) => Render(theme, "verwaltung-aktionen-kurzfristig", async (window, main) =>
     {
         var (shell, promotions) = await OpenPromotions(window, main);
@@ -311,13 +308,7 @@ public sealed partial class ViewTests
 
         void Scan(string state)
         {
-            foreach (var control in window.GetVisualDescendants().OfType<Control>().Where(c => c is Button or CheckBox or RadioButton or TextBox or ComboBox or ListBoxItem))
-            {
-                if (control.IsEffectivelyVisible && control.IsEffectivelyEnabled && control.Focusable && HasUnreadableName(control, out var name))
-                {
-                    problems.Add($"{state}: {control.GetType().Name}#{control.Name} \"{name}\"");
-                }
-            }
+            ScanNames(window, state, problems, onlyEnabled: true);
         }
 
         Scan("Neue Aktion");

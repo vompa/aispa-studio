@@ -73,8 +73,7 @@ public sealed partial class ViewTests
         }, RequestsApi());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Team_Antraege_beim_Mindestfenster_liegt_die_Leiste_ueber_dem_Wochenraster(string theme) =>
         Render(theme, "verwaltung-team-wochenplan-antraege-mindestfenster", async (window, main) =>
         {

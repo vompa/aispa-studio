@@ -15,7 +15,8 @@ namespace AispaStudio.Api.Reporting;
 /// Management-Cockpit und Pflichtberichte. Umsätze kommen aus den signierten Belegen (nie aus Schätzungen),
 /// Termine und Auslastung aus Kalender und Dienstplan, Margen aus der Vollkostenrechnung.
 /// </summary>
-internal sealed partial class ManagementReports(AispaDbContext db, RosterService roster, CostAnalysis costs, TimeProvider time, PosService pos)
+internal sealed partial class ManagementReports(
+    AispaDbContext db, RosterService roster, CostAnalysis costs, TimeProvider time, PosService pos, IReportSettingsRepository settings)
 {
     /// <summary>Ab dieser Summe der Kassendifferenzen (Beträge, Überschuss wie Fehlbetrag) im Zeitraum steht eine Warnung im Bericht.</summary>
     private const decimal CashDifferenceThreshold = 5.00m;
@@ -311,6 +312,7 @@ internal sealed partial class ManagementReports(AispaDbContext db, RosterService
         var today = LocalTime.LocalDate(now, zone);
         var insights = Insights(new InsightFacts
         {
+            Thresholds = await settings.InsightThresholdsForAsync(locationId, ct),
             AllAppointments = all,
             NoShows = current.NoShows,
             Cancellations = current.Cancellations,

@@ -26,8 +26,7 @@ public sealed partial class ViewTests
     };
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Schriftstufen_Muster_hat_die_Groessen_und_Zeilenhoehen_des_Briefs(string theme) => InWindow(theme, TypeSample, 420, 340, async window =>
     {
         await Pump();

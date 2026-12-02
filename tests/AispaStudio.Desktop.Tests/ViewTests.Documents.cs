@@ -17,8 +17,7 @@ namespace AispaStudio.Desktop.Tests;
 public sealed partial class ViewTests
 {
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Knopfblock_Dokumente_und_Dialog_Per_Mail_senden(string theme) => Session.Dispatch(async () =>
     {
         Application.Current!.RequestedThemeVariant = theme == "dunkel" ? ThemeVariant.Dark : ThemeVariant.Light;

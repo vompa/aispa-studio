@@ -91,6 +91,7 @@ public sealed partial class ViewTests
         .On($"GET /api/calendar-subscriptions?locationId={OnlyLocation.Id}", new List<CalendarSubscriptionDto>())
         .On($"GET /api/calendar-subscriptions/notices?locationId={OnlyLocation.Id}", new List<SubscriptionNoticeDto>())
         .On($"GET /api/locations/{OnlyLocation.Id}/appointment-holds", new List<AppointmentHoldDto>())
+        .On($"GET /api/locations/{OnlyLocation.Id}/failed-restores", new List<FailedRestoreDto>())
         .On($"GET /api/staff-duties/reminders?locationId={OnlyLocation.Id}", new List<DutyReminderDto>())
         .On($"GET /api/locations/{OnlyLocation.Id}/waitlist", new List<WaitlistStaffEntry>())
         .On($"GET /api/locations/{OnlyLocation.Id}/online-rules", new LocationOnlineRules(true, 120, 60, 24, 15, "", false, 20, 48, true, 0, ""))

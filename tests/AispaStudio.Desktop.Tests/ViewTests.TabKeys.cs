@@ -248,12 +248,4 @@ public sealed partial class ViewTests
         Assert.All(rail.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible), b => Assert.True(LeftOf(window, b) + b.Bounds.Width <= LeftOf(window, rail) + rail.Bounds.Width - 60 + 0.5, b.Name));
         return calendar;
     }, WithTimes());
-
-    [Fact]
-    public void Breiten_der_Reiter_unten_aus_der_Breite_der_Seitenleiste()
-    {
-        // 360 breit: Schiene 291; bei zwei Seiten 144,5 je Reiter, ab der dritten wären es mit Chip und Pfeilen 88,5 (unter 96: nur Symbol, dann bis zu fünf).
-        Assert.Equal(96, CalendarViewModel.MinTabWidth);
-        Assert.Equal(112, CalendarViewModel.TabOverflowWidth);
-    }
 }

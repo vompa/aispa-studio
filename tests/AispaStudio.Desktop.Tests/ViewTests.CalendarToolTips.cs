@@ -119,8 +119,7 @@ public sealed partial class ViewTests
     });
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Die_Hover_Karte_des_Termins_zeigt_Behandlung_Tag_Zeit_und_Raum_in_Grundschrift_fett_und_nichts_ueberlappt(string theme) => Render(theme, "hover-karte-termin", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);

@@ -109,6 +109,12 @@ public sealed partial class ViewTests
                 await ClickRow(window, "Lena Huber");
             }
 
+            await Pump(Settling);
+            var nameProblems = new List<string>();
+            ScanNames(window, $"{groupTitle} / {area.Title}", nameProblems, onlyEnabled: true);
+            Assert.True(ScanNames(Named<ContentControl>(window, "AreaHost"), $"{groupTitle} / {area.Title}", nameProblems, onlyEnabled: true) > 0,
+                $"{groupTitle} / {area.Title}: kein bedienbares Element im Inhalt, Bereich nicht geladen?");
+            AssertNoUnreadableNames(nameProblems);
             await VisitRails(window, $"{groupTitle} / {area.Title}", maxRail, maxCard);
             await SetMinimumSize(window);
             await VisitRails(window, $"{groupTitle} / {area.Title} bei 1100 × 680", maxRail, maxCard);

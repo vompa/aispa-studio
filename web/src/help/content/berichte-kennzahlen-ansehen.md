@@ -4,7 +4,7 @@ bereich: Berichte
 oberflaeche: verwaltung
 rollen: leitung, inhaber, manager
 seite: verwaltung
-stichwoerter: Management, Cockpit, Kennzahlen, KPI, Umsatz, Auslastung, No-Show, Storno-Quote, Durchschnittsbon, Stammgäste, neue Gäste, Folgetermin, Marge, Vollkosten, Deckungsbeitrag, Umsatz je Dienststunde, Produktanteil, Umsatz je Gast, entgangener Umsatz, Verlauf, Diagramm, Datumsachse, Werteskala, Arbeitszeit laut Dienstplan, offene Pakete, Wochentag, Tageszeit, schwache Zeiten, Räume, Kanal, Online-Buchung, beste Gäste, abwandernde Stammgäste, Vorschau, gebuchter Umsatz, Erlöskonto, Kostenstelle, Personal, Alarme, Vorperiode, Vormonat, Vorjahr, Vergleich, Schnellwahl, Eigener Zeitraum, Veränderung, Pfeil, Export, Ausgabe, Excel, Arbeitsmappe, Word, Bericht exportieren, Anmerkungen, Datenbalken, Pivot, CSV, PDF, Drucken, Bericht drucken, per Mail senden, Bericht senden, Kennzahlen exportieren, wie läuft das Geschäft, revenue, utilization, dashboard, figures
+stichwoerter: Management, Cockpit, Kennzahlen, KPI, Umsatz, Auslastung, No-Show, Storno-Quote, Durchschnittsbon, Stammgäste, neue Gäste, Folgetermin, Marge, Vollkosten, Deckungsbeitrag, Umsatz je Dienststunde, Produktanteil, Umsatz je Gast, entgangener Umsatz, Verlauf, Diagramm, Datumsachse, Werteskala, Arbeitszeit laut Dienstplan, Grenzwerte einstellen, Schwellwerte, offene Pakete, Wochentag, Tageszeit, schwache Zeiten, Räume, Kanal, Online-Buchung, beste Gäste, abwandernde Stammgäste, Vorschau, gebuchter Umsatz, Erlöskonto, Kostenstelle, Personal, Alarme, Vorperiode, Vormonat, Vorjahr, Vergleich, Schnellwahl, Eigener Zeitraum, Veränderung, Pfeil, Export, Ausgabe, Excel, Arbeitsmappe, Word, Bericht exportieren, Anmerkungen, Datenbalken, Pivot, CSV, PDF, Drucken, Bericht drucken, per Mail senden, Bericht senden, Kennzahlen exportieren, wie läuft das Geschäft, revenue, utilization, dashboard, figures
 ---
 # Kennzahlen im Management ansehen
 
@@ -124,7 +124,7 @@ Der **Verlauf** im Reiter **Umsatz** hat drei Säulendiagramme. Die Diagramme ze
 
 Die Liste oben im Überblick nennt, was im Zeitraum auffällt. Jede Zeile nennt den Wert und den Grenzwert, etwa „No-Show-Quote 5,9 % (Grenzwert: ab 5 %).“ Der Link am Ende öffnet den Reiter mit den Einzelheiten. Fällt nichts auf, steht dort ein Satz mit grünem Haken.
 
-| Auffälligkeit | Grenzwert |
+| Auffälligkeit | Grenzwert (Vorgabe) |
 | --- | --- |
 | No-Show-Quote | ab 5 % |
 | Storno-Quote (ohne Absagen durch den Betrieb) | ab 10 % |
@@ -138,12 +138,28 @@ Die Liste oben im Überblick nennt, was im Zeitraum auffällt. Jede Zeile nennt 
 
 Dazu kommen bereits vergangene Termine im Zeitraum, die noch nicht kassiert sind, zum Beispiel „3 Termine noch nicht kassiert“. Dazu kommt der Hinweis auf Umsätze von Übungskassen.
 
-- Die Grenzwerte sind fest und für alle Standorte gleich.
+- Die Grenzwerte gelten je Standort. Ohne eigene Einstellung gelten die Vorgaben der Tabelle. Mehr dazu unter [Grenzwerte einstellen](#grenzwerte).
+- Fest bleiben Kassendifferenzen, nicht kassierte Termine, Verlust je Behandlung und Übungskassen.
 - Die Liste zeigt höchstens fünf Zeilen, je höchstens zwei Personen und zwei Behandlungen.
 - Ist der Vergleichszeitraum unvollständig, gibt es keine Auffälligkeit zum Umsatz.
 - Ohne das Recht „Berichte mit Beträgen“ fehlen die Zeilen mit Beträgen.
 - Die Werte anderer Spas zählen nie mit.
-- Der Bericht per Mail hat eigene, etwas weitere Grenzen. Dort gelten No-Show ab 10 % und Personal unter 50 %.
+- Der Bericht per Mail hat eigene, etwas weitere Grenzen. Dort gelten No-Show ab 10 % und Personal unter 50 %. Die Einstellung je Standort ändert diese Grenzen nicht.
+
+## Grenzwerte einstellen {#grenzwerte}
+
+Inhaber, Manager und Standortleitung stellen ein, ab welchen Werten „Das fällt auf“ etwas meldet. Die Standortleitung ändert nur ihre Standorte.
+
+1. Im Abschnitt **Management** den **Standort** wählen.
+2. Bei **Das fällt auf** auf **Grenzwerte** klicken. Rechts geht die Leiste mit zehn Feldern auf.
+3. Die Werte ändern. Erlaubt sind ganze Zahlen. Die Untergrenze der Auslastung Personal muss unter der Obergrenze liegen.
+4. **Speichern** wählen. Der Bericht lädt neu. **Abbrechen** verwirft die Änderungen.
+
+- **Standardwerte einsetzen** füllt die Felder mit den Vorgaben. Gespeichert wird erst mit **Speichern**.
+- Die gespeicherten Werte gelten in der Maske, in PDF, Excel und Word.
+- **Auslastung Personal unter** mit 0 und **Auslastung Räume unter** mit 0 schalten die jeweilige Meldung ab.
+
+![Seitenleiste Grenzwerte neben dem Bericht](images/app/verwaltung-berichte-grenzwerte.png)
 
 ## No-Shows und Stornos {#no-shows-und-stornos}
 

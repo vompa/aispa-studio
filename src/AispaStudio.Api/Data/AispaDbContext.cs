@@ -87,6 +87,7 @@ public sealed class AispaDbContext(DbContextOptions<AispaDbContext> options, Ten
     public DbSet<VatIdCheck> VatIdChecks => Set<VatIdCheck>();
     public DbSet<AccountingSettings> AccountingSettings => Set<AccountingSettings>();
     public DbSet<LocationCostSettings> LocationCostSettings => Set<LocationCostSettings>();
+    public DbSet<LocationReportSettings> LocationReportSettings => Set<LocationReportSettings>();
     public DbSet<RoomCost> RoomCosts => Set<RoomCost>();
     public DbSet<EmployeeCost> EmployeeCosts => Set<EmployeeCost>();
     public DbSet<TreatmentMaterial> TreatmentMaterials => Set<TreatmentMaterial>();
@@ -148,6 +149,7 @@ public sealed class AispaDbContext(DbContextOptions<AispaDbContext> options, Ten
     public DbSet<BusinessContactLocation> BusinessContactLocations => Set<BusinessContactLocation>();
     public DbSet<Closure> Closures => Set<Closure>();
     public DbSet<ClosureNotice> ClosureNotices => Set<ClosureNotice>();
+    public DbSet<RestoreFailure> RestoreFailures => Set<RestoreFailure>();
     public DbSet<RoomClosure> RoomClosures => Set<RoomClosure>();
     public DbSet<Documents.SentDocument> SentDocuments => Set<Documents.SentDocument>();
     public DbSet<ExportEntry> Exports => Set<ExportEntry>();

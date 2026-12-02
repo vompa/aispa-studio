@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Net;
+using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Runtime.Versioning;
 using System.Security.Cryptography;
@@ -317,7 +318,7 @@ public sealed class LocalServer : ILocalServer
         _config = _config with
         {
             Shared = share,
-            NetworkPort = _config.NetworkPort > 0 ? _config.NetworkPort : FreePort(NetworkShare.DefaultPort, IPAddress.Any),
+            NetworkPort = _config.NetworkPort > 0 ? _config.NetworkPort : FreeNetworkPort(NetworkShare.DefaultPort),
         };
         SaveConfig(_config);
         if (_api is not { HasExited: false } running)
@@ -847,14 +848,25 @@ public sealed class LocalServer : ILocalServer
         }
     }
 
-    /// <summary>Der Wunsch-Port, wenn frei; sonst einer, den das System vergibt.</summary>
-    private static int FreePort(int preferred, IPAddress? address = null)
+    /// <summary>
+    /// Port für die Freigabe im Netz: der Wunsch-Port, wenn ihn kein Programm auf irgendeiner Adresse belegt; sonst einer,
+    /// den das System vergibt. Geprüft wird über die Liste der lauschenden Endpunkte und Loopback, nie auf allen
+    /// Netzwerkkarten: das löste je Programmpfad die Firewall-Abfrage von Windows aus (T-178).
+    /// </summary>
+    private static int FreeNetworkPort(int preferred)
+    {
+        var taken = IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(endpoint => endpoint.Port == preferred);
+        return FreePort(taken ? 0 : preferred);
+    }
+
+    /// <summary>Der Wunsch-Port, wenn auf Loopback frei; sonst einer, den das System vergibt.</summary>
+    private static int FreePort(int preferred)
     {
         foreach (var port in new[] { preferred, 0 })
         {
             try
             {
-                var listener = new TcpListener(address ?? IPAddress.Loopback, port);
+                var listener = new TcpListener(IPAddress.Loopback, port);
                 listener.Start();
                 var chosen = ((IPEndPoint)listener.LocalEndpoint).Port;
                 listener.Stop();

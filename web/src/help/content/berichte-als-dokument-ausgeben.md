@@ -37,7 +37,7 @@ Alle Formate zeigen dasselbe in derselben Reihenfolge:
 - Titel mit Betrieb und Standort.
 - Zeitraum und Vergleichszeitraum.
 - „Erstellt am … von …“.
-- Der Abschnitt „Das fällt auf“ mit den Auffälligkeiten und ihren Grenzwerten.
+- Der Abschnitt „Das fällt auf“ mit den Auffälligkeiten und ihren Grenzwerten. Es gelten die [Grenzwerte des Standorts](hilfe:berichte-kennzahlen-ansehen#grenzwerte).
 - Die Kennzahlen in ihren vier Gruppen. Dazu gehören Kennzahl, Einheit, Wert, Vergleichswert, Veränderung und Veränderung in Prozent.
 - Der Verlauf.
 - Die Tabellen: Wochentag und Tageszeit, Vorschau, Räume, Erlöskonten, Zahlungsarten, Personal, Behandlungen, Aktionen, Kanäle und Gäste.

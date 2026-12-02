@@ -18,8 +18,7 @@ namespace AispaStudio.Desktop.Tests;
 public sealed partial class ViewTests
 {
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Raumsperren(string theme) => Render(theme, "verwaltung-raumsperren", async (window, main) =>
     {
         var shell = await OpenClosures(window, main);

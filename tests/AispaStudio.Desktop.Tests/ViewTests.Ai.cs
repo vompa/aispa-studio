@@ -63,8 +63,7 @@ public sealed partial class ViewTests
         [new AssistantHelpLink("seite-kassa", "kassieren", "Kassieren", "Termin wählen und kassieren.")]);
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task KI_und_Hilfe_kennzeichnet_die_Antwort_mit_Pille_und_einer_Hinweiszeile(string theme) => Render(theme, "ki-kennzeichnung", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);
@@ -123,8 +122,7 @@ public sealed partial class ViewTests
     // ---------- Wunsch eintippen ----------
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Wunsch_eintippen_kennzeichnet_die_Vorschlaege_mit_Pille_und_einer_Hinweiszeile(string theme) => Render(theme, "ki-kennzeichnung-wunsch", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);
@@ -174,8 +172,7 @@ public sealed partial class ViewTests
     }
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Posteingang_kennzeichnet_Erkanntes_und_Entwurf_und_sendet_nie_von_selbst(string theme)
     {
         var stub = Api()

@@ -186,8 +186,7 @@ public sealed partial class ViewTests
     }
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Behandlungen_Durchfuehrung(string theme) => Render(theme, "verwaltung-behandlungen-durchfuehrung", async (window, main) =>
     {
         var treatments = await OpenTreatments(window, main);
@@ -246,6 +245,30 @@ public sealed partial class ViewTests
         new List<HistoryEntry> { new(SpaSample.At(11, 39), "Geändert von Katrin Aigner: Preis 89,00 € → 95,00 €") }));
 
     [Fact]
+    public Task Given_der_Zeiger_steht_auf_Verlauf_When_geklickt_Then_liegt_kein_Hinweis_ueber_der_geoeffneten_Liste() =>
+        Render("hell", "probe-behandlungen-verlauf-tooltip", async (window, main) =>
+        {
+            var treatments = await OpenTreatments(window, main);
+            var button = Named<Button>(window, "HistoryButton");
+            var center = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
+            window.MouseMove(center);
+            await Pump(Settling + 10);
+            Assert.True(ToolTip.GetIsOpen(button), "Der Hinweis erscheint beim Daraufzeigen");
+
+            ClickCenter(window, button);
+            await Pump(Settling + 10);
+            await Task.Delay(400);
+            await Pump(Settling + 10);
+
+            Assert.True(TreatmentHistory(window).IsOpen);
+            Assert.False(ToolTip.GetIsOpen(button), "Der Hinweis liegt nicht über dem ersten Eintrag der geöffneten Liste");
+            // Der Fokus, den die Seitenleiste beim Öffnen in sich holt, zeigt den Hinweis ihrer Kopfzeile nicht
+            Assert.DoesNotContain(window.GetVisualDescendants().OfType<ToolTip>(), t => t.IsEffectivelyVisible);
+            return treatments;
+        }, TreatmentApi().On($"GET /api/treatments/{HotStone60.Id}/history",
+            new List<HistoryEntry> { new(SpaSample.At(11, 39), "Geändert von Katrin Aigner: Preis 89,00 € → 95,00 €") }));
+
+    [Fact]
     public Task Given_der_Verlauf_ist_offen_When_Esc_Then_schliesst_die_Seitenleiste_und_der_Fokus_steht_wieder_auf_Verlauf() =>
         Render("hell", "probe-behandlungen-verlauf-esc", async (window, main) =>
         {
@@ -294,8 +317,7 @@ public sealed partial class ViewTests
         }, TreatmentApi());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Behandlungen(string theme) => Render(theme, "verwaltung-behandlungen", async (window, main) =>
     {
         // Die Karte einer gespeicherten Behandlung zeigt vier Kacheln über den Grunddaten (T-109), Speichern an der Karte, „Neue Behandlung“ über der Liste.
@@ -310,8 +332,7 @@ public sealed partial class ViewTests
     }, TreatmentApi());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Behandlungen_Grunddaten(string theme) => Render(theme, "verwaltung-behandlungen-grunddaten", async (window, main) =>
     {
         var treatments = await OpenTreatments(window, main);
@@ -473,14 +494,7 @@ public sealed partial class ViewTests
                 {
                     await AssertNoBindingErrors(log, $"Abschnitt {section}", () => ClickSection(window, section));
                     var view = window.GetVisualDescendants().OfType<TreatmentsView>().Single();
-                    foreach (var control in view.GetVisualDescendants().OfType<Control>()
-                        .Where(c => c is Button or ToggleButton or CheckBox or TextBox or ComboBox or ListBoxItem))
-                    {
-                        if (control.IsEffectivelyVisible && control.IsEffectivelyEnabled && control.Focusable && HasUnreadableName(control, out var name))
-                        {
-                            problems.Add($"{section}: {control.GetType().Name}#{control.Name} \"{name}\"");
-                        }
-                    }
+                    ScanNames(view, section, problems, onlyEnabled: true);
 
                     problems.AddRange(await TabProblems(window, $"Behandlungen, {section}"));
                 }
@@ -507,8 +521,7 @@ public sealed partial class ViewTests
         }, TreatmentApi());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Behandlungen_Liste_klappt_Kategorien_zu_und_zeigt_Dauer_und_Preis(string theme) => Render(theme, "verwaltung-behandlungen-liste", async (window, main) =>
     {
         // Given die Liste mit Kategorien: „Neue Behandlung“ fest oben, darunter Suche, Liste und der Schalter für nicht mehr angebotene

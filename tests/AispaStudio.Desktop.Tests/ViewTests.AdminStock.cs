@@ -5,7 +5,6 @@ using AispaStudio.Desktop.ViewModels;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.VisualTree;
@@ -43,8 +42,7 @@ public sealed partial class ViewTests
         window.GetVisualDescendants().OfType<TextBox>().First(t => AutomationProperties.GetName(t) == $"Gezählt {material}");
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Lager(string theme) => Render(theme, "verwaltung-lager", async (window, main) =>
     {
         var (shell, stock) = await OpenStock(window, main);
@@ -58,8 +56,7 @@ public sealed partial class ViewTests
     }, StockApi());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Lager_Inventur(string theme) => Render(theme, "verwaltung-lager-inventur", async (window, main) =>
     {
         var (shell, stock) = await OpenStock(window, main);
@@ -69,6 +66,29 @@ public sealed partial class ViewTests
         await Pump(Settling);
         Assert.True(Shows(window, "Inventur: Hauptlager"));
         Assert.Equal(1, stock.Count.ChangeCount);
+        return shell.AdminPage;
+    }, StockApi());
+
+    private static readonly string[] KindTabNames = ["ReceiptTab", "RefillTab", "TransferTab", "CorrectionTab"];
+
+    [Fact]
+    public Task Verwaltung_Lager_Bewegung_buchen_zeigt_bei_mehreren_Lagerorten_alle_vier_Reiter_in_der_Leiste() => Render("hell", "verwaltung-lager-reiter", async (window, main) =>
+    {
+        var (shell, _) = await OpenStock(window, main);
+        await ClickScrolled(window, "BookMovementButton");
+        await Pump(Settling);
+
+        var card = Named<Border>(window, "BookingCard");
+        var innerWidth = card.Bounds.Width - card.Padding.Right;
+        var innerHeight = card.Bounds.Height - card.Padding.Bottom;
+        foreach (var name in KindTabNames)
+        {
+            var tab = Named<TabButton>(window, name);
+            Assert.True(tab.IsEffectivelyVisible, $"{name} sichtbar");
+            var corner = tab.TranslatePoint(new Point(tab.Bounds.Width, tab.Bounds.Height), card)!.Value;
+            Assert.True(corner.X <= innerWidth && corner.Y <= innerHeight, $"{name} liegt innerhalb der Karte ({corner.X:F0} von {innerWidth:F0})");
+        }
+
         return shell.AdminPage;
     }, StockApi());
 
@@ -942,13 +962,7 @@ public sealed partial class ViewTests
 
         async Task Scan(string state)
         {
-            foreach (var control in window.GetVisualDescendants().OfType<Control>().Where(c => c is Button or ToggleButton or CheckBox or TextBox or ComboBox or ListBoxItem))
-            {
-                if (control.IsEffectivelyVisible && control.IsEffectivelyEnabled && control.Focusable && HasUnreadableName(control, out var name))
-                {
-                    problems.Add($"{state}: {control.GetType().Name}#{control.Name} \"{name}\"");
-                }
-            }
+            ScanNames(window, state, problems, onlyEnabled: true);
 
             foreach (var problem in await TabProblems(window, $"Lager, {state}"))
             {

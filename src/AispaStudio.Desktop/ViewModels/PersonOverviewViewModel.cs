@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -39,6 +40,10 @@ public sealed partial class PersonOverviewViewModel(TeamContext context, Guid em
 
     public bool HasLoadError => LoadError is not null;
 
+    /// <summary>Der Server gibt die Kennzahlen dieser Person nicht frei (403, z. B. anderer Standort; die Personenliste ist betriebsweit, die Kennzahlen gelten je Standort): kein Fehler, nur ein Hinweis.</summary>
+    [ObservableProperty]
+    public partial bool ShowsNoAccess { get; private set; }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowsLoading))]
     public partial IReadOnlyList<OverviewTile> Tiles { get; private set; } = [];
@@ -62,6 +67,7 @@ public sealed partial class PersonOverviewViewModel(TeamContext context, Guid em
         var version = ++_version;
         IsLoading = true;
         LoadError = null;
+        ShowsNoAccess = false;
         var result = await context.Api.GetAsync<EmployeeOverviewDto>($"api/employees/{employeeId}/overview").ConfigureAwait(true);
         if (version != _version)
         {
@@ -72,6 +78,12 @@ public sealed partial class PersonOverviewViewModel(TeamContext context, Guid em
         if (result.Value is not { } overview)
         {
             Tiles = [];
+            if (result.Status == HttpStatusCode.Forbidden)
+            {
+                ShowsNoAccess = true;
+                return;
+            }
+
             LoadError = result.Error ?? "Die Übersicht wurde nicht geladen.";
             return;
         }

@@ -16,8 +16,7 @@ namespace AispaStudio.Desktop.Tests;
 public sealed partial class ViewTests
 {
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Raeume_und_Geraete_zeigen_nicht_mehr_verwendete_gedaempft_mit_Kennzeichen_und_nur_Wieder_verwenden(string theme)
     {
         var former = new RoomDto(Guid.NewGuid(), SpaSample.LocationId, "Alter Ruheraum", 10);

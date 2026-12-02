@@ -172,6 +172,7 @@ public partial class CalendarViewModel
         }
 
         ShowMessagesPanel(null);
+        ReloadFailedRestores();
     }
 
     /// <summary>Symbol im Spaltenkopf: die Meldungen zu dieser Person bzw. diesem Raum.</summary>
@@ -345,7 +346,7 @@ public partial class CalendarViewModel
 
     private MessageItem Message(MessageState state, string key, MessageKind kind, MessageSeverity severity, string title, string text, string shortText,
         string trigger = "", IReadOnlyList<MessageSubject>? subjects = null, DateTimeOffset? since = null, IReadOnlyList<string>? lines = null,
-        string? actionLabel = null, Action? action = null, bool needsConnection = true)
+        string? actionLabel = null, Action? action = null, bool needsConnection = true, bool dismissable = true)
     {
         // Ohne Auslöserzeit gilt, wann die Sitzung die Meldung zuerst sah.
         var seen = state.FirstSeen.TryGetValue(key, out var first) ? first : state.FirstSeen[key] = _time.GetUtcNow();
@@ -367,7 +368,7 @@ public partial class CalendarViewModel
             Help = MessageHelp(kind),
             ActionLabel = action is null ? null : actionLabel,
             ActionCommand = action is null ? null : new RelayCommand(action, () => !(needsConnection && offline)),
-            DismissCommand = new RelayCommand(() => DismissMessage(key, trigger)),
+            DismissCommand = dismissable ? new RelayCommand(() => DismissMessage(key, trigger)) : null,
             OpenCommand = new RelayCommand(() => OpenMessageDetail(key)),
         };
     }
@@ -386,6 +387,7 @@ public partial class CalendarViewModel
         MessageKind.RoomClosure => ("raumsperren-termine-umbuchen", "umbuchen"),
         MessageKind.Subscription => ("kalender-abos-anzeigen", "meldungen"),
         MessageKind.Hold => ("anfragen-annehmen", "keine-antwort"),
+        MessageKind.FailedRestore => ("kalender-termin-stornieren", "ersatztermin"),
         MessageKind.HrFollowUp => ("personalakte", "folgetermin"),
         MessageKind.Certificate => ("zustaendigkeiten-zertifikate", "erinnerung"),
         MessageKind.StockDuty => ("zustaendigkeiten-zertifikate", "lager"),
@@ -427,6 +429,7 @@ public partial class CalendarViewModel
         }
 
         AddHolds(state, all);
+        AddFailedRestores(state, all);
         AddHrFollowUps(state, all);
         AddDutyReminders(state, all);
 

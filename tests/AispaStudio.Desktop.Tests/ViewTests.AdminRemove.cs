@@ -25,8 +25,7 @@ public sealed partial class ViewTests
     }
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Lagerort_mit_Bewegungen_zeigt_beim_Loeschen_die_Liste_und_bietet_Nicht_mehr_verwenden(string theme)
     {
         var api = StockApi();
@@ -120,8 +119,7 @@ public sealed partial class ViewTests
     }, StockApi());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Raeume_und_Geraete_haben_Neu_ueber_der_Liste_und_je_Zeile_das_Menue(string theme)
     {
         var resources = SpaSample.Resources with { Equipment = [new EquipmentDto(Guid.NewGuid(), SpaSample.LocationId, "Heizstein-Wärmer")] };

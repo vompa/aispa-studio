@@ -52,8 +52,7 @@ public sealed partial class ViewTests
     }, role == "Rezeption" ? ReceptionApi() : ImportApi());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Kunden_importieren_zeigt_die_vier_Schritte(string theme) => Render(theme, "kunden-import", async (window, main) =>
     {
         var shell = await ShowCustomers(window, main);

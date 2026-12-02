@@ -17,10 +17,16 @@ COPY src/AispaStudio.Api/ src/AispaStudio.Api/
 # Das OpenAPI-Dokument liegt fertig im Repository; im Container wird es nicht neu erzeugt.
 RUN dotnet publish src/AispaStudio.Api -c Release --no-restore -o /app -p:OpenApiGenerateDocuments=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0
+# Debug-Symbole und XML-Kommentare gehören nicht ins Laufzeit-Image (zusammen rund 5 MB).
+RUN find /app \( -name '*.pdb' -o -name '*.xml' \) -delete
+# Das Home-Verzeichnis des Benutzers app (Schlüsselring der Anmelde-Cookies) entsteht hier, denn das chiseled-Image hat keine Shell für mkdir.
+RUN mkdir -p /home/app/.aspnet/DataProtection-Keys && chown -R 1654:1654 /home/app
+
+# chiseled-extra: ohne Shell und Paketverwaltung, mit ICU und Zeitzonen (die API nutzt beides, Directory.Build.props: InvariantGlobalization=false).
+# Dort gibt es kein bash, curl oder wget: Healthchecks laufen von außen, siehe compose.scale.yaml (Dienst web).
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra
 WORKDIR /app
-# Schlüssel für Anmelde-Cookies bleiben in einem Volume, damit die Windows-App nach einem Neustart angemeldet bleibt.
-RUN mkdir -p /home/app/.aspnet/DataProtection-Keys && chown -R app:app /home/app/.aspnet
+COPY --from=build --chown=1654:1654 /home/app /home/app
 COPY --from=build /app .
 USER app
 ENV ASPNETCORE_URLS=http://+:8080

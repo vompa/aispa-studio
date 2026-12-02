@@ -251,6 +251,21 @@ public sealed class EmployeeOverviewTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task Die_Personenliste_ist_betriebsweit_die_Uebersicht_einer_Person_anderer_Standorte_gibt_403()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var graz = await spa.CreateLocationAsync("Graz", [DayOfWeek.Monday], Ct);
+        var inGraz = await spa.CreateEmployeeAsync("Gerda", [spa.Massage.Id], graz.Id, Ct);
+        using var manager = await SignInAsync(ClockAt(Monday, 10), StaffRole.Manager, [spa.Location.Id]);
+
+        var list = await TestSpa.ReadAsync<List<EmployeeDto>>(await manager.GetAsync("/api/employees", Ct), Ct);
+        var response = await OverviewResponseAsync(manager, inGraz.Id);
+
+        Assert.Contains(list, e => e.Id == inGraz.Id);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Eine_unbekannte_Person_gibt_404()
     {
         var spa = await TestSpa.CreateAsync(fixture, Ct);

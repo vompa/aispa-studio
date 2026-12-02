@@ -315,20 +315,22 @@ internal static class CalendarEndpoints
                 + "liegt der Termin in der Vergangenheit (inPast) oder sind Zeit, Person oder Raum inzwischen belegt (conflict); dann braucht das Zurücknehmen eine neue Zeit.");
 
         group.MapPost("/appointments/{appointmentId:guid}/restore", async Task<Results<Ok<AppointmentDto>, ValidationProblem, ProblemHttpResult, Conflict<BookingRejected>>> (
-                Guid appointmentId, RestoreAppointmentRequest request, BookingService booking, ClosureCancellations notices, AispaDbContext db, TimeProvider time,
-                CancellationToken ct) =>
+                Guid appointmentId, RestoreAppointmentRequest request, BookingService booking, ClosureCancellations notices, IFailedRestores failures, AispaDbContext db,
+                TimeProvider time, CancellationToken ct) =>
             {
                 // Die Vergangenheit prüft der Endpunkt wie beim Buchen und Verschieben (PastBookings): zur alten Zeit nur, wenn der Tag nicht vorbei ist.
                 if (request.Start is { } newStart)
                 {
                     if (await PastBookings.CheckMoveAsync(db, time, appointmentId, newStart, ct) is { } pastMove)
                     {
+                        await RecordIfBlockedAsync(booking, failures, appointmentId, ct);
                         return TypedResults.Conflict(pastMove);
                     }
                 }
                 else if (await db.Appointments.AsNoTracking().Where(a => a.Id == appointmentId).Select(a => new { a.LocationId, a.Start }).FirstOrDefaultAsync(ct) is { } current
                     && await PastBookings.CheckAsync(db, time, current.LocationId, current.Start, ct, PastBookings.RestoreMessage) is { } past)
                 {
+                    await RecordIfBlockedAsync(booking, failures, appointmentId, ct);
                     return TypedResults.Conflict(past);
                 }
 
@@ -336,7 +338,14 @@ internal static class CalendarEndpoints
                 var outcome = await booking.RestoreAsync(appointmentId, request.Start, ct, request.ExpectedVersion);
                 if (outcome is BookingOutcome.Success { Appointment: var restored })
                 {
+                    // Erst jetzt, nach dem Wiederherstellen, geht eine Korrektur der Absage in die Queue (T-156).
+                    await failures.ClearAsync(appointmentId, ct);
                     await notices.AfterRestoreAsync(restored, before.Notice, request.SendCorrection, ct);
+                }
+                else if (outcome is not BookingOutcome.NotFound and not BookingOutcome.Rejected { Reason.Current: not null })
+                {
+                    // Belegt, außerhalb der Regeln oder ungültig; ein veralteter Stand (Current) ist kein Scheitern, nur ein neuer Versuch mit dem neuen Stand.
+                    await RecordIfBlockedAsync(booking, failures, appointmentId, ct);
                 }
 
                 return Respond(outcome);
@@ -346,6 +355,24 @@ internal static class CalendarEndpoints
             .WithSummary("Nimmt eine Stornierung zurück: der Termin ist wieder gebucht, wenn Zeit, Person und Raum frei sind (409 mit den Belegungen, sonst) und der Tag nicht vorbei ist "
                 + "(409 mit der Meldung, sonst). Mit „start“ zu einem neuen Beginn, heute oder später. "
                 + "Eine noch wartende Absage-Nachricht geht nie raus; mit „sendCorrection“ bekommt der Gast, der die Absage schon hat, eine Korrektur.");
+
+        group.MapPost("/appointments/{appointmentId:guid}/restoration/blocked", async Task<NoContent> (
+                Guid appointmentId, BookingService booking, IFailedRestores failures, CancellationToken ct) =>
+            {
+                await RecordIfBlockedAsync(booking, failures, appointmentId, ct);
+                return TypedResults.NoContent();
+            })
+            .WithName("ReportBlockedRestore")
+            .RequirePermission(AccessRight.Book)
+            .WithSummary("Die Rückfrage hat gezeigt, dass sich die Stornierung zur alten Zeit nicht zurücknehmen lässt (Vergangenheit oder belegt). Prüft das selbst und hält dann "
+                + "den offenen Fall fest, wenn der Betrieb abgesagt hat; er steht in „failed-restores“, bis ein Ersatztermin gebucht ist (T-156).");
+
+        group.MapGet("/locations/{locationId:guid}/failed-restores", async Task<Ok<List<FailedRestoreDto>>> (Guid locationId, IFailedRestores failures, CancellationToken ct) =>
+                TypedResults.Ok(await failures.OpenAtAsync(locationId, ct)))
+            .WithName("ListFailedRestores")
+            .RequirePermission(AccessRight.Book)
+            .WithSummary("Offene Fälle des Standorts (T-156): der Gast hat die Absage des Betriebs bekommen, das Zurücknehmen ist gescheitert, und es steht noch kein Ersatztermin "
+                + "(Zurücknehmen zu neuer Zeit oder ein neuer Termin für den Gast seit dem Scheitern).");
 
         group.MapPost("/appointments/{appointmentId:guid}/platform-accepted", async Task<Results<Ok<AppointmentDto>, ValidationProblem, ProblemHttpResult, Conflict<BookingRejected>>> (
                 Guid appointmentId, BookingService booking, CancellationToken ct) =>
@@ -768,6 +795,18 @@ internal static class CalendarEndpoints
     }
 
     private static BlockDto ToDto(ResourceBooking b) => new(b.Id, b.Kind, b.ResourceId, b.From, b.Until, b.Reason ?? "");
+
+    /// <summary>
+    /// Hält das gescheiterte Zurücknehmen fest (T-156), aber nur, wenn die alte Zeit wirklich nicht geht (Vergangenheit oder belegt); scheitert nur eine gewählte neue Zeit,
+    /// ließe sich der Termin zur alten Zeit zurücknehmen, und es fehlt kein Ersatztermin. Der Server prüft das selbst.
+    /// </summary>
+    private static async Task RecordIfBlockedAsync(BookingService booking, IFailedRestores failures, Guid appointmentId, CancellationToken ct)
+    {
+        if (await booking.RestoreBlockedAsync(appointmentId, ct))
+        {
+            await failures.RecordAsync(appointmentId, ct);
+        }
+    }
 
     private static Results<Ok<AppointmentDto>, ValidationProblem, ProblemHttpResult, Conflict<BookingRejected>> Respond(BookingOutcome outcome) =>
         outcome switch

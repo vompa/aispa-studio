@@ -26,8 +26,7 @@ public sealed partial class ViewTests
     }
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Fragezeichen_oeffnet_die_Hilfe_in_der_Leiste_und_die_Maske_behaelt_die_Eingabe(string theme) => Render(theme, "ki-und-hilfe-fragezeichen", async (window, main) =>
     {
         var shell = await OpenAdminPage(window, main);

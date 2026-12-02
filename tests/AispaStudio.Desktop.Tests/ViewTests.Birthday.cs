@@ -94,8 +94,7 @@ public sealed partial class ViewTests
     }, BirthdayApi());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Das_Termin_Panel_nennt_den_Geburtstag_des_Gastes(string theme) => Render(theme, "termin-geburtstag", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);
@@ -115,8 +114,7 @@ public sealed partial class ViewTests
     }, BirthdayApi());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Der_Tagesueberblick_nennt_Geburtstag_heute_oberhalb_von_Als_Naechstes(string theme) => WithOverview(theme, "kalender-geburtstag-ueberblick", (window, calendar, content) =>
     {
         Assert.Equal("Geburtstag heute: Brigitte Müller (10:30)", calendar.BirthdayLine);

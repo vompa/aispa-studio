@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace AispaStudio.Contracts;
 
 // ---------- Behandlungskarte und Tagesplan (Therapeuten) ----------
@@ -186,6 +188,31 @@ public static class ReportSections
 public sealed record ReportInsight(string Key, string Text, string Section, bool HasAmount);
 
 /// <summary>
+/// Grenzwerte von „Das fällt auf“ je Standort, alle als ganze Zahlen. Ohne eigene Einstellung gelten die Werte aus <see cref="Default"/>.
+/// <c>NoShowRatePercent</c> und <c>CancellationRatePercent</c> (ohne Absagen durch den Betrieb): ab dieser Quote.
+/// <c>StaffUtilizationFloorPercent</c> und <c>RoomUtilizationFloorPercent</c>: darunter; <c>StaffUtilizationCeilingPercent</c>: darüber.
+/// <c>MarginRateFloorPercent</c>: Deckungsbeitrag darunter; <c>MarginDropPoints</c>: so viele Prozentpunkte unter dem Vergleichszeitraum.
+/// <c>RevenueDropPercent</c>: Rückgang des Umsatzes ohne Gutscheinverkauf ab so vielen Prozent.
+/// <c>EmployeeGapPoints</c>: Person mehr als so viele Punkte unter dem Mittel, gezählt ab <c>EmployeeMinShiftHours</c> Dienststunden.
+/// Alle zehn Felder müssen im Körper stehen: Ein fehlendes würde sonst als 0 gelten und Meldungen still abschalten.
+/// </summary>
+public sealed record InsightThresholdsDto(
+    [property: JsonRequired] int NoShowRatePercent,
+    [property: JsonRequired] int CancellationRatePercent,
+    [property: JsonRequired] int StaffUtilizationFloorPercent,
+    [property: JsonRequired] int StaffUtilizationCeilingPercent,
+    [property: JsonRequired] int RoomUtilizationFloorPercent,
+    [property: JsonRequired] int MarginRateFloorPercent,
+    [property: JsonRequired] int MarginDropPoints,
+    [property: JsonRequired] int RevenueDropPercent,
+    [property: JsonRequired] int EmployeeGapPoints,
+    [property: JsonRequired] int EmployeeMinShiftHours)
+{
+    /// <summary>Die Werte ohne eigene Einstellung (Beschluss 0107).</summary>
+    public static InsightThresholdsDto Default { get; } = new(5, 10, 55, 90, 35, 30, 3, 10, 20, 20);
+}
+
+/// <summary>
 /// Management-Cockpit für einen Zeitraum (Ortszeit, beide Tage eingeschlossen) mit Vergleich zum gleich langen Zeitraum davor (Standard), zum selben Abschnitt
 /// des Vormonats oder zum selben Zeitraum des Vorjahres (<c>compare</c>); <c>CompareFrom</c> und <c>CompareUntil</c> nennen den Vergleichszeitraum.
 /// Umsätze aus den signierten Belegen der Kassen des Standorts, Termine und Auslastung aus dem Kalender.
@@ -279,7 +306,7 @@ public sealed record ManagementReportDto(
     public bool AiAnalysisAvailable { get; init; }
 
     /// <summary>
-    /// „Das fällt auf“: höchstens fünf Auffälligkeiten, die schwerste zuerst, jede mit Wert, Grenzwert und Abschnitt. Die Grenzwerte sind fest; Vergleichswerte anderer Spas fließen nicht ein.
+    /// „Das fällt auf“: höchstens fünf Auffälligkeiten, die schwerste zuerst, jede mit Wert, Grenzwert und Abschnitt. Die Grenzwerte gelten je Standort (<see cref="InsightThresholdsDto"/>); Vergleichswerte anderer Spas fließen nicht ein.
     /// Ergänzt <see cref="Alerts"/>, das unverändert bleibt.
     /// </summary>
     public IReadOnlyList<ReportInsight>? Insights { get; init; }

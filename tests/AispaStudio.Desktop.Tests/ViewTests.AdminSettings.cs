@@ -5,7 +5,6 @@ using AispaStudio.Desktop.Services;
 using AispaStudio.Desktop.ViewModels;
 using AispaStudio.Desktop.Views;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Logging;
 using Avalonia.VisualTree;
 
@@ -56,8 +55,7 @@ public sealed partial class ViewTests
             .First(b => b.Content as string == "Speichern");
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Kassa(string theme) => Render(theme, "verwaltung-kassa", async (window, main) =>
     {
         var settings = await OpenSettingsArea<PosSettingsViewModel>(window, main, "Kassa");
@@ -66,20 +64,17 @@ public sealed partial class ViewTests
     }, SettingsApi());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Zahlungen(string theme) => Render(theme, "verwaltung-zahlungen", async (window, main) =>
         await OpenSettingsArea<PaymentsViewModel>(window, main, "Zahlungen"), SettingsApi());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Erinnerungen(string theme) => Render(theme, "verwaltung-erinnerungen", async (window, main) =>
         await OpenSettingsArea<RemindersViewModel>(window, main, "Erinnerungen"), SettingsApi());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Verwaltung_Versandprotokoll(string theme) => Render(theme, "verwaltung-versandprotokoll", async (window, main) =>
     {
         var reminders = await OpenSettingsArea<RemindersViewModel>(window, main, "Erinnerungen");
@@ -160,14 +155,7 @@ public sealed partial class ViewTests
                 async Task Scan(string title, Type view)
                 {
                     var root = window.GetVisualDescendants().OfType<Control>().Single(c => c.GetType() == view);
-                    foreach (var control in root.GetVisualDescendants().OfType<Control>()
-                        .Where(c => c is Button or ToggleButton or CheckBox or TextBox or ComboBox or ListBoxItem))
-                    {
-                        if (control.IsEffectivelyVisible && control.IsEffectivelyEnabled && control.Focusable && HasUnreadableName(control, out var name))
-                        {
-                            problems.Add($"{title}: {control.GetType().Name}#{control.Name} \"{name}\"");
-                        }
-                    }
+                    ScanNames(root, title, problems, onlyEnabled: true);
 
                     problems.AddRange(await TabProblems(window, title));
                 }

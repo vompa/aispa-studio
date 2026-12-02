@@ -84,8 +84,7 @@ public sealed partial class ViewTests
     private static InfoBar ProblemBar(Window window) => window.GetVisualDescendants().OfType<InfoBar>().First(b => b.IsEffectivelyVisible);
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Fehler_einer_Aktion_steht_als_InfoBar_oben_assertive_und_nicht_als_Toast(string theme) => Render(theme, "meldung-fehler", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);
@@ -105,8 +104,7 @@ public sealed partial class ViewTests
     }, RejectedMove());
 
     [Theory]
-    [InlineData("hell")]
-    [InlineData("dunkel")]
+    [MemberData(nameof(ImageThemes))]
     public Task Warnung_einer_Aktion_steht_als_InfoBar_mit_dem_Toast_als_Bestaetigung(string theme) => Render(theme, "meldung-warnung", async (window, main) =>
     {
         var calendar = await SignedInCalendar(main);
