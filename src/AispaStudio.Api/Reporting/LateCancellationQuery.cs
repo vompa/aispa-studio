@@ -10,7 +10,8 @@ internal interface ILateCancellationQuery
 {
     /// <summary>
     /// Stornierte Termine des Standorts mit Beginn in [<paramref name="start"/>, <paramref name="end"/>), ohne Absagen durch den Betrieb und ohne bereinigte
-    /// Treatwell-Dubletten. Automatische Freigaben (<see cref="SystemCancelReasons"/>) zählen getrennt. Es gilt der jüngste Wechsel auf „storniert“.
+    /// Treatwell-Dubletten. Automatische Freigaben und vom Team freigegebene Vormerkungen (<see cref="SystemCancelReasons"/>) zählen getrennt. Es gilt der jüngste
+    /// Wechsel auf „storniert“.
     /// </summary>
     Task<LateCancellationSummary> ByGuestsAsync(Guid locationId, DateTimeOffset start, DateTimeOffset end, CancellationToken ct);
 }
@@ -25,7 +26,13 @@ internal sealed class LateCancellationQuery(AispaDbContext db) : ILateCancellati
         var all = await db.Appointments.AsNoTracking()
             .Where(a => a.LocationId == locationId && a.Start >= start && a.Start < end && a.Status == AppointmentStatus.Cancelled && !a.CancelledByBusiness
                 && (a.CancelReason == null || !a.CancelReason.StartsWith(SystemCancelReasons.TreatwellDuplicate)))
-            .Select(a => new { a.Id, a.Start, Automatic = a.CancelReason == SystemCancelReasons.DepositUnpaid || a.CancelReason == SystemCancelReasons.CardMissing })
+            .Select(a => new
+            {
+                a.Id,
+                a.Start,
+                Automatic = a.CancelReason == SystemCancelReasons.DepositUnpaid || a.CancelReason == SystemCancelReasons.CardMissing
+                    || a.CancelReason == SystemCancelReasons.HoldReleased,
+            })
             .ToListAsync(ct);
         var cancelled = all.Where(a => !a.Automatic).ToList();
         var moments = await CancelledAtAsync([.. cancelled.Select(a => a.Id)], ct);

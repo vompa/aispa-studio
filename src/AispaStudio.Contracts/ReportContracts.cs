@@ -496,6 +496,7 @@ public sealed record WorkingTimeRecord(Guid EmployeeId, string Name, decimal Pla
 /// und Arbeitszeitaufzeichnungen des Monats aus dem Dienstplan. Fristen stehen in <c>Reminders</c>.
 /// <c>VoucherLiabilities</c> (Summe offener Gutscheine) fehlt ohne das Recht „Berichte mit Beträgen“ (<c>AmountsHidden</c>).
 /// <c>OpenPackages</c> und <c>PackageUnitsLeft</c>: noch nicht verbrauchte Pakete (z. B. 10er-Blöcke) und deren offene Behandlungen.
+/// <c>SickLeaveHidden</c>: ohne das Recht, den Standort zu verwalten oder Personalunterlagen zu lesen, fehlt der Krankenstand je Person; <c>SickDays</c> steht dann auf 0.
 /// </summary>
 public sealed record ComplianceReportDto(
     Guid LocationId,
@@ -507,7 +508,8 @@ public sealed record ComplianceReportDto(
     IReadOnlyList<string> Reminders,
     int OpenPackages = 0,
     int PackageUnitsLeft = 0,
-    bool AmountsHidden = false);
+    bool AmountsHidden = false,
+    bool SickLeaveHidden = false);
 
 /// <summary>
 /// Tagesabschlüsse eines Tages (Ortszeit des Abschlusses): <c>Surplus</c> die Summe der Überschüsse, <c>Shortfall</c> die Summe der Fehlbeträge (negativ),
@@ -529,8 +531,8 @@ public sealed record OpenVoucherRow(string MaskedCode, string Kind, DateOnly Sol
 
 /// <summary>
 /// <c>Late</c>: weniger als 24 Stunden vor Terminbeginn storniert; <c>Earlier</c>: 24 Stunden oder länger davor; <c>AfterStart</c>: erst nach Beginn eingetragen;
-/// <c>Unknown</c>: der Verlauf nennt keinen Zeitpunkt. <c>Automatic</c>: von AISPA Studio automatisch freigegeben (Anzahlung oder Karte fehlte), kein Storno durch den Gast
-/// und in keiner der anderen Zahlen.
+/// <c>Unknown</c>: der Verlauf nennt keinen Zeitpunkt. <c>Automatic</c>: von AISPA Studio automatisch freigegeben (Anzahlung oder Karte fehlte) oder
+/// eine vom Team freigegebene Vormerkung, kein Storno durch den Gast und in keiner der anderen Zahlen.
 /// </summary>
 public sealed record LateCancellationSummary(int Late, int Earlier, int AfterStart, int Unknown, int Automatic = 0);
 

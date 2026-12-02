@@ -28,7 +28,7 @@
         <TextBlock Grid.Column="1" Text="Stunden (h)" Classes="tablehead" HorizontalAlignment="Right" />
         <TextBlock Grid.Column="2" Text="Arbeitstage" Classes="tablehead" HorizontalAlignment="Right" />
         <TextBlock Grid.Column="3" Text="Urlaub (Tage)" Classes="tablehead" HorizontalAlignment="Right" />
-        <TextBlock Grid.Column="4" Text="Krank (Tage)" Classes="tablehead" HorizontalAlignment="Right" />
+        <TextBlock Grid.Column="4" Text="Krank (Tage)" Classes="tablehead" HorizontalAlignment="Right" IsVisible="{Binding #Root.ShowsSickDays}" />
       </Grid>
     </Border>
     <ItemsControl ItemsSource="{Binding #Root.Rows}">
@@ -47,7 +47,7 @@
               <TextBlock Grid.Column="1" Text="{Binding Hours}" Classes="num" HorizontalAlignment="Right" VerticalAlignment="Center" />
               <TextBlock Grid.Column="2" Text="{Binding WorkDays}" Classes="num" HorizontalAlignment="Right" VerticalAlignment="Center" />
               <TextBlock Grid.Column="3" Text="{Binding VacationDays}" Classes="num" HorizontalAlignment="Right" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="4" Text="{Binding SickDays}" Classes="num" HorizontalAlignment="Right" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="4" Text="{Binding SickDays}" Classes="num" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding #Root.ShowsSickDays}" />
               <!-- Hinweise nach dem Arbeitszeitrecht stehen unter der Zeile über die ganze Breite, in Stufe Text mit Warnsymbol (Farbe nie allein, Brief 5.9) -->
               <Grid Grid.Row="1" Grid.ColumnSpan="5" ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="0,4,0,0"
                           IsVisible="{Binding Warnings, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">

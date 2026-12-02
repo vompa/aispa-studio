@@ -614,7 +614,7 @@ internal sealed partial class ManagementReports(
             appointments.Where(a => a.Status == AppointmentStatus.Cancelled).Sum(a => a.Price));
     }
 
-    public async Task<ComplianceReportDto?> ComplianceAsync(Guid locationId, DateOnly date, bool amounts, CancellationToken ct)
+    public async Task<ComplianceReportDto?> ComplianceAsync(Guid locationId, DateOnly date, bool amounts, bool sickLeave, CancellationToken ct)
     {
         var location = await db.Locations.AsNoTracking().FirstOrDefaultAsync(l => l.Id == locationId, ct);
         if (location is null)
@@ -683,12 +683,12 @@ internal sealed partial class ManagementReports(
                     .Concat(WorkingTime.WeekWarnings(days.Sum(d => d.Hours) / days.Count * 7, days, rules))
                     .ToList();
                 return new WorkingTimeRecord(e.Id, e.DisplayName, Math.Round((decimal)days.Sum(d => d.Hours), 1), days.Count(d => d.Shifts.Any()),
-                    days.Count(d => d.Entries.Any(x => x.Kind == RosterKind.Vacation)), days.Count(d => d.Entries.Any(x => x.Kind == RosterKind.Sick)), warnings);
+                    days.Count(d => d.Entries.Any(x => x.Kind == RosterKind.Vacation)), sickLeave ? days.Count(d => d.Entries.Any(x => x.Kind == RosterKind.Sick)) : 0, warnings);
             })
             .ToList();
 
         return new(locationId, date, registers, amounts ? vouchers?.Sum ?? 0 : null, vouchers?.Count ?? 0, records, reminders,
-            packages?.Count ?? 0, packages?.Units ?? 0, !amounts);
+            packages?.Count ?? 0, packages?.Units ?? 0, !amounts, !sickLeave);
     }
 
 }

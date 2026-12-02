@@ -306,7 +306,7 @@ internal sealed record ManagementReportDocument(
         {
             yield return new ExportTable(LateCancellationsName,
                 [new("Zeitpunkt der Absage", ColumnKind.Text), new("Termine", ColumnKind.Number)],
-                [["Unter 24 Stunden vor Beginn", notice.Late], ["24 Stunden oder früher", notice.Earlier], ["Erst nach Beginn eingetragen", notice.AfterStart], ["Zeitpunkt unbekannt", notice.Unknown], ["Automatisch freigegeben (kein Storno durch den Gast)", notice.Automatic]]);
+                [["Unter 24 Stunden vor Beginn", notice.Late], ["24 Stunden oder früher", notice.Earlier], ["Erst nach Beginn eingetragen", notice.AfterStart], ["Zeitpunkt unbekannt", notice.Unknown], ["Automatisch oder durch das Team freigegeben (kein Storno durch den Gast)", notice.Automatic]]);
         }
 
         if (report.SickLeave is { } sick)

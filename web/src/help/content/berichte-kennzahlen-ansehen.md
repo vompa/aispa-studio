@@ -75,7 +75,7 @@ Ohne das Recht „Berichte mit Beträgen“ stehen dort diese Kennzahlen:
 - **Gutscheine** und **Arbeitszeit laut Dienstplan** stehen mit dem Recht auf die Pflichtberichte. Das Recht haben Inhaber, Manager, Standortleitung und Backoffice. Die Summe der Gutscheine steht nur zusätzlich mit „Berichte mit Beträgen“.
 - Beide Karten zeigen dieselben Zahlen wie die [Pflichtberichte](hilfe:berichte-pflichtberichte-abrufen#weitere). Die Pflichtberichte bleiben unverändert. Beide Karten folgen nicht dem Zeitraum oben, sondern dem Datum der Pflichtberichte.
 - **Gutscheine:** **Offene Gutscheine** mit der Zahl. Mit „Berichte mit Beträgen“ steht auch die Summe als Verbindlichkeit. **Offene Pakete** mit den offenen Behandlungen. Die Karte nennt „Stand heute, ganzer Betrieb“. Gibt es keine offenen Gutscheine oder Pakete, steht „Keine offenen Gutscheine oder Pakete.“
-- **Arbeitszeit laut Dienstplan:** je Person Stunden (h), Arbeitstage, Urlaub (Tage), Krank (Tage) und Hinweise nach dem Arbeitszeitrecht. Die Zahlen gelten für den Monat des Datums. Der Monat steht auf der Karte. Ohne Dienste im Monat steht „Keine Dienste im Zeitraum.“
+- **Arbeitszeit laut Dienstplan:** je Person Stunden (h), Arbeitstage, Urlaub (Tage), Krank (Tage) und Hinweise nach dem Arbeitszeitrecht. Die Zahlen gelten für den Monat des Datums. Der Monat steht auf der Karte. Ohne Dienste im Monat steht „Keine Dienste im Zeitraum.“ Die Spalte **Krank (Tage)** sehen nur Inhaber, Manager, Standortleitung und Backoffice. Der Rezeption fehlt sie, auch mit „Berichte mit Beträgen“.
 - Ganz unten steht der **Kommentar der KI**. Mehr dazu unter [Kommentar der KI](#ki-kommentar).
 
 ### Die sechs weiteren Reiter {#weitere-reiter}
@@ -160,7 +160,8 @@ Die Tabelle **Offene Gutscheine** im Reiter **Umsatz** zeigt, welche Gutscheine 
 - Oben stehen die Gutscheine, die zuerst ablaufen. Abgelaufene tragen „abgelaufen“. Gutscheine ohne Ablaufdatum stehen unten, die ältesten zuerst.
 - Die Tabelle zeigt höchstens 100 Zeilen. Die Summe darunter zählt alle offenen Gutscheine.
 - Namen von Gästen stehen nicht in der Liste. Den ganzen Code und die Käufer zeigt mit dem Recht dazu die [Gutscheinliste der Kassa](hilfe:kassa-gutschein-verkaufen). Diese Liste gilt je Standort.
-- Die Tabelle steht auch im PDF, in Excel und in Word. Der Wochen- und Monatsbericht per Mail und die KI bekommen sie nicht.
+- Die Tabelle steht auch im gespeicherten PDF, in Excel und in Word.
+- Das PDF aus **Per Mail senden** lässt die Liste immer weg. Es geht an eine eingetippte Adresse. Der Wochen- und Monatsbericht per Mail und die KI bekommen sie nicht.
 
 ## Krankenstand {#krankenstand}
 
@@ -223,7 +224,8 @@ Inhaber, Manager und Standortleitung stellen ein, ab welchen Werten „Das fäll
 Die Tabelle **Stornos unter 24 Stunden** im selben Reiter ordnet die Gast-Stornos nach Zeitpunkt.
 
 - Es zählen die stornierten Termine mit Beginn im Zeitraum. Absagen durch den Betrieb zählen nicht.
-- Fehlt Anzahlung oder Karte, gibt AISPA Studio den Termin selbst frei. Dieser Termin steht in einer eigenen Zeile. Er zählt nicht in die Summe.
+- Fehlt Anzahlung oder Karte, gibt AISPA Studio den Termin selbst frei. Das Team kann eine Vormerkung (eine für den Gast freigehaltene Zeit) freigeben.
+- Beide Fälle stehen in der Zeile **automatisch oder durch das Team freigegeben**. Sie zählen nicht in die Summe.
 - Bereinigte doppelte Buchungen aus Treatwell zählen gar nicht.
 - Die Tabellen **je Person** und **je Behandlung** und die Storno-Quote zählen diese Fälle weiter mit.
 - **Unter 24 Stunden vor Beginn:** Zwischen Absage und Termin lagen weniger als 24 Stunden. Diese Grenze ist fest. Die Stornofrist des Standorts ändert sie nicht.

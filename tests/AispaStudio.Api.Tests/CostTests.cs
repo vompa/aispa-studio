@@ -104,11 +104,18 @@ public sealed class CostTests(ApiFixture fixture)
 
         Assert.Equal(HttpStatusCode.Forbidden, receptionReads.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, receptionSaves.StatusCode);
-        // Die Vollkosten-Auswertung bleibt der Rezeption mit „Berichte mit Beträgen“ erhalten.
+        // Die Vollkosten-Auswertung bleibt der Rezeption mit „Berichte mit Beträgen“ erhalten, mit Minuten und Kosten, aber ohne den Stundensatz in der Herleitung.
         Assert.Equal(HttpStatusCode.OK, receptionAnalysis.StatusCode);
+        var withoutRate = PersonalPart((await receptionAnalysis.Content.ReadFromJsonAsync<CostAnalysisDto>(TestSpa.Json, Ct))!);
+        Assert.Equal("65 min, 75 % produktiv", withoutRate.Basis);
         foreach (var client in new[] { spa.Client, manager, backoffice })
         {
             Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(path, Ct)).StatusCode);
+            var withRate = PersonalPart((await client.GetFromJsonAsync<CostAnalysisDto>($"/api/costs/locations/{spa.Location.Id}/analysis?month=2027-03", TestSpa.Json, Ct))!);
+            Assert.Contains("€/h", withRate.Basis, StringComparison.Ordinal);
+            Assert.Equal(withRate.Amount, withoutRate.Amount);
         }
     }
+
+    private static CostPart PersonalPart(CostAnalysisDto analysis) => Assert.Single(analysis.Treatments).Parts.Single(p => p.Kind == "Personal");
 }

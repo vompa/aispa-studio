@@ -64,7 +64,7 @@
 
     <StackPanel Spacing="4">
       <TextBlock Text="Arbeitszeitaufzeichnung laut Dienstplan" Classes="h2" />
-      <ui:WorkingTimeTable x:Name="WorkingTimeTable" Rows="{Binding WorkingTime}" />
+      <ui:WorkingTimeTable x:Name="WorkingTimeTable" Rows="{Binding WorkingTime}" ShowsSickDays="{Binding ShowsSickDays}" />
     </StackPanel>
   </StackPanel>
 </UserControl>

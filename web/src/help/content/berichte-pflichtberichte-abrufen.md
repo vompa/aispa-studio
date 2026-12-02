@@ -49,6 +49,7 @@ Für Schweizer Kassen gibt es keinen eigenen Download. Dort gilt die Aufbewahrun
 
 - **Gutscheine**: Zahl und Summe der offenen Gutscheine als Verbindlichkeit, aktueller Stand.
 - **Arbeitszeitaufzeichnung laut Dienstplan**: je Person Stunden, Arbeitstage, Urlaub und Krankenstand im Monat. Dazu kommen Hinweise nach dem Arbeitszeitrecht, zum Beispiel zu lange Dienste oder zu kurze Ruhezeit.
+- Den Krankenstand je Person sehen nur Inhaber, Manager, Standortleitung und Backoffice. Der Rezeption fehlt er, auch mit „Berichte mit Beträgen“. Im Dienstplan und im Tagesstart steht er weiter.
 
 Dieselben Zahlen stehen im Überblick des Managements als Karten **Gutscheine** und **Arbeitszeit laut Dienstplan**. Die Karten zeigen das Datum dieses Abschnitts. Mehr dazu unter [Was angezeigt wird](hilfe:berichte-kennzahlen-ansehen#inhalt).
 

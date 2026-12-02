@@ -617,6 +617,20 @@ public sealed partial class ViewTests
     }, DashboardApi());
 
     [Fact]
+    public Task Management_Ueberblick_blendet_Krank_ohne_das_Recht_darauf_aus() => Render("hell", "berichte-dashboard-ueberblick-ohne-krank", async (window, main) =>
+    {
+        // Given Pflichtberichte, in denen der Server den Krankenstand zurückhält
+        var (shell, _) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
+
+        // Then fehlen in der Karte die Spalte und ihre Werte, die übrigen Spalten bleiben
+        var texts = VisibleBlocks(Named<Border>(window, "OverviewWorkingTimeCard")).Select(t => t.Text).ToList();
+        Assert.Contains("Urlaub (Tage)", texts);
+        Assert.DoesNotContain("Krank (Tage)", texts);
+        Assert.DoesNotContain("0", texts);
+        return shell.AdminPage;
+    }, DashboardApi().On(ComplianceRoute, Compliance() with { SickLeaveHidden = true, WorkingTime = [Compliance().WorkingTime[0] with { SickDays = 0, Warnings = [] }] }));
+
+    [Fact]
     public Task Management_Ueberblick_zeigt_ohne_offene_Gutscheine_und_Dienste_die_Leerzustaende() => Render("hell", "berichte-dashboard-ueberblick-pflichtkarten-leer", async (window, main) =>
     {
         // Given Pflichtberichte ohne Gutscheine, Pakete und Dienste

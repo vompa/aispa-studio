@@ -15,7 +15,7 @@ Die Vollkosten zeigen, ob sich eine Behandlung an einem Standort rechnet.
 1. In der Windows-App **Verwaltung** › **Kassa & Geld** › **Kosten** öffnen.
 2. Oben **Standort** und **Monat** wählen. Vorbelegt ist der aktuelle Monat.
 3. In der Tabelle die Zeile der Behandlung lesen: **Vollkosten** je Termin, **Marge** (Preis netto minus Vollkosten, dahinter in Prozent) und **Deckungsbeitrag** aller Termine im Monat. Die Vollkosten sind alle Kosten einer Behandlung. Der Deckungsbeitrag ist, was nach den Vollkosten vom Nettopreis übrig bleibt.
-4. Auf den Namen der Behandlung klicken, um die Rechnung Schritt für Schritt zu sehen.
+4. Auf den Namen der Behandlung klicken, um die Rechnung Schritt für Schritt zu sehen. Den Stundensatz beim Personal sieht die Rezeption nicht, auch nicht mit „Berichte mit Beträgen“.
 
 ![Vollkosten der Klassischen Massage mit Personal, Raum, Gemeinkosten und Deckungsbeitrag](images/app/verwaltung-kosten-rechnung.png)
 

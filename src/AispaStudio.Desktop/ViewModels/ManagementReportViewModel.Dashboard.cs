@@ -681,7 +681,7 @@ public sealed partial class ManagementReportViewModel
 
         if (notice.Automatic > 0)
         {
-            rows.Add(new ReportRow("Nicht in der Summe: automatisch freigegeben", Number(notice.Automatic), "–"));
+            rows.Add(new ReportRow("Nicht in der Summe: automatisch oder durch das Team freigegeben", Number(notice.Automatic), "–"));
         }
 
         return new FigureTable("Stornos unter 24 Stunden", "Stornos durch Gäste für Termine im Zeitraum, nach dem Zeitpunkt der Absage im Verlauf. Ohne Absagen durch den Betrieb und ohne bereinigte Treatwell-Dubletten.",

@@ -9761,7 +9761,7 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Nicht geprüft:** Bedienung im echten Fenster mit Demo-Daten (Handtest T-149), Inhalt von PDF und Word mit den neuen Tabellen, dass das Mail-PDF den Krankenstand weglässt (nur im Code, kein Test), dass KI und Assistent die Felder nicht bekommen (am Code geprüft, kein neuer Test), Stornos bei Demo-Daten (deren Verlauf wird nachgebaut) und bei ohne Verbindung erfassten Absagen, Laufzeit mit sehr vielen Stornos, dunkles Farbschema, Breite 1100, Schriftgröße „Sehr groß“, Screenreader, volle Suiten, voller Bildlauf. Handbuchbilder nicht neu erzeugt.
 - **Testaufwand:** 3 neue Tests (API), 1 erweiterter Ansichtstest, rund 18 Testminuten. Die Zahl der langsamen Läufe je Paket ist überschritten (Fehlläufe durch Testaufbau und eine unnötige Using-Zeile, dazu die Läufe der betroffenen Klassen am Ende).
 - **Beim Schreiben festgestellt** (nicht geändert):
-  - Die Karte „Arbeitszeit laut Dienstplan“ und die Pflichtberichte zeigen „Krank“ je Person allein mit `ViewFinance`, also auch einer Rezeption mit „Berichte mit Beträgen“. Das ist lockerer als die neue Regel (T-150 oder eigene Aufgabe).
+  - Die Karte „Arbeitszeit laut Dienstplan“ und die Pflichtberichte zeigen „Krank“ je Person allein mit `ViewFinance`, also auch einer Rezeption mit „Berichte mit Beträgen“. Das ist lockerer als die neue Regel (T-150 oder eigene Aufgabe; erledigt in T-185).
   - Der Tagesstart nennt der Rezeption „Krankenstand“ je Person, der Dienstplan ebenso.
   - Die Gutscheinliste als PDF (`VoucherListEndpoints`) zeigt volle Codes mit `ViewAmountReports`.
 
@@ -9783,7 +9783,7 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 | `PUT /api/costs/employees/{id}` | ändert den Satz einer Person und gibt ihn zurück | eingeschränkt (bestehend, Code unverändert): zusätzlich `ManageCatalog`; das haben nur Inhaber, Manager und Standortleitung, alle mit `ManageLocation` |
 | Lohnkosten im Management-Bericht (Maske, PDF, Mail des PDF, Excel, Word) | Satz und Kosten je Person | eingeschränkt seit T-148, jetzt dieselbe Regel |
 | KI-Auswertung, Assistent, Vergleich, Zusammenfassung, Wochen- und Monatsbericht per Mail | rufen den Bericht ohne Lohnkosten auf | nicht betroffen |
-| `GET /api/costs/locations/{id}/analysis` (Vollkosten, aufgeklappt „n min zu … €/h“) | Durchschnitt der Sätze aller Personen mit den nötigen Qualifikationen | **offen:** passt nur eine Person (oder haben alle denselben eigenen Satz), ist der Durchschnitt ihr Satz; bleibt allein mit `ViewAmountReports` lesbar, nicht ohne Rücksprache geändert |
+| `GET /api/costs/locations/{id}/analysis` (Vollkosten, aufgeklappt „n min zu … €/h“) | Durchschnitt der Sätze aller Personen mit den nötigen Qualifikationen | **offen:** passt nur eine Person (oder haben alle denselben eigenen Satz), ist der Durchschnitt ihr Satz; bleibt allein mit `ViewAmountReports` lesbar, nicht ohne Rücksprache geändert (erledigt in T-183) |
 | Deckungsbeitrag im Bericht | Summen aus den Vollkosten, kein Satz | nicht betroffen (nur Summen) |
 | `GET`/`PUT /api/costs/locations/{id}/settings` | Standardsatz Personal und Raumpflege je Standort | nicht betroffen (kein Satz einer einzelnen Person; der Standardsatz gilt für alle ohne eigenen) |
 | `/api/costs/rooms`, `/api/costs/treatments/{id}/materials` | Raum- und Materialkosten | nicht betroffen |
@@ -9805,10 +9805,10 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 
 - **Befund, behoben:** „Stornos unter 24 Stunden“ zählte als Storno durch Gäste auch Absagen, die AISPA Studio selbst setzt (Anzahlung nicht bezahlt, keine Karte hinterlegt, bereinigte Treatwell-Dublette). Sie setzen `CancelledByBusiness` nicht.
 - **Lösung nur in der Auswertung:** Die Absagewege selbst sind unverändert, weil das Flag Gebühren, Texte an den Gast und die Meldung „Ersatztermin fehlt“ (T-156) steuert. Die drei Gründe stehen jetzt als gemeinsame Konstanten in `SystemCancelReasons` (gleicher Wortlaut, ältere Daten werden erkannt). Dubletten zählen nicht; die zwei automatischen Freigaben stehen in einer eigenen Zeile außerhalb der Summe (`LateCancellationSummary.Automatic`).
-- **Grenzen:** Nach dem Anonymisieren eines Gastes fehlt der Grund, dann zählt der Termin wieder als Storno. Die Rezeption kann eine „Vormerkung freigeben“; das zählt weiter als Storno. Storno-Quote, entgangener Umsatz und die Tabellen je Person und Behandlung zählen alle diese Fälle wie bisher.
+- **Grenzen:** Nach dem Anonymisieren eines Gastes fehlt der Grund, dann zählt der Termin wieder als Storno. Die Rezeption kann eine „Vormerkung freigeben“; das zählt weiter als Storno (geändert in T-186). Storno-Quote, entgangener Umsatz und die Tabellen je Person und Behandlung zählen alle diese Fälle wie bisher.
 - **Offen beim Auftraggeber** (nicht geändert):
   - Die Gutscheinliste im Bericht zeigt einer standortgebundenen Leitung mit „Berichte mit Beträgen“ Einzelzeilen des ganzen Betriebs.
-  - Die gekürzte Gutscheinliste geht mit „Per Mail senden“ an eine eingetippte Adresse mit.
+  - Die gekürzte Gutscheinliste geht mit „Per Mail senden“ an eine eingetippte Adresse mit (entschieden und erledigt in T-184).
 - **Nebenbei berichtigt:** Der Kommentar und die Hilfe nannten die Gutscheinliste der Kassa als vollständige Liste; diese gilt je Standort.
 - **Geprüft:** neuer Test `ReportTests.Stornos_durch_Gäste_ohne_automatische_Freigaben_und_bereinigte_Dubletten` vorher rot (Exit 2), nachher grün zusammen mit dem Test zu den 24 Stunden (2 von 2); Release-Build ohne Warnungen; `dotnet format --verify-no-changes` Exit 0; `npm run gen:api`; `vitest run src/help`.
 - **Nicht geprüft:** die neue Zeile in der Windows-App (kein Ansichtslauf, kein Bild), in PDF, Excel und Word; die drei Absagewege selbst über ihre Auslöser.
@@ -9863,6 +9863,60 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Knopf mit höchstens vier Wörtern, Rückfrage als Frage mit der Folge im Text, Hilfe in kurzen Sätzen, von `textRules.test.ts` geprüft; „der Auftraggeber“.
 - **Testaufwand:** 4 neue Tests (3 API, 1 ViewModel), eine Zusicherung im bestehenden Ansichtstest; 3 Testläufe (rot, grün, Desktop), rund 5 Testminuten.\n- **Nachbesserung nach kaltem Review (02.12.2026), zwei Warnungen, beide behoben:** (1) Das Zurückrollen der Migration scheiterte am eindeutigen Index (23505), sobald Vermerk und offener Fall zum selben Termin standen; `Down` löscht die Vermerke jetzt zuerst. (2) Ein Ersatztermin, der selbst zum Fall wurde und „ohne Ersatz“ geschlossen wurde, zählte wieder als Ersatz und schloss still den ersten Fall; er ist jetzt ausgenommen, solange er vom Betrieb storniert bleibt. Zwei neue API-Tests, `AppointmentUndoTests` vorher rot (29 Tests, 2 rot), nachher grün (29 von 29, Exit 0); `dotnet build AispaStudio.slnx -c Release` ohne Warnung, `dotnet format --verify-no-changes` Exit 0. Offen aus dem Review, nicht geändert: Bucht ein zweiter Rechner genau zwischen Prüfen und Schreiben des Vermerks einen Ersatz, kann dieser an einen anderen Fall desselben Gastes gehen; die Rückfrage zum Schließen sagt „lässt sich nicht zurücknehmen“, obwohl ein erneutes Scheitern den Fall wieder öffnet (so gewollt, Hilfe nennt es).
 
+## Stundensatz in der Rechnung der Vollkosten (Aufgabe T-183, 02.12.2026)
+
+- **Auftrag:** Entscheidung des Auftraggebers vom 02.12.2026: Wer die Stundensätze je Person nicht sehen darf (`UserAccess.SeesHourlyRates`), sieht den Satz auch in der Vollkostenrechnung nicht („n min zu … €/h“). Minuten und Gesamtkosten bleiben.
+- **Was:** `GET /api/costs/locations/{id}/analysis` schreibt die Herleitung zum Personal ohne die Regel als „65 min, 75 % produktiv“. Die Windows-App zeigt den Text des Servers, an ihr ändert sich kein Code. Hilfe unter „Seite Kosten“, „Vollkosten ansehen“ und „Wie die Vollkosten gerechnet werden“ ergänzt.
+- **Detailentscheidungen:**
+  - `CostAnalysis.AnalyzeAsync` verlangt `withStaffRate` ohne Vorgabewert, damit jeder neue Aufrufer entscheidet. Der Deckungsbeitrag im Bericht liest nur Summen und ruft ohne Satz auf.
+  - Die Zeile „Raumpflege … zu … €/h“ bleibt: Das ist der Satz des Standorts für die Reinigung, kein Satz einer Person.
+  - Ausgaben: Die Herleitung steht in keinem Export, PDF oder Mailtext (Codesuche nach `CostAnalysis` und `Parts`: Endpunkt, Windows-App, Deckungsbeitrag).
+- **Geprüft** (02.12.2026): `CostTests.Stundensaetze_je_Person_*` erweitert, vorher rot (Exit 2, „65 min zu 0,00 €/h“), nachher `CostTests` 4 von 4 (Exit 0); `dotnet build AispaStudio.slnx -c Release` 0 Warnungen; `dotnet format AispaStudio.slnx --verify-no-changes` Exit 0; `npm run gen:api`; `vitest run src/help` 79 von 79.
+- **Nicht geprüft:** Bedienung im echten Fenster (Handtest T-183), Tests der Windows-App, volle Suiten, übrige Web-Prüfkette. `DemoDataTests` nur angepasst und übersetzt, nicht ausgeführt. Handbuchbilder nicht neu erzeugt: sie entstehen als Inhaberin, deren Ansicht unverändert ist.
+- **Beim Schreiben festgestellt** (nicht geändert):
+  - Der Satz lässt sich aus „Personal“ (Betrag), den Minuten und der produktiven Arbeitszeit weiter zurückrechnen; Betrag und Gesamtkosten sollen laut Auftrag bleiben.
+  - Die Kostensätze des Standorts samt „Standard-Stundensatz Personal“ liest weiter jede Person mit „Berichte mit Beträgen“.
+- **Testaufwand:** kein neuer Test (ein vorhandener erweitert), 3 langsame Läufe (der mittlere brach beim Übersetzen eines zweiten Aufrufers im Test ab), rund 4 Testminuten.
+
+## Offene Gutscheine nicht im PDF per Mail (Aufgabe T-184, 02.12.2026)
+
+- **Auftrag:** Entscheidung des Auftraggebers vom 02.12.2026 zum offenen Punkt aus T-149: Die Liste der offenen Gutscheine steht nicht in dem PDF, das aus der Maske per Mail verschickt wird. Gespeichertes PDF, Excel und Word behalten sie.
+- **Was:** `POST /api/reports/locations/{id}/management/send` lädt den Bericht ohne die Liste und, wie schon bisher, ohne Krankenstand. Hilfe unter „Bericht als Dokument ausgeben“ und „Offene Gutscheine einzeln“, OpenAPI-Beschreibung.
+- **Detailentscheidungen:**
+  - Ein Schalter `typedRecipient` ersetzt `health` in `ManagementReportPdfEndpoints.LoadAsync`: Er meint beides, was nicht an eine eingetippte Adresse geht. Gespeichertes PDF und Word rufen ohne ihn auf.
+  - Die Kennzahl „Offene Gutscheine (heute)“ mit Anzahl und Summe bleibt im Mail-PDF; entschieden ist nur die Liste.
+- **Geprüft** (02.12.2026): neuer Test `ReportTests.Mail_aus_der_Maske_*` (Gutscheinliste und Krankenstand im gespeicherten PDF, beides nicht im Mail-PDF), vorher rot (Exit 2, gekürzter Code im Mail-PDF), nachher `ReportTests` und `ManagementReportPdfTests` 38 von 38 (Exit 0); `dotnet build AispaStudio.slnx -c Release` 0 Warnungen; `dotnet format --verify-no-changes` Exit 0 für die geänderten Dateien; `npm run gen:api`; `vitest run src/help` 79 von 79 (ein Lauf davor rot wegen eines zu langen Satzes, einer wegen Zeitüberschreitungen unter Last). Damit ist auch die Lücke aus T-149 geschlossen, dass kein Test das Weglassen des Krankenstands prüfte.
+- **Nicht geprüft:** Bedienung im echten Fenster (Handtest T-184), Word und Excel im Inhalt (Aufrufe unverändert), Tests der Windows-App, volle Suiten.
+- **Testaufwand:** 1 neuer Test, 2 langsame Läufe, rund 7 Testminuten (eine zweite Sitzung testete gleichzeitig).
+
+## Krankenstand je Person in den Pflichtberichten nur für Leitung und Backoffice (Aufgabe T-185, 02.12.2026)
+
+- **Auftrag:** Entscheidung des Auftraggebers vom 02.12.2026: Krankheit je Person verschwindet für die Rezeption (und jede Rolle ohne `ManageLocation` oder `ViewStaffRecords`) aus Berichten und Pflichtberichten samt Exporten. Dienstplan und Tagesstart zeigen sie weiter. Pflichtberichte, die Krankheit gesetzlich enthalten müssen, bleiben unverändert und werden nachgefragt.
+- **Was:** `GET /api/reports/locations/{id}/compliance` liefert ohne die Regel (`ManagementReports.MaySeeSickLeave`, wie beim Krankenstand aus T-149) `SickDays = 0` und das neue Feld `SickLeaveHidden`. Die Windows-App blendet dann in den Pflichtberichten und in der Karte „Arbeitszeit laut Dienstplan“ die Spalte „Krank (Tage)“ aus (`WorkingTimeTable.ShowsSickDays`). Hilfe und OpenAPI-Beschreibung ergänzt, keine Migration.
+- **Detailentscheidungen:**
+  - `SickDays` bleibt eine Zahl: Ein leeres Feld wäre ein Typwechsel nach ADR 0085, ältere Windows-Apps könnten den Bericht nicht mehr lesen. Muster `AmountsHidden`. Eine ältere App zeigt der Rezeption deshalb 0.
+  - Vorhandenes Control erweitert statt eines neuen (Treffer: `WorkingTimeTable`, an beiden Stellen verwendet); es kennt das Recht nur als Schalter.
+  - Die Hinweise nach dem Arbeitszeitrecht, Stunden, Arbeitstage und Urlaub bleiben; kein Hinweistext nennt Krankheit.
+  - **Gesetzliche Aufzeichnung:** Die Tabelle kommt aus dem geplanten Dienstplan, nicht aus den Zeiten, und hat keinen Export. Inhaber, Manager, Standortleitung und Backoffice sehen sie vollständig; Zeiten, Abwesenheitsliste und Lohnverrechnung sind unverändert. Ob eine Aufzeichnung für Behörden den Krankenstand auch für die Rezeption enthalten müsste, ist rechtlich nicht geprüft (Frage an den Auftraggeber).
+- **Wege zum Krankenstand je Person** (Codesuche nach `RosterKind`, `SickDays`, „Krank“):
+
+| Weg | Recht | Stand |
+| --- | --- | --- |
+| Pflichtberichte, Tabelle „Arbeitszeitaufzeichnung laut Dienstplan“ | `ViewFinance` | eingeschränkt (neu) |
+| Karte „Arbeitszeit laut Dienstplan“ im Management (dieselben Daten) | `ViewFinance` | eingeschränkt (neu) |
+| Management-Bericht „Krankenstand“ (Summe) in Maske, PDF, Excel, Word | `ManageLocation` oder `ViewStaffRecords` | eingeschränkt seit T-149; Mail nie |
+| Export „Abwesenheiten“ und Dienstplan-Export (`/staff/export`), Dienstplan als PDF | `ManageLocation` | eingeschränkt (bestehend) |
+| Lohnverrechnung (Krankentage je Person) | `ManageOrganization` (Inhaber, Manager) | eingeschränkt (bestehend) |
+| Zeiten des Standorts | `ManageLocation` | eingeschränkt (bestehend); führen keinen Krankenstand |
+| KI-Kommentar, KI-Auswertung, Wochen- und Monatsbericht per Mail | rufen die Pflichtberichte nicht auf | nicht betroffen |
+| Dienstplan, Tagesstart, Abwesenheit im Kalender | `ViewCalendar` bzw. `Book` | bleibt (Auftrag) |
+| Verlauf (Änderungen am Dienstplan, „Krankenstand“) | `ViewCalendar` | **offen**, nicht geändert |
+| Assistent: Antworten zum Team aus dem Dienstplan („Ist Lena da?“) | wie Dienstplan | **offen**, nicht geändert |
+
+- **Geprüft** (02.12.2026): `ReportTests.Krankenstand_steht_nur_als_Summe_*` um die Pflichtberichte erweitert, vorher rot (Exit 2, Rezeption bekam 2 Tage), nachher grün; neuer Ansichtstest `ViewTests.Management_Ueberblick_blendet_Krank_ohne_das_Recht_darauf_aus` 1 von 1 (nicht vorher rot, ohne das neue Feld baut er nicht); `dotnet build AispaStudio.slnx -c Release` 0 Warnungen; `dotnet format AispaStudio.slnx --verify-no-changes` Exit 0; `npm run gen:api`; `vitest run src/help` 79 von 79.
+- **Nicht geprüft:** Bedienung im echten Fenster (Handtest T-185), Reiter „Pflichtberichte“ ohne die Spalte im Ansichtstest und als Bild, das Bild der Karte nicht angesehen, übrige Tests der Klassen `ReportTests` und `ViewTests.Management_*`, `RolesTests`, volle Suiten. Handbuchbilder nicht neu erzeugt: sie entstehen als Inhaberin, deren Ansicht unverändert ist.
+- **Testaufwand:** 1 neuer Ansichtstest, 1 erweiterter API-Test; **Zahl der langsamen Läufe überschritten** (rot, ein nach 170 s abgebrochener gemeinsamer Lauf, in dem nur der Ansichtstest durchlief, und ein API-Lauf, zugleich rot für T-186), rund 7 Testminuten unter Last durch eine zweite Sitzung.
+
 ## Anonymisieren behält die Vermerke „Kein Ersatz gewünscht“ (Aufgabe T-188, 02.12.2026)
 
 - **Auftrag:** Wirkung V, Auftraggeber, 02.12.2026: Die offene Frage aus T-180 ist entschieden. Beim Anonymisieren eines Gastes bleiben die Vermerke „Kein Ersatz gewünscht“; nur offene Fälle „Ersatztermin fehlt“ fallen weg. Das berichtigt die Detailentscheidung im Abschnitt zu T-180 („Das Anonymisieren löscht weiter alle Zeilen zum Gast“).
@@ -9910,3 +9964,19 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Geprüft:** Stand 0b7f2402: Zertifikat von Let's Encrypt über TLS-ALPN-01; `/anmelden/` 200, `/health` und `/alive` 404; Registrierung und erneute Anmeldung mit Passkey am Handy über das Mobilnetz (Chrome); zweite Registrierung abgelehnt; Windows-App aus dem Stand `dev` mit `AISPA_API_URL` angemeldet (Auftraggeber).
 - **Nicht geprüft:** Umleitung von Port 80 (nicht weitergeleitet), Erneuerung des Zertifikats, IP-Wechsel mit DynDNS, ein Linux-Server, die fertigen Images aus der Registry.
 - **Beim Schreiben festgestellt:** „Neues Spa registrieren“ wird auch angeboten, wenn der Server keine weitere Registrierung annimmt; die Ablehnung kommt erst nach dem Ausfüllen.
+
+## Freigegebene Vormerkungen sind kein Storno durch Gäste (Aufgabe T-186, 02.12.2026)
+
+- **Auftrag:** Entscheidung des Auftraggebers vom 02.12.2026 zur Grenze aus T-149: Von der Rezeption freigegebene Vormerkungen zählen in „Stornos unter 24 Stunden“ nicht als Storno durch Gäste, sondern in der Zeile der nicht vom Gast verursachten Absagen.
+- **Was:** Die Auswertung zählt den Grund „Vormerkung freigegeben“ zu `LateCancellationSummary.Automatic`. Die Zeile heißt in der Windows-App „Nicht in der Summe: automatisch oder durch das Team freigegeben“, in PDF, Excel und Word „Automatisch oder durch das Team freigegeben (kein Storno durch den Gast)“. Hilfe ergänzt. Die Absage selbst ist unverändert.
+- **Detailentscheidungen:**
+  - Der Wortlaut steht jetzt als `SystemCancelReasons.HoldReleased`, `BookingService` schreibt dieselbe Konstante. Ältere Absagen werden am unveränderten Text erkannt.
+  - Das Feld `Automatic` behält seinen Namen (ADR 0085); nur Beschreibung und Beschriftung nennen jetzt auch das Team.
+- **Geprüft** (02.12.2026):
+  - `ReportTests.Stornos_durch_Gäste_ohne_automatische_Freigaben_*` um die Vormerkung erweitert, vorher rot (Exit 2, 2 statt 3).
+  - Endstand von T-183 bis T-186, mit `dev` gemischt (T-188, T-189): `ReportTests`, `CostTests`, `ManagementReportPdfTests` 42 von 42 (Exit 0); `dotnet build AispaStudio.slnx -c Release` 0 Warnungen (Exit 0); `dotnet format AispaStudio.slnx --verify-no-changes` Exit 0; `npm run gen:api` Exit 0 ohne Unterschied zu den gestagten Dateien; `vitest run src/help` 79 von 79 (Exit 0).
+  - Ein erster Durchlauf davor fand Leerraumfehler in `LateCancellationQuery` (Format Exit 2); nach der Umformatierung alles wiederholt.
+- **Nicht geprüft:** die längere Zeilenbeschriftung in der Windows-App (kein Ansichtslauf, kein Bild) und in PDF, Excel und Word; das Freigeben über `…/hold/release` selbst (der Test setzt den Grund über die Absage); übrige Tests, volle Suiten.
+- **Grenzen** (wie T-149): Nach dem Anonymisieren eines Gastes fehlt der Grund, dann zählt der Termin wieder als Storno. Wer beim Stornieren von Hand genau „Vormerkung freigegeben“ als Grund einträgt, zählt in dieselbe Zeile. Eine vorgemerkte Zeit, die über **Stornieren** statt **Freigeben** abgesagt wird, zählt nach dem eingetragenen Grund.
+- **Beim Schreiben festgestellt** (nicht geändert): Storno-Quote, entgangener Umsatz und die Tabellen je Person und Behandlung zählen freigegebene Vormerkungen weiter mit.
+- **Testaufwand:** kein neuer Test (ein vorhandener erweitert); der rote Lauf gemeinsam mit T-185, danach 2 Läufe der drei Klassen auf dem Endstand (rund 7 Minuten).

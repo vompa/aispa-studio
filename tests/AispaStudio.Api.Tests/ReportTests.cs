@@ -519,6 +519,17 @@ public sealed class ReportTests(ApiFixture fixture)
         // And die Rezeption sieht sie auch mit „Berichte mit Beträgen“ weder im Bericht noch in der Arbeitsmappe
         Assert.Null(await SeenByAsync(reception));
         Assert.False(await InWorkbookAsync(reception));
+
+        // And die Pflichtberichte nennen den Krankenstand je Person nur denselben Rollen, die Rezeption bekommt keinen Wert
+        async Task<(bool Hidden, int Days)> InComplianceAsync(HttpClient client)
+        {
+            var compliance = (await client.GetFromJsonAsync<ComplianceReportDto>($"/api/reports/locations/{spa.Location.Id}/compliance?date={TestSpa.Monday:yyyy-MM-dd}", TestSpa.Json, Ct))!;
+            return (compliance.SickLeaveHidden, compliance.WorkingTime.Sum(w => w.SickDays));
+        }
+
+        Assert.Equal((false, 2), await InComplianceAsync(backoffice));
+        Assert.Equal((false, 2), await InComplianceAsync(manager));
+        Assert.Equal((true, 0), await InComplianceAsync(reception));
     }
 
     [Fact]
@@ -531,6 +542,7 @@ public sealed class ReportTests(ApiFixture fixture)
             (12, spa.Anna.Id, "Freigegeben: Anzahlung nicht bezahlt"),
             (14, spa.Anna.Id, "Freigegeben: keine Karte für die Ausfallgebühr hinterlegt"),
             (10, spa.Ben.Id, "Doppelt übernommene Treatwell-Buchung TW-4711"),
+            (12, spa.Ben.Id, "Vormerkung freigegeben"),
         };
         foreach (var (hour, employee, reason) in cases)
         {
@@ -540,8 +552,8 @@ public sealed class ReportTests(ApiFixture fixture)
 
         var report = await ManagementAsync(spa, TestSpa.Monday, TestSpa.Monday);
 
-        // Given ein Storno des Gastes, zwei automatische Freigaben und eine bereinigte Treatwell-Dublette, alle lange vor Beginn
-        Assert.Equal(new LateCancellationSummary(0, 1, 0, 0, 2), report.LateCancellations);
+        // Given ein Storno des Gastes, zwei automatische Freigaben, eine vom Team freigegebene Vormerkung und eine bereinigte Treatwell-Dublette, alle lange vor Beginn
+        Assert.Equal(new LateCancellationSummary(0, 1, 0, 0, 3), report.LateCancellations);
     }
 
     [Fact]
@@ -849,6 +861,35 @@ public sealed class ReportTests(ApiFixture fixture)
 
     private static Task<ManagementReportDto> ManagementAsync(TestSpa spa, DateOnly from, DateOnly until) =>
         spa.GetAsync<ManagementReportDto>($"/api/reports/locations/{spa.Location.Id}/management?from={from:yyyy-MM-dd}&until={until:yyyy-MM-dd}", Ct);
+
+    [Fact]
+    public async Task Mail_aus_der_Maske_enthält_weder_die_Gutscheinliste_noch_den_Krankenstand()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await RegisterAsync(spa);
+        var bill = await spa.PostAsync<BillDto>("/api/pos/bills", new BillInput(register.Id, null, []), Ct);
+        bill = await spa.PostAsync<BillDto>($"/api/pos/bills/{bill.Id}/lines",
+            new BillLineInput(BillLineKind.Voucher, null, null, 1, 80m, 0, null, null, null, VoucherKind.MultiPurpose, null), Ct);
+        var code = Assert.Single((await CheckoutAsync(spa, bill)).IssuedVouchers).Code;
+        await spa.PutAsync<RosterDayResult>($"/api/locations/{spa.Location.Id}/roster/{spa.Anna.Id}/{TestSpa.Monday:yyyy-MM-dd}",
+            new RosterDayInput([new RosterEntry(RosterKind.Sick, null, null, null)], null), Ct);
+        var query = $"from={TestSpa.Monday:yyyy-MM-dd}&until={TestSpa.Monday:yyyy-MM-dd}";
+        var root = $"/api/reports/locations/{spa.Location.Id}/management";
+        var to = $"leitung-{Guid.NewGuid():N}@example.at";
+
+        var saved = PdfText.Text(await spa.Client.GetByteArrayAsync($"{root}/pdf?{query}", Ct));
+        using var sent = await spa.Client.PostAsJsonAsync($"{root}/send?{query}", new SendDocumentRequest(to), TestSpa.Json, Ct);
+        Assert.Equal(HttpStatusCode.Accepted, sent.StatusCode);
+        var mail = await fixture.Mailbox.WaitForAsync(to, m => m.Attachments is { Count: > 0 }, Ct, TimeSpan.FromSeconds(60));
+        var mailed = PdfText.Text(Assert.Single(mail.Attachments!).Content);
+
+        // Given ein offener Gutschein und ein Krankenstand; Then stehen beide im gespeicherten PDF und keines im PDF an die eingetippte Adresse
+        var masked = $"••••{code[^4..]}";
+        Assert.Contains(masked, saved, StringComparison.Ordinal);
+        Assert.Contains("Krankenstandstage", saved, StringComparison.Ordinal);
+        Assert.DoesNotContain(masked, mailed, StringComparison.Ordinal);
+        Assert.DoesNotContain("Krankenstandstage", mailed, StringComparison.Ordinal);
+    }
 
     private static Task<CashRegisterDto> RegisterAsync(TestSpa spa) =>
         spa.PostAsync<CashRegisterDto>("/api/pos/registers", new CashRegisterInput(spa.Location.Id, $"R-{Guid.NewGuid():N}"[..14],

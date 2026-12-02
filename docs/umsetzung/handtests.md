@@ -322,6 +322,37 @@ Expected: „Ersatztermin fehlt“ steht wieder da; der Vermerk im Verlauf bleib
 Closes: Auftrag T-180 (offener Punkt 2 aus T-156)
 Result: ☐
 
+### T-183 – Stundensatz in der Rechnung der Vollkosten
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; einer Person mit der Rolle Rezeption „Berichte mit Beträgen“ geben; Navigation **Verwaltung** › **Kassa & Geld** › **Kosten**.
+1. Als Inhaberin auf den Namen einer Behandlung klicken.
+Expected: Die Zeile „Personal“ nennt „… min zu … €/h, … % produktiv“.
+2. Als diese Person an der Rezeption anmelden, dieselbe Behandlung aufklappen.
+Expected: Die Zeile „Personal“ nennt „… min, … % produktiv“ ohne Stundensatz. Betrag, Vollkosten und Marge sind dieselben wie bei der Inhaberin.
+Closes: Auftrag T-183 (offener Weg aus T-182)
+Result: ☐
+
+### T-184 – Offene Gutscheine nicht im PDF per Mail
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; Mailversand eingerichtet (Mailpit unter http://localhost:8025); Navigation **Verwaltung** › **Berichte**, Reiter **Management**.
+1. Im Reiter **Umsatz** die Tabelle **Offene Gutscheine** ansehen, dann **Ausgabe** › PDF speichern.
+Expected: Das gespeicherte PDF enthält die Tabelle „Offene Gutscheine“ mit gekürzten Codes.
+2. **Ausgabe** › Mail, an die eigene Adresse senden und den Anhang in Mailpit öffnen.
+Expected: Der Anhang enthält die Tabelle „Offene Gutscheine“ und die Tabelle „Krankenstand“ nicht. Die Kennzahl „Offene Gutscheine (heute)“ steht weiter darin.
+3. **Ausgabe** › Excel und Word speichern.
+Expected: Beide Dateien enthalten die Gutscheinliste wie bisher.
+Closes: Auftrag T-184 (offener Punkt aus dem Review zu T-149)
+Result: ☐
+
+### T-185 – Krankenstand in den Pflichtberichten nicht für die Rezeption
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; im **Dienstplan** einer Person im laufenden Monat einen Tag **Krank** eintragen; einer Person mit der Rolle Rezeption „Berichte mit Beträgen“ geben.
+1. Als Inhaberin **Verwaltung** › **Berichte** öffnen, im Reiter **Management** die Karte **Arbeitszeit laut Dienstplan** und den Abschnitt **Pflichtberichte** ansehen.
+Expected: Beide Tabellen haben die Spalte „Krank (Tage)“ mit dem eingetragenen Tag.
+2. Als diese Person an der Rezeption anmelden und beide Stellen ansehen.
+Expected: Die Spalte „Krank (Tage)“ fehlt; Stunden, Arbeitstage, Urlaub und Hinweise stehen da; nichts ist verschoben.
+3. Als diese Person **Dienstplan** und den Reiter **Tagesstart** am Krankheitstag ansehen.
+Expected: Der Krankenstand steht wie bisher da.
+Closes: Auftrag T-185 (offener Punkt aus T-149)
+Result: ☐
+
 ### T-189 – Auskunft vollständig, Nachweis und Daten als Datei
 Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; Bereich **Kunden**, einen Gast mit Terminen an zwei Standorten öffnen.
 1. Im Kopf der Karte **…** öffnen.
@@ -337,4 +368,13 @@ Expected: Unten steht „Gespeichert: Daten-….json“. Die Datei nennt Name, K
 6. Mit einer Person anmelden, die nur einen Standort sieht, und Schritt 2 wiederholen.
 Expected: Die Auskunft nennt weiter die Termine beider Standorte.
 Closes: Auftrag T-189 (ADR 0113)
+Result: ☐
+
+### T-186 – Freigegebene Vormerkungen sind kein Storno durch Gäste
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; im Posteingang eine Anfrage mit vorgemerkter Zeit (Anfrage annehmen, **Vormerken und vorschlagen**).
+1. In der Anfrage **Freigeben** klicken. Danach **Verwaltung** › **Berichte**, Reiter **No-Shows und Stornos**, mit einem Zeitraum, der den Tag der Vormerkung enthält.
+Expected: In „Stornos unter 24 Stunden“ steht die Zeile „Nicht in der Summe: automatisch oder durch das Team freigegeben“ mit dem Termin; „Summe durch Gäste“ zählt ihn nicht. Die Beschriftung ist ganz lesbar.
+2. **Ausgabe** › PDF speichern.
+Expected: Die Zeile heißt „Automatisch oder durch das Team freigegeben (kein Storno durch den Gast)“.
+Closes: Auftrag T-186 (Grenze aus T-149)
 Result: ☐

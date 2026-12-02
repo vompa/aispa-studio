@@ -12,7 +12,7 @@ public sealed record WorkingTimeRow(string Name, string Hours, string WorkDays, 
 public sealed partial class ComplianceReportViewModel(IWorkstationApi api, TimeProvider time) : ReportTabViewModel(api, time)
 {
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowAmountsHint), nameof(Reminders), nameof(Vouchers), nameof(NoRegisters), nameof(WorkingTime),
+    [NotifyPropertyChangedFor(nameof(ShowAmountsHint), nameof(ShowsSickDays), nameof(Reminders), nameof(Vouchers), nameof(NoRegisters), nameof(WorkingTime),
         nameof(HasReport), nameof(WorkingTimeMonth), nameof(OpenVoucherText), nameof(VoucherAmountText), nameof(OpenPackageText), nameof(PackageUnitsText), nameof(HasOpenVouchersOrPackages))]
     public partial ComplianceReportDto? Report { get; private set; }
 
@@ -20,6 +20,9 @@ public sealed partial class ComplianceReportViewModel(IWorkstationApi api, TimeP
     public partial IReadOnlyList<RegisterComplianceRow> Registers { get; private set; } = [];
 
     public bool ShowAmountsHint => Report?.AmountsHidden == true;
+
+    /// <summary>Der Krankenstand je Person steht nur da, wenn der Server ihn freigibt.</summary>
+    public bool ShowsSickDays => Report?.SickLeaveHidden != true;
 
 
 

@@ -16,7 +16,7 @@ Darunter stehen die Kostensätze, aus denen sich das ergibt. Stundensätze sind 
 
 - **Vollkosten pro Behandlung**: Oben stehen **Standort** und **Monat**. Darüber steht „… Öffnungsstunden je Raum im Monat“.
 - Die Tabelle zeigt je Behandlung Preis netto, Material, Personal, Raum und Raumpflege. Dazu kommen Gemeinkosten, Vollkosten, Marge, Termine und Deckungsbeitrag. Negative Werte tragen eine Hervorhebung. Vollkosten sind alle Kosten einer Behandlung. Gemeinkosten sind Kosten des ganzen Betriebs, zum Beispiel Energie und Versicherung. Der Deckungsbeitrag ist, was nach den Vollkosten vom Nettopreis übrig bleibt.
-- Ein Klick auf den Namen einer Behandlung klappt die Rechnung Schritt für Schritt auf. Darunter steht **Material pflegen**. **Material pflegen** führt zum Material der Behandlung in den Stammdaten (die festen Angaben des Betriebs).
+- Ein Klick auf den Namen einer Behandlung klappt die Rechnung Schritt für Schritt auf. Den Stundensatz beim Personal nennt die Rechnung der Rezeption nicht. Darunter steht **Material pflegen**. **Material pflegen** führt zum Material der Behandlung in den Stammdaten (die festen Angaben des Betriebs).
 - **Kostensätze des Standorts**: Hier stehen die Felder „Raumpflege pro Stunde (€)“, „Standard-Stundensatz Personal (€)“, „Gemeinkosten pro Monat (€)“, „Geplante Raumauslastung (%)“ und „Produktive Arbeitszeit (%)“.
 - **Räume**: Hier stehen je Raum Miete und Nebenkosten pro Monat (€) und Pflegematerial je Reinigung (€).
 - **Personal**: Hier steht je Person der Stundensatz. Ist das Feld leer, gilt der Standard-Stundensatz. Die Rezeption sieht diese Liste nicht, siehe [Personal](hilfe:kosten#personal).

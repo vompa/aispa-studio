@@ -228,7 +228,7 @@ internal static class CostEndpoints
             .WithSummary("Verbrauchsmaterial je Behandlung, frei oder aus dem Lager; ersetzt die bisherige Liste.");
 
         group.MapGet("/locations/{locationId:guid}/analysis", async Task<Results<Ok<CostAnalysisDto>, NotFound, ValidationProblem>> (
-                Guid locationId, string? month, CostAnalysis analysis, TimeProvider clock, CancellationToken ct) =>
+                Guid locationId, string? month, CostAnalysis analysis, AccessService accessService, TimeProvider clock, CancellationToken ct) =>
             {
                 var date = clock.GetUtcNow().UtcDateTime;
                 if (month is not null && !DateTime.TryParseExact(month, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out date))
@@ -236,10 +236,11 @@ internal static class CostEndpoints
                     return TypedResults.ValidationProblem(new Dictionary<string, string[]> { [nameof(month)] = ["Monat im Format JJJJ-MM."] });
                 }
 
-                return await analysis.AnalyzeAsync(locationId, date.Year, date.Month, ct) is { } result ? TypedResults.Ok(result) : TypedResults.NotFound();
+                var withStaffRate = (await accessService.CurrentAsync(ct))!.SeesHourlyRates;
+                return await analysis.AnalyzeAsync(locationId, date.Year, date.Month, withStaffRate, ct) is { } result ? TypedResults.Ok(result) : TypedResults.NotFound();
             })
             .WithName("AnalyzeTreatmentCosts")
-            .WithSummary("Vollkosten und Deckungsbeitrag je Behandlung an einem Standort; ohne Monat der laufende Monat.");
+            .WithSummary("Vollkosten und Deckungsbeitrag je Behandlung an einem Standort; ohne Monat der laufende Monat. Die Herleitung zum Personal nennt den Stundensatz nur mit dem Recht auf die Stundensätze je Person.");
 
         return routes;
     }

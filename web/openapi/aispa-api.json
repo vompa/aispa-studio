@@ -5680,7 +5680,7 @@
         "tags": [
           "Berichte"
         ],
-        "summary": "Management-Bericht als PDF per Mail an die eingetippte Adresse (über die Queue); Inhalt wie GET …/management/pdf, auch mit analysisId. Vermerk im Export-Protokoll mit Empfänger.",
+        "summary": "Management-Bericht als PDF per Mail an die eingetippte Adresse (über die Queue); Inhalt wie GET …/management/pdf, auch mit analysisId, aber ohne die Liste der offenen Gutscheine und ohne Krankenstand. Vermerk im Export-Protokoll mit Empfänger.",
         "operationId": "SendManagementReportPdf",
         "parameters": [
           {
@@ -24683,7 +24683,7 @@
         "tags": [
           "Kosten"
         ],
-        "summary": "Vollkosten und Deckungsbeitrag je Behandlung an einem Standort; ohne Monat der laufende Monat.",
+        "summary": "Vollkosten und Deckungsbeitrag je Behandlung an einem Standort; ohne Monat der laufende Monat. Die Herleitung zum Personal nennt den Stundensatz nur mit dem Recht auf die Stundensätze je Person.",
         "operationId": "AnalyzeTreatmentCosts",
         "parameters": [
           {
@@ -28684,7 +28684,7 @@
         "tags": [
           "Berichte"
         ],
-        "summary": "Pflichtberichte: Kassen je Land, Gutscheinbestand (Summe nur mit dem Recht „Berichte mit Beträgen“), Pakete, Arbeitszeitaufzeichnungen des Monats.",
+        "summary": "Pflichtberichte: Kassen je Land, Gutscheinbestand (Summe nur mit dem Recht „Berichte mit Beträgen“), Pakete, Arbeitszeitaufzeichnungen des Monats (Krankenstand je Person nur mit dem Recht, den Standort zu verwalten oder Personalunterlagen zu lesen).",
         "operationId": "GetComplianceReport",
         "parameters": [
           {
@@ -40620,6 +40620,10 @@
             "default": 0
           },
           "amountsHidden": {
+            "type": "boolean",
+            "default": false
+          },
+          "sickLeaveHidden": {
             "type": "boolean",
             "default": false
           }

@@ -1617,7 +1617,7 @@ export interface paths {
         /** Vorbelegung für „Per Mail senden“: die eigene Mailadresse der angemeldeten Person, Betreff mit Standort und Zeitraum, kurzer Text. */
         get: operations["ManagementReportMailDraft"];
         put?: never;
-        /** Management-Bericht als PDF per Mail an die eingetippte Adresse (über die Queue); Inhalt wie GET …/management/pdf, auch mit analysisId. Vermerk im Export-Protokoll mit Empfänger. */
+        /** Management-Bericht als PDF per Mail an die eingetippte Adresse (über die Queue); Inhalt wie GET …/management/pdf, auch mit analysisId, aber ohne die Liste der offenen Gutscheine und ohne Krankenstand. Vermerk im Export-Protokoll mit Empfänger. */
         post: operations["SendManagementReportPdf"];
         delete?: never;
         options?: never;
@@ -7063,7 +7063,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Vollkosten und Deckungsbeitrag je Behandlung an einem Standort; ohne Monat der laufende Monat. */
+        /** Vollkosten und Deckungsbeitrag je Behandlung an einem Standort; ohne Monat der laufende Monat. Die Herleitung zum Personal nennt den Stundensatz nur mit dem Recht auf die Stundensätze je Person. */
         get: operations["AnalyzeTreatmentCosts"];
         put?: never;
         post?: never;
@@ -8054,7 +8054,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Pflichtberichte: Kassen je Land, Gutscheinbestand (Summe nur mit dem Recht „Berichte mit Beträgen“), Pakete, Arbeitszeitaufzeichnungen des Monats. */
+        /** Pflichtberichte: Kassen je Land, Gutscheinbestand (Summe nur mit dem Recht „Berichte mit Beträgen“), Pakete, Arbeitszeitaufzeichnungen des Monats (Krankenstand je Person nur mit dem Recht, den Standort zu verwalten oder Personalunterlagen zu lesen). */
         get: operations["GetComplianceReport"];
         put?: never;
         post?: never;
@@ -10982,6 +10982,8 @@ export interface components {
             packageUnitsLeft: number;
             /** @default false */
             amountsHidden: boolean;
+            /** @default false */
+            sickLeaveHidden: boolean;
         };
         CostAnalysisDto: {
             /** Format: uuid */

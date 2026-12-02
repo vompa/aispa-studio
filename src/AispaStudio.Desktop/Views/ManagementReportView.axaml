@@ -439,7 +439,7 @@
           <StackPanel Spacing="8">
             <TextBlock Text="Arbeitszeit laut Dienstplan" Classes="h3" />
             <TextBlock Text="{Binding Compliance.WorkingTimeMonth, StringFormat='Monat {0}, nach dem Datum der Pflichtberichte.'}" Classes="muted small" TextWrapping="Wrap" />
-            <ui:WorkingTimeTable x:Name="OverviewWorkingTime" Rows="{Binding Compliance.WorkingTime}" />
+            <ui:WorkingTimeTable x:Name="OverviewWorkingTime" Rows="{Binding Compliance.WorkingTime}" ShowsSickDays="{Binding Compliance.ShowsSickDays}" />
           </StackPanel>
         </Border>
         </ui:CardColumns>

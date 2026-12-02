@@ -52,7 +52,7 @@ Dazu kommen:
 - Mit „Berichte mit Beträgen“ die [Umsatzsteuer je Satz](hilfe:berichte-kennzahlen-ansehen#umsatzsteuer) und die [Kassendifferenz je Tag](hilfe:berichte-kennzahlen-ansehen#kassendifferenz).
 - Mit dem passenden Recht die [Lohnkosten](hilfe:berichte-kennzahlen-ansehen#lohnkosten).
 - Mit dem passenden Recht die Tage im [Krankenstand](hilfe:berichte-kennzahlen-ansehen#krankenstand). Das PDF aus **Per Mail senden** enthält sie nicht.
-- Mit „Berichte mit Beträgen“ die [offenen Gutscheine](hilfe:berichte-kennzahlen-ansehen#gutscheinliste) mit gekürztem Code.
+- Mit „Berichte mit Beträgen“ die [offenen Gutscheine](hilfe:berichte-kennzahlen-ansehen#gutscheinliste) mit gekürztem Code. Das PDF aus **Per Mail senden** enthält die Liste nicht.
 
 Bei Quoten steht die Veränderung in Prozentpunkten. Die Ausgabe enthält immer den ganzen Bericht, gleich welcher Reiter auf der Seite offen ist. Der Wochen- und Monatsbericht per Mail hat weiter den bisherigen Aufbau mit den Alarmen.
 
