@@ -10067,3 +10067,17 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Nicht geprüft:** echtes Fenster; volle Suite und Bildlauf. Andere Stellen, die beim Öffnen selbst `Focus(NavigationMethod.Tab)` rufen (zum Beispiel Personenkarte, Rückfragedialog, Kalender), sind unverändert. Der Befund aus T-160, dass der Hinweis am gesperrten „Mit KI auswerten“ im echten Fenster nach einem Klick nicht wiederkommt, bleibt offen.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen Oberflächentexte.
 - **Testaufwand:** 3 neue Tests, 2 Läufe; dazu zwei vorübergehende Messzeilen in bestehenden Tests, nicht übernommen.
+
+## Avalonia 12.2.1 (Aufgabe T-200, 02.12.2026)
+
+- **Auftrag:** Avalonia von 12.1.6 auf 12.2.1 anheben; der Auftraggeber hat dafür einen vollen Lauf der Desktop-Suite freigegeben.
+- **Was:** `AvaloniaVersion` in `Directory.Packages.props` auf 12.2.1. Mitgezogen als transitive Pakete: `Avalonia.BuildServices` 11.3.2 → 12.0.0, `MicroCom.Runtime` 0.11.6 → 0.11.7. `THIRD-PARTY-NOTICES.md` neu erzeugt; dabei auch nachgezogen: WolverineFx 6.64.1 (stand schon in den Paketversionen), `tslib` und `@tybys/wasm-util` entfallen (laut `web/package-lock.json` nur Entwicklungsabhängigkeiten).
+- **Detailentscheidungen:**
+  - `Avalonia.Controls.WebView` 12.1.2 und `AvaloniaUI.DiagnosticsSupport` 2.2.3 bleiben: beide sind laut NuGet die neuesten Fassungen.
+  - `FluentTheme` bleibt. Fluent 2 aus 12.2 ist ein eigenes Paket (`Avalonia.Themes.Fluent2`), das man einschalten muss.
+  - In den gelesenen Teilen der Release Notes zu 12.2.0 und 12.2.1 und im Blogbeitrag zu 12.2 wurde kein Abschnitt mit Breaking Changes gefunden. Der Build brauchte keine Codeänderung.
+- **Geprüft:** `dotnet build AispaStudio.slnx -c Release` Exitcode 0, 0 Warnungen; `dotnet format AispaStudio.slnx --verify-no-changes` Exitcode 0; `avalonia-lint --fail-on error` Exitcode 0 (0 Fehler, 21 Warnungen, 130 Hinweise); volle Desktop-Suite in einem Prozess: 4678 Tests, 4675 grün, 1 übersprungen (`LocalServerPackageTests`, ohne Paket), 2 rot, Exitcode 2, 70 min 47 s (`t-200-desktop.log`); ein gezielter Wiederholungslauf der beiden roten Testmethoden 8/8 grün, Exitcode 0 (`t-200-desktop-retry.log`).
+- **Nicht geprüft:** Bilder (der Lauf speichert ohne `AISPA_SCREENSHOTS` keine; kein Bildlauf), echtes Fenster, Veröffentlichung und Setup, `LocalServerPackageTests`, API-Suite und Web-Tests. Ob die beiden roten Tests auch mit 12.1.6 in einem vollen Lauf rot werden, ist nicht gemessen.
+- **Beim Schreiben festgestellt:** Die beiden roten Tests scheiterten mit „The calling thread cannot access this object“. `SettingsTransactionTests.Verbindung_loesen_…` läuft außerhalb von `ViewTests.Session.Dispatch` und schreibt über `MainViewModel.StartAsync` und `TypeScaleController.WriteResources` in die Ressourcen der Anwendung, die dem Oberflächen-Thread der Ansichtstests gehört. Beim zweiten roten Test (`DocumentActionsTests.PDF_Speichern_…`) warf im selben Lauf eine Farb-Animation auf dem Oberflächen-Thread; dass sie vom selben Zugriff kommt, liegt nahe, ist aber nicht belegt. Die CI nimmt im Job ohne Ansichtstests nur die Klasse `ViewTests` aus; beide roten Tests laufen dort im selben Prozess, der Wettlauf kann also auch dort auftreten. Nicht behoben; Vorschlag für eine Folgeaufgabe: `SettingsTransactionTests` in `ViewTests.Session.Dispatch` ausführen.
+- **Testaufwand:** 0 neue Tests, 2 Läufe.
+

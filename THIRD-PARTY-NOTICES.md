@@ -13,20 +13,20 @@ gebunden und lassen sich durch eigene Fassungen ersetzen; ihr Quelltext steht un
 
 - @microsoft/signalr 10.0.11 (npm): Microsoft; https://github.com/dotnet/aspnetcore/tree/main/src/SignalR#readme
 - Aspire.Npgsql.EntityFrameworkCore.PostgreSQL 13.6.5 (NuGet): © Microsoft Corporation. All rights reserved.; https://github.com/microsoft/aspire
-- Avalonia 12.1.6 (NuGet): Copyright 2013-2026 © The AvaloniaUI Project; https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
-- Avalonia.BuildServices 11.3.2 (NuGet): Copyright 2023-2025 © The AvaloniaUI Project; https://avaloniaui.net/
+- Avalonia 12.2.1 (NuGet): Copyright 2013-2026 © The AvaloniaUI Project; https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
+- Avalonia.BuildServices 12.0.0 (NuGet): Copyright 2023-2026 © The AvaloniaUI Project; https://avaloniaui.net/
 - Avalonia.Controls.WebView 12.1.2 (NuGet): Copyright 2019-2026 © AvaloniaUI OÜ; https://avaloniaui.net/
-- Avalonia.Desktop 12.1.6 (NuGet): Copyright 2013-2026 © The AvaloniaUI Project; https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
-- Avalonia.Fonts.Inter 12.1.6 (NuGet): Copyright 2013-2026 © The AvaloniaUI Project; https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
-- Avalonia.FreeDesktop 12.1.6 (NuGet): Copyright 2013-2026 © The AvaloniaUI Project; https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
-- Avalonia.FreeDesktop.AtSpi 12.1.6 (NuGet): Copyright 2013-2026 © The AvaloniaUI Project; https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
-- Avalonia.HarfBuzz 12.1.6 (NuGet): Copyright 2013-2026 © The AvaloniaUI Project; https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
-- Avalonia.Native 12.1.6 (NuGet): Copyright 2013-2026 © The AvaloniaUI Project; https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
-- Avalonia.Remote.Protocol 12.1.6 (NuGet): Copyright 2013-2026 © The AvaloniaUI Project; https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
-- Avalonia.Skia 12.1.6 (NuGet): Copyright 2013-2026 © The AvaloniaUI Project; https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
-- Avalonia.Themes.Fluent 12.1.6 (NuGet): Copyright 2013-2026 © The AvaloniaUI Project; https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
-- Avalonia.Win32 12.1.6 (NuGet): Copyright 2013-2026 © The AvaloniaUI Project; https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
-- Avalonia.X11 12.1.6 (NuGet): Copyright 2013-2026 © The AvaloniaUI Project; https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
+- Avalonia.Desktop 12.2.1 (NuGet): Copyright 2013-2026 © The AvaloniaUI Project; https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
+- Avalonia.Fonts.Inter 12.2.1 (NuGet): Copyright 2013-2026 © The AvaloniaUI Project; https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
+- Avalonia.FreeDesktop 12.2.1 (NuGet): Copyright 2013-2026 © The AvaloniaUI Project; https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
+- Avalonia.FreeDesktop.AtSpi 12.2.1 (NuGet): Copyright 2013-2026 © The AvaloniaUI Project; https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
+- Avalonia.HarfBuzz 12.2.1 (NuGet): Copyright 2013-2026 © The AvaloniaUI Project; https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
+- Avalonia.Native 12.2.1 (NuGet): Copyright 2013-2026 © The AvaloniaUI Project; https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
+- Avalonia.Remote.Protocol 12.2.1 (NuGet): Copyright 2013-2026 © The AvaloniaUI Project; https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
+- Avalonia.Skia 12.2.1 (NuGet): Copyright 2013-2026 © The AvaloniaUI Project; https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
+- Avalonia.Themes.Fluent 12.2.1 (NuGet): Copyright 2013-2026 © The AvaloniaUI Project; https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
+- Avalonia.Win32 12.2.1 (NuGet): Copyright 2013-2026 © The AvaloniaUI Project; https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
+- Avalonia.X11 12.2.1 (NuGet): Copyright 2013-2026 © The AvaloniaUI Project; https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
 - ClosedXML 0.105.1 (NuGet): Jan Havlíček, Francois Botha, Aleksei Pankratev, Manuel de Leon, Amir Ghezelbash; https://github.com/ClosedXML/ClosedXML
 - ClosedXML.Parser 2.0.0 (NuGet): Jan Havlíček; https://github.com/ClosedXML/ClosedXML.Parser
 - CommunityToolkit.Mvvm 8.4.2 (NuGet): (c) .NET Foundation and Contributors. All rights reserved.; https://github.com/CommunityToolkit/dotnet
@@ -51,7 +51,7 @@ gebunden und lassen sich durch eigene Fassungen ersetzen; ihr Quelltext steht un
 - MailKit 5.0.0 (NuGet): .NET Foundation and Contributors; http://www.mimekit.net/
 - MessagePack 2.5.303 (NuGet): © Yoshifumi Kawai and contributors. All rights reserved.; https://github.com/MessagePack-CSharp/MessagePack-CSharp
 - MessagePack.Annotations 2.5.303 (NuGet): © Yoshifumi Kawai and contributors. All rights reserved.; https://github.com/MessagePack-CSharp/MessagePack-CSharp
-- MicroCom.Runtime 0.11.6 (NuGet): Copyright 2021 © Nikita Tsukanov; https://licenses.nuget.org/MIT
+- MicroCom.Runtime 0.11.7 (NuGet): Copyright 2021 © Nikita Tsukanov; https://licenses.nuget.org/MIT
 - Microsoft.AspNetCore.Authentication.Google 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
 - Microsoft.AspNetCore.Connections.Abstractions 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
 - Microsoft.AspNetCore.DataProtection.EntityFrameworkCore 10.0.15 (NuGet): © Microsoft Corporation. All rights reserved.; https://asp.net/
@@ -154,10 +154,10 @@ gebunden und lassen sich durch eigene Fassungen ersetzen; ihr Quelltext steht un
 - Velopack 1.2.161 (NuGet): Copyright © Velopack Ltd. All rights reserved.; https://github.com/velopack/velopack
 - Weasel.Core 9.50.0 (NuGet): Jeremy D. Miller,Babu Annamalai,Oskar Dudycz; https://github.com/JasperFx/weasel
 - Weasel.Postgresql 9.50.0 (NuGet): Jeremy D. Miller,Babu Annamalai,Oskar Dudycz; https://github.com/JasperFx/weasel
-- WolverineFx 6.64.0 (NuGet): Jeremy D. Miller,Babu Annamalai,Jaedyn Tonee; http://github.com/jasperfx/wolverine
-- WolverineFx.Postgresql 6.64.0 (NuGet): Jeremy D. Miller,Babu Annamalai,Jaedyn Tonee; http://github.com/jasperfx/wolverine
-- WolverineFx.RDBMS 6.64.0 (NuGet): Jeremy D. Miller,Babu Annamalai,Jaedyn Tonee; http://github.com/jasperfx/wolverine
-- WolverineFx.RuntimeCompilation 6.64.0 (NuGet): Jeremy D. Miller,Babu Annamalai,Jaedyn Tonee; http://github.com/jasperfx/wolverine
+- WolverineFx 6.64.1 (NuGet): Jeremy D. Miller,Babu Annamalai,Jaedyn Tonee; http://github.com/jasperfx/wolverine
+- WolverineFx.Postgresql 6.64.1 (NuGet): Jeremy D. Miller,Babu Annamalai,Jaedyn Tonee; http://github.com/jasperfx/wolverine
+- WolverineFx.RDBMS 6.64.1 (NuGet): Jeremy D. Miller,Babu Annamalai,Jaedyn Tonee; http://github.com/jasperfx/wolverine
+- WolverineFx.RuntimeCompilation 6.64.1 (NuGet): Jeremy D. Miller,Babu Annamalai,Jaedyn Tonee; http://github.com/jasperfx/wolverine
 
 ```text
 MIT License
@@ -593,25 +593,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## 0BSD, Wortlaut von tslib
-
-- tslib 2.9.1 (npm): Copyright (c) Microsoft Corporation.; https://www.typescriptlang.org/
-
-```text
-Copyright (c) Microsoft Corporation.
-
-Permission to use, copy, modify, and/or distribute this software for any
-purpose with or without fee is hereby granted.
-
-THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
-REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY
-AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
-INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
-LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
-OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
-PERFORMANCE OF THIS SOFTWARE.
-```
-
 ## Avalonia.Angle.Windows.Natives (eigene Lizenz)
 
 - Avalonia.Angle.Windows.Natives 2.1.27548.20260419 (NuGet): Copyright 2013-2026 © The AvaloniaUI Project; https://avaloniaui.net/
@@ -722,34 +703,6 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF THIRD PARTY RIGHTS. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES, OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 Except as contained in this notice, the name of a copyright holder shall not be used in advertising or otherwise to promote the sale, use or other dealings in this Software without prior written authorization of the copyright holder.
-```
-
-## MIT, Wortlaut von @tybys/wasm-util
-
-- @tybys/wasm-util 0.10.4 (npm): Copyright (c) 2022-present Toyobayashi; https://github.com/toyobayashi/wasm-util.git
-
-```text
-MIT License
-
-Copyright (c) 2022-present Toyobayashi
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
 ```
 
 ## MIT, Wortlaut von abort-controller
