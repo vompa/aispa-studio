@@ -118,5 +118,6 @@ Neue Entscheidungen bekommen die nächste freie Nummer und die Vorlage [`vorlage
 | 0110 | [Welcher Test wohin](0110-welcher-test-wohin.md) | 01.12.2026 | Auftraggeber (Dunkel-Läufe), übrige Punkte Claude, autonom nach ADR 0019 |
 | 0111 | [Windows-Code kennzeichnen und kapseln](0111-windows-code-kennzeichnen-und-kapseln.md) (vorgeschlagen) | 02.12.2026 | Auftraggeber (Auftrag 30.11.2026), Vorgehen Leitung T-157, Umsetzung Claude |
 | 0112 | [Mehrsprachigkeit im i18next-Format: eine Struktur für Web und Windows-App](0112-mehrsprachigkeit-im-i18next-format.md) | 02.12.2026 | Auftraggeber (gleiche Struktur im Web), Einzelheiten Claude, autonom nach ADR 0019 |
+| 0113 | [Auskunft für den Gast: alle Standorte, Angaben zur Verarbeitung je Land, Nachweis und Export](0113-auskunft-alle-standorte-pflichtangaben-nachweis-export.md) | 02.12.2026 | Auftraggeber (Umfang, alle Standorte), Einzelheiten Claude, autonom nach ADR 0019 |
 
 Detailentscheidungen einzelner Pull Requests stehen im [PR-Protokoll](../umsetzung/pr-protokoll.md).

@@ -392,6 +392,26 @@ public sealed class CustomerCardTests
         Assert.False(flags.Single(f => f.Symbol == "+10").IsNote);
     }
 
+    [Fact]
+    public async Task Daten_als_Datei_laedt_den_Export_der_API_speichert_ihn_und_meldet_den_Dateinamen()
+    {
+        var customer = SpaSample.Customers[0];
+        var stub = new StubApi()
+            .On("GET /api/customers?search=", SpaSample.Customers.ToList())
+            .On($"GET /api/customers/{customer.Id}/appointments", new List<AppointmentDto>())
+            .OnFile($"GET /api/customers/{customer.Id}/export", [0x7B, 0x7D], "Daten-Eva-Muster.json", "application/json");
+        var customers = new CustomersViewModel(stub.Client(), TimeProvider.System);
+        await customers.InitializeAsync();
+        customers.Selected = customers.Results[0];
+        var saver = new RecordingFileSaver();
+        customers.Export.Files = saver;
+
+        await customers.SaveDataExportCommand.ExecuteAsync(null);
+
+        Assert.Equal("Daten-Eva-Muster.json", saver.SavedName);
+        Assert.Equal("Gespeichert: Daten-Eva-Muster.json", customers.DataAccessMessage);
+    }
+
     private sealed class RecordingFileSaver : IFileSaver
     {
         public string? SavedName { get; private set; }

@@ -8726,8 +8726,43 @@
         "tags": [
           "Kunden"
         ],
-        "summary": "Datenschutz-Auskunft nach Art. 15 DSGVO als PDF: Stammdaten, Kontakt, Wünsche, Termine, Eintritte, Warteliste, Zahlungen, Gutscheine, Einwilligung in Werbung, Nachrichten, Online-Konto, Verlauf der Änderungen; die Anamnese nur mit dem Recht „Anamnese lesen“, sonst ein fester Satz.",
+        "summary": "Datenschutz-Auskunft nach Art. 15 DSGVO als PDF: Stammdaten, Kontakt, Wünsche, Termine mit Notiz und Stornogrund, Nachsorge, Terminserien, Eintritte, Warteliste, Zahlungen, Gutscheine, Einwilligung in Werbung, Nachrichten, Nachrichten an den Gast, Online-Konto, Verlauf der Änderungen, immer alle Standorte; die Anamnese nur mit dem Recht „Anamnese lesen“, sonst ein fester Satz. Jedes Erzeugen wird vermerkt und steht in der nächsten Auskunft unter „Frühere Auskünfte“.",
         "operationId": "CustomerDisclosurePdf",
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/v1/customers/{customerId}/export": {
+      "get": {
+        "tags": [
+          "Kunden"
+        ],
+        "summary": "Export nach Art. 20 DSGVO als JSON-Datei: die Daten, die der Gast selbst bereitgestellt hat (Stammdaten, Kontakt, Wünsche, Termine, Eintritte, Warteliste, Einwilligung in Werbung), immer alle Standorte; ohne interne Notizen, Vermerke, Kennzeichen, Stornogründe, Nachsorge, Zahlungen und Verlauf. Die Anamnese nur mit dem Recht „Anamnese lesen“, sonst „healthWithheld“. Anonymisierte Gäste sind nicht gefunden.",
+        "operationId": "CustomerDataExport",
         "parameters": [
           {
             "name": "customerId",

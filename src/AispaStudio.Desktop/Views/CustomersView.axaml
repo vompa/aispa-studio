@@ -286,6 +286,7 @@
                     <MenuItem Header="Stammrabatt" Command="{Binding EditDiscountCommand}" />
                     <MenuItem x:Name="MasterSheetMenuItem" Header="Stammblatt als PDF" Command="{Binding ToggleMasterSheetCommand}" />
                     <MenuItem x:Name="DataAccessMenuItem" Header="Auskunft als PDF" Command="{Binding ToggleDataAccessCommand}" />
+                    <MenuItem x:Name="DataExportMenuItem" Header="Daten als Datei (JSON)" Command="{Binding SaveDataExportCommand}" />
                     <MenuItem Header="Kontakt als vCard" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding VCardOption}" />
                     <Separator IsVisible="{Binding MayManage}" />
                     <MenuItem Classes="manage" Header="Leitung informieren …" Command="{Binding AddManagementFlagCommand}"

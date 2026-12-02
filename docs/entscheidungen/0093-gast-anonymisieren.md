@@ -65,7 +65,7 @@ Die rechtlichen Grenzen kommen aus der Recherche vom 10.11.2026:
 - ADR 0061 ist angepasst: Anonymisierte Gäste sind keine Kandidaten mehr.
 - Offen:
   - die Automatik nach Inaktivität
-  - Auskunft und Export für den Gast (Art. 15 und 20 DSGVO)
+  - Auskunft und Export für den Gast (Art. 15 und 20 DSGVO): erledigt am 02.12.2026 mit [ADR 0113](0113-auskunft-alle-standorte-pflichtangaben-nachweis-export.md) (Aufgabe T-189)
   - eine Frist für Anfragen ohne Gast
   - das Anonymisieren im Web
   - Freitext ohne Gastbezug, etwa Kalendernotizen

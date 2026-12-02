@@ -61,19 +61,31 @@ Zwei Dokumente zur Kundenkarte gibt es als PDF. Beide stehen im Menü **…** im
 
 ![Kundenkarte mit geöffnetem Menü und der Karte Auskunft über gespeicherte Daten mit Drucken und PDF speichern](images/app/kunde-auskunft-pdf.png)
 
-**Auskunft als PDF** ist die Auskunft nach Art. 15 DSGVO (Datenschutz-Grundverordnung der EU). Die Karte „Auskunft über gespeicherte Daten“ enthält alle gespeicherten Daten dieser Person. Die Karte dient zum Speichern, zum Drucken und zum persönlichen Übergeben. Das PDF `Auskunft-<Name>.pdf` zeigt:
+**Auskunft als PDF** ist die Auskunft nach Art. 15 DSGVO (Datenschutz-Grundverordnung der EU). Hat das Unternehmen seinen Sitz in der Schweiz, ist sie die Auskunft nach Art. 25 DSG (Datenschutzgesetz der Schweiz). Die Karte „Auskunft über gespeicherte Daten“ enthält alle gespeicherten Daten dieser Person. Die Karte dient zum Speichern, zum Drucken und zum persönlichen Übergeben. Das PDF `Auskunft-<Name>.pdf` zeigt:
 
 - Stammdaten (feste Angaben zum Gast, zum Beispiel Name und Geburtstag), Kontakt, Wünsche und Vermerke
-- Termine mit Status, Eintritte, Einträge auf der Warteliste und Zahlungen
+- Termine mit Status, Notiz und Stornogrund, Eintritte, Einträge auf der Warteliste und Zahlungen
+- Nachsorge und Terminserien
 - Gutscheine auf den Namen und das Online-Konto
 - die Einwilligung in Werbung mit Stand und Zeitpunkten
+- Nachrichten an den Gast: gesendete Bestätigungen und Belege mit Zeitpunkt, Weg, Adresse und Betreff. Dazu kommen Absagen wegen einer Schließung mit Text.
 - zugeordnete Nachrichten mit Zeitpunkt, Kanal, Absender und Betreff. Den Wortlaut einer Nachricht aus dem Posteingang enthält das PDF nicht. Das Spa gibt ihn auf Wunsch heraus.
 - Gesundheitsangaben: Die Antworten des Bogens stehen nur mit dem Recht für die Anamnese (der Gesundheitsfragebogen des Gastes) darin. Ohne das Recht steht nur der Satz „Gesundheitsangaben: vorhanden, Auskunft durch die Leitung“. Gibt es keinen Bogen, steht „Keine Gesundheitsangaben gespeichert.“
 - den Verlauf der Änderungen
+- frühere Auskünfte mit Zeitpunkt und Person
+- die Angaben zur Verarbeitung: Zwecke, Empfänger, Speicherdauer, Herkunft der Daten, Rechte des Gastes und die Stelle für eine Beschwerde. Der Text folgt dem Land des Unternehmens (Österreich, Deutschland oder Schweiz). Die Empfänger stehen als Gruppen darin. Fragt der Gast nach den einzelnen Empfängern, nennt das Spa sie.
+
+Die Auskunft und die Datei mit den Daten enthalten immer alle Standorte des Unternehmens. Das gilt auch, wenn die angemeldete Person nur einen Standort sieht.
+
+Jede erstellte Auskunft steht danach im Verlauf des Gastes als „Datenschutz-Auskunft erstellt“ mit Zeitpunkt und Person. Die App merkt sich das Erstellen, nicht die Übergabe an den Gast.
+
+Für die Antwort an den Gast gilt eine Frist. In Österreich und Deutschland ist es ein Monat ab der Anfrage (Art. 12 DSGVO). In der Schweiz sind es 30 Tage (Art. 25 DSG). Die App überwacht die Frist nicht.
+
+**Daten als Datei (JSON)** steht im selben Menü. Die Datei `Daten-<Name>.json` enthält die Daten, die der Gast selbst angegeben hat: Stammdaten, Kontakt, Wünsche, Termine, Eintritte, Warteliste und die Einwilligung in Werbung. Die Antworten der Anamnese stehen nur mit dem Recht für die Anamnese darin. Vermerke des Teams, Zahlungen und der Verlauf stehen nicht in der Datei. Sie stehen in der Auskunft. Mit der Datei nimmt ein Gast seine Daten zu einem anderen Anbieter mit (Art. 20 DSGVO, in der Schweiz Art. 28 DSG). Ein anderes Programm kann sie einlesen.
 
 **Stammblatt als PDF** ist die kurze Karteikarte für den Tresen. Das Stammblatt zeigt Kontakt mit Anschrift sowie Wünsche und Vermerke. Dazu kommen die nächsten Termine (höchstens 5, nicht storniert) und die letzten 5 Besuche. Die Datei heißt `Stammblatt-<Name>.pdf`. Antworten aus der Anamnese stehen nie darauf. Bei vorhandenem Bogen steht nur „Gesundheitsangaben: vorhanden, Auskunft durch die Leitung“.
 
-Termine und Besuche erscheinen nur an Standorten, die die angemeldete Person sehen darf. Wie die Knöpfe arbeiten: [Dokumente drucken, speichern und senden](hilfe:dokumente-drucken-speichern-senden).
+Im Stammblatt erscheinen Termine und Besuche nur an Standorten, die die angemeldete Person sehen darf. Wie die Knöpfe arbeiten: [Dokumente drucken, speichern und senden](hilfe:dokumente-drucken-speichern-senden).
 
 ## Gut zu wissen {#hinweise}
 

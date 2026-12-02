@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using AispaStudio.Api.Data;
+using AispaStudio.Api.Documents;
 using AispaStudio.Api.MailIntake;
 using AispaStudio.Contracts;
 using Microsoft.EntityFrameworkCore;
@@ -22,9 +23,17 @@ public sealed class EntityHistory(AispaDbContext db)
     private static readonly string[] StaffTables = ["StaffAccess"];
     private static readonly string[] CompanyTables = ["Tenants"];
 
-    /// <summary>Kundendaten und Anamnese; die Termine des Gastes haben ihren eigenen Verlauf.</summary>
-    public Task<List<HistoryEntry>> ForCustomerAsync(Guid customerId, CancellationToken ct) => ReadAsync(
-        "customer_id = {0} AND (table_schema = 'health' OR table_name = ANY ({1}))", [customerId, CustomerTables], ct);
+    /// <summary>Kundendaten und Anamnese, dazu die erstellten Auskünfte und Datenexporte (Vermerke gesendeter Dokumente); die Termine des Gastes haben ihren eigenen Verlauf.</summary>
+    public async Task<List<HistoryEntry>> ForCustomerAsync(Guid customerId, CancellationToken ct)
+    {
+        var entries = await ReadAsync("customer_id = {0} AND (table_schema = 'health' OR table_name = ANY ({1}))", [customerId, CustomerTables], ct);
+        var documents = await db.SentDocuments.AsNoTracking()
+            .Where(d => d.TargetId == customerId && (d.Kind == SentDocument.CustomerDisclosureKind || d.Kind == SentDocument.CustomerDataExportKind)).ToListAsync(ct);
+        return [.. entries
+            .Concat(documents.Select(d => new HistoryEntry(
+                d.SentAt, $"{(d.Kind == SentDocument.CustomerDisclosureKind ? "Datenschutz-Auskunft" : "Datenexport")} erstellt{(d.SentBy is null ? "" : $" von {d.SentBy}")}")))
+            .OrderByDescending(e => e.At)];
+    }
 
     public Task<List<HistoryEntry>> ForTreatmentAsync(Guid treatmentId, CancellationToken ct) => ReadAsync(
         "subject = {0} AND table_name = ANY ({1})", [treatmentId.ToString(), TreatmentTables], ct);

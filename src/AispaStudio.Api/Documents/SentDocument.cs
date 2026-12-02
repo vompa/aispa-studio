@@ -16,10 +16,19 @@ public sealed class SentDocument
     /// <summary>Management-Bericht; Ziel ist der Standort.</summary>
     public const string ManagementReportKind = "management-report";
 
+    /// <summary>Datenschutz-Auskunft als PDF; Ziel ist der Gast.</summary>
+    public const string CustomerDisclosureKind = "customer-disclosure";
+
+    /// <summary>Datenexport nach Art. 20 DSGVO als JSON-Datei; Ziel ist der Gast.</summary>
+    public const string CustomerDataExportKind = "customer-data-export";
+
     /// <summary>Weg des Versands: per Mail (auch alle Vermerke vor dem Zusatz), ausgedruckt oder persönlich übergeben.</summary>
     public const string MailChannel = "mail";
     public const string PrintChannel = "print";
     public const string HandoverChannel = "handover";
+
+    /// <summary>Dokument erstellt, Weg der Übergabe unbekannt.</summary>
+    public const string CreatedChannel = "created";
 
     public Guid Id { get; init; } = Guid.CreateVersion7();
     public required string Kind { get; init; }

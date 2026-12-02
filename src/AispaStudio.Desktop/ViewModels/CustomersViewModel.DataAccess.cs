@@ -29,6 +29,46 @@ public partial class CustomersViewModel
             : null;
     }
 
+    /// <summary>
+    /// „…“ › „Daten als Datei (JSON)“: die Daten, die die Person selbst bereitgestellt hat (Art. 20 DSGVO), als Datei über den Speicherdialog des Fensters; der Server rechnet Inhalt und Dateinamen.
+    /// Die Meldung steht auch als Toast, weil der Block der Auskunft dabei nicht offen sein muss.
+    /// </summary>
+    [RelayCommand]
+    private async Task SaveDataExportAsync()
+    {
+        if (Selected is not { } customer)
+        {
+            return;
+        }
+
+        var result = await api.GetFileAsync($"api/customers/{customer.Id}/export").ConfigureAwait(true);
+        if (result.Value is not { } file)
+        {
+            Error = result.Error ?? ExportViewModel.NotCreated;
+            return;
+        }
+
+        if (Export.Files is not { } files)
+        {
+            Error = ExportViewModel.NotSaved;
+            return;
+        }
+
+        var name = file.FileName ?? "Daten.json";
+        try
+        {
+            if (await files.SaveAsync(name, "JSON-Datei", ["*.json"], file.Content).ConfigureAwait(true))
+            {
+                DataAccessMessage = $"Gespeichert: {name}";
+                Toast.Show(DataAccessMessage);
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Error = ExportViewModel.NotSaved;
+        }
+    }
+
     /// <summary>Knopfblock des Stammblatts (Kontakt, Wünsche, nächste Termine, letzte Besuche; keine Gesundheitsdaten) der ausgewählten Person; ohne Senden, es ist für das Team.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsMasterSheetOpen))]

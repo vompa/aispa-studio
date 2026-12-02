@@ -9877,6 +9877,31 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): kurze Sätze, „der Auftraggeber“, keine neuen Oberflächentexte.
 - **Testaufwand:** 1 neuer Test, 2 Testläufe (rot, grün), rund 5 Testminuten.
 
+## Auskunft für den Gast vollständig: alle Standorte, Angaben je Land, Nachweis, Export (Aufgabe T-189, 02.12.2026)
+
+- **Auftrag:** Wirkung V, Auftraggeber, 02.12.2026: die Lücken der Datenschutz-Auskunft schließen. Umfang nach Rückfrage: alle vier Lücken (Angaben zur Verarbeitung je Land, fehlende Inhalte, Nachweis, Export nach Art. 20 DSGVO); die Auskunft enthält immer alle Standorte. Hinweis des Auftraggebers: Die Auskunft hängt vom Land ab.
+- **Was:** [ADR 0113](../entscheidungen/0113-auskunft-alle-standorte-pflichtangaben-nachweis-export.md).
+  - Auskunft als PDF ohne Standortfilter, dazu Notiz und Stornogrund am Termin, Notiz am Eintritt, Nachsorge, Terminserien, „Nachrichten an Sie“, „Frühere Auskünfte“ und „Angaben zur Verarbeitung“ je Land (`DisclosureNotice`).
+  - Jedes Erzeugen schreibt einen Vermerk (`SentDocuments`, Art `customer-disclosure`, Weg `created`); der Verlauf des Gastes zeigt „Datenschutz-Auskunft erstellt von …“.
+  - Neuer Endpunkt `GET /api/customers/{id}/export` (`CustomerDataExport`, JSON) und Menüeintrag **Daten als Datei (JSON)** in der Kundenkarte.
+  - Hilfe `kunden-kundenkarte` angepasst; ADR 0093 nennt den offenen Punkt als erledigt.
+- **Detailentscheidungen:**
+  - Empfänger stehen als Kategorien mit dem Satz „Die einzelnen Empfänger nennen wir Ihnen auf Anfrage.“ Geplant war, nur eingeschaltete Module zu nennen; die Software kennt aber die Verträge des Spas nicht, deshalb feste Kategorien mit „wenn wir ihn nutzen“ beim KI-Dienst.
+  - Der Nachweis nutzt `SentDocuments` statt einer eigenen Tabelle: keine Migration, und der Vermerk trägt keine Angabe des Gastes (bleibt beim Anonymisieren).
+  - Der Vermerk entsteht beim Erzeugen, nicht bei der Übergabe. Speichern und danach Drucken ergibt zwei Vermerke; das ist hingenommen.
+  - Der Export enthält nur bereitgestellte Daten (Art. 20 Abs. 1 DSGVO, Art. 28 DSG): ohne Vermerke des Teams, Kennzeichen, Stornogründe, Nachsorge, Zahlungen, Verlauf, ohne die Notiz am Eintritt und ohne die Herkunft der Einwilligung. Ein anonymisierter Gast liefert 404.
+  - Der Export lädt über dieselbe Funktion wie die Auskunft (eine Abfrage zu viel für Zahlungen und Verlauf, dafür kein doppelter Ladeweg).
+  - Die App zeigt nach dem Speichern „Gespeichert: <Dateiname>“ zusätzlich als Toast, weil die Meldung der Auskunft-Karte nur bei offener Karte sichtbar ist.
+  - Der Rechts-Beleg steht im ADR statt in `.code-guardian-rechtsbelege.md`, damit Entscheidung und Rechtsstand zusammenbleiben.
+- **Rechts-Beleg:** 10 belegt, 7 offen, keine Rechtsberatung (Fundstellen und offene Punkte im ADR 0113). Feste Annahmen in den Texten, die ein Spa prüfen muss: „keine automatisierte Entscheidung“ und die Aufbewahrungsfristen.
+- **Geprüft:** neue Tests vorher rot (Abschnitt „Frühere Auskünfte“ fehlte; Verlauf ohne Eintrag; Export-Route 404), nachher `CustomerDisclosureTests` und `CustomerDataExportTests` 17 von 17, Desktop `CustomerCardTests` 13 von 13, `CustomerAnonymizeTests` 14 von 14 (Vollständigkeitsprobe unverändert), jeweils Exit 0; `dotnet format AispaStudio.slnx --verify-no-changes` Exit 0; `dotnet build AispaStudio.slnx -c Release` 0 Warnungen, 0 Fehler; Web: Hilfetests 79 von 79, `format:check` und `typecheck` Exit 0.
+- **Nicht geprüft:** echtes Fenster (Menü, Speicherdialog), die JSON-Datei von Hand, volle Suite, voller Bildlauf. Zwei Export-Tests und der Desktop-Test waren vor dem Produktivcode nicht rot (Reihenfolge beim Bau; die fehlende Route liefert ohnehin 404).
+- **Offen:** Absagen an Einträge der Warteliste fehlen unter „Nachrichten an Sie“; die Notiz am Eintritt hat keinen eigenen Test; Auskunft und Export im Kundenbereich; Schweizer Spa mit Gästen aus der EU; die offenen Punkte des Rechts-Belegs.
+- **Beim Schreiben festgestellt:** `GET /api/customers/{id}/history/pdf` liefert auch für einen anonymisierten Gast eine Auskunft (keine Prüfung auf `DeletedAt`); nicht geändert, weil nicht beauftragt.
+- **Handbuchbild:** `kunde-auskunft-pdf` gezielt neu erzeugt (das Menü hat einen Eintrag mehr); die Markierung im Bild fehlt, der volle Bildlauf erzeugt sie neu.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): kurze Sätze (Hilfe höchstens 15 Wörter, durch `textRules.test.ts` geprüft), „der Auftraggeber“, Knopftext 22 Zeichen, feste Texte ohne Konjunktiv.
+- **Testaufwand:** 12 neue Tests über vier Pakete (höchstens 5 je Paket), rund 10 Testläufe, rund 35 Testminuten.
+
 ## Test der HTTPS-Variante mit eigener Domain (Aufgabe T-174, 02.12.2026)
 
 - **Auftrag:** „Ich möchte das auch im Docker mit meiner Domain testen.“

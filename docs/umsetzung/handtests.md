@@ -321,3 +321,20 @@ Expected: „Kein Ersatz gewünscht, vermerkt von …“ mit dem Namen der angem
 Expected: „Ersatztermin fehlt“ steht wieder da; der Vermerk im Verlauf bleibt.
 Closes: Auftrag T-180 (offener Punkt 2 aus T-156)
 Result: ☐
+
+### T-189 – Auskunft vollständig, Nachweis und Daten als Datei
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; Bereich **Kunden**, einen Gast mit Terminen an zwei Standorten öffnen.
+1. Im Kopf der Karte **…** öffnen.
+Expected: Unter „Auskunft als PDF“ steht „Daten als Datei (JSON)“; nichts ist abgeschnitten.
+2. **Auskunft als PDF** wählen, **PDF speichern** klicken und die Datei öffnen.
+Expected: Die Termine beider Standorte stehen darin; es gibt die Abschnitte „Nachsorge“, „Terminserien“, „Nachrichten an Sie“, „Frühere Auskünfte“ und „Angaben zur Verarbeitung“. Der Einleitungssatz nennt Art. 15 DSGVO, die Speicherdauer § 132 BAO, die Beschwerde die österreichische Datenschutzbehörde.
+3. Die Karte der Auskunft schließen, noch einmal **Auskunft als PDF** wählen, speichern und öffnen.
+Expected: Unter „Frühere Auskünfte“ steht mindestens eine Zeile mit Zeit und dem Namen der angemeldeten Person.
+4. In der Kundenkarte den **Verlauf** öffnen.
+Expected: „Datenschutz-Auskunft erstellt von …“ steht mit Zeit oben im Verlauf.
+5. **…** › **Daten als Datei (JSON)** wählen, speichern und die Datei in einem Texteditor öffnen.
+Expected: Unten steht „Gespeichert: Daten-….json“. Die Datei nennt Name, Kontakt, Wünsche und Termine mit Umlauten lesbar; ein Vermerk des Teams oder eine Zahlung steht nicht darin. Im Verlauf steht danach „Datenexport erstellt von …“.
+6. Mit einer Person anmelden, die nur einen Standort sieht, und Schritt 2 wiederholen.
+Expected: Die Auskunft nennt weiter die Termine beider Standorte.
+Closes: Auftrag T-189 (ADR 0113)
+Result: ☐
