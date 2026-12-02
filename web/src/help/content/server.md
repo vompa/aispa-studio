@@ -278,11 +278,11 @@ Wie `compose.yaml` läuft der Aufbau in der Entwicklungsumgebung mit Testkonten 
 
 - **Web, Mails und Anmeldung.** Die Web-Oberfläche liegt wie bisher unter `http://localhost:5173`. Die Mails liegen unter `http://localhost:8025`. Die API hat keinen eigenen Port, denn zwei Instanzen können sich keinen teilen.
 - Die Windows-App meldet sich an `http://localhost:5173` an. nginx leitet `/api/` reihum an die Instanzen. `/hubs/` leitet nginx mit fester Zuordnung je Client-Adresse weiter.
-- **Der Worker legt das Beispiel-Spa an** (`Database__SeedDemoData`), die API-Instanzen nicht. Die Testkonten erscheinen nach dem Einspielen. Bis dahin ist der Dienst `worker` nicht `healthy`.
+- **Der Worker legt das Beispiel-Spa an** (`Database__SeedDemoData`), die API-Instanzen nicht. Die Testkonten erscheinen nach dem Einspielen. Bis dahin ist der Dienst `web` nicht `healthy`.
 - **Adressen der Instanzen.** nginx löst den Namen `api` nur beim Start auf. Nach einem Neuanlegen der API-Instanzen deshalb `docker compose -f compose.yaml -f compose.scale.yaml restart web` ausführen. Neuanlegen heißt zum Beispiel `up -d --build` mit neuem Image, nicht `restart`.
 - Die Zahl der Instanzen steht in `compose.scale.yaml` bei `api` unter `deploy.replicas`. Der Worker bleibt bei einer Instanz.
-- **Healthchecks.** Das Image hat weder `curl` noch `wget`. Die Proben lesen die Statuszeile von `/health` über ein TCP-Socket von `bash`.
-- Die API-Instanzen warten auf `migrate` (erfolgreich beendet) und Redis. nginx wartet, bis die API-Instanzen `healthy` sind.
+- **Healthchecks.** Das Image der API hat keine Shell, kein `curl` und kein `wget`. Die Probe sitzt deshalb im Dienst `web`: Er ruft im internen Netz `/health` von `api` und `worker` auf (Port 8080, nicht über nginx). `web` gilt erst als `healthy`, wenn beide antworten; `api` und `worker` zeigen selbst keinen Zustand.
+- Die API-Instanzen warten auf `migrate` (erfolgreich beendet) und Redis. nginx wartet nur, bis sie gestartet sind. Der Zustand der API steht beim Dienst `web`.
 - **Redis** läuft in diesem Aufbau ohne Passwort und ohne Port nach außen. Im Betrieb ein Passwort setzen, siehe [Live-Meldungen mit mehreren Instanzen](#live-backplane).
 
 ### Nur für die Windows-App {#windows-app}

@@ -151,7 +151,7 @@ Quelle: #027.8 (T-048) · Stand: Sonderumgebung: Compose
 Start: `docker compose down -v` (leert den lokalen Testbetrieb), danach `docker compose -f compose.yaml -f compose.scale.yaml up -d --build` im Repository-Ordner; Web unter `http://localhost:5173`, Mails unter `http://localhost:8025`. Die API hat in diesem Aufbau keinen Port 5086: die Windows-App meldet sich an `http://localhost:5173` an (nginx leitet `/api` und `/hubs` weiter). Das Beispiel-Spa legt der Worker an; die Testkonten erscheinen nach dem Einspielen, gemessen nach rund einer Minute (der Dienst `worker` wird erst dann `healthy`).
 
 31. `docker compose -f compose.yaml -f compose.scale.yaml ps -a` ausführen, danach `docker compose -f compose.yaml -f compose.scale.yaml logs api worker | grep -E "Rolle |Live-Backplane"` (PowerShell: `… | Select-String "Rolle |Live-Backplane"`).
-Expected: `migrate` ist mit Code 0 beendet; `api` hat zwei Zeilen (`aispa-api-1`, `aispa-api-2`), `worker` eine, alle `healthy`; `redis`, `db`, `mailpit` laufen, `web` läuft. Beide `api`-Instanzen melden „Rolle Api; Hintergrunddienste: keine“, der Worker „Rolle Worker; Hintergrunddienste: HrFileCleanup, …, MailboxPoller, ReminderScheduler, …“; alle drei „Live-Backplane: Redis; Meldungen gehen an alle Instanzen“. Kein anderer Container nennt Hintergrunddienste.
+Expected: `migrate` ist mit Code 0 beendet; `api` hat zwei Zeilen (`aispa-api-1`, `aispa-api-2`), `worker` eine; `redis`, `db`, `mailpit` und `web` sind `healthy` (`web` erst, wenn auch der Worker das Beispiel-Spa eingespielt hat, rund eine Minute); `api` und `worker` zeigen keinen Zustand (T-177). Beide `api`-Instanzen melden „Rolle Api; Hintergrunddienste: keine“, der Worker „Rolle Worker; Hintergrunddienste: HrFileCleanup, …, MailboxPoller, ReminderScheduler, …“; alle drei „Live-Backplane: Redis; Meldungen gehen an alle Instanzen“. Kein anderer Container nennt Hintergrunddienste.
 Quelle: #026.1, #026.2 (T-047) · Stand: Sonderumgebung: Compose
 
 32. In der Windows-App (Server `http://localhost:5173`) als Inhaberin anmelden. Unter **Verwaltung** › **Kassa & Geld** › **Zahlungen** einen eigenen Stripe-Testschlüssel (`sk_test_…`) eintragen und speichern. Dann `docker compose -f compose.yaml -f compose.scale.yaml restart api` ausführen und in der Windows-App weiterarbeiten (Seite wechseln, **Zahlungen** öffnen).
@@ -163,7 +163,7 @@ Expected: Jede Änderung erscheint ohne Neuladen auf der Tafel, ob sie an `aispa
 Quelle: #026.5 (T-047) · Stand: Sonderumgebung: Compose
 
 34. `docker stop aispa-api-2` ausführen, in der Windows-App einen Termin anlegen und im Browser unter `http://localhost:5173/buchen/` eine Online-Buchung beginnen.
-Expected: Beides funktioniert weiter (nur die erste Anfrage kann einen Augenblick länger dauern). Danach `docker start aispa-api-2`; sobald die Instanz `healthy` ist, bekommt sie wieder Anfragen.
+Expected: Beides funktioniert weiter (nur die erste Anfrage kann einen Augenblick länger dauern). Danach `docker start aispa-api-2`; sobald sie `/health` mit 200 beantwortet (`docker exec aispa-web-1 wget -q -O /dev/null http://aispa-api-2:8080/health`, Exitcode 0), bekommt sie wieder Anfragen (T-177: `api` hat keinen eigenen Healthcheck mehr).
 Quelle: #026.6 (T-047) · Stand: Sonderumgebung: Compose
 
 35. Den Posteingang mit einem Antwortentwurf öffnen und auf **Senden** klicken.
