@@ -258,6 +258,56 @@ public sealed partial class ViewTests
         return shell.AdminPage;
     }, DashboardApi());
 
+    private static StubApi FiguresApi() => DashboardApi()
+        .On(ManagementRoute(new DateOnly(2026, 10, 1), Today), DashboardReport(false) with
+        {
+            CashDifferences = [new CashDifferenceDay(new DateOnly(2026, 10, 2), 2, 1.38m, -2.50m, -1.12m), new CashDifferenceDay(new DateOnly(2026, 10, 3), 1, 0m, -12m, -12m)],
+            TaxByRate = [new TaxLineDto(TaxCategory.Normal, 20m, 19_320m, 16_100m, 3_220m), new TaxLineDto(TaxCategory.Reduced1, 10m, 1_100m, 1_000m, 100m)],
+            NotTaxable = [new NonTaxableAmount("Wertgutscheine (nicht steuerbar)", 1_450m)],
+            LaborCosts =
+            [
+                new LaborCostRow(PersonId, "Anna", 142.5m, 36m, false, 5_130m), new LaborCostRow(Guid.NewGuid(), "Ben", 80m, 30m, true, 2_400m),
+                new LaborCostRow(Guid.NewGuid(), "Chiara", 12m, null, false, null),
+            ],
+        });
+
+    [Fact]
+    public Task Management_Zahlentabellen_stehen_mit_Zeilen_und_Summe_in_ihrem_Reiter() => Render("hell", "berichte-dashboard-zahlentabellen", async (window, main) =>
+    {
+        // Given ein Bericht mit Kassendifferenzen an zwei Tagen; When der Reiter Umsatz offen ist
+        var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
+        reports.Management.SelectedSection = ReportArea.Revenue;
+        await Pump(Settling);
+
+        // Then steht die Tabelle mit beiden Tagen und der Summe sichtbar da
+        var scroll = Named<ScrollViewer>(window, "FormScroll");
+        var cash = Named<ContentControl>(window, "ManagementCashDifferences");
+        var taxes = Named<ContentControl>(window, "ManagementTaxes");
+        ScrollToTopOf(scroll, taxes);
+        await Pump(Settling);
+        Assert.True(taxes.IsEffectivelyVisible);
+        Assert.Contains("3.320,00 €", VisibleBlocks(taxes).Select(t => t.Text));
+        Assert.Contains(VisibleBlocks(taxes), t => t.Text?.EndsWith("Nicht in der Tabelle, weil nicht steuerbar: Wertgutscheine 1.450,00 €.", StringComparison.Ordinal) == true);
+        Assert.True(cash.IsEffectivelyVisible);
+        var texts = VisibleBlocks(cash).Select(t => t.Text).ToList();
+        Assert.Contains("Kassendifferenz je Tag", texts);
+        Assert.Contains("-14,50 €", texts);
+        SaveShot(window, "t-148-umsatz", "hell");
+
+        // And im Reiter Personal stehen die Lohnkosten; die Summe sagt, dass eine Person ohne Satz fehlt
+        reports.Management.SelectedSection = ReportArea.Staff;
+        await Pump(Settling);
+        var wages = Named<ContentControl>(window, "ManagementLaborCosts");
+        ScrollToTopOf(scroll, wages);
+        await Pump(Settling);
+        Assert.True(wages.IsEffectivelyVisible);
+        var wageTexts = VisibleBlocks(wages).Select(t => t.Text).ToList();
+        Assert.Contains("Summe ohne 1 Person ohne Satz", wageTexts);
+        Assert.Contains("7.530,00 €", wageTexts);
+        SaveShot(window, "t-148-personal", "hell");
+        return shell.AdminPage;
+    }, FiguresApi());
+
     [Fact]
     public Task Management_Reiterleiste_hat_einen_Tab_Stopp_Pfeil_rechts_bewegt_den_Fokus_und_Enter_waehlt() => Render("hell", "berichte-dashboard-reiterleiste", async (window, main) =>
     {

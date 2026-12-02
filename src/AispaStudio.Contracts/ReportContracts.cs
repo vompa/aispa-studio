@@ -242,6 +242,27 @@ public sealed record ManagementReportDto(
     DateOnly? CompareUntil = null,
     IReadOnlyList<TrendPoint>? Trend = null)
 {
+    /// <summary>Kassendifferenzen je Tag aus den Tagesabschlüssen im Zeitraum (Übungskassen eingeschlossen); fehlt ohne das Recht „Berichte mit Beträgen“.</summary>
+    public IReadOnlyList<CashDifferenceDay>? CashDifferences { get; init; }
+
+    /// <summary>
+    /// Umsatzsteuer je Satz aus den Belegen (Verkauf und Storno) des Zeitraums: je Beleg gerechnet wie auf dem Beleg, dann je Satz summiert.
+    /// Nicht steuerbare Zeilen stehen nicht hier, sondern in <see cref="NotTaxable"/>. Fehlt ohne das Recht „Berichte mit Beträgen“.
+    /// </summary>
+    public IReadOnlyList<TaxLineDto>? TaxByRate { get; init; }
+
+    /// <summary>
+    /// Nicht steuerbare Beträge derselben Belege, getrennt nach Art: Verkauf von Wertgutscheinen (versteuert wird die Einlösung) und die Rundungsdifferenz
+    /// der Schweizer Barzahlung. Arten mit Summe 0 fehlen; fehlt ohne das Recht „Berichte mit Beträgen“.
+    /// </summary>
+    public IReadOnlyList<NonTaxableAmount>? NotTaxable { get; init; }
+
+    /// <summary>
+    /// Lohnkosten je Person mit eingetragenen Zeiten am Standort im Zeitraum: Stunden mal Arbeitgeberkosten je Stunde (heutiger Satz aus „Kosten“, ohne eigenen
+    /// Satz der Standardsatz des Standorts). Nur mit „Berichte mit Beträgen“ und zusätzlich dem Recht, den Standort zu verwalten oder Personalunterlagen zu lesen.
+    /// </summary>
+    public IReadOnlyList<LaborCostRow>? LaborCosts { get; init; }
+
     /// <summary>Auslastung Personal je Wochentag und Tageszeit im Zeitraum; nur Wochentage mit Diensten.</summary>
     public IReadOnlyList<WeekdayLoad>? LoadByWeekday { get; init; }
 
@@ -472,3 +493,15 @@ public sealed record ComplianceReportDto(
     int OpenPackages = 0,
     int PackageUnitsLeft = 0,
     bool AmountsHidden = false);
+
+/// <summary>
+/// Tagesabschlüsse eines Tages (Ortszeit des Abschlusses): <c>Surplus</c> die Summe der Überschüsse, <c>Shortfall</c> die Summe der Fehlbeträge (negativ),
+/// <c>Balance</c> beides zusammen. Die Warnung im Bericht zählt Überschüsse und Fehlbeträge als Beträge.
+/// </summary>
+public sealed record CashDifferenceDay(DateOnly Date, int Closings, decimal Surplus, decimal Shortfall, decimal Balance);
+
+/// <summary><c>HourlyCost</c> und <c>Cost</c> fehlen, wenn weder die Person noch der Standort einen Stundensatz hat; <c>DefaultRate</c>: es gilt der Standardsatz des Standorts.</summary>
+public sealed record LaborCostRow(Guid EmployeeId, string Name, decimal Hours, decimal? HourlyCost, bool DefaultRate, decimal? Cost);
+
+/// <summary>Ein nicht steuerbarer Betrag in <see cref="ManagementReportDto.NotTaxable"/>.</summary>
+public sealed record NonTaxableAmount(string Label, decimal Amount);

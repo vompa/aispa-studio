@@ -4,7 +4,7 @@ bereich: Berichte
 oberflaeche: verwaltung
 rollen: leitung, inhaber, manager
 seite: verwaltung
-stichwoerter: Management, Cockpit, Kennzahlen, KPI, Umsatz, Auslastung, No-Show, Storno-Quote, Durchschnittsbon, Stammgäste, neue Gäste, Folgetermin, Marge, Vollkosten, Deckungsbeitrag, Umsatz je Dienststunde, Produktanteil, Umsatz je Gast, entgangener Umsatz, Verlauf, Diagramm, Datumsachse, Werteskala, Arbeitszeit laut Dienstplan, Grenzwerte einstellen, Schwellwerte, offene Pakete, Wochentag, Tageszeit, schwache Zeiten, Räume, Kanal, Online-Buchung, beste Gäste, abwandernde Stammgäste, Vorschau, gebuchter Umsatz, Erlöskonto, Kostenstelle, Personal, Alarme, Vorperiode, Vormonat, Vorjahr, Vergleich, Schnellwahl, Eigener Zeitraum, Veränderung, Pfeil, Export, Ausgabe, Excel, Arbeitsmappe, Word, Bericht exportieren, Anmerkungen, Datenbalken, Pivot, CSV, PDF, Drucken, Bericht drucken, per Mail senden, Bericht senden, Kennzahlen exportieren, wie läuft das Geschäft, revenue, utilization, dashboard, figures
+stichwoerter: Management, Cockpit, Kennzahlen, KPI, Umsatz, Umsatzsteuer, Mehrwertsteuer, Steuersatz, Kassendifferenz, Fehlbetrag, Lohnkosten, Personalkosten, VAT, labor cost, Auslastung, No-Show, Storno-Quote, Durchschnittsbon, Stammgäste, neue Gäste, Folgetermin, Marge, Vollkosten, Deckungsbeitrag, Umsatz je Dienststunde, Produktanteil, Umsatz je Gast, entgangener Umsatz, Verlauf, Diagramm, Datumsachse, Werteskala, Arbeitszeit laut Dienstplan, Grenzwerte einstellen, Schwellwerte, offene Pakete, Wochentag, Tageszeit, schwache Zeiten, Räume, Kanal, Online-Buchung, beste Gäste, abwandernde Stammgäste, Vorschau, gebuchter Umsatz, Erlöskonto, Kostenstelle, Personal, Alarme, Vorperiode, Vormonat, Vorjahr, Vergleich, Schnellwahl, Eigener Zeitraum, Veränderung, Pfeil, Export, Ausgabe, Excel, Arbeitsmappe, Word, Bericht exportieren, Anmerkungen, Datenbalken, Pivot, CSV, PDF, Drucken, Bericht drucken, per Mail senden, Bericht senden, Kennzahlen exportieren, wie läuft das Geschäft, revenue, utilization, dashboard, figures
 ---
 # Kennzahlen im Management ansehen
 
@@ -100,10 +100,10 @@ Die sechs weiteren Reiter zeigen alle Kennzahlen und alle Tabellen. Jede Kennzah
 - Gutscheine eingelöst
 - Offene Gutscheine (heute, ohne Veränderung)
 
-Darunter stehen der Verlauf, Umsatz nach Erlöskonto und Umsatz nach Zahlungsart. Erlöskonto zeigt brutto und netto. Erlöskonto und Zahlungsart haben je eine Zeile **Summe**. Danach folgen Behandlungen und Aktionen.
+Darunter stehen der Verlauf, Umsatz nach Erlöskonto und Umsatz nach Zahlungsart. Erlöskonto zeigt brutto und netto. Erlöskonto und Zahlungsart haben je eine Zeile **Summe**. Mit „Berichte mit Beträgen“ folgen [Umsatzsteuer je Satz](#umsatzsteuer) und [Kassendifferenz je Tag](#kassendifferenz). Danach folgen Behandlungen und Aktionen.
 
 - **Auslastung:** Behandlungen, Auslastung Personal, Auslastung Räume und Offene Anfragen (heute). Darunter stehen die Auslastung nach Wochentag und Tageszeit und die Vorschau. Dazu kommen die Räume und die Auslastung der Räume für die nächsten 14 Tage.
-- **Personal:** je Person Dienststunden, Behandlungsstunden, Auslastung und Umsatz je Behandlungsstunde (netto). Die Tabelle hat eine Zeile **Summe**. Stunden mal Umsatz je Behandlungsstunde ergibt den Behandlungsumsatz netto der Person.
+- **Personal:** je Person Dienststunden, Behandlungsstunden, Auslastung und Umsatz je Behandlungsstunde (netto). Die Tabelle hat eine Zeile **Summe**. Stunden mal Umsatz je Behandlungsstunde ergibt den Behandlungsumsatz netto der Person. Darunter stehen mit dem passenden Recht die [Lohnkosten](#lohnkosten).
 - **Gäste:** Gäste, Neue Gäste, Stammgäste-Anteil, Folgetermin gebucht und Abwandernde Stammgäste (heute, ohne Vergleich). Darunter stehen Buchungen nach Kanal und die Gästelisten. Mehr dazu unter [Gäste](#gaeste).
 - **No-Shows und Stornos:** die Anzahl der No-Shows, der Stornos durch Gäste und der Absagen durch den Betrieb. Dann folgen No-Show-Quote, Storno-Quote, Entgangen durch No-Show und Entgangen durch Storno. Darunter stehen die Aufteilung je Person und je Behandlung und die betroffenen Gäste. Mehr dazu unter [No-Shows und Stornos](#no-shows-und-stornos).
 - **Vergleich mit anderen Spas:** Mehr dazu unter [Mit anderen Spas vergleichen](hilfe:berichte-mit-anderen-spas-vergleichen).
@@ -119,6 +119,37 @@ Der **Verlauf** im Reiter **Umsatz** hat drei Säulendiagramme. Die Diagramme ze
 - Im Überblick ist das Diagramm kompakt. Links steht nur der Höchstwert. Die Tabelle fehlt.
 - Mit der Maus auf eine Säule zeigen, um ihren Wert zu sehen. **Werte als Tabelle** unter jedem Diagramm klappt dieselben Werte als Liste auf.
 - Die Auslastung der Räume für die nächsten 14 Tage im Reiter **Auslastung** hat dieselben Achsen.
+
+## Umsatzsteuer je Satz {#umsatzsteuer}
+
+Die Tabelle im Reiter **Umsatz** zeigt je Steuersatz Netto, Umsatzsteuer und Brutto. Grundlage sind die Verkaufs- und Stornobelege im Zeitraum.
+
+- Die Steuer ist je Beleg gerechnet wie auf dem Beleg. AISPA Studio zählt die Belege je Satz zusammen. Die KI rechnet hier nichts.
+- **Umsatz netto** oben und die Tagesabschlüsse runden erst über die Summe. Dort können einzelne Cent anders stehen.
+- Nicht steuerbare Beträge stehen in keinem Steuersatz. Das sind verkaufte Wertgutscheine und in der Schweiz die Rundung auf 5 Rappen.
+- Diese Beträge nennt der Satz über der Tabelle. In PDF, Excel und Word stehen sie unter **Nicht steuerbar**.
+- Ein Wertgutschein wird erst beim Einlösen versteuert. Auch Übungskassen zählen mit.
+- Die Tabelle steht auch im PDF, in Excel und in Word. Für die Meldung an das Finanzamt gilt die [Buchhaltung](hilfe:buchhaltung).
+
+## Kassendifferenz je Tag {#kassendifferenz}
+
+Die Tabelle im Reiter **Umsatz** zeigt, an welchen Tagen die gezählte Lade vom Sollbestand abwich. Die Zahlen stehen so in den Tagesabschlüssen der Kassen des Standorts.
+
+- Eine Zeile je Tag mit Tagesabschluss, mit der Zahl der Abschlüsse. Maßgeblich ist der Tag, an dem abgeschlossen wurde. Auch Übungskassen zählen mit.
+- **Überschuss:** in der Lade war mehr als im Soll. **Fehlbetrag:** es war weniger. **Saldo** zählt beides zusammen. Zwei Kassen heben sich in den ersten beiden Spalten nicht auf.
+- Die Auffälligkeit „Kassendifferenzen“ rechnet Überschuss und Fehlbetrag als Beträge zusammen, nicht den Saldo.
+- Tage ohne Tagesabschluss fehlen. Die Tabelle steht auch im PDF, in Excel und in Word.
+
+## Lohnkosten {#lohnkosten}
+
+Die Tabelle im Reiter **Personal** zeigt je Person die eingetragenen Stunden. Dazu stehen die Arbeitgeberkosten je Stunde und beides multipliziert.
+
+- Es zählen die Zeiten, die in [Zeiten](hilfe:zeiten-nachtragen) für den Standort eingetragen sind. Geplante Dienste zählen nicht.
+- Urlaub, Krankenstand, Feiertage und Zuschläge fehlen. Die Tabelle ist keine Lohnabrechnung.
+- Der Satz kommt aus [Kosten](hilfe:kosten-kostensaetze-pflegen#personal). Es gilt der heutige Satz, auch für frühere Zeiträume. Ohne eigenen Satz steht der Standardsatz des Standorts mit „(Standard)“.
+- Hat auch der Standort keinen Satz, steht „kein Satz“. Die Summe nennt, wie viele Personen darin fehlen.
+- Die Tabelle sieht, wer „Berichte mit Beträgen“ hat und den Standort verwaltet oder Personalunterlagen lesen darf: Inhaber, Manager, Backoffice und die Standortleitung mit diesem Recht. Die Rezeption sieht die Tabelle nie.
+- Die Tabelle steht auch im PDF, in Excel und in Word, mit denselben Rechten. Der Wochen- und Monatsbericht per Mail und die KI bekommen sie nicht.
 
 ## Das fällt auf {#auffaelligkeiten}
 

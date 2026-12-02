@@ -16,6 +16,23 @@ Beim Rundenabschluss wird geprüft, dass jede Aufgabe der Runde einen vollständ
 
 Ohne Block, weil die Aufgabe nichts Sichtbares ändert: Antwortvorschläge auf Fragen kennen Anreise, Schließtage, Hinweise der Behandlungen und den Gutscheinkauf (19.11.2026); Erinnerung vor Ablauf der Frist für Karte oder Anzahlung (Mail an den Gast nach Stunden Wartezeit; durch Tests gedeckt), Obergrenze von 2 Erinnerungen je Gast und Tag (greift nur bei nachgebuchten Terminen; durch Test gedeckt), Entscheidung zur Mindestlücke (nur Doku), Kopfzeile `List-Unsubscribe` in der Erinnerung an die nächste Behandlung, Lückenvorschläge mit Treatwell-Hinweis und Einwirkzeit (ein Treatwell-Termin lässt sich ohne echtes Postfach nicht von Hand erzeugen; durch Ansichtstest gedeckt), Erinnerung nach 48 Stunden mit Verbindung (derselbe Satz wie im Block „Hinweis nach 48 Stunden“, nur unter „Beim Abgleich nicht übernommen“), Kassa ohne Verbindung Schritt 1 (nur Schnittstelle; der Block kommt mit Schritt 2), T-013 (Entscheidung, nur Doku), T-014 (Entscheidung, keine Änderung), T-016 (Sichtung der zurückgestellten Kleinigkeiten), T-030 (CI-Zeitlimits), T-033 (Beispieldaten und Test), T-034 (Werkzeug knip, unbenutztes Paket entfernt), T-035 (Skill und Doku), T-040 (ADR und Konzept, nur Doku), Export/Import Aufgabe A (Export-Dienst, Knopf ohne Seite; der Knopf ist im Block „Export/Import B“ geprüft), Verwaltungsmasken Schritt 1 (T-060: Regeln und zwei Bausteine, noch in keiner Maske verwendet), T-085 (Bildskript der Handbuchbilder, nur Werkzeug), T-089 und T-090 (Beispieldaten nur für die Vorschau im Designer), T-134a (API der Ersteinrichtung: feinere Schritte und Bereitschaftsprüfung, die App zeigt sie erst mit T-135), T-134b (API des Startkatalogs, die App zeigt ihn erst mit T-135b), T-137 (Befund zum Kassa-Assistenten, nur ein Dokument), T-164 (Hilfe in Einfacher Sprache mit Bildern: nur Texte, Bilder und Bildtests der Hilfe), T-167 (Hilfebilder neu erzeugt, keine Änderung an der App), T-168 (nur Ansichtstest und ein Hilfebild), T-169 (CI: Linter und knip, kein sichtbarer Unterschied), T-170 (CI: ein veralteter Test, Entfernen-Knöpfe der Behandlung 2 px breiter), T-171 (Testregel und Ansichtstests: nur Tests und Doku), T-178 (Port-Suche für die Freigabe im Netz ohne Listener auf allen Netzwerkkarten, durch Test gedeckt), T-177 (API-Image und Healthcheck im Mehrinstanz-Compose; per Compose-Lauf geprüft), T-157 (Windows-Code gekennzeichnet, ADR 0111; nur Attribute, Analyzer-Regel und ein Quelltext-Test, unter Windows unverändert), T-175 (Images von API und Web in ghcr.io: Workflow, Compose-Datei und Doku; der echte Lauf entsteht erst beim ersten Versions-Tag nach Freigabe).
 
+### T-148 – Kassendifferenz je Tag, Umsatzsteuer je Satz und Lohnkosten in den Berichten
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet, Standort Graz Zentrum, **Verwaltung** › **Zahlen** › **Berichte**, Zeitraum **Letzter Monat**.
+1. Den Reiter **Umsatz** öffnen und zur Tabelle **Umsatzsteuer je Satz** rollen.
+Expected: Je Steuersatz stehen Netto, Umsatzsteuer und Brutto, darunter **Summe**. Verkaufte Wertgutscheine stehen nicht als 0 % in der Tabelle, sondern im Satz darüber („nicht steuerbar“); Summe Brutto plus dieser Betrag ergibt **Umsatz brutto** oben.
+2. Darunter **Kassendifferenz je Tag** ansehen. Wenn dort „Kein Tagesabschluss im Zeitraum.“ steht, an der **Kassa** einen Tagesabschluss mit einem um 3 € zu niedrigen Bestand machen und den Zeitraum **Dieser Monat** wählen.
+Expected: Eine Zeile je Tag mit Zahl der Abschlüsse, Überschuss, Fehlbetrag (-3,00 €), Saldo und Summe.
+3. Unter **Verwaltung** › **Team** › **Zeiten** für eine Person gestern vier Stunden nachtragen, dann im Bericht **Dieser Monat** den Reiter **Personal** öffnen.
+Expected: Die Tabelle **Lohnkosten** zeigt die Person mit den Stunden, dem Satz aus „Kosten“ (ohne eigenen Satz mit „(Standard)“) und dem Produkt; darunter die Summe.
+4. **Ausgabe** › **Als PDF speichern**.
+Expected: Das PDF enthält die drei Tabellen mit denselben Zahlen.
+5. Als Standortleitung ohne „Berichte mit Beträgen“ den Bericht öffnen.
+Expected: Keine der drei Tabellen steht da.
+6. Als Backoffice den Bericht öffnen.
+Expected: Alle drei Tabellen stehen da.
+Closes: – (T-148; ADR 0107 „Offen“)
+Result: ☐
+
 ### T-147 – Grenzwerte von „Das fällt auf“ je Standort
 Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet, Standort Graz Zentrum, **Verwaltung** › **Zahlen** › **Berichte**.
 1. Bei **Das fällt auf** auf **Grenzwerte** klicken.

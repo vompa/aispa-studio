@@ -82,6 +82,59 @@
         </ItemsControl>
       </StackPanel>
     </DataTemplate>
+    <!-- Tabelle mit Namensspalte und drei Zahlenspalten (Kassendifferenz, Umsatzsteuer, Lohnkosten) -->
+    <DataTemplate x:Key="FigureRowTemplate" x:DataType="vm:ReportRow">
+      <Border Classes="tablerow">
+        <Grid ColumnSpacing="12">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MinWidth="120" />
+            <ColumnDefinition Width="Auto" SharedSizeGroup="FigureFirst" />
+            <ColumnDefinition Width="Auto" SharedSizeGroup="FigureSecond" />
+            <ColumnDefinition Width="Auto" SharedSizeGroup="FigureThird" />
+          </Grid.ColumnDefinitions>
+          <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+          <TextBlock Grid.Column="1" Text="{Binding First}" HorizontalAlignment="Right" Classes="num" />
+          <TextBlock Grid.Column="2" Text="{Binding Second}" HorizontalAlignment="Right" Classes="num" />
+          <TextBlock Grid.Column="3" Text="{Binding Third}" HorizontalAlignment="Right" Classes="num" />
+        </Grid>
+      </Border>
+    </DataTemplate>
+    <DataTemplate x:Key="FigureTableTemplate" x:DataType="vm:FigureTable">
+      <Border Classes="card" Padding="16">
+        <StackPanel Spacing="8" Grid.IsSharedSizeScope="True">
+          <TextBlock Text="{Binding Title}" Classes="h2" />
+          <TextBlock Text="{Binding Note}" Classes="muted" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding EmptyText}" Classes="muted" IsVisible="{Binding !HasRows}" />
+          <Grid ColumnSpacing="12" AutomationProperties.AccessibilityView="Raw" IsVisible="{Binding HasRows}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" MinWidth="120" />
+              <ColumnDefinition Width="Auto" SharedSizeGroup="FigureFirst" />
+              <ColumnDefinition Width="Auto" SharedSizeGroup="FigureSecond" />
+              <ColumnDefinition Width="Auto" SharedSizeGroup="FigureThird" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{Binding Head.Name}" Classes="tablehead" />
+            <TextBlock Grid.Column="1" Text="{Binding Head.First}" HorizontalAlignment="Right" Classes="tablehead" />
+            <TextBlock Grid.Column="2" Text="{Binding Head.Second}" HorizontalAlignment="Right" Classes="tablehead" />
+            <TextBlock Grid.Column="3" Text="{Binding Head.Third}" HorizontalAlignment="Right" Classes="tablehead" />
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource FigureRowTemplate}" />
+          <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource LineBrush}" Padding="0,4,0,0" IsVisible="{Binding HasTotal}">
+            <Grid ColumnSpacing="12">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="120" />
+                <ColumnDefinition Width="Auto" SharedSizeGroup="FigureFirst" />
+                <ColumnDefinition Width="Auto" SharedSizeGroup="FigureSecond" />
+                <ColumnDefinition Width="Auto" SharedSizeGroup="FigureThird" />
+              </Grid.ColumnDefinitions>
+              <TextBlock Text="{Binding Total.Name}" FontWeight="SemiBold" />
+              <TextBlock Grid.Column="1" Text="{Binding Total.First}" HorizontalAlignment="Right" FontWeight="SemiBold" Classes="num" />
+              <TextBlock Grid.Column="2" Text="{Binding Total.Second}" HorizontalAlignment="Right" FontWeight="SemiBold" Classes="num" />
+              <TextBlock Grid.Column="3" Text="{Binding Total.Third}" HorizontalAlignment="Right" FontWeight="SemiBold" Classes="num" />
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
     <!-- Zeile der Tabellen „je Person“ und „je Behandlung“; die Spalte „Entgangener Umsatz“ fehlt ohne das Recht „Berichte mit Beträgen“ -->
     <DataTemplate x:Key="LossRowTemplate" x:DataType="vm:LossRow">
       <Border Classes="tablerow">
@@ -464,6 +517,12 @@
           </StackPanel></Border>
         </ui:MainSideColumns>
 
+        <ContentControl x:Name="ManagementTaxes" Content="{Binding TaxTable}" ContentTemplate="{StaticResource FigureTableTemplate}"
+                        IsVisible="{Binding TaxTable, Converter={x:Static ObjectConverters.IsNotNull}}" HorizontalAlignment="Left" MaxWidth="760" />
+
+        <ContentControl x:Name="ManagementCashDifferences" Content="{Binding CashDifferenceTable}" ContentTemplate="{StaticResource FigureTableTemplate}"
+                        IsVisible="{Binding CashDifferenceTable, Converter={x:Static ObjectConverters.IsNotNull}}" HorizontalAlignment="Left" MaxWidth="760" />
+
         <Border Classes="card" Padding="16" HorizontalAlignment="Left" MaxWidth="760">
           <StackPanel x:Name="ManagementTreatments" Spacing="8" Grid.IsSharedSizeScope="True">
             <TextBlock Text="Behandlungen" Classes="h2" />
@@ -722,6 +781,9 @@
             </Border>
           </StackPanel>
         </Border>
+
+        <ContentControl x:Name="ManagementLaborCosts" Content="{Binding LaborCostTable}" ContentTemplate="{StaticResource FigureTableTemplate}"
+                        IsVisible="{Binding LaborCostTable, Converter={x:Static ObjectConverters.IsNotNull}}" HorizontalAlignment="Left" MaxWidth="760" />
       </StackPanel>
 
       <StackPanel x:Name="ManagementGuestsTab" Spacing="16" IsVisible="{Binding IsGuestsSection}">

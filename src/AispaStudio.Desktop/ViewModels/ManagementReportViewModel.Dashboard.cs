@@ -184,6 +184,18 @@ public sealed partial class ManagementReportViewModel
     [ObservableProperty]
     public partial string? LapsingGuestsInfo { get; private set; }
 
+    /// <summary>„Lohnkosten“ (Reiter Personal); null ohne das Recht darauf.</summary>
+    [ObservableProperty]
+    public partial FigureTable? LaborCostTable { get; private set; }
+
+    /// <summary>„Umsatzsteuer je Satz“ (Reiter Umsatz); null ohne das Recht auf Beträge.</summary>
+    [ObservableProperty]
+    public partial FigureTable? TaxTable { get; private set; }
+
+    /// <summary>„Kassendifferenz je Tag“ (Reiter Umsatz); null ohne das Recht auf Beträge.</summary>
+    [ObservableProperty]
+    public partial FigureTable? CashDifferenceTable { get; private set; }
+
     public bool HasLossesByEmployee => LossesByEmployee.Count > 0;
 
     public bool HasLossesByTreatment => LossesByTreatment.Count > 0;
@@ -338,6 +350,9 @@ public sealed partial class ManagementReportViewModel
         CompareRangeText = null;
         ComparisonIncompleteText = null;
         LocationRows = [];
+        CashDifferenceTable = null;
+        TaxTable = null;
+        LaborCostTable = null;
         NotifyKpiGroups();
     }
 
@@ -533,6 +548,9 @@ public sealed partial class ManagementReportViewModel
 
     private void ApplyLists(ManagementReportDto report)
     {
+        LaborCostTable = LaborCostTableOf(report);
+        TaxTable = TaxTableOf(report);
+        CashDifferenceTable = CashDifferenceTableOf(report);
         LossCountTiles = LossCountsOf(report);
         LossBasisNote = BookedAppointments(report) is { } booked ? $"Quoten bezogen auf {Number(booked)} gebuchte Termine im Zeitraum: Behandlungen, No-Shows und Stornos. Die Storno-Quote zählt Absagen durch den Betrieb mit; die Auffälligkeit rechnet ohne sie." : null;
         EmployeesTotal = EmployeesTotalOf(report);
@@ -548,6 +566,60 @@ public sealed partial class ManagementReportViewModel
         GuestsWithoutFollowUpInfo = report.GuestsWithoutFollowUpCount > open.Count ? $"Liste zeigt {open.Count} von {report.GuestsWithoutFollowUpCount}" : null;
         RoomLoadAhead = [.. (report.RoomLoadAhead ?? []).Select(d =>
             new TrendBar($"{German.DateTimeFormat.GetAbbreviatedDayName(d.Date.DayOfWeek)[..2]} {d.Date:dd.MM.}", d.Utilization, $"{d.Utilization} %", d.Date))];
+    }
+
+    private static FigureTable? LaborCostTableOf(ManagementReportDto report)
+    {
+        if (report.LaborCosts is not { } rows)
+        {
+            return null;
+        }
+
+        var withoutRate = rows.Count(r => r.Cost is null);
+        var total = rows.Count == 0
+            ? null
+            : new ReportRow(withoutRate == 0 ? "Summe" : $"Summe ohne {Plural(withoutRate, "Person", "Personen")} ohne Satz", Number(rows.Sum(r => r.Hours), 2), "",
+                Money.Format(rows.Sum(r => r.Cost ?? 0)));
+        return new FigureTable("Lohnkosten", "Eingetragene Zeiten mal Arbeitgeberkosten je Stunde (heutiger Satz aus „Kosten“). Ohne Urlaub, Krankenstand und Feiertage.",
+            "Keine eingetragenen Zeiten im Zeitraum.", new ReportRow("Person", "Stunden", "Satz je Stunde", "Lohnkosten"),
+            [.. rows.Select(r => new ReportRow(r.Name, Number(r.Hours, 2),
+                r.HourlyCost is not { } rate ? "kein Satz" : r.DefaultRate ? $"{Money.Format(rate)} (Standard)" : Money.Format(rate),
+                r.Cost is { } cost ? Money.Format(cost) : "–"))],
+            total);
+    }
+
+    private static FigureTable? TaxTableOf(ManagementReportDto report)
+    {
+        if (report.TaxByRate is not { } taxes)
+        {
+            return null;
+        }
+
+        ReportRow Row(string name, decimal net, decimal tax, decimal gross) => new(name, Money.Format(net), Money.Format(tax), Money.Format(gross));
+        var note = "Aus den Belegen im Zeitraum, je Beleg gerundet wie gedruckt.";
+        if (report.NotTaxable is { Count: > 0 } notTaxable)
+        {
+            note += $" Nicht in der Tabelle, weil nicht steuerbar: {string.Join(", ", notTaxable.Select(n => $"{n.Label.Replace(" (nicht steuerbar)", "", StringComparison.Ordinal)} {Money.Format(n.Amount)}"))}.";
+        }
+
+        return new FigureTable("Umsatzsteuer je Satz", note, "Keine steuerbaren Umsätze im Zeitraum.",
+            new ReportRow("Steuersatz", "Netto", "Umsatzsteuer", "Brutto"),
+            [.. taxes.Select(t => Row($"{t.Percent.ToString("0.##", German)} %", t.Net, t.Tax, t.Gross))],
+            taxes.Count == 0 ? null : Row("Summe", taxes.Sum(t => t.Net), taxes.Sum(t => t.Tax), taxes.Sum(t => t.Gross)));
+    }
+
+    private static FigureTable? CashDifferenceTableOf(ManagementReportDto report)
+    {
+        if (report.CashDifferences is not { } days)
+        {
+            return null;
+        }
+
+        ReportRow Row(string name, decimal surplus, decimal shortfall, decimal balance) => new(name, Money.Format(surplus), Money.Format(shortfall), Money.Format(balance));
+        return new FigureTable("Kassendifferenz je Tag", "Aus den Tagesabschlüssen: gezählter Bestand minus Sollbestand.", "Kein Tagesabschluss im Zeitraum.",
+            new ReportRow("Tag", "Überschuss", "Fehlbetrag", "Saldo"),
+            [.. days.Select(d => Row($"{StockFormat.Date(d.Date)} · {Plural(d.Closings, "Abschluss", "Abschlüsse")}", d.Surplus, d.Shortfall, d.Balance))],
+            days.Count == 0 ? null : Row("Summe", days.Sum(d => d.Surplus), days.Sum(d => d.Shortfall), days.Sum(d => d.Balance)));
     }
 
     private static LossRow LossRowOf(LossBreakdown loss) =>

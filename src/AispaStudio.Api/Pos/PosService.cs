@@ -1637,7 +1637,7 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
             {
                 ReceiptId = receiptId,
                 Position = ++position,
-                Description = "Rundungsdifferenz (5 Rappen)",
+                Description = PosModel.CashRoundingDescription,
                 Quantity = 1,
                 Amount = rounding,
                 TaxCategory = TaxCategory.Zero,

@@ -58,6 +58,14 @@ public sealed record WeekdayLoadRow(string Day, LoadCell Morning, LoadCell Midda
 /// <summary>Zeile einer einfachen Tabelle mit Name und bis zu drei Werten (Räume, Kanäle, Gäste, Vorschau); leere Spalten bleiben leer.</summary>
 public sealed record ReportRow(string Name, string First, string Second = "", string Third = "");
 
+/// <summary>Eine Tabelle mit Namensspalte und drei Zahlenspalten: Kopf, Zeilen, Summe, ein Satz zur Herkunft und der Text ohne Zeilen.</summary>
+public sealed record FigureTable(string Title, string Note, string EmptyText, ReportRow Head, IReadOnlyList<ReportRow> Rows, ReportRow? Total)
+{
+    public bool HasRows => Rows.Count > 0;
+
+    public bool HasTotal => Total is not null;
+}
+
 public sealed record BenchmarkPeriod(int Days, string Label)
 {
     public override string ToString() => Label;

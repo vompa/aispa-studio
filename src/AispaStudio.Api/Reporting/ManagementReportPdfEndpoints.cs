@@ -134,7 +134,7 @@ internal static class ManagementReportPdfEndpoints
         var access = (await accessService.CurrentAsync(ct))!;
         var amounts = access.Has(AccessRight.ViewAmountReports);
         var guests = access.Has(AccessRight.ViewCalendar);
-        if (await reports.ManagementAsync(locationId, from, until, amounts, ct, compare, guests) is not { } report)
+        if (await reports.ManagementAsync(locationId, from, until, amounts, ct, compare, guests, ManagementReports.MaySeeLaborCosts(access)) is not { } report)
         {
             return null;
         }

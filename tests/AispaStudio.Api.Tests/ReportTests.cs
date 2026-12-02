@@ -309,6 +309,117 @@ public sealed class ReportTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task Kassendifferenz_steht_je_Tag_mit_Überschuss_und_Fehlbetrag_und_nur_mit_Beträgen()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var over = await RegisterAsync(spa);
+        var under = await RegisterAsync(spa);
+        var bill = await spa.PostAsync<BillDto>("/api/pos/bills", new BillInput(under.Id, null, []), Ct);
+        bill = await spa.PostAsync<BillDto>($"/api/pos/bills/{bill.Id}/lines",
+            new BillLineInput(BillLineKind.Custom, null, null, 1, 12.50m, 0, "Tee", TaxCategory.Normal, null, null, null), Ct);
+        await CheckoutAsync(spa, bill);
+        await spa.PostAsync<DayClosingDto>($"/api/pos/registers/{over.Id}/day-closings", new DayClosingInput(1.38m, null), Ct);
+        await spa.PostAsync<DayClosingDto>($"/api/pos/registers/{under.Id}/day-closings", new DayClosingInput(10m, null), Ct);
+        using var manager = await TestUsers.ClientAsync(fixture, Ct, StaffRole.Manager, [spa.Location.Id]);
+
+        var report = await ManagementAsync(spa, ViennaToday, ViennaToday);
+        var plain = (await manager.GetFromJsonAsync<ManagementReportDto>(
+            $"/api/reports/locations/{spa.Location.Id}/management?from={ViennaToday:yyyy-MM-dd}&until={ViennaToday:yyyy-MM-dd}", TestSpa.Json, Ct))!;
+
+        // Given eine Kassa mit 1,38 € zu viel und eine mit 2,50 € zu wenig am selben Tag; Then heben sie sich in der Tageszeile nicht auf
+        Assert.Equal(new CashDifferenceDay(ViennaToday, 2, 1.38m, -2.50m, -1.12m), Assert.Single(report.CashDifferences!));
+        // And ohne „Berichte mit Beträgen“ fehlt die Auswertung
+        Assert.Null(plain.CashDifferences);
+    }
+
+    [Fact]
+    public async Task Umsatzsteuer_je_Satz_summiert_die_Beträge_der_Belege_und_nur_mit_Beträgen()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await RegisterAsync(spa);
+        async Task SellAsync(decimal amount, TaxCategory category)
+        {
+            var bill = await spa.PostAsync<BillDto>("/api/pos/bills", new BillInput(register.Id, null, []), Ct);
+            bill = await spa.PostAsync<BillDto>($"/api/pos/bills/{bill.Id}/lines",
+                new BillLineInput(BillLineKind.Custom, null, null, 1, amount, 0, "Tee", category, null, null, null), Ct);
+            await CheckoutAsync(spa, bill);
+        }
+
+        await SellAsync(0.99m, TaxCategory.Normal);
+        await SellAsync(0.99m, TaxCategory.Normal);
+        await SellAsync(11m, TaxCategory.Reduced1);
+        using var manager = await TestUsers.ClientAsync(fixture, Ct, StaffRole.Manager, [spa.Location.Id]);
+
+        var report = await ManagementAsync(spa, ViennaToday, ViennaToday);
+        var plain = (await manager.GetFromJsonAsync<ManagementReportDto>(
+            $"/api/reports/locations/{spa.Location.Id}/management?from={ViennaToday:yyyy-MM-dd}&until={ViennaToday:yyyy-MM-dd}", TestSpa.Json, Ct))!;
+
+        // Given zwei Belege zu 0,99 € mit 20 % (je Beleg 0,83 € netto und 0,16 € Steuer) und einer zu 11 € mit 10 %
+        // Then zählt je Satz die Summe der Belege (1,66 und 0,32), nicht der neu gerechnete Satz über den Zeitraum (1,65 und 0,33)
+        Assert.Equal([new TaxLineDto(TaxCategory.Normal, 20m, 1.98m, 1.66m, 0.32m), new TaxLineDto(TaxCategory.Reduced1, 10m, 11m, 10m, 1m)], report.TaxByRate!);
+        // And ohne „Berichte mit Beträgen“ fehlt die Auswertung
+        Assert.Null(plain.TaxByRate);
+    }
+
+    [Fact]
+    public async Task Wertgutscheinverkauf_und_Rappenrundung_stehen_als_nicht_steuerbar_und_in_keinem_Steuersatz()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var austria = await RegisterAsync(spa);
+        var swiss = await spa.PostAsync<CashRegisterDto>("/api/pos/registers", new CashRegisterInput(spa.Location.Id, $"C-{Guid.NewGuid():N}"[..8],
+            FiscalCountry.CH, "Test-Spa AG", "Test-Spa AG", "CH93 0076 2011 6238 5295 7", null), Ct);
+        async Task<BillDto> BillAsync(Guid register, BillLineInput line)
+        {
+            var bill = await spa.PostAsync<BillDto>("/api/pos/bills", new BillInput(register, null, []), Ct);
+            return await spa.PostAsync<BillDto>($"/api/pos/bills/{bill.Id}/lines", line, Ct);
+        }
+
+        await CheckoutAsync(spa, await BillAsync(austria.Id, new BillLineInput(BillLineKind.Custom, null, null, 1, 12m, 0, "Massage", TaxCategory.Normal, null, null, null)));
+        await CheckoutAsync(spa, await BillAsync(austria.Id, new BillLineInput(BillLineKind.Voucher, null, null, 1, 50m, 0, null, null, null, VoucherKind.MultiPurpose, null)));
+        var rounded = await BillAsync(swiss.Id, new BillLineInput(BillLineKind.Custom, null, null, 1, 10.03m, 0, "Tee", TaxCategory.Normal, null, null, null));
+        await spa.PostAsync<ReceiptDto>($"/api/pos/bills/{rounded.Id}/checkout", new CheckoutRequest(null, [new PaymentInput(PaymentMethod.Cash, 10.05m, null, null)]), Ct);
+
+        var report = await ManagementAsync(spa, ViennaToday, ViennaToday);
+
+        // Given eine Behandlung zu 12 €, ein Wertgutschein zu 50 € und eine Schweizer Barzahlung mit 0,02 Rundung; Then steht kein 0-%-Satz in der Tabelle
+        Assert.Equal([new TaxLineDto(TaxCategory.Normal, 8.1m, 10.03m, 9.28m, 0.75m), new TaxLineDto(TaxCategory.Normal, 20m, 12m, 10m, 2m)], report.TaxByRate!);
+        // And beides steht getrennt als nicht steuerbar
+        Assert.Equal([new NonTaxableAmount("Wertgutscheine (nicht steuerbar)", 50m), new NonTaxableAmount("Rundungsdifferenz (5 Rappen)", 0.02m)], report.NotTaxable!);
+    }
+
+    [Fact]
+    public async Task Lohnkosten_sind_eingetragene_Stunden_mal_Stundensatz_und_nur_mit_beiden_Rechten()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var day = ViennaToday.AddDays(-1);
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Vienna");
+        DateTimeOffset At(int hour) => new(TimeZoneInfo.ConvertTimeToUtc(day.ToDateTime(new TimeOnly(hour, 0)), zone), TimeSpan.Zero);
+        await spa.PutAsync<EmployeeCostDto>($"/api/costs/employees/{spa.Anna.Id}", new EmployeeCostInput(36m), Ct);
+        await spa.PutAsync<LocationCostSettingsDto>($"/api/costs/locations/{spa.Location.Id}/settings", new LocationCostSettingsDto(0m, 30m, 0m, 70, 75), Ct);
+        foreach (var (employee, from, until) in new[] { (spa.Anna.Id, 9, 12), (spa.Anna.Id, 13, 17), (spa.Ben.Id, 8, 12) })
+        {
+            await spa.PostAsync<TimeRecordDto>($"/api/locations/{spa.Location.Id}/time-records", new TimeRecordInput(employee, At(from), At(until), "laut Stundenzettel"), Ct);
+        }
+
+        var path = $"/api/reports/locations/{spa.Location.Id}/management?from={day:yyyy-MM-dd}&until={day:yyyy-MM-dd}";
+        async Task<IReadOnlyList<LaborCostRow>?> SeenByAsync(HttpClient client) => (await client.GetFromJsonAsync<ManagementReportDto>(path, TestSpa.Json, Ct))!.LaborCosts;
+        using var backoffice = await TestUsers.ClientAsync(fixture, Ct, StaffRole.Backoffice, [spa.Location.Id]);
+        using var manager = await TestUsers.ClientAsync(fixture, Ct, StaffRole.Manager, [spa.Location.Id]);
+        using var reception = await TestUsers.ClientAsync(fixture, Ct, StaffRole.Reception, [spa.Location.Id]);
+        var receptionId = (await reception.GetFromJsonAsync<CurrentUser>("/api/auth/me", TestSpa.Json, Ct))!.Id;
+        (await spa.Client.PutAsJsonAsync($"/api/staff/{receptionId}",
+            new StaffAccessInput(StaffRole.Reception, false, [spa.Location.Id], null, true, AmountReports: true), TestSpa.Json, Ct)).EnsureSuccessStatusCode();
+
+        var rows = (await SeenByAsync(backoffice))!;
+
+        // Given Anna 3 und 4 Stunden mit eigenem Satz 36 €, Ben 4 Stunden ohne eigenen Satz (Standard 30 €)
+        Assert.Equal([new LaborCostRow(spa.Anna.Id, "Anna", 7m, 36m, false, 252m), new LaborCostRow(spa.Ben.Id, "Ben", 4m, 30m, true, 120m)], rows);
+        // And die Standortleitung ohne „Berichte mit Beträgen“ und die Rezeption mit diesem Recht sehen keine Lohnkosten
+        Assert.Null(await SeenByAsync(manager));
+        Assert.Null(await SeenByAsync(reception));
+    }
+
+    [Fact]
     public async Task Einzweckgutschein_bleibt_Umsatz_und_Gutscheine_zählen_verkauft_und_eingelöst()
     {
         var spa = await TestSpa.CreateAsync(fixture, Ct);

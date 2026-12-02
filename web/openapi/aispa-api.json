@@ -39240,6 +39240,38 @@
           }
         }
       },
+      "CashDifferenceDay": {
+        "required": [
+          "date",
+          "closings",
+          "surplus",
+          "shortfall",
+          "balance"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "closings": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "surplus": {
+            "type": "number",
+            "format": "double"
+          },
+          "shortfall": {
+            "type": "number",
+            "format": "double"
+          },
+          "balance": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "CashMovementDto": {
         "required": [
           "id",
@@ -46209,6 +46241,47 @@
           }
         }
       },
+      "LaborCostRow": {
+        "required": [
+          "employeeId",
+          "name",
+          "hours",
+          "hourlyCost",
+          "defaultRate",
+          "cost"
+        ],
+        "type": "object",
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "hours": {
+            "type": "number",
+            "format": "double"
+          },
+          "hourlyCost": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "defaultRate": {
+            "type": "boolean"
+          },
+          "cost": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
       "LapsingGuest": {
         "required": [
           "customerId",
@@ -47086,6 +47159,42 @@
               "$ref": "#/components/schemas/TrendPoint"
             }
           },
+          "cashDifferences": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CashDifferenceDay"
+            }
+          },
+          "taxByRate": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/TaxLineDto"
+            }
+          },
+          "notTaxable": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/NonTaxableAmount"
+            }
+          },
+          "laborCosts": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/LaborCostRow"
+            }
+          },
           "loadByWeekday": {
             "type": [
               "null",
@@ -47543,6 +47652,22 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "NonTaxableAmount": {
+        "required": [
+          "label",
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
           }
         }
       },

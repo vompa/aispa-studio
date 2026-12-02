@@ -10582,6 +10582,18 @@ export interface components {
             authorizationCode: null | string;
             reference: null | string;
         };
+        CashDifferenceDay: {
+            /** Format: date */
+            date: string;
+            /** Format: int32 */
+            closings: number;
+            /** Format: double */
+            surplus: number;
+            /** Format: double */
+            shortfall: number;
+            /** Format: double */
+            balance: number;
+        };
         CashMovementDto: {
             /** Format: uuid */
             id: string;
@@ -12435,6 +12447,18 @@ export interface components {
             group?: null | string;
             note?: null | string;
         };
+        LaborCostRow: {
+            /** Format: uuid */
+            employeeId: string;
+            name: string;
+            /** Format: double */
+            hours: number;
+            /** Format: double */
+            hourlyCost: null | number;
+            defaultRate: boolean;
+            /** Format: double */
+            cost: null | number;
+        };
         LapsingGuest: {
             /** Format: uuid */
             customerId: string;
@@ -12676,6 +12700,10 @@ export interface components {
             /** Format: date */
             compareUntil?: null | string;
             trend?: null | components["schemas"]["TrendPoint"][];
+            cashDifferences?: null | components["schemas"]["CashDifferenceDay"][];
+            taxByRate?: null | components["schemas"]["TaxLineDto"][];
+            notTaxable?: null | components["schemas"]["NonTaxableAmount"][];
+            laborCosts?: null | components["schemas"]["LaborCostRow"][];
             loadByWeekday?: null | components["schemas"]["WeekdayLoad"][];
             /** Format: double */
             weakLoadBelow?: null | number;
@@ -12783,6 +12811,11 @@ export interface components {
             lastName?: null | string;
             email?: null | string;
             phone?: null | string;
+        };
+        NonTaxableAmount: {
+            label: string;
+            /** Format: double */
+            amount: number;
         };
         OnlineAppointment: {
             /** Format: uuid */

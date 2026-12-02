@@ -1,5 +1,5 @@
 using System.Globalization;
-using System.Text.Json;
+using AispaStudio.Api.Access;
 using AispaStudio.Api.Costs;
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Pos;
@@ -16,7 +16,8 @@ namespace AispaStudio.Api.Reporting;
 /// Termine und Auslastung aus Kalender und Dienstplan, Margen aus der Vollkostenrechnung.
 /// </summary>
 internal sealed partial class ManagementReports(
-    AispaDbContext db, RosterService roster, CostAnalysis costs, TimeProvider time, PosService pos, IReportSettingsRepository settings)
+    AispaDbContext db, RosterService roster, CostAnalysis costs, TimeProvider time, PosService pos, IReportSettingsRepository settings,
+    ICashDifferenceQuery cashDifferences, ITaxByRateQuery taxes, ILaborCostQuery laborCosts)
 {
     /// <summary>Ab dieser Summe der Kassendifferenzen (Beträge, Überschuss wie Fehlbetrag) im Zeitraum steht eine Warnung im Bericht.</summary>
     private const decimal CashDifferenceThreshold = 5.00m;
@@ -58,14 +59,19 @@ internal sealed partial class ManagementReports(
     /// <summary>
     /// Kennzahlen eines Zeitraums. Ohne <paramref name="amounts"/> (Recht „Berichte mit Beträgen“) fehlen alle Geldbeträge schon hier,
     /// nicht erst in der Oberfläche. Gästenamen (beste, abwandernde und verlorene Gäste, Gäste ohne Folgetermin) nur mit <paramref name="guests"/> (Recht wie die Kundenliste); KI-Kommentar und Mail
-    /// rufen ohne auf.
+    /// rufen ohne auf. Lohnkosten nur mit <paramref name="wages"/> (<see cref="MaySeeLaborCosts"/>); KI, Assistent und Bericht per Mail rufen ohne auf.
     /// </summary>
     public async Task<ManagementReportDto?> ManagementAsync(Guid locationId, DateOnly from, DateOnly until, bool amounts, CancellationToken ct,
-        string compare = CompareModes.Previous, bool guests = false)
+        string compare = CompareModes.Previous, bool guests = false, bool wages = false)
     {
         if (await ManagementAsync(locationId, from, until, ct, compare) is not { } report)
         {
             return null;
+        }
+
+        if (wages)
+        {
+            report = report with { LaborCosts = await laborCosts.ByEmployeeAsync(locationId, from, until, ct) };
         }
 
         report = guests
@@ -73,6 +79,13 @@ internal sealed partial class ManagementReports(
             : report with { LapsingGuests = null, LostGuests = null, GuestsWithoutFollowUp = null };
         return amounts ? report : WithoutAmounts(report);
     }
+
+    /// <summary>
+    /// Lohnkosten zeigen den Stundensatz je Person und sind damit strenger geschützt als die übrigen Beträge: „Berichte mit Beträgen“ und zusätzlich das Recht,
+    /// den Standort zu verwalten oder Personalunterlagen zu lesen. Die Rezeption sieht sie auch mit „Berichte mit Beträgen“ nicht.
+    /// </summary>
+    internal static bool MaySeeLaborCosts(UserAccess access) =>
+        access.Has(AccessRight.ViewAmountReports) && (access.Has(AccessRight.ManageLocation) || access.Has(AccessRight.ViewStaffRecords));
 
     /// <summary>Wählbare Vergleiche (Abfrageparameter <c>compare</c>): Zeitraum davor, derselbe Abschnitt im Vormonat, derselbe Zeitraum im Vorjahr.</summary>
     internal static class CompareModes
@@ -123,6 +136,10 @@ internal sealed partial class ManagementReports(
             Insights = report.Insights is null ? null : [.. report.Insights.Where(i => !i.HasAmount)],
             Promotions = report.Promotions is null ? null : [.. report.Promotions.Select(p => p with { Discount = null, Revenue = null })],
             AmountsHidden = true,
+            CashDifferences = null,
+            TaxByRate = null,
+            NotTaxable = null,
+            LaborCosts = null,
             TopGuests = report.TopGuests is null ? null : [.. report.TopGuests.Select(g => g with { Spent = null })],
             Forecast = report.Forecast is null ? null : [.. report.Forecast.Select(w => w with { BookedRevenue = null })],
             LossesByEmployee = report.LossesByEmployee is null ? null : [.. report.LossesByEmployee.Select(l => l with { LostRevenue = null })],
@@ -210,11 +227,8 @@ internal sealed partial class ManagementReports(
         var vouchers = await db.Vouchers.AsNoTracking().Where(v => v.Status == VoucherStatus.Active).SumAsync(v => v.Balance, ct);
         // Gutscheine gelten für den ganzen Betrieb; ab dem zweiten offenen Standort sagt die Kachel das (T-129).
         var multipleLocations = await db.Locations.AsNoTracking().CountAsync(l => l.ClosedFrom == null, ct) > 1;
-        var closings = await db.DayClosings.AsNoTracking()
-            .Where(c => registerIds.Contains(c.RegisterId) && c.Until >= start && c.Until < end)
-            .Select(c => c.Report)
-            .ToListAsync(ct);
-        var cashDifference = closings.Select(r => JsonSerializer.Deserialize<DayClosingDto>(r, PosJson.Options)!).Sum(c => Math.Abs(c.Difference));
+        var differenceDays = await cashDifferences.ByDayAsync(locationId, start, end, zone, ct);
+        var cashDifference = differenceDays.Sum(d => d.Surplus - d.Shortfall);
 
         // Mails der Terminannahme, über die die Rezeption noch entscheiden muss: Stand jetzt, nicht je Zeitraum, deshalb ohne Vergleich.
         var openMails = db.InboundMails.AsNoTracking().Where(m => m.Status == InboundMailStatus.NeedsReview && (m.LocationId == locationId || m.LocationId == null));
@@ -308,6 +322,7 @@ internal sealed partial class ManagementReports(
                 + "Die Vorperiode ist unvollständig.");
         }
 
+        var taxSummary = await taxes.ByRateAsync(locationId, start, end, ct);
         var losses = await LossesAsync(locationId, start, end, ct);
         var today = LocalTime.LocalDate(now, zone);
         var insights = Insights(new InsightFacts
@@ -334,6 +349,9 @@ internal sealed partial class ManagementReports(
             Promotions: promotions, CompareFrom: compareFrom, CompareUntil: compareUntil, Trend: trend)
         {
             ComparisonIncomplete = comparisonIncomplete,
+            CashDifferences = differenceDays,
+            TaxByRate = taxSummary.Rates,
+            NotTaxable = taxSummary.NotTaxable,
             LossesByEmployee = losses.ByEmployee,
             LossesByTreatment = losses.ByTreatment,
             CancelledByBusiness = losses.CancelledByBusiness,

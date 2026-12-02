@@ -32,6 +32,10 @@ internal sealed record ManagementReportDocument(
     public const string InsightsName = "Das fällt auf";
     public const string ComparisonNoteName = "Hinweis zum Vergleich";
     private const string ComparisonAlertStart = "Vergleich reicht vor den Beginn";
+    public const string LaborCostsName = "Lohnkosten";
+    public const string TaxByRateName = "Umsatzsteuer je Satz";
+    public const string NotTaxableName = "Nicht steuerbar";
+    public const string CashDifferencesName = "Kassendifferenz je Tag";
     public const string LossesByEmployeeName = "No-Shows, Stornos je Person";
     public const string LossesByTreatmentName = "No-Shows, Stornos je Behandlung";
     public const string RoomLoadAheadName = "Räume, nächste 14 Tage";
@@ -253,6 +257,34 @@ internal sealed record ManagementReportDocument(
     {
         yield return Losses(LossesByEmployeeName, "Name", report.LossesByEmployee, amounts);
         yield return Losses(LossesByTreatmentName, "Behandlung", report.LossesByTreatment, amounts);
+        if (report.LaborCosts is { Count: > 0 } wages)
+        {
+            yield return new ExportTable(LaborCostsName,
+                [new("Name", ColumnKind.Text), new("Eingetragene Stunden", ColumnKind.Number), new("Arbeitgeberkosten je Stunde", ColumnKind.Money), new("Lohnkosten", ColumnKind.Money)],
+                [.. wages.Select(w => new object?[] { w.Name, w.Hours, w.HourlyCost, w.Cost })]);
+        }
+
+        if (report.TaxByRate is { Count: > 0 } taxes)
+        {
+            yield return new ExportTable(TaxByRateName,
+                [new("Steuersatz", ColumnKind.Percent), new("Netto", ColumnKind.Money), new("Umsatzsteuer", ColumnKind.Money), new("Brutto", ColumnKind.Money)],
+                [.. taxes.Select(t => new object?[] { t.Percent, t.Net, t.Tax, t.Gross })]);
+        }
+
+        if (report.NotTaxable is { Count: > 0 } notTaxable)
+        {
+            yield return new ExportTable(NotTaxableName,
+                [new("Art", ColumnKind.Text), new("Betrag", ColumnKind.Money)],
+                [.. notTaxable.Select(n => new object?[] { n.Label, n.Amount })]);
+        }
+
+        if (report.CashDifferences is { Count: > 0 } differences)
+        {
+            yield return new ExportTable(CashDifferencesName,
+                [new("Tag", ColumnKind.Date), new("Abschlüsse", ColumnKind.Number), new("Überschuss", ColumnKind.Money), new("Fehlbetrag", ColumnKind.Money), new("Saldo", ColumnKind.Money)],
+                [.. differences.Select(d => new object?[] { d.Date, d.Closings, d.Surplus, d.Shortfall, d.Balance })]);
+        }
+
         yield return new ExportTable(RoomLoadAheadName,
             [new("Datum", ColumnKind.Date), new("Auslastung", ColumnKind.Percent, ColumnHint.Bar), new("Termine", ColumnKind.Number)],
             [.. (report.RoomLoadAhead ?? []).Select(r => new object?[] { r.Date, (decimal)r.Utilization, r.Appointments })]);
