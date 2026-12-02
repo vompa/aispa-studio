@@ -330,6 +330,16 @@ Die Datei setzt für den Betrieb hinter zwei Proxys:
 
 Das Volume `caddy-data` enthält die Zertifikate. Es nicht löschen, denn Let's Encrypt begrenzt neue Zertifikate je Name. `/health` und `/alive` bleiben von außen unerreichbar. Einen `Strict-Transport-Security`-Header setzt die Datei nicht. Die Windows-App verbindet sich mit `https://` und dem Namen des Servers, ohne Port.
 
+### Azure Container Apps {#azure}
+
+Für Azure liegt die Infrastruktur als Bicep im Repository unter `infra/azure/`. Die Anleitung ist `docs/installation/azure.md`.
+
+- Die Web-Oberfläche und die API laufen in einer App mit zwei Containern. Der Worker ist eine eigene App mit genau einer Instanz.
+- Das Ingress hat Sticky Sessions (`stickySessions` mit `affinity: sticky`). Die Proben prüfen `/health` und `/alive`.
+- Ein Job führt `migrate` aus. Er startet von Hand, vor jedem Update der Apps.
+- `minReplicas` ist ein Parameter. Bei `0` gibt es einen Kaltstart. Der Worker bleibt immer an.
+- Der Aufbau ist beschrieben, aber noch nicht in Azure ausgeführt.
+
 ### Nur für die Windows-App {#windows-app}
 
 Diese Werte setzt die Windows-App beim Start der API selbst. Von Hand sind sie nur nötig, um die API ohne Windows-App auszuliefern.

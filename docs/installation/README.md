@@ -1,6 +1,6 @@
 # Installation
 
-AISPA Studio läuft auf einem Windows-PC allein, mit mehreren PCs im eigenen Netz oder mit einem eigenen Server.
+AISPA Studio läuft auf einem Windows-PC allein, mit mehreren PCs im eigenen Netz, mit einem eigenen Server oder in Azure.
 Diese Seite hilft bei der Wahl und nennt, was der Rechner dafür braucht.
 
 > [!WARNING]
@@ -11,13 +11,13 @@ Diese Seite hilft bei der Wahl und nennt, was der Rechner dafür braucht.
 
 ## Welche Betriebsart passt?
 
-| | Einzelplatz | Mehrere PCs im Spa | Eigener Server |
-| --- | --- | --- | --- |
-| **Für wen** | ein Empfang, ein PC | mehrere PCs im selben Netz | mehrere Standorte, Online-Buchung, Handy-Apps von unterwegs |
-| **Wo die Daten liegen** | auf dem PC | auf dem Haupt-PC | auf dem Server (Datenbank PostgreSQL) |
-| **Internet nötig** | nein | nein, nur das eigene Netz | ja, für alle Geräte außerhalb des Spas |
-| **Online-Buchung, KI, Erinnerungen** | aus (lassen sich einzeln einschalten) | wie Einzelplatz | ja, als zuschaltbare Module |
-| **Anleitung** | [Einzelplatz](standalone.md) | [Einzelplatz](standalone.md#weitere-pcs-im-spa-verbinden) | [Server](server.md) |
+| | Einzelplatz | Mehrere PCs im Spa | Eigener Server | Azure |
+| --- | --- | --- | --- | --- |
+| **Für wen** | ein Empfang, ein PC | mehrere PCs im selben Netz | mehrere Standorte, Online-Buchung, Handy-Apps von unterwegs | mehrere Standorte, Betrieb ohne eigenen Server im Haus, Azure ist schon da |
+| **Wo die Daten liegen** | auf dem PC | auf dem Haupt-PC | auf dem Server (Datenbank PostgreSQL) | Azure Database for PostgreSQL (PostgreSQL 17) |
+| **Internet nötig** | nein | nein, nur das eigene Netz | ja, für alle Geräte außerhalb des Spas | ja, für alle Geräte, auch im Spa |
+| **Online-Buchung, KI, Erinnerungen** | aus (lassen sich einzeln einschalten) | wie Einzelplatz | ja, als zuschaltbare Module | ja, als zuschaltbare Module |
+| **Anleitung** | [Einzelplatz](standalone.md) | [Einzelplatz](standalone.md#weitere-pcs-im-spa-verbinden) | [Server](server.md) | [Azure](azure.md) |
 
 Eine Browser-Fassung ohne Installation (WebAssembly) ist ein Versuch und noch nicht verfügbar.
 
@@ -109,5 +109,6 @@ Browser (Chrome, Edge, Firefox, Safari). Sie brauchen den Server bzw. den Haupt-
 - [Kassen im Standortverbund gemeinsam aktualisieren](cash-register-upgrade.md): Voraussetzung für Anbieterrahmen und neue Übungskassen, einschließlich zeitweise ausgeschalteter Stellen
 - [Einzelplatz und mehrere PCs im Spa](standalone.md)
 - [Eigener Server mit Docker](server.md)
+- [Server auf Azure Container Apps](azure.md): Infrastruktur als Code (Bicep), Ablauf, Scale-to-zero, Kosten, Grenzen
 - [Betriebsarten und Module: Referenz](operating-modes.md) mit allen technischen Einzelheiten
 - [Entwicklung](../development.md): bauen, starten und prüfen aus dem Quellcode

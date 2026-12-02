@@ -28,3 +28,5 @@ Azure hat die beste Anbindung an .NET 10 und Aspire. Bei 10 bis 100 Kunden entsc
 ## Folgen und Stand
 
 Noch kein Produktivbetrieb. Lokal laufen Aspire und `docker compose` (PR #26).
+
+- **Nachtrag (T-176, 02.12.2026): Infrastruktur als Code.** Die Azure-Bausteine stehen als Bicep unter `infra/azure/` (Container Apps mit Sticky Sessions und Health-Proben, PostgreSQL Flexible Server, Redis-Protokoll, Job für die Migration, Instanzzahl als Parameter); Anleitung: [docs/installation/azure.md](../installation/azure.md). Abweichung von der Liste oben, wie schon in ADR 0087: Redis statt SignalR Service und Service Bus; das Redis-Protokoll liefert standardmäßig ein Valkey-Container (ADR 0089), ein verwalteter Dienst geht über `externalRedisConnection`. Scale-to-zero entscheidet der Kunde (Auftraggeber, 01.12.2026): `minReplicas` ist ein Parameter, der Worker bleibt immer an. Nicht in Azure ausgeführt.

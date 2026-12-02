@@ -238,5 +238,5 @@ Die HTTPS-Variante (`compose.https.yaml`) und die Umgebung Production sind da. B
 - Datenbankpasswort und Datensicherung für den Betrieb (`compose.yaml` setzt ein festes Passwort für den Testbetrieb),
 - die Checkliste „Vor dem Echtbetrieb prüfen“ im Hilfethema [Server-Einstellungen](../../web/src/help/content/server.md).
 
-Die geplante Zielarchitektur in der Cloud (Azure Container Apps, PostgreSQL, Redis) steht in
-Hosting-Kosten und [ADR 0087](../entscheidungen/0087-mehrinstanz-betrieb.md).
+Die Zielarchitektur in der Cloud (Azure Container Apps, PostgreSQL, Redis) steht als Code im Repository und ist in der
+[Azure-Anleitung](azure.md) beschrieben, dazu [ADR 0087](../entscheidungen/0087-mehrinstanz-betrieb.md); sie ist noch nicht in Azure ausgeführt.
