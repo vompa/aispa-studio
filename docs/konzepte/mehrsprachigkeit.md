@@ -12,6 +12,15 @@ Auftraggeber: Die Mehrsprachigkeit läuft soweit möglich über die API, der Sta
 - **Weg B bleibt.** Die Wörterbücher entstehen weiter im Build und werden geprüft; sie liegen danach in der API statt im Paket der App. Pflichttexte, Belege und Fiskaltexte bleiben wie in Abschnitt 6 geregelt.
 - **Masken sind nativ.** Seit [ADR 0084](../entscheidungen/0084-alle-masken-nativ-web-fuer-dashboard-und-handy.md) entstehen alle Masken in der Windows-App. Aussagen unten zur Verwaltung im WebView2 und die Aufteilung der Slices 6 bis 12 sind damit überholt, die Zahlen und die Slice-Schätzung sind noch nicht neu gerechnet.
 
+## Festlegung vom 02.12.2026
+
+Auftraggeber: Web und Windows-App bekommen dieselbe Struktur. Sie steht als [ADR 0112](../entscheidungen/0112-mehrsprachigkeit-im-i18next-format.md) und gilt vor den Abschnitten unten, wo sie abweichen:
+
+- **Das Format ist i18next-JSON** mit Platzhaltern `{{name}}`, Verschachtelung `$t()` und Mehrzahl im JSON-Format v4 (`_one`, `_other`). Der Katalog `i18n/de.json` bleibt die einzige Quelle, das Werkzeug erzeugt daraus `{sprache}/{namensraum}.json` für beide Oberflächen.
+- **Gelesen wird mit `i18next` im Web und `I18Next.Net` in der Windows-App.** Damit entfallen die beiden kleinen Formatierer aus Abschnitt 4.1 und die eigenen Mehrzahlregeln; die Beispiele dort mit `{name}` und das `.resx`-Format in Abschnitt 4.2 sind überholt.
+- **Der Abruf bleibt wie am 31.10.2026 festgelegt:** eingebautes Deutsch als Rückfall, darüber die API (in der App als verkettetes Backend).
+- **Die Prüfung verschiebt sich in den Build.** Die Analyzer von `I18Next.Net.Generators` melden fehlende Schlüssel und abweichende Platzhalter als Fehler, die Pseudosprache dient den Bildtests. Die eigene Prüf-Slice schrumpft, dafür kommt eine Markup-Erweiterung für AXAML dazu; die Slice-Schätzung ist auch dafür nicht neu gerechnet.
+
 ## 1. Empfehlung
 
 **Die Ressourcen entstehen automatisch, aber im Build der Entwicklung und nicht beim ersten Start auf dem Rechner des Spas.**
@@ -81,7 +90,7 @@ Ein Katalog `i18n/de.json` im Wurzelordner enthält jeden Text einmal, mit Schl�
 ```
 
 - **Schlüssel** folgen dem Bereich (`calendar.`, `pos.`, `admin.staff.`), englisch und klein, wie alle Namen im Code.
-- **Platzhalter** heißen `{name}`; Mehrzahl hat zwei Formen (`one`, `other`). Das reicht für Deutsch, Englisch, Französisch und Italienisch. Eigene kleine Formatierer in TypeScript und C# lesen dieselbe Schreibweise. Gemeinsame Testvektoren sichern, dass beide dasselbe liefern. Ein Paket für ICU MessageFormat wäre ein neues Paket und braucht Freigabe des Auftraggebers; der Entwurf kommt ohne aus.
+- **Platzhalter** heißen `{name}`; Mehrzahl hat zwei Formen (`one`, `other`). Das reicht für Deutsch, Englisch, Französisch und Italienisch. Eigene kleine Formatierer in TypeScript und C# lesen dieselbe Schreibweise. Gemeinsame Testvektoren sichern, dass beide dasselbe liefern. Ein Paket für ICU MessageFormat wäre ein neues Paket und braucht Freigabe des Auftraggebers; der Entwurf kommt ohne aus. **Überholt seit [ADR 0112](../entscheidungen/0112-mehrsprachigkeit-im-i18next-format.md):** Platzhalter heißen `{{name}}`, die Mehrzahl folgt dem JSON-Format v4 (`_one`, `_other`), und statt eigener Formatierer lesen `i18next` und `I18Next.Net` den Katalog.
 - **Die Sprachliste steht einmal.** Heute steht sie an mindestens sieben Stellen (Ä141).
 - **Kundenbereich und Gästenachrichten** wandern nicht sofort um. Der Kundenbereich hat ein funktionierendes, vom Compiler geprüftes Verfahren; er zieht erst nach, wenn der neue Katalog sich bewährt hat.
 
@@ -93,7 +102,7 @@ Ein Katalog `i18n/de.json` im Wurzelordner enthält jeden Text einmal, mit Schl�
 | Windows-App | eingebettete Ressource `Strings.<sprache>.json`, dazu eine erzeugte C#-Klasse mit den Schlüsseln als Konstanten | Markup-Erweiterung `{loc:T …}` in AXAML, `T.Key` in C#; Sprachwechsel zur Laufzeit ohne Neustart |
 | WebView2 in der App | Sprache als Parameter in der Adresse, wie `oberflaeche` und `rolle` | das Web lädt sein eigenes Wörterbuch |
 
-.NET bringt mit `.resx` und `ResourceManager` ein eigenes Verfahren ohne Paket mit. Es braucht Satellitenassemblys und bindet die Sprache an die Kultur des Prozesses. Das Wörterbuch als JSON hat denselben Aufbau wie im Web und wechselt ohne Neustart; der ADR in Slice 1 legt das fest.
+.NET bringt mit `.resx` und `ResourceManager` ein eigenes Verfahren ohne Paket mit. Es braucht Satellitenassemblys und bindet die Sprache an die Kultur des Prozesses. Das Wörterbuch als JSON hat denselben Aufbau wie im Web und wechselt ohne Neustart; der ADR in Slice 1 legt das fest. **Festgelegt in [ADR 0112](../entscheidungen/0112-mehrsprachigkeit-im-i18next-format.md):** Beide Oberflächen lesen dieselben erzeugten Dateien `{sprache}/{namensraum}.json` im i18next-Format, die App über ein verkettetes Backend aus eingebettetem Deutsch und API.
 
 ### 4.3 Laufzeit
 
@@ -206,7 +215,7 @@ Die Größen S, M und L entsprechen denen der Befundtabelle. Als Maß dient die 
 
 ## 8. Offene Entscheidungen für den Auftraggeber
 
-1. **Weg:** Weg B (Build) bestätigen, oder Weg A (erster Start) trotz der Gründe in Abschnitt 5 wählen?
+1. ~~**Weg:** Weg B (Build) bestätigen, oder Weg A (erster Start) trotz der Gründe in Abschnitt 5 wählen?~~ Entschieden am 31.10.2026 (Weg B über die API) und am 02.12.2026 (i18next-Format für Web und App, [ADR 0112](../entscheidungen/0112-mehrsprachigkeit-im-i18next-format.md)).
 2. **Sprachen:** Englisch zuerst, Französisch und Italienisch für die Schweiz danach? Andere?
 3. **Umfang:** Nur Oberflächen (16 Slices) oder auch Hilfe und Handbuchbilder (18 Slices)?
 4. **Pflichttexte:** Wer gibt sie je Sprache frei, und wer klärt, ob Belege in einer anderen Sprache zulässig sind?
