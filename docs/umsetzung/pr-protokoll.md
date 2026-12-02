@@ -9876,3 +9876,12 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Beim Schreiben festgestellt:** Im Abschnitt zu T-180 stehen an zwei Stellen die Zeichen `\n` statt eines Zeilenumbruchs (nach „Entscheidung des Auftraggebers).“ und nach „rund 5 Testminuten.“); nicht geändert.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): kurze Sätze, „der Auftraggeber“, keine neuen Oberflächentexte.
 - **Testaufwand:** 1 neuer Test, 2 Testläufe (rot, grün), rund 5 Testminuten.
+
+## Test der HTTPS-Variante mit eigener Domain (Aufgabe T-174, 02.12.2026)
+
+- **Auftrag:** „Ich möchte das auch im Docker mit meiner Domain testen.“
+- **Was:** `compose.https.yaml` auf einem Windows-Laptop mit Docker Desktop hinter einem Heimrouter, eigene Subdomain per CNAME auf einen DynDNS-Namen, nur TCP 443 weitergeleitet. Im Repository nur Doku: Abschnitt „Server im Haus mit DynDNS und Portweiterleitung“ in [server.md](../installation/server.md); die Voraussetzung nennt nur noch Port 443 als nötig.
+- **Detailentscheidungen:** Testaufbau (DynDNS-Dienst, `.env`, Aufrufskript) liegt außerhalb des Repositorys, weil er Zugangsdaten enthält; DynDNS ist nicht an das Produkt gebunden (Auftraggeber).
+- **Geprüft:** Stand 0b7f2402: Zertifikat von Let's Encrypt über TLS-ALPN-01; `/anmelden/` 200, `/health` und `/alive` 404; Registrierung und erneute Anmeldung mit Passkey am Handy über das Mobilnetz (Chrome); zweite Registrierung abgelehnt; Windows-App aus dem Stand `dev` mit `AISPA_API_URL` angemeldet (Auftraggeber).
+- **Nicht geprüft:** Umleitung von Port 80 (nicht weitergeleitet), Erneuerung des Zertifikats, IP-Wechsel mit DynDNS, ein Linux-Server, die fertigen Images aus der Registry.
+- **Beim Schreiben festgestellt:** „Neues Spa registrieren“ wird auch angeboten, wenn der Server keine weitere Registrierung annimmt; die Ablehnung kommt erst nach dem Ausfüllen.
