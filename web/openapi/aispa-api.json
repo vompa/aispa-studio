@@ -8726,7 +8726,7 @@
         "tags": [
           "Kunden"
         ],
-        "summary": "Datenschutz-Auskunft nach Art. 15 DSGVO als PDF: Stammdaten, Kontakt, Wünsche, Termine mit Notiz und Stornogrund, Nachsorge, Terminserien, Eintritte, Warteliste, Zahlungen, Gutscheine, Einwilligung in Werbung, Nachrichten, Nachrichten an den Gast, Online-Konto, Verlauf der Änderungen, immer alle Standorte; die Anamnese nur mit dem Recht „Anamnese lesen“, sonst ein fester Satz. Jedes Erzeugen wird vermerkt und steht in der nächsten Auskunft unter „Frühere Auskünfte“.",
+        "summary": "Datenschutz-Auskunft nach Art. 15 DSGVO als PDF: Stammdaten, Kontakt, Wünsche, Termine mit Notiz und Stornogrund, Nachsorge, Terminserien, Eintritte, Warteliste, Zahlungen, Gutscheine, Einwilligung in Werbung, Nachrichten, Nachrichten an den Gast, Online-Konto, Verlauf der Änderungen, immer alle Standorte; die Anamnese nur mit dem Recht „Anamnese lesen“, sonst ein fester Satz. Jedes Erzeugen wird vermerkt und steht in der nächsten Auskunft unter „Frühere Auskünfte“. Anonymisierte Gäste sind nicht gefunden, dann entsteht auch kein Vermerk.",
         "operationId": "CustomerDisclosurePdf",
         "parameters": [
           {
@@ -21589,7 +21589,7 @@
         "tags": [
           "Unternehmen"
         ],
-        "summary": "Name, Land und Firmendaten des Spas.",
+        "summary": "Name, Land und Firmendaten des Spas, dazu die Rechtsgrundlage der Datenschutz-Auskunft nach dem Land.",
         "operationId": "GetTenant",
         "responses": {
           "200": {
@@ -57314,6 +57314,12 @@
               {
                 "$ref": "#/components/schemas/CompanyProfile"
               }
+            ]
+          },
+          "disclosureBasis": {
+            "type": [
+              "null",
+              "string"
             ]
           }
         }

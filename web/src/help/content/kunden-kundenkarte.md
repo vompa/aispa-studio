@@ -68,7 +68,7 @@ Zwei Dokumente zur Kundenkarte gibt es als PDF. Beide stehen im Menü **…** im
 - Nachsorge und Terminserien
 - Gutscheine auf den Namen und das Online-Konto
 - die Einwilligung in Werbung mit Stand und Zeitpunkten
-- Nachrichten an den Gast: gesendete Bestätigungen und Belege mit Zeitpunkt, Weg, Adresse und Betreff. Dazu kommen Absagen wegen einer Schließung mit Text.
+- Nachrichten an den Gast: gesendete Bestätigungen und Belege mit Zeitpunkt, Weg, Adresse und Betreff. Dazu kommen Absagen wegen einer Schließung mit Text, auch zur Warteliste.
 - zugeordnete Nachrichten mit Zeitpunkt, Kanal, Absender und Betreff. Den Wortlaut einer Nachricht aus dem Posteingang enthält das PDF nicht. Das Spa gibt ihn auf Wunsch heraus.
 - Gesundheitsangaben: Die Antworten des Bogens stehen nur mit dem Recht für die Anamnese (der Gesundheitsfragebogen des Gastes) darin. Ohne das Recht steht nur der Satz „Gesundheitsangaben: vorhanden, Auskunft durch die Leitung“. Gibt es keinen Bogen, steht „Keine Gesundheitsangaben gespeichert.“
 - den Verlauf der Änderungen

@@ -307,7 +307,7 @@
           <Border x:Name="DataAccessCard" Classes="section" IsVisible="{Binding IsDataAccessOpen}" HorizontalAlignment="Left">
             <StackPanel Spacing="8">
               <TextBlock Text="Auskunft über gespeicherte Daten" FontWeight="Medium" />
-              <TextBlock Text="Alle gespeicherten Daten dieser Person (Art. 15 DSGVO) als PDF, ohne Versand: Speichern oder Drucken und persönlich übergeben." Classes="muted small" TextWrapping="Wrap" MaxWidth="480" />
+              <TextBlock Text="{Binding DataAccessNotice}" Classes="muted small" TextWrapping="Wrap" MaxWidth="480" />
               <ui:DocumentActions DataContext="{Binding DataAccessDocument}" />
               <TextBlock Text="{Binding DataAccessMessage}" Classes="secondary small" AutomationProperties.LiveSetting="Polite"
                          IsVisible="{Binding DataAccessMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />

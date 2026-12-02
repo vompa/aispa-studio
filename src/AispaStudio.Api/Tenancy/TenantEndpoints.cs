@@ -82,7 +82,7 @@ internal static class TenantEndpoints
                     : TypedResults.NotFound())
             .WithName("GetTenant")
             .RequirePermission(AccessRight.ViewCalendar)
-            .WithSummary("Name, Land und Firmendaten des Spas.");
+            .WithSummary("Name, Land und Firmendaten des Spas, dazu die Rechtsgrundlage der Datenschutz-Auskunft nach dem Land.");
 
         group.MapPut("/", async Task<Results<Ok<TenantDto>, ValidationProblem, NotFound>> (
                 TenantInput input, AispaDbContext db, TenantContext tenants, CancellationToken ct) =>
@@ -132,7 +132,7 @@ internal static class TenantEndpoints
         return routes;
     }
 
-    private static TenantDto ToDto(Tenant t) => new(t.Id, t.Name, t.Country, CompanyProfiles.Of(t));
+    private static TenantDto ToDto(Tenant t) => new(t.Id, t.Name, t.Country, CompanyProfiles.Of(t), DisclosureNotice.Basis(t.Country));
 
     private static Errors Validate(string? name, string? country)
     {

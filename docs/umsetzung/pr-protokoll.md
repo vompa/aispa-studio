@@ -9993,3 +9993,30 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Offen:** Die Verlauf-Seitenleiste (Dienstplan, Personalakte, Regelungen, Zuständigkeiten) und der Knopf „Kalenderdatei …“ fragen ebenfalls je Person; sie sind keine Abschnitte und blieben unverändert. Ihr Verhalten bei 403 ist nicht nachgestellt.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): ein neuer Oberflächentext, ein kurzer Satz in der Anrede der Übersicht.
 - **Testaufwand:** 1 neuer Test, 2 Läufe, rund 2 Minuten.
+
+## Keine Auskunft als PDF für anonymisierte Gäste (Aufgabe T-190, 02.12.2026)
+
+- **Auftrag:** Der Auftraggeber hat entschieden: „Ja, 404 einbauen“ (Befund „Beim Schreiben festgestellt“ aus T-189).
+- **Was:** `GET /api/customers/{id}/history/pdf` liefert für einen anonymisierten Gast 404 und schreibt keinen Vermerk, wie `/export`. Die Beschreibung des Endpunkts und [ADR 0113](../entscheidungen/0113-auskunft-alle-standorte-pflichtangaben-nachweis-export.md) Punkt 5 sagen das. Die Windows-App ist unverändert.
+- **Geprüft:** Test `Ein_anonymisierter_Gast_bekommt_keine_Auskunft_mehr_und_keinen_neuen_Vermerk` vorher rot (404 erwartet, 200 bekommen), nachher grün in `CustomerDisclosureTests`.
+- **Nicht geprüft:** das Verhalten der Windows-App bei einem anonymisierten Gast im echten Fenster.
+
+## Auskunft nennt Absagen an Einträge der Warteliste (Aufgabe T-191, 02.12.2026)
+
+- **Auftrag:** Offener Punkt aus T-189.
+- **Was:** „Nachrichten an Sie“ in der Auskunft enthält jetzt auch die gesendeten Absagen wegen Schließung an Einträge der Warteliste des Gastes (`ClosureNotice.WaitlistEntryId`), mit Zeit, Weg, Betreff und Text. Hilfe `kunden-kundenkarte` und ADR 0113 nachgezogen.
+- **Geprüft:** Test `Eine_Absage_an_einen_Eintrag_der_Warteliste_steht_unter_Nachrichten_an_Sie` vorher rot (Betreff fehlte im PDF, Exitcode 2), nachher grün in `CustomerDisclosureTests`.
+- **Nicht geprüft:** das PDF von Hand, eine Absage per SMS an die Warteliste.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): ein Halbsatz in der Hilfe ergänzt.
+
+## Karte der Auskunft nennt die Rechtsgrundlage nach dem Sitz (Aufgabe T-192, 02.12.2026)
+
+- **Auftrag:** Bei Sitz in der Schweiz soll die Karte „Auskunft über gespeicherte Daten“ Art. 25 DSG statt Art. 15 DSGVO nennen.
+- **Was:** `GET /api/tenant` liefert zusätzlich `disclosureBasis` aus `DisclosureNotice.Basis`, derselben Quelle wie der Einleitungssatz im PDF. Die Windows-App liest den Wert beim Öffnen der Karte.
+- **Detailentscheidungen:**
+  - Die Rechtsgrundlage kommt von der API, die App kennt keine Länderregel. Das neue Feld ist optional und nur in der Antwort (kein Breaking Change, ADR 0085).
+  - Ohne Antwort der API steht der Satz ohne Rechtsgrundlage da, statt eine falsche zu nennen.
+  - Das Handbuchbild `kunde-auskunft-pdf` ist nicht neu erzeugt: Für Österreich ist der Satz zeichengleich.
+- **Geprüft:** Test `Die_Karte_der_Auskunft_nennt_bei_Sitz_in_der_Schweiz_Art_25_DSG` vorher rot (Karte nannte Art. 15 DSGVO, Exitcode 2), nachher grün in `CustomerCardTests`.
+- **Nicht geprüft:** echtes Fenster, Ansichtstests und Bilder, das Feld `disclosureBasis` in einem API-Test.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Wortlaut des Satzes unverändert, nur die Rechtsgrundlage wechselt.

@@ -451,4 +451,22 @@ public sealed class CustomerCardTests
         Assert.False(customers.IsDataAccessOpen);
         Assert.Null(customers.DataAccessMessage);
     }
+
+    [Fact]
+    public async Task Die_Karte_der_Auskunft_nennt_bei_Sitz_in_der_Schweiz_Art_25_DSG()
+    {
+        var customer = SpaSample.Customers[0];
+        var stub = new StubApi()
+            .On("GET /api/customers?search=", SpaSample.Customers.ToList())
+            .On($"GET /api/customers/{customer.Id}/appointments", new List<AppointmentDto>())
+            .On("GET /api/tenant", new TenantDto(Guid.NewGuid(), "Day-Spa Zürich", "CH", CompanyProfile.Empty, "Art. 25 DSG"));
+        var customers = new CustomersViewModel(stub.Client(), TimeProvider.System);
+        await customers.InitializeAsync();
+        customers.Selected = customers.Results[0];
+
+        await customers.ToggleDataAccessCommand.ExecuteAsync(null);
+
+        Assert.Contains("(Art. 25 DSG)", customers.DataAccessNotice, StringComparison.Ordinal);
+        Assert.DoesNotContain("DSGVO", customers.DataAccessNotice, StringComparison.Ordinal);
+    }
 }

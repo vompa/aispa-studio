@@ -2380,7 +2380,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Datenschutz-Auskunft nach Art. 15 DSGVO als PDF: Stammdaten, Kontakt, Wünsche, Termine mit Notiz und Stornogrund, Nachsorge, Terminserien, Eintritte, Warteliste, Zahlungen, Gutscheine, Einwilligung in Werbung, Nachrichten, Nachrichten an den Gast, Online-Konto, Verlauf der Änderungen, immer alle Standorte; die Anamnese nur mit dem Recht „Anamnese lesen“, sonst ein fester Satz. Jedes Erzeugen wird vermerkt und steht in der nächsten Auskunft unter „Frühere Auskünfte“. */
+        /** Datenschutz-Auskunft nach Art. 15 DSGVO als PDF: Stammdaten, Kontakt, Wünsche, Termine mit Notiz und Stornogrund, Nachsorge, Terminserien, Eintritte, Warteliste, Zahlungen, Gutscheine, Einwilligung in Werbung, Nachrichten, Nachrichten an den Gast, Online-Konto, Verlauf der Änderungen, immer alle Standorte; die Anamnese nur mit dem Recht „Anamnese lesen“, sonst ein fester Satz. Jedes Erzeugen wird vermerkt und steht in der nächsten Auskunft unter „Frühere Auskünfte“. Anonymisierte Gäste sind nicht gefunden, dann entsteht auch kein Vermerk. */
         get: operations["CustomerDisclosurePdf"];
         put?: never;
         post?: never;
@@ -6226,7 +6226,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Name, Land und Firmendaten des Spas. */
+        /** Name, Land und Firmendaten des Spas, dazu die Rechtsgrundlage der Datenschutz-Auskunft nach dem Land. */
         get: operations["GetTenant"];
         /** Name, Land und Firmendaten ändern. Firmendaten gelten für alle Standorte ohne eigene Unternehmensangaben. */
         put: operations["UpdateTenant"];
@@ -15467,6 +15467,7 @@ export interface components {
             name: string;
             country: string;
             company?: null | components["schemas"]["CompanyProfile"];
+            disclosureBasis?: null | string;
         };
         TenantInput: {
             name: string;

@@ -28,7 +28,7 @@ internal static class CustomerDisclosureEndpoints
                 Guid customerId, ClaimsPrincipal user, AispaDbContext db, OnlineDbContext online, AccessService access, AnamnesisStore anamnesis, EntityHistory history,
                 DocumentHeaders headers, HealthAccessLog log, SentDocuments sent, CancellationToken ct) =>
             {
-                if (await db.Customers.AsNoTracking().FirstOrDefaultAsync(c => c.Id == customerId, ct) is not { } customer)
+                if (await db.Customers.AsNoTracking().FirstOrDefaultAsync(c => c.Id == customerId && c.DeletedAt == null, ct) is not { } customer)
                 {
                     return TypedResults.NotFound();
                 }
@@ -42,7 +42,7 @@ internal static class CustomerDisclosureEndpoints
             })
             .WithName("CustomerDisclosurePdf")
             .WithSummary("Datenschutz-Auskunft nach Art. 15 DSGVO als PDF: Stammdaten, Kontakt, Wünsche, Termine mit Notiz und Stornogrund, Nachsorge, Terminserien, Eintritte, Warteliste, Zahlungen, Gutscheine, Einwilligung in Werbung, Nachrichten, Nachrichten an den Gast, Online-Konto, Verlauf der Änderungen, immer alle Standorte; "
-                + "die Anamnese nur mit dem Recht „Anamnese lesen“, sonst ein fester Satz. Jedes Erzeugen wird vermerkt und steht in der nächsten Auskunft unter „Frühere Auskünfte“.");
+                + "die Anamnese nur mit dem Recht „Anamnese lesen“, sonst ein fester Satz. Jedes Erzeugen wird vermerkt und steht in der nächsten Auskunft unter „Frühere Auskünfte“. Anonymisierte Gäste sind nicht gefunden, dann entsteht auch kein Vermerk.");
 
         group.MapGet("/export", async Task<Results<FileContentHttpResult, NotFound>> (
                 Guid customerId, ClaimsPrincipal user, AispaDbContext db, OnlineDbContext online, AccessService access, AnamnesisStore anamnesis, EntityHistory history,
@@ -123,7 +123,8 @@ internal static class CustomerDisclosureEndpoints
                 .Select(m => new { m.ReceivedAt, m.Channel, m.From, m.Subject }).ToListAsync(ct))
             .Select(m => new CustomerDisclosure.Message(m.ReceivedAt, MailIntake.MailIntakeProcessor.ChannelName(m.Channel), m.From, m.Subject)).ToList();
         var treatments = await db.Treatments.AsNoTracking().Select(t => new { t.Id, t.Name }).ToDictionaryAsync(t => t.Id, t => t.Name, ct);
-        var waitWishes = (await online.WaitlistEntries.AsNoTracking().Where(w => w.CustomerId == id).ToListAsync(ct))
+        var waitEntries = await online.WaitlistEntries.AsNoTracking().Where(w => w.CustomerId == id).ToListAsync(ct);
+        var waitWishes = waitEntries
             .Where(w => locations.ContainsKey(w.LocationId))
             .Select(w => new CustomerDisclosure.WaitWish(w.CreatedAt, w.From, w.Until, treatments.GetValueOrDefault(w.TreatmentId) ?? "Behandlung", locations[w.LocationId].Name, w.Status))
             .ToList();
@@ -133,16 +134,16 @@ internal static class CustomerDisclosureEndpoints
             .Select(s => new CustomerDisclosure.SeriesLine(
                 treatments.GetValueOrDefault(s.TreatmentId) ?? "Behandlung", locations[s.LocationId].Name, s.IntervalWeeks, s.Problem)).ToList();
         var country = await db.Tenants.AsNoTracking().Where(t => t.Id == db.CurrentTenantId).Select(t => t.Country).FirstOrDefaultAsync(ct);
-        var sentMessages = await SentMessagesAsync(db, appointmentIds, receipts.Select(r => r.Id).ToList(), ct);
+        var sentMessages = await SentMessagesAsync(db, appointmentIds, receipts.Select(r => r.Id).ToList(), waitEntries.Select(w => w.Id).ToList(), ct);
         var priorDisclosures = (await SentDocuments.ListAllChannelsAsync(db, SentDocument.CustomerDisclosureKind, [id], ct)).GetValueOrDefault(id, [])
             .Select(d => new CustomerDisclosure.PriorDisclosure(d.SentAt, d.SentBy)).ToList();
         return new CustomerDisclosure.Data(customer, otherEmails, preferences, flags, visits, payments, vouchers, hasAccount, health, await history.ForCustomerAsync(id, ct),
             areaEntries, consent, messages, waitWishes, followUps, series, sentMessages, country, priorDisclosures);
     }
 
-    /// <summary>Gesendete Bestätigungen und Belege auf allen Wegen sowie zugestellte Absagen (mit Text) zu den Terminen und Belegen des Gastes.</summary>
+    /// <summary>Gesendete Bestätigungen und Belege auf allen Wegen zu seinen Terminen und Belegen sowie zugestellte Absagen (mit Text) zu seinen Terminen und Einträgen der Warteliste.</summary>
     private static async Task<List<CustomerDisclosure.SentMessage>> SentMessagesAsync(
-        AispaDbContext db, IReadOnlyCollection<Guid> appointmentIds, IReadOnlyCollection<Guid> receiptIds, CancellationToken ct)
+        AispaDbContext db, IReadOnlyCollection<Guid> appointmentIds, IReadOnlyCollection<Guid> receiptIds, IReadOnlyCollection<Guid> waitlistEntryIds, CancellationToken ct)
     {
         var documents = (await SentDocuments.ListAllChannelsAsync(db, SentDocument.AppointmentConfirmationKind, appointmentIds, ct)).Values
             .Concat((await SentDocuments.ListAllChannelsAsync(db, SentDocument.ReceiptKind, receiptIds, ct)).Values)
@@ -154,7 +155,10 @@ internal static class CustomerDisclosureEndpoints
                 _ => "Mail",
             }, d.To, d.Subject, null));
         var notices = (await db.ClosureNotices.AsNoTracking()
-                .Where(n => n.State == ClosureNoticeState.Sent && n.AppointmentId != null && appointmentIds.Contains(n.AppointmentId.Value)).ToListAsync(ct))
+                .Where(n => n.State == ClosureNoticeState.Sent
+                    && ((n.AppointmentId != null && appointmentIds.Contains(n.AppointmentId.Value))
+                        || (n.WaitlistEntryId != null && waitlistEntryIds.Contains(n.WaitlistEntryId.Value))))
+                .ToListAsync(ct))
             .Select(n => new CustomerDisclosure.SentMessage(n.SentAt ?? n.CreatedAt, n.Channel == ClosureChannel.Sms ? "SMS" : "Mail", "", n.Subject ?? "", n.Text));
         return [.. documents, .. notices];
     }

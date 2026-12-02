@@ -7,7 +7,7 @@ namespace AispaStudio.Desktop.ViewModels;
 public partial class CustomersViewModel
 {
     /// <summary>
-    /// Knopfblock der Datenschutz-Auskunft (Art. 15 DSGVO) der ausgewählten Person; ohne Senden: die Leitung übergibt die Auskunft persönlich oder schickt sie selbst.
+    /// Knopfblock der Datenschutz-Auskunft der ausgewählten Person; ohne Senden: die Leitung übergibt die Auskunft persönlich oder schickt sie selbst.
     /// Ob Gesundheitsangaben darin stehen, entscheidet die API nach dem Recht der angemeldeten Person.
     /// </summary>
     [ObservableProperty]
@@ -20,13 +20,28 @@ public partial class CustomersViewModel
 
     public bool IsDataAccessOpen => DataAccessDocument is not null;
 
+    /// <summary>Erklärsatz der Karte „Auskunft über gespeicherte Daten“; die Rechtsgrundlage nennt die API nach dem Sitz des Unternehmens.</summary>
+    [ObservableProperty]
+    public partial string DataAccessNotice { get; private set; } = DataAccessText(null);
+
+    /// <summary>Ohne Antwort der API steht der Satz ohne Rechtsgrundlage da, statt eine falsche zu nennen.</summary>
+    private static string DataAccessText(string? basis) =>
+        $"Alle gespeicherten Daten dieser Person{(basis is null ? "" : $" ({basis})")} als PDF, ohne Versand: Speichern oder Drucken und persönlich übergeben.";
+
     [RelayCommand]
-    private void ToggleDataAccess()
+    private async Task ToggleDataAccessAsync()
     {
         DataAccessMessage = null;
         DataAccessDocument = DataAccessDocument is null && Selected is { } customer
             ? new DocumentActionsViewModel(DataAccessSource(customer), api, Dialogs) { ShowToast = text => DataAccessMessage = text }
             : null;
+        if (DataAccessDocument is null)
+        {
+            return;
+        }
+
+        var tenant = await api.GetAsync<AispaStudio.Contracts.TenantDto>("api/tenant").ConfigureAwait(true);
+        DataAccessNotice = DataAccessText(tenant.Value?.DisclosureBasis);
     }
 
     /// <summary>

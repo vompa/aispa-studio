@@ -158,6 +158,52 @@ public sealed class CustomerDisclosureTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task Eine_Absage_an_einen_Eintrag_der_Warteliste_steht_unter_Nachrichten_an_Sie()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        await using (var scope = spa.Fixture.Factory.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+            var online = scope.ServiceProvider.GetRequiredService<AispaStudio.Api.Online.OnlineDbContext>();
+            var entry = new AispaStudio.Api.Online.WaitlistEntry
+            {
+                CustomerId = spa.Customer.Id,
+                LocationId = spa.Location.Id,
+                TreatmentId = spa.MassageTreatment.Id,
+                From = new DateOnly(2027, 3, 1),
+                Until = new DateOnly(2027, 3, 5),
+                Language = "de",
+                CreatedAt = DateTimeOffset.UtcNow,
+                PrivacyAcceptedAt = DateTimeOffset.UtcNow,
+                PrivacyNoticeVersion = "2026-10",
+                Status = WaitlistStatus.Waiting,
+            };
+            online.WaitlistEntries.Add(entry);
+            await online.SaveChangesAsync(Ct);
+            var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
+            var closure = new AispaStudio.Api.Closures.Closure { LocationId = spa.Location.Id, FromDate = new DateOnly(2027, 3, 1), UntilDate = new DateOnly(2027, 3, 1), CreatedAt = DateTimeOffset.UtcNow };
+            db.Closures.Add(closure);
+            db.ClosureNotices.Add(new AispaStudio.Api.Closures.ClosureNotice
+            {
+                ClosureId = closure.Id,
+                WaitlistEntryId = entry.Id,
+                Channel = ClosureChannel.Email,
+                State = ClosureNoticeState.Sent,
+                Subject = "Warteliste Schliesstag",
+                Text = "An diesem Tag ist geschlossen.",
+                CreatedAt = DateTimeOffset.UtcNow,
+                SentAt = DateTimeOffset.UtcNow,
+            });
+            await db.SaveChangesAsync(Ct);
+        }
+
+        var text = PdfText.Text(await DisclosureAsync(spa.Client, spa.Customer.Id));
+
+        Assert.Contains("Warteliste Schliesstag", text, StringComparison.Ordinal);
+        Assert.Contains("An diesem Tag ist geschlossen.", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Die_Auskunft_enthaelt_Stammdaten_Termine_mit_Status_Zahlungen_Gutscheine_und_Verlauf()
     {
         var spa = await TestSpa.CreateAsync(fixture, Ct);
@@ -409,5 +455,19 @@ public sealed class CustomerDisclosureTests(ApiFixture fixture)
 
         Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, foreign.StatusCode);
+    }
+
+    [Fact]
+    public async Task Ein_anonymisierter_Gast_bekommt_keine_Auskunft_mehr_und_keinen_neuen_Vermerk()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var guest = await spa.PostAsync<CustomerDto>("/api/customers", new CustomerInput("Paul", $"Neu{Guid.NewGuid():N}", null, null, null, null), Ct);
+        Assert.Equal(HttpStatusCode.NoContent, (await spa.Client.PostAsync($"/api/customers/{guest.Id}/anonymize", null, Ct)).StatusCode);
+
+        var response = await spa.Client.GetAsync($"/api/customers/{guest.Id}/history/pdf", Ct);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        var history = await spa.GetAsync<List<HistoryEntry>>($"/api/customers/{guest.Id}/history", Ct);
+        Assert.DoesNotContain(history, e => e.Text.Contains("Auskunft", StringComparison.Ordinal));
     }
 }
