@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -291,6 +292,7 @@ public static class ToolTipBehavior
     }
 
     /// <summary>Das Fenster nimmt keine Mausklicks an: sie gehen an das Fenster darunter. Ohne WS_EX_LAYERED wirkt WS_EX_TRANSPARENT allein nicht auf die Treffersuche.</summary>
+    [SupportedOSPlatform("windows")]
     internal static void MakeClickThrough(nint window)
     {
         SetWindowLongPtr(window, ExStyleIndex, GetWindowLongPtr(window, ExStyleIndex) | ClickThroughExStyle);
@@ -300,12 +302,15 @@ public static class ToolTipBehavior
 
     // DllImport statt LibraryImport: das bräuchte unsicheren Code im ganzen Projekt, für zwei Aufrufe.
 #pragma warning disable SYSLIB1054
+    [SupportedOSPlatform("windows")]
     [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
     private static extern nint GetWindowLongPtr(nint window, int index);
 
+    [SupportedOSPlatform("windows")]
     [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
     private static extern nint SetWindowLongPtr(nint window, int index, nint value);
 
+    [SupportedOSPlatform("windows")]
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SetLayeredWindowAttributes(nint window, uint colorKey, byte alpha, uint flags);

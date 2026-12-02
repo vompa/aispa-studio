@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.Marshalling;
+using System.Runtime.Versioning;
 using Avalonia.Controls;
 using Avalonia.Platform;
 
@@ -28,10 +29,12 @@ internal static class EmbeddedBrowser
     /// liefert dann die Dateien des Ordners, ohne Netz, Server und <c>file://</c>. Zugriff „DenyCors“: Seiten fremder Herkunft dürfen sie nicht
     /// laden. Nach <see cref="NativeWebView.AdapterCreated"/> und vor der ersten Navigation aufrufen; <c>false</c>, wenn es nicht ging.
     /// </summary>
-    public static bool TryMapFolder(NativeWebView browser, string host, string folder)
+    public static bool TryMapFolder(NativeWebView browser, string host, string folder) => OperatingSystem.IsWindows() && MapFolder(browser, host, folder);
+
+    [SupportedOSPlatform("windows")]
+    private static bool MapFolder(NativeWebView browser, string host, string folder)
     {
-        if (!OperatingSystem.IsWindows()
-            || browser.TryGetPlatformHandle() is not IWindowsWebView2PlatformHandle { CoreWebView2: var core }
+        if (browser.TryGetPlatformHandle() is not IWindowsWebView2PlatformHandle { CoreWebView2: var core }
             || core == IntPtr.Zero
             || typeof(NativeWebView).Assembly.GetType(FolderMappingInterface)?.GetMethod("SetVirtualHostNameToFolderMapping") is not { } method)
         {
@@ -57,10 +60,12 @@ internal static class EmbeddedBrowser
     /// Zoomt die Seite im WebView2 (<c>ZoomFactor</c> des Controllers, 1,0 = 100 %). Auf anderen Systemen und ohne laufenden Browser wirkungslos:
     /// <c>false</c>, nie ein Fehler. Nach <see cref="NativeWebView.AdapterCreated"/> und bei jedem Wechsel des Faktors aufrufen.
     /// </summary>
-    public static bool TrySetZoom(NativeWebView browser, double factor)
+    public static bool TrySetZoom(NativeWebView browser, double factor) => OperatingSystem.IsWindows() && SetZoom(browser, factor);
+
+    [SupportedOSPlatform("windows")]
+    private static bool SetZoom(NativeWebView browser, double factor)
     {
-        if (!OperatingSystem.IsWindows()
-            || browser.TryGetPlatformHandle() is not IWindowsWebView2PlatformHandle { CoreWebView2Controller: var controller }
+        if (browser.TryGetPlatformHandle() is not IWindowsWebView2PlatformHandle { CoreWebView2Controller: var controller }
             || controller == IntPtr.Zero
             || typeof(NativeWebView).Assembly.GetType(ControllerInterface)?.GetMethod("SetZoomFactor") is not { } method)
         {

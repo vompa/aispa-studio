@@ -9491,3 +9491,50 @@ Wechselt das Speicherziel der Berichtsseite, übernimmt ein bereits geladenes Do
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen Oberflächentexte; Doku in kurzen Sätzen, „der Auftraggeber“ statt Name.
 - **Beim Schreiben festgestellt:** Derselbe Mechanismus wie (1) greift weiter, wenn ein Panel per Tastatur geöffnet wird (Handtest T-163, Schritt 10: Enter öffnet „Buchung“, der Hinweis „Zeigt den Termin im Kalender.“ verdeckt den zweiten Knopf): `SidePanel` holt den Fokus mit `NavigationMethod.Tab`, und nach einer Taste ist die Sperre aufgehoben. Nicht geändert, eigene Aufgabe.
 - **Testaufwand:** weit über dem Budget von 3 langsamen Läufen und 20 Minuten: rund 25 gezielte Aufrufe von `dotnet test` (mehrere nur zur Messung der Ursache) und zwei Sammelläufe mit zehn Filtern von zusammen rund 15 Minuten; kein voller Lauf.
+
+## Windows-Code gekennzeichnet (Aufgabe T-157, 02.12.2026)
+
+- **Auftrag:** Der Auftraggeber verlangt am 30.11.2026: „alle Windows-spezifischen Codeteile mit Systemflags versehen, damit eine spätere Plattformunabhängigkeit gegeben ist“. Die Leitung der Aufgabe hat das Vorgehen festgelegt: keine Compiler-Schalter, `RuntimeIdentifier` bleibt, `[SupportedOSPlatform("windows")]` an jeder Stelle, Kapselung nach dem Muster `ISystemTextScale`, CA1416 als Fehler und ein Riegel-Test ([ADR 0111](../entscheidungen/0111-windows-code-kennzeichnen-und-kapseln.md), vorgeschlagen).
+- **Bestandsaufnahme** (Grep über `src/AispaStudio.Desktop/**/*.cs` ohne `obj/` und `bin/`, Kommentarzeilen ausgenommen; Muster `OperatingSystem\.IsWindows\(\)`, `SupportedOSPlatform\("windows"\)`, `\[(DllImport|LibraryImport)\(`, `\bRegistry(Key)?\.`, `ProtectedData\.`, `WebView2`, `^#if `; „vorher“ mit `git grep -n <muster> HEAD -- src/AispaStudio.Desktop` auf `ee18521d`):
+
+  | Muster | vorher | nachher |
+  | --- | --- | --- |
+  | `OperatingSystem.IsWindows()` | 19 Zeilen in 11 Dateien | 20 Zeilen in 11 Dateien |
+  | `SupportedOSPlatform("windows")` | 5 | 15 in 10 Dateien |
+  | `[DllImport(` / `[LibraryImport(` | 6 in 4 Dateien (keine gekennzeichnet) | 6 in 4 Dateien (alle gekennzeichnet) |
+  | `Registry.` / `RegistryKey.` | 2 in 2 Dateien (gekennzeichnet) | unverändert |
+  | `ProtectedData.` (DPAPI) | 6 in 3 Dateien (Typen gekennzeichnet) | unverändert |
+  | „WebView2“ | 20 Zeilen in 7 Dateien (davon 3 COM-Aufrufe ohne Kennzeichnung) | COM-Aufrufe gekennzeichnet |
+  | `#if` | 1 (`#if DEBUG` in `Program.cs`, kein Plattformschalter) | unverändert |
+
+  Die Erhebung vom 30.11.2026 nannte 21 Prüfungen und 3 Registry-Zugriffe; die Zahlen oben zählen Zeilen (`using Microsoft.Win32` nicht mitgezählt).
+
+  | Datei | Art | Kapselung |
+  | --- | --- | --- |
+  | `Controls/ToolTipBehavior.cs` | 3 × `DllImport` user32 (Tooltip-Fenster lässt Klicks durch) | Externs und `MakeClickThrough` gekennzeichnet; der Verwender `ClickThrough` prüft `IsWindows()` |
+  | `Services/DocumentPrinter.cs` | `DllImport` winspool (`GetDefaultPrinter`) | Extern gekennzeichnet; `HasDefaultPrinter` und `PrintAsync` prüfen `IsWindows()`; Interface `IDocumentPrinter` (bestehend) |
+  | `Services/ReducedMotion.cs` | `DllImport` user32 (`SystemParametersInfo`) | Extern gekennzeichnet; `QuerySystem` prüft `IsWindows()`; Haken `SystemSource` für Tests (bestehend) |
+  | `Services/StartupRequirements.cs` | `DllImport` kernel32 (eingebauter Speicher), Registry (WebView2-Runtime) | Extern gekennzeichnet, `WebView2Installed` war es schon; Interface `ISystemFacts` (bestehend) |
+  | `Services/SystemTextScale.cs` | Registry (Textgröße) | war gekennzeichnet; Interface `ISystemTextScale` (Muster) |
+  | `Services/SessionStore.cs`, `Services/Offline.cs`, `Services/LocalServer.cs` (`DpapiProtector`) | DPAPI | Typen waren gekennzeichnet; Interfaces `ISessionStore`, `IOfflineStore`, `ISecretProtector`; Auswahl per `IsWindows()` in `App.axaml.cs` und `ScheduledBackup.cs` |
+  | `Views/EmbeddedBrowser.cs` | WebView2-COM (Ordnerzuordnung, Zoom) | geteilt: `TryMapFolder` und `TrySetZoom` prüfen `IsWindows()`, der COM-Teil steht in den gekennzeichneten privaten Methoden `MapFolder` und `SetZoom` |
+  | `Views/WebView2PrintDialog.cs` | WebView2-COM (Druckdialog von Windows) | Klasse gekennzeichnet; `PrintDialogHost` prüft `IsWindows()` vor dem Aufruf |
+  | `Views/HelpBrowser.cs`, `Views/PrintDialogHost.cs` | Typprüfung `WindowsWebView2EnvironmentRequestedEventArgs` | Ausnahme im Riegel-Test: auf anderen Systemen trifft die Prüfung nicht zu |
+  | `Services/ScheduledBackup.cs` (`WindowsBackupScheduler`) | Programm `schtasks` | nicht gekennzeichnet (siehe unten); Interface `IBackupScheduler`, erzeugt nur über `ForThisPc` mit `IsWindows()` |
+  | `Services/ExplorerFolderOpener.cs` | Programm `explorer.exe` | nicht gekennzeichnet (siehe unten); Interface `IFolderOpener`, fängt `Win32Exception` |
+  | `Services/LocalServer.cs` (`Exe`, PostgreSQL-Argumente), `Services/Settings.cs` (Gerätenamen wie `CON`) | Weiche je System, reine Logik | unverändert, schon mit `IsWindows()` |
+  | `App.axaml.cs` | Auswahl der Umsetzungen | unverändert: `IsWindows() ? Windows… : Memory…/Plain…` |
+  | `AispaStudio.Desktop.csproj` | `RuntimeIdentifier` `win-x64` nur beim Veröffentlichen | unverändert |
+
+- **Was:** `[SupportedOSPlatform("windows")]` an sechs `DllImport`, an `ToolTipBehavior.MakeClickThrough`, an `WebView2PrintDialog` und an den neuen privaten Methoden von `EmbeddedBrowser`. `PrintDialogHost` prüft vor dem Druckdialog `OperatingSystem.IsWindows()`. `.editorconfig` setzt `dotnet_diagnostic.CA1416.severity = error`. Neuer Riegel-Test `PlatformMarkingTests` mit dem Scan `ArchitectureScan.Platform.cs`; der Test `ToolTipClickThroughTests` trägt die Kennzeichnung, weil CA1416 `Assert.SkipUnless(OperatingSystem.IsWindows())` nicht als Prüfung erkennt. ADR 0111 (vorgeschlagen), Verweis in [architektur.md](../architektur.md).
+- **Detailentscheidungen:**
+  - Kennzeichnung am Extern und am direkten Verwender statt an der öffentlichen Methode: Sonst müsste jeder Verwender bis in die ViewModels die Prüfung tragen. Die öffentliche Methode bleibt neutral, wie bei `WindowsTextScale`.
+  - CA1416 war schon ein Fehler (Standard „Warnung“ plus `TreatWarningsAsErrors`). Der Eintrag in `.editorconfig` hält die Regel fest, er schaltet sie nicht erst ein. Neu ist, dass der Analyzer die eigenen nativen Funktionen sieht: Ohne Kennzeichnung im Test `ToolTipClickThroughTests` scheitert der Build mit „error CA1416: Diese Aufrufsite ist auf allen Plattformen erreichbar. ‚ToolTipBehavior.MakeClickThrough(nint)‘ nur unterstützt für: ‚windows‘“.
+  - Riegel als Quelltext-Scan über die Einrückung (Typ in Spalte 0, Mitglied mit vier Leerzeichen), wie die übrigen Scans in `ArchitectureScan`; kein Roslyn-Paket, keine neue Abhängigkeit. Das Testprojekt bleibt außen vor: Seine eigenen nativen Aufrufe prüfen Windows-Verhalten.
+  - Kein neues Interface für die statischen Klassen `ReducedMotion`, `EmbeddedBrowser`, `ToolTipBehavior` und `WebView2PrintDialog`; `StartupScreen`, `HelpBrowser` und `PrintDialogHost` rufen sie weiter direkt auf. Ihre öffentlichen Methoden prüfen `OperatingSystem.IsWindows()` und liefern sonst einen neutralen Wert, damit erreicht kein Verwender Windows-Code ohne Prüfung. Ein Interface wäre auf Vorrat; `ReducedMotion` hat für Tests schon den Haken `SystemSource`.
+  - `WindowsBackupScheduler` und `ExplorerFolderOpener` nicht gekennzeichnet: Drei ViewModels legen `ExplorerFolderOpener` als Vorgabe ohne Prüfung an, und `LocalServerTests` baut `WindowsBackupScheduler` mit einem Fake-Runner. Eine Kennzeichnung erzwänge Umbauten an diesen Stellen, ohne dass ein nativer Aufruf dahinter steckt; beide fangen das fehlende Programm ab bzw. entstehen im Betrieb nur unter Windows.
+- **Geprüft:** Riegel-Test vorher rot (`Assert.Empty` fand die sechs `DllImport` sowie die WebView2-Aufrufe in `EmbeddedBrowser` und `WebView2PrintDialog`), nachher grün; `PlatformMarkingTests`, `ClientArchitectureTests`, `ToolTipClickThroughTests`, `StartupRequirementsTests`, `HelpTests`, `DocumentActionsTests` grün (90 Tests); `dotnet build AispaStudio.slnx -c Release` ohne Warnung und Fehler; `dotnet format AispaStudio.slnx --verify-no-changes` Exit 0; Avalonia-Linter wie in der CI mit 0 Fehlern.
+- **Nicht geprüft:** Bau oder Start auf einem anderen System als Windows; echtes Drucken und die Hilfe im WebView2 von Hand (nur die Prüfung vor dem Aufruf kam dazu); volle Suite und Bildlauf.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen Oberflächentexte; Doku in kurzen Sätzen, „der Auftraggeber“ statt Name.
+- **Beim Schreiben festgestellt:** Außerhalb von Windows speichert die App Zugangsdaten ohne Schutz (`PlainProtector`) und Anmeldung und Offline-Daten nur im Speicher; die Ausweichumsetzungen sind für Tests gebaut, nicht für einen Betrieb auf einem anderen System (im ADR unter „Offen“).
+- **Testaufwand:** 2 neue Tests, 2 Testläufe (rot, grün) von zusammen unter 1 Minute, dazu ein Probe-Build gegen CA1416; kein voller Lauf.

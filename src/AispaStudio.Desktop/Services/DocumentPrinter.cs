@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using AispaStudio.Desktop.Views;
 
 namespace AispaStudio.Desktop.Services;
@@ -88,6 +89,7 @@ public sealed class WindowsPrintDialogPrinter : IDocumentPrinter
 
     // DllImport statt LibraryImport: das bräuchte unsicheren Code im Projekt, für einen Aufruf.
 #pragma warning disable SYSLIB1054
+    [SupportedOSPlatform("windows")]
     [DllImport("winspool.drv", EntryPoint = "GetDefaultPrinterW", CharSet = CharSet.Unicode, SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GetDefaultPrinter([Out] char[]? buffer, ref int size);

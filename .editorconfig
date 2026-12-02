@@ -49,6 +49,9 @@ dotnet_diagnostic.CS9236.severity = error
 dotnet_diagnostic.CA2213.severity = warning
 dotnet_diagnostic.CA2016.severity = warning
 
+# Windows-Aufrufe nur hinter [SupportedOSPlatform("windows")] oder OperatingSystem.IsWindows() (ADR 0111).
+dotnet_diagnostic.CA1416.severity = error
+
 # Sicherheit: Eingaben, die SQL, Pfade, Befehle, Weiterleitungen und Ähnliches erreichen.
 dotnet_diagnostic.CA3001.severity = warning
 dotnet_diagnostic.CA3002.severity = warning

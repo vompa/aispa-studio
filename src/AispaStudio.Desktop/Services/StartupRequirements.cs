@@ -193,6 +193,7 @@ public sealed class SystemFacts : ISystemFacts
     }
 
     // DllImport statt LibraryImport: das bräuchte unsicheren Code im ganzen Projekt, für einen einzigen Aufruf.
+    [SupportedOSPlatform("windows")]
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GetPhysicallyInstalledSystemMemory(out long totalMemoryInKilobytes);

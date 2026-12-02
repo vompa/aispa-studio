@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using AispaStudio.Desktop.Controls;
 
 namespace AispaStudio.Desktop.Tests;
@@ -17,6 +18,7 @@ public sealed class ToolTipClickThroughTests
     private const uint Popup = 0x80000000;
 
     [Fact]
+    [SupportedOSPlatform("windows")]
     public void Ein_Tooltip_Fenster_laesst_Mausklicks_durch()
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Nur unter Windows (Fenster mit WS_EX_LAYERED).");

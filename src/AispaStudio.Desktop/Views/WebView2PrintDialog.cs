@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using Avalonia.Controls;
 using Avalonia.Platform;
 
@@ -10,6 +11,7 @@ namespace AispaStudio.Desktop.Views;
 /// erreicht die App über den öffentlichen Plattform-Handle und die COM-Tabelle. Stelle 114: 3 Methoden von IUnknown, 110 bis ICoreWebView2_15, dann
 /// <c>Print</c> (113) und <c>ShowPrintUI</c> (114); so heißt die Methode auch im Paket selbst („ShowPrintUI_114“).
 /// </summary>
+[SupportedOSPlatform("windows")]
 internal static class WebView2PrintDialog
 {
     private const int ShowPrintUISlot = 114;
