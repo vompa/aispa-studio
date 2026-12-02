@@ -400,3 +400,14 @@ Expected: Die Karte nennt „(Art. 25 DSG)“; der Satz ist ganz lesbar.
 Expected: Die Karte nennt beim nächsten Öffnen wieder „(Art. 15 DSGVO)“.
 Closes: Auftrag T-192
 Result: ☐
+
+### T-196 – Personenkarte: Verlauf und Kalenderdatei bei Personen anderer Standorte
+Start: Windows-App mit Demo-Daten, als Inhaberin eine Geschäftsführung anlegen, die nur den Standort Wien hat, und mit ihr anmelden; Navigation **Team**, Bereich **Personen**.
+1. Eine Person aus Graz wählen, oben **Verlauf** öffnen und „Dienstplan und Abwesenheiten“, „Personalakte“, „Regelungen und Vollmachten“ und „Zuständigkeiten und Zertifikate“ aufklappen.
+Expected: In jedem der vier steht grau „Dieser Abschnitt ist bei dieser Person für dich nicht freigegeben.“; kein roter Balken, kein „Erneut laden“, keine Zeile „Noch keine Einträge.“.
+2. Als Standortleitung Wien anmelden, eine Person aus Graz wählen, Bereich **Arbeitszeit**, **Kalenderdatei …** klicken.
+Expected: Der Knopf verschwindet, an seiner Stelle steht grau „Die Kalenderdatei ist bei dieser Person für dich nicht freigegeben.“; kein roter Balken.
+3. Eine Person aus Wien wählen und **Kalenderdatei …** klicken.
+Expected: Der Speicherdialog erscheint wie bisher.
+Closes: Auftrag T-196
+Result: ☐

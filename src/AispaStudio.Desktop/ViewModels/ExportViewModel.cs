@@ -1,3 +1,4 @@
+using System.Net;
 using AispaStudio.Contracts;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -43,6 +44,9 @@ public sealed partial class ExportViewModel(IAispaApi api, IReadOnlyList<ExportO
     /// <summary>Fehler als Hinweis der Seite (bleibt stehen, nennt Problem und Weg).</summary>
     public Action<string>? Failed { get; init; }
 
+    /// <summary>Der Server gibt die Datei nicht frei (403). Ohne Angabe geht auch das an <see cref="Failed"/>.</summary>
+    public Action? Denied { get; init; }
+
     /// <summary>Ort der zuletzt gespeicherten Datei, wenn der Speicherdialog ihn nennt (<see cref="IReportsSavedPath"/>); für „Ordner öffnen“. Gilt beim Aufruf von <see cref="Saved"/>.</summary>
     public string? SavedPath { get; private set; }
 
@@ -59,6 +63,12 @@ public sealed partial class ExportViewModel(IAispaApi api, IReadOnlyList<ExportO
         try
         {
             var result = await api.GetFileAsync(option.Path()).ConfigureAwait(true);
+            if (result.Status == HttpStatusCode.Forbidden && Denied is not null)
+            {
+                Denied();
+                return;
+            }
+
             if (result.Value is not { } file)
             {
                 Failed?.Invoke(result.Error ?? NotCreated);

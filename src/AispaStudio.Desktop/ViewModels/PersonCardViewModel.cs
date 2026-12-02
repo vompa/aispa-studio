@@ -176,9 +176,11 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
             };
             Regulations.Changed += () => DataChanged?.Invoke(this, true) ?? Task.CompletedTask;
             RegulationsHistory = new HistorySectionViewModel(context.Api, $"api/employees/{employee.Id}/regulations/history", context.Zone,
-                "Wer Hinweise, Sonderregelungen und Vollmachten wann geändert hat, ohne Inhalte.", "Regelungen und Vollmachten");
+                "Wer Hinweise, Sonderregelungen und Vollmachten wann geändert hat, ohne Inhalte.", "Regelungen und Vollmachten")
+            { HintsNoAccess = true };
             HrHistory = new HistorySectionViewModel(context.Api, $"api/employees/{employee.Id}/hr-file/history", context.Zone, "Wer die Personalakte wann geändert hat, ohne Inhalt",
-                "Personalakte");
+                "Personalakte")
+            { HintsNoAccess = true };
             Duties = new PersonDutiesViewModel(context, employee.Id, IsReadOnly);
             Duties.PropertyChanged += (_, e) =>
             {
@@ -190,7 +192,8 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
             };
             Duties.Changed += () => DataChanged?.Invoke(this, true) ?? Task.CompletedTask;
             DutiesHistory = new HistorySectionViewModel(context.Api, $"api/employees/{employee.Id}/duties/history", context.Zone,
-                "Wer Zuständigkeiten, Zertifikate und Scans wann geändert hat, ohne Inhalte.", "Zuständigkeiten und Zertifikate");
+                "Wer Zuständigkeiten, Zertifikate und Scans wann geändert hat, ohne Inhalte.", "Zuständigkeiten und Zertifikate")
+            { HintsNoAccess = true };
         }
 
         if (context.IsOwnerLevel)
@@ -199,7 +202,8 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
                 : new HistorySectionViewModel(context.Api, $"api/staff/{member.UserId}/history", context.Zone, "Wer Zugang, Rolle und Standorte wann geändert hat", "Zugang und Rolle");
             RosterHistory = employee is null || !person ? null
                 : new HistorySectionViewModel(context.Api, $"api/employees/{employee.Id}/roster-history", context.Zone,
-                    "Wer Dienstplan und Abwesenheiten wann geändert hat", "Dienstplan und Abwesenheiten");
+                    "Wer Dienstplan und Abwesenheiten wann geändert hat", "Dienstplan und Abwesenheiten")
+                { HintsNoAccess = true };
         }
 
         HistorySections = [.. new[] { AccessHistory, RosterHistory, HrHistory, RegulationsHistory, DutiesHistory }.OfType<HistorySectionViewModel>()];
@@ -350,7 +354,12 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
     /// </summary>
     public ExportViewModel? CalendarFile { get; }
 
-    public bool HasCalendarFile => CalendarFile is not null;
+    public bool HasCalendarFile => CalendarFile is not null && !ShowsNoCalendarFile;
+
+    /// <summary>Der Server hat die Kalenderdatei dieser Person verweigert (anderer Standort): grauer Hinweis statt des Knopfes.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasCalendarFile))]
+    public partial bool ShowsNoCalendarFile { get; private set; }
 
     /// <summary>„Gespeichert: Kalender_Ben.ics“ unter dem Knopf, bis zum nächsten Speichern.</summary>
     [ObservableProperty]
@@ -367,6 +376,7 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
         {
             Saved = text => CalendarFileSaved = text,
             Failed = text => Error = text,
+            Denied = () => ShowsNoCalendarFile = true,
         };
     }
 

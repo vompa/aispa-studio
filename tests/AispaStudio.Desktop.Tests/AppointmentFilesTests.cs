@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.ViewModels;
 
@@ -135,6 +136,24 @@ public sealed class AppointmentFilesTests
 
         Assert.Contains(api.Calls, c => c.Route == route);
         Assert.Equal("Gespeichert: Kalender_Lena.ics", card.CalendarFileSaved);
+    }
+
+    [Fact]
+    public async Task Personenkarte_Kalenderdatei_bei_fremdem_Standort_weicht_dem_Hinweis_ohne_Fehler()
+    {
+        var (api, _) = RosterTests.Setup();
+        var today = DateOnly.FromDateTime(new RosterTests.RosterClock().GetLocalNow().DateTime);
+        api.On($"GET /api/employees/{RosterSample.Lena.Id}/ics?from={today:yyyy-MM-dd}&until={today.AddDays(90):yyyy-MM-dd}",
+            new { title = "Kein Zugang zu diesem Standort." }, HttpStatusCode.Forbidden);
+        var team = await RosterTests.Loaded(api);
+        team.Open(RosterSample.Lena.Id, PersonCardViewModel.RosterTab, null);
+        var card = team.Card!;
+
+        await card.CalendarFile!.ExportCommand.ExecuteAsync(card.CalendarFileOption);
+
+        Assert.Null(card.Error);
+        Assert.False(card.HasCalendarFile);
+        Assert.True(card.ShowsNoCalendarFile);
     }
 
     [Fact]

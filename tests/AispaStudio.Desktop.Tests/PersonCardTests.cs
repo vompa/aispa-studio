@@ -199,6 +199,26 @@ public sealed class PersonCardTests
         Assert.Equal((false, false, false), (card.HrFile.ShowsAddButtons, card.Regulations.ShowsAddButtons, card.Duties.ShowsAddButtons));
     }
 
+    [Fact]
+    public async Task Person_eines_fremden_Standorts_zeigt_im_Verlauf_keinen_Ladefehler()
+    {
+        var denied = new { title = "Kein Zugang zu diesem Standort." };
+        var api = Api();
+        foreach (var route in new[] { "roster-history", "hr-file/history", "regulations/history", "duties/history" })
+        {
+            api.On($"GET /api/employees/{Lena.Id}/{route}", denied, HttpStatusCode.Forbidden);
+        }
+
+        var card = await Choose(await Loaded(api), "Lena Huber");
+        HistorySectionViewModel[] sections = [card.RosterHistory!, card.HrHistory!, card.RegulationsHistory!, card.DutiesHistory!];
+        foreach (var section in sections)
+        {
+            await section.LoadAsync();
+        }
+
+        Assert.All(sections, s => Assert.Equal((null, true, false, false), (s.Error, s.ShowsNoAccess, s.IsEmpty, s.IsLoading)));
+    }
+
     [Theory]
     [InlineData(0, PersonCardViewModel.WorkTimeArea, PersonCardViewModel.RosterTab)]
     [InlineData(1, PersonCardViewModel.WorkTimeArea, PersonCardViewModel.TimesTab)]

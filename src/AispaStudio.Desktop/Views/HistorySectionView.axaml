@@ -20,6 +20,7 @@
         <Border Classes="divider" />
         <TextBlock Text="Wird geladen …" Classes="muted small" IsVisible="{Binding IsLoading}" />
         <ui:InfoBar Severity="Error" Message="{Binding NotLoadedMessage}" ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" IsVisible="{Binding HasError}" />
+        <ui:NoAccessHint IsVisible="{Binding ShowsNoAccess}" />
         <TextBlock Text="Noch keine Einträge." Classes="muted small" IsVisible="{Binding IsEmpty}" />
         <ItemsControl x:Name="HistoryList" ItemsSource="{Binding Entries}" IsVisible="{Binding HasEntries}">
           <ItemsControl.ItemsPanel>

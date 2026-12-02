@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -37,6 +38,14 @@ public sealed partial class HistorySectionViewModel(IWorkstationApi api, string 
     /// <summary>Die Meldung über dem Knopf „Erneut laden“, wenn das Laden scheitert.</summary>
     public string NotLoadedMessage => notLoadedMessage;
 
+    /// <summary>Auf der Personenkarte: eine 403 (anderer Standort) wird zum grauen Hinweis statt zum Ladefehler (<see cref="ShowsNoAccess"/>).</summary>
+    public bool HintsNoAccess { get; init; }
+
+    /// <summary>Der Server gibt diesen Verlauf bei dieser Person nicht frei.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsEmpty))]
+    public partial bool ShowsNoAccess { get; private set; }
+
     [ObservableProperty]
     public partial bool IsOpen { get; set; }
 
@@ -57,7 +66,7 @@ public sealed partial class HistorySectionViewModel(IWorkstationApi api, string 
     public bool HasEntries => Entries.Count > 0;
 
     /// <summary>Geladen, aber noch nichts protokolliert (Termine von vor dem Verlauf).</summary>
-    public bool IsEmpty => !IsLoading && Error is null && Entries.Count == 0 && _version > 0;
+    public bool IsEmpty => !IsLoading && !ShowsNoAccess && Error is null && Entries.Count == 0 && _version > 0;
 
     partial void OnIsOpenChanged(bool value)
     {
@@ -74,9 +83,18 @@ public sealed partial class HistorySectionViewModel(IWorkstationApi api, string 
         var version = ++_version;
         IsLoading = true;
         Error = null;
+        ShowsNoAccess = false;
         var result = await api.GetAsync<List<HistoryEntry>>(path).ConfigureAwait(true);
         if (version != _version)
         {
+            return;
+        }
+
+        if (HintsNoAccess && result.Status == HttpStatusCode.Forbidden)
+        {
+            Entries = [];
+            ShowsNoAccess = true;
+            IsLoading = false;
             return;
         }
 

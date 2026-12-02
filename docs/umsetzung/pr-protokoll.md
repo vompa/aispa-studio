@@ -10035,3 +10035,18 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Nicht geprüft:** zwei echte API-Instanzen als eigene Prozesse, volle Suiten.
 - **Beim Schreiben festgestellt** (aus T-179, nicht geändert): Die Einrichtung im Einzelplatz hat weiter keine solche Sperre.
 
+## Verlauf und Kalenderdatei bei Personen anderer Standorte (Aufgabe T-196, 02.12.2026)
+
+- **Auftrag:** „Offen“ aus T-187: Die Verlauf-Seitenleiste und der Knopf „Kalenderdatei …“ fragen je Person; ihr Verhalten bei 403 war nicht nachgestellt.
+- **Nachgestellt:** zwei Ansichtsmodell-Tests mit 403, vor der Änderung beide rot mit „Kein Zugang zu diesem Standort.“: die vier Verläufe als Ladefehler, die Kalenderdatei als Fehler der Karte (`.test-logs/t-196-red.log`, Exitcode 2).
+- **Erreichbar** (am Code gelesen): Der Berechtigungsfilter prüft bei Routen mit `employeeId` den Standort der Person. Den Knopf sieht die Standortleitung bei jeder Person. Die Verläufe „Dienstplan und Abwesenheiten“, „Personalakte“, „Regelungen und Vollmachten“ und „Zuständigkeiten und Zertifikate“ sehen Inhaber- und Manager-Rollen; ein Manager-Zugang kann auf Standorte beschränkt sein.
+- **Nicht erreichbar:** Der Verlauf „Zugang und Rolle“ (`/api/staff/{userId}/history`) hat keine Person im Pfad und prüft nur die Rolle, wie die App selbst. Nichts gebaut.
+- **Was:** Diese vier Verläufe zeigen bei 403 den grauen Hinweis `NoAccessHint` statt Fehler und „Erneut laden“. Die Kalenderdatei weicht nach der 403 einem grauen Hinweis. Der Server bleibt unverändert.
+- **Detailentscheidungen:**
+  - Der Knopf verschwindet erst nach dem Klick. Die App bildet die Standortregel nicht nach (wie T-158), und eine Probeabfrage der Datei stünde im Exportprotokoll.
+  - Der Hinweis im Verlauf ist je Abschnitt eingeschaltet (`HintsNoAccess`). Die Verläufe außerhalb der Personenkarte bleiben unverändert.
+  - Die Kalenderdatei hat einen eigenen Satz, weil sie kein Abschnitt ist.
+- **Geprüft:** `PersonCardTests`, `AppointmentFilesTests`, `HistorySectionTests`, `HrFileTests`, `DutiesTests`, `RegulationsTests`, `ExportButtonTests`, `ListExportTests`, `TeamTests` 162/162, Exitcode 0 (`t-196-green.log`); `dotnet build AispaStudio.slnx -c Release` Exitcode 0 ohne Warnungen (`t-196-build.log`); `dotnet format AispaStudio.slnx --verify-no-changes` Exitcode 0 (`t-196-format.log`).
+- **Nicht geprüft:** Ansicht im laufenden Fenster (Handtest-Block T-196), Ansichtstests, volle Suiten, Bilder.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): ein neuer Oberflächensatz, kurz und in der Anrede des Abschnittshinweises.
+- **Testaufwand:** 2 neue Tests, 2 Läufe.
