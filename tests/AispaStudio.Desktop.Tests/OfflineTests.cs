@@ -455,6 +455,7 @@ public sealed class OfflineTests
         cache.Put($"api/locations/{location}/closures/{Guid.NewGuid()}/notices", """[{"customerName":"Anna Anonym"}]""");
         cache.Put($"api/locations/{location}/closure-overview?scope=open", """{"closures":[{"appointments":[{"customerName":"Anna Anonym"}]}]}""");
         cache.Put($"api/locations/{location}/room-closures/{Guid.NewGuid()}", """{"appointments":[{"customerName":"Anna Anonym"}]}""");
+        cache.Put($"api/locations/{location}/failed-restores", """[{"customerName":"Anna Anonym"}]""");
         cache.Put($"api/locations/{location}/voucher-orders", """[{"buyerEmail":"anna.anonym@example.com","recipientName":"Anna Anonym"}]""");
 
         cache.Put("api/locations", Json(new List<LocationDto> { SpaSample.Vienna }));
@@ -580,7 +581,7 @@ public sealed class OfflineTests
         string[] removedByPath =
         [
             nameof(AppointmentHoldDto), nameof(GapSuggestion), nameof(GapChainMove), nameof(ClosureNoticeDto), nameof(ClosureAppointmentDto),
-            nameof(ClosureWaitlistDto),
+            nameof(ClosureWaitlistDto), nameof(FailedRestoreDto),
         ];
 
         // Anamnese wird nie zwischengespeichert (IsCacheable).
