@@ -74,6 +74,7 @@ internal static class ReportEndpoints
     public static IEndpointRouteBuilder MapReportEndpoints(this IEndpointRouteBuilder routes)
     {
         var group = routes.MapGroup("/api/reports").WithTags("Berichte");
+        group.MapInsightThresholdEndpoints();
 
         group.MapGet("/locations/{locationId:guid}/day-plan", async Task<Results<Ok<DayPlanDto>, NotFound, ProblemHttpResult>> (
                 Guid locationId, DateOnly date, Guid? employeeId, DailyReports reports, AccessService accessService, AnamnesisStore anamnesis, AispaDbContext db, CancellationToken ct) =>

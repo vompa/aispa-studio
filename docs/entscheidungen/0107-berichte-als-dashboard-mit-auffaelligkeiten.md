@@ -64,7 +64,7 @@ Feste Grenzwerte, die jeder Fund im Text nennt, sind nachvollziehbar und brauche
 
 ## Offen
 
-Einstellbare Grenzwerte, Kassendifferenz und Umsatzsteuer je Satz, Lohnkosten und gestempelte Stunden, Liste einzelner Gutscheine mit Ablauf, Stornos unter 24 Stunden, Krankenstand, das Recht der Rezeption, die Berichte zu öffnen.
+Kassendifferenz und Umsatzsteuer je Satz, Lohnkosten und gestempelte Stunden, Liste einzelner Gutscheine mit Ablauf, Stornos unter 24 Stunden, Krankenstand. Die Rezeption bekommt die Berichte nicht (Auftraggeber, 02.12.2026). Einstellbare Grenzwerte sind gebaut, siehe Nachtrag T-147.
 
 ## Nachtrag 29.11.2026 (T-152): Gutscheine und Arbeitszeit als Karten, Achsen im Verlauf
 
@@ -73,3 +73,12 @@ Der Auftraggeber hat entschieden: Gutscheine und Arbeitszeit zusätzlich oben al
 - Der Überblick bekommt zwei Karten, **Gutscheine** (offene Gutscheine und Pakete, Stand heute) und **Arbeitszeit laut Dienstplan** (je Person Stunden, Arbeitstage, Urlaub, Krank und Hinweise im Monat). Beide erscheinen nur mit dem Recht auf die Pflichtberichte (`ViewFinance`); die Summe der Gutscheine steht zusätzlich nur mit „Berichte mit Beträgen“ (der Server lässt sie sonst weg). Sie zeigen dieselben Zahlen wie dort; sie folgen dem Datum der Pflichtberichte, nicht dem Zeitraum des Berichts. Die Pflichtberichte bleiben unverändert. Beide Stellen teilen sich die Tabelle der Arbeitszeit (`WorkingTimeTable`).
 - Die Karten des Überblicks liegen in `CardColumns`: gleich breite Spalten, jede Karte so hoch wie ihr Inhalt, nichts abgeschnitten (design.md 5.5). Die Rangbalken kürzen nur den Namen, nie den Wert; „Standorte“ nennt die Standorte mit Namen.
 - Die Verlaufsdiagramme bekommen eine Datumsachse (erster und letzter Tag und jeder Montag, eine Marke ohne Platz entfällt) und links eine Werteskala (Höchstwert, Mitte, 0, mit Einheit); im Überblick steht kompakt nur der Höchstwert (design.md 5.35).
+
+## Nachtrag 02.12.2026 (T-147): Grenzwerte je Standort
+
+Der Auftraggeber hat mit der Planfreigabe vom 28.11.2026 verlangt, die Grenzwerte je Standort einstellbar zu machen. Das ersetzt „Die Grenzwerte sind fest“ und die zurückgestellte Option oben.
+
+- Einstellbar sind die zehn Werte der Tabelle unter „Das fällt auf“ (außer der Behandlung mit Verlust), alle als ganze Zahlen. Die bisherigen Werte sind die Vorgaben; ohne gespeicherte Zeile ändert sich nichts.
+- Fest bleiben die Kassendifferenz (sie speist auch die Hinweise des Berichts per Mail), die Zahl der Funde (fünf, je zwei Personen und Behandlungen) und die eigenen Grenzen des Berichts per Mail.
+- Lesen und Ändern nur mit dem Recht, den Standort zu verwalten (`ManageLocation`): Inhaber, Manager, Standortleitung (eigene Standorte). Nicht über „Berichte mit Beträgen“, weil sich dieses Recht auch der Rezeption geben lässt.
+- Die Maske ist die Seitenleiste „Grenzwerte“ neben dem Bericht, erreichbar bei „Das fällt auf“, keine neue Verwaltungsseite.

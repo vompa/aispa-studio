@@ -52,7 +52,13 @@ public sealed partial class ReportsViewModel : ViewModelBase, ITargetedArea, ISa
         Briefing = new BriefingReportViewModel(api, time);
         Hygiene = new HygieneReportViewModel(api, time, user);
         Compliance = new ComplianceReportViewModel(api, time);
-        Management = new ManagementReportViewModel(api, time) { ShowToast = text => Toast.Show(text), CanCompare = benchmarkOn, Compliance = CanSeeCompliance ? Compliance : null };
+        Management = new ManagementReportViewModel(api, time)
+        {
+            ShowToast = text => Toast.Show(text),
+            CanCompare = benchmarkOn,
+            Compliance = CanSeeCompliance ? Compliance : null,
+            CanEditThresholds = user.Rights.Contains(AccessRight.ManageLocation),
+        };
         if (CanSeeBusinessInfo)
         {
             BusinessInfo = new BusinessInfoViewModel(api, user, Toast);

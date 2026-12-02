@@ -379,6 +379,33 @@ public sealed partial class ViewTests
     private const string AnalysisNotice = "Von der KI aus den Zahlen dieses Berichts ausgewertet. Ursachen sind Vermutungen; maßgeblich sind die Zahlen selbst.";
 
     [Fact]
+    public Task Management_Grenzwerte_stehen_in_der_Seitenleiste_mit_Speichern_im_Fuss() => Render("hell", "verwaltung-berichte-grenzwerte", async (window, main) =>
+    {
+        // Given der Management-Bericht der Inhaberin
+        var (shell, _) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
+        await Pump(Settling);
+
+        // When sie bei „Das fällt auf“ auf „Grenzwerte“ klickt; Then geht rechts die Seitenleiste mit zehn Feldern auf
+        var open = Named<Button>(window, "ManagementThresholdsButton");
+        Assert.True(open.IsEffectivelyVisible);
+        open.Command!.Execute(null);
+        await Pump(Settling);
+        await Pump(Settling);
+        var panel = Named<Controls.SidePanel>(window, "ManagementThresholdsPanel");
+        Assert.True(panel.IsEffectivelyVisible);
+        Assert.Equal(360, panel.Bounds.Width);
+        Assert.Equal(10, panel.GetVisualDescendants().OfType<Controls.NumberField>().Count(f => f.IsEffectivelyVisible));
+
+        // Then steht „Speichern“ fest im Fuß, und der runde Knopf „KI und Hilfe“ verdeckt weder „Speichern“ noch „Abbrechen“
+        var save = Named<Button>(window, "ThresholdsSave");
+        Assert.True(BottomOf(window, save) <= BottomOf(window, panel));
+        var fab = InWindow(window, Named<Button>(window, "CompanionFab")).Inflate(7);
+        Assert.False(fab.Intersects(InWindow(window, save)));
+        Assert.False(fab.Intersects(InWindow(window, Named<Button>(window, "ThresholdsCancel"))));
+        return shell.AdminPage;
+    }, ReportsApi().On($"GET /api/reports/locations/{LocationId}/insight-thresholds", InsightThresholdsDto.Default));
+
+    [Fact]
     public Task Ein_Sprung_auf_die_Pflichtberichte_rollt_bei_Mindestfenster_zum_Abschnitt() => Render("hell", "zahlen-berichte-sprung", async (window, main) =>
     {
         // Given das Fenster am Minimum (1100 × 680) und „Berichte“ mit dem Vergleich: die Pflichtberichte liegen unter dem sichtbaren Bereich

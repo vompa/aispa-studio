@@ -269,6 +269,7 @@ builder.Services.AddScoped<RoomCareService>();
 builder.Services.AddScoped<BriefingSummaries>();
 builder.Services.AddScoped<ManagementSummaries>();
 builder.Services.AddScoped<ManagementAnalyses>();
+builder.Services.AddScoped<IReportSettingsRepository, ReportSettingsRepository>();
 builder.Services.AddScoped<ManagementReports>();
 builder.Services.AddScoped<PayrollExport>();
 builder.Services.AddScoped<Benchmark>();

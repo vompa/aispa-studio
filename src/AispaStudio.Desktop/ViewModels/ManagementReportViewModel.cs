@@ -90,6 +90,36 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
 
     public bool HasAiSummary => AiSummary is not null;
 
+    // ---------- Grenzwerte von „Das fällt auf“ (T-147) ----------
+
+    /// <summary>Mit dem Recht, den Standort zu verwalten, steht bei „Das fällt auf“ der Knopf „Grenzwerte“; die API prüft das Recht selbst.</summary>
+    public bool CanEditThresholds { get; init; }
+
+    private InsightThresholdsViewModel? _thresholds;
+
+    /// <summary>Die Seitenleiste „Grenzwerte“; sie und „Mit KI auswerten“ sind nie zugleich offen.</summary>
+    public InsightThresholdsViewModel Thresholds => _thresholds ??= CreateThresholds();
+
+    private InsightThresholdsViewModel CreateThresholds()
+    {
+        var thresholds = new InsightThresholdsViewModel(Api) { Saved = ReloadAsync, ShowToast = text => ShowToast?.Invoke(text) };
+        thresholds.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(InsightThresholdsViewModel.IsOpen) && thresholds.IsOpen)
+            {
+                Analysis.IsOpen = false;
+            }
+        };
+        Analysis.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ManagementAnalysisViewModel.IsOpen) && Analysis.IsOpen)
+            {
+                thresholds.IsOpen = false;
+            }
+        };
+        return thresholds;
+    }
+
     // ---------- „Mit KI auswerten“ (T-096 E2) ----------
 
     private ManagementAnalysisViewModel? _analysis;
@@ -403,6 +433,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
             return;
         }
 
+        Thresholds.SetLocation(location);
         var version = NextVersion();
         LoadError = null;
         var comparison = Comparison;

@@ -4130,6 +4130,51 @@ namespace AispaStudio.Api.Data.Migrations
                     b.ToTable("CustomerPreferences", "aispa");
                 });
 
+            modelBuilder.Entity("AispaStudio.Api.Reporting.LocationReportSettings", b =>
+                {
+                    b.Property<Guid>("LocationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("CancellationRatePercent")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("EmployeeGapPoints")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("EmployeeMinShiftHours")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MarginDropPoints")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MarginRateFloorPercent")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("NoShowRatePercent")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RevenueDropPercent")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RoomUtilizationFloorPercent")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("StaffUtilizationCeilingPercent")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("StaffUtilizationFloorPercent")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("LocationId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("LocationReportSettings", "aispa");
+                });
+
             modelBuilder.Entity("AispaStudio.Api.Reporting.ManagementAnalysis", b =>
                 {
                     b.Property<Guid>("Id")
@@ -8245,6 +8290,21 @@ namespace AispaStudio.Api.Data.Migrations
                     b.HasOne("AispaStudio.Api.Scheduling.Customer", null)
                         .WithOne()
                         .HasForeignKey("AispaStudio.Api.Reporting.CustomerPreference", "CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AispaStudio.Api.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AispaStudio.Api.Reporting.LocationReportSettings", b =>
+                {
+                    b.HasOne("AispaStudio.Api.Scheduling.Location", null)
+                        .WithOne()
+                        .HasForeignKey("AispaStudio.Api.Reporting.LocationReportSettings", "LocationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 

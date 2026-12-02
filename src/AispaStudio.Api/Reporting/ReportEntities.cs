@@ -1,5 +1,6 @@
 using AispaStudio.Api.Scheduling;
 using AispaStudio.Api.Stock;
+using AispaStudio.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace AispaStudio.Api.Reporting;
@@ -60,10 +61,50 @@ public sealed class AppointmentFollowUp
     public string? UserId { get; set; }
 }
 
+/// <summary>Einstellungen der Berichte eines Standorts: die Grenzwerte von „Das fällt auf“ (<see cref="InsightThresholdsDto"/>).</summary>
+public sealed class LocationReportSettings
+{
+    public Guid LocationId { get; init; }
+    public int NoShowRatePercent { get; set; }
+    public int CancellationRatePercent { get; set; }
+    public int StaffUtilizationFloorPercent { get; set; }
+    public int StaffUtilizationCeilingPercent { get; set; }
+    public int RoomUtilizationFloorPercent { get; set; }
+    public int MarginRateFloorPercent { get; set; }
+    public int MarginDropPoints { get; set; }
+    public int RevenueDropPercent { get; set; }
+    public int EmployeeGapPoints { get; set; }
+    public int EmployeeMinShiftHours { get; set; }
+
+    public InsightThresholdsDto ToThresholds() => new(NoShowRatePercent, CancellationRatePercent, StaffUtilizationFloorPercent, StaffUtilizationCeilingPercent,
+        RoomUtilizationFloorPercent, MarginRateFloorPercent, MarginDropPoints, RevenueDropPercent, EmployeeGapPoints, EmployeeMinShiftHours);
+
+    public void Apply(InsightThresholdsDto thresholds)
+    {
+        NoShowRatePercent = thresholds.NoShowRatePercent;
+        CancellationRatePercent = thresholds.CancellationRatePercent;
+        StaffUtilizationFloorPercent = thresholds.StaffUtilizationFloorPercent;
+        StaffUtilizationCeilingPercent = thresholds.StaffUtilizationCeilingPercent;
+        RoomUtilizationFloorPercent = thresholds.RoomUtilizationFloorPercent;
+        MarginRateFloorPercent = thresholds.MarginRateFloorPercent;
+        MarginDropPoints = thresholds.MarginDropPoints;
+        RevenueDropPercent = thresholds.RevenueDropPercent;
+        EmployeeGapPoints = thresholds.EmployeeGapPoints;
+        EmployeeMinShiftHours = thresholds.EmployeeMinShiftHours;
+    }
+}
+
 internal static class ReportModel
 {
     public static void Configure(ModelBuilder builder)
     {
+        builder.Entity<LocationReportSettings>(e =>
+        {
+            e.HasKey(s => s.LocationId);
+            e.Property(s => s.LocationId).ValueGeneratedNever();
+            e.HasOne<Location>().WithOne().HasForeignKey<LocationReportSettings>(s => s.LocationId).OnDelete(DeleteBehavior.Cascade);
+        });
+
         builder.Entity<TreatmentPreparationStep>(e =>
         {
             e.HasOne<Treatment>().WithMany().HasForeignKey(s => s.TreatmentId).OnDelete(DeleteBehavior.Cascade);

@@ -27610,6 +27610,114 @@
         }
       }
     },
+    "/api/v1/reports/locations/{locationId}/insight-thresholds": {
+      "get": {
+        "tags": [
+          "Berichte"
+        ],
+        "summary": "Grenzwerte von „Das fällt auf“ eines Standorts; ohne eigene Einstellung die Vorgaben.",
+        "operationId": "GetInsightThresholds",
+        "parameters": [
+          {
+            "name": "locationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsightThresholdsDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Berichte"
+        ],
+        "summary": "Grenzwerte von „Das fällt auf“ eines Standorts speichern.",
+        "operationId": "SetInsightThresholds",
+        "parameters": [
+          {
+            "name": "locationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InsightThresholdsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsightThresholdsDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/reports/locations/{locationId}/day-plan": {
       "get": {
         "tags": [
@@ -45712,6 +45820,63 @@
           },
           "found": {
             "type": "boolean"
+          }
+        }
+      },
+      "InsightThresholdsDto": {
+        "required": [
+          "noShowRatePercent",
+          "cancellationRatePercent",
+          "staffUtilizationFloorPercent",
+          "staffUtilizationCeilingPercent",
+          "roomUtilizationFloorPercent",
+          "marginRateFloorPercent",
+          "marginDropPoints",
+          "revenueDropPercent",
+          "employeeGapPoints",
+          "employeeMinShiftHours"
+        ],
+        "type": "object",
+        "properties": {
+          "noShowRatePercent": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cancellationRatePercent": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "staffUtilizationFloorPercent": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "staffUtilizationCeilingPercent": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "roomUtilizationFloorPercent": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "marginRateFloorPercent": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "marginDropPoints": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "revenueDropPercent": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "employeeGapPoints": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "employeeMinShiftHours": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },

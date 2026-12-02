@@ -576,7 +576,7 @@ Die Hilfe hat eine Darstellung (`web/src/help`, ADR 0079); die Werte gelten für
 
 *Festgelegt 28.11.2026 (Auftraggeber, [ADR 0107](entscheidungen/0107-berichte-als-dashboard-mit-auffaelligkeiten.md)).* Zeigt, wo im Betrieb etwas schiefläuft. Die Funde, ihre Reihenfolge und ihre Texte kommen vom Server; die App zeichnet nur.
 
-- **Ort:** im Überblick der Berichte unter dem Kopf, über den Leitkennzahlen, auf einer Karte (5.5). Titel „Das fällt auf“ (Stufe „Überschrift“) mit Hilfe-Knopf.
+- **Ort:** im Überblick der Berichte unter dem Kopf, über den Leitkennzahlen, auf einer Karte (5.5). Titel „Das fällt auf“ (Stufe „Überschrift“) mit Hilfe-Knopf; mit dem Recht, den Standort zu verwalten, davor der Link **Grenzwerte** (T-147): Seitenleiste (5.12) mit einem Zahlenfeld je Grenzwert, „Standardwerte einsetzen“, im Fuß „Speichern“ und „Abbrechen“; nie zugleich offen mit „Mit KI auswerten“.
 - **Zeile:** höchstens fünf, die schwerste zuerst, mindestens 36 hoch, getrennt durch 1 px line. Vorn ein Warndreieck 16 in `warn` (Farbe nie allein, 5.9), dann der Satz in `fg` 14/400 mit Wert und Grenzwert („No-Show-Quote 8,0 %, Grenzwert 5 %“), am Zeilenende ein Link (5.24) mit dem Namen des Reiters, in dem die Einzelheiten stehen („No-Shows und Stornos“). Keine rote Fläche, kein `danger`: Auffälligkeiten sind Warnungen (5.9).
 - **Verhalten:** Der Link öffnet den Reiter und setzt den Fokus auf dessen erste Überschrift. Die Zeile selbst ist kein Bedienelement.
 - **Leerzustand:** ein Satz in fg-2 mit Haken 16 in `ok`: „Keine Auffälligkeiten im Zeitraum.“ Die Karte bleibt stehen, damit die Leitkennzahlen ihren Platz behalten.

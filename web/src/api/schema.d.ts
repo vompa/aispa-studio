@@ -7776,6 +7776,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/locations/{locationId}/insight-thresholds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Grenzwerte von „Das fällt auf“ eines Standorts; ohne eigene Einstellung die Vorgaben. */
+        get: operations["GetInsightThresholds"];
+        /** Grenzwerte von „Das fällt auf“ eines Standorts speichern. */
+        put: operations["SetInsightThresholds"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/locations/{locationId}/day-plan": {
         parameters: {
             query?: never;
@@ -12305,6 +12323,28 @@ export interface components {
             locationName: string;
             timeZone: string;
             found: boolean;
+        };
+        InsightThresholdsDto: {
+            /** Format: int32 */
+            noShowRatePercent: number;
+            /** Format: int32 */
+            cancellationRatePercent: number;
+            /** Format: int32 */
+            staffUtilizationFloorPercent: number;
+            /** Format: int32 */
+            staffUtilizationCeilingPercent: number;
+            /** Format: int32 */
+            roomUtilizationFloorPercent: number;
+            /** Format: int32 */
+            marginRateFloorPercent: number;
+            /** Format: int32 */
+            marginDropPoints: number;
+            /** Format: int32 */
+            revenueDropPercent: number;
+            /** Format: int32 */
+            employeeGapPoints: number;
+            /** Format: int32 */
+            employeeMinShiftHours: number;
         };
         InstantTransferQr: {
             payload: string;
@@ -37306,6 +37346,95 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RecommendedArticleDto"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetInsightThresholds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightThresholdsDto"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SetInsightThresholds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InsightThresholdsDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightThresholdsDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
                 };
             };
             /** @description Forbidden */

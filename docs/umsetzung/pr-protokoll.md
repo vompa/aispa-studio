@@ -9651,6 +9651,41 @@ Wechselt das Speicherziel der Berichtsseite, übernimmt ein bereits geladenes Do
 - **Beim Schreiben festgestellt:** `docker/nginx.conf` und die Web-Container-Konfiguration kennen nur den festen Namen `api:8080`; ein getrenntes Web-Ingress ginge nur mit einer Änderung der gemeinsamen `nginx.conf` (Upstream und `Host` konfigurierbar). Offen: (1) privates Netz und eigener Datenbankbenutzer, (2) Preise und günstigste Stufe von Azure Managed Redis, (3) der Worker-Überlapp bei einem Update, (4) ein Workflow, der `deployApps` in zwei Schritten ausführt (nicht gebaut, kostet und braucht Freigabe), (5) `POST /api/tenant/signup` ist ohne Anmeldung offen (siehe T-174), auch in Azure.
 - **Testaufwand:** keine neuen Tests (Infrastrukturdateien und Dokumentation ohne Fachlogik); zwei kurze Läufe von `nginx` im Container, zwei Läufe von `vitest` im Hilfeordner, kein voller Lauf; rund 45 Minuten gesamt, überwiegend Recherche.
 
+## Berichte: Grenzwerte von „Das fällt auf“ je Standort (Aufgabe T-147, 02.12.2026)
+
+- **Auftrag:** Die Grenzwerte der Auffälligkeiten im Berichte-Dashboard je Standort einstellbar machen (bis dahin fest, ADR 0107 „Offen“; Planfreigabe des Auftraggebers vom 28.11.2026). Die Rezeption bekommt die Berichte nicht (Auftraggeber, 02.12.2026).
+- **Was:** Neue Tabelle `LocationReportSettings` (Migration `LocationReportSettings`, Schlüssel `LocationId`, Mandantentrennung automatisch). `IReportSettingsRepository` liest und schreibt; `ManagementReports` holt die Werte des Standorts, die Regeln in `ManagementReports.Insights.cs` rechnen damit. Damit gelten sie in Maske, PDF, Excel und Word. Neue Endpunkte `GET` und `PUT /api/reports/locations/{locationId}/insight-thresholds`. In der Windows-App steht bei „Das fällt auf“ der Link **Grenzwerte**, er öffnet eine Seitenleiste mit zehn Zahlenfeldern, „Standardwerte einsetzen“, „Speichern“ (auch Strg+S) und „Abbrechen“. Hilfe, ein neues und ein neu erzeugtes Handbuchbild.
+- **Detailentscheidungen:**
+  - **Vorgaben = bisherige feste Werte** (No-Show 5, Storno 10, Personal 55 und 90, Räume 35, Deckungsbeitrag 30 und 3 Punkte, Umsatzrückgang 10, Person 20 Punkte ab 20 Dienststunden). Ohne gespeicherte Zeile ändert sich nichts; die bestehenden Tests der Regeln blieben unverändert grün.
+  - **Nur ganze Zahlen:** Die Texte der Funde nennen die Grenzwerte schon heute ohne Nachkommastellen.
+  - **Fest bleiben** die Kassendifferenz (5,00 €, sie speist auch die Hinweise `Alerts`), die Zahl der Funde und die eigenen Grenzen der Hinweise im Bericht per Mail (No-Show über 10 %, Personal unter 50 %).
+  - **Rechte:** Lesen und Ändern nur mit `ManageLocation` (Inhaber, Manager, Standortleitung für eigene Standorte; der Server prüft den Standort aus der Route). Bewusst nicht `ViewFinance` oder „Berichte mit Beträgen“: Dieses Recht lässt sich der Rezeption geben. Das Backoffice sieht die Berichte, aber nicht die Einstellung.
+  - **Seitenleiste statt neuer Verwaltungsseite:** Die Einstellung gehört zum Standort des Berichts und zur Liste daneben; die Gruppen des Balkens bleiben unverändert (ADR 0098). Wiederverwendet: `SidePanel`, `FormField`, `NumberField` (wie in „Kosten“). Seitenleiste „Grenzwerte“ und „Mit KI auswerten“ sind nie zugleich offen.
+  - **„Abbrechen“, Esc, Standortwechsel verwerfen ohne Rückfrage;** auch ein Wechsel der Seite fragt nicht nach.
+  - **Kein neues Interface in der App;** in der API genau eines (`IReportSettingsRepository`, Systemgrenze Datenbank).
+- **Geprüft** (02.12.2026):
+  - Vorher rot: `ReportInsightTests` 2 von 12 (Regeln ohne Wirkung der Werte, Endpunkt 404), `InsightThresholdsTests` 1 von 1 (Rumpf).
+  - Nachher grün: API `ReportInsightTests`, `ReportTests`, `ApiVersionTests`, `ChannelScanTests`, `SystemEndpointTests` 62 von 62; Windows-App `InsightThresholdsTests`, `HelpTests`, `HelpPageCheckTests`, `AdminReportsTests` 81 von 81; `ViewTests.Management_*` 23 von 23 (vor der Kürzung der Feldbeschriftungen), danach `Management_Grenzwerte_*` und die Bildtests der Handbuchbilder zum Management 6 von 6; `ManagementAnalysisTests`, `ManagementDashboardModelTests`, `ManagementCompareTests` grün im ersten Lauf.
+  - `dotnet build AispaStudio.slnx -c Release` ohne Warnungen; `dotnet format AispaStudio.slnx --verify-no-changes` Exit 0; `npm run gen:api`, `vitest run src/help` 79 von 79, `npm run typecheck`.
+  - Bild der Seitenleiste angesehen (Inhaberin); dabei gefunden und behoben: lange Feldbeschriftungen waren abgeschnitten.
+- **Kurz-Checkliste [masken.md](../gestaltung/masken.md):** eine Spalte, kurze Zahlenfelder (3, 4); „Speichern“ fest im Fuß, bleibt bei ungültigen Werten aktiv, Fehler am Feld mit Fokus aufs erste (5, 9); Einheit in Klammern wie in „Kosten“; ein Fragezeichen, jedes Feld im Hilfethema (10); Esc und Kreuz schließen über `SidePanel` (14); Beschriftungen brechen um (19). Punkt 20 („Sehr groß“) nicht angesehen.
+- **Nicht geprüft:** Bedienung im echten Fenster mit Tastatur und Screenreader (Handtest T-147), Schriftgröße „Sehr groß“, dunkles Farbschema der Seitenleiste, Fensterbreite 1100 mit offener Leiste, volle Suiten, voller Bildlauf, Web-Prüfkette außer den genannten Befehlen.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Hilfe in kurzen Sätzen mit nummerierten Schritten, von `textRules.test.ts` geprüft; „der Auftraggeber“.
+- **Testaufwand:** 4 neue Tests (2 API, 1 ViewModel, 1 Ansicht); rund 14 Testminuten. **Budget der langsamen Läufe überschritten (3 erlaubt):** zwei API-Läufe mit Testcontainers (rot, grün) und mehrere Läufe der Ansichtstests (Management 23 Tests, Handbuchbilder, Seitenleiste nach Korrekturen), dazu kurze gezielte Läufe.
+- **Beim Schreiben festgestellt:** „Berichte mit Beträgen“ lässt sich der Rezeption weiter vergeben (`Roles.CanBeGranted`) und schließt dann die Berichte ein; zur Entscheidung vom 02.12.2026 passt das nur, solange man es ihr nicht gibt. Nicht geändert.
+
+### Nach dem kalten Diff-Review (02.12.2026)
+
+Drei Warnungen, alle behoben, je zuerst mit rotem Test:
+
+- **Verworfene oder fremde Werte in der Leiste:** Scheiterte das Laden nach „Abbrechen“ oder einem Standortwechsel, standen die alten Werte da. Jetzt leert die Leiste alle Felder beim Standortwechsel und vor jedem Laden. Rot: 10 von 10 Feldern gefüllt.
+- **Zwei gleichzeitige erste Speicherungen:** Die zweite antwortete mit 500 (`23505` auf `PK_LocationReportSettings`). `ReportSettingsRepository` fängt die Eindeutigkeitsverletzung, lädt die Zeile neu und speichert darüber. Der Test hält die erste Zeile in einer offenen Transaktion fest, bis das zweite Speichern darauf wartet. Zwölf gleichzeitige Aufrufe allein hatten den Fehler nicht ausgelöst.
+- **Fehlende Felder galten als 0:** Ein Körper ohne die vier Felder, bei denen 0 erlaubt ist, wurde mit 200 gespeichert. Die zehn Felder von `InsightThresholdsDto` tragen jetzt `JsonRequired`, der Server antwortet mit 400. Das wirkt nur auf diesen Typ, nicht global (`RespectRequiredConstructorParameters` wäre ein Bruch nach ADR 0085). `web/openapi` bleibt unverändert, dort standen die Felder schon als Pflicht.
+
+**Geprüft:** `ReportInsightTests` 14 von 14; `InsightThresholdsTests` und `ViewTests.Management_Grenzwerte_*` 3 von 3; Release-Build der Lösung ohne Warnungen; `dotnet format AispaStudio.slnx --verify-no-changes` Exit 0. **Testaufwand:** 3 neue Tests (in der Aufgabe zusammen 7, über dem Budget von 5); drei lange API-Läufe (rot, rot für das gleichzeitige Speichern, grün) und drei kurze Läufe der Windows-App.
+
+**Beim Schreiben festgestellt** (offene Fragen des Reviews, nicht geändert): Beim Wechsel des Reiters bleibt die Leiste offen und behält ungespeicherte Eingaben, wie „Mit KI auswerten“. Nach der ersten Zeile gilt beim gleichzeitigen Speichern zweier Leitungen die letzte Speicherung, ohne Versionsprüfung, wie bei den Kostensätzen. `CostEndpoints` hat beim ersten Anlegen der Kostensätze denselben Ablauf ohne Behandlung der Eindeutigkeitsverletzung.
+
 ## Mehrsprachigkeit: i18next-Format für Web und Windows-App (ADR 0112, 02.12.2026)
 
 - **Auftrag:** Der Auftraggeber hat `I18Next.Net` zur Prüfung für die Windows-App gegeben und nach der Bewertung entschieden: „Die Webseite bekommt dann die gleiche Struktur“, festzuhalten als ADR für die weiteren Änderungen. Geändert sind nur Dokumente; Code gibt es dazu keinen.

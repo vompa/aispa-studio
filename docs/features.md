@@ -342,6 +342,8 @@ Seite „Berichte“, je Rolle (`/api/reports/...`):
   und CSV, alle aus einem Berichtskern ([ADR 0102](entscheidungen/0102-berichte-als-dokument-aus-einem-kern.md)). Der Wochen- und
   Monatsbericht kommt mit PDF-Anhang per Mail. **Mit KI auswerten** liefert Kernaussagen, Auffälligkeiten, Maßnahmen und
   „Was die Zahlen nicht zeigen“ (ohne Rechnen, nur mit Zahlen des Berichts) und lässt sich in die Dokumente übernehmen.
+- **Grenzwerte von „Das fällt auf“** je Standort (`ManageLocation`, `/api/reports/locations/{id}/insight-thresholds`): zehn Werte in der
+  Seitenleiste „Grenzwerte“ der Windows-App; ohne eigene Einstellung gelten die Vorgaben aus ADR 0107.
 - **Vergleich mit anderen Spas** (Knopf im Management, `ViewFinance`): acht Kennzahlen der letzten 30 Tage, 90 Tage oder
   12 Monate neben Mitte und mittlerer Hälfte vergleichbarer Day-Spas (gleiches Land, Größenklasse bis 10 / 11–25 / 26–50
   Mitarbeitende), mit Hebel, wo der Standort unter der Mitte liegt. Andere Spas erscheinen nur als Verteilung, und nur bei

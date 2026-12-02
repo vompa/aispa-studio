@@ -257,9 +257,13 @@
         <ui:MainSideColumns x:Name="OverviewRowA" Share="0.48" Spacing="8" LineSpacing="8" StackBelow="1000">
           <Border x:Name="ManagementInsights" Classes="card" Padding="12,8">
             <StackPanel Spacing="4">
-              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
                 <TextBlock Text="Das fällt auf" Classes="h2" VerticalAlignment="Center" />
-                <ui:HelpButton Grid.Column="1" Topic="berichte-kennzahlen-ansehen" Section="auffaelligkeiten" VerticalAlignment="Center" />
+                <Button Grid.Column="1" x:Name="ManagementThresholdsButton" Classes="link" Command="{Binding Thresholds.OpenCommand}"
+                        IsVisible="{Binding CanEditThresholds}" VerticalAlignment="Center" AutomationProperties.Name="Grenzwerte einstellen">
+                  <TextBlock Text="Grenzwerte" TextDecorations="Underline" />
+                </Button>
+                <ui:HelpButton Grid.Column="2" Topic="berichte-kennzahlen-ansehen" Section="auffaelligkeiten" VerticalAlignment="Center" />
               </Grid>
               <ui:InsightList Items="{Binding Insights}" OpenCommand="{Binding OpenInsightCommand}" />
             </StackPanel>

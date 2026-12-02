@@ -66,6 +66,19 @@
 
     <ContentControl Grid.Row="2" x:Name="BusinessInfoHost" Margin="0,0,16,16" Content="{Binding BusinessInfo}" IsVisible="{Binding IsBusinessInfoTab}" />
 
+    <!-- „Grenzwerte“ von „Das fällt auf“ als Seitenleiste (T-147); nie zugleich mit „Mit KI auswerten“ offen -->
+    <Panel Grid.Column="1" Grid.RowSpan="3" IsVisible="{Binding IsManagementTab}">
+      <ui:SidePanel x:Name="ManagementThresholdsPanel" Title="Grenzwerte" Subtitle="{Binding Subtitle}" DataContext="{Binding Management.Thresholds}"
+                    IsOpen="{Binding IsOpen, Mode=TwoWay}" x:DataType="vm:InsightThresholdsViewModel">
+        <ui:SidePanel.HeaderAction>
+          <ui:HelpButton Topic="berichte-kennzahlen-ansehen" Section="grenzwerte" Margin="0,0,4,0" VerticalAlignment="Center" />
+        </ui:SidePanel.HeaderAction>
+        <ui:SidePanel.Body>
+          <views:InsightThresholdsPanel />
+        </ui:SidePanel.Body>
+      </ui:SidePanel>
+    </Panel>
+
     <!-- „Mit KI auswerten“ als Seitenleiste (ADR 0066, T-096 E2): neben dem Bericht, außerhalb der Bildlaufleiste; nur im Reiter „Berichte“ -->
     <Panel Grid.Column="1" Grid.RowSpan="3" IsVisible="{Binding IsManagementTab}">
       <ui:SidePanel x:Name="ManagementAnalysisPanel" Title="Mit KI auswerten" Subtitle="{Binding Subtitle}" DataContext="{Binding Management.Analysis}"

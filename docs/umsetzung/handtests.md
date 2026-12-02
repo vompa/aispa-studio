@@ -16,6 +16,27 @@ Beim Rundenabschluss wird geprüft, dass jede Aufgabe der Runde einen vollständ
 
 Ohne Block, weil die Aufgabe nichts Sichtbares ändert: Antwortvorschläge auf Fragen kennen Anreise, Schließtage, Hinweise der Behandlungen und den Gutscheinkauf (19.11.2026); Erinnerung vor Ablauf der Frist für Karte oder Anzahlung (Mail an den Gast nach Stunden Wartezeit; durch Tests gedeckt), Obergrenze von 2 Erinnerungen je Gast und Tag (greift nur bei nachgebuchten Terminen; durch Test gedeckt), Entscheidung zur Mindestlücke (nur Doku), Kopfzeile `List-Unsubscribe` in der Erinnerung an die nächste Behandlung, Lückenvorschläge mit Treatwell-Hinweis und Einwirkzeit (ein Treatwell-Termin lässt sich ohne echtes Postfach nicht von Hand erzeugen; durch Ansichtstest gedeckt), Erinnerung nach 48 Stunden mit Verbindung (derselbe Satz wie im Block „Hinweis nach 48 Stunden“, nur unter „Beim Abgleich nicht übernommen“), Kassa ohne Verbindung Schritt 1 (nur Schnittstelle; der Block kommt mit Schritt 2), T-013 (Entscheidung, nur Doku), T-014 (Entscheidung, keine Änderung), T-016 (Sichtung der zurückgestellten Kleinigkeiten), T-030 (CI-Zeitlimits), T-033 (Beispieldaten und Test), T-034 (Werkzeug knip, unbenutztes Paket entfernt), T-035 (Skill und Doku), T-040 (ADR und Konzept, nur Doku), Export/Import Aufgabe A (Export-Dienst, Knopf ohne Seite; der Knopf ist im Block „Export/Import B“ geprüft), Verwaltungsmasken Schritt 1 (T-060: Regeln und zwei Bausteine, noch in keiner Maske verwendet), T-085 (Bildskript der Handbuchbilder, nur Werkzeug), T-089 und T-090 (Beispieldaten nur für die Vorschau im Designer), T-134a (API der Ersteinrichtung: feinere Schritte und Bereitschaftsprüfung, die App zeigt sie erst mit T-135), T-134b (API des Startkatalogs, die App zeigt ihn erst mit T-135b), T-137 (Befund zum Kassa-Assistenten, nur ein Dokument), T-164 (Hilfe in Einfacher Sprache mit Bildern: nur Texte, Bilder und Bildtests der Hilfe), T-167 (Hilfebilder neu erzeugt, keine Änderung an der App), T-168 (nur Ansichtstest und ein Hilfebild), T-169 (CI: Linter und knip, kein sichtbarer Unterschied), T-170 (CI: ein veralteter Test, Entfernen-Knöpfe der Behandlung 2 px breiter), T-171 (Testregel und Ansichtstests: nur Tests und Doku), T-178 (Port-Suche für die Freigabe im Netz ohne Listener auf allen Netzwerkkarten, durch Test gedeckt), T-177 (API-Image und Healthcheck im Mehrinstanz-Compose; per Compose-Lauf geprüft), T-157 (Windows-Code gekennzeichnet, ADR 0111; nur Attribute, Analyzer-Regel und ein Quelltext-Test, unter Windows unverändert), T-175 (Images von API und Web in ghcr.io: Workflow, Compose-Datei und Doku; der echte Lauf entsteht erst beim ersten Versions-Tag nach Freigabe).
 
+### T-147 – Grenzwerte von „Das fällt auf“ je Standort
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet, Standort Graz Zentrum, **Verwaltung** › **Zahlen** › **Berichte**.
+1. Bei **Das fällt auf** auf **Grenzwerte** klicken.
+Expected: Rechts geht die Leiste „Grenzwerte“ mit dem Namen des Standorts auf; zehn Felder mit den Vorgaben (5, 10, 55, 90, 35, 30, 3, 10, 20, 20); **Speichern** und **Abbrechen** stehen fest im Fuß und werden vom runden Knopf nicht verdeckt.
+2. Ein Feld leeren und **Speichern** klicken; dann bei **Auslastung Personal unter** 95 eintragen und wieder speichern.
+Expected: Die Leiste bleibt offen, das Feld nennt den Fehler und hat den Fokus; beim zweiten Mal „Die Untergrenze muss unter der Obergrenze liegen.“
+3. Eine Meldung der Liste abschalten oder verschieben (zum Beispiel **No-Show-Quote ab** 100) und **Speichern** klicken (Strg+S geht auch).
+Expected: Die Leiste schließt, Meldung „Grenzwerte gespeichert.“, der Bericht lädt neu, der Fund fehlt; eine andere Zeile nennt bei geändertem Wert den neuen Grenzwert. **Als PDF speichern** zeigt dieselbe Liste.
+4. Den Standort wechseln und **Grenzwerte** öffnen.
+Expected: Dort stehen die Vorgaben.
+5. **Grenzwerte** öffnen, **Mit KI auswerten** wählen (mit Claude-Schlüssel) und umgekehrt.
+Expected: Es ist immer nur eine der beiden Leisten offen.
+6. **Standardwerte einsetzen** wählen, dann **Abbrechen**; Leiste erneut öffnen.
+Expected: Die gespeicherten Werte stehen unverändert da.
+7. Das Fenster auf 1100 × 680 ziehen und die Leiste öffnen.
+Expected: Die Felder lassen sich rollen, der Fuß bleibt sichtbar.
+8. Als Backoffice den Bericht öffnen.
+Expected: Bei **Das fällt auf** fehlt **Grenzwerte**.
+Closes: Auftrag T-147
+Result: ☐
+
 ### T-176 – Azure: Infrastruktur als Code (nur mit echtem Azure-Abonnement, kostet Geld)
 Start: Azure CLI mit Bicep angemeldet, eine leere Ressourcengruppe, die Images `ghcr.io/vompa/aispa-studio-api` und `-web` liegen mit einer Versionsnummer vor (siehe T-175), zwei Passwörter nur aus Buchstaben und Ziffern in `AISPA_POSTGRES_PASSWORD` und `AISPA_REDIS_PASSWORD`. Ablauf nach [docs/installation/azure.md](../installation/azure.md); `imageVersion` in `infra/azure/main.bicepparam` anpassen. Zeitaufwand rund 30 Minuten; die Ressourcen kosten, danach die Gruppe löschen.
 1. Schritt 1 der Anleitung ausführen (`deployApps=false`).
