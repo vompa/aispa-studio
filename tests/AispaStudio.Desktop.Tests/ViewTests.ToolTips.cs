@@ -159,6 +159,35 @@ public sealed partial class ViewTests
     });
 
     [Fact]
+    public Task Aufgeklapptes_Mehr_im_Terminpanel_zeigt_beim_erneuten_Daraufzeigen_keinen_Hinweis_ueber_den_Zeilen() => Render("hell", "tooltip-mehr-offen", async (window, main) =>
+    {
+        var calendar = await SignedInCalendar(main);
+        calendar.OpenAppointment(SpaSample.Selected);
+        await Pump();
+        var more = window.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>().Single(t => t.Name == "MoreToggle");
+        var center = more.TranslatePoint(new Point(more.Bounds.Width / 2, more.Bounds.Height / 2), window)!.Value;
+        ClickCenter(window, more);
+        await Pump(Settling + 10);
+        Assert.True(more.IsChecked);
+
+        window.MouseMove(new Point(center.X, center.Y + 300));
+        await Pump(Settling + 10);
+        window.MouseMove(center);
+        await Task.Delay(400);
+        await Pump(Settling + 10);
+        Assert.False(ToolTip.GetIsOpen(more), "Aufgeklappt liegt der Hinweis nicht über „Erledigt“ und „Nicht erschienen“");
+
+        ClickCenter(window, more);
+        await Pump(Settling + 10);
+        window.MouseMove(new Point(center.X, center.Y + 300));
+        await Pump(Settling + 10);
+        window.MouseMove(center);
+        await Pump(Settling + 10);
+        Assert.True(ToolTip.GetIsOpen(more), "Zugeklappt erscheint der Hinweis wie zuvor");
+        return calendar;
+    });
+
+    [Fact]
     public Task Tastaturfokus_zeigt_den_Tooltip_nach_250_ms_und_der_Fokusverlust_blendet_ihn_aus() =>
         InWindow("hell", () => new StackPanel { Children = { new Button { Content = "Vorher" }, new Button { Content = "Ziel" }, new Button { Content = "Nachher" } } }, 300, 200, async window =>
         {

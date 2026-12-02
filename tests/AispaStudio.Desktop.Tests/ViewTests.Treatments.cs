@@ -245,6 +245,30 @@ public sealed partial class ViewTests
         new List<HistoryEntry> { new(SpaSample.At(11, 39), "Geändert von Katrin Aigner: Preis 89,00 € → 95,00 €") }));
 
     [Fact]
+    public Task Given_der_Zeiger_steht_auf_Verlauf_When_geklickt_Then_liegt_kein_Hinweis_ueber_der_geoeffneten_Liste() =>
+        Render("hell", "probe-behandlungen-verlauf-tooltip", async (window, main) =>
+        {
+            var treatments = await OpenTreatments(window, main);
+            var button = Named<Button>(window, "HistoryButton");
+            var center = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
+            window.MouseMove(center);
+            await Pump(Settling + 10);
+            Assert.True(ToolTip.GetIsOpen(button), "Der Hinweis erscheint beim Daraufzeigen");
+
+            ClickCenter(window, button);
+            await Pump(Settling + 10);
+            await Task.Delay(400);
+            await Pump(Settling + 10);
+
+            Assert.True(TreatmentHistory(window).IsOpen);
+            Assert.False(ToolTip.GetIsOpen(button), "Der Hinweis liegt nicht über dem ersten Eintrag der geöffneten Liste");
+            // Der Fokus, den die Seitenleiste beim Öffnen in sich holt, zeigt den Hinweis ihrer Kopfzeile nicht
+            Assert.DoesNotContain(window.GetVisualDescendants().OfType<ToolTip>(), t => t.IsEffectivelyVisible);
+            return treatments;
+        }, TreatmentApi().On($"GET /api/treatments/{HotStone60.Id}/history",
+            new List<HistoryEntry> { new(SpaSample.At(11, 39), "Geändert von Katrin Aigner: Preis 89,00 € → 95,00 €") }));
+
+    [Fact]
     public Task Given_der_Verlauf_ist_offen_When_Esc_Then_schliesst_die_Seitenleiste_und_der_Fokus_steht_wieder_auf_Verlauf() =>
         Render("hell", "probe-behandlungen-verlauf-esc", async (window, main) =>
         {
