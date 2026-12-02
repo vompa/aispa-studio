@@ -5,10 +5,11 @@ Die Windows-App am Empfang verbindet sich dann mit diesem Server.
 
 Voraussetzungen: [Server](README.md#server) und [Windows-PC am Empfang](README.md#windows-pc-am-empfang).
 
-> [!WARNING]
-> Der Server-Betrieb ist **noch nicht für den Echtbetrieb freigegeben**. Die beiden Compose-Dateien im Repository
-> laufen in der Entwicklungsumgebung: mit Testkonten ohne Passkey, Beispiel-Spa, Test-Postfach und Test-Signatur der
-> Kassa. Eine fertige Produktions-Konfiguration mit HTTPS gibt es noch nicht. **So nie öffentlich erreichbar betreiben.**
+> [!NOTE]
+> `compose.yaml` und `compose.scale.yaml` allein sind zum Ausprobieren auf einem Rechner da: Entwicklungsumgebung mit
+> Testkonten ohne Passkey, Beispiel-Spa, Test-Postfach und Test-Signatur der Kassa. Ein Server, der im Netz
+> erreichbar sein soll, läuft mit [HTTPS und Zertifikat](#mit-https-im-netz). Auch dann fehlen vor dem Echtbetrieb noch
+> einige Punkte, siehe [Vor dem Echtbetrieb](#vor-dem-echtbetrieb).
 
 ## Zum Ausprobieren: ein Server auf einem Rechner
 
@@ -77,8 +78,84 @@ und noch einmal `up -d`. Größen: API 259 MB, Web 82 MB (das Ziehen lädt bis z
 Repository und lassen sich einzeln herunterladen. Wer Azure nutzt, kann dieselben Images in eine eigene Azure Container
 Registry kopieren ([ADR 0016](../entscheidungen/0016-hosting-azure-portabel.md)).
 
-Die Images enthalten dieselbe Entwicklungsumgebung wie der Bau aus `compose.yaml`; die Warnung oben gilt unverändert.
-Für `compose.scale.yaml` gibt es noch keine Fassung mit Images.
+Die Umgebung (Development oder Production) legt die Compose-Datei fest, nicht das Image: `compose.yaml` mit den Images läuft
+wie der Bau in der Entwicklungsumgebung, mit `compose.https.yaml` dazu in Production. Für `compose.scale.yaml` gibt es noch
+keine Fassung mit Images.
+
+## Mit HTTPS im Netz
+
+Für einen Server, der im Netz erreichbar ist, liefert `compose.https.yaml` die Web-Apps und `/api/` nur über HTTPS aus.
+Davor steht [Caddy](https://caddyserver.com/) als Reverse Proxy (Image `caddy:2.10-alpine`, 59 MB): Er beendet TLS, holt und
+erneuert das Zertifikat selbst und leitet Port 80 auf HTTPS um. nginx im Dienst `web` bleibt dahinter, die API dahinter.
+
+**Voraussetzungen**
+
+- Ein DNS-Name, der auf den Server zeigt, zum Beispiel `spa.example.org`.
+- Die Ports 80 und 443 des Servers sind aus dem Internet erreichbar (Firewall und Router). Let's Encrypt prüft über Port 80 oder 443.
+- Docker Compose 2.24 oder neuer.
+- Eine Mailadresse für Let's Encrypt (Warnung vor Ablauf des Zertifikats).
+
+**Aufruf**, mit den Einstellungen in einer Datei `.env` neben `compose.yaml` (Mailadresse und Name nicht in eine Datei im Repository schreiben):
+
+```bash
+# .env
+AISPA_DOMAIN=spa.example.org
+AISPA_ACME_EMAIL=<mailadresse-des-betreibers>
+```
+
+```bash
+docker compose -f compose.yaml -f compose.https.yaml up -d --build
+# mit fertigen Images (nur mit Images, die aus diesem Stand gebaut sind):
+AISPA_VERSION=1.2.3 docker compose -f compose.yaml -f compose.images.yaml -f compose.https.yaml up -d
+```
+
+`compose.https.yaml` ist in sich vollständig, auch die Konfiguration von Caddy steht darin. Die bisherigen Dateien bleiben
+unverändert lauffähig. Mit `compose.scale.yaml` zusammen ist die Datei nicht vorgesehen. `docker compose down` und alle anderen
+Befehle brauchen `AISPA_DOMAIN` ebenfalls, deshalb gehört es in `.env`.
+
+| Einstellung | Standard | Wozu |
+| --- | --- | --- |
+| `AISPA_DOMAIN` | Pflicht | öffentlicher Name des Servers |
+| `AISPA_TLS_MODE` | `acme` | Woher das Zertifikat kommt: `acme` (Let's Encrypt), `internal` oder `files` |
+| `AISPA_ACME_EMAIL` | Pflicht bei `acme` | Mailadresse für Let's Encrypt |
+| `AISPA_CERTS` | – | bei `files`: absoluter Ordner auf dem Host mit `fullchain.pem` und `privkey.pem` |
+| `AISPA_HTTP_PORT`, `AISPA_HTTPS_PORT` | 80, 443 | Ports auf dem Host |
+| `AISPA_PUBLIC_URL` | `https://<AISPA_DOMAIN>` | nur bei einem anderen Port als 443, für Links in Mails |
+
+**Drei Wege zum Zertifikat**
+
+- **Cloud-Server mit öffentlichem Namen:** `acme`. Caddy holt das Zertifikat von Let's Encrypt (bei einem Fehler von ZeroSSL) und
+  erneuert es selbst. Die Zertifikate liegen im Volume `caddy-data`; es nicht löschen, Let's Encrypt begrenzt neue Zertifikate je Name.
+- **Linux-Server im Haus ohne öffentlichen Namen:** `internal`. Caddy stellt das Zertifikat mit einer eigenen Zertifizierungsstelle
+  aus. `AISPA_DOMAIN` ist hier ein Name, den das Netz im Haus auflöst (DNS im Router oder Hosts-Datei), nie eine IP-Adresse: Passkeys
+  gelten nur für einen Namen. Jedes Gerät (Windows-PC am Empfang, Handys) muss das Stammzertifikat annehmen. Ohne es lehnt die
+  Windows-App die Verbindung ab, und der Browser erlaubt keinen Passkey; es gibt dann keine Anmeldung. Die Datei holt man
+  mit `docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt .` aus dem laufenden Dienst.
+- **Eigenes Zertifikat** (zum Beispiel von der Firma): `files`, mit `AISPA_CERTS` auf den Ordner. Erneuern und neu starten macht
+  der Betreiber selbst.
+
+**Was die Variante ändert**
+
+- Nach außen hören nur die Ports 80 und 443 von Caddy. Die Ports von Web (5173) und API (5086) sind zu. Das Test-Postfach Mailpit
+  bleibt nur auf diesem Rechner (127.0.0.1:8025) erreichbar.
+- Die API läuft in der Umgebung Production: ohne Testkonten, ohne Anmeldung ohne Passkey, ohne Beispiel-Spa. Sie migriert die leere
+  Datenbank `aispadb` beim Start (`Database__MigrateOnStartup`); das ist mit einer einzigen Instanz richtig.
+- `OnlineBooking__PublicUrl` und `Passkeys__ServerDomain` kommen aus `AISPA_DOMAIN`.
+- Zwei Proxys stehen vor der API (Caddy, nginx). Die Variante gibt dem Netz feste Adressen (`10.201.0.0/24`) und setzt
+  `Hosting__ForwardedHeaders` mit `ForwardLimit` 2 und genau diesen beiden Adressen als vertrauten Proxys. nginx übernimmt
+  `X-Forwarded-Proto` nur von Caddy.
+- `/health` und `/alive` bleiben von außen nicht erreichbar: Caddy und nginx antworten dort mit 404.
+- HTTP/3 ist aus (UDP 443 ist nicht freigegeben). Einen `Strict-Transport-Security`-Header setzt die Variante nicht: Er sperrt
+  den Browser für ein Jahr auf HTTPS, auch bei einem falschen oder abgelaufenen Zertifikat. Wer ihn nach einem geprüften Betrieb
+  will, ergänzt ihn im Caddyfile der Datei (`header Strict-Transport-Security "max-age=31536000"`).
+
+**Erste Anmeldung:** Die Datenbank ist leer, es gibt keine Testkonten. Im Browser `https://<AISPA_DOMAIN>/anmelden/` öffnen,
+**Neues Spa registrieren** wählen und den Passkey anlegen. Die Inhaberin holt dort auch den Code für die Windows-App.
+
+**Windows-App verbinden:** an `https://<AISPA_DOMAIN>` (ohne Port), nicht an `:5086`.
+
+**Prüfen:** `https://<AISPA_DOMAIN>/anmelden/` öffnet ohne Warnung des Browsers, `http://<AISPA_DOMAIN>/` leitet auf HTTPS um,
+`https://<AISPA_DOMAIN>/health` antwortet mit 404. Beim ersten Start braucht das Zertifikat einige Sekunden (`docker compose logs caddy`).
 
 ## Mehrere Server-Instanzen
 
@@ -101,6 +178,7 @@ sich an `http://localhost:5173` an. Einzelheiten zu Rollen, Redis, Proxy und Hea
 | Datenbank | `postgres:17-alpine` | 5432 | alle Daten aller Spas, getrennt je Mandant |
 | API | aus `docker/api.Dockerfile` (.NET 10) | 8080 | Geschäftslogik, Anmeldung, Live-Meldungen, Hintergrundläufe |
 | Web | aus `docker/web.Dockerfile` (nginx 1.29) | 80 | Web-Apps ausliefern, `/api/` und `/hubs/` an die API weiterleiten |
+| Caddy | `caddy:2.10-alpine` | 80, 443 | nur mit `compose.https.yaml`: HTTPS und Zertifikat, einziger Dienst nach außen |
 | Redis-Protokoll (Valkey) | `valkey/valkey:8-alpine` | 6379 | nur bei mehreren API-Instanzen: Live-Meldungen verteilen |
 | Mailpit | `axllent/mailpit` | 8025 | nur zum Testen: fängt alle Mails ab |
 | Ollama | `ollama/ollama:0.40.6` | 11434 | optional: KI ohne Internet |
@@ -152,11 +230,12 @@ und Anamnesen aus einer Sicherung nicht mehr lesbar.
 
 ## Vor dem Echtbetrieb
 
-Bevor ein Server öffentlich erreichbar wird, fehlt noch:
+Die HTTPS-Variante (`compose.https.yaml`) und die Umgebung Production sind da. Bevor der Server echte Daten bekommt, fehlt noch:
 
-- eine Produktions-Konfiguration ohne Entwicklungsumgebung, Testkonten und Beispieldaten,
-- HTTPS über einen Reverse Proxy oder Ingress mit Zertifikat (nginx im Paket lauscht nur auf Port 80),
 - eine echte Signatur für die Kassa (RKSV, TSE) statt der Test-Signatur,
+- die Schlüssel für Gesundheitsdaten (`HealthData__CurrentKeyId`, `HealthData__Keys__<id>`) im Geheimnisspeicher,
+- echter Mailversand (`Mail__Smtp__Host`, `Mail__FromAddress`) statt Mailpit, das in `compose.https.yaml` weiter alle Mails abfängt,
+- Datenbankpasswort und Datensicherung für den Betrieb (`compose.yaml` setzt ein festes Passwort für den Testbetrieb),
 - die Checkliste „Vor dem Echtbetrieb prüfen“ im Hilfethema [Server-Einstellungen](../../web/src/help/content/server.md).
 
 Die geplante Zielarchitektur in der Cloud (Azure Container Apps, PostgreSQL, Redis) steht in

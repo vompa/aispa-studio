@@ -6,7 +6,7 @@ Diese Seite hilft bei der Wahl und nennt, was der Rechner dafür braucht.
 > [!WARNING]
 > AISPA Studio ist ein **Prototyp**. Die Windows-App ist ein Vorabstand: das Setup mit Updates (empfohlen) und die
 > ZIP-Datei sind nicht signiert, die Kassa signiert nur mit einer Test-Signatur, und der Server-Betrieb ist noch nicht für den Echtbetrieb freigegeben
-> (keine fertige Produktions-Konfiguration, kein HTTPS im Paket). Zum Ausprobieren gedacht, nicht für den Alltag
+> (HTTPS gibt es mit `compose.https.yaml`, offene Punkte stehen in der [Server-Anleitung](server.md#vor-dem-echtbetrieb)). Zum Ausprobieren gedacht, nicht für den Alltag
 > eines Spas.
 
 ## Welche Betriebsart passt?
@@ -66,11 +66,11 @@ Auf dem PC laufen dann auch die Datenbank und der Server von AISPA Studio. Die W
 | | Mindestens | Hinweis |
 | --- | --- | --- |
 | Betriebssystem | Linux mit Docker Engine oder Windows/macOS mit Docker Desktop | geprüft unter Linux (CI) und Windows |
-| Docker Compose | 2.24 oder neuer | nötig für `compose.scale.yaml` |
+| Docker Compose | 2.24 oder neuer | nötig für `compose.scale.yaml` und `compose.https.yaml` |
 | Prozessor, Speicher | wie „Einzelplatz“ oben | je weitere Instanz rund 300 MB Arbeitsspeicher (gemessen je Server-Prozess) |
 | Datenbank | PostgreSQL 17 | Image `postgres:17-alpine`, 424 MB |
 | Redis-Protokoll | Valkey 8 | nur bei mehreren Server-Instanzen, Image `valkey/valkey:8-alpine`, 42 MB |
-| HTTPS | eigener Reverse Proxy mit Zertifikat | nicht im Paket enthalten |
+| HTTPS | DNS-Name, Ports 80 und 443 | Caddy mit Zertifikat über `compose.https.yaml`, siehe [Server](server.md#mit-https-im-netz) |
 
 - **Docker Desktop** ist für Firmen ab 250 Mitarbeitenden oder 10 Mio. USD Umsatz kostenpflichtig; Day-Spas bis
   50 Mitarbeitende fallen nicht darunter.

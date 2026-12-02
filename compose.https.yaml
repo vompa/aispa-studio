@@ -1,0 +1,119 @@
+# Ergänzung zu compose.yaml oder compose.images.yaml: Web-Apps und /api/ nur über HTTPS (T-174, ADR 0016). Caddy steht als Reverse Proxy
+# davor, beendet TLS und holt das Zertifikat selbst. Nach außen sind nur die Ports 80 (Umleitung auf HTTPS) und 443 offen, die Ports
+# von Web und API nicht mehr. Aufruf (Dateien in dieser Reihenfolge, die Images-Datei nur bei fertigen Images):
+#   AISPA_DOMAIN=spa.example.org AISPA_ACME_EMAIL=<ihre-adresse> docker compose -f compose.yaml -f compose.https.yaml up -d --build
+#   AISPA_VERSION=1.2.3 AISPA_DOMAIN=… docker compose -f compose.yaml -f compose.images.yaml -f compose.https.yaml up -d
+# Einstellungen (Umgebung oder .env neben dieser Datei):
+# - AISPA_DOMAIN (Pflicht): öffentlicher Name des Servers, z. B. spa.example.org. Der DNS-Eintrag muss auf den Server zeigen.
+# - AISPA_TLS_MODE: woher das Zertifikat kommt. "acme" (Standard) = automatisch von Let's Encrypt (Caddy fällt bei einem Fehler auf ZeroSSL
+#   zurück), "internal" = eigene Zertifizierungsstelle von Caddy (Server im Haus ohne öffentlichen Namen; die Geräte müssen ihr
+#   Stammzertifikat annehmen), "files" = eigenes Zertifikat: AISPA_CERTS zeigt auf einen absoluten Ordner des Hosts mit fullchain.pem und
+#   privkey.pem (wird unter /certs eingebunden).
+# - AISPA_ACME_EMAIL (Pflicht bei "acme"): Adresse für Let's Encrypt (Ablaufwarnungen), hier keine echte Adresse eintragen, sondern in .env.
+# - AISPA_HTTP_PORT, AISPA_HTTPS_PORT: Ports auf dem Host, Standard 80 und 443 (Let's Encrypt erreicht den Server nur auf diesen).
+# - AISPA_PUBLIC_URL: nur bei einem anderen Port als 443, z. B. https://spa.example.org:8443 (Links in Mails).
+# Die Datei ist in sich vollständig (auch die Konfiguration von Caddy steht darin), es braucht keine weitere Datei und keinen Quellcode.
+# docker compose down braucht AISPA_DOMAIN ebenfalls: am besten in .env eintragen.
+# Gilt für compose.yaml, nicht für compose.scale.yaml (dort legt der Dienst web seinen Startbefehl und das Netz selbst fest).
+# Die API läuft hier in der Umgebung Production, nicht wie in compose.yaml in Development: ohne Testkonten, ohne Anmeldung ohne Passkey und
+# ohne Beispiel-Spa (AISPA_DEMO=false), denn Development erlaubt jedem im Netz, ein Konto anzulegen. Die Datenbank beginnt leer.
+name: aispa
+
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    depends_on:
+      - web
+    environment:
+      AISPA_DOMAIN: ${AISPA_DOMAIN:?AISPA_DOMAIN setzen, z. B. spa.example.org}
+      AISPA_TLS_MODE: ${AISPA_TLS_MODE:-acme}
+      AISPA_ACME_EMAIL: ${AISPA_ACME_EMAIL:-}
+    ports:
+      - "${AISPA_HTTP_PORT:-80}:80"
+      - "${AISPA_HTTPS_PORT:-443}:443"
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    volumes:
+      # Zertifikate und Kontoschlüssel von Caddy; bleiben beim Neustart erhalten (Let's Encrypt begrenzt neue Zertifikate je Name).
+      - caddy-data:/data
+      - caddy-config:/config
+      # Nur für eigene Zertifikatsdateien (AISPA_TLS_MODE=files): AISPA_CERTS auf einen absoluten Ordner des Hosts setzen; sonst ein leeres Volume.
+      - ${AISPA_CERTS:-caddy-certs}:/certs:ro
+    networks:
+      default:
+        ipv4_address: 10.201.0.11
+
+  api:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Demo__Enabled: ${AISPA_DEMO:-false}
+      # Production migriert nicht von selbst; eine einzige Instanz bringt die Datenbank beim Start auf den neuesten Stand.
+      Database__MigrateOnStartup: "true"
+      OnlineBooking__PublicUrl: ${AISPA_PUBLIC_URL:-https://${AISPA_DOMAIN}}
+      Passkeys__ServerDomain: ${AISPA_DOMAIN}
+      # Zwei Proxys vor der API: Caddy und nginx (Dienst web). Nur diese beiden Adressen gelten als vertraut (ADR 0087).
+      Hosting__ForwardedHeaders__Enabled: "true"
+      Hosting__ForwardedHeaders__ForwardLimit: "2"
+      Hosting__ForwardedHeaders__KnownProxies: "10.201.0.10,10.201.0.11"
+    ports: !reset []
+
+  web:
+    # nginx übernimmt X-Forwarded-Proto nur von Caddy (docker/nginx.conf, Block geo, Ordner ingress).
+    configs:
+      - source: ingress-caddy
+        target: /etc/nginx/conf.d/ingress/caddy.conf
+    ports: !reset []
+    networks:
+      default:
+        ipv4_address: 10.201.0.10
+
+configs:
+  # Konfiguration von Caddy. Caddy beendet TLS und reicht alles an nginx im Dienst web weiter; nginx liefert die Web-Apps aus und leitet
+  # /api/ und /hubs/ an die API. Port 80 leitet Caddy von selbst auf HTTPS um. HTTP/3 ist aus, weil UDP 443 nicht freigegeben ist.
+  # "$$" ist das Escape für Compose: Caddy liest {$AISPA_DOMAIN}, {$AISPA_TLS_MODE} und {$AISPA_ACME_EMAIL} aus der Umgebung des Containers.
+  # Ein Zertifikatsweg je Ausschnitt (tls-acme, tls-internal, tls-files); AISPA_TLS_MODE wählt den, der eingebunden wird.
+  caddyfile:
+    content: |
+      {
+      	servers {
+      		protocols h1 h2
+      	}
+      }
+
+      (tls-acme) {
+      	tls {$$AISPA_ACME_EMAIL}
+      }
+
+      (tls-internal) {
+      	tls internal
+      }
+
+      (tls-files) {
+      	tls /certs/fullchain.pem /certs/privkey.pem
+      }
+
+      {$$AISPA_DOMAIN} {
+      	import tls-{$$AISPA_TLS_MODE}
+
+      	# /health und /alive der API gehören nicht ins Internet; nginx antwortet dort ohnehin mit 404, hier zusätzlich.
+      	respond /health* 404
+      	respond /alive* 404
+
+      	# Host, X-Forwarded-For und X-Forwarded-Proto setzt Caddy selbst; eingehende Werte von Clients verwirft es.
+      	reverse_proxy web:80
+      }
+  ingress-caddy:
+    content: |
+      10.201.0.11 1;
+
+volumes:
+  caddy-data:
+  caddy-config:
+  caddy-certs:
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 10.201.0.0/24

@@ -16,6 +16,23 @@ Beim Rundenabschluss wird geprüft, dass jede Aufgabe der Runde einen vollständ
 
 Ohne Block, weil die Aufgabe nichts Sichtbares ändert: Antwortvorschläge auf Fragen kennen Anreise, Schließtage, Hinweise der Behandlungen und den Gutscheinkauf (19.11.2026); Erinnerung vor Ablauf der Frist für Karte oder Anzahlung (Mail an den Gast nach Stunden Wartezeit; durch Tests gedeckt), Obergrenze von 2 Erinnerungen je Gast und Tag (greift nur bei nachgebuchten Terminen; durch Test gedeckt), Entscheidung zur Mindestlücke (nur Doku), Kopfzeile `List-Unsubscribe` in der Erinnerung an die nächste Behandlung, Lückenvorschläge mit Treatwell-Hinweis und Einwirkzeit (ein Treatwell-Termin lässt sich ohne echtes Postfach nicht von Hand erzeugen; durch Ansichtstest gedeckt), Erinnerung nach 48 Stunden mit Verbindung (derselbe Satz wie im Block „Hinweis nach 48 Stunden“, nur unter „Beim Abgleich nicht übernommen“), Kassa ohne Verbindung Schritt 1 (nur Schnittstelle; der Block kommt mit Schritt 2), T-013 (Entscheidung, nur Doku), T-014 (Entscheidung, keine Änderung), T-016 (Sichtung der zurückgestellten Kleinigkeiten), T-030 (CI-Zeitlimits), T-033 (Beispieldaten und Test), T-034 (Werkzeug knip, unbenutztes Paket entfernt), T-035 (Skill und Doku), T-040 (ADR und Konzept, nur Doku), Export/Import Aufgabe A (Export-Dienst, Knopf ohne Seite; der Knopf ist im Block „Export/Import B“ geprüft), Verwaltungsmasken Schritt 1 (T-060: Regeln und zwei Bausteine, noch in keiner Maske verwendet), T-085 (Bildskript der Handbuchbilder, nur Werkzeug), T-089 und T-090 (Beispieldaten nur für die Vorschau im Designer), T-134a (API der Ersteinrichtung: feinere Schritte und Bereitschaftsprüfung, die App zeigt sie erst mit T-135), T-134b (API des Startkatalogs, die App zeigt ihn erst mit T-135b), T-137 (Befund zum Kassa-Assistenten, nur ein Dokument), T-164 (Hilfe in Einfacher Sprache mit Bildern: nur Texte, Bilder und Bildtests der Hilfe), T-167 (Hilfebilder neu erzeugt, keine Änderung an der App), T-168 (nur Ansichtstest und ein Hilfebild), T-169 (CI: Linter und knip, kein sichtbarer Unterschied), T-170 (CI: ein veralteter Test, Entfernen-Knöpfe der Behandlung 2 px breiter), T-171 (Testregel und Ansichtstests: nur Tests und Doku), T-178 (Port-Suche für die Freigabe im Netz ohne Listener auf allen Netzwerkkarten, durch Test gedeckt), T-177 (API-Image und Healthcheck im Mehrinstanz-Compose; per Compose-Lauf geprüft), T-157 (Windows-Code gekennzeichnet, ADR 0111; nur Attribute, Analyzer-Regel und ein Quelltext-Test, unter Windows unverändert), T-175 (Images von API und Web in ghcr.io: Workflow, Compose-Datei und Doku; der echte Lauf entsteht erst beim ersten Versions-Tag nach Freigabe).
 
+### T-174 – Server: HTTPS-Variante mit Caddy (nur mit echtem Server)
+Start: Cloud-Server oder Linux-Server im Haus mit Docker Compose 2.24 oder neuer, ein DNS-Name zeigt auf den Server, die Ports 80 und 443 sind offen; `.env` mit `AISPA_DOMAIN` und `AISPA_ACME_EMAIL`; `docker compose -f compose.yaml -f compose.https.yaml up -d --build`. Zeitaufwand rund 10 Minuten.
+1. Im Browser `https://<Name>/anmelden/` öffnen.
+Expected: Die Seite lädt ohne Zertifikatswarnung, das Schloss zeigt ein gültiges Zertifikat von Let's Encrypt.
+2. `http://<Name>/` öffnen.
+Expected: Der Browser landet auf `https://<Name>/anmelden/`.
+3. `https://<Name>/health` und `https://<Name>/alive` öffnen.
+Expected: Beide zeigen „404“.
+4. Von einem anderen Rechner `http://<Server>:5173` und `http://<Server>:5086` aufrufen.
+Expected: Keine Verbindung.
+5. Im Browser `https://<Name>/anmelden/` **Neues Spa registrieren** wählen, den Passkey anlegen und den Code für die Windows-App holen. Die App ohne `--standalone` mit `https://<Name>` verbinden und den Code eingeben.
+Expected: Die App verbindet sich ohne Zertifikatswarnung; es gibt keine Testkonten und kein Beispiel-Spa.
+6. Auf dem Server `docker compose logs caddy` ansehen.
+Expected: Eine Zeile „certificate obtained successfully“ für den Namen, keine Fehler.
+Closes: –
+Result: ☐
+
 ### T-160 – Tooltips verdecken keinen aufgeklappten Inhalt
 Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; Fenster 1100 × 680.
 1. Verwaltung › Behandlungen: eine Behandlung öffnen, den Zeiger auf **Verlauf** ruhen lassen, bis der Hinweis steht, dann klicken. Zeiger still halten.

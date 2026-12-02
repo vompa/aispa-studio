@@ -67,7 +67,7 @@ Diese Werte kommen in einen Geheimnisspeicher oder in Umgebungsvariablen. Die Um
 
 Ein öffentlich erreichbarer Server läuft immer mit `Production`.
 
-`ASPNETCORE_URLS` ist eine Umgebungsvariable mit Adresse und Port, an denen die API Anfragen annimmt. Das Docker-Image setzt `http://+:8080`. Davor gehört ein Webserver mit HTTPS, zum Beispiel nginx. Dieser Webserver liefert auch die Web-Oberfläche aus.
+`ASPNETCORE_URLS` ist eine Umgebungsvariable mit Adresse und Port, an denen die API Anfragen annimmt. Das Docker-Image setzt `http://+:8080`. Davor gehört ein Webserver mit HTTPS, zum Beispiel nginx. Dieser Webserver liefert auch die Web-Oberfläche aus. Mit Docker Compose übernimmt das Caddy, siehe [HTTPS mit Caddy](#https).
 
 ### Datenbank {#datenbank}
 
@@ -296,6 +296,39 @@ AISPA_VERSION=1.2.3 docker compose -f compose.yaml -f compose.images.yaml up -d
 ```
 
 `AISPA_VERSION` ist Pflicht. Eine feste Nummer statt `latest` verhindert, dass ein Neustart still aktualisiert. Für einen neuen Stand die neue Nummer setzen, dann `pull` und `up -d` ausführen. Die Images sind zusammen etwa 341 MB groß. Für `compose.scale.yaml` gibt es keine Fassung mit Images.
+
+### HTTPS mit Caddy {#https}
+
+Ein Server im Netz braucht HTTPS. Die Datei `compose.https.yaml` stellt Caddy als Reverse Proxy vor nginx. Caddy holt das Zertifikat und erneuert es selbst. Nach außen hören nur die Ports 80 und 443. Port 80 leitet auf HTTPS um.
+
+Voraussetzung ist ein DNS-Name, der auf den Server zeigt. Die Ports 80 und 443 müssen frei sein. Die Einstellungen stehen in einer Datei `.env` neben `compose.yaml`:
+
+```
+AISPA_DOMAIN=spa.example.org
+AISPA_ACME_EMAIL=<mailadresse-des-betreibers>
+```
+
+Der Aufruf hängt die Datei an:
+
+```
+docker compose -f compose.yaml -f compose.https.yaml up -d --build
+```
+
+Mit fertigen Images kommt `compose.images.yaml` vor `compose.https.yaml`. Diese Images müssen aus einem Stand mit `compose.https.yaml` stammen.
+
+- `AISPA_TLS_MODE=acme` ist der Standard. Caddy holt das Zertifikat von Let's Encrypt. `AISPA_ACME_EMAIL` ist dann Pflicht.
+- `AISPA_TLS_MODE=internal` gilt für einen Server im Haus ohne öffentlichen Namen. Caddy stellt das Zertifikat selbst aus. `AISPA_DOMAIN` ist ein Name im Netz, nie eine IP-Adresse.
+- Bei `internal` muss jedes Gerät das Stammzertifikat annehmen. Sonst lehnt die Windows-App die Verbindung ab. Der Browser erlaubt dann auch keinen Passkey.
+- `AISPA_TLS_MODE=files` nutzt ein eigenes Zertifikat. `AISPA_CERTS` zeigt auf einen Ordner mit `fullchain.pem` und `privkey.pem`.
+- `AISPA_HTTP_PORT` und `AISPA_HTTPS_PORT` ändern die Ports auf dem Host. Bei einem anderen HTTPS-Port setzt `AISPA_PUBLIC_URL` die Adresse für Links in Mails.
+
+Die Datei setzt für den Betrieb hinter zwei Proxys:
+
+- `ASPNETCORE_ENVIRONMENT=Production` ohne Testkonten und ohne Beispiel-Spa
+- `Hosting__ForwardedHeaders__Enabled=true` mit `ForwardLimit` `2`
+- Caddy und nginx als einzige vertraute Proxys, mit festen Adressen im Netz `10.201.0.0/24`
+
+Das Volume `caddy-data` enthält die Zertifikate. Es nicht löschen, denn Let's Encrypt begrenzt neue Zertifikate je Name. `/health` und `/alive` bleiben von außen unerreichbar. Einen `Strict-Transport-Security`-Header setzt die Datei nicht. Die Windows-App verbindet sich mit `https://` und dem Namen des Servers, ohne Port.
 
 ### Nur für die Windows-App {#windows-app}
 
