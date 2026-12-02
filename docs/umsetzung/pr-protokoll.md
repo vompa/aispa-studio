@@ -9737,6 +9737,34 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Erkennung:** Wertgutschein am Erlöskonto, Rundung an einer Zeile ohne Rechnungsposition mit 0 % und dem Text `PosModel.CashRoundingDescription` (bisher als Text in `PosService`).
 - **Geprüft:** neuer Test `ReportTests.Wertgutscheinverkauf_und_Rappenrundung_*` vorher rot (Exit 2, 0-%-Zeile mit 50,02), nachher grün: `ReportTests`, `ReportExportTests`, `ManagementReportPdfTests`, `ManagementReportWordTests` 44 von 44; `ViewTests.Management_Zahlentabellen_*` 1 von 1, Bild angesehen; `vitest run src/help` 79 von 79; Release-Build ohne Warnungen; `dotnet format --verify-no-changes` Exit 0; `npm run gen:api`. Ein neuer Test, drei langsame Läufe.
 
+
+## Berichte: offene Gutscheine, Stornos unter 24 Stunden und Krankenstand (Aufgabe T-149, 02.12.2026)
+
+- **Auftrag:** Die Berichte um die Liste einzelner Gutscheine mit Ablaufdatum, Stornos unter 24 Stunden vor Terminbeginn, Krankenstand und buchbare freie Zeitfenster ergänzen (Wirkung V, Planfreigabe des Auftraggebers vom 28.11.2026; ADR 0107 „Offen“). Die Rezeption bekommt die Berichte nicht (T-150).
+- **Was:** Drei der vier Punkte sind gebaut. Reiter **Umsatz**: „Offene Gutscheine“. Reiter **No-Shows und Stornos**: „Stornos unter 24 Stunden“. Reiter **Personal**: „Krankenstand“. Alle drei stehen auch in PDF, Excel und Word, aus demselben Berichtsmodell. Das `ManagementReportDto` hat dafür `OpenVouchers`, `LateCancellations` und `SickLeave` (neue freie Felder, kein Bruch nach ADR 0085). Drei lesende Abfrageklassen hinter Interfaces (`IOpenVoucherQuery`, `ILateCancellationQuery`, `ISickLeaveQuery`), keine Migration. In der Windows-App dient die vorhandene Tabellenvorlage `FigureTableTemplate`.
+- **Detailentscheidungen:**
+  - **Gutscheine für den ganzen Betrieb, Stand heute,** wie die Kennzahl „Offene Gutscheine (heute)“, damit die Summe dazu passt. Offen heißt Status aktiv mit Restwert oder offenen Behandlungen. Frühestes Ablaufdatum zuerst, abgelaufene sind gekennzeichnet, unbefristete stehen unten. Höchstens 100 Zeilen; Anzahl und Summe zählen alle.
+  - **Code gekürzt schon in der Abfrage** („••••“ und die letzten vier Zeichen): Der volle Code steht nie im Berichtsmodell. Keine Käufer, Empfänger oder Gäste.
+  - **Zeitpunkt der Absage aus dem Verlauf** (`sync.history`, jüngster Wechsel auf „storniert“): Der Termin selbst speichert keinen. Ohne Eintrag steht der Termin unter „Zeitpunkt unbekannt“.
+  - **24 Stunden sind fest** (Auftrag), nicht die Stornofrist des Standorts, die „kurzfristig“ im Verlauf bestimmt. Bei genau 24 Stunden zählt die Absage als früher. Absagen nach Beginn stehen getrennt. Absagen durch den Betrieb zählen nicht. Keine Kennzahl, keine Auffälligkeit.
+  - **Krankenstand nur als Summe** der Kalendertage im Zeitraum und im Vergleichszeitraum, über alle Personen am Standort, ohne Namen, Notizen und Gründe. Quelle ist der veröffentlichte Dienstplan, wie in „Arbeitszeit laut Dienstplan“; ausgeschiedene Personen zählen für frühere Zeiträume mit. Wer an zwei Standorten arbeitet, zählt an beiden. Bei sehr kleinen Teams lässt die Summe auf die Person schließen; deshalb das enge Recht.
+  - **Rechte** (der Bericht selbst braucht weiter `ViewFinance`): Gutscheine nur mit `ViewAmountReports`. Stornos unter 24 Stunden wie No-Shows und Stornos, ohne weiteres Recht (nur Anzahlen); den Zugang zum Bericht ohne `ViewFinance` sperrt der Server (vorhandener Test in `RolesTests`, in dieser Aufgabe nicht ausgeführt). Krankenstand nur mit `ManageLocation` oder `ViewStaffRecords`: Inhaber, Manager, Standortleitung, Backoffice; die Rezeption auch mit „Berichte mit Beträgen“ nicht.
+  - **KI, Assistent, Wochen- und Monatsbericht per Mail** bekommen keine der drei Auswertungen: `ManagementAnalyses.FactsText` und `ManagementSummaries.FactsText` (KI-Kommentar) bauen Feld für Feld und nennen sie nicht, und Gutscheine und Krankenstand werden nur auf ausdrückliche Anforderung geladen.
+  - **Mail aus der Maske:** Das PDF aus „Per Mail senden“ geht an eine eingetippte Adresse und enthält den Krankenstand nie. Gekürzte Gutscheine und die Stornos stehen darin.
+  - **Buchbare freie Zeitfenster sind nicht gebaut.** Die Belegungslogik (`ResourcePlanner.FreeSlots`) rechnet je Behandlung, Tag, Person, Raum und Gerät. Welche Behandlung für den Bericht als Bezug gilt, ist offen; eine Zahl ohne diese Festlegung wäre nicht ehrlich. Es bleibt bei „Räume, nächste 14 Tage“.
+- **Geprüft** (02.12.2026):
+  - Je ein neuer API-Test in `ReportTests`, vorher rot (Exit 2: Feld fehlt), nachher grün: Gutscheine (gekürzter Code, voller Code nicht in der Antwort, ohne Beträge keine Liste), Stornos (unter der Grenze, genau darauf, nach Beginn, ohne Eintrag, Absage des Betriebs), Krankenstand (Backoffice und Standortleitung sehen die Summe, die Rezeption mit „Berichte mit Beträgen“ weder im Bericht noch in der Arbeitsmappe).
+  - API `ReportTests`, `ReportExportTests`, `ManagementReportPdfTests`, `ManagementReportWordTests`, `ManagementAnalysisTests`, `ApiVersionTests` 64 von 64.
+  - Windows-App `ViewTests.Management_*` 23 von 23; `ManagementDashboardModelTests`, `AdminReportsTests`, `ManagementCompareTests`, `ManagementAnalysisTests`, `HelpTests`, `HelpPageCheckTests` 92 von 92.
+  - `dotnet build AispaStudio.slnx -c Release` ohne Warnungen; `dotnet format AispaStudio.slnx --verify-no-changes` Exit 0 je Paket; `npm run gen:api`; `vitest run src/help` 79 von 79.
+  - Bilder der drei Tabellen als Inhaberin angesehen (Ansichtstest `Management_Zahlentabellen_*`, 1440 × 900, hell, erweitert).
+- **Nicht geprüft:** Bedienung im echten Fenster mit Demo-Daten (Handtest T-149), Inhalt von PDF und Word mit den neuen Tabellen, dass das Mail-PDF den Krankenstand weglässt (nur im Code, kein Test), dass KI und Assistent die Felder nicht bekommen (am Code geprüft, kein neuer Test), Stornos bei Demo-Daten (deren Verlauf wird nachgebaut) und bei ohne Verbindung erfassten Absagen, Laufzeit mit sehr vielen Stornos, dunkles Farbschema, Breite 1100, Schriftgröße „Sehr groß“, Screenreader, volle Suiten, voller Bildlauf. Handbuchbilder nicht neu erzeugt.
+- **Testaufwand:** 3 neue Tests (API), 1 erweiterter Ansichtstest, rund 18 Testminuten. Die Zahl der langsamen Läufe je Paket ist überschritten (Fehlläufe durch Testaufbau und eine unnötige Using-Zeile, dazu die Läufe der betroffenen Klassen am Ende).
+- **Beim Schreiben festgestellt** (nicht geändert):
+  - Die Karte „Arbeitszeit laut Dienstplan“ und die Pflichtberichte zeigen „Krank“ je Person allein mit `ViewFinance`, also auch einer Rezeption mit „Berichte mit Beträgen“. Das ist lockerer als die neue Regel (T-150 oder eigene Aufgabe).
+  - Der Tagesstart nennt der Rezeption „Krankenstand“ je Person, der Dienstplan ebenso.
+  - Die Gutscheinliste als PDF (`VoucherListEndpoints`) zeigt volle Codes mit `ViewAmountReports`.
+
 ## Stundensätze je Person nur für Leitung und Backoffice (Aufgabe T-182, 02.12.2026)
 
 - **Auftrag:** Entscheidung des Auftraggebers vom 02.12.2026, ausdrücklich „Ja, einschränken“: Stundensätze je Person sieht nur, wer „Berichte mit Beträgen“ **und** `ManageLocation` oder `ViewStaffRecords` hat. Bisher lieferte `GET /api/costs/locations/{id}/employees` die Sätze allein mit `ViewAmountReports`, also auch einer Rezeption mit diesem Zusatzrecht.
@@ -9771,3 +9799,16 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Nicht geprüft:** Bedienung im echten Fenster (Handtest T-182), Bild des grauen Hinweises, `HelpTests` und `HelpPageCheckTests` der Windows-App nach den Hilfetexten, volle Suiten, übrige Web-Prüfkette. Handbuchbilder nicht neu erzeugt: sie entstehen als Inhaberin, deren Ansicht unverändert ist.
 - **Beim Schreiben festgestellt** (nicht geändert): der offene Weg über die Vollkosten (Tabelle oben).
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Hilfe in kurzen Sätzen, von `textRules.test.ts` geprüft; „der Auftraggeber“.
+
+
+### Nach dem kalten Diff-Review (T-149, 02.12.2026)
+
+- **Befund, behoben:** „Stornos unter 24 Stunden“ zählte als Storno durch Gäste auch Absagen, die AISPA Studio selbst setzt (Anzahlung nicht bezahlt, keine Karte hinterlegt, bereinigte Treatwell-Dublette). Sie setzen `CancelledByBusiness` nicht.
+- **Lösung nur in der Auswertung:** Die Absagewege selbst sind unverändert, weil das Flag Gebühren, Texte an den Gast und die Meldung „Ersatztermin fehlt“ (T-156) steuert. Die drei Gründe stehen jetzt als gemeinsame Konstanten in `SystemCancelReasons` (gleicher Wortlaut, ältere Daten werden erkannt). Dubletten zählen nicht; die zwei automatischen Freigaben stehen in einer eigenen Zeile außerhalb der Summe (`LateCancellationSummary.Automatic`).
+- **Grenzen:** Nach dem Anonymisieren eines Gastes fehlt der Grund, dann zählt der Termin wieder als Storno. Die Rezeption kann eine „Vormerkung freigeben“; das zählt weiter als Storno. Storno-Quote, entgangener Umsatz und die Tabellen je Person und Behandlung zählen alle diese Fälle wie bisher.
+- **Offen beim Auftraggeber** (nicht geändert):
+  - Die Gutscheinliste im Bericht zeigt einer standortgebundenen Leitung mit „Berichte mit Beträgen“ Einzelzeilen des ganzen Betriebs.
+  - Die gekürzte Gutscheinliste geht mit „Per Mail senden“ an eine eingetippte Adresse mit.
+- **Nebenbei berichtigt:** Der Kommentar und die Hilfe nannten die Gutscheinliste der Kassa als vollständige Liste; diese gilt je Standort.
+- **Geprüft:** neuer Test `ReportTests.Stornos_durch_Gäste_ohne_automatische_Freigaben_und_bereinigte_Dubletten` vorher rot (Exit 2), nachher grün zusammen mit dem Test zu den 24 Stunden (2 von 2); Release-Build ohne Warnungen; `dotnet format --verify-no-changes` Exit 0; `npm run gen:api`; `vitest run src/help`.
+- **Nicht geprüft:** die neue Zeile in der Windows-App (kein Ansichtslauf, kein Bild), in PDF, Excel und Word; die drei Absagewege selbst über ihre Auslöser.

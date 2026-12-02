@@ -17,13 +17,18 @@ namespace AispaStudio.Api.Reporting;
 /// </summary>
 internal sealed partial class ManagementReports(
     AispaDbContext db, RosterService roster, CostAnalysis costs, TimeProvider time, PosService pos, IReportSettingsRepository settings,
-    ICashDifferenceQuery cashDifferences, ITaxByRateQuery taxes, ILaborCostQuery laborCosts)
+    ICashDifferenceQuery cashDifferences, ITaxByRateQuery taxes, ILaborCostQuery laborCosts,
+    IOpenVoucherQuery openVouchers, ILateCancellationQuery lateCancellations,
+    ISickLeaveQuery sickDays)
 {
     /// <summary>Ab dieser Summe der Kassendifferenzen (Beträge, Überschuss wie Fehlbetrag) im Zeitraum steht eine Warnung im Bericht.</summary>
     private const decimal CashDifferenceThreshold = 5.00m;
 
     /// <summary>Zusatz der Kachel „Offene Gutscheine“, wenn der Betrieb mehrere Standorte hat: Gutscheine gelten betriebsweit (Auftraggeber, 27.11.2026).</summary>
     private const string WholeBusinessNote = "ganzer Betrieb";
+
+    /// <summary>Mehr Zeilen zeigt die Gutscheinliste im Bericht nicht; Anzahl und Restwert darunter zählen trotzdem alle.</summary>
+    private const int VoucherRowLimit = 100;
 
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-AT");
 
@@ -59,10 +64,12 @@ internal sealed partial class ManagementReports(
     /// <summary>
     /// Kennzahlen eines Zeitraums. Ohne <paramref name="amounts"/> (Recht „Berichte mit Beträgen“) fehlen alle Geldbeträge schon hier,
     /// nicht erst in der Oberfläche. Gästenamen (beste, abwandernde und verlorene Gäste, Gäste ohne Folgetermin) nur mit <paramref name="guests"/> (Recht wie die Kundenliste); KI-Kommentar und Mail
-    /// rufen ohne auf. Lohnkosten nur mit <paramref name="wages"/> (<see cref="MaySeeLaborCosts"/>); KI, Assistent und Bericht per Mail rufen ohne auf.
+    /// rufen ohne auf. Lohnkosten nur mit <paramref name="wages"/> (<see cref="MaySeeLaborCosts"/>), die Liste der offenen Gutscheine nur mit
+    /// <paramref name="vouchers"/> und <paramref name="amounts"/>, den Krankenstand nur mit <paramref name="sickLeave"/> (<see cref="MaySeeSickLeave"/>); KI, Assistent und
+    /// Wochen- oder Monatsbericht per Mail rufen ohne diese drei auf.
     /// </summary>
     public async Task<ManagementReportDto?> ManagementAsync(Guid locationId, DateOnly from, DateOnly until, bool amounts, CancellationToken ct,
-        string compare = CompareModes.Previous, bool guests = false, bool wages = false)
+        string compare = CompareModes.Previous, bool guests = false, bool wages = false, bool vouchers = false, bool sickLeave = false)
     {
         if (await ManagementAsync(locationId, from, until, ct, compare) is not { } report)
         {
@@ -74,14 +81,39 @@ internal sealed partial class ManagementReports(
             report = report with { LaborCosts = await laborCosts.ByEmployeeAsync(locationId, from, until, ct) };
         }
 
+        if (sickLeave)
+        {
+            var (compareFrom, compareUntil) = CompareRange(from, until, compare);
+            report = report with
+            {
+                SickLeave = new SickLeaveSummary(await sickDays.DaysAsync(locationId, from, until, ct), await sickDays.DaysAsync(locationId, compareFrom, compareUntil, ct)),
+            };
+        }
+
         report = guests
             ? report with { TopGuests = await TopGuestsAsync(locationId, from, until, amounts, TopGuestCount, ct) }
             : report with { LapsingGuests = null, LostGuests = null, GuestsWithoutFollowUp = null };
-        return amounts ? report : WithoutAmounts(report);
+        if (!amounts)
+        {
+            return WithoutAmounts(report);
+        }
+
+        if (vouchers)
+        {
+            var zone = LocalTime.Zone(await db.Locations.AsNoTracking().Where(l => l.Id == locationId).Select(l => l.TimeZone).SingleAsync(ct));
+            report = report with { OpenVouchers = await openVouchers.OpenAsync(LocalTime.LocalDate(time.GetUtcNow(), zone), zone, VoucherRowLimit, ct) };
+        }
+
+        return report;
     }
 
     /// <summary>Lohnkosten zeigen den Stundensatz je Person; es gilt dessen Regel (<see cref="UserAccess.SeesHourlyRates"/>).</summary>
     internal static bool MaySeeLaborCosts(UserAccess access) => access.SeesHourlyRates;
+
+    /// <summary>
+    /// Krankenstand ist ein Gesundheitsdatum: nur wer den Standort verwaltet oder Personalunterlagen liest. „Berichte mit Beträgen“ oder die Pflichtberichte reichen nicht.
+    /// </summary>
+    internal static bool MaySeeSickLeave(UserAccess access) => access.Has(AccessRight.ManageLocation) || access.Has(AccessRight.ViewStaffRecords);
 
     /// <summary>Wählbare Vergleiche (Abfrageparameter <c>compare</c>): Zeitraum davor, derselbe Abschnitt im Vormonat, derselbe Zeitraum im Vorjahr.</summary>
     internal static class CompareModes
@@ -136,6 +168,7 @@ internal sealed partial class ManagementReports(
             TaxByRate = null,
             NotTaxable = null,
             LaborCosts = null,
+            OpenVouchers = null,
             TopGuests = report.TopGuests is null ? null : [.. report.TopGuests.Select(g => g with { Spent = null })],
             Forecast = report.Forecast is null ? null : [.. report.Forecast.Select(w => w with { BookedRevenue = null })],
             LossesByEmployee = report.LossesByEmployee is null ? null : [.. report.LossesByEmployee.Select(l => l with { LostRevenue = null })],
@@ -351,6 +384,7 @@ internal sealed partial class ManagementReports(
             LossesByEmployee = losses.ByEmployee,
             LossesByTreatment = losses.ByTreatment,
             CancelledByBusiness = losses.CancelledByBusiness,
+            LateCancellations = await lateCancellations.ByGuestsAsync(locationId, start, end, ct),
             LoadByWeekday = LoadByWeekday(
                 appointments.Select(a => (TimeZoneInfo.ConvertTime(a.Start, zone).DateTime, TimeZoneInfo.ConvertTime(a.End, zone).DateTime)),
                 plans.SelectMany(p => p.Value.Shifts.Where(s => s.LocationId == locationId)

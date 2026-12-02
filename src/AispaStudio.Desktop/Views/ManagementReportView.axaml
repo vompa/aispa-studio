@@ -523,6 +523,9 @@
         <ContentControl x:Name="ManagementCashDifferences" Content="{Binding CashDifferenceTable}" ContentTemplate="{StaticResource FigureTableTemplate}"
                         IsVisible="{Binding CashDifferenceTable, Converter={x:Static ObjectConverters.IsNotNull}}" HorizontalAlignment="Left" MaxWidth="760" />
 
+        <ContentControl x:Name="ManagementOpenVouchers" Content="{Binding VoucherTable}" ContentTemplate="{StaticResource FigureTableTemplate}"
+                        IsVisible="{Binding VoucherTable, Converter={x:Static ObjectConverters.IsNotNull}}" HorizontalAlignment="Left" MaxWidth="760" />
+
         <Border Classes="card" Padding="16" HorizontalAlignment="Left" MaxWidth="760">
           <StackPanel x:Name="ManagementTreatments" Spacing="8" Grid.IsSharedSizeScope="True">
             <TextBlock Text="Behandlungen" Classes="h2" />
@@ -782,6 +785,9 @@
           </StackPanel>
         </Border>
 
+        <ContentControl x:Name="ManagementSickLeave" Content="{Binding SickLeaveTable}" ContentTemplate="{StaticResource FigureTableTemplate}"
+                        IsVisible="{Binding SickLeaveTable, Converter={x:Static ObjectConverters.IsNotNull}}" HorizontalAlignment="Left" MaxWidth="760" />
+
         <ContentControl x:Name="ManagementLaborCosts" Content="{Binding LaborCostTable}" ContentTemplate="{StaticResource FigureTableTemplate}"
                         IsVisible="{Binding LaborCostTable, Converter={x:Static ObjectConverters.IsNotNull}}" HorizontalAlignment="Left" MaxWidth="760" />
       </StackPanel>
@@ -945,6 +951,9 @@
           </ItemsControl.ItemsPanel>
         </ItemsControl>
         <ItemsControl x:Name="ManagementLossesKpiGroups" ItemsSource="{Binding LossesKpiGroups}" IsVisible="{Binding LossesKpiGroups.Count}" ItemTemplate="{StaticResource KpiGroupTemplate}" />
+
+        <ContentControl x:Name="ManagementLateCancellations" Content="{Binding LateCancellationTable}" ContentTemplate="{StaticResource FigureTableTemplate}"
+                        IsVisible="{Binding LateCancellationTable, Converter={x:Static ObjectConverters.IsNotNull}}" HorizontalAlignment="Left" MaxWidth="760" />
 
         <!-- Zwei Tabellen mit je drei zweizeiligen Köpfen brauchen nebeneinander rund 1000 px (in den großen Schriftstufen mehr); darunter stehen sie untereinander -->
         <ui:MainSideColumns Share="0.5" Spacing="16" LineSpacing="16" StackBelow="{DynamicResource WideTablesStackBelow}">

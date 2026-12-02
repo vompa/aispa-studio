@@ -12468,6 +12468,21 @@ export interface components {
             /** Format: int32 */
             visits: number;
         };
+        LateCancellationSummary: {
+            /** Format: int32 */
+            late: number;
+            /** Format: int32 */
+            earlier: number;
+            /** Format: int32 */
+            afterStart: number;
+            /** Format: int32 */
+            unknown: number;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            automatic: number;
+        };
         LeaveAccountDto: {
             /** Format: uuid */
             employeeId: string;
@@ -12704,6 +12719,9 @@ export interface components {
             taxByRate?: null | components["schemas"]["TaxLineDto"][];
             notTaxable?: null | components["schemas"]["NonTaxableAmount"][];
             laborCosts?: null | components["schemas"]["LaborCostRow"][];
+            openVouchers?: null | components["schemas"]["OpenVoucherList"];
+            lateCancellations?: null | components["schemas"]["LateCancellationSummary"];
+            sickLeave?: null | components["schemas"]["SickLeaveSummary"];
             loadByWeekday?: null | components["schemas"]["WeekdayLoad"][];
             /** Format: double */
             weakLoadBelow?: null | number;
@@ -13123,6 +13141,26 @@ export interface components {
             opens: string;
             /** Format: time */
             closes: string;
+        };
+        OpenVoucherList: {
+            /** Format: int32 */
+            count: number;
+            /** Format: double */
+            balance: number;
+            rows: components["schemas"]["OpenVoucherRow"][];
+        };
+        OpenVoucherRow: {
+            maskedCode: string;
+            kind: string;
+            /** Format: date */
+            soldOn: string;
+            /** Format: date */
+            validUntil: null | string;
+            /** Format: double */
+            balance: number;
+            /** Format: int32 */
+            unitsLeft: null | number;
+            expired: boolean;
         };
         OperatorIntakeRouteDto: {
             /** Format: uuid */
@@ -14450,6 +14488,12 @@ export interface components {
             start: string;
             /** Format: date-time */
             end: string;
+        };
+        SickLeaveSummary: {
+            /** Format: int32 */
+            days: number;
+            /** Format: int32 */
+            previousDays: number;
         };
         SignInCodeRequest: {
             email: string;

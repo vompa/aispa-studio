@@ -196,6 +196,18 @@ public sealed partial class ManagementReportViewModel
     [ObservableProperty]
     public partial FigureTable? CashDifferenceTable { get; private set; }
 
+    /// <summary>„Offene Gutscheine“ (Reiter Umsatz); null ohne das Recht auf Beträge.</summary>
+    [ObservableProperty]
+    public partial FigureTable? VoucherTable { get; private set; }
+
+    /// <summary>„Stornos unter 24 Stunden“ (Reiter No-Shows und Stornos).</summary>
+    [ObservableProperty]
+    public partial FigureTable? LateCancellationTable { get; private set; }
+
+    /// <summary>„Krankenstand“ (Reiter Personal); null ohne das Recht darauf.</summary>
+    [ObservableProperty]
+    public partial FigureTable? SickLeaveTable { get; private set; }
+
     public bool HasLossesByEmployee => LossesByEmployee.Count > 0;
 
     public bool HasLossesByTreatment => LossesByTreatment.Count > 0;
@@ -353,6 +365,9 @@ public sealed partial class ManagementReportViewModel
         CashDifferenceTable = null;
         TaxTable = null;
         LaborCostTable = null;
+        VoucherTable = null;
+        LateCancellationTable = null;
+        SickLeaveTable = null;
         NotifyKpiGroups();
     }
 
@@ -551,6 +566,9 @@ public sealed partial class ManagementReportViewModel
         LaborCostTable = LaborCostTableOf(report);
         TaxTable = TaxTableOf(report);
         CashDifferenceTable = CashDifferenceTableOf(report);
+        VoucherTable = VoucherTableOf(report);
+        LateCancellationTable = LateCancellationTableOf(report);
+        SickLeaveTable = SickLeaveTableOf(report);
         LossCountTiles = LossCountsOf(report);
         LossBasisNote = BookedAppointments(report) is { } booked ? $"Quoten bezogen auf {Number(booked)} gebuchte Termine im Zeitraum: Behandlungen, No-Shows und Stornos. Die Storno-Quote zählt Absagen durch den Betrieb mit; die Auffälligkeit rechnet ohne sie." : null;
         EmployeesTotal = EmployeesTotalOf(report);
@@ -621,6 +639,59 @@ public sealed partial class ManagementReportViewModel
             [.. days.Select(d => Row($"{StockFormat.Date(d.Date)} · {Plural(d.Closings, "Abschluss", "Abschlüsse")}", d.Surplus, d.Shortfall, d.Balance))],
             days.Count == 0 ? null : Row("Summe", days.Sum(d => d.Surplus), days.Sum(d => d.Shortfall), days.Sum(d => d.Balance)));
     }
+
+    private static FigureTable? VoucherTableOf(ManagementReportDto report)
+    {
+        if (report.OpenVouchers is not { } open)
+        {
+            return null;
+        }
+
+        var note = "Ganzer Betrieb, Stand heute, frühestes Ablaufdatum zuerst. Codes sind gekürzt.";
+        if (open.Count > open.Rows.Count)
+        {
+            note += $" Gezeigt: {Number(open.Rows.Count)} von {Number(open.Count)}.";
+        }
+
+        return new FigureTable("Offene Gutscheine", note, "Kein offener Gutschein.", new ReportRow("Gutschein", "Verkauft", "Gültig bis", "Restwert"),
+            [.. open.Rows.Select(v => new ReportRow(
+                v.UnitsLeft is { } units ? $"{v.MaskedCode} · {v.Kind}, {units} offen" : $"{v.MaskedCode} · {v.Kind}",
+                StockFormat.Date(v.SoldOn),
+                v.ValidUntil is not { } until ? "unbefristet" : v.Expired ? $"abgelaufen {StockFormat.Date(until)}" : StockFormat.Date(until),
+                Money.Format(v.Balance)))],
+            open.Count == 0 ? null : new ReportRow($"Summe aller {Number(open.Count)}", "", "", Money.Format(open.Balance)));
+    }
+
+    private static FigureTable? LateCancellationTableOf(ManagementReportDto report)
+    {
+        if (report.LateCancellations is not { } notice)
+        {
+            return null;
+        }
+
+        var total = notice.Late + notice.Earlier + notice.AfterStart + notice.Unknown;
+        ReportRow Row(string name, int count) => new(name, Number(count), total == 0 ? "–" : $"{Number(Math.Round(count * 100m / total))} %");
+        List<ReportRow> rows = total + notice.Automatic == 0
+            ? []
+            : [Row("Unter 24 Stunden vor Beginn", notice.Late), Row("24 Stunden oder früher", notice.Earlier), Row("Erst nach Beginn eingetragen", notice.AfterStart)];
+        if (notice.Unknown > 0)
+        {
+            rows.Add(Row("Zeitpunkt unbekannt", notice.Unknown));
+        }
+
+        if (notice.Automatic > 0)
+        {
+            rows.Add(new ReportRow("Nicht in der Summe: automatisch freigegeben", Number(notice.Automatic), "–"));
+        }
+
+        return new FigureTable("Stornos unter 24 Stunden", "Stornos durch Gäste für Termine im Zeitraum, nach dem Zeitpunkt der Absage im Verlauf. Ohne Absagen durch den Betrieb und ohne bereinigte Treatwell-Dubletten.",
+            "Kein Storno durch Gäste im Zeitraum.", new ReportRow("Absage", "Stornos", "Anteil"), rows, total == 0 ? null : Row("Summe durch Gäste", total));
+    }
+
+    private static FigureTable? SickLeaveTableOf(ManagementReportDto report) => report.SickLeave is not { } sick
+        ? null
+        : new FigureTable("Krankenstand", "Tage laut Dienstplan, alle Personen am Standort zusammen. Ohne Namen und Gründe.", "",
+            new ReportRow("Zeitraum", "Tage"), [new ReportRow("Im Zeitraum", Number(sick.Days)), new ReportRow("Im Vergleichszeitraum", Number(sick.PreviousDays))], null);
 
     private static LossRow LossRowOf(LossBreakdown loss) =>
         new(loss.Name, Number(loss.NoShows), Number(loss.Cancellations), Number(loss.CancelledByBusiness), loss.LostRevenue is { } lost ? Money.Format(lost) : "–");

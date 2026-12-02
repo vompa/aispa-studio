@@ -46308,6 +46308,38 @@
           }
         }
       },
+      "LateCancellationSummary": {
+        "required": [
+          "late",
+          "earlier",
+          "afterStart",
+          "unknown"
+        ],
+        "type": "object",
+        "properties": {
+          "late": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "earlier": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "afterStart": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unknown": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "automatic": {
+            "type": "integer",
+            "format": "int32",
+            "default": 0
+          }
+        }
+      },
       "LeaveAccountDto": {
         "required": [
           "employeeId",
@@ -47194,6 +47226,36 @@
             "items": {
               "$ref": "#/components/schemas/LaborCostRow"
             }
+          },
+          "openVouchers": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OpenVoucherList"
+              }
+            ]
+          },
+          "lateCancellations": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LateCancellationSummary"
+              }
+            ]
+          },
+          "sickLeave": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SickLeaveSummary"
+              }
+            ]
           },
           "loadByWeekday": {
             "type": [
@@ -48789,6 +48851,75 @@
           "closes": {
             "type": "string",
             "format": "time"
+          }
+        }
+      },
+      "OpenVoucherList": {
+        "required": [
+          "count",
+          "balance",
+          "rows"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "balance": {
+            "type": "number",
+            "format": "double"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpenVoucherRow"
+            }
+          }
+        }
+      },
+      "OpenVoucherRow": {
+        "required": [
+          "maskedCode",
+          "kind",
+          "soldOn",
+          "validUntil",
+          "balance",
+          "unitsLeft",
+          "expired"
+        ],
+        "type": "object",
+        "properties": {
+          "maskedCode": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "soldOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "validUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "balance": {
+            "type": "number",
+            "format": "double"
+          },
+          "unitsLeft": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "expired": {
+            "type": "boolean"
           }
         }
       },
@@ -53713,6 +53844,23 @@
           "end": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "SickLeaveSummary": {
+        "required": [
+          "days",
+          "previousDays"
+        ],
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "previousDays": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },

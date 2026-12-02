@@ -420,6 +420,131 @@ public sealed class ReportTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task Offene_Gutscheine_stehen_einzeln_mit_maskiertem_Code_und_nur_mit_Beträgen()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await RegisterAsync(spa);
+        var bill = await spa.PostAsync<BillDto>("/api/pos/bills", new BillInput(register.Id, null, []), Ct);
+        bill = await spa.PostAsync<BillDto>($"/api/pos/bills/{bill.Id}/lines",
+            new BillLineInput(BillLineKind.Voucher, null, null, 1, 80m, 0, null, null, null, VoucherKind.MultiPurpose, null), Ct);
+        var code = Assert.Single((await CheckoutAsync(spa, bill)).IssuedVouchers).Code;
+        var path = $"/api/reports/locations/{spa.Location.Id}/management?from={ViennaToday:yyyy-MM-dd}&until={ViennaToday:yyyy-MM-dd}";
+        using var manager = await TestUsers.ClientAsync(fixture, Ct, StaffRole.Manager, [spa.Location.Id]);
+
+        var json = await spa.Client.GetStringAsync(path, Ct);
+        var report = await ManagementAsync(spa, ViennaToday, ViennaToday);
+        var plain = (await manager.GetFromJsonAsync<ManagementReportDto>(path, TestSpa.Json, Ct))!;
+
+        // Given ein verkaufter Wertgutschein zu 80 €; Then steht er mit den letzten vier Zeichen in der Liste, der volle Code nirgends im Bericht
+        Assert.Equal(new OpenVoucherRow($"••••{code[^4..]}", "Wertgutschein", ViennaToday, null, 80m, null, false), Assert.Single(report.OpenVouchers!.Rows));
+        Assert.Equal((1, 80m), (report.OpenVouchers.Count, report.OpenVouchers.Balance));
+        Assert.DoesNotContain(code, json, StringComparison.Ordinal);
+        // And ohne „Berichte mit Beträgen“ fehlt die Liste
+        Assert.Null(plain.OpenVouchers);
+    }
+
+    [Fact]
+    public async Task Stornos_unter_24_Stunden_zählen_nach_dem_Zeitpunkt_der_Absage_und_ohne_Absagen_des_Betriebs()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var booked = new List<AppointmentDto>();
+        foreach (var (hour, employee) in new[] { (10, spa.Anna.Id), (12, spa.Anna.Id), (14, spa.Anna.Id), (10, spa.Ben.Id), (14, spa.Ben.Id) })
+        {
+            booked.Add(await spa.BookOkAsync(TestSpa.At(hour), Ct, employee));
+        }
+
+        foreach (var appointment in booked.Take(4))
+        {
+            await spa.PostAsync<AppointmentDto>($"/api/appointments/{appointment.Id}/cancel", new CancelAppointmentRequest(null), Ct);
+        }
+
+        await spa.PostAsync<AppointmentDto>($"/api/appointments/{booked[4].Id}/cancel", new CancelAppointmentRequest(null), Ct);
+        await using (var db = new Npgsql.NpgsqlConnection(fixture.ConnectionString))
+        {
+            await db.OpenAsync(Ct);
+            async Task ExecuteAsync(string sql)
+            {
+                await using var command = new Npgsql.NpgsqlCommand(sql, db);
+                Assert.Equal(1, await command.ExecuteNonQueryAsync(Ct));
+            }
+
+            string CancellationOf(Guid id) => $$"""row_key = '{"Id": "{{id}}"}'::jsonb AND changes ? 'Status'""";
+            // Den Zeitpunkt der Absage setzt der Test im Verlauf: knapp unter, genau auf der Grenze und nach Beginn; beim vierten fehlt der Eintrag.
+            var moments = new[] { booked[0].Start.AddHours(-24).AddMinutes(1), booked[1].Start.AddHours(-24), booked[2].Start.AddMinutes(5) };
+            for (var i = 0; i < moments.Length; i++)
+            {
+                await ExecuteAsync($"UPDATE sync.history SET changed_at = '{moments[i]:O}' WHERE {CancellationOf(booked[i].Id)}");
+            }
+
+            await ExecuteAsync($"DELETE FROM sync.history WHERE {CancellationOf(booked[3].Id)}");
+            await ExecuteAsync($"""UPDATE aispa."Appointments" SET "CancelledByBusiness" = TRUE WHERE "Id" = '{booked[4].Id}'""");
+        }
+
+        var report = await ManagementAsync(spa, TestSpa.Monday, TestSpa.Monday);
+
+        // Given vier Stornos durch Gäste (eine Minute unter 24 Stunden, genau 24 Stunden, nach Beginn, ohne Eintrag) und eine Absage des Betriebs
+        Assert.Equal(new LateCancellationSummary(1, 1, 1, 1), report.LateCancellations);
+    }
+
+    [Fact]
+    public async Task Krankenstand_steht_nur_als_Summe_der_Tage_und_nie_für_die_Rezeption()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        foreach (var (employee, date) in new[] { (spa.Anna.Id, TestSpa.Monday), (spa.Ben.Id, TestSpa.Monday), (spa.Anna.Id, TestSpa.Monday.AddDays(-1)) })
+        {
+            await spa.PutAsync<RosterDayResult>($"/api/locations/{spa.Location.Id}/roster/{employee}/{date:yyyy-MM-dd}",
+                new RosterDayInput([new RosterEntry(RosterKind.Sick, null, null, null)], null), Ct);
+        }
+
+        var root = $"/api/reports/locations/{spa.Location.Id}/management";
+        var query = $"from={TestSpa.Monday:yyyy-MM-dd}&until={TestSpa.Monday:yyyy-MM-dd}";
+        using var backoffice = await TestUsers.ClientAsync(fixture, Ct, StaffRole.Backoffice, [spa.Location.Id]);
+        using var manager = await TestUsers.ClientAsync(fixture, Ct, StaffRole.Manager, [spa.Location.Id]);
+        using var reception = await TestUsers.ClientAsync(fixture, Ct, StaffRole.Reception, [spa.Location.Id]);
+        var receptionId = (await reception.GetFromJsonAsync<CurrentUser>("/api/auth/me", TestSpa.Json, Ct))!.Id;
+        (await spa.Client.PutAsJsonAsync($"/api/staff/{receptionId}",
+            new StaffAccessInput(StaffRole.Reception, false, [spa.Location.Id], null, true, AmountReports: true), TestSpa.Json, Ct)).EnsureSuccessStatusCode();
+        async Task<SickLeaveSummary?> SeenByAsync(HttpClient client) => (await client.GetFromJsonAsync<ManagementReportDto>($"{root}?{query}", TestSpa.Json, Ct))!.SickLeave;
+        async Task<bool> InWorkbookAsync(HttpClient client)
+        {
+            var bytes = await client.GetByteArrayAsync($"{root}/export?{query}&format=xlsx&content=report", Ct);
+            using var workbook = new ClosedXML.Excel.XLWorkbook(new MemoryStream(bytes));
+            return workbook.Worksheets.Any(s => s.Name == "Krankenstand");
+        }
+
+        // Given am Montag zwei Personen krank, am Vortag eine; Then sehen Backoffice und Standortleitung nur die Tage zusammen
+        Assert.Equal(new SickLeaveSummary(2, 1), await SeenByAsync(backoffice));
+        Assert.Equal(new SickLeaveSummary(2, 1), await SeenByAsync(manager));
+        Assert.True(await InWorkbookAsync(manager));
+        // And die Rezeption sieht sie auch mit „Berichte mit Beträgen“ weder im Bericht noch in der Arbeitsmappe
+        Assert.Null(await SeenByAsync(reception));
+        Assert.False(await InWorkbookAsync(reception));
+    }
+
+    [Fact]
+    public async Task Stornos_durch_Gäste_ohne_automatische_Freigaben_und_bereinigte_Dubletten()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var cases = new[]
+        {
+            (10, spa.Anna.Id, "Gast verhindert"),
+            (12, spa.Anna.Id, "Freigegeben: Anzahlung nicht bezahlt"),
+            (14, spa.Anna.Id, "Freigegeben: keine Karte für die Ausfallgebühr hinterlegt"),
+            (10, spa.Ben.Id, "Doppelt übernommene Treatwell-Buchung TW-4711"),
+        };
+        foreach (var (hour, employee, reason) in cases)
+        {
+            var appointment = await spa.BookOkAsync(TestSpa.At(hour), Ct, employee);
+            await spa.PostAsync<AppointmentDto>($"/api/appointments/{appointment.Id}/cancel", new CancelAppointmentRequest(reason), Ct);
+        }
+
+        var report = await ManagementAsync(spa, TestSpa.Monday, TestSpa.Monday);
+
+        // Given ein Storno des Gastes, zwei automatische Freigaben und eine bereinigte Treatwell-Dublette, alle lange vor Beginn
+        Assert.Equal(new LateCancellationSummary(0, 1, 0, 0, 2), report.LateCancellations);
+    }
+
+    [Fact]
     public async Task Einzweckgutschein_bleibt_Umsatz_und_Gutscheine_zählen_verkauft_und_eingelöst()
     {
         var spa = await TestSpa.CreateAsync(fixture, Ct);

@@ -263,6 +263,21 @@ public sealed record ManagementReportDto(
     /// </summary>
     public IReadOnlyList<LaborCostRow>? LaborCosts { get; init; }
 
+    /// <summary>
+    /// Offene Gutscheine und Pakete des ganzen Betriebs, Stand heute, die mit dem frühesten Ablaufdatum zuerst. Codes nur maskiert, ohne Gästedaten.
+    /// Fehlt ohne das Recht „Berichte mit Beträgen“.
+    /// </summary>
+    public OpenVoucherList? OpenVouchers { get; init; }
+
+    /// <summary>Stornos durch Gäste für Termine im Zeitraum, geteilt nach dem Zeitpunkt der Absage; Absagen durch den Betrieb zählen nicht.</summary>
+    public LateCancellationSummary? LateCancellations { get; init; }
+
+    /// <summary>
+    /// Krankenstandstage aller Personen am Standort zusammen, im Zeitraum und im Vergleichszeitraum; ohne Namen. Nur mit dem Recht, den Standort zu verwalten
+    /// oder Personalunterlagen zu lesen.
+    /// </summary>
+    public SickLeaveSummary? SickLeave { get; init; }
+
     /// <summary>Auslastung Personal je Wochentag und Tageszeit im Zeitraum; nur Wochentage mit Diensten.</summary>
     public IReadOnlyList<WeekdayLoad>? LoadByWeekday { get; init; }
 
@@ -505,3 +520,19 @@ public sealed record LaborCostRow(Guid EmployeeId, string Name, decimal Hours, d
 
 /// <summary>Ein nicht steuerbarer Betrag in <see cref="ManagementReportDto.NotTaxable"/>.</summary>
 public sealed record NonTaxableAmount(string Label, decimal Amount);
+
+/// <summary><c>Count</c> und <c>Balance</c> zählen alle offenen Gutscheine; <c>Rows</c> enthält höchstens die ersten davon.</summary>
+public sealed record OpenVoucherList(int Count, decimal Balance, IReadOnlyList<OpenVoucherRow> Rows);
+
+/// <summary><c>MaskedCode</c> zeigt nur die letzten Zeichen des Codes; <c>UnitsLeft</c> nur bei Paketen; <c>Expired</c>: das Ablaufdatum liegt vor heute.</summary>
+public sealed record OpenVoucherRow(string MaskedCode, string Kind, DateOnly SoldOn, DateOnly? ValidUntil, decimal Balance, int? UnitsLeft, bool Expired);
+
+/// <summary>
+/// <c>Late</c>: weniger als 24 Stunden vor Terminbeginn storniert; <c>Earlier</c>: 24 Stunden oder länger davor; <c>AfterStart</c>: erst nach Beginn eingetragen;
+/// <c>Unknown</c>: der Verlauf nennt keinen Zeitpunkt. <c>Automatic</c>: von AISPA Studio automatisch freigegeben (Anzahlung oder Karte fehlte), kein Storno durch den Gast
+/// und in keiner der anderen Zahlen.
+/// </summary>
+public sealed record LateCancellationSummary(int Late, int Earlier, int AfterStart, int Unknown, int Automatic = 0);
+
+/// <summary>Kalendertage mit Eintrag „Krankenstand“, über alle Personen addiert.</summary>
+public sealed record SickLeaveSummary(int Days, int PreviousDays);

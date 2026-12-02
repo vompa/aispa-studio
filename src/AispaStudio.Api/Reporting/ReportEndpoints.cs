@@ -400,7 +400,8 @@ internal static class ReportEndpoints
                 var access = (await accessService.CurrentAsync(ct))!;
                 // Gästenamen (beste und abwandernde Gäste) mit demselben Recht wie die Kundenliste.
                 return await reports.ManagementAsync(locationId, from, until, access.Has(AccessRight.ViewAmountReports), ct, compare,
-                        guests: access.Has(AccessRight.ViewCalendar), wages: ManagementReports.MaySeeLaborCosts(access)) is { } report
+                        guests: access.Has(AccessRight.ViewCalendar), wages: ManagementReports.MaySeeLaborCosts(access),
+                        vouchers: true, sickLeave: ManagementReports.MaySeeSickLeave(access)) is { } report
                     ? TypedResults.Ok(await summaries.AttachAsync(report, ct, compare) with { AiAnalysisAvailable = analyst.Enabled })
                     : TypedResults.NotFound();
             })

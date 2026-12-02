@@ -228,7 +228,7 @@ public static class ReleaseUnpaidDepositHandler
         }
 
         var booking = services.GetRequiredService<BookingService>();
-        if (await booking.CancelAsync(appointment.Id, "Freigegeben: Anzahlung nicht bezahlt", ct) is not BookingOutcome.Success)
+        if (await booking.CancelAsync(appointment.Id, SystemCancelReasons.DepositUnpaid, ct) is not BookingOutcome.Success)
         {
             await online.Deposits.Where(d => d.Id == deposit.Id && d.Status == OnlineDepositStatus.Released)
                 .ExecuteUpdateAsync(u => u.SetProperty(d => d.Status, OnlineDepositStatus.Pending), ct);

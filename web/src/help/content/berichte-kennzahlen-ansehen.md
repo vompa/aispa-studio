@@ -4,7 +4,7 @@ bereich: Berichte
 oberflaeche: verwaltung
 rollen: leitung, inhaber, manager
 seite: verwaltung
-stichwoerter: Management, Cockpit, Kennzahlen, KPI, Umsatz, Umsatzsteuer, Mehrwertsteuer, Steuersatz, Kassendifferenz, Fehlbetrag, Lohnkosten, Personalkosten, VAT, labor cost, Auslastung, No-Show, Storno-Quote, Durchschnittsbon, Stammgäste, neue Gäste, Folgetermin, Marge, Vollkosten, Deckungsbeitrag, Umsatz je Dienststunde, Produktanteil, Umsatz je Gast, entgangener Umsatz, Verlauf, Diagramm, Datumsachse, Werteskala, Arbeitszeit laut Dienstplan, Grenzwerte einstellen, Schwellwerte, offene Pakete, Wochentag, Tageszeit, schwache Zeiten, Räume, Kanal, Online-Buchung, beste Gäste, abwandernde Stammgäste, Vorschau, gebuchter Umsatz, Erlöskonto, Kostenstelle, Personal, Alarme, Vorperiode, Vormonat, Vorjahr, Vergleich, Schnellwahl, Eigener Zeitraum, Veränderung, Pfeil, Export, Ausgabe, Excel, Arbeitsmappe, Word, Bericht exportieren, Anmerkungen, Datenbalken, Pivot, CSV, PDF, Drucken, Bericht drucken, per Mail senden, Bericht senden, Kennzahlen exportieren, wie läuft das Geschäft, revenue, utilization, dashboard, figures
+stichwoerter: Management, Cockpit, Kennzahlen, KPI, Umsatz, Umsatzsteuer, Mehrwertsteuer, Steuersatz, Gutscheinliste, Ablaufdatum, abgelaufene Gutscheine, Stornos unter 24 Stunden, kurzfristige Absagen, Krankenstand, Krankentage, sick leave, Kassendifferenz, Fehlbetrag, Lohnkosten, Personalkosten, VAT, labor cost, Auslastung, No-Show, Storno-Quote, Durchschnittsbon, Stammgäste, neue Gäste, Folgetermin, Marge, Vollkosten, Deckungsbeitrag, Umsatz je Dienststunde, Produktanteil, Umsatz je Gast, entgangener Umsatz, Verlauf, Diagramm, Datumsachse, Werteskala, Arbeitszeit laut Dienstplan, Grenzwerte einstellen, Schwellwerte, offene Pakete, Wochentag, Tageszeit, schwache Zeiten, Räume, Kanal, Online-Buchung, beste Gäste, abwandernde Stammgäste, Vorschau, gebuchter Umsatz, Erlöskonto, Kostenstelle, Personal, Alarme, Vorperiode, Vormonat, Vorjahr, Vergleich, Schnellwahl, Eigener Zeitraum, Veränderung, Pfeil, Export, Ausgabe, Excel, Arbeitsmappe, Word, Bericht exportieren, Anmerkungen, Datenbalken, Pivot, CSV, PDF, Drucken, Bericht drucken, per Mail senden, Bericht senden, Kennzahlen exportieren, wie läuft das Geschäft, revenue, utilization, dashboard, figures
 ---
 # Kennzahlen im Management ansehen
 
@@ -100,7 +100,7 @@ Die sechs weiteren Reiter zeigen alle Kennzahlen und alle Tabellen. Jede Kennzah
 - Gutscheine eingelöst
 - Offene Gutscheine (heute, ohne Veränderung)
 
-Darunter stehen der Verlauf, Umsatz nach Erlöskonto und Umsatz nach Zahlungsart. Erlöskonto zeigt brutto und netto. Erlöskonto und Zahlungsart haben je eine Zeile **Summe**. Mit „Berichte mit Beträgen“ folgen [Umsatzsteuer je Satz](#umsatzsteuer) und [Kassendifferenz je Tag](#kassendifferenz). Danach folgen Behandlungen und Aktionen.
+Darunter stehen der Verlauf, Umsatz nach Erlöskonto und Umsatz nach Zahlungsart. Erlöskonto zeigt brutto und netto. Erlöskonto und Zahlungsart haben je eine Zeile **Summe**. Mit „Berichte mit Beträgen“ folgen [Umsatzsteuer je Satz](#umsatzsteuer) und [Kassendifferenz je Tag](#kassendifferenz). Dazu kommen die [offenen Gutscheine](#gutscheinliste). Danach folgen Behandlungen und Aktionen.
 
 - **Auslastung:** Behandlungen, Auslastung Personal, Auslastung Räume und Offene Anfragen (heute). Darunter stehen die Auslastung nach Wochentag und Tageszeit und die Vorschau. Dazu kommen die Räume und die Auslastung der Räume für die nächsten 14 Tage.
 - **Personal:** je Person Dienststunden, Behandlungsstunden, Auslastung und Umsatz je Behandlungsstunde (netto). Die Tabelle hat eine Zeile **Summe**. Stunden mal Umsatz je Behandlungsstunde ergibt den Behandlungsumsatz netto der Person. Darunter stehen mit dem passenden Recht die [Lohnkosten](#lohnkosten).
@@ -151,6 +151,27 @@ Die Tabelle im Reiter **Personal** zeigt je Person die eingetragenen Stunden. Da
 - Die Tabelle sieht, wer „Berichte mit Beträgen“ hat und den Standort verwaltet oder Personalunterlagen lesen darf: Inhaber, Manager, Backoffice und die Standortleitung mit diesem Recht. Die Rezeption sieht die Tabelle nie.
 - Die Tabelle steht auch im PDF, in Excel und in Word, mit denselben Rechten. Der Wochen- und Monatsbericht per Mail und die KI bekommen sie nicht.
 
+## Offene Gutscheine einzeln {#gutscheinliste}
+
+Die Tabelle **Offene Gutscheine** im Reiter **Umsatz** zeigt, welche Gutscheine und Pakete noch offen sind. Sie braucht „Berichte mit Beträgen“.
+
+- Je Zeile stehen der gekürzte Code, die Art, der Verkaufstag, das Ablaufdatum und der Restwert. Vom Code stehen nur die letzten Zeichen da. Ein Gutscheincode ist so gut wie Bargeld.
+- Die Liste gilt für den ganzen Betrieb und zeigt den Stand von heute. Der Zeitraum des Berichts ändert sie nicht.
+- Oben stehen die Gutscheine, die zuerst ablaufen. Abgelaufene tragen „abgelaufen“. Gutscheine ohne Ablaufdatum stehen unten, die ältesten zuerst.
+- Die Tabelle zeigt höchstens 100 Zeilen. Die Summe darunter zählt alle offenen Gutscheine.
+- Namen von Gästen stehen nicht in der Liste. Den ganzen Code und die Käufer zeigt mit dem Recht dazu die [Gutscheinliste der Kassa](hilfe:kassa-gutschein-verkaufen). Diese Liste gilt je Standort.
+- Die Tabelle steht auch im PDF, in Excel und in Word. Der Wochen- und Monatsbericht per Mail und die KI bekommen sie nicht.
+
+## Krankenstand {#krankenstand}
+
+Die Tabelle **Krankenstand** im Reiter **Personal** zeigt die Tage im Zeitraum und im Vergleichszeitraum.
+
+- Gezählt sind die Kalendertage mit „Krankenstand“ im Dienstplan, über alle Personen des Standorts addiert. Wer an zwei Standorten arbeitet, zählt an beiden.
+- Namen, Notizen und Gründe stehen nicht da. Krankenstand ist ein Gesundheitsdatum.
+- Die Tabelle sieht, wer den Standort verwaltet oder Personalunterlagen lesen darf: Inhaber, Manager, Standortleitung und Backoffice. Die Rezeption sieht sie nie.
+- Die Tabelle steht mit denselben Rechten im PDF, in Excel und in Word.
+- Das PDF aus **Per Mail senden** lässt sie immer weg. Der Wochen- und Monatsbericht per Mail, die KI und der Assistent bekommen sie nicht.
+
 ## Das fällt auf {#auffaelligkeiten}
 
 Die Liste oben im Überblick nennt, was im Zeitraum auffällt. Jede Zeile nennt den Wert und den Grenzwert, etwa „No-Show-Quote 5,9 % (Grenzwert: ab 5 %).“ Der Link am Ende öffnet den Reiter mit den Einzelheiten. Fällt nichts auf, steht dort ein Satz mit grünem Haken.
@@ -196,6 +217,20 @@ Inhaber, Manager und Standortleitung stellen ein, ab welchen Werten „Das fäll
 
 - **Je Person** und **je Behandlung:** No-Shows, Stornos durch Gäste und Absagen durch den Betrieb. Mit dem Recht „Berichte mit Beträgen“ steht auch der entgangene Umsatz (Terminpreise brutto). Absagen durch den Betrieb zählen nicht zum entgangenen Umsatz. Es stehen nur Zeilen mit mindestens einem Fall dort, die meisten zuerst.
 - **Gäste mit No-Show oder Storno:** je Termin Gast, Datum und Behandlung. Die neuesten stehen zuerst, höchstens 50. Absagen durch den Betrieb fehlen. Die Liste sieht nur, wer auch die Kundenliste sehen darf.
+
+### Stornos unter 24 Stunden {#kurzfristig}
+
+Die Tabelle **Stornos unter 24 Stunden** im selben Reiter ordnet die Gast-Stornos nach Zeitpunkt.
+
+- Es zählen die stornierten Termine mit Beginn im Zeitraum. Absagen durch den Betrieb zählen nicht.
+- Fehlt Anzahlung oder Karte, gibt AISPA Studio den Termin selbst frei. Dieser Termin steht in einer eigenen Zeile. Er zählt nicht in die Summe.
+- Bereinigte doppelte Buchungen aus Treatwell zählen gar nicht.
+- Die Tabellen **je Person** und **je Behandlung** und die Storno-Quote zählen diese Fälle weiter mit.
+- **Unter 24 Stunden vor Beginn:** Zwischen Absage und Termin lagen weniger als 24 Stunden. Diese Grenze ist fest. Die Stornofrist des Standorts ändert sie nicht.
+- **24 Stunden oder früher** und **Erst nach Beginn eingetragen** stehen in eigenen Zeilen.
+- Den Zeitpunkt liefert der Verlauf des Termins. Fehlt er, etwa bei übernommenen Altdaten, steht der Termin unter **Zeitpunkt unbekannt**.
+- Wird eine Absage nachträglich eingetragen, zählt der Zeitpunkt der Eingabe.
+- Die Tabelle steht auch im PDF, in Excel und in Word.
 
 ## Auslastung, Räume, Kanäle und Vorschau {#muster}
 

@@ -33,6 +33,9 @@ internal sealed record ManagementReportDocument(
     public const string ComparisonNoteName = "Hinweis zum Vergleich";
     private const string ComparisonAlertStart = "Vergleich reicht vor den Beginn";
     public const string LaborCostsName = "Lohnkosten";
+    public const string OpenVouchersName = "Offene Gutscheine";
+    public const string LateCancellationsName = "Stornos unter 24 Stunden";
+    public const string SickLeaveName = "Krankenstand";
     public const string TaxByRateName = "Umsatzsteuer je Satz";
     public const string NotTaxableName = "Nicht steuerbar";
     public const string CashDifferencesName = "Kassendifferenz je Tag";
@@ -283,6 +286,34 @@ internal sealed record ManagementReportDocument(
             yield return new ExportTable(CashDifferencesName,
                 [new("Tag", ColumnKind.Date), new("Abschlüsse", ColumnKind.Number), new("Überschuss", ColumnKind.Money), new("Fehlbetrag", ColumnKind.Money), new("Saldo", ColumnKind.Money)],
                 [.. differences.Select(d => new object?[] { d.Date, d.Closings, d.Surplus, d.Shortfall, d.Balance })]);
+        }
+
+        if (report.OpenVouchers is { Rows.Count: > 0 } open)
+        {
+            var rows = open.Rows.Select(v => new object?[] { v.MaskedCode, v.Kind, v.SoldOn, v.ValidUntil, v.Expired ? "abgelaufen" : "offen", v.UnitsLeft, v.Balance }).ToList();
+            if (open.Count > open.Rows.Count)
+            {
+                rows.Add([$"und {open.Count - open.Rows.Count} weitere", null, null, null, null, null, open.Balance - open.Rows.Sum(v => v.Balance)]);
+            }
+
+            yield return new ExportTable(OpenVouchersName,
+                [new("Code", ColumnKind.Text), new("Art", ColumnKind.Text), new("Verkauft am", ColumnKind.Date), new("Gültig bis", ColumnKind.Date), new("Status", ColumnKind.Text),
+                    new("Offene Behandlungen", ColumnKind.Number), new("Restwert", ColumnKind.Money)],
+                rows);
+        }
+
+        if (report.LateCancellations is { } notice && notice.Late + notice.Earlier + notice.AfterStart + notice.Unknown + notice.Automatic > 0)
+        {
+            yield return new ExportTable(LateCancellationsName,
+                [new("Zeitpunkt der Absage", ColumnKind.Text), new("Termine", ColumnKind.Number)],
+                [["Unter 24 Stunden vor Beginn", notice.Late], ["24 Stunden oder früher", notice.Earlier], ["Erst nach Beginn eingetragen", notice.AfterStart], ["Zeitpunkt unbekannt", notice.Unknown], ["Automatisch freigegeben (kein Storno durch den Gast)", notice.Automatic]]);
+        }
+
+        if (report.SickLeave is { } sick)
+        {
+            yield return new ExportTable(SickLeaveName,
+                [new("Zeitraum", ColumnKind.Text), new("Krankenstandstage aller Personen", ColumnKind.Number)],
+                [["Im Zeitraum", sick.Days], ["Im Vergleichszeitraum", sick.PreviousDays]]);
         }
 
         yield return new ExportTable(RoomLoadAheadName,

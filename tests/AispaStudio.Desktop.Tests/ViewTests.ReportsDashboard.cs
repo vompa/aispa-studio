@@ -262,6 +262,14 @@ public sealed partial class ViewTests
         .On(ManagementRoute(new DateOnly(2026, 10, 1), Today), DashboardReport(false) with
         {
             CashDifferences = [new CashDifferenceDay(new DateOnly(2026, 10, 2), 2, 1.38m, -2.50m, -1.12m), new CashDifferenceDay(new DateOnly(2026, 10, 3), 1, 0m, -12m, -12m)],
+            OpenVouchers = new OpenVoucherList(132, 9_480.50m,
+            [
+                new OpenVoucherRow("••••9RDT", "Wertgutschein", new DateOnly(2021, 4, 12), new DateOnly(2026, 4, 12), 50m, null, true),
+                new OpenVoucherRow("••••K2PA", "Paket", new DateOnly(2025, 11, 3), new DateOnly(2028, 12, 31), 420m, 6, false),
+                new OpenVoucherRow("••••77QM", "Leistungsgutschein", new DateOnly(2026, 9, 20), null, 79m, null, false),
+            ]),
+            LateCancellations = new LateCancellationSummary(3, 8, 1, 0),
+            SickLeave = new SickLeaveSummary(7, 3),
             TaxByRate = [new TaxLineDto(TaxCategory.Normal, 20m, 19_320m, 16_100m, 3_220m), new TaxLineDto(TaxCategory.Reduced1, 10m, 1_100m, 1_000m, 100m)],
             NotTaxable = [new NonTaxableAmount("Wertgutscheine (nicht steuerbar)", 1_450m)],
             LaborCosts =
@@ -294,6 +302,24 @@ public sealed partial class ViewTests
         Assert.Contains("-14,50 €", texts);
         SaveShot(window, "t-148-umsatz", "hell");
 
+        // And die offenen Gutscheine stehen mit gekürztem Code und der Summe aller da
+        var vouchers = Named<ContentControl>(window, "ManagementOpenVouchers");
+        ScrollToTopOf(scroll, vouchers);
+        await Pump(Settling);
+        var voucherTexts = VisibleBlocks(vouchers).Select(t => t.Text).ToList();
+        Assert.Contains("••••K2PA · Paket, 6 offen", voucherTexts);
+        Assert.Contains("Summe aller 132", voucherTexts);
+        SaveShot(window, "t-149-gutscheine", "hell");
+
+        // And im Reiter No-Shows und Stornos stehen die Stornos nach dem Zeitpunkt der Absage
+        reports.Management.SelectedSection = ReportArea.Losses;
+        await Pump(Settling);
+        var notice = Named<ContentControl>(window, "ManagementLateCancellations");
+        ScrollToTopOf(scroll, notice);
+        await Pump(Settling);
+        Assert.Contains("Unter 24 Stunden vor Beginn", VisibleBlocks(notice).Select(t => t.Text));
+        SaveShot(window, "t-149-stornos", "hell");
+
         // And im Reiter Personal stehen die Lohnkosten; die Summe sagt, dass eine Person ohne Satz fehlt
         reports.Management.SelectedSection = ReportArea.Staff;
         await Pump(Settling);
@@ -301,6 +327,11 @@ public sealed partial class ViewTests
         ScrollToTopOf(scroll, wages);
         await Pump(Settling);
         Assert.True(wages.IsEffectivelyVisible);
+        var sick = Named<ContentControl>(window, "ManagementSickLeave");
+        ScrollToTopOf(scroll, sick);
+        await Pump(Settling);
+        Assert.Contains("Im Vergleichszeitraum", VisibleBlocks(sick).Select(t => t.Text));
+        SaveShot(window, "t-149-personal", "hell");
         var wageTexts = VisibleBlocks(wages).Select(t => t.Text).ToList();
         Assert.Contains("Summe ohne 1 Person ohne Satz", wageTexts);
         Assert.Contains("7.530,00 €", wageTexts);

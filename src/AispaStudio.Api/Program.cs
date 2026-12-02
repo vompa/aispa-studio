@@ -273,6 +273,9 @@ builder.Services.AddScoped<IReportSettingsRepository, ReportSettingsRepository>(
 builder.Services.AddScoped<ICashDifferenceQuery, CashDifferenceQuery>();
 builder.Services.AddScoped<ITaxByRateQuery, TaxByRateQuery>();
 builder.Services.AddScoped<ILaborCostQuery, LaborCostQuery>();
+builder.Services.AddScoped<IOpenVoucherQuery, OpenVoucherQuery>();
+builder.Services.AddScoped<ILateCancellationQuery, LateCancellationQuery>();
+builder.Services.AddScoped<ISickLeaveQuery, SickLeaveQuery>();
 builder.Services.AddScoped<ManagementReports>();
 builder.Services.AddScoped<PayrollExport>();
 builder.Services.AddScoped<Benchmark>();
