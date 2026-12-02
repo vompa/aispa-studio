@@ -21,6 +21,8 @@ var api = builder.AddDotnetProject("api", "../AispaStudio.Api/AispaStudio.Api.cs
     .WithEnvironment("Mail__Smtp__Host", smtp.Property(EndpointProperty.Host))
     .WithEnvironment("Mail__Smtp__Port", smtp.Property(EndpointProperty.Port))
     .WithEnvironment("Mail__Smtp__Security", "None")
+    // Entwicklung: weitere Spas neben dem Beispiel-Spa registrieren.
+    .WithEnvironment("Tenancy__AllowSignup", "true")
     .WithHttpHealthCheck("/health")
     .WithExternalHttpEndpoints();
 

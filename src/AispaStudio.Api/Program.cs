@@ -188,6 +188,7 @@ var liveBackplane = signalR.AddLiveBackplane(builder.Configuration, modules);
 // Weitergeleitete Kopfzeilen hinter Proxy und Ingress (ADR 0087); die Prüfungen laufen auch beim Befehl migrate.
 var forwardedHeaders = builder.Services.AddForwardedHeaders(builder.Configuration, modules);
 builder.Services.AddSingleton<TenantLocks>();
+builder.Services.AddSingleton(SignupSwitch.From(builder.Configuration));
 builder.Services.AddPasskeyIdentity(builder.Configuration, modules);
 builder.Services.AddScoped<BookingService>();
 builder.Services.AddScoped<CustomerAnonymizer>();

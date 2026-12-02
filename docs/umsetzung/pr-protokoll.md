@@ -9812,3 +9812,31 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Nebenbei berichtigt:** Der Kommentar und die Hilfe nannten die Gutscheinliste der Kassa als vollständige Liste; diese gilt je Standort.
 - **Geprüft:** neuer Test `ReportTests.Stornos_durch_Gäste_ohne_automatische_Freigaben_und_bereinigte_Dubletten` vorher rot (Exit 2), nachher grün zusammen mit dem Test zu den 24 Stunden (2 von 2); Release-Build ohne Warnungen; `dotnet format --verify-no-changes` Exit 0; `npm run gen:api`; `vitest run src/help`.
 - **Nicht geprüft:** die neue Zeile in der Windows-App (kein Ansichtslauf, kein Bild), in PDF, Excel und Word; die drei Absagewege selbst über ihre Auslöser.
+
+## Server-Betrieb: weitere Spas registrieren nur mit Schalter (Aufgabe T-179, 02.12.2026)
+
+- **Auftrag** (der Auftraggeber, 02.12.2026): „Schalter, Standard aus“. Neue Spas lassen sich nur anlegen, wenn der Betreiber das einschaltet.
+- **Ausgangsstand, gemessen:** `TenantTests.Neues_Spa_registrieren_legt_Inhaber_an_und_startet_leer` grün gegen den alten Code: `POST /api/tenant/signup` legt ohne Anmeldung ein Spa an und meldet an. Die zwei neuen Tests waren rot: neben vorhandenen Spas antwortete der Endpunkt mit vergebener E-Mail 400 statt 403, auf einer leeren Datenbank bekam die zweite Registrierung 200.
+- **Regel:** Die Registrierung geht, wenn `Tenancy:AllowSignup=true` ist **oder** die Datenbank noch keinen Mandanten hat. Sonst 403 „Registrierung geschlossen.“ mit der Erklärung „Auf diesem Server lassen sich keine weiteren Spas registrieren. Bitte an den Betreiber wenden.“
+- **Was:** `Tenancy/SignupSwitch.cs` (Standard aus, leer gilt als aus, jeder andere Wert als `true`/`false` bricht den Start ab), Prüfung in `TenantEndpoints`, die Seite „Anmelden“ zeigt die Erklärung des Servers, Hilfe (`server.md#weitere-spas`, `anmelden-web.md`), Anleitungen `docs/installation/server.md` und `azure.md`, `docs/features.md`, OpenAPI-Beschreibung.
+- **Wer den Schalter einschaltet:** `compose.yaml` (Entwicklung, `${AISPA_ALLOW_SIGNUP:-true}`, damit auch `compose.scale.yaml` und `compose.images.yaml`), das Aspire-AppHost und die API-Tests (`ApiFixture`). `compose.https.yaml` setzt ausdrücklich `${AISPA_ALLOW_SIGNUP:-false}`, sonst erbte die Variante im Netz das `true` aus `compose.yaml`. `infra/azure` setzt nichts.
+- **Detailentscheidungen:**
+  - Das erste Spa einer leeren Datenbank bleibt ohne Schalter möglich: Die Anleitungen für HTTPS-Server und Azure legen so die erste Inhaberin an; eingeschränkt werden nur weitere Spas.
+  - Der Einzelplatz ist nicht betroffen: Er richtet das Spa über `POST /api/auth/standalone/setup` ein, die Registrierung antwortet dort wie bisher mit 404.
+  - Die Prüfung steht vor der Prüfung der Eingaben, damit der geschlossene Endpunkt nicht verrät, welche E-Mail ein Konto hat.
+  - Aufrufer (Codesuche): nur die Seite „Anmelden“ (`web/src/signin/SignupForm.tsx`) und die API-Tests; Windows-App, Beispieldaten und Skripte rufen die Registrierung nicht auf.
+  - Kein neuer ADR: In ADR 0024, 0041 und 0087 fand die Suche nach „Registrierung“ und „signup“ keine Regel zu einer offenen Registrierung. Damit ist der offene Punkt aus den Abschnitten zu T-174 und T-176 erledigt.
+- **Geprüft** (02.12.2026):
+  - Vorher rot: `TenantTests` 2 von 8 fehlgeschlagen (Exit 2); `SignupForm.test.tsx` 1 von 6 fehlgeschlagen (allgemeiner Text statt Erklärung, Exit 1).
+  - Nachher grün: API `TenantTests`, `CalendarSubscriptionTests`, `StandaloneAuthTests`, `ChannelScanTests`, `ModuleTests` 35 von 35 (Exit 0); `vitest run src/help src/signin` 101 von 101 (Exit 0).
+  - `dotnet build AispaStudio.slnx -c Release` ohne Warnungen (Exit 0), `dotnet format AispaStudio.slnx --verify-no-changes` Exit 0, `npm run gen:api`, `typecheck`, `lint`, `format:check` je Exit 0.
+  - `docker compose config`: mit `compose.yaml` steht `"true"`, mit `compose.https.yaml` dazu `"false"`.
+- **Testaufwand:** 3 neue Tests (2 API, 1 Web), 3 langsame Läufe (der erste brach beim Übersetzen des neuen Tests ab), rund 6 Testminuten.
+- **Nicht geprüft:** Bedienung im Browser (Handtest T-179), ein laufender Compose- oder Azure-Server, der Weg über `extraSettings` in Azure, die Hilfetests der Windows-App, `knip`, Web-Build, volle Suiten. Für den Abbruch beim Start mit einem ungültigen Wert gibt es keinen Test.
+- **Bewusst offen:**
+  - Auf einer leeren Datenbank gewinnt, wer zuerst registriert (wie bisher); die Anleitungen sagen, das gleich zu tun.
+  - Zwei gleichzeitige erste Registrierungen auf einer leeren Datenbank können beide durchgehen (keine Sperre, wie bei der Einrichtung im Einzelplatz).
+  - Der Knopf **Neues Spa registrieren** bleibt auch bei geschlossener Registrierung sichtbar; die Absage kommt nach dem Abschicken.
+  - `/api/auth/dev/register` kann weiter neue Test-Spas anlegen; den Endpunkt gibt es nur in `Development`.
+  - Ein bestehender HTTPS- oder Azure-Server lehnt nach dem Update weitere Registrierungen ab, bis der Betreiber den Schalter setzt (gewollt).
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Hilfe in kurzen Sätzen, von `textRules.test.ts` geprüft; „der Auftraggeber“.

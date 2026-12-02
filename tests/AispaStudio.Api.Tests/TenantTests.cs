@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using AispaStudio.Contracts;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace AispaStudio.Api.Tests;
 
@@ -80,6 +82,45 @@ public sealed class TenantTests(ApiFixture fixture)
         var again = await anonymous.PostAsJsonAsync("/api/tenant/signup",
             new TenantSignup("Noch ein Spa", "AT", email, "Maria Inhaberin"), TestSpa.Json, Ct);
         Assert.Equal(HttpStatusCode.BadRequest, again.StatusCode);
+    }
+
+    [Fact]
+    public async Task Ohne_Schalter_entsteht_neben_einem_vorhandenen_Spa_kein_weiteres()
+    {
+        var a = await TestSpa.CreateAsync(fixture, Ct);
+        var email = (await a.GetAsync<CurrentUser>("/api/auth/me", Ct)).UserName;
+        await using var host = fixture.Factory.WithWebHostBuilder(b => b.UseSetting("Tenancy:AllowSignup", "false"));
+        using var anonymous = host.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
+
+        // Auch mit vergebener E-Mail kommt nur die Ablehnung: Der geschlossene Endpunkt verrät keine Konten.
+        var response = await anonymous.PostAsJsonAsync("/api/tenant/signup",
+            new TenantSignup("Fremdes Spa", "AT", email!, "Fremde Person"), TestSpa.Json, Ct);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.False(response.Headers.Contains("Set-Cookie"));
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(Ct);
+        Assert.Contains("Betreiber", problem!.Detail, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Ohne_Schalter_legt_eine_leere_Datenbank_genau_das_erste_Spa_an()
+    {
+        var connection = await fixture.CreateDatabaseAsync(Ct);
+        // Leer wie ein unbelegter Wert aus Compose: gilt wie die fehlende Einstellung als aus.
+        await using var host = fixture.Factory.WithWebHostBuilder(b =>
+        {
+            b.UseSetting("ConnectionStrings:aispadb", connection);
+            b.UseSetting("Tenancy:AllowSignup", "");
+        });
+        using var anonymous = host.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
+
+        var first = await anonymous.PostAsJsonAsync("/api/tenant/signup",
+            new TenantSignup("Erstes Spa", "AT", $"erste-{Guid.NewGuid():N}@aispa.test", "Maria Inhaberin"), TestSpa.Json, Ct);
+        var second = await anonymous.PostAsJsonAsync("/api/tenant/signup",
+            new TenantSignup("Zweites Spa", "AT", $"zweite-{Guid.NewGuid():N}@aispa.test", "Nora Inhaberin"), TestSpa.Json, Ct);
+
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, second.StatusCode);
     }
 
     [Fact]

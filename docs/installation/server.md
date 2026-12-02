@@ -151,6 +151,12 @@ Befehle brauchen `AISPA_DOMAIN` ebenfalls, deshalb gehört es in `.env`.
 
 **Erste Anmeldung:** Die Datenbank ist leer, es gibt keine Testkonten. Im Browser `https://<AISPA_DOMAIN>/anmelden/` öffnen,
 **Neues Spa registrieren** wählen und den Passkey anlegen. Die Inhaberin holt dort auch den Code für die Windows-App.
+Das gleich nach dem Start tun: Auf der leeren Datenbank gewinnt, wer zuerst registriert.
+
+**Weitere Spas:** Sobald ein Spa angelegt ist, lehnt der Server jede weitere Registrierung ab. Wer auf demselben Server ein
+weiteres Spa anlegen will, setzt in `.env` `AISPA_ALLOW_SIGNUP=true`, wiederholt den Aufruf `docker compose … up -d`, registriert
+das Spa, entfernt die Zeile wieder und wiederholt den Aufruf. Solange der Schalter an ist, kann jede Person, die die Seite
+erreicht, ein Spa anlegen. `compose.yaml` ohne `compose.https.yaml` läuft in der Entwicklung; dort ist der Schalter an.
 
 **Windows-App verbinden:** an `https://<AISPA_DOMAIN>` (ohne Port), nicht an `:5086`.
 
@@ -199,6 +205,7 @@ Die API wird über Umgebungsvariablen eingestellt: Aus dem Schlüssel `Abschnitt
 | `Ai__Claude__ApiKey` | – | KI mit Claude für alle Betriebe; hat Vorrang vor dem Schlüssel aus der App (ADR 0103). Ohne beide sind Assistent und Terminannahme aus |
 | `Ai__Claude__Model` | – | Claude-Modell für Texte (Antworten, Übersetzungen, Zusammenfassungen, Auswertungen), Standard `claude-opus-5-5` |
 | `Ai__Claude__ModelExtract` | – | kleineres Claude-Modell für das Auslesen (Terminwünsche, Treatwell, Lieferscheine, Anamnesebögen, Absicht im Assistenten), Standard `claude-haiku-5-5` |
+| `Tenancy__AllowSignup` (mit `compose.https.yaml`: `AISPA_ALLOW_SIGNUP`) | – | `true` erlaubt, neben dem vorhandenen Spa weitere zu registrieren; Standard `false` |
 | `Modules__<Name>` | – | Webmodule einzeln ein- oder ausschalten |
 | `Hosting__Role` | – | `All` (Standard), `Api` oder `Worker` für mehrere Instanzen |
 

@@ -602,7 +602,7 @@ Jedes Spa-Unternehmen ist ein Mandant (`Tenancy/`). Alle Spas liegen in derselbe
 - Der Kundenbereich (`/api/online`) erkennt das Spa am Link der Buchungsseite (`/buchen/?spa=<Id>`, an die API als Kopfzeile `X-Aispa-Spa`), am Standort, am Link aus einer Mail oder am angemeldeten Kundenkonto (`Tenancy/OnlineTenant.cs`). Gibt es nur ein Spa, gilt dieses.
 - Hintergrundaufträge setzen den Mandanten aus ihren Daten (Terminannahme: Mandant der Mail; Abruf des Postfachs: `MailIntake:TenantId`, sonst das einzige Spa). Der iCalendar-Feed ermittelt ihn aus dem Feed.
 - Webhooks für SMS, WhatsApp und Anrufe (`/api/hooks`) tragen das Spa in der eingetragenen Adresse (`?spa=<Id>`); ohne Angabe gilt `MailIntake:TenantId` bzw. das einzige Spa.
-- Ein neues Spa registriert sich auf der Startseite („Neues Spa registrieren“) und wird Inhaber:in. Lokal legt „Testkonto anlegen“ das Konto im Beispiel-Spa an.
+- Ein neues Spa registriert sich im Server-Betrieb auf der Seite „Anmelden“ („Neues Spa registrieren“) und wird Inhaber:in. Auf einer leeren Datenbank geht das immer, neben einem vorhandenen Spa nur mit dem Schalter `Tenancy:AllowSignup` des Betreibers (Standard aus). Lokal legt „Testkonto anlegen“ das Konto im Beispiel-Spa an.
 
 ## KI-Assistent je Rolle
 

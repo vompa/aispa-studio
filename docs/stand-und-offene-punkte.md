@@ -399,7 +399,7 @@ Seit dem 08.11.2026 im öffentlichen Repository `vompa/aispa-studio`; PR-Nummern
 - Stripe: Freischaltung als Connect-Plattform (Plattform-Profil, Vereinbarung mit Stripe) mit Plattform-Schlüssel und Connect-Webhook; bis dahin tragen Spas eigene Schlüssel ein ([ADR 0054](entscheidungen/0054-zahlungskonto-des-spas-stripe-connect-und-eigene-schluessel.md)).
 - Auftragsverarbeitungsverträge mit Anthropic (Claude: Mails und Anamnesen können Gesundheitsdaten enthalten), Microsoft (Azure AI Speech in einer EU-Region, Microsoft Graph) und Twilio (SMS, WhatsApp, Anrufe), bevor echte Gästedaten fließen.
 - `HealthData:Keys`, `Operator:ApiKey` und alle Zugangsdaten aus einem Geheimnisspeicher; Data-Protection-Schlüssel dauerhaft speichern (sonst sind nach einem Neustart die Postfach-Passwörter und Stripe-Schlüssel der Spas nicht mehr lesbar); Forwarded Headers hinter dem Proxy.
-- Registrierung neuer Spas mit E-Mail-Bestätigung und Schutz gegen Massenanmeldungen.
+- Registrierung neuer Spas mit E-Mail-Bestätigung und Schutz gegen Massenanmeldungen. Bis dahin ist sie neben dem ersten Spa zu und nur mit dem Schalter `Tenancy:AllowSignup` offen (T-179).
 - Echte Treatwell-Mails zum Nachschärfen des Formats; das heutige Format ist angenommen.
 - Bei Meta oder Twilio freigegebene WhatsApp-Vorlagen für Erinnerungen; für Werbung eigene Einwilligung, für die Schweiz eigene Prüfung (UWG Art. 3 Abs. 1 lit. o).
 - Vergleichsdienst mit Opt-in, Datenschutz-Folgeabschätzung und Teilnahmevereinbarung (ersetzt `IBenchmarkPeers`).

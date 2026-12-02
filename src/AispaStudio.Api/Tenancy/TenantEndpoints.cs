@@ -21,10 +21,18 @@ internal static class TenantEndpoints
         var group = routes.MapGroup("/api/tenant").WithTags("Unternehmen");
 
         // Ohne Anmeldung: so kommt ein neues Spa ins System. Danach legt die Inhaberin ihren Passkey an und lädt das Team ein.
-        group.MapPost("/signup", async Task<Results<Ok<CurrentUser>, ValidationProblem>> (
+        // Neben einem vorhandenen Spa nur mit dem Schalter des Betreibers (T-179).
+        group.MapPost("/signup", async Task<Results<Ok<CurrentUser>, ValidationProblem, ProblemHttpResult>> (
                 TenantSignup input, AispaDbContext db, UserManager<AispaUser> users, SignInManager<AispaUser> signIn,
-                TenantContext tenants, AccessService access, TimeProvider time, CancellationToken ct) =>
+                TenantContext tenants, AccessService access, SignupSwitch signup, TimeProvider time, CancellationToken ct) =>
             {
+                // Vor der Prüfung der Eingaben: Der geschlossene Endpunkt verrät nicht, welche E-Mail schon ein Konto hat.
+                if (!signup.AllowsFurtherSpas && await db.Tenants.IgnoreQueryFilters().AnyAsync(ct))
+                {
+                    return TypedResults.Problem(statusCode: StatusCodes.Status403Forbidden, title: "Registrierung geschlossen.",
+                        detail: "Auf diesem Server lassen sich keine weiteren Spas registrieren. Bitte an den Betreiber wenden.");
+                }
+
                 var errors = Validate(input.SpaName, input.Country);
                 errors.Require(nameof(input.OwnerName), input.OwnerName);
                 var email = input.OwnerEmail?.Trim() ?? "";
@@ -66,7 +74,7 @@ internal static class TenantEndpoints
             })
             .RequireHosting(standalone: false)
             .WithName("SignUpTenant")
-            .WithSummary("Registriert ein neues Spa-Unternehmen mit Inhaber-Konto und meldet an. Danach einen Passkey hinzufügen.");
+            .WithSummary("Registriert ein neues Spa-Unternehmen mit Inhaber-Konto und meldet an; neben einem vorhandenen Spa nur, wenn der Betreiber das einschaltet (sonst 403). Danach einen Passkey hinzufügen.");
 
         group.MapGet("/", async Task<Results<Ok<TenantDto>, NotFound>> (AispaDbContext db, TenantContext tenants, CancellationToken ct) =>
                 await db.Tenants.FirstOrDefaultAsync(t => t.Id == tenants.TenantId, ct) is { } t

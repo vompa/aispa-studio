@@ -21475,7 +21475,7 @@
         "tags": [
           "Unternehmen"
         ],
-        "summary": "Registriert ein neues Spa-Unternehmen mit Inhaber-Konto und meldet an. Danach einen Passkey hinzufügen.",
+        "summary": "Registriert ein neues Spa-Unternehmen mit Inhaber-Konto und meldet an; neben einem vorhandenen Spa nur, wenn der Betreiber das einschaltet (sonst 403). Danach einen Passkey hinzufügen.",
         "operationId": "SignUpTenant",
         "requestBody": {
           "content": {

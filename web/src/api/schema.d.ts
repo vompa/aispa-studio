@@ -6177,7 +6177,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Registriert ein neues Spa-Unternehmen mit Inhaber-Konto und meldet an. Danach einen Passkey hinzufügen. */
+        /** Registriert ein neues Spa-Unternehmen mit Inhaber-Konto und meldet an; neben einem vorhandenen Spa nur, wenn der Betreiber das einschaltet (sonst 403). Danach einen Passkey hinzufügen. */
         post: operations["SignUpTenant"];
         delete?: never;
         options?: never;

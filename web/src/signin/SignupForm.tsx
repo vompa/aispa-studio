@@ -35,8 +35,8 @@ export function SignupForm({ onSignedUp }: { onSignedUp: (message: string | null
     const { response, error: problem } = await api.POST('/api/v1/tenant/signup', { body: { spaName, country, ownerName, ownerEmail } })
     if (!response.ok) {
       setBusy(false)
-      const errors = (problem as { errors?: Record<string, string[]> } | undefined)?.errors
-      return setError(errors ? Object.values(errors).flat().join(' ') : 'Das Spa konnte nicht registriert werden.')
+      const { errors, detail } = (problem ?? {}) as { errors?: Record<string, string[]>; detail?: string }
+      return setError(errors ? Object.values(errors).flat().join(' ') : (detail ?? 'Das Spa konnte nicht registriert werden.'))
     }
 
     // Ohne Passkey wäre das Konto nach dem Abmelden nicht mehr erreichbar; deshalb gleich hier anlegen.

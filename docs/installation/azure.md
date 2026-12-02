@@ -105,7 +105,13 @@ Die Ausgabe nennt die Adresse (`appUrl`). Bei einem Update wechseln die Apps im 
 setzt vor dem Update die Revision des Workers von Hand auf null und startet sie danach neu; das steht nicht im Code.
 
 **Erste Anmeldung:** Die Datenbank ist leer. Im Browser `<appUrl>/anmelden/` öffnen und **Neues Spa registrieren** wählen
-(wie in der [Server-Anleitung](server.md#mit-https-im-netz)).
+(wie in der [Server-Anleitung](server.md#mit-https-im-netz)). Zuerst den Namen festlegen (nächster Abschnitt), dann ohne
+Umweg registrieren: Auf der leeren Datenbank gewinnt, wer zuerst registriert.
+
+**Weitere Spas:** Danach lehnt die API jede weitere Registrierung ab (`Tenancy:AllowSignup`, Standard aus; das Bicep setzt den
+Wert nicht). Zum Anlegen eines weiteren Spas in `main.bicepparam` vorübergehend
+`param extraSettings = { Tenancy__AllowSignup: 'true' }` ergänzen (vorhandene Einträge behalten), Schritt 4 wiederholen, das Spa
+registrieren, den Eintrag entfernen und Schritt 4 noch einmal ausführen. Dieser Weg ist nicht in Azure ausprobiert.
 
 ## Eigener Name
 
