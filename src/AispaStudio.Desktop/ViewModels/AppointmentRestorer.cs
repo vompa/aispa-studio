@@ -57,6 +57,12 @@ internal sealed class AppointmentRestorer(IWorkstationApi api, Func<ConfirmReque
         var sent = restoration.Notice == CancellationNoticeState.Sent;
         if (restoration.InPast || restoration.Conflict is not null)
         {
+            if (sent)
+            {
+                // Zur alten Zeit geht es nicht, und der Gast hat die Absage: der Kalender zeigt „Ersatztermin fehlt“, bis ein Ersatztermin steht (T-156).
+                await api.PostAsync<object>($"api/appointments/{appointment.Id}/restoration/blocked", null).ConfigureAwait(true);
+            }
+
             var reason = restoration.InPast ? "Der Termin liegt in der Vergangenheit." : ConflictReason(restoration.Conflict, appointment);
             var wish = await ask(new ConfirmRequest("Zu neuer Zeit zurücknehmen?", NewTimeText(reason, restoration), "Neue Zeit wählen", IsDestructive: false)).ConfigureAwait(true);
             return wish.IsConfirmed

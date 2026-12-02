@@ -42,6 +42,9 @@ public enum MessageKind
 
     /// <summary>Lageraufgabe für die Person mit der Zuständigkeit Lager (R05 Slice 117).</summary>
     StockDuty,
+
+    /// <summary>Der Gast hat die Absage bekommen, das Zurücknehmen ist gescheitert, ein Ersatztermin fehlt (T-156); nicht ausblendbar.</summary>
+    FailedRestore,
 }
 
 public enum MessageSubjectKind
@@ -114,6 +117,9 @@ public sealed class MessageItem
 
     public bool HasAction => ActionLabel is not null && ActionCommand is not null;
 
+    /// <summary>„Ausblenden“ steht nur, wenn sich die Meldung ausblenden lässt (nicht bei „Ersatztermin fehlt“).</summary>
+    public bool CanDismiss => DismissCommand is not null;
+
     public bool IsError => Severity == MessageSeverity.Error && !IsDone;
 
     public bool IsWarning => Severity == MessageSeverity.Warning && !IsDone;
@@ -153,6 +159,7 @@ public sealed class MessageItem
         MessageKind.HrFollowUp => "Personalakte",
         MessageKind.Certificate => "Zertifikat",
         MessageKind.StockDuty => "Lager",
+        MessageKind.FailedRestore => "Absage",
         _ => "Hinweis",
     };
 

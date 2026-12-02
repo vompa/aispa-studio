@@ -1964,6 +1964,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/appointments/{appointmentId}/restoration/blocked": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Die Rückfrage hat gezeigt, dass sich die Stornierung zur alten Zeit nicht zurücknehmen lässt (Vergangenheit oder belegt). Prüft das selbst und hält dann den offenen Fall fest, wenn der Betrieb abgesagt hat; er steht in „failed-restores“, bis ein Ersatztermin gebucht ist (T-156). */
+        post: operations["ReportBlockedRestore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{locationId}/failed-restores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Offene Fälle des Standorts (T-156): der Gast hat die Absage des Betriebs bekommen, das Zurücknehmen ist gescheitert, und es steht noch kein Ersatztermin (Zurücknehmen zu neuer Zeit oder ein neuer Termin für den Gast seit dem Scheitern). */
+        get: operations["ListFailedRestores"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/appointments/{appointmentId}/platform-accepted": {
         parameters: {
             query?: never;
@@ -11706,6 +11740,16 @@ export interface components {
         };
         /** @enum {unknown} */
         ExtraTiming: "OnArrival" | "BeforeEnd" | "AfterTreatment";
+        FailedRestoreDto: {
+            /** Format: uuid */
+            appointmentId: string;
+            customerName: string;
+            treatmentName: string;
+            /** Format: date-time */
+            start: string;
+            /** Format: date-time */
+            failedAt: string;
+        };
         FiscalCheckDto: {
             available: boolean;
             message: string;
@@ -21104,6 +21148,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BookingRejected"];
+                };
+            };
+        };
+    };
+    ReportBlockedRestore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appointmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListFailedRestores: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailedRestoreDto"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };

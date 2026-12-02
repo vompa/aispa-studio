@@ -965,6 +965,30 @@ namespace AispaStudio.Api.Data.Migrations
                     b.ToTable("ClosureNotices", "aispa");
                 });
 
+            modelBuilder.Entity("AispaStudio.Api.Closures.RestoreFailure", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AppointmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("FailedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AppointmentId")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("RestoreFailures", "aispa");
+                });
+
             modelBuilder.Entity("AispaStudio.Api.Closures.RoomClosure", b =>
                 {
                     b.Property<Guid>("Id")
@@ -7246,6 +7270,21 @@ namespace AispaStudio.Api.Data.Migrations
                         .WithMany()
                         .HasForeignKey("ClosureId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AispaStudio.Api.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AispaStudio.Api.Closures.RestoreFailure", b =>
+                {
+                    b.HasOne("AispaStudio.Api.Scheduling.Appointment", null)
+                        .WithMany()
+                        .HasForeignKey("AppointmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("AispaStudio.Api.Tenancy.Tenant", null)

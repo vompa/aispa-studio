@@ -677,6 +677,7 @@ public partial class CalendarViewModel : ViewModelBase
         await LoadOperationsAsync(location, date).ConfigureAwait(true);
         await LoadSubscriptionsAsync(location).ConfigureAwait(true);
         await LoadHoldsAsync(location).ConfigureAwait(true);
+        await LoadFailedRestoresAsync(location).ConfigureAwait(true);
         await LoadHrFollowUpsAsync().ConfigureAwait(true);
         await LoadDutyRemindersAsync(location.Id).ConfigureAwait(true);
         await LoadNoteSymbolsAsync().ConfigureAwait(true);
@@ -892,6 +893,11 @@ public partial class CalendarViewModel : ViewModelBase
                 ShowPending();
                 ShowWarnings(changed);
                 OfferUndo(appointment, changed);
+                if (appointment.Status == AppointmentStatus.Cancelled && changed.Status != AppointmentStatus.Cancelled)
+                {
+                    ReloadFailedRestores();
+                }
+
                 await Task.CompletedTask.ConfigureAwait(true);
             },
             () =>
@@ -1160,6 +1166,7 @@ public partial class CalendarViewModel : ViewModelBase
     public void Tick()
     {
         RefreshHoldsIfDue();
+        RefreshFailedRestoresIfDue();
         RefreshHrFollowUpsIfDue();
         RefreshDutyRemindersIfDue();
         if (IsToday && !IsDragging)
@@ -1530,6 +1537,12 @@ public partial class CalendarViewModel : ViewModelBase
             _ => await _api.PostAsync<AppointmentDto>($"api/appointments/{before.Id}/move",
                 new MoveAppointmentRequest(before.Start, before.EmployeeId, before.RoomId, before.EquipmentId, undo.After)).ConfigureAwait(true),
         };
+        if (undo.Kind == UndoKind.Cancel)
+        {
+            // Scheitert das Zurücknehmen nach zugestellter Absage, steht der Fall gleich in den Meldungen (T-156).
+            ReloadFailedRestores();
+        }
+
         if (result.Value is null)
         {
             // Ä281: inzwischen anderswo geändert; ein neuer Versuch bekäme denselben Konflikt, deshalb ohne „Erneut versuchen“.

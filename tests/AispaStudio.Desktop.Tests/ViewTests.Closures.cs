@@ -136,6 +136,22 @@ public sealed partial class ViewTests
         return calendar;
     }, ClosureApi(SampleClosure()).On("GET /api/auth/me", Reception()));
 
+    [Fact]
+    public Task Ersatztermin_fehlt_steht_als_Warnung_mit_Ersatztermin_suchen_und_ohne_Ausblenden() => Render("hell", "meldung-ersatztermin-fehlt", async (window, main) =>
+    {
+        var calendar = await SignedInCalendar(main);
+        calendar.OpenMessagesCommand.Execute(null);
+        await Pump(Settling);
+
+        var buttons = window.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible).Select(b => b.Content as string).ToList();
+        Assert.Contains("Ersatztermin suchen", buttons);
+        Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Ersatztermin fehlt" && t.IsEffectivelyVisible);
+        // Die übrigen Meldungen lassen sich ausblenden, diese nicht: ein „Ausblenden“ weniger als Karten.
+        Assert.Equal(calendar.Messages.Count - 1, buttons.Count(b => b == "Ausblenden"));
+        return calendar;
+    }, Api().On($"GET /api/locations/{SpaSample.LocationId}/failed-restores",
+        new List<FailedRestoreDto> { new(Guid.NewGuid(), "Ida Mail", "Hot-Stone-Massage", SpaSample.At(9, 30).AddDays(-3), SpaSample.At(8, 15)) }));
+
     // ---------- Rückfrage ----------
 
     private static readonly string[] SampleGuests = ["Brigitte Müller", "Sabine Gruber", "Petra Hofer", "Ines Fuchs", "Nina Weiss", "Stefan Koller"];

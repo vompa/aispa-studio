@@ -7126,6 +7126,86 @@
         }
       }
     },
+    "/api/v1/appointments/{appointmentId}/restoration/blocked": {
+      "post": {
+        "tags": [
+          "Kalender"
+        ],
+        "summary": "Die Rückfrage hat gezeigt, dass sich die Stornierung zur alten Zeit nicht zurücknehmen lässt (Vergangenheit oder belegt). Prüft das selbst und hält dann den offenen Fall fest, wenn der Betrieb abgesagt hat; er steht in „failed-restores“, bis ein Ersatztermin gebucht ist (T-156).",
+        "operationId": "ReportBlockedRestore",
+        "parameters": [
+          {
+            "name": "appointmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/locations/{locationId}/failed-restores": {
+      "get": {
+        "tags": [
+          "Kalender"
+        ],
+        "summary": "Offene Fälle des Standorts (T-156): der Gast hat die Absage des Betriebs bekommen, das Zurücknehmen ist gescheitert, und es steht noch kein Ersatztermin (Zurücknehmen zu neuer Zeit oder ein neuer Termin für den Gast seit dem Scheitern).",
+        "operationId": "ListFailedRestores",
+        "parameters": [
+          {
+            "name": "locationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FailedRestoreDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/appointments/{appointmentId}/platform-accepted": {
       "post": {
         "tags": [
@@ -43595,6 +43675,36 @@
           "BeforeEnd",
           "AfterTreatment"
         ]
+      },
+      "FailedRestoreDto": {
+        "required": [
+          "appointmentId",
+          "customerName",
+          "treatmentName",
+          "start",
+          "failedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "appointmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "treatmentName": {
+            "type": "string"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "failedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       },
       "FiscalCheckDto": {
         "required": [

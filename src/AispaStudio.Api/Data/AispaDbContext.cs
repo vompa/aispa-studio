@@ -148,6 +148,7 @@ public sealed class AispaDbContext(DbContextOptions<AispaDbContext> options, Ten
     public DbSet<BusinessContactLocation> BusinessContactLocations => Set<BusinessContactLocation>();
     public DbSet<Closure> Closures => Set<Closure>();
     public DbSet<ClosureNotice> ClosureNotices => Set<ClosureNotice>();
+    public DbSet<RestoreFailure> RestoreFailures => Set<RestoreFailure>();
     public DbSet<RoomClosure> RoomClosures => Set<RoomClosure>();
     public DbSet<Documents.SentDocument> SentDocuments => Set<Documents.SentDocument>();
     public DbSet<ExportEntry> Exports => Set<ExportEntry>();

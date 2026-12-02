@@ -198,6 +198,26 @@ public sealed class MessagesPanelTests
         Assert.Contains(vm.Messages, m => m.Kind == MessageKind.Break);
     }
 
+    [Fact]
+    public async Task Ein_gescheitertes_Zuruecknehmen_nach_zugestellter_Absage_steht_nur_heute_als_Warnung_ohne_Ausblenden()
+    {
+        // Der Termin lag zwei Tage zurück; der Fall kommt vom Server und steht trotzdem am heutigen Tag.
+        var failure = new FailedRestoreDto(Guid.NewGuid(), "Ida Mail", "Massage", TestData.At(9, 30).AddDays(-2), TestData.At(8));
+        var api = Api(TestData.Day(), operations: false)
+            .On($"GET /api/locations/{TestData.LocationId}/failed-restores", new List<FailedRestoreDto> { failure });
+        var vm = await OpenAsync(api);
+
+        var message = Assert.Single(vm.Messages, m => m.Kind == MessageKind.FailedRestore);
+        Assert.Equal((MessageSeverity.Warning, "Ersatztermin fehlt", "Ersatztermin suchen"), (message.Severity, message.Title, message.ActionLabel));
+        Assert.False(message.CanDismiss);
+        Assert.True(HelpContent.Find(message.Help!.Value.Topic)!.HasSection(message.Help.Value.Section!));
+
+        api.On($"GET /api/locations/{TestData.LocationId}/calendar?date=2027-03-02", TestData.Day());
+        vm.NextDayCommand.Execute(null);
+        await Until(() => vm.Date == TestData.Monday.AddDays(1));
+        Assert.DoesNotContain(vm.Messages, m => m.Kind == MessageKind.FailedRestore);
+    }
+
     // ---------- (d) Aktion ----------
 
     [Fact]

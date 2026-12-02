@@ -85,6 +85,17 @@ Später geht es im Terminfenster des stornierten Termins: **Stornierung zurückn
 - Eine Anzahlung, die mit der Absage zurückging, bleibt zurückgezahlt. An der Kassa die Anzahlung neu verlangen.
 - Therapeut:innen können nicht stornieren und deshalb auch nichts zurücknehmen.
 
+## Ersatztermin fehlt {#ersatztermin}
+
+Manchmal hat der Gast die Absage wegen einer Schließzeit schon bekommen. Geht dann das Zurücknehmen nicht, steht in der Seitenleiste **Meldungen** die Warnung „Ersatztermin fehlt“. Die Warnung steht am heutigen Tag, auch wenn der Termin an einem anderen Tag lag. Jeder Rechner des Standorts zeigt sie.
+
+1. In der Seitenleiste **Meldungen** bei „Ersatztermin fehlt“ auf **Ersatztermin suchen** klicken.
+2. Der Kalender zeigt den Tag des ersten freien Vorschlags und öffnet das Terminfenster mit **Verschieben**. Darunter stehen die freien Zeiten für dieselbe Behandlung, Person und denselben Raum.
+3. Eine Zeit wählen und bestätigen.
+
+- AISPA Studio nimmt die Stornierung zu dieser Zeit zurück. Erst danach geht die Korrektur an den Gast.
+- Die Warnung lässt sich nicht ausblenden. Sie endet, sobald der Termin wieder gebucht ist. Sie endet auch, wenn für den Gast ein neuer Termin mit derselben Behandlung gebucht wird. Ein neuer Termin gilt dabei für genau eine Absage.
+
 ## Nicht erschienen {#nicht-erschienen}
 
 1. Den Termin anklicken.

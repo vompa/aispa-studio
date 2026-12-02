@@ -640,6 +640,12 @@ public enum CancellationNoticeState
 /// </summary>
 public sealed record AppointmentRestoration(CancellationNoticeState Notice, bool DepositReturned, bool InPast = false, BookingRejected? Conflict = null);
 
+/// <summary>
+/// Offener Fall (T-156): der Gast hat die Absage des Betriebs bekommen, das Zurücknehmen ist gescheitert (<c>FailedAt</c>), und es steht noch kein Ersatztermin.
+/// Der Kalender zeigt ihn als Warnung in den Meldungen, bis der Termin zu einer neuen Zeit zurückgenommen oder für den Gast ein neuer Termin gebucht ist.
+/// </summary>
+public sealed record FailedRestoreDto(Guid AppointmentId, string CustomerName, string TreatmentName, DateTimeOffset Start, DateTimeOffset FailedAt);
+
 /// <summary>Namen für einen Gast ohne Namen nachtragen; gilt für alle seine Termine in der Buchung.</summary>
 public sealed record AssignGuestRequest(Guid CustomerId);
 

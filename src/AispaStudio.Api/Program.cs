@@ -253,6 +253,7 @@ builder.Services.AddScoped<ClosureService>();
 builder.Services.AddScoped<RoomClosureService>();
 builder.Services.AddScoped<ClosureOverviewService>();
 builder.Services.AddScoped<ClosureCancellations>();
+builder.Services.AddScoped<IFailedRestores, FailedRestores>();
 builder.Services.AddScoped<ClosureNoticeSender>();
 builder.Services.AddScoped<DepositReturns>();
 builder.Services.AddScoped<PurchaseOrders>();
