@@ -165,19 +165,23 @@
               <TextBlock Text="Personal" Classes="h2" VerticalAlignment="Center" />
               <ui:HelpButton Grid.Column="1" Topic="kosten" Section="personal" />
             </Grid>
-            <TextBlock Classes="muted" TextWrapping="Wrap" Text="Arbeitgeberkosten pro bezahlter Stunde in Euro. Leer: Standard-Stundensatz." />
-            <TextBlock x:Name="EmployeeCostsEmpty" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !Employees.Count}"
-                       Text="Noch niemand im Team. Personen werden im Bereich „Team“ angelegt." />
-            <ItemsControl x:Name="EmployeeCostList" ItemsSource="{Binding Employees}" AutomationProperties.Name="Personalkosten">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:EmployeeCostRow">
-                  <Grid ColumnDefinitions="*,200" ColumnSpacing="12" Margin="0,4">
-                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                    <ui:MoneyField Grid.Column="1" Value="{Binding HourlyCost}" AutomationProperties.Name="{Binding HourlyName}" />
-                  </Grid>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
+            <TextBlock x:Name="EmployeeCostsDenied" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding ShowsNoHourlyRates}"
+                       Text="Stundensätze je Person sind für dich nicht freigegeben." />
+            <StackPanel Spacing="12" IsVisible="{Binding !ShowsNoHourlyRates}">
+              <TextBlock Classes="muted" TextWrapping="Wrap" Text="Arbeitgeberkosten pro bezahlter Stunde in Euro. Leer: Standard-Stundensatz." />
+              <TextBlock x:Name="EmployeeCostsEmpty" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !Employees.Count}"
+                         Text="Noch niemand im Team. Personen werden im Bereich „Team“ angelegt." />
+              <ItemsControl x:Name="EmployeeCostList" ItemsSource="{Binding Employees}" AutomationProperties.Name="Personalkosten">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:EmployeeCostRow">
+                    <Grid ColumnDefinitions="*,200" ColumnSpacing="12" Margin="0,4">
+                      <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      <ui:MoneyField Grid.Column="1" Value="{Binding HourlyCost}" AutomationProperties.Name="{Binding HourlyName}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
           </StackPanel>
         </StackPanel>
 

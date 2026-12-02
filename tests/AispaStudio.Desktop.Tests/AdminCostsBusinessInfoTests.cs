@@ -47,6 +47,22 @@ public sealed class AdminCostsBusinessInfoTests
     }
 
     [Fact]
+    public async Task Kosten_ohne_Recht_auf_Stundensaetze_zeigen_die_Seite_mit_Hinweis_statt_eines_Fehlers()
+    {
+        var api = AddCosts(new StubApi(), "2026-10")
+            .On($"GET /api/costs/locations/{LocationId}/employees", new { }, System.Net.HttpStatusCode.Forbidden);
+
+        var costs = await Costs(api, TestData.Reception());
+
+        Assert.Null(costs.LoadError);
+        Assert.True(costs.IsLoaded);
+        Assert.NotEmpty(costs.Rows);
+        Assert.NotEmpty(costs.Rooms);
+        Assert.True(costs.ShowsNoHourlyRates);
+        Assert.Empty(costs.Employees);
+    }
+
+    [Fact]
     public async Task Kosten_speichern_Saetze_und_nur_die_geaenderten_Raeume_und_Personen()
     {
         var settingsRoute = $"PUT /api/costs/locations/{LocationId}/settings";

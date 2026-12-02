@@ -126,6 +126,10 @@ Seit Block K3 beantwortet der Assistent die Auswertungen ohne Beträge (Top-Beha
 - **Oberfläche:** in der Zugangsverwaltung (Web, in der Windows-App eingebettet) ein Häkchen „Auswertungen ohne Beträge im Assistenten“ mit Fragezeichen (Hilfe `zugaenge#auswertungen-ohne-betraege`), nur bei der Rolle Therapeut:in, neben dem Häkchen „Berichte mit Beträgen“, das es dort nicht gibt.
 - Tests: `BusinessReportTests` (Standard an gibt Antwort, aus wird abgelehnt, andere Rollen unberührt, Standortleitung setzt nur für ihre Standorte und es wirkt sofort, andere Rollen speichern ihn nie als aus), Web `StaffPage.test.tsx`.
 
+## Nachtrag 02.12.2026 (T-182): Stundensätze je Person enger
+
+Abweichend von der Zeile „Kosten“ in der Tabelle oben reicht `ViewAmountReports` für die Stundensätze je Person (`GET /api/costs/locations/{id}/employees`) nicht mehr: zusätzlich `ManageLocation` oder `ViewStaffRecords` (`UserAccess.SeesHourlyRates`, dieselbe Regel wie bei den Lohnkosten, [ADR 0107](0107-berichte-als-dashboard-mit-auffaelligkeiten.md)). Die Rezeption sieht die Liste damit nie (Entscheidung des Auftraggebers vom 02.12.2026). Vollkosten, Kostensätze, Räume und Material bleiben wie oben.
+
 ## Quellen
 
 - [ADR 0003](0003-rollenbasierte-oberflaechen.md), [ADR 0042](0042-schnellwechsel-pin-nur-am-empfangsgeraet.md), [ADR 0055](0055-hilfe-zu-jeder-einstellung-im-repository.md)

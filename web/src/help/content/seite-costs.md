@@ -19,7 +19,7 @@ Darunter stehen die Kostensätze, aus denen sich das ergibt. Stundensätze sind 
 - Ein Klick auf den Namen einer Behandlung klappt die Rechnung Schritt für Schritt auf. Darunter steht **Material pflegen**. **Material pflegen** führt zum Material der Behandlung in den Stammdaten (die festen Angaben des Betriebs).
 - **Kostensätze des Standorts**: Hier stehen die Felder „Raumpflege pro Stunde (€)“, „Standard-Stundensatz Personal (€)“, „Gemeinkosten pro Monat (€)“, „Geplante Raumauslastung (%)“ und „Produktive Arbeitszeit (%)“.
 - **Räume**: Hier stehen je Raum Miete und Nebenkosten pro Monat (€) und Pflegematerial je Reinigung (€).
-- **Personal**: Hier steht je Person der Stundensatz. Ist das Feld leer, gilt der Standard-Stundensatz.
+- **Personal**: Hier steht je Person der Stundensatz. Ist das Feld leer, gilt der Standard-Stundensatz. Die Rezeption sieht diese Liste nicht, siehe [Personal](hilfe:kosten#personal).
 - **Speichern** (Strg+S) sichert alle geänderten Sätze, Räume und Personen auf einmal.
 
 ![Vollkosten pro Behandlung](images/app/verwaltung-kosten.png)

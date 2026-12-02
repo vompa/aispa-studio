@@ -93,6 +93,8 @@ Das ist, was eine Reinigung des Raums an Material kostet. Beispiele sind frische
 
 Eine Zeile je aktiver Person mit Arbeitszeiten an diesem Standort. In die Zeile kommen die Arbeitgeberkosten pro bezahlter Stunde, also Bruttolohn samt Lohnnebenkosten, in Euro. Erlaubt sind höchstens zwei Nachkommastellen.
 
+Die Liste braucht „Berichte mit Beträgen“. Dazu muss man den Standort verwalten oder Personalunterlagen lesen dürfen. Das sind Inhaber, Manager, Backoffice und die Standortleitung mit diesem Recht. Die Rezeption sieht auch mit diesem Recht statt der Liste den Hinweis „Stundensätze je Person sind für dich nicht freigegeben.“
+
 ### Stundensatz einer Person {#stundensatz-person}
 
 - Ein eigener Satz gilt für diese Person an allen Standorten.

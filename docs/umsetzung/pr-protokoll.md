@@ -9725,7 +9725,7 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Beim Schreiben festgestellt** (nicht geändert):
   - `POST /api/locations/{id}/time-records` antwortet mit 500 statt mit einem Fehlertext, wenn Beginn oder Ende einen Offset ungleich 0 haben (Npgsql nimmt nur UTC). Die Windows-App schickt UTC.
   - „Berichte mit Beträgen“ lässt sich der Rezeption weiter vergeben; sie sieht dann Umsatzsteuer und Kassendifferenz wie die übrigen Beträge (T-150).
-  - `GET /api/costs/locations/{id}/employees` (`CostEndpoints`, `ListEmployeeCosts`) zeigt die Stundensätze schon heute allein mit `ViewAmountReports`, also auch einer Rezeption mit diesem Recht; die neue Regel der Lohnkosten ist strenger als dieser Weg.
+  - `GET /api/costs/locations/{id}/employees` (`CostEndpoints`, `ListEmployeeCosts`) zeigt die Stundensätze schon heute allein mit `ViewAmountReports`, also auch einer Rezeption mit diesem Recht; die neue Regel der Lohnkosten ist strenger als dieser Weg (erledigt in T-182).
   - **Übungskassen** zählen in der Steuertabelle mit. Die übrigen Auswertungen schließen sie auch nicht aus: Die Buchhaltung bucht sie mit dem Zusatz „(Übungskassa)“, der Bericht zählt sie und warnt.
 - **Avalonia-Linter** über den Worktree mit `--fail-on error`: Exit 0 (0 Fehler, 21 Warnungen, 130 Hinweise).
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Hilfe in kurzen Sätzen, von `textRules.test.ts` geprüft; „der Auftraggeber“.
@@ -9736,3 +9736,38 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Vorbild:** Die Kassa führt Wertgutscheine auf dem Konto „Mehrzweckgutscheine (nicht steuerbar)“, die DSFinV-K nennt 0 % „Nicht Steuerbar“. Beleg und Tagesabschluss zeigen die Zeilen weiter mit 0 %; sie sind unverändert.
 - **Erkennung:** Wertgutschein am Erlöskonto, Rundung an einer Zeile ohne Rechnungsposition mit 0 % und dem Text `PosModel.CashRoundingDescription` (bisher als Text in `PosService`).
 - **Geprüft:** neuer Test `ReportTests.Wertgutscheinverkauf_und_Rappenrundung_*` vorher rot (Exit 2, 0-%-Zeile mit 50,02), nachher grün: `ReportTests`, `ReportExportTests`, `ManagementReportPdfTests`, `ManagementReportWordTests` 44 von 44; `ViewTests.Management_Zahlentabellen_*` 1 von 1, Bild angesehen; `vitest run src/help` 79 von 79; Release-Build ohne Warnungen; `dotnet format --verify-no-changes` Exit 0; `npm run gen:api`. Ein neuer Test, drei langsame Läufe.
+
+## Stundensätze je Person nur für Leitung und Backoffice (Aufgabe T-182, 02.12.2026)
+
+- **Auftrag:** Entscheidung des Auftraggebers vom 02.12.2026, ausdrücklich „Ja, einschränken“: Stundensätze je Person sieht nur, wer „Berichte mit Beträgen“ **und** `ManageLocation` oder `ViewStaffRecords` hat. Bisher lieferte `GET /api/costs/locations/{id}/employees` die Sätze allein mit `ViewAmountReports`, also auch einer Rezeption mit diesem Zusatzrecht.
+- **Was:** Der Endpunkt antwortet ohne die Regel mit 403 und Fehlertext. Die Windows-App zeigt auf „Kosten“ dann unter „Personal“ nur einen grauen Hinweis; Vollkosten, Kostensätze und Räume bleiben. Hilfe unter „Kosten“, „Seite Kosten“ und „Zugänge“ ergänzt.
+- **Detailentscheidungen:**
+  - **Die Regel steht einmal** als `UserAccess.SeesHourlyRates` (`Access/Roles.cs`, neben `SeesManagementContacts`). `ManagementReports.MaySeeLaborCosts` reicht nur noch dorthin weiter; seine Aufrufer bleiben unverändert, damit der Eingriff unter `Reporting` klein bleibt (parallel läuft T-149).
+  - **Prüfung im Endpunkt,** weil `RequirePermission` und `AlsoAllow` „A und (B oder C)“ nicht ausdrücken. Die Gruppe verlangt weiter `ViewAmountReports` und den Standortzugang.
+  - **PUT unverändert:** Er verlangt zusätzlich `ManageCatalog`; das haben nur Inhaber, Manager und Standortleitung, alle mit `ManageLocation`. Der neue Test hält fest, dass die Rezeption mit Beträgen dort 403 bekommt (war schon vorher so).
+  - **Windows-App:** 403 nur bei den Sätzen gilt als „nicht freigegeben“ (`CostsViewModel.ShowsNoHourlyRates`, Muster `PersonOverviewViewModel.ShowsNoAccess` aus T-158). Die App prüft keine Rolle selbst; der Server entscheidet.
+  - **Kein neuer ADR, aber ein Nachtrag zu ADR 0070:** dessen Tabelle nennt für `/api/costs` zum Lesen nur `ViewAmountReports`; die Regel selbst gilt für die Lohnkosten schon (ADR 0107, Nachtrag T-148).
+- **Wege zu Stundensätzen je Person:**
+
+| Weg | Was er zeigt oder ändert | Stand |
+| --- | --- | --- |
+| `GET /api/costs/locations/{id}/employees` | Satz je Person | eingeschränkt (neu) |
+| `PUT /api/costs/employees/{id}` | ändert den Satz einer Person und gibt ihn zurück | eingeschränkt (bestehend, Code unverändert): zusätzlich `ManageCatalog`; das haben nur Inhaber, Manager und Standortleitung, alle mit `ManageLocation` |
+| Lohnkosten im Management-Bericht (Maske, PDF, Mail des PDF, Excel, Word) | Satz und Kosten je Person | eingeschränkt seit T-148, jetzt dieselbe Regel |
+| KI-Auswertung, Assistent, Vergleich, Zusammenfassung, Wochen- und Monatsbericht per Mail | rufen den Bericht ohne Lohnkosten auf | nicht betroffen |
+| `GET /api/costs/locations/{id}/analysis` (Vollkosten, aufgeklappt „n min zu … €/h“) | Durchschnitt der Sätze aller Personen mit den nötigen Qualifikationen | **offen:** passt nur eine Person (oder haben alle denselben eigenen Satz), ist der Durchschnitt ihr Satz; bleibt allein mit `ViewAmountReports` lesbar, nicht ohne Rücksprache geändert |
+| Deckungsbeitrag im Bericht | Summen aus den Vollkosten, kein Satz | nicht betroffen (nur Summen) |
+| `GET`/`PUT /api/costs/locations/{id}/settings` | Standardsatz Personal und Raumpflege je Standort | nicht betroffen (kein Satz einer einzelnen Person; der Standardsatz gilt für alle ohne eigenen) |
+| `/api/costs/rooms`, `/api/costs/treatments/{id}/materials` | Raum- und Materialkosten | nicht betroffen |
+| Offline-Bestand der Windows-App | `api/costs` und Berichte werden nicht gespeichert | nicht betroffen |
+| Abgleich (`/api/system/sync`), Verlauf, übrige Exporte | Abgleich-Konflikte zeigen nur Schlüssel; Verlauf und Exporte führen keine Kostensätze | nicht betroffen (Codesuche) |
+| Web-Oberflächen | rufen `api/costs` nicht auf | nicht betroffen |
+
+- **Geprüft** (02.12.2026):
+  - Vorher rot: `CostTests.Stundensaetze_je_Person_*` (Exit 2, erwartet 403, bekommen 200).
+  - Nachher grün: API `CostTests` und `ReportTests.Lohnkosten_*` 5 von 5 (Exit 0); Windows-App `AdminCostsBusinessInfoTests`, `ViewTests.Verwaltung_Kosten`, `ViewTests.Kosten_ohne_fehlende_Angaben_zeigen_keinen_Hinweis` 13 von 13 (Exit 0).
+  - `dotnet build AispaStudio.slnx -c Release` ohne Warnungen (Exit 0), `web/openapi/aispa-api.json` unverändert, daher kein `gen:api`-Unterschied; `dotnet format AispaStudio.slnx --verify-no-changes` Exit 0; `vitest run src/help` zuerst Exit 1 (ein zu langer Satz in „Zugänge“), nach dem Kürzen 79 von 79 (Exit 0); Avalonia-Linter `--fail-on error` Exit 0 (0 Fehler, 21 Warnungen, 130 Hinweise).
+- **Testaufwand:** 2 neue Tests (1 API, 1 Windows-App), 3 langsame Läufe, rund 5 Testminuten. Der Test der Windows-App wurde nicht vorher rot gefahren.
+- **Nicht geprüft:** Bedienung im echten Fenster (Handtest T-182), Bild des grauen Hinweises, `HelpTests` und `HelpPageCheckTests` der Windows-App nach den Hilfetexten, volle Suiten, übrige Web-Prüfkette. Handbuchbilder nicht neu erzeugt: sie entstehen als Inhaberin, deren Ansicht unverändert ist.
+- **Beim Schreiben festgestellt** (nicht geändert): der offene Weg über die Vollkosten (Tabelle oben).
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Hilfe in kurzen Sätzen, von `textRules.test.ts` geprüft; „der Auftraggeber“.

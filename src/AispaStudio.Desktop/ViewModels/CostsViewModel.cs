@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
+using System.Net;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -183,6 +184,10 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
     [ObservableProperty]
     public partial string CapacityText { get; private set; } = "";
 
+    /// <summary>Der Server gibt die Stundensätze je Person nicht frei (403): statt der Liste steht ein Hinweis.</summary>
+    [ObservableProperty]
+    public partial bool ShowsNoHourlyRates { get; private set; }
+
     public bool ShowEmpty => IsLoaded && Rows.Count == 0;
 
     public bool ShowTable => Rows.Count > 0;
@@ -320,7 +325,10 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
             return false;
         }
 
-        if (analysis.Result.Value is not { } report || settings.Result.Value is not { } rates || rooms.Result.Value is not { } roomList || employees.Result.Value is not { } staff)
+        // 403 nur bei den Stundensätzen: die Rolle sieht sie nicht (z. B. Rezeption mit „Berichte mit Beträgen“), der Rest der Seite bleibt.
+        var ratesDenied = employees.Result.Status == HttpStatusCode.Forbidden;
+        var staff = ratesDenied ? [] : employees.Result.Value;
+        if (analysis.Result.Value is not { } report || settings.Result.Value is not { } rates || rooms.Result.Value is not { } roomList || staff is null)
         {
             LoadError = analysis.Result.Error ?? settings.Result.Error ?? rooms.Result.Error ?? employees.Result.Error ?? "Die Kosten konnten nicht geladen werden.";
             ClearShown();
@@ -333,6 +341,7 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
             ApplyAnalysis(report);
         }
 
+        ShowsNoHourlyRates = ratesDenied;
         ApplyRates(rates, roomList, staff);
         return true;
     }

@@ -83,6 +83,12 @@ public sealed record UserAccess(
     public bool SeesManagementContacts => Has(AccessRight.ManageLocation) || Role == StaffRole.Backoffice;
 
     /// <summary>
+    /// Darf Stundensätze einzelner Personen sehen (Kostensätze und Lohnkosten im Bericht): „Berichte mit Beträgen“ und zusätzlich das Recht, den Standort zu verwalten
+    /// oder Personalunterlagen zu lesen. Die Rezeption sieht sie auch mit „Berichte mit Beträgen“ nicht.
+    /// </summary>
+    public bool SeesHourlyRates => Has(AccessRight.ViewAmountReports) && (Has(AccessRight.ManageLocation) || Has(AccessRight.ViewStaffRecords));
+
+    /// <summary>
     /// Ob diese Person einen Zugang mit dieser Rolle und diesen Standorten vergeben, ändern oder sehen darf:
     /// Inhaber alles; Manager und Standortleitung keine Inhaber- und Manager-Zugänge und nur innerhalb der eigenen Standorte.
     /// </summary>

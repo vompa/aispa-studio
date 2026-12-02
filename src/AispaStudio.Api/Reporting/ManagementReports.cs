@@ -80,12 +80,8 @@ internal sealed partial class ManagementReports(
         return amounts ? report : WithoutAmounts(report);
     }
 
-    /// <summary>
-    /// Lohnkosten zeigen den Stundensatz je Person und sind damit strenger geschützt als die übrigen Beträge: „Berichte mit Beträgen“ und zusätzlich das Recht,
-    /// den Standort zu verwalten oder Personalunterlagen zu lesen. Die Rezeption sieht sie auch mit „Berichte mit Beträgen“ nicht.
-    /// </summary>
-    internal static bool MaySeeLaborCosts(UserAccess access) =>
-        access.Has(AccessRight.ViewAmountReports) && (access.Has(AccessRight.ManageLocation) || access.Has(AccessRight.ViewStaffRecords));
+    /// <summary>Lohnkosten zeigen den Stundensatz je Person; es gilt dessen Regel (<see cref="UserAccess.SeesHourlyRates"/>).</summary>
+    internal static bool MaySeeLaborCosts(UserAccess access) => access.SeesHourlyRates;
 
     /// <summary>Wählbare Vergleiche (Abfrageparameter <c>compare</c>): Zeitraum davor, derselbe Abschnitt im Vormonat, derselbe Zeitraum im Vorjahr.</summary>
     internal static class CompareModes

@@ -137,6 +137,8 @@ Ohne das Recht bleiben die Berichte ohne Beträge: Auslastung in Prozent, Anzahl
 
 Kosten ändern darf zusätzlich nur, wer Behandlungen und Team pflegen darf. Das sind Inhaber, Manager und Standortleitung. Die Rezeption mit diesem Recht kann die Kosten nur lesen.
 
+Für Stundensätze je Person reicht das Recht allein nicht. Das gilt für die Liste „Personal“ auf „Kosten“. Es gilt auch für die [Lohnkosten](hilfe:berichte-kennzahlen-ansehen#lohnkosten) im Bericht. Zusätzlich nötig ist das Recht, den Standort zu verwalten oder Personalunterlagen zu lesen. Die Rezeption sieht beides nie.
+
 ## Auswertungen ohne Beträge {#auswertungen-ohne-betraege}
 
 Die Rolle Therapeut:in sieht den Kalender. Deshalb bekommt sie im Assistenten auch die **Auswertungen ohne Beträge**: Top-Behandlungen nach Anzahl, Auslastung in Prozent, Termine je Person, Nicht-erschienen und Top-Gäste nach Besuchen. Beträge sieht sie nie. Wer das für einen einzelnen Zugang nicht möchte, schaltet **Auswertungen ohne Beträge im Assistenten** aus:
