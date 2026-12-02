@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using AispaStudio.Contracts;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -72,7 +73,15 @@ public sealed partial class LeaveAccountViewModel : ViewModelBase, IEditableArea
     public bool HasError => Error is not null;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsLoading))]
     public partial bool IsLoaded { get; private set; }
+
+    /// <summary>Der Server gibt diesen Abschnitt für die Person nicht frei (403, anderer Standort): kein Fehler, nur der Hinweis <see cref="Controls.NoAccessHint"/>.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsLoading))]
+    public partial bool ShowsNoAccess { get; private set; }
+
+    public bool ShowsLoading => !IsLoaded && !ShowsNoAccess;
 
     /// <summary>Der Toast der Shell: „Gespeichert“ nach dem Speichern des Urlaubskontos.</summary>
     public ToastState Toast => _context.Toast;
@@ -114,9 +123,19 @@ public sealed partial class LeaveAccountViewModel : ViewModelBase, IEditableArea
     {
         _loaded = true;
         var version = ++_version;
+        ShowsNoAccess = false;
         var result = await _context.Api.GetAsync<LeaveAccountDto>($"api/employees/{_employeeId}/leave-account/{Year}").ConfigureAwait(true);
         if (version != _version)
         {
+            return;
+        }
+
+        if (result.Status == HttpStatusCode.Forbidden)
+        {
+            _account = null;
+            Error = null;
+            IsLoaded = false;
+            ShowsNoAccess = true;
             return;
         }
 

@@ -11,13 +11,14 @@
   <StackPanel x:Name="LeaveAccountSection" Spacing="8">
     <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="8">
       <TextBlock x:Name="LeaveHeading" Text="{Binding Heading}" Classes="h3" VerticalAlignment="Center" />
-      <Button x:Name="LeavePreviousYearButton" Grid.Column="1" Content="‹" Command="{Binding PreviousYearCommand}" Classes="icon" AutomationProperties.Name="Vorheriges Jahr" ToolTip.Tip="Vorheriges Jahr" />
-      <Button x:Name="LeaveNextYearButton" Grid.Column="2" Content="›" Command="{Binding NextYearCommand}" Classes="icon" AutomationProperties.Name="Nächstes Jahr" ToolTip.Tip="Nächstes Jahr" />
+      <Button x:Name="LeavePreviousYearButton" Grid.Column="1" Content="‹" Command="{Binding PreviousYearCommand}" Classes="icon" IsVisible="{Binding !ShowsNoAccess}" AutomationProperties.Name="Vorheriges Jahr" ToolTip.Tip="Vorheriges Jahr" />
+      <Button x:Name="LeaveNextYearButton" Grid.Column="2" Content="›" Command="{Binding NextYearCommand}" Classes="icon" IsVisible="{Binding !ShowsNoAccess}" AutomationProperties.Name="Nächstes Jahr" ToolTip.Tip="Nächstes Jahr" />
       <ui:HelpButton Topic="urlaubskonto" Grid.Column="4" />
     </Grid>
 
     <ui:InfoBar Severity="Error" Title="Urlaubskonto" Message="{Binding Error}" IsVisible="{Binding HasError}" />
-    <TextBlock Text="Lade Urlaubskonto …" Classes="muted" IsVisible="{Binding !IsLoaded}" />
+    <TextBlock Text="Lade Urlaubskonto …" Classes="muted" IsVisible="{Binding ShowsLoading}" />
+    <ui:NoAccessHint IsVisible="{Binding ShowsNoAccess}" />
 
     <StackPanel Spacing="8" IsVisible="{Binding IsLoaded}">
       <StackPanel Orientation="Horizontal" Spacing="24">

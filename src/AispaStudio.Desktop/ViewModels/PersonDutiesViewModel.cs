@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Globalization;
+using System.Net;
 using AispaStudio.Contracts;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -106,7 +107,12 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
     [NotifyPropertyChangedFor(nameof(ShowsLoading))]
     public partial bool IsLoaded { get; private set; }
 
-    public bool ShowsLoading => !IsLoaded && !HasLoadError;
+    public bool ShowsLoading => !IsLoaded && !HasLoadError && !ShowsNoAccess;
+
+    /// <summary>Der Server gibt diesen Abschnitt für die Person nicht frei (403, anderer Standort): kein Fehler, nur der Hinweis <see cref="Controls.NoAccessHint"/>.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsLoading), nameof(ShowsAddButtons))]
+    public partial bool ShowsNoAccess { get; private set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasLoadError), nameof(ShowsLoading))]
@@ -145,7 +151,7 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
     [NotifyPropertyChangedFor(nameof(ShowsAddButtons), nameof(ShowsFormError), nameof(ShowsListError), nameof(HasUnsavedChanges))]
     public partial bool IsEditing { get; private set; }
 
-    public bool ShowsAddButtons => IsEditable && !IsEditing;
+    public bool ShowsAddButtons => IsEditable && !IsEditing && !ShowsNoAccess;
 
     [ObservableProperty]
     public partial string FormTitle { get; private set; } = "";
@@ -223,11 +229,18 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
     public async Task LoadAsync()
     {
         LoadError = null;
+        ShowsNoAccess = false;
         var types = await _context.Api.GetAsync<List<DutyTypeDto>>("api/staff-duties/types").ConfigureAwait(true);
         var duties = await _context.Api.GetAsync<List<StaffDutyDto>>(_dutiesPath).ConfigureAwait(true);
         var certificates = await _context.Api.GetAsync<List<StaffCertificateDto>>(_certificatesPath).ConfigureAwait(true);
         if (types.Value is null || duties.Value is null || certificates.Value is null)
         {
+            if (duties.Status == HttpStatusCode.Forbidden || certificates.Status == HttpStatusCode.Forbidden)
+            {
+                ShowsNoAccess = true;
+                return;
+            }
+
             LoadError = TeamContext.LoadFailure(types.Error ?? duties.Error ?? certificates.Error, "Die Zuständigkeiten und Zertifikate wurden nicht geladen");
             return;
         }

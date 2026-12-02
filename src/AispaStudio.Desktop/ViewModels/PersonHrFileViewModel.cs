@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
+using System.Net;
 using AispaStudio.Contracts;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -95,7 +96,12 @@ public sealed partial class PersonHrFileViewModel : ViewModelBase, ISavesFiles
     [NotifyPropertyChangedFor(nameof(ShowsLoading))]
     public partial bool IsLoaded { get; private set; }
 
-    public bool ShowsLoading => !IsLoaded && !HasLoadError;
+    public bool ShowsLoading => !IsLoaded && !HasLoadError && !ShowsNoAccess;
+
+    /// <summary>Der Server gibt diesen Abschnitt für die Person nicht frei (403, anderer Standort): kein Fehler, nur der Hinweis <see cref="Controls.NoAccessHint"/>.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsLoading), nameof(ShowsAddButtons))]
+    public partial bool ShowsNoAccess { get; private set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasLoadError), nameof(ShowsLoading))]
@@ -130,7 +136,7 @@ public sealed partial class PersonHrFileViewModel : ViewModelBase, ISavesFiles
     [NotifyPropertyChangedFor(nameof(ShowsEmpty), nameof(HasUnsavedChanges), nameof(ShowsAddButtons), nameof(ShowsFormError), nameof(ShowsListError))]
     public partial bool IsEditing { get; private set; }
 
-    public bool ShowsAddButtons => IsEditable && !IsEditing;
+    public bool ShowsAddButtons => IsEditable && !IsEditing && !ShowsNoAccess;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsConversation), nameof(IsWarning), nameof(TextLabel))]
@@ -231,9 +237,16 @@ public sealed partial class PersonHrFileViewModel : ViewModelBase, ISavesFiles
     public async Task LoadAsync()
     {
         LoadError = null;
+        ShowsNoAccess = false;
         var result = await _context.Api.GetAsync<List<HrEntryDto>>(_basePath).ConfigureAwait(true);
         if (result.Value is not { } entries)
         {
+            if (result.Status == HttpStatusCode.Forbidden)
+            {
+                ShowsNoAccess = true;
+                return;
+            }
+
             LoadError = TeamContext.LoadFailure(result.Error, "Die Personalakte wurde nicht geladen");
             return;
         }

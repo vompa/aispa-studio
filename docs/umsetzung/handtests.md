@@ -378,3 +378,14 @@ Expected: In „Stornos unter 24 Stunden“ steht die Zeile „Nicht in der Summ
 Expected: Die Zeile heißt „Automatisch oder durch das Team freigegeben (kein Storno durch den Gast)“.
 Closes: Auftrag T-186 (Grenze aus T-149)
 Result: ☐
+
+### T-187 – Personenkarte: Abschnitte bei Personen anderer Standorte
+Start: Windows-App mit Demo-Daten, als Standortleitung Wien angemeldet; Navigation **Team**, Bereich **Personen**.
+1. Eine Person aus Graz wählen und den Bereich **Arbeitszeit** öffnen.
+Expected: Beim Urlaubskonto steht grau „Dieser Abschnitt ist bei dieser Person für dich nicht freigegeben.“; kein roter Balken, kein „Lade Urlaubskonto …“, keine Pfeile zum Jahreswechsel.
+2. Eine Person aus Wien wählen.
+Expected: Das Urlaubskonto erscheint wie bisher mit Jahr, Pfeilen und Zahlen, ohne Hinweis.
+3. Als Inhaberin eine Geschäftsführung anlegen, die nur den Standort Wien hat, mit ihr anmelden, eine Person aus Graz wählen und die Bereiche **Profil** und **Lohn und Akte** öffnen.
+Expected: Bei „Zuständigkeiten und Zertifikate“, „Personalakte“ und „Regelungen und Vollmachten“ steht derselbe graue Hinweis; keine Knöpfe zum Anlegen, kein „Als PDF speichern“, keine Zeile „Keine …“, kein roter Balken.
+Closes: Auftrag T-187
+Result: ☐

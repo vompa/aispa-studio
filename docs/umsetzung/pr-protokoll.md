@@ -9980,3 +9980,16 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Grenzen** (wie T-149): Nach dem Anonymisieren eines Gastes fehlt der Grund, dann zählt der Termin wieder als Storno. Wer beim Stornieren von Hand genau „Vormerkung freigegeben“ als Grund einträgt, zählt in dieselbe Zeile. Eine vorgemerkte Zeit, die über **Stornieren** statt **Freigeben** abgesagt wird, zählt nach dem eingetragenen Grund.
 - **Beim Schreiben festgestellt** (nicht geändert): Storno-Quote, entgangener Umsatz und die Tabellen je Person und Behandlung zählen freigegebene Vormerkungen weiter mit.
 - **Testaufwand:** kein neuer Test (ein vorhandener erweitert); der rote Lauf gemeinsam mit T-185, danach 2 Läufe der drei Klassen auf dem Endstand (rund 7 Minuten).
+
+## Abschnitte der Personenkarte bei Personen anderer Standorte (Aufgabe T-187, 02.12.2026)
+
+- **Auftrag:** Der Auftraggeber hat entschieden, dass die Personenliste betriebsweit bleibt. Die übrigen Abschnitte der Personenkarte sollen bei Personen anderer Standorte wie die Übersicht (T-158) einen grauen Hinweis zeigen statt eines roten Balkens.
+- **Nachgestellt:** Ansichtsmodell-Test mit 403 auf die Ladewege, vor der Änderung rot: alle vier Abschnitte trugen „Kein Zugang zu diesem Standort.“ als Fehler (`.test-logs/t-187-red.log`, Exitcode 2).
+- **Betroffen:** „Urlaubskonto“ (trifft die Standortleitung) sowie „Zuständigkeiten und Zertifikate“, „Personalakte“ und „Regelungen und Vollmachten“. Die letzten drei sehen nur Inhaberin und Geschäftsführung; sie antworten mit 403, wenn der Zugang auf Standorte beschränkt ist.
+- **Nicht betroffen** (am Code gelesen): „Dienstplan und Abwesenheit“ und „Zeiten“ fragen über den Pfad eines sichtbaren Standorts, der Server filtert den Inhalt und antwortet nicht mit 403. „Lohn“ fragt ohne Person im Pfad. „Stammdaten“, „Regelarbeitszeit“, „Qualifikationen“ und „Zugang und Rolle“ laden nichts je Person.
+- **Was:** Neues Control `NoAccessHint` mit dem einen Hinweistext. Die vier Ansichtsmodelle setzen bei 403 `ShowsNoAccess` statt eines Fehlers; Ladetext, Knöpfe zum Anlegen, PDF-Ausgabe, Jahreswechsel und die Leerzeilen sind dann ausgeblendet. Der Server bleibt unverändert.
+- **Geprüft:** `PersonCardTests`, `HrFileTests`, `DutiesTests`, `RegulationsTests` 80/80, Exitcode 0 (`t-187-green.log`); `dotnet build AispaStudio.slnx -c Release` Exitcode 0 ohne Warnungen (`t-187-build.log`); `dotnet format AispaStudio.slnx --verify-no-changes` Exitcode 0 (`t-187-format.log`).
+- **Nicht geprüft:** Ansicht im laufenden Fenster (Handtest-Block T-187), Ansichtstests, volle Suiten, Bilder.
+- **Offen:** Die Verlauf-Seitenleiste (Dienstplan, Personalakte, Regelungen, Zuständigkeiten) und der Knopf „Kalenderdatei …“ fragen ebenfalls je Person; sie sind keine Abschnitte und blieben unverändert. Ihr Verhalten bei 403 ist nicht nachgestellt.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): ein neuer Oberflächentext, ein kurzer Satz in der Anrede der Übersicht.
+- **Testaufwand:** 1 neuer Test, 2 Läufe, rund 2 Minuten.

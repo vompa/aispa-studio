@@ -25,7 +25,7 @@
       <Button x:Name="HrAddConversationButton" Content="Gespräch anlegen" Command="{Binding AddConversationCommand}" IsVisible="{Binding ShowsAddButtons}" />
       <Button x:Name="HrAddNoteButton" Content="Anmerkung anlegen" Command="{Binding AddNoteCommand}" IsVisible="{Binding ShowsAddButtons}" />
       <Button x:Name="HrAddWarningButton" Content="Verwarnung anlegen" Command="{Binding AddWarningCommand}" IsVisible="{Binding ShowsAddButtons}" />
-      <Button x:Name="HrExportButton" Content="Als PDF speichern" Command="{Binding ExportCommand}" IsEnabled="{Binding !IsBusy}" />
+      <Button x:Name="HrExportButton" Content="Als PDF speichern" Command="{Binding ExportCommand}" IsEnabled="{Binding !IsBusy}" IsVisible="{Binding !ShowsNoAccess}" />
     </WrapPanel>
 
     <StackPanel x:Name="HrForm" Spacing="12" IsVisible="{Binding IsEditing}" ui:SaveShortcut.IsScope="True">
@@ -77,6 +77,7 @@
     </StackPanel>
 
     <TextBlock Text="Lade Personalakte …" Classes="muted" IsVisible="{Binding ShowsLoading}" />
+    <ui:NoAccessHint IsVisible="{Binding ShowsNoAccess}" />
     <TextBlock Text="Noch keine Einträge." Classes="muted" IsVisible="{Binding ShowsEmpty}" />
 
     <ItemsControl x:Name="HrEntries" ItemsSource="{Binding Rows}" AutomationProperties.Name="Einträge der Personalakte">

@@ -104,13 +104,14 @@
     </StackPanel>
 
     <TextBlock Text="Lade Zuständigkeiten und Zertifikate …" Classes="muted" IsVisible="{Binding ShowsLoading}" />
+    <ui:NoAccessHint IsVisible="{Binding ShowsNoAccess}" />
 
-    <StackPanel Spacing="8">
+    <StackPanel Spacing="8" IsVisible="{Binding !ShowsNoAccess}">
       <TextBlock Text="Zuständigkeiten" Classes="label" />
       <TextBlock Text="Keine Zuständigkeiten." Classes="muted" IsVisible="{Binding HasNoDuties}" />
       <ItemsControl x:Name="DutiesList" ItemsSource="{Binding Duties}" AutomationProperties.Name="Zuständigkeiten" />
     </StackPanel>
-    <StackPanel Spacing="8">
+    <StackPanel Spacing="8" IsVisible="{Binding !ShowsNoAccess}">
       <TextBlock Text="Zertifikate" Classes="label" />
       <TextBlock Text="Keine Zertifikate." Classes="muted" IsVisible="{Binding HasNoCertificates}" />
       <ItemsControl x:Name="CertificatesList" ItemsSource="{Binding Certificates}" AutomationProperties.Name="Zertifikate" />

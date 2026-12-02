@@ -106,18 +106,19 @@
     </StackPanel>
 
     <TextBlock Text="Lade Regelungen und Vollmachten …" Classes="muted" IsVisible="{Binding ShowsLoading}" />
+    <ui:NoAccessHint IsVisible="{Binding ShowsNoAccess}" />
 
-    <StackPanel Spacing="8">
+    <StackPanel Spacing="8" IsVisible="{Binding !ShowsNoAccess}">
       <TextBlock Text="Hinweise" Classes="label" />
       <TextBlock Text="Keine Hinweise." Classes="muted" IsVisible="{Binding HasNoNotes}" />
       <ItemsControl x:Name="NotesList" ItemsSource="{Binding Notes}" AutomationProperties.Name="Hinweise" />
     </StackPanel>
-    <StackPanel Spacing="8">
+    <StackPanel Spacing="8" IsVisible="{Binding !ShowsNoAccess}">
       <TextBlock Text="Sonderregelungen" Classes="label" />
       <TextBlock Text="Keine Sonderregelungen." Classes="muted" IsVisible="{Binding HasNoRules}" />
       <ItemsControl x:Name="RulesList" ItemsSource="{Binding Rules}" AutomationProperties.Name="Sonderregelungen" />
     </StackPanel>
-    <StackPanel Spacing="8">
+    <StackPanel Spacing="8" IsVisible="{Binding !ShowsNoAccess}">
       <TextBlock Text="Vollmachten" Classes="label" />
       <TextBlock Text="Keine Vollmachten." Classes="muted" IsVisible="{Binding HasNoPowers}" />
       <ItemsControl x:Name="PowersList" ItemsSource="{Binding Powers}" AutomationProperties.Name="Vollmachten" />
