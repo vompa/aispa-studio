@@ -346,7 +346,7 @@ public partial class CalendarViewModel
 
     private MessageItem Message(MessageState state, string key, MessageKind kind, MessageSeverity severity, string title, string text, string shortText,
         string trigger = "", IReadOnlyList<MessageSubject>? subjects = null, DateTimeOffset? since = null, IReadOnlyList<string>? lines = null,
-        string? actionLabel = null, Action? action = null, bool needsConnection = true, bool dismissable = true)
+        string? actionLabel = null, Action? action = null, bool needsConnection = true, bool dismissable = true, (string Label, Action Run)? secondary = null)
     {
         // Ohne Auslöserzeit gilt, wann die Sitzung die Meldung zuerst sah.
         var seen = state.FirstSeen.TryGetValue(key, out var first) ? first : state.FirstSeen[key] = _time.GetUtcNow();
@@ -368,6 +368,8 @@ public partial class CalendarViewModel
             Help = MessageHelp(kind),
             ActionLabel = action is null ? null : actionLabel,
             ActionCommand = action is null ? null : new RelayCommand(action, () => !(needsConnection && offline)),
+            SecondaryActionLabel = secondary?.Label,
+            SecondaryActionCommand = secondary is { } second ? new RelayCommand(second.Run, () => !(needsConnection && offline)) : null,
             DismissCommand = dismissable ? new RelayCommand(() => DismissMessage(key, trigger)) : null,
             OpenCommand = new RelayCommand(() => OpenMessageDetail(key)),
         };

@@ -304,3 +304,20 @@ Expected: Der Termin ist zur neuen Zeit wieder gebucht; erst jetzt kommt die Kor
 Expected: Die Warnung zu diesem Gast verschwindet mit der Buchung und kommt nach dem Stornieren nicht zurück.
 Closes: Auftrag T-156 (Handtest T-155, 30.11.2026)
 Result: ☐
+
+### T-180 – „Kein Ersatz gewünscht“ bei „Ersatztermin fehlt“
+Start: wie Block T-156 (Windows-App mit Demo-Daten, als Inhaberin angemeldet, Wartezeit vor der Nachricht an den Gast 0 Minuten); die Schritte 1 bis 3 von T-156 ausführen, bis in **Meldungen** „Ersatztermin fehlt“ steht.
+1. Die Karte ansehen.
+Expected: Unter dem Text stehen **Ersatztermin suchen** und **Kein Ersatz gewünscht**; **Ausblenden** fehlt. Nichts ist abgeschnitten.
+2. **Kein Ersatz gewünscht** klicken, in der Rückfrage **Abbrechen**.
+Expected: Die Rückfrage „Kein Ersatz gewünscht?“ nennt den Gast und sagt, dass es sich nicht zurücknehmen lässt; die Warnung bleibt.
+3. Noch einmal klicken und **Warnung schließen**.
+Expected: Unten steht „Warnung ohne Ersatztermin geschlossen“; die Warnung ist weg; an den Gast geht keine Mail.
+4. Auf einem zweiten Rechner (oder nach Neustart der App) den Kalender heute öffnen und **Meldungen** öffnen.
+Expected: Die Warnung fehlt auch dort.
+5. Den stornierten Termin an seinem Tag öffnen und **Verlauf** aufklappen.
+Expected: „Kein Ersatz gewünscht, vermerkt von …“ mit dem Namen der angemeldeten Person und der Uhrzeit.
+6. Im selben Termin **Stornierung zurücknehmen** klicken und die Rückfrage „Zu neuer Zeit zurücknehmen?“ mit **Abbrechen** schließen; auf **Heute** die Meldungen öffnen.
+Expected: „Ersatztermin fehlt“ steht wieder da; der Vermerk im Verlauf bleibt.
+Closes: Auftrag T-180 (offener Punkt 2 aus T-156)
+Result: ☐

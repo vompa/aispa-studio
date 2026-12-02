@@ -188,7 +188,7 @@ internal sealed class CustomerAnonymizer(AispaDbContext db, TimeProvider time)
         _ = await db.AreaVisits.Where(v => v.CustomerId == customerId).ExecuteUpdateAsync(s => s.SetProperty(v => v.Note, (string?)null), ct);
         // Eine Nachsorge besteht nur aus dem Freitext; ohne ihn hat die Zeile keinen Inhalt mehr.
         _ = await db.AppointmentFollowUps.Where(f => db.Appointments.Any(a => a.Id == f.AppointmentId && a.CustomerId == customerId)).ExecuteDeleteAsync(ct);
-        // Ein offener Fall „Ersatztermin fehlt“ (T-156) endet: für einen anonymisierten Gast lässt sich nichts mehr buchen.
+        // Fälle „Ersatztermin fehlt“ (T-156) gehen mit dem Gast: offene, weil sich für ihn nichts mehr buchen lässt, und die Vermerke „Kein Ersatz gewünscht“ (T-180).
         _ = await db.RestoreFailures.Where(f => db.Appointments.Any(a => a.Id == f.AppointmentId && a.CustomerId == customerId)).ExecuteDeleteAsync(ct);
 
         // Die Anfrage anderer Absender, die den Gast nur als Kandidaten nennt, verliert diesen Eintrag (Name steht im JSON).

@@ -792,10 +792,11 @@
                               <TextBlock Text="{Binding SinceText}" Classes="muted small" IsVisible="{Binding !IsDone}" />
                             </StackPanel>
                           </Button>
-                          <StackPanel Orientation="Horizontal" Spacing="8" Margin="16,0,16,12" IsVisible="{Binding !IsDone}">
+                          <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="16,0,16,12" IsVisible="{Binding !IsDone}">
                             <Button Classes="small" Content="{Binding ActionLabel}" Command="{Binding ActionCommand}" IsVisible="{Binding HasAction}" />
+                            <Button Classes="ghost small" Content="{Binding SecondaryActionLabel}" Command="{Binding SecondaryActionCommand}" IsVisible="{Binding HasSecondaryAction}" />
                             <Button Classes="ghost small" Content="Ausblenden" Command="{Binding DismissCommand}" IsVisible="{Binding CanDismiss}" ToolTip.Tip="Blendet die Meldung aus, bis sich ihr Auslöser ändert" />
-                          </StackPanel>
+                          </WrapPanel>
                         </StackPanel>
                       </Border>
                     </DataTemplate>
@@ -848,6 +849,7 @@
             </StackPanel>
             <TextBlock Text="Diese Meldung ist erledigt oder ausgeblendet." Classes="muted small" IsVisible="{Binding IsResolved}" />
             <Button Classes="primary" Content="{Binding Item.ActionLabel}" Command="{Binding Item.ActionCommand}" IsVisible="{Binding CanAct}" HorizontalAlignment="Left" />
+            <Button Content="{Binding Item.SecondaryActionLabel}" Command="{Binding Item.SecondaryActionCommand}" IsVisible="{Binding CanActSecondary}" HorizontalAlignment="Left" />
           </StackPanel>
         </Border>
 

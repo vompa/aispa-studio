@@ -7161,12 +7161,50 @@
         }
       }
     },
+    "/api/v1/appointments/{appointmentId}/restoration/dismissal": {
+      "post": {
+        "tags": [
+          "Kalender"
+        ],
+        "summary": "„Kein Ersatz gewünscht“ (T-180): schließt den offenen Fall aus „failed-restores“ mit angemeldeter Person und Zeit; beides steht im Verlauf des Termins. Ist nichts mehr offen, ändert sich nichts (204); 404, wenn es zu dem Termin keinen Fall gibt. Scheitert das Zurücknehmen später erneut, ist wieder ein Fall offen.",
+        "operationId": "DismissFailedRestore",
+        "parameters": [
+          {
+            "name": "appointmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/v1/locations/{locationId}/failed-restores": {
       "get": {
         "tags": [
           "Kalender"
         ],
-        "summary": "Offene Fälle des Standorts (T-156): der Gast hat die Absage des Betriebs bekommen, das Zurücknehmen ist gescheitert, und es steht noch kein Ersatztermin (Zurücknehmen zu neuer Zeit oder ein neuer Termin für den Gast seit dem Scheitern).",
+        "summary": "Offene Fälle des Standorts (T-156): der Gast hat die Absage des Betriebs bekommen, das Zurücknehmen ist gescheitert, und es steht noch kein Ersatztermin (Zurücknehmen zu neuer Zeit oder ein neuer Termin für den Gast seit dem Scheitern) und niemand „Kein Ersatz gewünscht“ gemeldet hat (T-180).",
         "operationId": "ListFailedRestores",
         "parameters": [
           {

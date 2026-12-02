@@ -1,8 +1,13 @@
 using System.Net;
 using System.Net.Http.Json;
 using AispaStudio.Api.Closures;
+using AispaStudio.Api.Data;
 using AispaStudio.Contracts;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 
 namespace AispaStudio.Api.Tests;
 
@@ -428,6 +433,110 @@ public sealed class AppointmentUndoTests(ApiFixture fixture)
 
         Assert.All(responses, r => Assert.Equal(HttpStatusCode.NoContent, r.StatusCode));
         Assert.Single(await FailedRestoresAsync(spa));
+    }
+
+    // ---------- „Kein Ersatz gewünscht“ (T-180) ----------
+
+    /// <summary>Ein offener Fall: Absage raus, alte Zeit belegt, Zurücknehmen gescheitert.</summary>
+    private async Task<(TestSpa Spa, AppointmentDto Cancelled)> OpenCaseAsync()
+    {
+        var (spa, guest, cancelled, _) = await ClosureCancelledAsync(0);
+        await fixture.Mailbox.WaitForAsync(guest.Email!, m => m.Subject.StartsWith("Absage", StringComparison.Ordinal), Ct);
+        await OccupyAsync(spa, cancelled);
+        await RestoreRawAsync(spa, cancelled);
+        Assert.Single(await FailedRestoresAsync(spa));
+        return (spa, cancelled);
+    }
+
+    private static Task<HttpResponseMessage> DismissAsync(TestSpa spa, Guid appointmentId) =>
+        spa.Client.PostAsync($"/api/appointments/{appointmentId}/restoration/dismissal", null, Ct);
+
+    private static async Task<List<HistoryEntry>> DismissalsInHistoryAsync(TestSpa spa, AppointmentDto appointment) =>
+        [.. (await spa.GetAsync<List<HistoryEntry>>(Path(appointment, "history"), Ct)).Where(e => e.Text.StartsWith("Kein Ersatz gewünscht, vermerkt von ", StringComparison.Ordinal))];
+
+    [Fact]
+    public async Task Given_ein_offener_Fall_When_kein_Ersatz_gewuenscht_ist_Then_schliesst_er_einmal_mit_Name_und_Zeit_im_Verlauf()
+    {
+        var (spa, cancelled) = await OpenCaseAsync();
+
+        Assert.Equal(HttpStatusCode.NoContent, (await DismissAsync(spa, cancelled.Id)).StatusCode);
+        var first = Assert.Single(await DismissalsInHistoryAsync(spa, cancelled));
+        Assert.Equal(HttpStatusCode.NoContent, (await DismissAsync(spa, cancelled.Id)).StatusCode);
+
+        Assert.Empty(await FailedRestoresAsync(spa));
+        Assert.Equal(first, Assert.Single(await DismissalsInHistoryAsync(spa, cancelled)));
+        Assert.DoesNotContain("Unbekannt", first.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Given_ein_ohne_Ersatz_geschlossener_Fall_When_das_Zuruecknehmen_wieder_scheitert_Then_ist_er_wieder_offen_und_der_Vermerk_bleibt()
+    {
+        var (spa, cancelled) = await OpenCaseAsync();
+        (await DismissAsync(spa, cancelled.Id)).EnsureSuccessStatusCode();
+
+        await RestoreRawAsync(spa, cancelled);
+
+        Assert.Equal(cancelled.Id, Assert.Single(await FailedRestoresAsync(spa)).AppointmentId);
+        await RestoreAsync(spa, cancelled, ElsewhereRequest(correction: false));
+        Assert.Empty(await FailedRestoresAsync(spa));
+        Assert.Single(await DismissalsInHistoryAsync(spa, cancelled));
+    }
+
+    [Fact]
+    public async Task Given_kein_Fall_oder_ein_fremder_Termin_When_kein_Ersatz_gemeldet_wird_Then_antwortet_der_Server_mit_404_und_der_Fall_bleibt()
+    {
+        var (spa, cancelled) = await OpenCaseAsync();
+        var stranger = await TestSpa.CreateAsync(fixture, Ct);
+        var without = await spa.BookOkAsync(TestSpa.At(15, 0, Day.AddDays(7)), Ct);
+
+        Assert.Equal(HttpStatusCode.NotFound, (await DismissAsync(stranger, cancelled.Id)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await DismissAsync(spa, without.Id)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await DismissAsync(spa, Guid.NewGuid())).StatusCode);
+
+        Assert.Single(await FailedRestoresAsync(spa));
+    }
+
+    [Fact]
+    public async Task Given_ein_Ersatztermin_wird_selbst_zum_Fall_When_er_ohne_Ersatz_geschlossen_wird_Then_lebt_der_erste_Fall_weiter()
+    {
+        var (spa, first) = await OpenCaseAsync();
+        var replacement = await spa.BookOkAsync(TestSpa.At(11, 0, Day.AddDays(7)), Ct, customer: first.CustomerId);
+        var closure = await ClosureTests.CreateAsync(spa, ClosureTests.Input(Day.AddDays(7), Day.AddDays(7)));
+        await spa.PostAsync<CancelClosureAppointmentsResult>($"{ClosureTests.Path(spa)}/{closure.Id}/cancellation", Request(replacement), Ct);
+        await OccupyAsync(spa, replacement);
+        Assert.False((await RestoreRawAsync(spa, replacement with { Status = AppointmentStatus.Cancelled })).IsSuccessStatusCode);
+        Assert.Equal([first.Id, replacement.Id], (await FailedRestoresAsync(spa)).Select(f => f.AppointmentId));
+
+        (await DismissAsync(spa, replacement.Id)).EnsureSuccessStatusCode();
+
+        Assert.Equal(first.Id, Assert.Single(await FailedRestoresAsync(spa)).AppointmentId);
+    }
+
+    [Fact]
+    public async Task Given_Vermerk_und_offener_Fall_zum_selben_Termin_When_die_Migration_zurueckgerollt_wird_Then_bleibt_nur_der_offene_Fall()
+    {
+        var connection = await fixture.CreateDatabaseAsync(Ct);
+        await using var db = new AispaDbContextDesignTimeFactory().CreateDbContext([]);
+        db.Database.SetConnectionString(connection);
+        var migrator = db.GetInfrastructure().GetRequiredService<IMigrator>();
+        await migrator.MigrateAsync(null, Ct);
+        await using var sql = new NpgsqlConnection(connection);
+        await sql.OpenAsync(Ct);
+        // Ohne Fremdschlüssel: für den Rückweg zählen nur die Zeilen der Tabelle, nicht Termin und Betrieb dahinter.
+        await using var insert = new NpgsqlCommand("""
+            SET session_replication_role = replica;
+            INSERT INTO aispa."RestoreFailures" ("Id", "AppointmentId", "TenantId", "FailedAt", "DismissedAt")
+            VALUES (gen_random_uuid(), '11111111-1111-1111-1111-111111111111', gen_random_uuid(), now(), now()),
+                   (gen_random_uuid(), '11111111-1111-1111-1111-111111111111', gen_random_uuid(), now(), NULL),
+                   (gen_random_uuid(), '22222222-2222-2222-2222-222222222222', gen_random_uuid(), now(), now());
+            SET session_replication_role = origin;
+            """, sql);
+        await insert.ExecuteNonQueryAsync(Ct);
+
+        await migrator.MigrateAsync("20261202062310_LocationReportSettings", Ct);
+
+        await using var read = new NpgsqlCommand("""SELECT string_agg("AppointmentId"::text, ',') FROM aispa."RestoreFailures" """, sql);
+        Assert.Equal("11111111-1111-1111-1111-111111111111", await read.ExecuteScalarAsync(Ct));
     }
 
     [Fact]

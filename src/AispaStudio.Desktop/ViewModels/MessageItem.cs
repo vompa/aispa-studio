@@ -66,7 +66,7 @@ public sealed record MessageSubject(MessageSubjectKind Kind, Guid Id, string Nam
 }
 
 /// <summary>
-/// Eine Meldung der Seitenleiste „Meldungen“ (docs/gestaltung/meldungen.md, Schritt 16): Titel, Kurztext, die eine passende Aktion und „Ausblenden“.
+/// Eine Meldung der Seitenleiste „Meldungen“ (docs/gestaltung/meldungen.md, Schritt 16): Titel, Kurztext, die eine passende Aktion (selten eine zweite) und „Ausblenden“.
 /// <see cref="Key"/> erkennt dieselbe Meldung wieder (Quelle plus Betroffener), <see cref="Trigger"/> den Auslöser: „Ausblenden“ blendet sie nur aus,
 /// bis sich der Auslöser ändert (z. B. Raumpflege von offen auf überfällig).
 /// </summary>
@@ -105,6 +105,11 @@ public sealed class MessageItem
 
     public ICommand? ActionCommand { get; init; }
 
+    /// <summary>Zweite, leisere Aktion, z. B. „Kein Ersatz gewünscht“ (T-180).</summary>
+    public string? SecondaryActionLabel { get; init; }
+
+    public ICommand? SecondaryActionCommand { get; init; }
+
     public ICommand? DismissCommand { get; init; }
 
     /// <summary>Klick auf die Karte: die Detailansicht.</summary>
@@ -116,6 +121,8 @@ public sealed class MessageItem
     public string? DoneText { get; init; }
 
     public bool HasAction => ActionLabel is not null && ActionCommand is not null;
+
+    public bool HasSecondaryAction => SecondaryActionLabel is not null && SecondaryActionCommand is not null;
 
     /// <summary>„Ausblenden“ steht nur, wenn sich die Meldung ausblenden lässt (nicht bei „Ersatztermin fehlt“).</summary>
     public bool CanDismiss => DismissCommand is not null;

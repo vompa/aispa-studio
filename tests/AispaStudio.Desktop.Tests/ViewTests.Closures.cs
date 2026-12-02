@@ -145,6 +145,7 @@ public sealed partial class ViewTests
 
         var buttons = window.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible).Select(b => b.Content as string).ToList();
         Assert.Contains("Ersatztermin suchen", buttons);
+        Assert.Contains("Kein Ersatz gewünscht", buttons);
         Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Ersatztermin fehlt" && t.IsEffectivelyVisible);
         // Die übrigen Meldungen lassen sich ausblenden, diese nicht: ein „Ausblenden“ weniger als Karten.
         Assert.Equal(calendar.Messages.Count - 1, buttons.Count(b => b == "Ausblenden"));

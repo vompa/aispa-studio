@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using AispaStudio.Contracts;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -49,7 +50,8 @@ public partial class CalendarViewModel
     }
 
     /// <summary>
-    /// Eine Warnung je offenem Fall, nur am heutigen Tag, auch wenn der Termin an einem anderen Tag lag. Nicht ausblendbar: sie endet erst, wenn ein Ersatztermin steht.
+    /// Eine Warnung je offenem Fall, nur am heutigen Tag, auch wenn der Termin an einem anderen Tag lag. Nicht ausblendbar: sie endet erst, wenn ein Ersatztermin steht
+    /// oder jemand „Kein Ersatz gewünscht“ bestätigt (T-180).
     /// </summary>
     private void AddFailedRestores(MessageState state, List<MessageItem> all)
     {
@@ -64,8 +66,38 @@ public partial class CalendarViewModel
             all.Add(Message(state, $"failed-restore:{failure.AppointmentId}", MessageKind.FailedRestore, MessageSeverity.Warning, "Ersatztermin fehlt",
                 $"{failure.CustomerName} hat die Absage für {failure.TreatmentName}, {when} bekommen. Der Termin ließ sich nicht wiederherstellen. Ersatztermin buchen.",
                 $"{failure.CustomerName}: Ersatztermin fehlt", trigger: failure.FailedAt.ToString("O", CultureInfo.InvariantCulture), since: failure.FailedAt,
-                actionLabel: CanBook ? "Ersatztermin suchen" : null, action: CanBook ? () => _ = FindReplacementAsync(failure) : null, dismissable: false));
+                actionLabel: CanBook ? "Ersatztermin suchen" : null, action: CanBook ? () => _ = FindReplacementAsync(failure) : null, dismissable: false,
+                secondary: CanBook ? (NoReplacementText, () => _ = DismissFailedRestoreAsync(failure)) : null));
         }
+    }
+
+    private const string NoReplacementText = "Kein Ersatz gewünscht";
+
+    /// <summary>
+    /// „Kein Ersatz gewünscht“ (T-180): fragt nach, weil es sich nicht zurücknehmen lässt; der Server schließt den Fall mit Name und Zeit.
+    /// </summary>
+    private async Task DismissFailedRestoreAsync(FailedRestoreDto failure)
+    {
+        var answer = await AskAsync(new ConfirmRequest($"{NoReplacementText}?",
+            $"Die Warnung „Ersatztermin fehlt“ für {failure.CustomerName} wird geschlossen. Das lässt sich nicht zurücknehmen. Name und Zeit stehen im Verlauf des Termins.",
+            "Warnung schließen", IsDestructive: false)).ConfigureAwait(true);
+        if (!answer.IsConfirmed)
+        {
+            return;
+        }
+
+        var result = await _api.PostAsync<object>($"api/appointments/{failure.AppointmentId}/restoration/dismissal", null).ConfigureAwait(true);
+        if (result.Ok)
+        {
+            ShowToast("Warnung ohne Ersatztermin geschlossen");
+        }
+        else if (result.Status != HttpStatusCode.NotFound)
+        {
+            // 404: den Fall gibt es nicht mehr (anderswo wiederhergestellt); das Nachladen nimmt die Warnung weg.
+            ShowProblem("Warnung nicht geschlossen", result.Error, action: () => _ = DismissFailedRestoreAsync(failure));
+        }
+
+        ReloadFailedRestores();
     }
 
     /// <summary>

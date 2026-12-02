@@ -367,12 +367,20 @@ internal static class CalendarEndpoints
             .WithSummary("Die Rückfrage hat gezeigt, dass sich die Stornierung zur alten Zeit nicht zurücknehmen lässt (Vergangenheit oder belegt). Prüft das selbst und hält dann "
                 + "den offenen Fall fest, wenn der Betrieb abgesagt hat; er steht in „failed-restores“, bis ein Ersatztermin gebucht ist (T-156).");
 
+        group.MapPost("/appointments/{appointmentId:guid}/restoration/dismissal", async Task<Results<NoContent, NotFound>> (
+                Guid appointmentId, IFailedRestores failures, CancellationToken ct) =>
+                await failures.DismissAsync(appointmentId, ct) ? TypedResults.NoContent() : TypedResults.NotFound())
+            .WithName("DismissFailedRestore")
+            .RequirePermission(AccessRight.Book)
+            .WithSummary("„Kein Ersatz gewünscht“ (T-180): schließt den offenen Fall aus „failed-restores“ mit angemeldeter Person und Zeit; beides steht im Verlauf des Termins. "
+                + "Ist nichts mehr offen, ändert sich nichts (204); 404, wenn es zu dem Termin keinen Fall gibt. Scheitert das Zurücknehmen später erneut, ist wieder ein Fall offen.");
+
         group.MapGet("/locations/{locationId:guid}/failed-restores", async Task<Ok<List<FailedRestoreDto>>> (Guid locationId, IFailedRestores failures, CancellationToken ct) =>
                 TypedResults.Ok(await failures.OpenAtAsync(locationId, ct)))
             .WithName("ListFailedRestores")
             .RequirePermission(AccessRight.Book)
             .WithSummary("Offene Fälle des Standorts (T-156): der Gast hat die Absage des Betriebs bekommen, das Zurücknehmen ist gescheitert, und es steht noch kein Ersatztermin "
-                + "(Zurücknehmen zu neuer Zeit oder ein neuer Termin für den Gast seit dem Scheitern).");
+                + "(Zurücknehmen zu neuer Zeit oder ein neuer Termin für den Gast seit dem Scheitern) und niemand „Kein Ersatz gewünscht“ gemeldet hat (T-180).");
 
         group.MapPost("/appointments/{appointmentId:guid}/platform-accepted", async Task<Results<Ok<AppointmentDto>, ValidationProblem, ProblemHttpResult, Conflict<BookingRejected>>> (
                 Guid appointmentId, BookingService booking, CancellationToken ct) =>

@@ -68,7 +68,7 @@ public sealed partial class MessageDetailViewModel : ViewModelBase, ISidePanel
 
     /// <summary>Die Meldung; wechselt, wenn der Kalender sie neu aufbaut (z. B. nach dem Laden).</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PanelTitle), nameof(PanelTabText), nameof(HasLines), nameof(IsResolved), nameof(CanAct))]
+    [NotifyPropertyChangedFor(nameof(PanelTitle), nameof(PanelTabText), nameof(HasLines), nameof(IsResolved), nameof(CanAct), nameof(CanActSecondary))]
     public partial MessageItem Item { get; private set; }
 
     public IReadOnlyList<SubjectLink> Links { get; }
@@ -79,13 +79,15 @@ public sealed partial class MessageDetailViewModel : ViewModelBase, ISidePanel
 
     /// <summary>Die Meldung gibt es nicht mehr: sie ist erledigt oder ausgeblendet.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsResolved), nameof(CanAct))]
+    [NotifyPropertyChangedFor(nameof(IsResolved), nameof(CanAct), nameof(CanActSecondary))]
     public partial bool Gone { get; private set; }
 
     public bool IsResolved => Gone || Item.IsDone;
 
     /// <summary>Die Aktion als Hauptknopf; bei „Tagesstart offen“ steht die Checkliste selbst darunter, ein Knopf dafür wäre doppelt.</summary>
     public bool CanAct => !IsResolved && Item.HasAction && Item.Kind != MessageKind.DayStart;
+
+    public bool CanActSecondary => !IsResolved && Item.HasSecondaryAction;
 
     /// <summary>Tagesstart-Kontrolle des Raums mit Haken und Abnahme; nur bei einer Tagesstart-Meldung.</summary>
     public RoomStartRow? StartRoom => _startRoom?.Invoke();
