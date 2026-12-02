@@ -411,6 +411,23 @@ public sealed class AppointmentUndoTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task Given_ein_Vermerk_Kein_Ersatz_und_ein_neuer_offener_Fall_When_der_Gast_anonymisiert_wird_Then_bleibt_nur_der_Vermerk()
+    {
+        var (spa, cancelled) = await OpenCaseAsync();
+        (await DismissAsync(spa, cancelled.Id)).EnsureSuccessStatusCode();
+        await RestoreRawAsync(spa, cancelled);
+        Assert.Single(await FailedRestoresAsync(spa));
+
+        Assert.Equal(HttpStatusCode.NoContent, (await spa.Client.PostAsync($"/api/customers/{cancelled.CustomerId}/anonymize", null, Ct)).StatusCode);
+
+        Assert.Single(await DismissalsInHistoryAsync(spa, cancelled));
+        await using var scope = spa.Fixture.Factory.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<AispaStudio.Api.Tenancy.TenantContext>().Use(spa.TenantId);
+        var rows = await scope.ServiceProvider.GetRequiredService<AispaDbContext>().RestoreFailures.AsNoTracking().Where(f => f.AppointmentId == cancelled.Id).ToListAsync(Ct);
+        Assert.NotNull(Assert.Single(rows).DismissedAt);
+    }
+
+    [Fact]
     public async Task Given_die_alte_Zeit_ist_frei_When_nur_die_neue_Zeit_scheitert_Then_entsteht_kein_Fall()
     {
         var (spa, guest, cancelled, _) = await ClosureCancelledAsync(0);

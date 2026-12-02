@@ -76,6 +76,10 @@ Die rechtlichen Grenzen kommen aus der Recherche vom 10.11.2026:
   - Eine Suche legt ihren Suchbegriff nicht mehr im Stand ab; die Suche ohne Verbindung läuft über die Kundenkarten und zeigt keinen anonymisierten Gast.
   - Antworten, die älter als 14 Tage sind (`MaxAge`), zeigt die App nicht mehr, auch wenn das Gerät so lange aus war.
   - Grenzen: Ein Gerät ohne Verbindung zum Server behält den Namen bis zum nächsten Kontakt, höchstens 14 Tage. Der Stand liegt verschlüsselt (DPAPI) auf dem Gerät. Eine schon abgelehnte Änderung in der Liste der abgelehnten Änderungen behält ihren Text, bis jemand sie abhakt. Ein Gerät, das länger als 14 Tage aus war, startet nicht mehr ohne Verbindung.
+- Nachtrag 02.12.2026, Fälle „Ersatztermin fehlt“ (`RestoreFailures`, Aufgabe T-188, Entscheidung des Auftraggebers):
+  - Offene Fälle fallen mit dem Gast weg: Für ihn lässt sich nichts mehr buchen.
+  - Vermerke „Kein Ersatz gewünscht“ (T-180) bleiben. Sie nennen nur den Termin, die Zeit und die Person aus dem Team, keine Angabe des Gastes. Das folgt Punkt 3: Zeilen behalten, damit feststeht, wer wann was getan hat.
+  - Im Verlauf des Termins steht der Vermerk weiter; der Gast heißt dort „Gelöschter Gast“.
 
 ## Quellen
 
