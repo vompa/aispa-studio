@@ -62,6 +62,24 @@ Windows-App“.
 **Neuer Stand:** `git pull` und noch einmal `docker compose up -d --build`. **Von vorn mit leerer Datenbank:**
 `docker compose down -v` (löscht alle Daten).
 
+### Zwei Wege: selbst bauen oder fertige Images
+
+| Weg | Braucht | Aufruf |
+| --- | --- | --- |
+| **Bauen auf dem Server** (bisher) | das geklonte Repository | `docker compose up -d --build` |
+| **Fertige Images ziehen** | nur `compose.yaml` und `compose.images.yaml`, kein Quellcode | `AISPA_VERSION=1.2.3 docker compose -f compose.yaml -f compose.images.yaml up -d` |
+
+Bei einem Versions-Tag (`v1.2.3`) legt die CI beide Images in ghcr.io ab: `ghcr.io/vompa/aispa-studio-api` und
+`ghcr.io/vompa/aispa-studio-web`, je mit der Versionsnummer als Tag (ohne `v`); endgültige Versionen tragen zusätzlich
+`latest`. `AISPA_VERSION` ist Pflicht (Umgebung oder `.env`): eine feste Nummer, damit ein Neustart nie still
+aktualisiert. **Neuer Stand mit Images:** neue Nummer setzen, `docker compose -f compose.yaml -f compose.images.yaml pull`
+und noch einmal `up -d`. Größen: API 259 MB, Web 82 MB (das Ziehen lädt bis zu 341 MB). Die beiden Dateien liegen im
+Repository und lassen sich einzeln herunterladen. Wer Azure nutzt, kann dieselben Images in eine eigene Azure Container
+Registry kopieren ([ADR 0016](../entscheidungen/0016-hosting-azure-portabel.md)).
+
+Die Images enthalten dieselbe Entwicklungsumgebung wie der Bau aus `compose.yaml`; die Warnung oben gilt unverändert.
+Für `compose.scale.yaml` gibt es noch keine Fassung mit Images.
+
 ## Mehrere Server-Instanzen
 
 So läuft es später in der Cloud: ein Migrationslauf, zwei API-Instanzen, genau ein Worker für Hintergrundarbeit,

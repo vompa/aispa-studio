@@ -285,6 +285,18 @@ Wie `compose.yaml` läuft der Aufbau in der Entwicklungsumgebung mit Testkonten 
 - Die API-Instanzen warten auf `migrate` (erfolgreich beendet) und Redis. nginx wartet nur, bis sie gestartet sind. Der Zustand der API steht beim Dienst `web`.
 - **Redis** läuft in diesem Aufbau ohne Passwort und ohne Port nach außen. Im Betrieb ein Passwort setzen, siehe [Live-Meldungen mit mehreren Instanzen](#live-backplane).
 
+### Fertige Images statt Bauen {#fertige-images}
+
+Ein Server muss nicht aus dem Quellcode bauen. Bei jeder Version legt die CI beide Images in ghcr.io ab: `ghcr.io/vompa/aispa-studio-api` und `ghcr.io/vompa/aispa-studio-web`. Der Tag ist die Versionsnummer ohne `v`. Endgültige Versionen tragen zusätzlich `latest`.
+
+Neben `compose.yaml` genügt die Datei `compose.images.yaml`. Der Aufruf nennt die Version:
+
+```
+AISPA_VERSION=1.2.3 docker compose -f compose.yaml -f compose.images.yaml up -d
+```
+
+`AISPA_VERSION` ist Pflicht. Eine feste Nummer statt `latest` verhindert, dass ein Neustart still aktualisiert. Für einen neuen Stand die neue Nummer setzen, dann `pull` und `up -d` ausführen. Die Images sind zusammen etwa 341 MB groß. Für `compose.scale.yaml` gibt es keine Fassung mit Images.
+
 ### Nur für die Windows-App {#windows-app}
 
 Diese Werte setzt die Windows-App beim Start der API selbst. Von Hand sind sie nur nötig, um die API ohne Windows-App auszuliefern.
