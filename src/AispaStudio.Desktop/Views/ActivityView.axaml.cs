@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Controls;
 using AispaStudio.Desktop.ViewModels;
 using Avalonia;
 using Avalonia.Controls;
@@ -51,7 +52,10 @@ public partial class ActivityView : UserControl
         Dispatcher.UIThread.Post(() =>
         {
             var buttons = SidePanel.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && b.IsEffectivelyEnabled && b.Focusable).ToList();
-            (buttons.FirstOrDefault(b => b.Classes.Contains("primary")) ?? buttons.FirstOrDefault(b => b.Name is not null))?.Focus(NavigationMethod.Tab);
+            if ((buttons.FirstOrDefault(b => b.Classes.Contains("primary")) ?? buttons.FirstOrDefault(b => b.Name is not null)) is { } target)
+            {
+                ToolTipBehavior.FocusWithoutTip(target);
+            }
         }, DispatcherPriority.Background);
 
     /// <summary>Nach Esc oder Schließen steht der Fokus wieder auf dem gewählten Eintrag der Liste.</summary>

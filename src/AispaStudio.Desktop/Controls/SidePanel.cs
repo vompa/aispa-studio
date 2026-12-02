@@ -164,7 +164,13 @@ public class SidePanel : Border
         {
             _before = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
             // Zuerst das erste Bedienelement des Inhalts (bei „Anträge“ der erste Antrag), nicht das Fragezeichen im Kopf; ohne eines wie bisher das Ziel des Bereichs.
-            Dispatcher.UIThread.Post(() => (FirstInBody() ?? RegionNavigation.Target(this))?.Focus(NavigationMethod.Tab), DispatcherPriority.Background);
+            Dispatcher.UIThread.Post(() =>
+            {
+                if ((FirstInBody() ?? RegionNavigation.Target(this)) is { } target)
+                {
+                    ToolTipBehavior.FocusWithoutTip(target);
+                }
+            }, DispatcherPriority.Background);
         }
         else
         {

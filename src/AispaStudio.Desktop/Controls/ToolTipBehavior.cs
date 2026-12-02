@@ -49,6 +49,7 @@ public static class ToolTipBehavior
 
     private static bool Registered;
     private static Control? FocusTip;
+    private static bool QuietFocus;
 
     static ToolTipBehavior()
     {
@@ -188,6 +189,21 @@ public static class ToolTipBehavior
         InputElement.LostFocusEvent.AddClassHandler<TopLevel>(OnLostFocus, RoutingStrategies.Bubble, handledEventsToo: true);
     }
 
+    /// <summary>Fokus, den ein geöffnetes Panel in sich holt: mit Fokusrahmen wie bei Tab, aber ohne Tooltip, der den Inhalt verdecken würde (T-197).
+    /// Wer danach mit Tab oder Pfeilen weiterschaltet oder zurückkehrt, bekommt den Tooltip wie immer.</summary>
+    public static void FocusWithoutTip(InputElement target)
+    {
+        QuietFocus = true;
+        try
+        {
+            target.Focus(NavigationMethod.Tab);
+        }
+        finally
+        {
+            QuietFocus = false;
+        }
+    }
+
     public static bool GetReachable(Control control) => control.GetValue(ReachableProperty);
 
     public static void SetReachable(Control control, bool value) => control.SetValue(ReachableProperty, value);
@@ -196,7 +212,7 @@ public static class ToolTipBehavior
 
     public static void SetReachableGroup(Panel panel, bool value) => panel.SetValue(ReachableGroupProperty, value);
 
-    /// <summary>Verzögerung, Abstand und Platz gelten für jedes Steuerelement mit Tooltip, das sie nicht selbst festlegt.</summary>
+    /// <summary>Verzögerung, Abstand, Platz und die Anzeige am gesperrten Steuerelement gelten für jedes Steuerelement mit Tooltip, das sie nicht selbst festlegt.</summary>
     private static void ApplyDefaults(Control control)
     {
         control.SetValue(ToolTip.ShowDelayProperty, ShowDelayMilliseconds, BindingPriority.Style);
@@ -204,6 +220,8 @@ public static class ToolTipBehavior
         control.SetValue(ToolTip.BetweenShowDelayProperty, ShowDelayMilliseconds, BindingPriority.Style);
         control.SetValue(ToolTip.PlacementProperty, PlacementMode.Bottom, BindingPriority.Style);
         control.SetValue(ToolTip.VerticalOffsetProperty, Gap, BindingPriority.Style);
+        // Ohne diesen Wert bleibt ein gesperrtes Steuerelement stumm, obwohl sein Tooltip oft sagt, was fehlt (5.22, T-197).
+        control.SetValue(ToolTip.ShowOnDisabledProperty, true, BindingPriority.Style);
     }
 
     /// <summary>Aufgeklappt zeigt der Kopf keinen Tooltip und schließt einen offenen; zugeklappt gilt wieder der Standard.</summary>
@@ -249,7 +267,7 @@ public static class ToolTipBehavior
     /// Nicht kurz nach einem Mausklick: der Fokus, den ein geöffnetes Seitenpanel in sich holt, ist kein Tastaturfokus, und sein Tooltip läge über dem ersten Eintrag (T-160).</summary>
     private static void OnGotFocus(TopLevel top, FocusChangedEventArgs e)
     {
-        if (e.NavigationMethod is not (NavigationMethod.Tab or NavigationMethod.Directional) || e.Source is not Control control
+        if (QuietFocus || e.NavigationMethod is not (NavigationMethod.Tab or NavigationMethod.Directional) || e.Source is not Control control
             || ToolTip.GetTip(control) is null || !ToolTip.GetServiceEnabled(control)
             || (LastPointerPress.TryGetValue(top, out var pressed) && Environment.TickCount64 - pressed.Value < PointerFocusWindowMilliseconds))
         {

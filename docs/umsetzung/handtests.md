@@ -411,3 +411,16 @@ Expected: Der Knopf verschwindet, an seiner Stelle steht grau „Die Kalenderdat
 Expected: Der Speicherdialog erscheint wie bisher.
 Closes: Auftrag T-196
 Result: ☐
+
+### T-197 – Tooltips beim Öffnen per Tastatur und an gesperrten Knöpfen
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; Navigation **Verlauf**.
+1. Mit den Pfeiltasten eine Zeile **Buchung** wählen und **Enter** drücken, die Maus nicht bewegen.
+Expected: Das Panel öffnet, der erste Knopf hat den Fokusrahmen; auch nach 2 Sekunden steht kein Hinweis über dem zweiten Knopf.
+2. **Tab** drücken, dann **Umschalt+Tab**.
+Expected: Beim jeweils fokussierten Knopf erscheint sein Hinweis.
+3. In der **Kassa** ohne eingerichteten Bondrucker einen Beleg öffnen und den Zeiger auf den gesperrten Knopf **Drucken** unter dem Bon legen.
+Expected: Der Hinweis „Bondrucker unter „Geräte“ einrichten“ erscheint.
+4. Im Kalender **Neuer Termin** öffnen, einen Gast ohne Telefon und E-Mail wählen und den Zeiger auf die Pille **Keine Kontaktmöglichkeit** legen.
+Expected: Der Hinweis „Ohne Telefon oder E-Mail gehen keine Erinnerung und keine Zusage hinaus, …“ erscheint.
+Closes: Auftrag T-197
+Result: ☐

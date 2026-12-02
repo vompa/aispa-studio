@@ -10050,3 +10050,20 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Nicht geprüft:** Ansicht im laufenden Fenster (Handtest-Block T-196), Ansichtstests, volle Suiten, Bilder.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): ein neuer Oberflächensatz, kurz und in der Anrede des Abschnittshinweises.
 - **Testaufwand:** 2 neue Tests, 2 Läufe.
+
+## Tooltips beim Öffnen eines Panels und an gesperrten Knöpfen (Aufgabe T-197, 02.12.2026)
+
+- **Auftrag:** Befund aus T-160 und dem Handtest T-163, Schritt 10: Per **Enter** geöffnet, liegt der Hinweis des fokussierten Knopfs über dem nächsten. Dazu die offene Messung zu gesperrten Knöpfen und zur Pille „Keine Kontaktmöglichkeit“.
+- **Was:** (1) Neu `ToolTipBehavior.FocusWithoutTip`: Fokus mit Fokusrahmen wie bei Tab, aber ohne Tooltip. Genutzt von `SidePanel` beim Öffnen und von `ActivityView` beim Öffnen des Panels im Verlauf (das Panel aus dem Handtest ist nicht `SidePanel`, sondern holt den Fokus selbst). (2) `ToolTipBehavior` setzt `ToolTip.ShowOnDisabled` mit Stil-Rang für jedes Steuerelement mit Tooltip; ein eigener Wert gewinnt. `DisabledHint` muss es deshalb nicht mehr selbst setzen.
+- **Messung im Ansichtstest (Headless, Zeiger ruht auf dem Ziel):**
+  - Gesperrtes „Mit KI auswerten“ (Grund über `DisabledHint`): Tooltip erscheint, vor und nach der Änderung.
+  - Gesperrter Knopf nur mit `ToolTip.Tip`: Tooltip erschien nicht (rot), nach der Änderung ja. Ein Grep über die AXAML-Dateien fand 17 Knöpfe mit gebundenem `IsEnabled` und Tooltip ohne `ShowOnDisabled` oder `DisabledHint`, zum Beispiel den Bondruck in der Kassa („Bondrucker unter „Geräte“ einrichten“).
+  - Pille „Keine Kontaktmöglichkeit“: Tooltip gesetzt, erscheint im Headless-Test (gemessen im Panel **Neuer Termin**, Lauf nach der Änderung). Die Pille ist ein `Border`, der nie gesperrt ist; ein fehlendes `ShowOnDisabled` erklärt den Befund dort also nicht. Nicht nachgestellt, keine Änderung an der Pille.
+- **Detailentscheidungen:**
+  - Eigener Aufruf statt `NavigationMethod.Unspecified`: Der Fokusrahmen nach der Tastatur bleibt.
+  - Nur das Öffnen ist still. Die Rückkehr des Fokus beim Schließen und die Tab-Navigation bleiben, wie sie sind.
+  - `ShowOnDisabled` zentral statt an 17 Stellen (design.md 5.22: der gesperrte Knopf sagt, wann er verfügbar wird). Die Texte dieser Knöpfe sind unverändert; manche nennen die Aktion statt des Grunds.
+- **Geprüft:** drei neue Ansichtstests (alle vorher rot, nachher grün); gezielter Lauf mit 407 Tests (Filter ToolTip, Tooltip, Mehr, Verlauf, TermsAndTooltip, Hinweis, Seitenleiste, gesperrter Knopf, KI-Knopf, Neuer Termin) grün; Release-Build ohne Warnung, `dotnet format --verify-no-changes` ohne Befund. Im Test `Deaktivierter_Knopf_nennt_im_Tooltip_den_Grund…` entfiel die Erwartung, dass `ShowOnDisabled` nach dem Freigeben wieder aus ist.
+- **Nicht geprüft:** echtes Fenster; volle Suite und Bildlauf. Andere Stellen, die beim Öffnen selbst `Focus(NavigationMethod.Tab)` rufen (zum Beispiel Personenkarte, Rückfragedialog, Kalender), sind unverändert. Der Befund aus T-160, dass der Hinweis am gesperrten „Mit KI auswerten“ im echten Fenster nach einem Klick nicht wiederkommt, bleibt offen.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen Oberflächentexte.
+- **Testaufwand:** 3 neue Tests, 2 Läufe; dazu zwei vorübergehende Messzeilen in bestehenden Tests, nicht übernommen.

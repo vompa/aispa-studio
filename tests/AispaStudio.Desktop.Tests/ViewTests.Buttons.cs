@@ -162,7 +162,6 @@ public sealed partial class ViewTests
         button.IsEnabled = true;
         await Pump();
         Assert.Equal("Speichert die Änderungen", ToolTip.GetTip(button));
-        Assert.False(ToolTip.GetShowOnDisabled(button));
 
         button.IsEnabled = false;
         await Pump();
