@@ -5,7 +5,7 @@ namespace AispaStudio.Desktop.Tests;
 /// <summary>Quelltext-Scans für die Architekturregeln der Windows-App (<see cref="ClientArchitectureTests"/>); reine Funktionen über Text.</summary>
 internal static partial class ArchitectureScan
 {
-    private static readonly string RepoRoot = FindRepoRoot();
+    internal static readonly string RepoRoot = FindRepoRoot();
 
     // Einzige Ausnahme von der Result-Regel: Eigenschaft Result des Ergebnisses einer Abo-Aktualisierung, kein Task.
     private const string DtoResultFile = "SubscriptionsViewModel.cs";

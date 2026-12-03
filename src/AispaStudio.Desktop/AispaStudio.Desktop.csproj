@@ -26,6 +26,12 @@
     <AvaloniaResource Include="Assets\**" />
   </ItemGroup>
 
+  <!-- Mehrsprachigkeit (ADR 0112): die aus i18n/de.json erzeugten Wörterbücher, eingebettet als Rückfall und für die Analyzer -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\i18n\de\*.json" LogicalName="i18n.de.%(Filename).json" Link="i18n\de\%(Filename).json" />
+    <AdditionalFiles Include="..\..\i18n\de\*.json" Link="i18n\de\%(Filename).json" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Desktop" />
@@ -37,6 +43,9 @@
       <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
     </PackageReference>
     <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="I18Next.Net" />
+    <PackageReference Include="I18Next.Net.Abstractions" />
+    <PackageReference Include="I18Next.Net.Generators" PrivateAssets="all" />
     <PackageReference Include="QRCoder" />
     <PackageReference Include="Velopack" />
     <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />

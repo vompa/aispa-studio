@@ -1,5 +1,6 @@
 using System.Net;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using AispaStudio.Desktop.ViewModels;
 
@@ -88,7 +89,7 @@ public sealed class DemoSpaTests
         await plain.LoadAsync();
 
         Assert.True(standalone.HasDemoHint);
-        Assert.Equal("Beispiel-Spa: Anmelden z. B. mit inhaberin@demo.aispa.test, Passwort demo", LoginViewModel.DemoHint);
+        Assert.Equal("Beispiel-Spa: Anmelden z. B. mit inhaberin@demo.aispa.test, Passwort demo", Translations.German.Translate("login.demoHint"));
         Assert.False(server.HasDemoHint);
         Assert.False(plain.HasDemoHint);
     }

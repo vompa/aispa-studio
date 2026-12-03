@@ -164,7 +164,7 @@ public sealed class StandaloneLoginTests
         Assert.True(login.SetupRequired);
         Assert.False(login.CompleteSetupCommand.CanExecute(null));
         login.SpaName = "Spa am See";
-        login.Country = LoginViewModel.Countries.Single(c => c.Code == "DE");
+        login.Country = login.Countries.Single(c => c.Code == "DE");
         login.LocationName = "Gmunden";
         login.OwnerName = "Eva Huber";
         login.UserName = "eva";
@@ -201,7 +201,7 @@ public sealed class StandaloneLoginTests
         Assert.Equal("Schritt 1 von 3", login.SetupStepText);
         Assert.False(login.SetupContinueCommand.CanExecute(null));
         login.SpaName = "Spa am See";
-        login.Country = LoginViewModel.Countries.Single(c => c.Code == "CH");
+        login.Country = login.Countries.Single(c => c.Code == "CH");
         login.SetupContinueCommand.Execute(null);
 
         Assert.Equal(SetupStep.Location, login.SetupStage);

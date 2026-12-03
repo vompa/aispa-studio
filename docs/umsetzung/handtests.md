@@ -424,3 +424,16 @@ Expected: Der Hinweis „Bondrucker unter „Geräte“ einrichten“ erscheint.
 Expected: Der Hinweis „Ohne Telefon oder E-Mail gehen keine Erinnerung und keine Zusage hinaus, …“ erscheint.
 Closes: Auftrag T-197
 Result: ☐
+
+### T-198 – Anmeldemaske aus dem Textkatalog
+Start: Windows-App im Einzelplatz mit leerer Datenbank (erster Start), echtes Fenster.
+1. Die Anmeldemaske ansehen.
+Expected: Links „Rezeption, Kalender und Kassa für Ihr Day-Spa.“ und die drei Zeilen mit Symbol, rechts „Willkommen“, „Rezeption“, „Spa einrichten“ und „Schritt 1 von 3“; kein Text fehlt, nirgends „⚠“ oder ein Schlüssel wie `login.welcome`.
+2. Name des Spas eintragen, **Weiter**, Standort eintragen, **Weiter**.
+Expected: „Schritt 2 von 3“, dann „Schritt 3 von 3“ mit den Feldern „Ihr Name“, „Benutzername“, „Passwort“, „Passwort wiederholen“; das Land zeigt „Österreich“.
+3. Zwei verschiedene Passwörter eingeben und **Spa einrichten** drücken.
+Expected: „Die beiden Passwörter stimmen nicht überein.“
+4. Mit Windows-Sprachausgabe (Strg+Win+Eingabe) durch die Felder tabben.
+Expected: Die Felder werden mit ihrer deutschen Beschriftung angesagt.
+Closes: Auftrag T-198
+Result: ☐

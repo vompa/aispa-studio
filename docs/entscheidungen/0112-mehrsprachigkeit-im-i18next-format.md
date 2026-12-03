@@ -51,6 +51,14 @@ Gegen ICU spricht nur die Schreibweise: Wer die Texte pflegt oder prüft, liest 
 - **Risiko bei `I18Next.Net`:** ein Maintainer, 58 Sterne, von 2020 bis 2026 keine Veröffentlichung, Fassung 2.0.0 vom 04.10.2026 mit eigenem `net10.0`-Ziel und ohne Fremdabhängigkeit außer den eigenen Abstraktionen. Entschärft durch Apache-2.0 (Fork erlaubt), austauschbare Schnittstellen (`ITranslationBackend`, `IInterpolator`, `IFormatter`) und dadurch, dass die Texte gewöhnliches JSON im Repository bleiben. Fällt die Pflege aus, kostet ein Wechsel den Übersetzer, nicht die Texte.
 - **Nicht Teil:** die Hilfe selbst (189 Themen, rund 99.000 Wörter) und die Handbuchbilder; die Nachrichten an Gäste in der API, die weiter `Customer.Language` folgen; der Kundenbereich, der sein geprüftes Verfahren behält, bis der Katalog steht.
 
+## Nachtrag 02.12.2026: kein Spiegel, erste Umsetzungs-Slice (T-198)
+
+- **Kein Spiegel.** `I18Next.Net` wird nicht als Fork unter `vompa` gespiegelt; die Bibliothek ist nach dem Vergleich bestätigt (der Auftraggeber, 02.12.2026). Damit ist Punkt 10 entschieden. Das Risiko unter „Folgen“ bleibt: Fällt die Pflege aus, ist ein Fork nach Apache-2.0 weiter möglich.
+- **Gebaut ist der Kern der Windows-App.** Katalog `i18n/de.json`, erzeugte Datei `i18n/de/login.json` (committet, eingebettet, Eingabe der Analyzer), Erzeugung mit `scripts/i18n-generate.py` (kein Schritt im Build), `ITranslator` mit `I18NextTranslator` (verkettetes Backend, heute nur das eingebettete Deutsch), Markup-Erweiterung `{loc:T …}` mit Sprachwechsel zur Laufzeit und Schlüsselkonstanten aus `I18Next.Net.Generators` (`TextKeys.Keys`). Umgestellt sind `LoginView` und `LoginViewModel`; die deutschen Texte sind zeichengleich. Anleitung: [i18n/README.md](../../i18n/README.md).
+- **Nicht gebaut:** HTTP-Backend, Route `/api/v1/i18n/…`, Web, weitere Masken, Sprachauswahl in der Oberfläche.
+- **Abweichung von Punkt 8:** I18N010 (unbekannter Schlüssel) greift nur bei direkten Aufrufen von `II18Next.T` mit einem Schlüssel ohne Namensraum. Die App ruft über `ITranslator`; dort sichern die Konstanten aus `TextKeys.Keys` den Schlüssel beim Bauen, Schlüssel in AXAML prüft ein Test. I18N001 (ungültiges JSON) bricht den Bau ab.
+- **Ausnahme von „kein statischer Zustand“:** `Translations.Current` hält den Übersetzer der laufenden App, weil Markup-Erweiterungen nichts über den Konstruktor bekommen. ViewModels bekommen den Übersetzer über den Konstruktor.
+
 ## Quellen
 
 - [Mehrsprachigkeit: Entscheidungsvorlage mit Aufwand](../konzepte/mehrsprachigkeit.md), besonders die Festlegungen vom 31.10.2026 und 02.12.2026

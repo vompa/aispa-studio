@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using AispaStudio.Desktop.ViewModels;
 using AispaStudio.Desktop.Views;
@@ -63,7 +64,8 @@ public partial class App : Application
                 () => viewModel!.EndConnectionContextAsync(api.ForgetSignIn),
                 (title, message) => viewModel!.ShowLocalSessionFailure(title, message),
                 error => CrashLog.Default.Write("Serverwechsel", error));
-            viewModel = new MainViewModel(api, () => new LiveUpdates(api), theme: theme, local: local, facts: new SystemFacts(), typeScale: typeScale)
+            viewModel = new MainViewModel(api, () => new LiveUpdates(api), theme: theme, local: local, facts: new SystemFacts(), typeScale: typeScale,
+                translator: Translations.Current)
             {
                 CloseApp = () => Dispatcher.UIThread.Post(() => desktop.Shutdown()),
                 LogDeviceLoadFailure = error => CrashLog.Default.Write("Geräte laden", error),

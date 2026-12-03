@@ -27,8 +27,9 @@ LICENSE_TEXTS = ROOT / "scripts" / "third-party-licenses"
 OUTPUT = ROOT / "THIRD-PARTY-NOTICES.md"
 PROJECTS = ["src/AispaStudio.Desktop", "src/AispaStudio.Api"]
 NUGET_CACHE = pathlib.Path(os.environ.get("NUGET_PACKAGES", pathlib.Path.home() / ".nuget" / "packages"))
-# Nur im Debug-Build eingebunden (IncludeAssets None außerhalb von Debug, AispaStudio.Desktop.csproj), nicht im Paket.
-NOT_SHIPPED = {"AvaloniaUI.DiagnosticsSupport"}
+# Nur im Debug-Build eingebunden (IncludeAssets None außerhalb von Debug, AispaStudio.Desktop.csproj), nicht im Paket;
+# I18Next.Net.Generators läuft nur als Analyzer beim Bauen (PrivateAssets all).
+NOT_SHIPPED = {"AvaloniaUI.DiagnosticsSupport", "I18Next.Net.Generators"}
 LICENSE_FILE = re.compile(r"^(licen[cs]e|copying)(\.(md|txt))?$", re.IGNORECASE)
 
 

@@ -184,6 +184,8 @@ USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 - Anthropic 13.8.0 (NuGet): Copyright 2023 Anthropic, PBC.; https://docs.anthropic.com/claude/reference/
 - AspNet.Security.OAuth.Apple 10.1.0 (NuGet): © AspNet.Security.OAuth.Providers contributors. All rights reserved.; https://github.com/aspnet-contrib/AspNet.Security.OAuth.Providers
+- I18Next.Net 2.0.0 (NuGet): DarkLiKally; https://darklikally.github.io/I18Next.Net/
+- I18Next.Net.Abstractions 2.0.0 (NuGet): DarkLiKally; https://darklikally.github.io/I18Next.Net/
 - NewId 4.0.1 (NuGet): Copyright 2007-2019 Chris Patterson; https://licenses.nuget.org/Apache-2.0
 - OpenSSL 3 EDB-Build (PostgreSQL-Paket): Copyright (c) 1998-2025 The OpenSSL Project Authors; https://www.openssl.org/
 - OpenTelemetry 1.21.0 (NuGet): Copyright The OpenTelemetry Authors; https://opentelemetry.io/

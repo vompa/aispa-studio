@@ -87,7 +87,7 @@ public sealed partial class ViewTests
         await Pump();
 
         Assert.True(login.HasDemoHint);
-        var hint = window.GetVisualDescendants().OfType<InfoBar>().Single(b => b.Message == LoginViewModel.DemoHint);
+        var hint = window.GetVisualDescendants().OfType<InfoBar>().Single(b => b.Message == "Beispiel-Spa: Anmelden z. B. mit inhaberin@demo.aispa.test, Passwort demo");
         Assert.True(hint.IsEffectivelyVisible);
         Assert.Equal(InfoBarSeverity.Info, hint.Severity);
         return login;

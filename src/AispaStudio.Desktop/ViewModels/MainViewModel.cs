@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -8,7 +9,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Rahmen der App: Verbindung prüfen, dann Anmeldung oder die Arbeitsfläche mit Navigation.</summary>
 /// <param name="local">Einzelplatz-Betrieb: Datenbank und API auf diesem PC, die App startet sie selbst (ADR 0041).</param>
 public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? liveFactory = null, TimeProvider? time = null, ThemeController? theme = null,
-    ILocalServer? local = null, ISystemFacts? facts = null, ITypeScaleController? typeScale = null)
+    ILocalServer? local = null, ISystemFacts? facts = null, ITypeScaleController? typeScale = null, ITranslator? translator = null)
     : ViewModelBase
 {
     /// <summary>So lange vor dem Abmelden ohne Eingabe warnt die App (wie im Browser).</summary>
@@ -493,7 +494,7 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
         LoginViewModel? login = null;
         login = new LoginViewModel(api, user => ReferenceEquals(Content, login)
             ? (deviceRecovery ? CompleteDeviceRecoveryAsync(user) : ShowShellAsync(user))
-            : Task.CompletedTask)
+            : Task.CompletedTask, translator)
         {
             IsDeviceRecovery = deviceRecovery,
             Restore = deviceRecovery ? null : Restore,
