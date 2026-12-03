@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -225,7 +226,7 @@ public partial class CustomersViewModel
 
         // „Zuletzt“ zeigt drei Termine (Auftraggeber, 10.11.2026); ältere stehen unter „Alle Termine“ und auf der Seite „Verlauf“.
         var main = MainPerson(Insights);
-        MainPersonText = main is null ? null : $"meist bei {main.Name}";
+        MainPersonText = main is null ? null : T(TextKeys.Keys.Customers.View.MainPersonText, new { name = main.Name });
         foreach (var a in appointments.Where(a => a.Start <= now).OrderByDescending(a => a.Start).Take(3))
         {
             RecentEntries.Add(new TimelineEntry(

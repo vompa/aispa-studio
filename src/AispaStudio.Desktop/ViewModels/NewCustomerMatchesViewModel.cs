@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.Input;
 
@@ -27,7 +28,7 @@ public sealed partial class CustomerMatchOption(CustomerDto customer, Func<Custo
 /// Telefonsuche nimmt die letzten sieben Ziffern, damit „0664 1234567“ auch „+43 664 1234567“ findet; die Mail zählt erst als ganze Adresse
 /// (T-023). Ohne Verbindung gibt es keinen Hinweis; das Anlegen bleibt möglich.
 /// </summary>
-public sealed partial class NewCustomerMatchesViewModel(IWorkstationApi api, Func<CustomerDto, Task> take) : ViewModelBase
+public sealed partial class NewCustomerMatchesViewModel(IWorkstationApi api, Func<CustomerDto, Task> take, ITranslator? translator = null) : LocalizedViewModel(translator)
 {
     private const int MinLastNameLength = 2;
     private const int PhoneTailLength = 7;

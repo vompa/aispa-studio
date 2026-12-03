@@ -99,7 +99,10 @@
     },
     "button2": {
       "content": "Abbrechen"
-    }
+    },
+    "nameError": "Bitte einen Vor- oder Nachnamen eintragen.",
+    "emailError": "Die E-Mail-Adresse braucht ein @, z. B. name@beispiel.at.",
+    "countryError": "Das Land als Kürzel mit zwei Buchstaben eingeben, z. B. AT."
   },
   "overview": {
     "textBlock": {
@@ -129,6 +132,17 @@
     },
     "textBlock4": {
       "text": "Offene Pakete"
-    }
+    },
+    "error": "Der Gast konnte nicht geladen werden.",
+    "visitsText": "1 Besuch in zwölf Monaten",
+    "visitsText2": "{{visitsLastYear}} Besuche in zwölf Monaten",
+    "lastVisitText": "Noch kein Besuch"
+  },
+  "section": {
+    "error": "Der Überblick konnte nicht geladen werden.",
+    "lastVisitTip": "Noch kein Besuch",
+    "nextTip": "Kein Termin gebucht",
+    "anamnesisText": "Anamnese vorhanden",
+    "anamnesisText2": "Anamnese fehlt"
   }
 }

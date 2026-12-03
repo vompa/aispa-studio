@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -79,7 +80,7 @@ public partial class CustomersViewModel
         { State: MarketingConsentState.Refused } c => $"Nein, seit {Day(c.WithdrawnAt)}",
         { State: MarketingConsentState.Pending } c => $"Angefragt am {Day(c.RequestedAt)}, wartet auf die Bestätigung durch den Gast ({c.Email})",
         { State: MarketingConsentState.Withdrawn } c => $"Widerrufen am {Day(c.WithdrawnAt)}",
-        _ => "Nicht gefragt",
+        _ => T(TextKeys.Keys.Customers.View.ConsentText),
     };
 
     /// <summary>Quellen wie in der API (<c>MarketingConsents.SourceReception</c> und <c>SourceImport</c>).</summary>
@@ -145,21 +146,21 @@ public partial class CustomersViewModel
         var result = await api.PutAsync<MarketingConsentDto>($"api/customers/{customer.Id}/marketing-consent", new MarketingConsentDecision(ConsentChoice.State)).ConfigureAwait(true);
         if (result.Value is not { } consent)
         {
-            Error = result.Error ?? "Die Einwilligung wurde nicht gespeichert. Verbindung prüfen und erneut versuchen.";
+            Error = result.Error ?? T(TextKeys.Keys.Customers.View.Error);
             return;
         }
 
         Consent = consent;
         IsEditingConsent = false;
-        Toast.Show("Werbe-Einwilligung gespeichert");
+        Toast.Show(T(TextKeys.Keys.Customers.View.Show));
     }
 
     /// <summary>„Ja“ am Empfang ersetzt die Bestätigung per Mail; die Rückfrage hält fest, dass der Gast mündlich oder schriftlich zugestimmt hat (meldungen.md, Dialog).</summary>
     private async Task<bool> ConfirmConsentGivenAsync(CustomerDto customer)
     {
         var address = string.IsNullOrWhiteSpace(customer.Email) ? "" : $" an {customer.Email}";
-        var answer = await AskAsync(new ConfirmRequest("Hat der Gast zugestimmt?",
-            $"{customer.FirstName} {customer.LastName} steht danach in der Newsletter-Liste und bekommt Werbung per Mail{address}. Nur erfassen, wenn der Gast mündlich oder schriftlich zugestimmt hat.",
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Customers.View.Text5),
+            T(TextKeys.Keys.Customers.View.Text6, new { firstName = customer.FirstName, lastName = customer.LastName, address }),
             "Erfassen", IsDestructive: false)).ConfigureAwait(true);
         return answer.IsConfirmed;
     }

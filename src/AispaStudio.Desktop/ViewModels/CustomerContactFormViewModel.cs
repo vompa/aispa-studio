@@ -1,6 +1,7 @@
 using System.Globalization;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -12,7 +13,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// (ADR 0064). Die Kundenkarte und das Seitenpanel des Kalenders benutzen dasselbe Formular und dieselbe Prüfung. Aufbau nach
 /// docs/gestaltung/masken.md, Abschnitt 7: Gruppen Name, Kontakt, Anschrift, dazu eingeklappt „Weitere Angaben“.
 /// </summary>
-public sealed partial class CustomerContactFormViewModel : ViewModelBase
+public sealed partial class CustomerContactFormViewModel : LocalizedViewModel
 {
     /// <summary>Namen der Felder für <see cref="FocusRequested"/>: das erste ungültige Feld bekommt nach dem Speichern den Fokus.</summary>
     public const string NameField = "FirstName";
@@ -41,7 +42,8 @@ public sealed partial class CustomerContactFormViewModel : ViewModelBase
     /// <param name="countries">Länder der Standorte, für die Vorschau der Anrede.</param>
     /// <param name="saved">Der Gast wurde gespeichert; bekommt den neuen Stand.</param>
     /// <param name="cancel">Abbrechen.</param>
-    public CustomerContactFormViewModel(IWorkstationApi api, CustomerDto customer, IReadOnlyList<FiscalCountry> countries, Func<CustomerDto, Task> saved, Action cancel)
+    public CustomerContactFormViewModel(IWorkstationApi api, CustomerDto customer, IReadOnlyList<FiscalCountry> countries, Func<CustomerDto, Task> saved, Action cancel, ITranslator? translator = null)
+        : base(translator)
     {
         _api = api;
         Customer = customer;
@@ -293,8 +295,8 @@ public sealed partial class CustomerContactFormViewModel : ViewModelBase
     private string? Validate(out DateOnly? birthDate)
     {
         birthDate = null;
-        NameError = FirstName.Trim().Length > 0 || LastName.Trim().Length > 0 ? null : "Bitte einen Vor- oder Nachnamen eintragen.";
-        EmailError = Email.Trim().Length > 0 && !Email.Contains('@', StringComparison.Ordinal) ? "Die E-Mail-Adresse braucht ein @, z. B. name@beispiel.at." : null;
+        NameError = FirstName.Trim().Length > 0 || LastName.Trim().Length > 0 ? null : T(TextKeys.Keys.Customer.ContactForm.NameError);
+        EmailError = Email.Trim().Length > 0 && !Email.Contains('@', StringComparison.Ordinal) ? T(TextKeys.Keys.Customer.ContactForm.EmailError) : null;
         BirthDateError = null;
         var birthday = DateInputParser.Parse(BirthDate, DateOnly.FromDateTime(Time.GetLocalNow().DateTime), BirthDateRules);
         BirthDateError = birthday.Error;
@@ -302,7 +304,7 @@ public sealed partial class CustomerContactFormViewModel : ViewModelBase
 
         PostalCodeError = PostalCodeProblem(PostalCode.Trim(), Country.Trim());
         CountryError = Country.Trim().Length > 0 && !(Country.Trim().Length == 2 && Country.Trim().All(char.IsAsciiLetter))
-            ? "Das Land als Kürzel mit zwei Buchstaben eingeben, z. B. AT."
+            ? T(TextKeys.Keys.Customer.ContactForm.CountryError)
             : null;
         Error = null;
         return NameError is not null ? NameField

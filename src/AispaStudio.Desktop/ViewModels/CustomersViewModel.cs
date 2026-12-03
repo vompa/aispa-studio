@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -19,7 +20,7 @@ public sealed record CustomerVisit(string Date, string Time, string Treatment, s
 /// Kundenstamm an der Rezeption: suchen (Name, Telefon, E-Mail), Kundenkarte mit Kontakt, Notiz und allen Terminen,
 /// neue Kundin oder neuen Kunden anlegen. Der Kundenstamm ist standortübergreifend, Termine zeigt der Server je Zugang.
 /// </summary>
-public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, ToastState? toast = null) : ViewModelBase
+public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, ToastState? toast = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(StarsName), nameof(ConsentText))
 {
     /// <summary>Die eine Bestätigung der App (Toast der Shell), z. B. nach dem Export.</summary>
     public ToastState Toast { get; } = toast ?? new ToastState(time);
@@ -112,7 +113,7 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
     }
 
     /// <summary>„Schon vorhanden?“ beim Anlegen einer neuen Kundin: Treffer der Kundensuche zu Nachname, Telefon und Mailadresse.</summary>
-    public NewCustomerMatchesViewModel Matches => _matches ??= new NewCustomerMatchesViewModel(api, TakeMatch);
+    public NewCustomerMatchesViewModel Matches => _matches ??= new NewCustomerMatchesViewModel(api, TakeMatch, Translator);
 
     private NewCustomerMatchesViewModel? _matches;
 
@@ -260,7 +261,7 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
                 Replace(customer, updated);
                 return Task.CompletedTask;
             },
-            () => Contact = null);
+            () => Contact = null, Translator);
     }
 
     // ---------- Rechnungsempfänger (z. B. Firma der Kundin), belegt die Rechnung an der Kassa vor ----------
@@ -315,8 +316,8 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
     [RelayCommand]
     private Task SaveBillingAsync()
     {
-        BillingNameError = BillingName.Trim().Length == 0 ? "Bitte den Empfänger (Name oder Firma) eintragen." : null;
-        BillingAddressError = BillingAddress.Trim().Length == 0 ? "Bitte die Anschrift eintragen." : null;
+        BillingNameError = BillingName.Trim().Length == 0 ? T(TextKeys.Keys.Customers.View.BillingNameError) : null;
+        BillingAddressError = BillingAddress.Trim().Length == 0 ? T(TextKeys.Keys.Customers.View.BillingAddressError) : null;
         if (BillingNameError is not null || BillingAddressError is not null)
         {
             FocusTarget = BillingNameError is not null ? BillingNameField : BillingAddressField;
@@ -330,8 +331,8 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
     [RelayCommand]
     private async Task AskRemoveBillingAsync()
     {
-        var answer = await AskAsync(new ConfirmRequest("Rechnungsanschrift entfernen?",
-            "Name, Anschrift und UID stehen danach nicht mehr auf Rechnungen dieses Gastes.", "Entfernen")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Customers.View.Text7),
+            T(TextKeys.Keys.Customers.View.Text8), "Entfernen")).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
             await RemoveBillingAsync().ConfigureAwait(true);
@@ -470,9 +471,9 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
     private Task SaveDiscountAsync()
     {
         var needsApproval = NeedsApproval;
-        DiscountPercentError = ParsedPercent is null ? "Bitte einen Rabatt zwischen 0,01 und 99,99 % eintragen." : null;
-        ApproverError = needsApproval && Approver is null ? "Bitte die Person wählen, die den Rabatt freigibt." : null;
-        ApprovalPinError = needsApproval && ApprovalPin.Trim().Length < 4 ? "Bitte die PIN mit mindestens 4 Ziffern eintragen." : null;
+        DiscountPercentError = ParsedPercent is null ? T(TextKeys.Keys.Customers.View.DiscountPercentError) : null;
+        ApproverError = needsApproval && Approver is null ? T(TextKeys.Keys.Customers.View.ApproverError) : null;
+        ApprovalPinError = needsApproval && ApprovalPin.Trim().Length < 4 ? T(TextKeys.Keys.Customers.View.ApprovalPinError) : null;
         if (DiscountPercentError is not null || ApproverError is not null || ApprovalPinError is not null)
         {
             FocusTarget = DiscountPercentError is not null ? DiscountPercentField : ApproverError is not null ? ApproverField : ApprovalPinField;
@@ -487,7 +488,7 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
     [RelayCommand]
     private async Task AskRemoveDiscountAsync()
     {
-        var answer = await AskAsync(new ConfirmRequest("Stammrabatt entfernen?", "Dieser Gast bekommt danach keinen Rabatt mehr auf seine Rechnungen.", "Entfernen")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Customers.View.Text9), T(TextKeys.Keys.Customers.View.Text10), "Entfernen")).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
             await RemoveDiscountAsync().ConfigureAwait(true);
@@ -695,7 +696,7 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
         }
 
         Notice = result.Queued
-            ? $"Ohne Verbindung vorgemerkt: {result.Value.InHouseName} wird beim Abgleich angelegt und ist schon jetzt buchbar."
+            ? T(TextKeys.Keys.Customers.View.Notice, new { inHouseName = result.Value.InHouseName })
             : null;
 
         ShowNew = false;

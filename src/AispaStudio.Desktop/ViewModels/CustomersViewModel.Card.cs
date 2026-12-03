@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -64,7 +65,7 @@ public partial class CustomersViewModel
     public string StarsChipText => $"{StarsGlyph} Stammgast";
 
     /// <summary>„Stammgast, 2 Sterne“: der Name des Chips „★ Stammgast“ für den Screenreader; den Grund nennt der Tooltip (<c>StarsText</c>).</summary>
-    public string StarsName => Insights?.Stars == 1 ? "Stammgast, 1 Stern" : $"Stammgast, {Insights?.Stars ?? 0} Sterne";
+    public string StarsName => Insights?.Stars == 1 ? T(TextKeys.Keys.Customers.View.StarsName) : $"Stammgast, {Insights?.Stars ?? 0} Sterne";
 
     public bool HasStars => Insights?.Stars > 0;
 

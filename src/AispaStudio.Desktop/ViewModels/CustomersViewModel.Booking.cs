@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -220,8 +221,8 @@ public partial class CustomersViewModel
     [RelayCommand]
     private async Task AskRemoveBookingAsync()
     {
-        var answer = await AskAsync(new ConfirmRequest("Buchungsvorlieben entfernen?",
-            "Wunschperson, Tage, Zeiten und Geschlecht der Behandelnden gelten danach nicht mehr.", "Entfernen")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Customers.View.Text3),
+            T(TextKeys.Keys.Customers.View.Text4), "Entfernen")).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
             await RemoveBookingAsync().ConfigureAwait(true);

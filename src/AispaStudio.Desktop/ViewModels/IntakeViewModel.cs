@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -27,7 +28,7 @@ public sealed record SecurityOption(MailboxSecurity Value, string Label)
 /// „Jetzt prüfen“, „Postfach entfernen“, die Nummern des Spas (nur lesend, der Betreiber vergibt sie) und darunter die Absenderregeln (<see cref="SenderRules"/>, eigene Speicherebene).
 /// Das Passwort bzw. Client-Geheimnis wird nur geschrieben, nie angezeigt; leer heißt „unverändert“.
 /// </summary>
-public sealed partial class IntakeViewModel : ViewModelBase, INativeArea
+public sealed partial class IntakeViewModel : LocalizedViewModel, INativeArea
 {
     private const string SecretKept = "Gespeichert. Leer lassen, um es zu behalten.";
     private const int CheckAttempts = 20;
@@ -48,7 +49,8 @@ public sealed partial class IntakeViewModel : ViewModelBase, INativeArea
     private string? _savedSignature;
     private bool _applying;
 
-    public IntakeViewModel(IWorkstationApi api, TimeZoneInfo zone, TimeSpan? checkInterval = null, ToastState? toast = null)
+    public IntakeViewModel(IWorkstationApi api, TimeZoneInfo zone, TimeSpan? checkInterval = null, ToastState? toast = null, ITranslator? translator = null)
+        : base(translator, nameof(Title), nameof(RepliesHint), nameof(StatusLine), nameof(SendNotice), nameof(CheckText))
     {
         _api = api;
         Toast = toast ?? new ToastState(TimeProvider.System);
@@ -60,7 +62,7 @@ public sealed partial class IntakeViewModel : ViewModelBase, INativeArea
         SmtpSecurity = SecurityOptions[1];
     }
 
-    public string Title => "Postfach & Nummern";
+    public string Title => T(TextKeys.Keys.Intake.View.Title);
 
     public static IReadOnlyList<MailboxKindOption> MailboxKinds { get; } =
         [new(MailboxKind.Imap, "IMAP (z. B. beim Hoster)"), new(MailboxKind.Graph, "Microsoft 365")];
@@ -164,18 +166,18 @@ public sealed partial class IntakeViewModel : ViewModelBase, INativeArea
     public bool ShowSentFolder => ShowSmtp && SaveSentCopy;
 
     public string RepliesHint => !SendReplies
-        ? "Sonst gehen sie über den gemeinsamen Versand, mit dem Namen des Spas als Absender. Antworten der Gäste kommen trotzdem in dieses Postfach."
+        ? T(TextKeys.Keys.Intake.View.RepliesHint)
         : IsImap
-            ? "Gesendet wird über den SMTP-Server des Postfachs, mit demselben Benutzer und Passwort."
-            : "Die App in Microsoft 365 braucht dafür zusätzlich die Berechtigung Mail.Send. Gesendete Mails liegen dann unter „Gesendete Elemente“.";
+            ? T(TextKeys.Keys.Intake.View.RepliesHint2)
+            : T(TextKeys.Keys.Intake.View.RepliesHint3);
 
     /// <summary>Stand des letzten Abrufs über den Feldern; ohne gespeichertes Postfach gibt es ihn nicht.</summary>
     public string? StatusLine => _box switch
     {
         null => null,
-        { LastError: { Length: > 0 } error } => $"Letzter Abruf fehlgeschlagen: {error}",
+        { LastError: { Length: > 0 } error } => T(TextKeys.Keys.Intake.View.StatusLine, new { error }),
         { LastCheckedAt: { } at } => $"Zuletzt abgerufen {TimeZoneInfo.ConvertTime(at, _zone).ToString("dd.MM.yyyy, HH:mm", CultureInfo.InvariantCulture)}.",
-        _ => "Noch nicht abgerufen.",
+        _ => T(TextKeys.Keys.Intake.View.StatusLine2),
     };
 
     public bool HasStatusLine => StatusLine is not null;
@@ -186,14 +188,14 @@ public sealed partial class IntakeViewModel : ViewModelBase, INativeArea
     /// Stand des letzten Versands, nur wenn es etwas zu sagen gibt. Fehlt nur die Ablage unter „Gesendet“, ist die Mail trotzdem angekommen; der Server sagt das im Text selbst.
     /// </summary>
     public string? SendNotice => _box is { LastSendError: { Length: > 0 } error }
-        ? SoftSendNotice.IsMatch(error) ? error : $"Letzter Versand fehlgeschlagen: {error}"
+        ? SoftSendNotice.IsMatch(error) ? error : T(TextKeys.Keys.Intake.View.SendNotice, new { error })
         : null;
 
     public bool HasSendNotice => SendNotice is not null;
 
     public bool HasRoutes => Routes.Count > 0;
 
-    public string CheckText => IsChecking ? "Prüfe …" : "Jetzt prüfen";
+    public string CheckText => IsChecking ? T(TextKeys.Keys.Intake.View.CheckText) : T(TextKeys.Keys.Intake.View.CheckText2);
 
     /// <summary>Prüfen geht nur mit einem gespeicherten, eingeschalteten Postfach.</summary>
     public bool CanCheck => _box is { Enabled: true } && !IsChecking;
@@ -227,7 +229,7 @@ public sealed partial class IntakeViewModel : ViewModelBase, INativeArea
         var routes = box.Ok ? await _api.GetAsync<List<IntakeRouteDto>>("api/intake/routes").ConfigureAwait(true) : null;
         if (!box.Ok || routes is not { Ok: true })
         {
-            LoadError = box.Error ?? routes?.Error ?? "Das Postfach wurde nicht geladen.";
+            LoadError = box.Error ?? routes?.Error ?? T(TextKeys.Keys.Intake.View.LoadError);
             return;
         }
 
@@ -264,7 +266,7 @@ public sealed partial class IntakeViewModel : ViewModelBase, INativeArea
         IsSaving = false;
         if (result.Value is not { } saved)
         {
-            Error = result.Error ?? "Das Postfach wurde nicht gespeichert.";
+            Error = result.Error ?? T(TextKeys.Keys.Intake.View.Error);
             return false;
         }
 
@@ -317,8 +319,8 @@ public sealed partial class IntakeViewModel : ViewModelBase, INativeArea
     [RelayCommand]
     private async Task RemoveAsync()
     {
-        var answer = await AskAsync(new ConfirmRequest("Postfach entfernen?",
-            $"Das Postfach wird nicht mehr abgerufen, das gespeicherte {SecretLabel} wird gelöscht. Bereits eingegangene Nachrichten bleiben im Posteingang.", "Entfernen")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Intake.View.Text),
+            T(TextKeys.Keys.Intake.View.Text2, new { secretLabel = SecretLabel }), "Entfernen")).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;

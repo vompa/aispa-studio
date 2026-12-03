@@ -451,6 +451,33 @@
     },
     "textBlock35": {
       "text": "Zuletzt"
-    }
+    },
+    "text": "Gast anonymisieren?",
+    "text2": "Endgültig anonymisieren",
+    "text3": "Buchungsvorlieben entfernen?",
+    "text4": "Wunschperson, Tage, Zeiten und Geschlecht der Behandelnden gelten danach nicht mehr.",
+    "starsName": "Stammgast, 1 Stern",
+    "otherEmailError": "Bitte eine E-Mail-Adresse mit @ eintragen, z. B. privat@example.at.",
+    "consentText": "Nicht gefragt",
+    "error": "Die Einwilligung wurde nicht gespeichert. Verbindung prüfen und erneut versuchen.",
+    "show": "Werbe-Einwilligung gespeichert",
+    "text5": "Hat der Gast zugestimmt?",
+    "text6": "{{firstName}} {{lastName}} steht danach in der Newsletter-Liste und bekommt Werbung per Mail{{address}}. Nur erfassen, wenn der Gast mündlich oder schriftlich zugestimmt hat.",
+    "flagError": "Bitte ein Kennzeichen wählen.",
+    "flagReasonError": "Bitte einen Grund eintragen.",
+    "mainPersonText": "meist bei {{name}}",
+    "newNameError": "Bitte einen Vor- oder Nachnamen eintragen.",
+    "newEmailError": "Keine gültige E-Mail-Adresse. Mit @ angeben, z. B. name@beispiel.at.",
+    "createFromSearchText": "Neue Kundin „{{text}}“ anlegen",
+    "billingNameError": "Bitte den Empfänger (Name oder Firma) eintragen.",
+    "billingAddressError": "Bitte die Anschrift eintragen.",
+    "text7": "Rechnungsanschrift entfernen?",
+    "text8": "Name, Anschrift und UID stehen danach nicht mehr auf Rechnungen dieses Gastes.",
+    "discountPercentError": "Bitte einen Rabatt zwischen 0,01 und 99,99 % eintragen.",
+    "approverError": "Bitte die Person wählen, die den Rabatt freigibt.",
+    "approvalPinError": "Bitte die PIN mit mindestens 4 Ziffern eintragen.",
+    "text9": "Stammrabatt entfernen?",
+    "text10": "Dieser Gast bekommt danach keinen Rabatt mehr auf seine Rechnungen.",
+    "notice": "Ohne Verbindung vorgemerkt: {{inHouseName}} wird beim Abgleich angelegt und ist schon jetzt buchbar."
   }
 }

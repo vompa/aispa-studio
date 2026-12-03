@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -12,7 +13,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// was kommt als Nächstes, was ist zu beachten. Alles aus vorhandenen Endpunkten (Kunde, Kennzahlen, Kennzeichen, Wünsche, Termine); die Kundenkarte
 /// und „Bearbeiten“ sind eine Handbreit entfernt. Gesundheitsdaten stehen hier nie.
 /// </summary>
-public sealed partial class CustomerOverviewViewModel : ViewModelBase
+public sealed partial class CustomerOverviewViewModel : LocalizedViewModel
 {
     private readonly IWorkstationApi _api;
     private readonly Guid _customerId;
@@ -21,7 +22,8 @@ public sealed partial class CustomerOverviewViewModel : ViewModelBase
     private readonly Action? _edit;
     private int _version;
 
-    public CustomerOverviewViewModel(IWorkstationApi api, Guid customerId, TimeProvider time, Func<Task>? openCard, Action? edit)
+    public CustomerOverviewViewModel(IWorkstationApi api, Guid customerId, TimeProvider time, Func<Task>? openCard, Action? edit, ITranslator? translator = null)
+        : base(translator)
     {
         _api = api;
         _customerId = customerId;
@@ -136,7 +138,7 @@ public sealed partial class CustomerOverviewViewModel : ViewModelBase
 
         if (customer.Result.Value is not { } c)
         {
-            Error = customer.Result.Error ?? "Der Gast konnte nicht geladen werden.";
+            Error = customer.Result.Error ?? T(TextKeys.Keys.Customer.Overview.Error);
             IsLoading = false;
             return;
         }
@@ -160,9 +162,9 @@ public sealed partial class CustomerOverviewViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasPhone));
         OnPropertyChanged(nameof(HasEmail));
 
-        VisitsText = insights is null ? null : insights.VisitsLastYear == 1 ? "1 Besuch in zwölf Monaten" : $"{insights.VisitsLastYear} Besuche in zwölf Monaten";
+        VisitsText = insights is null ? null : insights.VisitsLastYear == 1 ? T(TextKeys.Keys.Customer.Overview.VisitsText) : T(TextKeys.Keys.Customer.Overview.VisitsText2, new { visitsLastYear = insights.VisitsLastYear });
         LastVisitText = insights is null ? null
-            : insights.LastVisit is { } last ? $"Letzter Besuch {last.ToString("d.M.yyyy", CultureInfo.InvariantCulture)}" : "Noch kein Besuch";
+            : insights.LastVisit is { } last ? $"Letzter Besuch {last.ToString("d.M.yyyy", CultureInfo.InvariantCulture)}" : T(TextKeys.Keys.Customer.Overview.LastVisitText);
         WishesText = wishes is null ? null : WishLine(wishes);
 
         var zone = _time.LocalTimeZone;

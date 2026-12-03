@@ -118,7 +118,7 @@ public sealed partial class CompanionViewModel
         {
             search.Customer = customer;
             NewGuest = null;
-        }, () => NewGuest = null);
+        }, () => NewGuest = null, Translator);
     }
 
     /// <summary>„Gebucht: …“ nach erfolgreicher Buchung.</summary>

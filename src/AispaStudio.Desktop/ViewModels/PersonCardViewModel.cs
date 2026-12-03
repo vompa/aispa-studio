@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -15,7 +16,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// ihre eigene Leiste; ihre offenen Änderungen zählen zu den ungespeicherten der Karte. Der Lohn (<see cref="PersonPayrollViewModel"/>) hat die Personalnummer, die mit der Leiste
 /// der Karte gespeichert wird, und die Monatswerte der Person.
 /// </summary>
-public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
+public sealed partial class PersonCardViewModel : LocalizedViewModel, IEditableArea
 {
     /// <summary>Bis T-109 der Bereich „Übersicht“; die Kacheln stehen jetzt über jedem Bereich, als Sprungziel führt die Adresse in den ersten Bereich.</summary>
     public const string OverviewArea = "uebersicht";
@@ -63,7 +64,8 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
     private string _detailsState = "";
     private bool _isSaving;
 
-    public PersonCardViewModel(TeamContext context, TeamEntry entry, EmployeeDto? employee, StaffMemberDto? member, InvitationDto? invitation)
+    public PersonCardViewModel(TeamContext context, TeamEntry entry, EmployeeDto? employee, StaffMemberDto? member, InvitationDto? invitation, ITranslator? translator = null)
+        : base(translator, nameof(Title), nameof(PillText), nameof(ToggleAccessLabel))
     {
         _context = context;
         _employee = employee;
@@ -227,8 +229,8 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
     /// <summary>Überschrift und Name in der Rückfrage.</summary>
     public string Title => Entry.Kind switch
     {
-        TeamEntryKind.NewPerson => "Neue Person",
-        TeamEntryKind.NewAccess => _context.Standalone ? "Zugang anlegen" : "Person einladen",
+        TeamEntryKind.NewPerson => T(TextKeys.Keys.Person.Card.Title),
+        TeamEntryKind.NewAccess => _context.Standalone ? T(TextKeys.Keys.Person.Card.Title2) : T(TextKeys.Keys.Person.Card.Title3),
         _ => _employee?.DisplayName ?? Entry.Title,
     };
 
@@ -246,7 +248,7 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
     /// Das Kennzeichen im Kopf: die Abweichung der Liste („Gesperrt“, „bis 19.12.2026“, „Eingeladen“), „Ohne Zugang“ (in der Liste ein Filter statt eines Kennzeichens), sonst
     /// „Zugang aktiv“ bei einem Zugang. Eine neue Zeile und der eigene Zugang einer Person ohne Karte haben keines.
     /// </summary>
-    public string? PillText => Entry.IsNew ? null : Entry.Badge ?? (Member is not null ? "Zugang aktiv" : Entry.HasNoAccess ? "Ohne Zugang" : null);
+    public string? PillText => Entry.IsNew ? null : Entry.Badge ?? (Member is not null ? T(TextKeys.Keys.Person.Card.PillText) : Entry.HasNoAccess ? T(TextKeys.Keys.Person.Card.PillText2) : null);
 
     public bool HasPill => PillText is not null;
 
@@ -461,7 +463,7 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
     public bool CanToggleAccess => !IsReadOnly && Access is { IsMember: true };
 
     /// <summary>Der Eintrag im Menü ändert den Schalter „Zugang aktiv“; gesperrt wird erst mit „Speichern“, wie alles auf der Karte.</summary>
-    public string ToggleAccessLabel => Access is { IsActive: false } ? "Zugang freigeben" : "Zugang sperren";
+    public string ToggleAccessLabel => Access is { IsActive: false } ? T(TextKeys.Keys.Person.Card.ToggleAccessLabel) : T(TextKeys.Keys.Person.Card.ToggleAccessLabel2);
 
     /// <summary>Das Menü „⋯“ im Kopf hat einen Eintrag, sonst steht der Knopf nicht da.</summary>
     public bool HasMoreMenu => CanToggleAccess || CanRemove;
@@ -635,7 +637,7 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
                     var reason = result.Error ?? "Der Zugang wurde nicht gespeichert.";
                     access.Rejected(reason);
                     SelectTab(AccessTab);
-                    Error = employeeSaved ? $"{EmployeePartSaved} Der Zugang ist nicht gespeichert: {reason}" : reason;
+                    Error = employeeSaved ? T(TextKeys.Keys.Person.Card.Error, new { employeePartSaved = EmployeePartSaved, reason }) : reason;
                     await ReportSavedAsync(employeeSaved, !created).ConfigureAwait(true);
                     return false;
                 }
@@ -662,7 +664,7 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
                 {
                     SelectTab(PayrollTab);
                     var saved = employeeSaved || accessSaved;
-                    Error = saved ? $"Die übrigen Änderungen sind gespeichert. Die Personalnummer ist nicht gespeichert: {reason}" : reason;
+                    Error = saved ? T(TextKeys.Keys.Person.Card.Error2, new { reason }) : reason;
                     await ReportSavedAsync(saved, !created).ConfigureAwait(true);
                     return false;
                 }
@@ -748,7 +750,7 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
             : await _context.Api.PostAsync<EmployeeDto>("api/employees", input).ConfigureAwait(true);
         if (result.Value is not { } saved)
         {
-            Error = result.Error ?? "Die Stammdaten wurden nicht gespeichert.";
+            Error = result.Error ?? T(TextKeys.Keys.Person.Card.Error3);
             return false;
         }
 
@@ -792,9 +794,9 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
             return false;
         }
 
-        var answer = await dialogs.AskAsync(new ConfirmRequest("Aus dem Team nehmen?",
-            $"{employee.DisplayName} wird nicht mehr eingeplant und steht danach unter „Ausgeschiedene“. Künftige Termine vorher umbuchen.",
-            "Aus dem Team nehmen")).ConfigureAwait(true);
+        var answer = await dialogs.AskAsync(new ConfirmRequest(T(TextKeys.Keys.Person.Card.Text),
+            T(TextKeys.Keys.Person.Card.Text2, new { displayName = employee.DisplayName }),
+            T(TextKeys.Keys.Person.Card.Text3))).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return false;

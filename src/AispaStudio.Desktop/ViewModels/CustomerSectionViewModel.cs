@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows.Input;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -30,7 +31,7 @@ public sealed class RecentVisitRow
 /// Kundennotiz, der Stand der Anamnese (nie Inhalte), die Liste „Zuletzt“, klickbare Kontaktzeilen und der Weg zur Kundenkarte. Alles aus einem Aufruf
 /// (<c>GET api/customers/{id}/summary</c>); er lädt beim ersten Zeigen (der Besitzer ruft <see cref="LoadAsync"/>) und ist zu, bis man ihn öffnet.
 /// </summary>
-public sealed partial class CustomerSectionViewModel : ViewModelBase
+public sealed partial class CustomerSectionViewModel : LocalizedViewModel
 {
     /// <summary>Die Kundennotiz hat Platz für zwei Zeilen; ab so vielen Zeichen kürzt sie, dann steht der volle Text im Hinweis.</summary>
     private const int NoteTipFrom = 80;
@@ -50,7 +51,8 @@ public sealed partial class CustomerSectionViewModel : ViewModelBase
     private int _version;
 
     public CustomerSectionViewModel(IWorkstationApi api, Guid customerId, string guestName, FiscalCountry country, TimeZoneInfo zone, TimeProvider time,
-        Func<Task>? openCard, Action<Guid, DateTimeOffset>? openAppointment, Action<string>? toast, Func<IContactActions?> actions)
+        Func<Task>? openCard, Action<Guid, DateTimeOffset>? openAppointment, Action<string>? toast, Func<IContactActions?> actions, ITranslator? translator = null)
+        : base(translator)
     {
         _api = api;
         _customerId = customerId;
@@ -172,7 +174,7 @@ public sealed partial class CustomerSectionViewModel : ViewModelBase
 
         if (result.Value is not { } summary)
         {
-            Error = result.Error ?? "Der Überblick konnte nicht geladen werden.";
+            Error = result.Error ?? T(TextKeys.Keys.Customer.Section.Error);
             IsLoading = false;
             return;
         }
@@ -186,16 +188,16 @@ public sealed partial class CustomerSectionViewModel : ViewModelBase
         var today = DateOnly.FromDateTime(DayLayout.Local(_time.GetUtcNow(), _zone));
         VisitsText = s.Visits.ToString(German);
         LastVisitText = s.LastVisit is { } last ? ShortDate(last, today) : "–";
-        LastVisitTip = s.LastVisit is { } lastDay ? $"Letzter Besuch: {lastDay.ToString("dddd, d. MMMM yyyy", German)}" : "Noch kein Besuch";
+        LastVisitTip = s.LastVisit is { } lastDay ? $"Letzter Besuch: {lastDay.ToString("dddd, d. MMMM yyyy", German)}" : T(TextKeys.Keys.Customer.Section.LastVisitTip);
         NoShowsText = s.NoShows.ToString(German);
         NextText = s.Next is { } next ? ShortDate(DateOnly.FromDateTime(DayLayout.Local(next.Start, _zone)), today) : "–";
-        NextTip = s.Next is { } nextAppointment ? $"{DayLayout.ShortDayTime(nextAppointment.Start, _zone)} · {nextAppointment.TreatmentName}" : "Kein Termin gebucht";
+        NextTip = s.Next is { } nextAppointment ? $"{DayLayout.ShortDayTime(nextAppointment.Start, _zone)} · {nextAppointment.TreatmentName}" : T(TextKeys.Keys.Customer.Section.NextTip);
         OpenText = s.Open is { OpenAmount: > 0 } open ? $"Offen {Money.Format(open.OpenAmount, open.Currency)}" : null;
         PackagesText = s.Open is { Packages.Count: > 0 } packages
             ? string.Join(" · ", packages.Packages.Select(p => $"Paket {p.TreatmentName}: {p.UnitsLeft} von {p.Units} offen"))
             : null;
         Note = string.IsNullOrWhiteSpace(s.Note) ? null : s.Note.Trim();
-        AnamnesisText = s.AnamnesisOnFile ? "Anamnese vorhanden" : "Anamnese fehlt";
+        AnamnesisText = s.AnamnesisOnFile ? T(TextKeys.Keys.Customer.Section.AnamnesisText) : T(TextKeys.Keys.Customer.Section.AnamnesisText2);
         Recent = [.. s.Recent.Select(r => new RecentVisitRow
         {
             AppointmentId = r.AppointmentId,

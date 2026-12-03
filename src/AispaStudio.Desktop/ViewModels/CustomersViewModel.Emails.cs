@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -68,7 +69,7 @@ public partial class CustomersViewModel
     {
         if (!NewOtherEmail.Contains('@', StringComparison.Ordinal))
         {
-            OtherEmailError = "Bitte eine E-Mail-Adresse mit @ eintragen, z. B. privat@example.at.";
+            OtherEmailError = T(TextKeys.Keys.Customers.View.OtherEmailError);
             FocusTarget = OtherEmailField;
             return;
         }

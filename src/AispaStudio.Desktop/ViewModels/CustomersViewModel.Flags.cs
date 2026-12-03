@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -219,8 +220,8 @@ public partial class CustomersViewModel
     [RelayCommand]
     private async Task SaveFlagAsync()
     {
-        FlagError = NewFlag is null ? "Bitte ein Kennzeichen wählen." : null;
-        FlagReasonError = NewFlag is { NeedsReason: true } && NewFlagReason.Trim().Length == 0 ? "Bitte einen Grund eintragen." : null;
+        FlagError = NewFlag is null ? T(TextKeys.Keys.Customers.View.FlagError) : null;
+        FlagReasonError = NewFlag is { NeedsReason: true } && NewFlagReason.Trim().Length == 0 ? T(TextKeys.Keys.Customers.View.FlagReasonError) : null;
         if (FlagError is not null || FlagReasonError is not null)
         {
             FocusTarget = FlagError is not null ? FlagField : FlagReasonField;

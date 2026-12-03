@@ -190,7 +190,20 @@
     },
     "textBlock13": {
       "text": "Lohn"
-    }
+    },
+    "title": "Neue Person",
+    "title2": "Zugang anlegen",
+    "title3": "Person einladen",
+    "pillText": "Zugang aktiv",
+    "pillText2": "Ohne Zugang",
+    "toggleAccessLabel": "Zugang freigeben",
+    "toggleAccessLabel2": "Zugang sperren",
+    "error": "{{employeePartSaved}} Der Zugang ist nicht gespeichert: {{reason}}",
+    "error2": "Die übrigen Änderungen sind gespeichert. Die Personalnummer ist nicht gespeichert: {{reason}}",
+    "error3": "Die Stammdaten wurden nicht gespeichert.",
+    "text": "Aus dem Team nehmen?",
+    "text2": "{{displayName}} wird nicht mehr eingeplant und steht danach unter „Ausgeschiedene“. Künftige Termine vorher umbuchen.",
+    "text3": "Aus dem Team nehmen"
   },
   "details": {
     "formField": {
