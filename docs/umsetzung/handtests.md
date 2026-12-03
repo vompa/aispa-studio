@@ -516,3 +516,13 @@ Expected: Überschriften, Knöpfe und Fehlermeldungen stehen deutsch wie bisher 
 Expected: Die Meldung zur fehlenden Angabe, Hinweise und Knopftexte sind deutsch und vollständig, Platzhalter (Nummer, Name) mit Werten gefüllt.
 Closes: Auftrag T-209
 Result: ☐
+### T-210 – Bondrucker über Epson ePOS (verschlüsselt)
+Start: Windows-App mit Beispiel-Spa, echtes Fenster, als Inhaberin; Epson-Bondrucker mit „Secure Printing“ im Netz, vorher aus- und eingeschaltet, Startzettel gedruckt.
+1. Geräte › Bondrucker: Adresse des Druckers eintragen, bei „Anschluss“ „Epson ePOS (verschlüsselt)“ wählen, **Probedruck**.
+Expected: Der Zettel „AISPA Studio · Probedruck“ kommt aus dem Drucker, daneben steht „Probedruck geschickt.“
+2. Im Abschnitt „Bondrucker“ **Speichern**; im Abschnitt „Kartenterminal“ steht ein eigenes **Speichern**. Dann in der Kassa einen Beleg kassieren und drucken.
+Expected: Der Beleg kommt vollständig mit Umlauten, €-Zeichen, QR-Code und Schnitt.
+3. Den Deckel des Druckers öffnen und **Probedruck** klicken.
+Expected: Daneben steht „Der Bondrucker unter … antwortet nicht. …“ oder ein Code, die App hängt nicht.
+Closes: Auftrag T-210
+Result: ☐

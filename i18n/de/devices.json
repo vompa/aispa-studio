@@ -13,7 +13,7 @@
       "text": "Netzwerkdrucker im Spa (Epson, Star, Bixolon). Den Beleg samt QR-Code erzeugt AISPA Studio."
     },
     "technicalDetails": {
-      "text": "Der Drucker versteht ESC/POS und nimmt die Daten an Port 9100 an."
+      "text": "Der Drucker versteht ESC/POS. „Netzwerk“ schickt die Daten an Port 9100, „Epson ePOS“ per HTTPS an Port 443."
     },
     "textBlock5": {
       "text": "Adresse"
@@ -21,6 +21,21 @@
     "textBox": {
       "placeholderText": "z. B. 192.168.1.60 oder 192.168.1.60:9100",
       "automationName": "Adresse des Bondruckers"
+    },
+    "connectionLabel": {
+      "text": "Anschluss"
+    },
+    "connectionComboBox": {
+      "automationName": "Anschluss des Bondruckers"
+    },
+    "connectionRaw": {
+      "content": "Netzwerk (Standard)"
+    },
+    "connectionEpos": {
+      "content": "Epson ePOS (verschlüsselt)"
+    },
+    "connectionHint": {
+      "text": "Epson-Drucker mit „Secure Printing“ (in der EU ab Werk seit 2025) drucken nur über Epson ePOS."
     },
     "textBlock6": {
       "text": "Zeichen pro Zeile"
@@ -48,6 +63,9 @@
     },
     "comboBox2": {
       "automationName": "Kartenterminal"
+    },
+    "saveTerminal": {
+      "content": "Speichern"
     },
     "removeTerminalButton": {
       "content": "Gewähltes Terminal entfernen",
@@ -163,5 +181,10 @@
     "savedText": "Gespeichert für diesen PC.",
     "printerText": "Erst die Adresse des Druckers eintragen.",
     "printerText2": "Probedruck geschickt."
+  },
+  "printer": {
+    "unreachable": "Bondrucker unter {{address}} nicht erreichbar.",
+    "noResponse": "Der Bondrucker unter {{address}} antwortet nicht. Papier und Deckel prüfen, den Drucker aus- und wieder einschalten.",
+    "failed": "Der Bondrucker hat nicht gedruckt (Code {{code}})."
   }
 }

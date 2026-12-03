@@ -21,7 +21,7 @@ Das dürfen nur Inhaber, Manager und Standortleitung.
 3. Den Standort und das Protokoll wählen: ZVT (Deutschland, Österreich, meist Port 20007) oder OPI (zum Beispiel Worldline, Schweiz, meist Port 20002). Welches Protokoll gilt, sagt der Zahlungsdienstleister. ZVT und OPI sind Sprachen, in denen die Kassa mit dem Terminal spricht.
 4. Die Adresse eintragen, zum Beispiel `192.168.1.50:20007`.
 5. Auf **Terminal anlegen** klicken. Das neue Terminal ist oben gleich gewählt.
-6. Auf **Speichern** klicken. Erst dann steuert dieser PC das Terminal an.
+6. Im Abschnitt „Kartenterminal“ auf **Speichern** klicken. Erst dann steuert dieser PC das Terminal an.
 
 ## Terminal an diesem PC wählen {#waehlen}
 
@@ -29,7 +29,7 @@ Ist das Terminal schon angelegt:
 
 1. An dem PC, neben dem das Terminal steht, **Geräte** öffnen.
 2. Unter „Kartenterminal“ das Terminal in der Auswahl wählen.
-3. Auf **Speichern** klicken. Unter der Auswahl steht dann, was das Terminal meldet, zum Beispiel „Wartet auf Zahlungen.“
+3. Im Abschnitt „Kartenterminal“ auf **Speichern** klicken. Unter der Auswahl steht dann, was das Terminal meldet, zum Beispiel „Wartet auf Zahlungen.“
 
 ![Geräte mit gewähltem Kartenterminal](images/app/geraete.png)
 

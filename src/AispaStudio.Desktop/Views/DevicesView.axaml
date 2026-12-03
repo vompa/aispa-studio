@@ -26,6 +26,12 @@
           <ui:TechnicalDetails Text="{loc:T devices.view.technicalDetails.text}" />
           <TextBlock Text="{loc:T devices.view.textBlock5.text}" Classes="label" />
           <TextBox Text="{Binding PrinterAddress}" PlaceholderText="{loc:T devices.view.textBox.placeholderText}" AutomationProperties.Name="{loc:T devices.view.textBox.automationName}" />
+          <TextBlock Text="{loc:T devices.view.connectionLabel.text}" Classes="label" />
+          <ComboBox SelectedIndex="{Binding PrinterConnectionIndex}" MinWidth="160" AutomationProperties.Name="{loc:T devices.view.connectionComboBox.automationName}">
+            <ComboBoxItem Content="{loc:T devices.view.connectionRaw.content}" />
+            <ComboBoxItem Content="{loc:T devices.view.connectionEpos.content}" />
+          </ComboBox>
+          <TextBlock Text="{loc:T devices.view.connectionHint.text}" Classes="muted small" TextWrapping="Wrap" />
           <TextBlock Text="{loc:T devices.view.textBlock6.text}" Classes="label" />
           <ComboBox ItemsSource="{Binding Widths}" SelectedItem="{Binding PrinterWidth}" MinWidth="160" AutomationProperties.Name="{loc:T devices.view.comboBox.automationName}">
             <ComboBox.ItemTemplate>
@@ -36,10 +42,14 @@
           </ComboBox>
           <TextBlock Text="{loc:T devices.view.textBlock7.text}" Classes="muted small" />
           <CheckBox IsChecked="{Binding PrintAutomatically}" Content="{loc:T devices.view.checkBox.content}" />
-          <StackPanel Orientation="Horizontal" Spacing="10">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Name="SavePrinter" Classes="primary" Content="{loc:T devices.view.button3.content}" Command="{Binding SavePrinterCommand}" />
             <Button Content="{loc:T devices.view.button.content}" Command="{Binding TestPrintCommand}" />
-            <TextBlock Text="{Binding PrinterText}" VerticalAlignment="Center" Classes="muted" AutomationProperties.LiveSetting="Polite" />
           </StackPanel>
+          <TextBlock Text="{Binding PrinterSavedText}" Classes="muted" AutomationProperties.LiveSetting="Polite"
+                     IsVisible="{Binding PrinterSavedText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <TextBlock Text="{Binding PrinterText}" Classes="muted" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
+                     IsVisible="{Binding PrinterText, Converter={x:Static ObjectConverters.IsNotNull}}" />
         </StackPanel>
       </Border>
 
@@ -64,6 +74,10 @@
                       IsVisible="{Binding Agent?.NeedsAttention, TargetNullValue=False}" />
           <TextBlock Text="{Binding Agent?.Status, TargetNullValue=''}" Classes="muted" TextWrapping="Wrap"
                      IsVisible="{Binding Agent?.NeedsAttention, Converter={x:Static BoolConverters.Not}, TargetNullValue=False}" />
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button Name="SaveTerminal" Classes="primary" Content="{loc:T devices.view.saveTerminal.content}" Command="{Binding SaveTerminalCommand}" />
+            <TextBlock Text="{Binding TerminalSavedText}" VerticalAlignment="Center" Classes="muted" AutomationProperties.LiveSetting="Polite" />
+          </StackPanel>
           <StackPanel Spacing="8" IsVisible="{Binding CanManageTerminals}">
             <Button x:Name="RemoveTerminalButton" Classes="danger" Content="{loc:T devices.view.removeTerminalButton.content}" Command="{Binding AskRemoveTerminalCommand}" HorizontalAlignment="Left"
                     ToolTip.Tip="{loc:T devices.view.removeTerminalButton.toolTip}" ui:DisabledHint.Text="{loc:T devices.view.removeTerminalButton.uiDisabledHintText}" />
@@ -154,11 +168,6 @@
           <ui:InfoBar Severity="Error" Message="{Binding DisplayError}" IsVisible="{Binding DisplayError, Converter={x:Static ObjectConverters.IsNotNull}}" />
         </StackPanel>
       </Border>
-
-      <StackPanel Orientation="Horizontal" Spacing="10">
-        <Button Classes="primary" Content="{loc:T devices.view.button3.content}" Command="{Binding SaveCommand}" />
-        <TextBlock Text="{Binding SavedText}" VerticalAlignment="Center" Classes="muted" AutomationProperties.LiveSetting="Polite" />
-      </StackPanel>
 
       <!-- Empfangsgerät: Schnellwechsel per PIN (ADR 0042) -->
       <Border Classes="card">

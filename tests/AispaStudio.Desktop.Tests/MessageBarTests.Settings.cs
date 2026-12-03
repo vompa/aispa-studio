@@ -17,7 +17,8 @@ public sealed partial class MessageBarTests
     [InlineData("SyncView.axaml", "Message")]
     [InlineData("DevicesView.axaml", "PrinterText")]
     [InlineData("DevicesView.axaml", "TerminalText")]
-    [InlineData("DevicesView.axaml", "SavedText")]
+    [InlineData("DevicesView.axaml", "PrinterSavedText")]
+    [InlineData("DevicesView.axaml", "TerminalSavedText")]
     public void Statuszeilen_von_Sicherung_Abgleich_und_Geraeten_sind_hoeflich_angesagt(string file, string property)
     {
         var line = Regex.Match(File.ReadAllText(Path.Combine(ViewsDir, file)), $@"<TextBlock[^>]*Text=""\{{Binding {property}\}}""[^>]*>");

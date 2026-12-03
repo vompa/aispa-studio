@@ -4,7 +4,7 @@ bereich: Geräte
 oberflaeche: windows-app
 rollen: rezeption, leitung, inhaber, manager
 seite: geraete
-stichwoerter: Bondrucker einrichten, Drucker anschließen, Belegdrucker, Epson, Star, Bixolon, ESC/POS, Probedruck, druckt nicht, Drucker IP, automatisch drucken, receipt printer setup, test print
+stichwoerter: Bondrucker einrichten, Drucker anschließen, Belegdrucker, Epson, Star, Bixolon, ESC/POS, Anschluss, ePOS, Secure Printing, HTTPS, Probedruck, druckt nicht, Drucker IP, automatisch drucken, receipt printer setup, test print
 ---
 # Bondrucker einrichten
 
@@ -14,18 +14,22 @@ Einen Bondrucker im Netz (ESC/POS, zum Beispiel Epson, Star, Bixolon) an jedem P
 
 1. In der Navigation **Geräte** öffnen.
 2. Unter „Bondrucker“ bei „Adresse“ die IP-Adresse (die Adresse eines Geräts im Netz) des Druckers eintragen, zum Beispiel `192.168.1.60`. Port 9100 gilt ohne Angabe.
-3. Bei „Zeichen pro Zeile“ die Breite wählen: 42 oder 48 Zeichen für 80-mm-Papier, 32 Zeichen für 58-mm-Papier.
-4. Den Haken „Nach dem Kassieren und Stornieren automatisch drucken“ setzen oder entfernen.
-5. Auf **Probedruck** klicken. Daneben steht „Probedruck geschickt.“ oder der Grund, warum es nicht ging.
-6. Auf **Speichern** klicken. Es erscheint „Gespeichert für diesen PC.“
+3. Bei „Anschluss“ den Weg wählen: „Netzwerk (Standard)“ für die meisten Drucker, „Epson ePOS (verschlüsselt)“ für Epson-Drucker mit „Secure Printing“. Das sind in der EU alle neuen Epson-Drucker ab 2025.
+4. Bei „Zeichen pro Zeile“ die Breite wählen: 42 oder 48 Zeichen für 80-mm-Papier, 32 Zeichen für 58-mm-Papier.
+5. Den Haken „Nach dem Kassieren und Stornieren automatisch drucken“ setzen oder entfernen.
+6. Auf **Probedruck** klicken. Daneben steht „Probedruck geschickt.“ oder der Grund, warum es nicht ging.
+7. Im Abschnitt „Bondrucker“ auf **Speichern** klicken. Daneben erscheint „Gespeichert für diesen PC.“
 
 ![Geräte mit eingetragenem Bondrucker](images/app/geraete.png)
 
 ## Wenn nichts gedruckt wird {#probleme}
 
 - „Bondrucker unter … nicht erreichbar.“: Prüfen, ob der Drucker eingeschaltet und im selben Netz ist. Prüfen, ob die Adresse stimmt. Die Adresse steht meist auf dem Selbsttest-Ausdruck des Druckers.
+- Ein Epson-Drucker druckt über „Netzwerk (Standard)“ gar nichts und reagiert danach nicht mehr: Den Drucker aus- und wieder einschalten. Dann „Epson ePOS (verschlüsselt)“ wählen.
+- „Der Bondrucker unter … antwortet nicht.“: Papier und Deckel prüfen. Den Drucker aus- und wieder einschalten. Warten, bis der Startzettel gedruckt ist.
+- „Der Bondrucker hat nicht gedruckt (Code …)“: Den Code an die IT-Betreuung geben.
 - Der Beleg bricht mitten in der Zeile um: 42 statt 48 Zeichen wählen.
-- In der Kassa steht „Kein Bondrucker eingerichtet (unter „Geräte“).“: Die Adresse eintragen. Dann auf **Speichern** klicken.
+- In der Kassa steht „Kein Bondrucker eingerichtet (unter „Geräte“).“: Die Adresse eintragen. Dann im Abschnitt „Bondrucker“ auf **Speichern** klicken.
 
 ## Gut zu wissen {#hinweise}
 

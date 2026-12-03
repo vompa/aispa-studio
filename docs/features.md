@@ -364,7 +364,7 @@ zieht die Kassa selbst ab. Ist dort ein Barzahlungsrabatt eingestellt (Standard 
 reiner Barzahlung steht der Nachlass als eigene Zeile je Steuersatz auf dem Beleg. Eine Schweizer Kasse zeigt CHF. „Empfänger erfassen“ am Beleg macht
 ihn zur Rechnung für Firmenkunden, „UID prüfen“ fragt VIES ab. Unter „Belege“ lassen sich Belege nachdrucken und stornieren, unter „Kassenlade & Abschluss“
 Einlagen, Entnahmen und der Tagesabschluss buchen; der DEP-Export bleibt im Browser. Meldet die Leitung den PC unter „Geräte“ als Empfangsgerät an, wechselt das Team dort mit Name und PIN („Person wechseln“); die eigene PIN legt jede Person über ihr Profilbild fest, und nach der eingestellten Zeit ohne Eingabe meldet die App ab. Unter „Geräte“ trägt man außerdem je PC den
-Bondrucker (Netzwerk, ESC/POS, Port 9100) und das Kartenterminal (ZVT, Port 20007) ein; ein Terminal steuert immer nur der
+Bondrucker (Netzwerk, ESC/POS, Port 9100 oder Epson ePOS per HTTPS für Epson-Drucker mit „Secure Printing“) und das Kartenterminal (ZVT, Port 20007) ein; ein Terminal steuert immer nur der
 PC an, an dem es gewählt ist. „Paar / Spa-Tag“ bucht mehrere Gäste und Abschnitte gemeinsam zu einer vom Server
 vorgeschlagenen Zeit; im Termin lässt sich die ganze Buchung verschieben oder stornieren. Hat der Standort Bereiche, zeigt
 die Seitenleiste „Sauna und Ruheraum“ mit Belegung, Eintritten und „Neuer Eintritt“; das Kassa-Symbol bei einem Eintritt rechnet ihn an der Kassa ab, die Eintritte des Tages stehen dort auch unter „Heute abzurechnen“. Die Karte „Warteliste“ zeigt die Wünsche der Gäste und springt

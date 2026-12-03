@@ -212,7 +212,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
         Toast = toast ?? new ToastState(time);
         _settings = settings ?? new MemorySettingsStore();
         IsSalesColumnOpen = _settings.Load().PosSalesPanelOpen;
-        _printer = printer ?? (address => new NetworkReceiptPrinter(address));
+        _printer = printer ?? (address => ReceiptPrinters.Create(address, _settings.Load().PrinterConnection, translator));
         _cardPoll = cardPoll ?? TimeSpan.FromSeconds(1.5);
         var ui = SynchronizationContext.Current;
         if (api.Offline is { } offline)

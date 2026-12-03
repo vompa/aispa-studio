@@ -25,7 +25,7 @@ public partial class DevicesViewModel(
     Func<PaymentTerminalDto, ICardTerminalDriver>? driver = null,
     ITranslator? translator = null) : LocalizedViewModel(translator, nameof(SharedDeviceText)), IAsyncDisposable
 {
-    private readonly Func<string, IReceiptPrinter> _printer = printer ?? (address => new NetworkReceiptPrinter(address));
+    private readonly Func<string, IReceiptPrinter>? _printer = printer;
     private readonly Func<PaymentTerminalDto, ICardTerminalDriver>? _driver = driver;
     private Task? _initialization;
 
@@ -251,7 +251,7 @@ public partial class DevicesViewModel(
         Terminal = Terminals[0];
         Terminals.Remove(choice);
         TerminalText = $"„{terminal.Name}“ entfernt.";
-        await SaveAsync().ConfigureAwait(true);
+        await SaveTerminalAsync().ConfigureAwait(true);
     }
 
     partial void OnTerminalChanged(TerminalChoice? value)
@@ -358,6 +358,18 @@ public partial class DevicesViewModel(
     [ObservableProperty]
     public partial int PrinterWidth { get; set; } = 42;
 
+    /// <summary>Wie dieser PC den Drucker anspricht (T-210, ADR 0114); der Probedruck nimmt schon die noch nicht gespeicherte Wahl.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PrinterConnectionIndex))]
+    public partial ReceiptPrinterConnection PrinterConnection { get; set; }
+
+    /// <summary>Für die Auswahl „Anschluss“: 0 = Netzwerk (Port 9100), 1 = Epson ePOS (HTTPS), in der Reihenfolge der Einträge.</summary>
+    public int PrinterConnectionIndex
+    {
+        get => (int)PrinterConnection;
+        set => PrinterConnection = value == 1 ? ReceiptPrinterConnection.EposHttps : ReceiptPrinterConnection.Raw;
+    }
+
     [ObservableProperty]
     public partial bool PrintAutomatically { get; set; } = true;
 
@@ -367,8 +379,13 @@ public partial class DevicesViewModel(
     [ObservableProperty]
     public partial string? PrinterText { get; private set; }
 
+    /// <summary>Bestätigung von „Speichern“ im Abschnitt Bondrucker.</summary>
     [ObservableProperty]
-    public partial string? SavedText { get; private set; }
+    public partial string? PrinterSavedText { get; private set; }
+
+    /// <summary>Bestätigung von „Speichern“ im Abschnitt Kartenterminal.</summary>
+    [ObservableProperty]
+    public partial string? TerminalSavedText { get; private set; }
 
     /// <summary>Läuft, wenn dieser PC ein Terminal ansteuert.</summary>
     [ObservableProperty]
@@ -388,6 +405,7 @@ public partial class DevicesViewModel(
         var current = settings.Load();
         PrinterAddress = current.PrinterAddress ?? "";
         PrinterWidth = current.PrinterWidth;
+        PrinterConnection = current.PrinterConnection;
         PrintAutomatically = current.PrintAutomatically;
 
         Terminals.Clear();
@@ -443,19 +461,28 @@ public partial class DevicesViewModel(
         OnPropertyChanged(nameof(HasDisplays));
     }
 
+    /// <summary>„Speichern“ im Abschnitt Bondrucker: nur die Werte des Druckers, die Wahl des Terminals bleibt.</summary>
     [RelayCommand]
-    private async Task SaveAsync()
+    private void SavePrinter()
     {
         var address = PrinterAddress.Trim();
         settings.Save(settings.Load() with
         {
             PrinterAddress = address.Length == 0 ? null : address,
             PrinterWidth = PrinterWidth,
+            PrinterConnection = PrinterConnection,
             PrintAutomatically = PrintAutomatically,
-            TerminalId = Terminal?.Terminal?.Id,
         });
+        PrinterSavedText = T(TextKeys.Keys.Devices.View.SavedText);
+    }
+
+    /// <summary>„Speichern“ im Abschnitt Kartenterminal: nur die Wahl des Terminals, danach startet die Ansteuerung neu.</summary>
+    [RelayCommand]
+    private async Task SaveTerminalAsync()
+    {
+        settings.Save(settings.Load() with { TerminalId = Terminal?.Terminal?.Id });
         await RestartAgentAsync(Terminal?.Terminal).ConfigureAwait(true);
-        SavedText = T(TextKeys.Keys.Devices.View.SavedText);
+        TerminalSavedText = T(TextKeys.Keys.Devices.View.SavedText);
     }
 
     /// <summary>Kurzer Probedruck direkt an den Drucker, ohne Beleg und ohne Server.</summary>
@@ -470,7 +497,8 @@ public partial class DevicesViewModel(
         }
 
         PrinterText = "Druckt …";
-        PrinterText = await _printer(address).PrintAsync(TestPage(), CancellationToken.None).ConfigureAwait(true) ?? T(TextKeys.Keys.Devices.View.PrinterText2);
+        PrinterText = await (_printer?.Invoke(address) ?? ReceiptPrinters.Create(address, PrinterConnection, Translator)).PrintAsync(TestPage(), CancellationToken.None)
+            .ConfigureAwait(true) ?? T(TextKeys.Keys.Devices.View.PrinterText2);
     }
 
     private async Task RestartAgentAsync(PaymentTerminalDto? terminal, CancellationToken ct = default)

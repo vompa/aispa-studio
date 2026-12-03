@@ -296,7 +296,7 @@ public sealed class DeviceTests
         var body = stub.Calls.Single(c => c.Route == "POST /api/pos/terminals").Body!;
         var selected = devices.Terminal;
         var canRemove = devices.RemoveTerminalCommand.CanExecute(null);
-        await devices.SaveCommand.ExecuteAsync(null);
+        await devices.SaveTerminalCommand.ExecuteAsync(null);
         var agent = devices.HasAgent;
 
         var dialogs = new FakeDialogs().Answer(ConfirmChoice.Cancelled).Answer(ConfirmChoice.Confirmed);
@@ -383,5 +383,51 @@ public sealed class DeviceTests
         await devices.InitializeAsync();
         devices.NewTerminalAddress = "192.168.1.60";
         Assert.False(devices.AddTerminalCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task Der_Anschluss_Epson_ePOS_wird_fuer_diesen_PC_gespeichert_und_der_Drucker_dann_per_HTTPS_angesprochen()
+    {
+        var stub = new StubApi().On("GET /api/locations", new List<LocationDto> { TestData.Location });
+        var settings = new MemorySettingsStore();
+        await using (var devices = new DevicesViewModel(stub.Client(), settings))
+        {
+            await devices.InitializeAsync();
+            Assert.Equal(ReceiptPrinterConnection.Raw, devices.PrinterConnection);
+            devices.PrinterAddress = "192.168.192.168";
+            devices.PrinterConnection = ReceiptPrinterConnection.EposHttps;
+            devices.SavePrinterCommand.Execute(null);
+        }
+
+        await using var reloaded = new DevicesViewModel(stub.Client(), settings);
+        await reloaded.InitializeAsync();
+
+        Assert.Equal(ReceiptPrinterConnection.EposHttps, settings.Load().PrinterConnection);
+        Assert.Equal(ReceiptPrinterConnection.EposHttps, reloaded.PrinterConnection);
+        Assert.IsType<EposReceiptPrinter>(ReceiptPrinters.Create("192.168.192.168", reloaded.PrinterConnection));
+        Assert.IsType<NetworkReceiptPrinter>(ReceiptPrinters.Create("192.168.192.168", ReceiptPrinterConnection.Raw));
+    }
+
+    [Fact]
+    public async Task Speichern_im_Abschnitt_speichert_nur_diesen_Abschnitt()
+    {
+        var stub = new StubApi().On("GET /api/locations", new List<LocationDto> { TestData.Location });
+        var terminalId = Guid.NewGuid();
+        var settings = new MemorySettingsStore();
+        settings.Save(new DesktopSettings(PrinterAddress: "192.168.1.60", TerminalId: terminalId));
+        await using var devices = new DevicesViewModel(stub.Client(), settings);
+        await devices.InitializeAsync();
+
+        devices.PrinterAddress = "192.168.1.61";
+        devices.SavePrinterCommand.Execute(null);
+        var afterPrinter = settings.Load();
+        devices.PrinterAddress = "192.168.1.62";
+        await devices.SaveTerminalCommand.ExecuteAsync(null);
+        var afterTerminal = settings.Load();
+
+        Assert.Equal(("192.168.1.61", terminalId), (afterPrinter.PrinterAddress, afterPrinter.TerminalId));
+        Assert.Equal(("192.168.1.61", (Guid?)null), (afterTerminal.PrinterAddress, afterTerminal.TerminalId));
+        Assert.Equal("Gespeichert für diesen PC.", devices.PrinterSavedText);
+        Assert.Equal("Gespeichert für diesen PC.", devices.TerminalSavedText);
     }
 }
