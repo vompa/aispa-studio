@@ -18,7 +18,12 @@
     },
     "button2": {
       "content": "Genehmigen"
-    }
+    },
+    "countText": "1 offener Antrag",
+    "loadError": "Die Anträge wurden nicht geladen.",
+    "text": "Abwesenheit genehmigen?",
+    "text2": "Antrag ablehnen?",
+    "text3": "{{kindText}} {{periodText}} von {{name}} wird nicht genehmigt. Im Dienstplan ändert sich nichts."
   },
   "assistant": {
     "title": "Umbuchung aus {{name}}",

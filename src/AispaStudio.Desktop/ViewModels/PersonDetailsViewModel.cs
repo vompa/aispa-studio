@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -13,7 +14,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Qualifikationen (eigener Reiter): vollständiger Name, Name im Haus, Farbe im Kalender, „Für Gäste mit Wunsch“, Sprachen und Wochenarbeitszeiten.
 /// Gespeichert wird mit der Leiste der Karte; ausgeschiedene Personen sind nur lesbar.
 /// </summary>
-public sealed partial class PersonDetailsViewModel : ViewModelBase
+public sealed partial class PersonDetailsViewModel : LocalizedViewModel
 {
     public const string NameField = "name";
 
@@ -29,7 +30,8 @@ public sealed partial class PersonDetailsViewModel : ViewModelBase
     private readonly Action _changed;
     private bool _applying;
 
-    public PersonDetailsViewModel(EmployeeDto? employee, IReadOnlyList<LocationDto> locations, Action changed, bool isReadOnly = false)
+    public PersonDetailsViewModel(EmployeeDto? employee, IReadOnlyList<LocationDto> locations, Action changed, bool isReadOnly = false, ITranslator? translator = null)
+        : base(translator)
     {
         _locations = [.. locations.Select(l => new Choice(l.Id, l.Name))];
         _changed = changed;
@@ -95,7 +97,7 @@ public sealed partial class PersonDetailsViewModel : ViewModelBase
             return true;
         }
 
-        NameError = "Der Name der Person fehlt. Trage den vollständigen Namen ein.";
+        NameError = T(TextKeys.Keys.Person.Details.NameError);
         FocusTarget = NameField;
         return false;
     }

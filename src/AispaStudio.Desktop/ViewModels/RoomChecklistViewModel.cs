@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -15,13 +16,14 @@ public sealed record ChecklistRoom(Guid Id, string Name)
 /// Abschnitt „Tagesstart-Kontrolle“ (Standorte &amp; Räume, R05 Slice 95) wie <c>RoomChecklist.tsx</c>: die Punkte, die das Team vor dem ersten Termin im Raum abhakt, einer je Zeile.
 /// Gespeichert wird für den gewählten Raum (<c>PUT api/rooms/{id}/start-checklist</c>); leere Zeilen fallen weg, ohne Punkte gibt es keine Kontrolle.
 /// </summary>
-public sealed partial class RoomChecklistViewModel : ViewModelBase
+public sealed partial class RoomChecklistViewModel : LocalizedViewModel
 {
     private readonly IWorkstationApi _api;
     private readonly ToastState _toast;
     private int _loadId;
 
-    public RoomChecklistViewModel(IWorkstationApi api, ToastState toast)
+    public RoomChecklistViewModel(IWorkstationApi api, ToastState toast, ITranslator? translator = null)
+        : base(translator)
     {
         _api = api;
         _toast = toast;
@@ -77,7 +79,7 @@ public sealed partial class RoomChecklistViewModel : ViewModelBase
             return;
         }
 
-        Error = result.Value is null ? result.Error ?? "Die Checkliste wurde nicht geladen." : null;
+        Error = result.Value is null ? result.Error ?? T(TextKeys.Keys.Room.Checklist.Error) : null;
         Text = string.Join('\n', (result.Value ?? []).Select(i => i.Text));
     }
 
@@ -93,13 +95,13 @@ public sealed partial class RoomChecklistViewModel : ViewModelBase
         var result = await _api.PutAsync<List<RoomStartItemDto>>($"api/rooms/{room.Id}/start-checklist", items).ConfigureAwait(true);
         if (result.Value is not { } saved)
         {
-            Error = result.Error ?? "Die Checkliste wurde nicht gespeichert.";
+            Error = result.Error ?? T(TextKeys.Keys.Room.Checklist.Error2);
             return;
         }
 
         Error = null;
         Text = string.Join('\n', saved.Select(i => i.Text));
-        _toast.Show("Checkliste gespeichert");
+        _toast.Show(T(TextKeys.Keys.Room.Checklist.Show));
         Saved?.Invoke();
     }
 }

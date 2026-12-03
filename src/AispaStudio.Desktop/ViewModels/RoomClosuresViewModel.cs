@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -35,21 +36,21 @@ public sealed partial class RoomClosuresViewModel : PeriodAreaViewModel
 
     private RoomClosureDto? _current;
 
-    public RoomClosuresViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time)
-        : base(api, user, time, "Raumsperren", "Bitte den ersten gesperrten Tag wählen.", "Bitte den letzten gesperrten Tag wählen.") =>
+    public RoomClosuresViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ITranslator? translator = null)
+        : base(api, user, time, "Raumsperren", "Bitte den ersten gesperrten Tag wählen.", "Bitte den letzten gesperrten Tag wählen.", translator, nameof(NewText), nameof(SaveFailedText), nameof(SavedToast), nameof(DeletedToast)) =>
         Kinds = [.. KindNames.Select(k => new KindOption(k.Kind, k.Label, () => Kind, value => Kind = (RoomClosureKind)value))];
 
-    public override string NewText => "Neue Raumsperre";
+    public override string NewText => T(TextKeys.Keys.Room.Closures.NewText);
 
     public override string HelpTopic => "raumsperren";
 
     public override string HelpSection => "raumsperren";
 
-    protected override string SaveFailedText => "Die Raumsperre konnte nicht gespeichert werden. Bitte die markierten Felder prüfen.";
+    protected override string SaveFailedText => T(TextKeys.Keys.Room.Closures.SaveFailedText);
 
-    protected override string SavedToast => "Raumsperre gespeichert";
+    protected override string SavedToast => T(TextKeys.Keys.Room.Closures.SavedToast);
 
-    protected override string DeletedToast => "Raumsperre gelöscht";
+    protected override string DeletedToast => T(TextKeys.Keys.Room.Closures.DeletedToast);
 
     protected override string FirstField => RoomField;
 
@@ -101,7 +102,7 @@ public sealed partial class RoomClosuresViewModel : PeriodAreaViewModel
         var closure = await Api.GetAsync<RoomClosureDto>($"api/locations/{locationId}/room-closures/{id}").ConfigureAwait(true);
         if (closure.Value is not { } loaded)
         {
-            return closure.Error ?? "Die Raumsperre konnte nicht geladen werden.";
+            return closure.Error ?? T(TextKeys.Keys.Room.Closures.Fetch);
         }
 
         _current = loaded;
@@ -139,8 +140,8 @@ public sealed partial class RoomClosuresViewModel : PeriodAreaViewModel
 
     protected override string? ValidateFields()
     {
-        RoomError = SelectedRoom is null ? "Bitte den Raum wählen." : null;
-        ReasonError = Reason.Trim().Length > MaxReason ? $"Höchstens {MaxReason} Zeichen." : null;
+        RoomError = SelectedRoom is null ? T(TextKeys.Keys.Room.Closures.RoomError) : null;
+        ReasonError = Reason.Trim().Length > MaxReason ? T(TextKeys.Keys.Room.Closures.ReasonError, new { maxReason = MaxReason }) : null;
         return RoomError is not null ? RoomField : ReasonError is not null ? ReasonField : null;
     }
 
@@ -156,7 +157,7 @@ public sealed partial class RoomClosuresViewModel : PeriodAreaViewModel
     protected override async Task<string?> DeleteItemAsync(Guid locationId, Guid id)
     {
         var result = await Api.DeleteAsync<object>($"api/locations/{locationId}/room-closures/{id}").ConfigureAwait(true);
-        return result.Ok ? null : "Die Raumsperre konnte nicht gelöscht werden. Vielleicht gibt es sie nicht mehr.";
+        return result.Ok ? null : T(TextKeys.Keys.Room.Closures.DeleteItem);
     }
 
     protected override ConfirmRequest DeleteRequest(Guid id) => new("Raumsperre löschen?",

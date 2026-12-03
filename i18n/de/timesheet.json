@@ -65,6 +65,9 @@
     },
     "textBlock3": {
       "text": "Woche"
-    }
+    },
+    "emptyText": "Es gibt noch keinen Standort.",
+    "emptyText2": "An diesem Standort ist niemand eingeteilt und niemand hat gestempelt.",
+    "loadError": "Die Zeiten wurden nicht geladen."
   }
 }

@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -15,7 +16,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// und „Rechte und Zuständigkeiten“ (<see cref="RightsTableViewModel"/> und <see cref="DutyOverviewViewModel"/> als Abschnitte), je nach Recht. Wer nur den Kalender sehen darf,
 /// bekommt nur den Wochenplan, ohne Personenliste. Ein Klick auf einen Namen im Wochenplan öffnet die Karte der Person im Reiter „Dienstplan und Abwesenheit“, in den Zeiten im Reiter „Zeiten“.
 /// </summary>
-public sealed partial class TeamViewModel : ViewModelBase, ITargetedArea
+public sealed partial class TeamViewModel : LocalizedViewModel, ITargetedArea
 {
     public const string PeopleMode = "personen";
     public const string RosterMode = "wochenplan";
@@ -55,7 +56,8 @@ public sealed partial class TeamViewModel : ViewModelBase, ITargetedArea
     /// <summary>Sprungziel (Behandlungen, Kalender, Assistent), das vor dem Laden oder vor dem Wechsel der Person kam; gilt, sobald sie offen ist.</summary>
     private (Guid? Id, string? Section, string? Field)? _pending;
 
-    public TeamViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ToastState? toast = null)
+    public TeamViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ToastState? toast = null, ITranslator? translator = null)
+        : base(translator, nameof(InviteLabel))
     {
         _api = api;
         _user = user;
@@ -235,7 +237,7 @@ public sealed partial class TeamViewModel : ViewModelBase, ITargetedArea
     /// <summary>„Person einladen“, im Einzelplatz „Zugang anlegen“, steht unter „Person hinzufügen“.</summary>
     public bool CanInvite => CanStaff;
 
-    public string InviteLabel => _context?.Standalone == true ? "Zugang anlegen" : "Person einladen";
+    public string InviteLabel => _context?.Standalone == true ? T(TextKeys.Keys.Team.View.InviteLabel) : T(TextKeys.Keys.Team.View.InviteLabel2);
 
     /// <summary>Die Liste ist leer (nach Suche und Standort): der Leerzustand nennt die erste Aktion.</summary>
     public bool HasNoEntries => IsLoaded && Entries.Count == 0;
@@ -333,11 +335,11 @@ public sealed partial class TeamViewModel : ViewModelBase, ITargetedArea
         var modules = await _api.GetAsync<SystemModules>("api/system/modules").ConfigureAwait(true);
         if (modules.Value is null)
         {
-            LoadError = modules.Error ?? "Das Team wurde nicht geladen.";
+            LoadError = modules.Error ?? T(TextKeys.Keys.Team.View.LoadError);
             return;
         }
 
-        _context = new TeamContext(_api, _user, _time, modules.Value.Standalone, Toast) { Dialogs = Dialogs };
+        _context = new TeamContext(_api, _user, _time, modules.Value.Standalone, Toast, Translator) { Dialogs = Dialogs };
         if (!await (CanPeople ? RefreshAsync() : LoadLocationsAsync()).ConfigureAwait(true))
         {
             return;
@@ -375,7 +377,7 @@ public sealed partial class TeamViewModel : ViewModelBase, ITargetedArea
         var locations = await _api.GetAsync<List<LocationDto>>("api/locations").ConfigureAwait(true);
         if (locations.Value is null)
         {
-            LoadError = locations.Error ?? "Das Team wurde nicht geladen.";
+            LoadError = locations.Error ?? T(TextKeys.Keys.Team.View.LoadError2);
             return false;
         }
 
@@ -825,7 +827,7 @@ public sealed partial class TeamViewModel : ViewModelBase, ITargetedArea
             || invitations.Value is null)
         {
             LoadError = employees.Error ?? qualifications.Error ?? locations.Error ?? former.Error ?? members.Error ?? invitations.Error
-                ?? "Das Team wurde nicht geladen.";
+                ?? T(TextKeys.Keys.Team.View.LoadError3);
             return false;
         }
 

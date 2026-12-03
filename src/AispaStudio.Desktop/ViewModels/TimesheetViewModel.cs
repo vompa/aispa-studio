@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -105,7 +106,7 @@ public sealed class TimesheetRowViewModel
 /// Woche beginnt am Montag in der Zeitzone des gewählten Standorts. Sehen darf, wer Standorte verwaltet oder Personalunterlagen liest; ändern nur mit ManageLocation. Die App zeichnet nur, Regeln und
 /// Hinweise kommen von der API. Vorbild: <c>web/src/time/TimesheetPage.tsx</c>.
 /// </summary>
-public sealed partial class TimesheetViewModel : ViewModelBase, IEditableArea
+public sealed partial class TimesheetViewModel : LocalizedViewModel, IEditableArea
 {
     private readonly TeamContext _context;
     private readonly Guid? _employeeId;
@@ -115,6 +116,7 @@ public sealed partial class TimesheetViewModel : ViewModelBase, IEditableArea
     private bool _reverting;
 
     public TimesheetViewModel(TeamContext context, Guid? employeeId, Guid? preferredLocation = null)
+        : base(context.Translator, nameof(EmptyText))
     {
         _context = context;
         _employeeId = employeeId;
@@ -164,7 +166,7 @@ public sealed partial class TimesheetViewModel : ViewModelBase, IEditableArea
 
     public bool IsEmpty => IsLoaded && Rows.Count == 0 && !HasLoadError;
 
-    public string EmptyText => SelectedLocation is null ? "Es gibt noch keinen Standort." : "An diesem Standort ist niemand eingeteilt und niemand hat gestempelt.";
+    public string EmptyText => SelectedLocation is null ? T(TextKeys.Keys.Timesheet.View.EmptyText) : T(TextKeys.Keys.Timesheet.View.EmptyText2);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasLoadError), nameof(IsEmpty))]
@@ -225,7 +227,7 @@ public sealed partial class TimesheetViewModel : ViewModelBase, IEditableArea
 
         if (result.Value is not { } sheet)
         {
-            LoadError = result.Error ?? "Die Zeiten wurden nicht geladen.";
+            LoadError = result.Error ?? T(TextKeys.Keys.Timesheet.View.LoadError);
             Rows = [];
             IsLoaded = true;
             return;

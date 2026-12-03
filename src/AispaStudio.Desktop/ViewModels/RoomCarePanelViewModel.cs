@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -53,7 +54,7 @@ public sealed partial class RestockRow(RestockLine line, bool canAnswer, Func<Re
 /// Seitenleiste „Raumpflege &lt;Raum&gt;“ (ADR 0068): die Materialien des Raumschranks unter ihrer Mindestmenge nach der Behandlung. Je Zeile „Aufgefüllt“ (bucht der Server
 /// vom Hauptlager in den Raumschrank) oder „Reicht noch“; „Raumpflege erledigt“ ist erst aktiv, wenn keine Zeile mehr offen ist. Ohne Verbindung wird nur angezeigt.
 /// </summary>
-public sealed partial class RoomCarePanelViewModel : ViewModelBase, ISidePanel
+public sealed partial class RoomCarePanelViewModel : LocalizedViewModel, ISidePanel
 {
     private readonly IWorkstationApi _api;
     private readonly Func<Task> _changed;
@@ -68,7 +69,8 @@ public sealed partial class RoomCarePanelViewModel : ViewModelBase, ISidePanel
     /// <summary>Bittet die Seitenleiste, ein Element dieses Namens zu fokussieren (der Kalender setzt es).</summary>
     public Action<string>? FocusRequested { get; init; }
 
-    public RoomCarePanelViewModel(IWorkstationApi api, RoomCareTaskDto task, bool canCheck, Func<Task> changed, Action<string> warn, Action close)
+    public RoomCarePanelViewModel(IWorkstationApi api, RoomCareTaskDto task, bool canCheck, Func<Task> changed, Action<string> warn, Action close, ITranslator? translator = null)
+        : base(translator, nameof(FinishHint))
     {
         _api = api;
         _task = task;
@@ -94,7 +96,7 @@ public sealed partial class RoomCarePanelViewModel : ViewModelBase, ISidePanel
     public bool CanFinish => _canCheck && Rows.All(r => !r.IsOpen);
 
     /// <summary>Warum „Raumpflege erledigt“ gesperrt ist (Durchsicht, Befund 26a); leer, wenn alle Zeilen beantwortet sind.</summary>
-    public string? FinishHint => Rows.Any(r => r.IsOpen) ? "Erst jede Zeile mit „Aufgefüllt“ oder „Reicht noch“ beantworten." : null;
+    public string? FinishHint => Rows.Any(r => r.IsOpen) ? T(TextKeys.Keys.Room.CarePanel.FinishHint) : null;
 
     [ObservableProperty]
     public partial string? Error { get; private set; }
@@ -112,7 +114,7 @@ public sealed partial class RoomCarePanelViewModel : ViewModelBase, ISidePanel
 
         if (state == RestockState.Refilled && row.Quantity is null)
         {
-            row.QuantityError = "Bitte eine Menge von 0 bis 999999 eintragen.";
+            row.QuantityError = T(TextKeys.Keys.Room.CarePanel.QuantityError);
             FocusRequested?.Invoke(QuantityField);
             return;
         }
@@ -122,7 +124,7 @@ public sealed partial class RoomCarePanelViewModel : ViewModelBase, ISidePanel
             new RestockAnswer(state, state == RestockState.Refilled ? row.Quantity : null)).ConfigureAwait(true);
         if (!result.Ok || result.Value is null)
         {
-            Error = $"Nicht gespeichert: {result.Error}";
+            Error = T(TextKeys.Keys.Room.CarePanel.Error, new { error = result.Error });
             return;
         }
 
@@ -154,7 +156,7 @@ public sealed partial class RoomCarePanelViewModel : ViewModelBase, ISidePanel
         var result = await _api.PutAsync<object>($"api/appointments/{_task.AppointmentId}/room-care", new RoomCareCheckInput(true)).ConfigureAwait(true);
         if (!result.Ok)
         {
-            Error = $"Raumpflege nicht abgehakt: {result.Error}";
+            Error = T(TextKeys.Keys.Room.CarePanel.Error2, new { error = result.Error });
             return;
         }
 

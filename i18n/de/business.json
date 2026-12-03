@@ -146,6 +146,25 @@
     "infoBar2": {
       "title": "Nicht gespeichert",
       "actionText": "Erneut versuchen"
-    }
+    },
+    "emptyText": "Noch nichts eingetragen. Mit „Neuer Eintrag“ beginnen.",
+    "emptyText2": "Noch nichts eingetragen.",
+    "emptyText3": "Nichts gefunden.",
+    "placeholderText": "Hier stehen Versicherung, Handwerker, Buchhaltung und andere Kontakte des Betriebs.",
+    "placeholderText2": "Links einen Eintrag wählen.",
+    "headingText": "Neuer Eintrag",
+    "visibilityHint": "Alle Zugänge lesen den Eintrag.",
+    "visibilityHint2": "Nur Inhaber, Manager, Standortleitung und Backoffice lesen den Eintrag.",
+    "loadError": "Die Betriebsinformationen konnten nicht geladen werden.",
+    "error": "Die Betriebsinformationen wurden nicht geladen.",
+    "placesLabel": "alle Standorte",
+    "designationError": "Bezeichnung mit höchstens 80 Zeichen angeben, z. B. „Installateur“.",
+    "emailError": "Keine gültige E-Mail-Adresse.",
+    "reachError": "Mindestens Firma, Ansprechperson, Telefon, Mobil oder E-Mail angeben.",
+    "locationsError": "Mindestens einen Standort wählen.",
+    "error2": "Der Eintrag wurde nicht gespeichert.",
+    "text": "Eintrag archivieren?",
+    "text2": "Der Eintrag „{{designation}}“ bleibt erhalten, steht aber nicht mehr in der Liste, und der Assistent nennt ihn nicht mehr. Im Archiv lässt er sich zurückholen.",
+    "error3": "Der Eintrag wurde nicht geändert."
   }
 }

@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Text.RegularExpressions;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -69,7 +70,7 @@ public sealed partial class BusinessLocationChoice(Guid id, string name) : Obser
 /// schreiben, kopieren), wer ihn ändern darf (<c>CanEdit</c> der API) sieht das Formular. Die Maske prüft vorab dieselben Regeln wie der Server, damit der Fehler am Feld steht.
 /// Einträge der Stufe „Leitung“ schickt der Server nur an die Leitung.
 /// </summary>
-public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUser user, ToastState? toast = null) : ViewModelBase, INativeArea, IFocusTarget
+public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUser user, ToastState? toast = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(EmptyText), nameof(PlaceholderText), nameof(HeadingText), nameof(VisibilityHint)), INativeArea, IFocusTarget
 {
     public const string NewEntryField = "NewBusinessContactButton";
 
@@ -161,8 +162,8 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
     [ObservableProperty]
     public partial BusinessContactRow? SelectedRow { get; set; }
 
-    public string EmptyText => _all.Count == 0 ? CanManage ? "Noch nichts eingetragen. Mit „Neuer Eintrag“ beginnen." : "Noch nichts eingetragen." : IsCategoryEmpty
-        ? CanManage ? $"Noch nichts bei „{CategoryFilter!.Name}“. Mit „Neuer Eintrag“ beginnen." : $"Noch nichts bei „{CategoryFilter!.Name}“." : "Nichts gefunden.";
+    public string EmptyText => _all.Count == 0 ? CanManage ? T(TextKeys.Keys.Business.Info.EmptyText) : T(TextKeys.Keys.Business.Info.EmptyText2) : IsCategoryEmpty
+        ? CanManage ? $"Noch nichts bei „{CategoryFilter!.Name}“. Mit „Neuer Eintrag“ beginnen." : $"Noch nichts bei „{CategoryFilter!.Name}“." : T(TextKeys.Keys.Business.Info.EmptyText3);
 
     /// <summary>Die gewählte Kategorie (zum Beispiel „Handwerker und Technik“) hat noch keinen Eintrag, und keine Suche schränkt ein: dasselbe Muster wie die leere Liste (ADR 0099).</summary>
     private bool IsCategoryEmpty => CategoryFilter?.Value is { } category && Query.Trim().Length == 0 && !_all.Any(c => c.Category == category);
@@ -182,9 +183,9 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
 
     public bool ShowPlaceholder => IsLoaded && !IsCreating && _current is null;
 
-    public string PlaceholderText => _all.Count == 0 ? "Hier stehen Versicherung, Handwerker, Buchhaltung und andere Kontakte des Betriebs." : "Links einen Eintrag wählen.";
+    public string PlaceholderText => _all.Count == 0 ? T(TextKeys.Keys.Business.Info.PlaceholderText) : T(TextKeys.Keys.Business.Info.PlaceholderText2);
 
-    public string HeadingText => IsCreating ? "Neuer Eintrag" : _current?.Designation ?? "";
+    public string HeadingText => IsCreating ? T(TextKeys.Keys.Business.Info.HeadingText) : _current?.Designation ?? "";
 
     public bool IsArchived => _current?.IsArchived == true;
 
@@ -256,7 +257,7 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
     [ObservableProperty]
     public partial bool IsManagementVisible { get; set; }
 
-    public string VisibilityHint => IsTeamVisible ? "Alle Zugänge lesen den Eintrag." : "Nur Inhaber, Manager, Standortleitung und Backoffice lesen den Eintrag.";
+    public string VisibilityHint => IsTeamVisible ? T(TextKeys.Keys.Business.Info.VisibilityHint) : T(TextKeys.Keys.Business.Info.VisibilityHint2);
 
     [ObservableProperty]
     public partial bool AllLocations { get; set; } = true;
@@ -334,7 +335,7 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
             await Task.WhenAll(contacts, places).ConfigureAwait(true);
             if (contacts.Result.Value is not { } list || places.Result.Value is not { } locations)
             {
-                LoadError = contacts.Result.Error ?? places.Result.Error ?? "Die Betriebsinformationen konnten nicht geladen werden.";
+                LoadError = contacts.Result.Error ?? places.Result.Error ?? T(TextKeys.Keys.Business.Info.LoadError);
                 return;
             }
 
@@ -363,7 +364,7 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
         var result = await api.GetAsync<List<BusinessContactDto>>(ListPath).ConfigureAwait(true);
         if (result.Value is not { } list)
         {
-            Error = result.Error ?? "Die Betriebsinformationen wurden nicht geladen.";
+            Error = result.Error ?? T(TextKeys.Keys.Business.Info.Error);
             return false;
         }
 
@@ -684,7 +685,7 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
     {
         if (contact.AllLocations)
         {
-            return "alle Standorte";
+            return T(TextKeys.Keys.Business.Info.PlacesLabel);
         }
 
         var names = contact.LocationIds.Select(id => _places.FirstOrDefault(l => l.Id == id)?.Name ?? "?").ToList();
@@ -834,13 +835,13 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
     {
         var designation = Designation.Trim();
         var email = Email.Trim();
-        DesignationError = designation.Length is 0 or > 80 ? "Bezeichnung mit höchstens 80 Zeichen angeben, z. B. „Installateur“." : null;
+        DesignationError = designation.Length is 0 or > 80 ? T(TextKeys.Keys.Business.Info.DesignationError) : null;
         PhoneError = PhoneValid(Phone) ? null : PhoneRule;
         MobileError = PhoneValid(Mobile) ? null : PhoneRule;
         HotlineError = !IsInsurance || PhoneValid(ClaimsHotline) ? null : PhoneRule;
-        EmailError = email.Length > 0 && (!EmailPattern().IsMatch(email) || email.Length > 200) ? "Keine gültige E-Mail-Adresse." : null;
-        ReachError = new[] { Company, ContactPerson, Phone, Mobile, Email }.All(string.IsNullOrWhiteSpace) ? "Mindestens Firma, Ansprechperson, Telefon, Mobil oder E-Mail angeben." : null;
-        LocationsError = !AllLocations && Locations.All(l => !l.IsSelected) ? "Mindestens einen Standort wählen." : null;
+        EmailError = email.Length > 0 && (!EmailPattern().IsMatch(email) || email.Length > 200) ? T(TextKeys.Keys.Business.Info.EmailError) : null;
+        ReachError = new[] { Company, ContactPerson, Phone, Mobile, Email }.All(string.IsNullOrWhiteSpace) ? T(TextKeys.Keys.Business.Info.ReachError) : null;
+        LocationsError = !AllLocations && Locations.All(l => !l.IsSelected) ? T(TextKeys.Keys.Business.Info.LocationsError) : null;
         var firstInvalid = DesignationError is not null ? DesignationField
             : ReachError is not null ? CompanyField
             : PhoneError is not null ? PhoneField
@@ -881,7 +882,7 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
         IsSaving = false;
         if (result.Value is not { } saved)
         {
-            Error = result.Error ?? "Der Eintrag wurde nicht gespeichert.";
+            Error = result.Error ?? T(TextKeys.Keys.Business.Info.Error2);
             return false;
         }
 
@@ -923,8 +924,8 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
             return;
         }
 
-        var answer = await AskAsync(new ConfirmRequest("Eintrag archivieren?",
-            $"Der Eintrag „{contact.Designation}“ bleibt erhalten, steht aber nicht mehr in der Liste, und der Assistent nennt ihn nicht mehr. Im Archiv lässt er sich zurückholen.", "Archivieren", IsDestructive: false)).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Business.Info.Text),
+            T(TextKeys.Keys.Business.Info.Text2, new { designation = contact.Designation }), "Archivieren", IsDestructive: false)).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
             await ChangeAsync(api.PostAsync<BusinessContactDto>($"api/business-contacts/{contact.Id}/archive", null), "Archiviert.").ConfigureAwait(true);
@@ -945,7 +946,7 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
         var result = await call.ConfigureAwait(true);
         if (result.Value is not { } changed)
         {
-            Error = result.Error ?? "Der Eintrag wurde nicht geändert.";
+            Error = result.Error ?? T(TextKeys.Keys.Business.Info.Error3);
             return;
         }
 

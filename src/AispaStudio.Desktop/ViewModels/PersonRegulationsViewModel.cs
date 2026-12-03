@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Net;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -46,7 +47,7 @@ public sealed class RegulationRow(string title, IReadOnlyList<string> lines, boo
 /// Reiter „Regelungen und Vollmachten“ der Personenkarte (R05 Slice 111, Ä252, E10, E11): Hinweise, Sonderregelungen und Vollmachten mit Gültig-von und Gültig-bis, nur für Inhaberin und Manager.
 /// Ein offenes Formular zählt zu den ungespeicherten Änderungen der Karte, hat aber seine eigene Leiste. Bei Ausgeschiedenen nur lesen. Die Texte der Regelungen und die Prüfung liegen in der API.
 /// </summary>
-public sealed partial class PersonRegulationsViewModel : ViewModelBase
+public sealed partial class PersonRegulationsViewModel : LocalizedViewModel
 {
     private enum FormKind
     {
@@ -66,6 +67,7 @@ public sealed partial class PersonRegulationsViewModel : ViewModelBase
     private bool _applying;
 
     public PersonRegulationsViewModel(TeamContext context, Guid employeeId, bool isReadOnly)
+        : base(context.Translator)
     {
         _context = context;
         Toast = context.Toast;
@@ -425,14 +427,14 @@ public sealed partial class PersonRegulationsViewModel : ViewModelBase
     /// <summary>Sagt nur früher, was fehlt; geprüft wird in der API.</summary>
     private bool Check()
     {
-        NoteTextError = _form == FormKind.Note && string.IsNullOrWhiteSpace(NoteText) ? "Bitte einen Text eingeben." : null;
-        ValidFromError = _form != FormKind.Note && ValidFrom is null ? "Bitte ein Datum eingeben." : null;
-        ValidUntilError = ValidFrom is { } from && ValidUntil is { } until && until < from ? "„Gültig bis“ darf nicht vor „Gültig von“ liegen." : null;
+        NoteTextError = _form == FormKind.Note && string.IsNullOrWhiteSpace(NoteText) ? T(TextKeys.Keys.Person.Regulations.NoteTextError) : null;
+        ValidFromError = _form != FormKind.Note && ValidFrom is null ? T(TextKeys.Keys.Person.Regulations.ValidFromError) : null;
+        ValidUntilError = ValidFrom is { } from && ValidUntil is { } until && until < from ? T(TextKeys.Keys.Person.Regulations.ValidUntilError) : null;
         ValueError = _form != FormKind.Rule ? null : SelectedRuleKind?.Value switch
         {
-            StaffRuleKind.NoAppointmentsAfter when LatestEnd is null => "Bitte die Uhrzeit eingeben.",
-            StaffRuleKind.MaxHoursPerDay when MaxHours is not > 0 => "Bitte die Stunden eingeben.",
-            StaffRuleKind.FixedDaysOff when !Days.Any(d => d.IsChecked) => "Bitte mindestens einen Wochentag wählen.",
+            StaffRuleKind.NoAppointmentsAfter when LatestEnd is null => T(TextKeys.Keys.Person.Regulations.ValueError),
+            StaffRuleKind.MaxHoursPerDay when MaxHours is not > 0 => T(TextKeys.Keys.Person.Regulations.ValueError2),
+            StaffRuleKind.FixedDaysOff when !Days.Any(d => d.IsChecked) => T(TextKeys.Keys.Person.Regulations.ValueError3),
             _ => null,
         };
         var first = NoteTextError is not null ? "NoteTextField" : ValueError is not null ? ValueField() : ValidFromError is not null ? "ValidFromField" : ValidUntilError is not null ? "ValidUntilField" : null;
@@ -488,7 +490,7 @@ public sealed partial class PersonRegulationsViewModel : ViewModelBase
             return;
         }
 
-        var answer = await dialogs.AskAsync(new ConfirmRequest($"{kind} löschen?", $"„{title}“ wird gelöscht. Im Verlauf bleibt nur, dass gelöscht wurde.", "Löschen", IsDestructive: true)).ConfigureAwait(true);
+        var answer = await dialogs.AskAsync(new ConfirmRequest(T(TextKeys.Keys.Person.Regulations.Text, new { kind }), T(TextKeys.Keys.Person.Regulations.Text2, new { title }), T(TextKeys.Keys.Person.Regulations.Text3), IsDestructive: true)).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -501,7 +503,7 @@ public sealed partial class PersonRegulationsViewModel : ViewModelBase
             return;
         }
 
-        Toast.Show("Gelöscht");
+        Toast.Show(T(TextKeys.Keys.Person.Regulations.Show));
         await AfterChangeAsync().ConfigureAwait(true);
     }
 

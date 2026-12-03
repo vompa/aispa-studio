@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Text.Json;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -31,7 +32,7 @@ public enum AccessMode
 /// Inhaber und Manager vergeben, „Auswertungen ohne Beträge“ nur Therapeut:in, keine Befristung für Inhaber). Die Rollenauswahl zeigt alle Rollen; was die
 /// angemeldete Person nicht vergeben darf, lehnt die API mit Grund ab.
 /// </summary>
-public sealed partial class PersonAccessViewModel : ViewModelBase
+public sealed partial class PersonAccessViewModel : LocalizedViewModel
 {
     private static readonly string[] Inputs =
         [nameof(Role), nameof(Person), nameof(Until), nameof(AmountReports), nameof(PlainReports), nameof(AllLocations), nameof(IsActive),
@@ -48,6 +49,7 @@ public sealed partial class PersonAccessViewModel : ViewModelBase
 
     public PersonAccessViewModel(TeamContext context, AccessMode mode, StaffMemberDto? member = null, InvitationDto? invitation = null,
         EmployeeDto? employee = null, Action? changed = null)
+        : base(context.Translator, nameof(Heading), nameof(InfoTip))
     {
         _context = context;
         _changed = changed ?? (() => { });
@@ -91,10 +93,10 @@ public sealed partial class PersonAccessViewModel : ViewModelBase
     /// <summary>Überschrift des Reiters je nach Fall.</summary>
     public string Heading => Mode switch
     {
-        AccessMode.Invite => "Person einladen",
-        AccessMode.Account => "Zugang anlegen",
-        AccessMode.Invitation => "Offene Einladung",
-        _ => "Zugang und Rolle",
+        AccessMode.Invite => T(TextKeys.Keys.Person.Access.Heading),
+        AccessMode.Account => T(TextKeys.Keys.Person.Access.Heading2),
+        AccessMode.Invitation => T(TextKeys.Keys.Person.Access.Heading3),
+        _ => T(TextKeys.Keys.Person.Access.Heading4),
     };
 
     /// <summary>Abschnitt der Hilfe zum Fragezeichen der Überschrift.</summary>
@@ -114,7 +116,7 @@ public sealed partial class PersonAccessViewModel : ViewModelBase
 
     /// <summary>Tooltip der Zeile: was ein Passkey ist; im Einzelplatz steht in der Zeile kein Passkey, dann entfällt er.</summary>
     public string? InfoTip => _member is not null && !_context.Standalone
-        ? "Ein Passkey ist die Anmeldung per Fingerabdruck, Gesichtserkennung oder Geräte-PIN statt mit Passwort." : null;
+        ? T(TextKeys.Keys.Person.Access.InfoTip) : null;
 
     public bool HasInfoText => InfoText is not null;
 
@@ -340,8 +342,8 @@ public sealed partial class PersonAccessViewModel : ViewModelBase
     [RelayCommand]
     private async Task InviteAsync()
     {
-        InviteNameError = InviteName.Trim().Length == 0 ? "Bitte einen Namen eintragen." : null;
-        InviteEmailError = InviteEmail.Contains('@', StringComparison.Ordinal) ? null : "Bitte eine E-Mail-Adresse mit @ eintragen, z. B. lena@spa.at.";
+        InviteNameError = InviteName.Trim().Length == 0 ? T(TextKeys.Keys.Person.Access.InviteNameError) : null;
+        InviteEmailError = InviteEmail.Contains('@', StringComparison.Ordinal) ? null : T(TextKeys.Keys.Person.Access.InviteEmailError);
         if (InviteNameError is not null || InviteEmailError is not null)
         {
             FocusRequested?.Invoke(InviteNameError is not null ? InviteNameField : InviteEmailField);
@@ -354,12 +356,12 @@ public sealed partial class PersonAccessViewModel : ViewModelBase
         var result = await _context.Api.PostAsync<InvitationCreated>("api/staff/invitations", input).ConfigureAwait(true);
         if (result.Value is not { } created)
         {
-            ActionError = result.Error ?? "Die Einladung wurde nicht gesendet.";
+            ActionError = result.Error ?? T(TextKeys.Keys.Person.Access.ActionError);
             return;
         }
 
         ActionError = null;
-        SentText = $"Einladung an {email} geschickt.";
+        SentText = T(TextKeys.Keys.Person.Access.SentText, new { email });
         InviteLink = created.Link;
         CopyText = null;
         ClearForm(() =>
@@ -373,9 +375,9 @@ public sealed partial class PersonAccessViewModel : ViewModelBase
     [RelayCommand]
     private async Task CreateAccountAsync()
     {
-        AccountNameError = AccountName.Trim().Length == 0 ? "Bitte einen Namen eintragen." : null;
-        UserNameError = UserName.Trim().Length == 0 ? "Bitte einen Benutzernamen eintragen." : null;
-        PasswordError = Password.Length < 8 ? "Das Startpasswort braucht mindestens 8 Zeichen." : null;
+        AccountNameError = AccountName.Trim().Length == 0 ? T(TextKeys.Keys.Person.Access.AccountNameError) : null;
+        UserNameError = UserName.Trim().Length == 0 ? T(TextKeys.Keys.Person.Access.UserNameError) : null;
+        PasswordError = Password.Length < 8 ? T(TextKeys.Keys.Person.Access.PasswordError) : null;
         if (AccountNameError is not null || UserNameError is not null || PasswordError is not null)
         {
             FocusRequested?.Invoke(AccountNameError is not null ? AccountNameField : UserNameError is not null ? UserNameField : PasswordField);
@@ -389,12 +391,12 @@ public sealed partial class PersonAccessViewModel : ViewModelBase
         var result = await _context.Api.PostAsync<StaffMemberDto>("api/staff/accounts", input).ConfigureAwait(true);
         if (result.Value is null)
         {
-            ActionError = result.Error ?? "Der Zugang wurde nicht angelegt.";
+            ActionError = result.Error ?? T(TextKeys.Keys.Person.Access.ActionError2);
             return;
         }
 
         ActionError = null;
-        CreatedText = $"{name} kann sich jetzt mit „{userName}“ und dem Startpasswort anmelden und wählt dabei ein eigenes Passwort.";
+        CreatedText = T(TextKeys.Keys.Person.Access.CreatedText, new { name, userName });
         ClearForm(() =>
         {
             AccountName = "";
@@ -409,7 +411,7 @@ public sealed partial class PersonAccessViewModel : ViewModelBase
     {
         if (NewPassword.Length < 8)
         {
-            NewPasswordError = "Das Startpasswort braucht mindestens 8 Zeichen.";
+            NewPasswordError = T(TextKeys.Keys.Person.Access.NewPasswordError);
             FocusRequested?.Invoke(NewPasswordField);
             return;
         }
@@ -418,7 +420,7 @@ public sealed partial class PersonAccessViewModel : ViewModelBase
         ActionError = result.Error;
         if (result.Error is null)
         {
-            ResetText = $"Startpasswort gesetzt. {_member.DisplayName} ändert es bei der nächsten Anmeldung.";
+            ResetText = T(TextKeys.Keys.Person.Access.ResetText, new { displayName = _member.DisplayName });
             NewPassword = "";
         }
     }
@@ -431,8 +433,8 @@ public sealed partial class PersonAccessViewModel : ViewModelBase
             return;
         }
 
-        var answer = await dialogs.AskAsync(new ConfirmRequest("Einladung zurückziehen?",
-            $"Der Link für {invitation.DisplayName} ({invitation.Email}) gilt danach nicht mehr. Eine neue Einladung ist jederzeit möglich.", "Zurückziehen"))
+        var answer = await dialogs.AskAsync(new ConfirmRequest(T(TextKeys.Keys.Person.Access.Text),
+            T(TextKeys.Keys.Person.Access.Text2, new { displayName = invitation.DisplayName, email = invitation.Email }), T(TextKeys.Keys.Person.Access.Text3)))
             .ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
@@ -452,7 +454,7 @@ public sealed partial class PersonAccessViewModel : ViewModelBase
 
     /// <summary>Die Ansicht hat den Link in die Zwischenablage gelegt (oder es ging nicht).</summary>
     public void LinkCopied(bool ok) =>
-        CopyText = ok ? "Link kopiert." : "Kopieren nicht möglich. Den markierten Link mit Strg+C kopieren.";
+        CopyText = ok ? T(TextKeys.Keys.Person.Access.CopyText) : T(TextKeys.Keys.Person.Access.CopyText2);
 
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {

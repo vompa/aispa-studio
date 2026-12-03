@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -124,24 +125,24 @@ public sealed partial class ClosuresViewModel : PeriodAreaViewModel
     private ClosureDto? _current;
     private bool _noticesLoaded;
 
-    public ClosuresViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time)
-        : base(api, user, time, "Schließzeiten", "Bitte den ersten geschlossenen Tag wählen.", "Bitte den letzten geschlossenen Tag wählen.")
+    public ClosuresViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ITranslator? translator = null)
+        : base(api, user, time, "Schließzeiten", "Bitte den ersten geschlossenen Tag wählen.", "Bitte den letzten geschlossenen Tag wählen.", translator, nameof(NewText), nameof(SaveFailedText), nameof(SavedToast), nameof(DeletedToast), nameof(NoDeleteHint), nameof(CancelHint))
     {
         CanBook = user.Rights.Contains(AccessRight.Book);
         Kinds = [.. KindNames.Select(k => new KindOption(k.Kind, k.Label, () => Kind, value => Kind = (ClosureKind)value))];
     }
 
-    public override string NewText => "Neue Schließzeit";
+    public override string NewText => T(TextKeys.Keys.Closures.View.NewText);
 
     public override string HelpTopic => "schliesszeiten";
 
     public override string HelpSection => "schliesszeiten";
 
-    protected override string SaveFailedText => "Die Schließzeit konnte nicht gespeichert werden. Bitte die markierten Felder prüfen.";
+    protected override string SaveFailedText => T(TextKeys.Keys.Closures.View.SaveFailedText);
 
-    protected override string SavedToast => "Schließzeit gespeichert";
+    protected override string SavedToast => T(TextKeys.Keys.Closures.View.SavedToast);
 
-    protected override string DeletedToast => "Schließzeit gelöscht";
+    protected override string DeletedToast => T(TextKeys.Keys.Closures.View.DeletedToast);
 
     /// <summary>Absagen brauchen zusätzlich das Recht zu buchen.</summary>
     public bool CanBook { get; }
@@ -163,7 +164,7 @@ public sealed partial class ClosuresViewModel : PeriodAreaViewModel
 
     /// <summary>„Wurden wegen dieser Schließzeit Termine abgesagt, …“: solange noch nichts abgesagt ist, lässt sich die Schließzeit löschen.</summary>
     public string? NoDeleteHint => _current is { CancelledAppointments: 0 }
-        ? "Wurden wegen dieser Schließzeit Termine abgesagt, bleibt sie als Verlauf stehen und lässt sich nicht löschen."
+        ? T(TextKeys.Keys.Closures.View.NoDeleteHint)
         : null;
 
     public bool HasNoDeleteHint => NoDeleteHint is not null;
@@ -172,7 +173,7 @@ public sealed partial class ClosuresViewModel : PeriodAreaViewModel
     public bool CanCancelAppointments => CanBook && _current is { } current && (current.OpenAppointments > 0 || current.OpenWaitlist > 0);
 
     /// <summary>Ohne das Recht zu buchen steht statt des Knopfes ein Hinweis.</summary>
-    public string? CancelHint => !CanBook && HasOpenNotice ? "Absagen darf, wer buchen darf." : null;
+    public string? CancelHint => !CanBook && HasOpenNotice ? T(TextKeys.Keys.Closures.View.CancelHint) : null;
 
     public bool HasCancelHint => CancelHint is not null;
 
@@ -209,7 +210,7 @@ public sealed partial class ClosuresViewModel : PeriodAreaViewModel
         var closure = await Api.GetAsync<ClosureDto>($"api/locations/{locationId}/closures/{id}").ConfigureAwait(true);
         if (closure.Value is not { } loaded)
         {
-            return closure.Error ?? "Die Schließzeit konnte nicht geladen werden.";
+            return closure.Error ?? T(TextKeys.Keys.Closures.View.Fetch);
         }
 
         _current = loaded;
@@ -247,8 +248,8 @@ public sealed partial class ClosuresViewModel : PeriodAreaViewModel
 
     protected override string? ValidateFields()
     {
-        InternalReasonError = InternalReason.Trim().Length > MaxText ? $"Höchstens {MaxText} Zeichen." : null;
-        GuestTextError = GuestText.Trim().Length > MaxText ? $"Höchstens {MaxText} Zeichen." : null;
+        InternalReasonError = InternalReason.Trim().Length > MaxText ? T(TextKeys.Keys.Closures.View.InternalReasonError, new { maxText = MaxText }) : null;
+        GuestTextError = GuestText.Trim().Length > MaxText ? T(TextKeys.Keys.Closures.View.GuestTextError, new { maxText = MaxText }) : null;
         return InternalReasonError is not null ? "InternalReasonField" : GuestTextError is not null ? "GuestTextField" : null;
     }
 
@@ -264,7 +265,7 @@ public sealed partial class ClosuresViewModel : PeriodAreaViewModel
     protected override async Task<string?> DeleteItemAsync(Guid locationId, Guid id)
     {
         var result = await Api.DeleteAsync<object>($"api/locations/{locationId}/closures/{id}").ConfigureAwait(true);
-        return result.Ok ? null : result.Error ?? "Die Schließzeit wurde nicht gelöscht.";
+        return result.Ok ? null : result.Error ?? T(TextKeys.Keys.Closures.View.DeleteItem);
     }
 
     protected override ConfirmRequest DeleteRequest(Guid id) => new("Schließzeit löschen?",

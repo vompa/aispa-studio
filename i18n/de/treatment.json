@@ -305,6 +305,14 @@
     },
     "textBlock37": {
       "text": "Angeboten wird die Behandlung an allen Standorten, an denen ein geeigneter Raum gewählt ist."
-    }
+    },
+    "title": "Neue Behandlung",
+    "articleToAddError": "Bitte einen Artikel wählen.",
+    "loadError": "Die Behandlung wurde nicht vollständig geladen.",
+    "error": "Die Behandlung wurde nicht gespeichert.",
+    "nameError": "Der Name der Behandlung fehlt. Trage ihn ein, wie Gäste ihn bei der Buchung sehen.",
+    "priceError": "Der Preis fehlt. Trage ihn ein, z. B. 89,00.",
+    "qualificationNotice": "Keine Qualifikation gewählt: Jede Person im Team kann diese Behandlung übernehmen.",
+    "error2": "Jede Preisregel braucht Beginn, Ende und Preis."
   }
 }

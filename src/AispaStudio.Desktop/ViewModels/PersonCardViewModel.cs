@@ -79,13 +79,13 @@ public sealed partial class PersonCardViewModel : LocalizedViewModel, IEditableA
 
         if (person && context.CanCatalog)
         {
-            Details = new PersonDetailsViewModel(employee, context.Data.Locations, Changed, IsReadOnly);
+            Details = new PersonDetailsViewModel(employee, context.Data.Locations, Changed, IsReadOnly, Translator);
             _detailsState = Details.State();
         }
 
         if (entry.Kind is TeamEntryKind.Person or TeamEntryKind.NewPerson && context.CanCatalog)
         {
-            Qualifications = new PersonQualificationsViewModel(context.Api, context.Data.Qualifications, employee?.QualificationIds ?? [], Changed);
+            Qualifications = new PersonQualificationsViewModel(context.Api, context.Data.Qualifications, employee?.QualificationIds ?? [], Changed, Translator);
             Qualifications.ListChanged += list => _context.Data = _context.Data with { Qualifications = list };
         }
 

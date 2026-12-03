@@ -1,5 +1,6 @@
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -106,7 +107,7 @@ public sealed partial class AdminPageViewModel : ViewModelBase
 
     /// <param name="modules">Die eingeschalteten Webmodule; <c>null</c> (noch keine Antwort) heißt wie in der Shell: alle an.</param>
     public AdminPageViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ILiveUpdates? live = null, SystemModules? modules = null,
-        ToastState? toast = null)
+        ToastState? toast = null, ITranslator? translator = null)
     {
         _modules = modules;
         Areas = [.. All.Where(a => a.AnyOf.Any(user.Rights.Contains) && ModuleOn(a.Module)).Select(a => a.Area)];
@@ -116,7 +117,7 @@ public sealed partial class AdminPageViewModel : ViewModelBase
             .Select(g => new AdminGroup(g.Title, g.Icon, g.Areas))];
         foreach (var area in Areas)
         {
-            _native[area] = CreateNative(area, api, user, time, live, _modules, toast ?? new ToastState(time));
+            _native[area] = CreateNative(area, api, user, time, live, _modules, toast ?? new ToastState(time), translator);
         }
 
         Company = _native.Values.OfType<CompanyViewModel>().SingleOrDefault();
@@ -266,26 +267,26 @@ public sealed partial class AdminPageViewModel : ViewModelBase
     /// Die Maske eines Bereichs. Erweiterungsstelle: ein Bereich bekommt seine Maske, indem er in <see cref="All"/> steht und
     /// hier eine Zeile steht (<c>"subscriptions" =&gt; new SubscriptionsViewModel(api, time)</c>), die <see cref="INativeArea"/> umsetzt; mehr braucht die Seite nicht.
     /// </summary>
-    private static ViewModelBase CreateNative(AdminArea area, IWorkstationApi api, CurrentUser user, TimeProvider time, ILiveUpdates? live, SystemModules? modules, ToastState toast) => area.Tab switch
+    private static ViewModelBase CreateNative(AdminArea area, IWorkstationApi api, CurrentUser user, TimeProvider time, ILiveUpdates? live, SystemModules? modules, ToastState toast, ITranslator? translator) => area.Tab switch
     {
-        "company" => new CompanyViewModel(api, time.LocalTimeZone, toast, user.Rights.Contains(AccessRight.ManageLocation)),
-        "locations" => new LocationsViewModel(api, user, toast),
-        ClosuresPageViewModel.ClosuresSection => new ClosuresPageViewModel(api, user, time, toast),
+        "company" => new CompanyViewModel(api, time.LocalTimeZone, toast, user.Rights.Contains(AccessRight.ManageLocation), translator),
+        "locations" => new LocationsViewModel(api, user, toast, translator),
+        ClosuresPageViewModel.ClosuresSection => new ClosuresPageViewModel(api, user, time, toast, translator),
         "subscriptions" => new SubscriptionsViewModel(api, time, toast),
-        "treatments" => new TreatmentsViewModel(api, time.LocalTimeZone, user.Rights.Contains(AccessRight.ViewAmountReports), toast),
-        "reminders" => new RemindersViewModel(api, time.LocalTimeZone, remindersOn: modules?.Reminders != false, rebookingOn: modules?.Rebooking != false, toast: toast),
-        "payments" => new PaymentsViewModel(api, toast),
-        "kassa" => new PosSettingsViewModel(api, toast),
-        "registers" => new RegistersViewModel(api, toast, time),
-        "team" => new TeamViewModel(api, user, time, toast),
-        "handbook" => new HandbookViewModel(api, toast),
-        "intake" => new IntakeViewModel(api, time.LocalTimeZone, toast: toast),
-        "ai" => new AiViewModel(api),
-        _ when area.Page == "stock" => new StockViewModel(api, user, time, live, FileSettingsStore.Default, toast),
+        "treatments" => new TreatmentsViewModel(api, time.LocalTimeZone, user.Rights.Contains(AccessRight.ViewAmountReports), toast, translator),
+        "reminders" => new RemindersViewModel(api, time.LocalTimeZone, remindersOn: modules?.Reminders != false, rebookingOn: modules?.Rebooking != false, toast: toast, translator: translator),
+        "payments" => new PaymentsViewModel(api, toast, translator),
+        "kassa" => new PosSettingsViewModel(api, toast, translator),
+        "registers" => new RegistersViewModel(api, toast, time, translator),
+        "team" => new TeamViewModel(api, user, time, toast, translator),
+        "handbook" => new HandbookViewModel(api, toast, translator),
+        "intake" => new IntakeViewModel(api, time.LocalTimeZone, toast: toast, translator: translator),
+        "ai" => new AiViewModel(api, translator: translator),
+        _ when area.Page == "stock" => new StockViewModel(api, user, time, live, FileSettingsStore.Default, toast, translator),
         _ when area.Page == "promotions" => new PromotionsViewModel(api, time, toast),
-        _ when area.Page == "reports" => new ReportsViewModel(api, user, time, toast, benchmarkOn: modules?.Benchmark != false),
+        _ when area.Page == "reports" => new ReportsViewModel(api, user, time, toast, benchmarkOn: modules?.Benchmark != false, translator: translator),
         _ when area.Page == "accounting" => new AccountingViewModel(api, user, time, toast),
-        _ when area.Page == "costs" => new CostsViewModel(api, user, time, toast),
+        _ when area.Page == "costs" => new CostsViewModel(api, user, time, toast, translator),
         _ => throw new InvalidOperationException($"Der Bereich „{area.Title}“ hat keine native Maske."),
     };
 

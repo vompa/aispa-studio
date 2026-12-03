@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -60,7 +61,7 @@ public sealed partial class RebookExceptionRow(RebookExceptionChoice choice, Act
 /// mit den Zahlen der letzten 30 Tage je Abschnitt. Ein „Speichern“ schickt nur, was sich geändert hat; geplant und versendet wird in der API nach dem gespeicherten Stand,
 /// welcher Abstand für eine Behandlung gilt, rechnet sie ebenfalls.
 /// </summary>
-public sealed partial class RemindersViewModel : ViewModelBase, INativeArea
+public sealed partial class RemindersViewModel : LocalizedViewModel, INativeArea
 {
     private static readonly string[] Inputs =
         [nameof(Enabled), nameof(FirstHours), nameof(SecondHours), nameof(Channel), nameof(WhatsAppTemplate), nameof(WhatsAppLanguage), nameof(RebookEnabled), nameof(RebookDefaultDays)];
@@ -80,7 +81,8 @@ public sealed partial class RemindersViewModel : ViewModelBase, INativeArea
 
     /// <param name="remindersOn">Modul „Terminerinnerungen“ (Terminerinnerung und Versandprotokoll); ausgeschaltet antwortet die API mit 404, die Maske lädt den Teil gar nicht (T-081).</param>
     /// <param name="rebookingOn">Modul „Wiederbuchung“ (in der Stufe „Start“ aus); ausgeschaltet gilt dasselbe.</param>
-    public RemindersViewModel(IWorkstationApi api, TimeZoneInfo zone, TimeProvider? time = null, bool remindersOn = true, bool rebookingOn = true, ToastState? toast = null)
+    public RemindersViewModel(IWorkstationApi api, TimeZoneInfo zone, TimeProvider? time = null, bool remindersOn = true, bool rebookingOn = true, ToastState? toast = null, ITranslator? translator = null)
+        : base(translator)
     {
         _api = api;
         Toast = toast ?? new ToastState(time ?? TimeProvider.System);
@@ -228,7 +230,7 @@ public sealed partial class RemindersViewModel : ViewModelBase, INativeArea
         var summary = RemindersOn ? await _api.GetAsync<DispatchSummaryDto>("api/dispatch-log/summary").ConfigureAwait(true) : null;
         if ((reminders is not null && reminders.Value is null) || (rebook is not null && rebook.Value is null) || (treatments is not null && treatments.Value is null))
         {
-            LoadError = reminders?.Error ?? rebook?.Error ?? treatments?.Error ?? "Die Erinnerungen wurden nicht geladen.";
+            LoadError = reminders?.Error ?? rebook?.Error ?? treatments?.Error ?? T(TextKeys.Keys.Reminders.View.LoadError);
             return;
         }
 
@@ -298,7 +300,7 @@ public sealed partial class RemindersViewModel : ViewModelBase, INativeArea
                 var result = await _api.PutAsync<ReminderSettingsDto>("api/reminders/settings", reminders).ConfigureAwait(true);
                 if (result.Value is not { } settings)
                 {
-                    Error = result.Error ?? "Die Terminerinnerungen wurden nicht gespeichert.";
+                    Error = result.Error ?? T(TextKeys.Keys.Reminders.View.Error);
                     return false;
                 }
 
@@ -310,7 +312,7 @@ public sealed partial class RemindersViewModel : ViewModelBase, INativeArea
                 var result = await _api.PutAsync<RebookSettingsDto>("api/retention/settings", rebook).ConfigureAwait(true);
                 if (result.Value is not { } settings)
                 {
-                    Error = result.Error ?? "Die Wiederbuchungs-Hinweise wurden nicht gespeichert.";
+                    Error = result.Error ?? T(TextKeys.Keys.Reminders.View.Error2);
                     return false;
                 }
 
@@ -431,9 +433,9 @@ public sealed partial class RemindersViewModel : ViewModelBase, INativeArea
 
         var first = (int)(FirstHours ?? 0);
         var second = (int)(SecondHours ?? 0);
-        SecondHoursError = first == 0 || second == 0 || first > second ? null : "Die zweite Erinnerung muss näher am Termin liegen als die erste.";
-        TemplateError = !IsWhatsApp || WhatsAppTemplate.Trim().Length > 0 ? null : "Für WhatsApp braucht es eine freigegebene Vorlage.";
-        LanguageError = WhatsAppLanguage.Trim().Length > 0 ? null : "Sprache der Vorlage, z. B. „de“.";
+        SecondHoursError = first == 0 || second == 0 || first > second ? null : T(TextKeys.Keys.Reminders.View.SecondHoursError);
+        TemplateError = !IsWhatsApp || WhatsAppTemplate.Trim().Length > 0 ? null : T(TextKeys.Keys.Reminders.View.TemplateError);
+        LanguageError = WhatsAppLanguage.Trim().Length > 0 ? null : T(TextKeys.Keys.Reminders.View.LanguageError);
         FocusTarget = SecondHoursError is not null ? SecondHoursField
             : TemplateError is not null ? TemplateField
             : LanguageError is not null ? LanguageField

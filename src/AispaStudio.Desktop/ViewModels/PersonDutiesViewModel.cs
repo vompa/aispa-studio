@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Net;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -53,7 +54,7 @@ public sealed class DutyRow(string title, IReadOnlyList<string> lines, string? w
 /// Reiter „Zuständigkeiten“ der Personenkarte (R05 Slice 117, Ä274): Zuständigkeiten aus der Liste des Spas mit Gültigkeit und Vertretung, dazu Zertifikate mit Ablauf, Erinnerungsfrist und Scan.
 /// Nur für Inhaberin und Manager (<c>ManageHrFile</c>); bei Ausgeschiedenen nur lesen. Ob ein Zertifikat fällig ist, rechnet die API. Ein offenes Formular zählt zu den ungespeicherten Änderungen der Karte.
 /// </summary>
-public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
+public sealed partial class PersonDutiesViewModel : LocalizedViewModel, ISavesFiles
 {
     private enum FormKind
     {
@@ -78,6 +79,7 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
     private bool _applying;
 
     public PersonDutiesViewModel(TeamContext context, Guid employeeId, bool isReadOnly)
+        : base(context.Translator)
     {
         _context = context;
         Toast = context.Toast;
@@ -425,14 +427,14 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
     private bool Check()
     {
         var duty = _form == FormKind.Duty;
-        DutyTypeError = duty && SelectedDutyType is null ? "Bitte eine Zuständigkeit wählen." : null;
-        ValidFromError = duty && ValidFrom is null ? "Bitte ein Datum eingeben." : null;
-        CertificateNameError = !duty && string.IsNullOrWhiteSpace(CertificateName) ? "Bitte eine Bezeichnung eingeben." : null;
+        DutyTypeError = duty && SelectedDutyType is null ? T(TextKeys.Keys.Person.Duties.DutyTypeError) : null;
+        ValidFromError = duty && ValidFrom is null ? T(TextKeys.Keys.Person.Duties.ValidFromError) : null;
+        CertificateNameError = !duty && string.IsNullOrWhiteSpace(CertificateName) ? T(TextKeys.Keys.Person.Duties.CertificateNameError) : null;
         var start = duty ? ValidFrom : IssuedOn;
         ValidUntilError = start is { } from && ValidUntil is { } until && until < from
-            ? duty ? "„Gültig bis“ darf nicht vor „Gültig von“ liegen." : "„Gültig bis“ darf nicht vor „Ausgestellt am“ liegen."
+            ? duty ? T(TextKeys.Keys.Person.Duties.ValidUntilError) : T(TextKeys.Keys.Person.Duties.ValidUntilError2)
             : null;
-        RemindDaysError = !duty && RemindDays is not (>= 1 and <= 365) ? "Bitte 1 bis 365 Tage eingeben." : null;
+        RemindDaysError = !duty && RemindDays is not (>= 1 and <= 365) ? T(TextKeys.Keys.Person.Duties.RemindDaysError) : null;
         var first = DutyTypeError is not null ? "DutyTypeField" : CertificateNameError is not null ? "CertificateNameField" : ValidFromError is not null ? "ValidFromField"
             : ValidUntilError is not null ? duty ? "ValidUntilField" : "ValidUntilCertificateField" : RemindDaysError is not null ? "RemindDaysField" : null;
         if (first is not null)
@@ -493,13 +495,13 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
 
         if (content.Length == 0)
         {
-            Error = "Der Scan ist größer als 5 MB. Bitte kleiner scannen oder als PDF verkleinern.";
+            Error = T(TextKeys.Keys.Person.Duties.Error);
             return;
         }
 
         if (ScanType(content) is not { } type)
         {
-            Error = "Der Scan muss ein PDF, JPEG oder PNG sein. Bitte die Datei als PDF speichern oder fotografieren.";
+            Error = T(TextKeys.Keys.Person.Duties.Error2);
             return;
         }
 
@@ -511,7 +513,7 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
         }
 
         await AfterChangeAsync().ConfigureAwait(true);
-        Toast.Show("Scan gespeichert");
+        Toast.Show(T(TextKeys.Keys.Person.Duties.Show));
     }
 
     private async Task SaveScanAsync(StaffCertificateDto certificate, string path)
@@ -525,14 +527,14 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
         var result = await _context.Api.GetBytesAsync(path).ConfigureAwait(true);
         if (result.Value is not { } content)
         {
-            Error = result.Error ?? "Der Scan wurde nicht geladen.";
+            Error = result.Error ?? T(TextKeys.Keys.Person.Duties.Error3);
             return;
         }
 
         var extension = ScanType(content)?.Extension ?? ".pdf";
         if (await files.SaveAsync(certificate.Name + extension, "Scan", [$"*{extension}"], content).ConfigureAwait(true))
         {
-            Toast.Show("Scan als Datei gespeichert");
+            Toast.Show(T(TextKeys.Keys.Person.Duties.Show2));
         }
     }
 
@@ -543,7 +545,7 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
             return;
         }
 
-        var answer = await dialogs.AskAsync(new ConfirmRequest($"{kind} löschen?", $"„{title}“ wird gelöscht. Im Verlauf bleibt nur, dass gelöscht wurde.", "Löschen", IsDestructive: true)).ConfigureAwait(true);
+        var answer = await dialogs.AskAsync(new ConfirmRequest(T(TextKeys.Keys.Person.Duties.Text, new { kind }), T(TextKeys.Keys.Person.Duties.Text2, new { title }), T(TextKeys.Keys.Person.Duties.Text3), IsDestructive: true)).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -557,7 +559,7 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
         }
 
         await AfterChangeAsync().ConfigureAwait(true);
-        Toast.Show("Gelöscht");
+        Toast.Show(T(TextKeys.Keys.Person.Duties.Show3));
     }
 
     private async Task AfterChangeAsync()

@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -43,7 +44,7 @@ public sealed record TreatmentEntry(string Title, Guid? Id, bool IsHeading = fal
 /// Kategorie (einklappbar, mit Anzahl; Kategorien alphabetisch, „Ohne Kategorie“ zuletzt), darunter „Nicht mehr angebotene zeigen“; rechts die gewählte Behandlung
 /// (<see cref="TreatmentEditorViewModel"/>). Wer mit ungespeicherten Änderungen eine andere Behandlung wählt, wird gefragt wie beim Verlassen der Maske (<see cref="UnsavedChanges"/>).
 /// </summary>
-public sealed partial class TreatmentsViewModel : ViewModelBase, INativeArea
+public sealed partial class TreatmentsViewModel : LocalizedViewModel, INativeArea
 {
     private const string WithoutCategory = "Ohne Kategorie";
 
@@ -67,7 +68,8 @@ public sealed partial class TreatmentsViewModel : ViewModelBase, INativeArea
     private (Guid? Id, string? Section, string? Field)? _pending;
 
     /// <param name="showsMaterial">Recht auf Berichte mit Beträgen: nur dann gibt es den Abschnitt „Material“ (Kosten je Behandlung).</param>
-    public TreatmentsViewModel(IWorkstationApi api, TimeZoneInfo zone, bool showsMaterial = true, ToastState? toast = null)
+    public TreatmentsViewModel(IWorkstationApi api, TimeZoneInfo zone, bool showsMaterial = true, ToastState? toast = null, ITranslator? translator = null)
+        : base(translator)
     {
         _api = api;
         Toast = toast ?? new ToastState(TimeProvider.System);
@@ -174,7 +176,7 @@ public sealed partial class TreatmentsViewModel : ViewModelBase, INativeArea
         var stock = await _api.GetAsync<List<StockItemDto>>("api/stock/items").ConfigureAwait(true);
         if (treatments.Value is null || qualifications.Value is null || locations.Value is null || employees.Value is null || stock.Value is null)
         {
-            LoadError = treatments.Error ?? qualifications.Error ?? locations.Error ?? employees.Error ?? stock.Error ?? "Die Behandlungen wurden nicht geladen.";
+            LoadError = treatments.Error ?? qualifications.Error ?? locations.Error ?? employees.Error ?? stock.Error ?? T(TextKeys.Keys.Treatments.View.LoadError);
             return;
         }
 
@@ -185,7 +187,7 @@ public sealed partial class TreatmentsViewModel : ViewModelBase, INativeArea
             var resources = await _api.GetAsync<LocationResources>($"api/locations/{location.Id}/resources").ConfigureAwait(true);
             if (resources.Value is not { } found)
             {
-                LoadError = resources.Error ?? "Die Behandlungen wurden nicht geladen.";
+                LoadError = resources.Error ?? T(TextKeys.Keys.Treatments.View.LoadError2);
                 return;
             }
 
@@ -269,9 +271,9 @@ public sealed partial class TreatmentsViewModel : ViewModelBase, INativeArea
             return;
         }
 
-        var answer = await AskAsync(new ConfirmRequest($"„{editor.Title}“ nicht mehr anbieten?",
-            "Gebuchte Termine bleiben bestehen. Neue Buchungen sind nicht mehr möglich. Über „Nicht mehr angebotene zeigen“ lässt sich die Behandlung wieder anbieten.",
-            "Nicht mehr anbieten")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Treatments.View.Text, new { title = editor.Title }),
+            T(TextKeys.Keys.Treatments.View.Text2),
+            T(TextKeys.Keys.Treatments.View.Text3))).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -281,7 +283,7 @@ public sealed partial class TreatmentsViewModel : ViewModelBase, INativeArea
         if (!result.Ok)
         {
             // In der Meldung über der Liste, nicht als Ladefehler: „Erneut laden“ verwürfe sonst ungespeicherte Änderungen.
-            Notice = result.Error ?? "Die Behandlung wird weiter angeboten; das Deaktivieren hat nicht geklappt.";
+            Notice = result.Error ?? T(TextKeys.Keys.Treatments.View.Notice);
             return;
         }
 
@@ -306,7 +308,7 @@ public sealed partial class TreatmentsViewModel : ViewModelBase, INativeArea
         var result = await _api.PostAsync<TreatmentDto>($"api/treatments/{id}/reactivate", null).ConfigureAwait(true);
         if (result.Value is not { } offered)
         {
-            Notice = result.Error ?? "Die Behandlung wird weiter nicht angeboten; das Wiederanbieten hat nicht geklappt.";
+            Notice = result.Error ?? T(TextKeys.Keys.Treatments.View.Notice2);
             return;
         }
 
@@ -337,7 +339,7 @@ public sealed partial class TreatmentsViewModel : ViewModelBase, INativeArea
         var all = await _api.GetAsync<List<TreatmentDto>>("api/treatments?includeInactive=true").ConfigureAwait(true);
         if (all.Value is null)
         {
-            Notice = all.Error ?? "Die nicht mehr angebotenen Behandlungen wurden nicht geladen.";
+            Notice = all.Error ?? T(TextKeys.Keys.Treatments.View.Notice3);
             ShowInactive = false;
             return;
         }
@@ -439,7 +441,7 @@ public sealed partial class TreatmentsViewModel : ViewModelBase, INativeArea
     {
         Notice = null;
         var treatment = _treatments.FirstOrDefault(t => t.Id == entry.Id) ?? _inactive.FirstOrDefault(t => t.Id == entry.Id);
-        Editor = new TreatmentEditorViewModel(_api, _catalog!, treatment, _zone, Toast)
+        Editor = new TreatmentEditorViewModel(_api, _catalog!, treatment, _zone, Toast, Translator)
         {
             Dialogs = Dialogs,
             AfterSaveAsync = RefreshAfterSaveAsync,

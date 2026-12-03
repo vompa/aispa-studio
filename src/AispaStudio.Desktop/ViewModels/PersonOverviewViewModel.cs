@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -17,7 +18,7 @@ public sealed record OverviewTile(string Label, string Value, string? Hint, Stat
 /// <param name="context">Zugang zur API und Zeitzone des Teams.</param>
 /// <param name="employeeId">Die Person.</param>
 /// <param name="jump">Sprung beim Klick auf eine Kachel: eine Abschnitts-Id der Karte oder <see cref="RequestsTarget"/>.</param>
-public sealed partial class PersonOverviewViewModel(TeamContext context, Guid employeeId, Action<string> jump) : ViewModelBase
+public sealed partial class PersonOverviewViewModel(TeamContext context, Guid employeeId, Action<string> jump) : LocalizedViewModel(context.Translator)
 {
     /// <summary>Sprungziel der Kachel „Offene Anträge“: die Ansicht „Anträge“ des Teams.</summary>
     public const string RequestsTarget = TeamViewModel.RequestsMode;
@@ -84,7 +85,7 @@ public sealed partial class PersonOverviewViewModel(TeamContext context, Guid em
                 return;
             }
 
-            LoadError = result.Error ?? "Die Übersicht wurde nicht geladen.";
+            LoadError = result.Error ?? T(TextKeys.Keys.Person.Overview.LoadError);
             return;
         }
 

@@ -107,7 +107,28 @@
     },
     "resetPasswordButton": {
       "content": "Passwort zurücksetzen"
-    }
+    },
+    "heading": "Person einladen",
+    "heading2": "Zugang anlegen",
+    "heading3": "Offene Einladung",
+    "heading4": "Zugang und Rolle",
+    "infoTip": "Ein Passkey ist die Anmeldung per Fingerabdruck, Gesichtserkennung oder Geräte-PIN statt mit Passwort.",
+    "inviteNameError": "Bitte einen Namen eintragen.",
+    "inviteEmailError": "Bitte eine E-Mail-Adresse mit @ eintragen, z. B. lena@spa.at.",
+    "actionError": "Die Einladung wurde nicht gesendet.",
+    "sentText": "Einladung an {{email}} geschickt.",
+    "accountNameError": "Bitte einen Namen eintragen.",
+    "userNameError": "Bitte einen Benutzernamen eintragen.",
+    "passwordError": "Das Startpasswort braucht mindestens 8 Zeichen.",
+    "actionError2": "Der Zugang wurde nicht angelegt.",
+    "createdText": "{{name}} kann sich jetzt mit „{{userName}}“ und dem Startpasswort anmelden und wählt dabei ein eigenes Passwort.",
+    "newPasswordError": "Das Startpasswort braucht mindestens 8 Zeichen.",
+    "resetText": "Startpasswort gesetzt. {{displayName}} ändert es bei der nächsten Anmeldung.",
+    "text": "Einladung zurückziehen?",
+    "text2": "Der Link für {{displayName}} ({{email}}) gilt danach nicht mehr. Eine neue Einladung ist jederzeit möglich.",
+    "text3": "Zurückziehen",
+    "copyText": "Link kopiert.",
+    "copyText2": "Kopieren nicht möglich. Den markierten Link mit Strg+C kopieren."
   },
   "card": {
     "historyButton": {
@@ -230,7 +251,8 @@
     },
     "languagesField": {
       "automationName": "Sprachen"
-    }
+    },
+    "nameError": "Der Name der Person fehlt. Trage den vollständigen Namen ein."
   },
   "duties": {
     "button": {
@@ -332,7 +354,22 @@
     },
     "certificatesList": {
       "automationName": "Zertifikate"
-    }
+    },
+    "dutyTypeError": "Bitte eine Zuständigkeit wählen.",
+    "validFromError": "Bitte ein Datum eingeben.",
+    "certificateNameError": "Bitte eine Bezeichnung eingeben.",
+    "validUntilError": "„Gültig bis“ darf nicht vor „Gültig von“ liegen.",
+    "validUntilError2": "„Gültig bis“ darf nicht vor „Ausgestellt am“ liegen.",
+    "remindDaysError": "Bitte 1 bis 365 Tage eingeben.",
+    "error": "Der Scan ist größer als 5 MB. Bitte kleiner scannen oder als PDF verkleinern.",
+    "error2": "Der Scan muss ein PDF, JPEG oder PNG sein. Bitte die Datei als PDF speichern oder fotografieren.",
+    "show": "Scan gespeichert",
+    "error3": "Der Scan wurde nicht geladen.",
+    "show2": "Scan als Datei gespeichert",
+    "text": "{{kind}} löschen?",
+    "text2": "„{{title}}“ wird gelöscht. Im Verlauf bleibt nur, dass gelöscht wurde.",
+    "text3": "Löschen",
+    "show3": "Gelöscht"
   },
   "hrFile": {
     "textBlock": {
@@ -424,7 +461,22 @@
     },
     "button3": {
       "content": "Löschen"
-    }
+    },
+    "formTitle": "Neues Gespräch",
+    "formTitle2": "Gespräch bearbeiten",
+    "formTitle3": "Neue Verwarnung",
+    "formTitle4": "Verwarnung bearbeiten",
+    "formTitle5": "Neue Anmerkung",
+    "formTitle6": "Anmerkung bearbeiten",
+    "error": "Das PDF konnte nicht erstellt werden.",
+    "error2": "Die Datei konnte nicht gespeichert werden. Wähle einen anderen Ort.",
+    "error3": "Der Eintrag wurde nicht gespeichert.",
+    "text": "Eintrag löschen?",
+    "text2": "Löschen",
+    "show": "Gelöscht",
+    "dateError": "Trage das Datum ein, z. B. 21.10.2026.",
+    "issuedByError": "Trage ein, wer die Verwarnung ausgesprochen hat.",
+    "expiresError": "Wähle ein Ablaufdatum ab dem Datum der Verwarnung."
   },
   "overview": {
     "textBlock": {
@@ -439,7 +491,8 @@
     },
     "overviewTiles": {
       "automationName": "Kennzahlen"
-    }
+    },
+    "loadError": "Die Übersicht wurde nicht geladen."
   },
   "payroll": {
     "infoBar": {
@@ -484,7 +537,10 @@
     },
     "textBlock9": {
       "text": "Die Mengen kommen aus dem Dienstplan. Eine Provision gibt es nicht; die Lohnverrechnung rechnet Zuschläge über die Lohnart."
-    }
+    },
+    "loadError": "Die Lohnangaben wurden nicht geladen.",
+    "loadError2": "Die Monatswerte wurden nicht geladen.",
+    "save": "Die Personalnummer wurde nicht gespeichert."
   },
   "qualifications": {
     "textBlock": {
@@ -517,7 +573,11 @@
     },
     "addQualificationButton": {
       "content": "Hinzufügen"
-    }
+    },
+    "newNameError": "Bitte einen Namen für die Qualifikation eintragen.",
+    "manageError": "Die Qualifikation ist nicht hinzugefügt. Bitte den markierten Namen eintragen.",
+    "nameError": "Bitte einen Namen für die Qualifikation eintragen.",
+    "manageError2": "Die Qualifikation ist nicht umbenannt. Bitte den markierten Namen eintragen."
   },
   "regulations": {
     "button": {
@@ -627,6 +687,16 @@
     },
     "powersList": {
       "automationName": "Vollmachten"
-    }
+    },
+    "noteTextError": "Bitte einen Text eingeben.",
+    "validFromError": "Bitte ein Datum eingeben.",
+    "validUntilError": "„Gültig bis“ darf nicht vor „Gültig von“ liegen.",
+    "valueError": "Bitte die Uhrzeit eingeben.",
+    "valueError2": "Bitte die Stunden eingeben.",
+    "valueError3": "Bitte mindestens einen Wochentag wählen.",
+    "text": "{{kind}} löschen?",
+    "text2": "„{{title}}“ wird gelöscht. Im Verlauf bleibt nur, dass gelöscht wurde.",
+    "text3": "Löschen",
+    "show": "Gelöscht"
   }
 }

@@ -82,7 +82,7 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
         Activity = new ActivityViewModel(api, user, time, Confirmation) { LocationSource = () => Calendar.Location, LocationsSource = () => Calendar.Locations };
         Pos = new PosViewModel(api, time, theme.Store, toast: Confirmation, translator: Translator) { OwnerLevel = user.Access?.Role is StaffRole.Owner or StaffRole.GeneralManager, MaySuperviseCash = user.Rights.Contains(AccessRight.SuperviseCash), MaySeeAmountReports = user.Rights.Contains(AccessRight.ViewAmountReports) };
         HasPin = user.HasPin;
-        Devices = new DevicesViewModel(api, theme.Store)
+        Devices = new DevicesViewModel(api, theme.Store, translator: Translator)
         {
             CanManageDevice = user.Rights.Contains(AccessRight.ManageStaff),
             CanManageTerminals = user.Rights.Contains(AccessRight.ManageLocation),
@@ -159,7 +159,7 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
         }
 
         // Verwaltung (ADR 0084): alle Bereiche nativ in der App (seit Slice 103 ohne eingebettete Team-Oberfläche).
-        AdminPage = new AdminPageViewModel(api, user, time, live, modules, Confirmation) { Dialogs = dialogs };
+        AdminPage = new AdminPageViewModel(api, user, time, live, modules, Confirmation, Translator) { Dialogs = dialogs };
         pages.Add(Nav("verwaltung", TextKeys.Keys.Shell.Nav.Admin, Icons.Sliders, AdminPage));
         _web = new ServerWeb(api);
         Help = new HelpViewModel(() => _web.Address, time: time, prepare: _web.LookUpAsync, typeScale: _typeScale, theme: theme, translator: Translator);

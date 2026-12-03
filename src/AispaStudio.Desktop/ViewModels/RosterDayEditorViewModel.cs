@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -94,7 +95,7 @@ public sealed partial class RosterKindOption(RosterKind kind, string label, Acti
 /// die jetzt außerhalb des Dienstes liegen (Zahl aus <see cref="RosterDayResult.AppointmentsOutsideShift"/>, die App rechnet nichts); „Ersatz vorschlagen“ öffnet den Ausfall-Assistenten.
 /// Vorbild: <c>DayEditor</c> in <c>web/src/roster/RosterPage.tsx</c>.
 /// </summary>
-public sealed partial class RosterDayEditorViewModel : ViewModelBase, IEditableArea
+public sealed partial class RosterDayEditorViewModel : LocalizedViewModel, IEditableArea
 {
     public const string DraftSaved = "Als Entwurf gespeichert";
 
@@ -117,6 +118,7 @@ public sealed partial class RosterDayEditorViewModel : ViewModelBase, IEditableA
 
     public RosterDayEditorViewModel(TeamContext context, Guid locationId, IReadOnlyList<Choice> locations, Guid employeeId, string employeeName, RosterCell cell,
         bool inCard, Func<Task> saved, Action close)
+        : base(context.Translator)
     {
         _context = context;
         _locationId = locationId;
@@ -343,9 +345,9 @@ public sealed partial class RosterDayEditorViewModel : ViewModelBase, IEditableA
         var ok = true;
         foreach (var shift in Kind == RosterKind.Work ? Shifts.ToList() : new List<ShiftRow>())
         {
-            shift.FieldError = shift.Location?.Id is null ? "Bitte einen Standort wählen."
-                : shift.Start is null || shift.End is null ? "Bitte Beginn und Ende angeben."
-                : shift.Start >= shift.End ? "Beginn muss vor Ende liegen."
+            shift.FieldError = shift.Location?.Id is null ? T(TextKeys.Keys.Roster.DayEditor.FieldError)
+                : shift.Start is null || shift.End is null ? T(TextKeys.Keys.Roster.DayEditor.FieldError2)
+                : shift.Start >= shift.End ? T(TextKeys.Keys.Roster.DayEditor.FieldError3)
                 : null;
             ok &= shift.FieldError is null;
         }
@@ -367,7 +369,7 @@ public sealed partial class RosterDayEditorViewModel : ViewModelBase, IEditableA
         RuleWarning = null;
         if (!Check())
         {
-            Error = "Der Tag wurde nicht gespeichert. Bitte die markierten Felder prüfen.";
+            Error = T(TextKeys.Keys.Roster.DayEditor.Error);
             InvalidField?.Invoke(Shifts.First(s => s.FieldError is not null));
             return false;
         }
@@ -407,7 +409,7 @@ public sealed partial class RosterDayEditorViewModel : ViewModelBase, IEditableA
 
         if (result.Value is not { } saved)
         {
-            Error = result.Error ?? "Der Tag wurde nicht gespeichert.";
+            Error = result.Error ?? T(TextKeys.Keys.Roster.DayEditor.Error2);
             return false;
         }
 

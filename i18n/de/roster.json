@@ -54,7 +54,12 @@
     },
     "suggestButton": {
       "content": "Ersatz vorschlagen"
-    }
+    },
+    "fieldError": "Bitte einen Standort wählen.",
+    "fieldError2": "Bitte Beginn und Ende angeben.",
+    "fieldError3": "Beginn muss vor Ende liegen.",
+    "error": "Der Tag wurde nicht gespeichert. Bitte die markierten Felder prüfen.",
+    "error2": "Der Tag wurde nicht gespeichert."
   },
   "plan": {
     "textBlock": {
@@ -150,6 +155,14 @@
     },
     "rosterStaffingMatrix": {
       "automationName": "Besetzung über den Tag"
-    }
+    },
+    "emptyText": "Es gibt noch keinen Standort.",
+    "emptyText2": "An diesem Standort ist niemand eingeteilt.",
+    "draftBandText": "Entwurf: 1 Änderung nicht veröffentlicht",
+    "draftBandText2": "Entwurf: {{draftCount}} Änderungen nicht veröffentlicht",
+    "requestsButtonName": "Anträge",
+    "loadError": "Der Dienstplan wurde nicht geladen.",
+    "error": "Der Dienstplan wurde nicht veröffentlicht.",
+    "text": "Entwürfe verwerfen?"
   }
 }

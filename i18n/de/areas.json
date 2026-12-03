@@ -1,0 +1,11 @@
+{
+  "view": {
+    "error": "Bitte einen Gast wählen.",
+    "personsError": "Bitte 1 bis 20 Personen eintragen.",
+    "info": "Ohne Verbindung vorgemerkt: {{name}}, {{when}}. Ob Platz ist, prüft AISPA Studio beim Abgleich.",
+    "namingTitle": "Namen nachtragen: {{name}}",
+    "error2": "Bitte einen Gast wählen.",
+    "text": "Eintritt stornieren?",
+    "info2": "Eintritt von {{customerName}} storniert."
+  }
+}

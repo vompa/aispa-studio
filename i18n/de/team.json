@@ -53,6 +53,11 @@
     "infoBar2": {
       "title": "Nicht gespeichert",
       "actionText": "Erneut versuchen"
-    }
+    },
+    "inviteLabel": "Zugang anlegen",
+    "inviteLabel2": "Person einladen",
+    "loadError": "Das Team wurde nicht geladen.",
+    "loadError2": "Das Team wurde nicht geladen.",
+    "loadError3": "Das Team wurde nicht geladen."
   }
 }

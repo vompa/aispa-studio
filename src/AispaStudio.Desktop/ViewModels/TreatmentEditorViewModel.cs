@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Text.Json;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -44,7 +45,7 @@ public sealed partial class TreatmentSection(string id, string label, Action<str
 /// Anders als im Web speichert ein „Speichern“ alles gemeinsam: die Behandlung und danach jede geänderte Teil-Liste. Prüfen und Rechnen macht die API; hier
 /// stehen nur die Pflichtfelder vorab am Feld und der Hinweis auf eine fehlende Qualifikation.
 /// </summary>
-public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableArea
+public sealed partial class TreatmentEditorViewModel : LocalizedViewModel, IEditableArea
 {
     public const string NameField = "name";
     public const string PriceField = "treatment.price";
@@ -107,7 +108,8 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
     /// <summary>Der Hinweis auf die fehlende Qualifikation wurde gezeigt; das nächste Speichern speichert ohne.</summary>
     private bool _qualificationNoticed;
 
-    public TreatmentEditorViewModel(IWorkstationApi api, TreatmentCatalog catalog, TreatmentDto? treatment, TimeZoneInfo zone, ToastState toast)
+    public TreatmentEditorViewModel(IWorkstationApi api, TreatmentCatalog catalog, TreatmentDto? treatment, TimeZoneInfo zone, ToastState toast, ITranslator? translator = null)
+        : base(translator, nameof(Title))
     {
         _api = api;
         Toast = toast;
@@ -155,7 +157,7 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
     private void Reactivate() => ReactivateAction?.Invoke();
 
     /// <summary>Name in der Rückfrage und Überschrift: wie gespeichert, für eine neue „Neue Behandlung“.</summary>
-    public string Title => _saved?.Name ?? "Neue Behandlung";
+    public string Title => _saved?.Name ?? T(TextKeys.Keys.Treatment.Editor.Title);
 
     /// <summary>Mehrere Standorte: dann gibt es Preise je Standort und die Standort-Auswahl der Preisregeln.</summary>
     public bool HasSeveralLocations => _catalog.Locations.Count > 1;
@@ -297,7 +299,7 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
     {
         if (ArticleToAdd is not { } article)
         {
-            ArticleToAddError = "Bitte einen Artikel wählen.";
+            ArticleToAddError = T(TextKeys.Keys.Treatment.Editor.ArticleToAddError);
             FocusTarget = RecommendedArticleField;
             return;
         }
@@ -409,7 +411,7 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
         var extras = await _api.GetAsync<List<TreatmentExtraDto>>($"api/treatments/{id}/extras").ConfigureAwait(true);
         if (rules.Value is null || steps.Value is null || materials.Value is null || extras.Value is null)
         {
-            LoadError = rules.Error ?? steps.Error ?? materials.Error ?? extras.Error ?? "Die Behandlung wurde nicht vollständig geladen.";
+            LoadError = rules.Error ?? steps.Error ?? materials.Error ?? extras.Error ?? T(TextKeys.Keys.Treatment.Editor.LoadError);
             return;
         }
 
@@ -518,7 +520,7 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
                     : await _api.PutAsync<TreatmentDto>($"api/treatments/{_saved!.Id}", Input()).ConfigureAwait(true);
                 if (result.Value is not { } saved)
                 {
-                    Error = result.Error ?? "Die Behandlung wurde nicht gespeichert.";
+                    Error = result.Error ?? T(TextKeys.Keys.Treatment.Editor.Error);
                     return false;
                 }
 
@@ -623,7 +625,7 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
     {
         if (Name.Trim().Length == 0)
         {
-            NameError = "Der Name der Behandlung fehlt. Trage ihn ein, wie Gäste ihn bei der Buchung sehen.";
+            NameError = T(TextKeys.Keys.Treatment.Editor.NameError);
             SelectSection(Basics);
             FocusTarget = NameField;
             return false;
@@ -631,7 +633,7 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
 
         if (Price is null)
         {
-            PriceError = "Der Preis fehlt. Trage ihn ein, z. B. 89,00.";
+            PriceError = T(TextKeys.Keys.Treatment.Editor.PriceError);
             SelectSection(Basics);
             FocusTarget = PriceField;
             return false;
@@ -640,7 +642,7 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
         if (!Qualifications.Any(q => q.IsChecked) && (IsNew || _saved!.RequiredQualificationIds.Count > 0) && !_qualificationNoticed)
         {
             QualificationNotice =
-                "Keine Qualifikation gewählt: Jede Person im Team kann diese Behandlung übernehmen.";
+                T(TextKeys.Keys.Treatment.Editor.QualificationNotice);
             _qualificationNoticed = true;
             SelectSection(Resources);
             FocusTarget = QualificationsField;
@@ -649,7 +651,7 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
 
         if (PriceRules.Any(r => !r.IsComplete))
         {
-            Error = "Jede Preisregel braucht Beginn, Ende und Preis.";
+            Error = T(TextKeys.Keys.Treatment.Editor.Error2);
             SelectSection(Prices);
             return false;
         }

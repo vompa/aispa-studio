@@ -102,6 +102,31 @@
     "infoBar2": {
       "title": "Nicht gespeichert",
       "actionText": "Erneut versuchen"
-    }
+    },
+    "roomMessage": "Die nicht mehr verwendeten Räume wurden nicht geladen.",
+    "equipmentMessage": "Die nicht mehr verwendeten Geräte wurden nicht geladen.",
+    "roomMessage2": "Der Raum wird weiter nicht verwendet; das Zurückholen hat nicht geklappt.",
+    "roomNotice": "Raum {{name}} wird wieder verwendet",
+    "equipmentMessage2": "Das Gerät wird weiter nicht verwendet; das Zurückholen hat nicht geklappt.",
+    "equipmentNotice": "Gerät {{name}} wird wieder verwendet",
+    "title": "Standorte & Räume",
+    "headingText": "Neuer Standort",
+    "loadError": "Die Standorte wurden nicht geladen.",
+    "closeMenuText": "Wieder öffnen",
+    "closeMenuText2": "Schließen ab Datum …",
+    "closeDateError": "Das Datum fehlt. Trage ein, ab wann der Standort geschlossen ist, z. B. 01.12.2026.",
+    "closeDateError2": "Der Standort wurde nicht geschlossen.",
+    "error": "Der Standort wurde nicht wieder geöffnet.",
+    "error2": "Der Standort wurde nicht gelöscht.",
+    "nameError": "Der Name des Standorts fehlt. Trage ihn ein, damit Team und Gäste den Standort erkennen.",
+    "hoursError": "Trage für jeden geöffneten Tag Beginn und Ende ein, z. B. 09:00 und 18:00.",
+    "error3": "Der Standort wurde nicht gespeichert.",
+    "nameError2": "Bitte einen Namen für den Raum eintragen.",
+    "roomMessage3": "Der Raum ist nicht gespeichert. Bitte den markierten Namen eintragen.",
+    "roomMessage4": "Der Raum wurde nicht gespeichert.",
+    "roomMessage5": "Der Raum wurde nicht deaktiviert.",
+    "newEquipmentError": "Bitte einen Namen für das Gerät eintragen.",
+    "equipmentMessage3": "Das Gerät wurde nicht gespeichert.",
+    "equipmentMessage4": "Das Gerät wurde nicht entfernt."
   }
 }

@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -67,7 +68,7 @@ public sealed record RightsLocation(Guid? Id, string Name);
 /// die eingetragenen Personen als Kennzeichen, „+ Person“ und „✕“ in der Zeile. Pflegt dieselben Einträge wie die Personenkarte (<c>…/regulations/powers</c> und <c>…/duties</c>);
 /// Themen, Hinweise, Wirkung und „Unbesetzt“ liefert die API, die App zeigt an und filtert nur nach den gelieferten Kennzeichen. Nur mit dem Recht auf die Personalakte.
 /// </summary>
-public sealed partial class RightsTableViewModel : ViewModelBase
+public sealed partial class RightsTableViewModel : LocalizedViewModel
 {
     private const string AllId = "alle";
     private const string UnstaffedId = "unbesetzt";
@@ -79,6 +80,7 @@ public sealed partial class RightsTableViewModel : ViewModelBase
     private bool _syncing;
 
     public RightsTableViewModel(TeamContext context)
+        : base(context.Translator)
     {
         _context = context;
         Locations = [new RightsLocation(null, "Alle Standorte")];
@@ -140,7 +142,7 @@ public sealed partial class RightsTableViewModel : ViewModelBase
         var duties = await _context.Api.GetAsync<List<DutyOverviewRowDto>>($"api/staff-duties/overview{query}").ConfigureAwait(true);
         if (powers.Value is null || duties.Value is null)
         {
-            LoadError = powers.Error ?? duties.Error ?? "Die Übersicht wurde nicht geladen.";
+            LoadError = powers.Error ?? duties.Error ?? T(TextKeys.Keys.Rights.Table.LoadError);
             return;
         }
 
@@ -241,7 +243,7 @@ public sealed partial class RightsTableViewModel : ViewModelBase
         }
 
         Error = null;
-        var answer = await dialogs.AskAsync(new ConfirmRequest($"{person} bei „{subject}“ entfernen?", "Der Eintrag verschwindet auch auf der Personenkarte. Im Verlauf bleibt nur, dass er entfernt wurde.", "Entfernen", IsDestructive: true))
+        var answer = await dialogs.AskAsync(new ConfirmRequest(T(TextKeys.Keys.Rights.Table.Text, new { person, subject }), T(TextKeys.Keys.Rights.Table.Text2), "Entfernen", IsDestructive: true))
             .ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {

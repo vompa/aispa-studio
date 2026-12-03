@@ -37,6 +37,14 @@
     },
     "emptyNewButton": {
       "content": "Behandlung anlegen"
-    }
+    },
+    "loadError": "Die Behandlungen wurden nicht geladen.",
+    "loadError2": "Die Behandlungen wurden nicht geladen.",
+    "text": "„{{title}}“ nicht mehr anbieten?",
+    "text2": "Gebuchte Termine bleiben bestehen. Neue Buchungen sind nicht mehr möglich. Über „Nicht mehr angebotene zeigen“ lässt sich die Behandlung wieder anbieten.",
+    "text3": "Nicht mehr anbieten",
+    "notice": "Die Behandlung wird weiter angeboten; das Deaktivieren hat nicht geklappt.",
+    "notice2": "Die Behandlung wird weiter nicht angeboten; das Wiederanbieten hat nicht geklappt.",
+    "notice3": "Die nicht mehr angebotenen Behandlungen wurden nicht geladen."
   }
 }

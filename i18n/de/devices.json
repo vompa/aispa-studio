@@ -141,6 +141,27 @@
     },
     "button5": {
       "content": "Diesen PC als Empfangsgerät anmelden"
-    }
+    },
+    "sharedDeviceText": "Dieser PC ist Empfangsgerät „{{name}}“ in {{locationName}}. Nach {{idleMinutes}} Minuten ohne Eingabe meldet die App ab.",
+    "deviceNameError": "Bitte einen Namen für das Gerät eintragen.",
+    "deviceLocationError": "Bitte einen Standort wählen.",
+    "deviceError": "Die Geräteänderung konnte auf diesem PC nicht gespeichert werden. Prüfen Sie den lokalen Speicher.",
+    "newTerminalNameError": "Bitte einen Namen eintragen.",
+    "newTerminalLocationError": "Bitte einen Standort wählen.",
+    "newTerminalAddressError": "Bitte die Adresse des Terminals eintragen, z. B. 192.168.1.50:20007.",
+    "terminalText": "„{{name}}“ angelegt und ausgewählt. Mit „Speichern“ steuert dieser PC das Terminal an.",
+    "text": "Terminal entfernen?",
+    "text2": "„{{name}}“ steht danach an keinem PC und in keiner Kassa mehr zur Wahl; bisherige Zahlungen bleiben.",
+    "displayCodeError": "Bitte den Code vom Bildschirm eintragen.",
+    "displayNameError": "Bitte einen Namen für die Anzeige eintragen.",
+    "displayLocationError": "Bitte einen Standort wählen.",
+    "displayText": "„{{name}}“ gekoppelt. Die Anzeige zeigt den Tag in wenigen Sekunden.",
+    "text3": "Kopplung aufheben?",
+    "text4": "„{{name}}“ meldet sich ab und zeigt wieder einen Code. Zum erneuten Anzeigen den Code hier wieder koppeln.",
+    "text5": "Kopplung aufheben",
+    "displayText2": "Kopplung von „{{name}}“ aufgehoben.",
+    "savedText": "Gespeichert für diesen PC.",
+    "printerText": "Erst die Adresse des Druckers eintragen.",
+    "printerText2": "Probedruck geschickt."
   }
 }

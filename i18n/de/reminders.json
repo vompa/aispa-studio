@@ -113,6 +113,12 @@
     },
     "textBlock17": {
       "text": "Wird geladen …"
-    }
+    },
+    "loadError": "Die Erinnerungen wurden nicht geladen.",
+    "error": "Die Terminerinnerungen wurden nicht gespeichert.",
+    "error2": "Die Wiederbuchungs-Hinweise wurden nicht gespeichert.",
+    "secondHoursError": "Die zweite Erinnerung muss näher am Termin liegen als die erste.",
+    "templateError": "Für WhatsApp braucht es eine freigegebene Vorlage.",
+    "languageError": "Sprache der Vorlage, z. B. „de“."
   }
 }

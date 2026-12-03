@@ -108,6 +108,14 @@
     },
     "infoBar3": {
       "title": "Nicht gespeichert"
-    }
+    },
+    "loadError": "Die Einstellungen der Lohnverrechnung wurden nicht geladen.",
+    "nightStartError": "Trage die Uhrzeit wie 22:00 ein.",
+    "nightEndError": "Trage die Uhrzeit wie 06:00 ein.",
+    "settingsError": "Die Einstellungen wurden nicht gespeichert.",
+    "show": "Einstellungen gespeichert",
+    "error": "Die Monatswerte wurden nicht geladen.",
+    "error2": "Der Export konnte nicht erstellt werden.",
+    "error3": "Die Datei konnte nicht gespeichert werden. Wähle einen anderen Ort."
   }
 }

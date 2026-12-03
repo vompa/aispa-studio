@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -60,7 +61,7 @@ public sealed partial class TimeRecordRow : ObservableObject
 /// Datum und Uhrzeit gelten in der Zeitzone des Standorts, nicht der des Rechners. Bearbeiten darf nur, wer Standorte verwaltet (<see cref="CanEdit"/>); das Backoffice liest.
 /// Vorbild: <c>DayPanel</c> und <c>RecordEditor</c> in <c>web/src/time/TimesheetPage.tsx</c>.
 /// </summary>
-public sealed partial class TimeDayEditorViewModel : ViewModelBase, IEditableArea
+public sealed partial class TimeDayEditorViewModel : LocalizedViewModel, IEditableArea
 {
     public const string Saved = "Gespeichert";
 
@@ -80,6 +81,7 @@ public sealed partial class TimeDayEditorViewModel : ViewModelBase, IEditableAre
 
     public TimeDayEditorViewModel(TeamContext context, Guid locationId, IReadOnlyList<Choice> locations, TimeZoneInfo zone, Guid employeeId, string employeeName,
         TimesheetDay day, Func<Task> saved, Action close)
+        : base(context.Translator, nameof(EditorTitle), nameof(NextDayHint))
     {
         _context = context;
         _locationId = locationId;
@@ -138,7 +140,7 @@ public sealed partial class TimeDayEditorViewModel : ViewModelBase, IEditableAre
 
     public bool CanRemove => IsEditing && _editing is not null;
 
-    public string EditorTitle => _editing is null ? "Zeit nachtragen" : "Abschnitt ändern";
+    public string EditorTitle => _editing is null ? T(TextKeys.Keys.Time.DayEditor.EditorTitle) : T(TextKeys.Keys.Time.DayEditor.EditorTitle2);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasUnsavedChanges))]
@@ -149,7 +151,7 @@ public sealed partial class TimeDayEditorViewModel : ViewModelBase, IEditableAre
     public partial TimeOnly? End { get; set; }
 
     /// <summary>Ein Ende vor dem Beginn liegt am Folgetag (über Mitternacht).</summary>
-    public string? NextDayHint => End is { } end && Start is { } start && end < start ? "Endet am Folgetag." : null;
+    public string? NextDayHint => End is { } end && Start is { } start && end < start ? T(TextKeys.Keys.Time.DayEditor.NextDayHint) : null;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasUnsavedChanges))]
@@ -242,7 +244,7 @@ public sealed partial class TimeDayEditorViewModel : ViewModelBase, IEditableAre
 
     private bool RequireReason()
     {
-        ReasonError = Reason.Trim().Length == 0 ? "Grund angeben." : null;
+        ReasonError = Reason.Trim().Length == 0 ? T(TextKeys.Keys.Time.DayEditor.ReasonError) : null;
         return ReasonError is null;
     }
 
@@ -257,7 +259,7 @@ public sealed partial class TimeDayEditorViewModel : ViewModelBase, IEditableAre
         }
 
         Error = null;
-        StartError = Start is null ? "Beginn angeben." : null;
+        StartError = Start is null ? T(TextKeys.Keys.Time.DayEditor.StartError) : null;
         var reasonGiven = RequireReason();
         if (Start is not { } start || !reasonGiven)
         {
@@ -273,7 +275,7 @@ public sealed partial class TimeDayEditorViewModel : ViewModelBase, IEditableAre
             : await _context.Api.PostAsync<TimeRecordDto>(path, input).ConfigureAwait(true);
         if (result.Value is null)
         {
-            Error = result.Error ?? "Die Zeit wurde nicht gespeichert.";
+            Error = result.Error ?? T(TextKeys.Keys.Time.DayEditor.Error);
             return false;
         }
 
@@ -331,8 +333,8 @@ public sealed partial class TimeDayEditorViewModel : ViewModelBase, IEditableAre
 
         var span = record.End is { } end ? $"{Local(record.Start):HH:mm}–{Local(end):HH:mm}" : $"seit {Local(record.Start):HH:mm} (läuft)";
         var reason = Reason.Trim();
-        var answer = await AskAsync(new ConfirmRequest("Abschnitt entfernen?",
-            $"Der Abschnitt {span} wird mit dem Grund „{reason}“ entfernt und bleibt im Verlauf sichtbar.", "Entfernen")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Time.DayEditor.Text),
+            T(TextKeys.Keys.Time.DayEditor.Text2, new { span, reason }), "Entfernen")).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -361,7 +363,7 @@ public sealed partial class TimeDayEditorViewModel : ViewModelBase, IEditableAre
         var result = await _context.Api.GetAsync<List<TimeRecordChangeDto>>($"api/locations/{_locationId}/time-records/{row.Record.Id}/changes").ConfigureAwait(true);
         if (result.Value is not { } changes)
         {
-            Error = result.Error ?? "Der Verlauf wurde nicht geladen.";
+            Error = result.Error ?? T(TextKeys.Keys.Time.DayEditor.Error2);
             return;
         }
 

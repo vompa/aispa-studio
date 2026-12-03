@@ -1,6 +1,7 @@
 using System.Globalization;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -187,7 +188,7 @@ public sealed class RosterRowViewModel
 /// (Reiter „Dienstplan und Abwesenheit“; die API liefert dann nur diese Person, auch ohne Dienst am Standort). Die App zeichnet nur: Regeln, Warnungen und Termine außerhalb eines
 /// Dienstes kommen von der API. Vorbild: <c>web/src/roster/RosterPage.tsx</c>.
 /// </summary>
-public sealed partial class RosterPlanViewModel : ViewModelBase, IEditableArea
+public sealed partial class RosterPlanViewModel : LocalizedViewModel, IEditableArea
 {
     private readonly TeamContext _context;
     private readonly Guid? _employeeId;
@@ -198,6 +199,7 @@ public sealed partial class RosterPlanViewModel : ViewModelBase, IEditableArea
     private bool _reverting;
 
     public RosterPlanViewModel(TeamContext context, Guid? employeeId, Guid? preferredLocation = null)
+        : base(context.Translator, nameof(EmptyText), nameof(DraftBandText), nameof(RequestsButtonName))
     {
         _context = context;
         _employeeId = employeeId;
@@ -261,7 +263,7 @@ public sealed partial class RosterPlanViewModel : ViewModelBase, IEditableArea
 
     public bool IsEmpty => IsLoaded && Rows.Count == 0 && !HasLoadError;
 
-    public string EmptyText => SelectedLocation is null ? "Es gibt noch keinen Standort." : "An diesem Standort ist niemand eingeteilt.";
+    public string EmptyText => SelectedLocation is null ? T(TextKeys.Keys.Roster.Plan.EmptyText) : T(TextKeys.Keys.Roster.Plan.EmptyText2);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasLoadError), nameof(IsEmpty))]
@@ -277,7 +279,7 @@ public sealed partial class RosterPlanViewModel : ViewModelBase, IEditableArea
     public bool CanPublish => IsEditable && !IsCard && DraftCount > 0;
 
     /// <summary>Text des Bandes über der Woche; „Veröffentlichen“ und „Verwerfen“ stehen als Knöpfe daneben.</summary>
-    public string DraftBandText => DraftCount == 1 ? "Entwurf: 1 Änderung nicht veröffentlicht" : $"Entwurf: {DraftCount} Änderungen nicht veröffentlicht";
+    public string DraftBandText => DraftCount == 1 ? T(TextKeys.Keys.Roster.Plan.DraftBandText) : T(TextKeys.Keys.Roster.Plan.DraftBandText2, new { draftCount = DraftCount });
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasLastPublished), nameof(ShowsLastPublishedLine), nameof(LastPublishedLine))]
@@ -334,7 +336,7 @@ public sealed partial class RosterPlanViewModel : ViewModelBase, IEditableArea
     public bool HasOpenRequests => OpenRequests > 0;
 
     /// <summary>Name des Knopfs für den Screenreader, mit der Zahl: „Anträge, 2 offene Anträge“.</summary>
-    public string RequestsButtonName => HasOpenRequests ? $"Anträge, {Requests!.CountText}" : "Anträge";
+    public string RequestsButtonName => HasOpenRequests ? $"Anträge, {Requests!.CountText}" : T(TextKeys.Keys.Roster.Plan.RequestsButtonName);
 
     partial void OnRequestsChanged(AbsenceRequestsViewModel? oldValue, AbsenceRequestsViewModel? newValue)
     {
@@ -426,7 +428,7 @@ public sealed partial class RosterPlanViewModel : ViewModelBase, IEditableArea
 
         if (result.Value is not { } week)
         {
-            LoadError = result.Error ?? "Der Dienstplan wurde nicht geladen.";
+            LoadError = result.Error ?? T(TextKeys.Keys.Roster.Plan.LoadError);
             Rows = [];
             ClearStaffing();
             _week = null;
@@ -697,7 +699,7 @@ public sealed partial class RosterPlanViewModel : ViewModelBase, IEditableArea
         var result = await _context.Api.PostAsync<RosterPublishResult>($"api/locations/{locationId}/roster/publish", RangeOf(_week)).ConfigureAwait(true);
         if (result.Value is not { } published)
         {
-            Error = result.Error ?? "Der Dienstplan wurde nicht veröffentlicht.";
+            Error = result.Error ?? T(TextKeys.Keys.Roster.Plan.Error);
             return;
         }
 
@@ -728,7 +730,7 @@ public sealed partial class RosterPlanViewModel : ViewModelBase, IEditableArea
         }
 
         var count = DraftCount;
-        var answer = await AskAsync(new ConfirmRequest("Entwürfe verwerfen?",
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Roster.Plan.Text),
             $"{(count == 1 ? "1 Entwurf dieser Woche ist" : $"{count} Entwürfe dieser Woche sind")} danach weg. Der veröffentlichte Stand bleibt.", "Verwerfen")).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {

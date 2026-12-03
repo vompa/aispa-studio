@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -45,7 +46,7 @@ public sealed partial class ClosureFilterOption(string id, string label, Action<
 /// Die Liste kommt aus einem Aufruf der API (<c>closure-overview</c>), Zustand und Zahl offener Termine rechnet der Server. Sprungziele aus Kalender und Assistent (<see cref="Open(AdminTarget)"/>)
 /// wählen den Standort und legen bei einem Zeitraum oder Raum ein neues Formular an; das frühere Ziel <c>roomClosures</c> öffnet die Raumsperre.
 /// </summary>
-public sealed partial class ClosuresPageViewModel : ViewModelBase, ITargetedArea
+public sealed partial class ClosuresPageViewModel : LocalizedViewModel, ITargetedArea
 {
     /// <summary>Die Seite (und Sprungziel „Schließzeiten“).</summary>
     public const string ClosuresSection = "closures";
@@ -67,12 +68,13 @@ public sealed partial class ClosuresPageViewModel : ViewModelBase, ITargetedArea
     private bool _reverting;
     private bool _internal;
 
-    public ClosuresPageViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ToastState? toast = null)
+    public ClosuresPageViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ToastState? toast = null, ITranslator? translator = null)
+        : base(translator, nameof(Title))
     {
         _api = api;
         Toast = toast ?? new ToastState(time);
-        ClosureEditor = new ClosuresViewModel(api, user, time);
-        RoomEditor = new RoomClosuresViewModel(api, user, time);
+        ClosureEditor = new ClosuresViewModel(api, user, time, translator);
+        RoomEditor = new RoomClosuresViewModel(api, user, time, translator);
         Editor = ClosureEditor;
         Setup = new ClosureSetupViewModel(api);
         Setup.ToastRequested += text => Toast.Show(text);
@@ -129,7 +131,7 @@ public sealed partial class ClosuresPageViewModel : ViewModelBase, ITargetedArea
     public IReadOnlyList<ClosureFilterOption> Filters { get; }
 
     /// <summary>Name der Maske in der Rückfrage: das Formular mit den ungespeicherten Änderungen.</summary>
-    public string Title => Editor.HasUnsavedChanges ? Editor.Title : "Schließzeiten";
+    public string Title => Editor.HasUnsavedChanges ? Editor.Title : T(TextKeys.Keys.Closures.Page.Title);
 
     public bool HasUnsavedChanges => Editor is { HasForm: true, HasUnsavedChanges: true };
 

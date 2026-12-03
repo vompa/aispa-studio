@@ -83,7 +83,8 @@
     },
     "guestDelayButton": {
       "content": "Wartezeit speichern"
-    }
+    },
+    "title": "Schließzeiten"
   },
   "view": {
     "cancelAppointmentsButton": {
@@ -116,6 +117,16 @@
     },
     "button2": {
       "content": "Nicht senden"
-    }
+    },
+    "newText": "Neue Schließzeit",
+    "saveFailedText": "Die Schließzeit konnte nicht gespeichert werden. Bitte die markierten Felder prüfen.",
+    "savedToast": "Schließzeit gespeichert",
+    "deletedToast": "Schließzeit gelöscht",
+    "noDeleteHint": "Wurden wegen dieser Schließzeit Termine abgesagt, bleibt sie als Verlauf stehen und lässt sich nicht löschen.",
+    "cancelHint": "Absagen darf, wer buchen darf.",
+    "fetch": "Die Schließzeit konnte nicht geladen werden.",
+    "internalReasonError": "Höchstens {{maxText}} Zeichen.",
+    "guestTextError": "Höchstens {{maxText}} Zeichen.",
+    "deleteItem": "Die Schließzeit wurde nicht gelöscht."
   }
 }

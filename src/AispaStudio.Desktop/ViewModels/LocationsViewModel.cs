@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Text.Json;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -41,7 +42,7 @@ public sealed record RegionOption(string? Code, string Label)
 /// (<see cref="Rooms"/>, je Zeile), Tagesstart-Kontrolle (<see cref="Checklist"/>) und Geräte. Sie zählen nicht zu den ungespeicherten Änderungen der Maske. Prüfen und
 /// Speichern macht die API; hier wird nur der Pflichtname vorab geprüft, damit der Fehler am Feld steht.
 /// </summary>
-public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, ITargetedArea
+public sealed partial class LocationsViewModel : LocalizedViewModel, IEditableArea, ITargetedArea
 {
     /// <summary>Feldkennung des Namens, für den Fokus nach einem Fehler.</summary>
     public const string NameField = "name";
@@ -89,7 +90,8 @@ public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, I
     private bool _reverting;
     private bool _switching;
 
-    public LocationsViewModel(IWorkstationApi api, CurrentUser user, ToastState? toast = null)
+    public LocationsViewModel(IWorkstationApi api, CurrentUser user, ToastState? toast = null, ITranslator? translator = null)
+        : base(translator, nameof(Title), nameof(HeadingText), nameof(CloseMenuText))
     {
         _api = api;
         Toast = toast ?? new ToastState(TimeProvider.System);
@@ -103,7 +105,7 @@ public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, I
         }
     }
 
-    public string Title => "Standorte & Räume";
+    public string Title => T(TextKeys.Keys.Locations.View.Title);
 
     public static IReadOnlyList<string> Currencies { get; } = ["EUR", "CHF"];
 
@@ -155,7 +157,7 @@ public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, I
     /// <summary>Ein gespeicherter Standort ist gewählt: nur dann gibt es die Abschnitte darunter.</summary>
     public bool HasLocation => SelectedChoice is { Id: not null };
 
-    public string HeadingText => IsNew ? "Neuer Standort" : SelectedChoice?.Title ?? "";
+    public string HeadingText => IsNew ? T(TextKeys.Keys.Locations.View.HeadingText) : SelectedChoice?.Title ?? "";
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
@@ -267,7 +269,7 @@ public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, I
         var locations = await _api.GetAsync<List<LocationDto>>("api/locations").ConfigureAwait(true);
         if (locations.Value is not { } list)
         {
-            LoadError = locations.Error ?? "Die Standorte wurden nicht geladen.";
+            LoadError = locations.Error ?? T(TextKeys.Keys.Locations.View.LoadError);
             return;
         }
 
@@ -387,7 +389,7 @@ public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, I
         : "";
 
     /// <summary>Erster Eintrag im Menü „⋯“ des Standorts: „Schließen ab Datum …“, bei einem geschlossenen „Wieder öffnen“.</summary>
-    public string CloseMenuText => IsClosed ? "Wieder öffnen" : "Schließen ab Datum …";
+    public string CloseMenuText => IsClosed ? T(TextKeys.Keys.Locations.View.CloseMenuText) : T(TextKeys.Keys.Locations.View.CloseMenuText2);
 
     /// <summary>Schließen und Löschen darf nur, wer Standorte anlegen darf (ManageOrganization), und nur bei einem gespeicherten Standort.</summary>
     public bool CanRemoveLocation => CanCreate && HasLocation;
@@ -438,14 +440,14 @@ public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, I
 
         if (CloseDate is not { } date)
         {
-            CloseDateError = "Das Datum fehlt. Trage ein, ab wann der Standort geschlossen ist, z. B. 01.12.2026.";
+            CloseDateError = T(TextKeys.Keys.Locations.View.CloseDateError);
             return;
         }
 
         var result = await _api.PostAsync<LocationDto>($"api/locations/{id}/close", new LocationCloseInput(date)).ConfigureAwait(true);
         if (result.Value is not { } saved)
         {
-            CloseDateError = result.Error ?? "Der Standort wurde nicht geschlossen.";
+            CloseDateError = result.Error ?? T(TextKeys.Keys.Locations.View.CloseDateError2);
             return;
         }
 
@@ -464,7 +466,7 @@ public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, I
         var result = await _api.PostAsync<LocationDto>($"api/locations/{id}/reopen", new { }).ConfigureAwait(true);
         if (result.Value is not { } saved)
         {
-            Error = result.Error ?? "Der Standort wurde nicht wieder geöffnet.";
+            Error = result.Error ?? T(TextKeys.Keys.Locations.View.Error);
             return;
         }
 
@@ -507,7 +509,7 @@ public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, I
             var result = await _api.DeleteAsync<object>($"api/locations/{id}").ConfigureAwait(true);
             if (!result.Ok)
             {
-                Error = result.Error ?? "Der Standort wurde nicht gelöscht.";
+                Error = result.Error ?? T(TextKeys.Keys.Locations.View.Error2);
                 return;
             }
 
@@ -533,14 +535,14 @@ public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, I
 
         if (Name.Trim().Length == 0)
         {
-            NameError = "Der Name des Standorts fehlt. Trage ihn ein, damit Team und Gäste den Standort erkennen.";
+            NameError = T(TextKeys.Keys.Locations.View.NameError);
             FocusTarget = NameField;
             return false;
         }
 
         if (Days.Any(d => d.IsIncomplete))
         {
-            HoursError = "Trage für jeden geöffneten Tag Beginn und Ende ein, z. B. 09:00 und 18:00.";
+            HoursError = T(TextKeys.Keys.Locations.View.HoursError);
             FocusTarget = OpeningHoursField;
             return false;
         }
@@ -556,7 +558,7 @@ public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, I
         IsSaving = false;
         if (result.Value is not { } saved)
         {
-            Error = result.Error ?? "Der Standort wurde nicht gespeichert.";
+            Error = result.Error ?? T(TextKeys.Keys.Locations.View.Error3);
             return false;
         }
 
@@ -691,7 +693,7 @@ public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, I
             Apply(location);
             OnlineRules = new OnlineRulesViewModel(_api, id, _user.Rights.Contains(AccessRight.ManageLocation), Toast) { Dialogs = Dialogs };
             OnlineRules.Saved += () => Saved?.Invoke();
-            Checklist = new RoomChecklistViewModel(_api, Toast) { Dialogs = Dialogs };
+            Checklist = new RoomChecklistViewModel(_api, Toast, Translator) { Dialogs = Dialogs };
             Checklist.Saved += () => Saved?.Invoke();
             FillSections(id);
             _ = OnlineRules.LoadAsync();
@@ -749,8 +751,8 @@ public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, I
         RoomMessage = null;
         if (row.Name.Trim().Length == 0)
         {
-            row.NameError = "Bitte einen Namen für den Raum eintragen.";
-            RoomMessage = "Der Raum ist nicht gespeichert. Bitte den markierten Namen eintragen.";
+            row.NameError = T(TextKeys.Keys.Locations.View.NameError2);
+            RoomMessage = T(TextKeys.Keys.Locations.View.RoomMessage3);
             FocusTarget = row.Id is { } roomId ? $"room:{roomId}" : RoomsField;
             return;
         }
@@ -760,7 +762,7 @@ public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, I
             : await _api.PostAsync<RoomDto>($"api/locations/{locationId}/rooms", row.Input()).ConfigureAwait(true);
         if (result.Value is not { } saved)
         {
-            RoomMessage = result.Error ?? "Der Raum wurde nicht gespeichert.";
+            RoomMessage = result.Error ?? T(TextKeys.Keys.Locations.View.RoomMessage4);
             return;
         }
 
@@ -791,7 +793,7 @@ public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, I
         var result = await _api.DeleteAsync<object>($"api/rooms/{id}").ConfigureAwait(true);
         if (!result.Ok)
         {
-            RoomMessage = result.Error ?? "Der Raum wurde nicht deaktiviert.";
+            RoomMessage = result.Error ?? T(TextKeys.Keys.Locations.View.RoomMessage5);
             return;
         }
 
@@ -849,7 +851,7 @@ public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, I
 
         if (NewEquipmentName.Trim().Length == 0)
         {
-            NewEquipmentError = "Bitte einen Namen für das Gerät eintragen.";
+            NewEquipmentError = T(TextKeys.Keys.Locations.View.NewEquipmentError);
             FocusTarget = EquipmentField;
             return;
         }
@@ -858,7 +860,7 @@ public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, I
         var result = await _api.PostAsync<EquipmentDto>($"api/locations/{locationId}/equipment", new EquipmentInput(NewEquipmentName.Trim())).ConfigureAwait(true);
         if (result.Value is not { } saved)
         {
-            EquipmentMessage = result.Error ?? "Das Gerät wurde nicht gespeichert.";
+            EquipmentMessage = result.Error ?? T(TextKeys.Keys.Locations.View.EquipmentMessage3);
             return;
         }
 
@@ -878,7 +880,7 @@ public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, I
         var result = await _api.DeleteAsync<object>($"api/equipment/{row.Id}").ConfigureAwait(true);
         if (!result.Ok)
         {
-            EquipmentMessage = result.Error ?? "Das Gerät wurde nicht entfernt.";
+            EquipmentMessage = result.Error ?? T(TextKeys.Keys.Locations.View.EquipmentMessage4);
             return;
         }
 

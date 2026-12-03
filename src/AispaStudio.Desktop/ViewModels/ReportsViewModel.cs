@@ -63,7 +63,7 @@ public sealed partial class ReportsViewModel : LocalizedViewModel, ITargetedArea
         };
         if (CanSeeBusinessInfo)
         {
-            BusinessInfo = new BusinessInfoViewModel(api, user, Toast);
+            BusinessInfo = new BusinessInfoViewModel(api, user, Toast, Translator);
             BusinessInfo.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName == nameof(BusinessInfoViewModel.HasUnsavedChanges))

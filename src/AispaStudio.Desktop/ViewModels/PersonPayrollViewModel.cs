@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -8,7 +9,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// und die Monatswerte der Person aus der Vorschau der API. Eine Provision kennt die API nicht und gibt es hier deshalb nicht (Befund Ä220). Sehen darf, wer die Organisation verwaltet
 /// oder Personalunterlagen liest; ändern nur mit ManageOrganization (wie die API).
 /// </summary>
-public sealed partial class PersonPayrollViewModel : ViewModelBase
+public sealed partial class PersonPayrollViewModel : LocalizedViewModel
 {
     private readonly TeamContext _context;
     private readonly Guid _employeeId;
@@ -18,6 +19,7 @@ public sealed partial class PersonPayrollViewModel : ViewModelBase
     private int _version;
 
     public PersonPayrollViewModel(TeamContext context, Guid employeeId, Action changed)
+        : base(context.Translator)
     {
         _context = context;
         _employeeId = employeeId;
@@ -83,7 +85,7 @@ public sealed partial class PersonPayrollViewModel : ViewModelBase
         if (numbers.Value is null)
         {
             // Ohne gelesene Nummer bleibt das Feld gesperrt: Speichern würde eine vorhandene Nummer überschreiben, die niemand gesehen hat.
-            LoadError = numbers.Error ?? "Die Lohnangaben wurden nicht geladen.";
+            LoadError = numbers.Error ?? T(TextKeys.Keys.Person.Payroll.LoadError);
             _loaded = false;
             return;
         }
@@ -107,7 +109,7 @@ public sealed partial class PersonPayrollViewModel : ViewModelBase
 
         if (result.Value is not { } preview)
         {
-            LoadError = result.Error ?? "Die Monatswerte wurden nicht geladen.";
+            LoadError = result.Error ?? T(TextKeys.Keys.Person.Payroll.LoadError2);
             Rows = [];
             return;
         }
@@ -125,7 +127,7 @@ public sealed partial class PersonPayrollViewModel : ViewModelBase
             .ConfigureAwait(true);
         if (result.Value is null)
         {
-            return result.Error ?? "Die Personalnummer wurde nicht gespeichert.";
+            return result.Error ?? T(TextKeys.Keys.Person.Payroll.Save);
         }
 
         _saved = number;

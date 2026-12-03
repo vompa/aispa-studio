@@ -60,7 +60,7 @@ public sealed partial class CompanyViewModel : LocalizedViewModel, INativeArea
     private bool _applying;
 
     public CompanyViewModel(IWorkstationApi api, TimeZoneInfo zone, ToastState? toast = null, bool canManageRegisters = false, ITranslator? translator = null)
-        : base(translator, nameof(Title), nameof(RegisterSetupState))
+        : base(translator, nameof(Title), nameof(RegisterSetupState), nameof(EmbedCode))
     {
         _api = api;
         Toast = toast ?? new ToastState(TimeProvider.System);
@@ -273,7 +273,7 @@ public sealed partial class CompanyViewModel : LocalizedViewModel, INativeArea
     /// <summary>Der Code zum Einbetten des Kundenbereichs (iframe mit der Adresse, die die API nennt); leer, solange die Adresse fehlt.</summary>
     public string? EmbedCode => _bookingUrl is null
         ? null
-        : $"<iframe src=\"{_bookingUrl}\" title=\"Online-Buchung\" width=\"100%\" height=\"900\" style=\"border:0\" loading=\"lazy\"></iframe>";
+        : T(TextKeys.Keys.Company.View.EmbedCode, new { bookingUrl = _bookingUrl });
 
     public bool HasEmbedCode => EmbedCode is not null;
 

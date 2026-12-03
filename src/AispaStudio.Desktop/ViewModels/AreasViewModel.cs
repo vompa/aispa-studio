@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -104,7 +105,7 @@ public sealed class AreaCard(AreaDay day, string summary, IReadOnlyList<AreaLoad
 /// Sauna und Ruheraum an der Rezeption: Belegung des Tages, Eintritte und neuer Eintritt. Ob noch Platz ist, entscheidet der Server;
 /// eine Absage kommt mit Begründung zurück. Bereiche sind keine Kalenderspalten.
 /// </summary>
-public partial class AreasViewModel : ViewModelBase
+public partial class AreasViewModel : LocalizedViewModel
 {
     /// <summary>Breite des Belegungsverlaufs in der Seitenleiste.</summary>
     public const double TimelineWidth = 288;
@@ -123,7 +124,8 @@ public partial class AreasViewModel : ViewModelBase
     private readonly Func<AreaVisitDto, Task>? _checkout;
 
     public AreasViewModel(IWorkstationApi api, Guid locationId, DateOnly date, TimeZoneInfo zone, IReadOnlyList<TimeRange> opening, bool canBook,
-        TimeProvider time, Action close, Action<IReadOnlyList<AreaDay>>? loaded = null, Func<AreaVisitDto, Task>? checkout = null)
+        TimeProvider time, Action close, Action<IReadOnlyList<AreaDay>>? loaded = null, Func<AreaVisitDto, Task>? checkout = null, ITranslator? translator = null)
+        : base(translator, nameof(NamingTitle))
     {
         _loaded = loaded;
         _checkout = checkout;
@@ -353,14 +355,14 @@ public partial class AreasViewModel : ViewModelBase
     /// <summary>Prüft Gast, Von, Bis und Personen; setzt die Fehler am Feld und gibt dem ersten ungültigen Feld den Fokus. Liefert die Personenzahl, sonst <see langword="null"/>.</summary>
     private int? Validate()
     {
-        Search.Error = Search.HasCustomer ? null : "Bitte einen Gast wählen.";
+        Search.Error = Search.HasCustomer ? null : T(TextKeys.Keys.Areas.View.Error);
         var from = TimeInputParser.Parse(FromText);
         FromError = from.Error ?? (from.Value is null ? TimeInputParser.MissingError : null);
         var until = TimeInputParser.Parse(UntilText);
         UntilError = until.Error ?? (until.Value is null ? TimeInputParser.MissingError
             : from.Value is { } start && until.Value <= start ? TimeInputParser.EndBeforeStartError : null);
         var persons = int.TryParse(PersonsText, NumberStyles.None, CultureInfo.InvariantCulture, out var count) && count is >= 1 and <= 20 ? count : (int?)null;
-        PersonsError = persons is null ? "Bitte 1 bis 20 Personen eintragen." : null;
+        PersonsError = persons is null ? T(TextKeys.Keys.Areas.View.PersonsError) : null;
         if (Search.Error is not null || FromError is not null || UntilError is not null || PersonsError is not null)
         {
             FocusRequested?.Invoke(Search.Error is not null ? CustomerSearchViewModel.SearchBox : FromError is not null ? FromField : UntilError is not null ? UntilField : PersonsField);
@@ -396,7 +398,7 @@ public partial class AreasViewModel : ViewModelBase
         }
 
         Info = result.Queued
-            ? $"Ohne Verbindung vorgemerkt: {name}, {when}. Ob Platz ist, prüft AISPA Studio beim Abgleich."
+            ? T(TextKeys.Keys.Areas.View.Info, new { name, when })
             : $"{name}: {when} gebucht.{(result.Value.Warnings is { Count: > 0 } warnings ? " " + string.Join(" ", warnings) : "")}";
         Search.Customer = null;
         Search.Query = "";
@@ -414,7 +416,7 @@ public partial class AreasViewModel : ViewModelBase
 
     public bool IsNaming => Naming is not null;
 
-    public string NamingTitle => Naming is { } row ? $"Namen nachtragen: {row.Name}" : "";
+    public string NamingTitle => Naming is { } row ? T(TextKeys.Keys.Areas.View.NamingTitle, new { name = row.Name }) : "";
 
     /// <summary>Suche für den Gast, der eingetragen wird; eigene Suche, damit ein angefangener neuer Eintritt stehen bleibt.</summary>
     public CustomerSearchViewModel GuestSearch => _guestSearch ??= new CustomerSearchViewModel(_api);
@@ -446,7 +448,7 @@ public partial class AreasViewModel : ViewModelBase
 
         if (GuestSearch.Customer is not { } customer)
         {
-            GuestSearch.Error = "Bitte einen Gast wählen.";
+            GuestSearch.Error = T(TextKeys.Keys.Areas.View.Error2);
             FocusRequested?.Invoke(CustomerSearchViewModel.SearchBox);
             return;
         }
@@ -470,7 +472,7 @@ public partial class AreasViewModel : ViewModelBase
     /// <summary>Eintritt stornieren fragt nach (Rückfragedialog, Design-Brief 5.27).</summary>
     private async Task AskCancelAsync(AreaVisitDto visit)
     {
-        var answer = await AskAsync(new ConfirmRequest("Eintritt stornieren?",
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Areas.View.Text),
             $"Der Eintritt von {visit.CustomerName} ({DayLayout.TimeText(visit.From, visit.Until, _zone)}) ist danach storniert.", "Stornieren")).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
@@ -489,7 +491,7 @@ public partial class AreasViewModel : ViewModelBase
             return;
         }
 
-        Info = $"Eintritt von {visit.CustomerName} storniert.";
+        Info = T(TextKeys.Keys.Areas.View.Info2, new { customerName = visit.CustomerName });
         await LoadAsync().ConfigureAwait(true);
     }
 

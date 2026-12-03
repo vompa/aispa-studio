@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -16,8 +17,11 @@ public sealed record TeamData(
 /// Gemeinsames der Personenkarten (R05 Slice 98): API, angemeldete Person mit ihren Rechten, Zeitzone, Einzelplatz und die geladenen Daten. Die Rechte blenden
 /// nur aus; geprüft wird in der API.
 /// </summary>
-public sealed class TeamContext(IWorkstationApi api, CurrentUser user, TimeProvider time, bool standalone, ToastState? toast = null)
+public sealed class TeamContext(IWorkstationApi api, CurrentUser user, TimeProvider time, bool standalone, ToastState? toast = null, ITranslator? translator = null)
 {
+    /// <summary>Der Übersetzer der Karten und Reiter, damit sie derselben Sprache folgen (ADR 0112).</summary>
+    public ITranslator Translator { get; } = translator ?? Translations.German;
+
     public IWorkstationApi Api => api;
 
     public CurrentUser User => user;

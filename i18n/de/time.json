@@ -50,6 +50,15 @@
     "removeTimeButton": {
       "content": "Entfernen",
       "toolTip": "Der Abschnitt wird entfernt und bleibt mit dem Grund im Verlauf"
-    }
+    },
+    "editorTitle": "Zeit nachtragen",
+    "editorTitle2": "Abschnitt ändern",
+    "nextDayHint": "Endet am Folgetag.",
+    "reasonError": "Grund angeben.",
+    "startError": "Beginn angeben.",
+    "error": "Die Zeit wurde nicht gespeichert.",
+    "text": "Abschnitt entfernen?",
+    "text2": "Der Abschnitt {{span}} wird mit dem Grund „{{reason}}“ entfernt und bleibt im Verlauf sichtbar.",
+    "error2": "Der Verlauf wurde nicht geladen."
   }
 }

@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -64,7 +65,7 @@ public sealed partial class LocationsViewModel
         var former = await _api.GetAsync<List<RoomDto>>($"api/locations/{locationId}/rooms/former").ConfigureAwait(true);
         if (former.Value is null)
         {
-            RoomMessage = former.Error ?? "Die nicht mehr verwendeten Räume wurden nicht geladen.";
+            RoomMessage = former.Error ?? T(TextKeys.Keys.Locations.View.RoomMessage);
             ShowFormerRooms = false;
             return;
         }
@@ -87,7 +88,7 @@ public sealed partial class LocationsViewModel
         var former = await _api.GetAsync<List<EquipmentDto>>($"api/locations/{locationId}/equipment/former").ConfigureAwait(true);
         if (former.Value is null)
         {
-            EquipmentMessage = former.Error ?? "Die nicht mehr verwendeten Geräte wurden nicht geladen.";
+            EquipmentMessage = former.Error ?? T(TextKeys.Keys.Locations.View.EquipmentMessage);
             ShowFormerEquipment = false;
             return;
         }
@@ -110,7 +111,7 @@ public sealed partial class LocationsViewModel
         var result = await _api.PostAsync<RoomDto>($"api/rooms/{room.Id}/reactivate", null).ConfigureAwait(true);
         if (result.Value is not { } back)
         {
-            RoomMessage = result.Error ?? "Der Raum wird weiter nicht verwendet; das Zurückholen hat nicht geklappt.";
+            RoomMessage = result.Error ?? T(TextKeys.Keys.Locations.View.RoomMessage2);
             return;
         }
 
@@ -120,7 +121,7 @@ public sealed partial class LocationsViewModel
         };
         RemoveFormer(FormerRooms, room.Id);
         FillSections(locationId);
-        RoomNotice = $"Raum {back.Name} wird wieder verwendet";
+        RoomNotice = T(TextKeys.Keys.Locations.View.RoomNotice, new { name = back.Name });
     }
 
     private async Task ReactivateEquipmentAsync(EquipmentDto item)
@@ -135,7 +136,7 @@ public sealed partial class LocationsViewModel
         var result = await _api.PostAsync<EquipmentDto>($"api/equipment/{item.Id}/reactivate", null).ConfigureAwait(true);
         if (result.Value is not { } back)
         {
-            EquipmentMessage = result.Error ?? "Das Gerät wird weiter nicht verwendet; das Zurückholen hat nicht geklappt.";
+            EquipmentMessage = result.Error ?? T(TextKeys.Keys.Locations.View.EquipmentMessage2);
             return;
         }
 
@@ -145,7 +146,7 @@ public sealed partial class LocationsViewModel
         };
         RemoveFormer(FormerEquipment, item.Id);
         FillSections(locationId);
-        EquipmentNotice = $"Gerät {back.Name} wird wieder verwendet";
+        EquipmentNotice = T(TextKeys.Keys.Locations.View.EquipmentNotice, new { name = back.Name });
     }
 
     /// <summary>Ist der Haken gesetzt, wandert ein soeben entfernter Raum sofort in die Liste der nicht mehr verwendeten.</summary>
