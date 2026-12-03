@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Security.Cryptography;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -53,7 +54,7 @@ public sealed class RegisterRow(CashRegisterDto register, string location) : Obs
     }
 }
 
-public sealed partial class RegistersViewModel(IWorkstationApi api, ToastState toast, TimeProvider? time = null) : ViewModelBase, INativeArea
+public sealed partial class RegistersViewModel(IWorkstationApi api, ToastState toast, TimeProvider? time = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(LoadStatusTitle)), INativeArea
 {
     private Guid? _requestedRegisterId;
     private Task? _loading;
@@ -82,7 +83,7 @@ public sealed partial class RegistersViewModel(IWorkstationApi api, ToastState t
             return;
         }
 
-        var fiscal = new RegisterFiscalViewModel(api, value.Register, toast, (time ?? TimeProvider.System).LocalTimeZone, showProvider: true)
+        var fiscal = new RegisterFiscalViewModel(api, value.Register, toast, (time ?? TimeProvider.System).LocalTimeZone, showProvider: true, Translator)
         {
             Dialogs = Dialogs,
         };
@@ -117,7 +118,7 @@ public sealed partial class RegistersViewModel(IWorkstationApi api, ToastState t
     [NotifyPropertyChangedFor(nameof(ShowEmpty))]
     public partial string? LoadError { get; private set; }
 
-    public string LoadStatusTitle => IsLoaded ? "Kassenstand möglicherweise veraltet" : "Die Kassen konnten nicht geladen werden.";
+    public string LoadStatusTitle => IsLoaded ? T(TextKeys.Keys.Registers.View.LoadStatusTitle) : T(TextKeys.Keys.Registers.View.LoadStatusTitle2);
 
     [ObservableProperty]
     public partial string? Error { get; private set; }
@@ -207,12 +208,12 @@ public sealed partial class RegistersViewModel(IWorkstationApi api, ToastState t
 
                 if (registers.Value is null || locations?.Value is null)
                 {
-                    LoadError = registers.Error ?? locations?.Error ?? "Der aktuelle Kassenstand wurde nicht geladen.";
+                    LoadError = registers.Error ?? locations?.Error ?? T(TextKeys.Keys.Registers.View.LoadError);
                     return;
                 }
 
                 var cached = registers.CachedAt is not null || locations.CachedAt is not null;
-                LoadError = cached ? "Die Verbindung fehlt. Angezeigt wird der letzte verfügbare Stand." : null;
+                LoadError = cached ? T(TextKeys.Keys.Registers.View.LoadError2) : null;
                 if (cached && IsLoaded)
                 {
                     return;
@@ -272,7 +273,7 @@ public sealed partial class RegistersViewModel(IWorkstationApi api, ToastState t
         var result = await api.PostAsync<ReceiptDto>($"api/pos/registers/{register.Id}/decommission", null).ConfigureAwait(true);
         if (result.Value is null)
         {
-            Error = result.Error ?? "Die Kassa konnte nicht außer Betrieb genommen werden.";
+            Error = result.Error ?? T(TextKeys.Keys.Registers.View.Error);
             return;
         }
 
@@ -289,11 +290,11 @@ public sealed partial class RegistersViewModel(IWorkstationApi api, ToastState t
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or CryptographicException)
         {
-            Error = "Die Kassa ist außer Betrieb. Der lokale Stand konnte nicht gespeichert werden.";
+            Error = T(TextKeys.Keys.Registers.View.Error2);
             return;
         }
 
-        toast.Show("Kassa außer Betrieb genommen");
+        toast.Show(T(TextKeys.Keys.Registers.View.Show));
     }
 
     private bool HasUnresolvedSubstitute(Guid registerId)
@@ -303,7 +304,7 @@ public sealed partial class RegistersViewModel(IWorkstationApi api, ToastState t
             return false;
         }
 
-        Error = "Vor der Außerbetriebnahme im Bereich „Abgleich“ alle Ersatzbelege dieser Kassa nacherfassen.";
+        Error = T(TextKeys.Keys.Registers.View.Error3);
         return true;
     }
 }

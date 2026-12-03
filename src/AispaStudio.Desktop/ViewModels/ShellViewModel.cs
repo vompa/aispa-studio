@@ -80,7 +80,7 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
         Calendar = new CalendarViewModel(api, user, live, time, theme.Store, Confirmation, _typeScale) { CanAskAssistant = modules?.Assistant != false };
         Customers = new CustomersViewModel(api, time, Confirmation) { User = user, BookRequested = BookForCustomer };
         Activity = new ActivityViewModel(api, user, time, Confirmation) { LocationSource = () => Calendar.Location, LocationsSource = () => Calendar.Locations };
-        Pos = new PosViewModel(api, time, theme.Store, toast: Confirmation) { OwnerLevel = user.Access?.Role is StaffRole.Owner or StaffRole.GeneralManager, MaySuperviseCash = user.Rights.Contains(AccessRight.SuperviseCash), MaySeeAmountReports = user.Rights.Contains(AccessRight.ViewAmountReports) };
+        Pos = new PosViewModel(api, time, theme.Store, toast: Confirmation, translator: Translator) { OwnerLevel = user.Access?.Role is StaffRole.Owner or StaffRole.GeneralManager, MaySuperviseCash = user.Rights.Contains(AccessRight.SuperviseCash), MaySeeAmountReports = user.Rights.Contains(AccessRight.ViewAmountReports) };
         HasPin = user.HasPin;
         Devices = new DevicesViewModel(api, theme.Store)
         {
@@ -1343,7 +1343,7 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
         }
 
         registers.Fiscal?.HideSecrets();
-        var wizard = new RegisterWizardViewModel(_api, access, Calendar.Location?.Id, Confirmation, _time) { Dialogs = Pos.Dialogs };
+        var wizard = new RegisterWizardViewModel(_api, access, Calendar.Location?.Id, Confirmation, _time, Translator) { Dialogs = Pos.Dialogs };
         wizard.CloseRequested += () => RegisterWizard = null;
         wizard.RegisterCreated += register => Task.WhenAll(registers.RefreshAfterCreationAsync(register, wizard.Location?.Name),
             Pos.ApplyRegisterChangeAsync(register), AdminPage.Company?.LoadRegisterSetupAsync() ?? Task.CompletedTask);

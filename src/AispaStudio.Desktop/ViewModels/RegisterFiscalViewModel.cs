@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -42,7 +43,7 @@ public sealed record FiscalConfirmationItem(RegisterConfirmationKind Kind, strin
     public string ToggleName => $"{Label} – Bestätigung {(IsConfirmed ? "zurücknehmen" : "setzen")}";
 }
 
-public sealed partial class RegisterFiscalViewModel : ViewModelBase
+public sealed partial class RegisterFiscalViewModel : LocalizedViewModel
 {
     private readonly IWorkstationApi _api;
     private readonly TimeZoneInfo _zone;
@@ -54,7 +55,8 @@ public sealed partial class RegisterFiscalViewModel : ViewModelBase
     private int _secretVersion;
     private CashRegisterDto _register;
 
-    public RegisterFiscalViewModel(IWorkstationApi api, CashRegisterDto register, ToastState toast, TimeZoneInfo zone, bool showProvider)
+    public RegisterFiscalViewModel(IWorkstationApi api, CashRegisterDto register, ToastState toast, TimeZoneInfo zone, bool showProvider, ITranslator? translator = null)
+        : base(translator, nameof(ProviderName))
     {
         _api = api;
         _register = register;
@@ -68,7 +70,7 @@ public sealed partial class RegisterFiscalViewModel : ViewModelBase
 
     public bool ShowProvider => _showProvider && !_register.OtherSite;
     public bool ShowProviderActions => ShowProvider && _register.IsActive;
-    public string ProviderName => Provider?.Name ?? _register.FiscalProvider ?? "Standard des Landes";
+    public string ProviderName => Provider?.Name ?? _register.FiscalProvider ?? T(TextKeys.Keys.Register.Fiscal.ProviderName);
     public bool ShowAustria => !_register.OtherSite && _register.Country == FiscalCountry.AT;
     public bool ShowGermany => !_register.OtherSite && _register.Country == FiscalCountry.DE;
     public bool IsPractice => _register.IsPractice;
@@ -108,7 +110,7 @@ public sealed partial class RegisterFiscalViewModel : ViewModelBase
     internal bool MayCopy(string value) => !_stopped && !_api.IsOffline && Registration.Any(field => field.Value == value);
 
     internal void ReportClipboardFailure() =>
-        _toast.Show("Zwischenablage nicht verfügbar. Wert wurde nicht kopiert");
+        _toast.Show(T(TextKeys.Keys.Register.Fiscal.Show));
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowConfirmationRows))]
@@ -130,7 +132,7 @@ public sealed partial class RegisterFiscalViewModel : ViewModelBase
 
         if (providers.Value is not { } catalog)
         {
-            Error = providers.Error ?? "Die Signatureinrichtung wurde nicht geladen.";
+            Error = providers.Error ?? T(TextKeys.Keys.Register.Fiscal.Error);
             return;
         }
 
@@ -138,7 +140,7 @@ public sealed partial class RegisterFiscalViewModel : ViewModelBase
         Provider = provider;
         if (provider is null && _register.FiscalProvider is not null)
         {
-            Error = "Diese Signatureinrichtung ist im Anbieterkatalog nicht verfügbar.";
+            Error = T(TextKeys.Keys.Register.Fiscal.Error2);
             return;
         }
 
@@ -241,7 +243,7 @@ public sealed partial class RegisterFiscalViewModel : ViewModelBase
 
         if (result.Value is not { } registration)
         {
-            Error = result.Error ?? "Die Registrierungsdaten wurden nicht geladen.";
+            Error = result.Error ?? T(TextKeys.Keys.Register.Fiscal.Error3);
             return;
         }
 
@@ -320,7 +322,7 @@ public sealed partial class RegisterFiscalViewModel : ViewModelBase
         var result = await _api.PostAsync<ReceiptDto>(Path("yearly-receipt"), null).ConfigureAwait(true);
         if (result.Value is not { } receipt)
         {
-            Error = result.Error ?? "Der Jahresbeleg wurde nicht erstellt.";
+            Error = result.Error ?? T(TextKeys.Keys.Register.Fiscal.Error4);
             await RefreshAfterMutationAsync(_register).ConfigureAwait(true);
             return;
         }
@@ -346,7 +348,7 @@ public sealed partial class RegisterFiscalViewModel : ViewModelBase
             }
             else
             {
-                Error = result.Error ?? "Der Jahresbeleg wurde nicht geladen.";
+                Error = result.Error ?? T(TextKeys.Keys.Register.Fiscal.Error5);
             }
         });
 

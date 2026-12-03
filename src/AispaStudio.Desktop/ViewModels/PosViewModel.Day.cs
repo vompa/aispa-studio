@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -40,14 +41,14 @@ public partial class PosViewModel
 
     public string ReceiptsTitle => ReceiptDaysBack switch
     {
-        0 => "Belege heute",
-        1 => "Belege gestern",
+        0 => T(TextKeys.Keys.Pos.View.ReceiptsTitle),
+        1 => T(TextKeys.Keys.Pos.View.ReceiptsTitle2),
         _ => $"Belege {DayLayout.DateText(ReceiptDay)}",
     };
 
     public string ReceiptsEmptyText => ReceiptDaysBack == 0
-        ? "Heute noch keine Belege an dieser Kassa."
-        : "An diesem Tag gab es keine Belege an dieser Kassa.";
+        ? T(TextKeys.Keys.Pos.View.ReceiptsEmptyText)
+        : T(TextKeys.Keys.Pos.View.ReceiptsEmptyText2);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsCheckout), nameof(IsReceipts), nameof(IsClosing))]
@@ -152,7 +153,7 @@ public partial class PosViewModel
 
     public bool IsPracticeReport => Report?.IsPractice == true;
 
-    public string ReportTitle => IsClosed ? "Tagesabschluss gespeichert" : "Zwischenbericht seit dem letzten Abschluss";
+    public string ReportTitle => IsClosed ? T(TextKeys.Keys.Pos.View.ReportTitle) : T(TextKeys.Keys.Pos.View.ReportTitle2);
 
     public string ReportPeriod => Report is { } r
         ? $"{DayLayout.Local(r.From, Zone):dd.MM.yyyy HH:mm} bis {DayLayout.Local(r.Until, Zone):dd.MM.yyyy HH:mm} · {Count(r.ReceiptCount, "Beleg", "Belege")}, {Count(r.VoidCount, "Storno", "Stornos")}"
@@ -199,11 +200,11 @@ public partial class PosViewModel
 
             if (IsClosed)
             {
-                return r.Difference == 0 ? "Keine Differenz" : $"Differenz {Signed(r.Difference)}";
+                return r.Difference == 0 ? T(TextKeys.Keys.Pos.View.DifferenceText) : $"Differenz {Signed(r.Difference)}";
             }
 
             return Money.Parse(CountedCash) is { } counted && CountedCash.Trim().Length > 0
-                ? counted == r.ExpectedCash ? "Stimmt mit dem Soll überein" : $"Differenz {Signed(counted - r.ExpectedCash)}"
+                ? counted == r.ExpectedCash ? T(TextKeys.Keys.Pos.View.DifferenceText2) : $"Differenz {Signed(counted - r.ExpectedCash)}"
                 : "";
         }
     }
@@ -350,7 +351,7 @@ public partial class PosViewModel
     /// <summary>Der Grund braucht mindestens 3 Zeichen; sonst steht der Fehler am Feld und es bekommt den Fokus.</summary>
     private bool ValidateVoidReason()
     {
-        VoidReasonError = VoidReasonInput.Trim().Length >= 3 ? null : "Bitte einen Grund mit mindestens 3 Zeichen eintragen.";
+        VoidReasonError = VoidReasonInput.Trim().Length >= 3 ? null : T(TextKeys.Keys.Pos.View.VoidReasonError);
         if (VoidReasonError is not null)
         {
             FocusTarget = VoidReasonField;
@@ -430,8 +431,8 @@ public partial class PosViewModel
             return;
         }
 
-        MovementAmountError = (Money.Parse(MovementAmount) ?? 0) > 0 ? null : "Bitte einen Betrag über 0 eintragen.";
-        MovementReasonError = MovementReason.Trim().Length > 0 ? null : "Bitte einen Grund eintragen.";
+        MovementAmountError = (Money.Parse(MovementAmount) ?? 0) > 0 ? null : T(TextKeys.Keys.Pos.View.MovementAmountError);
+        MovementReasonError = MovementReason.Trim().Length > 0 ? null : T(TextKeys.Keys.Pos.View.MovementReasonError);
         if (MovementAmountError is not null || MovementReasonError is not null)
         {
             FocusTarget = MovementAmountError is not null ? MovementAmountField : MovementReasonField;
@@ -465,7 +466,7 @@ public partial class PosViewModel
             return;
         }
 
-        CountedCashError = CountedCash.Trim().Length > 0 && Money.Parse(CountedCash) is not null ? null : "Bitte den gezählten Bargeldbestand eintragen, z. B. 120,50.";
+        CountedCashError = CountedCash.Trim().Length > 0 && Money.Parse(CountedCash) is not null ? null : T(TextKeys.Keys.Pos.View.CountedCashError);
         if (CountedCashError is not null)
         {
             FocusTarget = CountedCashField;
@@ -510,7 +511,7 @@ public partial class PosViewModel
     {
         var difference = Money.Parse(CountedCash)!.Value - fresh.ExpectedCash;
         var state = difference == 0 ? "Der gezählte Bestand stimmt mit dem Soll überein." : $"Differenz zum Soll: {Signed(difference)}.";
-        return $"Der Abschluss wird unveränderlich gespeichert. {state}";
+        return T(TextKeys.Keys.Pos.View.ClosingConsequence, new { state });
     }
 
     private bool _restoringSelection;

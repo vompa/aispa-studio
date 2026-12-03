@@ -80,6 +80,19 @@
     },
     "textBlock15": {
       "text": "Die Adresse für den Webhook erscheint nach dem Speichern."
-    }
+    },
+    "connectDescription": "Ein paar Klicks, keine Schlüssel. Stripe fragt Firmendaten und Bankkonto selbst ab und zahlt direkt an das Spa aus.",
+    "connectDescription2": "Auf diesem Server nicht eingerichtet; das richtet der Betreiber von AISPA einmal ein.",
+    "noneDescription": "Es gilt das Stripe-Konto dieses Servers.",
+    "noneDescription2": "Online gibt es dann keine Gutscheine und keine Ausfallgebühr.",
+    "connectButtonText": "Einrichtung bei Stripe fortsetzen",
+    "connectButtonText2": "Mit Stripe verbinden",
+    "loadError": "Das Zahlungskonto wurde nicht geladen.",
+    "errorTitle": "Nicht gespeichert",
+    "error": "Das Zahlungskonto wurde nicht gespeichert.",
+    "errorTitle2": "Stripe nicht erreicht",
+    "error2": "Die Verbindung mit Stripe wurde nicht gestartet.",
+    "errorTitle3": "Stripe nicht erreicht",
+    "error3": "Der Stand wurde nicht abgefragt."
   }
 }

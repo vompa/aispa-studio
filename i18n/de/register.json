@@ -49,7 +49,14 @@
     "createYearlyReceiptButton": {
       "content": "Jahresbeleg erstellen",
       "uiDisabledHintText": "Verfügbar, sobald für das aktuelle Jahr ein Abschlussbeleg erstellt werden kann."
-    }
+    },
+    "providerName": "Standard des Landes",
+    "show": "Zwischenablage nicht verfügbar. Wert wurde nicht kopiert",
+    "error": "Die Signatureinrichtung wurde nicht geladen.",
+    "error2": "Diese Signatureinrichtung ist im Anbieterkatalog nicht verfügbar.",
+    "error3": "Die Registrierungsdaten wurden nicht geladen.",
+    "error4": "Der Jahresbeleg wurde nicht erstellt.",
+    "error5": "Der Jahresbeleg wurde nicht geladen."
   },
   "wizard": {
     "userControl": {
@@ -131,6 +138,22 @@
     },
     "registerFinishButton": {
       "content": "Fertig"
-    }
+    },
+    "codeError": "Buchstaben, Ziffern und Bindestrich verwenden, höchstens 50 Zeichen.",
+    "stepText": "Schritt {{step}} von {{finishStep}}",
+    "stepTitle": "Standort und Land",
+    "stepTitle2": "Art der Kassa",
+    "stepTitle3": "Kassen-ID und Belegkopf",
+    "stepTitle4": "Kassa und Startbeleg",
+    "stepTitle5": "Kassa angelegt",
+    "finishText": "Diese Übungskassa nicht in FinanzOnline registrieren. Für den Echtbetrieb eine eigene Kassa einrichten.",
+    "finishText2": "Die Kassa in FinanzOnline registrieren und den Startbeleg prüfen.",
+    "finishText3": "Diese Übungskassa nicht über ELSTER melden. Für den Echtbetrieb eine eigene Kassa einrichten.",
+    "finishText4": "Die Kassa über ELSTER melden. Die Anleitung steht in der Hilfe zur Kasseneinrichtung.",
+    "finishText5": "Für den Echtbetrieb eine eigene Kassa einrichten.",
+    "finishText6": "Die Kassa ist für den Echtbetrieb eingerichtet.",
+    "error": "Die Standorte wurden nicht geladen.",
+    "error2": "Die Anbieter wurden nicht geladen.",
+    "error3": "Die Kassa wurde nicht angelegt."
   }
 }

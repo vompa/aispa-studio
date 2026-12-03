@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -11,7 +12,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Barzahlungsrabatt (<c>api/pos/settings</c>). An der Kassa-Logik, an RKSV und TSE ändert die Maske nichts (ADR 0010); was gilt, rechnet die API. Ohne Änderung
 /// schickt „Speichern“ nichts.
 /// </summary>
-public sealed partial class PosSettingsViewModel(IWorkstationApi api, ToastState? toast = null) : ViewModelBase, INativeArea
+public sealed partial class PosSettingsViewModel(IWorkstationApi api, ToastState? toast = null, ITranslator? translator = null) : LocalizedViewModel(translator), INativeArea
 {
     /// <summary>Feldkennung der Rabattgrenze, für den Fokus nach einem Fehler.</summary>
     public const string LimitField = "limit";
@@ -73,7 +74,7 @@ public sealed partial class PosSettingsViewModel(IWorkstationApi api, ToastState
         var result = await api.GetAsync<PosSettingsDto>("api/pos/settings").ConfigureAwait(true);
         if (result.Value is not { } settings)
         {
-            LoadError = result.Error ?? "Die Kassa-Einstellungen wurden nicht geladen.";
+            LoadError = result.Error ?? T(TextKeys.Keys.Pos.Settings.LoadError);
             return;
         }
 
@@ -103,7 +104,7 @@ public sealed partial class PosSettingsViewModel(IWorkstationApi api, ToastState
 
         if (DiscountLimit is not { } limit)
         {
-            LimitError = "Die Rabattgrenze fehlt. Trage einen Wert von 0 bis 100 ein, 0 heißt: jeder Rabatt braucht die Freigabe.";
+            LimitError = T(TextKeys.Keys.Pos.Settings.LimitError);
             FocusTarget = LimitField;
             return false;
         }
@@ -114,7 +115,7 @@ public sealed partial class PosSettingsViewModel(IWorkstationApi api, ToastState
         IsSaving = false;
         if (result.Value is not { } settings)
         {
-            Error = result.Error ?? "Die Kassa-Einstellungen wurden nicht gespeichert.";
+            Error = result.Error ?? T(TextKeys.Keys.Pos.Settings.Error);
             return false;
         }
 

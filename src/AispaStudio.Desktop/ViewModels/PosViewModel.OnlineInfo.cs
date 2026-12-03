@@ -1,5 +1,6 @@
 using System.Net;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -16,7 +17,7 @@ public partial class PosViewModel
     public partial bool MaySuperviseCash { get; set; }
 
     /// <summary>Überschrift des Kastens in der Kassenlade: ohne Kassenaufsicht gibt es nur die Einlage.</summary>
-    public string MovementTitle => MaySuperviseCash ? "Einlage oder Entnahme" : "Einlage";
+    public string MovementTitle => MaySuperviseCash ? T(TextKeys.Keys.Pos.View.MovementTitle) : "Einlage";
 
     partial void OnMaySuperviseCashChanged(bool value)
     {
@@ -48,14 +49,14 @@ public partial class PosViewModel
 
         if (result.Value is not { } voucher)
         {
-            entry.VoucherError = result.Status == HttpStatusCode.NotFound ? "Diesen Gutschein-Code gibt es nicht." : result.Error ?? "Der Gutschein ließ sich nicht abfragen.";
+            entry.VoucherError = result.Status == HttpStatusCode.NotFound ? T(TextKeys.Keys.Pos.View.VoucherError) : result.Error ?? T(TextKeys.Keys.Pos.View.VoucherError2);
             return;
         }
 
         var kind = voucher.Kind == VoucherKind.SinglePurpose ? "Behandlungsgutschein" : $"Restwert {Format(voucher.Balance)} · Wertgutschein";
         if (voucher.Status != VoucherStatus.Active)
         {
-            entry.VoucherError = $"{kind} · nicht mehr gültig";
+            entry.VoucherError = T(TextKeys.Keys.Pos.View.VoucherError3, new { kind });
             return;
         }
 
@@ -91,8 +92,8 @@ public partial class PosViewModel
 
     public string? OnlineRefundProblem => OnlineRefund switch
     {
-        { Status: OnlineRefundStatus.Failed } refund => $"Nicht erstattet: {refund.Error}",
-        { Voided: true, Status: null } when !IsPollingOnlineRefund => "Storniert, aber das Geld ist noch nicht zurück.",
+        { Status: OnlineRefundStatus.Failed } refund => T(TextKeys.Keys.Pos.View.OnlineRefundProblem, new { error = refund.Error }),
+        { Voided: true, Status: null } when !IsPollingOnlineRefund => T(TextKeys.Keys.Pos.View.OnlineRefundProblem2),
         _ => null,
     };
 

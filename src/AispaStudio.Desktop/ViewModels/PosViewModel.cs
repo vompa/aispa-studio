@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -188,7 +189,7 @@ public sealed partial class PaymentEntry(PaymentMethod method, Action changed) :
 /// die App zeigt nur an, was er zurückgibt. Dazu Belege (drucken, stornieren), Einlage/Entnahme und Tagesabschluss;
 /// der DEP-Export bleibt im Web.
 /// </summary>
-public partial class PosViewModel : ViewModelBase, IFocusTarget
+public partial class PosViewModel : LocalizedViewModel, IFocusTarget
 {
     private readonly IWorkstationApi _api;
     private readonly TimeProvider _time;
@@ -202,7 +203,9 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
     private List<UnbilledItem> _dayRows = [];
 
     public PosViewModel(IWorkstationApi api, TimeProvider time, ISettingsStore? settings = null, Func<string, IReceiptPrinter>? printer = null,
-        TimeSpan? cardPoll = null, ToastState? toast = null)
+        TimeSpan? cardPoll = null, ToastState? toast = null, ITranslator? translator = null)
+        : base(translator, nameof(ReceiptsTitle), nameof(ReceiptsEmptyText), nameof(ReportTitle), nameof(MovementTitle), nameof(OnlineRefundProblem), nameof(SalesColumnTip), nameof(VatCheckText),
+            nameof(RememberRecipientText), nameof(PaidChangeText))
     {
         _api = api;
         _time = time;
@@ -259,7 +262,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
     [NotifyPropertyChangedFor(nameof(SalesColumnTip))]
     public partial bool IsSalesColumnOpen { get; set; }
 
-    public string SalesColumnTip => IsSalesColumnOpen ? "Artikel und Gutscheine einklappen" : "Artikel und Gutscheine aufklappen";
+    public string SalesColumnTip => IsSalesColumnOpen ? T(TextKeys.Keys.Pos.View.SalesColumnTip) : T(TextKeys.Keys.Pos.View.SalesColumnTip2);
 
     partial void OnIsSalesColumnOpenChanged(bool value)
     {
@@ -497,10 +500,10 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
     public string VatCheckText => VatCheck switch
     {
         null => "",
-        { Status: VatIdCheckStatus.Pending } => "UID wird geprüft …",
+        { Status: VatIdCheckStatus.Pending } => T(TextKeys.Keys.Pos.View.VatCheckText),
         { Status: VatIdCheckStatus.Valid } c => $"UID gültig{(c.Name is { } n ? $": {n}" : "")}{(c.ConsultationNumber is { } nr ? $" · Abfrage {nr}" : "")}",
-        { Status: VatIdCheckStatus.Invalid } => "UID ungültig laut VIES.",
-        _ => VatCheck.Message ?? "VIES hat nicht geantwortet; später nochmals prüfen.",
+        { Status: VatIdCheckStatus.Invalid } => T(TextKeys.Keys.Pos.View.VatCheckText2),
+        _ => VatCheck.Message ?? T(TextKeys.Keys.Pos.View.VatCheckText3),
     };
 
     /// <summary>Kundin des Belegs, deren gespeicherter Rechnungsempfänger vorbelegt wurde und den die Kassa nach dem Übernehmen nachführt.</summary>
@@ -510,7 +513,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
 
     public bool CanRememberRecipient => InvoiceCustomer is not null;
 
-    public string RememberRecipientText => InvoiceCustomer is { } c ? $"Bei {c.InHouseName} als Rechnungsempfänger merken" : "";
+    public string RememberRecipientText => InvoiceCustomer is { } c ? T(TextKeys.Keys.Pos.View.RememberRecipientText, new { inHouseName = c.InHouseName }) : "";
 
     [ObservableProperty]
     public partial bool RememberRecipient { get; set; }
@@ -624,7 +627,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
     public IReadOnlyList<ReceiptRow> PaidPayments => Receipt?.Payments ?? [];
 
     /// <summary>„Rückgeld: …“ im Stand „Bezahlt“, nur wenn der Beleg ein Rückgeld über 0 ausweist.</summary>
-    public string? PaidChangeText => Receipt?.Change is { } change ? $"Rückgeld: {change}" : null;
+    public string? PaidChangeText => Receipt?.Change is { } change ? T(TextKeys.Keys.Pos.View.PaidChangeText, new { change }) : null;
 
     /// <summary>Währung dieser Kasse (CHF in der Schweiz, sonst Euro); alle Beträge der Kassa werden damit angezeigt.</summary>
     public string Currency => Money.CurrencyOf(Register?.Country ?? FiscalCountry.AT);
@@ -694,7 +697,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
 
         if (Registers.Count == 0 && registers.Value.Any(r => r.IsActive))
         {
-            Error = "Die Kassen dieses Spas sind an einer anderen Stelle eingerichtet. Unter „Verwaltung“ → „Kassen“ eine Kassa für diese Stelle anlegen.";
+            Error = T(TextKeys.Keys.Pos.View.Error13);
             return;
         }
 
@@ -833,7 +836,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
 
         if (amount <= 0)
         {
-            Error = "Kein offener Betrag für die Karte.";
+            Error = T(TextKeys.Keys.Pos.View.Error14);
             return;
         }
 
@@ -955,7 +958,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         UnbilledItem? previous = null;
         foreach (var row in rows)
         {
-            Unbilled.Add(previous?.IsDone == row.IsDone ? row : row with { GroupTitle = row.IsDone ? "Wartet auf Abrechnung" : "Später heute" });
+            Unbilled.Add(previous?.IsDone == row.IsDone ? row : row with { GroupTitle = row.IsDone ? T(TextKeys.Keys.Pos.View.GroupTitle) : T(TextKeys.Keys.Pos.View.GroupTitle2) });
             previous = row;
         }
 
@@ -1144,11 +1147,11 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         }
         else if (result.Status == System.Net.HttpStatusCode.NotFound)
         {
-            Error = $"Der Code {code} gehört zu keinem Artikel der Kassa. Das Material und sein Verkaufsprodukt legt die Leitung im Lager an.";
+            Error = T(TextKeys.Keys.Pos.View.Error15, new { code });
         }
         else
         {
-            Error = result.Error ?? "Der Code wurde nicht gesucht.";
+            Error = result.Error ?? T(TextKeys.Keys.Pos.View.Error16);
         }
     }
 
@@ -1157,7 +1160,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
     private async Task SellVoucherAsync()
     {
         var value = Money.Parse(VoucherValue) ?? 0;
-        VoucherValueError = value > 0 ? null : "Bitte einen Betrag über 0 eintragen.";
+        VoucherValueError = value > 0 ? null : T(TextKeys.Keys.Pos.View.VoucherValueError);
         if (VoucherValueError is not null)
         {
             FocusTarget = VoucherValueField;
@@ -1182,7 +1185,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
     {
         if (VoucherTreatment is not { } treatment)
         {
-            VoucherTreatmentError = "Bitte eine Behandlung wählen.";
+            VoucherTreatmentError = T(TextKeys.Keys.Pos.View.VoucherTreatmentError2);
             FocusTarget = VoucherTreatmentField;
             return;
         }
@@ -1393,7 +1396,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         }
 
         var session = _invoiceSession;
-        RecipientVatIdError = RecipientVatId.Trim().Length >= 4 ? null : "Bitte die UID-Nummer eintragen, mindestens 4 Zeichen.";
+        RecipientVatIdError = RecipientVatId.Trim().Length >= 4 ? null : T(TextKeys.Keys.Pos.View.RecipientVatIdError);
         if (RecipientVatIdError is not null)
         {
             FocusTarget = RecipientVatIdField;
@@ -1410,7 +1413,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         if (started.Value is null)
         {
             // Die Prüfung gehört zum UID-Feld; „Nicht übernommen“ in der Leiste gilt nur dem Übernehmen.
-            RecipientVatIdError = started.Error ?? "Die UID-Prüfung ist nicht gelungen.";
+            RecipientVatIdError = started.Error ?? T(TextKeys.Keys.Pos.View.RecipientVatIdError2);
             FocusTarget = RecipientVatIdField;
             return;
         }
@@ -1456,10 +1459,10 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         }
 
         var session = _invoiceSession;
-        RecipientNameError = RecipientName.Trim().Length == 0 ? "Bitte den Namen oder die Firma eintragen." : null;
-        RecipientStreetError = RecipientStreet.Trim().Length == 0 ? "Bitte Straße und Hausnummer eintragen." : null;
-        RecipientPostalCodeError = RecipientPostalCode.Trim().Length == 0 ? "Bitte die PLZ eintragen." : null;
-        RecipientCityError = RecipientCity.Trim().Length == 0 ? "Bitte den Ort eintragen." : null;
+        RecipientNameError = RecipientName.Trim().Length == 0 ? T(TextKeys.Keys.Pos.View.RecipientNameError) : null;
+        RecipientStreetError = RecipientStreet.Trim().Length == 0 ? T(TextKeys.Keys.Pos.View.RecipientStreetError) : null;
+        RecipientPostalCodeError = RecipientPostalCode.Trim().Length == 0 ? T(TextKeys.Keys.Pos.View.RecipientPostalCodeError) : null;
+        RecipientCityError = RecipientCity.Trim().Length == 0 ? T(TextKeys.Keys.Pos.View.RecipientCityError) : null;
         if (FirstInvalidRecipientField() is { } invalid)
         {
             FocusTarget = invalid;
@@ -1512,7 +1515,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
                 new CustomerBilling(recipient.Name, recipient.Address, recipient.VatId)).ConfigureAwait(true);
             if (saved.Value is null)
             {
-                Error = $"Rechnung erstellt, aber der Empfänger wurde nicht bei der Kundin gespeichert: {saved.Error}";
+                Error = T(TextKeys.Keys.Pos.View.Error17, new { error = saved.Error });
             }
         }
 
@@ -1581,9 +1584,9 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         }
 
         var needsApproval = NeedsApproval;
-        DiscountInputError = DiscountRequest() is null ? "Der Rabatt ist nicht lesbar. Bitte z. B. 10 oder 5,50 eintragen." : null;
-        ApproverError = needsApproval && Approver is null ? "Bitte die Person wählen, die den Rabatt freigibt." : null;
-        ApprovalPinError = needsApproval && ApprovalPin.Trim().Length < 4 ? "Bitte die PIN mit mindestens 4 Ziffern eintragen." : null;
+        DiscountInputError = DiscountRequest() is null ? T(TextKeys.Keys.Pos.View.DiscountInputError) : null;
+        ApproverError = needsApproval && Approver is null ? T(TextKeys.Keys.Pos.View.ApproverError) : null;
+        ApprovalPinError = needsApproval && ApprovalPin.Trim().Length < 4 ? T(TextKeys.Keys.Pos.View.ApprovalPinError) : null;
         if (DiscountInputError is not null || ApproverError is not null || ApprovalPinError is not null)
         {
             FocusTarget = DiscountInputError is not null ? (DiscountInPercent ? DiscountPercentField : DiscountAmountField)
@@ -1689,7 +1692,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
             var register = Registers.FirstOrDefault(item => item.Id == bill.RegisterId && item.IsActive && !item.OtherSite);
             if (register is null)
             {
-                Error = "Die Kassa dieser Rechnung ist an diesem Gerät nicht verfügbar.";
+                Error = T(TextKeys.Keys.Pos.View.Error18);
                 return;
             }
 
@@ -1760,7 +1763,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         // Eine Rechnung ohne Verbindung gibt es nur an diesem Gerät: geparkt wäre sie weg.
         if (IsSubstitute)
         {
-            Error = "Ohne Verbindung lässt sich die Rechnung nicht parken. Bezahlen oder verwerfen.";
+            Error = T(TextKeys.Keys.Pos.View.Error19);
             return;
         }
 
@@ -1774,7 +1777,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
     {
         if (Payments.Any(p => p.IsLocked))
         {
-            Error = "Am Terminal läuft eine Zahlung oder sie ist genehmigt: erst bezahlen oder am Terminal stornieren.";
+            Error = T(TextKeys.Keys.Pos.View.Error20);
             return true;
         }
 
@@ -1875,13 +1878,13 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         var data = await _api.GetBytesAsync($"api/pos/receipts/{receiptId}/print?format=EscPos&width={settings.PrinterWidth}").ConfigureAwait(true);
         if (data.Value is null)
         {
-            PrintText = $"Nicht gedruckt: {data.Error}";
+            PrintText = T(TextKeys.Keys.Pos.View.PrintText3, new { error = data.Error });
             return;
         }
 
         PrintText = await _printer(settings.PrinterAddress).PrintAsync(data.Value, CancellationToken.None).ConfigureAwait(true) is { } error
-            ? $"Nicht gedruckt: {error}"
-            : "Beleg gedruckt.";
+            ? T(TextKeys.Keys.Pos.View.PrintText4, new { error })
+            : T(TextKeys.Keys.Pos.View.PrintText5);
     }
 
     /// <summary>Für Wege von außen (Shell): wahr, wenn nichts zu verlieren ist oder der Nutzer „Verwerfen“ wählt; dann ist die Erfassung beendet.</summary>
@@ -1936,7 +1939,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         var result = await _api.PostAsync<object>($"api/pos/vouchers/{voucher.Id}/handed-over", null).ConfigureAwait(true);
         if (result.Ok)
         {
-            ShowToast($"Gutschein {voucher.Code} als übergeben vermerkt");
+            ShowToast(T(TextKeys.Keys.Pos.View.ShowToast, new { code = voucher.Code }));
         }
         else
         {
@@ -2028,7 +2031,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         var tip = string.IsNullOrWhiteSpace(TipText) ? 0 : Money.Parse(TipText);
         if (amounts.Any(a => a.Amount is null) || tip is null or < 0)
         {
-            CoverText = "Betrag nicht lesbar";
+            CoverText = T(TextKeys.Keys.Pos.View.CoverText);
             ChangeText = "";
             HasNonCashSurplus = false;
             CanPay = false;
@@ -2052,7 +2055,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         CoverText = rest > 0 ? $"Noch offen: {Format(rest)}"
             : tip.Value > 0 ? $"Alles gedeckt, davon {Format(tip.Value)} Trinkgeld"
             : HasNonCashSurplus ? $"Zu viel: {Format(other - open)} über dem offenen Betrag"
-            : "Alles gedeckt";
+            : T(TextKeys.Keys.Pos.View.CoverText2);
         ChangeText = change > 0 ? $"Rückgeld: {Format(change)}" : "";
         var vouchersComplete = Payments.Where(p => p.IsVoucher && (Money.Parse(p.Amount) ?? 0) > 0).All(p => p.VoucherCode.Trim().Length > 0);
         var cardWaiting = Payments.Any(p => p.IsWaiting);

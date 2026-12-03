@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -107,20 +108,20 @@ public partial class PosViewModel
     {
         if (appointment.Status is not (AppointmentStatus.CheckedIn or AppointmentStatus.Completed))
         {
-            Error = "Der Gast ist noch nicht eingecheckt. Zuerst im Kalender einchecken.";
+            Error = T(TextKeys.Keys.Pos.View.Error4);
             return;
         }
 
         if (Bill?.Lines.Any(l => l.AppointmentId == appointment.Id) == true)
         {
-            Error = "Der Termin steht schon auf der Rechnung.";
+            Error = T(TextKeys.Keys.Pos.View.Error5);
             return;
         }
 
         // Die Tagesliste ist ohne Verbindung der letzte Stand: ein schon kassierter Termin stünde weiter darin.
         if (_api.Offline!.Pending.Any(p => p.Substitute?.Lines.Any(l => l.AppointmentId == appointment.Id) == true))
         {
-            Error = "Für diesen Termin gibt es schon einen Ersatzbeleg.";
+            Error = T(TextKeys.Keys.Pos.View.Error6);
             return;
         }
 
@@ -137,25 +138,25 @@ public partial class PosViewModel
     {
         if (visit.IsCancelled)
         {
-            Error = "Der Eintritt ist storniert.";
+            Error = T(TextKeys.Keys.Pos.View.Error7);
             return;
         }
 
         if (!_dayVisits.TryGetValue(visit.Id, out var known))
         {
-            Error = "Der Preis dieses Eintritts ist ohne Verbindung nicht bekannt. Den Betrag notieren und mit Verbindung kassieren.";
+            Error = T(TextKeys.Keys.Pos.View.Error8);
             return;
         }
 
         if (Bill?.Lines.Any(l => l.AreaVisitId == visit.Id) == true)
         {
-            Error = "Der Eintritt steht schon auf der Rechnung.";
+            Error = T(TextKeys.Keys.Pos.View.Error9);
             return;
         }
 
         if (_api.Offline!.Pending.Any(p => p.Substitute is not null && p.Body.Contains(visit.Id.ToString(), StringComparison.OrdinalIgnoreCase)))
         {
-            Error = "Für diesen Eintritt gibt es schon einen Ersatzbeleg.";
+            Error = T(TextKeys.Keys.Pos.View.Error10);
             return;
         }
 
@@ -170,7 +171,7 @@ public partial class PosViewModel
     {
         if (input.Kind != BillLineKind.Article || Articles.FirstOrDefault(a => a.Id == input.ArticleId) is not { } article)
         {
-            Error = "Ohne Verbindung nur Termine, Eintritte und Artikel.";
+            Error = T(TextKeys.Keys.Pos.View.Error11);
             return;
         }
 
@@ -260,7 +261,7 @@ public partial class PosViewModel
         var cashDue = total + tip - card;
         if (cashDue < 0 || cashGiven < cashDue)
         {
-            Error = cashDue < 0 ? "Zu viel bezahlt. Rückgeld gibt es nur bar." : $"Es fehlen {Format(cashDue - cashGiven)}.";
+            Error = cashDue < 0 ? T(TextKeys.Keys.Pos.View.Error12) : $"Es fehlen {Format(cashDue - cashGiven)}.";
             return;
         }
 
@@ -314,8 +315,8 @@ public partial class PosViewModel
         bytes.AddRange(Encoding.GetEncoding(1252).GetBytes(SubstituteText(receipt, Zone, Currency, settings.PrinterWidth)));
         bytes.AddRange([0x1B, 0x64, 4, 0x1D, 0x56, 0x42, 0]);
         PrintText = await _printer(settings.PrinterAddress).PrintAsync([.. bytes], CancellationToken.None).ConfigureAwait(true) is { } error
-            ? $"Nicht gedruckt: {error}"
-            : "Ersatzbeleg gedruckt.";
+            ? T(TextKeys.Keys.Pos.View.PrintText, new { error })
+            : T(TextKeys.Keys.Pos.View.PrintText2);
     }
 
     /// <summary>Text des Ersatzbelegs für den Bondrucker: Kopf, Nummer, Zeit, Positionen, Summe, Zahlung und der Hinweis auf den signierten Beleg.</summary>

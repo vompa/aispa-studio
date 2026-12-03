@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -29,8 +30,8 @@ public partial class PosViewModel
     private async Task SellPackageAsync()
     {
         var unitsValid = int.TryParse(PackageUnits.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var units) && units is >= 2 and <= 50;
-        VoucherTreatmentError = VoucherTreatment is null ? "Bitte eine Behandlung wählen." : null;
-        PackageUnitsError = unitsValid ? null : "Bitte eine Anzahl von 2 bis 50 eintragen.";
+        VoucherTreatmentError = VoucherTreatment is null ? T(TextKeys.Keys.Pos.View.VoucherTreatmentError) : null;
+        PackageUnitsError = unitsValid ? null : T(TextKeys.Keys.Pos.View.PackageUnitsError);
         if (VoucherTreatmentError is not null || PackageUnitsError is not null)
         {
             FocusTarget = VoucherTreatmentError is not null ? VoucherTreatmentField : PackageUnitsField;
@@ -44,7 +45,7 @@ public partial class PosViewModel
         {
             if (Money.Parse(PackagePrice) is not { } p || p <= 0)
             {
-                Error = "Paketpreis nicht lesbar.";
+                Error = T(TextKeys.Keys.Pos.View.Error2);
                 return;
             }
 
@@ -126,7 +127,7 @@ public partial class PosViewModel
     {
         if (Payments.FirstOrDefault(p => p.IsVoucher) is not { } entry)
         {
-            Error = "Gutscheine sind an dieser Kassa nicht als Zahlungsart eingestellt.";
+            Error = T(TextKeys.Keys.Pos.View.Error3);
             return;
         }
 
