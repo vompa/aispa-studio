@@ -19,5 +19,18 @@
     "button2": {
       "content": "Genehmigen"
     }
+  },
+  "assistant": {
+    "title": "Umbuchung aus {{name}}",
+    "title2": "Ersatz für {{name}}",
+    "emptyText": "Keine offenen Termine im gesperrten Raum.",
+    "emptyText2": "Keine offenen Termine an diesem Tag.",
+    "error": "Bitte mindestens einen Vorschlag wählen.",
+    "outcome": "Nicht verschoben: {{message}}",
+    "text": "1 Gast benachrichtigen?",
+    "text2": "Die Gäste erfahren per Mail oder SMS, dass ihr Termin nicht wie geplant stattfinden kann und dass sich das Team meldet. Der Termin bleibt im Kalender stehen.",
+    "error2": "Die Gäste ließen sich nicht benachrichtigen.",
+    "outcome2": "Nicht benachrichtigt: {{message}}",
+    "outcome3": "Gast benachrichtigt"
   }
 }

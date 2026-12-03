@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -11,7 +12,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Reiter „Tagesstart“ nach web/src/reports/BriefingView.tsx, als Übersicht (R07 Slice 144, Ä352): oben der Status, eine Zeile Werte, das Personal als Zeitleiste von Öffnung bis Schluss,
 /// die Kassa mit Anfangsbestand. Die KI-Zusammenfassung schreibt der Server im Hintergrund; solange sie aussteht, fragt der Reiter nach.
 /// </summary>
-public sealed partial class BriefingReportViewModel(IWorkstationApi api, TimeProvider time) : ReportTabViewModel(api, time)
+public sealed partial class BriefingReportViewModel(IWorkstationApi api, TimeProvider time, ITranslator? translator = null) : ReportTabViewModel(api, time, translator)
 {
     private const int AiAttempts = 15;
 
@@ -84,7 +85,7 @@ public sealed partial class BriefingReportViewModel(IWorkstationApi api, TimePro
 
             if (result.Value is not { } briefing)
             {
-                LoadError = result.Error ?? "Der Tagesstart konnte nicht geladen werden.";
+                LoadError = result.Error ?? T(TextKeys.Keys.Briefing.Report.LoadError);
                 Sections = [];
                 StaffBars = [];
                 RegisterValues = [];

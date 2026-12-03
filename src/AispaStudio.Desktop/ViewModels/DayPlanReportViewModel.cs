@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -7,7 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>Reiter „Mein Tag“ nach web/src/reports/DayPlanView.tsx: Tagesplan einer Person mit einer Behandlungskarte je Termin.</summary>
-public sealed partial class DayPlanReportViewModel(IWorkstationApi api, TimeProvider time, Guid? ownEmployeeId) : ReportTabViewModel(api, time)
+public sealed partial class DayPlanReportViewModel(IWorkstationApi api, TimeProvider time, Guid? ownEmployeeId, ITranslator? translator = null) : ReportTabViewModel(api, time, translator)
 {
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanChoosePerson))]
@@ -79,7 +80,7 @@ public sealed partial class DayPlanReportViewModel(IWorkstationApi api, TimeProv
 
         if (result.Value is not { } plan)
         {
-            LoadError = result.Error ?? "Der Tagesplan konnte nicht geladen werden.";
+            LoadError = result.Error ?? T(TextKeys.Keys.Day.PlanReport.LoadError);
             Heading = "";
             Cards = [];
             ClearOverview();

@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Net;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -126,7 +127,7 @@ public sealed partial class EmployeeCostRow(EmployeeCostDto employee) : Observab
 /// Kosten (R05 Slice 102), native Maske nach <c>CostsPage.tsx</c>: Vollkosten je Behandlung für Standort und Monat, darunter die Kostensätze, Räume und Stundensätze des Standorts. Alle Beträge
 /// rechnet die API. Das Web speichert jeden Raum und jede Person einzeln; hier gilt eine Leiste „Speichern“ für alle Änderungen (Brief 5.27). Ändern darf nur, wer den Katalog pflegt (ManageCatalog).
 /// </summary>
-public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ToastState? toast = null) : ViewModelBase, INativeArea, IFocusTarget
+public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ToastState? toast = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(MissingNotice)), INativeArea, IFocusTarget
 {
     public const string UtilizationField = "PlannedUtilizationField";
 
@@ -198,7 +199,7 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
     public string? MissingNotice => Rows.Count(r => r.HasMissing) switch
     {
         0 => null,
-        1 => "Bei 1 Behandlung fehlen Angaben für die Vollkosten. Die Zeile nennt, was fehlt; Sätze und Räume trägt man weiter unten ein, Material bei der Behandlung.",
+        1 => T(TextKeys.Keys.Costs.View.MissingNotice),
         var count => $"Bei {count} Behandlungen fehlen Angaben für die Vollkosten. Die Zeilen nennen, was fehlt; Sätze und Räume trägt man weiter unten ein, Material bei der Behandlung.",
     };
 
@@ -264,7 +265,7 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
             var places = await api.GetAsync<List<LocationDto>>("api/locations").ConfigureAwait(true);
             if (places.Value is not { } locations)
             {
-                LoadError = places.Error ?? "Die Kosten konnten nicht geladen werden.";
+                LoadError = places.Error ?? T(TextKeys.Keys.Costs.View.LoadError);
                 return;
             }
 
@@ -330,7 +331,7 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
         var staff = ratesDenied ? [] : employees.Result.Value;
         if (analysis.Result.Value is not { } report || settings.Result.Value is not { } rates || rooms.Result.Value is not { } roomList || staff is null)
         {
-            LoadError = analysis.Result.Error ?? settings.Result.Error ?? rooms.Result.Error ?? employees.Result.Error ?? "Die Kosten konnten nicht geladen werden.";
+            LoadError = analysis.Result.Error ?? settings.Result.Error ?? rooms.Result.Error ?? employees.Result.Error ?? T(TextKeys.Keys.Costs.View.LoadError2);
             ClearShown();
             return false;
         }
@@ -516,7 +517,7 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
         }
         else
         {
-            LoadError = result.Error ?? "Die Kosten konnten nicht geladen werden.";
+            LoadError = result.Error ?? T(TextKeys.Keys.Costs.View.LoadError3);
             Rows.Clear();
             OnPropertyChanged(nameof(ShowEmpty));
             OnPropertyChanged(nameof(ShowTable));
@@ -529,8 +530,8 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
 
     private bool Validate()
     {
-        UtilizationError = PlannedUtilization is >= 1 and <= 100 ? null : "Die Raumauslastung liegt zwischen 1 und 100 %.";
-        ProductivityError = StaffProductivity is >= 1 and <= 100 ? null : "Die produktive Arbeitszeit liegt zwischen 1 und 100 %.";
+        UtilizationError = PlannedUtilization is >= 1 and <= 100 ? null : T(TextKeys.Keys.Costs.View.UtilizationError);
+        ProductivityError = StaffProductivity is >= 1 and <= 100 ? null : T(TextKeys.Keys.Costs.View.ProductivityError);
         FocusTarget = UtilizationError is not null ? UtilizationField : ProductivityError is not null ? ProductivityField : null;
         return FocusTarget is null;
     }
@@ -571,7 +572,7 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
             var result = await api.PutAsync<LocationCostSettingsDto>($"api/costs/locations/{location.Id}/settings", InputOf(saved)).ConfigureAwait(true);
             if (result.Value is null)
             {
-                return result.Error ?? "Die Kostensätze wurden nicht gespeichert.";
+                return result.Error ?? T(TextKeys.Keys.Costs.View.SendChanges);
             }
         }
 
@@ -580,7 +581,7 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
             var result = await api.PutAsync<RoomCostDto>($"api/costs/rooms/{room.RoomId}", new RoomCostInput(room.MonthlyCost ?? 0, room.MaterialCost ?? 0)).ConfigureAwait(true);
             if (result.Value is null)
             {
-                return result.Error ?? $"{room.Name} wurde nicht gespeichert.";
+                return result.Error ?? T(TextKeys.Keys.Costs.View.SendChanges2, new { name = room.Name });
             }
         }
 
@@ -589,7 +590,7 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
             var result = await api.PutAsync<EmployeeCostDto>($"api/costs/employees/{employee.EmployeeId}", new EmployeeCostInput(employee.HourlyCost)).ConfigureAwait(true);
             if (result.Value is null)
             {
-                return result.Error ?? $"Der Stundensatz von {employee.Name} wurde nicht gespeichert.";
+                return result.Error ?? T(TextKeys.Keys.Costs.View.SendChanges3, new { name = employee.Name });
             }
         }
 

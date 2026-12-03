@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -48,7 +49,7 @@ public sealed partial class ThresholdRow(
 /// Seitenleiste „Grenzwerte“ im Management-Bericht (ADR 0107, T-147): ab welchen Werten „Das fällt auf“ eines Standorts etwas meldet. Die Maske lädt und speichert nur;
 /// gerechnet wird in der API. „Abbrechen“ verwirft, nach dem Speichern holt der Bericht seine Zahlen neu.
 /// </summary>
-public sealed partial class InsightThresholdsViewModel(IWorkstationApi api) : ObservableObject
+public sealed partial class InsightThresholdsViewModel(IWorkstationApi api, ITranslator? translator = null) : LocalizedViewModel(translator)
 {
     public const string IntroText = "Ab diesen Werten meldet „Das fällt auf“ etwas, in der Maske, in PDF, Excel und Word. Die Werte gelten für den gewählten Standort. Die Storno-Quote rechnet ohne Absagen durch den Betrieb.";
 
@@ -138,7 +139,7 @@ public sealed partial class InsightThresholdsViewModel(IWorkstationApi api) : Ob
         }
         else
         {
-            Error = result.Error ?? "Die Grenzwerte konnten nicht geladen werden.";
+            Error = result.Error ?? T(TextKeys.Keys.Insight.Thresholds.Error);
         }
 
         SaveCommand.NotifyCanExecuteChanged();
@@ -162,7 +163,7 @@ public sealed partial class InsightThresholdsViewModel(IWorkstationApi api) : Ob
         IsBusy = false;
         if (result.Value is null)
         {
-            Error = result.Error ?? "Die Grenzwerte konnten nicht gespeichert werden.";
+            Error = result.Error ?? T(TextKeys.Keys.Insight.Thresholds.Error2);
             return;
         }
 

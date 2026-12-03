@@ -192,7 +192,7 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
             (user.Rights.Contains(AccessRight.ViewCalendar) || user.Rights.Contains(AccessRight.ViewFinance)) && modules?.Assistant != false,
             user.Rights.Contains(AccessRight.ViewFinance) ? AssistantAudience.Management
                 : user.Rights.Contains(AccessRight.Book) ? AssistantAudience.Reception : AssistantAudience.Therapist,
-            () => Calendar.Location?.Id, time: time)
+            () => Calendar.Location?.Id, time: time, translator: Translator)
         {
             ReportsOnly = !user.Rights.Contains(AccessRight.ViewCalendar),
             HistoryOwner = user.Id,

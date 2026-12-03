@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -11,7 +12,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Gemeinsames der Berichtsreiter (R05 Slice 102): Standort und Tag kommen von <see cref="ReportsViewModel"/>, jeder Reiter lädt selbst. <see cref="Version"/> verwirft Antworten
 /// und beendet das Nachfragen, sobald der Reiter neu geladen oder verlassen wurde. Alle Zahlen kommen fertig von der API; hier wird nur formatiert.
 /// </summary>
-public abstract partial class ReportTabViewModel(IWorkstationApi api, TimeProvider time) : ViewModelBase, ISavesFiles
+public abstract partial class ReportTabViewModel(IWorkstationApi api, TimeProvider time, ITranslator? translator = null) : LocalizedViewModel(translator), ISavesFiles
 {
     /// <summary>Abstand beim Nachfragen (KI-Zusammenfassung, TSE-Export), wie im Web.</summary>
     protected static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(2);
@@ -120,7 +121,7 @@ public abstract partial class ReportTabViewModel(IWorkstationApi api, TimeProvid
         var result = await Api.GetBytesAsync(path).ConfigureAwait(true);
         if (result.Value is not { } content)
         {
-            Error = result.Error ?? "Die Datei konnte nicht geladen werden.";
+            Error = result.Error ?? T(TextKeys.Keys.Report.Tab.Error);
             return;
         }
 
@@ -133,7 +134,7 @@ public abstract partial class ReportTabViewModel(IWorkstationApi api, TimeProvid
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Error = "Die Datei konnte nicht gespeichert werden. Wählen Sie einen anderen Ort.";
+            Error = T(TextKeys.Keys.Report.Tab.Error2);
         }
     }
 

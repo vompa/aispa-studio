@@ -18,6 +18,7 @@
     },
     "textBlock5": {
       "text": "Bereitstellen"
-    }
+    },
+    "loadError": "Der Tagesstart konnte nicht geladen werden."
   }
 }

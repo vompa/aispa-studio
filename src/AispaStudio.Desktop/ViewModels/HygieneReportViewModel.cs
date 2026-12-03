@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -8,7 +9,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>Reiter „Hygiene“ nach web/src/reports/HygieneView.tsx: Tagesstart und Raumpflege abhaken, von der Leitung abnehmen (auch per PIN), Hygieneprotokoll speichern.</summary>
-public sealed partial class HygieneReportViewModel(IWorkstationApi api, TimeProvider time, CurrentUser user) : ReportTabViewModel(api, time)
+public sealed partial class HygieneReportViewModel(IWorkstationApi api, TimeProvider time, CurrentUser user, ITranslator? translator = null) : ReportTabViewModel(api, time, translator)
 {
     private const string ApprovalReason = "Wählen Sie die Leitung und geben Sie ihre PIN ein.";
 
@@ -53,7 +54,7 @@ public sealed partial class HygieneReportViewModel(IWorkstationApi api, TimeProv
 
         if (start.Value is not { } startDay || care.Value is not { } careDay)
         {
-            LoadError = start.Error ?? care.Error ?? "Die Hygiene-Übersicht konnte nicht geladen werden.";
+            LoadError = start.Error ?? care.Error ?? T(TextKeys.Keys.Hygiene.Report.LoadError);
             Rooms.Clear();
             CareTasks.Clear();
             CareApprovals.Clear();
@@ -126,7 +127,7 @@ public sealed partial class HygieneReportViewModel(IWorkstationApi api, TimeProv
         row.Detail = task.State switch
         {
             RoomCareState.Done => task.DoneAt is { } doneAt ? $"erledigt ({(task.DoneBy is { } by ? $"{by}, " : "")}{Clock(doneAt)})" : "erledigt",
-            RoomCareState.Overdue => "überfällig",
+            RoomCareState.Overdue => T(TextKeys.Keys.Hygiene.Report.Detail),
             _ => "offen",
         };
     }

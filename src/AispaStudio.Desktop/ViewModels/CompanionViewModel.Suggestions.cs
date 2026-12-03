@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -208,7 +209,7 @@ public sealed partial class CompanionViewModel
         {
             if (Guest is { } search)
             {
-                search.Error = "Bitte einen Gast wählen.";
+                search.Error = T(TextKeys.Keys.Companion.View.Error);
                 FocusRequested?.Invoke(GuestField);
             }
 
@@ -240,10 +241,10 @@ public sealed partial class CompanionViewModel
             else if (generation == _generation)
             {
                 Error = result.Status == 0
-                    ? "Ohne Verbindung wird nicht gebucht. Bitte im Kalender buchen oder später noch einmal fragen."
+                    ? T(TextKeys.Keys.Companion.View.Error2)
                     : result.Rejection is { StaffRule: true } rule
-                        ? $"{rule.Message} Trotzdem buchen geht im Kalender."
-                        : "Diese Zeit ist inzwischen vergeben. Bitte die Frage noch einmal stellen.";
+                        ? T(TextKeys.Keys.Companion.View.Error3, new { message = rule.Message })
+                        : T(TextKeys.Keys.Companion.View.Error4);
             }
         }
         finally

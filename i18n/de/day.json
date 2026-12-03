@@ -67,6 +67,7 @@
     },
     "button4": {
       "content": "Notiz speichern"
-    }
+    },
+    "loadError": "Der Tagesplan konnte nicht geladen werden."
   }
 }

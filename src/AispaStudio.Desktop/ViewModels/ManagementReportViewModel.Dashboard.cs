@@ -1,5 +1,6 @@
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -393,7 +394,7 @@ public sealed partial class ManagementReportViewModel
         NotifyKpiGroups();
         OnPropertyChanged(nameof(HasTrendAppointmentsOnly));
         OnPropertyChanged(nameof(TrendSummary));
-        LoadLegend = report.WeakLoadBelow is { } weakBelow ? $"– kein Dienst in dieser Tageszeit · schwach = unter {Number(weakBelow)} %" : "– kein Dienst in dieser Tageszeit";
+        LoadLegend = report.WeakLoadBelow is { } weakBelow ? $"– kein Dienst in dieser Tageszeit · schwach = unter {Number(weakBelow)} %" : T(TextKeys.Keys.Management.Report.LoadLegend);
         var insights = report.Insights ?? [];
         Insights = [.. insights.Where(i => AreaOf(i.Section) is not null).Select(i => new InsightRow(i.Key, i.Text, i.Section, TitleOf(AreaOf(i.Section)!.Value)))];
         LeadTiles = LeadTilesOf(report);
@@ -401,7 +402,7 @@ public sealed partial class ManagementReportViewModel
         ApplyLists(report);
         CompareRangeText = report.CompareFrom is { } from && report.CompareUntil is { } until ? CompareRange(from, until) : null;
         ComparisonIncompleteText = report.ComparisonIncomplete
-            ? report.Alerts.FirstOrDefault(a => a.StartsWith(ComparisonAlertStart, StringComparison.Ordinal)) ?? "Der Vergleich reicht vor den Beginn der Aufzeichnung: Die Vorperiode ist unvollständig."
+            ? report.Alerts.FirstOrDefault(a => a.StartsWith(ComparisonAlertStart, StringComparison.Ordinal)) ?? T(TextKeys.Keys.Management.Report.ComparisonIncompleteText)
             : null;
     }
 
@@ -497,7 +498,7 @@ public sealed partial class ManagementReportViewModel
         var spoken = $"{Plural(report.NoShows, "No-Show", "No-Shows")}, {Plural(guest, "Storno", "Stornos")} durch Gäste, {Plural(report.CancelledByBusiness, "Absage", "Absagen")} durch den Betrieb";
         return rate with
         {
-            Label = "No-Shows und Stornos",
+            Label = T(TextKeys.Keys.Management.Report.Label),
             Previous = rate.Previous is { } previous ? $"No-Show-Quote {previous}" : null,
             Note = note,
             Spoken = $"No-Shows und Stornos, No-Show-Quote {rate.Spoken ?? rate.Value}; {spoken}",
@@ -547,7 +548,7 @@ public sealed partial class ManagementReportViewModel
         var people = report.Employees.OrderByDescending(e => e.Utilization).ThenBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
         EmployeeBars = [.. people.Take(RankBars.MaxRows).Select(e =>
             new RankBar(e.Name, e.Utilization, $"{e.Utilization} %", flagged.Contains($"employeeUtilization:{e.EmployeeId}"), $"{e.Name}: {e.Utilization} % Auslastung"))];
-        EmployeeBarsMore = people.Count > RankBars.MaxRows ? "Alle Personen im Reiter Personal" : null;
+        EmployeeBarsMore = people.Count > RankBars.MaxRows ? T(TextKeys.Keys.Management.Report.EmployeeBarsMore) : null;
 
         var treatments = report.AmountsHidden
             ? report.Treatments.OrderByDescending(t => t.Appointments).ToList()
@@ -558,7 +559,7 @@ public sealed partial class ManagementReportViewModel
             var value = report.AmountsHidden ? t.Appointments : (double)(t.NetRevenue ?? 0);
             return new RankBar(t.Name, value, text, flagged.Contains($"treatmentMargin:{t.TreatmentId}"), $"{t.Name}: {text}");
         })];
-        TreatmentBarsMore = treatments.Count > RankBars.MaxRows ? "Alle Behandlungen im Reiter Umsatz" : null;
+        TreatmentBarsMore = treatments.Count > RankBars.MaxRows ? T(TextKeys.Keys.Management.Report.TreatmentBarsMore) : null;
     }
 
     private void ApplyLists(ManagementReportDto report)

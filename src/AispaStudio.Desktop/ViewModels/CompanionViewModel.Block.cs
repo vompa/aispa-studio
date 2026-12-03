@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -65,7 +66,7 @@ public sealed partial class CompanionViewModel
     {
         if (_awaitingSave && Asked is not null)
         {
-            SavedNotice = "Daten gespeichert. Frage wiederholen?";
+            SavedNotice = T(TextKeys.Keys.Companion.View.SavedNotice);
         }
     }
 

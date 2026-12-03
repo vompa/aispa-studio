@@ -103,5 +103,19 @@
     "button9": {
       "content": "Abbrechen"
     }
+  },
+  "view": {
+    "savedNotice": "Daten gespeichert. Frage wiederholen?",
+    "panelActionText": "Neu beginnen",
+    "panelActionTip": "Frage und Antwort löschen, die Leiste bleibt offen",
+    "error": "Bitte einen Gast wählen.",
+    "error2": "Ohne Verbindung wird nicht gebucht. Bitte im Kalender buchen oder später noch einmal fragen.",
+    "error3": "{{message}} Trotzdem buchen geht im Kalender.",
+    "error4": "Diese Zeit ist inzwischen vergeben. Bitte die Frage noch einmal stellen.",
+    "panelTitle": "KI und Hilfe",
+    "panelTabText": "KI und Hilfe",
+    "panelCloseTip": "Schließen (Esc oder Strg+Leertaste)",
+    "error5": "Der Assistent ist gerade nicht erreichbar.",
+    "error6": "Der Assistent konnte die Frage gerade nicht beantworten."
   }
 }

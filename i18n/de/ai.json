@@ -70,6 +70,28 @@
     },
     "usageList": {
       "automationName": "Verbrauch von Claude"
-    }
+    },
+    "claudeText": "Aus: es ist kein API-Schlüssel gesetzt.",
+    "claudeModelsText": "Modelle: {{model}} für Texte, {{extract}} zum Auslesen von Mails, Lieferscheinen und Bögen.",
+    "keyDisabledHint": "Der Schlüssel ist in der Konfiguration des Servers gesetzt und gilt vor einem Eintrag hier. Ändern lässt er sich nur dort.",
+    "keyStatusText": "Aus der Konfiguration gesetzt: {{mask}}",
+    "keyStatusText2": "Kein Schlüssel eingetragen.",
+    "localText": "Eingerichtet, aber der Dienst für das lokale Modell antwortet nicht.",
+    "localText2": "Der Dienst läuft, das Modell ist noch nicht geladen.",
+    "localText3": "Das Modell wird heruntergeladen.",
+    "localText4": "Bereit. Ohne Internet liest das lokale Modell Terminwünsche und Fragen ans Team.",
+    "localText5": "Nicht eingerichtet. Ohne Internet arbeitet die Terminannahme dann nach festen Regeln.",
+    "loadError": "Der Stand der KI wurde nicht geladen.",
+    "showKeyMessage": "Der Stand des Claude-Schlüssels wurde nicht geladen.",
+    "message": "Download gestartet. Er läuft im Hintergrund weiter, auch beim Verlassen der Seite.",
+    "message2": "Der Download wurde nicht gestartet.",
+    "showKeyMessage2": "Der Schlüssel wurde nicht gespeichert.",
+    "showKeyMessage3": "Schlüssel gespeichert. Claude ist ab sofort eingeschaltet; „Prüfen“ zeigt, ob er funktioniert.",
+    "showKeyMessage4": "Der Schlüssel wurde nicht geprüft.",
+    "text": "Claude-Schlüssel entfernen?",
+    "text2": "Claude ist danach für diesen Betrieb aus: keine Antworten an Gäste, Übersetzungen und Zusammenfassungen durch die KI mehr, bis wieder ein Schlüssel eingetragen ist.",
+    "showKeyMessage5": "Der Schlüssel wurde nicht entfernt.",
+    "showKeyMessage6": "Schlüssel entfernt. Claude ist aus.",
+    "usageError": "Der Verbrauch wurde nicht geladen."
   }
 }

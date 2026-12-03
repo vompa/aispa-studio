@@ -118,6 +118,15 @@
     "infoBar2": {
       "title": "Nicht gespeichert",
       "actionText": "Erneut versuchen"
-    }
+    },
+    "missingNotice": "Bei 1 Behandlung fehlen Angaben für die Vollkosten. Die Zeile nennt, was fehlt; Sätze und Räume trägt man weiter unten ein, Material bei der Behandlung.",
+    "loadError": "Die Kosten konnten nicht geladen werden.",
+    "loadError2": "Die Kosten konnten nicht geladen werden.",
+    "loadError3": "Die Kosten konnten nicht geladen werden.",
+    "utilizationError": "Die Raumauslastung liegt zwischen 1 und 100 %.",
+    "productivityError": "Die produktive Arbeitszeit liegt zwischen 1 und 100 %.",
+    "sendChanges": "Die Kostensätze wurden nicht gespeichert.",
+    "sendChanges2": "{{name}} wurde nicht gespeichert.",
+    "sendChanges3": "Der Stundensatz von {{name}} wurde nicht gespeichert."
   }
 }

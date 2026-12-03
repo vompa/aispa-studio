@@ -483,6 +483,18 @@
     },
     "textBlock107": {
       "text": "Beispieldaten"
-    }
+    },
+    "loadLegend": "– kein Dienst in dieser Tageszeit",
+    "comparisonIncompleteText": "Der Vergleich reicht vor den Beginn der Aufzeichnung: Die Vorperiode ist unvollständig.",
+    "label": "No-Shows und Stornos",
+    "employeeBarsMore": "Alle Personen im Reiter Personal",
+    "treatmentBarsMore": "Alle Behandlungen im Reiter Umsatz",
+    "loadError": "Die Einstellung wurde nicht gespeichert.",
+    "loadError2": "Der Bericht konnte nicht geladen werden.",
+    "benchmarkError": "Der Vergleich konnte nicht geladen werden."
+  },
+  "analysis": {
+    "runLabel": "Neu auswerten",
+    "copyStatus": "Kopieren nicht möglich."
   }
 }

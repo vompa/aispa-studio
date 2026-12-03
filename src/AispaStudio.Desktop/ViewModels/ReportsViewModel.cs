@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -11,7 +12,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Abschnitt. Der Standort gilt für alle Reiter der Berichte gemeinsam; der Tag für alle außer „Management“, das einen eigenen Zeitraum hat. Alle Kennzahlen rechnet die API; die Maske
 /// zeigt nur an.
 /// </summary>
-public sealed partial class ReportsViewModel : ViewModelBase, ITargetedArea, ISavesFiles, IFocusTarget
+public sealed partial class ReportsViewModel : LocalizedViewModel, ITargetedArea, ISavesFiles, IFocusTarget
 {
     public const string DayTab = "day";
     public const string BriefingTab = "briefing";
@@ -44,15 +45,16 @@ public sealed partial class ReportsViewModel : ViewModelBase, ITargetedArea, ISa
     public ToastState Toast { get; }
 
     /// <param name="benchmarkOn">Modul „Vergleich mit anderen Spas“ (ADR 0041); aus, etwa im Einzelplatz, fehlt das Kästchen im Management.</param>
-    public ReportsViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ToastState? toast = null, bool benchmarkOn = true)
+    public ReportsViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ToastState? toast = null, bool benchmarkOn = true, ITranslator? translator = null)
+        : base(translator)
     {
         Toast = toast ?? new ToastState(time);
         (_api, _user) = (api, user);
-        DayPlan = new DayPlanReportViewModel(api, time, user.EmployeeId);
-        Briefing = new BriefingReportViewModel(api, time);
-        Hygiene = new HygieneReportViewModel(api, time, user);
-        Compliance = new ComplianceReportViewModel(api, time);
-        Management = new ManagementReportViewModel(api, time)
+        DayPlan = new DayPlanReportViewModel(api, time, user.EmployeeId, Translator);
+        Briefing = new BriefingReportViewModel(api, time, Translator);
+        Hygiene = new HygieneReportViewModel(api, time, user, Translator);
+        Compliance = new ComplianceReportViewModel(api, time, Translator);
+        Management = new ManagementReportViewModel(api, time, Translator)
         {
             ShowToast = text => Toast.Show(text),
             CanCompare = benchmarkOn,
@@ -277,7 +279,7 @@ public sealed partial class ReportsViewModel : ViewModelBase, ITargetedArea, ISa
         var locations = await _api.GetAsync<List<LocationDto>>("api/locations").ConfigureAwait(true);
         if (locations.Value is not { } list)
         {
-            LoadError = locations.Error ?? "Die Standorte konnten nicht geladen werden.";
+            LoadError = locations.Error ?? T(TextKeys.Keys.Reports.View.LoadError);
             _loading = null;
             return;
         }

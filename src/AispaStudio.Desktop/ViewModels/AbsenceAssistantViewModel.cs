@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -64,7 +65,7 @@ public partial class AbsenceRow : ViewModelBase
 /// Dasselbe Fenster dient als Umbuchungshilfe für eine Raumsperre (ADR 0076): für die offenen Termine im gesperrten Raum ein anderer Raum zur gleichen Zeit,
 /// sonst die nächste freie Zeit am selben Tag; übernommen wird über denselben Weg.
 /// </summary>
-public partial class AbsenceAssistantViewModel : ViewModelBase
+public partial class AbsenceAssistantViewModel : LocalizedViewModel
 {
     private readonly IWorkstationApi _api;
     private readonly Guid _locationId;
@@ -77,7 +78,8 @@ public partial class AbsenceAssistantViewModel : ViewModelBase
     private readonly Action _close;
 
     public AbsenceAssistantViewModel(IWorkstationApi api, Guid locationId, Guid employeeId, string name, DateOnly date, TimeZoneInfo zone,
-        Func<IReadOnlyList<AppointmentDto>, Task> moved, Action close)
+        Func<IReadOnlyList<AppointmentDto>, Task> moved, Action close, ITranslator? translator = null)
+        : base(translator, nameof(Title), nameof(EmptyText))
     {
         _api = api;
         _locationId = locationId;
@@ -91,8 +93,8 @@ public partial class AbsenceAssistantViewModel : ViewModelBase
 
     /// <summary>Umbuchungshilfe für eine Raumsperre: <paramref name="name"/> ist der Raum, <paramref name="period"/> der Zeitraum der Sperre in Worten.</summary>
     public AbsenceAssistantViewModel(IWorkstationApi api, Guid locationId, Guid roomClosureId, string name, string period, TimeZoneInfo zone,
-        Func<IReadOnlyList<AppointmentDto>, Task> moved, Action close)
-        : this(api, locationId, Guid.Empty, name, default(DateOnly), zone, moved, close)
+        Func<IReadOnlyList<AppointmentDto>, Task> moved, Action close, ITranslator? translator = null)
+        : this(api, locationId, Guid.Empty, name, default(DateOnly), zone, moved, close, translator)
     {
         _roomClosureId = roomClosureId;
         _where = period;
@@ -102,12 +104,12 @@ public partial class AbsenceAssistantViewModel : ViewModelBase
 
     public bool IsRoomClosure => _roomClosureId is not null;
 
-    public string Title => IsRoomClosure ? $"Umbuchung aus {Name}" : $"Ersatz für {Name}";
+    public string Title => IsRoomClosure ? T(TextKeys.Keys.Absence.Assistant.Title, new { name = Name }) : T(TextKeys.Keys.Absence.Assistant.Title2, new { name = Name });
 
     public string Where => IsRoomClosure ? _where : DayLayout.DateText(_date);
 
     /// <summary>Text, wenn nichts umzubuchen ist.</summary>
-    public string EmptyText => IsRoomClosure ? "Keine offenen Termine im gesperrten Raum." : "Keine offenen Termine an diesem Tag.";
+    public string EmptyText => IsRoomClosure ? T(TextKeys.Keys.Absence.Assistant.EmptyText) : T(TextKeys.Keys.Absence.Assistant.EmptyText2);
 
     /// <summary>Vorschläge am eigenen Standort (und die Termine ohne Ersatz).</summary>
     [ObservableProperty]
@@ -186,7 +188,7 @@ public partial class AbsenceAssistantViewModel : ViewModelBase
         var chosen = Rows.Concat(OtherRows).Concat(DayRows).Where(r => r.IsChosen && r.CanApply).ToList();
         if (chosen.Count == 0)
         {
-            Error = "Bitte mindestens einen Vorschlag wählen.";
+            Error = T(TextKeys.Keys.Absence.Assistant.Error);
             return;
         }
 
@@ -207,7 +209,7 @@ public partial class AbsenceAssistantViewModel : ViewModelBase
             {
                 row.IsChosen = false;
                 row.Outcome = applied.Failed.FirstOrDefault(f => f.AppointmentId == row.Item.Appointment.Id)?.Message is { } message
-                    ? $"Nicht verschoben: {message}"
+                    ? T(TextKeys.Keys.Absence.Assistant.Outcome, new { message })
                     : "Verschoben";
             }
 
@@ -241,8 +243,8 @@ public partial class AbsenceAssistantViewModel : ViewModelBase
         }
 
         var answer = await AskAsync(new ConfirmRequest(
-            rows.Count == 1 ? "1 Gast benachrichtigen?" : $"{rows.Count} Gäste benachrichtigen?",
-            "Die Gäste erfahren per Mail oder SMS, dass ihr Termin nicht wie geplant stattfinden kann und dass sich das Team meldet. Der Termin bleibt im Kalender stehen.",
+            rows.Count == 1 ? T(TextKeys.Keys.Absence.Assistant.Text) : $"{rows.Count} Gäste benachrichtigen?",
+            T(TextKeys.Keys.Absence.Assistant.Text2),
             "Benachrichtigen", IsDestructive: false)).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
@@ -257,15 +259,15 @@ public partial class AbsenceAssistantViewModel : ViewModelBase
                 new AbsenceNotifyRequest([.. rows.Select(r => r.Item.Appointment.Id)])).ConfigureAwait(true);
             if (result.Value is not { } sent)
             {
-                Error = result.Error ?? "Die Gäste ließen sich nicht benachrichtigen.";
+                Error = result.Error ?? T(TextKeys.Keys.Absence.Assistant.Error2);
                 return;
             }
 
             foreach (var row in rows)
             {
                 row.Outcome = sent.Failed.FirstOrDefault(f => f.AppointmentId == row.Item.Appointment.Id)?.Message is { } message
-                    ? $"Nicht benachrichtigt: {message}"
-                    : "Gast benachrichtigt";
+                    ? T(TextKeys.Keys.Absence.Assistant.Outcome2, new { message })
+                    : T(TextKeys.Keys.Absence.Assistant.Outcome3);
             }
 
             Summary = $"{Count(sent.Notified.Count, "Gast", "Gäste")} benachrichtigt"

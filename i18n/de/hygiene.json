@@ -34,6 +34,8 @@
     "hygieneLogButton": {
       "content": "Hygieneprotokoll (CSV)",
       "toolTip": "Hygieneprotokoll der letzten 30 Tage"
-    }
+    },
+    "loadError": "Die Hygiene-Übersicht konnte nicht geladen werden.",
+    "detail": "überfällig"
   }
 }

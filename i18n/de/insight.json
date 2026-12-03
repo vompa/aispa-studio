@@ -14,5 +14,9 @@
     "thresholdsCancel": {
       "content": "Abbrechen"
     }
+  },
+  "thresholds": {
+    "error": "Die Grenzwerte konnten nicht geladen werden.",
+    "error2": "Die Grenzwerte konnten nicht gespeichert werden."
   }
 }

@@ -42,6 +42,7 @@
     },
     "managementAnalysisPanel": {
       "title": "Mit KI auswerten"
-    }
+    },
+    "loadError": "Die Standorte konnten nicht geladen werden."
   }
 }

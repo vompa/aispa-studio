@@ -1,5 +1,6 @@
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -77,7 +78,7 @@ public sealed record BenchmarkRow(string Label, string Own, string Rating, strin
 }
 
 /// <summary>Reiter „Management“ nach web/src/reports/ManagementView.tsx und BenchmarkView.tsx: Kennzahlen eines Zeitraums, auf Wunsch mit dem Vergleich zu anderen Spas.</summary>
-public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeProvider time) : ReportTabViewModel(api, time)
+public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeProvider time, ITranslator? translator = null) : ReportTabViewModel(api, time, translator)
 {
     /// <summary>So oft fragt der Reiter nach dem KI-Kommentar, solange er aussteht (wie im Tagesstart).</summary>
     private const int AiAttempts = 15;
@@ -110,7 +111,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
 
     private InsightThresholdsViewModel CreateThresholds()
     {
-        var thresholds = new InsightThresholdsViewModel(Api) { Saved = ReloadAsync, ShowToast = text => ShowToast?.Invoke(text) };
+        var thresholds = new InsightThresholdsViewModel(Api, translator: Translator) { Saved = ReloadAsync, ShowToast = text => ShowToast?.Invoke(text) };
         thresholds.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(InsightThresholdsViewModel.IsOpen) && thresholds.IsOpen)
@@ -133,7 +134,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
     private ManagementAnalysisViewModel? _analysis;
 
     /// <summary>Die Seitenleiste „Mit KI auswerten“; ihre übernommene Auswertung geht an PDF, Word und Excel, ein Kennzahl-Chip markiert die Kachel dazu.</summary>
-    public ManagementAnalysisViewModel Analysis => _analysis ??= new ManagementAnalysisViewModel(Api, Time)
+    public ManagementAnalysisViewModel Analysis => _analysis ??= new ManagementAnalysisViewModel(Api, Time, Translator)
     {
         AdoptedChanged = OnAnalysisAdoptedChanged,
         FindTile = TileLabel,
@@ -262,7 +263,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
         var result = await Api.PutAsync<ReportMailSubscription>("api/reports/mail-subscription", new ReportMailSubscriptionInput(enabled)).ConfigureAwait(true);
         if (result.Value is not { } saved)
         {
-            LoadError = result.Error ?? "Die Einstellung wurde nicht gespeichert.";
+            LoadError = result.Error ?? T(TextKeys.Keys.Management.Report.LoadError);
             _settingMail = true;
             MailReports = !enabled;
             _settingMail = false;
@@ -454,7 +455,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
 
         if (result.Value is not { } report)
         {
-            LoadError = result.Error ?? "Der Bericht konnte nicht geladen werden.";
+            LoadError = result.Error ?? T(TextKeys.Keys.Management.Report.LoadError2);
             Alerts = [];
             AiSummary = null;
             AiAnalysisAvailable = false;
@@ -712,7 +713,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
         }
 
         Benchmark = result.Value;
-        BenchmarkError = result.Value is null ? result.Error ?? "Der Vergleich konnte nicht geladen werden." : null;
+        BenchmarkError = result.Value is null ? result.Error ?? T(TextKeys.Keys.Management.Report.BenchmarkError) : null;
         BenchmarkRows = [.. (result.Value?.Metrics ?? []).Select(m => new BenchmarkRow(
             m.Label,
             m.Own is { } own ? BenchmarkValue(own, m.Unit, result.Value!.Currency) : "–",

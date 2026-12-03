@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -9,7 +10,7 @@ namespace AispaStudio.Desktop.ViewModels;
 public sealed record WorkingTimeRow(string Name, string Hours, string WorkDays, string VacationDays, string SickDays, string Warnings);
 
 /// <summary>Reiter „Pflichtberichte“ nach web/src/reports/ComplianceView.tsx: Kassen mit ihren Pflichten, Gutscheine, Arbeitszeit. Exporte kommen unverändert von der API.</summary>
-public sealed partial class ComplianceReportViewModel(IWorkstationApi api, TimeProvider time) : ReportTabViewModel(api, time)
+public sealed partial class ComplianceReportViewModel(IWorkstationApi api, TimeProvider time, ITranslator? translator = null) : ReportTabViewModel(api, time, translator)
 {
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowAmountsHint), nameof(ShowsSickDays), nameof(Reminders), nameof(Vouchers), nameof(NoRegisters), nameof(WorkingTime),
@@ -81,7 +82,7 @@ public sealed partial class ComplianceReportViewModel(IWorkstationApi api, TimeP
 
         if (result.Value is not { } report)
         {
-            LoadError = result.Error ?? "Die Pflichtberichte konnten nicht geladen werden.";
+            LoadError = result.Error ?? T(TextKeys.Keys.Compliance.Report.LoadError);
             Registers = [];
             Report = null;
             return;
@@ -105,11 +106,11 @@ public sealed partial class ComplianceReportViewModel(IWorkstationApi api, TimeP
         var result = await Api.PostAsync<TseExportDto>($"api/pos/registers/{register.RegisterId}/tse-exports", input).ConfigureAwait(true);
         if (result.Value is null)
         {
-            Error = result.Error ?? "TSE-Export konnte nicht angefordert werden.";
+            Error = result.Error ?? T(TextKeys.Keys.Compliance.Report.Error);
             return;
         }
 
-        Message = "TSE-Export angefordert. Er steht gleich in der Liste.";
+        Message = T(TextKeys.Keys.Compliance.Report.Message);
         _ = LoadTseExportsAsync(register, Version);
     }
 

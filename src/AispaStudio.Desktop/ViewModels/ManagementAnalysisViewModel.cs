@@ -1,5 +1,6 @@
 using System.Text;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -46,7 +47,7 @@ public enum AnalysisState
 /// Ausgabe trägt Pille und Hinweis. „In den Bericht übernehmen“ merkt sich die Auswertung, der Bericht hängt sie dann an PDF, Word und Excel. Wechselt der Zeitraum,
 /// der Vergleich oder der Standort, gilt die Auswertung nicht mehr und die Leiste beginnt neu.
 /// </summary>
-public sealed partial class ManagementAnalysisViewModel(IWorkstationApi api, TimeProvider time) : ObservableObject
+public sealed partial class ManagementAnalysisViewModel(IWorkstationApi api, TimeProvider time, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(RunLabel))
 {
     public const int MaxQuestionLength = 300;
 
@@ -134,7 +135,7 @@ public sealed partial class ManagementAnalysisViewModel(IWorkstationApi api, Tim
     public bool CanAnalyze => State != AnalysisState.Running && _scope is not null;
 
     /// <summary>Der Knopf im Fuß: „Auswerten“, nach einer fertigen Auswertung „Neu auswerten“.</summary>
-    public string RunLabel => IsDone ? "Neu auswerten" : "Auswerten";
+    public string RunLabel => IsDone ? T(TextKeys.Keys.Management.Analysis.RunLabel) : "Auswerten";
 
     [ObservableProperty]
     public partial string? FailureText { get; private set; }
@@ -305,7 +306,7 @@ public sealed partial class ManagementAnalysisViewModel(IWorkstationApi api, Tim
     }
 
     /// <summary>Die Ansicht hat <see cref="CopyText"/> in die Zwischenablage gelegt (oder es ging nicht).</summary>
-    public void MarkCopied(bool ok) => CopyStatus = ok ? "Kopiert." : "Kopieren nicht möglich.";
+    public void MarkCopied(bool ok) => CopyStatus = ok ? "Kopiert." : T(TextKeys.Keys.Management.Analysis.CopyStatus);
 
     private static void Part(StringBuilder text, string title, IEnumerable<string> lines)
     {

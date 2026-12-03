@@ -18,6 +18,9 @@
     },
     "textBlock4": {
       "text": "Arbeitszeitaufzeichnung laut Dienstplan"
-    }
+    },
+    "loadError": "Die Pflichtberichte konnten nicht geladen werden.",
+    "error": "TSE-Export konnte nicht angefordert werden.",
+    "message": "TSE-Export angefordert. Er steht gleich in der Liste."
   }
 }

@@ -1,5 +1,6 @@
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -12,7 +13,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Ist er in der Konfiguration des Servers gesetzt, gilt er, und das Feld ist gesperrt. Der Schlüssel kommt nie zurück, nur seine Maske. Solange das Modell lädt,
 /// fragt die Maske alle zwei Sekunden nach (ihr Abstand ist ein Parameter, damit Tests ihn kurz halten); <see cref="Dispose"/> beendet die Nachfrage.
 /// </summary>
-public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposable
+public sealed partial class AiViewModel : LocalizedViewModel, INativeArea, IDisposable
 {
     private readonly IWorkstationApi _api;
     private readonly TimeSpan _pollInterval;
@@ -21,7 +22,8 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
     private ClaudeKeyStatus? _key;
     private bool _polling;
 
-    public AiViewModel(IWorkstationApi api, TimeSpan? pollInterval = null)
+    public AiViewModel(IWorkstationApi api, TimeSpan? pollInterval = null, ITranslator? translator = null)
+        : base(translator, nameof(ClaudeText), nameof(ClaudeModelsText), nameof(KeyDisabledHint), nameof(KeyStatusText), nameof(LocalText))
     {
         _api = api;
         _pollInterval = pollInterval ?? TimeSpan.FromSeconds(2);
@@ -38,11 +40,11 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
 
     public bool HasLoadError => LoadError is not null;
 
-    public string ClaudeText => _status is { Claude: true } ? "Eingeschaltet." : "Aus: es ist kein API-Schlüssel gesetzt.";
+    public string ClaudeText => _status is { Claude: true } ? "Eingeschaltet." : T(TextKeys.Keys.Ai.View.ClaudeText);
 
     /// <summary>Beide Claude-Modelle nur zur Ansicht (T-112b); ändern lassen sie sich in der Konfiguration des Servers.</summary>
     public string? ClaudeModelsText => _status is { ClaudeModel: { Length: > 0 } model, ClaudeModelExtract: { Length: > 0 } extract }
-        ? $"Modelle: {model} für Texte, {extract} zum Auslesen von Mails, Lieferscheinen und Bögen."
+        ? T(TextKeys.Keys.Ai.View.ClaudeModelsText, new { model, extract })
         : null;
 
     public bool HasClaudeModelsText => ClaudeModelsText is not null;
@@ -63,14 +65,14 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
     public bool CanEditKey => _key is not null && !KeyFromConfig && !IsKeyBusy;
 
     public string? KeyDisabledHint => KeyFromConfig
-        ? "Der Schlüssel ist in der Konfiguration des Servers gesetzt und gilt vor einem Eintrag hier. Ändern lässt er sich nur dort."
+        ? T(TextKeys.Keys.Ai.View.KeyDisabledHint)
         : null;
 
     public string KeyStatusText => _key switch
     {
-        { Source: ClaudeKeySource.Config } key => $"Aus der Konfiguration gesetzt: {key.Mask}",
+        { Source: ClaudeKeySource.Config } key => T(TextKeys.Keys.Ai.View.KeyStatusText, new { mask = key.Mask }),
         { Source: ClaudeKeySource.App } key => $"Eingetragen: {key.Mask}",
-        _ => "Kein Schlüssel eingetragen.",
+        _ => T(TextKeys.Keys.Ai.View.KeyStatusText2),
     };
 
     public bool CanRemoveKey => _key?.Source == ClaudeKeySource.App && !IsKeyBusy;
@@ -86,11 +88,11 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
 
     public string LocalText => _status?.Local switch
     {
-        LocalAiState.Unreachable => "Eingerichtet, aber der Dienst für das lokale Modell antwortet nicht.",
-        LocalAiState.Missing => "Der Dienst läuft, das Modell ist noch nicht geladen.",
-        LocalAiState.Downloading => "Das Modell wird heruntergeladen.",
-        LocalAiState.Ready => "Bereit. Ohne Internet liest das lokale Modell Terminwünsche und Fragen ans Team.",
-        _ => "Nicht eingerichtet. Ohne Internet arbeitet die Terminannahme dann nach festen Regeln.",
+        LocalAiState.Unreachable => T(TextKeys.Keys.Ai.View.LocalText),
+        LocalAiState.Missing => T(TextKeys.Keys.Ai.View.LocalText2),
+        LocalAiState.Downloading => T(TextKeys.Keys.Ai.View.LocalText3),
+        LocalAiState.Ready => T(TextKeys.Keys.Ai.View.LocalText4),
+        _ => T(TextKeys.Keys.Ai.View.LocalText5),
     };
 
     /// <summary>„Modell: gemma3:4b · 40 %“, wenn ein Modell eingerichtet ist; die Prozent nur während des Downloads.</summary>
@@ -155,7 +157,7 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
         var result = await _api.GetAsync<AiStatus>("api/system/ai").ConfigureAwait(true);
         if (result.Value is not { } status)
         {
-            LoadError = result.Error ?? "Der Stand der KI wurde nicht geladen.";
+            LoadError = result.Error ?? T(TextKeys.Keys.Ai.View.LoadError);
             return;
         }
 
@@ -170,7 +172,7 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
         }
         else
         {
-            ShowKeyMessage(key.Error ?? "Der Stand des Claude-Schlüssels wurde nicht geladen.", InfoBarSeverity.Error);
+            ShowKeyMessage(key.Error ?? T(TextKeys.Keys.Ai.View.ShowKeyMessage), InfoBarSeverity.Error);
         }
 
         await LoadUsageAsync().ConfigureAwait(true);
@@ -190,12 +192,12 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
         var result = await _api.PostAsync<object>("api/system/ai/local/download", null).ConfigureAwait(true);
         if (result.Ok)
         {
-            Message = "Download gestartet. Er läuft im Hintergrund weiter, auch beim Verlassen der Seite.";
+            Message = T(TextKeys.Keys.Ai.View.Message);
             MessageSeverity = InfoBarSeverity.Success;
         }
         else
         {
-            Message = result.Error ?? "Der Download wurde nicht gestartet.";
+            Message = result.Error ?? T(TextKeys.Keys.Ai.View.Message2);
             MessageSeverity = InfoBarSeverity.Error;
         }
 
@@ -227,13 +229,13 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
         IsKeyBusy = false;
         if (result.Value is not { } key)
         {
-            ShowKeyMessage(result.Error ?? "Der Schlüssel wurde nicht gespeichert.", InfoBarSeverity.Error);
+            ShowKeyMessage(result.Error ?? T(TextKeys.Keys.Ai.View.ShowKeyMessage2), InfoBarSeverity.Error);
             return;
         }
 
         ApiKeyInput = "";
         ApplyKey(key);
-        ShowKeyMessage("Schlüssel gespeichert. Claude ist ab sofort eingeschaltet; „Prüfen“ zeigt, ob er funktioniert.", InfoBarSeverity.Success);
+        ShowKeyMessage(T(TextKeys.Keys.Ai.View.ShowKeyMessage3), InfoBarSeverity.Success);
         await RefreshClaudeAsync().ConfigureAwait(true);
     }
 
@@ -247,7 +249,7 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
         IsKeyBusy = false;
         if (result.Value is not { } check)
         {
-            ShowKeyMessage(result.Error ?? "Der Schlüssel wurde nicht geprüft.", InfoBarSeverity.Error);
+            ShowKeyMessage(result.Error ?? T(TextKeys.Keys.Ai.View.ShowKeyMessage4), InfoBarSeverity.Error);
             return;
         }
 
@@ -262,8 +264,8 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
     [RelayCommand(CanExecute = nameof(CanRemoveKey))]
     private async Task RemoveKeyAsync()
     {
-        var answer = await AskAsync(new ConfirmRequest("Claude-Schlüssel entfernen?",
-            "Claude ist danach für diesen Betrieb aus: keine Antworten an Gäste, Übersetzungen und Zusammenfassungen durch die KI mehr, bis wieder ein Schlüssel eingetragen ist.",
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Ai.View.Text),
+            T(TextKeys.Keys.Ai.View.Text2),
             "Entfernen")).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
@@ -275,12 +277,12 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
         IsKeyBusy = false;
         if (result.Value is not { } key)
         {
-            ShowKeyMessage(result.Error ?? "Der Schlüssel wurde nicht entfernt.", InfoBarSeverity.Error);
+            ShowKeyMessage(result.Error ?? T(TextKeys.Keys.Ai.View.ShowKeyMessage5), InfoBarSeverity.Error);
             return;
         }
 
         ApplyKey(key);
-        ShowKeyMessage("Schlüssel entfernt. Claude ist aus.", InfoBarSeverity.Success);
+        ShowKeyMessage(T(TextKeys.Keys.Ai.View.ShowKeyMessage6), InfoBarSeverity.Success);
         await RefreshClaudeAsync().ConfigureAwait(true);
     }
 
@@ -288,7 +290,7 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
     private async Task LoadUsageAsync()
     {
         var usage = await _api.GetAsync<AiUsageReport>("api/system/ai/usage?days=30").ConfigureAwait(true);
-        UsageError = usage.Value is null ? usage.Error ?? "Der Verbrauch wurde nicht geladen." : null;
+        UsageError = usage.Value is null ? usage.Error ?? T(TextKeys.Keys.Ai.View.UsageError) : null;
         UsageLines = usage.Value is { } report ? [.. report.Rows.Select(AiUsageLine.From)] : [];
     }
 
