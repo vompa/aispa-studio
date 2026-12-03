@@ -60,7 +60,7 @@ public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, I
     public const string AreasField = "location.areas";
     public const string CancellationPolicyField = "location.cancellationPolicy";
 
-    private static readonly (DayOfWeek Day, string Label)[] Weekdays = OpeningDayViewModel.Weekdays;
+    private static readonly DayOfWeek[] Weekdays = OpeningDayViewModel.Weekdays;
 
     private static readonly string[] Inputs =
     [
@@ -96,7 +96,7 @@ public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, I
         _user = user;
         CanCreate = user.Rights.Contains(AccessRight.ManageOrganization);
         _createChoice = CanCreate ? new LocationChoice(null, "Standort anlegen") : null;
-        Days = [.. Weekdays.Select(w => new OpeningDayViewModel(w.Day, w.Label))];
+        Days = [.. Weekdays.Select(day => new OpeningDayViewModel(day))];
         foreach (var day in Days)
         {
             day.PropertyChanged += (_, _) => FormChanged();
@@ -974,7 +974,7 @@ public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, I
 
     /// <summary>Ein neuer Standort startet wie im Web: Wien, Euro, Montag bis Samstag 09:00 bis 20:00.</summary>
     private void ApplyNew() => Apply(new LocationDto(Guid.Empty, "", "Europe/Vienna", "EUR",
-        [.. Weekdays.Take(6).Select(w => new OpeningHours(w.Day, new TimeOnly(9, 0), new TimeOnly(20, 0)))], null, LocationContact.Empty, LocationCompany.Empty));
+        [.. Weekdays.Take(6).Select(day => new OpeningHours(day, new TimeOnly(9, 0), new TimeOnly(20, 0)))], null, LocationContact.Empty, LocationCompany.Empty));
 
     /// <summary>Was gespeichert würde; leere Felder heißen „keine Angabe“ wie im Web (<c>e.target.value || null</c>).</summary>
     private LocationInput Input() => new(Name, TimeZone, Currency, [.. Days.SelectMany(d => d.Hours())], Region.Code,

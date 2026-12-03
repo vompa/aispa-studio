@@ -52,7 +52,7 @@ public sealed partial class SetupWizardViewModel : LocalizedViewModel
         _api = api;
         _toast = toast;
         _time = time ?? TimeProvider.System;
-        Days = [.. OpeningDayViewModel.Weekdays.Select(w => new OpeningDayViewModel(w.Day, w.Label))];
+        Days = [.. OpeningDayViewModel.Weekdays.Select(day => new OpeningDayViewModel(day, Translator))];
         foreach (var day in Days)
         {
             day.PropertyChanged += (_, _) => RaiseStateChanged();
@@ -355,7 +355,7 @@ public sealed partial class SetupWizardViewModel : LocalizedViewModel
     }
 
     private static IEnumerable<OpeningHours> SuggestedHours { get; } =
-        [.. OpeningDayViewModel.Weekdays.Take(6).Select(w => new OpeningHours(w.Day, new TimeOnly(9, 0), new TimeOnly(18, 0)))];
+        [.. OpeningDayViewModel.Weekdays.Take(6).Select(day => new OpeningHours(day, new TimeOnly(9, 0), new TimeOnly(18, 0)))];
 
     /// <summary>Offen wie in der API (<c>SetupFacts</c>): ohne Schließdatum oder mit einem Schließdatum nach heute in der Zeitzone des Standorts.</summary>
     private bool IsOpenLocation(LocationDto location)

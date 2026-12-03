@@ -8,7 +8,7 @@ namespace AispaStudio.Desktop.Tests;
 internal static partial class ArchitectureScan
 {
     // Eigennamen und Eingabemuster, die in jeder Sprache gleich bleiben (i18n/README.md, „Nicht übersetzt“).
-    private static readonly string[] IntendedLiterals = ["AISPA Studio", "ABCD-EFGH"];
+    private static readonly string[] IntendedLiterals = ["AISPA Studio", "ABCD-EFGH", "Host=…;Database=…;Username=…;Password=…"];
 
     /// <summary>Feste Werte sichtbarer Attribute in AXAML mit mindestens einem Wort aus drei Buchstaben; Bindungen und Kommentare zählen nicht.</summary>
     public static IReadOnlyList<string> FixedAxamlTexts(string xaml) =>

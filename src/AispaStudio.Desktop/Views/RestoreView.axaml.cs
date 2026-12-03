@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.ViewModels;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -22,9 +23,9 @@ public partial class RestoreView : UserControl
 
         var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Sicherung wählen",
+            Title = Translations.Current.Translate(TextKeys.Keys.Startup.Restore.File.DialogTitle),
             AllowMultiple = false,
-            FileTypeFilter = [new FilePickerFileType("Sicherung von AISPA Studio") { Patterns = ["aispa-*.dump"] }],
+            FileTypeFilter = [new FilePickerFileType(Translations.Current.Translate(TextKeys.Keys.Startup.Restore.File.DialogType)) { Patterns = ["aispa-*.dump"] }],
         });
         if (files is [var file] && file.TryGetLocalPath() is { } path)
         {

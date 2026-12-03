@@ -208,7 +208,7 @@ public sealed class StartupWaitTests
         Assert.Contains(seen, s => s.StartsWith("Verbindung wird aufgebaut …", StringComparison.Ordinal));
         Assert.False(vm.IsConnected);
         Assert.Equal("Keine Verbindung", vm.ConnectionTitle);
-        Assert.Equal(MainViewModel.ServerUnreachableAdvice, vm.StatusText);
+        Assert.Equal("Adresse und Netzwerk prüfen, dann „Erneut versuchen“.", vm.StatusText);
     }
 
     [Fact]
@@ -227,6 +227,6 @@ public sealed class StartupWaitTests
 
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(10), $"Der Start wartete {watch.Elapsed}.");
         Assert.False(vm.IsConnected);
-        Assert.Equal(MainViewModel.ServerUnreachableAdvice, vm.StatusText);
+        Assert.Equal("Adresse und Netzwerk prüfen, dann „Erneut versuchen“.", vm.StatusText);
     }
 }

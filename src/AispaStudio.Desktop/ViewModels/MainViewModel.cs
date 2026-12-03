@@ -10,7 +10,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <param name="local">Einzelplatz-Betrieb: Datenbank und API auf diesem PC, die App startet sie selbst (ADR 0041).</param>
 public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? liveFactory = null, TimeProvider? time = null, ThemeController? theme = null,
     ILocalServer? local = null, ISystemFacts? facts = null, ITypeScaleController? typeScale = null, ITranslator? translator = null)
-    : ViewModelBase
+    : LocalizedViewModel(translator, nameof(IdleText), nameof(IdleActionText))
 {
     /// <summary>So lange vor dem Abmelden ohne Eingabe warnt die App (wie im Browser).</summary>
     public const int IdleWarningSeconds = 30;
@@ -27,7 +27,6 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
     private readonly ThemeController _theme = theme ?? new ThemeController(new MemorySettingsStore());
     private readonly ITypeScaleController _typeScale = typeScale ?? new TypeScaleController(SystemTextScale.Default);
     private readonly TimeProvider _time = time ?? TimeProvider.System;
-    private readonly ITranslator _text = translator ?? Translations.German;
     private DateTimeOffset _lastActivity;
 
     [ObservableProperty]
@@ -45,9 +44,10 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
 
     public bool IsIdleWarning => IsIdleSigningOut || IdleSecondsLeft is not null;
 
-    public string IdleText => IsIdleSigningOut ? "Sie werden abgemeldet." : IdleSecondsLeft is { } s ? $"Ohne Eingabe wird in {s} Sekunden abgemeldet." : "";
+    public string IdleText => IsIdleSigningOut ? T(TextKeys.Keys.Startup.Session.SigningOut)
+        : IdleSecondsLeft is { } s ? T(TextKeys.Keys.Startup.Session.IdleCountdown, new { count = s }) : "";
 
-    public string? IdleActionText => IsIdleSigningOut ? null : "Weiter arbeiten";
+    public string? IdleActionText => IsIdleSigningOut ? null : T(TextKeys.Keys.Startup.Session.KeepWorking);
 
     /// <summary>Maus, Tastatur oder Berührung: der Leerlauf beginnt neu.</summary>
     public void NoteActivity()
@@ -110,7 +110,7 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
     public bool IsLocal => local is not null;
 
     /// <summary>Einzelplatz: aus der täglichen Sicherung wiederherstellen, am Startbildschirm und bei der Einrichtung.</summary>
-    public RestoreViewModel? Restore => local is null ? null : _restore ??= new RestoreViewModel(local, StartAsync);
+    public RestoreViewModel? Restore => local is null ? null : _restore ??= new RestoreViewModel(local, StartAsync, Translator);
 
     private RestoreViewModel? _restore;
 
@@ -128,21 +128,22 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
     /// <summary>Server-Betrieb: Seite „Netz“ in der Seitenleiste.</summary>
     public ServerLinkViewModel? ServerLink { get; init; }
 
-    private const string NoConnectionTitle = "Keine Verbindung";
+    private string NoConnectionTitle => T(TextKeys.Keys.Startup.Connection.None);
 
     /// <summary>Unter dem Titel der Karte „Keine Verbindung zum Server“: der Weg, nicht der Befund noch einmal (meldungen.md M5); die technische Ursache steht im Absturzprotokoll.</summary>
-    public const string ServerUnreachableAdvice = "Adresse und Netzwerk prüfen, dann „Erneut versuchen“.";
+    private string ServerUnreachableAdvice => T(TextKeys.Keys.Startup.Status.ServerUnreachable);
 
-    private const string StartingTitle = "AISPA Studio startet …";
+    private string StartingTitle => T(TextKeys.Keys.Startup.Connection.Starting);
 
-    private const string WaitingTitle = "Verbindung wird aufgebaut …";
+    private string NoAnswerText => T(TextKeys.Keys.Startup.Status.NoAnswer);
 
     /// <summary>Überschrift, solange keine Verbindung besteht.</summary>
     [ObservableProperty]
-    public partial string ConnectionTitle { get; private set; } = local is null ? NoConnectionTitle : StartingTitle;
+    public partial string ConnectionTitle { get; private set; } =
+        (translator ?? Translations.German).Translate(local is null ? TextKeys.Keys.Startup.Connection.None : TextKeys.Keys.Startup.Connection.Starting);
 
     [ObservableProperty]
-    public partial string StatusText { get; set; } = "Noch nicht geprüft.";
+    public partial string StatusText { get; set; } = (translator ?? Translations.German).Translate(TextKeys.Keys.Startup.Status.NotChecked);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanShowContent), nameof(IsOffline))]
@@ -194,7 +195,7 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
     [RelayCommand(CanExecute = nameof(CanStart))]
     private async Task CheckStatusAsync()
     {
-        StatusText = "Verbinde …";
+        StatusText = T(TextKeys.Keys.Startup.Status.Connecting);
         var started = _time.GetTimestamp();
         while (CanStart)
         {
@@ -213,14 +214,14 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
                 // Der Server nimmt die Verbindung nicht an, antwortet nicht oder noch mit einem Fehler (er fährt vielleicht noch hoch): kurz warten und
                 // es noch einmal versuchen. Mit lokalem Stand (ADR 0005) gibt es nichts zu warten, die App arbeitet gleich ohne Verbindung weiter.
                 ShowStartupStep(ConnectingStep, ServerStartingText);
-                if (api.Offline?.Get("api/auth/me") is null && await WaitForServerAsync(started, ProbeWindow, "AISPA Studio antwortet noch nicht. Die App versucht es weiter.").ConfigureAwait(true))
+                if (api.Offline?.Get("api/auth/me") is null && await WaitForServerAsync(started, ProbeWindow, T(TextKeys.Keys.Startup.Status.NoAnswerYet)).ConfigureAwait(true))
                 {
                     continue;
                 }
 
                 IsConnected = false;
                 ConnectionTitle = local is null ? NoConnectionTitle : StartingTitle;
-                StatusText = ex is HttpRequestException && local is null ? ServerUnreachableAdvice : "AISPA Studio antwortet nicht.";
+                StatusText = ex is HttpRequestException && local is null ? ServerUnreachableAdvice : NoAnswerText;
                 return;
             }
 
@@ -233,7 +234,7 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
             {
                 // Der Server antwortet, aber seine Datenbank ist noch nicht bereit: Anfragen an sie liefen in das Zeitlimit; hier steht stattdessen der Stand.
                 IsConnected = false;
-                ShowStartupStep(startup.Phase.ToString(), startup.Phase == StartupPhase.Migrating ? "Datenbank wird vorbereitet …" : $"{startup.Text} …");
+                ShowStartupStep(startup.Phase.ToString(), startup.Phase == StartupPhase.Migrating ? T(TextKeys.Keys.Startup.Status.PreparingDatabase) : $"{startup.Text} …");
                 if (await WaitForServerAsync(started, StartupWindow, startup.Text).ConfigureAwait(true))
                 {
                     continue;
@@ -242,7 +243,7 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
                 IsConnected = true;
             }
 
-            StatusText = status is null ? "Leere Antwort." : ConnectedText(status);
+            StatusText = status is null ? T(TextKeys.Keys.Startup.Status.EmptyResponse) : ConnectedText(status);
             return;
         }
     }
@@ -255,13 +256,14 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
             return false;
         }
 
-        ConnectionTitle = WaitingTitle;
+        ConnectionTitle = T(TextKeys.Keys.Startup.Connection.Waiting);
         StatusText = reason;
         await Task.Delay(ProbeInterval, _time).ConfigureAwait(true);
         return true;
     }
 
-    private static string ConnectedText(SystemStatus status) => $"Verbunden · Version {status.Version.Split('+')[0]} · {status.Environment}";
+    private string ConnectedText(SystemStatus status) =>
+        T(TextKeys.Keys.Startup.Status.Connected, new { version = status.Version.Split('+')[0], environment = status.Environment });
 
     /// <summary>Beim Start: mit gemerkter Anmeldung direkt in den Kalender, sonst zur Anmeldung. Solange steht der Startbildschirm.</summary>
     [RelayCommand(CanExecute = nameof(CanStart))]
@@ -328,7 +330,7 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
             IsConnected = false;
             if (!api.HasConfirmedOfflineDeviceState)
             {
-                StatusText = "Zum Bestätigen der Leerlaufzeit dieses PCs ist eine Verbindung zum Server nötig.";
+                StatusText = T(TextKeys.Keys.Startup.Status.OfflineDeviceState);
                 BlockDeviceAccess();
                 return;
             }
@@ -341,7 +343,7 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
         else if (signIn.Status == 0)
         {
             // Der Server antwortet auf die Anmeldung nicht: „keine Verbindung“ statt der Anmeldeseite, die eine gültige Anmeldung nur verdecken würde.
-            ShowConnectionFailure("AISPA Studio antwortet nicht.");
+            ShowConnectionFailure(NoAnswerText);
         }
         else
         {
@@ -355,7 +357,7 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
     /// </summary>
     private async Task<ApiResult<CurrentUser>> LoadSignInAsync()
     {
-        ShowStartupStep("Anmeldung", "Anmeldung wird geladen …");
+        ShowStartupStep(T(TextKeys.Keys.Startup.Step.SignIn), T(TextKeys.Keys.Startup.Status.LoadingSignIn));
         var started = _time.GetTimestamp();
         while (true)
         {
@@ -372,11 +374,11 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
                     return cached;
                 }
 
-                result = new(null, "AISPA Studio antwortet nicht.", 0);
+                result = new(null, NoAnswerText, 0);
             }
 
             if (!CanStart || result.Status != 0 || result.Value is not null
-                || !await WaitForServerAsync(started, StartupWindow, "Die Anmeldung wird geladen. AISPA Studio antwortet noch nicht, die App versucht es weiter.").ConfigureAwait(true))
+                || !await WaitForServerAsync(started, StartupWindow, T(TextKeys.Keys.Startup.Status.WaitingSignIn)).ConfigureAwait(true))
             {
                 return result;
             }
@@ -393,13 +395,13 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
             await local!.StartAsync(new Progress<string>(step =>
             {
                 StatusText = step;
-                ShowStartupStep("Einzelplatz", step);
+                ShowStartupStep(T(TextKeys.Keys.Startup.Step.Standalone), step);
             })).ConfigureAwait(true);
             return true;
         }
         catch (LocalServerException ex)
         {
-            ConnectionTitle = "Einzelplatz startet nicht";
+            ConnectionTitle = T(TextKeys.Keys.Startup.Connection.StandaloneFailed);
             StatusText = ex.Message;
             return false;
         }
@@ -430,8 +432,7 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or AggregateException)
         {
-            ShowLocalSessionFailure("Abmeldung konnte nicht gespeichert werden",
-                "Die Arbeitsfläche ist geschlossen. Prüfen Sie den lokalen Speicher und die Zugriffsrechte, bevor Sie AISPA Studio erneut starten.");
+            ShowLocalSessionFailure(T(TextKeys.Keys.Startup.Session.SignOutFailed.Title), T(TextKeys.Keys.Startup.Session.SignOutFailed.Text));
             throw;
         }
         finally
@@ -495,7 +496,7 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
         LoginViewModel? login = null;
         login = new LoginViewModel(api, user => ReferenceEquals(Content, login)
             ? (deviceRecovery ? CompleteDeviceRecoveryAsync(user) : ShowShellAsync(user))
-            : Task.CompletedTask, _text)
+            : Task.CompletedTask, Translator)
         {
             IsDeviceRecovery = deviceRecovery,
             Restore = deviceRecovery ? null : Restore,
@@ -522,10 +523,10 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
         else
         {
             ConnectionTitle = local is null ? NoConnectionTitle : StartingTitle;
-            StatusText = result.Error ?? "Leere Antwort.";
+            StatusText = result.Error ?? T(TextKeys.Keys.Startup.Status.EmptyResponse);
             if (deviceRecovery)
             {
-                DeviceAccessMessage = "Für die Neuanmeldung des Empfangsgeräts ist eine Verbindung zum Server nötig.";
+                DeviceAccessMessage = T(TextKeys.Keys.Startup.Device.OnlineRequired);
             }
         }
 
@@ -558,7 +559,7 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
             Content = null;
             if (!deviceResult.Ok && deviceResult.Status != 0)
             {
-                StatusText = $"Der Server hat die Gerätebestätigung nicht geliefert (HTTP {(int)deviceResult.Status}).";
+                StatusText = T(TextKeys.Keys.Startup.Status.DeviceStateMissing, new { status = (int)deviceResult.Status });
             }
             BlockDeviceAccess(!deviceResult.Ok && deviceResult.Status != 0 ? StatusText : null);
             return;
@@ -576,7 +577,7 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
                 {
                     Device = device;
                 }
-            }, local: local, dialogs: DialogHost, serverLink: ServerLink, closeApp: CloseApp, typeScale: _typeScale, translator: _text)
+            }, local: local, dialogs: DialogHost, serverLink: ServerLink, closeApp: CloseApp, typeScale: _typeScale, translator: Translator)
         { SignOutScope = CompleteSignOutAsync, LogDeviceLoadFailure = LogDeviceLoadFailure };
         Content = shell;
         await shell.InitializeAsync().ConfigureAwait(true);

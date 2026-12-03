@@ -10138,3 +10138,25 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Beim Schreiben festgestellt:** Das Rot in `StartupSignInTests` kam aus einem lokalen Lauf, der Ansichtstests und diese Klasse in einem Prozess mischte. Der Weg liegt in unverändertem Code: `MainViewModel.ShowShellAsync` ruft `TypeScaleController.Choose`, das in `Application.Current` schreibt; läuft im selben Prozess schon die Sitzung der Ansichtstests, gehört diese einem anderen Thread. Allein lief die Klasse zweimal grün. Ob die CI betroffen sein kann, ist nicht geprüft (auch `LocalizationTests` startet die Sitzung).
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen Oberflächentexte; die deutschen Texte sind zeichengleich übernommen.
 - **Testaufwand:** 2 neue Tests; Läufe: Klassen, zweimal Ansichten, Abschlusslauf, dazu 3 kurze (2 Wiederholungen, `FixedUiTextTests`), zusammen unter 5 Testminuten. Das sind mehr als die vorgesehenen 3 langsamen Läufe, wenn der Abschlusslauf (36 s) als langsam zählt.
+
+## i18n-Umstellung Teil 2: Rest des Startbildschirms (Aufgabe T-204, 03.12.2026)
+
+- **Auftrag:** Der Rest der Startbildschirme aus T-203 liest seine Texte aus dem Katalog ([ADR 0112](../entscheidungen/0112-mehrsprachigkeit-im-i18next-format.md)): `MainViewModel` samt Teilen, `RestoreViewModel`, `OpeningDayViewModel`, `RestoreView`, `JoinView`.
+- **Was:** 73 neue Schlüssel (52 in `startup`, 21 im neuen Namensraum `common`). Die Ausgangsliste sinkt auf 2833 Treffer in 91 AXAML-Dateien und 3216 in 232 C#-Dateien; in den Dateien des Auftrags von 52 auf 1.
+- **Detailentscheidungen:**
+  - Je Wochentag eigene Sätze für Name, „… öffnet“ und „… schließt“. `OpeningDayViewModel` bekommt den Übersetzer über den Konstruktor; `OpeningDayViewModel.Weekdays` nennt nur noch die Tage. In `LocationsViewModel` sind deshalb drei Zeilen angepasst; ohne übergebenen Übersetzer bleiben die Tage dort Deutsch.
+  - Titel und Typname des Datei-Dialogs „Sicherung wählen“ liest die Person, sie kommen aus dem Katalog. Das Dateimuster `aispa-*.dump` bleibt Literal.
+  - Literale bleiben: die Überschrift im Absturzprotokoll (`MainViewModel.DeviceAccess.cs`, der eine verbleibende Treffer), Pfade der API, der Name der Startphase des Servers unter „Phase“, der Text der API vor „ …“ und das Eingabemuster `Host=…;Database=…;Username=…;Password=…` (neu in `IntendedLiterals`; damit sinkt auch `SyncView.axaml` um 1).
+  - Die Meldung der Karte „Empfangsgerät bestätigen“ hat zwei ganze Fassungen, mit und ohne Grund.
+  - Pflichttext (`mandatory`): die Einleitung zum Wiederherstellen (vorhandene Daten werden beiseitegelegt, nicht gelöscht).
+  - `MainViewModel`, `RestoreViewModel` und `OpeningDayViewModel` erben von `LocalizedViewModel`.
+  - Die öffentliche Konstante `MainViewModel.ServerUnreachableAdvice` ist entfernt; Tests vergleichen mit dem Wortlaut.
+  - Bereits angezeigte Meldungen bleiben nach einem Sprachwechsel stehen; der Countdown zum Abmelden folgt ihm.
+- **Geprüft:** Release-Build 0 Warnungen; `dotnet format AispaStudio.slnx --verify-no-changes` Exitcode 0; `avalonia-lint --fail-on error` 0 Fehler. Klassen zu Hauptfenster, Start, Einrichtung, Sicherung, Abgleich, Meldungen, Katalog und Sperre (Lauf mit Senken der Ausgangsliste): 154/157; die drei roten Fälle aus `MessageBarTests` sind danach angepasst (siehe unten), `MessageBarTests` mit `FixedUiTextTests` ohne Update-Schalter grün. `StartupSignInTests` allein: 6/6. 33 Ansichtstests zu Startbildschirm, Anmeldefeldern, Einrichtung, Startprüfung und Standorten: 33/33. `FixedUiTextTests` ohne Update-Schalter und die Klassen zu Standorten: 40/40. Der Test zum Startweg zeigt zusätzlich die Karten zum Wiederherstellen und Verbinden und die Wochentage, nirgends „⚠“.
+- **Nicht geprüft:** echtes Fenster und Datei-Dialog (Handtest), volle Suite, Bilder, CI, Web, API.
+- **Beim Schreiben festgestellt:**
+  - Seit T-203 rot und hier angepasst: drei Fälle in `MessageBarTests` zu `BackupView.axaml` und `NetworkView.axaml` suchten den Wortlaut im AXAML, der seit T-203 im Katalog steht. Sie setzen jetzt vor der Prüfung den deutschen Text ein.
+  - Der Countdown sagt bei einer Sekunde „in 1 Sekunden“. Die Schlüssel `_one` und `_other` sind angelegt und tragen den bisherigen Wortlaut.
+  - Noch nicht aus dem Katalog: die Funde der Startprüfung und die Meldungen und Fortschritte des lokalen Servers (`Services`, nicht von der Sperre erfasst) sowie der Fenstertitel „AISPA Studio – Rezeption“ (`MainWindow.axaml`).
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen Oberflächentexte; die deutschen Texte sind zeichengleich übernommen.
+- **Testaufwand:** kein neuer Test, ein vorhandener erweitert; ein längerer Lauf (Ansichten, 73 s) und vier kurze, zusammen unter 3 Testminuten.

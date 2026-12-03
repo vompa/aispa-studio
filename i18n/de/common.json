@@ -1,0 +1,39 @@
+{
+  "weekday": {
+    "monday": {
+      "name": "Montag",
+      "opens": "Montag öffnet",
+      "closes": "Montag schließt"
+    },
+    "tuesday": {
+      "name": "Dienstag",
+      "opens": "Dienstag öffnet",
+      "closes": "Dienstag schließt"
+    },
+    "wednesday": {
+      "name": "Mittwoch",
+      "opens": "Mittwoch öffnet",
+      "closes": "Mittwoch schließt"
+    },
+    "thursday": {
+      "name": "Donnerstag",
+      "opens": "Donnerstag öffnet",
+      "closes": "Donnerstag schließt"
+    },
+    "friday": {
+      "name": "Freitag",
+      "opens": "Freitag öffnet",
+      "closes": "Freitag schließt"
+    },
+    "saturday": {
+      "name": "Samstag",
+      "opens": "Samstag öffnet",
+      "closes": "Samstag schließt"
+    },
+    "sunday": {
+      "name": "Sonntag",
+      "opens": "Sonntag öffnet",
+      "closes": "Sonntag schließt"
+    }
+  }
+}

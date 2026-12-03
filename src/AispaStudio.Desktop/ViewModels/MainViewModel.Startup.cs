@@ -6,9 +6,9 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Stand für den Startbildschirm (Design-Brief 5.31): ob er zu sehen ist, was die Statuszeile sagt und wann der Hinweis „dauert länger“ kommt.</summary>
 public partial class MainViewModel
 {
-    private string ConnectingStep => _text.Translate(TextKeys.Keys.Startup.Step.Connecting);
+    private string ConnectingStep => T(TextKeys.Keys.Startup.Step.Connecting);
 
-    private string ServerStartingText => _text.Translate(TextKeys.Keys.Startup.Status.Starting);
+    private string ServerStartingText => T(TextKeys.Keys.Startup.Status.Starting);
 
     /// <summary>
     /// Vorgabe für <see cref="StartupScreenDelay"/>; ein Haken für die Bildtests, die das Fenster mit echten Timern öffnen: dort erscheint der

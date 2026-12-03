@@ -1,6 +1,6 @@
 # Texte der Oberfläche (i18n)
 
-Grundlage ist [ADR 0112](../docs/entscheidungen/0112-mehrsprachigkeit-im-i18next-format.md). Umgestellt sind in der Windows-App die Anmeldemaske sowie die Ansichten zu Start und Einrichtung (Startbildschirm, Assistent „Betrieb einrichten“, Sicherung, Netz) mit ihren ViewModels. Auf dem Startbildschirm kommen Statusmeldungen aus `MainViewModel.cs` noch nicht aus dem Katalog.
+Grundlage ist [ADR 0112](../docs/entscheidungen/0112-mehrsprachigkeit-im-i18next-format.md). Umgestellt sind in der Windows-App die Anmeldemaske sowie die Ansichten zu Start und Einrichtung (Startbildschirm, Assistent „Betrieb einrichten“, Sicherung, Netz) mit ihren ViewModels. Dazu gehören die Statusmeldungen aus `MainViewModel`, die Karten zum Wiederherstellen und Verbinden und die Wochentage der Öffnungszeiten. Die Funde der Startprüfung und die Meldungen des lokalen Servers (`Services`) kommen noch nicht aus dem Katalog.
 
 ## Dateien
 

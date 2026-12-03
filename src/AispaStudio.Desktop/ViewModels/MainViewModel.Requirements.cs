@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -67,7 +68,7 @@ public partial class MainViewModel
             {
                 BlockedFindings = [.. findings.OrderBy(f => f.Severity)];
                 IsBlocked = true;
-                StatusText = "AISPA Studio kann auf diesem PC nicht starten.";
+                StatusText = T(TextKeys.Keys.Startup.Status.Blocked);
                 return false;
             }
 

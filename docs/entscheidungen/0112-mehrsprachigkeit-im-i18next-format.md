@@ -67,7 +67,7 @@ Gegen ICU spricht nur die Schreibweise: Wer die Texte pflegt oder prüft, liest 
 
 ## Nachtrag 03.12.2026: Start und Einrichtung umgestellt (T-203)
 
-- **Umgestellt** sind in der Windows-App zusätzlich die Texte der Ansichten Startbildschirm, Assistent „Betrieb einrichten“, Sicherung und Netz samt ihren ViewModels (Namensräume `startup`, `setup`, `backup`, `network`). ViewModels mit berechneten Texten erben von `LocalizedViewModel`. Meldungen aus `MainViewModel.cs` und weiteren Teilen auf denselben Bildschirmen folgen noch (Liste im PR-Protokoll T-203).
+- **Umgestellt** sind in der Windows-App zusätzlich die Texte der Ansichten Startbildschirm, Assistent „Betrieb einrichten“, Sicherung und Netz samt ihren ViewModels (Namensräume `startup`, `setup`, `backup`, `network`). ViewModels mit berechneten Texten erben von `LocalizedViewModel`. Mit T-204 sind auch die Meldungen aus `MainViewModel`, die Karten zum Wiederherstellen und Verbinden und die Wochentage umgestellt (Namensräume `startup` und `common`). Texte unter `Services` folgen noch.
 - **Regeln für Schlüssel und Sätze** nach den [i18next Best Practices](https://www.i18next.com/principles/best-practices) stehen in [i18n/README.md](../../i18n/README.md).
 - **Offen zu Punkt 9:** Datum und Uhrzeit dieser Masken formatiert weiter der Code; sie folgen noch nicht der Sprache.
 

@@ -452,3 +452,16 @@ Expected: „Nicht freigegeben. AISPA Studio läuft nur auf diesem PC.“ und di
 Expected: Die Karten „Mit Haupt-PC im Netz verbinden“ und „Mit Server verbinden“ stehen vollständig deutsch da; es erscheint „http:// ist unverschlüsselt. Die Adresse beginnt mit https://, z. B. https://spa.example.at.“
 Closes: Auftrag T-203
 Result: ☐
+
+### T-204 – Rest des Startbildschirms aus dem Textkatalog
+Start: Windows-App im Einzelplatz, echtes Fenster; für die Schritte 1 und 2 ein PC mit leerer Datenbank.
+1. Die App starten und den Startbildschirm bis zur Anmeldemaske beobachten.
+Expected: Die Statuszeile ist durchgehend deutsch; nirgends „⚠“ oder ein Schlüssel wie `startup.status.connecting`.
+2. **Aus einer Sicherung wiederherstellen …** öffnen und **Datei wählen** drücken, danach **Mit einem bestehenden Spa verbinden …** öffnen.
+Expected: Beide Karten stehen vollständig deutsch da; der Datei-Dialog heißt „Sicherung wählen“ mit dem Dateityp „Sicherung von AISPA Studio“.
+3. Als Inhaberin **Standorte & Räume** öffnen und die Öffnungszeiten ansehen, mit der Windows-Sprachausgabe durch die Zeitfelder tabben.
+Expected: „Montag“ bis „Sonntag“; angesagt wird z. B. „Montag öffnet“ und „Montag schließt“.
+4. An einem Empfangsgerät bis kurz vor die Leerlaufzeit warten.
+Expected: „Ohne Eingabe wird in … Sekunden abgemeldet.“ mit **Weiter arbeiten**.
+Closes: Auftrag T-204
+Result: ☐

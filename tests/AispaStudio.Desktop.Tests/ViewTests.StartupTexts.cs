@@ -24,14 +24,26 @@ public sealed partial class ViewTests
         window.Show();
         await Pump();
         var setup = ShownTexts(window);
+        var local = new SampleLocal();
+        var restore = new RestoreViewModel(local, () => Task.CompletedTask, Translations.Current) { IsOpen = true };
+        var join = new JoinViewModel(local, () => Task.CompletedTask) { IsOpen = true };
+        var cards = new Window { Content = new StackPanel { Children = { new RestoreView { DataContext = restore }, new JoinView { DataContext = join } } } };
+        cards.Show();
+        await Pump();
+        var shownCards = ShownTexts(cards);
+        var days = wizard.Days.SelectMany(d => new[] { d.Label, d.OpensName, d.ClosesName }).ToList();
 
         Assert.Equal("AISPA Studio wird gestartet …", startup.Main.StartupStatus);
         Assert.Contains("Das dauert länger als üblich.", first);
         Assert.Contains("Willkommen bei AISPA Studio", first);
         Assert.Contains("Betrieb einrichten", setup);
         Assert.Contains("Von den Öffnungszeiten bis zum ersten buchbaren Termin. Jeder Schritt lässt sich überspringen.", setup);
-        Assert.DoesNotContain(first.Concat(setup), t => t.Contains(I18NextTranslator.MissingText, StringComparison.Ordinal));
+        Assert.Contains("Datei wählen", shownCards);
+        Assert.Contains("Mit einem bestehenden Spa verbinden", shownCards);
+        Assert.Equal(["Montag", "Montag öffnet", "Montag schließt"], days.Take(3));
+        Assert.DoesNotContain(first.Concat(setup).Concat(shownCards).Concat(days), t => t.Contains(I18NextTranslator.MissingText, StringComparison.Ordinal));
 
+        cards.Close();
         window.Close();
         await ReleaseAsync(startup);
         startup.Window.Close();

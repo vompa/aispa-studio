@@ -27,7 +27,7 @@ public sealed class MainViewModelTests
         await vm.CheckStatusCommand.ExecuteAsync(null);
 
         Assert.False(vm.IsConnected);
-        Assert.Equal(MainViewModel.ServerUnreachableAdvice, vm.StatusText);
+        Assert.Equal("Adresse und Netzwerk prüfen, dann „Erneut versuchen“.", vm.StatusText);
     }
 
     [Fact]

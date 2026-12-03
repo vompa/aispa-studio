@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -8,34 +9,37 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Eine Zeile der Öffnungszeiten eines Standorts (Standorte &amp; Räume, R05 Slice 95): Wochentag mit Häkchen „geöffnet“ und Beginn und Ende als Uhrzeit.
 /// Hat ein Tag mehrere Zeiträume (die API erlaubt es, das Web zeigt nur einen), bleiben die weiteren unverändert erhalten.
 /// </summary>
-public sealed partial class OpeningDayViewModel : ObservableObject
+public sealed partial class OpeningDayViewModel(DayOfWeek day, ITranslator? translator = null)
+    : LocalizedViewModel(translator, nameof(Label), nameof(OpensName), nameof(ClosesName))
 {
-    /// <summary>Die Wochentage in der Reihenfolge der Maske, Montag zuerst; die eine Tabelle für Standorte und den Assistenten „Betrieb einrichten“.</summary>
-    public static readonly (DayOfWeek Day, string Label)[] Weekdays =
-    [
-        (DayOfWeek.Monday, "Montag"), (DayOfWeek.Tuesday, "Dienstag"), (DayOfWeek.Wednesday, "Mittwoch"), (DayOfWeek.Thursday, "Donnerstag"),
-        (DayOfWeek.Friday, "Freitag"), (DayOfWeek.Saturday, "Samstag"), (DayOfWeek.Sunday, "Sonntag"),
-    ];
+    /// <summary>Die Wochentage in der Reihenfolge der Maske, Montag zuerst; die eine Liste für Standorte und den Assistenten „Betrieb einrichten“.</summary>
+    public static readonly DayOfWeek[] Weekdays =
+        [DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday];
 
     private static readonly TimeOnly DefaultOpens = new(9, 0);
     private static readonly TimeOnly DefaultCloses = new(18, 0);
 
     private IReadOnlyList<OpeningHours> _rest = [];
 
-    public OpeningDayViewModel(DayOfWeek day, string label)
-    {
-        Day = day;
-        Label = label;
-    }
-
-    public DayOfWeek Day { get; }
+    public DayOfWeek Day { get; } = day;
 
     /// <summary>„Montag“ …; auch der Name des Häkchens für den Screenreader.</summary>
-    public string Label { get; }
+    public string Label => T(Keys.Name);
 
-    public string OpensName => $"{Label} öffnet";
+    public string OpensName => T(Keys.Opens);
 
-    public string ClosesName => $"{Label} schließt";
+    public string ClosesName => T(Keys.Closes);
+
+    private (string Name, string Opens, string Closes) Keys => Day switch
+    {
+        DayOfWeek.Monday => (TextKeys.Keys.Common.Weekday.Monday.Name, TextKeys.Keys.Common.Weekday.Monday.Opens, TextKeys.Keys.Common.Weekday.Monday.Closes),
+        DayOfWeek.Tuesday => (TextKeys.Keys.Common.Weekday.Tuesday.Name, TextKeys.Keys.Common.Weekday.Tuesday.Opens, TextKeys.Keys.Common.Weekday.Tuesday.Closes),
+        DayOfWeek.Wednesday => (TextKeys.Keys.Common.Weekday.Wednesday.Name, TextKeys.Keys.Common.Weekday.Wednesday.Opens, TextKeys.Keys.Common.Weekday.Wednesday.Closes),
+        DayOfWeek.Thursday => (TextKeys.Keys.Common.Weekday.Thursday.Name, TextKeys.Keys.Common.Weekday.Thursday.Opens, TextKeys.Keys.Common.Weekday.Thursday.Closes),
+        DayOfWeek.Friday => (TextKeys.Keys.Common.Weekday.Friday.Name, TextKeys.Keys.Common.Weekday.Friday.Opens, TextKeys.Keys.Common.Weekday.Friday.Closes),
+        DayOfWeek.Saturday => (TextKeys.Keys.Common.Weekday.Saturday.Name, TextKeys.Keys.Common.Weekday.Saturday.Opens, TextKeys.Keys.Common.Weekday.Saturday.Closes),
+        _ => (TextKeys.Keys.Common.Weekday.Sunday.Name, TextKeys.Keys.Common.Weekday.Sunday.Opens, TextKeys.Keys.Common.Weekday.Sunday.Closes),
+    };
 
     [ObservableProperty]
     public partial bool IsOpen { get; set; }
