@@ -1,0 +1,70 @@
+{
+  "share": {
+    "pageTitle": "Im Netz",
+    "intro": "Weitere PCs im Spa, z. B. in den Behandlungsräumen oder an einer zweiten Kassa, arbeiten mit derselben Datenbank wie dieser PC. Die Verbindung ist verschlüsselt; die Datenbank selbst bleibt nur auf diesem PC erreichbar. Dieser PC muss dafür an sein und die App offen haben.",
+    "title": "Freigabe",
+    "addresses": "Adressen",
+    "oneIsEnough": "Eine davon genügt.",
+    "howTo": "Am anderen PC eine Adresse und den Verbindungscode unter „Mit Haupt-PC im Netz verbinden“ eintragen. Angemeldet wird dort wie hier mit Benutzername und Passwort, am Empfangsgerät mit Name und PIN.",
+    "technical": "Die App am anderen PC ohne „--standalone“ starten. Im Browser warnt die Seite einmal vor dem eigenen Zertifikat.",
+    "start": "Im Netz freigeben",
+    "stop": "Freigabe zurücknehmen",
+    "stateOn": "Freigegeben. Die anderen PCs im Spa verbinden sich mit einer dieser Adressen und dem Verbindungscode.",
+    "stateOff": "Nicht freigegeben. AISPA Studio läuft nur auf diesem PC.",
+    "starting": "Gebe frei und starte neu …",
+    "stopping": "Nehme die Freigabe zurück …",
+    "nextStart": "Gespeichert. Gilt ab dem nächsten Start der App.",
+    "started": "Freigegeben. Fragt Windows nach der Firewall, bitte für private Netzwerke erlauben.",
+    "stopped": "Die anderen PCs sind getrennt."
+  },
+  "code": "Verbindungscode",
+  "mainPc": {
+    "title": "Mit Haupt-PC im Netz verbinden",
+    "intro": "Arbeitet das Spa ohne Server, steht am Haupt-PC unter „Im Netz“ die Adresse und der Verbindungscode.",
+    "address": "Adresse",
+    "addressHelp": "Mit https:// und Port.",
+    "addressExample": "z. B. https://empfang-pc:55443",
+    "codeHelp": "Steht am Haupt-PC unter „Im Netz“.",
+    "codeExample": "z. B. 3F9A-12C4-77B0-E1D2-9A0B",
+    "connect": "Verbinden",
+    "badAddress": "Die Adresse steht am Haupt-PC unter „Im Netz“, z. B. https://empfang-pc:55443.",
+    "badCode": "Der Verbindungscode hat 20 Zeichen in Vierergruppen, z. B. 3F9A-12C4-77B0-E1D2-9A0B.",
+    "emptyAnswer": "Leere Antwort vom Haupt-PC.",
+    "wrongCode": "Der Verbindungscode passt nicht zu {{host}}. Bitte am Haupt-PC unter „Im Netz“ nachsehen.",
+    "unreachable": "{{host}} ist nicht erreichbar: {{detail}} Ist der Haupt-PC an, die App dort offen und „Im Netz freigeben“ eingeschaltet?"
+  },
+  "forget": "Eintrag vergessen",
+  "server": {
+    "title": "Mit Server verbinden",
+    "intro": "Läuft AISPA Studio auf einem Server, z. B. für die Verwaltung von zu Hause, trägt man hier dessen Adresse ein.",
+    "address": "Serveradresse",
+    "addressHelp": "z. B. spa.example.at; https:// ergänzt die App.",
+    "addressExample": "z. B. https://spa.example.at",
+    "connect": "Server verbinden",
+    "unencrypted": "http:// ist unverschlüsselt. Die Adresse beginnt mit https://, z. B. https://spa.example.at.",
+    "invalidAddress": "Das ist keine gültige Adresse. Beispiel: spa.example.at oder https://spa.example.at.",
+    "badCertificate": "Das Zertifikat von {{host}} ist nicht gültig. Ein Server im Internet braucht ein öffentliches Zertifikat; für einen Haupt-PC im Spa gilt „Mit Haupt-PC im Netz verbinden“.",
+    "unreachable": "{{host}} ist nicht erreichbar: {{detail}} Stimmt die Adresse, und ist der Server oder das VPN des Spas an?",
+    "notAServer": "{{host}} antwortet, ist aber kein AISPA-Studio-Server. Stimmt die Adresse?"
+  },
+  "link": {
+    "pageTitle": "Netz",
+    "intro": "Hier steht, mit welchem Server diese App verbunden ist. Zu Hause gibt man in derselben App die Serveradresse des Spas ein und meldet sich wie im Spa an.",
+    "title": "Verbindung",
+    "releaseText": "Verbindung lösen trägt die Adresse auf diesem PC aus und startet die App neu. Danach fragt der Startbildschirm wieder nach einem Server.",
+    "release": "Verbindung lösen",
+    "releaseHint": "Verfügbar, wenn ein Server oder Haupt-PC eingetragen ist.",
+    "server": "Die App ist mit dem Server {{address}} verbunden.",
+    "mainPc": "Die App ist mit dem Haupt-PC {{address}} im Netz verbunden.",
+    "environment": "Die App ist über die Umgebungsvariable AISPA_API_URL mit {{address}} verbunden. Sie hat Vorrang vor einem eingetragenen Server und lässt sich hier nicht lösen.",
+    "none": "Es ist kein Server eingetragen. Die App sucht ihn unter {{address}}."
+  },
+  "saved": "Eingetragen: {{address}}",
+  "change": {
+    "running": "Ein Verbindungswechsel läuft bereits.",
+    "notConfirmed": "Der Serverwechsel konnte nicht bestätigt werden. Die App wurde nicht neu gestartet.",
+    "signOutIncomplete": "Die bisherige Anmeldung konnte nicht vollständig entfernt werden. Die Serververbindung wurde nicht geändert.",
+    "notPrepared": "Die Änderung der Serververbindung konnte nicht vorbereitet werden. Die App wurde nicht neu gestartet.",
+    "interruptedTitle": "Serverwechsel unterbrochen"
+  }
+}

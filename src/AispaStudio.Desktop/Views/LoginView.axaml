@@ -118,7 +118,7 @@
         <!-- Einzelplatz-Betrieb (ADR 0041): Benutzername und Passwort -->
         <StackPanel Spacing="10" IsVisible="{Binding ShowPasswordLogin}">
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <TextBlock Text="{loc:T login.signIn}" Classes="h2" />
+            <TextBlock Text="{loc:T login.passwordLogin.title}" Classes="h2" />
             <ui:HelpButton Topic="einzelplatz" Section="anmelden" />
           </StackPanel>
           <ui:FormField Label="{loc:T login.userName}" IsRequired="True">

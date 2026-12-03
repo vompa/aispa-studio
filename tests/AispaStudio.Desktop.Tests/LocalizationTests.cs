@@ -93,6 +93,22 @@ public sealed partial class LocalizationTests
     }
 
     [Fact]
+    public void Texte_der_Einrichtung_folgen_dem_Sprachwechsel_und_bilden_die_Mehrzahl_ueber_count()
+    {
+        var translator = new I18NextTranslator();
+        var wizard = new SetupWizardViewModel(new StubApi().Client(), new ToastState(TimeProvider.System), translator: translator);
+        var before = wizard.StepText;
+        var changed = new List<string?>();
+        wizard.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        Assert.Equal("3 Behandlungen angelegt, 0 übersprungen.", translator.Translate(TextKeys.Keys.Setup.Treatments.Applied, new { count = 3, skipped = 0 }));
+        translator.ChangeLanguage(I18NextTranslator.PseudoLanguage);
+
+        Assert.Contains(nameof(SetupWizardViewModel.StepText), changed);
+        Assert.NotEqual(before, wizard.StepText);
+    }
+
+    [Fact]
     public Task Anmeldemaske_folgt_dem_Wechsel_zur_Pseudosprache_in_Text_Tooltip_und_Name_fuer_Screenreader() => ViewTests.Session.Dispatch(() =>
     {
         var login = new LoginViewModel(new StubApi().Client(), _ => Task.CompletedTask);

@@ -3,9 +3,10 @@
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
              xmlns:svc="using:AispaStudio.Desktop.Services"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.StartupScreen"
              x:DataType="vm:MainViewModel"
-             AutomationProperties.Name="AISPA Studio startet">
+             AutomationProperties.Name="{loc:T startup.screenName}">
   <!-- Startbildschirm (Design-Brief 5.31): die Petrolfläche wird nach dem Start zur Navigationsleiste bzw. zur Markenspalte der Anmeldung -->
   <UserControl.Styles>
     <!-- Auf Petrol: accent wäre nicht zu sehen, deshalb rail-mark für den Knopf und rail-hover für Hover -->
@@ -77,14 +78,14 @@
           </Border>
         </Border>
         <StackPanel Spacing="6" HorizontalAlignment="Center" IsVisible="{Binding IsSlowStart}">
-          <TextBlock Text="Das dauert länger als üblich." Classes="small" Foreground="{DynamicResource RailFg2Brush}" HorizontalAlignment="Center" />
-          <ToggleButton x:Name="DetailsToggle" Classes="startup-details small" Content="Technische Angaben" HorizontalAlignment="Center" />
+          <TextBlock Text="{loc:T startup.slow}" Classes="small" Foreground="{DynamicResource RailFg2Brush}" HorizontalAlignment="Center" />
+          <ToggleButton x:Name="DetailsToggle" Classes="startup-details small" Content="{loc:T startup.details.toggle}" HorizontalAlignment="Center" />
           <Border Background="{DynamicResource RailHoverBrush}" CornerRadius="8" Padding="12,8" HorizontalAlignment="Center"
                   IsVisible="{Binding #DetailsToggle.IsChecked}">
             <Grid x:Name="Details" ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="2">
-              <TextBlock Text="Adresse" Classes="small" Foreground="{DynamicResource RailFg2Brush}" />
+              <TextBlock Text="{loc:T startup.details.address}" Classes="small" Foreground="{DynamicResource RailFg2Brush}" />
               <TextBlock Grid.Column="1" Text="{Binding ApiAddress}" Classes="small" Foreground="{DynamicResource RailFgBrush}" />
-              <TextBlock Grid.Row="1" Text="Phase" Classes="small" Foreground="{DynamicResource RailFg2Brush}" />
+              <TextBlock Grid.Row="1" Text="{loc:T startup.details.phase}" Classes="small" Foreground="{DynamicResource RailFg2Brush}" />
               <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding StartupStep}" Classes="small" Foreground="{DynamicResource RailFgBrush}" />
             </Grid>
           </Border>
@@ -96,17 +97,17 @@
         <StackPanel Spacing="12">
           <TextBlock Text="{Binding LocalFailureTitle}" Classes="h1" Foreground="{DynamicResource RailFgBrush}" TextWrapping="Wrap" />
           <TextBlock Text="{Binding LocalFailureMessage}" Foreground="{DynamicResource RailFg2Brush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
-          <Button x:Name="LocalQuit" Classes="startup-retry" Content="Beenden" HorizontalAlignment="Left" />
+          <Button x:Name="LocalQuit" Classes="startup-retry" Content="{loc:T startup.quit}" HorizontalAlignment="Left" />
         </StackPanel>
       </Border>
       <StackPanel Spacing="12" Margin="0,20,0,0" IsVisible="{Binding IsOffline}">
         <Border x:Name="DeviceAccessCard" MaxWidth="480" Margin="16,0" Padding="24,20" CornerRadius="12"
                 Background="{DynamicResource RailHoverBrush}" IsVisible="{Binding IsDeviceAccessBlocked}">
           <StackPanel Spacing="12">
-            <TextBlock Text="Empfangsgerät bestätigen" Classes="h1" Foreground="{DynamicResource RailFgBrush}" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:T startup.device.title}" Classes="h1" Foreground="{DynamicResource RailFgBrush}" TextWrapping="Wrap" />
             <TextBlock Text="{Binding DeviceAccessMessage}" Foreground="{DynamicResource RailFg2Brush}" TextWrapping="Wrap"
                        AutomationProperties.LiveSetting="Assertive" />
-            <Button x:Name="DeviceRecoveryLogin" Classes="startup-retry" Content="Online anmelden"
+            <Button x:Name="DeviceRecoveryLogin" Classes="startup-retry" Content="{loc:T startup.device.signInOnline}"
                     Command="{Binding BeginDeviceRecoveryCommand}" HorizontalAlignment="Left" />
           </StackPanel>
         </Border>
@@ -114,17 +115,17 @@
         <!-- Startauswahl (ADR 0104): auf einem PC ohne Einrichtung statt „Keine Verbindung“; die Wege führen zu den vorhandenen Ansichten -->
         <Border x:Name="StartChoiceCard" Classes="card" Width="480" Padding="24" IsVisible="{Binding IsStartChoiceShown}">
           <StackPanel Spacing="12" DataContext="{Binding StartChoice}" x:DataType="vm:StartChoiceViewModel">
-            <TextBlock Text="Willkommen bei AISPA Studio" Classes="h1" TextWrapping="Wrap" />
-            <TextBlock Text="Auf diesem PC ist noch kein Spa eingerichtet. Womit möchten Sie beginnen?" Classes="muted" TextWrapping="Wrap" />
-            <Button x:Name="ChoiceSetUp" Classes="primary" Content="Neues Spa auf diesem PC einrichten" Command="{Binding SetUpCommand}" IsDefault="True"
-                    AutomationProperties.Name="Neues Spa auf diesem PC einrichten" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+            <TextBlock Text="{loc:T startup.choice.title}" Classes="h1" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:T startup.choice.question}" Classes="muted" TextWrapping="Wrap" />
+            <Button x:Name="ChoiceSetUp" Classes="primary" Content="{loc:T startup.choice.setUp}" Command="{Binding SetUpCommand}" IsDefault="True"
+                    AutomationProperties.Name="{loc:T startup.choice.setUp}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
             <StackPanel Spacing="4">
-              <Button x:Name="ChoiceDemo" Classes="ghost" Content="Beispiel-Spa ansehen" Command="{Binding ShowDemoCommand}"
-                      AutomationProperties.Name="Beispiel-Spa ansehen" HorizontalAlignment="Left" />
-              <Button x:Name="ChoiceRestore" Classes="ghost" Content="Aus einer Sicherung wiederherstellen" Command="{Binding RestoreCommand}"
-                      AutomationProperties.Name="Aus einer Sicherung wiederherstellen" HorizontalAlignment="Left" />
-              <Button x:Name="ChoiceConnect" Classes="ghost" Content="Mit einem vorhandenen Spa verbinden" Command="{Binding ConnectToExistingCommand}"
-                      AutomationProperties.Name="Mit einem vorhandenen Spa verbinden" HorizontalAlignment="Left" />
+              <Button x:Name="ChoiceDemo" Classes="ghost" Content="{loc:T startup.choice.demo}" Command="{Binding ShowDemoCommand}"
+                      AutomationProperties.Name="{loc:T startup.choice.demo}" HorizontalAlignment="Left" />
+              <Button x:Name="ChoiceRestore" Classes="ghost" Content="{loc:T startup.choice.restore}" Command="{Binding RestoreCommand}"
+                      AutomationProperties.Name="{loc:T startup.choice.restore}" HorizontalAlignment="Left" />
+              <Button x:Name="ChoiceConnect" Classes="ghost" Content="{loc:T startup.choice.connect}" Command="{Binding ConnectToExistingCommand}"
+                      AutomationProperties.Name="{loc:T startup.choice.connect}" HorizontalAlignment="Left" />
             </StackPanel>
           </StackPanel>
         </Border>
@@ -140,7 +141,7 @@
             <Button x:Name="Retry" Classes="startup-retry" Command="{Binding StartCommand}" HorizontalAlignment="Left" Margin="0,8,0,0">
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <ui:Icon Data="{x:Static ui:Icons.Refresh}" />
-                <TextBlock Text="Erneut versuchen" />
+                <TextBlock Text="{loc:T startup.retry}" />
               </StackPanel>
             </Button>
           </StackPanel>
@@ -166,7 +167,7 @@
         <!-- Startprüfung: ein Fund verhindert den Start; es gibt nur „Beenden“ -->
         <Border x:Name="BlockedCard" Width="480" Padding="24,20" CornerRadius="12" Background="{DynamicResource RailHoverBrush}" IsVisible="{Binding IsBlocked}">
           <StackPanel Spacing="12">
-            <TextBlock Text="AISPA Studio kann auf diesem PC nicht starten" Classes="h1" Foreground="{DynamicResource RailFgBrush}" TextWrapping="Wrap"
+            <TextBlock Text="{loc:T startup.blocked}" Classes="h1" Foreground="{DynamicResource RailFgBrush}" TextWrapping="Wrap"
                        AutomationProperties.LiveSetting="Assertive" />
             <ItemsControl x:Name="BlockedList" ItemsSource="{Binding BlockedFindings}">
               <ItemsControl.ItemTemplate>
@@ -178,7 +179,7 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <Button x:Name="Quit" Classes="startup-retry" Content="Beenden" HorizontalAlignment="Left" />
+            <Button x:Name="Quit" Classes="startup-retry" Content="{loc:T startup.quit}" HorizontalAlignment="Left" />
           </StackPanel>
         </Border>
         </StackPanel>

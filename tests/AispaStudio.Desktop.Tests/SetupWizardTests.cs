@@ -101,7 +101,7 @@ public sealed partial class SetupWizardTests
 
         Assert.Equal("rooms", wizard.Current!.Key);
         await wizard.AddRoomCommand.ExecuteAsync(null);
-        Assert.Equal(SetupWizardViewModel.RoomNameMissing, wizard.Error);
+        Assert.Equal("Der Name des Raums fehlt. Trage ihn ein, damit Team und Gäste den Raum erkennen.", wizard.Error);
         Assert.DoesNotContain(api.Calls, c => c.Route.StartsWith("POST", StringComparison.Ordinal));
 
         wizard.NewRoomName = " Meerblick ";
@@ -164,7 +164,7 @@ public sealed partial class SetupWizardTests
         wizard.NewRoomName = "Meerblick";
         await wizard.AddRoomCommand.ExecuteAsync(null);
 
-        Assert.Equal(SetupWizardViewModel.NotLoaded, wizard.Error);
+        Assert.Equal("Der Stand der Einrichtung wurde nicht geladen.", wizard.Error);
         Assert.Equal(["Meerblick"], wizard.Rooms);
         Assert.False(wizard.IsBusy);
     }

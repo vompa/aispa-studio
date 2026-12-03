@@ -437,3 +437,18 @@ Expected: „Die beiden Passwörter stimmen nicht überein.“
 Expected: Die Felder werden mit ihrer deutschen Beschriftung angesagt.
 Closes: Auftrag T-198
 Result: ☐
+
+### T-203 – Start und Einrichtung aus dem Textkatalog
+Start: Windows-App im Einzelplatz, echtes Fenster, als Inhaberin; für Schritt 1 ein PC ohne Einrichtung ohne erreichbaren Server.
+1. Die App ohne „--standalone“ auf dem PC ohne Einrichtung starten.
+Expected: „Willkommen bei AISPA Studio“ mit den vier Wegen; nirgends „⚠“ oder ein Schlüssel wie `startup.choice.title`.
+2. Im Einzelplatz anmelden und auf der Karte **Betrieb einrichten** den Assistenten öffnen, mit **Weiter** oder **Überspringen** durch alle Schritte gehen.
+Expected: „Schritt 1 von …“ zählt mit; alle Beschriftungen, Hinweise und Knöpfe sind deutsch wie bisher; im Schritt Behandlungen steht nach **Behandlungen anlegen** „… angelegt, … übersprungen.“ in richtiger Ein- oder Mehrzahl.
+3. **Sicherung** öffnen, einen Ordner eintragen, **Speichern und sichern**.
+Expected: „Sicherung täglich nach …“, „Letzte Sicherung: …“, „Gesichert: …“ mit Ordner, Zeitpunkt und Dateiname; unter Windows der Satz zur Abendsicherung mit Uhrzeit.
+4. **Im Netz** öffnen.
+Expected: „Nicht freigegeben. AISPA Studio läuft nur auf diesem PC.“ und die übrigen Texte vollständig.
+5. Auf dem PC ohne Einrichtung (Schritt 1) **Mit einem vorhandenen Spa verbinden** wählen, in der Karte **Mit Server verbinden** als Serveradresse „http://spa.example.at“ eintragen und **Server verbinden** drücken.
+Expected: Die Karten „Mit Haupt-PC im Netz verbinden“ und „Mit Server verbinden“ stehen vollständig deutsch da; es erscheint „http:// ist unverschlüsselt. Die Adresse beginnt mit https://, z. B. https://spa.example.at.“
+Closes: Auftrag T-203
+Result: ☐

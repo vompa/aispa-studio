@@ -63,15 +63,15 @@ public partial class App : Application
             var connection = new ConnectionSettings(FileSettingsStore.Default, () => Restart(desktop), apiUrl,
                 () => viewModel!.EndConnectionContextAsync(api.ForgetSignIn),
                 (title, message) => viewModel!.ShowLocalSessionFailure(title, message),
-                error => CrashLog.Default.Write("Serverwechsel", error));
+                error => CrashLog.Default.Write("Serverwechsel", error), Translations.Current);
             viewModel = new MainViewModel(api, () => new LiveUpdates(api), theme: theme, local: local, facts: new SystemFacts(), typeScale: typeScale,
                 translator: Translations.Current)
             {
                 CloseApp = () => Dispatcher.UIThread.Post(() => desktop.Shutdown()),
                 LogDeviceLoadFailure = error => CrashLog.Default.Write("Geräte laden", error),
-                Connect = local is null ? new NetworkConnectViewModel(FileSettingsStore.Default, () => Restart(desktop)) { Connection = connection } : null,
-                ServerConnect = local is null ? new ServerConnectViewModel(FileSettingsStore.Default, () => Restart(desktop)) { Connection = connection } : null,
-                ServerLink = local is null ? new ServerLinkViewModel(FileSettingsStore.Default, server, () => Restart(desktop)) { Connection = connection } : null,
+                Connect = local is null ? new NetworkConnectViewModel(FileSettingsStore.Default, () => Restart(desktop), translator: Translations.Current) { Connection = connection } : null,
+                ServerConnect = local is null ? new ServerConnectViewModel(FileSettingsStore.Default, () => Restart(desktop), translator: Translations.Current) { Connection = connection } : null,
+                ServerLink = local is null ? new ServerLinkViewModel(FileSettingsStore.Default, server, () => Restart(desktop), translator: Translations.Current) { Connection = connection } : null,
                 StartChoice = local is null && showStartChoice ? new StartChoiceViewModel(FileSettingsStore.Default, demo => Restart(desktop, demo)) : null,
             };
             if (local is not null)

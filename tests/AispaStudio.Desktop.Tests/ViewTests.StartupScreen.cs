@@ -1,5 +1,6 @@
 using System.Net;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using AispaStudio.Desktop.ViewModels;
 using AispaStudio.Desktop.Views;
@@ -30,13 +31,13 @@ public sealed partial class ViewTests
     }
 
     /// <summary>Öffnet das Fenster mit einem Server, der noch nicht antwortet; <see cref="ReleaseAsync"/> lässt ihn antworten.</summary>
-    private static async Task<Startup> StartSlowlyAsync(string theme = "hell", StubApi? stub = null, TimeSpan? probeWindow = null)
+    private static async Task<Startup> StartSlowlyAsync(string theme = "hell", StubApi? stub = null, TimeSpan? probeWindow = null, ITranslator? translator = null)
     {
         Application.Current!.RequestedThemeVariant = theme == "dunkel" ? ThemeVariant.Dark : ThemeVariant.Light;
         var api = stub ?? Api();
         api.Down = true;
         var time = new StoppedTime();
-        var main = new MainViewModel(api.Client(), time: time)
+        var main = new MainViewModel(api.Client(), time: time, translator: translator)
         {
             StartupScreenDelay = TimeSpan.FromMilliseconds(300),
             ProbeWindow = probeWindow ?? TimeSpan.FromMinutes(5),

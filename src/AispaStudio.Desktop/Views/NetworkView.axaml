@@ -2,13 +2,14 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.NetworkView"
              x:DataType="vm:NetworkViewModel">
   <ScrollViewer>
     <StackPanel Margin="16" Spacing="16" MaxWidth="720" HorizontalAlignment="Left">
       <StackPanel>
-        <TextBlock Text="Im Netz" Classes="h1" />
-        <TextBlock Text="Weitere PCs im Spa, z. B. in den Behandlungsräumen oder an einer zweiten Kassa, arbeiten mit derselben Datenbank wie dieser PC. Die Verbindung ist verschlüsselt; die Datenbank selbst bleibt nur auf diesem PC erreichbar. Dieser PC muss dafür an sein und die App offen haben."
+        <TextBlock Text="{loc:T network.share.pageTitle}" Classes="h1" />
+        <TextBlock Text="{loc:T network.share.intro}"
                    Classes="muted" TextWrapping="Wrap" />
       </StackPanel>
 
@@ -16,27 +17,27 @@
         <StackPanel Spacing="10">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <ui:Icon Data="{x:Static ui:Icons.Wifi}" Width="18" Height="18" />
-            <TextBlock Text="Freigabe" Classes="h2" />
+            <TextBlock Text="{loc:T network.share.title}" Classes="h2" />
             <ui:HelpButton Topic="im-netz" Section="freigabe" />
           </StackPanel>
           <TextBlock Text="{Binding StateText}" TextWrapping="Wrap" />
           <StackPanel Spacing="6" IsVisible="{Binding IsShared}">
             <StackPanel>
-              <TextBlock Text="Adressen" Classes="label" />
+              <TextBlock Text="{loc:T network.share.addresses}" Classes="label" />
               <SelectableTextBlock Text="{Binding AddressesText}" FontFamily="Consolas, Menlo, monospace" />
-              <TextBlock Text="Eine davon genügt." Classes="muted small" Margin="0,4,0,0" />
+              <TextBlock Text="{loc:T network.share.oneIsEnough}" Classes="muted small" Margin="0,4,0,0" />
             </StackPanel>
             <StackPanel>
-              <TextBlock Text="Verbindungscode" Classes="label" />
+              <TextBlock Text="{loc:T network.code}" Classes="label" />
               <SelectableTextBlock Text="{Binding Code}" FontFamily="Consolas, Menlo, monospace" FontSize="{DynamicResource FontSizeTitle}" FontWeight="SemiBold" />
             </StackPanel>
-            <TextBlock Text="Am anderen PC eine Adresse und den Verbindungscode unter „Mit Haupt-PC im Netz verbinden“ eintragen. Angemeldet wird dort wie hier mit Benutzername und Passwort, am Empfangsgerät mit Name und PIN."
+            <TextBlock Text="{loc:T network.share.howTo}"
                        Classes="muted small" TextWrapping="Wrap" />
-            <ui:TechnicalDetails Text="Die App am anderen PC ohne „--standalone“ starten. Im Browser warnt die Seite einmal vor dem eigenen Zertifikat." />
+            <ui:TechnicalDetails Text="{loc:T network.share.technical}" />
           </StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding CanConfigure}">
-            <Button Classes="primary" Content="Im Netz freigeben" Command="{Binding ShareCommand}" IsVisible="{Binding !IsShared}" />
-            <Button Content="Freigabe zurücknehmen" Command="{Binding StopSharingCommand}" IsVisible="{Binding IsShared}" />
+            <Button Classes="primary" Content="{loc:T network.share.start}" Command="{Binding ShareCommand}" IsVisible="{Binding !IsShared}" />
+            <Button Content="{loc:T network.share.stop}" Command="{Binding StopSharingCommand}" IsVisible="{Binding IsShared}" />
             <TextBlock Text="{Binding Message}" AutomationProperties.LiveSetting="Polite" VerticalAlignment="Center" Classes="muted" TextWrapping="Wrap" />
           </StackPanel>
         </StackPanel>

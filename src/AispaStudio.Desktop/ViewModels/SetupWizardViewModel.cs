@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -26,16 +27,12 @@ public enum SetupWizardDefault
 /// Öffnungszeiten und Räume (vorhandene Aufrufe für Standort und Räume); die übrigen Schritte führen mit „In der Verwaltung öffnen“ in die Maske, in die auch die Karte springt.
 /// Nach jedem Speichern wird der Stand neu geladen. Kein Schritt hält auf: „Überspringen“ geht immer.
 /// </summary>
-public sealed partial class SetupWizardViewModel : ViewModelBase
+public sealed partial class SetupWizardViewModel : LocalizedViewModel
 {
     internal const string ProgressPath = "api/setup/progress?includeRegister=false";
 
     public const string HoursKey = "hours";
     public const string RoomsKey = "rooms";
-    public const string IncompleteHours = "Trage für jeden geöffneten Tag Beginn und Ende ein, z. B. 09:00 und 18:00.";
-    public const string RoomNameMissing = "Der Name des Raums fehlt. Trage ihn ein, damit Team und Gäste den Raum erkennen.";
-    public const string NoOpenDay = "Wähle mindestens einen Tag, an dem geöffnet ist.";
-    public const string NotLoaded = "Der Stand der Einrichtung wurde nicht geladen.";
 
     /// <summary>Raumpflege nach jedem Termin, wie bei einem neuen Raum in „Standorte &amp; Räume“.</summary>
     private const int DefaultCleaningMinutes = 10;
@@ -49,7 +46,8 @@ public sealed partial class SetupWizardViewModel : ViewModelBase
     private bool _teamForbidden;
     private string _savedHours = "";
 
-    public SetupWizardViewModel(IWorkstationApi api, ToastState toast, TimeProvider? time = null)
+    public SetupWizardViewModel(IWorkstationApi api, ToastState toast, TimeProvider? time = null, ITranslator? translator = null)
+        : base(translator, nameof(StepText), nameof(FirstSlotWhen))
     {
         _api = api;
         _toast = toast;
@@ -105,7 +103,7 @@ public sealed partial class SetupWizardViewModel : ViewModelBase
 
     public SetupStepDto? Current => Index >= 0 && Index < _steps.Count ? _steps[Index] : null;
 
-    public string StepText => $"Schritt {Index + 1} von {_steps.Count}";
+    public string StepText => T(TextKeys.Keys.Setup.StepOf, new { step = Index + 1, total = _steps.Count });
 
     public bool HasStep => Current is not null;
 
@@ -209,7 +207,7 @@ public sealed partial class SetupWizardViewModel : ViewModelBase
         IsBusy = false;
         if (!loaded)
         {
-            LoadError = NotLoaded;
+            LoadError = T(TextKeys.Keys.Setup.Load.NotLoaded);
             return;
         }
 
@@ -323,7 +321,7 @@ public sealed partial class SetupWizardViewModel : ViewModelBase
         Packages.Clear();
         foreach (var package in catalog)
         {
-            Packages.Add(Watch(new SetupPackageChoice(package, packageKeys.Contains(package.Key))));
+            Packages.Add(Watch(new SetupPackageChoice(package, packageKeys.Contains(package.Key), Translator)));
         }
 
         RoomChoices.Clear();
@@ -457,13 +455,13 @@ public sealed partial class SetupWizardViewModel : ViewModelBase
 
         if (Days.Any(d => d.IsIncomplete))
         {
-            Error = IncompleteHours;
+            Error = T(TextKeys.Keys.Setup.Hours.Incomplete);
             return;
         }
 
         if (!Days.Any(d => d.IsOpen))
         {
-            Error = NoOpenDay;
+            Error = T(TextKeys.Keys.Setup.Hours.NoOpenDay);
             return;
         }
 
@@ -475,16 +473,16 @@ public sealed partial class SetupWizardViewModel : ViewModelBase
             var result = await _api.PutAsync<LocationDto>($"api/locations/{location.Id}", input).ConfigureAwait(true);
             if (result.Value is null)
             {
-                Error = result.Error ?? "Die Öffnungszeiten wurden nicht gespeichert.";
+                Error = result.Error ?? T(TextKeys.Keys.Setup.Hours.NotSaved);
                 return;
             }
 
             _savedHours = HoursSignature();
             RaiseStateChanged();
-            _toast.Show("Gespeichert");
+            _toast.Show(T(TextKeys.Keys.Setup.Saved));
             if (!await RefreshAsync().ConfigureAwait(true))
             {
-                Error = NotLoaded;
+                Error = T(TextKeys.Keys.Setup.Load.NotLoaded);
             }
         }
         finally
@@ -505,7 +503,7 @@ public sealed partial class SetupWizardViewModel : ViewModelBase
         var name = NewRoomName.Trim();
         if (name.Length == 0)
         {
-            Error = RoomNameMissing;
+            Error = T(TextKeys.Keys.Setup.Rooms.NameMissing);
             return;
         }
 
@@ -516,16 +514,16 @@ public sealed partial class SetupWizardViewModel : ViewModelBase
             var result = await _api.PostAsync<RoomDto>($"api/locations/{location.Id}/rooms", new RoomInput(name, DefaultCleaningMinutes, 1, false)).ConfigureAwait(true);
             if (result.Value is null)
             {
-                Error = result.Error ?? "Der Raum wurde nicht gespeichert.";
+                Error = result.Error ?? T(TextKeys.Keys.Setup.Rooms.NotSaved);
                 return;
             }
 
             Rooms.Add(name);
             NewRoomName = "";
-            _toast.Show("Raum hinzugefügt");
+            _toast.Show(T(TextKeys.Keys.Setup.Rooms.Added));
             if (!await RefreshAsync().ConfigureAwait(true))
             {
-                Error = NotLoaded;
+                Error = T(TextKeys.Keys.Setup.Load.NotLoaded);
             }
         }
         finally

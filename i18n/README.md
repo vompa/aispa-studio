@@ -1,6 +1,6 @@
 # Texte der Oberfläche (i18n)
 
-Grundlage ist [ADR 0112](../docs/entscheidungen/0112-mehrsprachigkeit-im-i18next-format.md). Umgestellt ist bisher die Anmeldemaske der Windows-App (`LoginView`, `LoginViewModel`).
+Grundlage ist [ADR 0112](../docs/entscheidungen/0112-mehrsprachigkeit-im-i18next-format.md). Umgestellt sind in der Windows-App die Anmeldemaske sowie die Ansichten zu Start und Einrichtung (Startbildschirm, Assistent „Betrieb einrichten“, Sicherung, Netz) mit ihren ViewModels. Auf dem Startbildschirm kommen Statusmeldungen aus `MainViewModel.cs` noch nicht aus dem Katalog.
 
 ## Dateien
 
@@ -12,10 +12,20 @@ Grundlage ist [ADR 0112](../docs/entscheidungen/0112-mehrsprachigkeit-im-i18next
 1. Schlüssel in `de.json` eintragen. Der erste Teil ist der Namensraum (`login`), der Rest ist englisch in camelCase, nach Bereich gegliedert: `login.setup.title`. Ein Name ist entweder Text oder Gruppe, nicht beides (`login.password` und `login.password.forgot` gehen nicht zusammen).
 2. Platzhalter heißen `{{name}}`. Mehrzahl über zwei Einträge `…_one` und `…_other` und den Wert `count`; `count` nur für die Mehrzahl verwenden.
 3. Dateien erzeugen: `python -X utf8 scripts/i18n-generate.py`. Den Katalog und `de/*.json` zusammen committen; `LocalizationTests` prüft, dass beide übereinstimmen.
-4. Verwenden:
+4. Verwenden (ViewModels mit berechneten Texten erben von `LocalizedViewModel` und nennen dort die Eigenschaften, die dem Sprachwechsel folgen):
    - AXAML: `xmlns:loc="using:AispaStudio.Desktop.Localization"`, dann `Text="{loc:T login.setup.title}"`. Das geht für jede Eigenschaft, die eine Bindung annimmt (`Content`, `ToolTip.Tip`, `AutomationProperties.Name`, `Label` von `FormField` …). Der Text folgt dem Sprachwechsel ohne Neustart.
    - ViewModel: `ITranslator` über den Konstruktor annehmen, Schlüssel als Konstante aus `TextKeys.Keys` (`TextKeys.Keys.Login.Setup.Step`), Werte als anonymes Objekt: `translator.Translate(TextKeys.Keys.Login.Setup.Step, new { step = 1, total = 3 })`. Ein unbekannter Schlüssel ist damit ein Fehler beim Bauen. Berechnete Texte melden beim Sprachwechsel ihre Änderung (Beispiel: `LoginViewModel`).
 5. Ungültiges JSON in `de/*.json` bricht den Bau ab (I18N001). Schlüssel in AXAML prüft `LocalizationTests`, nicht der Analyzer.
+
+## Regeln für Schlüssel und Sätze
+
+Nach den [i18next Best Practices](https://www.i18next.com/principles/best-practices):
+
+- Ein ganzer Satz ist ein Schlüssel. Platzhalter stehen nur für Werte, die erst zur Laufzeit bekannt sind, nie für Wortbausteine. Vorab bekannte Varianten sind eigene Sätze oder bekommen ein Context-Suffix (`key_creditCard`).
+- Mehrzahl nur über `count` (`_one`, `_other`), kein `if (count == 1)` im Code.
+- Schlüssel nach der Bedeutung benennen, nicht nach dem Wortlaut. Je Bedeutung ein Schlüssel: dasselbe Wort mit anderer Bedeutung (Überschrift, Knopf, Zustand) bekommt einen eigenen.
+- Zahlen und Daten nicht selbst zu Text bauen, wenn ein Format im Platzhalter geht. Würde sich dadurch der deutsche Text ändern, bleibt das Format im Code. Pflichtzahlen und Belege folgen dem Land des Standorts, nicht der Sprache (ADR 0112, Punkt 9).
+- Keine neuen festen Breiten, die auf die Länge des deutschen Texts abgestimmt sind.
 
 ## Sperre gegen feste Texte
 

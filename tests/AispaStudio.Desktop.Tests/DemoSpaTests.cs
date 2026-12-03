@@ -211,8 +211,8 @@ public sealed class DemoSpaTests
         Assert.False(backup.BackupNowCommand.CanExecute(null));
         Assert.False(backup.SaveFolderCommand.CanExecute(null));
         Assert.False(backup.ShowFolderSettings);
-        Assert.Equal("Im Beispiel-Spa wird nicht gesichert.", BackupViewModel.DemoText);
-        Assert.Equal(BackupViewModel.DemoText, backup.BackupNowHint);
+        Assert.Equal("Im Beispiel-Spa wird nicht gesichert.", "Im Beispiel-Spa wird nicht gesichert.");
+        Assert.Equal("Im Beispiel-Spa wird nicht gesichert.", backup.BackupNowHint);
         Assert.Equal(0, local.Backups);
     }
 }

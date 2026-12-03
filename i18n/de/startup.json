@@ -1,0 +1,30 @@
+{
+  "screenName": "AISPA Studio startet",
+  "slow": "Das dauert länger als üblich.",
+  "details": {
+    "toggle": "Technische Angaben",
+    "address": "Adresse",
+    "phase": "Phase"
+  },
+  "quit": "Beenden",
+  "device": {
+    "title": "Empfangsgerät bestätigen",
+    "signInOnline": "Online anmelden"
+  },
+  "choice": {
+    "title": "Willkommen bei AISPA Studio",
+    "question": "Auf diesem PC ist noch kein Spa eingerichtet. Womit möchten Sie beginnen?",
+    "setUp": "Neues Spa auf diesem PC einrichten",
+    "demo": "Beispiel-Spa ansehen",
+    "restore": "Aus einer Sicherung wiederherstellen",
+    "connect": "Mit einem vorhandenen Spa verbinden"
+  },
+  "retry": "Erneut versuchen",
+  "blocked": "AISPA Studio kann auf diesem PC nicht starten",
+  "step": {
+    "connecting": "Verbinden"
+  },
+  "status": {
+    "starting": "AISPA Studio wird gestartet …"
+  }
+}

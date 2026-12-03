@@ -27,6 +27,7 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
     private readonly ThemeController _theme = theme ?? new ThemeController(new MemorySettingsStore());
     private readonly ITypeScaleController _typeScale = typeScale ?? new TypeScaleController(SystemTextScale.Default);
     private readonly TimeProvider _time = time ?? TimeProvider.System;
+    private readonly ITranslator _text = translator ?? Translations.German;
     private DateTimeOffset _lastActivity;
 
     [ObservableProperty]
@@ -494,7 +495,7 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
         LoginViewModel? login = null;
         login = new LoginViewModel(api, user => ReferenceEquals(Content, login)
             ? (deviceRecovery ? CompleteDeviceRecoveryAsync(user) : ShowShellAsync(user))
-            : Task.CompletedTask, translator)
+            : Task.CompletedTask, _text)
         {
             IsDeviceRecovery = deviceRecovery,
             Restore = deviceRecovery ? null : Restore,
@@ -575,7 +576,7 @@ public partial class MainViewModel(IWorkstationApi api, Func<ILiveUpdates>? live
                 {
                     Device = device;
                 }
-            }, local: local, dialogs: DialogHost, serverLink: ServerLink, closeApp: CloseApp, typeScale: _typeScale)
+            }, local: local, dialogs: DialogHost, serverLink: ServerLink, closeApp: CloseApp, typeScale: _typeScale, translator: _text)
         { SignOutScope = CompleteSignOutAsync, LogDeviceLoadFailure = LogDeviceLoadFailure };
         Content = shell;
         await shell.InitializeAsync().ConfigureAwait(true);

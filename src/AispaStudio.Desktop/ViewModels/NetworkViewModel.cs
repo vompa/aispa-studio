@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -8,7 +9,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Mehrplatz im eigenen Netz (ADR 0041), am Haupt-PC: die API per HTTPS für die anderen PCs im Spa freigeben und Adresse samt
 /// Verbindungscode zeigen. Die Datenbank bleibt nur auf diesem PC erreichbar. Freigeben darf, wer den Standort verwalten darf.
 /// </summary>
-public partial class NetworkViewModel(ILocalServer local) : ViewModelBase
+public partial class NetworkViewModel(ILocalServer local, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(StateText))
 {
     /// <summary>Freigeben und zurücknehmen (Recht „Standort verwalten“).</summary>
     public bool CanConfigure { get; init; }
@@ -26,9 +27,7 @@ public partial class NetworkViewModel(ILocalServer local) : ViewModelBase
 
     public bool IsShared => Share is not null;
 
-    public string StateText => IsShared
-        ? "Freigegeben. Die anderen PCs im Spa verbinden sich mit einer dieser Adressen und dem Verbindungscode."
-        : "Nicht freigegeben. AISPA Studio läuft nur auf diesem PC.";
+    public string StateText => T(IsShared ? TextKeys.Keys.Network.Share.StateOn : TextKeys.Keys.Network.Share.StateOff);
 
     public string AddressesText => Share is { } share ? string.Join(Environment.NewLine, share.Addresses) : "";
 
@@ -47,14 +46,14 @@ public partial class NetworkViewModel(ILocalServer local) : ViewModelBase
     private async Task ApplyAsync(bool shared)
     {
         IsBusy = true;
-        Message = shared ? "Gebe frei und starte neu …" : "Nehme die Freigabe zurück …";
+        Message = T(shared ? TextKeys.Keys.Network.Share.Starting : TextKeys.Keys.Network.Share.Stopping);
         try
         {
             var restarted = await local.SetSharedAsync(shared).ConfigureAwait(true);
             Share = local.Network;
-            Message = !restarted ? "Gespeichert. Gilt ab dem nächsten Start der App."
-                : shared ? "Freigegeben. Fragt Windows nach der Firewall, bitte für private Netzwerke erlauben."
-                : "Die anderen PCs sind getrennt.";
+            Message = T(!restarted ? TextKeys.Keys.Network.Share.NextStart
+                : shared ? TextKeys.Keys.Network.Share.Started
+                : TextKeys.Keys.Network.Share.Stopped);
         }
         catch (Exception ex) when (ex is LocalServerException or IOException or UnauthorizedAccessException)
         {

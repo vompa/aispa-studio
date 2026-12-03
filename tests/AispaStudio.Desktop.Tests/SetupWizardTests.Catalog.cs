@@ -56,7 +56,7 @@ public sealed partial class SetupWizardTests
         Assert.Equal(RoomOne.Id, Assert.Single(choice.RoomIds));
         Assert.Equal(2, api.Calls.Count(c => c.Route == "GET /api/setup/progress?includeRegister=false"));
         Assert.DoesNotContain(wizard.Packages, p => p.IsSelected);
-        Assert.NotNull(wizard.CatalogMessage);
+        Assert.Equal("1 Behandlung angelegt, 1 übersprungen.", wizard.CatalogMessage);
     }
 
     /// <summary>Rot, wenn ohne Behandlungsraum trotzdem angelegt werden kann oder der Hinweis auf den Schritt Räume fehlt.</summary>
@@ -131,7 +131,7 @@ public sealed partial class SetupWizardTests
         wizard.LastName = "Huber";
         await wizard.AddPersonCommand.ExecuteAsync(null);
 
-        Assert.Equal(SetupWizardViewModel.NotLoaded, wizard.Error);
+        Assert.Equal("Der Stand der Einrichtung wurde nicht geladen.", wizard.Error);
         Assert.Equal(["Eva Huber"], wizard.People);
     }
 

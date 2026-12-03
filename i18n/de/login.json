@@ -9,6 +9,11 @@
   "welcome": "Willkommen",
   "reception": "Rezeption",
   "signIn": "Anmelden",
+  "passwordLogin": {
+    "title": "Anmelden",
+    "signInHint": "Verfügbar, sobald Benutzername und Passwort eingetragen sind.",
+    "forgot": "Passwort vergessen?"
+  },
   "userName": "Benutzername",
   "password": "Passwort",
   "passwordRepeat": "Passwort wiederholen",
@@ -26,10 +31,6 @@
     "otherAccountCode": "Anderes Konto: mit Code anmelden"
   },
   "demoHint": "Beispiel-Spa: Anmelden z. B. mit inhaberin@demo.aispa.test, Passwort demo",
-  "passwordLogin": {
-    "signInHint": "Verfügbar, sobald Benutzername und Passwort eingetragen sind.",
-    "forgot": "Passwort vergessen?"
-  },
   "recovery": {
     "title": "Passwort vergessen",
     "text": "Die Leitung kann unter „Zugänge“ ein neues Startpasswort vergeben. Ohne Leitung geht es am Haupt-PC mit dem Wiederherstellungsschlüssel, der beim Einrichten der Sicherung notiert wurde.",

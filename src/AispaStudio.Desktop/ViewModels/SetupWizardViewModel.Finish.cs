@@ -1,16 +1,14 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>Ein noch offener Schritt auf der Abschlussseite: Titel, was fehlt, und der Index für den Sprung dorthin.</summary>
-public sealed record SetupOpenStep(int Index, string Title, string? Missing)
-{
-    public string JumpName => $"Zum Schritt {Title}";
-}
+public sealed record SetupOpenStep(int Index, string Title, string? Missing, string JumpName);
 
 /// <summary>
 /// Abschlussseite „Fertig“ (ADR 0104, Entscheidung 6): der letzte Eintrag des Assistenten, hinter dem letzten Schritt, ohne Zählung in „Schritt n von m“.
@@ -18,8 +16,6 @@ public sealed record SetupOpenStep(int Index, string Title, string? Missing)
 /// </summary>
 public sealed partial class SetupWizardViewModel
 {
-    public const string ReadinessNotLoaded = "Die Bereitschaft wurde nicht geladen.";
-
     private static readonly CultureInfo Culture = CultureInfo.GetCultureInfo("de-AT");
 
     private IReadOnlyList<LocationDto> _allLocations = [];
@@ -54,9 +50,14 @@ public sealed partial class SetupWizardViewModel
     public string? FirstSlotTreatment => _readiness?.FirstSlot?.TreatmentName;
 
     /// <summary>Tag und Uhrzeit des ersten freien Platzes in der Zeitzone des Standorts, in der Sprache der Oberfläche; der Platz selbst kommt aus der API.</summary>
-    public string? FirstSlotWhen => _readiness?.FirstSlot is { } slot
-        ? string.Create(Culture, $"{TimeZoneInfo.ConvertTime(slot.Start, ZoneOf(slot.LocationId)):dddd, d. MMMM yyyy 'um' HH:mm} Uhr · {slot.LocationName}")
-        : null;
+    public string? FirstSlotWhen => _readiness?.FirstSlot is { } slot ? When(slot) : null;
+
+    private string When(SetupFirstSlotDto slot)
+    {
+        var start = TimeZoneInfo.ConvertTime(slot.Start, ZoneOf(slot.LocationId));
+        return T(TextKeys.Keys.Setup.Readiness.FirstSlot,
+            new { date = start.ToString("dddd, d. MMMM yyyy", Culture), time = start.ToString("HH:mm", Culture), location = slot.LocationName });
+    }
 
     /// <summary>Der Tag des Platzes in der Zeitzone seines Standorts, so wie ihn der Kalender zeigt.</summary>
     public DateOnly DayOf(SetupFirstSlotDto slot) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(slot.Start, ZoneOf(slot.LocationId)).DateTime);
@@ -100,7 +101,7 @@ public sealed partial class SetupWizardViewModel
 
             if (result?.Readiness is not { } readiness)
             {
-                ReadinessError = ReadinessNotLoaded;
+                ReadinessError = T(TextKeys.Keys.Setup.Readiness.NotLoaded);
                 RaiseStateChanged();
                 OnPropertyChanged(nameof(ReadinessLoaded));
                 return;
@@ -114,7 +115,8 @@ public sealed partial class SetupWizardViewModel
             {
                 if (!_steps[i].Done || _steps[i].Note is not null)
                 {
-                    OpenSteps.Add(new SetupOpenStep(i, _steps[i].Title, _steps[i].Missing ?? _steps[i].Note));
+                    OpenSteps.Add(new SetupOpenStep(i, _steps[i].Title, _steps[i].Missing ?? _steps[i].Note,
+                        T(TextKeys.Keys.Setup.Readiness.Jump, new { title = _steps[i].Title })));
                 }
             }
 

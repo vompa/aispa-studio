@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -49,11 +50,14 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
 
     internal Action<Exception>? LogDeviceLoadFailure { private get; init; }
 
+    private readonly ITranslator? _translator;
+
     public ShellViewModel(IWorkstationApi api, CurrentUser user, ILiveUpdates? live, TimeProvider time, ThemeController theme,
         string connection, Func<Task> signOut, TimeSpan? checkInterval = null, SystemModules? modules = null,
         SharedDeviceDto? device = null, Action<SharedDeviceDto?>? deviceChanged = null, ILocalServer? local = null, IConfirmDialogs? dialogs = null,
-        ServerLinkViewModel? serverLink = null, Action? closeApp = null, ITypeScaleController? typeScale = null)
+        ServerLinkViewModel? serverLink = null, Action? closeApp = null, ITypeScaleController? typeScale = null, ITranslator? translator = null)
     {
+        _translator = translator;
         _typeScale = typeScale ?? new TypeScaleController(SystemTextScale.Default);
         _demoDialogs = dialogs;
         _closeApp = closeApp;
@@ -126,7 +130,7 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
             };
             item = new NavItem("Abgleich", Icons.Refresh, Sync);
             pages.Add(item);
-            Backup = new BackupViewModel(local, theme.Store, time, WindowsBackupScheduler.ForThisPc())
+            Backup = new BackupViewModel(local, theme.Store, time, WindowsBackupScheduler.ForThisPc(), translator)
             {
                 CanConfigure = user.Rights.Contains(AccessRight.ManageLocation),
                 IsDemo = IsDemo,
@@ -139,7 +143,7 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
                 }
             };
             pages.Add(new NavItem("Sicherung", Icons.Archive, Backup));
-            Network = new NetworkViewModel(local) { CanConfigure = user.Rights.Contains(AccessRight.ManageLocation) };
+            Network = new NetworkViewModel(local, translator) { CanConfigure = user.Rights.Contains(AccessRight.ManageLocation) };
         }
         else if (serverLink is not null)
         {
@@ -1328,7 +1332,7 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        var wizard = new SetupWizardViewModel(_api, Confirmation, _time);
+        var wizard = new SetupWizardViewModel(_api, Confirmation, _time, _translator);
         wizard.CloseRequested += CloseSetupWizard;
         wizard.AdminRequested += step =>
         {

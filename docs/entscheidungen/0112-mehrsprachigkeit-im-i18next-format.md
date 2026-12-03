@@ -65,6 +65,12 @@ Gegen ICU spricht nur die Schreibweise: Wer die Texte pflegt oder prüft, liest 
 - **Grenzen der Erkennung** stehen in [i18n/README.md](../../i18n/README.md). Der Scan liest Text, nicht den Syntaxbaum: Die Zahlen sind ein Maß für den Riegel, keine exakte Zählung der zu übersetzenden Texte.
 - **Tooltips aus dem Katalog** prüft `TermsAndTooltipTests` wieder nach T22, soweit AXAML sie mit `{loc:T …}` setzt.
 
+## Nachtrag 03.12.2026: Start und Einrichtung umgestellt (T-203)
+
+- **Umgestellt** sind in der Windows-App zusätzlich die Texte der Ansichten Startbildschirm, Assistent „Betrieb einrichten“, Sicherung und Netz samt ihren ViewModels (Namensräume `startup`, `setup`, `backup`, `network`). ViewModels mit berechneten Texten erben von `LocalizedViewModel`. Meldungen aus `MainViewModel.cs` und weiteren Teilen auf denselben Bildschirmen folgen noch (Liste im PR-Protokoll T-203).
+- **Regeln für Schlüssel und Sätze** nach den [i18next Best Practices](https://www.i18next.com/principles/best-practices) stehen in [i18n/README.md](../../i18n/README.md).
+- **Offen zu Punkt 9:** Datum und Uhrzeit dieser Masken formatiert weiter der Code; sie folgen noch nicht der Sprache.
+
 ## Quellen
 
 - [Mehrsprachigkeit: Entscheidungsvorlage mit Aufwand](../konzepte/mehrsprachigkeit.md), besonders die Festlegungen vom 31.10.2026 und 02.12.2026
