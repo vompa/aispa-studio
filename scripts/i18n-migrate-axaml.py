@@ -30,7 +30,8 @@ LOC_NAMESPACE = 'xmlns:loc="using:AispaStudio.Desktop.Localization"'
 # Dieselben Muster wie in ArchitectureScan.Texts.cs; `[^\W\d_]` entspricht dort `\p{L}`.
 VISIBLE_ATTRIBUTE = re.compile(
     r'(?<![\w.:])(?P<attr>Text|Content|Header|Title|PlaceholderText|Watermark|Label|Description|Message|Hint|Subtitle'
-    r'|ToolTip\.Tip|AutomationProperties\.(?:Name|HelpText))\s*=\s*"(?P<text>[^"]*)"')
+    r'|ActionText|Help|DeactivateText|DeleteText|CloseTip|AddText|ToolTip\.Tip|AutomationProperties\.(?:Name|HelpText)'
+    r'|(?:\w+:)?DisabledHint\.Text|(?:\w+:)?OverflowStrip\.Header)\s*=\s*"(?P<text>[^"]*)"')
 XML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 THREE_LETTERS = re.compile(r"[^\W\d_]{3}")
 TAG = re.compile(r'<(?P<name>[\w:.]+)(?:[^<>"\']|"[^"]*"|\'[^\']*\')*>')
@@ -207,7 +208,7 @@ def check_generator(catalog: dict[str, dict[str, object]]) -> None:
 
 TEST_LITERAL = re.compile(r'(?<![$@"\\])"(?P<text>(?:[^"\\\n]|\\.)*)"(?!")')
 # Kein Ersatz in Attributen, Konstanten, Mustern und Rohzeichenfolgen und nicht neben einem ViewModel-Member: Dort steht der Text im C#.
-CONSTANT_ONLY = re.compile(r'^\s*\[|\bconst\b|\bcase\b|\bis\s+(?:not\s+)?"|"""|ViewModel\.\w')
+CONSTANT_ONLY = re.compile(r'^\s*\[|\bconst\b|\bcase\b|\bis\s+(?:not\s+)?"|\{\s*\w+\s*:\s*"|"""|ViewModel\.\w')
 
 
 def test_worklist(entries: dict[str, dict[str, object]], apply: bool) -> tuple[list[str], int]:

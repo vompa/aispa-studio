@@ -1,0 +1,118 @@
+{
+  "view": {
+    "infoBar": {
+      "title": "Erinnerungen nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock": {
+      "text": "Lade Einstellungen …"
+    },
+    "textBlock2": {
+      "text": "Terminerinnerungen"
+    },
+    "textBlock3": {
+      "text": "Gäste bekommen vor dem Termin eine Erinnerung mit Link zum Ansehen oder Absagen. Das ist keine Werbung und braucht keine Einwilligung."
+    },
+    "enabledField": {
+      "content": "Erinnerungen verschicken"
+    },
+    "formField": {
+      "label": "Erste Erinnerung (Stunden)",
+      "help": "So viele Stunden vor dem Termin, 0 = keine."
+    },
+    "formField2": {
+      "label": "Zweite Erinnerung (Stunden)",
+      "help": "So viele Stunden vor dem Termin, 0 = keine."
+    },
+    "formField3": {
+      "label": "Kanal",
+      "help": "Bei Meta der Name, bei Twilio die Content-SID."
+    },
+    "textBlock4": {
+      "text": "Vorlage für WhatsApp"
+    },
+    "formField4": {
+      "label": "WhatsApp-Vorlage"
+    },
+    "formField5": {
+      "label": "Sprache der Vorlage"
+    },
+    "reminderLogButton": {
+      "content": "Versandprotokoll",
+      "automationName": "Versandprotokoll der Terminerinnerungen öffnen"
+    },
+    "textBlock5": {
+      "text": "Wiederbuchungs-Hinweise"
+    },
+    "textBlock6": {
+      "text": "Werbung, nur mit Einwilligung"
+    },
+    "textBlock7": {
+      "text": "Gäste bekommen nach dem Abstand ohne neuen Termin eine Mail mit Buchungslink."
+    },
+    "rebookEnabledField": {
+      "content": "Wiederbuchungs-Hinweise verschicken"
+    },
+    "textBlock8": {
+      "text": "Hinweis nach"
+    },
+    "defaultDaysField": {
+      "automationName": "Standardabstand in Tagen"
+    },
+    "textBlock9": {
+      "text": "Tagen ohne neuen Termin"
+    },
+    "textBlock10": {
+      "text": "Zwischen 7 und 730 Tage. Leer: nur die Ausnahmen unten bekommen einen Hinweis."
+    },
+    "textBlock11": {
+      "text": "Ausnahmen"
+    },
+    "textBlock12": {
+      "text": "Ausnahme"
+    },
+    "textBlock13": {
+      "text": "Abstand"
+    },
+    "textBlock14": {
+      "text": "Tage"
+    },
+    "textBlock15": {
+      "text": "kein Hinweis"
+    },
+    "button": {
+      "toolTip": "Ausnahme entfernen"
+    },
+    "textBlock16": {
+      "text": "Keine Ausnahmen: alle Behandlungen folgen dem Standard."
+    },
+    "addExceptionField": {
+      "placeholderText": "+ Ausnahme",
+      "automationName": "Ausnahme hinzufügen"
+    },
+    "rebookLogButton": {
+      "content": "Versandprotokoll",
+      "automationName": "Versandprotokoll der Wiederbuchungs-Hinweise öffnen"
+    },
+    "infoBar2": {
+      "title": "Nicht gespeichert",
+      "actionText": "Erneut versuchen"
+    },
+    "logPanel": {
+      "title": "Versandprotokoll"
+    },
+    "logFilters": {
+      "automationName": "Art der Nachrichten"
+    },
+    "formField6": {
+      "label": "Zeitraum"
+    },
+    "infoBar3": {
+      "title": "Nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock17": {
+      "text": "Wird geladen …"
+    }
+  }
+}

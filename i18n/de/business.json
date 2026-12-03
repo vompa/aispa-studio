@@ -1,0 +1,151 @@
+{
+  "info": {
+    "newBusinessContactButton": {
+      "content": "Neuer Eintrag"
+    },
+    "formField": {
+      "label": "Suchen",
+      "help": "Wofür der Eintrag steht, z. B. „Installateur“."
+    },
+    "businessSearchField": {
+      "placeholderText": "z. B. Versicherung, Heizung"
+    },
+    "formField2": {
+      "label": "Kategorie",
+      "help": "Wofür man den Kontakt anruft, z. B. „Wasserschaden, Heizung“. Der Assistent sucht hier."
+    },
+    "businessArchivedBox": {
+      "content": "Archivierte zeigen"
+    },
+    "infoBar": {
+      "title": "Betriebsinformationen nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock": {
+      "text": "Wird geladen …"
+    },
+    "businessContactList": {
+      "automationName": "Betriebsinformationen nach Kategorie"
+    },
+    "textBlock2": {
+      "text": "Archiviert"
+    },
+    "textBlock3": {
+      "text": "Nur Leitung"
+    },
+    "textBlock4": {
+      "text": "Archiviert"
+    },
+    "textBlock5": {
+      "text": "Nur Leitung"
+    },
+    "copyAllButton": {
+      "content": "Alles kopieren"
+    },
+    "businessMoreMenu": {
+      "deactivateText": "Archivieren"
+    },
+    "businessUnarchiveButton": {
+      "content": "Zurückholen"
+    },
+    "businessReachList": {
+      "automationName": "Erreichen"
+    },
+    "button": {
+      "content": "Kopieren"
+    },
+    "businessDetailList": {
+      "automationName": "Angaben"
+    },
+    "textBlock6": {
+      "text": "Dieser Eintrag ist archiviert und wird nicht mehr genannt. Mit „Zurückholen“ lässt er sich wieder bearbeiten."
+    },
+    "textBlock7": {
+      "text": "Eintrag"
+    },
+    "formField3": {
+      "label": "Kategorie",
+      "help": "Frei beschreiben, z. B. „Betriebshaftpflicht bis 3 Mio. EUR“."
+    },
+    "formField4": {
+      "label": "Bezeichnung",
+      "help": "Keine Passwörter oder Zugangsdaten eintragen."
+    },
+    "formField5": {
+      "label": "Firma"
+    },
+    "formField6": {
+      "label": "Ansprechperson"
+    },
+    "formField7": {
+      "label": "Zuständig für"
+    },
+    "textBlock8": {
+      "text": "Erreichbarkeit"
+    },
+    "formField8": {
+      "label": "Telefon"
+    },
+    "formField9": {
+      "label": "Mobil"
+    },
+    "formField10": {
+      "label": "E-Mail"
+    },
+    "formField11": {
+      "label": "Adresse"
+    },
+    "textBlock9": {
+      "text": "Versicherung"
+    },
+    "formField12": {
+      "label": "Versicherer"
+    },
+    "formField13": {
+      "label": "Polizzennummer"
+    },
+    "formField14": {
+      "label": "Schadenshotline"
+    },
+    "formField15": {
+      "label": "Deckung"
+    },
+    "textBlock10": {
+      "text": "Sichtbarkeit und Standorte"
+    },
+    "stackPanel": {
+      "automationName": "Wer den Eintrag liest"
+    },
+    "businessTeamOption": {
+      "content": "Team"
+    },
+    "businessManagementOption": {
+      "content": "Leitung"
+    },
+    "stackPanel2": {
+      "automationName": "Wo der Eintrag gilt"
+    },
+    "businessAllLocationsOption": {
+      "content": "Alle Standorte"
+    },
+    "businessSomeLocationsOption": {
+      "content": "Ausgewählte Standorte"
+    },
+    "businessLocationList": {
+      "automationName": "Standorte"
+    },
+    "textBlock11": {
+      "text": "Weitere Angaben"
+    },
+    "formField16": {
+      "label": "Kunden-/Vertragsnummer"
+    },
+    "formField17": {
+      "label": "Notizen"
+    },
+    "infoBar2": {
+      "title": "Nicht gespeichert",
+      "actionText": "Erneut versuchen"
+    }
+  }
+}

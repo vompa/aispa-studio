@@ -134,7 +134,7 @@ public sealed partial class ViewTests
 
         // ADR 0098: Schließzeit und Raumsperre stehen in einer Liste, nach Beginn; die Art ist ein Kennzeichen; ein Filter statt Reiter, kein Kontrollkästchen „Beendete zeigen“.
         Assert.Equal([("Raum", "Raum Zeder, Wartung"), ("Standort", "Betriebsurlaub")], page.Upcoming.Select(r => (r.TypeText, r.Title)));
-        Assert.Equal("Schließzeiten und Raumsperren", Named<TextBlock>(window, "PageTitle").Text);
+        Assert.Equal(UiText.T("closures.page.pageTitle.text"), Named<TextBlock>(window, "PageTitle").Text);
         Assert.Equal(2, Named<ListBox>(window, "UpcomingList").GetVisualDescendants().OfType<ListBoxItem>().Count());
         Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), t => t.IsEffectivelyVisible && t.Text == "Standort");
         Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), t => t.IsEffectivelyVisible && t.Text == "Raum");
@@ -454,7 +454,7 @@ public sealed partial class ViewTests
             await AssertNoBindingErrors(log, "Neue Schließzeit", async () => await page.NewCommand.ExecuteAsync(null));
             await AssertNoBindingErrors(log, "Eingabe", () => { closures.Period.IsPartial = true; closures.Period.FromTime = "13:00"; closures.GuestText = "x"; return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Verworfen", () => { closures.Discard(); return Task.CompletedTask; });
-            await AssertNoBindingErrors(log, "Einzelner Raum", () => { page.NewIsRoom = true; return Task.CompletedTask; });
+            await AssertNoBindingErrors(log, UiText.T("closures.page.newKindRoom.content"), () => { page.NewIsRoom = true; return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Zeile", async () => await page.OpenRowAsync(page.Upcoming[0]));
             await AssertNoBindingErrors(log, "Vergangene", async () => await page.TogglePastCommand.ExecuteAsync(null));
             await AssertNoBindingErrors(log, "Filter", () => { page.Filters[1].SelectCommand.Execute(null); return Task.CompletedTask; });

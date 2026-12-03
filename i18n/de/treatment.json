@@ -1,0 +1,310 @@
+{
+  "editor": {
+    "notOfferedLabel": {
+      "text": "Nicht angeboten"
+    },
+    "reactivateButton": {
+      "content": "Wieder anbieten",
+      "toolTip": "Neue Buchungen sind danach wieder möglich."
+    },
+    "historyButton": {
+      "toolTip": "Wer die Behandlung und ihre Preise wann geändert hat",
+      "automationName": "Verlauf"
+    },
+    "textBlock": {
+      "text": "Verlauf"
+    },
+    "moreButton": {
+      "deactivateText": "Nicht mehr anbieten …"
+    },
+    "validityHint": {
+      "text": "Änderungen gelten für neue Buchungen."
+    },
+    "infoBar": {
+      "title": "Nicht gespeichert",
+      "actionText": "Erneut versuchen",
+      "message": "Die Kassa-Artikel wurden nicht geladen. „Passt dazu“ lässt sich gerade nicht ändern."
+    },
+    "overviewTiles": {
+      "automationName": "Kennzahlen"
+    },
+    "sectionTabs": {
+      "automationName": "Bereiche der Behandlung"
+    },
+    "infoBar2": {
+      "title": "Behandlung nicht vollständig geladen",
+      "actionText": "Erneut laden"
+    },
+    "formField": {
+      "label": "Name",
+      "help": "Die Person arbeitet am Gast, z. B. auftragen."
+    },
+    "formField2": {
+      "label": "Kategorie",
+      "help": "Der Gast liegt allein, die Person ist frei."
+    },
+    "categoryField": {
+      "placeholderText": "z. B. Massagen"
+    },
+    "formField3": {
+      "label": "Dauer (min)"
+    },
+    "formField4": {
+      "label": "Preis (€)"
+    },
+    "textBlock2": {
+      "text": "Hinweis für Gäste"
+    },
+    "textBox": {
+      "placeholderText": "z. B. Bitte 15 Minuten früher kommen, Badekleidung mitbringen",
+      "automationName": "Hinweis für Gäste"
+    },
+    "checkBox": {
+      "content": "Anamnese prüfen"
+    },
+    "anamnesisHelp": {
+      "text": "Beim Buchen erscheint ein Hinweis, wenn der Gast Angaben im Bogen hat."
+    },
+    "textBlock3": {
+      "text": "Passt dazu"
+    },
+    "textBlock4": {
+      "text": "Die Kassa und das Termin-Panel schlagen diese Artikel vor, wenn sie am Verkaufsregal liegen."
+    },
+    "infoBar3": {
+      "actionText": "Erneut laden"
+    },
+    "button": {
+      "toolTip": "Artikel entfernen",
+      "content": "Artikel hinzufügen",
+      "uiDisabledHintText": "Verfügbar, solange weniger als fünf Artikel in der Liste stehen.",
+      "automationName": "Preisregel entfernen"
+    },
+    "recommendedArticlePicker": {
+      "placeholderText": "Artikel wählen",
+      "automationName": "Artikel für „Passt dazu“"
+    },
+    "moreToggle": {
+      "automationName": "Weitere Angaben"
+    },
+    "textBlock5": {
+      "text": "Weitere Angaben"
+    },
+    "textBlock6": {
+      "text": "Standortpreise, Preise nach Zeit, Ausfallgebühr, Anzahlung"
+    },
+    "textBlock7": {
+      "text": "Preis je Standort"
+    },
+    "textBlock8": {
+      "text": "Leer lassen, wenn der Grundpreis gilt. Gebuchte Termine behalten ihren Preis."
+    },
+    "moneyField": {
+      "placeholderText": "Grundpreis"
+    },
+    "textBlock9": {
+      "text": "Preise nach Wochentag und Uhrzeit"
+    },
+    "textBlock10": {
+      "text": "Zum Beispiel günstiger am Vormittag oder teurer am Wochenende. Maßgeblich ist der Beginn des Termins; gebuchte Termine behalten ihren Preis, auch wenn sie verschoben werden. Ohne passende Regel gilt der Preis von oben."
+    },
+    "formField5": {
+      "label": "Bezeichnung"
+    },
+    "textBox2": {
+      "placeholderText": "z. B. Vormittag",
+      "automationName": "Schritt"
+    },
+    "formField6": {
+      "label": "Von"
+    },
+    "formField7": {
+      "label": "Bis"
+    },
+    "formField8": {
+      "label": "Preis (€)"
+    },
+    "formField9": {
+      "label": "Standort"
+    },
+    "button2": {
+      "toolTip": "Preisregel entfernen",
+      "content": "Preisregel hinzufügen",
+      "automationName": "Schritt entfernen"
+    },
+    "formField10": {
+      "label": "Ausfallgebühr (% des Preises)"
+    },
+    "numberField": {
+      "placeholderText": "Regel des Standorts",
+      "automationName": "Minuten vorher"
+    },
+    "formField11": {
+      "label": "Anzahlung (% des Preises)"
+    },
+    "numberField2": {
+      "placeholderText": "Regel des Standorts",
+      "automationName": "Preis je Einheit"
+    },
+    "textBlock11": {
+      "text": "Vor- und Nachbereitung"
+    },
+    "textBlock12": {
+      "text": "Person und Raum sind in dieser Zeit schon bzw. noch gebunden."
+    },
+    "formField12": {
+      "label": "Vorbereitung (min)"
+    },
+    "formField13": {
+      "label": "Nachbereitung (min)"
+    },
+    "formField14": {
+      "label": "Arbeit vor der Einwirkzeit (min)"
+    },
+    "formField15": {
+      "label": "Einwirkzeit (min)"
+    },
+    "textBlock13": {
+      "text": "Vorbereitungsschritte"
+    },
+    "textBlock14": {
+      "text": "Schritt"
+    },
+    "textBlock15": {
+      "text": "Min. vorher"
+    },
+    "textBlock16": {
+      "text": "Material aus dem Lager"
+    },
+    "textBox3": {
+      "placeholderText": "z. B. Steine auf 55 °C aufheizen",
+      "automationName": "Bezeichnung"
+    },
+    "numberField3": {
+      "placeholderText": "Min. vorher",
+      "automationName": "Menge"
+    },
+    "comboBox": {
+      "automationName": "Material aus dem Lager"
+    },
+    "button3": {
+      "toolTip": "Schritt entfernen",
+      "automationName": "Material entfernen",
+      "content": "Material hinzufügen"
+    },
+    "addStepButton": {
+      "content": "Schritt hinzufügen"
+    },
+    "textBlock17": {
+      "text": "Material je Termin"
+    },
+    "textBlock18": {
+      "text": "Aus dem Lager"
+    },
+    "textBlock19": {
+      "text": "Bezeichnung"
+    },
+    "textBlock20": {
+      "text": "Einheit"
+    },
+    "textBlock21": {
+      "text": "Je Einheit (€)"
+    },
+    "textBlock22": {
+      "text": "Menge"
+    },
+    "comboBox2": {
+      "automationName": "Aus dem Lager"
+    },
+    "textBox4": {
+      "placeholderText": "z. B. Massageöl",
+      "automationName": "Einheit"
+    },
+    "numberField4": {
+      "placeholderText": "€ je Einheit",
+      "automationName": "Minuten vor Ende"
+    },
+    "numberField5": {
+      "placeholderText": "Menge",
+      "automationName": "Menge je Termin"
+    },
+    "button4": {
+      "toolTip": "Material entfernen",
+      "automationName": "Eintrag entfernen",
+      "content": "Eintrag hinzufügen"
+    },
+    "textBlock23": {
+      "text": "Zum Termin bereitstellen"
+    },
+    "textBlock24": {
+      "text": "Bezeichnung"
+    },
+    "textBlock25": {
+      "text": "Zeitpunkt"
+    },
+    "textBlock26": {
+      "text": "Minuten"
+    },
+    "textBlock27": {
+      "text": "Lagerartikel"
+    },
+    "textBlock28": {
+      "text": "Menge"
+    },
+    "textBox5": {
+      "placeholderText": "z. B. Früchteteller",
+      "automationName": "Bezeichnung"
+    },
+    "comboBox3": {
+      "automationName": "Zeitpunkt"
+    },
+    "numberField6": {
+      "placeholderText": "Min."
+    },
+    "comboBox4": {
+      "automationName": "Lagerartikel"
+    },
+    "numberField7": {
+      "placeholderText": "Menge"
+    },
+    "button5": {
+      "toolTip": "Eintrag entfernen"
+    },
+    "qualificationBar": {
+      "actionText": "Trotzdem speichern"
+    },
+    "textBlock29": {
+      "text": "Nötige Qualifikationen"
+    },
+    "textBlock30": {
+      "text": "Nur wer alle gewählten hat, kann die Behandlung übernehmen."
+    },
+    "qualificationsField": {
+      "automationName": "Nötige Qualifikationen"
+    },
+    "textBlock31": {
+      "text": "Wer kann das?"
+    },
+    "textBlock32": {
+      "text": "Personen mit allen gewählten Qualifikationen. Qualifikationen einer Person ändert der Bereich „Team“."
+    },
+    "textBlock33": {
+      "text": "Niemand im Team hat alle gewählten Qualifikationen."
+    },
+    "button6": {
+      "toolTip": "Im Bereich „Team“ öffnen"
+    },
+    "textBlock34": {
+      "text": "Geeignete Räume"
+    },
+    "textBlock35": {
+      "text": "Noch kein Raum an diesem Standort."
+    },
+    "textBlock36": {
+      "text": "Braucht eines dieser Geräte"
+    },
+    "textBlock37": {
+      "text": "Angeboten wird die Behandlung an allen Standorten, an denen ein geeigneter Raum gewählt ist."
+    }
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "view": {
+    "newPromotionButton": {
+      "automationName": "Neue Aktion"
+    },
+    "textBlock": {
+      "text": "Neue Aktion"
+    },
+    "infoBar": {
+      "title": "Aktionen nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock2": {
+      "text": "Wird geladen …"
+    },
+    "textBlock3": {
+      "text": "Noch keine Aktion angelegt."
+    },
+    "promotionList": {
+      "automationName": "Aktionen"
+    },
+    "showArchivedBox": {
+      "content": "Archivierte anzeigen"
+    },
+    "unarchiveButton": {
+      "content": "Zurückholen",
+      "toolTip": "Die Aktion steht wieder in der Liste und lässt sich bearbeiten."
+    },
+    "textBlock4": {
+      "text": "Die Kassa schlägt eine passende Aktion vor; den Rabatt setzt sie erst auf Klick."
+    },
+    "textBlock5": {
+      "text": "Diese Aktion ist archiviert und läuft nicht mehr. Mit „Zurückholen“ lässt sie sich wieder bearbeiten."
+    },
+    "textBlock6": {
+      "text": "Aktion"
+    },
+    "formField": {
+      "label": "Name",
+      "help": "Steht auf dem Beleg, z. B. „Herbst“."
+    },
+    "formField2": {
+      "label": "Gästetext",
+      "help": "Kurz, für Gäste und den Assistenten, z. B. „10 % auf alle Massagen im Oktober“."
+    },
+    "textBlock7": {
+      "text": "Art"
+    },
+    "stackPanel": {
+      "automationName": "Art der Aktion"
+    },
+    "limitedOption": {
+      "content": "Befristet"
+    },
+    "lastMinuteOption": {
+      "content": "Kurzfristig frei"
+    },
+    "offPeakOption": {
+      "content": "Schwache Zeiten"
+    },
+    "formField3": {
+      "label": "Vorlauf (Stunden)",
+      "help": "Höchstens so viele Stunden zwischen Buchung und Beginn, z. B. 24."
+    },
+    "offPeakGridField": {
+      "automationName": "Wochenraster schwacher Zeiten"
+    },
+    "textBlock8": {
+      "text": "Rabatt"
+    },
+    "stackPanel2": {
+      "automationName": "Art des Rabatts"
+    },
+    "percentOption": {
+      "content": "Prozent"
+    },
+    "amountOption": {
+      "content": "Betrag"
+    },
+    "textBlock9": {
+      "text": "Zeitraum"
+    },
+    "formField4": {
+      "label": "Von"
+    },
+    "formField5": {
+      "label": "Bis"
+    },
+    "activeBox": {
+      "content": "Aktiv"
+    },
+    "textBlock10": {
+      "text": "Eine pausierte Aktion wird an der Kassa nicht vorgeschlagen."
+    },
+    "textBlock11": {
+      "text": "Gilt für"
+    },
+    "stackPanel3": {
+      "automationName": "Wofür die Aktion gilt"
+    },
+    "scopeAllOption": {
+      "content": "Alle Behandlungen"
+    },
+    "scopeTreatmentsOption": {
+      "content": "Ausgewählte Behandlungen"
+    },
+    "scopePackagesOption": {
+      "content": "Pakete ausgewählter Behandlungen"
+    },
+    "formField6": {
+      "label": "Behandlung hinzufügen"
+    },
+    "chosenList": {
+      "automationName": "Gewählte Behandlungen"
+    },
+    "button": {
+      "content": "Entfernen"
+    },
+    "textBlock12": {
+      "text": "Standorte"
+    },
+    "stackPanel4": {
+      "automationName": "Wo die Aktion gilt"
+    },
+    "allLocationsOption": {
+      "content": "Alle Standorte"
+    },
+    "someLocationsOption": {
+      "content": "Ausgewählte Standorte"
+    },
+    "locationList": {
+      "automationName": "Standorte"
+    },
+    "textBlock13": {
+      "text": "So sieht es der Gast"
+    },
+    "previewList": {
+      "automationName": "Gästepreise"
+    },
+    "infoBar2": {
+      "title": "Nicht gespeichert",
+      "actionText": "Erneut versuchen"
+    }
+  }
+}

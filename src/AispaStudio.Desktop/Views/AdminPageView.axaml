@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.AdminPageView"
              x:DataType="vm:AdminPageViewModel">
   <!--
@@ -10,12 +11,12 @@
     weil der OverflowStrip seine Kinder selbst misst.
   -->
   <Grid RowDefinitions="Auto,Auto,Auto,*">
-    <Border Classes="adminbar" ui:RegionNavigation.IsRegion="True" AutomationProperties.Name="Gruppen der Verwaltung">
+    <Border Classes="adminbar" ui:RegionNavigation.IsRegion="True" AutomationProperties.Name="{loc:T admin.page.border.automationName}">
       <ui:OverflowStrip x:Name="GroupStrip" Spacing="4" />
     </Border>
 
     <Border Grid.Row="1" Classes="segmented" HorizontalAlignment="Left" Margin="16,12,16,0" IsVisible="{Binding SelectedGroup?.HasTabs, TargetNullValue=False}"
-            ui:RegionNavigation.IsRegion="True" AutomationProperties.Name="Masken der Gruppe">
+            ui:RegionNavigation.IsRegion="True" AutomationProperties.Name="{loc:T admin.page.border2.automationName}">
       <ui:OverflowStrip x:Name="AreaStrip" Spacing="2" />
     </Border>
 

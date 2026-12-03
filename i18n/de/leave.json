@@ -1,0 +1,42 @@
+{
+  "account": {
+    "leavePreviousYearButton": {
+      "automationName": "Vorheriges Jahr",
+      "toolTip": "Vorheriges Jahr"
+    },
+    "leaveNextYearButton": {
+      "automationName": "Nächstes Jahr",
+      "toolTip": "Nächstes Jahr"
+    },
+    "infoBar": {
+      "title": "Urlaubskonto"
+    },
+    "textBlock": {
+      "text": "Lade Urlaubskonto …"
+    },
+    "formField": {
+      "label": "Anspruch (Tage)"
+    },
+    "leaveEntitlementField": {
+      "placeholderText": "nicht eingetragen"
+    },
+    "formField2": {
+      "label": "Übertrag aus dem Vorjahr"
+    },
+    "textBlock2": {
+      "text": "Genommen"
+    },
+    "textBlock3": {
+      "text": "Geplant"
+    },
+    "textBlock4": {
+      "text": "Rest"
+    },
+    "leaveSaveButton": {
+      "content": "Urlaubskonto speichern"
+    },
+    "textBlock5": {
+      "text": "Nur lesen: Anspruch und Übertrag ändern Inhaberin und Manager."
+    }
+  }
+}

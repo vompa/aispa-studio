@@ -62,7 +62,7 @@ internal static partial class ArchitectureScan
     private static bool IsTechnicalStatement(string codeBefore) =>
         TechnicalCall().IsMatch(codeBefore[(codeBefore.LastIndexOf(';') + 1)..]);
 
-    [GeneratedRegex(@"(?<![\w.:])(?:Text|Content|Header|Title|PlaceholderText|Watermark|Label|Description|Message|Hint|Subtitle|ToolTip\.Tip|AutomationProperties\.(?:Name|HelpText))\s*=\s*""(?<text>[^""]*)""")]
+    [GeneratedRegex(@"(?<![\w.:])(?:Text|Content|Header|Title|PlaceholderText|Watermark|Label|Description|Message|Hint|Subtitle|ActionText|Help|DeactivateText|DeleteText|CloseTip|AddText|ToolTip\.Tip|AutomationProperties\.(?:Name|HelpText)|(?:\w+:)?DisabledHint\.Text|(?:\w+:)?OverflowStrip\.Header)\s*=\s*""(?<text>[^""]*)""")]
     private static partial Regex VisibleAttribute();
 
     [GeneratedRegex(@"<!--.*?-->", RegexOptions.Singleline)]

@@ -1,0 +1,46 @@
+{
+  "bookingPanel": {
+    "textBlock": {
+      "text": "Bewegung buchen"
+    },
+    "closeBookingButton": {
+      "toolTip": "Schließen",
+      "automationName": "Seitenleiste schließen"
+    },
+    "receiptTab": {
+      "content": "Wareneingang",
+      "automationName": "Wareneingang"
+    },
+    "refillTab": {
+      "content": "Nachfüllen",
+      "automationName": "Nachfüllen"
+    },
+    "transferTab": {
+      "content": "Umbuchen",
+      "automationName": "Umbuchen"
+    },
+    "correctionTab": {
+      "content": "Korrektur",
+      "automationName": "Korrektur"
+    },
+    "formField": {
+      "label": "Material",
+      "help": "In Euro, ohne Umsatzsteuer. Leer lässt den Einstandspreis unverändert."
+    },
+    "formField2": {
+      "label": "Erfasst in"
+    },
+    "formField3": {
+      "label": "Charge"
+    },
+    "formField4": {
+      "label": "Ablaufdatum"
+    },
+    "infoBar": {
+      "title": "Nicht gebucht"
+    },
+    "bookButton": {
+      "content": "Buchen"
+    }
+  }
+}

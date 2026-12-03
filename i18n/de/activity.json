@@ -1,0 +1,220 @@
+{
+  "view": {
+    "textBlock": {
+      "text": "Verlauf"
+    },
+    "textBlock2": {
+      "text": "Was im Betrieb passiert ist: Buchungen, Stornos, Zahlungen und mehr"
+    },
+    "locationBox": {
+      "automationName": "Standort",
+      "toolTip": "Zeigt den Verlauf dieses Standorts oder aller Standorte."
+    },
+    "outputButton": {
+      "automationName": "Ausgabe",
+      "toolTip": "Den Verlauf mit den gewählten Filtern als Excel oder CSV speichern"
+    },
+    "textBlock3": {
+      "text": "Ausgabe"
+    },
+    "exportExcelItem": {
+      "header": "Als Excel speichern",
+      "automationName": "Verlauf als Excel speichern"
+    },
+    "exportCsvItem": {
+      "header": "Als CSV speichern",
+      "automationName": "Verlauf als CSV speichern"
+    },
+    "searchBox": {
+      "placeholderText": "Gast, Behandlung, Person oder Grund",
+      "automationName": "Verlauf durchsuchen",
+      "toolTip": "Die Suche geht über Gast, Behandlung, Person und Grund (Strg+F)."
+    },
+    "periodBar": {
+      "automationName": "Zeitraum"
+    },
+    "periodToday": {
+      "content": "Heute",
+      "automationName": "Zeitraum Heute"
+    },
+    "periodYesterday": {
+      "content": "Gestern",
+      "automationName": "Zeitraum Gestern"
+    },
+    "periodWeek": {
+      "content": "7 Tage",
+      "automationName": "Zeitraum 7 Tage"
+    },
+    "periodMonth": {
+      "content": "30 Tage",
+      "automationName": "Zeitraum 30 Tage"
+    },
+    "periodCustom": {
+      "content": "Zeitraum",
+      "automationName": "Zeitraum frei wählen"
+    },
+    "timeButton": {
+      "toolTip": "Nur Einträge zwischen zwei Uhrzeiten, an jedem Tag des Zeitraums."
+    },
+    "textBlock4": {
+      "text": "Uhrzeit"
+    },
+    "timeFromField": {
+      "automationName": "Uhrzeit von"
+    },
+    "textBlock5": {
+      "text": "bis"
+    },
+    "timeUntilField": {
+      "automationName": "Uhrzeit bis"
+    },
+    "clearTimeButton": {
+      "content": "Ganzer Tag"
+    },
+    "fromField": {
+      "automationName": "Von"
+    },
+    "textBlock6": {
+      "text": "bis"
+    },
+    "untilField": {
+      "automationName": "Bis"
+    },
+    "allKindsButton": {
+      "toolTip": "Alle Arten von Einträgen wählen, auch die ohne eigenen Chip."
+    },
+    "kindGroupList": {
+      "automationName": "Alle Arten"
+    },
+    "personBox": {
+      "automationName": "Person",
+      "toolTip": "Zeigt nur, was diese Person gemacht hat."
+    },
+    "channelBox": {
+      "automationName": "Kanal",
+      "toolTip": "Zeigt nur Einträge, die über diesen Weg entstanden sind."
+    },
+    "resetChip": {
+      "automationName": "Filter zurücksetzen",
+      "toolTip": "Filter zurücksetzen: leert Suche und Filter, der Zeitraum bleibt."
+    },
+    "textBlock7": {
+      "text": "Filter zurücksetzen"
+    },
+    "textBlock8": {
+      "text": "Wird geladen …"
+    },
+    "emptyResetButton": {
+      "content": "Filter zurücksetzen"
+    },
+    "emptyWeekButton": {
+      "content": "Letzte 7 Tage anzeigen"
+    },
+    "list": {
+      "automationName": "Verlauf"
+    },
+    "moreTreatmentsLink": {
+      "toolTip": "Öffnet den Eintrag mit allen Angaben."
+    },
+    "originalReceiptLink": {
+      "toolTip": "Öffnet den Originalbeleg in der Kassa."
+    },
+    "changesLink": {
+      "toolTip": "Zeigt alle Änderungen dieses Eintrags oder nur die ersten."
+    },
+    "border": {
+      "toolTip": "Innerhalb der Stornofrist abgesagt"
+    },
+    "textBlock9": {
+      "text": "Kurzfristig"
+    },
+    "textBlock10": {
+      "text": "Online"
+    },
+    "textBlock11": {
+      "text": "Terminannahme"
+    },
+    "textBlock12": {
+      "text": "Automatisch"
+    },
+    "moreButton": {
+      "content": "Weitere laden"
+    },
+    "panelHeader": {
+      "closeTip": "Schließen (Esc)"
+    },
+    "grid": {
+      "toolTip": "Gast"
+    },
+    "grid2": {
+      "toolTip": "Behandlung und Zeit des Termins"
+    },
+    "stackPanel": {
+      "toolTip": "Telefon des Gastes"
+    },
+    "panelPhoneText": {
+      "automationName": "Telefon des Gastes"
+    },
+    "stackPanel2": {
+      "toolTip": "Person, die den Eintrag gemacht hat"
+    },
+    "stackPanel3": {
+      "toolTip": "Weg, über den der Eintrag entstanden ist"
+    },
+    "textBlock13": {
+      "text": "Werte"
+    },
+    "textBlock14": {
+      "text": "Feld"
+    },
+    "textBlock15": {
+      "text": "Vorher"
+    },
+    "textBlock16": {
+      "text": "Nachher"
+    },
+    "valuesList": {
+      "automationName": "Werte"
+    },
+    "restoreButton": {
+      "content": "Stornierung zurücknehmen",
+      "toolTip": "Bucht den Termin wieder, wenn Zeit, Person und Raum noch frei sind."
+    },
+    "receiptButton": {
+      "toolTip": "Zeigt den Beleg an der Kassa."
+    },
+    "originalReceiptButton": {
+      "content": "Originalbeleg öffnen",
+      "toolTip": "Zeigt den Beleg, den dieser Storno-Beleg aufhebt, an der Kassa."
+    },
+    "requestButton": {
+      "content": "Anfrage öffnen",
+      "toolTip": "Zeigt die Anfrage mit Text und Antwort."
+    },
+    "appointmentButton": {
+      "content": "Termin öffnen"
+    },
+    "customerButton": {
+      "content": "Kundenkarte öffnen",
+      "toolTip": "Öffnet die Kundenkarte des Gastes."
+    },
+    "treatmentButton": {
+      "content": "Behandlung öffnen",
+      "toolTip": "Zeigt die Behandlung in den Stammdaten."
+    },
+    "rosterButton": {
+      "content": "Dienstplan öffnen",
+      "toolTip": "Zeigt den Wochenplan der Woche des Eintrags."
+    },
+    "accessButton": {
+      "content": "Zugang öffnen",
+      "toolTip": "Zeigt den Zugang der Person im Team."
+    },
+    "appointmentEntriesLink": {
+      "toolTip": "Der Verlauf zeigt alle Einträge zu diesem Termin der letzten 30 Tage."
+    },
+    "textBlock17": {
+      "text": "Alles zu diesem Termin"
+    }
+  }
+}

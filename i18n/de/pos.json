@@ -1,0 +1,530 @@
+{
+  "settings": {
+    "infoBar": {
+      "title": "Kassa-Einstellungen nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock": {
+      "text": "Lade Einstellungen …"
+    },
+    "textBlock2": {
+      "text": "Rabatte"
+    },
+    "textBlock3": {
+      "text": "Rabatte werden immer in Prozent gerechnet und auf dem Beleg mit Prozentsatz ausgewiesen. Bis zur Grenze darf jede Person an der Kassa und in der Kundenkartei Rabatt geben, darüber gibt die Leitung mit ihrer PIN frei."
+    },
+    "formField": {
+      "label": "Rabatt ohne Freigabe bis (%)",
+      "help": "0 schaltet den Barzahlungsrabatt aus."
+    },
+    "textBlock4": {
+      "text": "Barzahlungsrabatt"
+    },
+    "textBlock5": {
+      "text": "Der Barzahlungsrabatt gilt, wenn ein Beleg ganz bar bezahlt wird, nicht auf verkaufte Gutscheine. Er steht als eigene Zeile auf dem Beleg, die Umsatzsteuer wird vom verminderten Betrag gerechnet."
+    },
+    "formField2": {
+      "label": "Barzahlungsrabatt (%)"
+    },
+    "infoBar2": {
+      "title": "Nicht gespeichert",
+      "actionText": "Erneut versuchen"
+    }
+  },
+  "view": {
+    "textBlock": {
+      "text": "Kassa",
+      "toolTip": "Gültiger Name, so steht er auf Belegen mit Empfänger"
+    },
+    "tabButton": {
+      "content": "Kassieren"
+    },
+    "tabButton2": {
+      "content": "Belege"
+    },
+    "tabButton3": {
+      "content": "Kassenlade & Abschluss"
+    },
+    "comboBox": {
+      "toolTip": "Kassa",
+      "automationName": "Kassa"
+    },
+    "button": {
+      "toolTip": "Aktualisieren",
+      "automationName": "Aktualisieren",
+      "uiDisabledHintText": "Verfügbar, sobald unter „Geräte“ ein Bondrucker eingerichtet ist.",
+      "content": "Parken"
+    },
+    "onlinePaymentsButton": {
+      "toolTip": "Online-Zahlungen: online gekaufte Gutscheine und Erstattungen des Standorts",
+      "automationName": "Online-Zahlungen"
+    },
+    "textBlock2": {
+      "text": "Online-Zahlungen",
+      "toolTip": "Der Umsatz, aufgeteilt auf die Konten der Buchhaltung"
+    },
+    "textBlock3": {
+      "text": "Die neuesten 100 je Liste. Erstattet wird über das Storno des Belegs; eine fehlgeschlagene Erstattung stößt die Kassenaufsicht (Inhaber, Manager, Standortleitung) im Beleg erneut an.",
+      "toolTip": "Das Bargeld, das laut Kassa in der Lade sein muss"
+    },
+    "button2": {
+      "toolTip": "Schließen",
+      "automationName": "Online-Zahlungen schließen",
+      "content": "Verwerfen"
+    },
+    "textBlock4": {
+      "text": "Wird geladen …"
+    },
+    "textBlock5": {
+      "text": "Online gekaufte Gutscheine"
+    },
+    "textBlock6": {
+      "text": "Noch keine."
+    },
+    "textBlock7": {
+      "text": "Erstattungen"
+    },
+    "textBlock8": {
+      "text": "Noch keine."
+    },
+    "posOutputButton": {
+      "automationName": "Ausgabe",
+      "toolTip": "Gutscheinliste drucken, Kassa-Listen als Excel oder CSV speichern"
+    },
+    "textBlock9": {
+      "text": "Ausgabe"
+    },
+    "menuItem": {
+      "header": "Gutscheinliste · alle Gutscheine",
+      "automationName": "Gutscheinliste, alle Gutscheine"
+    },
+    "posVoucherListItem": {
+      "header": "Drucken oder als PDF speichern …",
+      "automationName": "Gutscheinliste drucken oder als PDF speichern"
+    },
+    "menuItem2": {
+      "header": "Listen · Belegtag",
+      "automationName": "Listen, Belegtag"
+    },
+    "posReceiptsExcelItem": {
+      "header": "Belegliste als Excel",
+      "automationName": "Belegliste als Excel speichern"
+    },
+    "posReceiptsCsvItem": {
+      "header": "Belegliste als CSV",
+      "automationName": "Belegliste als CSV speichern"
+    },
+    "posRevenueDaysExcelItem": {
+      "header": "Umsatz je Tag als Excel",
+      "automationName": "Umsatz je Tag als Excel speichern"
+    },
+    "posRevenueDaysCsvItem": {
+      "header": "Umsatz je Tag als CSV",
+      "automationName": "Umsatz je Tag als CSV speichern"
+    },
+    "posRevenuePaymentsExcelItem": {
+      "header": "Umsatz je Zahlart als Excel",
+      "automationName": "Umsatz je Zahlart als Excel speichern"
+    },
+    "posRevenuePaymentsCsvItem": {
+      "header": "Umsatz je Zahlart als CSV",
+      "automationName": "Umsatz je Zahlart als CSV speichern"
+    },
+    "posRevenueTreatmentsExcelItem": {
+      "header": "Umsatz je Behandlung und Person als Excel",
+      "automationName": "Umsatz je Behandlung und Person als Excel speichern"
+    },
+    "posRevenueTreatmentsCsvItem": {
+      "header": "Umsatz je Behandlung und Person als CSV",
+      "automationName": "Umsatz je Behandlung und Person als CSV speichern"
+    },
+    "posDayClosingsExcelItem": {
+      "header": "Tagesabschlüsse als Excel",
+      "automationName": "Tagesabschlüsse als Excel speichern"
+    },
+    "posDayClosingsCsvItem": {
+      "header": "Tagesabschlüsse als CSV",
+      "automationName": "Tagesabschlüsse als CSV speichern"
+    },
+    "posVouchersExcelItem": {
+      "header": "Gutscheinbestand als Excel",
+      "automationName": "Gutscheinbestand als Excel speichern"
+    },
+    "posVouchersCsvItem": {
+      "header": "Gutscheinbestand als CSV",
+      "automationName": "Gutscheinbestand als CSV speichern"
+    },
+    "textBlock10": {
+      "text": "Gutscheinliste"
+    },
+    "textBlock11": {
+      "text": "A4 quer: alle Gutscheine des Standorts mit Werten, Status, Käufer, Kanal und Versandvermerk und der Summe der offenen Restwerte am Ende."
+    },
+    "button3": {
+      "toolTip": "Schließen",
+      "automationName": "Gutscheinliste schließen",
+      "content": "Anwenden"
+    },
+    "formField": {
+      "label": "Ausgestellt von"
+    },
+    "formField2": {
+      "label": "bis"
+    },
+    "formField3": {
+      "label": "Status"
+    },
+    "voucherListStatus": {
+      "automationName": "Status"
+    },
+    "voucherListExpiring": {
+      "content": "Läuft in 30 Tagen ab"
+    },
+    "voucherListNotSent": {
+      "content": "Noch nicht versendet",
+      "toolTip": "Gutscheine ohne Versandvermerk: nicht gemailt, nicht gedruckt, nicht übergeben"
+    },
+    "practiceRegisterBand": {
+      "title": "Übungskassa",
+      "message": "Diese Kassa erstellt nur Übungsbelege."
+    },
+    "progressBar": {
+      "automationName": "Der Termin wird eingecheckt"
+    },
+    "textBlock12": {
+      "text": "Heute abzurechnen"
+    },
+    "posScanField": {
+      "placeholderText": "Gast, Code oder Artikel",
+      "automationName": "Gast, Code oder Artikel suchen",
+      "toolTip": "Tippen filtert die Liste; ein gescannter Code kommt mit Menge 1 auf die Rechnung."
+    },
+    "textBlock13": {
+      "text": "Alle Termine und Eintritte von heute sind abgerechnet."
+    },
+    "textBlock14": {
+      "text": "Nichts passt zur Suche. Enter sucht den Text als Code."
+    },
+    "todayList": {
+      "automationName": "Heute abzurechnen"
+    },
+    "textBlock15": {
+      "text": "Artikel"
+    },
+    "textBlock16": {
+      "text": "Geparkte Rechnungen"
+    },
+    "noBillHint": {
+      "text": "Keine offene Rechnung. In „Heute abzurechnen“ einen Gast wählen oder einen Code scannen."
+    },
+    "textBlock17": {
+      "text": "Bezahlt"
+    },
+    "button4": {
+      "toolTip": "Schließen",
+      "automationName": "Beleg schließen",
+      "content": "Dazugeben"
+    },
+    "textBlock18": {
+      "text": "Rechnung mit Empfänger"
+    },
+    "textBlock19": {
+      "text": "Für Firmenkunden: Name, Anschrift und UID einmal ergänzen; der Beleg wird damit zur Rechnung."
+    },
+    "startInvoiceButton": {
+      "content": "Empfänger erfassen"
+    },
+    "printInvoiceButton": {
+      "content": "Rechnung drucken"
+    },
+    "textBlock20": {
+      "text": "Drucken"
+    },
+    "voucherHandOverButton": {
+      "content": "Übergeben",
+      "toolTip": "Vermerkt für die Gutscheinliste, dass der Gutschein persönlich übergeben wurde"
+    },
+    "textBlock21": {
+      "text": "Offene Rechnung"
+    },
+    "button5": {
+      "toolTip": "Rechnung offen lassen und später weiterkassieren",
+      "content": "Übernehmen",
+      "automationName": "Tag davor"
+    },
+    "button6": {
+      "toolTip": "Rabatt auf diese Position",
+      "content": "Abbrechen",
+      "automationName": "Tag danach"
+    },
+    "button7": {
+      "toolTip": "Position entfernen",
+      "content": "Behandlung verkaufen"
+    },
+    "button8": {
+      "toolTip": "Rabatt der Aktion auf die passenden Positionen setzen; der Beleg nennt die Aktion",
+      "content": "Paket verkaufen"
+    },
+    "button9": {
+      "toolTip": "Den Artikel mit Menge 1 auf die Rechnung legen",
+      "content": "Rest"
+    },
+    "radioButton": {
+      "content": "als Betrag"
+    },
+    "discountPercentBox": {
+      "automationName": "Rabatt in Prozent",
+      "toolTip": "Rabatt auf die Position; leer oder 0 nimmt ihn zurück"
+    },
+    "discountAmountBox": {
+      "automationName": "Rabatt als Betrag",
+      "toolTip": "Rabatt auf die Position; leer oder 0 nimmt ihn zurück"
+    },
+    "formField4": {
+      "label": "Freigabe durch"
+    },
+    "discountApproverBox": {
+      "toolTip": "Inhaber oder Standortleitung gibt mit der eigenen PIN frei"
+    },
+    "formField5": {
+      "label": "PIN"
+    },
+    "textBlock22": {
+      "text": "Summe"
+    },
+    "billOpenLabel": {
+      "text": "davon offen"
+    },
+    "salesColumnHeader": {
+      "automationName": "Artikel und Gutscheine"
+    },
+    "salesColumnTitle": {
+      "text": "Artikel und Gutscheine"
+    },
+    "textBlock23": {
+      "text": "Artikel und Gutscheine"
+    },
+    "textBlock24": {
+      "text": "Artikel"
+    },
+    "textBlock25": {
+      "text": "Gutschein verkaufen"
+    },
+    "formField6": {
+      "label": "Einzulösen bis"
+    },
+    "dateField": {
+      "toolTip": "Steht auf Beleg und Gutschein; leer heißt unbefristet"
+    },
+    "voucherValueBox": {
+      "toolTip": "Wertgutschein über einen frei gewählten Betrag"
+    },
+    "button10": {
+      "toolTip": "Wertgutschein auf die Rechnung setzen",
+      "content": "Erneut senden"
+    },
+    "textBlock26": {
+      "text": "Wertgutschein verkaufen"
+    },
+    "formField7": {
+      "label": "Behandlung"
+    },
+    "button11": {
+      "toolTip": "Gutschein für genau diese Behandlung zum Preis dieses Standorts",
+      "content": "Tagesabschluss durchführen"
+    },
+    "textBlock27": {
+      "text": "Paket für die gewählte Behandlung (gehört dem Gast der Rechnung)"
+    },
+    "formField8": {
+      "label": "Anzahl"
+    },
+    "packageUnitsBox": {
+      "toolTip": "Anzahl Behandlungen, z. B. 10"
+    },
+    "moneyField": {
+      "toolTip": "Leer: Einzelpreis mal Anzahl"
+    },
+    "button12": {
+      "toolTip": "Paket auf die Rechnung setzen; es wird beim Verkauf versteuert und je Termin abgezogen",
+      "content": "Buchen"
+    },
+    "payButton": {
+      "uiDisabledHintText": "Verfügbar, sobald die Zahlungen den Betrag decken und jeder Betrag lesbar ist."
+    },
+    "textBlock28": {
+      "text": "Bezahlen und Beleg erstellen"
+    },
+    "payFooterNote": {
+      "text": "Der Beleg wird signiert und im Kassenjournal gespeichert."
+    },
+    "textBlock29": {
+      "text": "Bezahlen"
+    },
+    "textBlock30": {
+      "text": "Die nächste Rechnung beginnt mit einem Termin oder Artikel."
+    },
+    "textBlock31": {
+      "text": "Bezahlen"
+    },
+    "substituteInfo": {
+      "title": "Ersatzbeleg"
+    },
+    "button13": {
+      "toolTip": "Paket als Gutschein-Zahlung eintragen; je Termin wird eine Behandlung abgezogen"
+    },
+    "button14": {
+      "toolTip": "Den noch offenen Betrag eintragen"
+    },
+    "button15": {
+      "toolTip": "Betrag (ohne Eingabe den offenen Rest) an das Kartenterminal schicken"
+    },
+    "textBlock32": {
+      "text": "Am Terminal zahlen"
+    },
+    "transferDetailsButton": {
+      "content": "Zahlungsdaten anzeigen",
+      "toolTip": "Zeigt Empfänger, IBAN und Betrag zum Überweisen; ohne Eingabe gilt der offene Rest."
+    },
+    "transferQrImage": {
+      "automationName": "QR-Code für die Sofortüberweisung"
+    },
+    "formField9": {
+      "label": "Zahlungstext (EPC)"
+    },
+    "transferPayloadBox": {
+      "automationName": "Zahlungstext (EPC)"
+    },
+    "formField10": {
+      "label": "Gutschein-Code"
+    },
+    "tipField": {
+      "label": "Trinkgeld",
+      "help": "Für das Team, kein Umsatz."
+    },
+    "tipFromSurplusButton": {
+      "content": "Als Trinkgeld eintragen"
+    },
+    "button16": {
+      "toolTip": "Tag davor"
+    },
+    "button17": {
+      "toolTip": "Tag danach"
+    },
+    "textBlock33": {
+      "text": "Stornobeleg"
+    },
+    "textBlock34": {
+      "text": "storniert"
+    },
+    "button18": {
+      "toolTip": "Bondrucker unter „Geräte“ einrichten"
+    },
+    "textBlock35": {
+      "text": "Drucken"
+    },
+    "voucherHandOverButton2": {
+      "content": "Übergeben",
+      "toolTip": "Vermerkt für die Gutscheinliste, dass der Gutschein persönlich übergeben wurde"
+    },
+    "textBlock36": {
+      "text": "Rechnung mit Empfänger"
+    },
+    "textBlock37": {
+      "text": "Für Firmenkunden: Name, Anschrift und UID einmal ergänzen; der Beleg wird damit zur Rechnung."
+    },
+    "journalStartInvoiceButton": {
+      "content": "Empfänger erfassen"
+    },
+    "journalPrintInvoiceButton": {
+      "content": "Rechnung drucken"
+    },
+    "retryRefundButton": {
+      "content": "Erstattung erneut anstoßen"
+    },
+    "textBlock38": {
+      "text": "Beleg stornieren"
+    },
+    "textBlock39": {
+      "text": "Es entsteht ein Stornobeleg mit Begründung. Ohne Kassenaufsicht nur eigene Belege der letzten 15 Minuten."
+    },
+    "formField11": {
+      "label": "Grund"
+    },
+    "voidReasonBox": {
+      "placeholderText": "z. B. falsche Behandlung erfasst"
+    },
+    "voidButton": {
+      "content": "Stornieren"
+    },
+    "practiceClosingBand": {
+      "title": "Übungskassa",
+      "message": "Dieser Abschluss enthält Übungsumsätze."
+    },
+    "textBlock40": {
+      "text": "Umsatz"
+    },
+    "textBlock41": {
+      "text": "Zahlungsarten"
+    },
+    "textBlock42": {
+      "text": "Steuern"
+    },
+    "textBlock43": {
+      "text": "Erlöskonten"
+    },
+    "textBlock44": {
+      "text": "Bargeld in der Lade"
+    },
+    "textBlock45": {
+      "text": "Soll-Bestand"
+    },
+    "textBlock46": {
+      "text": "Tagesabschluss als PDF"
+    },
+    "textBlock47": {
+      "text": "Tagesabschluss"
+    },
+    "textBlock48": {
+      "text": "Bargeld in der Lade zählen und eintragen. Der Abschluss wird unveränderlich gespeichert."
+    },
+    "formField12": {
+      "label": "Notiz"
+    },
+    "textBox": {
+      "placeholderText": "z. B. Grund einer Differenz"
+    },
+    "tabButton4": {
+      "content": "Einlage"
+    },
+    "tabButton5": {
+      "content": "Entnahme"
+    },
+    "formField13": {
+      "label": "Grund"
+    },
+    "movementReasonBox": {
+      "placeholderText": "z. B. Wechselgeld oder Abschöpfung zur Bank"
+    },
+    "textBlock49": {
+      "text": "Kein Umsatz. Entnehmen darf nur, wer die Kassenaufsicht hat."
+    },
+    "recipientPanel": {
+      "title": "Rechnung mit Empfänger"
+    },
+    "invoiceErrorBar": {
+      "title": "Nicht übernommen",
+      "actionText": "Erneut versuchen"
+    },
+    "textBlock50": {
+      "text": "Nach dem Übernehmen nicht mehr änderbar."
+    },
+    "addRecipientButton": {
+      "content": "Empfänger übernehmen",
+      "toolTip": "Übernehmen (Strg+S)"
+    },
+    "cancelRecipientButton": {
+      "content": "Abbrechen"
+    }
+  }
+}

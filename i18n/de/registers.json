@@ -1,0 +1,34 @@
+{
+  "view": {
+    "textBlock": {
+      "text": "Kassen"
+    },
+    "button": {
+      "toolTip": "Aktualisieren",
+      "automationName": "Kassen aktualisieren"
+    },
+    "createRegisterButton": {
+      "content": "Kassa anlegen"
+    },
+    "progressBar": {
+      "automationName": "Kassen werden geladen"
+    },
+    "infoBar": {
+      "actionText": "Erneut laden",
+      "title": "Übungskassa",
+      "message": "Diese Kassa erstellt nur Übungsbelege."
+    },
+    "textBlock2": {
+      "text": "Es ist noch keine Kassa eingerichtet."
+    },
+    "registerList": {
+      "automationName": "Kassen"
+    },
+    "textBlock3": {
+      "text": "Übungskassa"
+    },
+    "decommissionRegisterButton": {
+      "content": "Außer Betrieb nehmen"
+    }
+  }
+}

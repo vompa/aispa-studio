@@ -1,0 +1,123 @@
+{
+  "view": {
+    "infoBar": {
+      "title": "Kosten nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock": {
+      "text": "Wird geladen …"
+    },
+    "textBlock2": {
+      "text": "Vollkosten pro Behandlung"
+    },
+    "formField": {
+      "label": "Standort"
+    },
+    "formField2": {
+      "label": "Monat"
+    },
+    "textBlock3": {
+      "text": "Keine Behandlungen mit Räumen an diesem Standort."
+    },
+    "textBlock4": {
+      "text": "Behandlung"
+    },
+    "textBlock5": {
+      "text": "Preis netto"
+    },
+    "textBlock6": {
+      "text": "Material"
+    },
+    "textBlock7": {
+      "text": "Personal"
+    },
+    "textBlock8": {
+      "text": "Raum"
+    },
+    "textBlock9": {
+      "text": "Raumpflege"
+    },
+    "textBlock10": {
+      "text": "Gemeinkosten"
+    },
+    "textBlock11": {
+      "text": "Vollkosten"
+    },
+    "textBlock12": {
+      "text": "Marge"
+    },
+    "textBlock13": {
+      "text": "Termine"
+    },
+    "textBlock14": {
+      "text": "Deckungsbeitrag"
+    },
+    "costRows": {
+      "automationName": "Vollkosten"
+    },
+    "button": {
+      "content": "Material pflegen"
+    },
+    "textBlock15": {
+      "text": "Kostensätze des Standorts"
+    },
+    "formField3": {
+      "label": "Raumpflege pro Stunde (€)"
+    },
+    "formField4": {
+      "label": "Standard-Stundensatz Personal (€)"
+    },
+    "formField5": {
+      "label": "Gemeinkosten pro Monat (€)"
+    },
+    "formField6": {
+      "label": "Geplante Raumauslastung (%)"
+    },
+    "formField7": {
+      "label": "Produktive Arbeitszeit (%)"
+    },
+    "textBlock16": {
+      "text": "Gemeinkosten: Rezeption, Energie, Versicherung, Software und Ähnliches; sie werden wie die Miete auf die Raumminuten verteilt."
+    },
+    "textBlock17": {
+      "text": "Räume"
+    },
+    "roomCostsEmpty": {
+      "text": "Noch kein Raum angelegt. Räume entstehen unter „Betrieb“ › „Standorte & Räume“."
+    },
+    "textBlock18": {
+      "text": "Raum"
+    },
+    "textBlock19": {
+      "text": "Miete und Nebenkosten pro Monat (€)"
+    },
+    "textBlock20": {
+      "text": "Pflegematerial je Reinigung (€)"
+    },
+    "roomCostList": {
+      "automationName": "Raumkosten"
+    },
+    "textBlock21": {
+      "text": "Personal"
+    },
+    "employeeCostsDenied": {
+      "text": "Stundensätze je Person sind für dich nicht freigegeben."
+    },
+    "textBlock22": {
+      "text": "Arbeitgeberkosten pro bezahlter Stunde in Euro. Leer: Standard-Stundensatz."
+    },
+    "employeeCostsEmpty": {
+      "text": "Noch niemand im Team. Personen werden im Bereich „Team“ angelegt."
+    },
+    "employeeCostList": {
+      "automationName": "Personalkosten"
+    },
+    "textBlock23": {
+      "text": "Nur lesen: Kostensätze ändern Inhaber, Manager und Standortleitung."
+    },
+    "infoBar2": {
+      "title": "Nicht gespeichert",
+      "actionText": "Erneut versuchen"
+    }
+  }
+}

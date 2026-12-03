@@ -1,0 +1,103 @@
+{
+  "view": {
+    "textBlock": {
+      "text": "Feiertage, Schulferien und Hinweise aus öffentlichen Kalender-Adressen. Die Quelle bestätigt der Betrieb."
+    },
+    "newButton": {
+      "automationName": "Neues Abo"
+    },
+    "textBlock2": {
+      "text": "Neues Abo"
+    },
+    "infoBar": {
+      "title": "Die Kalender-Abos konnten nicht geladen werden.",
+      "actionText": "Erneut laden"
+    },
+    "textBlock3": {
+      "text": "Wird geladen …"
+    },
+    "textBlock4": {
+      "text": "Es gibt noch kein Kalender-Abo."
+    },
+    "subscriptionList": {
+      "automationName": "Kalender-Abos"
+    },
+    "textBlock5": {
+      "text": "Links ein Abo wählen oder mit „Neues Abo“ eines anlegen."
+    },
+    "textBlock6": {
+      "text": "Voreingestellt"
+    },
+    "textBlock7": {
+      "text": "Abo"
+    },
+    "formField": {
+      "label": "Name",
+      "help": "So heißt das Abo in der Liste und im Kalender, z. B. „Feiertage Salzburg“."
+    },
+    "formField2": {
+      "label": "Art",
+      "help": "https:// oder webcal://, nur öffentliche Adressen ohne Zugangsdaten. Leer: nur Datei-Import."
+    },
+    "formField3": {
+      "label": "Quelle",
+      "help": "Alle Standorte: das Abo gilt überall dort, wo die Region passt."
+    },
+    "formField4": {
+      "label": "Adresse",
+      "help": "Land (AT) oder Bundesland, Kanton (AT-9, CH-ZH). Leer: überall."
+    },
+    "urlField": {
+      "placeholderText": "z. B. https://example.org/feiertage.ics"
+    },
+    "textBlock8": {
+      "text": "Gilt für"
+    },
+    "formField5": {
+      "label": "Standort"
+    },
+    "formField6": {
+      "label": "Region"
+    },
+    "textBlock9": {
+      "text": "Zustand"
+    },
+    "activeCheck": {
+      "content": "Aktiv"
+    },
+    "textBlock10": {
+      "text": "Aus: kein Abruf und keine Anzeige (Kalender, Assistent), für alle. Im Kalender ausblenden kann jede Person für sich."
+    },
+    "fetchButton": {
+      "content": "Jetzt abrufen"
+    },
+    "importButton": {
+      "content": "Datei importieren"
+    },
+    "textBlock11": {
+      "text": "Datei: ICS oder CSV, höchstens 2 MB; sie gilt für das laufende Jahr und die zwei folgenden."
+    },
+    "showCheck": {
+      "content": "Im Kalender zeigen (nur für mich)"
+    },
+    "textBlock12": {
+      "text": "Widersprüche"
+    },
+    "conflictList": {
+      "automationName": "Widersprüche zu den Feiertagsregeln"
+    },
+    "checkBox": {
+      "content": "Übernehmen"
+    },
+    "checkBox2": {
+      "content": "Ignorieren"
+    },
+    "infoBar2": {
+      "title": "Nicht gespeichert",
+      "actionText": "Erneut versuchen"
+    },
+    "deleteButton": {
+      "content": "Löschen"
+    }
+  }
+}

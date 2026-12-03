@@ -1,0 +1,24 @@
+{
+  "section": {
+    "textBlock": {
+      "text": "Zeitraum"
+    },
+    "formField": {
+      "label": "Von",
+      "help": "Am ersten Tag; leer: ab 0:00 Uhr."
+    },
+    "formField2": {
+      "label": "Bis",
+      "help": "Am letzten Tag; leer: bis zum Ende des Tages."
+    },
+    "partialBox": {
+      "content": "Nur ein Teil der Tage (mit Uhrzeit)"
+    },
+    "formField3": {
+      "label": "Ab Uhrzeit"
+    },
+    "formField4": {
+      "label": "Bis Uhrzeit"
+    }
+  }
+}

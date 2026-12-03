@@ -61,7 +61,7 @@ public sealed partial class ViewTests
             var team = await OpenTeam(window, main);
             await ClickRow(window, "Lena Huber");
             var button = Named<Button>(window, "HistoryButton");
-            Assert.Equal("Wer was wann geändert hat", ToolTip.GetTip(button));
+            Assert.Equal(UiText.T("person.card.historyButton.toolTip"), ToolTip.GetTip(button));
 
             ClickCenter(window, button);
             await Pump(Settling);
@@ -133,7 +133,7 @@ public sealed partial class ViewTests
             var team = await OpenTeam(window, main);
             await ClickRow(window, "Lena Huber");
 
-            Assert.True(Shows(window, "Kennzahlen nicht geladen"));
+            Assert.True(Shows(window, UiText.T("person.overview.infoBar.title")));
             Assert.DoesNotContain(Named<Control>(window, "OverviewSection").GetVisualDescendants().OfType<StatTile>(), t => t.IsEffectivelyVisible);
             var retry = Named<Control>(window, "OverviewSection").GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && b.Content as string == "Erneut laden");
 
@@ -141,7 +141,7 @@ public sealed partial class ViewTests
             ClickCenter(window, retry);
             await Pump(Settling);
 
-            Assert.False(Shows(window, "Kennzahlen nicht geladen"));
+            Assert.False(Shows(window, UiText.T("person.overview.infoBar.title")));
             Assert.Equal(5, Named<Control>(window, "OverviewTiles").GetVisualDescendants().OfType<StatTile>().Count(t => t.IsEffectivelyVisible));
             return team;
         }, api);

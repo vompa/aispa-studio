@@ -1,0 +1,23 @@
+{
+  "requests": {
+    "infoBar": {
+      "title": "Anträge nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock": {
+      "text": "Lade Anträge …"
+    },
+    "requestsEmpty": {
+      "text": "Es gibt keine offenen Anträge."
+    },
+    "requestList": {
+      "automationName": "Offene Anträge"
+    },
+    "button": {
+      "content": "Ablehnen"
+    },
+    "button2": {
+      "content": "Genehmigen"
+    }
+  }
+}

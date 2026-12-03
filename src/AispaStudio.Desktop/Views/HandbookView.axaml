@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.HandbookView"
              x:DataType="vm:HandbookViewModel"
              ui:SaveShortcut.IsScope="True">
@@ -12,12 +13,12 @@
   <Grid ColumnDefinitions="260,*">
     <Border Classes="card" Padding="8" Margin="0,0,16,0" VerticalAlignment="Top">
       <StackPanel Spacing="8">
-        <Button x:Name="NewEntryButton" Classes="primary" Content="Neuen Eintrag anlegen" Command="{Binding NewCommand}" HorizontalAlignment="Stretch" />
-        <ui:InfoBar Severity="Error" Title="Handbuch nicht geladen" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
-                    ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
-        <TextBlock Text="Wird geladen …" Classes="muted" Margin="8,4" IsVisible="{Binding !IsLoaded}" />
-        <TextBlock Classes="muted" TextWrapping="Wrap" Margin="8,4" IsVisible="{Binding ShowEmpty}" Text="Noch kein Eintrag im Handbuch." />
-        <ListBox x:Name="EntryList" Classes="plain" ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedRow}" AutomationProperties.Name="Handbucheinträge">
+        <Button x:Name="NewEntryButton" Classes="primary" Content="{loc:T handbook.view.newEntryButton.content}" Command="{Binding NewCommand}" HorizontalAlignment="Stretch" />
+        <ui:InfoBar Severity="Error" Title="{loc:T handbook.view.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                    ActionText="{loc:T handbook.view.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
+        <TextBlock Text="{loc:T handbook.view.textBlock.text}" Classes="muted" Margin="8,4" IsVisible="{Binding !IsLoaded}" />
+        <TextBlock Classes="muted" TextWrapping="Wrap" Margin="8,4" IsVisible="{Binding ShowEmpty}" Text="{loc:T handbook.view.textBlock2.text}" />
+        <ListBox x:Name="EntryList" Classes="plain" ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedRow}" AutomationProperties.Name="{loc:T handbook.view.entryList.automationName}">
           <ListBox.Styles>
             <!-- Der Name der Zeile ist ihr Text mit Stern und „(aus)“; sonst liest der Screenreader den Record-Typ -->
             <Style Selector="ListBoxItem" x:DataType="vm:HandbookRow">
@@ -43,25 +44,25 @@
         </Grid>
 
         <StackPanel Spacing="12">
-          <ui:FormField Label="Titel" IsRequired="True" Error="{Binding TitleError}">
+          <ui:FormField Label="{loc:T handbook.view.formField.label}" IsRequired="True" Error="{Binding TitleError}">
             <TextBox x:Name="EntryTitleField" Text="{Binding EntryTitle}" MaxLength="200" />
           </ui:FormField>
-          <ui:FormField Label="Bereich">
-            <TextBox x:Name="AreaField" Text="{Binding Area}" MaxLength="100" PlaceholderText="z. B. Empfang, Sauna, Hygiene" />
+          <ui:FormField Label="{loc:T handbook.view.formField2.label}">
+            <TextBox x:Name="AreaField" Text="{Binding Area}" MaxLength="100" PlaceholderText="{loc:T handbook.view.areaField.placeholderText}" />
           </ui:FormField>
-          <ui:FormField Label="Text" IsRequired="True" Error="{Binding TextError}">
+          <ui:FormField Label="{loc:T handbook.view.formField3.label}" IsRequired="True" Error="{Binding TextError}">
             <TextBox x:Name="TextField" Text="{Binding Text}" MaxLength="4000" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="120" />
           </ui:FormField>
         </StackPanel>
 
         <StackPanel Spacing="8">
           <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="4">
-            <CheckBox x:Name="RemindBox" IsChecked="{Binding RemindAtDayStart}" Content="Wichtig – am Tagesstart erinnern" />
+            <CheckBox x:Name="RemindBox" IsChecked="{Binding RemindAtDayStart}" Content="{loc:T handbook.view.remindBox.content}" />
             <ui:HelpButton Grid.Column="1" Topic="handbuch" Section="erinnern" />
           </Grid>
-          <StackPanel Spacing="4" IsVisible="{Binding RemindAtDayStart}" AutomationProperties.Name="Wochentage der Erinnerung">
-            <TextBlock Text="Wochentage" Classes="label" />
-            <TextBlock x:Name="DaysHelp" Classes="muted small" Text="Erinnert nur an diesen Tagen; ohne Auswahl täglich." />
+          <StackPanel Spacing="4" IsVisible="{Binding RemindAtDayStart}" AutomationProperties.Name="{loc:T handbook.view.stackPanel.automationName}">
+            <TextBlock Text="{loc:T handbook.view.textBlock3.text}" Classes="label" />
+            <TextBlock x:Name="DaysHelp" Classes="muted small" Text="{loc:T handbook.view.daysHelp.text}" />
             <WrapPanel Orientation="Horizontal">
               <CheckBox x:Name="DayMonday" IsChecked="{Binding Days[0].IsSelected}" Content="{Binding Days[0].Label}" Margin="0,0,16,0" />
               <CheckBox x:Name="DayTuesday" IsChecked="{Binding Days[1].IsSelected}" Content="{Binding Days[1].Label}" Margin="0,0,16,0" />
@@ -72,16 +73,16 @@
               <CheckBox x:Name="DaySunday" IsChecked="{Binding Days[6].IsSelected}" Content="{Binding Days[6].Label}" Margin="0,0,16,0" />
             </WrapPanel>
           </StackPanel>
-          <CheckBox x:Name="ActiveBox" IsChecked="{Binding IsActive}" Content="Gilt" />
-          <TextBlock x:Name="ActiveHelp" Classes="muted small" Text="Ausgeschaltete Einträge erinnern nicht mehr." />
+          <CheckBox x:Name="ActiveBox" IsChecked="{Binding IsActive}" Content="{loc:T handbook.view.activeBox.content}" />
+          <TextBlock x:Name="ActiveHelp" Classes="muted small" Text="{loc:T handbook.view.activeHelp.text}" />
         </StackPanel>
 
         <StackPanel x:Name="Footer" Spacing="12">
-          <ui:InfoBar Severity="Error" Title="Nicht gespeichert" Message="{Binding Error}" IsVisible="{Binding HasError}"
-                      ActionText="Erneut versuchen" ActionCommand="{Binding SaveCommand}" CloseCommand="{Binding CloseErrorCommand}" />
+          <ui:InfoBar Severity="Error" Title="{loc:T handbook.view.infoBar2.title}" Message="{Binding Error}" IsVisible="{Binding HasError}"
+                      ActionText="{loc:T handbook.view.infoBar2.actionText}" ActionCommand="{Binding SaveCommand}" CloseCommand="{Binding CloseErrorCommand}" />
           <StackPanel Orientation="Horizontal" Spacing="24">
             <ui:SaveBar SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardCommand}" CanDiscard="{Binding HasUnsavedChanges}" />
-            <Button x:Name="DeleteButton" Classes="danger" Content="Löschen" Command="{Binding DeleteCommand}" IsVisible="{Binding CanDelete}" />
+            <Button x:Name="DeleteButton" Classes="danger" Content="{loc:T handbook.view.deleteButton.content}" Command="{Binding DeleteCommand}" IsVisible="{Binding CanDelete}" />
           </StackPanel>
         </StackPanel>
       </StackPanel>

@@ -1,0 +1,113 @@
+{
+  "view": {
+    "infoBar": {
+      "title": "Lohn nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock": {
+      "text": "Export für die Lohnverrechnung"
+    },
+    "textBlock2": {
+      "text": "Aus dem Dienstplan (Soll-Zeiten) mit den gesetzlichen Feiertagen des Landes. Übergeben werden Mengen; die Zuschläge rechnet die Lohnverrechnung über die Lohnart."
+    },
+    "formField": {
+      "label": "Monat"
+    },
+    "payrollMonthField": {
+      "automationName": "Monat"
+    },
+    "payrollPreviewButton": {
+      "content": "Monatswerte anzeigen"
+    },
+    "payrollExportBmdButton": {
+      "content": "BMD Lohn"
+    },
+    "payrollExportLodasButton": {
+      "content": "DATEV Lodas"
+    },
+    "payrollExportLohnButton": {
+      "content": "DATEV Lohn und Gehalt"
+    },
+    "infoBar2": {
+      "title": "Kein Export"
+    },
+    "itemsControl": {
+      "automationName": "Hinweise zum Monat"
+    },
+    "payrollTable": {
+      "automationName": "Monatswerte"
+    },
+    "textBlock3": {
+      "text": "Keine Dienste oder Abwesenheiten im Monat."
+    },
+    "textBlock4": {
+      "text": "Person"
+    },
+    "textBlock5": {
+      "text": "Personalnummer"
+    },
+    "textBlock6": {
+      "text": "Position"
+    },
+    "textBlock7": {
+      "text": "Menge"
+    },
+    "textBlock8": {
+      "text": "Lohnart"
+    },
+    "textBlock9": {
+      "text": "Eine Zeile ohne Personalnummer oder Lohnart wird nicht übergeben."
+    },
+    "textBlock10": {
+      "text": "Einstellungen der Lohnverrechnung"
+    },
+    "textBlock11": {
+      "text": "Lohnarten bitte mit der Lohnverrechnung oder Steuerberatung abstimmen. Leer heißt: nicht übergeben."
+    },
+    "textBlock12": {
+      "text": "Nur lesen: Die Einstellungen ändern Inhaberin und Manager."
+    },
+    "formField2": {
+      "label": "Feiertage"
+    },
+    "payrollCountryField": {
+      "automationName": "Feiertage"
+    },
+    "formField3": {
+      "label": "Nacht ab"
+    },
+    "formField4": {
+      "label": "Nacht bis"
+    },
+    "formField5": {
+      "label": "DATEV-Beraternummer"
+    },
+    "formField6": {
+      "label": "DATEV-Mandantennummer"
+    },
+    "formField7": {
+      "label": "Lohnart Stunden"
+    },
+    "formField8": {
+      "label": "Lohnart Sonntag"
+    },
+    "formField9": {
+      "label": "Lohnart Feiertag"
+    },
+    "formField10": {
+      "label": "Lohnart Nacht"
+    },
+    "formField11": {
+      "label": "Lohnart Urlaub"
+    },
+    "formField12": {
+      "label": "Lohnart Krankenstand"
+    },
+    "formField13": {
+      "label": "Lohnart Schulung"
+    },
+    "infoBar3": {
+      "title": "Nicht gespeichert"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "view": {
+    "textBlock": {
+      "text": "Vorschläge werden gesucht …"
+    },
+    "textBlock2": {
+      "text": "Andere Standorte"
+    },
+    "textBlock3": {
+      "text": "Hier ist niemand frei. Nur nach Rücksprache mit dem Gast anhaken; der Termin wird dann dorthin verlegt, der Preis bleibt."
+    },
+    "textBlock4": {
+      "text": "Andere Tage"
+    },
+    "textBlock5": {
+      "text": "An diesem Tag ist nirgends jemand frei. Nur nach Rücksprache mit dem Gast anhaken; der Termin wird dann auf diesen Tag verschoben."
+    },
+    "checkBox": {
+      "content": "Gäste per Mail über die Änderung informieren"
+    },
+    "button": {
+      "content": "Gewählte übernehmen"
+    },
+    "notifyWithoutCoverButton": {
+      "content": "Ohne Ersatz: informieren",
+      "toolTip": "Gäste ohne Ersatz per Mail oder SMS benachrichtigen; der Termin bleibt stehen"
+    }
+  }
+}

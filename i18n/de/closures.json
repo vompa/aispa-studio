@@ -1,0 +1,121 @@
+{
+  "page": {
+    "pageTitle": {
+      "text": "Schließzeiten und Raumsperren"
+    },
+    "formField": {
+      "label": "Standort"
+    },
+    "setupButton": {
+      "content": "Einrichtung"
+    },
+    "newButton": {
+      "automationName": "Neue Schließzeit"
+    },
+    "textBlock": {
+      "text": "Neue Schließzeit"
+    },
+    "infoBar": {
+      "title": "Die Schließzeiten konnten nicht geladen werden",
+      "actionText": "Erneut laden"
+    },
+    "textBlock2": {
+      "text": "Wird geladen …"
+    },
+    "textBlock3": {
+      "text": "Es gibt noch keinen Standort."
+    },
+    "emptyNewClosureButton": {
+      "content": "Schließzeit anlegen"
+    },
+    "emptyNewRoomButton": {
+      "content": "Raum sperren"
+    },
+    "filterBar": {
+      "automationName": "Art der Einträge"
+    },
+    "textBlock4": {
+      "text": "Es gibt keine kommende Schließzeit und keine kommende Raumsperre."
+    },
+    "textBlock5": {
+      "text": "Für diese Auswahl gibt es keine Einträge."
+    },
+    "upcomingList": {
+      "automationName": "Kommende Schließzeiten und Raumsperren"
+    },
+    "pastList": {
+      "automationName": "Vergangene Schließzeiten und Raumsperren"
+    },
+    "newKindChoice": {
+      "automationName": "Gilt für"
+    },
+    "textBlock6": {
+      "text": "Gilt für"
+    },
+    "newKindLocation": {
+      "content": "Ganzer Standort"
+    },
+    "newKindRoom": {
+      "content": "Einzelner Raum"
+    },
+    "infoBar2": {
+      "title": "Nicht gespeichert",
+      "actionText": "Erneut versuchen"
+    },
+    "deleteButton": {
+      "content": "Löschen"
+    },
+    "setupPanel": {
+      "title": "Einrichtung",
+      "subtitle": "Schließzeiten"
+    },
+    "textBlock7": {
+      "text": "Nachricht an den Gast bei einer Absage"
+    },
+    "textBlock8": {
+      "text": "Nicht eingerichtet: Die Wartezeit des Standorts ließ sich nicht laden."
+    },
+    "textBlock9": {
+      "text": "Senden nach (Minuten)"
+    },
+    "guestDelayField": {
+      "automationName": "Wartezeit vor der Nachricht an den Gast in Minuten"
+    },
+    "guestDelayButton": {
+      "content": "Wartezeit speichern"
+    }
+  },
+  "view": {
+    "cancelAppointmentsButton": {
+      "content": "Termine absagen …"
+    },
+    "textBlock": {
+      "text": "Art"
+    },
+    "stackPanel": {
+      "automationName": "Art der Schließzeit"
+    },
+    "textBlock2": {
+      "text": "Texte"
+    },
+    "formField": {
+      "label": "Grund für das Team",
+      "help": "Sehen nur Mitarbeitende, z. B. „Wasserschaden im Keller, Trocknung“."
+    },
+    "formField2": {
+      "label": "Text für Gäste"
+    },
+    "textBlock3": {
+      "text": "Wird geladen …"
+    },
+    "noticeList": {
+      "automationName": "Absagen wegen dieser Schließzeit"
+    },
+    "button": {
+      "content": "Jetzt senden"
+    },
+    "button2": {
+      "content": "Nicht senden"
+    }
+  }
+}

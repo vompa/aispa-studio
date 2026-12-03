@@ -1,0 +1,150 @@
+{
+  "view": {
+    "textBlock": {
+      "text": "Posteingang"
+    },
+    "textBlock2": {
+      "text": "Anfragen per Mail, SMS, WhatsApp, Anruf und Treatwell, von der KI vorbereitet"
+    },
+    "toggleSwitch": {
+      "content": "Nur „Prüfen“",
+      "automationName": "Nur Nachrichten mit Status „Prüfen“ zeigen",
+      "toolTip": "Zeigt nur Nachrichten, die noch geprüft werden müssen."
+    },
+    "button": {
+      "toolTip": "Aktualisieren",
+      "automationName": "Schließen",
+      "content": "Bestätigen",
+      "uiDisabledHintText": "Verfügbar, sobald der Text des Entwurfs geändert ist."
+    },
+    "textBlock3": {
+      "text": "Lade …"
+    },
+    "textBlock4": {
+      "text": "Keine Nachrichten."
+    },
+    "textBlock5": {
+      "text": "Eine Nachricht aus der Liste wählen."
+    },
+    "senderAvatar": {
+      "toolTip": "Kundenübersicht",
+      "automationName": "Kundenübersicht"
+    },
+    "button2": {
+      "toolTip": "Schließen",
+      "content": "Freigeben",
+      "uiDisabledHintText": "Verfügbar, sobald der Entwurf gespeichert ist."
+    },
+    "button3": {
+      "toolTip": "Der Termin ist fest gebucht; die Bestätigung an den Gast wird entworfen.",
+      "content": "Zuordnen"
+    },
+    "button4": {
+      "toolTip": "Die Zeit ist wieder frei; der Gast bekommt keine Nachricht.",
+      "content": "Zuordnung lösen"
+    },
+    "textBlock6": {
+      "text": "In Treatwell noch annehmen"
+    },
+    "platformAcceptedButton": {
+      "content": "In Treatwell angenommen",
+      "toolTip": "Vermerkt, dass die Buchung in Treatwell angenommen ist; der Hinweis verschwindet."
+    },
+    "textBlock7": {
+      "text": "Wer ist das?"
+    },
+    "button5": {
+      "toolTip": "Kundenübersicht",
+      "content": "Termin stornieren"
+    },
+    "rememberContactBox": {
+      "content": "Beim Zuordnen Adresse/Nummer merken",
+      "toolTip": "Gilt für „Zuordnen“: merkt die Mailadresse bzw. Nummer des Absenders in der Kundenkarte; die nächste Nachricht von dort ist dann sicher zugeordnet."
+    },
+    "createCustomerButton": {
+      "toolTip": "Legt einen neuen Kunden aus Name, Telefon und Mailadresse der Nachricht an."
+    },
+    "button6": {
+      "toolTip": "Der Kunde war es doch nicht: er wird nicht mehr vorgeschlagen.",
+      "content": "Freundlicher formulieren"
+    },
+    "formField": {
+      "label": "Welcher Termin?"
+    },
+    "cancelOptionBox": {
+      "automationName": "Welcher Termin?"
+    },
+    "textBlock8": {
+      "text": "Storniert den Termin aus dem Hinweis, wie im Kalender."
+    },
+    "textBlock9": {
+      "text": "Freie Zeiten zum Verschieben"
+    },
+    "textBlock10": {
+      "text": "Verschiebt den Termin aus dem Hinweis, wie im Kalender; andere Zeiten im Kalender."
+    },
+    "formField2": {
+      "label": "Betreff"
+    },
+    "textBlock11": {
+      "text": "Auf Deutsch, zur Kontrolle"
+    },
+    "textBlock12": {
+      "text": "Mit KI überarbeiten"
+    },
+    "button7": {
+      "content": "Kürzer formulieren"
+    },
+    "button8": {
+      "content": "Siezen"
+    },
+    "button9": {
+      "content": "Duzen"
+    },
+    "button10": {
+      "content": "Entschuldigung ergänzen"
+    },
+    "undoRevisionButton": {
+      "content": "Rückgängig",
+      "toolTip": "Fassung vor der letzten Überarbeitung (Strg+Z)",
+      "uiDisabledHintText": "Verfügbar, sobald die KI den Entwurf überarbeitet hat."
+    },
+    "formField3": {
+      "label": "Eigener Hinweis"
+    },
+    "reviseInstructionBox": {
+      "placeholderText": "z. B. Parkplatz erwähnen"
+    },
+    "button11": {
+      "content": "Überarbeiten"
+    },
+    "textBlock13": {
+      "text": "Die KI überarbeitet den Entwurf …"
+    },
+    "button12": {
+      "content": "Entwurf speichern"
+    },
+    "textBlock14": {
+      "text": "Senden"
+    },
+    "button13": {
+      "content": "Erneut verarbeiten"
+    },
+    "dismissButton": {
+      "content": "Erledigt, ohne Termin und Antwort",
+      "toolTip": "Schließt die Nachricht ab, ohne Termin zu buchen und ohne zu antworten."
+    },
+    "inboxFreeTime": {
+      "automationName": "Freie Zeit"
+    },
+    "textBlock15": {
+      "text": "Freie Zeit"
+    },
+    "formField4": {
+      "label": "Standort"
+    },
+    "comboBox": {
+      "placeholderText": "Standort wählen"
+    }
+  }
+}

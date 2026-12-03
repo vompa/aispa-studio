@@ -1,0 +1,29 @@
+{
+  "closures": {
+    "textBlock": {
+      "text": "Raum"
+    },
+    "formField": {
+      "label": "Gesperrter Raum",
+      "help": "Steht im Kalender im Kopf des Raums, z. B. „Wasserschaden, Trocknung bis Freitag“."
+    },
+    "textBlock2": {
+      "text": "Gesperrter Raum"
+    },
+    "roomFixedText": {
+      "automationName": "Gesperrter Raum"
+    },
+    "textBlock3": {
+      "text": "Der Raum einer Sperre lässt sich nicht ändern."
+    },
+    "textBlock4": {
+      "text": "Art und Grund"
+    },
+    "stackPanel": {
+      "automationName": "Art der Raumsperre"
+    },
+    "formField2": {
+      "label": "Grund für das Team"
+    }
+  }
+}

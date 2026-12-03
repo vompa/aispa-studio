@@ -1,0 +1,107 @@
+{
+  "view": {
+    "newLocationButton": {
+      "content": "Standort anlegen"
+    },
+    "locationList": {
+      "automationName": "Standorte"
+    },
+    "infoBar": {
+      "title": "Standorte nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock": {
+      "text": "Lade Standorte …"
+    },
+    "closedBar": {
+      "title": "Geschlossen"
+    },
+    "textBlock2": {
+      "text": "Standort schließen ab"
+    },
+    "textBlock3": {
+      "text": "Ab diesem Tag gibt es keine Buchung mehr, auch nicht von der Rezeption. Vergangene Termine, Belege und Berichte bleiben. Liegen ab dem Tag noch offene Termine am Standort, lehnt die Software ab: erst verschieben oder stornieren."
+    },
+    "closeDateField": {
+      "automationName": "Geschlossen ab"
+    },
+    "confirmCloseButton": {
+      "content": "Schließen"
+    },
+    "cancelCloseButton": {
+      "content": "Abbrechen"
+    },
+    "formField": {
+      "label": "Name",
+      "help": "Bestimmt die gesetzlichen Feiertage, auch für den KI-Assistenten."
+    },
+    "formField2": {
+      "label": "Zeitzone",
+      "help": "Gäste lesen ihn im Kundenbereich und in der Bestätigungsmail."
+    },
+    "formField3": {
+      "label": "Währung"
+    },
+    "formField4": {
+      "label": "Bundesland / Kanton"
+    },
+    "textBlock4": {
+      "text": "Anschrift und Kontakt"
+    },
+    "textBlock5": {
+      "text": "Erscheinen im Kundenbereich und in den Mails an Gäste."
+    },
+    "formField5": {
+      "label": "Straße und Nummer"
+    },
+    "formField6": {
+      "label": "PLZ"
+    },
+    "formField7": {
+      "label": "Ort"
+    },
+    "formField8": {
+      "label": "Telefon"
+    },
+    "formField9": {
+      "label": "E-Mail für Gäste"
+    },
+    "textBlock6": {
+      "text": "Anreise und Parkplätze"
+    },
+    "formField10": {
+      "label": "Wegbeschreibung"
+    },
+    "directionsField": {
+      "placeholderText": "z. B. U1 bis Stephansplatz, Garage Am Graben 2 Minuten zu Fuß."
+    },
+    "textBlock7": {
+      "text": "Eigene Gesellschaft"
+    },
+    "textBlock8": {
+      "text": "Nur ausfüllen, wenn dieser Standort zu einer anderen Gesellschaft gehört."
+    },
+    "formField11": {
+      "label": "Firmenwortlaut"
+    },
+    "formField12": {
+      "label": "UID-Nummer"
+    },
+    "formField13": {
+      "label": "Firmenbuch- bzw. Handelsregisternummer"
+    },
+    "formField14": {
+      "label": "Firmenbuchgericht"
+    },
+    "textBlock9": {
+      "text": "Öffnungszeiten"
+    },
+    "textBlock10": {
+      "text": "geschlossen"
+    },
+    "infoBar2": {
+      "title": "Nicht gespeichert",
+      "actionText": "Erneut versuchen"
+    }
+  }
+}

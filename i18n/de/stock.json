@@ -126,7 +126,8 @@
       "label": "Zeitraum"
     },
     "infoBar": {
-      "title": "Bedarf nicht geladen"
+      "title": "Bedarf nicht geladen",
+      "actionText": "Erneut laden"
     },
     "textBlock2": {
       "text": "Material"
@@ -158,22 +159,28 @@
       "text": "Ist ein Verkaufsprodukt der Kassa verknüpft, bucht jeder Verkauf ab. In der Rezeptur einer Behandlung (Seite „Kosten“) gewählt, bucht jede abgeschlossene Behandlung ab."
     },
     "formField": {
-      "label": "Bezeichnung"
+      "label": "Bezeichnung",
+      "help": "In Euro je Einheit, ohne Umsatzsteuer."
     },
     "formField2": {
-      "label": "Einheit"
+      "label": "Einheit",
+      "help": "z. B. Flasche"
     },
     "formField3": {
-      "label": "Einstandspreis netto"
+      "label": "Einstandspreis netto",
+      "help": "In der Einheit, z. B. 500"
     },
     "formField4": {
-      "label": "Mindestbestand je Standort"
+      "label": "Mindestbestand je Standort",
+      "help": "z. B. Karton"
     },
     "formField5": {
-      "label": "Verkaufsprodukt der Kassa"
+      "label": "Verkaufsprodukt der Kassa",
+      "help": "Richtwert in der Einheit, z. B. 15."
     },
     "formField6": {
-      "label": "Lieferant"
+      "label": "Lieferant",
+      "help": "Ab dann steht eine Charge in den Aufgaben."
     },
     "formField7": {
       "label": "Artikelnummer Lieferant"
@@ -214,7 +221,8 @@
       "label": "Bis"
     },
     "infoBar": {
-      "title": "Bewegungen nicht geladen"
+      "title": "Bewegungen nicht geladen",
+      "actionText": "Erneut laden"
     },
     "textBlock2": {
       "text": "Wird geladen …"
@@ -377,7 +385,8 @@
       "automationName": "Lieferanten"
     },
     "formField": {
-      "label": "Name"
+      "label": "Name",
+      "help": "In Euro, ohne Umsatzsteuer."
     },
     "formField2": {
       "label": "Ansprechperson"
@@ -528,7 +537,8 @@
       "content": "Nur Abweichungen"
     },
     "infoBar": {
-      "title": "Verbrauch nicht geladen"
+      "title": "Verbrauch nicht geladen",
+      "actionText": "Erneut laden"
     },
     "textBlock3": {
       "text": "Im Zeitraum gibt es keinen Verbrauch zu zeigen."
@@ -633,13 +643,15 @@
       "text": "Bewegung buchen"
     },
     "infoBar": {
-      "title": "Lager nicht geladen"
+      "title": "Lager nicht geladen",
+      "actionText": "Erneut laden"
     },
     "infoBar2": {
       "title": "Nicht gebucht"
     },
     "exportErrorBar": {
-      "title": "Export nicht erstellt"
+      "title": "Export nicht erstellt",
+      "actionText": "Erneut versuchen"
     },
     "textBlock4": {
       "text": "Wird geladen …"

@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.DutyOverviewView"
              x:DataType="vm:DutyOverviewViewModel">
   <!--
@@ -10,12 +11,12 @@
     Seit ADR 0098 ein Abschnitt der Ansicht „Rechte und Zuständigkeiten“: die Überschrift (h3) trägt TeamView, die zwei Gruppen hier haben Gruppentitel.
   -->
   <StackPanel x:Name="DutyOverview" Spacing="24" MaxWidth="760" HorizontalAlignment="Left" ui:SaveShortcut.IsScope="True">
-    <ui:InfoBar Severity="Error" Title="Nicht geladen" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}" ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
+    <ui:InfoBar Severity="Error" Title="{loc:T duty.overview.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}" ActionText="{loc:T duty.overview.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
 
     <StackPanel Spacing="12">
-      <TextBlock Text="Was läuft bald ab?" Classes="group" />
-      <TextBlock Text="Kein Zertifikat ist in der Erinnerungsfrist oder abgelaufen." Classes="muted" IsVisible="{Binding HasNoExpiring}" />
-      <ItemsControl x:Name="ExpiringRows" ItemsSource="{Binding Expiring}" AutomationProperties.Name="Was läuft bald ab?">
+      <TextBlock Text="{loc:T duty.overview.textBlock.text}" Classes="group" />
+      <TextBlock Text="{loc:T duty.overview.textBlock2.text}" Classes="muted" IsVisible="{Binding HasNoExpiring}" />
+      <ItemsControl x:Name="ExpiringRows" ItemsSource="{Binding Expiring}" AutomationProperties.Name="{loc:T duty.overview.expiringRows.automationName}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:ExpiringRow">
             <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
@@ -23,8 +24,8 @@
                        AutomationProperties.AccessibilityView="Raw" />
               <TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.Name="{Binding AutomationName}" />
               <!-- Der Weg zur Person: ihre Zuständigkeiten und Zertifikate auf der Karte, wo das Zertifikat erneuert wird -->
-              <Button Classes="small" Content="Karte öffnen" Command="{Binding OpenCommand}" IsVisible="{Binding CanOpen}" AutomationProperties.Name="{Binding OpenName}"
-                      ToolTip.Tip="Zuständigkeiten und Zertifikate der Person auf ihrer Karte öffnen" VerticalAlignment="Center" Margin="6,0,0,0" />
+              <Button Classes="small" Content="{loc:T duty.overview.button.content}" Command="{Binding OpenCommand}" IsVisible="{Binding CanOpen}" AutomationProperties.Name="{Binding OpenName}"
+                      ToolTip.Tip="{loc:T duty.overview.button.toolTip}" VerticalAlignment="Center" Margin="6,0,0,0" />
             </StackPanel>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
@@ -33,31 +34,31 @@
 
     <StackPanel Spacing="12">
       <!-- Das Fragezeichen am Abschnitt „Zertifikate und Liste der Zuständigkeiten“ (TeamView, Anker liste) gilt für beide Gruppen; ein zweites wäre doppelt (masken.md R9) -->
-      <TextBlock Text="Liste der Zuständigkeiten" Classes="group" VerticalAlignment="Center" />
-      <TextBlock Classes="muted" TextWrapping="Wrap" Text="Vorgaben lassen sich umbenennen und ausblenden, nicht löschen. Das Programm prüft keine Rechtsvorschrift." />
-      <ItemsControl x:Name="DutyTypeRows" ItemsSource="{Binding Types}" AutomationProperties.Name="Liste der Zuständigkeiten">
+      <TextBlock Text="{loc:T duty.overview.textBlock3.text}" Classes="group" VerticalAlignment="Center" />
+      <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T duty.overview.textBlock4.text}" />
+      <ItemsControl x:Name="DutyTypeRows" ItemsSource="{Binding Types}" AutomationProperties.Name="{loc:T duty.overview.dutyTypeRows.automationName}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:DutyTypeRow">
             <Grid ColumnDefinitions="220,220,140,Auto" ColumnSpacing="12" Margin="0,0,0,12">
-              <ui:FormField Label="Name" IsRequired="True" Error="{Binding NameError}">
-                <TextBox x:Name="DutyTypeNameField" Text="{Binding Name}" MaxLength="100" AutomationProperties.Name="Name der Zuständigkeit" />
+              <ui:FormField Label="{loc:T duty.overview.formField.label}" IsRequired="True" Error="{Binding NameError}">
+                <TextBox x:Name="DutyTypeNameField" Text="{Binding Name}" MaxLength="100" AutomationProperties.Name="{loc:T duty.overview.dutyTypeNameField.automationName}" />
               </ui:FormField>
-              <ui:FormField Grid.Column="1" Label="Verlangtes Zertifikat">
-                <TextBox x:Name="RequiredCertificateField" Text="{Binding RequiredCertificate}" MaxLength="200" PlaceholderText="z. B. Erste-Hilfe-Kurs"
-                         AutomationProperties.Name="Verlangtes Zertifikat" />
+              <ui:FormField Grid.Column="1" Label="{loc:T duty.overview.formField2.label}">
+                <TextBox x:Name="RequiredCertificateField" Text="{Binding RequiredCertificate}" MaxLength="200" PlaceholderText="{loc:T duty.overview.requiredCertificateField.placeholderText}"
+                         AutomationProperties.Name="{loc:T duty.overview.requiredCertificateField.automationName}" />
               </ui:FormField>
-              <ui:FormField Grid.Column="2" Label="Mindestzahl im Dienst" Error="{Binding MinimumError}" IsVisible="{Binding ShowsMinimum}">
+              <ui:FormField Grid.Column="2" Label="{loc:T duty.overview.formField3.label}" Error="{Binding MinimumError}" IsVisible="{Binding ShowsMinimum}">
                 <ui:NumberField x:Name="MinimumOnDutyField" Value="{Binding MinimumOnDuty}" Minimum="0" Maximum="20" DecimalPlaces="0" Width="120" HorizontalAlignment="Left"
-                                AutomationProperties.Name="Mindestzahl Ersthelferinnen im Dienst" />
+                                AutomationProperties.Name="{loc:T duty.overview.minimumOnDutyField.automationName}" />
               </ui:FormField>
-              <CheckBox Grid.Column="3" Content="Ausblenden" IsChecked="{Binding IsHidden}" VerticalAlignment="Top" Margin="0,20,0,0"
+              <CheckBox Grid.Column="3" Content="{loc:T duty.overview.checkBox.content}" IsChecked="{Binding IsHidden}" VerticalAlignment="Top" Margin="0,20,0,0"
                         AutomationProperties.Name="{Binding Name, StringFormat='Ausblenden: {0}'}" />
             </Grid>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
-      <Button x:Name="AddDutyTypeButton" Content="Eintrag hinzufügen" Command="{Binding AddTypeCommand}" HorizontalAlignment="Left" />
-      <ui:InfoBar Severity="Error" Title="Nicht gespeichert" Message="{Binding Error}" IsVisible="{Binding HasError}" CloseCommand="{Binding CloseErrorCommand}" />
+      <Button x:Name="AddDutyTypeButton" Content="{loc:T duty.overview.addDutyTypeButton.content}" Command="{Binding AddTypeCommand}" HorizontalAlignment="Left" />
+      <ui:InfoBar Severity="Error" Title="{loc:T duty.overview.infoBar2.title}" Message="{Binding Error}" IsVisible="{Binding HasError}" CloseCommand="{Binding CloseErrorCommand}" />
       <ui:SaveBar x:Name="DutyTypesSaveBar" SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardChangesCommand}" CanDiscard="{Binding HasUnsavedChanges}" />
     </StackPanel>
   </StackPanel>

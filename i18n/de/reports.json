@@ -1,0 +1,47 @@
+{
+  "view": {
+    "infoBar": {
+      "title": "Berichte nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock": {
+      "text": "Wird geladen …"
+    },
+    "border": {
+      "automationName": "Reiter von Zahlen"
+    },
+    "reportManagementTab": {
+      "content": "Berichte"
+    },
+    "reportBriefingTab": {
+      "content": "Tagesstart"
+    },
+    "reportDayTab": {
+      "content": "Mein Tag"
+    },
+    "reportHygieneTab": {
+      "content": "Hygiene"
+    },
+    "reportBusinessInfoTab": {
+      "content": "Betriebsinfo"
+    },
+    "formField": {
+      "label": "Standort"
+    },
+    "formField2": {
+      "label": "Datum"
+    },
+    "textBlock2": {
+      "text": "Pflichtberichte"
+    },
+    "formField3": {
+      "label": "Datum"
+    },
+    "managementThresholdsPanel": {
+      "title": "Grenzwerte"
+    },
+    "managementAnalysisPanel": {
+      "title": "Mit KI auswerten"
+    }
+  }
+}

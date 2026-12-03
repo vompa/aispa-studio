@@ -4,6 +4,7 @@
              xmlns:ui="using:AispaStudio.Desktop.Controls"
              xmlns:views="using:AispaStudio.Desktop.Views"
              xmlns:c="using:AispaStudio.Contracts"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.ConfirmDialogView"
              x:DataType="vm:ConfirmDialogHost"
              IsVisible="{Binding HasDialog}">
@@ -19,10 +20,10 @@
               <TextBlock Classes="h2" Text="{Binding Title}" TextWrapping="Wrap" />
               <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
               <StackPanel Spacing="8" IsEnabled="{Binding !IsSaving}">
-                <ui:FormField Label="Name des Geräts" IsRequired="True">
+                <ui:FormField Label="{loc:T confirm.dialog.formField.label}" IsRequired="True">
                   <TextBox x:Name="RecoveryDeviceName" Text="{Binding DeviceName}" MaxLength="100" />
                 </ui:FormField>
-                <ui:FormField Label="Standort" IsRequired="True">
+                <ui:FormField Label="{loc:T confirm.dialog.formField2.label}" IsRequired="True">
                   <ComboBox x:Name="RecoveryDeviceLocation" ItemsSource="{Binding Locations}" SelectedItem="{Binding Location}" HorizontalAlignment="Stretch">
                     <ComboBox.ItemTemplate>
                       <DataTemplate x:DataType="c:LocationDto">
@@ -31,7 +32,7 @@
                     </ComboBox.ItemTemplate>
                   </ComboBox>
                 </ui:FormField>
-                <ui:FormField Label="Abmelden ohne Eingabe nach">
+                <ui:FormField Label="{loc:T confirm.dialog.formField3.label}">
                   <ComboBox ItemsSource="{Binding IdleChoices}" SelectedItem="{Binding IdleMinutes}" HorizontalAlignment="Stretch">
                     <ComboBox.ItemTemplate>
                       <DataTemplate x:DataType="x:Int32">
@@ -65,7 +66,7 @@
                   <TextBlock x:Name="ClosureEmpty" Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" Classes="muted" TextWrapping="Wrap" />
                   <StackPanel Spacing="6" IsVisible="{Binding HasRows}">
                     <TextBlock Text="{Binding ListLabel}" Classes="group" />
-                    <CheckBox x:Name="ClosureAll" Content="Alle auswählen" IsChecked="{Binding AllChecked}" />
+                    <CheckBox x:Name="ClosureAll" Content="{loc:T confirm.dialog.closureAll.content}" IsChecked="{Binding AllChecked}" />
                     <Border Classes="closurelist">
                       <ScrollViewer MaxHeight="190" VerticalScrollBarVisibility="Auto">
                         <ItemsControl x:Name="ClosureRows" ItemsSource="{Binding Rows}" Margin="12,4">
@@ -94,7 +95,7 @@
                   <StackPanel x:Name="ClosureWaitlist" Spacing="6" IsVisible="{Binding HasWaitlist}">
                     <TextBlock Text="{Binding WaitlistLabel}" Classes="group" />
                     <TextBlock Text="{Binding WaitlistHint}" Classes="muted small" TextWrapping="Wrap" />
-                    <CheckBox x:Name="ClosureWaitlistAll" Content="Alle auswählen" IsChecked="{Binding AllWaitlistChecked}" />
+                    <CheckBox x:Name="ClosureWaitlistAll" Content="{loc:T confirm.dialog.closureWaitlistAll.content}" IsChecked="{Binding AllWaitlistChecked}" />
                     <Border Classes="closurelist">
                       <ScrollViewer MaxHeight="130" VerticalScrollBarVisibility="Auto">
                         <ItemsControl x:Name="ClosureWaitlistRows" ItemsSource="{Binding WaitlistRows}" Margin="12,4">
@@ -119,23 +120,23 @@
                     </Border>
                   </StackPanel>
                   <StackPanel Spacing="12" IsVisible="{Binding HasRows}">
-                    <ui:FormField Label="Betreff (Mail)" Error="{Binding SubjectError}">
+                    <ui:FormField Label="{loc:T confirm.dialog.formField4.label}" Error="{Binding SubjectError}">
                       <TextBox x:Name="ClosureSubject" Text="{Binding Subject}" MaxLength="200" />
                     </ui:FormField>
-                    <ui:FormField Label="Nachricht" Help="{Binding TextHint}" Error="{Binding TextError}">
+                    <ui:FormField Label="{loc:T confirm.dialog.formField5.label}" Help="{Binding TextHint}" Error="{Binding TextError}">
                       <StackPanel Spacing="6">
                         <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding AiWritten}">
                           <views:AiPill />
                         </StackPanel>
-                        <TextBox x:Name="ClosureText" Text="{Binding Text}" AcceptsReturn="True" TextWrapping="Wrap" MaxLength="2000" Height="170" AutomationProperties.Name="Nachricht" />
+                        <TextBox x:Name="ClosureText" Text="{Binding Text}" AcceptsReturn="True" TextWrapping="Wrap" MaxLength="2000" Height="170" AutomationProperties.Name="{loc:T confirm.dialog.closureText.automationName}" />
                         <WrapPanel x:Name="ClosureRevise" ItemSpacing="6" LineSpacing="6" IsVisible="{Binding AiAvailable}">
-                          <Button Content="Freundlicher formulieren (KI)" Command="{Binding ReviseCommand}" CommandParameter="Friendlier" IsEnabled="{Binding !IsRevising}" />
-                          <Button Content="Mit Entschuldigung (KI)" Command="{Binding ReviseCommand}" CommandParameter="Apology" IsEnabled="{Binding !IsRevising}" />
-                          <Button Content="Förmlicher formulieren (KI)" Command="{Binding ReviseCommand}" CommandParameter="Formal" IsEnabled="{Binding !IsRevising}" />
+                          <Button Content="{loc:T confirm.dialog.button.content}" Command="{Binding ReviseCommand}" CommandParameter="Friendlier" IsEnabled="{Binding !IsRevising}" />
+                          <Button Content="{loc:T confirm.dialog.button2.content}" Command="{Binding ReviseCommand}" CommandParameter="Apology" IsEnabled="{Binding !IsRevising}" />
+                          <Button Content="{loc:T confirm.dialog.button3.content}" Command="{Binding ReviseCommand}" CommandParameter="Formal" IsEnabled="{Binding !IsRevising}" />
                         </WrapPanel>
                       </StackPanel>
                     </ui:FormField>
-                    <CheckBox x:Name="ClosureRebook" Content="Umbuchung anbieten (Link in den Kundenbereich)" IsChecked="{Binding OfferRebooking}" />
+                    <CheckBox x:Name="ClosureRebook" Content="{loc:T confirm.dialog.closureRebook.content}" IsChecked="{Binding OfferRebooking}" />
                   </StackPanel>
                   <StackPanel Spacing="4" IsVisible="{Binding !IsEmpty}">
                     <TextBlock x:Name="ClosureSummary" Text="{Binding Summary}" FontWeight="Medium" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
@@ -163,7 +164,7 @@
                   <TextBlock x:Name="DialogTitle" Classes="h2" Text="{Binding Title}" />
                   <views:AiPill x:Name="ScanAiPill" IsVisible="{Binding IsReadByAi}" />
                 </StackPanel>
-                <TextBlock Text="Die KI liest den Bogen …" Classes="muted" IsVisible="{Binding IsReading}" AutomationProperties.LiveSetting="Polite" />
+                <TextBlock Text="{loc:T confirm.dialog.textBlock.text}" Classes="muted" IsVisible="{Binding IsReading}" AutomationProperties.LiveSetting="Polite" />
                 <TextBlock x:Name="DialogMessage" Text="{Binding Message}" TextWrapping="Wrap" IsVisible="{Binding IsReadByAi}" />
                 <TextBlock Text="{Binding ReaderText}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding HasForm}" />
                 <Border Classes="hint warn" IsVisible="{Binding HasNote}">
@@ -173,7 +174,7 @@
               <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="16">
                 <Panel>
                   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
-                    <Image x:Name="ScanPhoto" Source="{Binding Photo}" Stretch="Uniform" VerticalAlignment="Top" AutomationProperties.Name="Foto des ausgefüllten Papierbogens" />
+                    <Image x:Name="ScanPhoto" Source="{Binding Photo}" Stretch="Uniform" VerticalAlignment="Top" AutomationProperties.Name="{loc:T confirm.dialog.scanPhoto.automationName}" />
                   </ScrollViewer>
                   <TextBlock x:Name="ScanPhotoStatus" Text="{Binding PhotoStatus}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding HasPhotoStatus}" AutomationProperties.LiveSetting="Polite" />
                 </Panel>
@@ -188,7 +189,7 @@
                               <TextBlock Text="{Binding UncertainText}" Classes="small" TextWrapping="Wrap" IsVisible="{Binding IsUncertain}" />
                               <StackPanel Orientation="Horizontal" Spacing="16" IsVisible="{Binding IsYesNo}">
                                 <RadioButton x:Name="ScanYes" Content="Ja" AutomationProperties.Name="{Binding YesName}" GroupName="{Binding Key}" IsChecked="{Binding YesChecked}" />
-                                <RadioButton x:Name="ScanNo" Content="Nein" AutomationProperties.Name="{Binding NoName}" GroupName="{Binding Key}" IsChecked="{Binding NoChecked}" />
+                                <RadioButton x:Name="ScanNo" Content="{loc:T confirm.dialog.scanNo.content}" AutomationProperties.Name="{Binding NoName}" GroupName="{Binding Key}" IsChecked="{Binding NoChecked}" />
                               </StackPanel>
                               <TextBlock Text="{Binding MissingError}" Classes="small crit" TextWrapping="Wrap" IsVisible="{Binding MissingError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                               <ui:FormField Label="{Binding DetailsLabel}">
@@ -201,13 +202,13 @@
                     </ItemsControl>
                     <Border Classes.hint="{Binding IsSignatureUncertain}" Classes.warn="{Binding IsSignatureUncertain}">
                       <StackPanel Spacing="6">
-                        <TextBlock Text="Unterschrift" FontWeight="Medium" />
-                        <ui:FormField Label="Name wie auf dem Bogen" Error="{Binding SignatureError}">
+                        <TextBlock Text="{loc:T confirm.dialog.textBlock2.text}" FontWeight="Medium" />
+                        <ui:FormField Label="{loc:T confirm.dialog.formField6.label}" Error="{Binding SignatureError}">
                           <TextBox x:Name="ScanSignature" Text="{Binding Signature}" MaxLength="200" />
                         </ui:FormField>
-                        <CheckBox x:Name="ScanSignedBox" Content="Der Bogen ist unterschrieben" IsChecked="{Binding IsSigned}" />
+                        <CheckBox x:Name="ScanSignedBox" Content="{loc:T confirm.dialog.scanSignedBox.content}" IsChecked="{Binding IsSigned}" />
                         <TextBlock Text="{Binding SignedError}" Classes="small crit" TextWrapping="Wrap" IsVisible="{Binding SignedError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                        <CheckBox x:Name="ScanConsentBox" Content="Einwilligung ist auf dem Papier angekreuzt" IsChecked="{Binding HasConsentOnPaper}" />
+                        <CheckBox x:Name="ScanConsentBox" Content="{loc:T confirm.dialog.scanConsentBox.content}" IsChecked="{Binding HasConsentOnPaper}" />
                         <TextBlock Text="{Binding ConsentError}" Classes="small crit" TextWrapping="Wrap" IsVisible="{Binding ConsentError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                       </StackPanel>
                     </Border>
@@ -220,7 +221,7 @@
                 <ui:InfoBar Severity="Error" Message="{Binding Error}" IsVisible="{Binding HasError}" />
                 <StackPanel x:Name="DialogButtons" Classes="confirmbuttons">
                   <Button x:Name="ConfirmButton" Classes="filled" Content="{Binding ConfirmText}" Command="{Binding AcceptCommand}" IsEnabled="{Binding CanAccept}" />
-                  <Button x:Name="DiscardScanButton" Classes="danger" Content="Foto verwerfen" Command="{Binding DiscardCommand}" IsVisible="{Binding !IsReading}" IsEnabled="{Binding !IsBusy}" />
+                  <Button x:Name="DiscardScanButton" Classes="danger" Content="{loc:T confirm.dialog.discardScanButton.content}" Command="{Binding DiscardCommand}" IsVisible="{Binding !IsReading}" IsEnabled="{Binding !IsBusy}" />
                   <Button x:Name="CancelButton" Classes="ghost" Content="{Binding CancelText}" Command="{Binding CancelCommand}" />
                 </StackPanel>
               </StackPanel>
@@ -240,11 +241,11 @@
                 <ui:FormField Label="An" Error="{Binding ToError}" IsRequired="True">
                   <TextBox x:Name="SendTo" Text="{Binding To}" MaxLength="254" AutomationProperties.Name="An" />
                 </ui:FormField>
-                <ui:FormField Label="Betreff" IsRequired="True" Error="{Binding SubjectError}">
-                  <TextBox x:Name="SendSubject" Text="{Binding Subject}" MaxLength="200" AutomationProperties.Name="Betreff" />
+                <ui:FormField Label="{loc:T confirm.dialog.formField7.label}" IsRequired="True" Error="{Binding SubjectError}">
+                  <TextBox x:Name="SendSubject" Text="{Binding Subject}" MaxLength="200" AutomationProperties.Name="{loc:T confirm.dialog.sendSubject.automationName}" />
                 </ui:FormField>
-                <ui:FormField Label="Text">
-                  <TextBox x:Name="SendText" Text="{Binding Text}" AcceptsReturn="True" TextWrapping="Wrap" MaxLength="2000" Height="140" AutomationProperties.Name="Text" />
+                <ui:FormField Label="{loc:T confirm.dialog.formField8.label}">
+                  <TextBox x:Name="SendText" Text="{Binding Text}" AcceptsReturn="True" TextWrapping="Wrap" MaxLength="2000" Height="140" AutomationProperties.Name="{loc:T confirm.dialog.sendText.automationName}" />
                 </ui:FormField>
               </StackPanel>
               <StackPanel x:Name="DialogButtons" Classes="confirmbuttons">
@@ -272,21 +273,21 @@
 
                   <!-- 1. Datei wählen -->
                   <StackPanel x:Name="ImportFileStep" Spacing="8" IsVisible="{Binding IsFileStep}">
-                    <ui:FormField Label="Datei" Error="{Binding FileError}" Help="Excel (.xlsx) oder CSV, bis 10 MB.">
+                    <ui:FormField Label="{loc:T confirm.dialog.formField9.label}" Error="{Binding FileError}" Help="{loc:T confirm.dialog.formField.help}">
                       <TextBlock x:Name="ImportFileName" Text="{Binding FileName, TargetNullValue='Noch keine Datei gewählt'}" TextWrapping="Wrap" />
                     </ui:FormField>
-                    <TextBlock Text="Erste Zeile: Spaltenköpfe. Gesundheitsdaten, Wünsche und Vermerke werden nicht importiert." Classes="muted" TextWrapping="Wrap" />
+                    <TextBlock Text="{loc:T confirm.dialog.textBlock3.text}" Classes="muted" TextWrapping="Wrap" />
                   </StackPanel>
 
                   <!-- 2. Spalten zuordnen -->
                   <StackPanel x:Name="ImportMappingStep" Spacing="12" IsVisible="{Binding IsMappingStep}">
                     <TextBlock Text="{Binding FileName, StringFormat=Datei: {0}}" Classes="muted" TextWrapping="Wrap" />
-                    <ui:FormField Label="Zuordnung" Error="{Binding MappingError}">
+                    <ui:FormField Label="{loc:T confirm.dialog.formField10.label}" Error="{Binding MappingError}">
                       <Border Classes="closurelist">
                        <StackPanel>
                         <Grid ColumnDefinitions="*,200" ColumnSpacing="12" Margin="12,8,12,0">
-                          <TextBlock Text="Spalte in der Datei" Classes="label" Margin="0" />
-                          <TextBlock Grid.Column="1" Text="Feld in AISPA" Classes="label" Margin="0" />
+                          <TextBlock Text="{loc:T confirm.dialog.textBlock4.text}" Classes="label" Margin="0" />
+                          <TextBlock Grid.Column="1" Text="{loc:T confirm.dialog.textBlock5.text}" Classes="label" Margin="0" />
                         </Grid>
                         <ScrollViewer MaxHeight="230" VerticalScrollBarVisibility="Auto">
                           <ItemsControl x:Name="ImportColumns" ItemsSource="{Binding Columns}" Margin="12,4">
@@ -307,9 +308,9 @@
                        </StackPanel>
                       </Border>
                     </ui:FormField>
-                    <ui:FormField Label="Datumsformat" MaxWidth="240" HorizontalAlignment="Left">
+                    <ui:FormField Label="{loc:T confirm.dialog.formField11.label}" MaxWidth="240" HorizontalAlignment="Left">
                       <ComboBox x:Name="ImportDateFormat" ItemsSource="{Binding DateFormats}" SelectedItem="{Binding SelectedDateFormat}" HorizontalAlignment="Stretch"
-                                AutomationProperties.Name="Datumsformat" />
+                                AutomationProperties.Name="{loc:T confirm.dialog.importDateFormat.automationName}" />
                     </ui:FormField>
                   </StackPanel>
 
@@ -317,7 +318,7 @@
                   <StackPanel x:Name="ImportReviewStep" Spacing="12" IsVisible="{Binding IsReviewStep}">
                     <TextBlock x:Name="ImportSummary" Text="{Binding Summary}" FontWeight="SemiBold" />
                     <StackPanel Spacing="6">
-                      <TextBlock Text="Die ersten Zeilen" Classes="group" />
+                      <TextBlock Text="{loc:T confirm.dialog.textBlock6.text}" Classes="group" />
                       <Border Classes="closurelist">
                         <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto">
                           <ItemsControl x:Name="ImportSampleRows" ItemsSource="{Binding SampleRows}" Margin="12,4">
@@ -337,8 +338,8 @@
                       </Border>
                     </StackPanel>
                     <StackPanel x:Name="ImportDuplicates" Spacing="6" IsVisible="{Binding HasDuplicates}">
-                      <TextBlock Text="Dubletten" Classes="group" />
-                      <TextBlock Text="Überspringen lässt den Gast im Bestand unverändert. Ergänzen füllt nur leere Felder, nichts wird überschrieben." Classes="muted" TextWrapping="Wrap" />
+                      <TextBlock Text="{loc:T confirm.dialog.textBlock7.text}" Classes="group" />
+                      <TextBlock Text="{loc:T confirm.dialog.textBlock8.text}" Classes="muted" TextWrapping="Wrap" />
                       <Border Classes="closurelist">
                         <ScrollViewer MaxHeight="170" VerticalScrollBarVisibility="Auto">
                           <ItemsControl x:Name="ImportDuplicateRows" ItemsSource="{Binding DuplicateRows}" Margin="12,4">
@@ -348,8 +349,8 @@
                                   <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                   <TextBlock Text="{Binding Reason}" Classes="muted small" TextWrapping="Wrap" />
                                   <StackPanel Orientation="Horizontal" Spacing="16">
-                                    <RadioButton Content="Überspringen" IsChecked="{Binding IsSkip}" AutomationProperties.Name="{Binding Title, StringFormat={}{0}: überspringen}" />
-                                    <RadioButton Content="Ergänzen" IsChecked="{Binding IsMerge}" AutomationProperties.Name="{Binding Title, StringFormat={}{0}: ergänzen}" />
+                                    <RadioButton Content="{loc:T confirm.dialog.radioButton.content}" IsChecked="{Binding IsSkip}" AutomationProperties.Name="{Binding Title, StringFormat={}{0}: überspringen}" />
+                                    <RadioButton Content="{loc:T confirm.dialog.radioButton2.content}" IsChecked="{Binding IsMerge}" AutomationProperties.Name="{Binding Title, StringFormat={}{0}: ergänzen}" />
                                   </StackPanel>
                                 </StackPanel>
                               </DataTemplate>
@@ -359,8 +360,8 @@
                       </Border>
                     </StackPanel>
                     <StackPanel x:Name="ImportInvalid" Spacing="6" IsVisible="{Binding HasInvalid}">
-                      <TextBlock Text="Fehlerhafte Zeilen" Classes="group" />
-                      <TextBlock Text="Diese Zeilen werden nicht importiert." Classes="muted" TextWrapping="Wrap" />
+                      <TextBlock Text="{loc:T confirm.dialog.textBlock9.text}" Classes="group" />
+                      <TextBlock Text="{loc:T confirm.dialog.textBlock10.text}" Classes="muted" TextWrapping="Wrap" />
                       <Border Classes="closurelist">
                         <ScrollViewer MaxHeight="130" VerticalScrollBarVisibility="Auto">
                           <ItemsControl x:Name="ImportInvalidRows" ItemsSource="{Binding InvalidRows}" Margin="12,4">
@@ -376,7 +377,7 @@
                         </ScrollViewer>
                       </Border>
                       <StackPanel Orientation="Horizontal" Spacing="12">
-                        <Button x:Name="ImportErrorsButton" Content="Fehlerzeilen als Excel …" Command="{Binding SaveErrorsCommand}" />
+                        <Button x:Name="ImportErrorsButton" Content="{loc:T confirm.dialog.importErrorsButton.content}" Command="{Binding SaveErrorsCommand}" />
                         <TextBlock x:Name="ImportSaved" Text="{Binding SavedText}" IsVisible="{Binding HasSaved}" Classes="muted" VerticalAlignment="Center" TextWrapping="Wrap" />
                       </StackPanel>
                     </StackPanel>
@@ -385,16 +386,16 @@
                   <!-- 4. Probelauf und Import -->
                   <StackPanel x:Name="ImportRunStep" Spacing="12" IsVisible="{Binding IsRunStep}">
                     <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" />
-                    <TextBlock Text="„Probelauf starten“ zählt, was der Import täte, und speichert nichts. Eine Dublette aus Schritt 3 steht im Ergebnis als „ergänzt“ oder „übersprungen“, je nach Wahl. „Importieren“ legt die Gäste an und trägt den Import im Verlauf ein." Classes="muted" TextWrapping="Wrap" />
+                    <TextBlock Text="{loc:T confirm.dialog.textBlock11.text}" Classes="muted" TextWrapping="Wrap" />
                     <TextBlock x:Name="ImportDryRun" Text="{Binding DryRunText}" IsVisible="{Binding HasDryRun}" TextWrapping="Wrap" />
-                    <ProgressBar x:Name="ImportProgress" IsIndeterminate="True" IsVisible="{Binding IsBusy}" AutomationProperties.Name="Der Import läuft" />
+                    <ProgressBar x:Name="ImportProgress" IsIndeterminate="True" IsVisible="{Binding IsBusy}" AutomationProperties.Name="{loc:T confirm.dialog.importProgress.automationName}" />
                   </StackPanel>
                 </StackPanel>
               </ScrollViewer>
               <StackPanel x:Name="DialogButtons" Grid.Row="2" Classes="confirmbuttons">
                 <Button x:Name="ConfirmButton" Classes="primary" Content="{Binding ContinueText}" Command="{Binding ContinueCommand}" />
-                <Button x:Name="CheckButton" Content="Probelauf starten" Command="{Binding CheckCommand}" IsVisible="{Binding IsRunStep}" />
-                <Button x:Name="BackButton" Classes="ghost" Content="Zurück" Command="{Binding BackCommand}" IsVisible="{Binding CanGoBack}" />
+                <Button x:Name="CheckButton" Content="{loc:T confirm.dialog.checkButton.content}" Command="{Binding CheckCommand}" IsVisible="{Binding IsRunStep}" />
+                <Button x:Name="BackButton" Classes="ghost" Content="{loc:T confirm.dialog.backButton.content}" Command="{Binding BackCommand}" IsVisible="{Binding CanGoBack}" />
                 <Button x:Name="CancelButton" Classes="ghost" Content="{Binding CancelText}" Command="{Binding CancelCommand}" />
               </StackPanel>
             </Grid>
@@ -410,16 +411,16 @@
               <TextBlock x:Name="DialogTitle" Classes="h2" Text="{Binding Title}" TextWrapping="Wrap" />
               <TextBlock x:Name="DialogMessage" Text="{Binding Message}" TextWrapping="Wrap" />
               <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,8,0,0">
-                <ui:FormField Label="Von">
+                <ui:FormField Label="{loc:T confirm.dialog.formField12.label}">
                   <ui:DateField x:Name="ListFromField" Value="{Binding From}" />
                 </ui:FormField>
-                <ui:FormField Grid.Column="1" Label="Bis" Error="{Binding Error}">
+                <ui:FormField Grid.Column="1" Label="{loc:T confirm.dialog.formField13.label}" Error="{Binding Error}">
                   <ui:DateField x:Name="ListUntilField" Value="{Binding Until}" />
                 </ui:FormField>
               </Grid>
               <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,4,0,0">
-                <RadioButton x:Name="ListExcel" GroupName="AppointmentListFormat" Content="Excel" IsChecked="{Binding IsExcel}" />
-                <RadioButton x:Name="ListCsv" GroupName="AppointmentListFormat" Content="CSV" IsChecked="{Binding IsCsv}" />
+                <RadioButton x:Name="ListExcel" GroupName="AppointmentListFormat" Content="{loc:T confirm.dialog.listExcel.content}" IsChecked="{Binding IsExcel}" />
+                <RadioButton x:Name="ListCsv" GroupName="AppointmentListFormat" Content="{loc:T confirm.dialog.listCsv.content}" IsChecked="{Binding IsCsv}" />
               </StackPanel>
               <StackPanel x:Name="DialogButtons" Classes="confirmbuttons">
                 <Button x:Name="ConfirmButton" Classes="primary" Content="{Binding ConfirmText}" Command="{Binding ExportCommand}" />
@@ -437,8 +438,8 @@
             <StackPanel Spacing="8">
               <TextBlock x:Name="DialogTitle" Classes="h2" Text="{Binding Title}" TextWrapping="Wrap" />
               <TextBlock x:Name="DialogMessage" Text="{Binding Message}" TextWrapping="Wrap" />
-              <StackPanel Spacing="2" Margin="0,8,0,0" AutomationProperties.Name="Inhalt der Datei">
-                <TextBlock Text="Inhalt" Classes="label" />
+              <StackPanel Spacing="2" Margin="0,8,0,0" AutomationProperties.Name="{loc:T confirm.dialog.stackPanel.automationName}">
+                <TextBlock Text="{loc:T confirm.dialog.textBlock12.text}" Classes="label" />
                 <ItemsControl x:Name="ExportChoices" ItemsSource="{Binding Choices}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:StockExportChoice">
@@ -454,19 +455,19 @@
                 </ItemsControl>
               </StackPanel>
               <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,4,0,0" IsVisible="{Binding ShowRange}">
-                <ui:FormField Label="Von">
+                <ui:FormField Label="{loc:T confirm.dialog.formField14.label}">
                   <ui:DateField x:Name="ExportFromField" Value="{Binding From}" />
                 </ui:FormField>
-                <ui:FormField Grid.Column="1" Label="Bis" Error="{Binding Error}">
+                <ui:FormField Grid.Column="1" Label="{loc:T confirm.dialog.formField15.label}" Error="{Binding Error}">
                   <ui:DateField x:Name="ExportUntilField" Value="{Binding Until}" />
                 </ui:FormField>
               </Grid>
               <StackPanel Spacing="4" Margin="0,4,0,0">
-                <TextBlock Text="Format" Classes="label" />
-                <Border Classes="segmented" x:Name="ExportFormats" HorizontalAlignment="Left" AutomationProperties.Name="Format der Datei">
+                <TextBlock Text="{loc:T confirm.dialog.textBlock13.text}" Classes="label" />
+                <Border Classes="segmented" x:Name="ExportFormats" HorizontalAlignment="Left" AutomationProperties.Name="{loc:T confirm.dialog.exportFormats.automationName}">
                   <StackPanel Orientation="Horizontal">
-                    <ui:TabButton x:Name="ExportExcelButton" Content="Excel" IsSelected="{Binding IsExcel}" Command="{Binding ChooseExcelCommand}" Padding="12,3" AutomationProperties.Name="Excel" />
-                    <ui:TabButton x:Name="ExportCsvButton" Content="CSV" IsSelected="{Binding IsCsv}" Command="{Binding ChooseCsvCommand}" Padding="12,3" AutomationProperties.Name="CSV" />
+                    <ui:TabButton x:Name="ExportExcelButton" Content="{loc:T confirm.dialog.exportExcelButton.content}" IsSelected="{Binding IsExcel}" Command="{Binding ChooseExcelCommand}" Padding="12,3" AutomationProperties.Name="{loc:T confirm.dialog.exportExcelButton.automationName}" />
+                    <ui:TabButton x:Name="ExportCsvButton" Content="{loc:T confirm.dialog.exportCsvButton.content}" IsSelected="{Binding IsCsv}" Command="{Binding ChooseCsvCommand}" Padding="12,3" AutomationProperties.Name="{loc:T confirm.dialog.exportCsvButton.automationName}" />
                   </StackPanel>
                 </Border>
               </StackPanel>

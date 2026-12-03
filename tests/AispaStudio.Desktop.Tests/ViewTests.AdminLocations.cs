@@ -221,7 +221,7 @@ public sealed partial class ViewTests
             });
             var locations = shell.AdminPage.Locations!;
             await AssertNoBindingErrors(log, "Anderer Standort", () => { locations.SelectedChoice = locations.Choices.Single(c => c.Title == "Salzburg"); return Task.CompletedTask; });
-            await AssertNoBindingErrors(log, "Standort anlegen", () => { locations.SelectedChoice = locations.CreateChoice; return Task.CompletedTask; });
+            await AssertNoBindingErrors(log, UiText.T("locations.view.newLocationButton.content"), () => { locations.SelectedChoice = locations.CreateChoice; return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Zurück zum ersten Standort", () => { locations.SelectedChoice = locations.Choices[0]; return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Neuer Raum eingegeben", () => { locations.NewRoom!.Name = "Ruheraum Nord"; return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Anderer Bereich", () =>
@@ -255,7 +255,7 @@ public sealed partial class ViewTests
         Scan("Zeilen geändert");
         locations.SelectedChoice = locations.CreateChoice;
         await Pump(Settling);
-        Scan("Standort anlegen");
+        Scan(UiText.T("locations.view.newLocationButton.content"));
 
         Assert.True(problems.Count == 0, $"{problems.Count} Elemente:{Environment.NewLine}{string.Join(Environment.NewLine, problems)}");
         return shell.AdminPage;

@@ -325,9 +325,9 @@ public sealed class AdminPromotionsTests
     {
         var promotions = await Open(Api(Today));
 
-        Assert.Equal(["Herbst", "Frühling", "Sommerpause", "Ostern", "Kurzfristig frei", "Ruhige Vormittage"], promotions.Rows.Select(r => r.Name));
+        Assert.Equal(["Herbst", "Frühling", "Sommerpause", "Ostern", UiText.T("promotions.view.lastMinuteOption.content"), "Ruhige Vormittage"], promotions.Rows.Select(r => r.Name));
         Assert.Equal(["Läuft", "Geplant", "Pausiert", "Abgelaufen", "Läuft", "Läuft"], promotions.Rows.Select(r => r.PhaseText));
-        Assert.Equal(["Befristet", "Befristet", "Befristet", "Befristet", "Kurzfristig frei", "Schwache Zeiten"], promotions.Rows.Select(r => r.KindText));
+        Assert.Equal(["Befristet", "Befristet", "Befristet", "Befristet", UiText.T("promotions.view.lastMinuteOption.content"), UiText.T("promotions.view.offPeakOption.content")], promotions.Rows.Select(r => r.KindText));
         Assert.Equal("20 % · bis 24 Std. vor Beginn gebucht", Row(promotions, LastMinuteId).Detail);
         Assert.Equal("15 % · 4 Felder im Wochenraster", Row(promotions, OffPeakId).Detail);
         Assert.Equal("10 % · 19.2.2027 bis 21.3.2027", Row(promotions, AutumnId).Detail);

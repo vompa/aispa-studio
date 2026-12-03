@@ -1,0 +1,146 @@
+{
+  "view": {
+    "textBlock": {
+      "text": "Geräte"
+    },
+    "textBlock2": {
+      "text": "Bondrucker und Kartenterminal an diesem PC. Die Einstellungen gelten nur für diesen Arbeitsplatz."
+    },
+    "textBlock3": {
+      "text": "Bondrucker"
+    },
+    "textBlock4": {
+      "text": "Netzwerkdrucker im Spa (Epson, Star, Bixolon). Den Beleg samt QR-Code erzeugt AISPA Studio."
+    },
+    "technicalDetails": {
+      "text": "Der Drucker versteht ESC/POS und nimmt die Daten an Port 9100 an."
+    },
+    "textBlock5": {
+      "text": "Adresse"
+    },
+    "textBox": {
+      "placeholderText": "z. B. 192.168.1.60 oder 192.168.1.60:9100",
+      "automationName": "Adresse des Bondruckers"
+    },
+    "textBlock6": {
+      "text": "Zeichen pro Zeile"
+    },
+    "comboBox": {
+      "automationName": "Zeichen pro Zeile"
+    },
+    "textBlock7": {
+      "text": "80 mm Papier: 42 oder 48 Zeichen, 58 mm Papier: 32 Zeichen."
+    },
+    "checkBox": {
+      "content": "Nach dem Kassieren und Stornieren automatisch drucken"
+    },
+    "button": {
+      "content": "Probedruck"
+    },
+    "textBlock8": {
+      "text": "Kartenterminal"
+    },
+    "textBlock9": {
+      "text": "Kartenterminals im Netz. Wählen Sie das Terminal nur an dem PC, neben dem es steht: nur dieser PC schickt Zahlungen an das Gerät."
+    },
+    "technicalDetails2": {
+      "text": "Das Terminal spricht ZVT oder OPI."
+    },
+    "comboBox2": {
+      "automationName": "Kartenterminal"
+    },
+    "removeTerminalButton": {
+      "content": "Gewähltes Terminal entfernen",
+      "toolTip": "Legt das Terminal still; es steht danach an keinem PC und in keiner Kassa mehr zur Wahl",
+      "uiDisabledHintText": "Verfügbar, sobald ein Terminal gewählt ist."
+    },
+    "textBlock10": {
+      "text": "Neues Terminal im Netz"
+    },
+    "formField": {
+      "label": "Name"
+    },
+    "newTerminalName": {
+      "placeholderText": "z. B. Empfang"
+    },
+    "formField2": {
+      "label": "Standort"
+    },
+    "formField3": {
+      "label": "Protokoll"
+    },
+    "newTerminalProtocol": {
+      "toolTip": "So spricht die Kassa mit dem Kartenterminal; das passende nennt der Zahlungsdienstleister"
+    },
+    "formField4": {
+      "label": "Adresse"
+    },
+    "addTerminal": {
+      "content": "Terminal anlegen"
+    },
+    "textBlock11": {
+      "text": "Anzeigen im Pausenraum"
+    },
+    "textBlock12": {
+      "text": "Ein Bildschirm im Pausenraum zeigt den Tag mit Initialen statt Namen. Er liest nur und ändert nichts. Öffnen Sie dort die Anzeige, tippen Sie den angezeigten Code hier ein und koppeln Sie ihn."
+    },
+    "button2": {
+      "content": "Kopplung aufheben"
+    },
+    "textBlock13": {
+      "text": "Code vom Bildschirm"
+    },
+    "textBlock14": {
+      "text": "Name der Anzeige"
+    },
+    "textBlock15": {
+      "text": "Standort"
+    },
+    "displayCode": {
+      "placeholderText": "z. B. K7QM-2XRT",
+      "automationName": "Code vom Bildschirm"
+    },
+    "displayNameBox": {
+      "automationName": "Name der Anzeige"
+    },
+    "displayLocationBox": {
+      "automationName": "Standort der Anzeige"
+    },
+    "pairDisplay": {
+      "content": "Anzeige koppeln"
+    },
+    "button3": {
+      "content": "Speichern"
+    },
+    "textBlock16": {
+      "text": "Empfangsgerät"
+    },
+    "textBlock17": {
+      "text": "Am Empfangsgerät wechselt das Team mit Name und PIN statt mit Code. Die PIN gilt nur auf angemeldeten Empfangsgeräten und nur für Personen mit Zugang an diesem Standort."
+    },
+    "button4": {
+      "content": "Kein Empfangsgerät mehr"
+    },
+    "textBlock18": {
+      "text": "Name des Geräts"
+    },
+    "textBlock19": {
+      "text": "Standort"
+    },
+    "textBlock20": {
+      "text": "Abmelden ohne Eingabe nach"
+    },
+    "deviceNameBox": {
+      "automationName": "Name des Geräts"
+    },
+    "deviceLocationBox": {
+      "automationName": "Standort"
+    },
+    "comboBox3": {
+      "automationName": "Abmelden ohne Eingabe nach"
+    },
+    "button5": {
+      "content": "Diesen PC als Empfangsgerät anmelden"
+    }
+  }
+}

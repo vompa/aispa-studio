@@ -20,7 +20,7 @@
           <ui:DateField x:Name="MovementsUntilField" Value="{Binding Until}" Width="160" />
         </ui:FormField>
       </StackPanel>
-      <ui:InfoBar Severity="Error" Title="{loc:T stock.movements.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}" ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
+      <ui:InfoBar Severity="Error" Title="{loc:T stock.movements.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}" ActionText="{loc:T stock.movements.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
       <TextBlock Text="{loc:T stock.movements.textBlock2.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
       <TextBlock Text="{loc:T stock.movements.textBlock3.text}" Classes="muted" IsVisible="{Binding ShowEmpty}" />
 

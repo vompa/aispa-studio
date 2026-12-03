@@ -3,6 +3,7 @@
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
              xmlns:local="using:AispaStudio.Desktop.Views"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.LocationsView"
              x:DataType="vm:LocationsViewModel"
              ui:SaveShortcut.IsScope="True">
@@ -24,8 +25,8 @@
     <Border Classes="card" Padding="8" Margin="0,0,16,0" VerticalAlignment="Top">
      <StackPanel Spacing="8">
       <!-- „Standort anlegen“ steht fest über der Liste, nie darin (ADR 0099); ohne das Recht ManageOrganization fehlt der Knopf -->
-      <Button x:Name="NewLocationButton" Classes="primary" Content="Standort anlegen" Command="{Binding NewLocationCommand}" IsVisible="{Binding CanCreate}" HorizontalAlignment="Stretch" />
-      <ListBox x:Name="LocationList" Classes="plain" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedChoice}" AutomationProperties.Name="Standorte">
+      <Button x:Name="NewLocationButton" Classes="primary" Content="{loc:T locations.view.newLocationButton.content}" Command="{Binding NewLocationCommand}" IsVisible="{Binding CanCreate}" HorizontalAlignment="Stretch" />
+      <ListBox x:Name="LocationList" Classes="plain" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedChoice}" AutomationProperties.Name="{loc:T locations.view.locationList.automationName}">
         <ListBox.Styles>
           <!-- Der Name der Zeile ist ihr Titel; sonst liest der Screenreader den Typnamen -->
           <Style Selector="ListBoxItem" x:DataType="vm:LocationChoice">
@@ -51,9 +52,9 @@
           <ColumnDefinition Width="*" MaxWidth="800" />
         </Grid.ColumnDefinitions>
       <StackPanel Spacing="20">
-        <ui:InfoBar Severity="Error" Title="Standorte nicht geladen" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
-                    ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
-        <TextBlock Text="Lade Standorte …" Classes="muted" IsVisible="{Binding !IsLoaded}" />
+        <ui:InfoBar Severity="Error" Title="{loc:T locations.view.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                    ActionText="{loc:T locations.view.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
+        <TextBlock Text="{loc:T locations.view.textBlock.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
 
         <StackPanel Spacing="20" IsVisible="{Binding IsLoaded}">
           <!-- Standort -->
@@ -65,32 +66,32 @@
                                  DeactivateText="{Binding CloseMenuText}" DeactivateCommand="{Binding StartCloseCommand}" DeleteCommand="{Binding DeleteLocationCommand}" />
               <ui:HelpButton Grid.Column="2" Topic="standorte" Section="standort" />
             </Grid>
-            <ui:InfoBar x:Name="ClosedBar" Severity="Warning" Title="Geschlossen" Message="{Binding ClosedText}" IsVisible="{Binding IsClosed}" />
+            <ui:InfoBar x:Name="ClosedBar" Severity="Warning" Title="{loc:T locations.view.closedBar.title}" Message="{Binding ClosedText}" IsVisible="{Binding IsClosed}" />
             <Border x:Name="ClosePanel" Classes="card" IsVisible="{Binding IsClosing}">
               <StackPanel Spacing="8">
-                <TextBlock Text="Standort schließen ab" Classes="h3" />
+                <TextBlock Text="{loc:T locations.view.textBlock2.text}" Classes="h3" />
                 <TextBlock Classes="muted small" TextWrapping="Wrap"
-                           Text="Ab diesem Tag gibt es keine Buchung mehr, auch nicht von der Rezeption. Vergangene Termine, Belege und Berichte bleiben. Liegen ab dem Tag noch offene Termine am Standort, lehnt die Software ab: erst verschieben oder stornieren." />
+                           Text="{loc:T locations.view.textBlock3.text}" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                  <ui:DateField x:Name="CloseDateField" Value="{Binding CloseDate}" AutomationProperties.Name="Geschlossen ab" />
-                  <Button x:Name="ConfirmCloseButton" Classes="primary" Content="Schließen" Command="{Binding ConfirmCloseCommand}" />
-                  <Button x:Name="CancelCloseButton" Content="Abbrechen" Command="{Binding CancelCloseCommand}" />
+                  <ui:DateField x:Name="CloseDateField" Value="{Binding CloseDate}" AutomationProperties.Name="{loc:T locations.view.closeDateField.automationName}" />
+                  <Button x:Name="ConfirmCloseButton" Classes="primary" Content="{loc:T locations.view.confirmCloseButton.content}" Command="{Binding ConfirmCloseCommand}" />
+                  <Button x:Name="CancelCloseButton" Content="{loc:T locations.view.cancelCloseButton.content}" Command="{Binding CancelCloseCommand}" />
                 </StackPanel>
                 <TextBlock x:Name="CloseErrorText" Text="{Binding CloseDateError}" Classes="small error" TextWrapping="Wrap" IsVisible="{Binding HasCloseDateError}" AutomationProperties.LiveSetting="Polite" />
               </StackPanel>
             </Border>
-            <ui:FormField Label="Name" IsRequired="True" Error="{Binding NameError}">
+            <ui:FormField Label="{loc:T locations.view.formField.label}" IsRequired="True" Error="{Binding NameError}">
               <TextBox x:Name="NameField" Text="{Binding Name}" />
             </ui:FormField>
             <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,4,0,0">
-              <ui:FormField Label="Zeitzone">
+              <ui:FormField Label="{loc:T locations.view.formField2.label}">
                 <ComboBox x:Name="TimeZoneField" ItemsSource="{Binding TimeZones}" SelectedItem="{Binding TimeZone}" HorizontalAlignment="Stretch" />
               </ui:FormField>
-              <ui:FormField Grid.Column="1" Label="Währung">
+              <ui:FormField Grid.Column="1" Label="{loc:T locations.view.formField3.label}">
                 <ComboBox ItemsSource="{x:Static vm:LocationsViewModel.Currencies}" SelectedItem="{Binding Currency}" HorizontalAlignment="Stretch" />
               </ui:FormField>
             </Grid>
-            <ui:FormField Label="Bundesland / Kanton" Help="Bestimmt die gesetzlichen Feiertage, auch für den KI-Assistenten." Margin="0,4,0,0">
+            <ui:FormField Label="{loc:T locations.view.formField4.label}" Help="{loc:T locations.view.formField.help}" Margin="0,4,0,0">
               <ComboBox x:Name="RegionField" ItemsSource="{Binding Regions}" SelectedItem="{Binding Region}" HorizontalAlignment="Stretch" MaxDropDownHeight="360" />
             </ui:FormField>
           </StackPanel>
@@ -98,26 +99,26 @@
           <!-- Anschrift und Kontakt -->
           <StackPanel Spacing="8">
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Anschrift und Kontakt" Classes="h2" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:T locations.view.textBlock4.text}" Classes="h2" VerticalAlignment="Center" />
               <ui:HelpButton Grid.Column="1" Topic="standorte" Section="anschrift" />
             </Grid>
-            <TextBlock Classes="muted" TextWrapping="Wrap" Text="Erscheinen im Kundenbereich und in den Mails an Gäste." />
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T locations.view.textBlock5.text}" />
             <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
-              <ui:FormField Grid.ColumnSpan="2" Label="Straße und Nummer">
+              <ui:FormField Grid.ColumnSpan="2" Label="{loc:T locations.view.formField5.label}">
                 <TextBox x:Name="StreetField" Text="{Binding Street}" />
               </ui:FormField>
               <Grid Grid.Row="1" ColumnDefinitions="100,*" ColumnSpacing="12" Grid.ColumnSpan="2">
-                <ui:FormField Label="PLZ">
+                <ui:FormField Label="{loc:T locations.view.formField6.label}">
                   <TextBox Text="{Binding PostalCode}" />
                 </ui:FormField>
-                <ui:FormField Grid.Column="1" Label="Ort">
+                <ui:FormField Grid.Column="1" Label="{loc:T locations.view.formField7.label}">
                   <TextBox Text="{Binding City}" />
                 </ui:FormField>
               </Grid>
-              <ui:FormField Grid.Row="2" Label="Telefon">
+              <ui:FormField Grid.Row="2" Label="{loc:T locations.view.formField8.label}">
                 <TextBox x:Name="PhoneField" Text="{Binding Phone}" />
               </ui:FormField>
-              <ui:FormField Grid.Row="2" Grid.Column="1" Label="E-Mail für Gäste">
+              <ui:FormField Grid.Row="2" Grid.Column="1" Label="{loc:T locations.view.formField9.label}">
                 <TextBox x:Name="EmailField" Text="{Binding Email}" />
               </ui:FormField>
             </Grid>
@@ -126,35 +127,35 @@
           <!-- Anreise und Parkplätze -->
           <StackPanel Spacing="8">
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Anreise und Parkplätze" Classes="h2" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:T locations.view.textBlock6.text}" Classes="h2" VerticalAlignment="Center" />
               <ui:HelpButton Grid.Column="1" Topic="standorte" Section="anreise" />
             </Grid>
-            <ui:FormField Label="Wegbeschreibung"
-                          Help="Gäste lesen ihn im Kundenbereich und in der Bestätigungsmail.">
+            <ui:FormField Label="{loc:T locations.view.formField10.label}"
+                          Help="{loc:T locations.view.formField2.help}">
               <TextBox x:Name="DirectionsField" Text="{Binding Directions}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="72" MaxLength="500"
-                       PlaceholderText="z. B. U1 bis Stephansplatz, Garage Am Graben 2 Minuten zu Fuß." />
+                       PlaceholderText="{loc:T locations.view.directionsField.placeholderText}" />
             </ui:FormField>
           </StackPanel>
 
           <!-- Eigene Gesellschaft -->
           <StackPanel Spacing="8">
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Eigene Gesellschaft" Classes="h2" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:T locations.view.textBlock7.text}" Classes="h2" VerticalAlignment="Center" />
               <ui:HelpButton Grid.Column="1" Topic="standorte" Section="eigene-gesellschaft" />
             </Grid>
             <TextBlock Classes="muted" TextWrapping="Wrap"
-                       Text="Nur ausfüllen, wenn dieser Standort zu einer anderen Gesellschaft gehört." />
+                       Text="{loc:T locations.view.textBlock8.text}" />
             <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
-              <ui:FormField Label="Firmenwortlaut">
+              <ui:FormField Label="{loc:T locations.view.formField11.label}">
                 <TextBox Text="{Binding LegalName}" />
               </ui:FormField>
-              <ui:FormField Grid.Column="1" Label="UID-Nummer">
+              <ui:FormField Grid.Column="1" Label="{loc:T locations.view.formField12.label}">
                 <TextBox Text="{Binding VatId}" />
               </ui:FormField>
-              <ui:FormField Grid.Row="1" Label="Firmenbuch- bzw. Handelsregisternummer">
+              <ui:FormField Grid.Row="1" Label="{loc:T locations.view.formField13.label}">
                 <TextBox Text="{Binding RegisterNumber}" />
               </ui:FormField>
-              <ui:FormField Grid.Row="1" Grid.Column="1" Label="Firmenbuchgericht">
+              <ui:FormField Grid.Row="1" Grid.Column="1" Label="{loc:T locations.view.formField14.label}">
                 <TextBox Text="{Binding RegisterCourt}" />
               </ui:FormField>
             </Grid>
@@ -163,7 +164,7 @@
           <!-- Öffnungszeiten -->
           <StackPanel Spacing="8">
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Öffnungszeiten" Classes="h2" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:T locations.view.textBlock9.text}" Classes="h2" VerticalAlignment="Center" />
               <ui:HelpButton Grid.Column="1" Topic="standorte" Section="oeffnungszeiten" />
             </Grid>
             <ItemsControl x:Name="DaysList" ItemsSource="{Binding Days}">
@@ -179,7 +180,7 @@
                     <ui:TimeField Grid.Column="1" CommittedText="{Binding OpensText}" IsVisible="{Binding IsOpen}" AutomationProperties.Name="{Binding OpensName}" />
                     <TextBlock Grid.Column="2" Text="–" VerticalAlignment="Center" IsVisible="{Binding IsOpen}" />
                     <ui:TimeField Grid.Column="3" CommittedText="{Binding ClosesText}" IsVisible="{Binding IsOpen}" AutomationProperties.Name="{Binding ClosesName}" />
-                    <TextBlock Grid.Column="1" Text="geschlossen" Classes="muted" VerticalAlignment="Center" IsVisible="{Binding !IsOpen}" />
+                    <TextBlock Grid.Column="1" Text="{loc:T locations.view.textBlock10.text}" Classes="muted" VerticalAlignment="Center" IsVisible="{Binding !IsOpen}" />
                   </Grid>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
@@ -201,8 +202,8 @@
     </ScrollViewer>
 
     <StackPanel x:Name="Footer" Grid.Row="1" Spacing="12" MaxWidth="800" HorizontalAlignment="Left" Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
-      <ui:InfoBar Severity="Error" Title="Nicht gespeichert" Message="{Binding Error}" IsVisible="{Binding HasError}"
-                  ActionText="Erneut versuchen" ActionCommand="{Binding SaveCommand}" CloseCommand="{Binding CloseErrorCommand}" />
+      <ui:InfoBar Severity="Error" Title="{loc:T locations.view.infoBar2.title}" Message="{Binding Error}" IsVisible="{Binding HasError}"
+                  ActionText="{loc:T locations.view.infoBar2.actionText}" ActionCommand="{Binding SaveCommand}" CloseCommand="{Binding CloseErrorCommand}" />
       <ui:SaveBar SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardCommand}" CanDiscard="{Binding HasUnsavedChanges}" />
     </StackPanel>
     </Grid>

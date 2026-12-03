@@ -51,13 +51,13 @@ public sealed partial class ViewTests
             pos.ShowClosingCommand.Execute(null);
             await pos.LoadReportAsync();
             await Pump(Settling);
-            var before = ButtonRect(window, "Tagesabschluss durchführen");
+            var before = ButtonRect(window, UiText.T("pos.view.button11.content"));
 
             pos.CountedCash = "800,00";
             await Pump(Settling);
 
             Assert.NotEqual("", pos.DifferenceText);
-            Assert.Equal(before.Y, ButtonRect(window, "Tagesabschluss durchführen").Y);
+            Assert.Equal(before.Y, ButtonRect(window, UiText.T("pos.view.button11.content")).Y);
             return pos;
         }, Api().On("GET /api/pos/registers", new[] { SpaSample.Register }));
 }

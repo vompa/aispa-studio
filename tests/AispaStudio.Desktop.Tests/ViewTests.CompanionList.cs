@@ -110,7 +110,7 @@ public sealed partial class ViewTests
         Assert.Equal("Termine morgen?", Named<TextBox>(panel, "CompanionQuestion").Text);
         Assert.True(Named<StackPanel>(panel, "ErrorBar").IsEffectivelyVisible);
         Assert.Contains("Der Assistent konnte die Frage gerade nicht beantworten.", TextsIn(panel));
-        Assert.True(VisibleButton(panel, "Erneut fragen").IsEffectivelyVisible);
+        Assert.True(VisibleButton(panel, UiText.T("companion.content.infoBar.actionText")).IsEffectivelyVisible);
         Assert.False(Named<Border>(panel, "AnswerCard").IsEffectivelyVisible);
         return shell.Companion;
     }, Api().On("POST /api/assistant", null, HttpStatusCode.InternalServerError));

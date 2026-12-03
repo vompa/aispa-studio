@@ -1,0 +1,67 @@
+{
+  "rules": {
+    "stackPanel": {
+      "automationName": "Online-Buchung"
+    },
+    "textBlock": {
+      "text": "Online-Buchung"
+    },
+    "textBlock2": {
+      "text": "Lade Regeln …"
+    },
+    "textBlock3": {
+      "text": "Es gelten die Vorgaben für alle Standorte. Änderungen gelten nur für diesen Standort."
+    },
+    "checkBox": {
+      "content": "Termine an diesem Standort online buchbar"
+    },
+    "formField": {
+      "label": "Vorlauf (Minuten)",
+      "help": "0 = keine Gebühr."
+    },
+    "formField2": {
+      "label": "Buchbar im Voraus (Tage)",
+      "help": "0 = keine, 100 = Vorauszahlung."
+    },
+    "formField3": {
+      "label": "Online-Storno bis (Stunden vorher)",
+      "help": "0 = nie freigeben."
+    },
+    "formField4": {
+      "label": "Startzeiten im Raster",
+      "help": "Erscheint vor dem Buchen."
+    },
+    "formField5": {
+      "label": "Ausfallgebühr (%)",
+      "help": "In eigenen Worten, nur für Team und KI-Assistent; es gelten die Felder oben."
+    },
+    "formField6": {
+      "label": "Anzahlung (%)"
+    },
+    "formField7": {
+      "label": "Freigabe ohne Karte oder Anzahlung (Stunden)"
+    },
+    "checkBox2": {
+      "content": "Ausfallgebühr und Anzahlung nur von neuen Gästen verlangen (ohne abgeschlossene Behandlung im Spa)"
+    },
+    "formField8": {
+      "label": "Hinweis für Gäste"
+    },
+    "textBox": {
+      "placeholderText": "z. B. Bitte kommen Sie 10 Minuten vor Ihrem Termin."
+    },
+    "formField9": {
+      "label": "Stornoregel"
+    },
+    "cancellationPolicyField": {
+      "placeholderText": "z. B. Absage bis 24 Stunden vorher ist kostenlos, danach 50 % des Preises."
+    },
+    "button": {
+      "content": "Regeln speichern",
+      "uiDisabledHintText": "Verfügbar, sobald dieser Standort eigene Regeln hat."
+    },
+    "button2": {
+      "content": "Vorgaben wiederherstellen"
+    }
+  }
+}

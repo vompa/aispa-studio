@@ -1,0 +1,66 @@
+{
+  "places": {
+    "newPlaceButton": {
+      "content": "Neuer Lagerort"
+    },
+    "placeList": {
+      "automationName": "Lagerorte"
+    },
+    "formField": {
+      "label": "Name"
+    },
+    "formField2": {
+      "label": "Art"
+    },
+    "formField3": {
+      "label": "Raum"
+    },
+    "formField4": {
+      "label": "Beschreibung"
+    },
+    "placeActiveBox": {
+      "content": "Aktiv"
+    },
+    "textBlock": {
+      "text": "Das Hauptlager bleibt immer aktiv."
+    },
+    "textBlock2": {
+      "text": "Mindestmengen"
+    },
+    "textBlock3": {
+      "text": "Fällt der Bestand an diesem Ort darunter, steht er im Bestand als „unter Minimum“."
+    },
+    "textBlock4": {
+      "text": "Material"
+    },
+    "textBlock5": {
+      "text": "Mindestmenge"
+    },
+    "textBlock6": {
+      "text": "Höchstmenge"
+    },
+    "minimumList": {
+      "automationName": "Mindestmengen"
+    },
+    "comboBox": {
+      "automationName": "Material der Mindestmenge"
+    },
+    "button": {
+      "toolTip": "Entfernen"
+    },
+    "addMinimumButton": {
+      "content": "Mindestmenge hinzufügen"
+    },
+    "copySourceField": {
+      "placeholderText": "Lagerort wählen",
+      "automationName": "Lagerort, von dem die Mindestmengen übernommen werden"
+    },
+    "copyMinimumsButton": {
+      "content": "Von Raum … übernehmen",
+      "toolTip": "Ersetzt die Mindestmengen dieses Lagerorts durch die des gewählten Lagerorts und speichert sofort."
+    },
+    "infoBar": {
+      "title": "Nicht gespeichert"
+    }
+  }
+}

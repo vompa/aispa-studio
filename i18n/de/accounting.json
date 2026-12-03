@@ -1,0 +1,135 @@
+{
+  "view": {
+    "infoBar": {
+      "title": "Buchhaltung nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock": {
+      "text": "Wird geladen …"
+    },
+    "textBlock2": {
+      "text": "Export für die Buchhaltung"
+    },
+    "formField": {
+      "label": "Von",
+      "help": "Zum Beispiel 19=3;7=2."
+    },
+    "formField2": {
+      "label": "Bis",
+      "help": "Zum Beispiel 8.1=UN81."
+    },
+    "showPostingsButton": {
+      "content": "Buchungen anzeigen"
+    },
+    "exportDatevButton": {
+      "content": "DATEV-Buchungsstapel"
+    },
+    "exportBmdButton": {
+      "content": "BMD-Import"
+    },
+    "exportRzlButton": {
+      "content": "RZL-Import"
+    },
+    "exportSwissButton": {
+      "content": "Schweiz (Abacus, bexio)"
+    },
+    "infoBar2": {
+      "title": "Kein Export",
+      "actionText": "Erneut versuchen"
+    },
+    "textBlock3": {
+      "text": "Je Beleg über das Verrechnungskonto, Stornos als Gegenbuchung. DATEV, BMD und RZL enthalten die Kassen in Euro, der Schweizer Export die Kassen in CHF als CSV, deren Spalten man in Abacus oder bexio beim ersten Import einmal zuordnet."
+    },
+    "textBlock4": {
+      "text": "Keine Buchungen im Zeitraum."
+    },
+    "textBlock5": {
+      "text": "Datum"
+    },
+    "textBlock6": {
+      "text": "Beleg"
+    },
+    "textBlock7": {
+      "text": "Soll"
+    },
+    "textBlock8": {
+      "text": "Haben"
+    },
+    "textBlock9": {
+      "text": "Betrag"
+    },
+    "textBlock10": {
+      "text": "USt"
+    },
+    "textBlock11": {
+      "text": "Kostenstelle"
+    },
+    "textBlock12": {
+      "text": "Text"
+    },
+    "postingList": {
+      "automationName": "Buchungen"
+    },
+    "textBlock13": {
+      "text": "Erlöskonten"
+    },
+    "textBlock14": {
+      "text": "Eigene Erlöskonten trennen Geschäftsbereiche, z. B. Shop oder Hotelgäste; jeder Umsatz bleibt voll versteuert."
+    },
+    "formField3": {
+      "label": "Kontonummer",
+      "help": "Zum Beispiel 4000=3400."
+    },
+    "formField4": {
+      "label": "Bezeichnung"
+    },
+    "formField5": {
+      "label": "Kostenstelle"
+    },
+    "addAccountButton": {
+      "content": "Erlöskonto anlegen"
+    },
+    "infoBar3": {
+      "title": "Nicht angelegt"
+    },
+    "accountList": {
+      "automationName": "Erlöskonten"
+    },
+    "textBlock15": {
+      "text": "Kontenzuordnung"
+    },
+    "formField6": {
+      "label": "Gilt für"
+    },
+    "formField7": {
+      "label": "DATEV-Beraternummer"
+    },
+    "formField8": {
+      "label": "DATEV-Mandantennummer"
+    },
+    "formField9": {
+      "label": "Sachkontenlänge"
+    },
+    "formField10": {
+      "label": "Beginn Wirtschaftsjahr (Monat)"
+    },
+    "formField11": {
+      "label": "DATEV-BU-Schlüssel je Steuersatz"
+    },
+    "formField12": {
+      "label": "MWST-Codes Schweiz je Satz"
+    },
+    "formField13": {
+      "label": "Erlöskonten umschlüsseln"
+    },
+    "textBlock16": {
+      "text": "Ändern kann nur der Inhaber, weil die Zuordnung für alle Standorte eines Landes gilt."
+    },
+    "infoBar4": {
+      "title": "Nicht gespeichert"
+    },
+    "resetCountryButton": {
+      "content": "Auf Standard zurücksetzen"
+    }
+  }
+}

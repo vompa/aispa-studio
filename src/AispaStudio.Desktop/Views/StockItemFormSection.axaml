@@ -32,7 +32,7 @@
         </ui:FormField>
       </Grid>
       <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
-        <ui:FormField Label="{loc:T stock.itemForm.formField3.label}" Help="In Euro je Einheit, ohne Umsatzsteuer." Error="{Binding UnitCostError}">
+        <ui:FormField Label="{loc:T stock.itemForm.formField3.label}" Help="{loc:T stock.itemForm.formField.help}" Error="{Binding UnitCostError}">
           <TextBox x:Name="ItemUnitCostField" Text="{Binding UnitCost}" Classes="num" />
         </ui:FormField>
         <ui:FormField Grid.Column="1" Label="{loc:T stock.itemForm.formField4.label}" Error="{Binding MinimumError}">
@@ -54,13 +54,13 @@
         </ui:FormField>
       </Grid>
       <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
-        <ui:FormField Label="{loc:T stock.itemForm.formField9.label}" Help="z. B. Flasche" Error="{Binding PackUnitError}">
+        <ui:FormField Label="{loc:T stock.itemForm.formField9.label}" Help="{loc:T stock.itemForm.formField2.help}" Error="{Binding PackUnitError}">
           <TextBox x:Name="ItemPackUnitField" Text="{Binding PackUnit}" MaxLength="20" />
         </ui:FormField>
-        <ui:FormField Grid.Column="1" Label="{loc:T stock.itemForm.formField10.label}" Help="In der Einheit, z. B. 500" Error="{Binding PackSizeError}">
+        <ui:FormField Grid.Column="1" Label="{loc:T stock.itemForm.formField10.label}" Help="{loc:T stock.itemForm.formField3.help}" Error="{Binding PackSizeError}">
           <TextBox x:Name="ItemPackSizeField" Text="{Binding PackSize}" Classes="num" />
         </ui:FormField>
-        <ui:FormField Grid.Column="2" Label="{loc:T stock.itemForm.formField11.label}" Help="z. B. Karton" Error="{Binding CaseUnitError}">
+        <ui:FormField Grid.Column="2" Label="{loc:T stock.itemForm.formField11.label}" Help="{loc:T stock.itemForm.formField4.help}" Error="{Binding CaseUnitError}">
           <TextBox x:Name="ItemCaseUnitField" Text="{Binding CaseUnit}" MaxLength="20" />
         </ui:FormField>
       </Grid>
@@ -68,10 +68,10 @@
         <ui:FormField Label="{loc:T stock.itemForm.formField12.label}" Help="z. B. 4" Error="{Binding PacksPerCaseError}">
           <TextBox x:Name="ItemPacksPerCaseField" Text="{Binding PacksPerCase}" Classes="num" />
         </ui:FormField>
-        <ui:FormField Grid.Column="1" Label="{loc:T stock.itemForm.formField13.label}" Help="Richtwert in der Einheit, z. B. 15." Error="{Binding DoseError}">
+        <ui:FormField Grid.Column="1" Label="{loc:T stock.itemForm.formField13.label}" Help="{loc:T stock.itemForm.formField5.help}" Error="{Binding DoseError}">
           <TextBox x:Name="ItemDoseField" Text="{Binding TreatmentDose}" Classes="num" />
         </ui:FormField>
-        <ui:FormField Grid.Column="2" Label="{loc:T stock.itemForm.formField14.label}" Help="Ab dann steht eine Charge in den Aufgaben." Error="{Binding WarningError}">
+        <ui:FormField Grid.Column="2" Label="{loc:T stock.itemForm.formField14.label}" Help="{loc:T stock.itemForm.formField6.help}" Error="{Binding WarningError}">
           <TextBox x:Name="ItemWarningField" Text="{Binding ExpiryWarningDays}" Classes="num" />
         </ui:FormField>
       </Grid>

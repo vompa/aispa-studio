@@ -1,0 +1,59 @@
+{
+  "section": {
+    "roomNameField": {
+      "automationName": "Raumname"
+    },
+    "textBlock": {
+      "text": "Nicht gespeichert",
+      "toolTip": "Minuten nach jedem Termin, in denen der Raum für die Raumpflege gesperrt bleibt"
+    },
+    "numberField": {
+      "automationName": "Raumpflege in Minuten"
+    },
+    "numberField2": {
+      "automationName": "Plätze"
+    },
+    "roomAreaField": {
+      "automationName": "Bereich (Sauna, Ruheraum)"
+    },
+    "comboBox": {
+      "automationName": "Artikel für den Eintritt"
+    },
+    "stackPanel": {
+      "automationName": "Räume"
+    },
+    "textBlock2": {
+      "text": "Räume",
+      "toolTip": "Gäste einer gemeinsamen Buchung, die hier gleichzeitig behandelt werden (2 für eine Paarsuite); im Bereich die Kapazität"
+    },
+    "textBlock3": {
+      "text": "Name",
+      "toolTip": "Gemeinschaftsbereich wie Sauna oder Ruheraum: Gäste buchen einen Eintritt und teilen sich die Plätze"
+    },
+    "textBlock4": {
+      "text": "Raumpflege (min)",
+      "toolTip": "Kassa-Artikel, mit dem ein Eintritt in den Bereich je Person abgerechnet wird (Preis, Steuersatz und Erlöskonto kommen vom Artikel)"
+    },
+    "textBlock5": {
+      "text": "Plätze"
+    },
+    "textBlock6": {
+      "text": "Bereich"
+    },
+    "textBlock7": {
+      "text": "Eintritt"
+    },
+    "roomsEmpty": {
+      "text": "Noch kein Raum angelegt. Ohne Raum lässt sich nichts buchen."
+    },
+    "textBlock8": {
+      "text": "Nicht mehr verwendet"
+    },
+    "moreMenuButton": {
+      "deactivateText": "Wieder verwenden"
+    },
+    "showFormerRoomsBox": {
+      "content": "Nicht mehr verwendete zeigen"
+    }
+  }
+}

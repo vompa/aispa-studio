@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.PersonDetailsView"
              x:DataType="vm:PersonDetailsViewModel">
   <!--
@@ -10,32 +11,32 @@
   -->
   <StackPanel x:Name="DetailsSection" Spacing="20" IsEnabled="{Binding IsEditable}">
     <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
-      <ui:FormField Label="Vollständiger Name" IsRequired="True" Error="{Binding NameError}">
+      <ui:FormField Label="{loc:T person.details.formField.label}" IsRequired="True" Error="{Binding NameError}">
         <TextBox x:Name="PersonNameField" Text="{Binding Name}" MaxLength="100" />
       </ui:FormField>
-      <ui:FormField Grid.Column="1" Label="Name im Haus" Help="Für Kalender und Gäste, z. B. Lena.">
+      <ui:FormField Grid.Column="1" Label="{loc:T person.details.formField2.label}" Help="{loc:T person.details.formField.help}">
         <TextBox x:Name="PreferredNameField" Text="{Binding PreferredName}" MaxLength="40" />
       </ui:FormField>
-      <ui:FormField Grid.Row="1" Label="Farbe im Kalender">
+      <ui:FormField Grid.Row="1" Label="{loc:T person.details.formField3.label}">
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
           <Border Width="24" Height="24" CornerRadius="4" Background="{Binding ColorSwatch}" BorderBrush="{DynamicResource LineStrongBrush}" BorderThickness="1"
                   VerticalAlignment="Center" />
           <TextBox Grid.Column="1" x:Name="ColorField" Text="{Binding Color}" MaxLength="7" Width="120" HorizontalAlignment="Left"
-                   PlaceholderText="{x:Static vm:PersonDetailsViewModel.ColorExample}" AutomationProperties.Name="Farbe im Kalender" />
+                   PlaceholderText="{x:Static vm:PersonDetailsViewModel.ColorExample}" AutomationProperties.Name="{loc:T person.details.colorField.automationName}" />
         </Grid>
       </ui:FormField>
-      <ui:FormField Grid.Row="1" Grid.Column="1" Label="Für Gäste mit Wunsch">
+      <ui:FormField Grid.Row="1" Grid.Column="1" Label="{loc:T person.details.formField4.label}">
         <ComboBox x:Name="GenderField" ItemsSource="{x:Static vm:PersonGenderChoice.All}" SelectedItem="{Binding Gender}" HorizontalAlignment="Stretch" />
       </ui:FormField>
     </Grid>
 
     <StackPanel Spacing="8">
       <Grid ColumnDefinitions="*,Auto">
-        <TextBlock Text="Sprachen" Classes="h3" VerticalAlignment="Center" />
+        <TextBlock Text="{loc:T person.details.textBlock.text}" Classes="h3" VerticalAlignment="Center" />
         <ui:HelpButton Topic="team" Section="sprachen" Grid.Column="1" />
       </Grid>
-      <TextBlock Classes="muted" TextWrapping="Wrap" Text="Außer Deutsch, in denen die Person behandeln kann." />
-      <ItemsControl x:Name="LanguagesField" ItemsSource="{Binding Languages}" AutomationProperties.Name="Sprachen">
+      <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T person.details.textBlock2.text}" />
+      <ItemsControl x:Name="LanguagesField" ItemsSource="{Binding Languages}" AutomationProperties.Name="{loc:T person.details.languagesField.automationName}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
             <WrapPanel ItemSpacing="8" LineSpacing="8" />

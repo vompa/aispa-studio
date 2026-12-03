@@ -1,0 +1,55 @@
+{
+  "dayEditor": {
+    "timeDay": {
+      "automationName": "Zeiten des Tages"
+    },
+    "closeTimeDayButton": {
+      "content": "Schließen",
+      "toolTip": "Tag schließen"
+    },
+    "timeWarnings": {
+      "title": "Hinweise zur Arbeitszeit"
+    },
+    "textBlock": {
+      "text": "An diesem Tag gibt es keine Zeiten."
+    },
+    "timeRecords": {
+      "automationName": "Abschnitte des Tages"
+    },
+    "button": {
+      "content": "Ändern"
+    },
+    "button2": {
+      "content": "Verlauf"
+    },
+    "addTimeButton": {
+      "content": "Zeit nachtragen"
+    },
+    "formField": {
+      "label": "Beginn"
+    },
+    "startField": {
+      "automationName": "Beginn"
+    },
+    "formField2": {
+      "label": "Ende"
+    },
+    "timeField": {
+      "automationName": "Ende"
+    },
+    "formField3": {
+      "label": "Grund (wird protokolliert)"
+    },
+    "timeReason": {
+      "placeholderText": "z. B. Stempeln vergessen",
+      "automationName": "Grund"
+    },
+    "infoBar": {
+      "title": "Nicht gespeichert"
+    },
+    "removeTimeButton": {
+      "content": "Entfernen",
+      "toolTip": "Der Abschnitt wird entfernt und bleibt mit dem Grund im Verlauf"
+    }
+  }
+}

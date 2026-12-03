@@ -1,11 +1,12 @@
-using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Controls;
 using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using AispaStudio.Desktop.ViewModels;
 using AispaStudio.Desktop.Views;
+using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.LogicalTree;
@@ -161,11 +162,40 @@ public sealed partial class LocalizationTests
         return true;
     }, CancellationToken.None);
 
-    // Umgestellte Masken (T-206: Probebereich Lager); mit jedem weiteren Bereich wächst die Liste.
+    // Alle Masken und Steuerelemente mit Katalogtexten (T-207): jede AXAML-Datei mit „{loc:T“, aufgelöst über ihren x:Class.
     public static TheoryData<Type> UmgestellteMasken() =>
-        [.. typeof(StockView).Assembly.GetTypes()
-            .Where(t => t.Namespace == typeof(StockView).Namespace && t.Name.StartsWith("Stock", StringComparison.Ordinal) && t.IsAssignableTo(typeof(Control)))
-            .OrderBy(t => t.Name, StringComparer.Ordinal)];
+        [.. LocalizedViewTypes().Where(t => !MasksWithTextsInCode.Contains(t.Name)).OrderBy(t => t.Name, StringComparer.Ordinal)];
+
+    // Masken, die neben dem AXAML noch feste Texte aus C# zeigen (Code-behind, eigene Steuerelemente, Kennzeichen wie „ÜBUNGSKASSA“, Standardtexte
+    // von SidePanelHeader und AiPill) oder bewusste Literale tragen. Sie folgen dem Sprachwechsel erst nach den C#-Blöcken der i18n-Umstellung;
+    // jeder Block streicht hier die Masken, die er fertig hat.
+    private static readonly string[] MasksWithTextsInCode =
+    [
+        "ActivityView", "AdminPageView", "CalendarView", "CompanionContent", "CompanyView", "ComplianceReportView", "CustomerContactForm", "CustomersView",
+        "ClosuresPageView", "DevicesView", "HistorySectionView", "InsightThresholdsPanel", "JoinView", "LeaveAccountView", "LoginView", "ManagementAnalysisPanel",
+        "ManagementReportView", "NetworkView", "PaymentsView", "PersonDutiesView", "PersonHrFileView", "PersonRegulationsView", "PosView", "ReceiptPaper",
+        "RegisterFiscalView", "RegisterWizardView", "RegistersView", "RemindersView", "ReportsView", "RosterPlanView", "ShellView", "StartupScreen",
+        "SyncView", "TeamView", "TimeDayEditorView", "TreatmentEditorView",
+    ];
+
+    private static readonly string[] Languages = [I18NextTranslator.DefaultLanguage, I18NextTranslator.PseudoLanguage];
+
+    private static readonly string[] MaskFolders = ["Views", "Controls"];
+
+    private static IEnumerable<Type> LocalizedViewTypes()
+    {
+        var app = Path.Combine(ArchitectureScan.RepoRoot, "src", "AispaStudio.Desktop");
+        foreach (var file in MaskFolders.SelectMany(folder => Directory.GetFiles(Path.Combine(app, folder), "*.axaml")))
+        {
+            var xaml = File.ReadAllText(file);
+            var name = XClass().Match(xaml);
+            if (xaml.Contains("{loc:T", StringComparison.Ordinal) && name.Success
+                && typeof(StockView).Assembly.GetType(name.Groups[1].Value) is { } type && type.IsAssignableTo(typeof(Control)) && !type.IsAssignableTo(typeof(Window)) && type.GetConstructor(Type.EmptyTypes) is not null)
+            {
+                yield return type;
+            }
+        }
+    }
 
     [Theory]
     [MemberData(nameof(UmgestellteMasken))]
@@ -182,7 +212,6 @@ public sealed partial class LocalizationTests
 
             var unchanged = german.Zip(ShownTexts(root)).Where(pair => pair.First == pair.Second).Select(pair => pair.First)
                 .Where(text => !IsKnownLeftover(text)).ToList();
-            Assert.NotEmpty(german);
             Assert.True(unchanged.Count == 0, $"Feste Texte in {view.Name}: {string.Join(" | ", unchanged)}");
         }
         finally
@@ -194,34 +223,78 @@ public sealed partial class LocalizationTests
         return true;
     }, CancellationToken.None);
 
-    // Bekannte Reste, die noch nicht aus dem Katalog kommen (T-206): Texte eigener Steuerelemente im C#, eingebettete Teile außerhalb
-    // des Probebereichs „Views/Stock*“ und die Attribute „ActionText“ und „Help“, die Sperre und Skript nicht kennen.
-    // Jeder andere feste Text macht den Test rot.
-    private static readonly string[] NotYetConvertedParts =
-        ["Controls/DocumentActions.axaml", "Views/MovementBookingPanel.axaml", "Views/StoragePlacesSection.axaml"];
+    [Fact]
+    public Task Jede_Maske_mit_Katalogtexten_laedt_ohne_fehlenden_Text_und_ohne_Bindung_als_Text() => ViewTests.Session.Dispatch(() =>
+    {
+        var problems = new List<string>();
+        var types = LocalizedViewTypes().ToList();
+        try
+        {
+            foreach (var type in types)
+            {
+                var root = (Control)Activator.CreateInstance(type)!;
+                var window = new Window { Content = root };
+                window.Show();
+                foreach (var language in Languages)
+                {
+                    Translations.Current.ChangeLanguage(language);
+                    foreach (var control in root.GetLogicalDescendants().OfType<Control>().Prepend(root))
+                    {
+                        foreach (var (name, value) in PropertyValues(control).Where(pair => pair.Value is not null))
+                        {
+                            var text = value is string s ? s : value!.ToString();
+                            if (text!.Contains(I18NextTranslator.MissingText, StringComparison.Ordinal) || value is Avalonia.Data.BindingBase)
+                            {
+                                problems.Add($"{type.Name}.{control.GetType().Name}.{name} ({language}): {text}");
+                            }
+                        }
+                    }
+                }
 
+                window.Close();
+            }
+        }
+        finally
+        {
+            Translations.Current.ChangeLanguage(I18NextTranslator.DefaultLanguage);
+        }
+
+        Assert.True(types.Count >= 90, $"Es gibt nur {types.Count} Masken mit Katalogtexten.");
+        Assert.True(problems.Count == 0, string.Join('\n', problems));
+        return true;
+    }, CancellationToken.None);
+
+    // Alle string- und object-Eigenschaften eines Steuerelements samt den angehängten Textwerten. Eine Bindung, die in einer
+    // object-Eigenschaft ohne AvaloniaProperty landet, baut durch und zeigt zur Laufzeit nur den Typnamen (Probe T-206).
+    private static IEnumerable<(string Name, object? Value)> PropertyValues(Control control)
+    {
+        foreach (var property in AvaloniaPropertyRegistry.Instance.GetRegistered(control.GetType()).Where(p => p.PropertyType == typeof(string) || p.PropertyType == typeof(object)))
+        {
+            yield return (property.Name, control.GetValue(property));
+        }
+
+        yield return ("ToolTip.Tip", ToolTip.GetTip(control));
+        yield return ("AutomationProperties.Name", AutomationProperties.GetName(control));
+        yield return ("AutomationProperties.HelpText", AutomationProperties.GetHelpText(control));
+        yield return ("DisabledHint.Text", DisabledHint.GetText(control));
+        yield return ("OverflowStrip.Header", OverflowStrip.GetHeader(control));
+    }
+
+    // Texte eigener Steuerelemente, die im C# unter Controls stehen und noch nicht aus dem Katalog kommen.
     private static readonly string[] ControlTexts =
         ["Hilfe", "Schließen", "Meldung schließen", "Weitere Aktionen", "Speichern", "Speichern (Strg+S)", "Verwerfen", "Verfügbar, sobald etwas geändert ist."];
 
-    private static readonly Lazy<HashSet<string>> UnguardedTexts = new(() =>
-    {
-        var app = Path.Combine(ArchitectureScan.RepoRoot, "src", "AispaStudio.Desktop");
-        var views = Directory.GetFiles(Path.Combine(app, "Views"), "Stock*.axaml").SelectMany(f => UnguardedAttribute().Matches(File.ReadAllText(f)));
-        var parts = NotYetConvertedParts.SelectMany(f => AnyAttribute().Matches(File.ReadAllText(Path.Combine(app, f))));
-        return views.Concat(parts).Select(m => WebUtility.HtmlDecode(m.Groups["text"].Value)).ToHashSet(StringComparer.Ordinal);
-    });
-
     private static bool IsKnownLeftover(string text) =>
-        ControlTexts.Contains(text) || text.StartsWith("Hilfe zu ", StringComparison.Ordinal) || UnguardedTexts.Value.Contains(text);
+        ControlTexts.Contains(text) || text.StartsWith("Hilfe zu ", StringComparison.Ordinal);
 
     // Dieselben Eigenschaften wie in der Sperre (ArchitectureScan.Texts.cs), in fester Reihenfolge über den logischen Baum.
     private static IEnumerable<string> ShownTexts(Control root)
     {
-        string[] names = ["Text", "Content", "Header", "Title", "PlaceholderText", "Watermark", "Label", "Description", "Message", "Hint", "Subtitle"];
+        string[] names = ["Text", "Content", "Header", "Title", "PlaceholderText", "Watermark", "Label", "Description", "Message", "Hint", "Subtitle", "ActionText", "Help", "DeactivateText", "DeleteText", "CloseTip", "AddText"];
         foreach (var control in root.GetLogicalDescendants().OfType<Control>().Prepend(root))
         {
             var values = names.Select(name => control.GetType().GetProperties().FirstOrDefault(p => p.Name == name)?.GetValue(control))
-                .Append(ToolTip.GetTip(control)).Append(AutomationProperties.GetName(control)).Append(AutomationProperties.GetHelpText(control));
+                .Append(ToolTip.GetTip(control)).Append(AutomationProperties.GetName(control)).Append(AutomationProperties.GetHelpText(control)).Append(DisabledHint.GetText(control)).Append(OverflowStrip.GetHeader(control));
             foreach (var text in values.OfType<string>().Where(v => ThreeLetters().IsMatch(v)))
             {
                 yield return text;
@@ -248,12 +321,9 @@ public sealed partial class LocalizationTests
     [GeneratedRegex(@"\{loc:T\s+([^}\s]+)\s*\}")]
     private static partial Regex LocKey();
 
+    [GeneratedRegex(@"x:Class=""([^""]+)""")]
+    private static partial Regex XClass();
+
     [GeneratedRegex(@"\p{L}{3}")]
     private static partial Regex ThreeLetters();
-
-    [GeneratedRegex(@"\s(?:ActionText|Help)=""(?<text>[^""{][^""]*)""")]
-    private static partial Regex UnguardedAttribute();
-
-    [GeneratedRegex(@"=""(?<text>[^""{][^""]*)""")]
-    private static partial Regex AnyAttribute();
 }

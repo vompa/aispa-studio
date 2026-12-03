@@ -2,14 +2,15 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.SyncView"
              x:DataType="vm:SyncViewModel"
              x:Name="Root">
   <ScrollViewer>
     <StackPanel Margin="16" Spacing="16" MaxWidth="720" HorizontalAlignment="Left">
       <StackPanel>
-        <TextBlock Text="Abgleich" Classes="h1" />
-        <TextBlock Text="Dieser PC arbeitet mit eigener Datenbank. Mit einer zentralen Datenbank gleicht er sich jede Minute ab, auch mit anderen Standorten."
+        <TextBlock Text="{loc:T sync.view.textBlock.text}" Classes="h1" />
+        <TextBlock Text="{loc:T sync.view.textBlock2.text}"
                    Classes="muted" TextWrapping="Wrap" />
       </StackPanel>
 
@@ -17,9 +18,9 @@
         <StackPanel Spacing="10">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <ui:Icon Data="{x:Static ui:Icons.Refresh}" Width="18" Height="18" />
-            <TextBlock Text="Stand" Classes="h2" />
+            <TextBlock Text="{loc:T sync.view.textBlock3.text}" Classes="h2" />
             <ui:HelpButton Topic="abgleich" Section="stand" />
-            <Button Content="Neu laden" Command="{Binding RefreshCommand}" Margin="8,0,0,0" VerticalAlignment="Center" />
+            <Button Content="{loc:T sync.view.button.content}" Command="{Binding RefreshCommand}" Margin="8,0,0,0" VerticalAlignment="Center" />
           </StackPanel>
           <TextBlock Text="{Binding CentralText}" TextWrapping="Wrap" />
           <TextBlock Text="{Binding StateText}" TextWrapping="Wrap" IsVisible="{Binding HasCentral}" />
@@ -32,10 +33,10 @@
       <Border Classes="card" IsVisible="{Binding HasConflicts}">
         <StackPanel Spacing="10">
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <TextBlock Text="Beim Abgleich abgelehnt" Classes="h2" />
+            <TextBlock Text="{loc:T sync.view.textBlock4.text}" Classes="h2" />
             <ui:HelpButton Topic="abgleich" Section="abgelehnt" />
           </StackPanel>
-          <TextBlock Text="Jede Seite behält ihre eigene Zeile. Bitte klären, welche gilt, und die andere anpassen oder löschen."
+          <TextBlock Text="{loc:T sync.view.textBlock5.text}"
                      Classes="muted small" TextWrapping="Wrap" />
           <ItemsControl ItemsSource="{Binding Conflicts}">
             <ItemsControl.ItemTemplate>
@@ -49,7 +50,7 @@
                     </TextBlock>
                     <TextBlock Text="{Binding Reason}" Classes="muted small" TextWrapping="Wrap" />
                   </StackPanel>
-                  <Button Grid.Column="1" Classes="ok small" Content="Erledigt" Margin="8,0,0,0" VerticalAlignment="Center"
+                  <Button Grid.Column="1" Classes="ok small" Content="{loc:T sync.view.button2.content}" Margin="8,0,0,0" VerticalAlignment="Center"
                           AutomationProperties.Name="{Binding ResolveName}"
                           IsVisible="{Binding #Root.((vm:SyncViewModel)DataContext).CanResolve}"
                           Command="{Binding #Root.((vm:SyncViewModel)DataContext).ResolveCommand}" CommandParameter="{Binding}" />
@@ -63,33 +64,33 @@
       <Border Classes="card" IsVisible="{Binding CanConfigure}">
         <StackPanel Spacing="10">
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <TextBlock Text="Zentrale Datenbank" Classes="h2" />
+            <TextBlock Text="{loc:T sync.view.textBlock6.text}" Classes="h2" />
             <ui:HelpButton Topic="abgleich" Section="zentrale-datenbank" />
           </StackPanel>
-          <TextBlock Text="Die Verbindungsangabe zur zentralen Datenbank liegt geschützt nur auf diesem PC."
+          <TextBlock Text="{loc:T sync.view.textBlock7.text}"
                      Classes="muted small" TextWrapping="Wrap" />
-          <ui:TechnicalDetails Text="PostgreSQL mit eigenem Konto und TLS, z. B. Host=db.meinspa.at;Database=aispadb;Username=gmunden;Password=…;SSL Mode=Require" />
-          <ui:FormField Label="Verbindungsangabe">
+          <ui:TechnicalDetails Text="{loc:T sync.view.technicalDetails.text}" />
+          <ui:FormField Label="{loc:T sync.view.formField.label}">
             <TextBox Text="{Binding ConnectionInput}" PasswordChar="•" PlaceholderText="Host=…;Database=…;Username=…;Password=…" />
           </ui:FormField>
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-            <ui:FormField Label="Schlüsselcode des Spas">
-              <TextBox Text="{Binding ShareCodeInput}" PlaceholderText="z. B. K7QM-2XRT-H9PW-4CNE-YB3D-ZF6A" />
+            <ui:FormField Label="{loc:T sync.view.formField2.label}">
+              <TextBox Text="{Binding ShareCodeInput}" PlaceholderText="{loc:T sync.view.textBox.placeholderText}" />
             </ui:FormField>
-            <Button Grid.Column="1" Classes="primary" Content="Eintragen" Command="{Binding ConnectCommand}" VerticalAlignment="Bottom"
-                    ui:DisabledHint.Text="Verfügbar, sobald eine Verbindungsangabe eingetragen ist." />
+            <Button Grid.Column="1" Classes="primary" Content="{loc:T sync.view.button3.content}" Command="{Binding ConnectCommand}" VerticalAlignment="Bottom"
+                    ui:DisabledHint.Text="{loc:T sync.view.button.uiDisabledHintText}" />
           </Grid>
-          <TextBlock x:Name="ShareCodeHelp" Text="Erste Stelle: leer lassen. Weitere Stelle: den Code der ersten eintragen." Classes="muted small" />
-          <ui:InfoBar Severity="Warning" IsVisible="{Binding HasShownCode}" Title="Schlüsselcode notieren"
-                      Message="Jede weitere Stelle braucht ihn beim Verbinden. Sicher aufbewahren."
-                      ActionText="Verstanden" ActionCommand="{Binding CodeNotedCommand}">
+          <TextBlock x:Name="ShareCodeHelp" Text="{loc:T sync.view.shareCodeHelp.text}" Classes="muted small" />
+          <ui:InfoBar Severity="Warning" IsVisible="{Binding HasShownCode}" Title="{loc:T sync.view.infoBar.title}"
+                      Message="{loc:T sync.view.infoBar.message}"
+                      ActionText="{loc:T sync.view.infoBar.actionText}" ActionCommand="{Binding CodeNotedCommand}">
             <ui:InfoBar.Detail>
               <SelectableTextBlock Text="{Binding ShownCode}" FontFamily="Consolas, Menlo, monospace" FontSize="{DynamicResource FontSizeTitle}" FontWeight="SemiBold" />
             </ui:InfoBar.Detail>
           </ui:InfoBar>
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button Content="Schlüsselcode anzeigen" Command="{Binding ShowCodeCommand}" IsVisible="{Binding HasShareCode}" />
-            <Button Content="Abgleich ausschalten" Command="{Binding DisconnectCommand}" IsVisible="{Binding HasCentral}" />
+            <Button Content="{loc:T sync.view.button4.content}" Command="{Binding ShowCodeCommand}" IsVisible="{Binding HasShareCode}" />
+            <Button Content="{loc:T sync.view.button5.content}" Command="{Binding DisconnectCommand}" IsVisible="{Binding HasCentral}" />
           </StackPanel>
         </StackPanel>
       </Border>

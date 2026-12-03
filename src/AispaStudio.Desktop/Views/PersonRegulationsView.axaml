@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.PersonRegulationsView"
              x:DataType="vm:PersonRegulationsViewModel">
   <!--
@@ -22,8 +23,8 @@
           </ItemsControl>
         </StackPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsEditable}">
-          <Button Content="Ändern" Command="{Binding EditCommand}" MinWidth="0" AutomationProperties.Name="{Binding Title, StringFormat='Ändern: {0}'}" />
-          <Button Content="Löschen" Command="{Binding DeleteCommand}" MinWidth="0" AutomationProperties.Name="{Binding Title, StringFormat='Löschen: {0}'}" />
+          <Button Content="{loc:T person.regulations.button.content}" Command="{Binding EditCommand}" MinWidth="0" AutomationProperties.Name="{Binding Title, StringFormat='Ändern: {0}'}" />
+          <Button Content="{loc:T person.regulations.button2.content}" Command="{Binding DeleteCommand}" MinWidth="0" AutomationProperties.Name="{Binding Title, StringFormat='Löschen: {0}'}" />
         </StackPanel>
       </Grid>
     </DataTemplate>
@@ -32,47 +33,47 @@
   <StackPanel x:Name="RegulationsSection" Spacing="16">
     <StackPanel Spacing="4">
       <Grid ColumnDefinitions="*,Auto">
-        <TextBlock Text="Regelungen und Vollmachten" Classes="h3" VerticalAlignment="Center" />
+        <TextBlock Text="{loc:T person.regulations.textBlock.text}" Classes="h3" VerticalAlignment="Center" />
         <ui:HelpButton Topic="regelungen-vollmachten" Grid.Column="1" />
       </Grid>
-      <TextBlock Classes="muted" TextWrapping="Wrap" Text="Sonderregelungen warnen beim Planen und Buchen, sie sperren nie. Vollmachten gelten zusätzlich zur Rolle." />
+      <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T person.regulations.textBlock2.text}" />
     </StackPanel>
 
-    <ui:InfoBar Severity="Error" Title="Nicht geladen" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
-                ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
-    <ui:InfoBar Severity="Error" Title="Nicht möglich" Message="{Binding Error}" IsVisible="{Binding ShowsListError}" CloseCommand="{Binding CloseErrorCommand}" />
+    <ui:InfoBar Severity="Error" Title="{loc:T person.regulations.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                ActionText="{loc:T person.regulations.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
+    <ui:InfoBar Severity="Error" Title="{loc:T person.regulations.infoBar2.title}" Message="{Binding Error}" IsVisible="{Binding ShowsListError}" CloseCommand="{Binding CloseErrorCommand}" />
 
     <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding ShowsAddButtons}">
-      <Button x:Name="AddNoteButton" Content="Hinweis anlegen" Command="{Binding AddNoteCommand}" />
-      <Button x:Name="AddRuleButton" Content="Sonderregelung anlegen" Command="{Binding AddRuleCommand}" />
-      <Button x:Name="AddPowerButton" Content="Vollmacht erteilen" Command="{Binding AddPowerCommand}" />
+      <Button x:Name="AddNoteButton" Content="{loc:T person.regulations.addNoteButton.content}" Command="{Binding AddNoteCommand}" />
+      <Button x:Name="AddRuleButton" Content="{loc:T person.regulations.addRuleButton.content}" Command="{Binding AddRuleCommand}" />
+      <Button x:Name="AddPowerButton" Content="{loc:T person.regulations.addPowerButton.content}" Command="{Binding AddPowerCommand}" />
     </WrapPanel>
 
     <StackPanel x:Name="RegulationForm" Spacing="12" IsVisible="{Binding IsEditing}" ui:SaveShortcut.IsScope="True">
       <TextBlock Text="{Binding FormTitle}" Classes="h3" />
 
       <StackPanel Spacing="12" IsVisible="{Binding IsNoteForm}">
-        <ui:FormField Label="Hinweis" IsRequired="True" Error="{Binding NoteTextError}">
+        <ui:FormField Label="{loc:T person.regulations.formField.label}" IsRequired="True" Error="{Binding NoteTextError}">
           <TextBox x:Name="NoteTextField" Text="{Binding NoteText}" MaxLength="500" />
         </ui:FormField>
-        <ui:FormField Label="Sichtbar für">
-          <ComboBox x:Name="VisibilityField" ItemsSource="{Binding Visibilities}" SelectedItem="{Binding SelectedVisibility}" MinWidth="200" AutomationProperties.Name="Sichtbar für" />
+        <ui:FormField Label="{loc:T person.regulations.formField2.label}">
+          <ComboBox x:Name="VisibilityField" ItemsSource="{Binding Visibilities}" SelectedItem="{Binding SelectedVisibility}" MinWidth="200" AutomationProperties.Name="{loc:T person.regulations.visibilityField.automationName}" />
         </ui:FormField>
-        <CheckBox x:Name="ShowAsSymbolField" Content="Als Symbol im Dienstplan und im Kalender zeigen" IsChecked="{Binding ShowAsSymbol}" />
+        <CheckBox x:Name="ShowAsSymbolField" Content="{loc:T person.regulations.showAsSymbolField.content}" IsChecked="{Binding ShowAsSymbol}" />
       </StackPanel>
 
       <StackPanel Spacing="12" IsVisible="{Binding IsRuleForm}">
-        <ui:FormField Label="Art">
-          <ComboBox x:Name="RuleKindField" ItemsSource="{Binding RuleKinds}" SelectedItem="{Binding SelectedRuleKind}" MinWidth="260" AutomationProperties.Name="Art der Sonderregelung" />
+        <ui:FormField Label="{loc:T person.regulations.formField3.label}">
+          <ComboBox x:Name="RuleKindField" ItemsSource="{Binding RuleKinds}" SelectedItem="{Binding SelectedRuleKind}" MinWidth="260" AutomationProperties.Name="{loc:T person.regulations.ruleKindField.automationName}" />
         </ui:FormField>
-        <ui:FormField Label="Keine Termine nach" IsRequired="True" Error="{Binding ValueError}" IsVisible="{Binding ShowsLatestEnd}">
+        <ui:FormField Label="{loc:T person.regulations.formField4.label}" IsRequired="True" Error="{Binding ValueError}" IsVisible="{Binding ShowsLatestEnd}">
           <ui:TimeField x:Name="LatestEndField" Value="{Binding LatestEnd}" />
         </ui:FormField>
-        <ui:FormField Label="Stunden pro Tag" IsRequired="True" Error="{Binding ValueError}" IsVisible="{Binding ShowsMaxHours}">
+        <ui:FormField Label="{loc:T person.regulations.formField5.label}" IsRequired="True" Error="{Binding ValueError}" IsVisible="{Binding ShowsMaxHours}">
           <ui:NumberField x:Name="MaxHoursField" Value="{Binding MaxHours}" Minimum="0" Maximum="24" DecimalPlaces="2" />
         </ui:FormField>
-        <ui:FormField Label="Freie Wochentage" IsRequired="True" Error="{Binding ValueError}" IsVisible="{Binding ShowsDaysOff}">
-          <ItemsControl x:Name="DaysOffField" ItemsSource="{Binding Days}" AutomationProperties.Name="Freie Wochentage">
+        <ui:FormField Label="{loc:T person.regulations.formField6.label}" IsRequired="True" Error="{Binding ValueError}" IsVisible="{Binding ShowsDaysOff}">
+          <ItemsControl x:Name="DaysOffField" ItemsSource="{Binding Days}" AutomationProperties.Name="{loc:T person.regulations.daysOffField.automationName}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
                 <WrapPanel ItemSpacing="12" />
@@ -85,43 +86,43 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
         </ui:FormField>
-        <ui:FormField Label="Grund" Help="Sehen nur Inhaberin und Manager; die Warnung beim Planen und Buchen nennt ihn nicht.">
+        <ui:FormField Label="{loc:T person.regulations.formField7.label}" Help="{loc:T person.regulations.formField.help}">
           <TextBox x:Name="ReasonField" Text="{Binding Reason}" MaxLength="500" />
         </ui:FormField>
       </StackPanel>
 
-      <ui:FormField Label="Vollmacht" IsVisible="{Binding IsPowerForm}">
-        <ComboBox x:Name="PowerKindField" ItemsSource="{Binding PowerKinds}" SelectedItem="{Binding SelectedPowerKind}" MinWidth="260" AutomationProperties.Name="Vollmacht" />
+      <ui:FormField Label="{loc:T person.regulations.formField8.label}" IsVisible="{Binding IsPowerForm}">
+        <ComboBox x:Name="PowerKindField" ItemsSource="{Binding PowerKinds}" SelectedItem="{Binding SelectedPowerKind}" MinWidth="260" AutomationProperties.Name="{loc:T person.regulations.powerKindField.automationName}" />
       </ui:FormField>
 
-      <ui:FormField Label="Gültig von" Error="{Binding ValidFromError}">
+      <ui:FormField Label="{loc:T person.regulations.formField9.label}" Error="{Binding ValidFromError}">
         <ui:DateField x:Name="ValidFromField" Value="{Binding ValidFrom}" />
       </ui:FormField>
-      <ui:FormField Label="Gültig bis" Error="{Binding ValidUntilError}" Help="Leer: ohne Ende. Der Tag selbst zählt noch.">
+      <ui:FormField Label="{loc:T person.regulations.formField10.label}" Error="{Binding ValidUntilError}" Help="{loc:T person.regulations.formField2.help}">
         <ui:DateField x:Name="ValidUntilField" Value="{Binding ValidUntil}" />
       </ui:FormField>
 
-      <ui:InfoBar Severity="Error" Title="Nicht gespeichert" Message="{Binding Error}" IsVisible="{Binding ShowsFormError}" CloseCommand="{Binding CloseErrorCommand}" />
+      <ui:InfoBar Severity="Error" Title="{loc:T person.regulations.infoBar3.title}" Message="{Binding Error}" IsVisible="{Binding ShowsFormError}" CloseCommand="{Binding CloseErrorCommand}" />
       <ui:SaveBar SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding CancelCommand}" CanDiscard="True" />
     </StackPanel>
 
-    <TextBlock Text="Lade Regelungen und Vollmachten …" Classes="muted" IsVisible="{Binding ShowsLoading}" />
+    <TextBlock Text="{loc:T person.regulations.textBlock3.text}" Classes="muted" IsVisible="{Binding ShowsLoading}" />
     <ui:NoAccessHint IsVisible="{Binding ShowsNoAccess}" />
 
     <StackPanel Spacing="8" IsVisible="{Binding !ShowsNoAccess}">
-      <TextBlock Text="Hinweise" Classes="label" />
-      <TextBlock Text="Keine Hinweise." Classes="muted" IsVisible="{Binding HasNoNotes}" />
-      <ItemsControl x:Name="NotesList" ItemsSource="{Binding Notes}" AutomationProperties.Name="Hinweise" />
+      <TextBlock Text="{loc:T person.regulations.textBlock4.text}" Classes="label" />
+      <TextBlock Text="{loc:T person.regulations.textBlock5.text}" Classes="muted" IsVisible="{Binding HasNoNotes}" />
+      <ItemsControl x:Name="NotesList" ItemsSource="{Binding Notes}" AutomationProperties.Name="{loc:T person.regulations.notesList.automationName}" />
     </StackPanel>
     <StackPanel Spacing="8" IsVisible="{Binding !ShowsNoAccess}">
-      <TextBlock Text="Sonderregelungen" Classes="label" />
-      <TextBlock Text="Keine Sonderregelungen." Classes="muted" IsVisible="{Binding HasNoRules}" />
-      <ItemsControl x:Name="RulesList" ItemsSource="{Binding Rules}" AutomationProperties.Name="Sonderregelungen" />
+      <TextBlock Text="{loc:T person.regulations.textBlock6.text}" Classes="label" />
+      <TextBlock Text="{loc:T person.regulations.textBlock7.text}" Classes="muted" IsVisible="{Binding HasNoRules}" />
+      <ItemsControl x:Name="RulesList" ItemsSource="{Binding Rules}" AutomationProperties.Name="{loc:T person.regulations.rulesList.automationName}" />
     </StackPanel>
     <StackPanel Spacing="8" IsVisible="{Binding !ShowsNoAccess}">
-      <TextBlock Text="Vollmachten" Classes="label" />
-      <TextBlock Text="Keine Vollmachten." Classes="muted" IsVisible="{Binding HasNoPowers}" />
-      <ItemsControl x:Name="PowersList" ItemsSource="{Binding Powers}" AutomationProperties.Name="Vollmachten" />
+      <TextBlock Text="{loc:T person.regulations.textBlock8.text}" Classes="label" />
+      <TextBlock Text="{loc:T person.regulations.textBlock9.text}" Classes="muted" IsVisible="{Binding HasNoPowers}" />
+      <ItemsControl x:Name="PowersList" ItemsSource="{Binding Powers}" AutomationProperties.Name="{loc:T person.regulations.powersList.automationName}" />
     </StackPanel>
   </StackPanel>
 </UserControl>

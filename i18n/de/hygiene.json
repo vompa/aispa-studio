@@ -1,0 +1,39 @@
+{
+  "report": {
+    "textBlock": {
+      "text": "Tagesstart-Kontrolle und Raumpflege"
+    },
+    "infoBar": {
+      "title": "Hygiene nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "formField": {
+      "label": "Abnahme durch"
+    },
+    "hygieneApproverField": {
+      "placeholderText": "Standortleitung wählen"
+    },
+    "formField2": {
+      "label": "PIN der Leitung"
+    },
+    "textBlock2": {
+      "text": "Tagesstart je Raum"
+    },
+    "textBlock3": {
+      "text": "Für diesen Standort gibt es keine Checklisten."
+    },
+    "button": {
+      "content": "Tagesstart abnehmen"
+    },
+    "textBlock4": {
+      "text": "Raumpflege"
+    },
+    "textBlock5": {
+      "text": "Keine Raumpflege an diesem Tag."
+    },
+    "hygieneLogButton": {
+      "content": "Hygieneprotokoll (CSV)",
+      "toolTip": "Hygieneprotokoll der letzten 30 Tage"
+    }
+  }
+}

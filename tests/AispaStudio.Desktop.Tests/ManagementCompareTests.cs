@@ -70,7 +70,7 @@ public sealed class ManagementCompareTests
     public async Task Kachel_zeigt_Veraenderung_mit_Pfeil_Richtung_und_Screenreader_Satz()
     {
         var api = new StubApi().On(Route("from=2026-11-01&until=2026-11-26", "&compare=year"), Report(
-            new Kpi("revenue", "Umsatz brutto", 19250.97m, 25371m, "€", true),
+            new Kpi("revenue", UiText.T("management.report.textBlock47.text"), 19250.97m, 25371m, "€", true),
             new Kpi("noShowRate", "No-Show-Quote", 5m, 8m, "%", false),
             new Kpi("voucherLiabilities", "Offene Gutscheine (heute)", 100m, 50m, "€"),
             new Kpi("appointments", "Behandlungen", 40m, 40m, "", true),
@@ -86,8 +86,8 @@ public sealed class ManagementCompareTests
 
         // Then ist weniger Umsatz ein Rückgang mit Warnzeichen („Vorjahr“ statt „Vorperiode“), weniger No-Shows in Prozentpunkten ein Fortschritt mit Haken,
         // ein neutraler Wert hat einen Pfeil ohne Zeichen, gleiche Werte stehen als „unverändert“, und ohne Vergleich bleibt nur der Wert
-        Assert.Equal(("↓ 24 %", StatTileState.Warn, "24 % unter dem Vorjahr"), (tiles["Umsatz brutto"].Change, tiles["Umsatz brutto"].State, tiles["Umsatz brutto"].Spoken));
-        Assert.Equal("Vorjahr 25.371,00 €", tiles["Umsatz brutto"].Previous);
+        Assert.Equal(("↓ 24 %", StatTileState.Warn, "24 % unter dem Vorjahr"), (tiles[UiText.T("management.report.textBlock47.text")].Change, tiles[UiText.T("management.report.textBlock47.text")].State, tiles[UiText.T("management.report.textBlock47.text")].Spoken));
+        Assert.Equal("Vorjahr 25.371,00 €", tiles[UiText.T("management.report.textBlock47.text")].Previous);
         Assert.Equal(("↓ 3,0 Prozentpunkte", StatTileState.Ok, "3,0 Prozentpunkte unter dem Vorjahr"),
             (tiles["No-Show-Quote"].Change, tiles["No-Show-Quote"].State, tiles["No-Show-Quote"].Spoken));
         Assert.Equal(("↑ 100 %", StatTileState.None), (tiles["Offene Gutscheine (heute)"].Change, tiles["Offene Gutscheine (heute)"].State));

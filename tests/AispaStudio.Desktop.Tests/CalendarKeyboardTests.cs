@@ -290,7 +290,7 @@ public sealed class CalendarKeyboardTests
 
         // Keine Untermenüs (Design-Brief 5.21): die Aktionen aus „Mehr“ stehen flach im Menü, das Riskante zuletzt.
         Assert.Equal(["Details öffnen", "Einchecken", "Kundenkarte", "Folgetermin", "Verschieben", "Kommt 5 Min. später", "Kommt 10 Min. später", "Kommt 15 Min. später",
-            "Zeiten dieses Termins ändern …", "Erledigt", "Nicht erschienen", "Wiederholen …", "Stornieren …"], forBooked.Select(a => a.Header));
+            UiText.T("calendar.view.textBlock14.text"), "Erledigt", "Nicht erschienen", UiText.T("calendar.view.textBlock13.text"), UiText.T("calendar.view.visitMoreMenu.deleteText")], forBooked.Select(a => a.Header));
         Assert.True(forBooked[^1].IsDanger);
         Assert.Single(forBooked, a => a.IsDanger);
         Assert.Contains(forHere, a => a.Header == "Kassieren");
@@ -430,7 +430,7 @@ public sealed class CalendarKeyboardTests
 
         var headers = vm.ActionsFor(vm.Columns[0].Items.Single()).Select(a => a.Header).ToList();
 
-        Assert.Contains("Stornieren …", headers);
+        Assert.Contains(UiText.T("calendar.view.visitMoreMenu.deleteText"), headers);
         Assert.DoesNotContain("Erledigt", headers);
         Assert.DoesNotContain("Nicht erschienen", headers);
     }

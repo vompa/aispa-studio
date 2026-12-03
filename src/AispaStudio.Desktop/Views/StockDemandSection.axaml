@@ -15,7 +15,7 @@
       <ui:FormField Label="{loc:T stock.demand.formField.label}" HorizontalAlignment="Left">
         <ComboBox x:Name="DemandPeriodField" ItemsSource="{Binding Periods}" SelectedItem="{Binding SelectedPeriod}" MinWidth="200" />
       </ui:FormField>
-      <ui:InfoBar Severity="Error" Title="{loc:T stock.demand.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}" ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
+      <ui:InfoBar Severity="Error" Title="{loc:T stock.demand.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}" ActionText="{loc:T stock.demand.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
       <!-- Die Hinweise stehen hinter einer Zeile mit ihrer Zahl, nicht als gelbe Textwand (R07 Slice 143) -->
       <Expander x:Name="DemandWarnings" Header="{Binding WarningTitle}" IsVisible="{Binding HasWarnings}" HorizontalAlignment="Stretch">
         <TextBlock Text="{Binding WarningText}" Classes="warn small" TextWrapping="Wrap" />

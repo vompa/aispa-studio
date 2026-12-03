@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.TeamView"
              x:DataType="vm:TeamViewModel"
              ui:SaveShortcut.IsScope="True">
@@ -11,14 +12,14 @@
   -->
   <Grid RowDefinitions="Auto,Auto,*,Auto">
     <StackPanel Spacing="8" Margin="0,0,16,0">
-      <ui:InfoBar Severity="Error" Title="Team nicht geladen" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
-                  ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
-      <TextBlock Text="Lade Team …" Classes="muted" IsVisible="{Binding !IsLoaded}" />
+      <ui:InfoBar Severity="Error" Title="{loc:T team.view.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                  ActionText="{loc:T team.view.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
+      <TextBlock Text="{loc:T team.view.textBlock.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
     </StackPanel>
 
     <!-- Ansichten (Slice 99, ADR 0098): Personen, Wochenplan, Zeiten, Lohn, Rechte und Zuständigkeiten; die Leiste steht nur, wenn es mehr als eine gibt -->
     <Border Grid.Row="1" x:Name="TeamModes" Classes="segmented" HorizontalAlignment="Left" Margin="0,0,0,12" IsVisible="{Binding ShowsModesBar}"
-            AutomationProperties.Name="Ansicht des Teams">
+            AutomationProperties.Name="{loc:T team.view.teamModes.automationName}">
       <ItemsControl ItemsSource="{Binding Modes}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
@@ -46,7 +47,7 @@
       Seitenleiste „Anträge“ des Wochenplans (ADR 0098, Brief 5.12): liegt rechts über dem Wochenraster, denn das Raster braucht mit der Namensspalte 904 px und beim
       Mindestfenster stehen 964 zur Verfügung; daneben blieben 604.
     -->
-    <ui:SidePanel Grid.Row="2" x:Name="RequestsPanel" Title="Anträge" HorizontalAlignment="Right"
+    <ui:SidePanel Grid.Row="2" x:Name="RequestsPanel" Title="{loc:T team.view.requestsPanel.title}" HorizontalAlignment="Right"
                   DataContext="{Binding Plan}" x:DataType="vm:RosterPlanViewModel" IsOpen="{Binding IsRequestsOpen, Mode=TwoWay}">
       <ui:SidePanel.HeaderAction>
         <ui:HelpButton Topic="dienstplan-antrag-entscheiden" Margin="0,0,4,0" />
@@ -72,10 +73,10 @@
         <StackPanel Spacing="20">
           <StackPanel x:Name="PowersSection" Spacing="8" IsVisible="{Binding ShowsPowersSection}">
             <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="4">
-              <TextBlock Text="Wer darf was, wer ist zuständig?" Classes="h3" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:T team.view.textBlock2.text}" Classes="h3" VerticalAlignment="Center" />
               <ui:HelpButton Topic="regelungen-vollmachten" Section="wer-darf-was" Grid.Column="1" />
               <ComboBox Grid.Column="3" x:Name="RightsLocationBox" ItemsSource="{Binding Powers?.Locations}" SelectedItem="{Binding Powers?.SelectedLocation}" MinWidth="180"
-                        IsVisible="{Binding ShowsRightsLocations}" AutomationProperties.Name="Standort der Tabelle">
+                        IsVisible="{Binding ShowsRightsLocations}" AutomationProperties.Name="{loc:T team.view.rightsLocationBox.automationName}">
                 <ComboBox.ItemTemplate>
                   <DataTemplate x:DataType="vm:RightsLocation">
                     <TextBlock Text="{Binding Name}" />
@@ -87,7 +88,7 @@
           </StackPanel>
           <StackPanel x:Name="DutiesSection" Spacing="8" IsVisible="{Binding ShowsDutiesSection}">
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Zertifikate und Liste der Zuständigkeiten" Classes="h3" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:T team.view.textBlock3.text}" Classes="h3" VerticalAlignment="Center" />
               <ui:HelpButton Topic="zustaendigkeiten-zertifikate" Section="liste" Grid.Column="1" />
             </Grid>
             <ContentControl x:Name="DutiesOverviewHost" Content="{Binding Duties}" />
@@ -101,16 +102,16 @@
       <Border Classes="card" Padding="8" Margin="0,0,16,0">
         <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" RowSpacing="8">
           <Button x:Name="AddPersonButton" Classes="primary" Command="{Binding AddPersonCommand}" IsVisible="{Binding CanAddPerson}" HorizontalAlignment="Stretch"
-                  HorizontalContentAlignment="Center" AutomationProperties.Name="Person hinzufügen">
+                  HorizontalContentAlignment="Center" AutomationProperties.Name="{loc:T team.view.addPersonButton.automationName}">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <ui:Icon Data="{x:Static ui:Icons.Plus}" Width="16" Height="16" />
-              <TextBlock Text="Person hinzufügen" />
+              <TextBlock Text="{loc:T team.view.textBlock4.text}" />
             </StackPanel>
           </Button>
           <Button Grid.Row="1" x:Name="NewAccessButton" Command="{Binding InviteCommand}" IsVisible="{Binding CanInvite}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                   Content="{Binding InviteLabel}" AutomationProperties.Name="{Binding InviteLabel}" />
-          <ui:SearchField Grid.Row="2" x:Name="TeamSearch" Text="{Binding Search}" PlaceholderText="Name oder E-Mail" ShowAdd="False" AutomationProperties.Name="Team durchsuchen" />
-          <ItemsControl Grid.Row="3" x:Name="LocationChips" ItemsSource="{Binding LocationChips}" IsVisible="{Binding ShowsLocationChips}" AutomationProperties.Name="Standort der Liste">
+          <ui:SearchField Grid.Row="2" x:Name="TeamSearch" Text="{Binding Search}" PlaceholderText="{loc:T team.view.teamSearch.placeholderText}" ShowAdd="False" AutomationProperties.Name="{loc:T team.view.teamSearch.automationName}" />
+          <ItemsControl Grid.Row="3" x:Name="LocationChips" ItemsSource="{Binding LocationChips}" IsVisible="{Binding ShowsLocationChips}" AutomationProperties.Name="{loc:T team.view.locationChips.automationName}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
                 <WrapPanel ItemSpacing="6" LineSpacing="6" />
@@ -122,7 +123,7 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <ListBox Grid.Row="4" x:Name="TeamList" Classes="plain" ItemsSource="{Binding Entries}" SelectedItem="{Binding ListSelection}" AutomationProperties.Name="Team">
+          <ListBox Grid.Row="4" x:Name="TeamList" Classes="plain" ItemsSource="{Binding Entries}" SelectedItem="{Binding ListSelection}" AutomationProperties.Name="{loc:T team.view.teamList.automationName}">
             <ListBox.Styles>
               <!-- Der Name der Zeile ist Name, Rolle und Kennzeichen; sonst liest der Screenreader den Record-Typ -->
               <Style Selector="ListBoxItem" x:DataType="vm:TeamEntry">
@@ -147,17 +148,17 @@
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
-          <TextBlock Grid.Row="4" x:Name="TeamEmpty" Text="Niemand gefunden. Mit „Person hinzufügen“ legst du die erste Person an." Classes="muted" TextWrapping="Wrap" Margin="8,4"
+          <TextBlock Grid.Row="4" x:Name="TeamEmpty" Text="{loc:T team.view.teamEmpty.text}" Classes="muted" TextWrapping="Wrap" Margin="8,4"
                      IsVisible="{Binding HasNoEntries}" />
           <StackPanel Grid.Row="5">
-            <CheckBox x:Name="OnlyWithoutAccessBox" Content="Nur ohne Zugang" IsChecked="{Binding OnlyWithoutAccess}" IsVisible="{Binding CanFilterWithoutAccess}" />
-            <CheckBox x:Name="ShowFormerBox" Content="Ausgeschiedene zeigen" IsChecked="{Binding ShowFormer}" IsVisible="{Binding CanShowFormer}" />
+            <CheckBox x:Name="OnlyWithoutAccessBox" Content="{loc:T team.view.onlyWithoutAccessBox.content}" IsChecked="{Binding OnlyWithoutAccess}" IsVisible="{Binding CanFilterWithoutAccess}" />
+            <CheckBox x:Name="ShowFormerBox" Content="{loc:T team.view.showFormerBox.content}" IsChecked="{Binding ShowFormer}" IsVisible="{Binding CanShowFormer}" />
           </StackPanel>
         </Grid>
       </Border>
 
       <ContentControl Grid.Column="1" x:Name="CardHost" Content="{Binding Card}" />
-      <TextBlock Grid.Column="1" Text="Keine Person gewählt." Classes="muted" VerticalAlignment="Top" IsVisible="{Binding Card, Converter={x:Static ObjectConverters.IsNull}}" />
+      <TextBlock Grid.Column="1" Text="{loc:T team.view.textBlock5.text}" Classes="muted" VerticalAlignment="Top" IsVisible="{Binding Card, Converter={x:Static ObjectConverters.IsNull}}" />
 
       <!-- Verlauf der Person als Seitenleiste (ADR 0098, Brief 5.12): liegt rechts über der Karte, denn beim Mindestfenster bliebe neben Liste und Leiste zu wenig für das Profil -->
       <ui:HistoryPanel Grid.Column="1" x:Name="CardHistory" HorizontalAlignment="Right" DataContext="{Binding Card}" x:DataType="vm:PersonCardViewModel"
@@ -166,8 +167,8 @@
 
     <StackPanel x:Name="Footer" Grid.Row="3" Spacing="12" MaxWidth="760" HorizontalAlignment="Left" Margin="270,12,16,0" IsVisible="{Binding ShowsPeopleView}">
       <ui:InfoBar Severity="Warning" Message="{Binding Notice}" IsVisible="{Binding HasNotice}" CloseCommand="{Binding CloseNoticeCommand}" />
-      <ui:InfoBar Severity="Error" Title="Nicht gespeichert" Message="{Binding Error}" IsVisible="{Binding HasError}"
-                  ActionText="Erneut versuchen" ActionCommand="{Binding SaveCommand}" CloseCommand="{Binding CloseErrorCommand}" />
+      <ui:InfoBar Severity="Error" Title="{loc:T team.view.infoBar2.title}" Message="{Binding Error}" IsVisible="{Binding HasError}"
+                  ActionText="{loc:T team.view.infoBar2.actionText}" ActionCommand="{Binding SaveCommand}" CloseCommand="{Binding CloseErrorCommand}" />
       <Grid ColumnDefinitions="*" IsVisible="{Binding HasSaveBar}">
         <ui:SaveBar SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardChangesCommand}" CanDiscard="{Binding HasUnsavedChanges}" />
       </Grid>

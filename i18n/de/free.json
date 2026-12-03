@@ -1,0 +1,37 @@
+{
+  "time": {
+    "textBlock": {
+      "text": "Gast (optional)"
+    },
+    "formField": {
+      "label": "Behandlung"
+    },
+    "freeTimeTreatment": {
+      "placeholderText": "Behandlung wählen"
+    },
+    "formField2": {
+      "label": "Bei"
+    },
+    "formField3": {
+      "label": "Raum"
+    },
+    "formField4": {
+      "label": "Tageszeit"
+    },
+    "freeTimeLanguageLabel": {
+      "text": "Sprache des Gastes"
+    },
+    "freeTimeGenderLabel": {
+      "text": "Gast wünscht"
+    },
+    "grid": {
+      "toolTip": "Der Punkt zeigt die Farbe der Person im Kalender"
+    },
+    "border": {
+      "toolTip": "Die bevorzugte oder feste Therapeut:in des Gastes"
+    },
+    "textBlock2": {
+      "text": "Wunsch"
+    }
+  }
+}

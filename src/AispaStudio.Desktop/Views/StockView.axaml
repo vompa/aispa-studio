@@ -96,10 +96,10 @@
         </StackPanel>
       </ui:ReflowRow>
 
-      <ui:InfoBar Severity="Error" Title="{loc:T stock.view.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}" ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
+      <ui:InfoBar Severity="Error" Title="{loc:T stock.view.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}" ActionText="{loc:T stock.view.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
       <ui:InfoBar Severity="Success" Message="{Binding Message}" IsVisible="{Binding HasMessage}" CloseCommand="{Binding CloseMessageCommand}" />
       <ui:InfoBar Severity="Error" Title="{loc:T stock.view.infoBar2.title}" Message="{Binding Error}" IsVisible="{Binding HasError}" CloseCommand="{Binding CloseErrorCommand}" />
-      <ui:InfoBar x:Name="ExportErrorBar" Severity="Error" Title="{loc:T stock.view.exportErrorBar.title}" Message="{Binding ExportError}" IsVisible="{Binding HasExportError}" ActionText="Erneut versuchen"
+      <ui:InfoBar x:Name="ExportErrorBar" Severity="Error" Title="{loc:T stock.view.exportErrorBar.title}" Message="{Binding ExportError}" IsVisible="{Binding HasExportError}" ActionText="{loc:T stock.view.exportErrorBar.actionText}"
                   ActionCommand="{Binding OpenExportCommand}" CloseCommand="{Binding CloseExportErrorCommand}" />
       <TextBlock Text="{loc:T stock.view.textBlock4.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
       <TextBlock Text="{loc:T stock.view.textBlock5.text}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding ShowEmpty}" />

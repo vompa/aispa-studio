@@ -1,0 +1,23 @@
+{
+  "report": {
+    "infoBar": {
+      "title": "Tagesstart nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock": {
+      "text": "Die KI fasst den Tag zusammen …"
+    },
+    "textBlock2": {
+      "text": "Personal"
+    },
+    "textBlock3": {
+      "text": "Kassa"
+    },
+    "textBlock4": {
+      "text": "Wichtig laut Handbuch"
+    },
+    "textBlock5": {
+      "text": "Bereitstellen"
+    }
+  }
+}

@@ -1,0 +1,488 @@
+{
+  "analysisPanel": {
+    "analysisEdit": {
+      "content": "Ändern",
+      "automationName": "Schwerpunkt und Frage ändern"
+    },
+    "formField": {
+      "label": "Schwerpunkt"
+    },
+    "analysisFocusField": {
+      "automationName": "Schwerpunkt"
+    },
+    "formField2": {
+      "label": "Eigene Frage (freiwillig)"
+    },
+    "analysisQuestionField": {
+      "automationName": "Eigene Frage"
+    },
+    "analysisFailed": {
+      "title": "Auswertung gescheitert",
+      "actionText": "Erneut versuchen"
+    },
+    "textBlock": {
+      "text": "Kernaussagen"
+    },
+    "textBlock2": {
+      "text": "Auffälligkeiten"
+    },
+    "textBlock3": {
+      "text": "Vermutung"
+    },
+    "button": {
+      "toolTip": "Kachel im Bericht zeigen"
+    },
+    "textBlock4": {
+      "text": "Maßnahmen"
+    },
+    "textBlock5": {
+      "text": "Was die Zahlen nicht zeigen"
+    },
+    "analysisCopy": {
+      "content": "Kopieren"
+    },
+    "analysisAdopt": {
+      "content": "In den Bericht übernehmen"
+    },
+    "analysisRemove": {
+      "content": "Aus dem Bericht nehmen"
+    }
+  },
+  "report": {
+    "textBlock": {
+      "text": "Woche",
+      "toolTip": "Umsatz ohne Gutscheinverkauf"
+    },
+    "textBlock2": {
+      "text": "Termine"
+    },
+    "textBlock3": {
+      "text": "Gebuchter Umsatz (brutto)"
+    },
+    "textBlock4": {
+      "text": "Gebuchte Auslastung"
+    },
+    "textBlock5": {
+      "text": "Management"
+    },
+    "formField": {
+      "label": "Zeitraum"
+    },
+    "formField2": {
+      "label": "Von"
+    },
+    "formField3": {
+      "label": "Bis"
+    },
+    "formField4": {
+      "label": "Vergleichen mit"
+    },
+    "managementOutputButton": {
+      "automationName": "Ausgabe",
+      "toolTip": "Bericht drucken, als PDF speichern, per Mail senden oder als Datei exportieren"
+    },
+    "textBlock6": {
+      "text": "Ausgabe"
+    },
+    "managementPrintItem": {
+      "header": "Drucken …",
+      "automationName": "Bericht drucken"
+    },
+    "managementSavePdfItem": {
+      "header": "Als PDF speichern",
+      "automationName": "Bericht als PDF speichern"
+    },
+    "managementSendItem": {
+      "header": "Per Mail senden …",
+      "automationName": "Bericht per Mail senden"
+    },
+    "managementExcelItem": {
+      "automationName": "Bericht als Excel speichern"
+    },
+    "managementWordItem": {
+      "automationName": "Bericht als Word speichern"
+    },
+    "managementCsvItem": {
+      "automationName": "Kennzahlen als CSV speichern"
+    },
+    "managementMailItem": {
+      "header": "Wochen- und Monatsbericht per Mail",
+      "toolTip": "Montags der Bericht der Vorwoche, am Monatsersten der des Vormonats, an Ihre Mailadresse"
+    },
+    "managementAnalyzeButton": {
+      "automationName": "Mit KI auswerten"
+    },
+    "textBlock7": {
+      "text": "Mit KI auswerten"
+    },
+    "infoBar": {
+      "title": "Bericht nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "managementSections": {
+      "automationName": "Bereiche des Berichts"
+    },
+    "textBlock8": {
+      "text": "Das fällt auf"
+    },
+    "managementThresholdsButton": {
+      "automationName": "Grenzwerte einstellen"
+    },
+    "textBlock9": {
+      "text": "Grenzwerte"
+    },
+    "textBlock10": {
+      "text": "Umsatz im Verlauf"
+    },
+    "textBlock11": {
+      "text": "Behandlungen im Verlauf"
+    },
+    "textBlock12": {
+      "text": "Keine Umsätze im Zeitraum."
+    },
+    "trendBars": {
+      "automationName": "Umsatz im Verlauf",
+      "title": "Auslastung der Räume, nächste 14 Tage"
+    },
+    "trendBars2": {
+      "automationName": "Behandlungen im Verlauf",
+      "title": "Auslastung der Räume, nächste 14 Tage"
+    },
+    "textBlock13": {
+      "text": "Umsatz im Verlauf"
+    },
+    "textBlock14": {
+      "text": "Behandlungen im Verlauf"
+    },
+    "textBlock15": {
+      "text": "Keine Umsätze im Zeitraum."
+    },
+    "trendBars3": {
+      "automationName": "Umsatz im Verlauf"
+    },
+    "trendBars4": {
+      "automationName": "Behandlungen im Verlauf"
+    },
+    "overviewEmployeeBars": {
+      "title": "Auslastung je Person"
+    },
+    "textBlock16": {
+      "text": "Keine Dienste im Zeitraum."
+    },
+    "overviewTreatmentRevenueBars": {
+      "title": "Umsatz je Behandlung (netto, ohne Waren)"
+    },
+    "overviewTreatmentCountBars": {
+      "title": "Termine je Behandlung"
+    },
+    "textBlock17": {
+      "text": "Keine Behandlungen im Zeitraum."
+    },
+    "textBlock18": {
+      "text": "Vorschau"
+    },
+    "textBlock19": {
+      "text": "Keine Termine in den nächsten vier Wochen."
+    },
+    "textBlock20": {
+      "text": "Standorte"
+    },
+    "textBlock21": {
+      "text": "Standort"
+    },
+    "textBlock22": {
+      "text": "Auslastung Personal"
+    },
+    "textBlock23": {
+      "text": "No-Shows und Stornos"
+    },
+    "textBlock24": {
+      "text": "Umsatz netto"
+    },
+    "textBlock25": {
+      "text": "Gutscheine"
+    },
+    "textBlock26": {
+      "text": "Stand heute, ganzer Betrieb."
+    },
+    "textBlock27": {
+      "text": "Keine offenen Gutscheine oder Pakete."
+    },
+    "statTile": {
+      "label": "Offene Gutscheine"
+    },
+    "statTile2": {
+      "label": "Offene Pakete"
+    },
+    "textBlock28": {
+      "text": "Arbeitszeit laut Dienstplan"
+    },
+    "textBlock29": {
+      "text": "Die KI kommentiert den Zeitraum …"
+    },
+    "textBlock30": {
+      "text": "Umsatz"
+    },
+    "textBlock31": {
+      "text": "Verlauf"
+    },
+    "trendRevenueChart": {
+      "title": "Umsatz ohne Gutscheinverkauf (netto)"
+    },
+    "trendAppointmentsChart": {
+      "title": "Behandlungen"
+    },
+    "trendUtilizationChart": {
+      "title": "Auslastung Personal"
+    },
+    "textBlock32": {
+      "text": "Umsatz nach Erlöskonto"
+    },
+    "revenueByAccountEmpty": {
+      "text": "Keine Umsätze im Zeitraum."
+    },
+    "textBlock33": {
+      "text": "Summe"
+    },
+    "textBlock34": {
+      "text": "Umsatz nach Zahlungsart"
+    },
+    "revenueByPaymentEmpty": {
+      "text": "Keine Umsätze im Zeitraum."
+    },
+    "textBlock35": {
+      "text": "Summe"
+    },
+    "textBlock36": {
+      "text": "Behandlungen"
+    },
+    "treatmentsEmpty": {
+      "text": "Keine Behandlungen im Zeitraum."
+    },
+    "textBlock37": {
+      "text": "Behandlung"
+    },
+    "textBlock38": {
+      "text": "Termine"
+    },
+    "textBlock39": {
+      "text": "Umsatz (netto)"
+    },
+    "textBlock40": {
+      "text": "Marge je Termin (Vollkosten)"
+    },
+    "textBlock41": {
+      "text": "Aktionen"
+    },
+    "textBlock42": {
+      "text": "Aktion"
+    },
+    "textBlock43": {
+      "text": "Positionen"
+    },
+    "textBlock44": {
+      "text": "Gäste"
+    },
+    "textBlock45": {
+      "text": "davon neu"
+    },
+    "textBlock46": {
+      "text": "Rabatt"
+    },
+    "textBlock47": {
+      "text": "Umsatz brutto"
+    },
+    "textBlock48": {
+      "text": "Auslastung"
+    },
+    "textBlock49": {
+      "text": "Auslastung nach Wochentag und Tageszeit"
+    },
+    "textBlock50": {
+      "text": "Wochentag"
+    },
+    "textBlock51": {
+      "text": "Vormittag (bis 11)"
+    },
+    "textBlock52": {
+      "text": "Mittag (11–14)"
+    },
+    "textBlock53": {
+      "text": "Nachmittag (14–17)"
+    },
+    "textBlock54": {
+      "text": "Abend (ab 17)"
+    },
+    "textBlock55": {
+      "text": "Vorschau nächste vier Wochen"
+    },
+    "textBlock56": {
+      "text": "Räume"
+    },
+    "textBlock57": {
+      "text": "Raum"
+    },
+    "textBlock58": {
+      "text": "Auslastung"
+    },
+    "textBlock59": {
+      "text": "Termine"
+    },
+    "textBlock60": {
+      "text": "Personal"
+    },
+    "textBlock61": {
+      "text": "Dienst- und Behandlungsstunden"
+    },
+    "employeesEmpty": {
+      "text": "Keine Dienste im Zeitraum."
+    },
+    "textBlock62": {
+      "text": "Person"
+    },
+    "textBlock63": {
+      "text": "Dienststunden"
+    },
+    "textBlock64": {
+      "text": "Behandlungsstunden"
+    },
+    "textBlock65": {
+      "text": "Auslastung"
+    },
+    "textBlock66": {
+      "text": "Umsatz je Behandlungsstunde (netto)"
+    },
+    "textBlock67": {
+      "text": "Summe"
+    },
+    "textBlock68": {
+      "text": "Gäste"
+    },
+    "textBlock69": {
+      "text": "Buchungen nach Kanal"
+    },
+    "textBlock70": {
+      "text": "Kanal"
+    },
+    "textBlock71": {
+      "text": "Termine"
+    },
+    "textBlock72": {
+      "text": "Beste Gäste"
+    },
+    "textBlock73": {
+      "text": "Gast"
+    },
+    "textBlock74": {
+      "text": "Besuche"
+    },
+    "textBlock75": {
+      "text": "Ausgaben (brutto)"
+    },
+    "textBlock76": {
+      "text": "Abwandernde Stammgäste"
+    },
+    "textBlock77": {
+      "text": "Mindestens drei Besuche, seit über 90 Tagen keiner und kein Termin geplant. Stand heute."
+    },
+    "textBlock78": {
+      "text": "Gast"
+    },
+    "textBlock79": {
+      "text": "Letzter Besuch"
+    },
+    "textBlock80": {
+      "text": "Besuche"
+    },
+    "textBlock81": {
+      "text": "Gäste ohne Folgetermin"
+    },
+    "textBlock82": {
+      "text": "Keine Gäste ohne Folgetermin."
+    },
+    "textBlock83": {
+      "text": "Gast"
+    },
+    "textBlock84": {
+      "text": "Letzter Besuch"
+    },
+    "textBlock85": {
+      "text": "Behandlung"
+    },
+    "textBlock86": {
+      "text": "No-Shows und Stornos"
+    },
+    "textBlock87": {
+      "text": "No-Shows und Stornos je Person"
+    },
+    "textBlock88": {
+      "text": "Keine No-Shows oder Stornos im Zeitraum."
+    },
+    "textBlock89": {
+      "text": "Person"
+    },
+    "textBlock90": {
+      "text": "No-Shows"
+    },
+    "textBlock91": {
+      "text": "Stornos durch Gäste"
+    },
+    "textBlock92": {
+      "text": "Absagen durch den Betrieb"
+    },
+    "textBlock93": {
+      "text": "Entgangener Umsatz (brutto)"
+    },
+    "textBlock94": {
+      "text": "No-Shows und Stornos je Behandlung"
+    },
+    "textBlock95": {
+      "text": "Keine No-Shows oder Stornos im Zeitraum."
+    },
+    "textBlock96": {
+      "text": "Behandlung"
+    },
+    "textBlock97": {
+      "text": "No-Shows"
+    },
+    "textBlock98": {
+      "text": "Stornos durch Gäste"
+    },
+    "textBlock99": {
+      "text": "Absagen durch den Betrieb"
+    },
+    "textBlock100": {
+      "text": "Entgangener Umsatz (brutto)"
+    },
+    "textBlock101": {
+      "text": "Gäste mit No-Show oder Storno"
+    },
+    "textBlock102": {
+      "text": "Keine No-Shows oder Stornos im Zeitraum."
+    },
+    "textBlock103": {
+      "text": "Gast"
+    },
+    "textBlock104": {
+      "text": "Tag"
+    },
+    "textBlock105": {
+      "text": "Behandlung"
+    },
+    "textBlock106": {
+      "text": "Art"
+    },
+    "managementCompareField": {
+      "content": "Mit anderen Spas vergleichen"
+    },
+    "formField5": {
+      "label": "Zeitraum"
+    },
+    "infoBar2": {
+      "title": "Vergleich nicht geladen"
+    },
+    "textBlock107": {
+      "text": "Beispieldaten"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "recipientForm": {
+    "formField": {
+      "label": "Name oder Firma"
+    },
+    "formField2": {
+      "label": "Zusatz"
+    },
+    "recipientAddressExtraBox": {
+      "placeholderText": "z. B. Abteilung oder Stiege"
+    },
+    "formField3": {
+      "label": "Straße und Nr."
+    },
+    "formField4": {
+      "label": "PLZ"
+    },
+    "formField5": {
+      "label": "Ort"
+    },
+    "formField6": {
+      "label": "Land"
+    },
+    "recipientCountryBox": {
+      "placeholderText": "leer = Inland"
+    },
+    "formField7": {
+      "label": "UID-Nummer"
+    },
+    "recipientVatIdBox": {
+      "placeholderText": "z. B. ATU12345678"
+    },
+    "checkVatIdButton": {
+      "content": "UID prüfen",
+      "toolTip": "Über VIES prüfen; eine gültige Abfrage wird als Nachweis an die Rechnung gehängt"
+    }
+  }
+}

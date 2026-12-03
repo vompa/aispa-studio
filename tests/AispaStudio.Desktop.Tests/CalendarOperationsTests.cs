@@ -115,7 +115,7 @@ public sealed class CalendarOperationsTests
         var vm = await OpenAsync(api, byRoom: true);
         var stripe = vm.Columns.Single(c => c.Id == TestData.Room.Id).Stripes.Single(s => s.HasCare);
 
-        Assert.Equal(["Raumpflege zurücknehmen", "Zeiten dieses Termins ändern …"], vm.ActionsForStripe(stripe).Select(a => a.Header));
+        Assert.Equal(["Raumpflege zurücknehmen", UiText.T("calendar.view.textBlock14.text")], vm.ActionsForStripe(stripe).Select(a => a.Header));
         await vm.ToggleCareAsync(stripe);
 
         Assert.Contains("\"done\":false", Assert.Single(api.Calls, c => c.Route.StartsWith("PUT ", StringComparison.Ordinal)).Body, StringComparison.Ordinal);

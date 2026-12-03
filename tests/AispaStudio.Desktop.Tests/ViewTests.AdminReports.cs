@@ -330,7 +330,7 @@ public sealed partial class ViewTests
         var (shell, reports) = await OpenReports(window, main, ReportsViewModel.DayTab);
         reports.DayPlan.Cards[0].EditPreferencesCommand.Execute(null);
         await Pump(Settling);
-        Scan("Mein Tag");
+        Scan(UiText.T("reports.view.reportDayTab.content"));
         foreach (var tab in new[] { ReportsViewModel.BriefingTab, ReportsViewModel.HygieneTab, ReportsViewModel.ComplianceTab, ReportsViewModel.ManagementTab })
         {
             reports.SelectTabCommand.Execute(tab);

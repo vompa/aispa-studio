@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.SubscriptionsView"
              x:DataType="vm:SubscriptionsViewModel"
              ui:SaveShortcut.IsScope="True">
@@ -12,12 +13,12 @@
   -->
   <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12">
     <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
-      <TextBlock Text="Feiertage, Schulferien und Hinweise aus öffentlichen Kalender-Adressen. Die Quelle bestätigt der Betrieb." Classes="muted" TextWrapping="Wrap" VerticalAlignment="Center" />
+      <TextBlock Text="{loc:T subscriptions.view.textBlock.text}" Classes="muted" TextWrapping="Wrap" VerticalAlignment="Center" />
       <ui:HelpButton Grid.Column="1" Topic="kalender-abos" Section="kalender-abos" VerticalAlignment="Center" />
-      <Button Grid.Column="2" x:Name="NewButton" Classes="primary" Command="{Binding NewCommand}" VerticalAlignment="Center" AutomationProperties.Name="Neues Abo">
+      <Button Grid.Column="2" x:Name="NewButton" Classes="primary" Command="{Binding NewCommand}" VerticalAlignment="Center" AutomationProperties.Name="{loc:T subscriptions.view.newButton.automationName}">
         <StackPanel Orientation="Horizontal" Spacing="6">
           <ui:Icon Data="{x:Static ui:Icons.Plus}" Width="16" Height="16" />
-          <TextBlock Text="Neues Abo" VerticalAlignment="Center" />
+          <TextBlock Text="{loc:T subscriptions.view.textBlock2.text}" VerticalAlignment="Center" />
         </StackPanel>
       </Button>
     </Grid>
@@ -28,11 +29,11 @@
       <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Margin="0,0,16,0">
         <Border Classes="card" Padding="8" VerticalAlignment="Top">
           <StackPanel Spacing="8">
-            <ui:InfoBar Severity="Error" Title="Die Kalender-Abos konnten nicht geladen werden." Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
-                        ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
-            <TextBlock Text="Wird geladen …" Classes="muted" Margin="8,4" IsVisible="{Binding !IsLoaded}" />
-            <TextBlock Text="Es gibt noch kein Kalender-Abo." Classes="muted" TextWrapping="Wrap" Margin="8,4" IsVisible="{Binding ShowEmpty}" />
-            <ListBox x:Name="SubscriptionList" Classes="plain" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" AutomationProperties.Name="Kalender-Abos">
+            <ui:InfoBar Severity="Error" Title="{loc:T subscriptions.view.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                        ActionText="{loc:T subscriptions.view.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
+            <TextBlock Text="{loc:T subscriptions.view.textBlock3.text}" Classes="muted" Margin="8,4" IsVisible="{Binding !IsLoaded}" />
+            <TextBlock Text="{loc:T subscriptions.view.textBlock4.text}" Classes="muted" TextWrapping="Wrap" Margin="8,4" IsVisible="{Binding ShowEmpty}" />
+            <ListBox x:Name="SubscriptionList" Classes="plain" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" AutomationProperties.Name="{loc:T subscriptions.view.subscriptionList.automationName}">
               <ListBox.Styles>
                 <!-- Der Name der Zeile nennt Abo, Zustand, Art, Stand und Geltung; sonst liest der Screenreader den Typnamen -->
                 <Style Selector="ListBoxItem" x:DataType="vm:SubscriptionRow">
@@ -71,47 +72,47 @@
           </Grid.ColumnDefinitions>
         <StackPanel Spacing="20">
           <Border Classes="card" Padding="16" IsVisible="{Binding ShowSelectHint}">
-            <TextBlock Text="Links ein Abo wählen oder mit „Neues Abo“ eines anlegen." Classes="muted" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:T subscriptions.view.textBlock5.text}" Classes="muted" TextWrapping="Wrap" />
           </Border>
 
           <StackPanel Spacing="20" IsVisible="{Binding HasForm}">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
               <TextBlock Text="{Binding HeadingText}" Classes="h2" VerticalAlignment="Center" TextWrapping="Wrap" />
               <Border Grid.Column="1" Classes="pill" IsVisible="{Binding IsPreset}">
-                <TextBlock Text="Voreingestellt" />
+                <TextBlock Text="{loc:T subscriptions.view.textBlock6.text}" />
               </Border>
             </Grid>
 
             <!-- Abo -->
             <StackPanel Spacing="8">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="Abo" Classes="h2" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:T subscriptions.view.textBlock7.text}" Classes="h2" VerticalAlignment="Center" />
                 <ui:HelpButton Grid.Column="1" Topic="kalender-abos" Section="abo" />
               </Grid>
-              <ui:FormField Label="Name" IsRequired="True" Error="{Binding NameError}" Help="So heißt das Abo in der Liste und im Kalender, z. B. „Feiertage Salzburg“.">
+              <ui:FormField Label="{loc:T subscriptions.view.formField.label}" IsRequired="True" Error="{Binding NameError}" Help="{loc:T subscriptions.view.formField.help}">
                 <TextBox x:Name="NameField" Text="{Binding Name}" MaxLength="120" />
               </ui:FormField>
-              <ui:FormField Label="Art" Help="{Binding KindEffect}">
+              <ui:FormField Label="{loc:T subscriptions.view.formField2.label}" Help="{Binding KindEffect}">
                 <ComboBox x:Name="KindField" ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}" IsEnabled="{Binding CanChooseKind}" MinWidth="280" HorizontalAlignment="Left" />
               </ui:FormField>
-              <ui:FormField Label="Quelle" Help="{Binding SourceHint}" IsVisible="{Binding HasSources}">
+              <ui:FormField Label="{loc:T subscriptions.view.formField3.label}" Help="{Binding SourceHint}" IsVisible="{Binding HasSources}">
                 <ComboBox x:Name="SourceField" ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" MinWidth="280" HorizontalAlignment="Left" />
               </ui:FormField>
-              <ui:FormField Label="Adresse" Error="{Binding UrlError}" Help="https:// oder webcal://, nur öffentliche Adressen ohne Zugangsdaten. Leer: nur Datei-Import.">
-                <TextBox x:Name="UrlField" Text="{Binding Url}" MaxLength="500" PlaceholderText="z. B. https://example.org/feiertage.ics" />
+              <ui:FormField Label="{loc:T subscriptions.view.formField4.label}" Error="{Binding UrlError}" Help="{loc:T subscriptions.view.formField2.help}">
+                <TextBox x:Name="UrlField" Text="{Binding Url}" MaxLength="500" PlaceholderText="{loc:T subscriptions.view.urlField.placeholderText}" />
               </ui:FormField>
             </StackPanel>
 
             <!-- Gilt für -->
             <StackPanel Spacing="8">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="Gilt für" Classes="h2" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:T subscriptions.view.textBlock8.text}" Classes="h2" VerticalAlignment="Center" />
                 <ui:HelpButton Grid.Column="1" Topic="kalender-abos" Section="gilt-fuer" />
               </Grid>
-              <ui:FormField Label="Standort" Help="Alle Standorte: das Abo gilt überall dort, wo die Region passt.">
+              <ui:FormField Label="{loc:T subscriptions.view.formField5.label}" Help="{loc:T subscriptions.view.formField3.help}">
                 <ComboBox x:Name="LocationField" ItemsSource="{Binding Locations}" SelectedItem="{Binding SelectedLocation}" MinWidth="280" HorizontalAlignment="Left" />
               </ui:FormField>
-              <ui:FormField Label="Region" Error="{Binding RegionError}" Help="Land (AT) oder Bundesland, Kanton (AT-9, CH-ZH). Leer: überall." HorizontalAlignment="Left">
+              <ui:FormField Label="{loc:T subscriptions.view.formField6.label}" Error="{Binding RegionError}" Help="{loc:T subscriptions.view.formField4.help}" HorizontalAlignment="Left">
                 <AutoCompleteBox x:Name="RegionField" Text="{Binding Region, Mode=TwoWay}" ItemsSource="{Binding RegionSuggestions}" ValueMemberBinding="{Binding Code, DataType=vm:RegionSuggestion}"
                                  MinimumPrefixLength="0" MaxLength="10" PlaceholderText="z. B. AT-5" Width="160" HorizontalAlignment="Left">
                   <AutoCompleteBox.ItemTemplate>
@@ -126,31 +127,31 @@
             <!-- Zustand -->
             <StackPanel Spacing="8">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="Zustand" Classes="h2" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:T subscriptions.view.textBlock9.text}" Classes="h2" VerticalAlignment="Center" />
                 <ui:HelpButton Grid.Column="1" Topic="kalender-abos" Section="zustand" />
               </Grid>
-              <CheckBox x:Name="ActiveCheck" IsChecked="{Binding IsActive}" Content="Aktiv" />
-              <TextBlock Text="Aus: kein Abruf und keine Anzeige (Kalender, Assistent), für alle. Im Kalender ausblenden kann jede Person für sich." Classes="muted small" TextWrapping="Wrap" />
+              <CheckBox x:Name="ActiveCheck" IsChecked="{Binding IsActive}" Content="{loc:T subscriptions.view.activeCheck.content}" />
+              <TextBlock Text="{loc:T subscriptions.view.textBlock10.text}" Classes="muted small" TextWrapping="Wrap" />
               <StackPanel Spacing="8" IsVisible="{Binding IsExisting}">
                 <TextBlock x:Name="StatusLineText" Text="{Binding StatusLine}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
                 <TextBlock Text="{Binding LastErrorText}" Classes="small error" TextWrapping="Wrap" IsVisible="{Binding HasLastError}" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                  <Button x:Name="FetchButton" Content="Jetzt abrufen" Command="{Binding FetchNowCommand}" />
-                  <Button x:Name="ImportButton" Content="Datei importieren" Command="{Binding ImportCommand}" />
+                  <Button x:Name="FetchButton" Content="{loc:T subscriptions.view.fetchButton.content}" Command="{Binding FetchNowCommand}" />
+                  <Button x:Name="ImportButton" Content="{loc:T subscriptions.view.importButton.content}" Command="{Binding ImportCommand}" />
                 </StackPanel>
-                <TextBlock Text="Datei: ICS oder CSV, höchstens 2 MB; sie gilt für das laufende Jahr und die zwei folgenden." Classes="muted small" TextWrapping="Wrap" />
-                <CheckBox x:Name="ShowCheck" Content="Im Kalender zeigen (nur für mich)" IsChecked="{Binding ShowInCalendar, Mode=OneWay}" Command="{Binding ToggleShowCommand}" />
+                <TextBlock Text="{loc:T subscriptions.view.textBlock11.text}" Classes="muted small" TextWrapping="Wrap" />
+                <CheckBox x:Name="ShowCheck" Content="{loc:T subscriptions.view.showCheck.content}" IsChecked="{Binding ShowInCalendar, Mode=OneWay}" Command="{Binding ToggleShowCommand}" />
               </StackPanel>
             </StackPanel>
 
             <!-- Widersprüche -->
             <StackPanel Spacing="8" IsVisible="{Binding HasConflicts}">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="Widersprüche" Classes="h2" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:T subscriptions.view.textBlock12.text}" Classes="h2" VerticalAlignment="Center" />
                 <ui:HelpButton Grid.Column="1" Topic="kalender-abos" Section="widersprueche" />
               </Grid>
               <TextBlock Text="{Binding ConflictsHint}" Classes="muted" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-              <ItemsControl x:Name="ConflictList" ItemsSource="{Binding Conflicts}" AutomationProperties.Name="Widersprüche zu den Feiertagsregeln">
+              <ItemsControl x:Name="ConflictList" ItemsSource="{Binding Conflicts}" AutomationProperties.Name="{loc:T subscriptions.view.conflictList.automationName}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:ConflictRowViewModel">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,4" AutomationProperties.Name="{Binding GroupName}">
@@ -162,8 +163,8 @@
                         <TextBlock Text="{Binding Detail}" Classes="muted small" TextWrapping="Wrap" />
                       </StackPanel>
                       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                        <CheckBox Content="Übernehmen" IsChecked="{Binding IsAccepted, Mode=OneWay}" Command="{Binding AcceptCommand}" AutomationProperties.Name="{Binding AcceptName}" />
-                        <CheckBox Content="Ignorieren" IsChecked="{Binding IsIgnored, Mode=OneWay}" Command="{Binding IgnoreCommand}" AutomationProperties.Name="{Binding IgnoreName}" />
+                        <CheckBox Content="{loc:T subscriptions.view.checkBox.content}" IsChecked="{Binding IsAccepted, Mode=OneWay}" Command="{Binding AcceptCommand}" AutomationProperties.Name="{Binding AcceptName}" />
+                        <CheckBox Content="{loc:T subscriptions.view.checkBox2.content}" IsChecked="{Binding IsIgnored, Mode=OneWay}" Command="{Binding IgnoreCommand}" AutomationProperties.Name="{Binding IgnoreName}" />
                       </StackPanel>
                     </Grid>
                   </DataTemplate>
@@ -177,11 +178,11 @@
       </ScrollViewer>
 
       <StackPanel x:Name="Footer" Grid.Row="1" Spacing="12" MaxWidth="800" HorizontalAlignment="Left" Margin="0,12,16,0" IsVisible="{Binding HasForm}">
-        <ui:InfoBar Severity="Error" Title="Nicht gespeichert" Message="{Binding Error}" IsVisible="{Binding HasError}"
-                    ActionText="Erneut versuchen" ActionCommand="{Binding SaveCommand}" CloseCommand="{Binding CloseErrorCommand}" />
+        <ui:InfoBar Severity="Error" Title="{loc:T subscriptions.view.infoBar2.title}" Message="{Binding Error}" IsVisible="{Binding HasError}"
+                    ActionText="{loc:T subscriptions.view.infoBar2.actionText}" ActionCommand="{Binding SaveCommand}" CloseCommand="{Binding CloseErrorCommand}" />
         <StackPanel Orientation="Horizontal" Spacing="24">
           <ui:SaveBar SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardCommand}" CanDiscard="{Binding HasUnsavedChanges}" />
-          <Button x:Name="DeleteButton" Classes="danger" Content="Löschen" Command="{Binding DeleteCommand}" IsVisible="{Binding CanDelete}" />
+          <Button x:Name="DeleteButton" Classes="danger" Content="{loc:T subscriptions.view.deleteButton.content}" Command="{Binding DeleteCommand}" IsVisible="{Binding CanDelete}" />
         </StackPanel>
       </StackPanel>
       </Grid>

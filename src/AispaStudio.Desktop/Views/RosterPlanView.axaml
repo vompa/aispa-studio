@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.RosterPlanView"
              x:DataType="vm:RosterPlanViewModel">
   <!--
@@ -34,7 +35,7 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <TextBlock Text="frei" Classes="small muted" HorizontalAlignment="Center" IsVisible="{Binding IsFree}" AutomationProperties.AccessibilityView="Raw" />
+        <TextBlock Text="{loc:T roster.plan.textBlock.text}" Classes="small muted" HorizontalAlignment="Center" IsVisible="{Binding IsFree}" AutomationProperties.AccessibilityView="Raw" />
         <ItemsControl ItemsSource="{Binding Warnings}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="x:String">
@@ -204,8 +205,8 @@
 
   <Panel x:Name="PlanRoot">
   <StackPanel Spacing="12">
-    <ui:InfoBar Severity="Error" Title="Dienstplan nicht geladen" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
-                ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
+    <ui:InfoBar Severity="Error" Title="{loc:T roster.plan.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                ActionText="{loc:T roster.plan.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
 
     <!--
       Kopfzeile (Brief 6 Punkt 8, T-101): zwei Spalten in einer Zeile. Links Standort und Wochenwahl (der Wochentitel hat eine feste Mindestbreite), rechts bündig „Anträge“, das Menü „Ausgabe“ und die Hilfe.
@@ -214,18 +215,18 @@
     <Grid x:Name="RosterHeader" ColumnDefinitions="*,Auto" ColumnSpacing="16">
       <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
         <ComboBox x:Name="RosterLocation" ItemsSource="{Binding Locations}" SelectedItem="{Binding SelectedLocation}" MinWidth="200" VerticalAlignment="Center"
-                  AutomationProperties.Name="Standort" />
-        <Button x:Name="PreviousWeekButton" Content="‹" Command="{Binding PreviousWeekCommand}" Classes="icon" AutomationProperties.Name="Vorherige Woche" ToolTip.Tip="Vorherige Woche" />
-        <Button x:Name="ThisWeekButton" Content="Diese Woche" Command="{Binding ThisWeekCommand}" />
-        <Button x:Name="NextWeekButton" Content="›" Command="{Binding NextWeekCommand}" Classes="icon" AutomationProperties.Name="Nächste Woche" ToolTip.Tip="Nächste Woche" />
+                  AutomationProperties.Name="{loc:T roster.plan.rosterLocation.automationName}" />
+        <Button x:Name="PreviousWeekButton" Content="‹" Command="{Binding PreviousWeekCommand}" Classes="icon" AutomationProperties.Name="{loc:T roster.plan.previousWeekButton.automationName}" ToolTip.Tip="{loc:T roster.plan.previousWeekButton.toolTip}" />
+        <Button x:Name="ThisWeekButton" Content="{loc:T roster.plan.thisWeekButton.content}" Command="{Binding ThisWeekCommand}" />
+        <Button x:Name="NextWeekButton" Content="›" Command="{Binding NextWeekCommand}" Classes="icon" AutomationProperties.Name="{loc:T roster.plan.nextWeekButton.automationName}" ToolTip.Tip="{loc:T roster.plan.nextWeekButton.toolTip}" />
         <TextBlock x:Name="WeekTitleText" Text="{Binding WeekTitle}" Classes="h3 num" MinWidth="168" VerticalAlignment="Center" />
       </WrapPanel>
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
         <!-- Anträge (ADR 0098): öffnet die Seitenleiste „Anträge“ über dem Wochenplan; die Zahl steht nur bei offenen Anträgen -->
         <Button x:Name="RequestsButton" Command="{Binding ToggleRequestsCommand}" IsVisible="{Binding HasRequests}"
-                AutomationProperties.Name="{Binding RequestsButtonName}" ToolTip.Tip="Offene Abwesenheitsanträge genehmigen oder ablehnen">
+                AutomationProperties.Name="{Binding RequestsButtonName}" ToolTip.Tip="{loc:T roster.plan.requestsButton.toolTip}">
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <TextBlock Text="Anträge" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:T roster.plan.textBlock2.text}" VerticalAlignment="Center" />
             <Border x:Name="RequestsCount" Classes="pill warn" IsVisible="{Binding HasOpenRequests}">
               <TextBlock Text="{Binding OpenRequests}" Classes="num" />
             </Border>
@@ -235,58 +236,58 @@
           Menü „Ausgabe“ (T-101): Aushang (veröffentlichter Stand, Standortleitung) und Listen (mit Entwürfen, Inhaberin und Geschäftsführung); jede Gruppe nur mit ihrem Recht, ohne beide fehlt der Knopf.
           Die Befehle sind die bestehenden: Drucken und Speichern des Aushangs (Document), Export der Listen (Export; Reihenfolge der Optionen: Dienstplan Excel, Dienstplan CSV, Abwesenheiten Excel, Abwesenheiten CSV).
         -->
-        <Button x:Name="RosterOutputButton" IsVisible="{Binding HasOutput}" AutomationProperties.Name="Ausgabe"
-                ToolTip.Tip="Aushang drucken oder als PDF speichern, Listen als Excel oder CSV speichern">
+        <Button x:Name="RosterOutputButton" IsVisible="{Binding HasOutput}" AutomationProperties.Name="{loc:T roster.plan.rosterOutputButton.automationName}"
+                ToolTip.Tip="{loc:T roster.plan.rosterOutputButton.toolTip}">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <ui:Icon Data="{x:Static ui:Icons.Download}" Width="16" Height="16" />
-            <TextBlock Text="Ausgabe" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:T roster.plan.textBlock3.text}" VerticalAlignment="Center" />
             <ui:Icon Data="{x:Static ui:Icons.ChevronDown}" Width="16" Height="16" />
           </StackPanel>
           <Button.Flyout>
             <MenuFlyout Placement="BottomEdgeAlignedRight">
-              <MenuItem Classes="menugroup" Header="Aushang · veröffentlichter Stand" IsEnabled="False" IsVisible="{Binding ShowsDocumentGroup}" AutomationProperties.Name="Aushang, veröffentlichter Stand">
+              <MenuItem Classes="menugroup" Header="{loc:T roster.plan.menuItem.header}" IsEnabled="False" IsVisible="{Binding ShowsDocumentGroup}" AutomationProperties.Name="{loc:T roster.plan.menuItem.automationName}">
                 <MenuItem.Icon>
                   <Border Width="16" Height="16" />
                 </MenuItem.Icon>
               </MenuItem>
-              <MenuItem x:Name="PrintItem" Header="Drucken …" Command="{Binding Document.PrintCommand}" IsVisible="{Binding ShowsDocumentGroup}"
-                        ui:DisabledHint.Text="{Binding Document.DisabledHint}" AutomationProperties.Name="Aushang drucken">
+              <MenuItem x:Name="PrintItem" Header="{loc:T roster.plan.printItem.header}" Command="{Binding Document.PrintCommand}" IsVisible="{Binding ShowsDocumentGroup}"
+                        ui:DisabledHint.Text="{Binding Document.DisabledHint}" AutomationProperties.Name="{loc:T roster.plan.printItem.automationName}">
                 <MenuItem.Icon>
                   <ui:Icon Data="{x:Static ui:Icons.Printer}" Width="16" Height="16" />
                 </MenuItem.Icon>
               </MenuItem>
-              <MenuItem x:Name="SavePdfItem" Header="Als PDF speichern" Command="{Binding Document.SaveCommand}" IsVisible="{Binding ShowsDocumentGroup}"
-                        ui:DisabledHint.Text="{Binding Document.DisabledHint}" AutomationProperties.Name="Aushang als PDF speichern">
+              <MenuItem x:Name="SavePdfItem" Header="{loc:T roster.plan.savePdfItem.header}" Command="{Binding Document.SaveCommand}" IsVisible="{Binding ShowsDocumentGroup}"
+                        ui:DisabledHint.Text="{Binding Document.DisabledHint}" AutomationProperties.Name="{loc:T roster.plan.savePdfItem.automationName}">
                 <MenuItem.Icon>
                   <ui:Icon Data="{x:Static ui:Icons.SavePdf}" Width="16" Height="16" />
                 </MenuItem.Icon>
               </MenuItem>
               <Separator IsVisible="{Binding ShowsOutputSeparator}" />
-              <MenuItem Classes="menugroup" Header="Liste · mit Entwürfen" IsEnabled="False" IsVisible="{Binding HasExport}" AutomationProperties.Name="Liste, mit Entwürfen">
+              <MenuItem Classes="menugroup" Header="{loc:T roster.plan.menuItem2.header}" IsEnabled="False" IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T roster.plan.menuItem2.automationName}">
                 <MenuItem.Icon>
                   <Border Width="16" Height="16" />
                 </MenuItem.Icon>
               </MenuItem>
-              <MenuItem x:Name="RosterExcelItem" Header="Dienstplan der Woche als Excel" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[0]}"
-                        IsVisible="{Binding HasExport}" AutomationProperties.Name="Dienstplan der Woche als Excel speichern">
+              <MenuItem x:Name="RosterExcelItem" Header="{loc:T roster.plan.rosterExcelItem.header}" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[0]}"
+                        IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T roster.plan.rosterExcelItem.automationName}">
                 <MenuItem.Icon>
                   <Border Width="16" Height="16" />
                 </MenuItem.Icon>
               </MenuItem>
-              <MenuItem x:Name="RosterCsvItem" Header="Dienstplan der Woche als CSV" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[1]}"
-                        IsVisible="{Binding HasExport}" AutomationProperties.Name="Dienstplan der Woche als CSV speichern">
+              <MenuItem x:Name="RosterCsvItem" Header="{loc:T roster.plan.rosterCsvItem.header}" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[1]}"
+                        IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T roster.plan.rosterCsvItem.automationName}">
                 <MenuItem.Icon>
                   <Border Width="16" Height="16" />
                 </MenuItem.Icon>
               </MenuItem>
-              <MenuItem x:Name="AbsencesExcelItem" Header="Abwesenheiten als Excel" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[2]}"
-                        IsVisible="{Binding HasExport}" AutomationProperties.Name="Abwesenheiten als Excel speichern">
+              <MenuItem x:Name="AbsencesExcelItem" Header="{loc:T roster.plan.absencesExcelItem.header}" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[2]}"
+                        IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T roster.plan.absencesExcelItem.automationName}">
                 <MenuItem.Icon>
                   <Border Width="16" Height="16" />
                 </MenuItem.Icon>
               </MenuItem>
-              <MenuItem x:Name="AbsencesCsvItem" Header="Abwesenheiten als CSV" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[3]}"
-                        IsVisible="{Binding HasExport}" AutomationProperties.Name="Abwesenheiten als CSV speichern">
+              <MenuItem x:Name="AbsencesCsvItem" Header="{loc:T roster.plan.absencesCsvItem.header}" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[3]}"
+                        IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T roster.plan.absencesCsvItem.automationName}">
                 <MenuItem.Icon>
                   <Border Width="16" Height="16" />
                 </MenuItem.Icon>
@@ -304,8 +305,8 @@
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
         <TextBlock x:Name="DraftBandText" Text="{Binding DraftBandText}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-          <Button x:Name="PublishButton" Classes="primary" Content="Veröffentlichen" Command="{Binding PublishCommand}" />
-          <Button x:Name="DiscardDraftsButton" Classes="ghost danger" Content="Verwerfen" Command="{Binding DiscardDraftsCommand}" />
+          <Button x:Name="PublishButton" Classes="primary" Content="{loc:T roster.plan.publishButton.content}" Command="{Binding PublishCommand}" />
+          <Button x:Name="DiscardDraftsButton" Classes="ghost danger" Content="{loc:T roster.plan.discardDraftsButton.content}" Command="{Binding DiscardDraftsCommand}" />
         </StackPanel>
       </Grid>
     </Border>
@@ -313,9 +314,9 @@
 
     <ui:InfoBar x:Name="PublishInfo" Severity="{Binding PublishSeverity}" Message="{Binding PublishMessage}" IsVisible="{Binding HasPublishMessage}"
                 CloseCommand="{Binding ClosePublishMessageCommand}" />
-    <ui:InfoBar Severity="Error" Title="Nicht erledigt" Message="{Binding Error}" IsVisible="{Binding HasError}" CloseCommand="{Binding CloseErrorCommand}" />
+    <ui:InfoBar Severity="Error" Title="{loc:T roster.plan.infoBar2.title}" Message="{Binding Error}" IsVisible="{Binding HasError}" CloseCommand="{Binding CloseErrorCommand}" />
 
-    <TextBlock Text="Lade Dienstplan …" Classes="muted" IsVisible="{Binding !IsLoaded}" />
+    <TextBlock Text="{loc:T roster.plan.textBlock4.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
     <TextBlock x:Name="RosterEmpty" Text="{Binding EmptyText}" Classes="muted" IsVisible="{Binding IsEmpty}" />
 
     <Border x:Name="RosterCard" Classes="card" Classes.plain="{Binding IsCard}" IsVisible="{Binding IsLoaded}">
@@ -329,7 +330,7 @@
         </Grid>
       </Grid>
       <StackPanel>
-      <StackPanel x:Name="RosterTable" AutomationProperties.Name="Dienstplan">
+      <StackPanel x:Name="RosterTable" AutomationProperties.Name="{loc:T roster.plan.rosterTable.automationName}">
         <Border BorderBrush="{DynamicResource LineStrongBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,6">
         <Grid ColumnDefinitions="Auto,*">
           <Border Width="{Binding NameColumnWidth}" />
@@ -423,10 +424,10 @@
         </ItemsControl>
 
         <Border x:Name="RosterCoverage" BorderBrush="{DynamicResource LineStrongBrush}" BorderThickness="0,1,0,0" Padding="0,8" IsVisible="{Binding ShowsCoverage}"
-                ToolTip.Tip="Wie viele Personen an dem Tag am Standort im Dienst sind">
+                ToolTip.Tip="{loc:T roster.plan.rosterCoverage.toolTip}">
           <Grid ColumnDefinitions="Auto,*">
-            <TextBlock Text="Besetzung" Classes="group" Width="160" VerticalAlignment="Center" ui:ToolTipBehavior.Reachable="True"
-                       ToolTip.Tip="Wie viele Personen an dem Tag am Standort im Dienst sind" />
+            <TextBlock Text="{loc:T roster.plan.textBlock5.text}" Classes="group" Width="160" VerticalAlignment="Center" ui:ToolTipBehavior.Reachable="True"
+                       ToolTip.Tip="{loc:T roster.plan.textBlock.toolTip}" />
             <ItemsControl Grid.Column="1" ItemsSource="{Binding Coverage}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
@@ -453,13 +454,13 @@
         <Border Classes="staffhead" Classes.hint="{Binding ShowsStaffingHint}" Padding="0,24,0,8">
           <StackPanel Spacing="8">
             <StackPanel Orientation="Horizontal" Spacing="4">
-              <TextBlock Text="Besetzung über den Tag" Classes="h3" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:T roster.plan.textBlock6.text}" Classes="h3" VerticalAlignment="Center" />
               <ui:HelpButton Topic="seite-roster" Section="besetzung" VerticalAlignment="Center" />
             </StackPanel>
             <TextBlock x:Name="RosterStaffingHint" Text="{x:Static vm:RosterPlanViewModel.StaffingHintText}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding ShowsStaffingHint}" />
           </StackPanel>
         </Border>
-        <StackPanel x:Name="RosterStaffingMatrix" IsVisible="{Binding ShowsStaffing}" AutomationProperties.Name="Besetzung über den Tag" AutomationProperties.ControlTypeOverride="Table">
+        <StackPanel x:Name="RosterStaffingMatrix" IsVisible="{Binding ShowsStaffing}" AutomationProperties.Name="{loc:T roster.plan.rosterStaffingMatrix.automationName}" AutomationProperties.ControlTypeOverride="Table">
           <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,4">
             <Border Width="{Binding NameColumnWidth}" />
             <ItemsControl Grid.Column="1" ItemsSource="{Binding Heads}">

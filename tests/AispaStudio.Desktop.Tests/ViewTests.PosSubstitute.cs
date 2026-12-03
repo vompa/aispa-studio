@@ -76,6 +76,6 @@ public partial class ViewTests
             pos.SelectedSubstitute = pos.Substitutes[0];
             await Pump(Settling);
             Assert.Contains("Ersatzbeleg, der signierte Beleg folgt", texts());
-            Assert.DoesNotContain("Beleg stornieren", texts());
+            Assert.DoesNotContain(UiText.T("pos.view.textBlock38.text"), texts());
         });
 }

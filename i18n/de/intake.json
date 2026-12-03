@@ -1,0 +1,99 @@
+{
+  "view": {
+    "textBlock": {
+      "text": "Eigenes Postfach"
+    },
+    "textBlock2": {
+      "text": "Anfragen an dieses Postfach landen im Posteingang dieses Spas. Verarbeitete Mails bleiben im Postfach und werden nur markiert. Nach dem Speichern wird das Postfach beim nächsten Abruf gelesen."
+    },
+    "infoBar": {
+      "title": "Postfach nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock3": {
+      "text": "Lade Postfach …"
+    },
+    "enabledBox": {
+      "content": "Postfach abrufen"
+    },
+    "formField": {
+      "label": "Art"
+    },
+    "formField2": {
+      "label": "Adresse des Postfachs"
+    },
+    "formField3": {
+      "label": "Server"
+    },
+    "formField4": {
+      "label": "Port"
+    },
+    "formField5": {
+      "label": "Verschlüsselung"
+    },
+    "formField6": {
+      "label": "Benutzername"
+    },
+    "formField7": {
+      "label": "Ordner"
+    },
+    "folderField": {
+      "placeholderText": "Inbox"
+    },
+    "formField8": {
+      "label": "Verzeichnis-ID (Tenant)"
+    },
+    "formField9": {
+      "label": "Anwendungs-ID (Client)"
+    },
+    "textBlock4": {
+      "text": "Antworten und Erinnerungen"
+    },
+    "sendRepliesBox": {
+      "content": "Aus diesem Postfach senden"
+    },
+    "formField10": {
+      "label": "SMTP-Server"
+    },
+    "formField11": {
+      "label": "SMTP-Port"
+    },
+    "formField12": {
+      "label": "Verschlüsselung beim Senden"
+    },
+    "saveSentCopyBox": {
+      "content": "Kopie im Ordner „Gesendet“ ablegen"
+    },
+    "formField13": {
+      "label": "Ordner für gesendete Mails"
+    },
+    "sentFolderField": {
+      "placeholderText": "automatisch"
+    },
+    "textBlock5": {
+      "text": "Bei Gmail ausschalten: Gmail legt über SMTP gesendete Mails selbst unter „Gesendet“ ab."
+    },
+    "textBlock6": {
+      "text": "Nummern"
+    },
+    "textBlock7": {
+      "text": "Noch keine eigene Nummer. SMS, WhatsApp und Anrufe kommen über die gemeinsame Nummer."
+    },
+    "itemsControl": {
+      "automationName": "Nummern des Spas"
+    },
+    "textBlock8": {
+      "text": "Nummern richtet der Betreiber ein. Nachrichten an diese Nummern landen bei diesem Spa, Antworten gehen von dort."
+    },
+    "infoBar2": {
+      "title": "Nicht gespeichert",
+      "actionText": "Erneut versuchen"
+    },
+    "checkButton": {
+      "uiDisabledHintText": "Verfügbar, sobald ein eingeschaltetes Postfach gespeichert ist."
+    },
+    "removeButton": {
+      "content": "Postfach entfernen"
+    }
+  }
+}

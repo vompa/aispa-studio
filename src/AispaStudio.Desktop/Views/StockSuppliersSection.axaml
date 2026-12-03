@@ -64,7 +64,7 @@
             <ui:FormField Label="{loc:T stock.suppliers.formField5.label}" Error="{Binding LeadTimeError}">
               <TextBox x:Name="SupplierLeadTimeField" Text="{Binding LeadTimeDays}" Classes="num" />
             </ui:FormField>
-            <ui:FormField Grid.Column="1" Label="{loc:T stock.suppliers.formField6.label}" Help="In Euro, ohne Umsatzsteuer." Error="{Binding MinimumOrderError}">
+            <ui:FormField Grid.Column="1" Label="{loc:T stock.suppliers.formField6.label}" Help="{loc:T stock.suppliers.formField.help}" Error="{Binding MinimumOrderError}">
               <TextBox x:Name="SupplierMinimumOrderField" Text="{Binding MinimumOrderValue}" Classes="num" />
             </ui:FormField>
             <ui:FormField Grid.Column="2" Label="{loc:T stock.suppliers.formField7.label}">

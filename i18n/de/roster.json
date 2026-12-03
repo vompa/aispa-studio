@@ -1,0 +1,155 @@
+{
+  "dayEditor": {
+    "dayEditorElement": {
+      "automationName": "Tag planen"
+    },
+    "closeDayButton": {
+      "content": "Schließen",
+      "toolTip": "Tag schließen"
+    },
+    "border": {
+      "automationName": "Art"
+    },
+    "button": {
+      "toolTip": "Dienst entfernen"
+    },
+    "addShiftButton": {
+      "content": "Dienst hinzufügen"
+    },
+    "textBlock": {
+      "text": "Ohne Dienst ist die Person an diesem Tag nicht eingeteilt."
+    },
+    "formField": {
+      "label": "Notiz"
+    },
+    "dayNote": {
+      "placeholderText": "z. B. Dienst getauscht mit Lena"
+    },
+    "immediateBox": {
+      "content": "Sofort gültig, ohne Veröffentlichen"
+    },
+    "sickHint": {
+      "text": "Krankenstand gilt immer sofort."
+    },
+    "draftHint": {
+      "text": "Ohne Haken ist der Tag ein Entwurf und gilt, sobald der Dienstplan veröffentlicht ist."
+    },
+    "infoBar": {
+      "title": "Nicht gespeichert",
+      "message": "Der Entwurf gilt erst, wenn der Dienstplan veröffentlicht ist. Das geht im Wochenplan."
+    },
+    "ruleWarningInfo": {
+      "title": "Sonderregelung",
+      "actionText": "Trotzdem speichern"
+    },
+    "resetButton": {
+      "content": "Wie Wochenarbeitszeit",
+      "toolTip": "Für diesen Tag gilt wieder die regelmäßige Wochenarbeitszeit"
+    },
+    "openWeekPlanButton": {
+      "content": "Wochenplan öffnen"
+    },
+    "dayWarnings": {
+      "title": "Hinweise zum Dienstplan"
+    },
+    "suggestButton": {
+      "content": "Ersatz vorschlagen"
+    }
+  },
+  "plan": {
+    "textBlock": {
+      "text": "frei",
+      "toolTip": "Wie viele Personen an dem Tag am Standort im Dienst sind"
+    },
+    "infoBar": {
+      "title": "Dienstplan nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "rosterLocation": {
+      "automationName": "Standort"
+    },
+    "previousWeekButton": {
+      "automationName": "Vorherige Woche",
+      "toolTip": "Vorherige Woche"
+    },
+    "thisWeekButton": {
+      "content": "Diese Woche"
+    },
+    "nextWeekButton": {
+      "automationName": "Nächste Woche",
+      "toolTip": "Nächste Woche"
+    },
+    "requestsButton": {
+      "toolTip": "Offene Abwesenheitsanträge genehmigen oder ablehnen"
+    },
+    "textBlock2": {
+      "text": "Anträge"
+    },
+    "rosterOutputButton": {
+      "automationName": "Ausgabe",
+      "toolTip": "Aushang drucken oder als PDF speichern, Listen als Excel oder CSV speichern"
+    },
+    "textBlock3": {
+      "text": "Ausgabe"
+    },
+    "menuItem": {
+      "header": "Aushang · veröffentlichter Stand",
+      "automationName": "Aushang, veröffentlichter Stand"
+    },
+    "printItem": {
+      "header": "Drucken …",
+      "automationName": "Aushang drucken"
+    },
+    "savePdfItem": {
+      "header": "Als PDF speichern",
+      "automationName": "Aushang als PDF speichern"
+    },
+    "menuItem2": {
+      "header": "Liste · mit Entwürfen",
+      "automationName": "Liste, mit Entwürfen"
+    },
+    "rosterExcelItem": {
+      "header": "Dienstplan der Woche als Excel",
+      "automationName": "Dienstplan der Woche als Excel speichern"
+    },
+    "rosterCsvItem": {
+      "header": "Dienstplan der Woche als CSV",
+      "automationName": "Dienstplan der Woche als CSV speichern"
+    },
+    "absencesExcelItem": {
+      "header": "Abwesenheiten als Excel",
+      "automationName": "Abwesenheiten als Excel speichern"
+    },
+    "absencesCsvItem": {
+      "header": "Abwesenheiten als CSV",
+      "automationName": "Abwesenheiten als CSV speichern"
+    },
+    "publishButton": {
+      "content": "Veröffentlichen"
+    },
+    "discardDraftsButton": {
+      "content": "Verwerfen"
+    },
+    "infoBar2": {
+      "title": "Nicht erledigt"
+    },
+    "textBlock4": {
+      "text": "Lade Dienstplan …"
+    },
+    "rosterTable": {
+      "automationName": "Dienstplan"
+    },
+    "rosterCoverage": {
+      "toolTip": "Wie viele Personen an dem Tag am Standort im Dienst sind"
+    },
+    "textBlock5": {
+      "text": "Besetzung"
+    },
+    "textBlock6": {
+      "text": "Besetzung über den Tag"
+    },
+    "rosterStaffingMatrix": {
+      "automationName": "Besetzung über den Tag"
+    }
+  }
+}

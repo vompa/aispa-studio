@@ -24,7 +24,7 @@
         </ui:FormField>
         <ToggleSwitch x:Name="OnlyDeviationsField" Content="{loc:T stock.usage.onlyDeviationsField.content}" IsChecked="{Binding OnlyDeviations}" VerticalAlignment="Bottom" />
       </StackPanel>
-      <ui:InfoBar Severity="Error" Title="{loc:T stock.usage.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}" ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
+      <ui:InfoBar Severity="Error" Title="{loc:T stock.usage.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}" ActionText="{loc:T stock.usage.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
       <TextBlock Text="{loc:T stock.usage.textBlock3.text}" Classes="muted" IsVisible="{Binding ShowEmpty}" />
       <TextBlock Text="{loc:T stock.usage.textBlock4.text}" Classes="muted" IsVisible="{Binding ShowNoDeviation}" />
       <TextBlock Text="{loc:T stock.usage.textBlock5.text}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding AmountsHidden}" />

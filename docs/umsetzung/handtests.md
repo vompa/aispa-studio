@@ -489,3 +489,12 @@ Expected: Alle Texte stehen deutsch wie bisher da; nirgends „⚠“, ein Schl�
 Expected: Beschriftungen, Platzhalter in Feldern und Tooltips sind deutsch und vollständig.
 Closes: Auftrag T-206
 Result: ☐
+
+### T-207 – Alle Masken aus dem Textkatalog
+Start: Windows-App mit Beispiel-Spa, echtes Fenster, als Inhaberin.
+1. Kalender mit Termin-Panel, Kassa mit einem Warenkorb und den Bereich Kunden mit einer Kundenkarte öffnen.
+Expected: Alle Texte, Tooltips und Platzhalter stehen deutsch wie bisher da; nirgends „⚠“, ein Schlüssel wie `calendar.view.textBlock.text` oder „ReflectionBinding“.
+2. Verwaltung, Team (Personenkarte), Kosten, Berichte (Überblick), Posteingang, Handbuch und Geräte öffnen; bei Feldern die Hilfe-Fragezeichen und bei ausgegrauten Knöpfen den Hinweis „Verfügbar …“ ansehen.
+Expected: Hilfetexte unter Feldern, Hinweise an ausgegrauten Knöpfen, Menüs („Weitere Aktionen“) und die Meldungsleisten sind deutsch und vollständig.
+Closes: Auftrag T-207
+Result: ☐

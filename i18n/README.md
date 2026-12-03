@@ -1,6 +1,6 @@
 # Texte der Oberfläche (i18n)
 
-Grundlage ist [ADR 0112](../docs/entscheidungen/0112-mehrsprachigkeit-im-i18next-format.md). Umgestellt sind in der Windows-App die Anmeldemaske sowie die Ansichten zu Start und Einrichtung (Startbildschirm, Assistent „Betrieb einrichten“, Sicherung, Netz) mit ihren ViewModels. Dazu gehören die Statusmeldungen aus `MainViewModel`, die Karten zum Wiederherstellen und Verbinden und die Wochentage der Öffnungszeiten. Umgestellt ist außerdem die Programmhülle (Navigation, Banner, Konto-Menü, Meldungen unten, Beispiel-Spa, Köpfe und Reiter der Seitenleisten, Seitenleiste „Meldungen“, Hilfe); die Texte der Seitenleisten folgen dem Sprachwechsel erst, wenn der Kalender den Übersetzer durchreicht. Umgestellt sind außerdem die AXAML-Texte der Lagermasken (`Views/Stock*.axaml`, T-206). Die Funde der Startprüfung und die Meldungen des lokalen Servers (`Services`) kommen noch nicht aus dem Katalog.
+Grundlage ist [ADR 0112](../docs/entscheidungen/0112-mehrsprachigkeit-im-i18next-format.md). Umgestellt sind in der Windows-App die Anmeldemaske sowie die Ansichten zu Start und Einrichtung (Startbildschirm, Assistent „Betrieb einrichten“, Sicherung, Netz) mit ihren ViewModels. Dazu gehören die Statusmeldungen aus `MainViewModel`, die Karten zum Wiederherstellen und Verbinden und die Wochentage der Öffnungszeiten. Umgestellt ist außerdem die Programmhülle (Navigation, Banner, Konto-Menü, Meldungen unten, Beispiel-Spa, Köpfe und Reiter der Seitenleisten, Seitenleiste „Meldungen“, Hilfe); die Texte der Seitenleisten folgen dem Sprachwechsel erst, wenn der Kalender den Übersetzer durchreicht. Umgestellt sind außerdem die AXAML-Texte aller Masken und Steuerelemente (T-206 Lager, T-207 alle übrigen; bis auf einen Satz mit `{{1}}` bis `{{5}}` in `RemindersView`). Die Funde der Startprüfung und die Meldungen des lokalen Servers (`Services`) kommen noch nicht aus dem Katalog.
 
 ## Dateien
 
@@ -29,13 +29,13 @@ Nach den [i18next Best Practices](https://www.i18next.com/principles/best-practi
 
 ## Sperre gegen feste Texte
 
-`FixedUiTextTests` zählt je Datei der Windows-App die festen Texte: in AXAML die sichtbaren Attribute (`Text`, `Content`, `Header`, `ToolTip.Tip`, `Label` …), in C# unter `ViewModels` und `Views` Literale mit zwei Wörtern oder mit Umlaut, ohne Logger-Aufrufe und `throw`. Der Bestand steht in `tests/AispaStudio.Desktop.Tests/fixed-ui-texts.json` und darf nur sinken.
+`FixedUiTextTests` zählt je Datei der Windows-App die festen Texte: in AXAML die sichtbaren Attribute (`Text`, `Content`, `Header`, `ToolTip.Tip`, `Label`, `ActionText`, `Help`, `ui:DisabledHint.Text` …), in C# unter `ViewModels` und `Views` Literale mit zwei Wörtern oder mit Umlaut, ohne Logger-Aufrufe und `throw`. Der Bestand steht in `tests/AispaStudio.Desktop.Tests/fixed-ui-texts.json` und darf nur sinken.
 
 - **Mehr Treffer:** den neuen Text als Schlüssel anlegen (unten).
 - **Weniger Treffer:** Liste senken und mit committen: den Test einmal mit der Umgebungsvariable `AISPA_UPDATE_TEXT_BASELINE=1` ausführen. Der Lauf hebt keinen Wert an.
 - **Datei umbenannt oder geteilt:** die Einträge in der Liste von Hand verschieben; die Summe bleibt gleich oder sinkt.
 
-Nicht erkannt: die Attribute `ActionText`, `Help`, `ui:DisabledHint.Text`, `DeactivateText`, `DeleteText`, `CloseTip`, `AddText` und `ui:OverflowStrip.Header`, einzelne Wörter ohne Umlaut in C#, Elementinhalt und `Setter Value` in AXAML, `StringFormat` in Bindungen, C# außerhalb von `ViewModels` und `Views`. Auch dort gehören neue Texte in den Katalog.
+Nicht erkannt: einzelne Wörter ohne Umlaut in C#, Elementinhalt und `Setter Value` in AXAML, `StringFormat` in Bindungen, C# außerhalb von `ViewModels` und `Views`. Auch dort gehören neue Texte in den Katalog.
 
 ## Masken per Skript umstellen
 
@@ -51,7 +51,7 @@ Nicht erkannt: die Attribute `ActionText`, `Help`, `ui:DisabledHint.Text`, `Deac
 - Tests, die einen Text der Oberfläche suchen oder vergleichen, holen ihn über den Schlüssel: `UiText.T("stock.suppliers.newSupplierButton.content")`, mit Werten `UiText.T(key, new { count = 2 })`. Neue Tests prüfen keine fest geschriebenen deutschen Oberflächentexte mehr.
 - Quelltextprüfungen lesen AXAML mit `UiText.Axaml(pfad)`, also mit dem deutschen Katalogtext an der Stelle jedes `{loc:T …}`. Ohne das prüfen sie nach der Umstellung nichts mehr.
 - Ausnahme: wenige benannte Wortlaut-Tests für Pflichttexte (`mandatory`) und die Zeichengleichheit bei der Umstellung. Namen der Testmethoden bleiben deutsch.
-- `LocalizationTests` zeigt jede umgestellte Maske in der Pseudosprache; ein Text, der gleich bleibt, ist noch fest. Neue Bereiche dort in `UmgestellteMasken` aufnehmen.
+- `LocalizationTests` zeigt jede Maske mit Katalogtexten in der Pseudosprache (aufgelöst über `x:Class`); ein Text, der gleich bleibt, ist noch fest. Masken mit Resten im C# stehen in `MasksWithTextsInCode`; wer die Reste umstellt, streicht die Maske dort. Ein weiterer Test lädt jede dieser Masken und prüft auf „⚠“ und auf Bindungen, die in einer nicht bindbaren Eigenschaft als Typname landen.
 
 ## Nicht übersetzt
 

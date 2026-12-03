@@ -51,7 +51,7 @@ public sealed partial class ViewTests
             Assert.True(Shows(window, "lohn-BmdLohn-2026-09.csv gespeichert."));
             Assert.True(Shows(window, "Stunden gesamt"));
             Assert.True(Shows(window, "16,00 h"));
-            Assert.True(Shows(window, "Einstellungen der Lohnverrechnung"));
+            Assert.True(Shows(window, UiText.T("payroll.view.textBlock10.text")));
             Assert.False(Named<Control>(window, "TeamList").IsEffectivelyVisible);
             Assert.False(Named<Control>(window, "Footer").IsEffectivelyVisible);
             return team;

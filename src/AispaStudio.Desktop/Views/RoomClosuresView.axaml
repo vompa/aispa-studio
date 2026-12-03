@@ -3,6 +3,7 @@
                       xmlns:views="using:AispaStudio.Desktop.Views"
                       xmlns:vm="using:AispaStudio.Desktop.ViewModels"
                       xmlns:ui="using:AispaStudio.Desktop.Controls"
+                      xmlns:loc="using:AispaStudio.Desktop.Localization"
                       x:Class="AispaStudio.Desktop.Views.RoomClosuresView"
                       x:DataType="vm:RoomClosuresViewModel">
   <!--
@@ -17,17 +18,17 @@
     <!-- Raum -->
     <StackPanel Spacing="8">
       <Grid ColumnDefinitions="*,Auto">
-        <TextBlock Text="Raum" Classes="h2" VerticalAlignment="Center" />
+        <TextBlock Text="{loc:T room.closures.textBlock.text}" Classes="h2" VerticalAlignment="Center" />
         <ui:HelpButton Grid.Column="1" Topic="raumsperren" Section="raum" />
       </Grid>
-      <ui:FormField Label="Gesperrter Raum" IsRequired="True" Error="{Binding RoomError}" IsVisible="{Binding CanSelectRoom}">
+      <ui:FormField Label="{loc:T room.closures.formField.label}" IsRequired="True" Error="{Binding RoomError}" IsVisible="{Binding CanSelectRoom}">
         <ComboBox x:Name="RoomField" ItemsSource="{Binding Rooms}" SelectedItem="{Binding SelectedRoom}" IsEnabled="{Binding CanSelectRoom}" MinWidth="200" HorizontalAlignment="Left" />
       </ui:FormField>
       <!-- Der Raum einer bestehenden Sperre bleibt: ein dauerhaft unveränderlicher Wert ist Text, kein gesperrtes Feld (design.md 5.16) -->
       <StackPanel x:Name="RoomFixed" Spacing="4" IsVisible="{Binding !CanSelectRoom}">
-        <TextBlock Text="Gesperrter Raum" Classes="label" />
-        <TextBlock x:Name="RoomFixedText" Text="{Binding RoomName}" Classes="value" AutomationProperties.Name="Gesperrter Raum" />
-        <TextBlock Text="Der Raum einer Sperre lässt sich nicht ändern." Classes="muted small" />
+        <TextBlock Text="{loc:T room.closures.textBlock2.text}" Classes="label" />
+        <TextBlock x:Name="RoomFixedText" Text="{Binding RoomName}" Classes="value" AutomationProperties.Name="{loc:T room.closures.roomFixedText.automationName}" />
+        <TextBlock Text="{loc:T room.closures.textBlock3.text}" Classes="muted small" />
       </StackPanel>
     </StackPanel>
 
@@ -36,17 +37,17 @@
     <!-- Art und Grund -->
     <StackPanel Spacing="8">
       <Grid ColumnDefinitions="*,Auto">
-        <TextBlock Text="Art und Grund" Classes="h2" VerticalAlignment="Center" />
+        <TextBlock Text="{loc:T room.closures.textBlock4.text}" Classes="h2" VerticalAlignment="Center" />
         <ui:HelpButton Grid.Column="1" Topic="raumsperren" Section="art" />
       </Grid>
-      <StackPanel Spacing="4" AutomationProperties.Name="Art der Raumsperre">
+      <StackPanel Spacing="4" AutomationProperties.Name="{loc:T room.closures.stackPanel.automationName}">
         <RadioButton x:Name="KindMaintenance" GroupName="RoomClosureKind" IsChecked="{Binding Kinds[0].IsSelected}" Content="{Binding Kinds[0].Label}" />
         <RadioButton x:Name="KindDamage" GroupName="RoomClosureKind" IsChecked="{Binding Kinds[1].IsSelected}" Content="{Binding Kinds[1].Label}" />
         <RadioButton x:Name="KindRenovation" GroupName="RoomClosureKind" IsChecked="{Binding Kinds[2].IsSelected}" Content="{Binding Kinds[2].Label}" />
         <RadioButton x:Name="KindOther" GroupName="RoomClosureKind" IsChecked="{Binding Kinds[3].IsSelected}" Content="{Binding Kinds[3].Label}" />
       </StackPanel>
-      <ui:FormField Label="Grund für das Team" Error="{Binding ReasonError}"
-                    Help="Steht im Kalender im Kopf des Raums, z. B. „Wasserschaden, Trocknung bis Freitag“.">
+      <ui:FormField Label="{loc:T room.closures.formField2.label}" Error="{Binding ReasonError}"
+                    Help="{loc:T room.closures.formField.help}">
         <TextBox x:Name="ReasonField" Text="{Binding Reason}" MaxLength="200" />
       </ui:FormField>
     </StackPanel>

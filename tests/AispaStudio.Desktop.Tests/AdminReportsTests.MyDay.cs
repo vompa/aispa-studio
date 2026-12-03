@@ -54,7 +54,7 @@ public sealed partial class AdminReportsTests
         var card = await OpenLavaCard();
 
         Assert.Equal("Das wünscht sich Anna", card.WishesHeading);
-        Assert.Equal(["Druck: fest", "Duft: Lavendel", "Fokus: Nacken", "Wenig Gespräch"], card.Wishes);
+        Assert.Equal(["Druck: fest", "Duft: Lavendel", "Fokus: Nacken", UiText.T("day.planReport.checkBox.content")], card.Wishes);
         Assert.Equal(["Letzte Notiz (09.10., Lisa): Nacken verspannt"], card.TodoNotes);
         Assert.Equal(["Steine aufheizen", "Steinwärmer bereitstellen"], card.Todo.Select(t => t.Text));
     }

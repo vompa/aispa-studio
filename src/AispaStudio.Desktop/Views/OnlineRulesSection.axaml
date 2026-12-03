@@ -2,64 +2,65 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.OnlineRulesSection"
              x:DataType="vm:OnlineRulesViewModel">
   <!--
     Online-Buchung je Standort (R05 Slice 95), nach web/src/admin/OnlineRulesSection.tsx: eigene Regeln mit eigenem Speichern („Regeln speichern“) und
     „Vorgaben wiederherstellen“. Ohne das Recht ManageLocation sind die Felder gesperrt.
   -->
-  <StackPanel Spacing="8" AutomationProperties.Name="Online-Buchung">
+  <StackPanel Spacing="8" AutomationProperties.Name="{loc:T online.rules.stackPanel.automationName}">
     <Grid ColumnDefinitions="*,Auto">
-      <TextBlock Text="Online-Buchung" Classes="h2" VerticalAlignment="Center" />
+      <TextBlock Text="{loc:T online.rules.textBlock.text}" Classes="h2" VerticalAlignment="Center" />
       <ui:HelpButton Grid.Column="1" Topic="standorte" Section="online-buchung" />
     </Grid>
     <ui:InfoBar Severity="Error" Message="{Binding Error}" IsVisible="{Binding HasError}" />
-    <TextBlock Text="Lade Regeln …" Classes="muted" IsVisible="{Binding !IsLoaded}" />
+    <TextBlock Text="{loc:T online.rules.textBlock2.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
     <StackPanel Spacing="12" IsVisible="{Binding IsLoaded}" IsEnabled="{Binding CanEdit}">
       <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding IsDefault}"
-                 Text="Es gelten die Vorgaben für alle Standorte. Änderungen gelten nur für diesen Standort." />
-      <CheckBox IsChecked="{Binding BookingEnabled}" Content="Termine an diesem Standort online buchbar" />
+                 Text="{loc:T online.rules.textBlock3.text}" />
+      <CheckBox IsChecked="{Binding BookingEnabled}" Content="{loc:T online.rules.checkBox.content}" />
       <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
-        <ui:FormField Label="Vorlauf (Minuten)">
+        <ui:FormField Label="{loc:T online.rules.formField.label}">
           <ui:NumberField Value="{Binding MinLeadMinutes}" Minimum="0" Maximum="10080" HorizontalAlignment="Left" Width="120" />
         </ui:FormField>
-        <ui:FormField Grid.Column="1" Label="Buchbar im Voraus (Tage)">
+        <ui:FormField Grid.Column="1" Label="{loc:T online.rules.formField2.label}">
           <ui:NumberField Value="{Binding MaxDaysAhead}" Minimum="1" Maximum="365" HorizontalAlignment="Left" Width="120" />
         </ui:FormField>
-        <ui:FormField Grid.Row="1" Label="Online-Storno bis (Stunden vorher)">
+        <ui:FormField Grid.Row="1" Label="{loc:T online.rules.formField3.label}">
           <ui:NumberField Value="{Binding CancellationDeadlineHours}" Minimum="0" Maximum="336" HorizontalAlignment="Left" Width="120" />
         </ui:FormField>
-        <ui:FormField Grid.Row="1" Grid.Column="1" Label="Startzeiten im Raster">
+        <ui:FormField Grid.Row="1" Grid.Column="1" Label="{loc:T online.rules.formField4.label}">
           <ComboBox ItemsSource="{x:Static vm:OnlineRulesViewModel.Steps}" SelectedItem="{Binding SlotStep}" MinWidth="160" />
         </ui:FormField>
-        <ui:FormField Grid.Row="2" Label="Ausfallgebühr (%)" Help="0 = keine Gebühr.">
+        <ui:FormField Grid.Row="2" Label="{loc:T online.rules.formField5.label}" Help="{loc:T online.rules.formField.help}">
           <ui:NumberField Value="{Binding NoShowFeePercent}" Minimum="0" Maximum="100" HorizontalAlignment="Left" Width="120" />
         </ui:FormField>
-        <ui:FormField Grid.Row="2" Grid.Column="1" Label="Anzahlung (%)" Help="0 = keine, 100 = Vorauszahlung.">
+        <ui:FormField Grid.Row="2" Grid.Column="1" Label="{loc:T online.rules.formField6.label}" Help="{loc:T online.rules.formField2.help}">
           <ui:NumberField Value="{Binding DepositPercent}" Minimum="0" Maximum="100" HorizontalAlignment="Left" Width="120" />
         </ui:FormField>
-        <ui:FormField Grid.Row="3" Label="Freigabe ohne Karte oder Anzahlung (Stunden)" Help="0 = nie freigeben.">
+        <ui:FormField Grid.Row="3" Label="{loc:T online.rules.formField7.label}" Help="{loc:T online.rules.formField3.help}">
           <ui:NumberField Value="{Binding CardHoldHours}" Minimum="0" Maximum="168" HorizontalAlignment="Left" Width="120" />
         </ui:FormField>
       </Grid>
       <CheckBox IsChecked="{Binding NewCustomersOnly}"
-                Content="Ausfallgebühr und Anzahlung nur von neuen Gästen verlangen (ohne abgeschlossene Behandlung im Spa)" />
-      <ui:FormField Label="Hinweis für Gäste" Help="Erscheint vor dem Buchen.">
+                Content="{loc:T online.rules.checkBox2.content}" />
+      <ui:FormField Label="{loc:T online.rules.formField8.label}" Help="{loc:T online.rules.formField4.help}">
         <TextBox Text="{Binding GuestNote}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56" MaxLength="300"
-                 PlaceholderText="z. B. Bitte kommen Sie 10 Minuten vor Ihrem Termin." />
+                 PlaceholderText="{loc:T online.rules.textBox.placeholderText}" />
       </ui:FormField>
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
-        <ui:FormField Label="Stornoregel"
-                      Help="In eigenen Worten, nur für Team und KI-Assistent; es gelten die Felder oben.">
+        <ui:FormField Label="{loc:T online.rules.formField9.label}"
+                      Help="{loc:T online.rules.formField5.help}">
           <TextBox x:Name="CancellationPolicyField" Text="{Binding CancellationPolicy}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56" MaxLength="500"
-                   PlaceholderText="z. B. Absage bis 24 Stunden vorher ist kostenlos, danach 50 % des Preises." />
+                   PlaceholderText="{loc:T online.rules.cancellationPolicyField.placeholderText}" />
         </ui:FormField>
         <ui:HelpButton Grid.Column="1" Topic="standorte" Section="stornoregel" VerticalAlignment="Top" Margin="0,22,0,0" />
       </Grid>
     </StackPanel>
     <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding CanEdit}">
-      <Button Content="Regeln speichern" Command="{Binding SaveCommand}" IsEnabled="{Binding IsLoaded}" />
-      <Button Content="Vorgaben wiederherstellen" Command="{Binding ResetCommand}"
-              ui:DisabledHint.Text="Verfügbar, sobald dieser Standort eigene Regeln hat." />    </StackPanel>
+      <Button Content="{loc:T online.rules.button.content}" Command="{Binding SaveCommand}" IsEnabled="{Binding IsLoaded}" />
+      <Button Content="{loc:T online.rules.button2.content}" Command="{Binding ResetCommand}"
+              ui:DisabledHint.Text="{loc:T online.rules.button.uiDisabledHintText}" />    </StackPanel>
   </StackPanel>
 </UserControl>

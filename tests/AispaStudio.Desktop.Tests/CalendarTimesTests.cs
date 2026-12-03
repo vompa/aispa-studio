@@ -207,11 +207,11 @@ public sealed class CalendarTimesTests
         var headers = vm.ActionsFor(item).Select(a => a.Header).ToList();
         var fromStripe = vm.ActionsForStripe(vm.Columns[0].Stripes[0]).Select(a => a.Header).ToList();
 
-        Assert.True(headers.IndexOf("Zeiten dieses Termins ändern …") >= 0);
-        Assert.Equal(headers.IndexOf("Zeiten dieses Termins ändern …") + 1, headers.IndexOf("Behandlungszeiten bearbeiten …"));
-        Assert.Equal(["Zeiten dieses Termins ändern …", "Behandlungszeiten bearbeiten …"], fromStripe);
+        Assert.True(headers.IndexOf(UiText.T("calendar.view.textBlock14.text")) >= 0);
+        Assert.Equal(headers.IndexOf(UiText.T("calendar.view.textBlock14.text")) + 1, headers.IndexOf("Behandlungszeiten bearbeiten …"));
+        Assert.Equal([UiText.T("calendar.view.textBlock14.text"), "Behandlungszeiten bearbeiten …"], fromStripe);
 
-        vm.ActionsFor(item).Single(a => a.Header == "Zeiten dieses Termins ändern …").Run!();
+        vm.ActionsFor(item).Single(a => a.Header == UiText.T("calendar.view.textBlock14.text")).Run!();
 
         Assert.Equal(appointment.Id, vm.Selected!.Appointment.Id);
         Assert.True(vm.Selected.IsEditingTimes);

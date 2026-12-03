@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.TimesheetView"
              x:DataType="vm:TimesheetViewModel">
   <!--
@@ -34,67 +35,67 @@
   </UserControl.Styles>
 
   <StackPanel Spacing="12">
-    <ui:InfoBar Severity="Error" Title="Zeiten nicht geladen" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
-                ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
+    <ui:InfoBar Severity="Error" Title="{loc:T timesheet.view.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                ActionText="{loc:T timesheet.view.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
 
     <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
       <ComboBox x:Name="TimesLocation" ItemsSource="{Binding Locations}" SelectedItem="{Binding SelectedLocation}" MinWidth="200" VerticalAlignment="Center"
-                AutomationProperties.Name="Standort" />
-      <Button x:Name="TimesPreviousWeekButton" Content="‹" Command="{Binding PreviousWeekCommand}" Classes="icon" AutomationProperties.Name="Vorherige Woche" ToolTip.Tip="Vorherige Woche" />
-      <Button x:Name="TimesThisWeekButton" Content="Diese Woche" Command="{Binding ThisWeekCommand}" />
-      <Button x:Name="TimesNextWeekButton" Content="›" Command="{Binding NextWeekCommand}" Classes="icon" AutomationProperties.Name="Nächste Woche" ToolTip.Tip="Nächste Woche" />
+                AutomationProperties.Name="{loc:T timesheet.view.timesLocation.automationName}" />
+      <Button x:Name="TimesPreviousWeekButton" Content="‹" Command="{Binding PreviousWeekCommand}" Classes="icon" AutomationProperties.Name="{loc:T timesheet.view.timesPreviousWeekButton.automationName}" ToolTip.Tip="{loc:T timesheet.view.timesPreviousWeekButton.toolTip}" />
+      <Button x:Name="TimesThisWeekButton" Content="{loc:T timesheet.view.timesThisWeekButton.content}" Command="{Binding ThisWeekCommand}" />
+      <Button x:Name="TimesNextWeekButton" Content="›" Command="{Binding NextWeekCommand}" Classes="icon" AutomationProperties.Name="{loc:T timesheet.view.timesNextWeekButton.automationName}" ToolTip.Tip="{loc:T timesheet.view.timesNextWeekButton.toolTip}" />
       <TextBlock x:Name="TimesWeekTitleText" Text="{Binding WeekTitle}" Classes="h3" VerticalAlignment="Center" />
       <ui:HelpButton Topic="seite-time" VerticalAlignment="Center" IsVisible="{Binding !IsCard}" />
       <!--
         Menü „Ausgabe“ (T-122, Muster des Wochenplans T-101): Stundenliste (Monat der Woche, nur auf der Personenkarte, mit dem Recht, die Zeiten zu lesen) und Listen (Inhaberin und Geschäftsführung); jede Gruppe nur mit ihrem Recht, ohne beide fehlt der Knopf.
         Die Befehle sind die bestehenden: Drucken und Speichern der Stundenliste (Document), Export der Listen (Export; Reihenfolge der Optionen: Stundenliste Excel, Stundenliste CSV, Abwesenheiten Excel, Abwesenheiten CSV).
       -->
-      <Button x:Name="TimesOutputButton" IsVisible="{Binding HasOutput}" VerticalAlignment="Center" AutomationProperties.Name="Ausgabe"
-              ToolTip.Tip="Stundenliste drucken oder als PDF speichern, Listen als Excel oder CSV speichern">
+      <Button x:Name="TimesOutputButton" IsVisible="{Binding HasOutput}" VerticalAlignment="Center" AutomationProperties.Name="{loc:T timesheet.view.timesOutputButton.automationName}"
+              ToolTip.Tip="{loc:T timesheet.view.timesOutputButton.toolTip}">
         <StackPanel Orientation="Horizontal" Spacing="6">
           <ui:Icon Data="{x:Static ui:Icons.Download}" Width="16" Height="16" />
-          <TextBlock Text="Ausgabe" VerticalAlignment="Center" />
+          <TextBlock Text="{loc:T timesheet.view.textBlock.text}" VerticalAlignment="Center" />
           <ui:Icon Data="{x:Static ui:Icons.ChevronDown}" Width="16" Height="16" />
         </StackPanel>
         <Button.Flyout>
           <MenuFlyout Placement="BottomEdgeAlignedRight">
-            <MenuItem Classes="menugroup" Header="Stundenliste · Monat der Woche" IsEnabled="False" IsVisible="{Binding ShowsDocumentGroup}" AutomationProperties.Name="Stundenliste, Monat der Woche">
+            <MenuItem Classes="menugroup" Header="{loc:T timesheet.view.menuItem.header}" IsEnabled="False" IsVisible="{Binding ShowsDocumentGroup}" AutomationProperties.Name="{loc:T timesheet.view.menuItem.automationName}">
               <MenuItem.Icon>
                 <Border Width="16" Height="16" />
               </MenuItem.Icon>
             </MenuItem>
-            <MenuItem x:Name="TimesPrintItem" Header="Drucken …" Command="{Binding Document.PrintCommand}" IsVisible="{Binding ShowsDocumentGroup}" ui:DisabledHint.Text="{Binding Document.DisabledHint}" AutomationProperties.Name="Stundenliste drucken">
+            <MenuItem x:Name="TimesPrintItem" Header="{loc:T timesheet.view.timesPrintItem.header}" Command="{Binding Document.PrintCommand}" IsVisible="{Binding ShowsDocumentGroup}" ui:DisabledHint.Text="{Binding Document.DisabledHint}" AutomationProperties.Name="{loc:T timesheet.view.timesPrintItem.automationName}">
               <MenuItem.Icon>
                 <ui:Icon Data="{x:Static ui:Icons.Printer}" Width="16" Height="16" />
               </MenuItem.Icon>
             </MenuItem>
-            <MenuItem x:Name="TimesSavePdfItem" Header="Als PDF speichern" Command="{Binding Document.SaveCommand}" IsVisible="{Binding ShowsDocumentGroup}" ui:DisabledHint.Text="{Binding Document.DisabledHint}" AutomationProperties.Name="Stundenliste als PDF speichern">
+            <MenuItem x:Name="TimesSavePdfItem" Header="{loc:T timesheet.view.timesSavePdfItem.header}" Command="{Binding Document.SaveCommand}" IsVisible="{Binding ShowsDocumentGroup}" ui:DisabledHint.Text="{Binding Document.DisabledHint}" AutomationProperties.Name="{loc:T timesheet.view.timesSavePdfItem.automationName}">
               <MenuItem.Icon>
                 <ui:Icon Data="{x:Static ui:Icons.SavePdf}" Width="16" Height="16" />
               </MenuItem.Icon>
             </MenuItem>
             <Separator IsVisible="{Binding ShowsOutputSeparator}" />
-            <MenuItem Classes="menugroup" Header="Liste · Monat der Woche" IsEnabled="False" IsVisible="{Binding HasExport}" AutomationProperties.Name="Liste, Monat der Woche">
+            <MenuItem Classes="menugroup" Header="{loc:T timesheet.view.menuItem2.header}" IsEnabled="False" IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T timesheet.view.menuItem2.automationName}">
               <MenuItem.Icon>
                 <Border Width="16" Height="16" />
               </MenuItem.Icon>
             </MenuItem>
-            <MenuItem x:Name="TimesHoursExcelItem" Header="Stundenliste als Excel" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[0]}" IsVisible="{Binding HasExport}" AutomationProperties.Name="Stundenliste als Excel speichern">
+            <MenuItem x:Name="TimesHoursExcelItem" Header="{loc:T timesheet.view.timesHoursExcelItem.header}" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[0]}" IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T timesheet.view.timesHoursExcelItem.automationName}">
               <MenuItem.Icon>
                 <Border Width="16" Height="16" />
               </MenuItem.Icon>
             </MenuItem>
-            <MenuItem x:Name="TimesHoursCsvItem" Header="Stundenliste als CSV" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[1]}" IsVisible="{Binding HasExport}" AutomationProperties.Name="Stundenliste als CSV speichern">
+            <MenuItem x:Name="TimesHoursCsvItem" Header="{loc:T timesheet.view.timesHoursCsvItem.header}" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[1]}" IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T timesheet.view.timesHoursCsvItem.automationName}">
               <MenuItem.Icon>
                 <Border Width="16" Height="16" />
               </MenuItem.Icon>
             </MenuItem>
-            <MenuItem x:Name="TimesAbsencesExcelItem" Header="Abwesenheiten als Excel" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[2]}" IsVisible="{Binding HasExport}" AutomationProperties.Name="Abwesenheiten als Excel speichern">
+            <MenuItem x:Name="TimesAbsencesExcelItem" Header="{loc:T timesheet.view.timesAbsencesExcelItem.header}" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[2]}" IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T timesheet.view.timesAbsencesExcelItem.automationName}">
               <MenuItem.Icon>
                 <Border Width="16" Height="16" />
               </MenuItem.Icon>
             </MenuItem>
-            <MenuItem x:Name="TimesAbsencesCsvItem" Header="Abwesenheiten als CSV" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[3]}" IsVisible="{Binding HasExport}" AutomationProperties.Name="Abwesenheiten als CSV speichern">
+            <MenuItem x:Name="TimesAbsencesCsvItem" Header="{loc:T timesheet.view.timesAbsencesCsvItem.header}" Command="{Binding Export.ExportCommand}" CommandParameter="{Binding Export.Options[3]}" IsVisible="{Binding HasExport}" AutomationProperties.Name="{loc:T timesheet.view.timesAbsencesCsvItem.automationName}">
               <MenuItem.Icon>
                 <Border Width="16" Height="16" />
               </MenuItem.Icon>
@@ -106,11 +107,11 @@
 
     <TextBlock x:Name="TimesLegend" Text="{Binding Legend}" Classes="muted" TextWrapping="Wrap" />
 
-    <TextBlock Text="Lade Zeiten …" Classes="muted" IsVisible="{Binding !IsLoaded}" />
+    <TextBlock Text="{loc:T timesheet.view.textBlock2.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
     <TextBlock x:Name="TimesEmpty" Text="{Binding EmptyText}" Classes="muted" IsVisible="{Binding IsEmpty}" />
 
     <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" IsVisible="{Binding IsLoaded}">
-      <StackPanel x:Name="TimesTable" Spacing="4" AutomationProperties.Name="Zeiten">
+      <StackPanel x:Name="TimesTable" Spacing="4" AutomationProperties.Name="{loc:T timesheet.view.timesTable.automationName}">
         <Grid ColumnDefinitions="Auto,*,Auto">
           <Border Width="176" IsVisible="{Binding ShowsNames}" />
           <ItemsControl Grid.Column="1" MinWidth="728" ItemsSource="{Binding DayHeads}">
@@ -125,7 +126,7 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <TextBlock Grid.Column="2" Text="Woche" Classes="group" MinWidth="104" TextAlignment="Right" />
+          <TextBlock Grid.Column="2" Text="{loc:T timesheet.view.textBlock3.text}" Classes="group" MinWidth="104" TextAlignment="Right" />
         </Grid>
 
         <ItemsControl ItemsSource="{Binding Rows}">

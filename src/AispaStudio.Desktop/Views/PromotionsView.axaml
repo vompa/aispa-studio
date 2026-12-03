@@ -3,6 +3,7 @@
                         xmlns:vm="using:AispaStudio.Desktop.ViewModels"
                         xmlns:ui="using:AispaStudio.Desktop.Controls"
                         xmlns:views="using:AispaStudio.Desktop.Views"
+                        xmlns:loc="using:AispaStudio.Desktop.Localization"
                         x:Class="AispaStudio.Desktop.Views.PromotionsView"
                         x:DataType="vm:PromotionsViewModel"
                         ui:SaveShortcut.IsScope="True">
@@ -16,17 +17,17 @@
     <Border Classes="card" Padding="8" Margin="0,0,16,0" VerticalAlignment="Top">
       <StackPanel Spacing="8">
         <Button x:Name="NewPromotionButton" Classes="primary" Command="{Binding NewCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                AutomationProperties.Name="Neue Aktion">
+                AutomationProperties.Name="{loc:T promotions.view.newPromotionButton.automationName}">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <ui:Icon Data="{x:Static ui:Icons.Plus}" Width="16" Height="16" />
-            <TextBlock Text="Neue Aktion" />
+            <TextBlock Text="{loc:T promotions.view.textBlock.text}" />
           </StackPanel>
         </Button>
-        <ui:InfoBar Severity="Error" Title="Aktionen nicht geladen" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
-                    ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
-        <TextBlock Text="Wird geladen …" Classes="muted" Margin="8,4" IsVisible="{Binding !IsLoaded}" />
-        <TextBlock Classes="muted" TextWrapping="Wrap" Margin="8,4" IsVisible="{Binding ShowEmpty}" Text="Noch keine Aktion angelegt." />
-        <ListBox x:Name="PromotionList" Classes="plain" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" AutomationProperties.Name="Aktionen">
+        <ui:InfoBar Severity="Error" Title="{loc:T promotions.view.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                    ActionText="{loc:T promotions.view.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
+        <TextBlock Text="{loc:T promotions.view.textBlock2.text}" Classes="muted" Margin="8,4" IsVisible="{Binding !IsLoaded}" />
+        <TextBlock Classes="muted" TextWrapping="Wrap" Margin="8,4" IsVisible="{Binding ShowEmpty}" Text="{loc:T promotions.view.textBlock3.text}" />
+        <ListBox x:Name="PromotionList" Classes="plain" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" AutomationProperties.Name="{loc:T promotions.view.promotionList.automationName}">
           <ListBox.Styles>
             <!-- Der Name der Zeile nennt Art, Zustand, Rabatt, Bedingung und Standorte; sonst liest der Screenreader den Record-Typ -->
             <Style Selector="ListBoxItem" x:DataType="vm:PromotionRow">
@@ -53,7 +54,7 @@
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
-        <CheckBox x:Name="ShowArchivedBox" IsChecked="{Binding ShowArchived}" Content="Archivierte anzeigen" Margin="4,0" />
+        <CheckBox x:Name="ShowArchivedBox" IsChecked="{Binding ShowArchived}" Content="{loc:T promotions.view.showArchivedBox.content}" Margin="4,0" />
       </StackPanel>
     </Border>
 
@@ -70,16 +71,16 @@
                 <TextBlock x:Name="PhaseLabel" Text="{Binding PhaseText}" />
               </Border>
             </StackPanel>
-            <Button Grid.Column="1" x:Name="UnarchiveButton" Classes="primary" Content="Zurückholen" Command="{Binding UnarchiveCommand}" IsVisible="{Binding CanUnarchive}"
-                    ToolTip.Tip="Die Aktion steht wieder in der Liste und lässt sich bearbeiten." VerticalAlignment="Center" />
+            <Button Grid.Column="1" x:Name="UnarchiveButton" Classes="primary" Content="{loc:T promotions.view.unarchiveButton.content}" Command="{Binding UnarchiveCommand}" IsVisible="{Binding CanUnarchive}"
+                    ToolTip.Tip="{loc:T promotions.view.unarchiveButton.toolTip}" VerticalAlignment="Center" />
             <!-- „⋯“ › Pausieren bzw. Fortsetzen und Archivieren: beides umkehrbar, ohne Rückfrage. Gelöscht wird eine Aktion nie (ADR 0071). -->
             <ui:MoreMenuButton Grid.Column="2" x:Name="MoreButton" Subject="{Binding HeadingText}" DeactivateText="{Binding PauseText}" DeactivateCommand="{Binding TogglePauseCommand}"
                                SecondaryText="Archivieren" SecondaryCommand="{Binding ArchiveCommand}" IsVisible="{Binding CanArchive}" VerticalAlignment="Center" />
             <ui:HelpButton Grid.Column="3" Topic="aktionen" Section="aktionen" VerticalAlignment="Center" />
           </Grid>
-          <TextBlock Classes="muted small" TextWrapping="Wrap" Text="Die Kassa schlägt eine passende Aktion vor; den Rabatt setzt sie erst auf Klick." />
+          <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{loc:T promotions.view.textBlock4.text}" />
           <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding IsArchived}"
-                     Text="Diese Aktion ist archiviert und läuft nicht mehr. Mit „Zurückholen“ lässt sie sich wieder bearbeiten." />
+                     Text="{loc:T promotions.view.textBlock5.text}" />
         </StackPanel>
 
         <StackPanel Grid.Row="1" Spacing="20">
@@ -87,13 +88,13 @@
             <!-- Aktion -->
             <StackPanel Spacing="8">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="Aktion" Classes="h2" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:T promotions.view.textBlock6.text}" Classes="h2" VerticalAlignment="Center" />
                 <ui:HelpButton Grid.Column="1" Topic="aktionen" Section="aktion" />
               </Grid>
-              <ui:FormField Label="Name" IsRequired="True" Error="{Binding NameError}" Help="Steht auf dem Beleg, z. B. „Herbst“.">
+              <ui:FormField Label="{loc:T promotions.view.formField.label}" IsRequired="True" Error="{Binding NameError}" Help="{loc:T promotions.view.formField.help}">
                 <TextBox x:Name="PromotionNameField" Text="{Binding PromotionName}" MaxLength="40" />
               </ui:FormField>
-              <ui:FormField Label="Gästetext" IsRequired="True" Error="{Binding GuestTextError}" Help="Kurz, für Gäste und den Assistenten, z. B. „10 % auf alle Massagen im Oktober“.">
+              <ui:FormField Label="{loc:T promotions.view.formField2.label}" IsRequired="True" Error="{Binding GuestTextError}" Help="{loc:T promotions.view.formField2.help}">
                 <TextBox x:Name="PromotionGuestTextField" Text="{Binding GuestText}" MaxLength="200" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" />
               </ui:FormField>
             </StackPanel>
@@ -101,17 +102,17 @@
             <!-- Art -->
             <StackPanel Spacing="8">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="Art" Classes="h2" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:T promotions.view.textBlock7.text}" Classes="h2" VerticalAlignment="Center" />
                 <ui:HelpButton Grid.Column="1" Topic="aktionen" Section="art" />
               </Grid>
-              <StackPanel Spacing="4" AutomationProperties.Name="Art der Aktion">
-                <RadioButton x:Name="LimitedOption" GroupName="PromotionType" IsChecked="{Binding IsLimited}" Content="Befristet" />
-                <RadioButton x:Name="LastMinuteOption" GroupName="PromotionType" IsChecked="{Binding IsLastMinute}" Content="Kurzfristig frei" />
-                <RadioButton x:Name="OffPeakOption" GroupName="PromotionType" IsChecked="{Binding IsOffPeak}" Content="Schwache Zeiten" />
+              <StackPanel Spacing="4" AutomationProperties.Name="{loc:T promotions.view.stackPanel.automationName}">
+                <RadioButton x:Name="LimitedOption" GroupName="PromotionType" IsChecked="{Binding IsLimited}" Content="{loc:T promotions.view.limitedOption.content}" />
+                <RadioButton x:Name="LastMinuteOption" GroupName="PromotionType" IsChecked="{Binding IsLastMinute}" Content="{loc:T promotions.view.lastMinuteOption.content}" />
+                <RadioButton x:Name="OffPeakOption" GroupName="PromotionType" IsChecked="{Binding IsOffPeak}" Content="{loc:T promotions.view.offPeakOption.content}" />
               </StackPanel>
               <TextBlock x:Name="KindHintText" Classes="muted small" TextWrapping="Wrap" Text="{Binding KindHint}" />
-              <ui:FormField Label="Vorlauf (Stunden)" IsRequired="True" Error="{Binding LeadHoursError}" IsVisible="{Binding IsLastMinute}" HorizontalAlignment="Left"
-                            Help="Höchstens so viele Stunden zwischen Buchung und Beginn, z. B. 24.">
+              <ui:FormField Label="{loc:T promotions.view.formField3.label}" IsRequired="True" Error="{Binding LeadHoursError}" IsVisible="{Binding IsLastMinute}" HorizontalAlignment="Left"
+                            Help="{loc:T promotions.view.formField3.help}">
                 <TextBox x:Name="PromotionLeadHoursField" Text="{Binding LeadHours}" Classes="num" Width="120" MaxLength="3" PlaceholderText="z. B. 24" HorizontalAlignment="Left" />
               </ui:FormField>
               <StackPanel x:Name="OffPeakPanel" Spacing="4" IsVisible="{Binding IsOffPeak}">
@@ -129,7 +130,7 @@
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
                 </Grid>
-                <ItemsControl x:Name="OffPeakGridField" ItemsSource="{Binding OffPeakGrid}" AutomationProperties.Name="Wochenraster schwacher Zeiten">
+                <ItemsControl x:Name="OffPeakGridField" ItemsSource="{Binding OffPeakGrid}" AutomationProperties.Name="{loc:T promotions.view.offPeakGridField.automationName}">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                       <StackPanel Spacing="4" />
@@ -165,12 +166,12 @@
             <!-- Rabatt -->
             <StackPanel Spacing="8">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="Rabatt" Classes="h2" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:T promotions.view.textBlock8.text}" Classes="h2" VerticalAlignment="Center" />
                 <ui:HelpButton Grid.Column="1" Topic="aktionen" Section="rabatt" />
               </Grid>
-              <StackPanel Spacing="4" AutomationProperties.Name="Art des Rabatts">
-                <RadioButton x:Name="PercentOption" GroupName="PromotionKind" IsChecked="{Binding IsPercent}" Content="Prozent" />
-                <RadioButton x:Name="AmountOption" GroupName="PromotionKind" IsChecked="{Binding IsAmount}" Content="Betrag" />
+              <StackPanel Spacing="4" AutomationProperties.Name="{loc:T promotions.view.stackPanel2.automationName}">
+                <RadioButton x:Name="PercentOption" GroupName="PromotionKind" IsChecked="{Binding IsPercent}" Content="{loc:T promotions.view.percentOption.content}" />
+                <RadioButton x:Name="AmountOption" GroupName="PromotionKind" IsChecked="{Binding IsAmount}" Content="{loc:T promotions.view.amountOption.content}" />
               </StackPanel>
               <ui:FormField Label="{Binding ValueLabel}" IsRequired="True" Error="{Binding ValueError}" Help="{Binding ValueHint}" HorizontalAlignment="Left">
                 <TextBox x:Name="PromotionValueField" Text="{Binding DiscountValue}" Classes="num" Width="160" PlaceholderText="{Binding ValuePlaceholder}" HorizontalAlignment="Left" />
@@ -180,38 +181,38 @@
             <!-- Zeitraum -->
             <StackPanel Spacing="8">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="Zeitraum" Classes="h2" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:T promotions.view.textBlock9.text}" Classes="h2" VerticalAlignment="Center" />
                 <ui:HelpButton Grid.Column="1" Topic="aktionen" Section="zeitraum" />
               </Grid>
               <StackPanel Orientation="Horizontal" Spacing="12">
-                <ui:FormField Label="Von" IsRequired="True" Error="{Binding FromError}">
+                <ui:FormField Label="{loc:T promotions.view.formField4.label}" IsRequired="True" Error="{Binding FromError}">
                   <ui:DateField x:Name="PromotionFromField" Value="{Binding ValidFrom}" />
                 </ui:FormField>
-                <ui:FormField Label="Bis" IsRequired="True" Error="{Binding UntilError}">
+                <ui:FormField Label="{loc:T promotions.view.formField5.label}" IsRequired="True" Error="{Binding UntilError}">
                   <ui:DateField x:Name="PromotionUntilField" Value="{Binding ValidUntil}" />
                 </ui:FormField>
               </StackPanel>
               <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{Binding PeriodHint}" />
-              <CheckBox x:Name="ActiveBox" IsChecked="{Binding IsActive}" Content="Aktiv" />
-              <TextBlock Classes="muted small" TextWrapping="Wrap" Text="Eine pausierte Aktion wird an der Kassa nicht vorgeschlagen." />
+              <CheckBox x:Name="ActiveBox" IsChecked="{Binding IsActive}" Content="{loc:T promotions.view.activeBox.content}" />
+              <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{loc:T promotions.view.textBlock10.text}" />
             </StackPanel>
 
             <!-- Gilt für -->
             <StackPanel Spacing="8">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="Gilt für" Classes="h2" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:T promotions.view.textBlock11.text}" Classes="h2" VerticalAlignment="Center" />
                 <ui:HelpButton Grid.Column="1" Topic="aktionen" Section="gilt-fuer" />
               </Grid>
-              <StackPanel Spacing="4" AutomationProperties.Name="Wofür die Aktion gilt">
-                <RadioButton x:Name="ScopeAllOption" GroupName="PromotionScope" IsChecked="{Binding ScopeAll}" Content="Alle Behandlungen" />
-                <RadioButton x:Name="ScopeTreatmentsOption" GroupName="PromotionScope" IsChecked="{Binding ScopeTreatments}" Content="Ausgewählte Behandlungen" />
-                <RadioButton x:Name="ScopePackagesOption" GroupName="PromotionScope" IsChecked="{Binding ScopePackages}" Content="Pakete ausgewählter Behandlungen"
+              <StackPanel Spacing="4" AutomationProperties.Name="{loc:T promotions.view.stackPanel3.automationName}">
+                <RadioButton x:Name="ScopeAllOption" GroupName="PromotionScope" IsChecked="{Binding ScopeAll}" Content="{loc:T promotions.view.scopeAllOption.content}" />
+                <RadioButton x:Name="ScopeTreatmentsOption" GroupName="PromotionScope" IsChecked="{Binding ScopeTreatments}" Content="{loc:T promotions.view.scopeTreatmentsOption.content}" />
+                <RadioButton x:Name="ScopePackagesOption" GroupName="PromotionScope" IsChecked="{Binding ScopePackages}" Content="{loc:T promotions.view.scopePackagesOption.content}"
                              IsVisible="{Binding ShowPackagesOption}" />
               </StackPanel>
-              <ui:FormField Label="Behandlung hinzufügen" Error="{Binding TreatmentsError}" Help="{Binding TreatmentHint}" IsVisible="{Binding ShowTreatmentPicker}">
+              <ui:FormField Label="{loc:T promotions.view.formField6.label}" Error="{Binding TreatmentsError}" Help="{Binding TreatmentHint}" IsVisible="{Binding ShowTreatmentPicker}">
                 <ComboBox x:Name="TreatmentPickerField" ItemsSource="{Binding CatalogTreatments}" SelectedItem="{Binding PickedTreatment}" HorizontalAlignment="Stretch" />
               </ui:FormField>
-              <ItemsControl x:Name="ChosenList" ItemsSource="{Binding Chosen}" IsVisible="{Binding HasChosen}" AutomationProperties.Name="Gewählte Behandlungen">
+              <ItemsControl x:Name="ChosenList" ItemsSource="{Binding Chosen}" IsVisible="{Binding HasChosen}" AutomationProperties.Name="{loc:T promotions.view.chosenList.automationName}">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate>
                     <StackPanel Spacing="4" />
@@ -221,7 +222,7 @@
                   <DataTemplate x:DataType="vm:ChosenTreatment">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                       <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                      <Button Grid.Column="1" Classes="small" Content="Entfernen" Command="{Binding RemoveCommand}" AutomationProperties.Name="{Binding RemoveName}" />
+                      <Button Grid.Column="1" Classes="small" Content="{loc:T promotions.view.button.content}" Command="{Binding RemoveCommand}" AutomationProperties.Name="{Binding RemoveName}" />
                     </Grid>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
@@ -231,14 +232,14 @@
             <!-- Standorte -->
             <StackPanel Spacing="8">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="Standorte" Classes="h2" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:T promotions.view.textBlock12.text}" Classes="h2" VerticalAlignment="Center" />
                 <ui:HelpButton Grid.Column="1" Topic="aktionen" Section="standorte" />
               </Grid>
-              <StackPanel Spacing="4" AutomationProperties.Name="Wo die Aktion gilt">
-                <RadioButton x:Name="AllLocationsOption" GroupName="PromotionPlaces" IsChecked="{Binding AllLocations}" Content="Alle Standorte" />
-                <RadioButton x:Name="SomeLocationsOption" GroupName="PromotionPlaces" IsChecked="{Binding SomeLocations}" Content="Ausgewählte Standorte" />
+              <StackPanel Spacing="4" AutomationProperties.Name="{loc:T promotions.view.stackPanel4.automationName}">
+                <RadioButton x:Name="AllLocationsOption" GroupName="PromotionPlaces" IsChecked="{Binding AllLocations}" Content="{loc:T promotions.view.allLocationsOption.content}" />
+                <RadioButton x:Name="SomeLocationsOption" GroupName="PromotionPlaces" IsChecked="{Binding SomeLocations}" Content="{loc:T promotions.view.someLocationsOption.content}" />
               </StackPanel>
-              <ItemsControl x:Name="LocationList" ItemsSource="{Binding Locations}" IsVisible="{Binding ShowLocationList}" AutomationProperties.Name="Standorte" Margin="24,0,0,0">
+              <ItemsControl x:Name="LocationList" ItemsSource="{Binding Locations}" IsVisible="{Binding ShowLocationList}" AutomationProperties.Name="{loc:T promotions.view.locationList.automationName}" Margin="24,0,0,0">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate>
                     <StackPanel Spacing="4" />
@@ -259,9 +260,9 @@
         <!-- Vorschau „So sieht es der Gast“: Beispieltermin und Gästepreise aus der API, gerechnet wie an der Kassa -->
         <Border Grid.Row="1" Grid.Column="1" x:Name="PreviewCard" Classes="card" VerticalAlignment="Top" IsVisible="{Binding HasPreview}">
           <StackPanel Spacing="8">
-            <TextBlock Text="So sieht es der Gast" Classes="group" />
+            <TextBlock Text="{loc:T promotions.view.textBlock13.text}" Classes="group" />
             <TextBlock x:Name="PreviewExampleText" Text="{Binding PreviewExample}" TextWrapping="Wrap" />
-            <ItemsControl x:Name="PreviewList" ItemsSource="{Binding PreviewLines}" AutomationProperties.Name="Gästepreise">
+            <ItemsControl x:Name="PreviewList" ItemsSource="{Binding PreviewLines}" AutomationProperties.Name="{loc:T promotions.view.previewList.automationName}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
                   <StackPanel Spacing="6" />
@@ -285,8 +286,8 @@
 
     <!-- „Speichern / Verwerfen“ fest im Fuß (masken.md R5), nicht im rollenden Formular -->
     <StackPanel x:Name="Footer" Grid.Row="1" Spacing="12" MaxWidth="640" HorizontalAlignment="Left" Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
-      <ui:InfoBar Severity="Error" Title="Nicht gespeichert" Message="{Binding Error}" IsVisible="{Binding HasError}"
-                  ActionText="Erneut versuchen" ActionCommand="{Binding SaveCommand}" CloseCommand="{Binding CloseErrorCommand}" />
+      <ui:InfoBar Severity="Error" Title="{loc:T promotions.view.infoBar2.title}" Message="{Binding Error}" IsVisible="{Binding HasError}"
+                  ActionText="{loc:T promotions.view.infoBar2.actionText}" ActionCommand="{Binding SaveCommand}" CloseCommand="{Binding CloseErrorCommand}" />
       <ui:SaveBar SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardCommand}" CanDiscard="{Binding HasUnsavedChanges}"
                   IsVisible="{Binding IsEditable}" />
     </StackPanel>

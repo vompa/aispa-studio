@@ -414,7 +414,7 @@ public sealed partial class ViewTests
 
         // 6b: Der Knopf nennt das Verb, und ein Fragezeichen erklärt die Abschnitte.
         var add = Named<Button>(window, "AddStepButton");
-        Assert.Contains(add.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Abschnitt danach anfügen");
+        Assert.Contains(add.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == UiText.T("calendar.view.textBlock63.text"));
         Assert.False(string.IsNullOrWhiteSpace(ToolTip.GetTip(add) as string));
         var help = add.GetVisualAncestors().OfType<StackPanel>().First().GetVisualDescendants().OfType<HelpButton>().Single();
         Assert.Equal("abschnitte", help.Section);
@@ -491,7 +491,7 @@ public sealed partial class ViewTests
             Assert.True(name.Bounds.Width >= 100, $"Der Name hat nur {name.Bounds.Width} px");
             Assert.Equal($"Weitere Aktionen zu {model.Name}", AutomationProperties.GetName(button));
             var item = Assert.IsType<MenuItem>(Assert.Single(Assert.IsType<MenuFlyout>(button.Flyout).Items));
-            Assert.Equal("Stornieren …", item.Header);
+            Assert.Equal(UiText.T("calendar.view.visitMoreMenu.deleteText"), item.Header);
             Assert.Same(model.CancelCommand, item.Command);
         }
 

@@ -3,6 +3,7 @@
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
              xmlns:local="using:AispaStudio.Desktop.Views"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.IntakeView"
              x:DataType="vm:IntakeViewModel"
              ui:SaveShortcut.IsScope="True">
@@ -17,16 +18,16 @@
 
         <StackPanel Spacing="8">
           <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Text="Eigenes Postfach" Classes="h2" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:T intake.view.textBlock.text}" Classes="h2" VerticalAlignment="Center" />
             <ui:HelpButton Grid.Column="1" Topic="postfach" Section="eigenes-postfach" />
           </Grid>
           <TextBlock Classes="muted" TextWrapping="Wrap"
-                     Text="Anfragen an dieses Postfach landen im Posteingang dieses Spas. Verarbeitete Mails bleiben im Postfach und werden nur markiert. Nach dem Speichern wird das Postfach beim nächsten Abruf gelesen." />
+                     Text="{loc:T intake.view.textBlock2.text}" />
         </StackPanel>
 
-        <ui:InfoBar Severity="Error" Title="Postfach nicht geladen" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
-                    ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
-        <TextBlock Text="Lade Postfach …" Classes="muted" IsVisible="{Binding !IsLoaded}" />
+        <ui:InfoBar Severity="Error" Title="{loc:T intake.view.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                    ActionText="{loc:T intake.view.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
+        <TextBlock Text="{loc:T intake.view.textBlock3.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
 
         <StackPanel Spacing="20" IsVisible="{Binding IsLoaded}">
           <StackPanel Spacing="12">
@@ -34,42 +35,42 @@
             <!-- Der Stand des letzten Versands steht mit oben (masken.md R14), nicht mitten in „Antworten und Erinnerungen“ -->
             <ui:InfoBar x:Name="SendNoticeBar" Severity="Warning" Message="{Binding SendNotice}" IsVisible="{Binding HasSendNotice}" />
             <TextBlock Text="{Binding StatusLine}" Classes="muted" IsVisible="{Binding !StatusIsWarning}" />
-            <CheckBox x:Name="EnabledBox" IsChecked="{Binding Enabled}" Content="Postfach abrufen" />
+            <CheckBox x:Name="EnabledBox" IsChecked="{Binding Enabled}" Content="{loc:T intake.view.enabledBox.content}" />
 
             <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
-              <ui:FormField Label="Art">
+              <ui:FormField Label="{loc:T intake.view.formField.label}">
                 <ComboBox x:Name="KindField" ItemsSource="{x:Static vm:IntakeViewModel.MailboxKinds}" SelectedItem="{Binding Kind}" HorizontalAlignment="Stretch" />
               </ui:FormField>
-              <ui:FormField Grid.Column="1" Label="Adresse des Postfachs">
+              <ui:FormField Grid.Column="1" Label="{loc:T intake.view.formField2.label}">
                 <TextBox x:Name="AddressField" Text="{Binding Address}" />
               </ui:FormField>
             </Grid>
 
             <!-- IMAP -->
             <Grid ColumnDefinitions="*,120,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12" IsVisible="{Binding IsImap}">
-              <ui:FormField Label="Server">
+              <ui:FormField Label="{loc:T intake.view.formField3.label}">
                 <TextBox x:Name="HostField" Text="{Binding Host}" />
               </ui:FormField>
-              <ui:FormField Grid.Column="1" Label="Port">
+              <ui:FormField Grid.Column="1" Label="{loc:T intake.view.formField4.label}">
                 <ui:NumberField x:Name="PortField" Value="{Binding Port}" Minimum="1" Maximum="65535" />
               </ui:FormField>
-              <ui:FormField Grid.Column="2" Label="Verschlüsselung">
+              <ui:FormField Grid.Column="2" Label="{loc:T intake.view.formField5.label}">
                 <ComboBox x:Name="SecurityField" ItemsSource="{x:Static vm:IntakeViewModel.SecurityOptions}" SelectedItem="{Binding Security}" HorizontalAlignment="Stretch" />
               </ui:FormField>
-              <ui:FormField Grid.Row="1" Label="Benutzername">
+              <ui:FormField Grid.Row="1" Label="{loc:T intake.view.formField6.label}">
                 <TextBox x:Name="UserNameField" Text="{Binding UserName}" />
               </ui:FormField>
-              <ui:FormField Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Label="Ordner">
-                <TextBox x:Name="FolderField" Text="{Binding Folder}" PlaceholderText="Inbox" />
+              <ui:FormField Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Label="{loc:T intake.view.formField7.label}">
+                <TextBox x:Name="FolderField" Text="{Binding Folder}" PlaceholderText="{loc:T intake.view.folderField.placeholderText}" />
               </ui:FormField>
             </Grid>
 
             <!-- Microsoft 365 -->
             <Grid ColumnDefinitions="*,*" ColumnSpacing="12" IsVisible="{Binding IsGraph}">
-              <ui:FormField Label="Verzeichnis-ID (Tenant)">
+              <ui:FormField Label="{loc:T intake.view.formField8.label}">
                 <TextBox x:Name="DirectoryTenantField" Text="{Binding DirectoryTenantId}" />
               </ui:FormField>
-              <ui:FormField Grid.Column="1" Label="Anwendungs-ID (Client)">
+              <ui:FormField Grid.Column="1" Label="{loc:T intake.view.formField9.label}">
                 <TextBox x:Name="ClientIdField" Text="{Binding ClientId}" />
               </ui:FormField>
             </Grid>
@@ -82,40 +83,40 @@
           <!-- Antworten und Erinnerungen -->
           <StackPanel Spacing="8">
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Antworten und Erinnerungen" Classes="h2" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:T intake.view.textBlock4.text}" Classes="h2" VerticalAlignment="Center" />
               <ui:HelpButton Grid.Column="1" Topic="postfach" Section="antworten-und-erinnerungen" />
             </Grid>
-            <CheckBox x:Name="SendRepliesBox" IsChecked="{Binding SendReplies}" Content="Aus diesem Postfach senden" />
+            <CheckBox x:Name="SendRepliesBox" IsChecked="{Binding SendReplies}" Content="{loc:T intake.view.sendRepliesBox.content}" />
             <TextBlock Text="{Binding RepliesHint}" Classes="muted" TextWrapping="Wrap" />
             <StackPanel Spacing="12" IsVisible="{Binding ShowSmtp}">
               <Grid ColumnDefinitions="*,120,*" ColumnSpacing="12">
-                <ui:FormField Label="SMTP-Server">
+                <ui:FormField Label="{loc:T intake.view.formField10.label}">
                   <TextBox x:Name="SmtpHostField" Text="{Binding SmtpHost}" />
                 </ui:FormField>
-                <ui:FormField Grid.Column="1" Label="SMTP-Port">
+                <ui:FormField Grid.Column="1" Label="{loc:T intake.view.formField11.label}">
                   <ui:NumberField x:Name="SmtpPortField" Value="{Binding SmtpPort}" Minimum="1" Maximum="65535" />
                 </ui:FormField>
-                <ui:FormField Grid.Column="2" Label="Verschlüsselung beim Senden">
+                <ui:FormField Grid.Column="2" Label="{loc:T intake.view.formField12.label}">
                   <ComboBox x:Name="SmtpSecurityField" ItemsSource="{x:Static vm:IntakeViewModel.SecurityOptions}" SelectedItem="{Binding SmtpSecurity}" HorizontalAlignment="Stretch" />
                 </ui:FormField>
               </Grid>
-              <CheckBox x:Name="SaveSentCopyBox" IsChecked="{Binding SaveSentCopy}" Content="Kopie im Ordner „Gesendet“ ablegen" />
-              <ui:FormField Label="Ordner für gesendete Mails" IsVisible="{Binding ShowSentFolder}">
-                <TextBox x:Name="SentFolderField" Text="{Binding SentFolder}" PlaceholderText="automatisch" />
+              <CheckBox x:Name="SaveSentCopyBox" IsChecked="{Binding SaveSentCopy}" Content="{loc:T intake.view.saveSentCopyBox.content}" />
+              <ui:FormField Label="{loc:T intake.view.formField13.label}" IsVisible="{Binding ShowSentFolder}">
+                <TextBox x:Name="SentFolderField" Text="{Binding SentFolder}" PlaceholderText="{loc:T intake.view.sentFolderField.placeholderText}" />
               </ui:FormField>
-              <TextBlock Classes="muted" TextWrapping="Wrap" Text="Bei Gmail ausschalten: Gmail legt über SMTP gesendete Mails selbst unter „Gesendet“ ab." />
+              <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T intake.view.textBlock5.text}" />
             </StackPanel>
           </StackPanel>
 
           <!-- Nummern -->
           <StackPanel Spacing="8">
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Nummern" Classes="h2" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:T intake.view.textBlock6.text}" Classes="h2" VerticalAlignment="Center" />
               <ui:HelpButton Grid.Column="1" Topic="postfach" Section="nummern" />
             </Grid>
             <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !HasRoutes}"
-                       Text="Noch keine eigene Nummer. SMS, WhatsApp und Anrufe kommen über die gemeinsame Nummer." />
-            <ItemsControl ItemsSource="{Binding Routes}" IsVisible="{Binding HasRoutes}" AutomationProperties.Name="Nummern des Spas">
+                       Text="{loc:T intake.view.textBlock7.text}" />
+            <ItemsControl ItemsSource="{Binding Routes}" IsVisible="{Binding HasRoutes}" AutomationProperties.Name="{loc:T intake.view.itemsControl.automationName}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="x:String">
                   <TextBlock Text="{Binding}" Margin="0,2" />
@@ -123,7 +124,7 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
             <TextBlock Classes="muted" TextWrapping="Wrap"
-                       Text="Nummern richtet der Betreiber ein. Nachrichten an diese Nummern landen bei diesem Spa, Antworten gehen von dort." />
+                       Text="{loc:T intake.view.textBlock8.text}" />
           </StackPanel>
 
           <local:SenderRulesSection DataContext="{Binding SenderRules}" />
@@ -132,15 +133,15 @@
     </ScrollViewer>
 
     <StackPanel x:Name="Footer" Grid.Row="1" Spacing="12" MaxWidth="720" HorizontalAlignment="Left" Margin="0,12,16,0" IsVisible="{Binding IsLoaded}">
-      <ui:InfoBar Severity="Error" Title="Nicht gespeichert" Message="{Binding Error}" IsVisible="{Binding HasError}"
-                  ActionText="Erneut versuchen" ActionCommand="{Binding SaveCommand}" CloseCommand="{Binding CloseErrorCommand}" />
+      <ui:InfoBar Severity="Error" Title="{loc:T intake.view.infoBar2.title}" Message="{Binding Error}" IsVisible="{Binding HasError}"
+                  ActionText="{loc:T intake.view.infoBar2.actionText}" ActionCommand="{Binding SaveCommand}" CloseCommand="{Binding CloseErrorCommand}" />
       <ui:InfoBar Severity="{Binding MessageSeverity}" Message="{Binding Message}" IsVisible="{Binding HasMessage}" CloseCommand="{Binding CloseMessageCommand}" />
       <!-- Gefährliches steht rechts außen, durch Abstand getrennt (design.md 5.1) -->
       <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8" MinWidth="720">
         <ui:SaveBar SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardCommand}" CanDiscard="{Binding HasUnsavedChanges}" />
         <Button x:Name="CheckButton" Grid.Column="1" Content="{Binding CheckText}" Command="{Binding CheckCommand}" VerticalAlignment="Top"
-                ui:DisabledHint.Text="Verfügbar, sobald ein eingeschaltetes Postfach gespeichert ist." />
-        <Button x:Name="RemoveButton" Grid.Column="3" Classes="danger" Content="Postfach entfernen" Command="{Binding RemoveCommand}" IsVisible="{Binding HasMailbox}" VerticalAlignment="Top" />
+                ui:DisabledHint.Text="{loc:T intake.view.checkButton.uiDisabledHintText}" />
+        <Button x:Name="RemoveButton" Grid.Column="3" Classes="danger" Content="{loc:T intake.view.removeButton.content}" Command="{Binding RemoveCommand}" IsVisible="{Binding HasMailbox}" VerticalAlignment="Top" />
       </Grid>
     </StackPanel>
   </Grid>

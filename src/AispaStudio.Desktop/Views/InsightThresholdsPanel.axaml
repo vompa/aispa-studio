@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.InsightThresholdsPanel"
              x:DataType="vm:InsightThresholdsViewModel"
              ui:SaveShortcut.IsScope="True">
@@ -19,7 +20,7 @@
     <ScrollViewer x:Name="ThresholdsScroll" Classes="panelbody" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
       <StackPanel Spacing="12" Margin="20,12,20,16">
         <TextBlock Text="{x:Static vm:InsightThresholdsViewModel.IntroText}" Classes="muted small" TextWrapping="Wrap" />
-        <ui:InfoBar Severity="Error" Title="Nicht gelungen" Message="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <ui:InfoBar Severity="Error" Title="{loc:T insight.thresholdsPanel.infoBar.title}" Message="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <ItemsControl x:Name="ThresholdRows" ItemsSource="{Binding Rows}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:ThresholdRow">
@@ -30,15 +31,15 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <Button x:Name="ThresholdsDefaults" Classes="link" Content="Standardwerte einsetzen" Command="{Binding UseDefaultsCommand}" HorizontalAlignment="Left" />
+        <Button x:Name="ThresholdsDefaults" Classes="link" Content="{loc:T insight.thresholdsPanel.thresholdsDefaults.content}" Command="{Binding UseDefaultsCommand}" HorizontalAlignment="Left" />
       </StackPanel>
     </ScrollViewer>
     <StackPanel Grid.Row="1">
       <Border Classes="divider" />
       <StackPanel Orientation="Horizontal" Spacing="8" Margin="20,12,76,20">
-        <Button x:Name="ThresholdsSave" Classes="primary" Content="Speichern" Command="{Binding SaveCommand}" ui:SaveShortcut.IsSave="True" ToolTip.Tip="Speichern (Strg+S)"
-                ui:DisabledHint.Text="Verfügbar, sobald die Werte geladen sind." />
-        <Button x:Name="ThresholdsCancel" Classes="ghost" Content="Abbrechen" Command="{Binding CancelCommand}" />
+        <Button x:Name="ThresholdsSave" Classes="primary" Content="{loc:T insight.thresholdsPanel.thresholdsSave.content}" Command="{Binding SaveCommand}" ui:SaveShortcut.IsSave="True" ToolTip.Tip="{loc:T insight.thresholdsPanel.thresholdsSave.toolTip}"
+                ui:DisabledHint.Text="{loc:T insight.thresholdsPanel.thresholdsSave.uiDisabledHintText}" />
+        <Button x:Name="ThresholdsCancel" Classes="ghost" Content="{loc:T insight.thresholdsPanel.thresholdsCancel.content}" Command="{Binding CancelCommand}" />
       </StackPanel>
     </StackPanel>
   </Grid>

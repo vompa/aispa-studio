@@ -1,0 +1,23 @@
+{
+  "report": {
+    "infoBar": {
+      "title": "Pflichtberichte nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock": {
+      "text": "Kassen"
+    },
+    "textBlock2": {
+      "text": "Keine Kassa an diesem Standort."
+    },
+    "button": {
+      "content": "TSE-Export anfordern"
+    },
+    "textBlock3": {
+      "text": "Gutscheine"
+    },
+    "textBlock4": {
+      "text": "Arbeitszeitaufzeichnung laut Dienstplan"
+    }
+  }
+}

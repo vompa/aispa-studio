@@ -1,0 +1,134 @@
+{
+  "contactForm": {
+    "textBlock": {
+      "text": "Name"
+    },
+    "formField": {
+      "label": "Anrede",
+      "help": "Ob der Titel in der Anrede erscheint."
+    },
+    "formField2": {
+      "label": "Vorname",
+      "help": "Vorlieben; keine Gesundheitsdaten (die gehören in die Anamnese)."
+    },
+    "formField3": {
+      "label": "Nachname"
+    },
+    "textBlock2": {
+      "text": "Der gültige Name wie im Ausweis; Rufname und Titel unter Weitere Angaben."
+    },
+    "run": {
+      "text": "Auf Belegen: "
+    },
+    "textBlock3": {
+      "text": "Kontakt"
+    },
+    "formField4": {
+      "label": "Telefon"
+    },
+    "formField5": {
+      "label": "E-Mail"
+    },
+    "emailBox": {
+      "placeholderText": "z. B. name@beispiel.at"
+    },
+    "formField6": {
+      "label": "Sprache"
+    },
+    "formField7": {
+      "label": "Geburtstag"
+    },
+    "textBlock4": {
+      "text": "Anschrift"
+    },
+    "formField8": {
+      "label": "Straße und Hausnummer"
+    },
+    "formField9": {
+      "label": "PLZ"
+    },
+    "formField10": {
+      "label": "Ort"
+    },
+    "formField11": {
+      "label": "Land"
+    },
+    "moreToggle": {
+      "automationName": "Weitere Angaben"
+    },
+    "textBlock5": {
+      "text": "Weitere Angaben"
+    },
+    "formField12": {
+      "label": "Rufname im Haus"
+    },
+    "textBox": {
+      "placeholderText": "z. B. Steffi"
+    },
+    "formField13": {
+      "label": "Pronomen"
+    },
+    "textBox2": {
+      "placeholderText": "z. B. sie/ihr"
+    },
+    "formField14": {
+      "label": "Titel vorangestellt"
+    },
+    "titlesBeforeBox": {
+      "placeholderText": "z. B. Mag. Dr."
+    },
+    "formField15": {
+      "label": "Titel nachgestellt"
+    },
+    "titlesAfterBox": {
+      "placeholderText": "z. B. MSc"
+    },
+    "formField16": {
+      "label": "Titel in der Anrede"
+    },
+    "formField17": {
+      "label": "Notiz"
+    },
+    "infoBar": {
+      "title": "Nicht gespeichert",
+      "actionText": "Erneut versuchen"
+    },
+    "button": {
+      "content": "Speichern",
+      "toolTip": "Speichern (Strg+S)"
+    },
+    "button2": {
+      "content": "Abbrechen"
+    }
+  },
+  "overview": {
+    "textBlock": {
+      "text": "Wird geladen …"
+    },
+    "button": {
+      "toolTip": "Telefonnummer kopieren",
+      "automationName": "Telefonnummer kopieren",
+      "content": "Kundenkarte öffnen"
+    },
+    "button2": {
+      "toolTip": "E-Mail-Adresse kopieren",
+      "automationName": "E-Mail-Adresse kopieren",
+      "content": "Bearbeiten"
+    },
+    "textBlock2": {
+      "text": "Nächste Termine"
+    },
+    "guestNoteHint": {
+      "toolTip": "Notiz zum Gast"
+    },
+    "guestNoteLabel": {
+      "text": "Notiz zum Gast"
+    },
+    "textBlock3": {
+      "text": "Wünsche"
+    },
+    "textBlock4": {
+      "text": "Offene Pakete"
+    }
+  }
+}

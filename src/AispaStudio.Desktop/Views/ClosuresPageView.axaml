@@ -3,6 +3,7 @@
              xmlns:views="using:AispaStudio.Desktop.Views"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.ClosuresPageView"
              x:DataType="vm:ClosuresPageViewModel">
   <!--
@@ -23,18 +24,18 @@
     <!-- Kopf: Titel mit Fragezeichen und Satz darunter; rechts Standort, Einrichtung und Neu -->
     <Grid ColumnDefinitions="*,Auto,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="4">
       <StackPanel Orientation="Horizontal" Spacing="6">
-        <TextBlock x:Name="PageTitle" Text="Schließzeiten und Raumsperren" Classes="h1" VerticalAlignment="Center" />
+        <TextBlock x:Name="PageTitle" Text="{loc:T closures.page.pageTitle.text}" Classes="h1" VerticalAlignment="Center" />
         <ui:HelpButton Topic="schliesszeiten" Section="schliesszeiten" VerticalAlignment="Center" />
       </StackPanel>
       <TextBlock Grid.Row="1" Text="{x:Static vm:ClosuresPageViewModel.HintText}" Classes="muted" TextWrapping="Wrap" />
-      <ui:FormField Grid.Column="1" Grid.RowSpan="2" Label="Standort" VerticalAlignment="Bottom" IsVisible="{Binding HasSeveralLocations}">
+      <ui:FormField Grid.Column="1" Grid.RowSpan="2" Label="{loc:T closures.page.formField.label}" VerticalAlignment="Bottom" IsVisible="{Binding HasSeveralLocations}">
         <ComboBox x:Name="LocationField" ItemsSource="{Binding Locations}" SelectedItem="{Binding SelectedLocation}" MinWidth="200" />
       </ui:FormField>
-      <Button Grid.Column="2" Grid.RowSpan="2" x:Name="SetupButton" Command="{Binding OpenSetupCommand}" VerticalAlignment="Bottom" Content="Einrichtung" />
-      <Button Grid.Column="3" Grid.RowSpan="2" x:Name="NewButton" Classes="primary" Command="{Binding NewCommand}" VerticalAlignment="Bottom" AutomationProperties.Name="Neue Schließzeit">
+      <Button Grid.Column="2" Grid.RowSpan="2" x:Name="SetupButton" Command="{Binding OpenSetupCommand}" VerticalAlignment="Bottom" Content="{loc:T closures.page.setupButton.content}" />
+      <Button Grid.Column="3" Grid.RowSpan="2" x:Name="NewButton" Classes="primary" Command="{Binding NewCommand}" VerticalAlignment="Bottom" AutomationProperties.Name="{loc:T closures.page.newButton.automationName}">
         <StackPanel Orientation="Horizontal" Spacing="6">
           <ui:Icon Data="{x:Static ui:Icons.Plus}" Width="16" Height="16" />
-          <TextBlock Text="Neue Schließzeit" VerticalAlignment="Center" />
+          <TextBlock Text="{loc:T closures.page.textBlock.text}" VerticalAlignment="Center" />
         </StackPanel>
       </Button>
     </Grid>
@@ -44,10 +45,10 @@
     <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
       <ScrollViewer x:Name="ListScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
         <StackPanel Spacing="12" Margin="0,0,16,16">
-          <ui:InfoBar Severity="Error" Title="Die Schließzeiten konnten nicht geladen werden" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
-                      ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
-          <TextBlock Text="Wird geladen …" Classes="muted" IsVisible="{Binding !IsLoaded}" />
-          <TextBlock Text="Es gibt noch keinen Standort." Classes="muted" IsVisible="{Binding HasNoLocation}" />
+          <ui:InfoBar Severity="Error" Title="{loc:T closures.page.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                      ActionText="{loc:T closures.page.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
+          <TextBlock Text="{loc:T closures.page.textBlock2.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
+          <TextBlock Text="{loc:T closures.page.textBlock3.text}" Classes="muted" IsVisible="{Binding HasNoLocation}" />
 
           <!-- Leerzustand mit der ersten Aktion statt einer leeren Liste -->
           <Border x:Name="EmptyState" Classes="card" Padding="24" IsVisible="{Binding ShowEmpty}">
@@ -55,15 +56,15 @@
               <TextBlock Text="{Binding EmptyTitle}" Classes="h2" TextWrapping="Wrap" />
               <TextBlock Text="{x:Static vm:ClosuresPageViewModel.EmptyText}" Classes="muted" TextWrapping="Wrap" />
               <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Name="EmptyNewClosureButton" Classes="primary" Content="Schließzeit anlegen" Command="{Binding NewLocationCommand}" />
-                <Button x:Name="EmptyNewRoomButton" Content="Raum sperren" Command="{Binding NewRoomCommand}" />
+                <Button x:Name="EmptyNewClosureButton" Classes="primary" Content="{loc:T closures.page.emptyNewClosureButton.content}" Command="{Binding NewLocationCommand}" />
+                <Button x:Name="EmptyNewRoomButton" Content="{loc:T closures.page.emptyNewRoomButton.content}" Command="{Binding NewRoomCommand}" />
               </StackPanel>
             </StackPanel>
           </Border>
 
           <StackPanel Spacing="12" IsVisible="{Binding ShowList}">
             <!-- Filter nach Art (ADR 0098, Regel 6: Filter statt Zustandsreiter) -->
-            <Border x:Name="FilterBar" Classes="segmented" HorizontalAlignment="Left" AutomationProperties.Name="Art der Einträge">
+            <Border x:Name="FilterBar" Classes="segmented" HorizontalAlignment="Left" AutomationProperties.Name="{loc:T closures.page.filterBar.automationName}">
               <ItemsControl ItemsSource="{Binding Filters}">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate>
@@ -79,12 +80,12 @@
               </ItemsControl>
             </Border>
 
-            <TextBlock Text="Es gibt keine kommende Schließzeit und keine kommende Raumsperre." Classes="muted" IsVisible="{Binding ShowNoUpcoming}" TextWrapping="Wrap" />
-            <TextBlock Text="Für diese Auswahl gibt es keine Einträge." Classes="muted" IsVisible="{Binding ShowNoMatch}" />
+            <TextBlock Text="{loc:T closures.page.textBlock4.text}" Classes="muted" IsVisible="{Binding ShowNoUpcoming}" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:T closures.page.textBlock5.text}" Classes="muted" IsVisible="{Binding ShowNoMatch}" />
 
             <!-- Kommende: laufende und geplante, nach Beginn -->
             <ListBox x:Name="UpcomingList" Classes="plain" ItemsSource="{Binding Upcoming}" SelectedItem="{Binding SelectedUpcoming}" AutoScrollToSelectedItem="False"
-                     AutomationProperties.Name="Kommende Schließzeiten und Raumsperren">
+                     AutomationProperties.Name="{loc:T closures.page.upcomingList.automationName}">
               <ListBox.Styles>
                 <!-- Der Name der Zeile nennt Art, Zeitraum, Grund, Termine und Zustand; sonst liest der Screenreader den Typnamen -->
                 <Style Selector="ListBoxItem" x:DataType="vm:ClosureEntryRow">
@@ -108,7 +109,7 @@
                 </StackPanel>
               </Button>
               <ListBox x:Name="PastList" Classes="plain" ItemsSource="{Binding Past}" SelectedItem="{Binding SelectedPast}" AutoScrollToSelectedItem="False" IsVisible="{Binding IsPastOpen}"
-                       AutomationProperties.Name="Vergangene Schließzeiten und Raumsperren">
+                       AutomationProperties.Name="{loc:T closures.page.pastList.automationName}">
                 <ListBox.Styles>
                   <Style Selector="ListBoxItem" x:DataType="vm:ClosureEntryRow">
                     <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
@@ -135,11 +136,11 @@
             <ScrollViewer x:Name="PanelScroll" Classes="panelbody" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
               <StackPanel Spacing="20" Margin="20,12,20,16">
                 <!-- Nur bei einem neuen Eintrag: gilt er dem ganzen Standort oder einem Raum? -->
-                <StackPanel x:Name="NewKindChoice" Spacing="4" IsVisible="{Binding Editor.IsCreating}" AutomationProperties.Name="Gilt für">
-                  <TextBlock Text="Gilt für" Classes="label" />
+                <StackPanel x:Name="NewKindChoice" Spacing="4" IsVisible="{Binding Editor.IsCreating}" AutomationProperties.Name="{loc:T closures.page.newKindChoice.automationName}">
+                  <TextBlock Text="{loc:T closures.page.textBlock6.text}" Classes="label" />
                   <StackPanel Orientation="Horizontal" Spacing="16">
-                    <RadioButton x:Name="NewKindLocation" GroupName="NewClosureKind" Content="Ganzer Standort" IsChecked="{Binding NewIsLocation}" />
-                    <RadioButton x:Name="NewKindRoom" GroupName="NewClosureKind" Content="Einzelner Raum" IsChecked="{Binding NewIsRoom}" IsEnabled="{Binding CanSelectRoomKind}" />
+                    <RadioButton x:Name="NewKindLocation" GroupName="NewClosureKind" Content="{loc:T closures.page.newKindLocation.content}" IsChecked="{Binding NewIsLocation}" />
+                    <RadioButton x:Name="NewKindRoom" GroupName="NewClosureKind" Content="{loc:T closures.page.newKindRoom.content}" IsChecked="{Binding NewIsRoom}" IsEnabled="{Binding CanSelectRoomKind}" />
                   </StackPanel>
                 </StackPanel>
                 <Border x:Name="PhasePill" Classes="pill" HorizontalAlignment="Left" IsVisible="{Binding Editor.HasPhase}">
@@ -150,12 +151,12 @@
             </ScrollViewer>
             <!-- 60 unten: die runde KI-Schaltfläche der Shell liegt unten rechts über der Seitenleiste und würde „Löschen“ verdecken -->
             <StackPanel x:Name="Footer" Grid.Row="1" Spacing="12" Margin="20,12,20,60">
-              <ui:InfoBar Severity="Error" Title="Nicht gespeichert" Message="{Binding Editor.Error}" IsVisible="{Binding Editor.HasError}"
-                          ActionText="Erneut versuchen" ActionCommand="{Binding Editor.SaveCommand}" CloseCommand="{Binding Editor.CloseErrorCommand}" />
+              <ui:InfoBar Severity="Error" Title="{loc:T closures.page.infoBar2.title}" Message="{Binding Editor.Error}" IsVisible="{Binding Editor.HasError}"
+                          ActionText="{loc:T closures.page.infoBar2.actionText}" ActionCommand="{Binding Editor.SaveCommand}" CloseCommand="{Binding Editor.CloseErrorCommand}" />
               <Border Classes="divider" />
               <StackPanel Orientation="Horizontal" Spacing="16">
                 <ui:SaveBar SaveCommand="{Binding Editor.SaveCommand}" DiscardCommand="{Binding Editor.DiscardCommand}" CanDiscard="{Binding Editor.HasUnsavedChanges}" />
-                <Button x:Name="DeleteButton" Classes="danger" Content="Löschen" Command="{Binding Editor.DeleteCommand}" IsVisible="{Binding Editor.CanDelete}" />
+                <Button x:Name="DeleteButton" Classes="danger" Content="{loc:T closures.page.deleteButton.content}" Command="{Binding Editor.DeleteCommand}" IsVisible="{Binding Editor.CanDelete}" />
               </StackPanel>
             </StackPanel>
           </Grid>
@@ -163,22 +164,22 @@
       </ui:SidePanel>
 
       <!-- Einrichtung: die Wartezeit vor der Nachricht an den Gast (ADR 0098, Regel 4) -->
-      <ui:SidePanel Grid.Column="1" x:Name="SetupPanel" Title="Einrichtung" Subtitle="Schließzeiten" IsOpen="{Binding IsSetupOpen, Mode=TwoWay}">
+      <ui:SidePanel Grid.Column="1" x:Name="SetupPanel" Title="{loc:T closures.page.setupPanel.title}" Subtitle="{loc:T closures.page.setupPanel.subtitle}" IsOpen="{Binding IsSetupOpen, Mode=TwoWay}">
         <ui:SidePanel.HeaderAction>
           <ui:HelpButton Topic="schliesszeiten" Section="wartezeit" Margin="0,0,4,0" />
         </ui:SidePanel.HeaderAction>
         <ui:SidePanel.Body>
           <ScrollViewer Classes="panelbody" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
             <StackPanel Spacing="12" Margin="20,12,20,16">
-              <TextBlock Text="Nachricht an den Gast bei einer Absage" Classes="h2" TextWrapping="Wrap" />
-              <TextBlock Text="Nicht eingerichtet: Die Wartezeit des Standorts ließ sich nicht laden." Classes="muted" TextWrapping="Wrap"
+              <TextBlock Text="{loc:T closures.page.textBlock7.text}" Classes="h2" TextWrapping="Wrap" />
+              <TextBlock Text="{loc:T closures.page.textBlock8.text}" Classes="muted" TextWrapping="Wrap"
                          IsVisible="{Binding !Setup.HasGuestDelay}" />
               <StackPanel Spacing="4" IsVisible="{Binding Setup.HasGuestDelay}">
-                <TextBlock Text="Senden nach (Minuten)" Classes="label" />
+                <TextBlock Text="{loc:T closures.page.textBlock9.text}" Classes="label" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
                   <ui:NumberField x:Name="GuestDelayField" Value="{Binding Setup.GuestDelayMinutes}" Minimum="0" Maximum="60" Width="100"
-                                  AutomationProperties.Name="Wartezeit vor der Nachricht an den Gast in Minuten" />
-                  <Button x:Name="GuestDelayButton" Classes="primary" Content="Wartezeit speichern" Command="{Binding Setup.SaveGuestDelayCommand}" />
+                                  AutomationProperties.Name="{loc:T closures.page.guestDelayField.automationName}" />
+                  <Button x:Name="GuestDelayButton" Classes="primary" Content="{loc:T closures.page.guestDelayButton.content}" Command="{Binding Setup.SaveGuestDelayCommand}" />
                 </StackPanel>
                 <TextBlock Text="{Binding Setup.GuestDelayError}" Classes="small error" TextWrapping="Wrap" IsVisible="{Binding Setup.GuestDelayError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <TextBlock Text="{x:Static vm:ClosureSetupViewModel.GuestDelayHint}" Classes="muted small" TextWrapping="Wrap" />

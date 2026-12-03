@@ -4,6 +4,7 @@
                          xmlns:ui="using:AispaStudio.Desktop.Controls"
                          xmlns:views="using:AispaStudio.Desktop.Views"
                          xmlns:contracts="using:AispaStudio.Contracts"
+                         xmlns:loc="using:AispaStudio.Desktop.Localization"
                          x:Class="AispaStudio.Desktop.Views.MovementBookingPanel"
                          x:DataType="vm:MovementBookingViewModel">
   <!--
@@ -14,30 +15,30 @@
     <StackPanel Spacing="12">
       <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
         <StackPanel Spacing="2">
-          <TextBlock Text="Bewegung buchen" Classes="h2" />
+          <TextBlock Text="{loc:T movement.bookingPanel.textBlock.text}" Classes="h2" />
           <TextBlock Text="{Binding LocationName}" Classes="muted small" />
         </StackPanel>
         <ui:HelpButton Grid.Column="1" Topic="{Binding HelpTopic}" Section="{Binding HelpSection}" VerticalAlignment="Top" />
-        <Button Grid.Column="2" x:Name="CloseBookingButton" Classes="ghost icon" Width="28" Height="28" MinHeight="28" Command="{Binding CloseCommand}" ToolTip.Tip="Schließen"
-                AutomationProperties.Name="Seitenleiste schließen" VerticalAlignment="Top">
+        <Button Grid.Column="2" x:Name="CloseBookingButton" Classes="ghost icon" Width="28" Height="28" MinHeight="28" Command="{Binding CloseCommand}" ToolTip.Tip="{loc:T movement.bookingPanel.closeBookingButton.toolTip}"
+                AutomationProperties.Name="{loc:T movement.bookingPanel.closeBookingButton.automationName}" VerticalAlignment="Top">
           <ui:Icon Data="{x:Static ui:Icons.Close}" Width="16" Height="16" />
         </Button>
       </Grid>
 
       <Border Classes="segmented" x:Name="KindTabs" HorizontalAlignment="Left">
         <WrapPanel Orientation="Horizontal">
-          <ui:TabButton x:Name="ReceiptTab" Content="Wareneingang" IsSelected="{Binding IsReceipt}" Command="{Binding ShowKindCommand}"
-                        CommandParameter="{x:Static contracts:StockMovementKind.GoodsReceipt}" Padding="8,3" AutomationProperties.Name="Wareneingang" />
-          <ui:TabButton x:Name="RefillTab" Content="Nachfüllen" IsSelected="{Binding IsRefill}" Command="{Binding ShowKindCommand}" IsVisible="{Binding ShowRefillTab}"
-                        CommandParameter="{x:Static contracts:StockMovementKind.Refill}" Padding="8,3" AutomationProperties.Name="Nachfüllen" />
-          <ui:TabButton x:Name="TransferTab" Content="Umbuchen" IsSelected="{Binding IsTransfer}" Command="{Binding ShowKindCommand}" IsVisible="{Binding ShowTransferTab}"
-                        CommandParameter="{x:Static contracts:StockMovementKind.Transfer}" Padding="8,3" AutomationProperties.Name="Umbuchen" />
-          <ui:TabButton x:Name="CorrectionTab" Content="Korrektur" IsSelected="{Binding IsCorrection}" Command="{Binding ShowKindCommand}"
-                        CommandParameter="{x:Static contracts:StockMovementKind.Correction}" Padding="8,3" AutomationProperties.Name="Korrektur" />
+          <ui:TabButton x:Name="ReceiptTab" Content="{loc:T movement.bookingPanel.receiptTab.content}" IsSelected="{Binding IsReceipt}" Command="{Binding ShowKindCommand}"
+                        CommandParameter="{x:Static contracts:StockMovementKind.GoodsReceipt}" Padding="8,3" AutomationProperties.Name="{loc:T movement.bookingPanel.receiptTab.automationName}" />
+          <ui:TabButton x:Name="RefillTab" Content="{loc:T movement.bookingPanel.refillTab.content}" IsSelected="{Binding IsRefill}" Command="{Binding ShowKindCommand}" IsVisible="{Binding ShowRefillTab}"
+                        CommandParameter="{x:Static contracts:StockMovementKind.Refill}" Padding="8,3" AutomationProperties.Name="{loc:T movement.bookingPanel.refillTab.automationName}" />
+          <ui:TabButton x:Name="TransferTab" Content="{loc:T movement.bookingPanel.transferTab.content}" IsSelected="{Binding IsTransfer}" Command="{Binding ShowKindCommand}" IsVisible="{Binding ShowTransferTab}"
+                        CommandParameter="{x:Static contracts:StockMovementKind.Transfer}" Padding="8,3" AutomationProperties.Name="{loc:T movement.bookingPanel.transferTab.automationName}" />
+          <ui:TabButton x:Name="CorrectionTab" Content="{loc:T movement.bookingPanel.correctionTab.content}" IsSelected="{Binding IsCorrection}" Command="{Binding ShowKindCommand}"
+                        CommandParameter="{x:Static contracts:StockMovementKind.Correction}" Padding="8,3" AutomationProperties.Name="{loc:T movement.bookingPanel.correctionTab.automationName}" />
         </WrapPanel>
       </Border>
 
-      <ui:FormField Label="Material" IsRequired="True" Error="{Binding ItemError}">
+      <ui:FormField Label="{loc:T movement.bookingPanel.formField.label}" IsRequired="True" Error="{Binding ItemError}">
         <ComboBox x:Name="MovementItemField" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}" HorizontalAlignment="Stretch" />
       </ui:FormField>
       <ui:FormField Label="{Binding PlaceLabel}" IsVisible="{Binding ShowPlace}">
@@ -46,7 +47,7 @@
       <ui:FormField Label="{Binding TargetLabel}" IsRequired="True" IsVisible="{Binding ShowTarget}" Error="{Binding TargetError}">
         <ComboBox x:Name="MovementTargetField" ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget}" HorizontalAlignment="Stretch" />
       </ui:FormField>
-      <ui:FormField Label="Erfasst in" IsVisible="{Binding ShowPackages}">
+      <ui:FormField Label="{loc:T movement.bookingPanel.formField2.label}" IsVisible="{Binding ShowPackages}">
         <ComboBox x:Name="MovementPackageField" ItemsSource="{Binding PackageOptions}" SelectedItem="{Binding SelectedPackage}" HorizontalAlignment="Stretch" />
       </ui:FormField>
       <ui:FormField Label="{Binding AmountLabel}" IsRequired="True" Help="{Binding AmountHelp}" Error="{Binding AmountError}">
@@ -54,13 +55,13 @@
       </ui:FormField>
       <TextBlock x:Name="MovementPackagePreview" Text="{Binding PackagePreview}" Classes="muted small" IsVisible="{Binding PackagePreview, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <StackPanel Spacing="12" IsVisible="{Binding ShowReceiptFields}">
-        <ui:FormField Label="{Binding UnitCostLabel}" Help="In Euro, ohne Umsatzsteuer. Leer lässt den Einstandspreis unverändert." Error="{Binding UnitCostError}">
+        <ui:FormField Label="{Binding UnitCostLabel}" Help="{loc:T movement.bookingPanel.formField.help}" Error="{Binding UnitCostError}">
           <TextBox x:Name="MovementUnitCostField" Text="{Binding UnitCost}" Classes="num" />
         </ui:FormField>
-        <ui:FormField Label="Charge">
+        <ui:FormField Label="{loc:T movement.bookingPanel.formField3.label}">
           <TextBox x:Name="MovementBatchField" Text="{Binding Batch}" MaxLength="50" />
         </ui:FormField>
-        <ui:FormField Label="Ablaufdatum">
+        <ui:FormField Label="{loc:T movement.bookingPanel.formField4.label}">
           <ui:DateField x:Name="MovementExpiresField" Value="{Binding ExpiresOn}" />
         </ui:FormField>
       </StackPanel>
@@ -68,9 +69,9 @@
         <TextBox x:Name="MovementReasonField" Text="{Binding Reason}" MaxLength="200" />
       </ui:FormField>
 
-      <ui:InfoBar Severity="Error" Title="Nicht gebucht" Message="{Binding Error}" IsVisible="{Binding HasError}" />
+      <ui:InfoBar Severity="Error" Title="{loc:T movement.bookingPanel.infoBar.title}" Message="{Binding Error}" IsVisible="{Binding HasError}" />
       <StackPanel Orientation="Horizontal">
-        <Button x:Name="BookButton" Classes="primary" Content="Buchen" Command="{Binding BookCommand}" />
+        <Button x:Name="BookButton" Classes="primary" Content="{loc:T movement.bookingPanel.bookButton.content}" Command="{Binding BookCommand}" />
       </StackPanel>
     </StackPanel>
   </Border>

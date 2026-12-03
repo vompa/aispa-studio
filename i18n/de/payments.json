@@ -1,0 +1,85 @@
+{
+  "view": {
+    "infoBar": {
+      "title": "Zahlungskonto nicht geladen",
+      "actionText": "Erneut laden",
+      "message": "Hinterlegte Karten und Erstattungen bisheriger Zahlungen gehören zum bisherigen Konto. Nach dem Wechsel lassen sie sich nicht mehr über AISPA belasten oder erstatten, sondern nur noch im Stripe-Dashboard."
+    },
+    "textBlock": {
+      "text": "Lade Zahlungskonto …"
+    },
+    "textBlock2": {
+      "text": "Online-Zahlungen"
+    },
+    "textBlock3": {
+      "text": "Online gekaufte Gutscheine, hinterlegte Karten und Ausfallgebühren gehen direkt auf das Stripe-Konto des Spas. AISPA hält nie Geld; jede Zahlung landet trotzdem mit Beleg in der Kassa."
+    },
+    "infoBar2": {
+      "title": "Zahlungskonto"
+    },
+    "testKeyWarning": {
+      "title": "Testschlüssel hinterlegt",
+      "message": "Zahlungen sind nur Probe, es fließt kein echtes Geld."
+    },
+    "textBlock4": {
+      "text": "Wie nimmt das Spa Online-Zahlungen an?"
+    },
+    "connectOption": {
+      "automationName": "Mit Stripe verbinden (empfohlen)"
+    },
+    "textBlock5": {
+      "text": "Mit Stripe verbinden (empfohlen)"
+    },
+    "ownKeysOption": {
+      "automationName": "Eigene Stripe-Schlüssel"
+    },
+    "textBlock6": {
+      "text": "Eigene Stripe-Schlüssel"
+    },
+    "textBlock7": {
+      "text": "Für ein bestehendes Stripe-Konto: geheimen Schlüssel und Webhook-Geheimnis eintragen."
+    },
+    "noneOption": {
+      "automationName": "Keine Online-Zahlung"
+    },
+    "textBlock8": {
+      "text": "Keine Online-Zahlung"
+    },
+    "textBlock9": {
+      "text": "Stripe Connect einrichten (für den Betreiber)"
+    },
+    "infoBar3": {
+      "title": "Wechsel des Kontos"
+    },
+    "textBlock10": {
+      "text": "Stripe Connect"
+    },
+    "openStripeButton": {
+      "content": "Stripe öffnen"
+    },
+    "checkButton": {
+      "content": "Stand abfragen"
+    },
+    "textBlock11": {
+      "text": "Stripe öffnet sich im Browser. Nach dem Abschluss hierher zurückkehren und „Stand abfragen“ wählen."
+    },
+    "textBlock12": {
+      "text": "Eigene Stripe-Schlüssel"
+    },
+    "textBlock13": {
+      "text": "Beides steht im Stripe-Dashboard unter „Entwickler“."
+    },
+    "formField": {
+      "label": "Geheimer Schlüssel"
+    },
+    "formField2": {
+      "label": "Webhook-Geheimnis"
+    },
+    "textBlock14": {
+      "text": "Als Webhook im Stripe-Dashboard eintragen, mit den Ereignissen unten:"
+    },
+    "textBlock15": {
+      "text": "Die Adresse für den Webhook erscheint nach dem Speichern."
+    }
+  }
+}

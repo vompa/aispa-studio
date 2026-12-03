@@ -4,6 +4,7 @@
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
              xmlns:svc="using:AispaStudio.Desktop.Services"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.ManagementAnalysisPanel"
              x:DataType="vm:ManagementAnalysisViewModel">
   <!--
@@ -16,22 +17,22 @@
     <Grid x:Name="AnalysisSummary" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="20,12,20,0" IsVisible="{Binding IsFormCollapsed}">
       <views:AiPill VerticalAlignment="Center" />
       <TextBlock Grid.Column="1" Text="{Binding ResultTitle}" Classes="muted small" TextWrapping="Wrap" VerticalAlignment="Center" />
-      <Button Grid.Column="2" x:Name="AnalysisEdit" Classes="link" Content="Ändern" Command="{Binding EditCommand}" VerticalAlignment="Center"
-              AutomationProperties.Name="Schwerpunkt und Frage ändern" />
+      <Button Grid.Column="2" x:Name="AnalysisEdit" Classes="link" Content="{loc:T management.analysisPanel.analysisEdit.content}" Command="{Binding EditCommand}" VerticalAlignment="Center"
+              AutomationProperties.Name="{loc:T management.analysisPanel.analysisEdit.automationName}" />
     </Grid>
 
     <ScrollViewer Grid.Row="1" x:Name="AnalysisScroll" Classes="panelbody" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
       <StackPanel Spacing="16" Margin="20,12,20,16">
         <StackPanel x:Name="AnalysisForm" Spacing="16" IsVisible="{Binding IsFormOpen}">
           <TextBlock Text="{x:Static vm:ManagementAnalysisViewModel.IntroText}" Classes="muted small" TextWrapping="Wrap" />
-          <ui:FormField Label="Schwerpunkt">
+          <ui:FormField Label="{loc:T management.analysisPanel.formField.label}">
             <ComboBox x:Name="AnalysisFocusField" ItemsSource="{x:Static vm:ManagementAnalysisViewModel.FocusChoices}" SelectedItem="{Binding SelectedFocus}"
-                      HorizontalAlignment="Stretch" AutomationProperties.Name="Schwerpunkt" />
+                      HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:T management.analysisPanel.analysisFocusField.automationName}" />
           </ui:FormField>
-          <ui:FormField Label="Eigene Frage (freiwillig)">
+          <ui:FormField Label="{loc:T management.analysisPanel.formField2.label}">
             <StackPanel Spacing="4">
               <TextBox x:Name="AnalysisQuestionField" Text="{Binding Question}" MaxLength="{x:Static vm:ManagementAnalysisViewModel.MaxQuestionLength}"
-                       AcceptsReturn="True" TextWrapping="Wrap" MinHeight="72" AutomationProperties.Name="Eigene Frage"
+                       AcceptsReturn="True" TextWrapping="Wrap" MinHeight="72" AutomationProperties.Name="{loc:T management.analysisPanel.analysisQuestionField.automationName}"
                        AutomationProperties.HelpText="{x:Static vm:ManagementAnalysisViewModel.QuestionHint}" />
               <TextBlock Text="{Binding QuestionCount}" Classes="muted small" HorizontalAlignment="Right" />
               <TextBlock x:Name="AnalysisQuestionHint" Text="{x:Static vm:ManagementAnalysisViewModel.QuestionHint}" Classes="muted small" TextWrapping="Wrap" />
@@ -46,13 +47,13 @@
         </StackPanel>
 
         <!-- Gescheitert: nichts von der KI anzeigen -->
-        <ui:InfoBar x:Name="AnalysisFailed" Severity="Error" Title="Auswertung gescheitert" Message="{Binding FailureText}" IsVisible="{Binding IsFailed}"
-                    ActionText="Erneut versuchen" ActionCommand="{Binding AnalyzeCommand}" />
+        <ui:InfoBar x:Name="AnalysisFailed" Severity="Error" Title="{loc:T management.analysisPanel.analysisFailed.title}" Message="{Binding FailureText}" IsVisible="{Binding IsFailed}"
+                    ActionText="{loc:T management.analysisPanel.analysisFailed.actionText}" ActionCommand="{Binding AnalyzeCommand}" />
 
         <!-- Fertig: Kernaussagen als Liste, Auffälligkeiten als Karten, Maßnahmen als nummerierte Liste; die Pille steht in der Zeile darüber, der Hinweis im Fuß -->
         <StackPanel x:Name="AnalysisResult" Spacing="20" IsVisible="{Binding IsDone}">
           <StackPanel Spacing="8">
-            <TextBlock Text="Kernaussagen" Classes="h3" />
+            <TextBlock Text="{loc:T management.analysisPanel.textBlock.text}" Classes="h3" />
             <ItemsControl x:Name="AnalysisKeyFindings" ItemsSource="{Binding KeyFindings}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="x:String">
@@ -66,7 +67,7 @@
           </StackPanel>
 
           <StackPanel Spacing="8" IsVisible="{Binding Findings.Count}">
-            <TextBlock Text="Auffälligkeiten" Classes="h3" />
+            <TextBlock Text="{loc:T management.analysisPanel.textBlock2.text}" Classes="h3" />
             <ItemsControl x:Name="AnalysisFindings" ItemsSource="{Binding Findings}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:AnalysisFindingRow">
@@ -77,12 +78,12 @@
                       <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
                         <!-- Pille (20 hoch) und erste Zeile der Ursache (Stufe Klein, 16 hoch) haben dieselbe Mitte: die Ursache rückt 2 px nach unten -->
                         <Border Classes="pill" VerticalAlignment="Top">
-                          <TextBlock Text="Vermutung" />
+                          <TextBlock Text="{loc:T management.analysisPanel.textBlock3.text}" />
                         </Border>
                         <TextBlock Grid.Column="1" Text="{Binding CauseText}" Classes="muted small" TextWrapping="Wrap" VerticalAlignment="Top" Margin="0,2,0,0" />
                       </Grid>
                       <Button Classes="chip" Content="{Binding Kpi}" Command="{Binding Mark}" IsVisible="{Binding HasTile}" HorizontalAlignment="Left"
-                              ToolTip.Tip="Kachel im Bericht zeigen" AutomationProperties.Name="{Binding MarkName}" />
+                              ToolTip.Tip="{loc:T management.analysisPanel.button.toolTip}" AutomationProperties.Name="{Binding MarkName}" />
                       <Border Classes="tag" HorizontalAlignment="Left" Margin="0" IsVisible="{Binding !HasTile}">
                         <TextBlock Text="{Binding Kpi}" Classes="small" />
                       </Border>
@@ -94,7 +95,7 @@
           </StackPanel>
 
           <StackPanel Spacing="8" IsVisible="{Binding Measures.Count}">
-            <TextBlock Text="Maßnahmen" Classes="h3" />
+            <TextBlock Text="{loc:T management.analysisPanel.textBlock4.text}" Classes="h3" />
             <ItemsControl x:Name="AnalysisMeasures" ItemsSource="{Binding Measures}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:AnalysisMeasureRow">
@@ -111,7 +112,7 @@
           </StackPanel>
 
           <StackPanel Spacing="8" IsVisible="{Binding NotShown.Count}">
-            <TextBlock Text="Was die Zahlen nicht zeigen" Classes="h3" />
+            <TextBlock Text="{loc:T management.analysisPanel.textBlock5.text}" Classes="h3" />
             <ItemsControl x:Name="AnalysisNotShown" ItemsSource="{Binding NotShown}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="x:String">
@@ -128,8 +129,8 @@
           <views:AiFooter x:Name="AnalysisNotice" Disclaimer="{Binding Notice}" Why="{x:Static svc:AiLabels.WhyManagementAnalysis}" />
 
           <WrapPanel ItemSpacing="8" LineSpacing="8">
-            <Button x:Name="AnalysisCopy" Content="Kopieren" Click="OnCopy" />
-            <Button x:Name="AnalysisAdopt" Content="In den Bericht übernehmen" Command="{Binding AdoptCommand}" IsVisible="{Binding CanAdopt}" />
+            <Button x:Name="AnalysisCopy" Content="{loc:T management.analysisPanel.analysisCopy.content}" Click="OnCopy" />
+            <Button x:Name="AnalysisAdopt" Content="{loc:T management.analysisPanel.analysisAdopt.content}" Command="{Binding AdoptCommand}" IsVisible="{Binding CanAdopt}" />
           </WrapPanel>
           <TextBlock Text="{Binding CopyStatus}" Classes="muted small" IsVisible="{Binding CopyStatus, Converter={x:Static ObjectConverters.IsNotNull}}"
                      AutomationProperties.LiveSetting="Polite" />
@@ -138,7 +139,7 @@
         <!-- Übernommen: steht in PDF, Word und Excel; wieder herausnehmen geht jederzeit -->
         <StackPanel x:Name="AnalysisAdopted" Spacing="4" IsVisible="{Binding IsAdopted}">
           <TextBlock Text="{x:Static vm:ManagementAnalysisViewModel.AdoptedText}" Classes="small" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-          <Button x:Name="AnalysisRemove" Classes="link" Content="Aus dem Bericht nehmen" Command="{Binding RemoveCommand}" HorizontalAlignment="Left" />
+          <Button x:Name="AnalysisRemove" Classes="link" Content="{loc:T management.analysisPanel.analysisRemove.content}" Command="{Binding RemoveCommand}" HorizontalAlignment="Left" />
         </StackPanel>
       </StackPanel>
     </ScrollViewer>

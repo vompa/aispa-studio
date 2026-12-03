@@ -1,0 +1,75 @@
+{
+  "view": {
+    "infoBar": {
+      "title": "Stand der KI nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock": {
+      "text": "Lade Stand der KI …"
+    },
+    "textBlock2": {
+      "text": "Claude"
+    },
+    "textBlock3": {
+      "text": "Claude schreibt Antworten an Gäste, übersetzt, fasst zusammen und liest Anamnesebögen. Das braucht Internet."
+    },
+    "textBlock4": {
+      "text": "API-Schlüssel"
+    },
+    "formField": {
+      "label": "Neuer Schlüssel",
+      "help": "Beginnt mit „sk-ant-“. Sie finden ihn in der Claude Console unter „API Keys“."
+    },
+    "apiKeyField": {
+      "automationName": "Neuer Claude-Schlüssel"
+    },
+    "saveKeyButton": {
+      "content": "Speichern"
+    },
+    "checkKeyButton": {
+      "content": "Prüfen"
+    },
+    "removeKeyButton": {
+      "content": "Entfernen"
+    },
+    "textBlock5": {
+      "text": "Lokales Modell"
+    },
+    "downloadProgress": {
+      "automationName": "Fortschritt des Downloads"
+    },
+    "downloadButton": {
+      "content": "Modell herunterladen"
+    },
+    "textBlock6": {
+      "text": "Verbrauch (letzte 30 Tage)"
+    },
+    "textBlock7": {
+      "text": "Aufrufe von Claude und Tokens je Aufgabe. Tokens sind die Einheit, nach der Anthropic abrechnet."
+    },
+    "noUsage": {
+      "text": "Noch keine Aufrufe gemessen."
+    },
+    "textBlock8": {
+      "text": "Aufgabe"
+    },
+    "textBlock9": {
+      "text": "Modell"
+    },
+    "textBlock10": {
+      "text": "Aufrufe"
+    },
+    "textBlock11": {
+      "text": "Tokens Eingang"
+    },
+    "textBlock12": {
+      "text": "Tokens Ausgang"
+    },
+    "textBlock13": {
+      "text": "Cache gelesen"
+    },
+    "usageList": {
+      "automationName": "Verbrauch von Claude"
+    }
+  }
+}

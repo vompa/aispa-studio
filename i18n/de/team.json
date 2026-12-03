@@ -1,0 +1,58 @@
+{
+  "view": {
+    "infoBar": {
+      "title": "Team nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock": {
+      "text": "Lade Team …"
+    },
+    "teamModes": {
+      "automationName": "Ansicht des Teams"
+    },
+    "requestsPanel": {
+      "title": "Anträge"
+    },
+    "textBlock2": {
+      "text": "Wer darf was, wer ist zuständig?"
+    },
+    "rightsLocationBox": {
+      "automationName": "Standort der Tabelle"
+    },
+    "textBlock3": {
+      "text": "Zertifikate und Liste der Zuständigkeiten"
+    },
+    "addPersonButton": {
+      "automationName": "Person hinzufügen"
+    },
+    "textBlock4": {
+      "text": "Person hinzufügen"
+    },
+    "teamSearch": {
+      "placeholderText": "Name oder E-Mail",
+      "automationName": "Team durchsuchen"
+    },
+    "locationChips": {
+      "automationName": "Standort der Liste"
+    },
+    "teamList": {
+      "automationName": "Team"
+    },
+    "teamEmpty": {
+      "text": "Niemand gefunden. Mit „Person hinzufügen“ legst du die erste Person an."
+    },
+    "onlyWithoutAccessBox": {
+      "content": "Nur ohne Zugang"
+    },
+    "showFormerBox": {
+      "content": "Ausgeschiedene zeigen"
+    },
+    "textBlock5": {
+      "text": "Keine Person gewählt."
+    },
+    "infoBar2": {
+      "title": "Nicht gespeichert",
+      "actionText": "Erneut versuchen"
+    }
+  }
+}

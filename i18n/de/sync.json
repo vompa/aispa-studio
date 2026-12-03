@@ -1,0 +1,61 @@
+{
+  "view": {
+    "textBlock": {
+      "text": "Abgleich"
+    },
+    "textBlock2": {
+      "text": "Dieser PC arbeitet mit eigener Datenbank. Mit einer zentralen Datenbank gleicht er sich jede Minute ab, auch mit anderen Standorten."
+    },
+    "textBlock3": {
+      "text": "Stand"
+    },
+    "button": {
+      "content": "Neu laden",
+      "uiDisabledHintText": "Verfügbar, sobald eine Verbindungsangabe eingetragen ist."
+    },
+    "textBlock4": {
+      "text": "Beim Abgleich abgelehnt"
+    },
+    "textBlock5": {
+      "text": "Jede Seite behält ihre eigene Zeile. Bitte klären, welche gilt, und die andere anpassen oder löschen."
+    },
+    "button2": {
+      "content": "Erledigt"
+    },
+    "textBlock6": {
+      "text": "Zentrale Datenbank"
+    },
+    "textBlock7": {
+      "text": "Die Verbindungsangabe zur zentralen Datenbank liegt geschützt nur auf diesem PC."
+    },
+    "technicalDetails": {
+      "text": "PostgreSQL mit eigenem Konto und TLS, z. B. Host=db.meinspa.at;Database=aispadb;Username=gmunden;Password=…;SSL Mode=Require"
+    },
+    "formField": {
+      "label": "Verbindungsangabe"
+    },
+    "formField2": {
+      "label": "Schlüsselcode des Spas"
+    },
+    "textBox": {
+      "placeholderText": "z. B. K7QM-2XRT-H9PW-4CNE-YB3D-ZF6A"
+    },
+    "button3": {
+      "content": "Eintragen"
+    },
+    "shareCodeHelp": {
+      "text": "Erste Stelle: leer lassen. Weitere Stelle: den Code der ersten eintragen."
+    },
+    "infoBar": {
+      "title": "Schlüsselcode notieren",
+      "message": "Jede weitere Stelle braucht ihn beim Verbinden. Sicher aufbewahren.",
+      "actionText": "Verstanden"
+    },
+    "button4": {
+      "content": "Schlüsselcode anzeigen"
+    },
+    "button5": {
+      "content": "Abgleich ausschalten"
+    }
+  }
+}

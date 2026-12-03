@@ -293,7 +293,7 @@ public sealed class CalendarDayNotesTests
         var vm = await OpenAsync(api);
         var dialogs = new FakeDialogs().Answer(ConfirmChoice.Cancelled).Answer(ConfirmChoice.Confirmed);
         vm.Dialogs = dialogs;
-        var delete = vm.ActionsFor(note).Single(a => a.Header == "Notiz löschen");
+        var delete = vm.ActionsFor(note).Single(a => a.Header == UiText.T("calendar.view.button22.toolTip"));
         Assert.True(delete.IsDanger);
 
         delete.Run!();

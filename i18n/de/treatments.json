@@ -1,0 +1,42 @@
+{
+  "view": {
+    "infoBar": {
+      "title": "Behandlungen nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock": {
+      "text": "Lade Behandlungen …"
+    },
+    "newButton": {
+      "automationName": "Neue Behandlung"
+    },
+    "textBlock2": {
+      "text": "Neue Behandlung"
+    },
+    "treatmentSearch": {
+      "placeholderText": "Behandlung suchen",
+      "automationName": "Behandlungen durchsuchen"
+    },
+    "treatmentList": {
+      "automationName": "Behandlungen"
+    },
+    "textBlock3": {
+      "text": "Nicht angeboten"
+    },
+    "textBlock4": {
+      "text": "Keine Behandlung gefunden."
+    },
+    "showInactiveBox": {
+      "content": "Nicht mehr angebotene zeigen"
+    },
+    "textBlock5": {
+      "text": "Noch keine Behandlung"
+    },
+    "textBlock6": {
+      "text": "Ohne Behandlung gibt es nichts zu buchen. Dauer, Preis und Räume lassen sich danach jederzeit ändern."
+    },
+    "emptyNewButton": {
+      "content": "Behandlung anlegen"
+    }
+  }
+}

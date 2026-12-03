@@ -1,0 +1,18 @@
+{
+  "thresholdsPanel": {
+    "infoBar": {
+      "title": "Nicht gelungen"
+    },
+    "thresholdsDefaults": {
+      "content": "Standardwerte einsetzen"
+    },
+    "thresholdsSave": {
+      "content": "Speichern",
+      "toolTip": "Speichern (Strg+S)",
+      "uiDisabledHintText": "Verfügbar, sobald die Werte geladen sind."
+    },
+    "thresholdsCancel": {
+      "content": "Abbrechen"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "planReport": {
+    "formField": {
+      "label": "Person"
+    },
+    "textBlock": {
+      "text": "Dieses Konto ist mit keiner Person im Team verknüpft."
+    },
+    "infoBar": {
+      "title": "Tagesplan nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock2": {
+      "text": "Keine Behandlungen."
+    },
+    "textBlock3": {
+      "text": "Vorbereitung"
+    },
+    "button": {
+      "content": "Bearbeiten",
+      "automationName": "Vorlieben bearbeiten"
+    },
+    "textBlock4": {
+      "text": "Noch keine Vorlieben eingetragen."
+    },
+    "textBlock5": {
+      "text": "Vorlieben"
+    },
+    "formField2": {
+      "label": "Druck"
+    },
+    "formField3": {
+      "label": "Duft"
+    },
+    "formField4": {
+      "label": "Raumtemperatur"
+    },
+    "formField5": {
+      "label": "Musik"
+    },
+    "formField6": {
+      "label": "Fokus"
+    },
+    "formField7": {
+      "label": "Nicht behandeln"
+    },
+    "formField8": {
+      "label": "Sonstiges"
+    },
+    "checkBox": {
+      "content": "Wenig Gespräch"
+    },
+    "button2": {
+      "content": "Vorlieben speichern"
+    },
+    "button3": {
+      "content": "Abbrechen"
+    },
+    "textBlock6": {
+      "text": "Hinweise"
+    },
+    "textBlock7": {
+      "text": "Letzte Behandlungen"
+    },
+    "formField9": {
+      "label": "Nachbereitung (für die nächste Behandlung)"
+    },
+    "button4": {
+      "content": "Notiz speichern"
+    }
+  }
+}
