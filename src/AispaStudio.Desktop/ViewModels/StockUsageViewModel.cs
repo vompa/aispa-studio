@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -72,14 +73,14 @@ public sealed partial class UsageRow(string material, string plannedText, string
 /// in Menge und Prozent und ihr Wert. Reihenfolge und Prozent liefert die API (größter Wert zuerst); als Standard zeigt die Tabelle nur Materialien mit Abweichung, die übrigen stehen als eine Zeile mit „Alle zeigen“.
 /// Rechnet in der API (Recht ViewFinance) und bucht nichts; den Wert in Euro liefert sie nur mit dem Recht „Berichte mit Beträgen“. Die Summe zeigt allein die Kachel der Übersicht.
 /// </summary>
-public sealed partial class StockUsageViewModel : ViewModelBase
+public sealed partial class StockUsageViewModel : LocalizedViewModel
 {
     private readonly StockViewModel _owner;
     private readonly TimeProvider _time;
     private List<UsageRow> _all = [];
     private int _version;
 
-    internal StockUsageViewModel(StockViewModel owner, TimeProvider time)
+    internal StockUsageViewModel(StockViewModel owner, TimeProvider time) : base(owner.PartTranslator, nameof(HiddenText))
     {
         _owner = owner;
         _time = time;
@@ -127,7 +128,7 @@ public sealed partial class StockUsageViewModel : ViewModelBase
 
     public bool HasHidden => HiddenCount > 0;
 
-    public string HiddenText => HiddenCount == 1 ? "1 weiteres Material nach Rezept verbraucht" : $"{HiddenCount} weitere Materialien nach Rezept verbraucht";
+    public string HiddenText => HiddenCount == 1 ? T(TextKeys.Keys.Stock.Usage.HiddenText) : T(TextKeys.Keys.Stock.Usage.HiddenText2, new { hiddenCount = HiddenCount });
 
     [RelayCommand]
     public async Task LoadAsync()
@@ -146,7 +147,7 @@ public sealed partial class StockUsageViewModel : ViewModelBase
             return; // Zeitraum oder Standort wurden inzwischen gewechselt; die neuere Antwort gilt.
         }
 
-        LoadError = result.Value is null ? result.Error ?? "Der Verbrauch wurde nicht geladen." : null;
+        LoadError = result.Value is null ? result.Error ?? T(TextKeys.Keys.Stock.Usage.LoadError) : null;
         Show(result.Value);
     }
 

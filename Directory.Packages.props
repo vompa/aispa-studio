@@ -79,4 +79,9 @@
     <PackageVersion Include="Testcontainers.Redis" Version="4.16.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.3" />
   </ItemGroup>
+  <ItemGroup Label="Werkzeuge, nicht ausgeliefert">
+    <!-- Roslyn für tools/I18nMigrateCs (ADR 0112), MIT. Bewusst 5.0.0: Das transitive Pinning setzt die Fassung auch für die
+         ausgelieferte API, die Roslyn 5.0.0 über Wolverine mitbringt (THIRD-PARTY-NOTICES.md); eine neuere Fassung änderte das Produkt. -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
+  </ItemGroup>
 </Project>

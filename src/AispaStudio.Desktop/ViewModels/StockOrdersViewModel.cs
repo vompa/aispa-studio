@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Text;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -236,11 +237,11 @@ public sealed partial class PurchaseOrderCard : ObservableObject
 /// Bestellungen des Lagers (R05 Slice 113, Ä251; Slice 123, Ä223): oben der Bestellvorschlag mit Rechenweg, darunter die Bestellungen. Entwürfe lassen sich ändern, verwerfen und nach der Bestätigung per Mail an den Lieferanten schicken;
 /// nichts geht ohne diese Bestätigung hinaus. Wer selbst bestellt, nimmt den Bestelltext und markiert die Bestellung als bestellt. Danach bucht die Maske Lieferungen, auch in Teilen. Nur mit ManageLocation; gerechnet und gesendet wird in der API.
 /// </summary>
-public sealed partial class StockOrdersViewModel : ViewModelBase, IEditableArea
+public sealed partial class StockOrdersViewModel : LocalizedViewModel, IEditableArea
 {
     private readonly StockViewModel _owner;
 
-    internal StockOrdersViewModel(StockViewModel owner) => _owner = owner;
+    internal StockOrdersViewModel(StockViewModel owner) : base(owner.PartTranslator) => _owner = owner;
 
     public string Title => "Bestellungen";
 
@@ -278,7 +279,7 @@ public sealed partial class StockOrdersViewModel : ViewModelBase, IEditableArea
 
     internal void Apply(List<PurchaseOrderDto>? orders, List<ReorderSuggestionDto>? suggestions)
     {
-        LoadError = orders is null || suggestions is null ? "Die Bestellungen wurden nicht geladen. Lade das Lager neu." : null;
+        LoadError = orders is null || suggestions is null ? T(TextKeys.Keys.Stock.Orders.LoadError) : null;
         Suggestions.Clear();
         foreach (var line in suggestions ?? [])
         {
@@ -344,7 +345,7 @@ public sealed partial class StockOrdersViewModel : ViewModelBase, IEditableArea
         var result = await _owner.Api.PostAsync<List<PurchaseOrderDto>>($"api/stock/locations/{location.Id}/orders/from-suggestions", null).ConfigureAwait(true);
         if (result.Value is not { } created)
         {
-            _owner.ShowError(result.Error ?? "Die Entwürfe wurden nicht angelegt.");
+            _owner.ShowError(result.Error ?? T(TextKeys.Keys.Stock.Orders.ShowError));
             return;
         }
 
@@ -384,7 +385,7 @@ public sealed partial class StockOrdersViewModel : ViewModelBase, IEditableArea
         {
             // Die Mengen sind vielleicht schon gespeichert: Stand der API zeigen, dann den Fehler.
             await _owner.ReloadAsync().ConfigureAwait(true);
-            _owner.ShowError(result.Error ?? "Die Bestellung wurde nicht gesendet.");
+            _owner.ShowError(result.Error ?? T(TextKeys.Keys.Stock.Orders.ShowError2));
             return;
         }
 
@@ -406,7 +407,7 @@ public sealed partial class StockOrdersViewModel : ViewModelBase, IEditableArea
         foreach (var row in card.Lines)
         {
             var parsed = StockFormat.Parse(row.Quantity);
-            row.QuantityError = parsed is null or < 0 ? "Gib eine Zahl ab 0 ein, z. B. 500." : null;
+            row.QuantityError = parsed is null or < 0 ? T(TextKeys.Keys.Stock.Orders.QuantityError) : null;
             valid &= row.QuantityError is null;
             if (parsed is { } amount && amount > 0)
             {
@@ -422,7 +423,7 @@ public sealed partial class StockOrdersViewModel : ViewModelBase, IEditableArea
         var result = await _owner.Api.PutAsync<PurchaseOrderDto>($"api/stock/orders/{card.Order.Id}", new PurchaseOrderInput(card.Order.Supplier, lines, card.Order.Note)).ConfigureAwait(true);
         if (result.Value is null)
         {
-            _owner.ShowError(result.Error ?? "Die Bestellung wurde nicht gespeichert.");
+            _owner.ShowError(result.Error ?? T(TextKeys.Keys.Stock.Orders.ShowError3));
             return null;
         }
 
@@ -446,7 +447,7 @@ public sealed partial class StockOrdersViewModel : ViewModelBase, IEditableArea
         var result = await _owner.Api.PostAsync<PurchaseOrderDto>($"api/stock/orders/{card.Order.Id}/close", null).ConfigureAwait(true);
         if (result.Value is null)
         {
-            _owner.ShowError(result.Error ?? "Der Entwurf wurde nicht verworfen.");
+            _owner.ShowError(result.Error ?? T(TextKeys.Keys.Stock.Orders.ShowError4));
             return;
         }
 
@@ -470,7 +471,7 @@ public sealed partial class StockOrdersViewModel : ViewModelBase, IEditableArea
         if (result.Value is null)
         {
             await _owner.ReloadAsync().ConfigureAwait(true);
-            _owner.ShowError(result.Error ?? "Die Bestellung wurde nicht als bestellt markiert.");
+            _owner.ShowError(result.Error ?? T(TextKeys.Keys.Stock.Orders.ShowError5));
             return;
         }
 
@@ -494,7 +495,7 @@ public sealed partial class StockOrdersViewModel : ViewModelBase, IEditableArea
         var result = await _owner.Api.GetBytesAsync($"api/stock/orders/{id}/text").ConfigureAwait(true);
         if (result.Value is null)
         {
-            _owner.ShowError(result.Error ?? "Der Bestelltext wurde nicht geladen.");
+            _owner.ShowError(result.Error ?? T(TextKeys.Keys.Stock.Orders.ShowError6));
             return;
         }
 
@@ -512,7 +513,7 @@ public sealed partial class StockOrdersViewModel : ViewModelBase, IEditableArea
         foreach (var row in card.Lines)
         {
             var parsed = StockFormat.Parse(row.DeliveryQuantity);
-            row.DeliveryError = parsed is null or < 0 ? "Gib eine Zahl ab 0 ein, z. B. 500." : null;
+            row.DeliveryError = parsed is null or < 0 ? T(TextKeys.Keys.Stock.Orders.DeliveryError) : null;
             valid &= row.DeliveryError is null && row.IsExpiresValid;
             if (parsed is { } amount && amount > 0)
             {
@@ -530,7 +531,7 @@ public sealed partial class StockOrdersViewModel : ViewModelBase, IEditableArea
         {
             // Bei einer Zeitüberschreitung kann die API gebucht haben: Stand zeigen, sonst bucht der zweite Klick doppelt.
             await _owner.ReloadAsync().ConfigureAwait(true);
-            _owner.ShowError(result.Error ?? "Die Lieferung wurde nicht gebucht.");
+            _owner.ShowError(result.Error ?? T(TextKeys.Keys.Stock.Orders.ShowError7));
             return;
         }
 
@@ -554,7 +555,7 @@ public sealed partial class StockOrdersViewModel : ViewModelBase, IEditableArea
         var result = await _owner.Api.PostAsync<PurchaseOrderDto>($"api/stock/orders/{card.Order.Id}/close", null).ConfigureAwait(true);
         if (result.Value is null)
         {
-            _owner.ShowError(result.Error ?? "Die Bestellung wurde nicht geändert.");
+            _owner.ShowError(result.Error ?? T(TextKeys.Keys.Stock.Orders.ShowError8));
             return;
         }
 

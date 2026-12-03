@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -25,7 +26,7 @@ public sealed record SupplierChoice(Guid? Id, string Name)
 /// Pflicht sind Bezeichnung und Einheit; dazu Lieferant aus dem Stamm, Packung, Gebinde, Richtwert je Behandlung und Ablaufwarnung. Ob die Angaben zusammenpassen, prüft die API. Nur mit dem Recht auf
 /// den Katalog (ManageCatalog).
 /// </summary>
-public sealed partial class StockItemFormViewModel : ViewModelBase, IFocusTarget, IEditableArea
+public sealed partial class StockItemFormViewModel : LocalizedViewModel, IFocusTarget, IEditableArea
 {
     public const string NameField = "ItemNameField";
 
@@ -68,7 +69,7 @@ public sealed partial class StockItemFormViewModel : ViewModelBase, IFocusTarget
     private string _editingCostText = "";
     private string _savedSignature;
 
-    internal StockItemFormViewModel(StockViewModel owner, IWorkstationApi api)
+    internal StockItemFormViewModel(StockViewModel owner, IWorkstationApi api) : base(owner.PartTranslator, nameof(HeadingText), nameof(ButtonText), nameof(ErrorTitle), nameof(ActiveMenuText))
     {
         _owner = owner;
         _api = api;
@@ -188,17 +189,17 @@ public sealed partial class StockItemFormViewModel : ViewModelBase, IFocusTarget
 
     public bool IsEditing => _editing is not null;
 
-    public string HeadingText => IsEditing ? "Material ändern" : "Material anlegen";
+    public string HeadingText => IsEditing ? T(TextKeys.Keys.Stock.ItemForm.HeadingText) : T(TextKeys.Keys.Stock.ItemForm.HeadingText2);
 
-    public string ButtonText => IsEditing ? "Speichern" : "Material anlegen";
+    public string ButtonText => IsEditing ? "Speichern" : T(TextKeys.Keys.Stock.ItemForm.ButtonText);
 
-    public string ErrorTitle => IsEditing ? "Nicht gespeichert" : "Nicht angelegt";
+    public string ErrorTitle => IsEditing ? T(TextKeys.Keys.Stock.ItemForm.ErrorTitle) : T(TextKeys.Keys.Stock.ItemForm.ErrorTitle2);
 
     /// <summary>Das geladene Material wird nicht mehr verwendet (ADR 0099): es bleibt im Stamm, erscheint aber nicht mehr in Auswahl und Rezeptur.</summary>
     public bool IsItemInactive => _editing is { IsActive: false };
 
     /// <summary>Text im Menü „⋯“: „Nicht mehr verwenden“, bei einem nicht mehr verwendeten Material „Wieder verwenden“.</summary>
-    public string ActiveMenuText => IsItemInactive ? "Wieder verwenden" : "Nicht mehr verwenden";
+    public string ActiveMenuText => IsItemInactive ? T(TextKeys.Keys.Stock.ItemForm.ActiveMenuText) : T(TextKeys.Keys.Stock.ItemForm.ActiveMenuText2);
 
     /// <summary>Eine Eingabe weicht vom leeren Formular oder vom gewählten Material ab.</summary>
     public bool IsDirty => Signature() != _savedSignature;
@@ -285,19 +286,19 @@ public sealed partial class StockItemFormViewModel : ViewModelBase, IFocusTarget
             return false;
         }
 
-        NameError = ItemName.Trim().Length == 0 ? "Die Bezeichnung fehlt. Trage sie ein." : null;
-        UnitError = Unit.Trim().Length == 0 ? "Die Einheit fehlt. Trage sie ein, z. B. ml oder Stück." : null;
+        NameError = ItemName.Trim().Length == 0 ? T(TextKeys.Keys.Stock.ItemForm.NameError) : null;
+        UnitError = Unit.Trim().Length == 0 ? T(TextKeys.Keys.Stock.ItemForm.UnitError) : null;
         var cost = StockFormat.ParseOrZero(UnitCost);
         var minimum = StockFormat.ParseOrZero(MinimumQuantity);
-        UnitCostError = cost is null or < 0 ? "Der Preis ist keine Zahl ab 0. Gib ihn z. B. als 12,50 ein." : null;
-        MinimumError = minimum is null or < 0 ? "Der Mindestbestand ist keine Zahl ab 0. Gib ihn z. B. als 5 ein." : null;
+        UnitCostError = cost is null or < 0 ? T(TextKeys.Keys.Stock.ItemForm.UnitCostError) : null;
+        MinimumError = minimum is null or < 0 ? T(TextKeys.Keys.Stock.ItemForm.MinimumError) : null;
         var packSize = StockFormat.Parse(PackSize);
         var packsPerCase = Whole(PacksPerCase);
         CheckPackaging(packSize, packsPerCase);
         var dose = StockFormat.Parse(TreatmentDose);
-        DoseError = TreatmentDose.Trim().Length > 0 && dose is null or <= 0 ? "Die Menge je Behandlung ist keine Zahl über 0. Gib sie z. B. als 15 ein." : null;
+        DoseError = TreatmentDose.Trim().Length > 0 && dose is null or <= 0 ? T(TextKeys.Keys.Stock.ItemForm.DoseError) : null;
         var warning = ExpiryWarningDays.Trim().Length == 0 ? DefaultWarningDays : Whole(ExpiryWarningDays);
-        WarningError = warning is null or < 1 or > 365 ? "Die Ablaufwarnung ist keine ganze Zahl von 1 bis 365. Gib sie z. B. als 30 ein." : null;
+        WarningError = warning is null or < 1 or > 365 ? T(TextKeys.Keys.Stock.ItemForm.WarningError) : null;
         if (FirstInvalidField() is { } invalid)
         {
             FocusTarget = invalid;
@@ -317,7 +318,7 @@ public sealed partial class StockItemFormViewModel : ViewModelBase, IFocusTarget
         IsSaving = false;
         if (result.Value is not { } saved)
         {
-            Error = result.Error ?? (editing is null ? "Das Material wurde nicht angelegt." : "Das Material wurde nicht gespeichert.");
+            Error = result.Error ?? (editing is null ? T(TextKeys.Keys.Stock.ItemForm.Error) : T(TextKeys.Keys.Stock.ItemForm.Error2));
             return false;
         }
 
@@ -346,13 +347,13 @@ public sealed partial class StockItemFormViewModel : ViewModelBase, IFocusTarget
         var hasSize = PackSize.Trim().Length > 0;
         var hasCase = CaseUnit.Trim().Length > 0;
         var hasCount = PacksPerCase.Trim().Length > 0;
-        PackUnitError = !hasPack && (hasSize || hasCase) ? "Der Name der Packung fehlt. Trage ihn ein, z. B. Flasche." : null;
-        PackSizeError = hasSize && packSize is null or <= 0 ? "Die Menge je Packung ist keine Zahl über 0. Gib sie z. B. als 500 ein."
-            : hasPack && !hasSize ? "Die Menge je Packung fehlt. Trage sie ein, z. B. 500."
+        PackUnitError = !hasPack && (hasSize || hasCase) ? T(TextKeys.Keys.Stock.ItemForm.PackUnitError) : null;
+        PackSizeError = hasSize && packSize is null or <= 0 ? T(TextKeys.Keys.Stock.ItemForm.PackSizeError)
+            : hasPack && !hasSize ? T(TextKeys.Keys.Stock.ItemForm.PackSizeError2)
             : null;
-        CaseUnitError = !hasCase && hasCount ? "Der Name des Gebindes fehlt. Trage ihn ein, z. B. Karton." : null;
-        PacksPerCaseError = hasCount && packsPerCase is null or < 1 or > 10_000 ? "Die Packungen je Gebinde sind keine ganze Zahl von 1 bis 10000. Gib sie z. B. als 4 ein."
-            : hasCase && !hasCount ? "Die Packungen je Gebinde fehlen. Trage sie ein, z. B. 4."
+        CaseUnitError = !hasCase && hasCount ? T(TextKeys.Keys.Stock.ItemForm.CaseUnitError) : null;
+        PacksPerCaseError = hasCount && packsPerCase is null or < 1 or > 10_000 ? T(TextKeys.Keys.Stock.ItemForm.PacksPerCaseError)
+            : hasCase && !hasCount ? T(TextKeys.Keys.Stock.ItemForm.PacksPerCaseError2)
             : null;
     }
 
@@ -380,7 +381,7 @@ public sealed partial class StockItemFormViewModel : ViewModelBase, IFocusTarget
         IsSaving = false;
         if (result.Value is not { } saved)
         {
-            Error = result.Error ?? "Das Material wurde nicht geändert.";
+            Error = result.Error ?? T(TextKeys.Keys.Stock.ItemForm.Error3);
             return;
         }
 

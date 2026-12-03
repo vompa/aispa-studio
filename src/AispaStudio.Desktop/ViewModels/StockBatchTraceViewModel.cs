@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -24,11 +25,11 @@ public sealed record BatchUsageRow(string AtText, string Location, string KindTe
 /// Chargen-Rückverfolgung (R05 Slice 123, Ä223) nach <c>BatchTrace.tsx</c>: bei einem Rückruf zeigt sie über alle Standorte, wer Material dieser Charge in einer Behandlung oder beim Kauf bekommen hat.
 /// Nur mit ManageLocation, wie im Web; zusammengestellt wird in der API.
 /// </summary>
-public sealed partial class StockBatchTraceViewModel : ViewModelBase, IFocusTarget
+public sealed partial class StockBatchTraceViewModel : LocalizedViewModel, IFocusTarget
 {
     private readonly StockViewModel _owner;
 
-    internal StockBatchTraceViewModel(StockViewModel owner) => _owner = owner;
+    internal StockBatchTraceViewModel(StockViewModel owner) : base(owner.PartTranslator) => _owner = owner;
 
     public ObservableCollection<TraceItemChoice> Items { get; } = [];
 
@@ -91,8 +92,8 @@ public sealed partial class StockBatchTraceViewModel : ViewModelBase, IFocusTarg
     [RelayCommand]
     private async Task TraceAsync()
     {
-        ItemError = SelectedItem is null ? "Bitte das Material der Charge wählen." : null;
-        BatchError = Batch.Trim().Length == 0 ? "Bitte die Chargennummer eintragen." : null;
+        ItemError = SelectedItem is null ? T(TextKeys.Keys.Stock.BatchTrace.ItemError) : null;
+        BatchError = Batch.Trim().Length == 0 ? T(TextKeys.Keys.Stock.BatchTrace.BatchError) : null;
         if (ItemError is not null || BatchError is not null)
         {
             FocusTarget = ItemError is not null ? ItemField : BatchField;
@@ -100,7 +101,7 @@ public sealed partial class StockBatchTraceViewModel : ViewModelBase, IFocusTarg
         }
 
         var result = await _owner.Api.GetAsync<StockBatchUsageDto>($"api/stock/batch-usage?itemId={SelectedItem!.Id}&batch={Uri.EscapeDataString(Batch.Trim())}").ConfigureAwait(true);
-        Error = result.Value is null ? result.Error ?? "Das Material wurde nicht gefunden." : null;
+        Error = result.Value is null ? result.Error ?? T(TextKeys.Keys.Stock.BatchTrace.Error) : null;
         Show(result.Value);
     }
 

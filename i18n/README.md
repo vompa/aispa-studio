@@ -46,6 +46,17 @@ Nicht erkannt: einzelne Wörter ohne Umlaut in C#, Elementinhalt und `Setter Val
 3. `mandatory` setzt das Skript nach dem Dateinamen (Kassa, Register, Beleg, Buchhaltung, Compliance, Anamnese, Rechnungsempfänger, KI-Fußzeile und KI-Seiten). Die Liste „zur Durchsicht“ von Hand prüfen.
 4. Übersprungen werden Texte mit `{{` oder `$t(` und Elemente, die kein Steuerelement sind. Eine `string`-Eigenschaft ohne AvaloniaProperty bricht den Bau (AVLN3000); eine `object`-Eigenschaft ohne AvaloniaProperty baut durch und zeigt zur Laufzeit den Typnamen der Bindung, solche Ziele gehören in die Ausschlussliste `UNBINDABLE`.
 
+## C#-Texte per Werkzeug umstellen
+
+`tools/I18nMigrateCs` (Roslyn, nicht in der Solution, nicht ausgeliefert) ersetzt deutsche Literale in C# unter `ViewModels` und `Views` auf Position durch `T(TextKeys.Keys.…)` und legt je Fundstelle einen Schlüssel `bereich.klasse.zweck` an (Zweck aus dem Zielnamen, sonst Zähler). Es erkennt dieselben Literale wie die Sperre.
+
+1. Trockenlauf aus dem Hauptordner: `dotnet run --project tools/I18nMigrateCs -- "ViewModels/Stock*.cs" --report .test-logs/i18n-cs.txt`. Ohne Muster prüft es alle Dateien. Der Bericht zählt je Datei: ersetzbar, ersetzbar nach Basiswechsel, nicht ersetzbar mit Grund, daneben die Zahl der Sperre.
+2. Ersetzt wird nur in Klassen, die von `LocalizedViewModel` erben. Klassen mit `ViewModelBase` vorher von Hand umstellen (`ITranslator? translator = null` als letzter Parameter, Teile bekommen den Übersetzer des Besitzers).
+3. Mit `--apply` schreiben, dann `python -X utf8 scripts/i18n-generate.py` und die Ausgangsliste senken. Die Eigenschaften mit Ausdruckskörper, die der Bericht nennt, in die `translated`-Liste des Basisaufrufs eintragen.
+4. Sichere Orte: `return`, Ausdruckskörper, Zuweisung an eine string-Eigenschaft, rechte Seite von `??`, Argument einer Fehler- oder Statusmeldung. `$"…"` nur mit Bezeichnern und Memberzugriffen als Platzhalter (`{{number}}` für `Order.Number`). Alles andere bleibt mit Grund stehen: static, const, Initialisierer, Attribute, Formatangaben, `count`, Ausdrücke, Vergleiche, Verkettung, Methodenargumente, API-Pfade.
+5. Satzbausteine, die über einen Rückgabewert in einen Platzhalter fließen, erkennt das Werkzeug nicht; sie bleiben zeichengleich und gehören von Hand als ganze Sätze neu geschnitten.
+6. Tests des Werkzeugs: `dotnet test --project tools/I18nMigrateCs.Tests -c Release`.
+
 ## Tests
 
 - Tests, die einen Text der Oberfläche suchen oder vergleichen, holen ihn über den Schlüssel: `UiText.T("stock.suppliers.newSupplierButton.content")`, mit Werten `UiText.T(key, new { count = 2 })`. Neue Tests prüfen keine fest geschriebenen deutschen Oberflächentexte mehr.

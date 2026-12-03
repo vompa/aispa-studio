@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -22,11 +23,11 @@ public sealed record StockTaskRow(string Material, string BatchText, string Plac
 /// Aufgaben des Lagers (R05 Slice 112, Ä251): „Bald ablaufend“ nach der Frist des Materials, die Abverkaufsliste daraus und „Abgelaufen“ zum Ausbuchen. Erledigt ist eine Aufgabe, wenn die Charge verbraucht oder
 /// ausgebucht ist; einen Haken gibt es nicht. Nur mit ManageLocation; die Listen rechnet die API.
 /// </summary>
-public sealed partial class StockTasksViewModel : ViewModelBase
+public sealed partial class StockTasksViewModel : LocalizedViewModel
 {
     private readonly StockViewModel _owner;
 
-    internal StockTasksViewModel(StockViewModel owner) => _owner = owner;
+    internal StockTasksViewModel(StockViewModel owner) : base(owner.PartTranslator) => _owner = owner;
 
     public ObservableCollection<StockTaskRow> Expiring { get; } = [];
 
@@ -53,7 +54,7 @@ public sealed partial class StockTasksViewModel : ViewModelBase
 
     internal void Apply(StockExpiryTasksDto? tasks)
     {
-        LoadError = tasks is null ? "Die Aufgaben wurden nicht geladen. Lade das Lager neu." : null;
+        LoadError = tasks is null ? T(TextKeys.Keys.Stock.Tasks.LoadError) : null;
         Fill(Expiring, tasks?.Expiring, false);
         Fill(SellOff, tasks?.SellOff, false);
         Fill(Expired, tasks?.Expired, true);

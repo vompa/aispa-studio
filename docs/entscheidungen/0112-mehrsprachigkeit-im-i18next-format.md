@@ -83,6 +83,7 @@ Gegen ICU spricht nur die Schreibweise: Wer die Texte pflegt oder prüft, liest 
 - **Offen:** Die festen Texte in C# (ViewModels, Code-behind, eigene Steuerelemente) und `Services`; 36 Masken folgen dem Sprachwechsel deshalb erst zum Teil (Liste `MasksWithTextsInCode` in `LocalizationTests`). Pflichttexte (`mandatory`) nach grober Dateiliste; Lockern später.
 - **Tests:** Jede Maske mit Katalogtexten wird geladen und in Deutsch und Pseudosprache auf „⚠“ und auf Bindungen in nicht bindbaren Eigenschaften geprüft.
 - **Teilstand Block 1 der C#-Umstellung (T-208):** Lösch-Dialog, Rückfrage bei ungespeicherten Änderungen, Kopier-Bestätigung und neun kleinere ViewModels tragen ihre Texte aus dem Katalog (Katalog 3505 Schlüssel, Ausgangsliste C# von 3150 auf 3066). Der Übersetzer ist überall ein optionaler letzter Konstruktorparameter; Erzeuger ohne Übersetzer zeigen bis zu ihrem Block Deutsch. 254 Fundstellen aus Block 1 sind offen (siehe PR-Protokoll).
+- **Werkzeug für C# (T-209):** `tools/I18nMigrateCs` ersetzt die einfachen C#-Texte auf Position (Roslyn, nicht ausgeliefert). Trockenlauf über alle C#-Dateien: 3017 Fundstellen, davon 1 sofort und 843 nach Wechsel der Basisklasse auf `LocalizedViewModel` ersetzbar, 2173 nicht (Gründe im PR-Protokoll). Probelauf Lager: 101 Stellen ersetzt, Katalog 3606 Schlüssel, Ausgangsliste C# 2965.
 
 ## Quellen
 

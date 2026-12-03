@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -91,7 +92,7 @@ public sealed record StockDetailLine(string Label, string Value)
 /// die übrigen Werte einer Zeile stehen im Seitenpanel. Bei „Alle Lagerorte“ ist der Bestand die Summe des Standorts (mit Verbrauch geplant, Bestellt und Bestellvorschlag); bei einem Lagerort nur
 /// dessen Bestand, Mindestmenge und Wert. Die Maske zeigt nur an; gerechnet wird in der API. Die Übersicht („Was ist zu tun“) steht in <see cref="StockTodoViewModel"/>.
 /// </summary>
-public sealed partial class StockOverviewViewModel : ViewModelBase
+public sealed partial class StockOverviewViewModel : LocalizedViewModel
 {
     /// <summary>Bis zu dieser Zahl an Behandlungen gilt ein Material als „nur noch für wenige Behandlungen“.</summary>
     internal const int FewTreatments = 5;
@@ -99,7 +100,7 @@ public sealed partial class StockOverviewViewModel : ViewModelBase
     private readonly StockViewModel _owner;
     private List<StockRow> _all = [];
 
-    internal StockOverviewViewModel(StockViewModel owner) => _owner = owner;
+    internal StockOverviewViewModel(StockViewModel owner) : base(owner.PartTranslator) => _owner = owner;
 
     public ObservableCollection<StockRow> Rows { get; } = [];
 
@@ -170,7 +171,7 @@ public sealed partial class StockOverviewViewModel : ViewModelBase
                 Money.Format(l.Value), l.BelowMinimum, ExpiredIn(l.ItemId), "") { BookCommand = BookCommandFor(l.ItemId), RefillCommand = RefillCommandFor(l.ItemId), CanBook = _owner.CanBook, CanRefill = canRefill, CanChange = _owner.CanCatalog, ChangeCommand = ChangeCommandFor(l.ItemId) }
                 .WithDisplay(l.MinimumQuantity ?? 0, l.TreatmentsCovered))];
             ValueText = Money.Format(_owner.LevelData?.TotalValue ?? 0);
-            ValueNote = "am gewählten Lagerort";
+            ValueNote = T(TextKeys.Keys.Stock.Overview.ValueNote);
         }
         else
         {
@@ -183,7 +184,7 @@ public sealed partial class StockOverviewViewModel : ViewModelBase
                 { BookCommand = BookCommandFor(i.ItemId), RefillCommand = RefillCommandFor(i.ItemId), SiteColumns = true, CanBook = _owner.CanBook, CanChange = _owner.CanCatalog,
                     ChangeCommand = ChangeCommandFor(i.ItemId) }.WithDisplay(i.MinimumQuantity, i.TreatmentsCovered))];
             ValueText = Money.Format(overview.TotalValue);
-            ValueNote = "am Standort";
+            ValueNote = T(TextKeys.Keys.Stock.Overview.ValueNote2);
         }
 
         OnPropertyChanged(nameof(ShowRefill));
@@ -274,7 +275,7 @@ public sealed partial class StockOverviewViewModel : ViewModelBase
         var result = await _owner.Api.PostAsync<List<StockMovementDto>>($"api/stock/locations/{location.Id}/movements", body).ConfigureAwait(true);
         if (result.Value is null)
         {
-            _owner.ShowError(result.Error ?? "Die Charge wurde nicht ausgebucht.");
+            _owner.ShowError(result.Error ?? T(TextKeys.Keys.Stock.Overview.ShowError));
             return;
         }
 

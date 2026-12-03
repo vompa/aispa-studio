@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -99,13 +100,13 @@ public sealed record HandySessionRow(string PlaceName, string Detail, string Ado
 /// Inventur eines Lagerorts (R05 Slice 101) nach <c>StockCount.tsx</c>: Soll (ausblendbar), Zählfeld je Zeile, Differenz und Wert live. Gebucht wird nur, was gezählt wurde und vom Soll
 /// abweicht, jeweils als Bewegung der Art „Inventur“ mit der gezählten Menge am gewählten Lagerort, und nie ohne Rückfrage. Die Inventur bucht die Leitung (ManageLocation).
 /// </summary>
-public sealed partial class StockCountViewModel : ViewModelBase
+public sealed partial class StockCountViewModel : LocalizedViewModel
 {
     private readonly StockViewModel _owner;
     private StockCountSessionDto? _adopted;
     private int _handyVersion;
 
-    internal StockCountViewModel(StockViewModel owner) => _owner = owner;
+    internal StockCountViewModel(StockViewModel owner) : base(owner.PartTranslator, nameof(DocumentButtonText), nameof(DocumentHint), nameof(HandyHeading)) => _owner = owner;
 
     public ObservableCollection<StockPlaceOption> PlaceOptions { get; } = [];
 
@@ -116,7 +117,7 @@ public sealed partial class StockCountViewModel : ViewModelBase
 
     public bool HasHandySessions => HandySessions.Count > 0;
 
-    public string HandyHeading => HandySessions.Count == 1 ? "Eine Zählung vom Handy wartet" : $"{HandySessions.Count} Zählungen vom Handy warten";
+    public string HandyHeading => HandySessions.Count == 1 ? T(TextKeys.Keys.Stock.Count.HandyHeading) : $"{HandySessions.Count} Zählungen vom Handy warten";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasHandyError))]
@@ -250,7 +251,7 @@ public sealed partial class StockCountViewModel : ViewModelBase
 
         if (result.Value is not { } sessions)
         {
-            HandyError = result.Error ?? "Die Zählungen vom Handy wurden nicht geladen.";
+            HandyError = result.Error ?? T(TextKeys.Keys.Stock.Count.HandyError);
             return;
         }
 
@@ -293,14 +294,14 @@ public sealed partial class StockCountViewModel : ViewModelBase
         var result = await _owner.Api.GetAsync<StockCountSessionDto>($"api/stock/locations/{location.Id}/count-sessions/{summary.Id}").ConfigureAwait(true);
         if (result.Value is not { Status: StockCountSessionStatus.Submitted } session)
         {
-            Error = result.Error ?? "Die Zählung wartet nicht mehr auf die Leitung.";
+            Error = result.Error ?? T(TextKeys.Keys.Stock.Count.Error);
             await LoadHandySessionsAsync().ConfigureAwait(true);
             return;
         }
 
         if (PlaceOptions.FirstOrDefault(p => p.Id == session.StoragePlaceId) is not { } place)
         {
-            Error = $"Den Lagerort „{session.StoragePlaceName}“ gibt es nicht mehr.";
+            Error = T(TextKeys.Keys.Stock.Count.Error2, new { storagePlaceName = session.StoragePlaceName });
             return;
         }
 
@@ -359,7 +360,7 @@ public sealed partial class StockCountViewModel : ViewModelBase
         IsBooking = false;
         if (result.Value is null)
         {
-            Error = result.Error ?? "Die Zählung wurde nicht abgeschlossen.";
+            Error = result.Error ?? T(TextKeys.Keys.Stock.Count.Error3);
             return false;
         }
 
@@ -380,7 +381,7 @@ public sealed partial class StockCountViewModel : ViewModelBase
         var result = await _owner.Api.GetAsync<StoragePlaceLevelsDto>($"api/stock/locations/{location.Id}/storage-places/{place.Id}/levels").ConfigureAwait(true);
         if (result.Value is not { } levels)
         {
-            Error = result.Error ?? "Der Bestand des Lagerorts konnte nicht geladen werden.";
+            Error = result.Error ?? T(TextKeys.Keys.Stock.Count.Error4);
             return;
         }
 
@@ -409,7 +410,7 @@ public sealed partial class StockCountViewModel : ViewModelBase
 
         if (Rows.FirstOrDefault(r => r.IsInvalid) is { } invalid)
         {
-            Error = $"Die Inventur ist nicht gebucht. {invalid.Name}: Bitte eine Zahl ab 0 eintragen, z. B. 12 oder 2,5.";
+            Error = T(TextKeys.Keys.Stock.Count.Error5, new { name = invalid.Name });
             RowFocusRequested?.Invoke(invalid);
             return false;
         }

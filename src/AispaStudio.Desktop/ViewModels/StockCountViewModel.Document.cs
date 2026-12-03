@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -21,11 +22,11 @@ public sealed partial class StockCountViewModel
 
     public bool IsDocumentOpen => Document is not null;
 
-    public string DocumentButtonText => IsAdopted ? "Inventurliste drucken …" : "Zählliste drucken …";
+    public string DocumentButtonText => IsAdopted ? T(TextKeys.Keys.Stock.Count.DocumentButtonText) : T(TextKeys.Keys.Stock.Count.DocumentButtonText2);
 
     public string DocumentHint => IsAdopted
-        ? "Druckt die Inventurliste dieser Zählung: Soll, Gezählt, Differenz, Wert und die Summe der Differenzen."
-        : "Druckt alle Materialien des Lagerorts mit dem Soll und einer leeren Spalte „Gezählt“ zum Hinschreiben.";
+        ? T(TextKeys.Keys.Stock.Count.DocumentHint)
+        : T(TextKeys.Keys.Stock.Count.DocumentHint2);
 
     [RelayCommand]
     private void ToggleDocument()

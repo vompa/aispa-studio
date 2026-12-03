@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -23,13 +24,13 @@ public sealed record DemandRow(string Material, string OnHandText, string Needed
 /// <summary>
 /// Bedarfsprüfung (R05 Slice 123, Ä223) nach <c>StockDemand.tsx</c>: reicht der Bestand für die gebuchten, offenen Termine des Zeitraums? Rechnet in der API und bucht nichts.
 /// </summary>
-public sealed partial class StockDemandViewModel : ViewModelBase
+public sealed partial class StockDemandViewModel : LocalizedViewModel
 {
     private readonly StockViewModel _owner;
     private readonly TimeProvider _time;
     private int _version;
 
-    internal StockDemandViewModel(StockViewModel owner, TimeProvider time)
+    internal StockDemandViewModel(StockViewModel owner, TimeProvider time) : base(owner.PartTranslator)
     {
         _owner = owner;
         _time = time;
@@ -84,7 +85,7 @@ public sealed partial class StockDemandViewModel : ViewModelBase
             return; // Zeitraum oder Standort wurden inzwischen gewechselt; die neuere Antwort gilt.
         }
 
-        LoadError = result.Value is null ? result.Error ?? "Die Bedarfsprüfung wurde nicht geladen." : null;
+        LoadError = result.Value is null ? result.Error ?? T(TextKeys.Keys.Stock.Demand.LoadError) : null;
         Show(result.Value);
     }
 
@@ -106,11 +107,11 @@ public sealed partial class StockDemandViewModel : ViewModelBase
         }
 
         WarningText = demand is { Warnings.Count: > 0 } ? string.Join(Environment.NewLine, demand.Warnings.Select(w => w.Message)) : null;
-        WarningTitle = demand is { Warnings.Count: > 0 } ? (demand.Warnings.Count == 1 ? "1 Hinweis zur Bedarfsprüfung" : $"{demand.Warnings.Count} Hinweise zur Bedarfsprüfung") : null;
+        WarningTitle = demand is { Warnings.Count: > 0 } ? (demand.Warnings.Count == 1 ? T(TextKeys.Keys.Stock.Demand.WarningTitle) : $"{demand.Warnings.Count} Hinweise zur Bedarfsprüfung") : null;
         SummaryText = demand is null or { Warnings.Count: > 0 } ? null : demand.Appointments switch
         {
-            0 => "Keine gebuchten offenen Termine mit Lagermaterial in diesem Zeitraum.",
-            1 => "Der Bestand reicht für den gebuchten Termin.",
+            0 => T(TextKeys.Keys.Stock.Demand.SummaryText),
+            1 => T(TextKeys.Keys.Stock.Demand.SummaryText2),
             var count => $"Der Bestand reicht für die {count} gebuchten Termine.",
         };
         OnPropertyChanged(nameof(HasRows));

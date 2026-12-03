@@ -507,3 +507,12 @@ Expected: Fehler am Feld, Rückfrage, Knöpfe und Meldungen stehen deutsch wie b
 Expected: Stand-Sätze, Löschdialog und „Kopiert.“ sind deutsch und vollständig.
 Closes: Auftrag T-208 Block 1
 Result: ☐
+
+### T-209 – Lager-ViewModels mit Texten aus dem Textkatalog (Probelauf des Werkzeugs)
+Start: Windows-App mit Beispiel-Spa, echtes Fenster, als Inhaberin.
+1. Verwaltung, Lager: in „Bestand“ ein Material öffnen, die Bezeichnung leeren und speichern; „Material anlegen“ öffnen; in „Einrichtung“ einen neuen Lieferanten ohne Namen speichern.
+Expected: Überschriften, Knöpfe und Fehlermeldungen stehen deutsch wie bisher da; nirgends „⚠“ oder ein Schlüssel wie `stock.itemForm.nameError`.
+2. Lager: eine Buchung ohne Material speichern, in „Bestellungen“ eine Bestellung öffnen, in „Inventur“ die Knöpfe zum Drucken ansehen.
+Expected: Die Meldung zur fehlenden Angabe, Hinweise und Knopftexte sind deutsch und vollständig, Platzhalter (Nummer, Name) mit Werten gefüllt.
+Closes: Auftrag T-209
+Result: ☐

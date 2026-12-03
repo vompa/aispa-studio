@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -43,7 +44,7 @@ public sealed record PlaceChoice(Guid? Id, string Name)
 /// nur mit ManageCatalog, den Verbrauch nur mit ViewFinance; die API prüft ohnehin.
 /// Die Bedarfsprüfung steht im Reiter Bestellen (mit Book), die Chargen-Rückverfolgung in der Sicht Bewegungen (mit ManageLocation), die Lieferung in den Bestellungen.
 /// </summary>
-public sealed partial class StockViewModel : ViewModelBase, INativeArea
+public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
 {
     private readonly SynchronizationContext? _ui = SynchronizationContext.Current;
     private List<LocationDto> _locations = [];
@@ -57,7 +58,12 @@ public sealed partial class StockViewModel : ViewModelBase, INativeArea
     private StockTab _tabBeforeSetup = StockTab.Overview;
     private bool _usageRequested;
 
-    public StockViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ILiveUpdates? live = null, ISettingsStore? settings = null, ToastState? toast = null)
+    /// <summary>Der Übersetzer für die Teile des Lagers, damit sie derselben Sprache folgen (ADR 0112).</summary>
+    internal ITranslator PartTranslator => Translator;
+
+    public StockViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ILiveUpdates? live = null, ISettingsStore? settings = null, ToastState? toast = null,
+        ITranslator? translator = null)
+        : base(translator)
     {
         Toast = toast ?? new ToastState(time);
         _settings = settings ?? new MemorySettingsStore();
@@ -254,7 +260,7 @@ public sealed partial class StockViewModel : ViewModelBase, INativeArea
         var locations = await Api.GetAsync<List<LocationDto>>("api/locations").ConfigureAwait(true);
         if (locations.Value is not { } known)
         {
-            LoadError = locations.Error ?? "Das Lager wurde nicht geladen.";
+            LoadError = locations.Error ?? T(TextKeys.Keys.Stock.View.LoadError);
             return;
         }
 
@@ -336,7 +342,7 @@ public sealed partial class StockViewModel : ViewModelBase, INativeArea
         var items = await Api.GetAsync<List<StockItemDto>>("api/stock/items").ConfigureAwait(true);
         if (items.Value is not { } known)
         {
-            LoadError = items.Error ?? "Das Material wurde nicht geladen.";
+            LoadError = items.Error ?? T(TextKeys.Keys.Stock.View.LoadError2);
             return false;
         }
 
@@ -356,7 +362,7 @@ public sealed partial class StockViewModel : ViewModelBase, INativeArea
             else
             {
                 // Der alte Stand bleibt: eine leere Liste sähe aus, als gäbe es keine Lieferanten mehr.
-                Error = suppliers.Error ?? "Die Lieferanten wurden nicht geladen.";
+                Error = suppliers.Error ?? T(TextKeys.Keys.Stock.View.Error);
             }
         }
 
@@ -386,7 +392,7 @@ public sealed partial class StockViewModel : ViewModelBase, INativeArea
 
         if (overview.Value is null || places.Value is null)
         {
-            LoadError = "Der Bestand konnte nicht geladen werden.";
+            LoadError = T(TextKeys.Keys.Stock.View.LoadError3);
             return false;
         }
 
