@@ -59,6 +59,12 @@ Gegen ICU spricht nur die Schreibweise: Wer die Texte pflegt oder prüft, liest 
 - **Abweichung von Punkt 8:** I18N010 (unbekannter Schlüssel) greift nur bei direkten Aufrufen von `II18Next.T` mit einem Schlüssel ohne Namensraum. Die App ruft über `ITranslator`; dort sichern die Konstanten aus `TextKeys.Keys` den Schlüssel beim Bauen, Schlüssel in AXAML prüft ein Test. I18N001 (ungültiges JSON) bricht den Bau ab.
 - **Ausnahme von „kein statischer Zustand“:** `Translations.Current` hält den Übersetzer der laufenden App, weil Markup-Erweiterungen nichts über den Konstruktor bekommen. ViewModels bekommen den Übersetzer über den Konstruktor.
 
+## Nachtrag 03.12.2026: Sperre gegen neue feste Texte (T-199)
+
+- **Neue Oberflächentexte der Windows-App nur als Katalogschlüssel.** `FixedUiTextTests` vergleicht die festen Texte je Datei mit der committeten Ausgangsliste `tests/AispaStudio.Desktop.Tests/fixed-ui-texts.json`. Stand: 2946 Treffer in 100 AXAML-Dateien, 3308 Treffer in 246 C#-Dateien unter `ViewModels` und `Views`. Die Zahlen darf nur senken, wer Texte umstellt oder entfernt.
+- **Grenzen der Erkennung** stehen in [i18n/README.md](../../i18n/README.md). Der Scan liest Text, nicht den Syntaxbaum: Die Zahlen sind ein Maß für den Riegel, keine exakte Zählung der zu übersetzenden Texte.
+- **Tooltips aus dem Katalog** prüft `TermsAndTooltipTests` wieder nach T22, soweit AXAML sie mit `{loc:T …}` setzt.
+
 ## Quellen
 
 - [Mehrsprachigkeit: Entscheidungsvorlage mit Aufwand](../konzepte/mehrsprachigkeit.md), besonders die Festlegungen vom 31.10.2026 und 02.12.2026

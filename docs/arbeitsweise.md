@@ -27,6 +27,8 @@ Stand: 20.10.2026. Beschreibt, wie Claude im Projekt bis zur Übergabe gearbeite
 7. **CI abwarten, dann mergen** (Abschnitt 3 und 4).
 8. **Branch löschen,** nachdem der PR gemergt ist (nur eigene Branches; bei fremden Branches den Auftraggeber fragen).
 
+**Texte der Windows-App** (seit 03.12.2026): Neue Oberflächentexte entstehen nur als Katalogschlüssel ([i18n/README.md](../i18n/README.md), Regel T23 in [texte.md](gestaltung/texte.md)). `FixedUiTextTests` wird bei jedem neuen festen Text rot; wer Texte umstellt oder entfernt, senkt im selben Commit die Ausgangsliste.
+
 ## 3. Prüfen: CI und lokale Prüfkette
 
 Die CI (`.github/workflows/ci.yml`) läuft bei jedem PR und bei jedem Push auf `main`. Sie war von Tag eins an da. Jobs: Backend (Format, Release-Build mit Warnungen als Fehler, OpenAPI aktuell, API-Tests mit PostgreSQL), Web (Typen aktuell, Formatierung, Lint, Typecheck, kein neuer unbenutzter Code, Tests, Build, Bundle-Grenze des Kundenbereichs), Avalonia-Linter (`avalonia-lint` mit `--fail-on error` über das ganze Repository, Waivers in `.avalonia-lint.json`), Windows-App (Desktop-Tests ohne Ansichtstests und Veröffentlichung, danach Release-Tag `windows-app`), Windows-App-Ansichtstests (vier Jobs, je eine Gruppe aus `scripts/view-tests.ps1 -Group`) und Docker-Compose-Start. Seit 04.11.2026 so aufgeteilt, weil die Desktop-Suite in einem Prozess die 30 Minuten riss; jeder Windows-Job baut selbst.

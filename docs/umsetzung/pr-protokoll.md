@@ -10100,3 +10100,19 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Beim Schreiben festgestellt (Stolperfallen der Bibliothek):** Die Pseudosprache greift nur mit `postProcess` in den Werten, nicht schon durch die gewählte Sprache; `I18NextTranslator` setzt es selbst. Ein fehlender Schlüssel liefert den Schlüssel ohne Namensraum zurück; `Exists` braucht die Werte (sonst gilt ein Mehrzahlschlüssel als fehlend). Das Backend erwartet für eine fehlende Datei `null`, keinen leeren Datenstrom. I18N010 erkennt Schlüssel mit Namensraum (`login:…`) nicht. `TermsAndTooltipTests` prüft Tooltips nur als Literal in AXAML; Tooltips aus dem Katalog prüft der Test nicht mehr.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen Oberflächentexte; alle Texte der Anmeldemaske zeichengleich in den Katalog übernommen, ADR-Nachtrag und Anleitung im Sie-freien Sachstil.
 - **Testaufwand:** 5 neue Tests, 4 Läufe (1 rot, 1 grün, 1 Klassen, 1 Ansichten).
+
+## Sperre gegen neue feste Oberflächentexte (Aufgabe T-199, 03.12.2026)
+
+- **Auftrag:** Plan freigegeben vom Auftraggeber: Neue feste Texte in der Windows-App sollen die Prüfung rot machen.
+- **Was:** Scan `ArchitectureScan.Texts.cs`, Test `FixedUiTextTests` mit Ausgangsliste `fixed-ui-texts.json` (2946 Treffer in 100 AXAML-Dateien, 3308 in 246 C#-Dateien, zusammen 6254 in 346 Dateien). `TermsAndTooltipTests` setzt für `{loc:T …}` den deutschen Katalogtext ein und prüft damit auch diese Tooltips samt Beschriftung. Regel T23 in `texte.md`, Absatz in `arbeitsweise.md`, Abschnitt in `i18n/README.md`, Nachtrag in ADR 0112.
+- **Detailentscheidungen:**
+  - Gezählt wird die Anzahl je Datei, damit verschobene Zeilen nichts ändern. Ein Text, der in derselben Datei einen alten ersetzt, fällt dadurch nicht auf.
+  - „Deutsches Satz-Literal“ in C# heißt: mindestens zwei Wörter (eines mit drei Buchstaben) oder ein Wort mit Umlaut, Platzhalter nicht mitgezählt; reine Datumsformate zählen nicht. Einzelne Wörter ohne Umlaut sind von Bezeichnern nicht zu unterscheiden.
+  - Ausgenommen sind Literale in der Anweisung nach `throw` und in Logger-Aufrufen sowie die Literale „AISPA Studio“ und `ABCD-EFGH`.
+  - Textscan statt Roslyn, wie die übrigen Architekturprüfungen, ohne neues Paket. Verschachtelte Zeichenketten in Platzhaltern werden dabei ungenau, aber immer gleich gezählt.
+  - `AISPA_UPDATE_TEXT_BASELINE=1` senkt die Liste und streicht erledigte Dateien, hebt aber keinen Wert an. Nach dem Umbenennen einer Datei wird der Eintrag von Hand verschoben.
+- **Geprüft:** `FixedUiTextTests` (3) und `TermsAndTooltipTests`: 8/8 grün. Probe mit je einem eingefügten festen Text in `LoginView.axaml` und `LoginViewModel.cs` (nicht committet): rot mit „1 statt erlaubt 0“ für beide Dateien und Hinweis auf `i18n/README.md`.
+- **Nicht geprüft:** volle Suite, CI unter Linux, Web.
+- **Beim Schreiben festgestellt:** Nicht erkannt werden einzelne Wörter ohne Umlaut in C#, Elementinhalt und `Setter Value` in AXAML, `StringFormat` in Bindungen, C# außerhalb von `ViewModels` und `Views` sowie Tooltips, die C# aus dem Katalog setzt (für die Regeln T22). Die Prüfung auf alte Begriffe (T12) liest den Katalog noch nicht.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen Oberflächentexte; Regel und Nachtrag sachlich, Entscheidung zuerst.
+- **Testaufwand:** 3 neue Tests, 3 gezielte Läufe (2 grün mit Bau, 1 rote Probe ohne Bau), zusammen unter 2 Minuten.

@@ -128,16 +128,22 @@ Beide Leitfäden sind englisch. Die Regeln unten sind auf Deutsch übertragen un
 
 ### Tooltips
 
-**T22. Ein Tooltip ist ein kurzer Satz, der mehr sagt als die Beschriftung.** Höchstens ein Satz, höchstens zwei Kommas (kein Aufzählen), kein Wiederholen der sichtbaren Beschriftung, kein Schlusspunkt bei einem Satzfragment. Ein Knopf nur mit Symbol nennt im Tooltip seinen Namen (Fluent 2). In der kompakten Kopfzeile des Kalenders, wo ein Chip nur Symbol und Zahl zeigt, steht der Name des Chips mit Doppelpunkt davor. Geprüft von `TermsAndTooltipTests` (Windows-App) und `web/src/help/terms.test.ts` (Web).
+**T22. Ein Tooltip ist ein kurzer Satz, der mehr sagt als die Beschriftung.** Höchstens ein Satz, höchstens zwei Kommas (kein Aufzählen), kein Wiederholen der sichtbaren Beschriftung, kein Schlusspunkt bei einem Satzfragment. Ein Knopf nur mit Symbol nennt im Tooltip seinen Namen (Fluent 2). In der kompakten Kopfzeile des Kalenders, wo ein Chip nur Symbol und Zahl zeigt, steht der Name des Chips mit Doppelpunkt davor. Geprüft von `TermsAndTooltipTests` (Windows-App, auch Tooltips aus dem Katalog) und `web/src/help/terms.test.ts` (Web).
 - Gut: „Auch Mitarbeitende ohne Dienst an diesem Standort, mit Grund“ (Chip **Alle zeigen (3)**)
 - Schlecht: „Alle zeigen (3): Auch Personen ohne Dienst an diesem Standort zeigen, mit Grund (frei, Urlaub, krank, Dienst an anderem Standort)“ (vorher; wiederholt die Beschriftung und zählt auf)
+
+### Texte der Windows-App aus dem Katalog
+
+**T23. Neue Oberflächentexte der Windows-App stehen nur als Schlüssel im Katalog `i18n/de.json`** ([ADR 0112](../entscheidungen/0112-mehrsprachigkeit-im-i18next-format.md), Anleitung [i18n/README.md](../../i18n/README.md)). Feste Texte in AXAML und deutsche Literale unter `ViewModels` und `Views` zählt `FixedUiTextTests` je Datei; die Zahl darf nur sinken. Eigennamen und Eingabemuster stehen in der Ausnahmeliste des Scans.
+- Gut: `Text="{loc:T login.welcome}"` (`LoginView`)
+- Schlecht: `Text="Willkommen"` (Muster)
 
 ## 3. Wann was gilt
 
 | Text | Regeln |
 | --- | --- |
 | Hilfethema (`web/src/help/content/`) | T1 bis T18, T19 für Meldungstexte; automatisch geprüft: T1 (Du-Form, Sie-Anrede), T8, T9 (Richtungspaare), T10, T14, T15 |
-| Oberflächentext (App, Web) | T1, T3, T6, T8, T11, T12, T14 bis T19, T22; Werte in design.md |
+| Oberflächentext (App, Web) | T1, T3, T6, T8, T11, T12, T14 bis T19, T22, in der Windows-App T23; Werte in design.md |
 | ADR, PR-Text, Protokoll | T2, T3, T12, T14, T15, T20 |
 | OpenAPI-Beschreibung | T3, T12, T21 |
 

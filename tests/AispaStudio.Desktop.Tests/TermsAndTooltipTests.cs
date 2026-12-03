@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.ViewModels;
@@ -40,9 +41,11 @@ public sealed partial class TermsAndTooltipTests
     public void Given_ein_fester_Tooltip_der_Windows_App_When_seine_Laenge_geprueft_wird_Then_hoechstens_ein_Satz_ohne_Beschriftung()
     {
         var problems = new List<string>();
+        using var catalog = JsonDocument.Parse(File.ReadAllText(Path.Combine(Root, "i18n", "de.json")));
         foreach (var file in DesktopFiles("*.axaml"))
         {
-            var xaml = File.ReadAllText(file);
+            // Tooltips und Beschriftungen aus dem Katalog werden mit ihrem deutschen Text geprüft.
+            var xaml = CatalogReference().Replace(File.ReadAllText(file), m => catalog.RootElement.GetProperty(m.Groups["key"].Value).GetProperty("text").GetString()!);
             foreach (Match m in FixedTip().Matches(xaml))
             {
                 var tag = TagAround(xaml, m.Index);
@@ -171,6 +174,9 @@ public sealed partial class TermsAndTooltipTests
 
         return dir?.FullName ?? throw new InvalidOperationException("Wurzel des Repositorys nicht gefunden.");
     }
+
+    [GeneratedRegex(@"\{loc:T\s+(?<key>[\w.]+)\}")]
+    private static partial Regex CatalogReference();
 
     [GeneratedRegex(@"ToolTip\.Tip=""(?<text>[^""{][^""]*)""")]
     private static partial Regex FixedTip();
