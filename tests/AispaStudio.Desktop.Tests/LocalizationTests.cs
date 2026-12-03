@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using AispaStudio.Contracts;
@@ -7,6 +8,7 @@ using AispaStudio.Desktop.ViewModels;
 using AispaStudio.Desktop.Views;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using I18Next.Net.Backends;
 
@@ -159,6 +161,74 @@ public sealed partial class LocalizationTests
         return true;
     }, CancellationToken.None);
 
+    // Umgestellte Masken (T-206: Probebereich Lager); mit jedem weiteren Bereich wächst die Liste.
+    public static TheoryData<Type> UmgestellteMasken() =>
+        [.. typeof(StockView).Assembly.GetTypes()
+            .Where(t => t.Namespace == typeof(StockView).Namespace && t.Name.StartsWith("Stock", StringComparison.Ordinal) && t.IsAssignableTo(typeof(Control)))
+            .OrderBy(t => t.Name, StringComparer.Ordinal)];
+
+    [Theory]
+    [MemberData(nameof(UmgestellteMasken))]
+    public Task Umgestellte_Maske_zeigt_in_der_Pseudosprache_keinen_festen_Text(Type view) => ViewTests.Session.Dispatch(() =>
+    {
+        var root = (Control)Activator.CreateInstance(view)!;
+        var window = new Window { Content = root };
+        window.Show();
+        // Ohne DataContext: sichtbar sind genau die Texte, die in der Maske selbst stehen. Inhalte von Datenvorlagen entstehen nicht.
+        var german = ShownTexts(root).ToList();
+        try
+        {
+            Translations.Current.ChangeLanguage(I18NextTranslator.PseudoLanguage);
+
+            var unchanged = german.Zip(ShownTexts(root)).Where(pair => pair.First == pair.Second).Select(pair => pair.First)
+                .Where(text => !IsKnownLeftover(text)).ToList();
+            Assert.NotEmpty(german);
+            Assert.True(unchanged.Count == 0, $"Feste Texte in {view.Name}: {string.Join(" | ", unchanged)}");
+        }
+        finally
+        {
+            Translations.Current.ChangeLanguage(I18NextTranslator.DefaultLanguage);
+            window.Close();
+        }
+
+        return true;
+    }, CancellationToken.None);
+
+    // Bekannte Reste, die noch nicht aus dem Katalog kommen (T-206): Texte eigener Steuerelemente im C#, eingebettete Teile außerhalb
+    // des Probebereichs „Views/Stock*“ und die Attribute „ActionText“ und „Help“, die Sperre und Skript nicht kennen.
+    // Jeder andere feste Text macht den Test rot.
+    private static readonly string[] NotYetConvertedParts =
+        ["Controls/DocumentActions.axaml", "Views/MovementBookingPanel.axaml", "Views/StoragePlacesSection.axaml"];
+
+    private static readonly string[] ControlTexts =
+        ["Hilfe", "Schließen", "Meldung schließen", "Weitere Aktionen", "Speichern", "Speichern (Strg+S)", "Verwerfen", "Verfügbar, sobald etwas geändert ist."];
+
+    private static readonly Lazy<HashSet<string>> UnguardedTexts = new(() =>
+    {
+        var app = Path.Combine(ArchitectureScan.RepoRoot, "src", "AispaStudio.Desktop");
+        var views = Directory.GetFiles(Path.Combine(app, "Views"), "Stock*.axaml").SelectMany(f => UnguardedAttribute().Matches(File.ReadAllText(f)));
+        var parts = NotYetConvertedParts.SelectMany(f => AnyAttribute().Matches(File.ReadAllText(Path.Combine(app, f))));
+        return views.Concat(parts).Select(m => WebUtility.HtmlDecode(m.Groups["text"].Value)).ToHashSet(StringComparer.Ordinal);
+    });
+
+    private static bool IsKnownLeftover(string text) =>
+        ControlTexts.Contains(text) || text.StartsWith("Hilfe zu ", StringComparison.Ordinal) || UnguardedTexts.Value.Contains(text);
+
+    // Dieselben Eigenschaften wie in der Sperre (ArchitectureScan.Texts.cs), in fester Reihenfolge über den logischen Baum.
+    private static IEnumerable<string> ShownTexts(Control root)
+    {
+        string[] names = ["Text", "Content", "Header", "Title", "PlaceholderText", "Watermark", "Label", "Description", "Message", "Hint", "Subtitle"];
+        foreach (var control in root.GetLogicalDescendants().OfType<Control>().Prepend(root))
+        {
+            var values = names.Select(name => control.GetType().GetProperties().FirstOrDefault(p => p.Name == name)?.GetValue(control))
+                .Append(ToolTip.GetTip(control)).Append(AutomationProperties.GetName(control)).Append(AutomationProperties.GetHelpText(control));
+            foreach (var text in values.OfType<string>().Where(v => ThreeLetters().IsMatch(v)))
+            {
+                yield return text;
+            }
+        }
+    }
+
     private static void Flatten(JsonElement node, string prefix, Dictionary<string, string> into)
     {
         foreach (var child in node.EnumerateObject())
@@ -177,4 +247,13 @@ public sealed partial class LocalizationTests
 
     [GeneratedRegex(@"\{loc:T\s+([^}\s]+)\s*\}")]
     private static partial Regex LocKey();
+
+    [GeneratedRegex(@"\p{L}{3}")]
+    private static partial Regex ThreeLetters();
+
+    [GeneratedRegex(@"\s(?:ActionText|Help)=""(?<text>[^""{][^""]*)""")]
+    private static partial Regex UnguardedAttribute();
+
+    [GeneratedRegex(@"=""(?<text>[^""{][^""]*)""")]
+    private static partial Regex AnyAttribute();
 }

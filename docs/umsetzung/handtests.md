@@ -480,3 +480,12 @@ Expected: Die Seite lädt; über ihr „Offene Fragen an die Hilfe (…)“; das
 Expected: Köpfe und Reiter sind deutsch wie bisher.
 Closes: Auftrag T-205
 Result: ☐
+
+### T-206 – Lagermasken aus dem Textkatalog
+Start: Windows-App mit Beispiel-Spa, echtes Fenster, als Inhaberin; Seite **Verwaltung**, Lager.
+1. Die Reiter **Zu tun**, **Bestand**, **Bestellen** und **Inventur** öffnen, im Bestand die Ansichten Material, Chargen und Bewegungen.
+Expected: Alle Texte stehen deutsch wie bisher da; nirgends „⚠“, ein Schlüssel wie `stock.view.textBlock.text` oder „ReflectionBinding“.
+2. **Einrichtung** (Lagerorte, Lieferanten) und **Bewegung buchen** öffnen, über Symbole und Knöpfe die Tooltips ansehen.
+Expected: Beschriftungen, Platzhalter in Feldern und Tooltips sind deutsch und vollständig.
+Closes: Auftrag T-206
+Result: ☐

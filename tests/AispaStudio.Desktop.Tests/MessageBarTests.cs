@@ -1,5 +1,3 @@
-using System.Security;
-using System.Text.Json;
 using System.Text.RegularExpressions;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Services;
@@ -74,17 +72,6 @@ public sealed partial class MessageBarTests
         Assert.Contains(stub.Calls.Skip(before), c => c.Route == "GET /api/system/status");
         Assert.False(client.IsOffline);
     }
-
-    /// <summary>Das AXAML einer Ansicht mit dem deutschen Wortlaut an der Stelle jedes <c>{loc:T …}</c> (ADR 0112).</summary>
-    private static string ViewWithGermanTexts(string file)
-    {
-        using var catalog = JsonDocument.Parse(File.ReadAllText(Path.Combine(FindRepoRoot(), "i18n", "de.json")));
-        return CatalogText().Replace(File.ReadAllText(Path.Combine(ViewsDir, file)),
-            m => SecurityElement.Escape(catalog.RootElement.GetProperty(m.Groups[1].Value).GetProperty("text").GetString()!));
-    }
-
-    [GeneratedRegex(@"\{loc:T ([A-Za-z0-9_.]+)\}")]
-    private static partial Regex CatalogText();
 
     internal static string FindRepoRoot()
     {

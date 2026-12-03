@@ -105,7 +105,7 @@ public sealed partial class ViewTests
     public void Abbrechen_im_Kalender_ist_an_allen_neun_Stellen_ein_Ghost_Knopf()
     {
         var path = Path.Combine(RepositoryRoot(), "src", "AispaStudio.Desktop", "Views", "CalendarView.axaml");
-        var cancels = XDocument.Load(path).Descendants()
+        var cancels = XDocument.Parse(UiText.Axaml(path)).Descendants()
             .Where(e => e.Name.LocalName == "Button" && (string?)e.Attribute("Content") == "Abbrechen")
             .ToList();
 

@@ -1,0 +1,666 @@
+{
+  "batchTrace": {
+    "textBlock": {
+      "text": "Charge zurückverfolgen"
+    },
+    "textBlock2": {
+      "text": "Bei einem Rückruf zeigt die Liste über alle Standorte, wer Material dieser Charge in einer Behandlung oder beim Kauf bekommen hat. Verbrauch und Verkauf buchen zuerst die Charge, die zuerst abläuft."
+    },
+    "formField": {
+      "label": "Material der Charge"
+    },
+    "formField2": {
+      "label": "Chargennummer"
+    },
+    "traceBatchButton": {
+      "content": "Zurückverfolgen"
+    },
+    "infoBar": {
+      "title": "Nicht zurückverfolgt"
+    },
+    "textBlock3": {
+      "text": "Zu dieser Charge ist nichts gebucht."
+    },
+    "textBlock4": {
+      "text": "Zeit"
+    },
+    "textBlock5": {
+      "text": "Standort"
+    },
+    "textBlock6": {
+      "text": "Art"
+    },
+    "textBlock7": {
+      "text": "Menge"
+    },
+    "textBlock8": {
+      "text": "Kunde"
+    },
+    "textBlock9": {
+      "text": "Behandlung oder Beleg"
+    },
+    "batchUsageList": {
+      "automationName": "Buchungen zur Charge"
+    }
+  },
+  "count": {
+    "textBlock": {
+      "text": "Inventur"
+    },
+    "textBlock2": {
+      "text": "Lagerort wählen und die Zählung starten. Gebucht wird der Unterschied zum bisherigen Bestand des Lagerorts."
+    },
+    "handySessionList": {
+      "automationName": "Zählungen vom Handy"
+    },
+    "button": {
+      "content": "Übernehmen"
+    },
+    "button2": {
+      "content": "Verwerfen"
+    },
+    "infoBar": {
+      "title": "Zählungen vom Handy nicht geladen"
+    },
+    "formField": {
+      "label": "Lagerort"
+    },
+    "infoBar2": {
+      "title": "Zählung nicht gestartet"
+    },
+    "startCountButton": {
+      "content": "Zählung starten"
+    },
+    "countDocumentButton": {
+      "toolTip": "Druckt oder speichert die Zählliste des Lagerorts als PDF."
+    },
+    "hideTargetBox": {
+      "content": "Soll ausblenden"
+    },
+    "leaveAdoptedButton": {
+      "content": "Zurück"
+    },
+    "bookCountButton": {
+      "content": "Inventur buchen",
+      "toolTip": "Bucht nur gezählte Zeilen mit Abweichung; nicht gezählte bleiben unverändert."
+    },
+    "countingDocumentButton": {
+      "toolTip": "Druckt oder speichert die Liste dieser Zählung als PDF."
+    },
+    "infoBar3": {
+      "title": "Nicht gebucht"
+    },
+    "textBlock3": {
+      "text": "Der gezählte Bestand darf nicht negativ sein."
+    },
+    "textBlock4": {
+      "text": "Noch kein Material angelegt."
+    },
+    "textBlock5": {
+      "text": "Material"
+    },
+    "textBlock6": {
+      "text": "Einheit"
+    },
+    "textBlock7": {
+      "text": "Soll"
+    },
+    "textBlock8": {
+      "text": "Gezählt"
+    },
+    "textBlock9": {
+      "text": "Differenz"
+    },
+    "textBlock10": {
+      "text": "Wert"
+    },
+    "countList": {
+      "automationName": "Zählliste"
+    }
+  },
+  "demand": {
+    "textBlock": {
+      "text": "Bedarfsprüfung"
+    },
+    "formField": {
+      "label": "Zeitraum"
+    },
+    "infoBar": {
+      "title": "Bedarf nicht geladen"
+    },
+    "textBlock2": {
+      "text": "Material"
+    },
+    "textBlock3": {
+      "text": "Bestand"
+    },
+    "textBlock4": {
+      "text": "Bedarf"
+    },
+    "textBlock5": {
+      "text": "Fehlt"
+    },
+    "textBlock6": {
+      "text": "Termine"
+    },
+    "textBlock7": {
+      "text": "Danach noch für"
+    },
+    "demandList": {
+      "automationName": "Bedarf je Material"
+    }
+  },
+  "itemForm": {
+    "itemInactiveNote": {
+      "text": "Dieses Material wird nicht mehr verwendet: es erscheint nicht mehr in Auswahl und Rezeptur, der Bestand und alle Bewegungen bleiben. Über „⋯“ lässt es sich wieder verwenden."
+    },
+    "textBlock": {
+      "text": "Ist ein Verkaufsprodukt der Kassa verknüpft, bucht jeder Verkauf ab. In der Rezeptur einer Behandlung (Seite „Kosten“) gewählt, bucht jede abgeschlossene Behandlung ab."
+    },
+    "formField": {
+      "label": "Bezeichnung"
+    },
+    "formField2": {
+      "label": "Einheit"
+    },
+    "formField3": {
+      "label": "Einstandspreis netto"
+    },
+    "formField4": {
+      "label": "Mindestbestand je Standort"
+    },
+    "formField5": {
+      "label": "Verkaufsprodukt der Kassa"
+    },
+    "formField6": {
+      "label": "Lieferant"
+    },
+    "formField7": {
+      "label": "Artikelnummer Lieferant"
+    },
+    "formField8": {
+      "label": "Barcode"
+    },
+    "formField9": {
+      "label": "Packung"
+    },
+    "formField10": {
+      "label": "Menge je Packung"
+    },
+    "formField11": {
+      "label": "Gebinde"
+    },
+    "formField12": {
+      "label": "Packungen je Gebinde"
+    },
+    "formField13": {
+      "label": "Menge je Behandlung"
+    },
+    "formField14": {
+      "label": "Ablaufwarnung in Tagen"
+    },
+    "cancelItemEditButton": {
+      "content": "Abbrechen"
+    }
+  },
+  "movements": {
+    "textBlock": {
+      "text": "Bewegungen"
+    },
+    "formField": {
+      "label": "Von"
+    },
+    "formField2": {
+      "label": "Bis"
+    },
+    "infoBar": {
+      "title": "Bewegungen nicht geladen"
+    },
+    "textBlock2": {
+      "text": "Wird geladen …"
+    },
+    "textBlock3": {
+      "text": "Noch keine Einträge."
+    },
+    "textBlock4": {
+      "text": "Datum"
+    },
+    "textBlock5": {
+      "text": "Art"
+    },
+    "textBlock6": {
+      "text": "Material"
+    },
+    "textBlock7": {
+      "text": "Lagerort"
+    },
+    "textBlock8": {
+      "text": "Menge"
+    },
+    "textBlock9": {
+      "text": "Preis"
+    },
+    "textBlock10": {
+      "text": "Grund und Bezug"
+    },
+    "movementList": {
+      "automationName": "Bewegungen"
+    }
+  },
+  "orders": {
+    "infoBar": {
+      "title": "Bestellungen nicht geladen"
+    },
+    "textBlock": {
+      "text": "Bestellvorschlag"
+    },
+    "createDraftsButton": {
+      "content": "Bestellung anlegen"
+    },
+    "textBlock2": {
+      "text": "Bedarf bis zur Lieferung aus dem Tagesverbrauch der letzten 90 Tage und den gebuchten Terminen. Aufgefüllt wird bis zur Höchstmenge, auf ganze Packungen aufgerundet. Je Lieferant entsteht ein Entwurf."
+    },
+    "textBlock3": {
+      "text": "Gerade ist nichts zu bestellen."
+    },
+    "reorderList": {
+      "automationName": "Bestellvorschlag"
+    },
+    "run": {
+      "text": "Bestand "
+    },
+    "run2": {
+      "text": ", Ziel "
+    },
+    "textBlock4": {
+      "text": "Noch keine Bestellungen."
+    },
+    "orderList": {
+      "automationName": "Bestellungen"
+    },
+    "formField": {
+      "label": "Geliefert"
+    },
+    "formField2": {
+      "label": "Charge"
+    },
+    "formField3": {
+      "label": "Ablaufdatum"
+    },
+    "textBlock5": {
+      "text": "Beim Lieferanten fehlt die Mailadresse. Im Reiter „Lieferanten“ eintragen, dann lässt sich die Bestellung senden."
+    },
+    "formField4": {
+      "label": "Lieferschein"
+    },
+    "button": {
+      "content": "Bestellen und senden",
+      "toolTip": "Zeigt den Text der Bestellung zum Kopieren, wenn man selbst beim Lieferanten bestellt."
+    },
+    "button2": {
+      "content": "Mengen speichern"
+    },
+    "button3": {
+      "content": "Als bestellt markieren"
+    },
+    "button4": {
+      "content": "Lieferung buchen"
+    },
+    "button5": {
+      "content": "Bestelltext"
+    },
+    "button6": {
+      "content": "Entwurf verwerfen"
+    },
+    "itemsControl": {
+      "automationName": "Gesendet"
+    },
+    "button7": {
+      "content": "Kopieren"
+    }
+  },
+  "overview": {
+    "textBlock": {
+      "text": "Bestand"
+    },
+    "onlyBelowBox": {
+      "content": "Nur unter Minimum"
+    },
+    "newItemButton": {
+      "content": "Material anlegen"
+    },
+    "run": {
+      "text": "Lagerwert "
+    },
+    "textBlock2": {
+      "text": "Material"
+    },
+    "textBlock3": {
+      "text": "Bestand"
+    },
+    "textBlock4": {
+      "text": "Reicht für"
+    },
+    "textBlock5": {
+      "text": "Status"
+    },
+    "textBlock6": {
+      "text": "Noch kein Material angelegt."
+    },
+    "stockList": {
+      "automationName": "Bestand"
+    },
+    "closeRowDetailButton": {
+      "automationName": "Seitenpanel schließen"
+    },
+    "itemsControl": {
+      "automationName": "Werte des Materials"
+    },
+    "button": {
+      "content": "Buchen"
+    },
+    "button2": {
+      "content": "Nachfüllen"
+    },
+    "button3": {
+      "content": "Ändern"
+    }
+  },
+  "suppliers": {
+    "newSupplierButton": {
+      "content": "Neuer Lieferant"
+    },
+    "suppliersEmpty": {
+      "text": "Noch kein Lieferant angelegt."
+    },
+    "supplierList": {
+      "automationName": "Lieferanten"
+    },
+    "formField": {
+      "label": "Name"
+    },
+    "formField2": {
+      "label": "Ansprechperson"
+    },
+    "formField3": {
+      "label": "Telefon"
+    },
+    "formField4": {
+      "label": "Mail für Bestellungen"
+    },
+    "formField5": {
+      "label": "Lieferzeit in Tagen"
+    },
+    "formField6": {
+      "label": "Mindestbestellwert netto"
+    },
+    "formField7": {
+      "label": "Bestellweg"
+    },
+    "supplierActiveBox": {
+      "content": "Aktiv"
+    },
+    "infoBar": {
+      "title": "Nicht gespeichert"
+    }
+  },
+  "tasks": {
+    "infoBar": {
+      "title": "Aufgaben nicht geladen"
+    },
+    "textBlock": {
+      "text": "Ablaufliste"
+    },
+    "expiringDocumentButton": {
+      "content": "Ablaufliste als PDF",
+      "toolTip": "Druckt oder speichert die Chargen, die in den nächsten Tagen ablaufen."
+    },
+    "formField": {
+      "label": "Zeitraum"
+    },
+    "expiringDays": {
+      "automationName": "Zeitraum der Ablaufliste"
+    },
+    "textBlock2": {
+      "text": "Druckt die Chargen, die in diesem Zeitraum ablaufen, zuerst ablaufend zuerst."
+    },
+    "textBlock3": {
+      "text": "Keine Aufgaben. Es läuft gerade keine Charge ab."
+    },
+    "textBlock4": {
+      "text": "Bald ablaufend"
+    },
+    "textBlock5": {
+      "text": "Chargen innerhalb der Ablaufwarnung ihres Materials, zuerst ablaufend zuerst."
+    },
+    "textBlock6": {
+      "text": "Material"
+    },
+    "textBlock7": {
+      "text": "Charge"
+    },
+    "textBlock8": {
+      "text": "Lagerort"
+    },
+    "textBlock9": {
+      "text": "Ablauf"
+    },
+    "textBlock10": {
+      "text": "Bestand"
+    },
+    "taskExpiringList": {
+      "automationName": "Bald ablaufend"
+    },
+    "textBlock11": {
+      "text": "Abverkaufsliste"
+    },
+    "textBlock12": {
+      "text": "Bald ablaufende Chargen, die an der Kassa verkauft werden können. Abgelaufenes steht nie auf dieser Liste."
+    },
+    "textBlock13": {
+      "text": "Artikel"
+    },
+    "textBlock14": {
+      "text": "Lagerort"
+    },
+    "textBlock15": {
+      "text": "Ablauf"
+    },
+    "textBlock16": {
+      "text": "Bestand"
+    },
+    "taskSellOffList": {
+      "automationName": "Abverkaufsliste"
+    },
+    "textBlock17": {
+      "text": "Abgelaufen"
+    },
+    "textBlock18": {
+      "text": "Diese Chargen nicht mehr verwenden. Nach der Entsorgung ausbuchen."
+    },
+    "textBlock19": {
+      "text": "Material"
+    },
+    "textBlock20": {
+      "text": "Charge"
+    },
+    "textBlock21": {
+      "text": "Lagerort"
+    },
+    "textBlock22": {
+      "text": "Ablauf"
+    },
+    "textBlock23": {
+      "text": "Bestand"
+    },
+    "taskExpiredList": {
+      "automationName": "Abgelaufen"
+    },
+    "button": {
+      "content": "Ausbuchen"
+    }
+  },
+  "todo": {
+    "textBlock": {
+      "text": "Was ist zu tun"
+    },
+    "todoEmpty": {
+      "text": "Nichts zu tun. Bestand und Chargen sind in Ordnung."
+    },
+    "todoGaps": {
+      "text": "Chargen oder Bestellvorschlag sind nicht geladen. Lade das Lager neu."
+    },
+    "todoList": {
+      "automationName": "Was ist zu tun"
+    }
+  },
+  "usage": {
+    "textBlock": {
+      "text": "Verbrauch"
+    },
+    "textBlock2": {
+      "text": "Soll ist der Verbrauch laut Rezept der gebuchten Behandlungen. Ist ist das Soll plus die Abweichung, die die Inventuren gezeigt haben, in Menge und in Prozent vom Soll. Der Mehrverbrauch ist ihr Wert zum Einstandspreis."
+    },
+    "formField": {
+      "label": "Zeitraum"
+    },
+    "onlyDeviationsField": {
+      "content": "Nur Abweichungen"
+    },
+    "infoBar": {
+      "title": "Verbrauch nicht geladen"
+    },
+    "textBlock3": {
+      "text": "Im Zeitraum gibt es keinen Verbrauch zu zeigen."
+    },
+    "textBlock4": {
+      "text": "Im Zeitraum gibt es keine Abweichung."
+    },
+    "textBlock5": {
+      "text": "Den Wert in Euro zeigt der Bericht nur mit dem Recht „Berichte mit Beträgen“."
+    },
+    "textBlock6": {
+      "text": "Material"
+    },
+    "textBlock7": {
+      "text": "Soll"
+    },
+    "textBlock8": {
+      "text": "Ist"
+    },
+    "textBlock9": {
+      "text": "Abweichung"
+    },
+    "textBlock10": {
+      "text": "Mehrverbrauch"
+    },
+    "usageList": {
+      "automationName": "Verbrauch je Material"
+    },
+    "button": {
+      "content": "Alle zeigen",
+      "automationName": "Alle zeigen"
+    }
+  },
+  "view": {
+    "stockStats": {
+      "automationName": "Kennzahlen des Lagers"
+    },
+    "tabs": {
+      "automationName": "Reiter des Lagers"
+    },
+    "overviewTabButton": {
+      "content": "Zu tun",
+      "automationName": "Zu tun"
+    },
+    "stockTabButton": {
+      "content": "Bestand",
+      "automationName": "Bestand"
+    },
+    "ordersTabButton": {
+      "content": "Bestellen",
+      "automationName": "Bestellen"
+    },
+    "countTabButton": {
+      "content": "Inventur",
+      "automationName": "Inventur"
+    },
+    "setupBackButton": {
+      "automationName": "Zurück zum Lager"
+    },
+    "textBlock": {
+      "text": "Zurück"
+    },
+    "setupTitle": {
+      "text": "Einrichtung"
+    },
+    "setupTabs": {
+      "automationName": "Reiter der Einrichtung"
+    },
+    "placesTabButton": {
+      "content": "Lagerorte",
+      "automationName": "Lagerorte"
+    },
+    "suppliersTabButton": {
+      "content": "Lieferanten",
+      "automationName": "Lieferanten"
+    },
+    "formField": {
+      "label": "Material suchen oder scannen"
+    },
+    "scanField": {
+      "placeholderText": "Name oder Code",
+      "automationName": "Material suchen oder scannen"
+    },
+    "formField2": {
+      "label": "Standort"
+    },
+    "stockExportButton": {
+      "toolTip": "Eine Liste des Lagers als Datei speichern",
+      "automationName": "Exportieren"
+    },
+    "textBlock2": {
+      "text": "Exportieren"
+    },
+    "setupButton": {
+      "content": "Einrichtung",
+      "toolTip": "Lagerorte und Lieferanten einrichten"
+    },
+    "bookMovementButton": {
+      "automationName": "Bewegung buchen"
+    },
+    "textBlock3": {
+      "text": "Bewegung buchen"
+    },
+    "infoBar": {
+      "title": "Lager nicht geladen"
+    },
+    "infoBar2": {
+      "title": "Nicht gebucht"
+    },
+    "exportErrorBar": {
+      "title": "Export nicht erstellt"
+    },
+    "textBlock4": {
+      "text": "Wird geladen …"
+    },
+    "textBlock5": {
+      "text": "Noch kein Standort angelegt. Lege zuerst einen Standort an, dann führt das Lager seinen Bestand."
+    },
+    "stockViewLabel": {
+      "text": "Ansicht"
+    },
+    "stockViews": {
+      "automationName": "Ansicht des Bestands"
+    },
+    "itemsViewButton": {
+      "content": "Material"
+    },
+    "movementsViewButton": {
+      "content": "Bewegungen"
+    },
+    "formField3": {
+      "label": "Lagerort"
+    }
+  }
+}

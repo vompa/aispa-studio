@@ -90,6 +90,10 @@ Jeder neue oder geänderte Test gehört auf die tiefste Ebene, die ihn prüfen k
 
 Die Regel gilt für neue und geänderte Tests. Bestehende Ansichtstests ohne Oberflächen-Assert ziehen nur um, wenn eine Aufgabe die Datei ohnehin anfasst.
 
+### Oberflächentexte in Tests
+
+Tests, die einen Text der Windows-App suchen oder vergleichen, holen ihn über den Schlüssel aus dem Katalog (`UiText.T`); Quelltextprüfungen lesen AXAML mit eingesetztem deutschem Text (`UiText.Axaml`). Neue Tests prüfen keine fest geschriebenen deutschen Oberflächentexte. Ausnahme sind wenige benannte Wortlaut-Tests für Pflichttexte ([i18n/README.md](../i18n/README.md), „Tests“).
+
 ## 4. Commits und Pull Requests
 
 - **Mergen per Squash.** Der Titel des PRs wird zum Commit auf `main`, mit der PR-Nummer in Klammern: „Rechnungsempfänger in der Kundenkarte der Windows-App ändern (#104)“. Der Titel beschreibt, was die Nutzerin danach kann, in einem deutschen Satz; keine Präfixe wie `feat:`.

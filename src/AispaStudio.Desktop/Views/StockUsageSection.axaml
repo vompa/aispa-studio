@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.StockUsageSection"
              x:DataType="vm:StockUsageViewModel">
   <!--
@@ -12,31 +13,31 @@
   <Border x:Name="UsageCard" Classes="card" MaxWidth="900" HorizontalAlignment="Left">
     <StackPanel Spacing="12">
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-        <TextBlock Text="Verbrauch" Classes="h2" VerticalAlignment="Center" />
+        <TextBlock Text="{loc:T stock.usage.textBlock.text}" Classes="h2" VerticalAlignment="Center" />
         <ui:HelpButton Grid.Column="1" Topic="lager" Section="verbrauch" />
       </Grid>
       <TextBlock Classes="muted" TextWrapping="Wrap"
-                 Text="Soll ist der Verbrauch laut Rezept der gebuchten Behandlungen. Ist ist das Soll plus die Abweichung, die die Inventuren gezeigt haben, in Menge und in Prozent vom Soll. Der Mehrverbrauch ist ihr Wert zum Einstandspreis." />
+                 Text="{loc:T stock.usage.textBlock2.text}" />
       <StackPanel Orientation="Horizontal" Spacing="24">
-        <ui:FormField Label="Zeitraum">
+        <ui:FormField Label="{loc:T stock.usage.formField.label}">
           <ComboBox x:Name="UsagePeriodField" ItemsSource="{Binding Periods}" SelectedItem="{Binding SelectedPeriod}" MinWidth="200" />
         </ui:FormField>
-        <ToggleSwitch x:Name="OnlyDeviationsField" Content="Nur Abweichungen" IsChecked="{Binding OnlyDeviations}" VerticalAlignment="Bottom" />
+        <ToggleSwitch x:Name="OnlyDeviationsField" Content="{loc:T stock.usage.onlyDeviationsField.content}" IsChecked="{Binding OnlyDeviations}" VerticalAlignment="Bottom" />
       </StackPanel>
-      <ui:InfoBar Severity="Error" Title="Verbrauch nicht geladen" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}" ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
-      <TextBlock Text="Im Zeitraum gibt es keinen Verbrauch zu zeigen." Classes="muted" IsVisible="{Binding ShowEmpty}" />
-      <TextBlock Text="Im Zeitraum gibt es keine Abweichung." Classes="muted" IsVisible="{Binding ShowNoDeviation}" />
-      <TextBlock Text="Den Wert in Euro zeigt der Bericht nur mit dem Recht „Berichte mit Beträgen“." Classes="muted" TextWrapping="Wrap" IsVisible="{Binding AmountsHidden}" />
+      <ui:InfoBar Severity="Error" Title="{loc:T stock.usage.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}" ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
+      <TextBlock Text="{loc:T stock.usage.textBlock3.text}" Classes="muted" IsVisible="{Binding ShowEmpty}" />
+      <TextBlock Text="{loc:T stock.usage.textBlock4.text}" Classes="muted" IsVisible="{Binding ShowNoDeviation}" />
+      <TextBlock Text="{loc:T stock.usage.textBlock5.text}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding AmountsHidden}" />
 
       <StackPanel Spacing="0" IsVisible="{Binding HasRows}">
         <Grid ColumnDefinitions="*,90,90,150,130" AutomationProperties.AccessibilityView="Raw" Margin="0,0,0,6">
-          <TextBlock Text="Material" Classes="group" />
-          <TextBlock Grid.Column="1" Text="Soll" Classes="group" TextAlignment="Right" />
-          <TextBlock Grid.Column="2" Text="Ist" Classes="group" TextAlignment="Right" />
-          <TextBlock Grid.Column="3" Text="Abweichung" Classes="group" TextAlignment="Right" />
-          <TextBlock Grid.Column="4" Text="Mehrverbrauch" Classes="group" TextAlignment="Right" IsVisible="{Binding !AmountsHidden}" />
+          <TextBlock Text="{loc:T stock.usage.textBlock6.text}" Classes="group" />
+          <TextBlock Grid.Column="1" Text="{loc:T stock.usage.textBlock7.text}" Classes="group" TextAlignment="Right" />
+          <TextBlock Grid.Column="2" Text="{loc:T stock.usage.textBlock8.text}" Classes="group" TextAlignment="Right" />
+          <TextBlock Grid.Column="3" Text="{loc:T stock.usage.textBlock9.text}" Classes="group" TextAlignment="Right" />
+          <TextBlock Grid.Column="4" Text="{loc:T stock.usage.textBlock10.text}" Classes="group" TextAlignment="Right" IsVisible="{Binding !AmountsHidden}" />
         </Grid>
-        <ItemsControl x:Name="UsageList" ItemsSource="{Binding Rows}" AutomationProperties.Name="Verbrauch je Material">
+        <ItemsControl x:Name="UsageList" ItemsSource="{Binding Rows}" AutomationProperties.Name="{loc:T stock.usage.usageList.automationName}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:UsageRow">
               <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="0,2">
@@ -75,7 +76,7 @@
 
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding HasHidden}">
         <TextBlock Text="{Binding HiddenText}" Classes="muted" VerticalAlignment="Center" TextWrapping="Wrap" />
-        <Button Grid.Column="1" Classes="link" Content="Alle zeigen" Command="{Binding ShowAllCommand}" AutomationProperties.Name="Alle zeigen" />
+        <Button Grid.Column="1" Classes="link" Content="{loc:T stock.usage.button.content}" Command="{Binding ShowAllCommand}" AutomationProperties.Name="{loc:T stock.usage.button.automationName}" />
       </Grid>
     </StackPanel>
   </Border>

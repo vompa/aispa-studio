@@ -30,7 +30,7 @@ public sealed partial class MessageBarTests
     [InlineData("SyncView.axaml")]
     public void Warnungen_mit_Code_bestaetigt_man_mit_Verstanden_nicht_Notiert(string file)
     {
-        var text = ViewWithGermanTexts(file);
+        var text = UiText.Axaml(Path.Combine(ViewsDir, file));
         Assert.Contains("ActionText=\"Verstanden\"", text, StringComparison.Ordinal);
         Assert.DoesNotContain("Content=\"Notiert\"", text, StringComparison.Ordinal);
     }

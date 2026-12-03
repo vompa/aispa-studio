@@ -17,7 +17,7 @@ public sealed partial class DesignTokenTests
         var problems = new List<string>();
         foreach (var view in DirectionCheckedViews)
         {
-            var text = File.ReadAllText(Path.Combine(root, "Views", view));
+            var text = UiText.Axaml(Path.Combine(root, "Views", view));
             problems.AddRange(ShownText().Matches(text).Select(m => m.Groups["text"].Value).Where(t => Direction().IsMatch(t)).Select(t => $"{view}: {t}"));
         }
 

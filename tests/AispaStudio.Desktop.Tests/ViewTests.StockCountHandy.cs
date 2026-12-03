@@ -148,7 +148,7 @@ public sealed partial class ViewTests
             stock.SetTab(StockTab.Count);
             await Pump(Settling);
             Assert.False(stock.IsCountTab);
-            Assert.False(Shows(window, "Zählungen vom Handy"));
+            Assert.False(Shows(window, UiText.T("stock.count.handySessionList.automationName")));
             Assert.Equal(0, CallsTo(api, $"GET {Route("/count-sessions?status=Submitted")}"));
             return shell.AdminPage;
         }, api);

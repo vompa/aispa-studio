@@ -15,7 +15,7 @@ public sealed partial class MessageBarTests
     [InlineData("DevicesView.axaml", "ZVT")]
     public void Technikdeutsch_steht_nur_unter_Technische_Angaben(string file, string technical)
     {
-        var xaml = ViewWithGermanTexts(file);
+        var xaml = UiText.Axaml(Path.Combine(ViewsDir, file));
         Assert.Contains(technical, xaml, StringComparison.Ordinal);
         var withoutDetails = TechnicalDetailsElement().Replace(xaml, "");
         Assert.DoesNotContain(technical, withoutDetails, StringComparison.Ordinal);

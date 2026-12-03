@@ -71,6 +71,12 @@ Gegen ICU spricht nur die Schreibweise: Wer die Texte pflegt oder prüft, liest 
 - **Regeln für Schlüssel und Sätze** nach den [i18next Best Practices](https://www.i18next.com/principles/best-practices) stehen in [i18n/README.md](../../i18n/README.md).
 - **Offen zu Punkt 9:** Datum und Uhrzeit dieser Masken formatiert weiter der Code; sie folgen noch nicht der Sprache.
 
+## Nachtrag 03.12.2026: Masken per Skript, Probebereich Lager (T-206)
+
+- **Werkzeug:** `scripts/i18n-migrate-axaml.py` stellt die Texte in AXAML auf Position auf Katalogschlüssel um ([i18n/README.md](../../i18n/README.md)). Die Lagermasken sind damit umgestellt (222 Texte; Stand der Sperre danach: 2581 Treffer in 76 AXAML-Dateien, 3150 in 226 C#-Dateien); ihre Ansichtsbilder sind vor und nach dem Lauf bis auf eine Schwankung des Renderns pixelgleich, die Handbuchbilder deshalb nicht neu erzeugt. Die Texte der Lager-ViewModels folgen noch, ebenso Attribute, die die Sperre nicht kennt (`ActionText`, `Help` und weitere).
+- **Tests:** Texte kommen in Tests über den Schlüssel, Quelltextprüfungen lesen AXAML mit eingesetztem deutschem Text (`UiText`).
+- **Nicht bindbare Ziele:** Eine `string`-Eigenschaft ohne AvaloniaProperty bricht mit `{loc:T …}` den Bau; eine `object`-Eigenschaft baut durch und zeigt zur Laufzeit den Typnamen der Bindung. Die eigenen Steuerelemente haben heute kein solches Ziel unter den sichtbaren Attributen.
+
 ## Quellen
 
 - [Mehrsprachigkeit: Entscheidungsvorlage mit Aufwand](../konzepte/mehrsprachigkeit.md), besonders die Festlegungen vom 31.10.2026 und 02.12.2026

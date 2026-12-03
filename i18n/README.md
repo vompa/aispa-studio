@@ -1,6 +1,6 @@
 # Texte der Oberfläche (i18n)
 
-Grundlage ist [ADR 0112](../docs/entscheidungen/0112-mehrsprachigkeit-im-i18next-format.md). Umgestellt sind in der Windows-App die Anmeldemaske sowie die Ansichten zu Start und Einrichtung (Startbildschirm, Assistent „Betrieb einrichten“, Sicherung, Netz) mit ihren ViewModels. Dazu gehören die Statusmeldungen aus `MainViewModel`, die Karten zum Wiederherstellen und Verbinden und die Wochentage der Öffnungszeiten. Umgestellt ist außerdem die Programmhülle (Navigation, Banner, Konto-Menü, Meldungen unten, Beispiel-Spa, Köpfe und Reiter der Seitenleisten, Seitenleiste „Meldungen“, Hilfe); die Texte der Seitenleisten folgen dem Sprachwechsel erst, wenn der Kalender den Übersetzer durchreicht. Die Funde der Startprüfung und die Meldungen des lokalen Servers (`Services`) kommen noch nicht aus dem Katalog.
+Grundlage ist [ADR 0112](../docs/entscheidungen/0112-mehrsprachigkeit-im-i18next-format.md). Umgestellt sind in der Windows-App die Anmeldemaske sowie die Ansichten zu Start und Einrichtung (Startbildschirm, Assistent „Betrieb einrichten“, Sicherung, Netz) mit ihren ViewModels. Dazu gehören die Statusmeldungen aus `MainViewModel`, die Karten zum Wiederherstellen und Verbinden und die Wochentage der Öffnungszeiten. Umgestellt ist außerdem die Programmhülle (Navigation, Banner, Konto-Menü, Meldungen unten, Beispiel-Spa, Köpfe und Reiter der Seitenleisten, Seitenleiste „Meldungen“, Hilfe); die Texte der Seitenleisten folgen dem Sprachwechsel erst, wenn der Kalender den Übersetzer durchreicht. Umgestellt sind außerdem die AXAML-Texte der Lagermasken (`Views/Stock*.axaml`, T-206). Die Funde der Startprüfung und die Meldungen des lokalen Servers (`Services`) kommen noch nicht aus dem Katalog.
 
 ## Dateien
 
@@ -35,7 +35,23 @@ Nach den [i18next Best Practices](https://www.i18next.com/principles/best-practi
 - **Weniger Treffer:** Liste senken und mit committen: den Test einmal mit der Umgebungsvariable `AISPA_UPDATE_TEXT_BASELINE=1` ausführen. Der Lauf hebt keinen Wert an.
 - **Datei umbenannt oder geteilt:** die Einträge in der Liste von Hand verschieben; die Summe bleibt gleich oder sinkt.
 
-Nicht erkannt: einzelne Wörter ohne Umlaut in C#, Elementinhalt und `Setter Value` in AXAML, `StringFormat` in Bindungen, C# außerhalb von `ViewModels` und `Views`. Auch dort gehören neue Texte in den Katalog.
+Nicht erkannt: die Attribute `ActionText`, `Help`, `ui:DisabledHint.Text`, `DeactivateText`, `DeleteText`, `CloseTip`, `AddText` und `ui:OverflowStrip.Header`, einzelne Wörter ohne Umlaut in C#, Elementinhalt und `Setter Value` in AXAML, `StringFormat` in Bindungen, C# außerhalb von `ViewModels` und `Views`. Auch dort gehören neue Texte in den Katalog.
+
+## Masken per Skript umstellen
+
+`scripts/i18n-migrate-axaml.py` ersetzt die festen Texte in AXAML auf Position durch `{loc:T …}` und legt je Fundstelle einen Schlüssel `bereich.maske.element.attribut` an (`x:Name`, sonst Elementtyp, mit Zähler). Gleicher Text wird nicht zusammengelegt. Es erkennt genau das, was die Sperre zählt.
+
+1. Trockenlauf: `python -X utf8 scripts/i18n-migrate-axaml.py "Views/Stock*.axaml" --report .test-logs/i18n.txt`. Der Bericht nennt ersetzte und übersprungene Stellen, Pflichttexte zur Durchsicht und die Tests mit ersetztem Wortlaut.
+2. Mit `--apply` schreiben, dann `python -X utf8 scripts/i18n-generate.py` und die Ausgangsliste senken (oben).
+3. `mandatory` setzt das Skript nach dem Dateinamen (Kassa, Register, Beleg, Buchhaltung, Compliance, Anamnese, Rechnungsempfänger, KI-Fußzeile und KI-Seiten). Die Liste „zur Durchsicht“ von Hand prüfen.
+4. Übersprungen werden Texte mit `{{` oder `$t(` und Elemente, die kein Steuerelement sind. Eine `string`-Eigenschaft ohne AvaloniaProperty bricht den Bau (AVLN3000); eine `object`-Eigenschaft ohne AvaloniaProperty baut durch und zeigt zur Laufzeit den Typnamen der Bindung, solche Ziele gehören in die Ausschlussliste `UNBINDABLE`.
+
+## Tests
+
+- Tests, die einen Text der Oberfläche suchen oder vergleichen, holen ihn über den Schlüssel: `UiText.T("stock.suppliers.newSupplierButton.content")`, mit Werten `UiText.T(key, new { count = 2 })`. Neue Tests prüfen keine fest geschriebenen deutschen Oberflächentexte mehr.
+- Quelltextprüfungen lesen AXAML mit `UiText.Axaml(pfad)`, also mit dem deutschen Katalogtext an der Stelle jedes `{loc:T …}`. Ohne das prüfen sie nach der Umstellung nichts mehr.
+- Ausnahme: wenige benannte Wortlaut-Tests für Pflichttexte (`mandatory`) und die Zeichengleichheit bei der Umstellung. Namen der Testmethoden bleiben deutsch.
+- `LocalizationTests` zeigt jede umgestellte Maske in der Pseudosprache; ein Text, der gleich bleibt, ist noch fest. Neue Bereiche dort in `UmgestellteMasken` aufnehmen.
 
 ## Nicht übersetzt
 

@@ -61,7 +61,7 @@ public sealed partial class ViewTests
         // Und die Anrede im Satz zu den abgelaufenen Chargen ist unpersönlich (texte.md T1)
         var texts = VisibleTexts(window);
         Assert.DoesNotContain(texts, t => t.Text!.Contains(" du ", StringComparison.Ordinal) || t.Text!.Contains("darfst", StringComparison.Ordinal));
-        Assert.Contains(texts, t => t.Text == "Diese Chargen nicht mehr verwenden. Nach der Entsorgung ausbuchen.");
+        Assert.Contains(texts, t => t.Text == UiText.T("stock.tasks.textBlock18.text"));
         return shell.AdminPage;
     }, StockApi());
 

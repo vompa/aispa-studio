@@ -3,6 +3,7 @@
                          xmlns:vm="using:AispaStudio.Desktop.ViewModels"
                          xmlns:ui="using:AispaStudio.Desktop.Controls"
                          xmlns:views="using:AispaStudio.Desktop.Views"
+                         xmlns:loc="using:AispaStudio.Desktop.Localization"
                          x:Class="AispaStudio.Desktop.Views.StockSuppliersSection"
                          x:DataType="vm:StockSuppliersViewModel">
   <!--
@@ -13,9 +14,9 @@
     <Border Classes="card" Padding="8" Margin="0,0,16,0" VerticalAlignment="Top">
       <StackPanel Spacing="8">
         <!-- „Neu“ steht fest über der Liste (ADR 0099); der Eintrag „Neuer Lieferant“ in der Liste bleibt als Auswahl, ist aber nicht zu sehen -->
-        <Button x:Name="NewSupplierButton" Classes="small" Content="Neuer Lieferant" Command="{Binding NewCommand}" HorizontalAlignment="Stretch" />
-        <TextBlock x:Name="SuppliersEmpty" Text="Noch kein Lieferant angelegt." Classes="muted" Margin="8,0" IsVisible="{Binding HasNone}" />
-        <ListBox x:Name="SupplierList" Classes="plain" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" AutomationProperties.Name="Lieferanten">
+        <Button x:Name="NewSupplierButton" Classes="small" Content="{loc:T stock.suppliers.newSupplierButton.content}" Command="{Binding NewCommand}" HorizontalAlignment="Stretch" />
+        <TextBlock x:Name="SuppliersEmpty" Text="{loc:T stock.suppliers.suppliersEmpty.text}" Classes="muted" Margin="8,0" IsVisible="{Binding HasNone}" />
+        <ListBox x:Name="SupplierList" Classes="plain" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" AutomationProperties.Name="{loc:T stock.suppliers.supplierList.automationName}">
           <ListBox.Styles>
             <!-- Der Name der Zeile nennt Lieferant und Angaben; sonst liest der Screenreader den Record-Typ -->
             <Style Selector="ListBoxItem" x:DataType="vm:StockSupplierRow">
@@ -45,36 +46,36 @@
         </Grid>
 
         <StackPanel Spacing="12">
-          <ui:FormField Label="Name" IsRequired="True" Error="{Binding NameError}">
+          <ui:FormField Label="{loc:T stock.suppliers.formField.label}" IsRequired="True" Error="{Binding NameError}">
             <TextBox x:Name="SupplierNameField" Text="{Binding SupplierName}" MaxLength="200" />
           </ui:FormField>
           <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-            <ui:FormField Label="Ansprechperson">
+            <ui:FormField Label="{loc:T stock.suppliers.formField2.label}">
               <TextBox x:Name="SupplierContactField" Text="{Binding ContactPerson}" MaxLength="200" />
             </ui:FormField>
-            <ui:FormField Grid.Column="1" Label="Telefon">
+            <ui:FormField Grid.Column="1" Label="{loc:T stock.suppliers.formField3.label}">
               <TextBox x:Name="SupplierPhoneField" Text="{Binding Phone}" MaxLength="40" />
             </ui:FormField>
           </Grid>
-          <ui:FormField Label="Mail für Bestellungen" Error="{Binding EmailError}">
+          <ui:FormField Label="{loc:T stock.suppliers.formField4.label}" Error="{Binding EmailError}">
             <TextBox x:Name="SupplierEmailField" Text="{Binding Email}" MaxLength="254" />
           </ui:FormField>
           <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
-            <ui:FormField Label="Lieferzeit in Tagen" Error="{Binding LeadTimeError}">
+            <ui:FormField Label="{loc:T stock.suppliers.formField5.label}" Error="{Binding LeadTimeError}">
               <TextBox x:Name="SupplierLeadTimeField" Text="{Binding LeadTimeDays}" Classes="num" />
             </ui:FormField>
-            <ui:FormField Grid.Column="1" Label="Mindestbestellwert netto" Help="In Euro, ohne Umsatzsteuer." Error="{Binding MinimumOrderError}">
+            <ui:FormField Grid.Column="1" Label="{loc:T stock.suppliers.formField6.label}" Help="In Euro, ohne Umsatzsteuer." Error="{Binding MinimumOrderError}">
               <TextBox x:Name="SupplierMinimumOrderField" Text="{Binding MinimumOrderValue}" Classes="num" />
             </ui:FormField>
-            <ui:FormField Grid.Column="2" Label="Bestellweg">
+            <ui:FormField Grid.Column="2" Label="{loc:T stock.suppliers.formField7.label}">
               <ComboBox x:Name="SupplierChannelField" ItemsSource="{Binding ChannelOptions}" SelectedItem="{Binding SelectedChannel}" HorizontalAlignment="Stretch" />
             </ui:FormField>
           </Grid>
-          <CheckBox x:Name="SupplierActiveBox" IsChecked="{Binding IsActive}" Content="Aktiv" />
+          <CheckBox x:Name="SupplierActiveBox" IsChecked="{Binding IsActive}" Content="{loc:T stock.suppliers.supplierActiveBox.content}" />
         </StackPanel>
 
         <StackPanel x:Name="Footer" Spacing="12">
-          <ui:InfoBar Severity="Error" Title="Nicht gespeichert" Message="{Binding Error}" IsVisible="{Binding HasError}" CloseCommand="{Binding CloseErrorCommand}" />
+          <ui:InfoBar Severity="Error" Title="{loc:T stock.suppliers.infoBar.title}" Message="{Binding Error}" IsVisible="{Binding HasError}" CloseCommand="{Binding CloseErrorCommand}" />
           <ui:SaveBar SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardCommand}" CanDiscard="{Binding HasUnsavedChanges}" />
         </StackPanel>
       </StackPanel>
