@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Localization;
+using AispaStudio.Desktop.Services;
 using AispaStudio.Desktop.ViewModels;
 using AispaStudio.Desktop.Views;
 using Avalonia.Automation;
@@ -106,6 +107,25 @@ public sealed partial class LocalizationTests
 
         Assert.Contains(nameof(SetupWizardViewModel.StepText), changed);
         Assert.NotEqual(before, wizard.StepText);
+    }
+
+    [Fact]
+    public void Navigation_folgt_dem_Sprachwechsel_und_behaelt_ihre_Kennungen_fuer_Hilfe_und_KI()
+    {
+        var translator = new I18NextTranslator();
+        using var shell = new ShellViewModel(new StubApi().Client(), TestData.Owner(), null, TimeProvider.System,
+            new ThemeController(new MemorySettingsStore()), "", () => Task.CompletedTask, translator: translator);
+        var devices = shell.Pages.Single(p => p.Key == "geraete");
+        var german = Translations.German.Translate(TextKeys.Keys.Shell.Nav.Devices);
+        Assert.Equal(german, devices.Title);
+        var changed = new List<string?>();
+        devices.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        translator.ChangeLanguage(I18NextTranslator.PseudoLanguage);
+
+        Assert.Contains(nameof(NavItem.Title), changed);
+        Assert.NotEqual(german, devices.Title);
+        Assert.Equal(["kalender", "kunden", "verlauf", "anfragen", "kassa", "geraete", "verwaltung", "hilfe"], shell.Pages.Select(p => p.Key));
     }
 
     [Fact]

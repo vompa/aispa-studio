@@ -465,3 +465,18 @@ Expected: „Montag“ bis „Sonntag“; angesagt wird z. B. „Montag öffnet�
 Expected: „Ohne Eingabe wird in … Sekunden abgemeldet.“ mit **Weiter arbeiten**.
 Closes: Auftrag T-204
 Result: ☐
+
+### T-205 – Programmhülle aus dem Textkatalog
+Start: Windows-App im Einzelplatz mit Beispiel-Spa, echtes Fenster, als Inhaberin.
+1. Anmelden und die Navigation links ansehen, jede Seite einmal öffnen.
+Expected: „Kalender“, „Kunden“, „Verlauf“, „Anfragen“ (falls eingeschaltet), „Kassa“, „Geräte“, „Abgleich“, „Sicherung“, „Verwaltung“, „Hilfe“, „Im Netz“, darunter Farbschema, „Schrift“ und Konto; nirgends „⚠“ oder ein Schlüssel wie `shell.nav.pos`.
+2. **Kassa** öffnen und mit Strg+Leertaste „KI und Hilfe“ öffnen, danach dasselbe auf **Geräte**.
+Expected: Kopf „KI und Hilfe“; die Erklärung passt jeweils zur offenen Seite.
+3. Das Konto-Menü und das Menü **Schrift** öffnen.
+Expected: „PIN“ oder „Neue PIN“ mit „… bis 8 Ziffern.“, „Speichern“, die Erklärung zur PIN, „Abmelden“; im Menü „Wie Windows (derzeit …)“, „Normal“, „Groß“, „Sehr groß“.
+4. Die Seite **Hilfe** öffnen; danach abmelden und auf der Anmeldemaske ein Fragezeichen anklicken.
+Expected: Die Seite lädt; über ihr „Offene Fragen an die Hilfe (…)“; das eigene Fenster heißt „AISPA Studio · Hilfe“.
+5. Im Kalender „Freie Zeit suchen“, „Warteliste“ und die Meldungen öffnen.
+Expected: Köpfe und Reiter sind deutsch wie bisher.
+Closes: Auftrag T-205
+Result: ☐

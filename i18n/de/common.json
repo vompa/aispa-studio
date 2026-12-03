@@ -35,5 +35,13 @@
       "opens": "Sonntag öffnet",
       "closes": "Sonntag schließt"
     }
+  },
+  "role": {
+    "reception": "Rezeption",
+    "therapist": "Therapie",
+    "manager": "Standortleitung",
+    "generalManager": "Manager",
+    "backoffice": "Backoffice",
+    "owner": "Inhaberin / Geschäftsführung"
   }
 }

@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.ViewModels;
 using Avalonia.Controls;
 
@@ -8,11 +9,11 @@ public sealed class HelpWindow : Window
 {
     private static HelpWindow? Current;
 
-    private readonly HelpViewModel _vm = new();
+    private readonly HelpViewModel _vm = new(translator: Translations.Current);
 
     private HelpWindow()
     {
-        Title = "AISPA Studio · Hilfe";
+        Bind(TitleProperty, new TExtension(TextKeys.Keys.Help.Window.Title).ProvideValue());
         Width = 960;
         Height = 680;
         Content = new HelpView { DataContext = _vm };

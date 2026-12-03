@@ -129,7 +129,7 @@ public sealed class HelpBrowser : Panel
         catch (InvalidOperationException ex)
         {
             browser.IsVisible = false;
-            model.ReportServerProblem($"Die Hilfe lässt sich nicht öffnen: {ex.Message}");
+            model.ReportOpenFailed(ex.Message);
         }
     }
 

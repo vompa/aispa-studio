@@ -254,6 +254,7 @@ public sealed partial class ViewTests
     [InlineData("Views/ShellView.axaml")]
     [InlineData("ViewModels/LoginViewModel.cs")]
     [InlineData("ViewModels/ShellViewModel.cs")]
+    [InlineData("../../i18n/de/shell.json")]
     public void Anmeldung_und_Konto_Flyout_siezen_ohne_du_und_dein(string file)
     {
         var source = File.ReadAllText(Path.Combine(DesktopSourceDir, file));

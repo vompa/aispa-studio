@@ -1,6 +1,7 @@
 using System.Net;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using AispaStudio.Desktop.ViewModels;
 using Avalonia;
@@ -113,9 +114,9 @@ public sealed partial class ViewTests
             window.Height = 680;
             ChooseTextSize(main, size);
             await Pump(Settling);
-            Assert.Equal(ShellViewModel.TextSizeNotSavedText, shell.Toast);
+            Assert.Equal(Translations.German.Translate(TextKeys.Keys.Shell.TextSize.NotSaved), shell.Toast);
 
-            var text = Named<Border>(window, "ShellToast").GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == ShellViewModel.TextSizeNotSavedText);
+            var text = Named<Border>(window, "ShellToast").GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == Translations.German.Translate(TextKeys.Keys.Shell.TextSize.NotSaved));
             Assert.True(text.IsEffectivelyVisible);
             Assert.True(text.Bounds.Width + 1 >= NaturalWidth(text), $"Toast gekürzt: {text.Bounds.Width:0.#} statt {NaturalWidth(text):0.#}");
         }

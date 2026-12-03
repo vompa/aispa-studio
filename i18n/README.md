@@ -1,6 +1,6 @@
 # Texte der Oberfläche (i18n)
 
-Grundlage ist [ADR 0112](../docs/entscheidungen/0112-mehrsprachigkeit-im-i18next-format.md). Umgestellt sind in der Windows-App die Anmeldemaske sowie die Ansichten zu Start und Einrichtung (Startbildschirm, Assistent „Betrieb einrichten“, Sicherung, Netz) mit ihren ViewModels. Dazu gehören die Statusmeldungen aus `MainViewModel`, die Karten zum Wiederherstellen und Verbinden und die Wochentage der Öffnungszeiten. Die Funde der Startprüfung und die Meldungen des lokalen Servers (`Services`) kommen noch nicht aus dem Katalog.
+Grundlage ist [ADR 0112](../docs/entscheidungen/0112-mehrsprachigkeit-im-i18next-format.md). Umgestellt sind in der Windows-App die Anmeldemaske sowie die Ansichten zu Start und Einrichtung (Startbildschirm, Assistent „Betrieb einrichten“, Sicherung, Netz) mit ihren ViewModels. Dazu gehören die Statusmeldungen aus `MainViewModel`, die Karten zum Wiederherstellen und Verbinden und die Wochentage der Öffnungszeiten. Umgestellt ist außerdem die Programmhülle (Navigation, Banner, Konto-Menü, Meldungen unten, Beispiel-Spa, Köpfe und Reiter der Seitenleisten, Seitenleiste „Meldungen“, Hilfe); die Texte der Seitenleisten folgen dem Sprachwechsel erst, wenn der Kalender den Übersetzer durchreicht. Die Funde der Startprüfung und die Meldungen des lokalen Servers (`Services`) kommen noch nicht aus dem Katalog.
 
 ## Dateien
 
@@ -39,4 +39,4 @@ Nicht erkannt: einzelne Wörter ohne Umlaut in C#, Elementinhalt und `Setter Val
 
 ## Nicht übersetzt
 
-Eigennamen und Formate bleiben Literale: der Produktname „AISPA Studio“, Schrittziffern, Eingabemuster wie `ABCD-EFGH`, Zeichen für verdeckte Eingaben. Bewusste Literale mit Wörtern stehen in `IntendedLiterals` (`ArchitectureScan.Texts.cs`).
+Eigennamen und Formate bleiben Literale: der Produktname „AISPA Studio“ (in der Navigation „AISPA“), Schrittziffern, Eingabemuster wie `ABCD-EFGH`, Zeichen für verdeckte Eingaben. Bewusste Literale mit Wörtern stehen in `IntendedLiterals` (`ArchitectureScan.Texts.cs`).

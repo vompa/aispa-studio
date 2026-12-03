@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Net;
 using System.Text.Json;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using AispaStudio.Desktop.ViewModels;
 
@@ -69,7 +70,7 @@ public sealed class TextSizePersonTests
         var body = Assert.Single(api.Calls, c => c.Route == SaveRoute).Body;
         Assert.Equal("Large", JsonDocument.Parse(body!).RootElement.GetProperty("textSize").GetString());
         Assert.Equal(TextSize.Large, typeScale.Choice);
-        Assert.Equal(ShellViewModel.TextSizeNotSavedText, shell.Toast);
+        Assert.Equal(Translations.German.Translate(TextKeys.Keys.Shell.TextSize.NotSaved), shell.Toast);
     }
 
     [Fact]

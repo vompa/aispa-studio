@@ -10168,3 +10168,26 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Detailentscheidungen:** Von außen wird nicht auf den Oberflächen-Thread nachgereicht, damit ein Test die Schrift anderer Tests nicht verändert. Die laufende App ruft nur vom Oberflächen-Thread auf.
 - **Geprüft:** neuer Test vorher rot (fremder Thread überschrieb die Werte, 22 statt 28); Desktop ohne Ansichtstests dreimal hintereinander 2968 Tests ohne Fehler; Ansichtstests zur Schriftgröße 15 von 15; Release-Build ohne Warnungen; `dotnet format` ohne Befund.
 - **Nicht geprüft:** Ansichtstests insgesamt, volle Suite, CI, echtes Fenster.
+
+## i18n-Umstellung Teil 3: Programmhülle (Aufgabe T-205, 03.12.2026)
+
+- **Auftrag:** Die Programmhülle der Windows-App liest ihre Texte aus dem Katalog ([ADR 0112](../entscheidungen/0112-mehrsprachigkeit-im-i18next-format.md)): `ShellViewModel` samt Beispiel-Spa, `ShellBanners`, `SidePanels`, `MessagesPanelViewModel`, `HelpViewModel`, `ShellView`, `HelpView`, `HelpBrowser`, `HelpWindow`, `MainWindow`. Zusatz des Auftraggebers: Tests sollen die Mehrsprachigkeit unterstützen.
+- **Was:** 138 neue Schlüssel (116 im neuen Namensraum `shell`, 16 im neuen Namensraum `help`, 6 Rollen unter `common.role`). Die Ausgangsliste sinkt von 2833 auf 2803 Treffer in 88 statt 91 AXAML-Dateien und von 3216 auf 3150 in 226 statt 232 C#-Dateien. In den Dateien des Auftrags bleiben 3: zwei Pfade der API (`ShellViewModel.cs`) und die Adresse der lokalen Hilfe-Seite (`HelpViewModel.cs`).
+- **Detailentscheidungen:**
+  - `NavItem` trennt Kennung und Anzeigetext: `Key` (für Hilfe und KI, dieselben Werte wie bisher, z. B. `geraete`, `im-netz`) ist fest, `Title` kommt aus dem Katalog und folgt dem Sprachwechsel. `ShellViewModel.PageKey`, das die Kennung aus dem Titel bildete, ist entfernt.
+  - `ShellViewModel`, `NavItem`, `MessagesPanelViewModel` und `HelpViewModel` erben von `LocalizedViewModel`.
+  - Die Texte in `SidePanels.cs` und die Seitenleiste „Meldungen“ kommen aus dem Katalog, bleiben aber Deutsch, bis der Kalender seinen ViewModels den Übersetzer durchreicht; Kalenderdateien sind nicht geändert. Ebenso bleibt die Rolle in der Anmeldung (`RoleText` ohne Übersetzer) Deutsch.
+  - Die Namen der Knöpfe „Erledigt“ und „Erneut senden“ am Abgleichfehler und die Namen der Knöpfe für Farbschema und Schrift standen als `StringFormat` im AXAML; sie sind jetzt ganze Sätze aus dem Katalog (Konverter in `ShellView`, Eigenschaften in `ShellViewModel`).
+  - Pflichttexte (`mandatory`): beide Fassungen des Banners ohne Verbindung (Kassa, Ersatzbelege), der Hinweis nach 48 Stunden (RKSV), der Untertitel von „Wunsch eintippen“ (Hinweis zur KI) und der Datenschutzsatz über den offenen Fragen an die Hilfe.
+  - An das Banner ohne Verbindung wird der Hinweis nach 48 Stunden weiter als eigener Satz angehängt.
+  - „AISPA“ unter dem Logo ist der Produktname und steht in `IntendedLiterals`.
+  - Literale bleiben: Parameter in der Adresse der Hilfe und Werte an ihr Skript (`thema`, `abschnitt`, `schema=hell` …), `de-AT` und der Ordner `hilfe` für den Browser, Datumsformate.
+  - Die Konstanten `DemoBarText`, `UnexpectedErrorText` und `TextSizeNotSavedText` sind entfernt. Angepasste Tests holen den Text über den Schlüssel aus dem Katalog.
+  - Bereits angezeigte Meldungen, die Gruppen der Seitenleiste „Meldungen“ und die Zeilen der offenen Fragen bleiben nach einem Sprachwechsel stehen, bis sie neu entstehen.
+- **Geprüft:** Release-Build 0 Warnungen; Desktop-Tests ohne Ansichtstests: 2969, davon 2968 grün und 1 übersprungen (darin `FixedUiTextTests` ohne Update-Schalter, `LocalizationTests`, `TermsAndTooltipTests`). Ansichtstests zu Beispiel-Spa, Meldungen, Navigation, Seitenleisten, Hilfe, Schriftgröße, Knopfnamen und Anmeldefeldern: 143, davon 142 grün; rot war der beim Umbau angepasste Test zu den Knopfnamen (Erwartung noch „Posteingang“). Nach der Korrektur die Tests zu Knopfnamen, Fehlermeldung und Schriftgröße: 30/30. `dotnet format AispaStudio.slnx --verify-no-changes` Exitcode 0; `avalonia-lint --fail-on error` 0 Fehler.
+- **Nicht geprüft:** echtes Fenster (Handtest), Titel des Hilfefensters, volle Suite, alle übrigen Ansichtstests, Bilder, CI, Web, API.
+- **Beim Schreiben festgestellt:**
+  - „Änderung(en)“ in der Kurzinfo der Verbindung steht wortgleich in `_one` und `_other`.
+  - Noch nicht aus dem Katalog: der Ersatzname „Seite“ für die Fläche ohne Auswahl (`FallbackValue` in `ShellView.axaml`), der Zusatz „, gewählt“ im Menü der Schriftgröße (`TextSizeOption` in `Services`), der Hinweis am Kreuz in `CompanionViewModel` und die Titel der Seitenleisten, die ihre ViewModels selbst bilden.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen Oberflächentexte; die deutschen Texte sind zeichengleich übernommen.
+- **Testaufwand:** 1 neuer Test (Navigation in der Pseudosprache) und 1 zusätzlicher Fall im Test zur Anrede (Namensraum `shell`); zwei Zusicherungen zu `PageKey` entfielen. Vier längere Läufe (zweimal ohne Ansichtstests, zweimal Ansichten) und zwei kurze, zusammen rund 9 Testminuten.

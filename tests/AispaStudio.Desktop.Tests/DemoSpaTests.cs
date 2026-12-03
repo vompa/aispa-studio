@@ -117,7 +117,6 @@ public sealed class DemoSpaTests
         Assert.True(Shell(api, TestData.Owner(), DemoStandalone, new FakeDialogs()).ShowDemoBar);
         Assert.False(Shell(api, TestData.Reception(), DemoStandalone, new FakeDialogs()).ShowDemoBar);
         Assert.False(Shell(api, TestData.Owner(), DemoStandalone with { Demo = false }, new FakeDialogs()).ShowDemoBar);
-        Assert.Equal("Sie sehen Beispieldaten.", ShellViewModel.DemoBarText);
     }
 
     [Fact]

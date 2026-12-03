@@ -1,3 +1,5 @@
+using AispaStudio.Desktop.Localization;
+
 namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>
@@ -8,7 +10,7 @@ public readonly record struct ShellBanners(bool Failed, bool Offline, bool Backu
 {
     public const int MaxVisible = 2;
 
-    public static ShellBanners For(bool failed, bool offline, bool backup, bool showAll)
+    public static ShellBanners For(bool failed, bool offline, bool backup, bool showAll, ITranslator? translator = null)
     {
         var pending = new[] { failed, offline, backup };
         var limit = showAll ? pending.Length : MaxVisible;
@@ -24,11 +26,7 @@ public readonly record struct ShellBanners(bool Failed, bool Offline, bool Backu
         }
 
         var hidden = pending.Count(p => p) - shown;
-        return new ShellBanners(visible[0], visible[1], visible[2], hidden switch
-        {
-            0 => null,
-            1 => "1 weitere Meldung",
-            _ => $"{hidden} weitere Meldungen",
-        });
+        return new ShellBanners(visible[0], visible[1], visible[2],
+            hidden == 0 ? null : (translator ?? Translations.German).Translate(TextKeys.Keys.Shell.Banners.Hidden, new { count = hidden }));
     }
 }

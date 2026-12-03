@@ -1,7 +1,9 @@
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.ViewModels;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -18,6 +20,15 @@ namespace AispaStudio.Desktop.Views;
 /// </summary>
 public partial class ShellView : UserControl
 {
+    /// <summary>Name des Knopfs „Erledigt“ an einer abgelehnten Änderung für den Screenreader.</summary>
+    public static readonly IValueConverter DismissName = ChangeName(TextKeys.Keys.Shell.Failed.DismissName);
+
+    /// <summary>Name des Knopfs „Erneut senden“ an einem abgelehnten Ersatzbeleg für den Screenreader.</summary>
+    public static readonly IValueConverter RetryName = ChangeName(TextKeys.Keys.Shell.Failed.RetryName);
+
+    private static FuncValueConverter<string?, string> ChangeName(string key) =>
+        new(change => Translations.Current.Translate(key, new { change }));
+
     private CompanionViewModel? _companion;
     private ShellViewModel? _shell;
     private TopLevel? _topLevel;

@@ -1,0 +1,174 @@
+{
+  "window": {
+    "title": "AISPA Studio – Rezeption"
+  },
+  "brand": {
+    "tip": "AISPA Studio · Rezeption"
+  },
+  "nav": {
+    "region": "Navigation",
+    "badge": "{{title}}, {{open}} offen",
+    "calendar": "Kalender",
+    "customers": "Kunden",
+    "activity": "Verlauf",
+    "inbox": "Anfragen",
+    "pos": "Kassa",
+    "devices": "Geräte",
+    "sync": "Abgleich",
+    "backup": "Sicherung",
+    "admin": "Verwaltung",
+    "help": "Hilfe",
+    "network": "Im Netz",
+    "serverLink": "Netz"
+  },
+  "theme": {
+    "light": "Hell",
+    "dark": "Dunkel",
+    "system": "System",
+    "name": "Farbschema: {{theme}}",
+    "tip": "Farbschema: {{theme}} (klicken zum Wechseln)"
+  },
+  "textSize": {
+    "button": "Schrift",
+    "heading": "Schriftgröße",
+    "name": "Schriftgröße: {{size}}",
+    "normal": "Normal",
+    "large": "Groß",
+    "extraLarge": "Sehr groß",
+    "likeWindows": "Wie Windows (derzeit {{size}})",
+    "notSaved": "Schriftgröße nicht gespeichert: gilt bis zum Abmelden"
+  },
+  "connection": {
+    "offline": "Offline",
+    "syncing": "Gleicht ab",
+    "online": "Online",
+    "offlineTip": "Keine Verbindung.",
+    "offlinePendingTip_one": "Keine Verbindung. {{count}} Änderung(en) vorgemerkt.",
+    "offlinePendingTip_other": "Keine Verbindung. {{count}} Änderung(en) vorgemerkt.",
+    "pendingTip_one": "{{count}} vorgemerkte Änderung(en) werden gesendet.",
+    "pendingTip_other": "{{count}} vorgemerkte Änderung(en) werden gesendet."
+  },
+  "offline": {
+    "banner": "Keine Verbindung. Kalender und Kunden zeigen den zuletzt geladenen Stand; Buchungen, Verschieben und Status werden vorgemerkt und beim nächsten Kontakt gesendet. Die Kassa gibt Ersatzbelege aus. Die App prüft alle {{seconds}} Sekunden von selbst und lädt neu, sobald die Verbindung wieder steht.",
+    "bannerPending": "Keine Verbindung. Kalender und Kunden zeigen den zuletzt geladenen Stand; Buchungen, Verschieben und Status werden vorgemerkt und beim nächsten Kontakt gesendet. Die Kassa gibt Ersatzbelege aus. Die App prüft alle {{seconds}} Sekunden von selbst und lädt neu, sobald die Verbindung wieder steht. Vorgemerkt: {{pending}}.",
+    "longOutage": "Der älteste Ersatzbeleg ist vom {{issued}} und seit mehr als 48 Stunden nicht nacherfasst: In Österreich den Ausfall der Kassa über FinanzOnline melden.",
+    "check": "Verbindung prüfen"
+  },
+  "failed": {
+    "title": "Beim Abgleich nicht übernommen",
+    "message": "Bitte neu klären.",
+    "messageWithHint": "Bitte neu klären. {{hint}}",
+    "dismiss": "Erledigt",
+    "dismissName": "Erledigt: {{change}}",
+    "retry": "Erneut senden",
+    "retryName": "Erneut senden: {{change}}"
+  },
+  "banners": {
+    "openBackup": "Sicherung öffnen",
+    "hidden_one": "{{count}} weitere Meldung",
+    "hidden_other": "{{count}} weitere Meldungen",
+    "showAll": "Alle zeigen"
+  },
+  "account": {
+    "name": "Konto {{user}}",
+    "signOut": "Abmelden",
+    "switchPerson": "Person wechseln"
+  },
+  "pin": {
+    "label": "PIN",
+    "labelNew": "Neue PIN",
+    "help": "{{min}} bis 8 Ziffern.",
+    "tooShort": "Bitte eine PIN mit mindestens {{min}} Ziffern eintragen.",
+    "changed": "PIN geändert.",
+    "set": "PIN festgelegt. Am Empfangsgerät reichen ab jetzt Name und PIN.",
+    "removed": "PIN entfernt. Am Empfangsgerät melden Sie sich wieder voll an.",
+    "save": "Speichern",
+    "remove": "PIN entfernen",
+    "explanation": "Mit Name und PIN wechseln Sie am Empfangsgerät schnell zu Ihrem Zugang. Die PIN gilt nur dort."
+  },
+  "toast": {
+    "name": "Meldung",
+    "closeTip": "Schließen",
+    "closeName": "Meldung schließen",
+    "unexpectedError": "Unerwarteter Fehler protokolliert. Bitte erneut versuchen",
+    "devicesNotLoaded": "Die Geräte konnten nicht geladen werden."
+  },
+  "companion": {
+    "title": "KI und Hilfe",
+    "closeTip": "Schließen (Esc oder Strg+Leertaste)",
+    "openTip": "KI und Hilfe (Strg+Leertaste)",
+    "openName": "KI und Hilfe öffnen"
+  },
+  "demo": {
+    "bar": "Sie sehen Beispieldaten.",
+    "action": "Beispieldaten löschen …",
+    "confirm": {
+      "title": "Beispieldaten löschen?",
+      "messageLocal": "Das Beispiel-Spa mit allen Terminen, Gästen und Belegen ist danach gelöscht und lässt sich nicht wiederherstellen. Ihre eigenen Daten bleiben unberührt. Die App schließt sich danach.",
+      "messageServer": "Das Beispiel-Spa mit allen Terminen, Gästen und Belegen ist danach gelöscht und lässt sich nicht wiederherstellen. Die eigenen Daten des Servers bleiben unberührt. Der Server beendet sich danach.",
+      "delete": "Löschen"
+    },
+    "deleted": {
+      "title": "Beispieldaten gelöscht",
+      "message": "Der Server beendet sich jetzt. Vor dem Neustart AISPA_DEMO entfernen (bei Docker Compose auf false setzen), sonst legt er neue Beispieldaten an.",
+      "close": "Schließen"
+    },
+    "deleteFailed": "Die Beispieldaten ließen sich nicht löschen. {{reason}}"
+  },
+  "panel": {
+    "closeTip": "Schließen (Esc)",
+    "appointment": {
+      "tab": "Termin"
+    },
+    "booking": {
+      "title": "Neuer Termin",
+      "tab": "Neuer Termin",
+      "tabWithGuest": "Neuer Termin · {{guest}}"
+    },
+    "group": {
+      "title": "Paar oder Spa-Tag",
+      "tab": "Paar oder Spa-Tag"
+    },
+    "areas": {
+      "title": "Sauna und Ruheraum",
+      "tab": "Sauna"
+    },
+    "absence": {
+      "rebookTab": "Umbuchung",
+      "absenceTab": "Ausfall"
+    },
+    "freeTime": {
+      "title": "Freie Zeit suchen",
+      "tab": "Freie Zeit"
+    },
+    "request": {
+      "title": "Wunsch eintippen",
+      "subtitle": "Die KI liest den Wunsch, die Zeiten rechnet der Kalender.",
+      "tab": "Wunsch"
+    },
+    "waitlist": {
+      "title": "Warteliste",
+      "tab": "Warteliste"
+    }
+  },
+  "messages": {
+    "title": "Meldungen",
+    "tab": "Meldungen",
+    "empty": "Keine Meldungen.",
+    "emptyFiltered": "Keine Meldungen zu {{name}}.",
+    "filtered": "Gefiltert: {{name}}",
+    "offline": "Ohne Verbindung: letzter Stand. Aktionen gehen nur mit Verbindung.",
+    "group": {
+      "errors": "Fehler",
+      "warnings": "Warnungen",
+      "notices": "Hinweise",
+      "done": "Erledigt"
+    },
+    "note": {
+      "save": "Notiz speichern",
+      "saveChange": "Änderung speichern",
+      "empty": "Bitte einen Text eingeben.",
+      "tooLong": "Höchstens {{max}} Zeichen."
+    }
+  }
+}

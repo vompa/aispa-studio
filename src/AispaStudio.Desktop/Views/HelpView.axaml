@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
              xmlns:views="using:AispaStudio.Desktop.Views"
              x:Class="AispaStudio.Desktop.Views.HelpView"
@@ -12,13 +13,13 @@
       <StackPanel Spacing="8">
         <StackPanel Orientation="Horizontal" Spacing="4">
           <ToggleButton x:Name="OpenQuestionsToggle" Classes="ghost" Content="{Binding QuestionsTitle}" IsChecked="{Binding QuestionsExpanded}"
-                        ToolTip.Tip="Klappt die Liste der Fragen auf, auf die der Assistent nichts gefunden hat" />
+                        ToolTip.Tip="{loc:T help.questions.tip}" />
           <ui:HelpButton Topic="ki-assistent-fragen" Section="offene-fragen" VerticalAlignment="Center" />
         </StackPanel>
         <StackPanel Spacing="8" IsVisible="{Binding QuestionsExpanded}">
-          <TextBlock Text="Fragen, auf die der Assistent auf diesem PC nichts gefunden hat, ohne Gästenamen und Kontaktdaten. Sie bleiben 90 Tage."
+          <TextBlock Text="{loc:T help.questions.intro}"
                      Classes="muted" TextWrapping="Wrap" />
-          <TextBlock Text="Keine offenen Fragen." Classes="muted" IsVisible="{Binding HasNoQuestions}" />
+          <TextBlock Text="{loc:T help.questions.none}" Classes="muted" IsVisible="{Binding HasNoQuestions}" />
           <ScrollViewer MaxHeight="240">
             <ItemsControl x:Name="OpenQuestionList" ItemsSource="{Binding OpenQuestions}">
               <ItemsControl.ItemTemplate>
@@ -28,7 +29,7 @@
                       <TextBlock Text="{Binding Question}" TextWrapping="Wrap" />
                       <TextBlock Text="{Binding Meta}" Classes="muted small" />
                     </StackPanel>
-                    <Button Grid.Column="1" Content="Erledigt" VerticalAlignment="Center" Margin="12,0,0,0"
+                    <Button Grid.Column="1" Content="{loc:T help.questions.done}" VerticalAlignment="Center" Margin="12,0,0,0"
                             AutomationProperties.Name="{Binding DoneLabel}"
                             Command="{Binding #Root.((vm:HelpViewModel)DataContext)?.MarkDoneCommand, TargetNullValue={x:Null}}" CommandParameter="{Binding}" />
                   </Grid>
@@ -47,14 +48,14 @@
       <Border x:Name="Placeholder" Classes="card" Margin="16" MaxWidth="620" HorizontalAlignment="Left" VerticalAlignment="Top"
               IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNull}}">
         <StackPanel Spacing="10">
-          <TextBlock Text="Hilfe" Classes="h1" />
-          <TextBlock Text="Abläufe Schritt für Schritt, jede Seite und jede Einstellung. Das Fragezeichen neben einer Einstellung öffnet die passende Stelle."
+          <TextBlock Text="{loc:T help.page.heading}" Classes="h1" />
+          <TextBlock Text="{loc:T help.page.intro}"
                      Classes="muted" TextWrapping="Wrap" />
-          <TextBlock Text="Wird geladen …" Classes="muted small" />
+          <TextBlock Text="{loc:T help.page.loading}" Classes="muted small" />
         </StackPanel>
       </Border>
 
-      <ui:InfoBar Severity="Error" Title="Hilfe nicht erreichbar" Message="{Binding Error}" Margin="16" MaxWidth="620" HorizontalAlignment="Left" VerticalAlignment="Top"
+      <ui:InfoBar Severity="Error" Title="{loc:T help.error.title}" Message="{Binding Error}" Margin="16" MaxWidth="620" HorizontalAlignment="Left" VerticalAlignment="Top"
                   IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </Panel>
   </DockPanel>
