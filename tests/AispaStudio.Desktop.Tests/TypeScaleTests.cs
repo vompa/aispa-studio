@@ -1,6 +1,7 @@
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Services;
 using AispaStudio.Desktop.ViewModels;
+using Avalonia;
 
 namespace AispaStudio.Desktop.Tests;
 
@@ -39,6 +40,29 @@ public sealed class TypeScaleTests
     private sealed class ChangingTextScale(double factor) : ISystemTextScale
     {
         public double Factor { get; set; } = factor;
+    }
+
+    [Fact]
+    public async Task Aus_einem_fremden_Thread_werden_die_Anwendungsressourcen_nicht_angefasst()
+    {
+        var controller = new TypeScaleController(new FixedTextScale(1.0));
+        var normal = TypeScale.For(TextSize.Normal);
+        var (key, large) = TypeScale.For(TextSize.ExtraLarge).First(p => !Equals(p.Value, normal[p.Key]));
+
+        await ViewTests.Session.Dispatch(() =>
+        {
+            controller.Choose(TextSize.ExtraLarge);
+            Assert.Equal((object)large, Application.Current!.Resources[key]);
+
+            // Ein anderer Thread, wie ein Test außerhalb der Oberflächen-Sitzung: weder Ausnahme noch Änderung.
+            Exception? thrown = null;
+            var foreign = new Thread(() => thrown = Record.Exception(() => controller.Choose(TextSize.Normal)));
+            foreign.Start();
+            foreign.Join();
+
+            Assert.Null(thrown);
+            Assert.Equal((object)large, Application.Current!.Resources[key]);
+        }, TestContext.Current.CancellationToken);
     }
 
     [Fact]

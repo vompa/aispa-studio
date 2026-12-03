@@ -10160,3 +10160,11 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
   - Noch nicht aus dem Katalog: die Funde der Startprüfung und die Meldungen und Fortschritte des lokalen Servers (`Services`, nicht von der Sperre erfasst) sowie der Fenstertitel „AISPA Studio – Rezeption“ (`MainWindow.axaml`).
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen Oberflächentexte; die deutschen Texte sind zeichengleich übernommen.
 - **Testaufwand:** kein neuer Test, ein vorhandener erweitert; ein längerer Lauf (Ansichten, 73 s) und vier kurze, zusammen unter 3 Testminuten.
+
+## Desktop-Tests: Schriftgröße nur auf dem Oberflächen-Thread schreiben (Aufgabe T-202, 03.12.2026)
+
+- **Auftrag:** Der Auftraggeber: „Ja, T-202 beheben“. Der Lauf der Desktop-Tests ohne Ansichtstests war rot, je nach Reihenfolge mit 6 bis 49 Fällen („calling thread cannot access this object“).
+- **Was:** `TypeScaleController` schreibt die Schriftwerte nur noch auf dem Thread der Anwendung. Die Ursache: Tests außerhalb der Oberflächen-Sitzung schrieben aus fremden Threads in deren Ressourcen.
+- **Detailentscheidungen:** Von außen wird nicht auf den Oberflächen-Thread nachgereicht, damit ein Test die Schrift anderer Tests nicht verändert. Die laufende App ruft nur vom Oberflächen-Thread auf.
+- **Geprüft:** neuer Test vorher rot (fremder Thread überschrieb die Werte, 22 statt 28); Desktop ohne Ansichtstests dreimal hintereinander 2968 Tests ohne Fehler; Ansichtstests zur Schriftgröße 15 von 15; Release-Build ohne Warnungen; `dotnet format` ohne Befund.
+- **Nicht geprüft:** Ansichtstests insgesamt, volle Suite, CI, echtes Fenster.
