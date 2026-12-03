@@ -141,7 +141,7 @@ public sealed partial class StockSuppliersViewModel : LocalizedViewModel, IFocus
             Rows.Add(new StockSupplierRow(supplier.Id, supplier.Name, Describe(supplier)));
         }
 
-        Rows.Add(new StockSupplierRow(null, "Neuer Lieferant", ""));
+        Rows.Add(new StockSupplierRow(null, T(TextKeys.Keys.Stock.Suppliers.NewRow), ""));
         if (keepInput)
         {
             SelectedRow = Rows.FirstOrDefault(r => r.Id == select) ?? Rows[^1];
@@ -153,12 +153,12 @@ public sealed partial class StockSuppliersViewModel : LocalizedViewModel, IFocus
         Select(select is { } id && _owner.Suppliers.Any(s => s.Id == id) ? id : null);
     }
 
-    private static string Describe(StockSupplierDto supplier)
+    private string Describe(StockSupplierDto supplier)
     {
         var parts = new List<string>();
         if (supplier.LeadTimeDays is { } days)
         {
-            parts.Add(days == 1 ? "1 Tag Lieferzeit" : $"{days} Tage Lieferzeit");
+            parts.Add(days == 1 ? T(TextKeys.Keys.Stock.Suppliers.LeadTime) : T(TextKeys.Keys.Stock.Suppliers.LeadTimeMany, new { days }));
         }
 
         parts.Add(StockFormat.OrderChannel(supplier.OrderChannel));
@@ -271,7 +271,7 @@ public sealed partial class StockSuppliersViewModel : LocalizedViewModel, IFocus
 
                 Error = null;
                 _current = null;
-                await _owner.ReloadAsync("Lieferant gelöscht.").ConfigureAwait(true);
+                await _owner.ReloadAsync(T(TextKeys.Keys.Stock.Suppliers.Reload)).ConfigureAwait(true);
                 break;
             case DeletionChoice.Alternative:
                 await DeactivateAsync().ConfigureAwait(true);
@@ -298,7 +298,7 @@ public sealed partial class StockSuppliersViewModel : LocalizedViewModel, IFocus
 
         Error = null;
         _selectAfterLoad = supplier.Id;
-        await _owner.ReloadAsync("Lieferant wird nicht mehr verwendet.").ConfigureAwait(true);
+        await _owner.ReloadAsync(T(TextKeys.Keys.Stock.Suppliers.Reload2)).ConfigureAwait(true);
     }
 
     [RelayCommand]

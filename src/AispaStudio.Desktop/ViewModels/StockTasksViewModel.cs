@@ -76,13 +76,13 @@ public sealed partial class StockTasksViewModel : LocalizedViewModel
         }
     }
 
-    private static string Due(int daysLeft) => daysLeft switch
+    private string Due(int daysLeft) => daysLeft switch
     {
-        0 => "läuft heute ab",
-        1 => "noch 1 Tag",
-        > 1 => $"noch {daysLeft} Tage",
-        -1 => "seit 1 Tag abgelaufen",
-        _ => $"seit {-daysLeft} Tagen abgelaufen",
+        0 => T(TextKeys.Keys.Stock.Tasks.DueToday),
+        1 => T(TextKeys.Keys.Stock.Tasks.DueOneDay),
+        > 1 => T(TextKeys.Keys.Stock.Tasks.DueDays, new { daysLeft }),
+        -1 => T(TextKeys.Keys.Stock.Tasks.OverdueOneDay),
+        _ => T(TextKeys.Keys.Stock.Tasks.OverdueDays, new { days = -daysLeft }),
     };
 
     private Task WriteOffAsync(StockExpiryTaskDto task) =>

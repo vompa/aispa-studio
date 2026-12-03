@@ -44,7 +44,10 @@
     },
     "itemError": "Bitte das Material der Charge wählen.",
     "batchError": "Bitte die Chargennummer eintragen.",
-    "error": "Das Material wurde nicht gefunden."
+    "error": "Das Material wurde nicht gefunden.",
+    "oneCustomer": "1 Kundin oder Kunde",
+    "customers": "{{customers}} Kundinnen und Kunden",
+    "summary": "{{itemName}}, Charge {{batch}}: {{received}} {{unit}} erhalten, {{used}} {{unit}} verwendet oder verkauft, {{who}}."
   },
   "count": {
     "textBlock": {
@@ -130,7 +133,14 @@
     "error2": "Den Lagerort „{{storagePlaceName}}“ gibt es nicht mehr.",
     "error3": "Die Zählung wurde nicht abgeschlossen.",
     "error4": "Der Bestand des Lagerorts konnte nicht geladen werden.",
-    "error5": "Die Inventur ist nicht gebucht. {{name}}: Bitte eine Zahl ab 0 eintragen, z. B. 12 oder 2,5."
+    "error5": "Die Inventur ist nicht gebucht. {{name}}: Bitte eine Zahl ab 0 eintragen, z. B. 12 oder 2,5.",
+    "text": "Zählung verwerfen?",
+    "text2": "Zählung verwerfen",
+    "reload": "Zählung verworfen.",
+    "text3": "Inventur buchen?",
+    "text4": "Die Zählung am Lagerort „{{name}}“ stimmt mit dem Bestand überein. Sie wird abgeschlossen, gebucht wird nichts.",
+    "text5": "Inventur buchen",
+    "handyHeadingMany": "{{count}} Zählungen vom Handy warten"
   },
   "demand": {
     "textBlock": {
@@ -167,7 +177,9 @@
     "loadError": "Die Bedarfsprüfung wurde nicht geladen.",
     "warningTitle": "1 Hinweis zur Bedarfsprüfung",
     "summaryText": "Keine gebuchten offenen Termine mit Lagermaterial in diesem Zeitraum.",
-    "summaryText2": "Der Bestand reicht für den gebuchten Termin."
+    "summaryText2": "Der Bestand reicht für den gebuchten Termin.",
+    "warningTitleMany": "{{count}} Hinweise zur Bedarfsprüfung",
+    "summaryMany": "Der Bestand reicht für die {{count}} gebuchten Termine."
   },
   "itemForm": {
     "itemInactiveNote": {
@@ -248,7 +260,10 @@
     "caseUnitError": "Der Name des Gebindes fehlt. Trage ihn ein, z. B. Karton.",
     "packsPerCaseError": "Die Packungen je Gebinde sind keine ganze Zahl von 1 bis 10000. Gib sie z. B. als 4 ein.",
     "packsPerCaseError2": "Die Packungen je Gebinde fehlen. Trage sie ein, z. B. 4.",
-    "error3": "Das Material wurde nicht geändert."
+    "error3": "Das Material wurde nicht geändert.",
+    "reload": "{{name}} wird wieder verwendet.",
+    "reload2": "{{name}} wird nicht mehr verwendet.",
+    "articleDisabled": "Verknüpftes Produkt (deaktiviert)"
   },
   "movements": {
     "textBlock": {
@@ -378,7 +393,46 @@
     "showError6": "Der Bestelltext wurde nicht geladen.",
     "deliveryError": "Gib eine Zahl ab 0 ein, z. B. 500.",
     "showError7": "Die Lieferung wurde nicht gebucht.",
-    "showError8": "Die Bestellung wurde nicht geändert."
+    "showError8": "Die Bestellung wurde nicht geändert.",
+    "reload": "Es ist nichts zu bestellen, oder dem Material fehlt der Lieferant.",
+    "reload2": "1 Entwurf angelegt.",
+    "text": "Bestellung {{number}} senden?",
+    "text2": "{{warning}}Die Bestellung geht per Mail an {{supplierEmail}} und steht danach auf „bestellt“.",
+    "text3": "Bestellen und senden",
+    "reload3": "Bestellung {{number}} gespeichert, nicht gesendet.",
+    "reload4": "Bestellung {{number}} bestellt, Mail ist unterwegs.",
+    "reload5": "Bestellung {{number}} gespeichert.",
+    "text4": "Entwurf {{number}} verwerfen?",
+    "text5": "Der Entwurf wird storniert. An den Lieferanten geht nichts.",
+    "reload6": "Entwurf {{number}} verworfen.",
+    "reload7": "Bestellung {{number}} als bestellt markiert.",
+    "reload8": "Bestellung {{number}} gespeichert.",
+    "reload9": "Lieferung zu Bestellung {{number}} gebucht.",
+    "text6": "Bestellung {{number}} abschließen?",
+    "text7": "Der Rest kommt nicht mehr und zählt nicht mehr als bestellt.",
+    "text8": "Abschließen",
+    "text9": "Bestellung {{number}} stornieren?",
+    "text10": "Die Bestellung wird storniert. Das Programm sagt beim Lieferanten nicht ab; die Absage läuft von Hand.",
+    "reload10": "Bestellung {{number}} abgeschlossen.",
+    "reload11": "Bestellung {{number}} storniert.",
+    "noSupplier": "Ohne Lieferant",
+    "draftsCreated": "{{count}} Entwürfe angelegt.",
+    "closeComplete": "Abschließen",
+    "closeCancel": "Stornieren",
+    "closeCompleteName": "Bestellung {{number}} abschließen",
+    "closeCancelName": "Bestellung {{number}} stornieren",
+    "markOrderedName": "Bestellung {{number}} als bestellt markieren",
+    "showTextName": "Bestelltext der Bestellung {{number}}",
+    "orderTextName": "Bestelltext der Bestellung {{number}} zum Kopieren",
+    "copyTextName": "Bestelltext der Bestellung {{number}} kopieren",
+    "deliverName": "Lieferung zu Bestellung {{number}} buchen",
+    "deliveryNoteName": "Lieferschein der Bestellung {{number}}",
+    "mailText": "Geht per Mail an {{supplierEmail}}.",
+    "sendName": "Bestellung {{number}} bestellen und senden",
+    "saveName": "Mengen der Bestellung {{number}} speichern",
+    "saveTip": "Speichern (Strg+S)",
+    "saveTipDisabled": "Keine Menge geändert",
+    "discardName": "Entwurf verwerfen, Bestellung {{number}}"
   },
   "overview": {
     "textBlock": {
@@ -428,7 +482,18 @@
     },
     "valueNote": "am gewählten Lagerort",
     "valueNote2": "am Standort",
-    "showError": "Die Charge wurde nicht ausgebucht."
+    "showError": "Die Charge wurde nicht ausgebucht.",
+    "changeName": "{{name}} ändern",
+    "bookName": "{{name}} buchen",
+    "refillName": "{{name}} nachfüllen",
+    "detailUnit": "Einheit",
+    "detailMinimum": "Mindestbestand",
+    "detailPlanned": "Verbrauch geplant",
+    "detailOnOrder": "Bestellt",
+    "detailSuggested": "Bestellvorschlag",
+    "detailExpiry": "Läuft ab",
+    "detailValue": "Wert",
+    "detailPlaces": "Lagerorte"
   },
   "suppliers": {
     "newSupplierButton": {
@@ -476,7 +541,12 @@
     "minimumOrderError": "Der Mindestbestellwert ist keine Zahl ab 0 mit höchstens zwei Nachkommastellen. Gib ihn z. B. als 150 ein.",
     "error": "Der Lieferant wurde nicht gespeichert.",
     "error2": "Der Lieferant wurde nicht gelöscht.",
-    "error3": "Der Lieferant wurde nicht aus der Verwendung genommen."
+    "error3": "Der Lieferant wurde nicht aus der Verwendung genommen.",
+    "reload": "Lieferant gelöscht.",
+    "reload2": "Lieferant wird nicht mehr verwendet.",
+    "newRow": "Neuer Lieferant",
+    "leadTime": "1 Tag Lieferzeit",
+    "leadTimeMany": "{{days}} Tage Lieferzeit"
   },
   "tasks": {
     "infoBar": {
@@ -573,7 +643,12 @@
     "button": {
       "content": "Ausbuchen"
     },
-    "loadError": "Die Aufgaben wurden nicht geladen. Lade das Lager neu."
+    "loadError": "Die Aufgaben wurden nicht geladen. Lade das Lager neu.",
+    "dueToday": "läuft heute ab",
+    "dueOneDay": "noch 1 Tag",
+    "dueDays": "noch {{daysLeft}} Tage",
+    "overdueOneDay": "seit 1 Tag abgelaufen",
+    "overdueDays": "seit {{days}} Tagen abgelaufen"
   },
   "todo": {
     "textBlock": {
@@ -587,7 +662,27 @@
     },
     "todoList": {
       "automationName": "Was ist zu tun"
-    }
+    },
+    "statValue": "Lagerwert",
+    "statValueHint": "am Standort",
+    "statReorder": "Nachbestellen",
+    "statReorderHint": "im Bestellvorschlag",
+    "statBelowMinimum": "Unter Minimum",
+    "statExpiring": "Chargen laufen ab",
+    "statExcess": "Mehrverbrauch",
+    "reorderTitle": "1 Position nachbestellen",
+    "reorderTitleMany": "{{count}} Positionen nachbestellen",
+    "reorderLink": "Bestellen öffnen",
+    "belowTitle": "1 Material unter dem Mindestbestand",
+    "belowTitleMany": "{{count}} Materialien unter dem Mindestbestand",
+    "stockLink": "Im Bestand ansehen",
+    "fewTitle": "1 Material reicht nur noch für wenige Behandlungen",
+    "fewTitleMany": "{{count}} Materialien reichen nur noch für wenige Behandlungen",
+    "expiringTitle": "1 Charge läuft bald ab",
+    "expiringTitleMany": "{{count}} Chargen laufen bald ab",
+    "expiredTitle": "1 Charge ist abgelaufen",
+    "expiredTitleMany": "{{count}} Chargen laufen ab oder sind abgelaufen",
+    "batchesLink": "Chargen öffnen"
   },
   "usage": {
     "textBlock": {
@@ -639,7 +734,9 @@
     },
     "hiddenText": "1 weiteres Material nach Rezept verbraucht",
     "hiddenText2": "{{hiddenCount}} weitere Materialien nach Rezept verbraucht",
-    "loadError": "Der Verbrauch wurde nicht geladen."
+    "loadError": "Der Verbrauch wurde nicht geladen.",
+    "toggleHide": "Behandlungen ausblenden",
+    "toggleShow": "Behandlungen zeigen"
   },
   "view": {
     "stockStats": {
@@ -753,6 +850,11 @@
     "loadError": "Das Lager wurde nicht geladen.",
     "loadError2": "Das Material wurde nicht geladen.",
     "error": "Die Lieferanten wurden nicht geladen.",
-    "loadError3": "Der Bestand konnte nicht geladen werden."
+    "loadError3": "Der Bestand konnte nicht geladen werden.",
+    "text": "Material anlegen oder zuordnen?",
+    "text2": "Der Code {{code}} gehört zu keinem Material.",
+    "text3": "Material anlegen",
+    "text4": "Einem Material zuordnen",
+    "allPlaces": "Alle Lagerorte"
   }
 }

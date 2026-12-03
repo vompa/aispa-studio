@@ -261,7 +261,7 @@ public sealed partial class StockItemFormViewModel : LocalizedViewModel, IFocusT
         UnitCost = StockFormat.Cost(item.UnitCost);
         _editingCostText = UnitCost;
         MinimumQuantity = StockFormat.Plain(item.MinimumQuantity);
-        SelectedArticle = Keep(Articles, a => a.Id == item.ArticleId, item.ArticleId is { } article ? new ArticleChoice(article, "Verknüpftes Produkt (deaktiviert)") : NoArticle);
+        SelectedArticle = Keep(Articles, a => a.Id == item.ArticleId, item.ArticleId is { } article ? new ArticleChoice(article, T(TextKeys.Keys.Stock.ItemForm.ArticleDisabled)) : NoArticle);
         SelectedSupplier = Keep(Suppliers, s => s.Id == item.SupplierId, item.SupplierId is { } supplier ? new SupplierChoice(supplier, $"{item.Supplier} (deaktiviert)") : NoSupplier);
         SupplierArticleNumber = item.SupplierArticleNumber ?? "";
         Barcode = item.Barcode ?? "";
@@ -386,7 +386,7 @@ public sealed partial class StockItemFormViewModel : LocalizedViewModel, IFocusT
         }
 
         Clear();
-        await _owner.ReloadAsync(body.IsActive ? $"{saved.Name} wird wieder verwendet." : $"{saved.Name} wird nicht mehr verwendet.").ConfigureAwait(true);
+        await _owner.ReloadAsync(body.IsActive ? T(TextKeys.Keys.Stock.ItemForm.Reload, new { name = saved.Name }) : T(TextKeys.Keys.Stock.ItemForm.Reload2, new { name = saved.Name })).ConfigureAwait(true);
     }
 
     /// <summary>Zurück auf das leere Formular.</summary>

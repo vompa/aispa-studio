@@ -482,7 +482,7 @@ public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
         var keep = SelectedPlace?.Id;
         _switching = true;
         PlaceFilter.Clear();
-        PlaceFilter.Add(new PlaceChoice(null, "Alle Lagerorte"));
+        PlaceFilter.Add(new PlaceChoice(null, T(TextKeys.Keys.Stock.View.AllPlaces)));
         foreach (var place in Places)
         {
             PlaceFilter.Add(new PlaceChoice(place.Id, place.IsActive ? place.Name : $"{place.Name} (deaktiviert)"));

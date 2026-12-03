@@ -172,21 +172,21 @@ public sealed partial class PurchaseOrderCard : ObservableObject
     [ObservableProperty]
     public partial string? CopyHint { get; set; }
 
-    public string CloseText => IsPartial ? "Abschließen" : "Stornieren";
+    public string CloseText => IsPartial ? _owner.Translate(TextKeys.Keys.Stock.Orders.CloseComplete) : _owner.Translate(TextKeys.Keys.Stock.Orders.CloseCancel);
 
-    public string CloseName => $"Bestellung {Order.Number} {(IsPartial ? "abschließen" : "stornieren")}";
+    public string CloseName => IsPartial ? _owner.Translate(TextKeys.Keys.Stock.Orders.CloseCompleteName, new { number = Order.Number }) : _owner.Translate(TextKeys.Keys.Stock.Orders.CloseCancelName, new { number = Order.Number });
 
-    public string MarkOrderedName => $"Bestellung {Order.Number} als bestellt markieren";
+    public string MarkOrderedName => _owner.Translate(TextKeys.Keys.Stock.Orders.MarkOrderedName, new { number = Order.Number });
 
-    public string ShowTextName => $"Bestelltext der Bestellung {Order.Number}";
+    public string ShowTextName => _owner.Translate(TextKeys.Keys.Stock.Orders.ShowTextName, new { number = Order.Number });
 
-    public string OrderTextName => $"Bestelltext der Bestellung {Order.Number} zum Kopieren";
+    public string OrderTextName => _owner.Translate(TextKeys.Keys.Stock.Orders.OrderTextName, new { number = Order.Number });
 
-    public string CopyTextName => $"Bestelltext der Bestellung {Order.Number} kopieren";
+    public string CopyTextName => _owner.Translate(TextKeys.Keys.Stock.Orders.CopyTextName, new { number = Order.Number });
 
-    public string DeliverName => $"Lieferung zu Bestellung {Order.Number} buchen";
+    public string DeliverName => _owner.Translate(TextKeys.Keys.Stock.Orders.DeliverName, new { number = Order.Number });
 
-    public string DeliveryNoteName => $"Lieferschein der Bestellung {Order.Number}";
+    public string DeliveryNoteName => _owner.Translate(TextKeys.Keys.Stock.Orders.DeliveryNoteName, new { number = Order.Number });
 
     public string Title => $"Bestellung {Order.Number}, {Order.Supplier}";
 
@@ -204,20 +204,20 @@ public sealed partial class PurchaseOrderCard : ObservableObject
 
     public bool ShowMissingMail => IsDraft && !HasMail;
 
-    public string MailText => $"Geht per Mail an {Order.SupplierEmail}.";
+    public string MailText => _owner.Translate(TextKeys.Keys.Stock.Orders.MailText, new { supplierEmail = Order.SupplierEmail });
 
     public bool IsBelowMinimum => IsDraft && Order.MissingToMinimum > 0;
 
     public string MinimumWarning => WarningOf(Order);
 
-    public string SendName => $"Bestellung {Order.Number} bestellen und senden";
+    public string SendName => _owner.Translate(TextKeys.Keys.Stock.Orders.SendName, new { number = Order.Number });
 
-    public string SaveName => $"Mengen der Bestellung {Order.Number} speichern";
+    public string SaveName => _owner.Translate(TextKeys.Keys.Stock.Orders.SaveName, new { number = Order.Number });
 
     /// <summary>Hinweis am Knopf „Mengen speichern“; gesperrt nennt er den Grund.</summary>
-    public string SaveTip => IsDirty ? "Speichern (Strg+S)" : "Keine Menge geändert";
+    public string SaveTip => IsDirty ? _owner.Translate(TextKeys.Keys.Stock.Orders.SaveTip) : _owner.Translate(TextKeys.Keys.Stock.Orders.SaveTipDisabled);
 
-    public string DiscardName => $"Entwurf verwerfen, Bestellung {Order.Number}";
+    public string DiscardName => _owner.Translate(TextKeys.Keys.Stock.Orders.DiscardName, new { number = Order.Number });
 
     internal bool IsDirty => IsDraft && Lines.Any(l => l.IsDirty);
 
@@ -242,6 +242,9 @@ public sealed partial class StockOrdersViewModel : LocalizedViewModel, IEditable
     private readonly StockViewModel _owner;
 
     internal StockOrdersViewModel(StockViewModel owner) : base(owner.PartTranslator) => _owner = owner;
+
+    /// <summary>Text aus dem Katalog für die Karten der Bestellungen, die kein eigenes ViewModel mit Übersetzer sind.</summary>
+    internal string Translate(string key, object? values = null) => T(key, values);
 
     public string Title => "Bestellungen";
 
@@ -283,7 +286,7 @@ public sealed partial class StockOrdersViewModel : LocalizedViewModel, IEditable
         Suggestions.Clear();
         foreach (var line in suggestions ?? [])
         {
-            Suggestions.Add(new ReorderRow(line.ItemName, line.Supplier ?? "Ohne Lieferant", $"{StockFormat.Quantity(line.OnHand)} {line.Unit}", Use(line), $"{StockFormat.Quantity(line.Target)} {line.Unit}",
+            Suggestions.Add(new ReorderRow(line.ItemName, line.Supplier ?? T(TextKeys.Keys.Stock.Orders.NoSupplier), $"{StockFormat.Quantity(line.OnHand)} {line.Unit}", Use(line), $"{StockFormat.Quantity(line.Target)} {line.Unit}",
                 line.PackageText ?? $"{StockFormat.Quantity(line.Suggested)} {line.Unit}", Money.Format(line.Cost)));
         }
 
@@ -351,9 +354,9 @@ public sealed partial class StockOrdersViewModel : LocalizedViewModel, IEditable
 
         await _owner.ReloadAsync(created.Count switch
         {
-            0 => "Es ist nichts zu bestellen, oder dem Material fehlt der Lieferant.",
-            1 => "1 Entwurf angelegt.",
-            _ => $"{created.Count} Entwürfe angelegt.",
+            0 => T(TextKeys.Keys.Stock.Orders.Reload),
+            1 => T(TextKeys.Keys.Stock.Orders.Reload2),
+            _ => T(TextKeys.Keys.Stock.Orders.DraftsCreated, new { count = created.Count }),
         }, isNotice: created.Count == 0).ConfigureAwait(true);
     }
 
@@ -368,13 +371,13 @@ public sealed partial class StockOrdersViewModel : LocalizedViewModel, IEditable
         }
 
         var warning = order.MissingToMinimum > 0 ? $"{PurchaseOrderCard.WarningOf(order)} " : "";
-        var answer = await _owner.Ask(new ConfirmRequest($"Bestellung {card.Order.Number} senden?",
-            $"{warning}Die Bestellung geht per Mail an {card.Order.SupplierEmail} und steht danach auf „bestellt“.", "Bestellen und senden", IsDestructive: false)).ConfigureAwait(true);
+        var answer = await _owner.Ask(new ConfirmRequest(T(TextKeys.Keys.Stock.Orders.Text, new { number = card.Order.Number }),
+            T(TextKeys.Keys.Stock.Orders.Text2, new { warning, supplierEmail = card.Order.SupplierEmail }), T(TextKeys.Keys.Stock.Orders.Text3), IsDestructive: false)).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             if (saved)
             {
-                await _owner.ReloadAsync($"Bestellung {card.Order.Number} gespeichert, nicht gesendet.").ConfigureAwait(true);
+                await _owner.ReloadAsync(T(TextKeys.Keys.Stock.Orders.Reload3, new { number = card.Order.Number })).ConfigureAwait(true);
             }
 
             return;
@@ -389,14 +392,14 @@ public sealed partial class StockOrdersViewModel : LocalizedViewModel, IEditable
             return;
         }
 
-        await _owner.ReloadAsync($"Bestellung {card.Order.Number} bestellt, Mail ist unterwegs.").ConfigureAwait(true);
+        await _owner.ReloadAsync(T(TextKeys.Keys.Stock.Orders.Reload4, new { number = card.Order.Number })).ConfigureAwait(true);
     }
 
     internal async Task SaveAsync(PurchaseOrderCard card)
     {
         if (await SaveQuantitiesAsync(card).ConfigureAwait(true) is not null)
         {
-            await _owner.ReloadAsync($"Bestellung {card.Order.Number} gespeichert.").ConfigureAwait(true);
+            await _owner.ReloadAsync(T(TextKeys.Keys.Stock.Orders.Reload5, new { number = card.Order.Number })).ConfigureAwait(true);
         }
     }
 
@@ -438,7 +441,7 @@ public sealed partial class StockOrdersViewModel : LocalizedViewModel, IEditable
 
     internal async Task DiscardDraftAsync(PurchaseOrderCard card)
     {
-        var answer = await _owner.Ask(new ConfirmRequest($"Entwurf {card.Order.Number} verwerfen?", "Der Entwurf wird storniert. An den Lieferanten geht nichts.", "Verwerfen")).ConfigureAwait(true);
+        var answer = await _owner.Ask(new ConfirmRequest(T(TextKeys.Keys.Stock.Orders.Text4, new { number = card.Order.Number }), T(TextKeys.Keys.Stock.Orders.Text5), "Verwerfen")).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -456,7 +459,7 @@ public sealed partial class StockOrdersViewModel : LocalizedViewModel, IEditable
             row.Reset();
         }
 
-        await _owner.ReloadAsync($"Entwurf {card.Order.Number} verworfen.").ConfigureAwait(true);
+        await _owner.ReloadAsync(T(TextKeys.Keys.Stock.Orders.Reload6, new { number = card.Order.Number })).ConfigureAwait(true);
     }
 
     /// <summary>Für alle, die selbst beim Lieferanten bestellen: es geht keine Mail hinaus. Geänderte Mengen zuerst speichern, sonst gälten die alten.</summary>
@@ -475,7 +478,7 @@ public sealed partial class StockOrdersViewModel : LocalizedViewModel, IEditable
             return;
         }
 
-        await _owner.ReloadAsync($"Bestellung {card.Order.Number} als bestellt markiert.").ConfigureAwait(true);
+        await _owner.ReloadAsync(T(TextKeys.Keys.Stock.Orders.Reload7, new { number = card.Order.Number })).ConfigureAwait(true);
     }
 
     /// <summary>Holt den Bestelltext der API zum Kopieren. Geänderte Mengen zuerst speichern; das Neuladen baut die Karte neu, der Text gehört an die neue.</summary>
@@ -489,7 +492,7 @@ public sealed partial class StockOrdersViewModel : LocalizedViewModel, IEditable
                 return;
             }
 
-            await _owner.ReloadAsync($"Bestellung {card.Order.Number} gespeichert.").ConfigureAwait(true);
+            await _owner.ReloadAsync(T(TextKeys.Keys.Stock.Orders.Reload8, new { number = card.Order.Number })).ConfigureAwait(true);
         }
 
         var result = await _owner.Api.GetBytesAsync($"api/stock/orders/{id}/text").ConfigureAwait(true);
@@ -537,7 +540,7 @@ public sealed partial class StockOrdersViewModel : LocalizedViewModel, IEditable
 
         // Gebucht: was hier stand, darf nach dem Neuladen nicht als neue Lieferung stehen bleiben.
         Forget(card);
-        await _owner.ReloadAsync($"Lieferung zu Bestellung {card.Order.Number} gebucht.").ConfigureAwait(true);
+        await _owner.ReloadAsync(T(TextKeys.Keys.Stock.Orders.Reload9, new { number = card.Order.Number })).ConfigureAwait(true);
     }
 
     /// <summary>Storniert eine bestellte Bestellung oder schließt sie nach einer Teillieferung ab; beides nur nach der Rückfrage.</summary>
@@ -545,8 +548,8 @@ public sealed partial class StockOrdersViewModel : LocalizedViewModel, IEditable
     {
         var number = card.Order.Number;
         var answer = await _owner.Ask(card.IsPartial
-            ? new ConfirmRequest($"Bestellung {number} abschließen?", "Der Rest kommt nicht mehr und zählt nicht mehr als bestellt.", "Abschließen")
-            : new ConfirmRequest($"Bestellung {number} stornieren?", "Die Bestellung wird storniert. Das Programm sagt beim Lieferanten nicht ab; die Absage läuft von Hand.", "Stornieren")).ConfigureAwait(true);
+            ? new ConfirmRequest(T(TextKeys.Keys.Stock.Orders.Text6, new { number }), T(TextKeys.Keys.Stock.Orders.Text7), T(TextKeys.Keys.Stock.Orders.Text8))
+            : new ConfirmRequest(T(TextKeys.Keys.Stock.Orders.Text9, new { number }), T(TextKeys.Keys.Stock.Orders.Text10), "Stornieren")).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -560,7 +563,7 @@ public sealed partial class StockOrdersViewModel : LocalizedViewModel, IEditable
         }
 
         Forget(card);
-        await _owner.ReloadAsync(card.IsPartial ? $"Bestellung {number} abgeschlossen." : $"Bestellung {number} storniert.").ConfigureAwait(true);
+        await _owner.ReloadAsync(card.IsPartial ? T(TextKeys.Keys.Stock.Orders.Reload10, new { number }) : T(TextKeys.Keys.Stock.Orders.Reload11, new { number })).ConfigureAwait(true);
     }
 
     /// <summary>Nimmt die Karte heraus, auch wenn ein Neuladen sie während des Buchens ersetzt hat.</summary>

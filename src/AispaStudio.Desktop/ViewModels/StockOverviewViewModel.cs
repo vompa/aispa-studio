@@ -16,6 +16,9 @@ public sealed record StockRow(Guid ItemId, string Name, string Unit, decimal Qua
     /// <summary>Verbrauch geplant, Bestellt und Bestellvorschlag gelten nur für den Standort, nicht für einen einzelnen Lagerort.</summary>
     public bool SiteColumns { get; init; }
 
+    /// <summary>Der Übersetzer für die Texte, die die Zeile selbst berechnet.</summary>
+    internal ITranslator Translator { get; init; } = Translations.German;
+
     public bool CanBook { get; init; }
 
     public bool CanRefill { get; init; }
@@ -38,14 +41,14 @@ public sealed record StockRow(Guid ItemId, string Name, string Unit, decimal Qua
     /// <summary>Die übrigen Werte der Zeile für das Seitenpanel; leere Werte fehlen.</summary>
     public IReadOnlyList<StockDetailLine> Details { get; init; } = [];
 
-    public string ChangeName => $"{Name} ändern";
+    public string ChangeName => Translator.Translate(TextKeys.Keys.Stock.Overview.ChangeName, new { name = Name });
 
     /// <summary>Lädt das Material ins Formular „Material ändern“.</summary>
     public ICommand? ChangeCommand { get; init; }
 
-    public string BookName => $"{Name} buchen";
+    public string BookName => Translator.Translate(TextKeys.Keys.Stock.Overview.BookName, new { name = Name });
 
-    public string RefillName => $"{Name} nachfüllen";
+    public string RefillName => Translator.Translate(TextKeys.Keys.Stock.Overview.RefillName, new { name = Name });
 
     /// <summary>Öffnet die Leiste „Bewegung buchen“ für dieses Material.</summary>
     public ICommand? BookCommand { get; init; }
@@ -54,16 +57,20 @@ public sealed record StockRow(Guid ItemId, string Name, string Unit, decimal Qua
     public ICommand? RefillCommand { get; init; }
 
     /// <summary>Setzt Chip, Balken, „Reicht für“ und die Werte des Seitenpanels aus Mindestbestand und Richtwert der Behandlungen.</summary>
-    internal StockRow WithDisplay(decimal minimum, int? treatments)
+    internal StockRow WithDisplay(decimal minimum, int? treatments, ITranslator translator)
     {
         var status = Expired ? "abgelaufen" : Below || StockOverviewViewModel.IsFew(treatments) ? "nachbestellen" : "";
+        string Label(string key) => translator.Translate(key);
         StockDetailLine[] lines =
         [
-            new("Einheit", Unit), new("Mindestbestand", MinimumText), new("Verbrauch geplant", PlannedText), new("Bestellt", OnOrderText), new("Bestellvorschlag", SuggestedText),
-            new("Läuft ab", ExpiryText), new("Wert", ValueText), new("Lagerorte", PlacesText),
+            new(Label(TextKeys.Keys.Stock.Overview.DetailUnit), Unit), new(Label(TextKeys.Keys.Stock.Overview.DetailMinimum), MinimumText),
+            new(Label(TextKeys.Keys.Stock.Overview.DetailPlanned), PlannedText), new(Label(TextKeys.Keys.Stock.Overview.DetailOnOrder), OnOrderText),
+            new(Label(TextKeys.Keys.Stock.Overview.DetailSuggested), SuggestedText), new(Label(TextKeys.Keys.Stock.Overview.DetailExpiry), ExpiryText),
+            new(Label(TextKeys.Keys.Stock.Overview.DetailValue), ValueText), new(Label(TextKeys.Keys.Stock.Overview.DetailPlaces), PlacesText),
         ];
         return this with
         {
+            Translator = translator,
             ReachText = StockOverviewViewModel.Reach(treatments),
             StatusText = status,
             HasBar = minimum > 0,
@@ -169,7 +176,7 @@ public sealed partial class StockOverviewViewModel : LocalizedViewModel
             _all = [.. (_owner.LevelData?.Items ?? []).Select(l => new StockRow(l.ItemId, l.Name, l.Unit, l.Quantity, StockFormat.Quantity(l.Quantity),
                 l.MinimumQuantity is { } minimum ? StockFormat.Quantity(minimum) : "", "", "", "", l.NextExpiry is { } next ? StockFormat.Date(next) : "",
                 Money.Format(l.Value), l.BelowMinimum, ExpiredIn(l.ItemId), "") { BookCommand = BookCommandFor(l.ItemId), RefillCommand = RefillCommandFor(l.ItemId), CanBook = _owner.CanBook, CanRefill = canRefill, CanChange = _owner.CanCatalog, ChangeCommand = ChangeCommandFor(l.ItemId) }
-                .WithDisplay(l.MinimumQuantity ?? 0, l.TreatmentsCovered))];
+                .WithDisplay(l.MinimumQuantity ?? 0, l.TreatmentsCovered, Translator))];
             ValueText = Money.Format(_owner.LevelData?.TotalValue ?? 0);
             ValueNote = T(TextKeys.Keys.Stock.Overview.ValueNote);
         }
@@ -182,7 +189,7 @@ public sealed partial class StockOverviewViewModel : LocalizedViewModel
                 i.NextExpiry is { } next ? StockFormat.Date(next) : "", Money.Format(i.Value), i.BelowMinimum, ExpiredIn(i.ItemId),
                 several ? string.Join(" · ", (i.Places ?? []).Select(p => $"{names.GetValueOrDefault(p.StoragePlaceId, "")}: {StockFormat.Quantity(p.Quantity)}")) : "")
                 { BookCommand = BookCommandFor(i.ItemId), RefillCommand = RefillCommandFor(i.ItemId), SiteColumns = true, CanBook = _owner.CanBook, CanChange = _owner.CanCatalog,
-                    ChangeCommand = ChangeCommandFor(i.ItemId) }.WithDisplay(i.MinimumQuantity, i.TreatmentsCovered))];
+                    ChangeCommand = ChangeCommandFor(i.ItemId) }.WithDisplay(i.MinimumQuantity, i.TreatmentsCovered, Translator))];
             ValueText = Money.Format(overview.TotalValue);
             ValueNote = T(TextKeys.Keys.Stock.Overview.ValueNote2);
         }

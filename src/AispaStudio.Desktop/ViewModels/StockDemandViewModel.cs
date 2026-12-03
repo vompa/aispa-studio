@@ -107,12 +107,12 @@ public sealed partial class StockDemandViewModel : LocalizedViewModel
         }
 
         WarningText = demand is { Warnings.Count: > 0 } ? string.Join(Environment.NewLine, demand.Warnings.Select(w => w.Message)) : null;
-        WarningTitle = demand is { Warnings.Count: > 0 } ? (demand.Warnings.Count == 1 ? T(TextKeys.Keys.Stock.Demand.WarningTitle) : $"{demand.Warnings.Count} Hinweise zur Bedarfsprüfung") : null;
+        WarningTitle = demand is { Warnings.Count: > 0 } ? (demand.Warnings.Count == 1 ? T(TextKeys.Keys.Stock.Demand.WarningTitle) : T(TextKeys.Keys.Stock.Demand.WarningTitleMany, new { count = demand.Warnings.Count })) : null;
         SummaryText = demand is null or { Warnings.Count: > 0 } ? null : demand.Appointments switch
         {
             0 => T(TextKeys.Keys.Stock.Demand.SummaryText),
             1 => T(TextKeys.Keys.Stock.Demand.SummaryText2),
-            var count => $"Der Bestand reicht für die {count} gebuchten Termine.",
+            var count => T(TextKeys.Keys.Stock.Demand.SummaryMany, new { count }),
         };
         OnPropertyChanged(nameof(HasRows));
     }

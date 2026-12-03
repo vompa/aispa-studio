@@ -45,6 +45,9 @@ public sealed partial class UsageRow(string material, string plannedText, string
     /// <summary>Ein negativer Mehrverbrauch (die Inventuren fanden mehr als erwartet) steht wie jeder negative Betrag in der Gefahrenfarbe (design.md 5.7).</summary>
     public bool ValueIsNegative { get; init; }
 
+    /// <summary>Der Übersetzer für die Hinweise, die die Zeile selbst berechnet.</summary>
+    internal ITranslator Translator { get; init; } = Translations.German;
+
     public IReadOnlyList<UsageTreatmentRow> Treatments { get; } = treatments;
 
     public string Summary => $"{Material}, Soll {PlannedText}, Ist {ActualText}, Abweichung {DeviationText}{(ValueText.Length > 0 ? $", Mehrverbrauch {ValueText}" : "")}";
@@ -58,7 +61,7 @@ public sealed partial class UsageRow(string material, string plannedText, string
     public string Glyph => IsExpanded ? "▾" : "▸";
 
     /// <summary>Hinweis am Pfeil vor dem Material; der Name der Zeile nennt zusätzlich das Material.</summary>
-    public string ToggleTip => IsExpanded ? "Behandlungen ausblenden" : "Behandlungen zeigen";
+    public string ToggleTip => IsExpanded ? Translator.Translate(TextKeys.Keys.Stock.Usage.ToggleHide) : Translator.Translate(TextKeys.Keys.Stock.Usage.ToggleShow);
 
     public string ToggleName => $"{Material}, Behandlungen {(IsExpanded ? "ausblenden" : "zeigen")}";
 
@@ -190,12 +193,13 @@ public sealed partial class StockUsageViewModel : LocalizedViewModel
         OnPropertyChanged(nameof(HiddenText));
     }
 
-    private static UsageRow Row(StockUsageLineDto line) =>
+    private UsageRow Row(StockUsageLineDto line) =>
         new(line.Name, Amount(line.Planned, line.Unit), Amount(line.Actual, line.Unit), Deviation(line), line.Excess > 0, line.Excess != 0,
             line.ExcessValue is { } value ? Money.Format(value) : "",
             [.. line.Treatments.Select(t => new UsageTreatmentRow(t.Name, Amount(t.Planned, line.Unit), t.Appointments == 1 ? "1 Termin" : $"{t.Appointments} Termine"))])
         {
             ValueIsNegative = line.ExcessValue < 0,
+            Translator = Translator,
         };
 
     /// <summary>„+120 ml · 18 %“ bei Mehrverbrauch, „-50 ml · -17 %“ bei Fund, „0 ml“ ohne Abweichung; den Prozentanteil rechnet die API.</summary>

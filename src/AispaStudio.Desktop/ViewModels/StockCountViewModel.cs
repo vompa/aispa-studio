@@ -117,7 +117,7 @@ public sealed partial class StockCountViewModel : LocalizedViewModel
 
     public bool HasHandySessions => HandySessions.Count > 0;
 
-    public string HandyHeading => HandySessions.Count == 1 ? T(TextKeys.Keys.Stock.Count.HandyHeading) : $"{HandySessions.Count} Zählungen vom Handy warten";
+    public string HandyHeading => HandySessions.Count == 1 ? T(TextKeys.Keys.Stock.Count.HandyHeading) : T(TextKeys.Keys.Stock.Count.HandyHeadingMany, new { count = HandySessions.Count });
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasHandyError))]
@@ -328,8 +328,8 @@ public sealed partial class StockCountViewModel : LocalizedViewModel
             return;
         }
 
-        var answer = await AskAsyncFor(new ConfirmRequest("Zählung verwerfen?",
-            $"Die Zählung „{session.StoragePlaceName}“ von {session.StartedBy ?? "Unbekannt"} wird verworfen. Es wird nichts gebucht, und die Zählung lässt sich nicht wiederherstellen.", "Zählung verwerfen")).ConfigureAwait(true);
+        var answer = await AskAsyncFor(new ConfirmRequest(T(TextKeys.Keys.Stock.Count.Text),
+            $"Die Zählung „{session.StoragePlaceName}“ von {session.StartedBy ?? "Unbekannt"} wird verworfen. Es wird nichts gebucht, und die Zählung lässt sich nicht wiederherstellen.", T(TextKeys.Keys.Stock.Count.Text2))).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -342,7 +342,7 @@ public sealed partial class StockCountViewModel : LocalizedViewModel
             return;
         }
 
-        await _owner.ReloadAsync("Zählung verworfen.").ConfigureAwait(true);
+        await _owner.ReloadAsync(T(TextKeys.Keys.Stock.Count.Reload)).ConfigureAwait(true);
     }
 
     /// <summary>„Zurück“ aus einer übernommenen Zählung: die Zählung wartet weiter auf die Leitung.</summary>
@@ -418,11 +418,11 @@ public sealed partial class StockCountViewModel : LocalizedViewModel
         // Der Stand vom Klick: die Zeilen und ihre Werte werden vor der Rückfrage festgehalten.
         var changes = Rows.Where(r => r.IsChange).Select(r => (Row: r, Quantity: r.Value!.Value)).ToList();
         var worth = changes.Sum(c => c.Row.Worth);
-        var answer = await AskAsyncFor(new ConfirmRequest("Inventur buchen?",
+        var answer = await AskAsyncFor(new ConfirmRequest(T(TextKeys.Keys.Stock.Count.Text3),
             changes.Count == 0
-                ? $"Die Zählung am Lagerort „{place.Name}“ stimmt mit dem Bestand überein. Sie wird abgeschlossen, gebucht wird nichts."
+                ? T(TextKeys.Keys.Stock.Count.Text4, new { name = place.Name })
                 : $"{(changes.Count == 1 ? "Eine Position wird" : $"{changes.Count} Positionen werden")} am Lagerort „{place.Name}“ auf den gezählten Bestand gebucht"
-                    + $"{(worth != 0 ? $" (Wert der Differenzen {Money.Format(worth)})" : "")}. Zurücknehmen lässt sich das nur mit einer Korrektur.", "Inventur buchen", IsDestructive: false)).ConfigureAwait(true);
+                    + $"{(worth != 0 ? $" (Wert der Differenzen {Money.Format(worth)})" : "")}. Zurücknehmen lässt sich das nur mit einer Korrektur.", T(TextKeys.Keys.Stock.Count.Text5), IsDestructive: false)).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return false;

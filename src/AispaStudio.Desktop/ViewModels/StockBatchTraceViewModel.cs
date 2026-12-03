@@ -119,9 +119,17 @@ public sealed partial class StockBatchTraceViewModel : LocalizedViewModel, IFocu
         OnPropertyChanged(nameof(ShowNothingBooked));
     }
 
-    private static string Result(StockBatchUsageDto usage)
+    private string Result(StockBatchUsageDto usage)
     {
-        var who = usage.Customers == 1 ? "1 Kundin oder Kunde" : $"{usage.Customers} Kundinnen und Kunden";
-        return $"{usage.ItemName}, Charge {usage.Batch}: {StockFormat.Quantity(usage.Received)} {usage.Unit} erhalten, {StockFormat.Quantity(usage.Used)} {usage.Unit} verwendet oder verkauft, {who}.";
+        var who = usage.Customers == 1 ? T(TextKeys.Keys.Stock.BatchTrace.OneCustomer) : T(TextKeys.Keys.Stock.BatchTrace.Customers, new { customers = usage.Customers });
+        return T(TextKeys.Keys.Stock.BatchTrace.Summary, new
+        {
+            itemName = usage.ItemName,
+            batch = usage.Batch,
+            received = StockFormat.Quantity(usage.Received),
+            unit = usage.Unit,
+            used = StockFormat.Quantity(usage.Used),
+            who,
+        });
     }
 }

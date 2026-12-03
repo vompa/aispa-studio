@@ -236,6 +236,9 @@ internal sealed partial class LiteralClassifier(GermanText german, TypeIndex typ
             ArgumentSyntax { Parent: ArgumentListSyntax { Parent: InvocationExpressionSyntax call } }
                 when MessageCall().IsMatch(CalledName(call)) || ToastReceiver().IsMatch(call.Expression.ToString()) =>
                 (call, "Meldung", null),
+            ArgumentSyntax { Parent: ArgumentListSyntax { Parent: BaseObjectCreationExpressionSyntax creation } }
+                when creation is ObjectCreationExpressionSyntax { Type: var created } && TypeIndex.SimpleName(created) == "ConfirmRequest" =>
+                (creation, "Meldung", null),
             ArgumentSyntax { Parent: BracketedArgumentListSyntax } => (null, "", "Indexer, Auflistung oder Dictionary"),
             ArgumentSyntax or AttributeArgumentSyntax => (null, "", "Methodenargument"),
             BinaryExpressionSyntax binary when binary.IsKind(SyntaxKind.AddExpression) => (null, "", "Verkettung mit + (Satzbaustein)"),
@@ -321,7 +324,7 @@ internal sealed partial class LiteralClassifier(GermanText german, TypeIndex typ
     [GeneratedRegex(@"^Log(?:Trace|Debug|Information|Warning|Error|Critical)?$")]
     private static partial Regex LoggerCall();
 
-    [GeneratedRegex(@"Error|Status|Message|Hint|Notice|Warning|Toast")]
+    [GeneratedRegex(@"Error|Status|Message|Hint|Notice|Warning|Toast|^ReloadAsync$")]
     private static partial Regex MessageCall();
 
     [GeneratedRegex(@"(?i)toast\w*\.(?:Show|Success|Info|Error|Warn)\w*$")]

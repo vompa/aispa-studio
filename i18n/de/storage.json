@@ -61,6 +61,16 @@
     },
     "infoBar": {
       "title": "Nicht gespeichert"
-    }
+    },
+    "kindHelp": "Beim Hauptlager fest.",
+    "headingText": "Neuer Lagerort",
+    "nameError": "Der Name fehlt. Trage ihn ein.",
+    "error": "Der Lagerort wurde nicht gespeichert.",
+    "error2": "Die Mindestmengen wurden nicht übernommen.",
+    "reload": "Mindestmengen übernommen.",
+    "error3": "Der Lagerort wurde nicht gelöscht.",
+    "reload2": "Lagerort gelöscht.",
+    "error4": "Der Lagerort wurde nicht aus der Verwendung genommen.",
+    "reload3": "Lagerort wird nicht mehr verwendet."
   }
 }

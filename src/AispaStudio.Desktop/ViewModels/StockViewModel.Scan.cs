@@ -114,8 +114,8 @@ public sealed partial class StockViewModel
             return;
         }
 
-        var answer = await AskAsync(new ConfirmRequest("Material anlegen oder zuordnen?", $"Der Code {code} gehört zu keinem Material.", "Material anlegen",
-            IsDestructive: false, AlternativeText: "Einem Material zuordnen")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Stock.View.Text), T(TextKeys.Keys.Stock.View.Text2, new { code }), T(TextKeys.Keys.Stock.View.Text3),
+            IsDestructive: false, AlternativeText: T(TextKeys.Keys.Stock.View.Text4))).ConfigureAwait(true);
         if (answer.Choice == ConfirmChoice.Cancelled || !await UnsavedChanges.ConfirmLeaveAsync(Dialogs, ItemForm).ConfigureAwait(true))
         {
             return;
