@@ -53,6 +53,16 @@
     },
     "infoBar2": {
       "title": "Nicht gespeichert"
+    },
+    "title": "Zuständigkeiten",
+    "error": {
+      "notLoaded": "Die Zuständigkeiten wurden nicht geladen.",
+      "nameMissing": "Bitte einen Namen eingeben.",
+      "minimumRange": "Bitte 0 bis 20 eingeben."
+    },
+    "expiring": {
+      "expired": "{{person}}: {{name}}, abgelaufen am {{day}}",
+      "expiresOn": "{{person}}: {{name}}, läuft am {{day}} ab"
     }
   }
 }

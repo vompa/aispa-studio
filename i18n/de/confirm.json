@@ -168,5 +168,38 @@
       "content": "CSV",
       "automationName": "CSV"
     }
+  },
+  "deletion": {
+    "confirmTitle": "„{{name}}“ löschen?",
+    "confirmMessage": "Danach ist „{{name}}“ gelöscht. Das lässt sich nicht rückgängig machen.",
+    "blockedTitle": "„{{name}}“ lässt sich nicht löschen",
+    "checkFailed": "Die Prüfung vor dem Löschen ist gescheitert."
+  },
+  "unsaved": {
+    "title": "Änderungen speichern?",
+    "message": "Ohne Speichern gehen die Änderungen in „{{area}}“ verloren."
+  },
+  "scanReview": {
+    "title": "Papierbogen prüfen",
+    "photoFailed": "Foto nicht geladen. Den Bogen schließen und erneut öffnen.",
+    "photoLoading": "Foto wird geladen …",
+    "missing_one": "Noch ohne Ja/Nein: {{count}} Frage(n).",
+    "missing_other": "Noch ohne Ja/Nein: {{count}} Frage(n).",
+    "open_one": "Noch gelb: {{count}} Feld(er).",
+    "open_other": "Noch gelb: {{count}} Feld(er).",
+    "error": {
+      "notLoaded": "Der Bogen konnte nicht geladen werden.",
+      "answerMissing": "Bitte Ja oder Nein wählen.",
+      "signatureMissing": "Bitte den Namen wie auf dem Bogen eintragen.",
+      "signedMissing": "Bitte bestätigen, dass der Bogen unterschrieben ist.",
+      "consentMissing": "Bitte bestätigen, dass die Einwilligung auf dem Papier angekreuzt ist.",
+      "markedMissing": "Nicht übernommen. Bitte die markierten Angaben ergänzen.",
+      "notAccepted": "Nicht übernommen. Alle Fragen, Einwilligung und Unterschrift prüfen.",
+      "photoNotDiscarded": "Foto konnte nicht verworfen werden."
+    },
+    "reader": {
+      "ai": "Gelesen von {{reader}}. Gelb: mit dem Foto vergleichen.",
+      "manual": "Keine KI-Übernahme: vom Foto übertragen."
+    }
   }
 }

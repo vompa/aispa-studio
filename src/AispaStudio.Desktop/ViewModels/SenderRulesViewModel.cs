@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -131,13 +132,14 @@ public sealed partial class SenderRuleRow : ObservableObject
 /// Absenderregeln des Spas (ADR 0062), Teil der Maske „Postfach &amp; Nummern“ (R05 Slice 97) nach <c>SenderRulesSection.tsx</c>: welche Absender Buchungsplattformen sind und was mit
 /// ihren Mails geschieht. Die Tabelle ist eine eigene Speicherebene: Änderungen an einer Zeile gehen sofort an die API (PUT), unabhängig vom Formular des Postfachs.
 /// </summary>
-public sealed partial class SenderRulesViewModel : ViewModelBase, IFocusTarget
+public sealed partial class SenderRulesViewModel : LocalizedViewModel, IFocusTarget
 {
     private readonly IWorkstationApi _api;
     private readonly Func<ConfirmRequest, Task<ConfirmResult>> _ask;
     private Task _pending = Task.CompletedTask;
 
-    public SenderRulesViewModel(IWorkstationApi api, Func<ConfirmRequest, Task<ConfirmResult>> ask)
+    public SenderRulesViewModel(IWorkstationApi api, Func<ConfirmRequest, Task<ConfirmResult>> ask, ITranslator? translator = null)
+        : base(translator)
     {
         _api = api;
         _ask = ask;
@@ -212,7 +214,7 @@ public sealed partial class SenderRulesViewModel : ViewModelBase, IFocusTarget
         var result = await _api.GetAsync<List<SenderRuleDto>>("api/intake/sender-rules").ConfigureAwait(true);
         if (result.Value is not { } rules)
         {
-            LoadError = result.Error ?? "Die Absenderregeln wurden nicht geladen.";
+            LoadError = result.Error ?? T(TextKeys.Keys.Sender.Rules.Error.NotLoaded);
             return;
         }
 
@@ -232,7 +234,7 @@ public sealed partial class SenderRulesViewModel : ViewModelBase, IFocusTarget
     {
         if (NewPattern.Trim().Length == 0)
         {
-            PatternError = "Bitte eine Adresse oder Domain eintragen, z. B. plattform.example.";
+            PatternError = T(TextKeys.Keys.Sender.Rules.Error.PatternMissing);
             FocusTarget = PatternField;
             return;
         }
@@ -241,7 +243,7 @@ public sealed partial class SenderRulesViewModel : ViewModelBase, IFocusTarget
         var result = await _api.PostAsync<SenderRuleDto>("api/intake/sender-rules", input).ConfigureAwait(true);
         if (result.Value is not { } created)
         {
-            Notify(result.Error ?? "Die Regel wurde nicht angelegt.", InfoBarSeverity.Error);
+            Notify(result.Error ?? T(TextKeys.Keys.Sender.Rules.Error.NotCreated), InfoBarSeverity.Error);
             return;
         }
 
@@ -254,7 +256,7 @@ public sealed partial class SenderRulesViewModel : ViewModelBase, IFocusTarget
 
         NewPattern = "";
         NewNote = "";
-        Notify($"Regel für {created.Pattern} angelegt.", InfoBarSeverity.Success);
+        Notify(T(TextKeys.Keys.Sender.Rules.Message.Created, new { pattern = created.Pattern }), InfoBarSeverity.Success);
         Refresh();
     }
 
@@ -295,13 +297,13 @@ public sealed partial class SenderRulesViewModel : ViewModelBase, IFocusTarget
             return;
         }
 
-        Notify(result.Error ?? "Die Regel wurde nicht gespeichert.", InfoBarSeverity.Error);
+        Notify(result.Error ?? T(TextKeys.Keys.Sender.Rules.Error.NotSaved), InfoBarSeverity.Error);
     }
 
     private async Task DeleteAsync(SenderRuleRow row)
     {
-        var answer = await _ask(new ConfirmRequest("Regel löschen?",
-            $"Mails von {row.Pattern} bearbeitet die Terminannahme danach wieder wie normale Anfragen.", "Löschen")).ConfigureAwait(true);
+        var answer = await _ask(new ConfirmRequest(T(TextKeys.Keys.Sender.Rules.Delete.Title),
+            T(TextKeys.Keys.Sender.Rules.Delete.Message, new { pattern = row.Pattern }), T(TextKeys.Keys.Common.Action.Delete))).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -310,13 +312,13 @@ public sealed partial class SenderRulesViewModel : ViewModelBase, IFocusTarget
         var result = await _api.DeleteAsync<object>($"api/intake/sender-rules/{row.Id}").ConfigureAwait(true);
         if (!result.Ok)
         {
-            Notify(result.Error ?? "Die Regel wurde nicht gelöscht.", InfoBarSeverity.Error);
+            Notify(result.Error ?? T(TextKeys.Keys.Sender.Rules.Error.NotDeleted), InfoBarSeverity.Error);
             return;
         }
 
         row.IsRemoved = true;
         Rules.Remove(row);
-        Notify($"Regel für {row.Pattern} gelöscht.", InfoBarSeverity.Success);
+        Notify(T(TextKeys.Keys.Sender.Rules.Message.Deleted, new { pattern = row.Pattern }), InfoBarSeverity.Success);
         Refresh();
     }
 

@@ -165,5 +165,29 @@
     "companyHistoryPanel": {
       "subtitle": "Firmendaten"
     }
+  },
+  "title": "Firmendaten",
+  "registerSetup": {
+    "state": {
+      "ready": "Bereit",
+      "practice": "Übungsbetrieb",
+      "notReady": "Offen",
+      "unknown": "Unbekannt"
+    },
+    "error": {
+      "notLoaded": "Der aktuelle Kassenstatus wurde nicht geladen."
+    }
+  },
+  "setup": {
+    "summary": "{{done}} von {{total}} Schritten erledigt"
+  },
+  "error": {
+    "notLoaded": "Die Firmendaten wurden nicht geladen.",
+    "nameMissing": "Der Name des Spas fehlt. Trage ihn ein, wie Gäste und Team ihn sehen.",
+    "notSaved": "Die Firmendaten wurden nicht gespeichert.",
+    "embedNotSaved": "Die Websites wurden nicht gespeichert."
+  },
+  "history": {
+    "tip": "Wer die Firmendaten wann geändert hat"
   }
 }

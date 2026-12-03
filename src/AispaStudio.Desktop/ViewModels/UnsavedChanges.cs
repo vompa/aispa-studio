@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Localization;
 namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>Eine Maske der Verwaltung mit Speichern und Verwerfen (R05 Slice 93): was die Rückfrage beim Verlassen braucht.</summary>
@@ -22,16 +23,17 @@ public interface IEditableArea
 public static class UnsavedChanges
 {
     /// <summary>true, wenn die Maske verlassen werden darf: nichts geändert, gespeichert oder verworfen; false bei „Abbrechen“ oder wenn Speichern scheitert.</summary>
-    public static async Task<bool> ConfirmLeaveAsync(IConfirmDialogs? dialogs, IEditableArea area)
+    public static async Task<bool> ConfirmLeaveAsync(IConfirmDialogs? dialogs, IEditableArea area, ITranslator? translator = null)
     {
         if (!area.HasUnsavedChanges || dialogs is null)
         {
             return true;
         }
 
+        var text = translator ?? Translations.German;
         var answer = await dialogs.AskAsync(new ConfirmRequest(
-            "Änderungen speichern?", $"Ohne Speichern gehen die Änderungen in „{area.Title}“ verloren.", "Speichern",
-            IsDestructive: false, AlternativeText: "Verwerfen")).ConfigureAwait(true);
+            text.Translate(TextKeys.Keys.Confirm.Unsaved.Title), text.Translate(TextKeys.Keys.Confirm.Unsaved.Message, new { area = area.Title }),
+            text.Translate(TextKeys.Keys.Common.Action.Save), IsDestructive: false, AlternativeText: text.Translate(TextKeys.Keys.Common.Action.Discard))).ConfigureAwait(true);
         switch (answer.Choice)
         {
             case ConfirmChoice.Confirmed:

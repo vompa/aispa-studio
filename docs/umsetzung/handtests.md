@@ -498,3 +498,12 @@ Expected: Alle Texte, Tooltips und Platzhalter stehen deutsch wie bisher da; nir
 Expected: Hilfetexte unter Feldern, Hinweise an ausgegrauten Knöpfen, Menüs („Weitere Aktionen“) und die Meldungsleisten sind deutsch und vollständig.
 Closes: Auftrag T-207
 Result: ☐
+
+### T-208 Block 1 – C#-Texte der gemeinsamen Dialoge und kleinerer Masken aus dem Textkatalog
+Start: Windows-App mit Beispiel-Spa, echtes Fenster, als Inhaberin.
+1. Verwaltung, Firmendaten: einen Namen leeren und speichern, dann den Namen wieder eintragen und ein Feld ändern, die Maske wechseln und in der Rückfrage „Änderungen speichern?“ **Speichern**, **Verwerfen** und **Abbrechen** ansehen. Danach Handbuch: einen Eintrag anlegen und löschen („Eintrag löschen?“).
+Expected: Fehler am Feld, Rückfrage, Knöpfe und Meldungen stehen deutsch wie bisher da; nirgends „⚠“ oder ein Schlüssel wie `company.error.nameMissing`.
+2. Einstellungen, Abgleich (Netz): Stand und Zeilen zu wartenden Änderungen ansehen; bei einem Lagerort oder Lieferanten **Löschen** wählen und den Dialog „… löschen?“ prüfen; in der Kundenkarte den Kopierknopf neben einer Mailadresse anklicken.
+Expected: Stand-Sätze, Löschdialog und „Kopiert.“ sind deutsch und vollständig.
+Closes: Auftrag T-208 Block 1
+Result: ☐

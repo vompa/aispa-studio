@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -10,7 +11,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Urlaubskonto einer Person auf ihrer Karte (ADR 0097): Anspruch und Übertrag eines Kalenderjahres trägt die Leitung ein,
 /// genommene und geplante Tage zählt der Server aus dem veröffentlichten Dienstplan. Ohne Anspruch nennt das Konto keinen Rest.
 /// </summary>
-public sealed partial class LeaveAccountViewModel : ViewModelBase, IEditableArea
+public sealed partial class LeaveAccountViewModel : LocalizedViewModel, IEditableArea
 {
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-AT");
     private readonly TeamContext _context;
@@ -19,7 +20,8 @@ public sealed partial class LeaveAccountViewModel : ViewModelBase, IEditableArea
     private bool _loaded;
     private int _version;
 
-    public LeaveAccountViewModel(TeamContext context, Guid employeeId)
+    public LeaveAccountViewModel(TeamContext context, Guid employeeId, ITranslator? translator = null)
+        : base(translator)
     {
         _context = context;
         _employeeId = employeeId;
@@ -141,7 +143,7 @@ public sealed partial class LeaveAccountViewModel : ViewModelBase, IEditableArea
 
         if (!result.Ok || result.Value is null)
         {
-            Error = result.Error ?? "Das Urlaubskonto ließ sich nicht laden.";
+            Error = result.Error ?? T(TextKeys.Keys.Leave.Account.Error.NotLoaded);
             IsLoaded = _account is not null;
             return;
         }
@@ -168,7 +170,7 @@ public sealed partial class LeaveAccountViewModel : ViewModelBase, IEditableArea
         {
             if (!TryParse(entitlementText, out var parsed))
             {
-                Error = "Bitte den Anspruch als Zahl eintragen, zum Beispiel 25 oder 12,5.";
+                Error = T(TextKeys.Keys.Leave.Account.Error.EntitlementInvalid);
                 return false;
             }
 
@@ -178,14 +180,14 @@ public sealed partial class LeaveAccountViewModel : ViewModelBase, IEditableArea
         var carried = 0m;
         if (CarriedOverText.Trim().Length > 0 && !TryParse(CarriedOverText.Trim(), out carried))
         {
-            Error = "Bitte den Übertrag als Zahl eintragen, zum Beispiel 3 oder 2,5.";
+            Error = T(TextKeys.Keys.Leave.Account.Error.CarriedInvalid);
             return false;
         }
 
         var result = await _context.Api.PutAsync<LeaveAccountDto>($"api/employees/{_employeeId}/leave-account/{Year}", new LeaveEntitlementInput(entitlement, carried)).ConfigureAwait(true);
         if (!result.Ok || result.Value is null)
         {
-            Error = result.Error ?? "Das Urlaubskonto ließ sich nicht speichern.";
+            Error = result.Error ?? T(TextKeys.Keys.Leave.Account.Error.NotSaved);
             return false;
         }
 

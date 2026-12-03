@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -22,7 +23,8 @@ public sealed record SyncConflictItem(SyncConflict Conflict, string When)
 /// Abgleich des Einzelplatzes mit einer zentralen PostgreSQL (ADR 0041, Schritt 4): Stand, wartende Änderungen, abgelehnte Zeilen
 /// und, mit Recht „Standort verwalten“, die zentrale Datenbank eintragen oder austragen. Nur im Einzelplatz-Betrieb.
 /// </summary>
-public partial class SyncViewModel(IWorkstationApi api, ILocalServer local, TimeProvider time) : ViewModelBase
+public partial class SyncViewModel(IWorkstationApi api, ILocalServer local, TimeProvider time, ITranslator? translator = null)
+    : LocalizedViewModel(translator, nameof(CentralText), nameof(StateText), nameof(PendingText))
 {
     /// <summary>Zentrale Datenbank eintragen oder austragen.</summary>
     public bool CanConfigure { get; init; }
@@ -75,16 +77,16 @@ public partial class SyncViewModel(IWorkstationApi api, ILocalServer local, Time
     public bool HasCentral => local.CentralDescription is not null;
 
     public string CentralText => local.CentralDescription is { } central
-        ? $"Zentrale Datenbank: {central}"
-        : "Keine zentrale Datenbank eingetragen. Alle Daten liegen nur auf diesem PC; die tägliche Sicherung ist dann die einzige Kopie.";
+        ? T(TextKeys.Keys.Sync.Status.Central, new { description = central })
+        : T(TextKeys.Keys.Sync.Status.NoCentral);
 
     public string StateText => Status switch
     {
-        null => "Stand wird geladen …",
-        { Enabled: false } => "Kein Abgleich.",
-        { LastError: not null } => "Der letzte Abgleich ist fehlgeschlagen; der nächste Versuch folgt von selbst.",
-        { LastRun: null } => "Der erste Abgleich läuft gleich. Beim ersten Mal wird der ganze Bestand übertragen.",
-        { LastRun: { } run } => $"Zuletzt abgeglichen {Local(run)}.",
+        null => T(TextKeys.Keys.Sync.Status.Loading),
+        { Enabled: false } => T(TextKeys.Keys.Sync.Status.Off),
+        { LastError: not null } => T(TextKeys.Keys.Sync.Status.LastFailed),
+        { LastRun: null } => T(TextKeys.Keys.Sync.Status.FirstRun),
+        { LastRun: { } run } => T(TextKeys.Keys.Sync.Status.LastRun, new { when = Local(run) }),
     };
 
     public string? ErrorText => Status?.LastError;
@@ -92,7 +94,7 @@ public partial class SyncViewModel(IWorkstationApi api, ILocalServer local, Time
     public bool HasError => Status?.LastError is not null;
 
     public string PendingText => Status is { Enabled: true, PendingChanges: var n }
-        ? n == 0 ? "Alle Änderungen dieses PCs sind übertragen." : n == 1 ? "1 Änderung wartet auf den nächsten Abgleich." : $"{n} Änderungen warten auf den nächsten Abgleich."
+        ? n == 0 ? T(TextKeys.Keys.Sync.Status.PendingNone) : T(TextKeys.Keys.Sync.Status.Pending, new { count = n })
         : "";
 
     [RelayCommand]
@@ -145,8 +147,8 @@ public partial class SyncViewModel(IWorkstationApi api, ILocalServer local, Time
         {
             ConnectionInput = "";
             Message = restarted
-                ? "Gespeichert. Der Abgleich startet jetzt; beim ersten Mal wird der ganze Bestand übertragen."
-                : "Gespeichert. Der Abgleich startet mit dem nächsten Start der App.";
+                ? T(TextKeys.Keys.Sync.Message.ConnectedRestarted)
+                : T(TextKeys.Keys.Sync.Message.ConnectedLater);
         }
     }
 
@@ -157,7 +159,7 @@ public partial class SyncViewModel(IWorkstationApi api, ILocalServer local, Time
     {
         if (await ApplyAsync(null).ConfigureAwait(true) is not null)
         {
-            Message = "Abgleich ausgeschaltet. Die Daten bleiben auf diesem PC, die zentrale Datenbank behält ihren Stand.";
+            Message = T(TextKeys.Keys.Sync.Message.Disconnected);
         }
     }
 
@@ -191,7 +193,7 @@ public partial class SyncViewModel(IWorkstationApi api, ILocalServer local, Time
     private async Task<bool?> ApplyAsync(string? connectionString)
     {
         IsBusy = true;
-        Message = "Speichert und startet AISPA Studio auf diesem PC neu …";
+        Message = T(TextKeys.Keys.Sync.Message.Restarting);
         try
         {
             var restarted = await local.SetCentralAsync(connectionString).ConfigureAwait(true);

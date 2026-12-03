@@ -53,5 +53,22 @@
     "deleteButton": {
       "content": "Löschen"
     }
+  },
+  "heading": {
+    "newEntry": "Neuer Eintrag"
+  },
+  "error": {
+    "titleMissing": "Der Titel fehlt. Trage ihn ein.",
+    "textMissing": "Der Text fehlt. Trage ihn ein.",
+    "notSaved": "Der Eintrag wurde nicht gespeichert.",
+    "notDeleted": "Der Eintrag wurde nicht gelöscht.",
+    "notLoaded": "Das Handbuch wurde nicht geladen."
+  },
+  "delete": {
+    "title": "Eintrag löschen?",
+    "message": "Der Eintrag „{{title}}“ steht danach nicht mehr im Handbuch und erinnert nicht mehr am Tagesstart."
+  },
+  "message": {
+    "deleted": "Gelöscht."
   }
 }

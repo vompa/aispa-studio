@@ -129,7 +129,7 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
         if (local is not null)
         {
             NavItem? item = null;
-            Sync = new SyncViewModel(api, local, time)
+            Sync = new SyncViewModel(api, local, time, Translator)
             {
                 CanConfigure = user.Rights.Contains(AccessRight.ManageLocation),
                 CanResolve = user.Rights.Contains(AccessRight.Book),

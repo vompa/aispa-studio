@@ -57,5 +57,23 @@
     "button5": {
       "content": "Abgleich ausschalten"
     }
+  },
+  "status": {
+    "central": "Zentrale Datenbank: {{description}}",
+    "noCentral": "Keine zentrale Datenbank eingetragen. Alle Daten liegen nur auf diesem PC; die tägliche Sicherung ist dann die einzige Kopie.",
+    "loading": "Stand wird geladen …",
+    "off": "Kein Abgleich.",
+    "lastFailed": "Der letzte Abgleich ist fehlgeschlagen; der nächste Versuch folgt von selbst.",
+    "firstRun": "Der erste Abgleich läuft gleich. Beim ersten Mal wird der ganze Bestand übertragen.",
+    "lastRun": "Zuletzt abgeglichen {{when}}.",
+    "pendingNone": "Alle Änderungen dieses PCs sind übertragen.",
+    "pending_one": "{{count}} Änderung wartet auf den nächsten Abgleich.",
+    "pending_other": "{{count}} Änderungen warten auf den nächsten Abgleich."
+  },
+  "message": {
+    "connectedRestarted": "Gespeichert. Der Abgleich startet jetzt; beim ersten Mal wird der ganze Bestand übertragen.",
+    "connectedLater": "Gespeichert. Der Abgleich startet mit dem nächsten Start der App.",
+    "disconnected": "Abgleich ausgeschaltet. Die Daten bleiben auf diesem PC, die zentrale Datenbank behält ihren Stand.",
+    "restarting": "Speichert und startet AISPA Studio auf diesem PC neu …"
   }
 }

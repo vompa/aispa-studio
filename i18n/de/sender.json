@@ -57,6 +57,21 @@
     },
     "formField7": {
       "label": "Notiz"
+    },
+    "error": {
+      "notLoaded": "Die Absenderregeln wurden nicht geladen.",
+      "patternMissing": "Bitte eine Adresse oder Domain eintragen, z. B. plattform.example.",
+      "notCreated": "Die Regel wurde nicht angelegt.",
+      "notSaved": "Die Regel wurde nicht gespeichert.",
+      "notDeleted": "Die Regel wurde nicht gelöscht."
+    },
+    "message": {
+      "created": "Regel für {{pattern}} angelegt.",
+      "deleted": "Regel für {{pattern}} gelöscht."
+    },
+    "delete": {
+      "title": "Regel löschen?",
+      "message": "Mails von {{pattern}} bearbeitet die Terminannahme danach wieder wie normale Anfragen."
     }
   }
 }

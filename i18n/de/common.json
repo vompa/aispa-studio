@@ -43,5 +43,17 @@
     "generalManager": "Manager",
     "backoffice": "Backoffice",
     "owner": "Inhaberin / Geschäftsführung"
+  },
+  "action": {
+    "delete": "Löschen",
+    "close": "Schließen",
+    "save": "Speichern",
+    "discard": "Verwerfen",
+    "apply": "Übernehmen",
+    "reset": "Zurücksetzen"
+  },
+  "copy": {
+    "done": "Kopiert.",
+    "failed": "Nicht kopiert."
   }
 }

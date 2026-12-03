@@ -37,6 +37,12 @@
     },
     "textBlock5": {
       "text": "Nur lesen: Anspruch und Übertrag ändern Inhaberin und Manager."
+    },
+    "error": {
+      "notLoaded": "Das Urlaubskonto ließ sich nicht laden.",
+      "entitlementInvalid": "Bitte den Anspruch als Zahl eintragen, zum Beispiel 25 oder 12,5.",
+      "carriedInvalid": "Bitte den Übertrag als Zahl eintragen, zum Beispiel 3 oder 2,5.",
+      "notSaved": "Das Urlaubskonto ließ sich nicht speichern."
     }
   }
 }

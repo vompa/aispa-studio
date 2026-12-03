@@ -62,6 +62,14 @@
     },
     "button2": {
       "content": "Vorgaben wiederherstellen"
+    },
+    "error": {
+      "notLoaded": "Die Regeln der Online-Buchung wurden nicht geladen.",
+      "notSaved": "Die Regeln wurden nicht gespeichert.",
+      "notRestored": "Die Vorgaben wurden nicht wiederhergestellt."
+    },
+    "toast": {
+      "restored": "Vorgaben gelten wieder"
     }
   }
 }
