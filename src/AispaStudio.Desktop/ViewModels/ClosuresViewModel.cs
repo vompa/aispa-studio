@@ -241,7 +241,7 @@ public sealed partial class ClosuresViewModel : PeriodAreaViewModel
         _noticesLoaded = false;
         IsProtocolOpen = false;
         Notices.Clear();
-        SetInfo($"{KindShort(current.Kind, Translator)}, {PeriodLabel(current)}", PhaseName(current.Phase), OpenText(current),
+        SetInfo($"{KindShort(current.Kind, Translator)}, {PeriodLabel(current, Translator)}", PhaseName(current.Phase), OpenText(current),
             T(TextKeys.Keys.Closures.Form.CreatedBy, new { by = current.CreatedBy, at = Stamp(current.CreatedAt) }));
         RaiseItemState();
     }
@@ -331,7 +331,7 @@ public sealed partial class ClosuresViewModel : PeriodAreaViewModel
         Touch();
     }
 
-    private static string PeriodLabel(ClosureDto c) => PeriodFormViewModel.Label(c.FromDate, c.FromTime, c.UntilDate, c.UntilTime);
+    private static string PeriodLabel(ClosureDto c, ITranslator translator) => PeriodFormViewModel.Label(c.FromDate, c.FromTime, c.UntilDate, c.UntilTime, translator);
 
     private void ClearErrors()
     {

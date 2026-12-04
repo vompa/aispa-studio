@@ -69,13 +69,6 @@ public sealed partial class LocationsViewModel : LocalizedViewModel, IEditableAr
         nameof(Directions), nameof(LegalName), nameof(VatId), nameof(RegisterNumber), nameof(RegisterCourt),
     ];
 
-    private static readonly Dictionary<FiscalCountry, string> CountryNames = new()
-    {
-        [FiscalCountry.AT] = "Österreich",
-        [FiscalCountry.DE] = "Deutschland",
-        [FiscalCountry.CH] = "Schweiz",
-    };
-
     private readonly IWorkstationApi _api;
     private readonly CurrentUser _user;
     private readonly SynchronizationContext? _ui = SynchronizationContext.Current;
@@ -91,7 +84,7 @@ public sealed partial class LocationsViewModel : LocalizedViewModel, IEditableAr
     private bool _switching;
 
     public LocationsViewModel(IWorkstationApi api, CurrentUser user, ToastState? toast = null, ITranslator? translator = null)
-        : base(translator, nameof(Title), nameof(HeadingText), nameof(CloseMenuText))
+        : base(translator, nameof(Title), nameof(HeadingText), nameof(CloseMenuText), nameof(ClosedText))
     {
         _api = api;
         Toast = toast ?? new ToastState(TimeProvider.System);
@@ -291,7 +284,7 @@ public sealed partial class LocationsViewModel : LocalizedViewModel, IEditableAr
         Regions.Add(RegionOption.None);
         foreach (var region in regions.Value ?? [])
         {
-            Regions.Add(new RegionOption(region.Code, $"{CountryNames.GetValueOrDefault(region.Country, region.Country.ToString())}: {region.Name}"));
+            Regions.Add(new RegionOption(region.Code, $"{CountryName(region.Country)}: {region.Name}"));
         }
 
         Choices.Clear();
@@ -385,7 +378,7 @@ public sealed partial class LocationsViewModel : LocalizedViewModel, IEditableAr
 
     /// <summary>Hinweis über dem Formular eines geschlossenen Standorts.</summary>
     public string ClosedText => ClosedFrom is { } date
-        ? $"Dieser Standort ist ab {date:dd.MM.yyyy} geschlossen. Ab dann gibt es keine Buchung mehr; vergangene Termine, Belege und Berichte bleiben."
+        ? T(TextKeys.Keys.Locations.View.ClosedHint, new { date = $"{date:dd.MM.yyyy}" })
         : "";
 
     /// <summary>Erster Eintrag im Menü „⋯“ des Standorts: „Schließen ab Datum …“, bei einem geschlossenen „Wieder öffnen“.</summary>
@@ -728,16 +721,16 @@ public sealed partial class LocationsViewModel : LocalizedViewModel, IEditableAr
             }
             else
             {
-                Rooms.Add(new RoomRowViewModel(room, _articles, SaveRoomAsync, DeactivateRoomAsync, DeleteRoomAsync));
+                Rooms.Add(new RoomRowViewModel(room, _articles, SaveRoomAsync, DeactivateRoomAsync, DeleteRoomAsync, Translator));
             }
         }
 
-        NewRoom = new RoomRowViewModel(null, _articles, SaveRoomAsync, null);
+        NewRoom = new RoomRowViewModel(null, _articles, SaveRoomAsync, null, translator: Translator);
         Checklist?.SetRooms(resources.Rooms);
         Equipment.Clear();
         foreach (var item in resources.Equipment)
         {
-            Equipment.Add(new EquipmentRowViewModel(item, RemoveEquipmentAsync, DeleteEquipmentAsync));
+            Equipment.Add(new EquipmentRowViewModel(item, RemoveEquipmentAsync, DeleteEquipmentAsync, Translator));
         }
     }
 
@@ -866,7 +859,7 @@ public sealed partial class LocationsViewModel : LocalizedViewModel, IEditableAr
 
         _resources[locationId] = _resources[locationId] with { Equipment = [.. _resources[locationId].Equipment, saved] };
         NewEquipmentName = "";
-        Equipment.Add(new EquipmentRowViewModel(saved, RemoveEquipmentAsync, DeleteEquipmentAsync));
+        Equipment.Add(new EquipmentRowViewModel(saved, RemoveEquipmentAsync, DeleteEquipmentAsync, Translator));
     }
 
     private async Task RemoveEquipmentAsync(EquipmentRowViewModel row)
@@ -893,9 +886,17 @@ public sealed partial class LocationsViewModel : LocalizedViewModel, IEditableAr
         Equipment.Remove(row);
     }
 
-    private static LocationChoice ChoiceOf(LocationDto location) => new(location.Id, location.Name) { Note = ClosedNote(location.ClosedFrom) };
+    private LocationChoice ChoiceOf(LocationDto location) => new(location.Id, location.Name) { Note = ClosedNote(location.ClosedFrom) };
 
-    private static string? ClosedNote(DateOnly? closedFrom) => closedFrom is { } date ? $"geschlossen ab {date:dd.MM.yyyy}" : null;
+    private string? ClosedNote(DateOnly? closedFrom) => closedFrom is { } date ? T(TextKeys.Keys.Locations.View.ClosedFromNote, new { date = $"{date:dd.MM.yyyy}" }) : null;
+
+    private string CountryName(FiscalCountry country) => country switch
+    {
+        FiscalCountry.AT => T(TextKeys.Keys.Locations.Country.Austria),
+        FiscalCountry.DE => T(TextKeys.Keys.Locations.Country.Germany),
+        FiscalCountry.CH => T(TextKeys.Keys.Locations.Country.Switzerland),
+        _ => country.ToString(),
+    };
 
     /// <summary>Ein neu angelegter Standort kommt ans Ende der Liste und ist gewählt; die Maske steht danach auf seinem gespeicherten Stand.</summary>
     private void AddLocation(LocationDto saved)
@@ -991,13 +992,14 @@ public sealed partial class LocationsViewModel : LocalizedViewModel, IEditableAr
 }
 
 /// <summary>Ein Gerät des Standorts in der Liste; „Nicht mehr verwenden“ nimmt es aus der Planung, „Löschen …“ zeigt, was daran hängt (ADR 0099).</summary>
-public sealed partial class EquipmentRowViewModel(EquipmentDto equipment, Func<EquipmentRowViewModel, Task> remove, Func<EquipmentRowViewModel, Task>? delete = null) : ObservableObject
+public sealed partial class EquipmentRowViewModel(EquipmentDto equipment, Func<EquipmentRowViewModel, Task> remove, Func<EquipmentRowViewModel, Task>? delete = null, ITranslator? translator = null)
+    : LocalizedViewModel(translator, nameof(EquipmentRowViewModel.RemoveName))
 {
     public Guid Id { get; } = equipment.Id;
 
     public string Name { get; } = equipment.Name;
 
-    public string RemoveName => $"Gerät {Name} nicht mehr verwenden";
+    public string RemoveName => T(TextKeys.Keys.Locations.Equipment.RemoveName, new { name = Name });
 
     [RelayCommand]
     private Task RemoveAsync() => remove(this);

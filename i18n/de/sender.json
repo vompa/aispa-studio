@@ -73,5 +73,12 @@
       "title": "Regel löschen?",
       "message": "Mails von {{pattern}} bearbeitet die Terminannahme danach wieder wie normale Anfragen."
     }
+  },
+  "ruleRow": {
+    "platformName": "Plattform von {{pattern}}",
+    "handlingName": "Verarbeitung von {{pattern}}",
+    "activeName": "{{pattern}} aktiv",
+    "noteName": "Notiz zu {{pattern}}",
+    "deleteName": "Regel für {{pattern}} löschen"
   }
 }

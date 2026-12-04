@@ -64,7 +64,8 @@
     "finishHint": "Erst jede Zeile mit „Aufgefüllt“ oder „Reicht noch“ beantworten.",
     "quantityError": "Bitte eine Menge von 0 bis 999999 eintragen.",
     "error": "Nicht gespeichert: {{error}}",
-    "error2": "Raumpflege nicht abgehakt: {{error}}"
+    "error2": "Raumpflege nicht abgehakt: {{error}}",
+    "onlineOnly": "Nur mit Verbindung"
   },
   "checklist": {
     "error": "Die Checkliste wurde nicht geladen.",
@@ -85,5 +86,9 @@
     "rebook": "Umbuchen …",
     "rebookAll": "Termine in andere Räume umbuchen",
     "close": "Raum sperren …"
+  },
+  "restock": {
+    "open": "{{item}}: {{quantity}} von {{minimum}} {{unit}}, {{suggested}} {{unit}} nachfüllen",
+    "answered": "{{item}}: {{quantity}} von {{minimum}} {{unit}}"
   }
 }

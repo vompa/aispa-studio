@@ -50,7 +50,8 @@ public sealed partial class UsageRow(string material, string plannedText, string
 
     public IReadOnlyList<UsageTreatmentRow> Treatments { get; } = treatments;
 
-    public string Summary => $"{Material}, Soll {PlannedText}, Ist {ActualText}, Abweichung {DeviationText}{(ValueText.Length > 0 ? $", Mehrverbrauch {ValueText}" : "")}";
+    public string Summary => Translator.Translate(ValueText.Length > 0 ? TextKeys.Keys.Stock.Usage.SummaryWithValue : TextKeys.Keys.Stock.Usage.Summary,
+        new { material = Material, planned = PlannedText, actual = ActualText, deviation = DeviationText, value = ValueText });
 
     public bool HasTreatments => Treatments.Count > 0;
 
@@ -63,7 +64,7 @@ public sealed partial class UsageRow(string material, string plannedText, string
     /// <summary>Hinweis am Pfeil vor dem Material; der Name der Zeile nennt zusätzlich das Material.</summary>
     public string ToggleTip => IsExpanded ? Translator.Translate(TextKeys.Keys.Stock.Usage.ToggleHide) : Translator.Translate(TextKeys.Keys.Stock.Usage.ToggleShow);
 
-    public string ToggleName => $"{Material}, Behandlungen {(IsExpanded ? "ausblenden" : "zeigen")}";
+    public string ToggleName => Translator.Translate(IsExpanded ? TextKeys.Keys.Stock.Usage.HideTreatments : TextKeys.Keys.Stock.Usage.ShowTreatments, new { material = Material });
 
     [RelayCommand]
     private void Toggle() => IsExpanded = !IsExpanded;
@@ -87,10 +88,13 @@ public sealed partial class StockUsageViewModel : LocalizedViewModel
     {
         _owner = owner;
         _time = time;
+        Periods = [PeriodOf(7), PeriodOf(30), PeriodOf(90)];
         SelectedPeriod = Periods[1];
     }
 
-    public IReadOnlyList<UsagePeriod> Periods { get; } = [new(7, "Letzte 7 Tage"), new(30, "Letzte 30 Tage"), new(90, "Letzte 90 Tage")];
+    public IReadOnlyList<UsagePeriod> Periods { get; }
+
+    private UsagePeriod PeriodOf(int days) => new(days, T(TextKeys.Keys.Stock.Usage.LastDays, new { count = days }));
 
     /// <summary>Die gezeigten Zeilen: mit „Nur Abweichungen“ ohne die Materialien, die genau nach Rezept verbraucht wurden.</summary>
     public ObservableCollection<UsageRow> Rows { get; } = [];

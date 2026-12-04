@@ -33,8 +33,11 @@ public sealed record TreatmentEntry(string Title, Guid? Id, bool IsHeading = fal
 
     /// <summary>Was der Screenreader zur Zeile zusätzlich sagt: Dauer und Preis, ob angeboten; bei der Kategorie der Zustand.</summary>
     public string? Description => IsHeading
-        ? $"{Count} {(Count == 1 ? "Behandlung" : "Behandlungen")}, {(IsCollapsed ? "eingeklappt" : "aufgeklappt")}"
-        : IsOffered ? Meta : $"{Meta}, nicht angeboten";
+        ? Translator.Translate(IsCollapsed ? TextKeys.Keys.Treatments.List.HeadingCollapsed : TextKeys.Keys.Treatments.List.HeadingExpanded, new { count = Count })
+        : IsOffered ? Meta : Translator.Translate(TextKeys.Keys.Treatments.List.NotOfferedMeta, new { meta = Meta ?? "" });
+
+    /// <summary>Der Übersetzer für die Beschreibung.</summary>
+    internal ITranslator Translator { get; init; } = Translations.German;
 
     public override string ToString() => Title;
 }
@@ -46,10 +49,6 @@ public sealed record TreatmentEntry(string Title, Guid? Id, bool IsHeading = fal
 /// </summary>
 public sealed partial class TreatmentsViewModel : LocalizedViewModel, INativeArea
 {
-    private const string WithoutCategory = "Ohne Kategorie";
-
-    private const string NotOffered = "Diese Behandlung wird nicht mehr angeboten und steht deshalb nicht in der Liste.";
-
     private readonly IWorkstationApi _api;
     private readonly TimeZoneInfo _zone;
     private readonly bool _showsMaterial;
@@ -61,7 +60,7 @@ public sealed partial class TreatmentsViewModel : LocalizedViewModel, INativeAre
     private List<TreatmentDto> _inactive = [];
 
     private readonly HashSet<string> _collapsed = [];
-    private readonly TreatmentEntry _newEntry = new("Neue Behandlung", null);
+    private readonly TreatmentEntry _newEntry;
     private bool _reverting;
 
     /// <summary>Sprungziel (Kalender, Assistent), das vor dem Laden oder vor dem Wechsel der Behandlung kam; gilt, sobald sie offen ist.</summary>
@@ -71,6 +70,7 @@ public sealed partial class TreatmentsViewModel : LocalizedViewModel, INativeAre
     public TreatmentsViewModel(IWorkstationApi api, TimeZoneInfo zone, bool showsMaterial = true, ToastState? toast = null, ITranslator? translator = null)
         : base(translator)
     {
+        _newEntry = new TreatmentEntry(T(TextKeys.Keys.Treatments.List.NewTreatment), null) { Translator = Translator };
         _api = api;
         Toast = toast ?? new ToastState(TimeProvider.System);
         _zone = zone;
@@ -244,7 +244,7 @@ public sealed partial class TreatmentsViewModel : LocalizedViewModel, INativeAre
     private void RejectPending()
     {
         _pending = null;
-        Notice = NotOffered;
+        Notice = T(TextKeys.Keys.Treatments.List.NotOffered);
     }
 
     public Task<bool> SaveChangesAsync() => Editor is { } editor ? editor.SaveChangesAsync() : Task.FromResult(true);
@@ -492,21 +492,22 @@ public sealed partial class TreatmentsViewModel : LocalizedViewModel, INativeAre
             .Concat(_inactive.Select(t => (Treatment: t, Offered: false)))
             .Where(t => search.Length == 0 || t.Treatment.Name.Contains(search, StringComparison.CurrentCultureIgnoreCase)
                 || (t.Treatment.Category ?? "").Contains(search, StringComparison.CurrentCultureIgnoreCase));
-        var groups = shown.GroupBy(t => string.IsNullOrWhiteSpace(t.Treatment.Category) ? WithoutCategory : t.Treatment.Category!)
-            .OrderBy(g => g.Key == WithoutCategory ? 1 : 0).ThenBy(g => g.Key, StringComparer.CurrentCulture).ToList();
+        var withoutCategory = T(TextKeys.Keys.Treatments.List.WithoutCategory);
+        var groups = shown.GroupBy(t => string.IsNullOrWhiteSpace(t.Treatment.Category) ? withoutCategory : t.Treatment.Category!)
+            .OrderBy(g => g.Key == withoutCategory ? 1 : 0).ThenBy(g => g.Key, StringComparer.CurrentCulture).ToList();
         var entries = new List<TreatmentEntry>();
         foreach (var group in groups)
         {
             var collapsed = search.Length == 0 && _collapsed.Contains(group.Key);
             if (groups.Count > 1 || collapsed)
             {
-                entries.Add(new TreatmentEntry(group.Key, null, IsHeading: true) { Count = group.Count(), IsCollapsed = collapsed });
+                entries.Add(new TreatmentEntry(group.Key, null, IsHeading: true) { Count = group.Count(), IsCollapsed = collapsed, Translator = Translator });
             }
 
             if (!collapsed)
             {
                 entries.AddRange(group.OrderBy(t => t.Treatment.Name, StringComparer.CurrentCulture)
-                    .Select(t => new TreatmentEntry(t.Treatment.Name, t.Treatment.Id) { Meta = Meta(t.Treatment), IsOffered = t.Offered }));
+                    .Select(t => new TreatmentEntry(t.Treatment.Name, t.Treatment.Id) { Meta = Meta(t.Treatment), IsOffered = t.Offered, Translator = Translator }));
             }
         }
 

@@ -132,7 +132,8 @@ public partial class CalendarRequestViewModel : LocalizedViewModel
     private TreatmentCard CardOf(TreatmentDto treatment)
     {
         var rooms = _resources.Rooms.Where(r => !r.IsArea && treatment.RoomIds.Contains(r.Id)).ToList();
-        var kind = rooms.Any(r => r.Places >= 2) ? (rooms.Any(r => r.Places < 2) ? "Einzel- und Paarraum" : "Paarraum") : "Einzelraum";
+        var kind = T(!rooms.Any(r => r.Places >= 2) ? TextKeys.Keys.Calendar.Request.SingleRoom
+            : rooms.Any(r => r.Places < 2) ? TextKeys.Keys.Calendar.Request.SingleAndCoupleRoom : TextKeys.Keys.Calendar.Request.CoupleRoom);
         return new TreatmentCard(treatment.Id, treatment.Name, $"{treatment.DurationMinutes} Min. · {Money.Format(treatment.Price, _resources.Location.Currency)}", kind);
     }
 
@@ -249,7 +250,7 @@ public partial class CalendarRequestViewModel : LocalizedViewModel
         var extras = await _api.GetAsync<List<TreatmentExtraDto>>($"api/treatments/{id}/extras").ConfigureAwait(true);
         if (version == _version)
         {
-            ExtrasText = extras.Value is { Count: > 0 } list ? $"Bereitgestellt wird: {string.Join(", ", list.Select(e => e.Name))}" : null;
+            ExtrasText = extras.Value is { Count: > 0 } list ? T(TextKeys.Keys.Calendar.Request.Provided, new { names = string.Join(", ", list.Select(e => e.Name)) }) : null;
         }
     }
 

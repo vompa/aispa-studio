@@ -54,10 +54,8 @@ public sealed partial class PersonCardViewModel : LocalizedViewModel, IEditableA
         (PayrollTab, PayAndFileArea), (HrFileTab, PayAndFileArea), (RegulationsTab, PayAndFileArea),
     ];
 
-    private static readonly (string Id, string Label)[] Areas =
-        [(ProfileArea, "Profil"), (WorkTimeArea, "Arbeitszeit"), (PayAndFileArea, "Lohn und Akte")];
-
-    private const string EmployeePartSaved = "Stammdaten und Qualifikationen sind gespeichert.";
+    private static readonly (string Id, string LabelKey)[] Areas =
+        [(ProfileArea, TextKeys.Keys.Person.Area.Profile), (WorkTimeArea, TextKeys.Keys.Person.Area.WorkTime), (PayAndFileArea, TextKeys.Keys.Person.Area.PayAndFile)];
 
     private readonly TeamContext _context;
     private EmployeeDto? _employee;
@@ -210,7 +208,7 @@ public sealed partial class PersonCardViewModel : LocalizedViewModel, IEditableA
 
         HistorySections = [.. new[] { AccessHistory, RosterHistory, HrHistory, RegulationsHistory, DutiesHistory }.OfType<HistorySectionViewModel>()];
         Sections = [.. Layout.Where(l => SectionExists(l.Section)).Select(l => l.Section)];
-        Tabs = [.. Areas.Where(a => Layout.Any(l => l.Area == a.Id && HasSection(l.Section))).Select(a => new CardTab(a.Id, a.Label, SelectTab))];
+        Tabs = [.. Areas.Where(a => Layout.Any(l => l.Area == a.Id && HasSection(l.Section))).Select(a => new CardTab(a.Id, T(a.LabelKey), SelectTab))];
         SelectTab(null);
         _ = Overview?.EnsureLoadedAsync();
     }
@@ -374,7 +372,7 @@ public sealed partial class PersonCardViewModel : LocalizedViewModel, IEditableA
         var today = DateOnly.FromDateTime(context.Time.GetLocalNow().DateTime);
         var path = string.Create(CultureInfo.InvariantCulture,
             $"api/employees/{employeeId}/ics?from={today:yyyy-MM-dd}&until={today.AddDays(CalendarFileDays):yyyy-MM-dd}");
-        return new ExportViewModel(context.Api, [ExportOption.For(ExportFormat.Ics, () => path, "Kalenderdatei …")])
+        return new ExportViewModel(context.Api, [ExportOption.For(ExportFormat.Ics, () => path, "Kalenderdatei …")], context.Translator)
         {
             Saved = text => CalendarFileSaved = text,
             Failed = text => Error = text,
@@ -634,10 +632,10 @@ public sealed partial class PersonCardViewModel : LocalizedViewModel, IEditableA
                 var result = await access.SaveAsync().ConfigureAwait(true);
                 if (result.Value is null)
                 {
-                    var reason = result.Error ?? "Der Zugang wurde nicht gespeichert.";
+                    var reason = result.Error ?? T(TextKeys.Keys.Person.Card.AccessNotSaved);
                     access.Rejected(reason);
                     SelectTab(AccessTab);
-                    Error = employeeSaved ? T(TextKeys.Keys.Person.Card.Error, new { employeePartSaved = EmployeePartSaved, reason }) : reason;
+                    Error = employeeSaved ? T(TextKeys.Keys.Person.Card.Error, new { employeePartSaved = T(TextKeys.Keys.Person.Card.EmployeePartSaved), reason }) : reason;
                     await ReportSavedAsync(employeeSaved, !created).ConfigureAwait(true);
                     return false;
                 }
@@ -650,9 +648,9 @@ public sealed partial class PersonCardViewModel : LocalizedViewModel, IEditableA
                 // Einladen und Anlegen haben eigene Knöpfe; „Speichern“ schickt keine Mail und legt kein Konto an.
                 SelectTab(AccessTab);
                 var open = form.IsInvite
-                    ? "Die Einladung ist noch nicht gesendet. Sende sie oder verwirf die Eingaben."
-                    : "Der Zugang ist noch nicht angelegt. Lege ihn an oder verwirf die Eingaben.";
-                Error = employeeSaved ? $"{EmployeePartSaved} {open}" : open;
+                    ? T(TextKeys.Keys.Person.Card.InvitationOpen)
+                    : T(TextKeys.Keys.Person.Card.AccessOpen);
+                Error = employeeSaved ? $"{T(TextKeys.Keys.Person.Card.EmployeePartSaved)} {open}" : open;
                 await ReportSavedAsync(employeeSaved, !created).ConfigureAwait(true);
                 return false;
             }

@@ -113,7 +113,7 @@ public sealed partial class MessagesPanelViewModel(Action close, DayNoteActions?
 
     /// <summary>Übernimmt die Tagesnotizen des Kalenders.</summary>
     public void ShowNotesOf(IReadOnlyList<CalendarNoteDto> notes) =>
-        Notes = [.. notes.Select(n => new DayNoteRow(n)
+        Notes = [.. notes.Select(n => new DayNoteRow(n, Translator)
         {
             ToggleCommand = noteActions is null ? null : new AsyncRelayCommand(() => noteActions.Toggle(n)),
             EditCommand = noteActions is null ? null : new RelayCommand(() => BeginEditNote(n)),

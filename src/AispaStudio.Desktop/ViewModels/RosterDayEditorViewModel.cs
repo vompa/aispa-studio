@@ -7,17 +7,16 @@ using CommunityToolkit.Mvvm.Input;
 namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>Ein Dienst im Tageseditor: Standort, Beginn und Ende, wie die Arbeitszeiten in den Stammdaten (<see cref="WorkingHoursRow"/>).</summary>
-public sealed partial class ShiftRow : ObservableObject
+public sealed partial class ShiftRow : LocalizedViewModel
 {
-    private const string OtherLocation = "Anderer Standort";
-
     private readonly Action _changed;
 
-    public ShiftRow(int number, IReadOnlyList<Choice> locations, Guid? locationId, TimeOnly? start, TimeOnly? end, Action changed, Action<ShiftRow> remove)
+    public ShiftRow(int number, IReadOnlyList<Choice> locations, Guid? locationId, TimeOnly? start, TimeOnly? end, Action changed, Action<ShiftRow> remove, ITranslator? translator = null)
+        : base(translator, nameof(LocationName), nameof(StartName), nameof(EndName), nameof(RemoveName))
     {
         // Ein Standort, den die angemeldete Person nicht sieht, bleibt mit seiner Id stehen; die API behält solche Dienste selbst.
         var known = locations.FirstOrDefault(l => l.Id == locationId);
-        Locations = known is null && locationId is not null ? [.. locations, new Choice(locationId, OtherLocation)] : locations;
+        Locations = known is null && locationId is not null ? [.. locations, new Choice(locationId, T(TextKeys.Keys.Roster.ShiftRow.OtherLocation))] : locations;
         Location = known ?? (locationId is null ? (Locations.Count > 0 ? Locations[0] : null) : Locations[^1]);
         Start = start;
         End = end;
@@ -50,13 +49,13 @@ public sealed partial class ShiftRow : ObservableObject
 
     public bool HasFieldError => FieldError is not null;
 
-    public string LocationName => $"Dienst {Number} Standort";
+    public string LocationName => T(TextKeys.Keys.Roster.ShiftRow.LocationName, new { number = Number });
 
-    public string StartName => $"Dienst {Number} Beginn";
+    public string StartName => T(TextKeys.Keys.Roster.ShiftRow.StartName, new { number = Number });
 
-    public string EndName => $"Dienst {Number} Ende";
+    public string EndName => T(TextKeys.Keys.Roster.ShiftRow.EndName, new { number = Number });
 
-    public string RemoveName => $"Dienst {Number} entfernen";
+    public string RemoveName => T(TextKeys.Keys.Roster.ShiftRow.RemoveName, new { number = Number });
 
     public string StateText => $"{Location?.Id}|{Start}|{End}";
 
@@ -97,10 +96,6 @@ public sealed partial class RosterKindOption(RosterKind kind, string label, Acti
 /// </summary>
 public sealed partial class RosterDayEditorViewModel : LocalizedViewModel, IEditableArea
 {
-    public const string DraftSaved = "Als Entwurf gespeichert";
-
-    public const string Saved = "Gespeichert";
-
     private const int MaxShifts = 6;
 
     private readonly TeamContext _context;
@@ -271,7 +266,7 @@ public sealed partial class RosterDayEditorViewModel : LocalizedViewModel, IEdit
     }
 
     private ShiftRow NewShift(Guid? locationId, TimeOnly start, TimeOnly end) =>
-        new(Shifts.Count + 1, _locations, locationId, start, end, Changed, Remove);
+        new(Shifts.Count + 1, _locations, locationId, start, end, Changed, Remove, Translator);
 
     private void Choose(RosterKind kind)
     {
@@ -417,7 +412,7 @@ public sealed partial class RosterDayEditorViewModel : LocalizedViewModel, IEdit
         OnPropertyChanged(nameof(CanReset));
         _savedState = State();
         OnPropertyChanged(nameof(HasUnsavedChanges));
-        Toast.Show(saved.Day.Draft ? DraftSaved : Saved);
+        Toast.Show(saved.Day.Draft ? T(TextKeys.Keys.Roster.DayEditor.DraftSaved) : T(TextKeys.Keys.Roster.DayEditor.Saved));
         ShowsOpenWeekPlan = saved.Day.Draft && InCard;
         WarningsText = saved.Day.Warnings.Count == 0 ? null : string.Join('\n', saved.Day.Warnings);
         OutsideCount = saved.AppointmentsOutsideShift.Count;

@@ -236,7 +236,11 @@
     "historySectionViewModelTitle3": "Zugang und Rolle",
     "historySectionViewModelTip5": "Wer Dienstplan und Abwesenheiten wann geändert hat",
     "historySectionViewModelTitle4": "Dienstplan und Abwesenheiten",
-    "flagLineText": "Zuständigkeit: {{text}}"
+    "flagLineText": "Zuständigkeit: {{text}}",
+    "employeePartSaved": "Stammdaten und Qualifikationen sind gespeichert.",
+    "accessNotSaved": "Der Zugang wurde nicht gespeichert.",
+    "invitationOpen": "Die Einladung ist noch nicht gesendet. Sende sie oder verwirf die Eingaben.",
+    "accessOpen": "Der Zugang ist noch nicht angelegt. Lege ihn an oder verwirf die Eingaben."
   },
   "details": {
     "formField": {
@@ -814,5 +818,10 @@
     "feedback": "Feedback",
     "return": "Rückkehr",
     "occasion": "Anlass"
+  },
+  "area": {
+    "profile": "Profil",
+    "workTime": "Arbeitszeit",
+    "payAndFile": "Lohn und Akte"
   }
 }

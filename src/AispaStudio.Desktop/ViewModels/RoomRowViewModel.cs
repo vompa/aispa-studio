@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -23,7 +24,7 @@ public sealed record ArticleOption(Guid? Id, string Title)
 /// Die Zeile speichert für sich (Knopf „Speichern“, bei der neuen Zeile „Hinzufügen“); er erscheint erst mit einer Änderung und einem Namen. Die letzte Zeile ist immer die
 /// neue, ohne Id und ohne „Deaktivieren“.
 /// </summary>
-public sealed partial class RoomRowViewModel : ObservableObject
+public sealed partial class RoomRowViewModel : LocalizedViewModel
 {
     private readonly Func<RoomRowViewModel, Task> _save;
     private readonly Func<RoomRowViewModel, Task>? _deactivate;
@@ -32,7 +33,8 @@ public sealed partial class RoomRowViewModel : ObservableObject
     private IReadOnlyList<ArticleOption> _articles;
 
     public RoomRowViewModel(RoomDto? room, IReadOnlyList<ArticleOption> articles, Func<RoomRowViewModel, Task> save, Func<RoomRowViewModel, Task>? deactivate,
-        Func<RoomRowViewModel, Task>? delete = null)
+        Func<RoomRowViewModel, Task>? delete = null, ITranslator? translator = null)
+        : base(translator, nameof(Placeholder), nameof(SaveText), nameof(SaveName), nameof(DeactivateName))
     {
         _delete = delete;
         _articles = articles;
@@ -77,15 +79,15 @@ public sealed partial class RoomRowViewModel : ObservableObject
     public decimal PlacesMaximum => IsArea ? 200 : 8;
 
     /// <summary>Beispiel im Namensfeld der neuen Zeile.</summary>
-    public string? Placeholder => IsNew ? "Neuer Raum" : null;
+    public string? Placeholder => IsNew ? T(TextKeys.Keys.Rooms.Row.Placeholder) : null;
 
     /// <summary>Die Beschriftung des Knopfes: „Hinzufügen“ in der neuen Zeile, sonst „Speichern“.</summary>
-    public string SaveText => IsNew ? "Hinzufügen" : "Speichern";
+    public string SaveText => IsNew ? T(TextKeys.Keys.Rooms.Row.Add) : T(TextKeys.Keys.Rooms.Row.Save);
 
     /// <summary>Name für den Screenreader an Knopf und Zeile, damit mehrere „Speichern“ unterscheidbar sind.</summary>
-    public string SaveName => IsNew ? "Neuen Raum hinzufügen" : $"Raum {_saved!.Name} speichern";
+    public string SaveName => IsNew ? T(TextKeys.Keys.Rooms.Row.AddName) : T(TextKeys.Keys.Rooms.Row.SaveName, new { name = _saved!.Name });
 
-    public string DeactivateName => $"Raum {_saved?.Name} nicht mehr verwenden";
+    public string DeactivateName => T(TextKeys.Keys.Rooms.Row.DeactivateName, new { name = _saved?.Name ?? "" });
 
     /// <summary>Etwas an der Zeile ist geändert (die neue Zeile gilt immer als geändert, wie im Web).</summary>
     public bool IsDirty => _saved is null || Name != _saved.Name || Minutes(CleaningMinutes) != _saved.CleaningMinutes || Minutes(Places) != _saved.Places

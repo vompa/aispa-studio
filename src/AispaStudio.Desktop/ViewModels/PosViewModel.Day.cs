@@ -344,7 +344,7 @@ public partial class PosViewModel
                 : r.VoidedByReceiptId is { } voiding && numbers.TryGetValue(voiding, out var voidingNumber) ? T(TextKeys.Keys.Pos.Daily.VoidedBy, new { number = voidingNumber })
                 : null;
             Receipts.Add(new ReceiptListItem($"Nr. {r.Number}", $"{DayLayout.Local(r.IssuedAt, Zone):HH:mm}", Format(r.Total),
-                string.Join(", ", r.Payments.Select(p => Money.MethodText(p.Method)).Distinct()), r.Kind == ReceiptKind.Void, r.VoidedByReceiptId is not null, r, relation));
+                string.Join(", ", r.Payments.Select(p => Money.MethodText(p.Method, Translator)).Distinct()), r.Kind == ReceiptKind.Void, r.VoidedByReceiptId is not null, r, relation));
         }
 
         SelectedReceiptItem = Receipts.FirstOrDefault(i => i.Receipt.Id == select) ?? Receipts.FirstOrDefault();

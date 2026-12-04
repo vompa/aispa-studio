@@ -35,8 +35,6 @@ public sealed partial class TeamViewModel : LocalizedViewModel, ITargetedArea
 
     private const string AllLocations = "alle";
 
-    private const string NotInTeam = "Diese Person steht nicht mehr im Team und deshalb nicht in der Liste.";
-
     private static readonly TimeSpan EndsSoon = TimeSpan.FromDays(7);
 
     private static readonly string[] Forwarded =
@@ -82,27 +80,27 @@ public sealed partial class TeamViewModel : LocalizedViewModel, ITargetedArea
     {
         if (CanPeople)
         {
-            yield return (PeopleMode, "Personen");
+            yield return (PeopleMode, T(TextKeys.Keys.Team.Mode.People));
         }
 
         if (_user.Rights.Contains(AccessRight.ViewCalendar) || _user.Rights.Contains(AccessRight.ViewStaffRecords))
         {
-            yield return (RosterMode, "Wochenplan");
+            yield return (RosterMode, T(TextKeys.Keys.Team.Mode.Roster));
         }
 
         if (CanTimes)
         {
-            yield return (TimesMode, "Zeiten");
+            yield return (TimesMode, T(TextKeys.Keys.Team.Mode.Times));
         }
 
         if (CanPayroll)
         {
-            yield return (PayrollMode, "Lohn");
+            yield return (PayrollMode, T(TextKeys.Keys.Team.Mode.Payroll));
         }
 
         if (CanPowers || CanDuties)
         {
-            yield return (RightsMode, "Rechte und Zuständigkeiten");
+            yield return (RightsMode, T(TextKeys.Keys.Team.Mode.Rights));
         }
     }
 
@@ -856,8 +854,8 @@ public sealed partial class TeamViewModel : LocalizedViewModel, ITargetedArea
         }
 
         var duties = flags.Duties ?? [];
-        var warnings = duties.Where(d => d.Warning is not null).Select(d => $"Warnung: {d.Text} – {d.Warning}");
-        var kinds = new[] { (flags.Notes.Count, "Hinweis"), (flags.Rules.Count, "Sonderregelung"), (flags.Powers.Count, "Vollmacht"), (duties.Count, "Zuständigkeit") };
+        var warnings = duties.Where(d => d.Warning is not null).Select(d => T(TextKeys.Keys.Team.Flag.Warning, new { text = d.Text, warning = d.Warning }));
+        var kinds = new[] { (flags.Notes.Count, T(TextKeys.Keys.Team.Flag.Note)), (flags.Rules.Count, T(TextKeys.Keys.Team.Flag.Rule)), (flags.Powers.Count, T(TextKeys.Keys.Team.Flag.Power)), (duties.Count, T(TextKeys.Keys.Team.Flag.Duty)) };
         return entry with
         {
             FlagText = string.Join(" · ", warnings.Concat(kinds.Where(k => k.Item1 > 0).Select(k => k.Item2))),
@@ -912,14 +910,14 @@ public sealed partial class TeamViewModel : LocalizedViewModel, ITargetedArea
         var role = RoleChoice.LabelOf(member.Role);
         if (!member.IsActive)
         {
-            return (role, "Gesperrt", EntryBadgeKind.Critical);
+            return (role, T(TextKeys.Keys.Team.Access.Blocked), EntryBadgeKind.Critical);
         }
 
         return member.ExpiresAt switch
         {
             null => (role, null, EntryBadgeKind.Neutral),
-            { } end when end <= now => (role, "Abgelaufen", EntryBadgeKind.Critical),
-            { } end => (role, $"{(end - now <= EndsSoon ? "Endet bald, " : "")}bis {_context!.DateText(end.AddTicks(-1))}", EntryBadgeKind.Warning),
+            { } end when end <= now => (role, T(TextKeys.Keys.Team.Access.Expired), EntryBadgeKind.Critical),
+            { } end => (role, T(end - now <= EndsSoon ? TextKeys.Keys.Team.Access.EndsSoonUntil : TextKeys.Keys.Team.Access.Until, new { date = _context!.DateText(end.AddTicks(-1)) }), EntryBadgeKind.Warning),
         };
     }
 
@@ -1013,7 +1011,7 @@ public sealed partial class TeamViewModel : LocalizedViewModel, ITargetedArea
     private void RejectPending()
     {
         _pending = null;
-        Notice = NotInTeam;
+        Notice = T(TextKeys.Keys.Team.View.NotInTeam);
     }
 
     private void Select(TeamEntry? entry)

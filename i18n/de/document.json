@@ -35,5 +35,13 @@
     "draftMissing": "Die Vorbelegung der Mail kam nicht an.",
     "sentTo": "Gesendet an {{to}}",
     "documentMissing": "Das Dokument kam nicht an."
+  },
+  "send": {
+    "invalidAddress": "Das ist keine gültige Mailadresse.",
+    "missingAddress": "Bitte eine Mailadresse eintragen.",
+    "missingSubject": "Bitte einen Betreff eintragen.",
+    "title": "{{title}} per Mail senden?",
+    "message": "Der Empfänger bekommt das PDF als Anhang. Betreff und Text lassen sich vorher anpassen.",
+    "confirm": "Senden"
   }
 }

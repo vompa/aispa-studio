@@ -16,7 +16,11 @@ public sealed record DemandPeriod(int Days, string Label)
 /// <summary>Bedarf eines Materials im Zeitraum; alle Zahlen stammen aus der API.</summary>
 public sealed record DemandRow(string Material, string OnHandText, string NeededText, string ShortfallText, bool IsShort, string AppointmentsText, string LeftText)
 {
-    public string Summary => $"{Material}, Bestand {OnHandText}, Bedarf {NeededText}, {(IsShort ? $"es fehlen {ShortfallText}, " : "")}{AppointmentsText}, danach noch für {LeftText}";
+    /// <summary>Der Übersetzer für den Namen, den die Zeile selbst zusammensetzt.</summary>
+    internal ITranslator Translator { get; init; } = Translations.German;
+
+    public string Summary => Translator.Translate(IsShort ? TextKeys.Keys.Stock.Demand.SummaryShort : TextKeys.Keys.Stock.Demand.Summary,
+        new { material = Material, onHand = OnHandText, needed = NeededText, shortfall = ShortfallText, appointments = AppointmentsText, left = LeftText });
 
     public override string ToString() => Summary;
 }
@@ -34,10 +38,13 @@ public sealed partial class StockDemandViewModel : LocalizedViewModel
     {
         _owner = owner;
         _time = time;
+        Periods = [new(1, T(TextKeys.Keys.Stock.Demand.Today)), NextDays(7), NextDays(14)];
         SelectedPeriod = Periods[1];
     }
 
-    public IReadOnlyList<DemandPeriod> Periods { get; } = [new(1, "Heute"), new(7, "Nächste 7 Tage"), new(14, "Nächste 14 Tage")];
+    public IReadOnlyList<DemandPeriod> Periods { get; }
+
+    private DemandPeriod NextDays(int days) => new(days, T(TextKeys.Keys.Stock.Demand.NextDays, new { count = days }));
 
     public ObservableCollection<DemandRow> Rows { get; } = [];
 
@@ -103,7 +110,8 @@ public sealed partial class StockDemandViewModel : LocalizedViewModel
         foreach (var line in demand?.Lines ?? [])
         {
             Rows.Add(new DemandRow(line.ItemName, Amount(line.OnHand, line), Amount(line.Needed, line), line.Shortfall > 0 ? Amount(line.Shortfall, line) : "", line.Shortfall > 0,
-                line.Appointments == 1 ? "1 Termin" : $"{line.Appointments} Termine", line.TreatmentsLeft == 1 ? "1 Behandlung" : $"{line.TreatmentsLeft} Behandlungen"));
+                T(TextKeys.Keys.Stock.Demand.Appointments, new { count = line.Appointments }), T(TextKeys.Keys.Stock.Demand.TreatmentsLeft, new { count = line.TreatmentsLeft }))
+            { Translator = Translator });
         }
 
         WarningText = demand is { Warnings.Count: > 0 } ? string.Join(Environment.NewLine, demand.Warnings.Select(w => w.Message)) : null;

@@ -650,5 +650,18 @@
   },
   "export": {
     "newsletterList": "Newsletter-Liste"
+  },
+  "birthday": {
+    "todayWithAge": "Geburtstag heute · {{age}}",
+    "today": "Geburtstag heute",
+    "on": "Geburtstag am {{date}}",
+    "next_one": "Nächster Geburtstag morgen",
+    "next_other": "Nächster Geburtstag in {{count}} Tagen",
+    "ageAndNext_one": "{{count}} Jahre · {{next}}",
+    "ageAndNext_other": "{{count}} Jahre · {{next}}"
+  },
+  "anonymize": {
+    "notice": "Anonymisiert am {{date}}",
+    "message": "Name, Kontaktdaten, Notizen, Anamnese und Online-Zugang von {{name}} werden endgültig gelöscht. Termine und Belege bleiben als „Gelöschter Gast“ erhalten. Das lässt sich nicht rückgängig machen."
   }
 }

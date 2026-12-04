@@ -184,7 +184,7 @@ public sealed partial class ActivityViewModel
 
     /// <summary>Die Ausgabe des Verlaufs mit den Filtern der Liste; fehlt für alle anderen Rollen.</summary>
     public ExportViewModel? Export => CanExport
-        ? _export ??= new ExportViewModel(_api, [.. ListExportOptions.Pair("Verlauf", ExportPath)])
+        ? _export ??= new ExportViewModel(_api, [.. ListExportOptions.Pair("Verlauf", ExportPath)], translator: Translator)
         {
             Saved = text => Toast.Show(text),
             Failed = text => Error = text,

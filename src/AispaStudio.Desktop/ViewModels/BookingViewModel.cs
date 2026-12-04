@@ -175,7 +175,7 @@ public partial class BookingViewModel : LocalizedViewModel
     public partial IReadOnlyList<TreatmentOption> Options { get; private set; }
 
     private IReadOnlyList<TreatmentOption> OptionsFor(Guid columnId, bool columnIsRoom, FreeGap? gap, DateTimeOffset start) =>
-        TreatmentFits.Rank(_resources.Treatments.Where(TreatmentFits.Suits(_resources, columnId, columnIsRoom)), gap, start);
+        TreatmentFits.Rank(_resources.Treatments.Where(TreatmentFits.Suits(_resources, columnId, columnIsRoom)), gap, start, Translator);
 
     /// <summary>Unter der Auswahl: warum nicht alle Behandlungen dastehen, z. B. „Nur Behandlungen, die Lena Huber kann.“.</summary>
     public string ColumnScopeText => (ColumnIsRoom, Options.Count > 0) switch

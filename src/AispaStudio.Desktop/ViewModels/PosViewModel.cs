@@ -57,7 +57,7 @@ public sealed partial class PaymentEntry(PaymentMethod method, Action changed, I
 
     public PaymentMethod Method { get; } = method;
 
-    public string Title => Method == PaymentMethod.Cash ? T(TextKeys.Keys.Pos.Terminal.CashGiven) : Money.MethodText(Method);
+    public string Title => Method == PaymentMethod.Cash ? T(TextKeys.Keys.Pos.Terminal.CashGiven) : Money.MethodText(Method, translator);
 
     public bool IsVoucher => Method == PaymentMethod.Voucher;
 

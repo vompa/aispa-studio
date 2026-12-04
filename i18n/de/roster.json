@@ -61,7 +61,9 @@
     "error": "Der Tag wurde nicht gespeichert. Bitte die markierten Felder prüfen.",
     "error2": "Der Tag wurde nicht gespeichert.",
     "outsideDuty_one": "Ein Termin liegt jetzt außerhalb des Dienstes. Bitte im Kalender verschieben:",
-    "outsideDuty_other": "{{count}} Termine liegen jetzt außerhalb des Dienstes. Bitte im Kalender verschieben:"
+    "outsideDuty_other": "{{count}} Termine liegen jetzt außerhalb des Dienstes. Bitte im Kalender verschieben:",
+    "draftSaved": "Als Entwurf gespeichert",
+    "saved": "Gespeichert"
   },
   "plan": {
     "textBlock": {
@@ -212,5 +214,12 @@
   "document": {
     "title": "Dienstplan {{date}}",
     "disabledHint": "Den Aushang druckt nur die Standortleitung."
+  },
+  "shiftRow": {
+    "locationName": "Dienst {{number}} Standort",
+    "startName": "Dienst {{number}} Beginn",
+    "endName": "Dienst {{number}} Ende",
+    "removeName": "Dienst {{number}} entfernen",
+    "otherLocation": "Anderer Standort"
   }
 }

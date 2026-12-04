@@ -3,6 +3,15 @@
     "printHint": "Druckt die offenen Wünsche, die am {{date}} gelten."
   },
   "row": {
-    "state": "{{offerCount}}× freien Termin gemeldet"
+    "state": "{{offerCount}}× freien Termin gemeldet",
+    "periodRange": "{{from}} bis {{until}}, {{dayPart}}",
+    "periodDay": "{{date}}, {{dayPart}}",
+    "waiting": "Wartet"
+  },
+  "dayPart": {
+    "morning": "vormittags",
+    "afternoon": "nachmittags",
+    "evening": "abends",
+    "allDay": "ganztags"
   }
 }

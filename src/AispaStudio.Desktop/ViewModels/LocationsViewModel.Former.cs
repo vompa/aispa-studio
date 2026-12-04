@@ -72,7 +72,7 @@ public sealed partial class LocationsViewModel
 
         foreach (var room in former.Value.OrderBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase))
         {
-            FormerRooms.Add(new FormerRowViewModel(room.Id, room.Name, "Raum", _ => ReactivateRoomAsync(room)));
+            FormerRooms.Add(new FormerRowViewModel(room.Id, room.Name, isRoom: true, _ => ReactivateRoomAsync(room), Translator));
         }
     }
 
@@ -95,7 +95,7 @@ public sealed partial class LocationsViewModel
 
         foreach (var item in former.Value.OrderBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase))
         {
-            FormerEquipment.Add(new FormerRowViewModel(item.Id, item.Name, "Gerät", _ => ReactivateEquipmentAsync(item)));
+            FormerEquipment.Add(new FormerRowViewModel(item.Id, item.Name, isRoom: false, _ => ReactivateEquipmentAsync(item), Translator));
         }
     }
 
@@ -154,7 +154,7 @@ public sealed partial class LocationsViewModel
     {
         if (ShowFormerRooms)
         {
-            InsertFormer(FormerRooms, new FormerRowViewModel(room.Id, room.Name, "Raum", _ => ReactivateRoomAsync(room)));
+            InsertFormer(FormerRooms, new FormerRowViewModel(room.Id, room.Name, isRoom: true, _ => ReactivateRoomAsync(room), Translator));
         }
     }
 
@@ -162,7 +162,7 @@ public sealed partial class LocationsViewModel
     {
         if (ShowFormerEquipment)
         {
-            InsertFormer(FormerEquipment, new FormerRowViewModel(item.Id, item.Name, "Gerät", _ => ReactivateEquipmentAsync(item)));
+            InsertFormer(FormerEquipment, new FormerRowViewModel(item.Id, item.Name, isRoom: false, _ => ReactivateEquipmentAsync(item), Translator));
         }
     }
 
@@ -198,7 +198,8 @@ public sealed partial class LocationsViewModel
 }
 
 /// <summary>Ein nicht mehr verwendeter Raum oder ein nicht mehr verwendetes Gerät in der Liste: gedämpft, mit dem Kennzeichen und im Menü „⋯“ nur „Wieder verwenden“.</summary>
-public sealed partial class FormerRowViewModel(Guid id, string name, string kind, Func<FormerRowViewModel, Task> reactivate) : ObservableObject
+public sealed partial class FormerRowViewModel(Guid id, string name, bool isRoom, Func<FormerRowViewModel, Task> reactivate, ITranslator? translator = null)
+    : LocalizedViewModel(translator, nameof(FormerRowViewModel.RowName))
 {
     public const string ReactivateLabel = "Wieder verwenden";
 
@@ -209,7 +210,7 @@ public sealed partial class FormerRowViewModel(Guid id, string name, string kind
     public string Name { get; } = name;
 
     /// <summary>Für den Screenreader: „Raum Sauna, nicht mehr verwendet“.</summary>
-    public string RowName => $"{kind} {Name}, nicht mehr verwendet";
+    public string RowName => T(isRoom ? TextKeys.Keys.Locations.Former.RoomRowName : TextKeys.Keys.Locations.Former.EquipmentRowName, new { name = Name });
 
     [RelayCommand]
     private Task ReactivateAsync() => reactivate(this);

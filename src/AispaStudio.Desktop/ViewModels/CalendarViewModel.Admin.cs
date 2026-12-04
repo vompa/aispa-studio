@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -22,7 +23,7 @@ public partial class CalendarViewModel
         var actions = new List<CalendarAction>();
         if (stripe.Care is { } care && CanCheckCare)
         {
-            actions.Add(new(care.State == RoomCareState.Done ? "Raumpflege zurücknehmen" : "Raumpflege erledigt", null, () => _ = ToggleCareAsync(stripe)));
+            actions.Add(new(care.State == RoomCareState.Done ? T(TextKeys.Keys.Calendar.Stripe.CareUndo) : T(TextKeys.Keys.Calendar.Stripe.CareDone), null, () => _ = ToggleCareAsync(stripe)));
         }
 
         if (stripe.Appointment is { } appointment)
@@ -42,7 +43,7 @@ public partial class CalendarViewModel
         var actions = new List<CalendarAction>();
         if (CanBook && appointment.Status is AppointmentStatus.Booked or AppointmentStatus.CheckedIn)
         {
-            actions.Add(new("Zeiten dieses Termins ändern …", null, () =>
+            actions.Add(new(T(TextKeys.Keys.Calendar.Stripe.AppointmentTimes), null, () =>
             {
                 OpenAppointment(appointment);
                 Selected?.BeginEditTimes();
@@ -51,7 +52,7 @@ public partial class CalendarViewModel
 
         if (CanEditCatalog)
         {
-            actions.Add(new("Behandlungszeiten bearbeiten …", null, () => AdminRequested!("masterData", "treatments", appointment.TreatmentId)));
+            actions.Add(new(T(TextKeys.Keys.Calendar.Stripe.TreatmentTimes), null, () => AdminRequested!("masterData", "treatments", appointment.TreatmentId)));
         }
 
         return actions;

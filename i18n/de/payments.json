@@ -93,6 +93,9 @@
     "errorTitle2": "Stripe nicht erreicht",
     "error2": "Die Verbindung mit Stripe wurde nicht gestartet.",
     "errorTitle3": "Stripe nicht erreicht",
-    "error3": "Der Stand wurde nicht abgefragt."
+    "error3": "Der Stand wurde nicht abgefragt.",
+    "notSaved": "Nicht gespeichert",
+    "accountLine": "Konto: {{name}} ({{id}})",
+    "accountWithoutName": "ohne Namen"
   }
 }

@@ -583,7 +583,7 @@ public sealed partial class TreatmentEditorViewModel : LocalizedViewModel, IEdit
     [RelayCommand]
     private void AddStep()
     {
-        PreparationSteps.Add(new PreparationStepRow(new PreparationStepDto(Guid.Empty, "", null), _stock, Changed, Remove));
+        PreparationSteps.Add(new PreparationStepRow(new PreparationStepDto(Guid.Empty, "", null), _stock, Changed, Remove, Translator));
         Changed();
     }
 
@@ -781,7 +781,7 @@ public sealed partial class TreatmentEditorViewModel : LocalizedViewModel, IEdit
     {
         var required = Qualifications.Where(q => q.IsChecked).Select(q => q.Id).ToList();
         WhoCanDo = [.. _catalog.Employees.Where(e => required.All(e.QualificationIds.Contains)).OrderBy(e => e.DisplayName, StringComparer.CurrentCulture)
-            .Select(e => new PersonEntry(e.Id, e.DisplayName, new RelayCommand(() => PersonRequested?.Invoke(e.Id))))];
+            .Select(e => new PersonEntry(e.Id, e.DisplayName, new RelayCommand(() => PersonRequested?.Invoke(e.Id)), Translator))];
     }
 
     /// <summary>Setzt alle Felder der Behandlung auf <paramref name="treatment"/> (leer: Vorgaben einer neuen wie im Web).</summary>
@@ -901,7 +901,7 @@ public sealed partial class TreatmentEditorViewModel : LocalizedViewModel, IEdit
         if (steps is not null)
         {
             _savedSteps = steps;
-            Fill(PreparationSteps, steps.Select(s => new PreparationStepRow(s, _stock, Changed, Remove)));
+            Fill(PreparationSteps, steps.Select(s => new PreparationStepRow(s, _stock, Changed, Remove, Translator)));
             _stepsState = StepsState();
         }
 

@@ -192,7 +192,7 @@ public sealed partial class StoragePlacesViewModel : LocalizedViewModel, IFocusT
         Rows.Clear();
         foreach (var place in _owner.Places)
         {
-            Rows.Add(new StoragePlaceRow(place.Id, place.Name, place.IsActive ? StockFormat.PlaceKind(place.Kind) : T(TextKeys.Keys.Storage.Places.Deactivated, new { kind = StockFormat.PlaceKind(place.Kind) })));
+            Rows.Add(new StoragePlaceRow(place.Id, place.Name, place.IsActive ? StockFormat.PlaceKind(place.Kind, Translator) : T(TextKeys.Keys.Storage.Places.Deactivated, new { kind = StockFormat.PlaceKind(place.Kind, Translator) })));
         }
 
         Rows.Add(new StoragePlaceRow(null, T(TextKeys.Keys.Storage.Places.NewPlace), ""));
@@ -479,7 +479,7 @@ public sealed partial class StoragePlacesViewModel : LocalizedViewModel, IFocusT
         KindOptions.Clear();
         foreach (var kind in place?.Kind == StoragePlaceKind.Main ? new[] { StoragePlaceKind.Main } : new[] { StoragePlaceKind.Room, StoragePlaceKind.Sales, StoragePlaceKind.Other })
         {
-            KindOptions.Add(new StoragePlaceKindOption(kind, StockFormat.PlaceKind(kind)));
+            KindOptions.Add(new StoragePlaceKindOption(kind, StockFormat.PlaceKind(kind, Translator)));
         }
 
         SelectedKind = KindOptions.FirstOrDefault(k => k.Kind == place?.Kind) ?? KindOptions.Last();

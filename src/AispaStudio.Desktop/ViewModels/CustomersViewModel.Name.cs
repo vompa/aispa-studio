@@ -93,5 +93,5 @@ public partial class CustomersViewModel
     }
 
     private string GreetingText(CustomerSalutation salutation, string? titles, string first, string last, bool? titleInGreeting) =>
-        CustomerContactFormViewModel.GreetingText(_countries, salutation, titles, first, last, titleInGreeting);
+        CustomerContactFormViewModel.GreetingText(_countries, salutation, titles, first, last, titleInGreeting, Translator);
 }

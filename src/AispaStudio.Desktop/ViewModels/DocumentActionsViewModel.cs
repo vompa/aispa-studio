@@ -135,7 +135,7 @@ public sealed partial class DocumentActionsViewModel(DocumentSource source, IAis
             }
 
             SendDocumentDialogViewModel? dialog = null;
-            var answer = await dialogs.ShowAsync(reply => dialog = new SendDocumentDialogViewModel(source.Title, draft.Value, reply)).ConfigureAwait(true);
+            var answer = await dialogs.ShowAsync(reply => dialog = new SendDocumentDialogViewModel(source.Title, draft.Value, reply, Translator)).ConfigureAwait(true);
             if (!answer.IsConfirmed || dialog is null)
             {
                 return;

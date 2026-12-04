@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -59,13 +60,13 @@ public partial class CustomersViewModel
         var result = await api.GetFileAsync($"api/customers/{customer.Id}/export").ConfigureAwait(true);
         if (result.Value is not { } file)
         {
-            Error = result.Error ?? ExportViewModel.NotCreated;
+            Error = result.Error ?? T(TextKeys.Keys.Export.File.NotCreated);
             return;
         }
 
         if (Export.Files is not { } files)
         {
-            Error = ExportViewModel.NotSaved;
+            Error = T(TextKeys.Keys.Export.File.NotSaved);
             return;
         }
 
@@ -80,7 +81,7 @@ public partial class CustomersViewModel
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Error = ExportViewModel.NotSaved;
+            Error = T(TextKeys.Keys.Export.File.NotSaved);
         }
     }
 

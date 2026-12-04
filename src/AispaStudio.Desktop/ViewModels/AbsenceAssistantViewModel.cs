@@ -20,11 +20,11 @@ public partial class AbsenceRow : LocalizedViewModel
         After = item.Option switch
         {
             AbsenceOption.SameTime => T(TextKeys.Keys.Absence.Row.After, new { employeeName = item.EmployeeName, roomName = item.RoomName }),
-            AbsenceOption.OtherTime => $"{DayLayout.Local(item.Start!.Value, zone):HH:mm} bei {item.EmployeeName}, {item.RoomName}",
+            AbsenceOption.OtherTime => AtTime($"{DayLayout.Local(item.Start!.Value, zone):HH:mm}", item),
             AbsenceOption.OtherLocation => item.Start == item.Appointment.Start
                 ? T(TextKeys.Keys.Absence.Row.After2, new { locationName = item.LocationName, employeeName = item.EmployeeName, roomName = item.RoomName })
-                : $"in {item.LocationName} um {DayLayout.Local(item.Start!.Value, zone):HH:mm} bei {item.EmployeeName}, {item.RoomName}",
-            AbsenceOption.OtherDay => $"{DayLayout.ShortDayTime(item.Start!.Value, zone)} bei {item.EmployeeName}, {item.RoomName}",
+                : T(TextKeys.Keys.Absence.Row.OtherLocationAt, new { location = item.LocationName, time = $"{DayLayout.Local(item.Start!.Value, zone):HH:mm}", employee = item.EmployeeName, room = item.RoomName }),
+            AbsenceOption.OtherDay => AtTime(DayLayout.ShortDayTime(item.Start!.Value, zone), item),
             _ => withDate ? T(TextKeys.Keys.Absence.Row.After3) : T(TextKeys.Keys.Absence.Row.After4),
         };
         CanApply = item.Option != AbsenceOption.None;
@@ -32,6 +32,9 @@ public partial class AbsenceRow : LocalizedViewModel
         // Ein anderer Standort oder Tag ist ein größerer Einschnitt für den Gast: erst mit ihm sprechen, dann anhaken.
         IsChosen = CanApply && !IsOtherLocation && !IsOtherDay;
     }
+
+    private string AtTime(string time, AbsenceProposalItem item) =>
+        T(TextKeys.Keys.Absence.Row.AtTime, new { time, employee = item.EmployeeName, room = item.RoomName });
 
     public AbsenceProposalItem Item { get; }
 
@@ -211,12 +214,13 @@ public partial class AbsenceAssistantViewModel : LocalizedViewModel
                 row.IsChosen = false;
                 row.Outcome = applied.Failed.FirstOrDefault(f => f.AppointmentId == row.Item.Appointment.Id)?.Message is { } message
                     ? T(TextKeys.Keys.Absence.Assistant.Outcome, new { message })
-                    : "Verschoben";
+                    : T(TextKeys.Keys.Absence.Assistant.Moved);
             }
 
-            Summary = $"{Count(applied.Moved.Count, "Termin", "Termine")} umgebucht"
-                + (applied.Failed.Count > 0 ? $", {applied.Failed.Count} nicht" : "")
-                + (applied.Notified > 0 ? $", {Count(applied.Notified, "Gast", "Gäste")} per Mail informiert." : ".");
+            Summary = Sentence(
+                T(TextKeys.Keys.Absence.Summary.Rebooked, new { count = applied.Moved.Count }),
+                applied.Failed.Count > 0 ? T(TextKeys.Keys.Absence.Summary.NotRebooked, new { failed = applied.Failed.Count }) : null,
+                applied.Notified > 0 ? T(TextKeys.Keys.Absence.Summary.Informed, new { count = applied.Notified }) : null);
             await _moved(applied.Moved).ConfigureAwait(true);
         }
         finally
@@ -244,9 +248,9 @@ public partial class AbsenceAssistantViewModel : LocalizedViewModel
         }
 
         var answer = await AskAsync(new ConfirmRequest(
-            rows.Count == 1 ? T(TextKeys.Keys.Absence.Assistant.Text) : $"{rows.Count} Gäste benachrichtigen?",
+            T(TextKeys.Keys.Absence.Assistant.NotifyTitle, new { count = rows.Count }),
             T(TextKeys.Keys.Absence.Assistant.Text2),
-            "Benachrichtigen", IsDestructive: false)).ConfigureAwait(true);
+            T(TextKeys.Keys.Absence.Assistant.NotifyConfirm), IsDestructive: false)).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -271,8 +275,9 @@ public partial class AbsenceAssistantViewModel : LocalizedViewModel
                     : T(TextKeys.Keys.Absence.Assistant.Outcome3);
             }
 
-            Summary = $"{Count(sent.Notified.Count, "Gast", "Gäste")} benachrichtigt"
-                + (sent.Failed.Count > 0 ? $", {sent.Failed.Count} nicht: bitte anrufen." : ".");
+            Summary = Sentence(
+                T(TextKeys.Keys.Absence.Summary.Notified, new { count = sent.Notified.Count }),
+                sent.Failed.Count > 0 ? T(TextKeys.Keys.Absence.Summary.PleaseCall, new { failed = sent.Failed.Count }) : null);
             OnPropertyChanged(nameof(CanNotifyWithoutCover));
         }
         finally
@@ -281,7 +286,7 @@ public partial class AbsenceAssistantViewModel : LocalizedViewModel
         }
     }
 
-    private static string Count(int n, string one, string many) => n == 1 ? $"1 {one}" : $"{n} {many}";
+    private static string Sentence(params string?[] parts) => string.Join(", ", parts.OfType<string>()) + ".";
 
     [RelayCommand]
     private void Close() => _close();

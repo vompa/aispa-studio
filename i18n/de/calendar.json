@@ -1064,7 +1064,6 @@
     "text5": "Notiz löschen?",
     "text6": "Die Notiz „{{text}}“ ist danach weg.",
     "text7": "Löschen",
-    "text8": "{{what}} löschen?",
     "text9": "Löschen",
     "text10": "Änderungen verwerfen?",
     "text11": "Die Eingaben gehen beim Schließen verloren.",
@@ -1180,7 +1179,11 @@
     "hint": "Vorschläge werden gesucht …",
     "hint2": "Enter bucht den ersten, Strg+2 und Strg+3 die anderen. Ein Nachsatz wie „lieber Donnerstag“ ergänzt den Wunsch.",
     "hint3": "Zum Beispiel: „Massage morgen 17 Uhr, nicht bei Marco“. Enter sucht.",
-    "error": "Ohne Verbindung gibt es keine Vorschläge."
+    "error": "Ohne Verbindung gibt es keine Vorschläge.",
+    "singleRoom": "Einzelraum",
+    "singleAndCoupleRoom": "Einzel- und Paarraum",
+    "coupleRoom": "Paarraum",
+    "provided": "Bereitgestellt wird: {{names}}"
   },
   "dayLayout": {
     "treatmentRoomsCategory": "Behandlungsräume",
@@ -1502,5 +1505,42 @@
     "acceptHint": "Die Buchung steht im Kalender, gilt bei Treatwell aber erst, wenn Sie sie dort annehmen.",
     "move": "Buchung über Treatwell: nach dem Verschieben auch dort umbuchen.",
     "assignmentOpen": "Zuordnung offen: Der Gast ist vorläufig angelegt. Unter „Anfragen“ klären, wer das ist."
+  },
+  "block": {
+    "deleteBreakTitle": "Pause löschen?",
+    "deleteBlockTitle": "Sperrzeit löschen?",
+    "freeAgain": "Die Zeit {{time}} ist danach wieder frei.",
+    "deleteBreak": "Pause löschen",
+    "deleteBlock": "Sperrzeit löschen"
+  },
+  "noteAction": {
+    "open": "Details öffnen",
+    "reopen": "Wieder offen",
+    "done": "Erledigt",
+    "delete": "Notiz löschen"
+  },
+  "appointmentList": {
+    "title": "Terminliste exportieren?",
+    "message": "Alle Termine von {{location}} im Zeitraum als Datei, z. B. für die Planung oder die Buchhaltung.",
+    "confirm": "Exportieren",
+    "missingRange": "Von und Bis angeben.",
+    "endBeforeStart": "Bis liegt vor Von.",
+    "tooLong": "Höchstens ein Jahr auf einmal."
+  },
+  "stripe": {
+    "careUndo": "Raumpflege zurücknehmen",
+    "careDone": "Raumpflege erledigt",
+    "appointmentTimes": "Zeiten dieses Termins ändern …",
+    "treatmentTimes": "Behandlungszeiten bearbeiten …"
+  },
+  "sick": {
+    "message": "Der Dienstplan bekommt für den {{date}} einen Krankenstand. Danach schlägt der Ausfall-Assistent für die offenen Termine Ersatz vor.",
+    "findCover": "Ersatz für die Termine suchen",
+    "report": "{{title}} krank melden"
+  },
+  "dayNote": {
+    "toggleName": "Notiz abhaken: {{text}}",
+    "editName": "Notiz ändern: {{text}}",
+    "deleteName": "Notiz löschen: {{text}}"
   }
 }

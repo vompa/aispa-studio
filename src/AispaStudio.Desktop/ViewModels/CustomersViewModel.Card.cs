@@ -70,7 +70,7 @@ public partial class CustomersViewModel
     public bool HasStars => Insights?.Stars > 0;
 
     /// <summary>„45 Jahre · Nächster Geburtstag in 12 Tagen“ bzw. „Geburtstag heute · 46“ (Ä45); der Server rechnet, nicht die Oberfläche.</summary>
-    public string? BirthdayInfo => BirthdayText.Card(Insights?.Birthday);
+    public string? BirthdayInfo => BirthdayText.Card(Insights?.Birthday, Translator);
 
     public bool MaySeeReceptionNote => Insights?.MaySeeReceptionNote == true;
 

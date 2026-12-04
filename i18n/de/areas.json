@@ -6,6 +6,19 @@
     "namingTitle": "Namen nachtragen: {{name}}",
     "error2": "Bitte einen Gast wählen.",
     "text": "Eintritt stornieren?",
-    "info2": "Eintritt von {{customerName}} storniert."
+    "info2": "Eintritt von {{customerName}} storniert.",
+    "booked": "{{name}}: {{when}} gebucht.",
+    "guestAssigned": "{{name}}: jetzt {{guest}}.",
+    "cancelMessage": "Der Eintritt von {{name}} ({{time}}) ist danach storniert.",
+    "cancelConfirm": "Stornieren"
+  },
+  "card": {
+    "summaryFree_one": "{{count}} Plätze, noch frei",
+    "summaryFree_other": "{{count}} Plätze, noch frei",
+    "summaryNow_one": "jetzt {{current}} von {{count}} Plätzen belegt · höchstens {{peak}}",
+    "summaryNow_other": "jetzt {{current}} von {{count}} Plätzen belegt · höchstens {{peak}}",
+    "summaryPeak_one": "höchstens {{peak}} von {{count}} Plätzen belegt",
+    "summaryPeak_other": "höchstens {{peak}} von {{count}} Plätzen belegt",
+    "loadTip": "{{time}}: {{occupied}} von {{places}} belegt"
   }
 }

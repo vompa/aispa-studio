@@ -12,7 +12,7 @@ public sealed partial class RosterPlanViewModel
     /// Standort und Woche werden beim Klick gelesen; die Bestätigung ist der Toast der Shell.
     /// </summary>
     public ExportViewModel? Export => _context.IsOwnerLevel
-        ? _export ??= new ExportViewModel(_context.Api, ExportOptions())
+        ? _export ??= new ExportViewModel(_context.Api, ExportOptions(), translator: Translator)
         {
             Saved = text => _context.Toast.Show(text),
             Failed = text => Error = text,

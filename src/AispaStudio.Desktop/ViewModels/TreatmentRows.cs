@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -75,10 +76,10 @@ public sealed partial class LocationPriceRow(Guid locationId, string name, decim
 }
 
 /// <summary>Person, die die Behandlung mit ihren Qualifikationen übernehmen kann („Wer kann das?“), mit Sprung in den Bereich Team.</summary>
-public sealed record PersonEntry(Guid Id, string Name, IRelayCommand Open)
+public sealed record PersonEntry(Guid Id, string Name, IRelayCommand Open, ITranslator? Translator = null)
 {
     /// <summary>Name für den Screenreader am Knopf.</summary>
-    public string OpenName => $"{Name} im Team öffnen";
+    public string OpenName => (Translator ?? Translations.German).Translate(TextKeys.Keys.Treatment.Person.OpenName, new { name = Name });
 }
 
 /// <summary>Zeile einer Teil-Liste der Behandlung; meldet jede Änderung der Maske und kann sich entfernen.</summary>
@@ -159,14 +160,14 @@ public sealed partial class PriceRuleRow : EditorRow
 /// <summary>Vorbereitungsschritt (<c>PreparationSection.tsx</c>): Text, Minuten vorher und Material aus dem Lager.</summary>
 public sealed partial class PreparationStepRow : EditorRow
 {
-    public PreparationStepRow(PreparationStepDto step, IReadOnlyList<Choice> stock, Action changed, Action<EditorRow> remove) : base(changed, remove)
+    public PreparationStepRow(PreparationStepDto step, IReadOnlyList<Choice> stock, Action changed, Action<EditorRow> remove, ITranslator? translator = null) : base(changed, remove)
     {
         Stock = stock;
         Text = step.Text;
         MinutesBefore = step.MinutesBefore;
         StockItem = stock.FirstOrDefault(s => s.Id == step.StockItemId) ?? stock[0];
         QuantityText = step.StockItemId is not null && step.Quantity is { } quantity
-            ? $"{quantity.ToString("0.###", GermanNumbers.Format)} {step.Unit} je Termin laut Material"
+            ? (translator ?? Translations.German).Translate(TextKeys.Keys.Treatment.Preparation.Quantity, new { quantity = quantity.ToString("0.###", GermanNumbers.Format), unit = step.Unit ?? "" })
             : null;
         Building = false;
     }

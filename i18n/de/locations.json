@@ -128,6 +128,20 @@
     "newEquipmentError": "Bitte einen Namen für das Gerät eintragen.",
     "equipmentMessage3": "Das Gerät wurde nicht gespeichert.",
     "equipmentMessage4": "Das Gerät wurde nicht entfernt.",
-    "locationChoiceTitle": "Standort anlegen"
+    "locationChoiceTitle": "Standort anlegen",
+    "closedHint": "Dieser Standort ist ab {{date}} geschlossen. Ab dann gibt es keine Buchung mehr; vergangene Termine, Belege und Berichte bleiben.",
+    "closedFromNote": "geschlossen ab {{date}}"
+  },
+  "country": {
+    "austria": "Österreich",
+    "germany": "Deutschland",
+    "switzerland": "Schweiz"
+  },
+  "equipment": {
+    "removeName": "Gerät {{name}} nicht mehr verwenden"
+  },
+  "former": {
+    "roomRowName": "Raum {{name}}, nicht mehr verwendet",
+    "equipmentRowName": "Gerät {{name}}, nicht mehr verwendet"
   }
 }

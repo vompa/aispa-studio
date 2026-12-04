@@ -752,5 +752,10 @@
       "namesNumber": "und nennt diese Nummer.",
       "heading": "ERSATZBELEG"
     }
+  },
+  "voucherList": {
+    "endBeforeStart": "Das Ende darf nicht vor dem Beginn liegen.",
+    "title": "Gutscheinliste",
+    "notAllowed": "Die Gutscheinliste druckt nur die Kassenaufsicht oder wer „Berichte mit Beträgen“ sehen darf."
   }
 }

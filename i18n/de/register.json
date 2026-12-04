@@ -183,5 +183,13 @@
   "complianceRow": {
     "exportText": "DSFinV-K seit Jahresbeginn herunterladen",
     "exportText2": "Datenerfassungsprotokoll (DEP) herunterladen"
+  },
+  "paymentMethod": {
+    "cash": "Bar",
+    "card": "Karte",
+    "voucher": "Gutschein",
+    "instantTransfer": "Sofortüberweisung",
+    "treatwell": "Über Treatwell bezahlt",
+    "digitalEuro": "Digitaler Euro"
   }
 }

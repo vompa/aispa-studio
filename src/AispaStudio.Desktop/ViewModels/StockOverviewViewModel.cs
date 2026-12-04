@@ -80,7 +80,14 @@ public sealed record StockRow(Guid ItemId, string Name, string Unit, decimal Qua
     }
 
     /// <summary>Der Name für Screenreader: Material mit Bestand und Hinweisen.</summary>
-    public string Summary => $"{Name}, {QuantityText} {Unit}{(ReachText.Length > 0 ? $", reicht für {ReachText}" : "")}{(Below ? ", unter Minimum" : "")}{(Expired ? ", abgelaufen" : "")}{(HasStatus && !Expired ? $", {StatusText}" : "")}";
+    public string Summary => string.Join(", ", new[]
+    {
+        $"{Name}, {QuantityText} {Unit}",
+        ReachText.Length > 0 ? Translator.Translate(TextKeys.Keys.Stock.Overview.SummaryReach, new { reach = ReachText }) : null,
+        Below ? Translator.Translate(TextKeys.Keys.Stock.Overview.SummaryBelow) : null,
+        Expired ? Translator.Translate(TextKeys.Keys.Stock.Overview.SummaryExpired) : null,
+        HasStatus && !Expired ? StatusText : null,
+    }.OfType<string>());
 
     public override string ToString() => Summary;
 }
@@ -107,7 +114,11 @@ public sealed partial class StockOverviewViewModel : LocalizedViewModel
     private readonly StockViewModel _owner;
     private List<StockRow> _all = [];
 
-    internal StockOverviewViewModel(StockViewModel owner) : base(owner.PartTranslator) => _owner = owner;
+    internal StockOverviewViewModel(StockViewModel owner) : base(owner.PartTranslator)
+    {
+        _owner = owner;
+        ValueNote = T(TextKeys.Keys.Stock.Overview.ValueNoteSite);
+    }
 
     public ObservableCollection<StockRow> Rows { get; } = [];
 
@@ -128,7 +139,7 @@ public sealed partial class StockOverviewViewModel : LocalizedViewModel
     public partial string ValueText { get; private set; } = "";
 
     [ObservableProperty]
-    public partial string ValueNote { get; private set; } = "am Standort";
+    public partial string ValueNote { get; private set; }
 
     /// <summary>Ein Lagerort ist gewählt: „Verbrauch geplant“, „Bestellt“ und „Bestellvorschlag“ gelten nur für den Standort und entfallen.</summary>
     [ObservableProperty]

@@ -933,7 +933,7 @@ public partial class CalendarViewModel : LocalizedViewModel
                 ? PersonNames.Symbol(guest.Salutation)
                 : null,
             Birthday = appointment.PlaceholderGuest is null && _day!.Guests?.FirstOrDefault(g => g.CustomerId == appointment.CustomerId) is { } birthdayGuest
-                ? BirthdayText.Line(birthdayGuest.Birthday)
+                ? BirthdayText.Line(birthdayGuest.Birthday, Translator)
                 : null,
             GroupParts = GroupPartsOf(appointment),
             OpenPart = OpenAppointment,

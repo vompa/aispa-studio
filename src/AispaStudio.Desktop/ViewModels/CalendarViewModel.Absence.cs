@@ -74,7 +74,7 @@ public partial class CalendarViewModel
         }
 
         var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Calendar.View.Text, new { title = column.Title }),
-            $"Der Dienstplan bekommt für den {Date:dd.MM.} einen Krankenstand. Danach schlägt der Ausfall-Assistent für die offenen Termine Ersatz vor.",
+            T(TextKeys.Keys.Calendar.Sick.Message, new { date = $"{Date:dd.MM.}" }),
             T(TextKeys.Keys.Calendar.View.Text2))).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
@@ -131,12 +131,12 @@ public partial class CalendarViewModel
         var actions = new List<CalendarAction>();
         if (column.Items.Any(i => i.Appointment is { Status: AppointmentStatus.Booked or AppointmentStatus.CheckedIn }))
         {
-            actions.Add(new("Ersatz für die Termine suchen", null, () => OpenAbsence(column)));
+            actions.Add(new(T(TextKeys.Keys.Calendar.Sick.FindCover), null, () => OpenAbsence(column)));
         }
 
         if (CanReportSick && !column.IsSick)
         {
-            actions.Add(new($"{column.Title} krank melden", null, () => _ = AskReportSickAsync(column), IsDanger: true));
+            actions.Add(new(T(TextKeys.Keys.Calendar.Sick.Report, new { title = column.Title }), null, () => _ = AskReportSickAsync(column), IsDanger: true));
         }
 
         return actions;

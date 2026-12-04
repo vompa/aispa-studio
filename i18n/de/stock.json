@@ -197,7 +197,16 @@
     "summaryText": "Keine gebuchten offenen Termine mit Lagermaterial in diesem Zeitraum.",
     "summaryText2": "Der Bestand reicht für den gebuchten Termin.",
     "warningTitleMany": "{{count}} Hinweise zur Bedarfsprüfung",
-    "summaryMany": "Der Bestand reicht für die {{count}} gebuchten Termine."
+    "summaryMany": "Der Bestand reicht für die {{count}} gebuchten Termine.",
+    "summary": "{{material}}, Bestand {{onHand}}, Bedarf {{needed}}, {{appointments}}, danach noch für {{left}}",
+    "summaryShort": "{{material}}, Bestand {{onHand}}, Bedarf {{needed}}, es fehlen {{shortfall}}, {{appointments}}, danach noch für {{left}}",
+    "today": "Heute",
+    "nextDays_one": "Nächste {{count}} Tage",
+    "nextDays_other": "Nächste {{count}} Tage",
+    "appointments_one": "{{count}} Termin",
+    "appointments_other": "{{count}} Termine",
+    "treatmentsLeft_one": "{{count}} Behandlung",
+    "treatmentsLeft_other": "{{count}} Behandlungen"
   },
   "itemForm": {
     "itemInactiveNote": {
@@ -511,7 +520,11 @@
     "detailSuggested": "Bestellvorschlag",
     "detailExpiry": "Läuft ab",
     "detailValue": "Wert",
-    "detailPlaces": "Lagerorte"
+    "detailPlaces": "Lagerorte",
+    "summaryReach": "reicht für {{reach}}",
+    "summaryBelow": "unter Minimum",
+    "summaryExpired": "abgelaufen",
+    "valueNoteSite": "am Standort"
   },
   "suppliers": {
     "newSupplierButton": {
@@ -754,7 +767,13 @@
     "hiddenText2": "{{hiddenCount}} weitere Materialien nach Rezept verbraucht",
     "loadError": "Der Verbrauch wurde nicht geladen.",
     "toggleHide": "Behandlungen ausblenden",
-    "toggleShow": "Behandlungen zeigen"
+    "toggleShow": "Behandlungen zeigen",
+    "summary": "{{material}}, Soll {{planned}}, Ist {{actual}}, Abweichung {{deviation}}",
+    "summaryWithValue": "{{material}}, Soll {{planned}}, Ist {{actual}}, Abweichung {{deviation}}, Mehrverbrauch {{value}}",
+    "hideTreatments": "{{material}}, Behandlungen ausblenden",
+    "showTreatments": "{{material}}, Behandlungen zeigen",
+    "lastDays_one": "Letzte {{count}} Tage",
+    "lastDays_other": "Letzte {{count}} Tage"
   },
   "view": {
     "stockStats": {
@@ -890,5 +909,27 @@
     "message": "Eine Liste von {{location}} als Datei speichern.",
     "confirm": "Exportieren",
     "lockedName": "{{title}}, gesperrt: {{reason}}"
+  },
+  "kind": {
+    "goodsReceipt": "Wareneingang",
+    "consumption": "Verbrauch",
+    "sale": "Verkauf",
+    "count": "Inventur",
+    "correction": "Korrektur",
+    "transfer": "Umbuchung",
+    "refill": "Nachfüllen"
+  },
+  "placeKind": {
+    "main": "Hauptlager",
+    "room": "Raum",
+    "sales": "Verkauf",
+    "other": "Sonstiger Ort"
+  },
+  "orderStatus": {
+    "draft": "Entwurf",
+    "ordered": "bestellt",
+    "partiallyReceived": "teilweise geliefert",
+    "received": "geliefert",
+    "cancelled": "storniert"
   }
 }

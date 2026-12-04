@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -49,8 +50,9 @@ public static class TreatmentFits
         return byRoom ? t => t.RoomIds.Contains(columnId) : t => t.RequiredQualificationIds.All(qualifications.Contains);
     }
 
-    public static TreatmentOption Of(TreatmentDto treatment, FreeGap? gap, DateTimeOffset at)
+    public static TreatmentOption Of(TreatmentDto treatment, FreeGap? gap, DateTimeOffset at, ITranslator? translator = null)
     {
+        var texts = translator ?? Translations.German;
         if (gap is null)
         {
             return new TreatmentOption(treatment, null, null, 0);
@@ -61,20 +63,20 @@ public static class TreatmentFits
         var rest = (int)(gap.Until - end).TotalMinutes;
         if (rest >= 0 && at.AddMinutes(-treatment.PreparationMinutes) >= gap.From)
         {
-            return new TreatmentOption(treatment, FitKind.Fits, rest == 0 ? "passt genau" : $"passt ({needed} von {needed + rest} Min.)", rest);
+            return new TreatmentOption(treatment, FitKind.Fits, rest == 0 ? texts.Translate(TextKeys.Keys.Booking.Fit.Exactly) : texts.Translate(TextKeys.Keys.Booking.Fit.Within, new { needed, free = needed + rest }), rest);
         }
 
         return rest >= 0 && needed <= (gap.Until - gap.From).TotalMinutes
-            ? new TreatmentOption(treatment, FitKind.PrepConflict, "Vorbereitung passt nicht davor", rest)
-            : new TreatmentOption(treatment, FitKind.TooLong, "länger als die freie Zeit", rest);
+            ? new TreatmentOption(treatment, FitKind.PrepConflict, texts.Translate(TextKeys.Keys.Booking.Fit.PrepConflict), rest)
+            : new TreatmentOption(treatment, FitKind.TooLong, texts.Translate(TextKeys.Keys.Booking.Fit.TooLong), rest);
     }
 
     /// <summary>
     /// Was in die Lücke passt zuerst, darin die mit dem geringsten Rest, dann was nur wegen der Vorbereitung nicht geht,
     /// dann längere. Ohne Lücke bleibt die Reihenfolge.
     /// </summary>
-    public static IReadOnlyList<TreatmentOption> Rank(IEnumerable<TreatmentDto> treatments, FreeGap? gap, DateTimeOffset at) =>
-        [.. treatments.Select(t => Of(t, gap, at))
+    public static IReadOnlyList<TreatmentOption> Rank(IEnumerable<TreatmentDto> treatments, FreeGap? gap, DateTimeOffset at, ITranslator? translator = null) =>
+        [.. treatments.Select(t => Of(t, gap, at, translator))
             .OrderBy(o => o.Fit)
             .ThenBy(o => o.Fit is null ? 0 : o.Fit == FitKind.Fits ? o.Rest : Needed(o.Treatment))];
 

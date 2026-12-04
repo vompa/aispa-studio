@@ -126,7 +126,7 @@ public sealed partial class RoomClosuresViewModel : PeriodAreaViewModel
         Kind = current.Kind;
         Reason = current.Reason ?? "";
         ClearErrors();
-        SetInfo($"{current.RoomName}, {KindShort(current.Kind, Translator)}, {PeriodLabel(current)}", PhaseName(current.Phase), OpenText(current.OpenAppointments),
+        SetInfo($"{current.RoomName}, {KindShort(current.Kind, Translator)}, {PeriodLabel(current, Translator)}", PhaseName(current.Phase), OpenText(current.OpenAppointments),
             T(TextKeys.Keys.Closures.Form.CreatedBy, new { by = current.CreatedBy, at = Stamp(current.CreatedAt) }));
     }
 
@@ -190,7 +190,7 @@ public sealed partial class RoomClosuresViewModel : PeriodAreaViewModel
         Touch();
     }
 
-    private static string PeriodLabel(RoomClosureDto c) => PeriodFormViewModel.Label(c.FromDate, c.FromTime, c.UntilDate, c.UntilTime);
+    private static string PeriodLabel(RoomClosureDto c, ITranslator translator) => PeriodFormViewModel.Label(c.FromDate, c.FromTime, c.UntilDate, c.UntilTime, translator);
 
     private void ClearErrors()
     {

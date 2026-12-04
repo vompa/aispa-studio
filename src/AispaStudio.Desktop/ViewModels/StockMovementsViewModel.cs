@@ -96,7 +96,7 @@ public sealed partial class StockMovementsViewModel : LocalizedViewModel
         {
             var detail = new[] { m.Reason, m.Batch is null ? null : $"Charge {m.Batch}", m.ExpiresOn is { } expires ? $"ablaufend {StockFormat.Date(expires)}" : null,
                 m.AppointmentId is null ? null : "Termin", m.ReceiptId is null ? null : "Beleg", m.PurchaseOrderId is null ? null : "Bestellung" };
-            Rows.Add(new MovementRow(m.Id, m.At.ToLocalTime().ToString("dd.MM.yy HH:mm", CultureInfo.InvariantCulture), StockFormat.Kind(m.Kind), m.ItemName, m.StoragePlaceName,
+            Rows.Add(new MovementRow(m.Id, m.At.ToLocalTime().ToString("dd.MM.yy HH:mm", CultureInfo.InvariantCulture), StockFormat.Kind(m.Kind, Translator), m.ItemName, m.StoragePlaceName,
                 StockFormat.Quantity(m.Quantity), m.Quantity < 0, Money.Format(m.UnitCost), string.Join(", ", detail.Where(d => !string.IsNullOrEmpty(d)))));
         }
 

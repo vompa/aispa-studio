@@ -30,7 +30,6 @@ public sealed record SecurityOption(MailboxSecurity Value, string Label)
 /// </summary>
 public sealed partial class IntakeViewModel : LocalizedViewModel, INativeArea
 {
-    private const string SecretKept = "Gespeichert. Leer lassen, um es zu behalten.";
     private const int CheckAttempts = 20;
 
     private static readonly string[] Inputs =
@@ -50,7 +49,7 @@ public sealed partial class IntakeViewModel : LocalizedViewModel, INativeArea
     private bool _applying;
 
     public IntakeViewModel(IWorkstationApi api, TimeZoneInfo zone, TimeSpan? checkInterval = null, ToastState? toast = null, ITranslator? translator = null)
-        : base(translator, nameof(Title), nameof(RepliesHint), nameof(StatusLine), nameof(SendNotice), nameof(CheckText))
+        : base(translator, nameof(Title), nameof(RepliesHint), nameof(StatusLine), nameof(SendNotice), nameof(CheckText), nameof(SecretHelp))
     {
         _api = api;
         Toast = toast ?? new ToastState(TimeProvider.System);
@@ -159,7 +158,7 @@ public sealed partial class IntakeViewModel : LocalizedViewModel, INativeArea
     public string SecretLabel => IsImap ? "Passwort" : "Client-Geheimnis";
 
     /// <summary>Hilfetext unter dem Feld (kein Platzhalter, design.md 5.2): ein gespeichertes Geheimnis gilt nur für dieselbe Art.</summary>
-    public string SecretHelp => _box is { HasSecret: true } box && box.Kind == Kind.Value ? SecretKept : "";
+    public string SecretHelp => _box is { HasSecret: true } box && box.Kind == Kind.Value ? T(TextKeys.Keys.Intake.View.SecretKept) : "";
 
     public bool ShowSmtp => SendReplies && IsImap;
 
@@ -176,7 +175,7 @@ public sealed partial class IntakeViewModel : LocalizedViewModel, INativeArea
     {
         null => null,
         { LastError: { Length: > 0 } error } => T(TextKeys.Keys.Intake.View.StatusLine, new { error }),
-        { LastCheckedAt: { } at } => $"Zuletzt abgerufen {TimeZoneInfo.ConvertTime(at, _zone).ToString("dd.MM.yyyy, HH:mm", CultureInfo.InvariantCulture)}.",
+        { LastCheckedAt: { } at } => T(TextKeys.Keys.Intake.View.LastChecked, new { time = TimeZoneInfo.ConvertTime(at, _zone).ToString("dd.MM.yyyy, HH:mm", CultureInfo.InvariantCulture) }),
         _ => T(TextKeys.Keys.Intake.View.StatusLine2),
     };
 

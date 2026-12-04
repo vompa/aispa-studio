@@ -54,7 +54,7 @@ public abstract partial class PeriodAreaViewModel : LocalizedViewModel, IEditabl
         User = user;
         _time = time;
         Title = title;
-        Period = new PeriodFormViewModel(firstDayMissing, lastDayMissing, () => Today);
+        Period = new PeriodFormViewModel(firstDayMissing, lastDayMissing, () => Today, Translator);
         Period.Changed += Touch;
     }
 

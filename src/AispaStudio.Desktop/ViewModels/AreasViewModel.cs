@@ -319,7 +319,7 @@ public partial class AreasViewModel : LocalizedViewModel
                 height,
                 load.Occupied >= day.Places,
                 share >= 0.8,
-                $"{DayLayout.TimeText(from, until, _zone)}: {load.Occupied} von {day.Places} belegt"));
+                T(TextKeys.Keys.Areas.Card.LoadTip, new { time = DayLayout.TimeText(from, until, _zone), occupied = load.Occupied, places = day.Places })));
         }
 
         var now = _time.GetUtcNow();
@@ -328,16 +328,16 @@ public partial class AreasViewModel : LocalizedViewModel
         string summary;
         if (peak == 0)
         {
-            summary = $"{day.Places} Plätze, noch frei";
+            summary = T(TextKeys.Keys.Areas.Card.SummaryFree, new { count = day.Places });
         }
         else if (isToday && now >= open && now < close)
         {
             var current = day.Load.LastOrDefault(l => l.Start <= now)?.Occupied ?? 0;
-            summary = $"jetzt {current} von {day.Places} Plätzen belegt · höchstens {peak}";
+            summary = T(TextKeys.Keys.Areas.Card.SummaryNow, new { current, count = day.Places, peak });
         }
         else
         {
-            summary = $"höchstens {peak} von {day.Places} Plätzen belegt";
+            summary = T(TextKeys.Keys.Areas.Card.SummaryPeak, new { peak, count = day.Places });
         }
 
         var visits = day.Visits.OrderBy(v => v.IsCancelled).ThenBy(v => v.From)
@@ -399,7 +399,7 @@ public partial class AreasViewModel : LocalizedViewModel
 
         Info = result.Queued
             ? T(TextKeys.Keys.Areas.View.Info, new { name, when })
-            : $"{name}: {when} gebucht.{(result.Value.Warnings is { Count: > 0 } warnings ? " " + string.Join(" ", warnings) : "")}";
+            : string.Join(" ", new[] { T(TextKeys.Keys.Areas.View.Booked, new { name, when }) }.Concat(result.Value.Warnings ?? []));
         Search.Customer = null;
         Search.Query = "";
         PersonsText = "1";
@@ -464,7 +464,7 @@ public partial class AreasViewModel : LocalizedViewModel
             return;
         }
 
-        Info = $"{row.Name}: jetzt {GuestSearch.Name}.";
+        Info = T(TextKeys.Keys.Areas.View.GuestAssigned, new { name = row.Name, guest = GuestSearch.Name });
         Naming = null;
         await LoadAsync().ConfigureAwait(true);
     }
@@ -473,7 +473,7 @@ public partial class AreasViewModel : LocalizedViewModel
     private async Task AskCancelAsync(AreaVisitDto visit)
     {
         var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Areas.View.Text),
-            $"Der Eintritt von {visit.CustomerName} ({DayLayout.TimeText(visit.From, visit.Until, _zone)}) ist danach storniert.", "Stornieren")).ConfigureAwait(true);
+            T(TextKeys.Keys.Areas.View.CancelMessage, new { name = visit.CustomerName, time = DayLayout.TimeText(visit.From, visit.Until, _zone) }), T(TextKeys.Keys.Areas.View.CancelConfirm))).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
             await CancelAsync(visit).ConfigureAwait(true);

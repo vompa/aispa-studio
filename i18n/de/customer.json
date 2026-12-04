@@ -102,7 +102,12 @@
     },
     "nameError": "Bitte einen Vor- oder Nachnamen eintragen.",
     "emailError": "Die E-Mail-Adresse braucht ein @, z. B. name@beispiel.at.",
-    "countryError": "Das Land als Kürzel mit zwei Buchstaben eingeben, z. B. AT."
+    "countryError": "Das Land als Kürzel mit zwei Buchstaben eingeben, z. B. AT.",
+    "greeting": "Anrede: {{greeting}}",
+    "greetingIn": "Anrede in {{country}}: {{greeting}}",
+    "postalCodeFourDigits": "Die PLZ hat vier Ziffern, z. B. 1010.",
+    "postalCodeFiveDigits": "Die PLZ hat fünf Ziffern, z. B. 10115.",
+    "postalCodeTooLong": "Die PLZ ist zu lang (höchstens 16 Zeichen)."
   },
   "overview": {
     "textBlock": {

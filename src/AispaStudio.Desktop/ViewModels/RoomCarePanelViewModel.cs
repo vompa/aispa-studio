@@ -8,7 +8,8 @@ using CommunityToolkit.Mvvm.Input;
 namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>Eine Zeile des Raumchecks: „Massageöl neutral: 200 von 500 ml, 300 ml nachfüllen“ mit Menge und den Knöpfen „Aufgefüllt“ und „Reicht noch“.</summary>
-public sealed partial class RestockRow(RestockLine line, bool canAnswer, Func<RestockRow, RestockState, Task> answer) : ViewModelBase
+public sealed partial class RestockRow(RestockLine line, bool canAnswer, Func<RestockRow, RestockState, Task> answer, ITranslator? translator = null)
+    : LocalizedViewModel(translator, nameof(RestockRow.Text))
 {
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-AT");
 
@@ -27,9 +28,8 @@ public sealed partial class RestockRow(RestockLine line, bool canAnswer, Func<Re
 
     public string Unit => Line.Unit;
 
-    public string Text => IsOpen
-        ? $"{Line.ItemName}: {Number(Line.Quantity)} von {Number(Line.Minimum)} {Line.Unit}, {Number(Line.Suggested)} {Line.Unit} nachfüllen"
-        : $"{Line.ItemName}: {Number(Line.Quantity)} von {Number(Line.Minimum)} {Line.Unit}";
+    public string Text => T(IsOpen ? TextKeys.Keys.Room.Restock.Open : TextKeys.Keys.Room.Restock.Answered,
+        new { item = Line.ItemName, quantity = Number(Line.Quantity), minimum = Number(Line.Minimum), unit = Line.Unit, suggested = Number(Line.Suggested) });
 
     /// <summary>Menge für „Aufgefüllt“, vorbelegt mit der vorgeschlagenen.</summary>
     [ObservableProperty]
@@ -102,13 +102,13 @@ public sealed partial class RoomCarePanelViewModel : LocalizedViewModel, ISidePa
     public partial string? Error { get; private set; }
 
     private IReadOnlyList<RestockRow> RowsOf(RoomCareTaskDto task) =>
-        [.. (task.Restock ?? []).Select(l => new RestockRow(l, _canCheck, AnswerAsync))];
+        [.. (task.Restock ?? []).Select(l => new RestockRow(l, _canCheck, AnswerAsync, Translator))];
 
     private async Task AnswerAsync(RestockRow row, RestockState state)
     {
         if (_api.IsOffline)
         {
-            _warn("Nur mit Verbindung");
+            _warn(T(TextKeys.Keys.Room.CarePanel.OnlineOnly));
             return;
         }
 
@@ -148,7 +148,7 @@ public sealed partial class RoomCarePanelViewModel : LocalizedViewModel, ISidePa
     {
         if (_api.IsOffline)
         {
-            _warn("Nur mit Verbindung");
+            _warn(T(TextKeys.Keys.Room.CarePanel.OnlineOnly));
             return;
         }
 

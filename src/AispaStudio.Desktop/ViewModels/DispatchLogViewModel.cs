@@ -115,7 +115,7 @@ public sealed partial class DispatchLogViewModel : LocalizedViewModel
         _time = time ?? TimeProvider.System;
         SelectedFilter = Filters[0];
         Period = Periods[0];
-        Export = new ExportViewModel(api, ListExportOptions.Pair("Versandprotokoll", ExportPath).ToList())
+        Export = new ExportViewModel(api, ListExportOptions.Pair("Versandprotokoll", ExportPath).ToList(), translator: Translator)
         {
             Saved = text => ExportStatus = text,
             Failed = text =>

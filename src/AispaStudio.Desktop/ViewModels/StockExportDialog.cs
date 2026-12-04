@@ -35,6 +35,8 @@ public sealed partial class StockExportChoice(string list, string title, string 
 /// </summary>
 public sealed partial class StockExportDialogViewModel : ConfirmDialogViewModel
 {
+    private readonly ITranslator _translator;
+
     public const string Movements = "movements";
 
     private static readonly (string List, string Title, string Description)[] Lists =
@@ -57,6 +59,7 @@ public sealed partial class StockExportDialogViewModel : ConfirmDialogViewModel
         : base(RequestFor(locationName, translator ?? Translations.German), answer)
     {
         var text = translator ?? Translations.German;
+        _translator = text;
         Choices =
         [
             .. Lists.Select(l =>
@@ -147,7 +150,7 @@ public sealed partial class StockExportDialogViewModel : ConfirmDialogViewModel
     [RelayCommand(CanExecute = nameof(CanExport))]
     private void Export()
     {
-        Error = ShowRange ? AppointmentListDialogViewModel.RangeError(From, Until) : null;
+        Error = ShowRange ? AppointmentListDialogViewModel.RangeError(From, Until, _translator) : null;
         if (Error is null)
         {
             Answer(new ConfirmResult(ConfirmChoice.Confirmed));

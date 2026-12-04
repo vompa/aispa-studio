@@ -416,7 +416,7 @@ public sealed partial class ClosuresPageViewModel : LocalizedViewModel, ITargete
             ClosurePhase.Planned => TextKeys.Keys.Closures.Phase.Planned,
             _ => TextKeys.Keys.Closures.Phase.Ended,
         });
-        return new ClosureEntryRow(item.Id, item.Type, title, PeriodFormViewModel.Label(item.FromDate, item.FromTime, item.UntilDate, item.UntilTime), item.Reason ?? "", appointments, status,
+        return new ClosureEntryRow(item.Id, item.Type, title, PeriodFormViewModel.Label(item.FromDate, item.FromTime, item.UntilDate, item.UntilTime, Translator), item.Reason ?? "", appointments, status,
             item.Phase == ClosurePhase.Ended, Translator);
     }
 

@@ -80,7 +80,7 @@ public sealed partial class PaymentsViewModel(IWorkstationApi api, ToastState? t
 
     /// <summary>Titel der Fehlermeldung: „Nicht gespeichert“ beim Speichern, „Stripe nicht erreicht“ bei Verbinden und Stand abfragen.</summary>
     [ObservableProperty]
-    public partial string ErrorTitle { get; private set; } = "Nicht gespeichert";
+    public partial string ErrorTitle { get; private set; } = (translator ?? Translations.German).Translate(TextKeys.Keys.Payments.View.NotSaved);
 
     /// <summary>Der Toast der Shell für die Bestätigung nach dem Speichern.</summary>
     public ToastState Toast { get; } = toast ?? new ToastState(TimeProvider.System);
@@ -134,7 +134,7 @@ public sealed partial class PaymentsViewModel(IWorkstationApi api, ToastState? t
 
     public bool HasConnectAccount => Account?.ConnectAccountId is not null;
 
-    public string ConnectAccountLine => Account?.ConnectAccountId is { } id ? $"Konto: {Account.AccountName ?? "ohne Namen"} ({id})" : "";
+    public string ConnectAccountLine => Account?.ConnectAccountId is { } id ? T(TextKeys.Keys.Payments.View.AccountLine, new { name = Account.AccountName ?? T(TextKeys.Keys.Payments.View.AccountWithoutName), id }) : "";
 
     public bool ShowConnectButton => Account is not { Mode: PaymentAccountMode.Connect, Ready: true };
 

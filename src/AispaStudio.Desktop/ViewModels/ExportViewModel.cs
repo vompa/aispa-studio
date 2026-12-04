@@ -1,5 +1,6 @@
 using System.Net;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -12,13 +13,13 @@ public sealed record ExportOption(string Label, Func<string> Path, string TypeNa
     /// Der Standard-Eintrag eines Formats: „Excel“, „CSV“, „Portal-CSV“, „vCard“, „Kalenderdatei (iCal)“. „Portal-CSV“ ohne Markennamen, weil keine Import-Vorlage eines
     /// Portals öffentlich belegt ist (PR-Protokoll, Aufgabe B).
     /// </summary>
-    public static ExportOption For(ExportFormat format, Func<string> path, string? label = null) => format switch
+    public static ExportOption For(ExportFormat format, Func<string> path, string? label = null, ITranslator? translator = null) => format switch
     {
         ExportFormat.Xlsx => new(label ?? "Excel", path, "Excel-Arbeitsmappe", ["*.xlsx"]),
         ExportFormat.Docx => new(label ?? "Word", path, "Word-Dokument", ["*.docx"]),
         ExportFormat.Portal => new(label ?? "Portal-CSV", path, "CSV-Datei", ["*.csv"]),
         ExportFormat.Vcf => new(label ?? "vCard", path, "vCard-Datei", ["*.vcf"]),
-        ExportFormat.Ics => new(label ?? "Kalenderdatei (iCal)", path, "Kalenderdatei", ["*.ics"]),
+        ExportFormat.Ics => new(label ?? (translator ?? Translations.German).Translate(TextKeys.Keys.Export.File.CalendarLabel), path, "Kalenderdatei", ["*.ics"]),
         _ => new(label ?? "CSV", path, "CSV-Datei", ["*.csv"]),
     };
 
@@ -29,11 +30,8 @@ public sealed record ExportOption(string Label, Func<string> Path, string TypeNa
 /// Der Knopf „Exportieren“ (Export/Import, Aufgabe A): holt die Datei vom Server (der rechnet Inhalt, Format und Dateinamen) und speichert sie Byte für Byte über den Dialog
 /// des Fensters; danach „Gespeichert: Kunden_2026-11-09.xlsx“ als Meldung unten. Jede Liste gibt ihre Einträge mit den eigenen Filtern mit; ohne Recht legt die Seite kein Modell an.
 /// </summary>
-public sealed partial class ExportViewModel(IAispaApi api, IReadOnlyList<ExportOption> options) : ObservableObject, ISavesFiles
+public sealed partial class ExportViewModel(IAispaApi api, IReadOnlyList<ExportOption> options, ITranslator? translator = null) : LocalizedViewModel(translator), ISavesFiles
 {
-    public const string NotCreated = "Der Export konnte nicht erstellt werden.";
-    public const string NotSaved = "Die Datei konnte nicht gespeichert werden. Wählen Sie einen anderen Ort.";
-
     public IReadOnlyList<ExportOption> Options { get; } = options;
 
     public IFileSaver? Files { get; set; }
@@ -71,14 +69,14 @@ public sealed partial class ExportViewModel(IAispaApi api, IReadOnlyList<ExportO
 
             if (result.Value is not { } file)
             {
-                Failed?.Invoke(result.Error ?? NotCreated);
+                Failed?.Invoke(result.Error ?? T(TextKeys.Keys.Export.File.NotCreated));
                 return;
             }
 
             var name = file.FileName ?? $"Export{option.Patterns[0][1..]}";
             if (Files is null)
             {
-                Failed?.Invoke(NotSaved);
+                Failed?.Invoke(T(TextKeys.Keys.Export.File.NotSaved));
                 return;
             }
 
@@ -90,11 +88,11 @@ public sealed partial class ExportViewModel(IAispaApi api, IReadOnlyList<ExportO
         }
         catch (IOException)
         {
-            Failed?.Invoke(NotSaved);
+            Failed?.Invoke(T(TextKeys.Keys.Export.File.NotSaved));
         }
         catch (UnauthorizedAccessException)
         {
-            Failed?.Invoke(NotSaved);
+            Failed?.Invoke(T(TextKeys.Keys.Export.File.NotSaved));
         }
         finally
         {

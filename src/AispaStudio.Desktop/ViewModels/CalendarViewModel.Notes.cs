@@ -156,9 +156,9 @@ public partial class CalendarViewModel
     /// <summary>Pause oder Sperrzeit löschen fragt nach; danach ist die Zeit wieder frei buchbar.</summary>
     private async Task AskDeleteBlockAsync(BlockDto block)
     {
-        var what = DayLayout.IsBreak(block.Reason) ? "Pause" : "Sperrzeit";
-        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Calendar.View.Text8, new { what }),
-            $"Die Zeit {DayLayout.TimeText(block.From, block.Until, _zone)} ist danach wieder frei.", T(TextKeys.Keys.Calendar.View.Text9))).ConfigureAwait(true);
+        var title = DayLayout.IsBreak(block.Reason) ? T(TextKeys.Keys.Calendar.Block.DeleteBreakTitle) : T(TextKeys.Keys.Calendar.Block.DeleteBlockTitle);
+        var answer = await AskAsync(new ConfirmRequest(title,
+            T(TextKeys.Keys.Calendar.Block.FreeAgain, new { time = DayLayout.TimeText(block.From, block.Until, _zone) }), T(TextKeys.Keys.Calendar.View.Text9))).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
             await DeleteBlockAsync(block).ConfigureAwait(true);
@@ -186,13 +186,13 @@ public partial class CalendarViewModel
     public IReadOnlyList<CalendarAction> ActionsFor(CalendarNoteDto note) =>
         CanBook
             ? [
-                new("Details öffnen", "Enter", () => OpenNote(note), Icon: Icons.Info),
-                new(note.Done ? "Wieder offen" : "Erledigt", null, () => _ = ToggleNoteAsync(note)),
-                new("Notiz löschen", null, () => _ = AskDeleteNoteAsync(note), IsDanger: true),
+                new(T(TextKeys.Keys.Calendar.NoteAction.Open), "Enter", () => OpenNote(note), Icon: Icons.Info),
+                new(note.Done ? T(TextKeys.Keys.Calendar.NoteAction.Reopen) : T(TextKeys.Keys.Calendar.NoteAction.Done), null, () => _ = ToggleNoteAsync(note)),
+                new(T(TextKeys.Keys.Calendar.NoteAction.Delete), null, () => _ = AskDeleteNoteAsync(note), IsDanger: true),
             ]
             : [];
 
     /// <summary>Rechtsklick auf eine Sperrzeit oder Pause.</summary>
     private IReadOnlyList<CalendarAction> ActionsForBlock(BlockDto block) =>
-        CanBook ? [new(DayLayout.IsBreak(block.Reason) ? "Pause löschen" : "Sperrzeit löschen", null, () => _ = AskDeleteBlockAsync(block), IsDanger: true)] : [];
+        CanBook ? [new(DayLayout.IsBreak(block.Reason) ? T(TextKeys.Keys.Calendar.Block.DeleteBreak) : T(TextKeys.Keys.Calendar.Block.DeleteBlock), null, () => _ = AskDeleteBlockAsync(block), IsDanger: true)] : [];
 }

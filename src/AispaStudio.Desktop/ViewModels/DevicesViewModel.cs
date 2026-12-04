@@ -144,10 +144,10 @@ public partial class DevicesViewModel(
 
     public bool CanManageDisplays => CanManageTerminals && DashboardOn;
 
-    public IReadOnlyList<ProtocolChoice> Protocols { get; } =
+    public IReadOnlyList<ProtocolChoice> Protocols => field ??=
     [
-        new("ZVT (Deutschland, Österreich; meist Port 20007)", TerminalProtocol.Zvt),
-        new("OPI (z. B. Worldline, Schweiz; meist Port 20002)", TerminalProtocol.Opi),
+        new(T(TextKeys.Keys.Devices.Terminal.ProtocolZvt), TerminalProtocol.Zvt),
+        new(T(TextKeys.Keys.Devices.Terminal.ProtocolOpi), TerminalProtocol.Opi),
     ];
 
     [ObservableProperty]
@@ -497,7 +497,7 @@ public partial class DevicesViewModel(
         }
 
         PrinterText = "Druckt …";
-        PrinterText = await (_printer?.Invoke(address) ?? ReceiptPrinters.Create(address, PrinterConnection, Translator)).PrintAsync(TestPage(), CancellationToken.None)
+        PrinterText = await (_printer?.Invoke(address) ?? ReceiptPrinters.Create(address, PrinterConnection, Translator)).PrintAsync(TestPage(Translator), CancellationToken.None)
             .ConfigureAwait(true) ?? T(TextKeys.Keys.Devices.View.PrinterText2);
     }
 
@@ -528,10 +528,10 @@ public partial class DevicesViewModel(
     }
 
     /// <summary>ESC/POS: Initialisieren, zentriert, Text, Vorschub und Schnitt.</summary>
-    private static byte[] TestPage()
+    private static byte[] TestPage(ITranslator translator)
     {
         List<byte> bytes = [0x1B, 0x40, 0x1B, 0x61, 0x01];
-        bytes.AddRange(Encoding.Latin1.GetBytes("AISPA Studio\nProbedruck\n" + DateTime.Now.ToString("dd.MM.yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture) + "\n\n\n\n"));
+        bytes.AddRange(Encoding.Latin1.GetBytes("AISPA Studio\n" + translator.Translate(TextKeys.Keys.Devices.Printer.TestPrint) + "\n" + DateTime.Now.ToString("dd.MM.yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture) + "\n\n\n\n"));
         bytes.AddRange([0x1D, 0x56, 0x42, 0x00]);
         return [.. bytes];
     }

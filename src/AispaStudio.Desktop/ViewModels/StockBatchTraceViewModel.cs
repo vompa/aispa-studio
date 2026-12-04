@@ -111,7 +111,7 @@ public sealed partial class StockBatchTraceViewModel : LocalizedViewModel, IFocu
         foreach (var entry in usage?.Entries ?? [])
         {
             Rows.Add(new BatchUsageRow(entry.At.ToLocalTime().ToString("dd.MM.yy HH:mm", CultureInfo.InvariantCulture), entry.LocationName,
-                entry.Kind == StockMovementKind.Consumption ? "Behandlung" : StockFormat.Kind(entry.Kind), StockFormat.Quantity(entry.Quantity), entry.CustomerName ?? "", entry.Detail ?? ""));
+                entry.Kind == StockMovementKind.Consumption ? "Behandlung" : StockFormat.Kind(entry.Kind, Translator), StockFormat.Quantity(entry.Quantity), entry.CustomerName ?? "", entry.Detail ?? ""));
         }
 
         ResultText = usage is null ? null : Result(usage);

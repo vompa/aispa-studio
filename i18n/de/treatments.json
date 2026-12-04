@@ -46,5 +46,15 @@
     "notice": "Die Behandlung wird weiter angeboten; das Deaktivieren hat nicht geklappt.",
     "notice2": "Die Behandlung wird weiter nicht angeboten; das Wiederanbieten hat nicht geklappt.",
     "notice3": "Die nicht mehr angebotenen Behandlungen wurden nicht geladen."
+  },
+  "list": {
+    "headingCollapsed_one": "{{count}} Behandlung, eingeklappt",
+    "headingCollapsed_other": "{{count}} Behandlungen, eingeklappt",
+    "headingExpanded_one": "{{count}} Behandlung, aufgeklappt",
+    "headingExpanded_other": "{{count}} Behandlungen, aufgeklappt",
+    "notOfferedMeta": "{{meta}}, nicht angeboten",
+    "withoutCategory": "Ohne Kategorie",
+    "notOffered": "Diese Behandlung wird nicht mehr angeboten und steht deshalb nicht in der Liste.",
+    "newTreatment": "Neue Behandlung"
   }
 }

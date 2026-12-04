@@ -164,7 +164,7 @@ public partial class AppointmentViewModel(
     public ExportOption CalendarFileOption => ExportOption.For(ExportFormat.Ics, () => $"api/appointments/{Appointment.Id}/ics", "Kalenderdatei …");
 
     /// <summary>Holt die Kalenderdatei und speichert sie über den Dialog des Fensters (<see cref="FileSaver"/>); danach „Gespeichert: …“ unten.</summary>
-    public ExportViewModel CalendarFile => _calendarFile ??= new ExportViewModel(api, [CalendarFileOption])
+    public ExportViewModel CalendarFile => _calendarFile ??= new ExportViewModel(api, [CalendarFileOption], translator: Translator)
     {
         Files = FileSaver,
         Saved = text => ShowToast?.Invoke(text),

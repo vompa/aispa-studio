@@ -20,7 +20,7 @@ public sealed partial class ManagementReportViewModel
         ExportOption.For(ExportFormat.Xlsx, () => ExportPath("xlsx") + "&content=report" + AnalysisQuery(Analysis.AdoptedId), T(TextKeys.Keys.Management.Report.ForLabel)),
         ExportOption.For(ExportFormat.Docx, () => ExportPath("docx") + (HasAiSummary ? "&ai=true" : "") + AnalysisQuery(Analysis.AdoptedId), T(TextKeys.Keys.Management.Report.ForLabel2)),
         ExportOption.For(ExportFormat.Csv, () => ExportPath("csv"), T(TextKeys.Keys.Management.Report.ForLabel3)),
-    ])
+    ], translator: Translator)
     {
         Files = Files,
         Saved = text =>

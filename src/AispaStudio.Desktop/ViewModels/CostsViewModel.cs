@@ -17,9 +17,10 @@ public sealed record CostMonthChoice(string Value, string Name)
 }
 
 /// <summary>Eine Behandlung in der Vollkosten-Tabelle; alle Beträge kommen fertig gerechnet von der API.</summary>
-public sealed partial class CostRow : ObservableObject
+public sealed partial class CostRow : LocalizedViewModel
 {
-    public CostRow(TreatmentCostDto cost, bool canOpenTreatment, Action<Guid> openTreatment)
+    public CostRow(TreatmentCostDto cost, bool canOpenTreatment, Action<Guid> openTreatment, ITranslator? translator = null)
+        : base(translator, nameof(ToggleName), nameof(SpokenName))
     {
         TreatmentId = cost.TreatmentId;
         Name = cost.TreatmentName;
@@ -79,9 +80,9 @@ public sealed partial class CostRow : ObservableObject
 
     public IRelayCommand OpenTreatmentCommand { get; }
 
-    public string ToggleName => $"Herleitung {Name}";
+    public string ToggleName => T(TextKeys.Keys.Costs.Row.ToggleName, new { name = Name });
 
-    public string SpokenName => $"{Name}, Preis netto {NetPrice}, Vollkosten {Total}, Marge {Margin}, {Appointments} Termine, Deckungsbeitrag {Contribution}";
+    public string SpokenName => T(TextKeys.Keys.Costs.Row.SpokenName, new { name = Name, price = NetPrice, total = Total, margin = Margin, appointments = Appointments, contribution = Contribution });
 
     /// <summary>Die Herleitung der Beträge ist aufgeklappt.</summary>
     [ObservableProperty]
@@ -199,8 +200,7 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
     public string? MissingNotice => Rows.Count(r => r.HasMissing) switch
     {
         0 => null,
-        1 => T(TextKeys.Keys.Costs.View.MissingNotice),
-        var count => $"Bei {count} Behandlungen fehlen Angaben für die Vollkosten. Die Zeilen nennen, was fehlt; Sätze und Räume trägt man weiter unten ein, Material bei der Behandlung.",
+        var count => T(TextKeys.Keys.Costs.View.MissingNotice, new { count }),
     };
 
     public bool HasMissingNotice => MissingNotice is not null;
@@ -362,11 +362,11 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
 
     private void ApplyAnalysis(CostAnalysisDto report)
     {
-        CapacityText = $"{Math.Round(report.CapacityMinutesPerRoom / 60, MidpointRounding.AwayFromZero).ToString("0", GermanCulture)} Öffnungsstunden je Raum im Monat. Beträge netto je Termin; Termine und Deckungsbeitrag für den gewählten Monat.";
+        CapacityText = T(TextKeys.Keys.Costs.View.Capacity, new { hours = Math.Round(report.CapacityMinutesPerRoom / 60, MidpointRounding.AwayFromZero).ToString("0", GermanCulture) });
         Rows.Clear();
         foreach (var treatment in report.Treatments)
         {
-            Rows.Add(new CostRow(treatment, CanEdit, id => TreatmentRequested?.Invoke(id)));
+            Rows.Add(new CostRow(treatment, CanEdit, id => TreatmentRequested?.Invoke(id), Translator));
         }
 
         OnPropertyChanged(nameof(ShowEmpty));

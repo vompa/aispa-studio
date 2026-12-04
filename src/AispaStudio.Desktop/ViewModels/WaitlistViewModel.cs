@@ -16,7 +16,7 @@ public sealed record WaitlistActions(
 /// Ein Wunsch auf der Warteliste: Name (öffnet die Kundenkarte), Behandlung, Zeitraum, Stand als Pille, Telefonnummer zum Nachfragen und,
 /// sobald etwas frei ist, „Frei: Do. 23.10. 17:00“. Aktionen: Freie Zeiten zeigen, Buchen, Anfrage abschließen mit Grund (gebucht, abgesagt, nicht erreichbar).
 /// </summary>
-public sealed partial class WaitlistRow(WaitlistStaffEntry entry, WaitlistActions actions, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(State))
+public sealed partial class WaitlistRow(WaitlistStaffEntry entry, WaitlistActions actions, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(State), nameof(Period))
 {
     /// <summary>Gründe zum Schließen; die Wahl bestimmt, ob der Eintrag als gebucht oder als ausgetragen gilt.</summary>
     public static IReadOnlyList<WaitlistReason> Reasons { get; } =
@@ -36,10 +36,12 @@ public sealed partial class WaitlistRow(WaitlistStaffEntry entry, WaitlistAction
     public string Treatment => Entry.TreatmentName;
 
     /// <summary>„Mi. 21.10. bis Fr. 30.10., vormittags“.</summary>
-    public string Period => $"{Day(Entry.From)}{(Entry.Until != Entry.From ? $" bis {Day(Entry.Until)}" : "")}, {DayPartName(Entry.DayPart)}";
+    public string Period => Entry.Until != Entry.From
+        ? T(TextKeys.Keys.Waitlist.Row.PeriodRange, new { from = Day(Entry.From), until = Day(Entry.Until), dayPart = DayPartName(Entry.DayPart, Translator) })
+        : T(TextKeys.Keys.Waitlist.Row.PeriodDay, new { date = Day(Entry.From), dayPart = DayPartName(Entry.DayPart, Translator) });
 
     /// <summary>Stand als Pille: „Wartet“ oder „2× freien Termin gemeldet“.</summary>
-    public string State => Entry.OfferCount == 0 ? "Wartet" : T(TextKeys.Keys.Waitlist.Row.State, new { offerCount = Entry.OfferCount });
+    public string State => Entry.OfferCount == 0 ? T(TextKeys.Keys.Waitlist.Row.Waiting) : T(TextKeys.Keys.Waitlist.Row.State, new { offerCount = Entry.OfferCount });
 
     public bool IsOffered => Entry.OfferCount > 0;
 
@@ -97,13 +99,13 @@ public sealed partial class WaitlistRow(WaitlistStaffEntry entry, WaitlistAction
 
     private static string Day(DateOnly date) => DayLayout.ShortDay(date);
 
-    public static string DayPartName(DayPart part) => part switch
+    public static string DayPartName(DayPart part, ITranslator? translator = null) => (translator ?? Translations.German).Translate(part switch
     {
-        DayPart.Morning => "vormittags",
-        DayPart.Afternoon => "nachmittags",
-        DayPart.Evening => "abends",
-        _ => "ganztags",
-    };
+        DayPart.Morning => TextKeys.Keys.Waitlist.DayPart.Morning,
+        DayPart.Afternoon => TextKeys.Keys.Waitlist.DayPart.Afternoon,
+        DayPart.Evening => TextKeys.Keys.Waitlist.DayPart.Evening,
+        _ => TextKeys.Keys.Waitlist.DayPart.AllDay,
+    });
 }
 
 /// <summary>Ein Grund zum Schließen eines Wunsches, mit der Wirkung auf den Eintrag.</summary>

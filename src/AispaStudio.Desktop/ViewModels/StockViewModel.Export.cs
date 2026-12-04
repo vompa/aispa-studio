@@ -72,7 +72,7 @@ public sealed partial class StockViewModel : ISavesFiles
         var path = string.Create(CultureInfo.InvariantCulture, $"api/stock/locations/{location.Id}/export?list={list}{range}&format={dialog.Format}");
         var option = ExportOption.For(dialog.IsExcel ? ExportFormat.Xlsx : ExportFormat.Csv, () => path);
         ExportViewModel? export = null;
-        export = new ExportViewModel(Api, [option])
+        export = new ExportViewModel(Api, [option], translator: Translator)
         {
             Files = Files,
             Saved = text => ShowToast(text, export?.SavedPath),

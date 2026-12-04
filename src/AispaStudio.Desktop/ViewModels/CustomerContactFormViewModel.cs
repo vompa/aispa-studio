@@ -194,7 +194,7 @@ public sealed partial class CustomerContactFormViewModel : LocalizedViewModel
 
     public string AddressPreview => PersonNames.AddressLine(Salutation.Value, TitlesBefore, FirstName.Trim(), LastName.Trim(), TitlesAfter);
 
-    public string GreetingPreview => GreetingText(_countries, Salutation.Value, TitlesBefore, FirstName.Trim(), LastName.Trim(), TitleInGreeting.Value);
+    public string GreetingPreview => GreetingText(_countries, Salutation.Value, TitlesBefore, FirstName.Trim(), LastName.Trim(), TitleInGreeting.Value, Translator);
 
     partial void OnFirstNameChanged(string value) => NameError = null;
 
@@ -209,10 +209,15 @@ public sealed partial class CustomerContactFormViewModel : LocalizedViewModel
     partial void OnCountryChanged(string value) => PostalCodeError = CountryError = null;
 
     /// <summary>„Anrede: Guten Tag Frau Mag. Huber“; bei Standorten in mehreren Ländern je Land.</summary>
-    public static string GreetingText(IReadOnlyList<FiscalCountry> countries, CustomerSalutation salutation, string? titles, string first, string last, bool? titleInGreeting) =>
-        countries.Count == 1
-            ? $"Anrede: {PersonNames.Greeting(salutation, titles, first, last, countries[0], titleInGreeting)}"
-            : string.Join("\n", countries.Select(country => $"Anrede in {country}: {PersonNames.Greeting(salutation, titles, first, last, country, titleInGreeting)}"));
+    public static string GreetingText(IReadOnlyList<FiscalCountry> countries, CustomerSalutation salutation, string? titles, string first, string last, bool? titleInGreeting,
+        ITranslator? translator = null)
+    {
+        var texts = translator ?? Translations.German;
+        string Greeting(FiscalCountry country) => PersonNames.Greeting(salutation, titles, first, last, country, titleInGreeting);
+        return countries.Count == 1
+            ? texts.Translate(TextKeys.Keys.Customer.ContactForm.Greeting, new { greeting = Greeting(countries[0]) })
+            : string.Join("\n", countries.Select(country => texts.Translate(TextKeys.Keys.Customer.ContactForm.GreetingIn, new { country = country.ToString(), greeting = Greeting(country) })));
+    }
 
     [RelayCommand]
     private void AddTitleBefore(string title) => TitlesBefore = AppendTitle(TitlesBefore, title, after: false);
@@ -302,7 +307,7 @@ public sealed partial class CustomerContactFormViewModel : LocalizedViewModel
         BirthDateError = birthday.Error;
         birthDate = birthday.Value;
 
-        PostalCodeError = PostalCodeProblem(PostalCode.Trim(), Country.Trim());
+        PostalCodeError = PostalCodeProblem(PostalCode.Trim(), Country.Trim(), Translator);
         CountryError = Country.Trim().Length > 0 && !(Country.Trim().Length == 2 && Country.Trim().All(char.IsAsciiLetter))
             ? T(TextKeys.Keys.Customer.ContactForm.CountryError)
             : null;
@@ -316,7 +321,7 @@ public sealed partial class CustomerContactFormViewModel : LocalizedViewModel
     }
 
     /// <summary>Österreich und Schweiz haben vier, Deutschland fünf Ziffern; für andere Länder gilt nur die Höchstlänge des Servers.</summary>
-    private static string? PostalCodeProblem(string postalCode, string country)
+    private static string? PostalCodeProblem(string postalCode, string country, ITranslator translator)
     {
         if (postalCode.Length == 0)
         {
@@ -333,9 +338,9 @@ public sealed partial class CustomerContactFormViewModel : LocalizedViewModel
         {
             return postalCode.Length == digits && postalCode.All(char.IsAsciiDigit)
                 ? null
-                : $"Die PLZ hat {(digits == 4 ? "vier" : "fünf")} Ziffern, z. B. {(digits == 4 ? "1010" : "10115")}.";
+                : translator.Translate(digits == 4 ? TextKeys.Keys.Customer.ContactForm.PostalCodeFourDigits : TextKeys.Keys.Customer.ContactForm.PostalCodeFiveDigits);
         }
 
-        return postalCode.Length <= 16 ? null : "Die PLZ ist zu lang (höchstens 16 Zeichen).";
+        return postalCode.Length <= 16 ? null : translator.Translate(TextKeys.Keys.Customer.ContactForm.PostalCodeTooLong);
     }
 }

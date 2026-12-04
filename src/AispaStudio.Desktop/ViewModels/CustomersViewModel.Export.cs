@@ -30,7 +30,7 @@ public partial class CustomersViewModel
     private IReadOnlyList<ConsentChoice>? _consentChoices;
 
     /// <summary>Der Knopf „Exportieren“ über der Liste: Excel, CSV, Portal-CSV, vCard, für die Leitung dazu die Newsletter-Liste; jeder Eintrag nimmt die aktuelle Suche mit.</summary>
-    public ExportViewModel Export => _export ??= new ExportViewModel(api, ExportOptions())
+    public ExportViewModel Export => _export ??= new ExportViewModel(api, ExportOptions(), translator: Translator)
     {
         Saved = text => Toast.Show(text),
         Failed = text => Error = text,

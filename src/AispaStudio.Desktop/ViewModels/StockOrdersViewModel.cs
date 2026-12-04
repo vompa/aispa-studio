@@ -190,7 +190,7 @@ public sealed partial class PurchaseOrderCard : ObservableObject
 
     public string Title => $"Bestellung {Order.Number}, {Order.Supplier}";
 
-    public string StatusText => StockFormat.OrderStatus(Order.Status);
+    public string StatusText => StockFormat.OrderStatus(Order.Status, _owner.CardTranslator);
 
     public string TotalText => Money.Format(Order.Total);
 

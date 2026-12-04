@@ -55,5 +55,13 @@
     "showFormerRoomsBox": {
       "content": "Nicht mehr verwendete zeigen"
     }
+  },
+  "row": {
+    "placeholder": "Neuer Raum",
+    "add": "Hinzufügen",
+    "save": "Speichern",
+    "addName": "Neuen Raum hinzufügen",
+    "saveName": "Raum {{name}} speichern",
+    "deactivateName": "Raum {{name}} nicht mehr verwenden"
   }
 }

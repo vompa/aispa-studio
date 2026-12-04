@@ -119,7 +119,6 @@
       "title": "Nicht gespeichert",
       "actionText": "Erneut versuchen"
     },
-    "missingNotice": "Bei 1 Behandlung fehlen Angaben für die Vollkosten. Die Zeile nennt, was fehlt; Sätze und Räume trägt man weiter unten ein, Material bei der Behandlung.",
     "loadError": "Die Kosten konnten nicht geladen werden.",
     "loadError2": "Die Kosten konnten nicht geladen werden.",
     "loadError3": "Die Kosten konnten nicht geladen werden.",
@@ -127,6 +126,13 @@
     "productivityError": "Die produktive Arbeitszeit liegt zwischen 1 und 100 %.",
     "sendChanges": "Die Kostensätze wurden nicht gespeichert.",
     "sendChanges2": "{{name}} wurde nicht gespeichert.",
-    "sendChanges3": "Der Stundensatz von {{name}} wurde nicht gespeichert."
+    "sendChanges3": "Der Stundensatz von {{name}} wurde nicht gespeichert.",
+    "missingNotice_one": "Bei 1 Behandlung fehlen Angaben für die Vollkosten. Die Zeile nennt, was fehlt; Sätze und Räume trägt man weiter unten ein, Material bei der Behandlung.",
+    "missingNotice_other": "Bei {{count}} Behandlungen fehlen Angaben für die Vollkosten. Die Zeilen nennen, was fehlt; Sätze und Räume trägt man weiter unten ein, Material bei der Behandlung.",
+    "capacity": "{{hours}} Öffnungsstunden je Raum im Monat. Beträge netto je Termin; Termine und Deckungsbeitrag für den gewählten Monat."
+  },
+  "row": {
+    "toggleName": "Herleitung {{name}}",
+    "spokenName": "{{name}}, Preis netto {{price}}, Vollkosten {{total}}, Marge {{margin}}, {{appointments}} Termine, Deckungsbeitrag {{contribution}}"
   }
 }

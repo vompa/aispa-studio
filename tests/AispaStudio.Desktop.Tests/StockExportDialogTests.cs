@@ -208,7 +208,7 @@ public sealed class StockExportDialogTests
 
         dialog.From = new DateOnly(2027, 3, 5);
         dialog.ExportCommand.Execute(null);
-        Assert.Equal(AppointmentListDialogViewModel.EndBeforeStart, dialog.Error);
+        Assert.Equal(UiText.T("calendar.appointmentList.endBeforeStart"), dialog.Error);
         Assert.Same(dialog, setup.Dialogs.Open);
 
         dialog.From = new DateOnly(2027, 2, 1);

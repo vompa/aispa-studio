@@ -21,14 +21,15 @@ public sealed record HandlingOption(SenderHandling Value, string Label)
 }
 
 /// <summary>Eine Absenderregel in der Tabelle; jede Änderung an Plattform, Verarbeitung, Aktiv oder Notiz speichert die Zeile sofort.</summary>
-public sealed partial class SenderRuleRow : ObservableObject
+public sealed partial class SenderRuleRow : LocalizedViewModel
 {
     private readonly Func<SenderRuleRow, SenderRuleInput, Task> _changed;
     private bool _applying;
     private int _waiting;
     private SenderRuleDto _saved;
 
-    public SenderRuleRow(SenderRuleDto rule, Func<SenderRuleRow, SenderRuleInput, Task> changed, Func<SenderRuleRow, Task> delete)
+    public SenderRuleRow(SenderRuleDto rule, Func<SenderRuleRow, SenderRuleInput, Task> changed, Func<SenderRuleRow, Task> delete, ITranslator? translator = null)
+        : base(translator, nameof(PlatformName), nameof(HandlingName), nameof(ActiveName), nameof(NoteName), nameof(DeleteName))
     {
         _changed = changed;
         Id = rule.Id;
@@ -48,15 +49,15 @@ public sealed partial class SenderRuleRow : ObservableObject
     public bool IsRemoved { get; set; }
 
     /// <summary>Name für Screenreader zu Plattform und Verarbeitung (die Zeile nennt sonst nur den Typnamen).</summary>
-    public string PlatformName => $"Plattform von {Pattern}";
+    public string PlatformName => T(TextKeys.Keys.Sender.RuleRow.PlatformName, new { pattern = Pattern });
 
-    public string HandlingName => $"Verarbeitung von {Pattern}";
+    public string HandlingName => T(TextKeys.Keys.Sender.RuleRow.HandlingName, new { pattern = Pattern });
 
-    public string ActiveName => $"{Pattern} aktiv";
+    public string ActiveName => T(TextKeys.Keys.Sender.RuleRow.ActiveName, new { pattern = Pattern });
 
-    public string NoteName => $"Notiz zu {Pattern}";
+    public string NoteName => T(TextKeys.Keys.Sender.RuleRow.NoteName, new { pattern = Pattern });
 
-    public string DeleteName => $"Regel für {Pattern} löschen";
+    public string DeleteName => T(TextKeys.Keys.Sender.RuleRow.DeleteName, new { pattern = Pattern });
 
     [ObservableProperty]
     public partial PlatformOption Platform { get; set; } = SenderRulesViewModel.Platforms[0];
@@ -260,7 +261,7 @@ public sealed partial class SenderRulesViewModel : LocalizedViewModel, IFocusTar
         Refresh();
     }
 
-    private SenderRuleRow NewRow(SenderRuleDto rule) => new(rule, (row, input) => Enqueue(() => SaveRowAsync(row, input)), DeleteAsync);
+    private SenderRuleRow NewRow(SenderRuleDto rule) => new(rule, (row, input) => Enqueue(() => SaveRowAsync(row, input)), DeleteAsync, Translator);
 
     /// <summary>Die PUT-Aufrufe der Zeilen laufen nacheinander; jeder schickt den Stand der Zeile zu seiner Zeit.</summary>
     private Task Enqueue(Func<Task> work)

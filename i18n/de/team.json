@@ -61,7 +61,8 @@
     "loadError3": "Das Team wurde nicht geladen.",
     "teamEntryTitle": "Person hinzufügen",
     "teamEntryTitle2": "Zugang anlegen",
-    "teamEntryTitle3": "Person einladen"
+    "teamEntryTitle3": "Person einladen",
+    "notInTeam": "Diese Person steht nicht mehr im Team und deshalb nicht in der Liste."
   },
   "roleHint": {
     "owner": "Alles an allen Standorten, auch Standorte anlegen und Inhaber ernennen. Der Inhaber bleibt Eigentümer des Kontos.",
@@ -73,5 +74,25 @@
   },
   "workingHours": {
     "otherLocation": "Anderer Standort"
+  },
+  "mode": {
+    "people": "Personen",
+    "roster": "Wochenplan",
+    "times": "Zeiten",
+    "payroll": "Lohn",
+    "rights": "Rechte und Zuständigkeiten"
+  },
+  "flag": {
+    "warning": "Warnung: {{text}} – {{warning}}",
+    "note": "Hinweis",
+    "rule": "Sonderregelung",
+    "power": "Vollmacht",
+    "duty": "Zuständigkeit"
+  },
+  "access": {
+    "blocked": "Gesperrt",
+    "expired": "Abgelaufen",
+    "endsSoonUntil": "Endet bald, bis {{date}}",
+    "until": "bis {{date}}"
   }
 }

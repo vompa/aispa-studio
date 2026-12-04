@@ -46,16 +46,31 @@
     "emptyText2": "Keine offenen Termine an diesem Tag.",
     "error": "Bitte mindestens einen Vorschlag wählen.",
     "outcome": "Nicht verschoben: {{message}}",
-    "text": "1 Gast benachrichtigen?",
     "text2": "Die Gäste erfahren per Mail oder SMS, dass ihr Termin nicht wie geplant stattfinden kann und dass sich das Team meldet. Der Termin bleibt im Kalender stehen.",
     "error2": "Die Gäste ließen sich nicht benachrichtigen.",
     "outcome2": "Nicht benachrichtigt: {{message}}",
-    "outcome3": "Gast benachrichtigt"
+    "outcome3": "Gast benachrichtigt",
+    "notifyTitle_one": "1 Gast benachrichtigen?",
+    "notifyTitle_other": "{{count}} Gäste benachrichtigen?",
+    "notifyConfirm": "Benachrichtigen",
+    "moved": "Verschoben"
   },
   "row": {
     "after": "gleiche Zeit bei {{employeeName}}, {{roomName}}",
     "after2": "in {{locationName}} zur gleichen Zeit bei {{employeeName}}, {{roomName}}",
     "after3": "kein anderer Raum an diesem Tag",
-    "after4": "kein Ersatz an diesem Tag"
+    "after4": "kein Ersatz an diesem Tag",
+    "atTime": "{{time}} bei {{employee}}, {{room}}",
+    "otherLocationAt": "in {{location}} um {{time}} bei {{employee}}, {{room}}"
+  },
+  "summary": {
+    "rebooked_one": "{{count}} Termin umgebucht",
+    "rebooked_other": "{{count}} Termine umgebucht",
+    "informed_one": "{{count}} Gast per Mail informiert",
+    "informed_other": "{{count}} Gäste per Mail informiert",
+    "notified_one": "{{count}} Gast benachrichtigt",
+    "notified_other": "{{count}} Gäste benachrichtigt",
+    "notRebooked": "{{failed}} nicht",
+    "pleaseCall": "{{failed}} nicht: bitte anrufen"
   }
 }

@@ -382,5 +382,11 @@
     "basics": "Grunddaten und Preis",
     "execution": "Durchführung",
     "resources": "Qualifikationen und Räume"
+  },
+  "person": {
+    "openName": "{{name}} im Team öffnen"
+  },
+  "preparation": {
+    "quantity": "{{quantity}} {{unit}} je Termin laut Material"
   }
 }

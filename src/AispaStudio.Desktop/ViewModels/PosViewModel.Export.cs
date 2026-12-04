@@ -12,7 +12,7 @@ public partial class PosViewModel
     /// sonst fehlt die Gruppe. Der Zeitraum ist der Belegtag des Reiters „Belege“, der Pfad wird beim Klick gebildet; die Bestätigung ist der Toast der Shell.
     /// </summary>
     public ExportViewModel? Export => OwnerLevel && Register is not null
-        ? _export ??= new ExportViewModel(_api, ExportOptions())
+        ? _export ??= new ExportViewModel(_api, ExportOptions(), translator: Translator)
         {
             Saved = ShowToast,
             Failed = text => Error = text,

@@ -788,7 +788,7 @@ public static class DayLayout
                 a is { CustomerAssignmentOpen: true, Status: not AppointmentStatus.Cancelled } ? PlatformText.AssignmentOpen(texts) : null,
                 a is { AcceptInPlatformPending: true, Status: not AppointmentStatus.Cancelled } ? PlatformText.AcceptInPlatform(texts) : null]),
             Infos = Lines(a.ConfirmedAt is { } confirmed ? texts.Translate(TextKeys.Keys.Calendar.DayLayout.Hover.ConfirmedByLink, new { date = $"{Local(confirmed, zone):dd.MM.}", time = $"{Local(confirmed, zone):HH:mm}" }) : null),
-            Birthday = BirthdayText.Line(guest?.Birthday),
+            Birthday = BirthdayText.Line(guest?.Birthday, texts),
             Appointment = Facts(
                 ("Buchung", groupLabel is null or "gemeinsam" ? null : groupLabel),
                 ("Bereiche", areaText),
