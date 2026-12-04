@@ -23,18 +23,18 @@ public partial class CalendarViewModel
         var bands = (_day?.RoomClosures ?? []).Concat(_day?.RoomClosuresDue ?? []).Where(b => b.OpenAppointments > 0).GroupBy(b => b.Id).Select(g => g.First()).OrderBy(b => b.From);
         foreach (var band in bands)
         {
-            var termine = band.OpenAppointments == 1 ? "1 Termin" : $"{band.OpenAppointments} Termine";
+            var termine = T(TextKeys.Keys.Closures.Cancelled.Appointments, new { count = band.OpenAppointments });
             var period = DayLayout.ClosurePeriod(band.From, band.Until, _zone, Translator);
             var lines = new List<string> { $"{band.RoomName}: {band.Title}, {period}" };
             if (!string.IsNullOrWhiteSpace(band.Reason))
             {
-                lines.Add($"Grund: {band.Reason}");
+                lines.Add(T(TextKeys.Keys.Closures.Cancelled.Reason, new { reason = band.Reason }));
             }
 
-            all.Add(Message(state, $"roomclosure:{band.Id}", MessageKind.RoomClosure, band.Urgent ? MessageSeverity.Error : MessageSeverity.Warning, "Raumsperre",
+            all.Add(Message(state, $"roomclosure:{band.Id}", MessageKind.RoomClosure, band.Urgent ? MessageSeverity.Error : MessageSeverity.Warning, T(TextKeys.Keys.Room.Calendar.Title),
                 T(TextKeys.Keys.Calendar.View.Message28, new { roomName = band.RoomName, title = band.Title, period, termine }), T(TextKeys.Keys.Calendar.View.Message29, new { termine }), trigger: band.OpenAppointments.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 subjects: [new(MessageSubjectKind.Room, band.RoomId, band.RoomName)], lines: lines,
-                actionLabel: CanBook ? "Umbuchen …" : null, action: CanBook ? () => OpenRoomClosureRebooking(band) : null));
+                actionLabel: CanBook ? T(TextKeys.Keys.Room.Calendar.Rebook) : null, action: CanBook ? () => OpenRoomClosureRebooking(band) : null));
         }
     }
 
@@ -80,12 +80,12 @@ public partial class CalendarViewModel
         var actions = new List<CalendarAction>();
         if (CanBook && column.RoomClosureId is not null)
         {
-            actions.Add(new("Termine in andere Räume umbuchen", null, () => OpenRoomClosureRebooking(column)));
+            actions.Add(new(T(TextKeys.Keys.Room.Calendar.RebookAll), null, () => OpenRoomClosureRebooking(column)));
         }
 
         if (CanCloseRooms)
         {
-            actions.Add(new("Raum sperren …", null, () => AdminRequested!("masterData", "roomClosures", column.Id), Icon: Icons.Lock));
+            actions.Add(new(T(TextKeys.Keys.Room.Calendar.Close), null, () => AdminRequested!("masterData", "roomClosures", column.Id), Icon: Icons.Lock));
         }
 
         return actions;

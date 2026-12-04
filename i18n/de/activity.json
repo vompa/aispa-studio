@@ -248,5 +248,77 @@
     "kindTip10": "Dienste, die eingetragen, geändert oder gelöscht wurden.",
     "kindLabel2": "Benutzer-Zugänge",
     "kindTip11": "Änderungen an Zugängen, Rollen und Firmendaten."
+  },
+  "kind": {
+    "status": "Terminstatus",
+    "booked": "Buchung",
+    "moved": "Verschoben",
+    "cancelled": "Storno",
+    "restored": "Storno zurückgenommen",
+    "appointmentChanged": "Termin geändert",
+    "paid": "Zahlung",
+    "deposit": "Anzahlung",
+    "receiptVoided": "Beleg storniert",
+    "customerCreated": "Neuer Kunde",
+    "customerChanged": "Kundendaten",
+    "treatmentChanged": "Behandlung",
+    "rosterChanged": "Dienstplan",
+    "accessChanged": "Zugang",
+    "request": "Anfrage",
+    "companyChanged": "Firmendaten",
+    "noShowFee": "Ausfallgebühr"
+  },
+  "row": {
+    "moreTreatments": "+ {{total}} weitere",
+    "showTreatments": "Alle {{total}} Behandlungen zeigen",
+    "originalLink": "Original Beleg Nr. {{number}} in der Kassa öffnen",
+    "showLess": "Weniger zeigen",
+    "moreChanges": "+ {{total}} weitere",
+    "showChanges": "Alle {{total}} Änderungen zeigen",
+    "originalReceipt": "zu Beleg Nr. {{number}}",
+    "withEmployee": "bei {{employee}}",
+    "receipt": "Beleg Nr. {{number}}",
+    "reason": "Grund: {{reason}}",
+    "feeCharged": "Ausfallgebühr {{amount}} von der Karte belastet",
+    "depositNotRefunded": "Anzahlung {{amount}} nicht erstattet",
+    "related": "{{text}}, gehört zum gewählten Termin"
+  },
+  "channel": {
+    "online": "Online",
+    "assistant": "Terminannahme",
+    "background": "Automatisch",
+    "reception": "Rezeption"
+  },
+  "filter": {
+    "allChannels": "Alle Kanäle",
+    "allPeople": "Alle Personen",
+    "me": "Ich ({{name}})",
+    "remove": "{{filter}} entfernen",
+    "appointmentDay": "Termine am {{day}}",
+    "allLocations": "Alle Standorte"
+  },
+  "chip": {
+    "bookings": "Buchungen",
+    "moved": "Verschoben",
+    "cancellations": "Stornos",
+    "requests": "Anfragen",
+    "payments": "Zahlungen",
+    "customerData": "Kundendaten",
+    "treatments": "Behandlungen",
+    "roster": "Dienstplan"
+  },
+  "group": {
+    "appointments": "Termine",
+    "money": "Geld",
+    "customers": "Kunden",
+    "operation": "Betrieb"
+  },
+  "lateNotice": {
+    "deadline_one": "Kurzfristig abgesagt: innerhalb der Stornofrist von {{count}} Stunde.",
+    "deadline_other": "Kurzfristig abgesagt: innerhalb der Stornofrist von {{count}} Stunden.",
+    "fee": "Laut Regel fallen {{percent}} % Ausfallgebühr an."
+  },
+  "restore": {
+    "done": "Termin wiederhergestellt: {{guest}}, {{when}}"
   }
 }

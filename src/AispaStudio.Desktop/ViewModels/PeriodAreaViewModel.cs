@@ -203,12 +203,12 @@ public abstract partial class PeriodAreaViewModel : LocalizedViewModel, IEditabl
     {
     }
 
-    protected static string PhaseName(ClosurePhase phase) => phase switch
+    protected string PhaseName(ClosurePhase phase) => T(phase switch
     {
-        ClosurePhase.Planned => "Geplant",
-        ClosurePhase.Active => "Läuft",
-        _ => "Beendet",
-    };
+        ClosurePhase.Planned => TextKeys.Keys.Closures.Phase.Planned,
+        ClosurePhase.Active => TextKeys.Keys.Closures.Phase.Active,
+        _ => TextKeys.Keys.Closures.Phase.Ended,
+    });
 
     /// <summary>„01.03.2027 08:00“ in der Zeitzone des Standorts.</summary>
     protected string Stamp(DateTimeOffset at) => TimeZoneInfo.ConvertTime(at, Zone).ToString("dd.MM.yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture);

@@ -57,13 +57,13 @@ public partial class CalendarViewModel
         var bands = (_day?.Closures ?? []).Concat(_day?.ClosuresDue ?? []).Where(b => b.OpenAppointments > 0 || b.WaitlistEntries > 0).GroupBy(b => b.Id).Select(g => g.First()).OrderBy(b => b.From);
         foreach (var band in bands)
         {
-            var what = ClosureWhat(band.OpenAppointments, band.WaitlistEntries);
+            var what = ClosureWhat(band.OpenAppointments, band.WaitlistEntries, Translator);
             var period = DayLayout.ClosurePeriod(band.From, band.Until, _zone, Translator);
             var key = $"closure:{band.Id}";
             var lines = new List<string> { band.Text };
             if (!string.IsNullOrWhiteSpace(band.InternalReason))
             {
-                lines.Add($"Grund: {band.InternalReason}");
+                lines.Add(T(TextKeys.Keys.Closures.Cancelled.Reason, new { reason = band.InternalReason }));
             }
 
             all.Add(Message(state, key, MessageKind.Closure, band.Urgent ? MessageSeverity.Error : MessageSeverity.Warning, T(TextKeys.Keys.Calendar.View.Message), T(TextKeys.Keys.Calendar.View.Message2, new { what, title = band.Title, period }),
@@ -73,15 +73,16 @@ public partial class CalendarViewModel
     }
 
     /// <summary>„3 Termine“, „1 Eintrag der Warteliste“ oder „2 Termine und 1 Eintrag der Warteliste“.</summary>
-    internal static string ClosureWhat(int appointments, int waitlist)
+    internal static string ClosureWhat(int appointments, int waitlist, ITranslator? translator = null)
     {
-        var termine = appointments == 1 ? "1 Termin" : $"{appointments} Termine";
-        var eintraege = waitlist == 1 ? "1 Eintrag der Warteliste" : $"{waitlist} Einträge der Warteliste";
+        var texts = translator ?? Translations.German;
+        var booked = texts.Translate(TextKeys.Keys.Closures.Cancelled.Appointments, new { count = appointments });
+        var waiting = texts.Translate(TextKeys.Keys.Closures.Cancelled.WaitlistEntries, new { count = waitlist });
         return (appointments, waitlist) switch
         {
-            (_, 0) => termine,
-            (0, _) => eintraege,
-            _ => $"{termine} und {eintraege}",
+            (_, 0) => booked,
+            (0, _) => waiting,
+            _ => texts.Translate(TextKeys.Keys.Closures.Cancelled.Both, new { appointments = booked, entries = waiting }),
         };
     }
 
@@ -126,7 +127,7 @@ public partial class CalendarViewModel
         }
 
         await LoadAsync().ConfigureAwait(true);
-        ShowToast(CancelledText(result.Value));
+        ShowToast(CancelledText(result.Value, Translator));
         if (result.Value.Failed > 0)
         {
             ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle4), T(TextKeys.Keys.Calendar.View.ShowProblemMessage, new { failed = result.Value.Failed }), isError: false);
@@ -135,8 +136,7 @@ public partial class CalendarViewModel
         if (result.Value.RefundsFailed > 0)
         {
             ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle5),
-                $"Bei {(result.Value.RefundsFailed == 1 ? "1 Termin" : $"{result.Value.RefundsFailed} Terminen")} ließ sich die Anzahlung nicht über die Kassa retournieren (z. B. Kassa außer Betrieb). "
-                + "Die Nachricht nennt keine Rückzahlung. Bitte an der Kassa erstatten.", isError: false);
+                T(TextKeys.Keys.Closures.Cancelled.RefundsFailed, new { count = result.Value.RefundsFailed }), isError: false);
         }
     }
 
@@ -144,32 +144,33 @@ public partial class CalendarViewModel
     /// „2 Termine abgesagt, 2 Nachrichten, 1 Wartelisten-Eintrag benachrichtigt, 2 Anzahlungen retourniert“; Gäste ohne Kontakt sind abgesagt, aber nicht benachrichtigt. Die Nachrichten
     /// zählen Termine und Einträge der Warteliste zusammen.
     /// </summary>
-    internal static string CancelledText(CancelClosureAppointmentsResult result)
+    internal static string CancelledText(CancelClosureAppointmentsResult result, ITranslator? translator = null)
     {
+        var texts = translator ?? Translations.German;
         var parts = new List<string>();
         if (result.Cancelled > 0)
         {
-            parts.Add(result.Cancelled == 1 ? "1 Termin abgesagt" : $"{result.Cancelled} Termine abgesagt");
+            parts.Add(texts.Translate(TextKeys.Keys.Closures.Cancelled.AppointmentsCancelled, new { count = result.Cancelled }));
         }
 
         if (result.Queued > 0)
         {
-            parts.Add(result.Queued == 1 ? "1 Nachricht" : $"{result.Queued} Nachrichten");
+            parts.Add(texts.Translate(TextKeys.Keys.Closures.Cancelled.Messages, new { count = result.Queued }));
         }
 
         if (result.WaitlistNotified > 0)
         {
-            parts.Add(result.WaitlistNotified == 1 ? "1 Wartelisten-Eintrag benachrichtigt" : $"{result.WaitlistNotified} Wartelisten-Einträge benachrichtigt");
+            parts.Add(texts.Translate(TextKeys.Keys.Closures.Cancelled.Notified, new { count = result.WaitlistNotified }));
         }
 
         if (result.Refunded > 0)
         {
-            parts.Add(result.Refunded == 1 ? "1 Anzahlung retourniert" : $"{result.Refunded} Anzahlungen retourniert");
+            parts.Add(texts.Translate(TextKeys.Keys.Closures.Cancelled.Refunded, new { count = result.Refunded }));
         }
 
         if (result.WithoutContact > 0)
         {
-            parts.Add($"{result.WithoutContact} ohne Kontakt");
+            parts.Add(texts.Translate(TextKeys.Keys.Closures.Cancelled.WithoutContact, new { count = result.WithoutContact }));
         }
 
         return string.Join(", ", parts);

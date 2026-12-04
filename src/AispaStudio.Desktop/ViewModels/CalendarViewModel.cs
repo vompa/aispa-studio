@@ -48,10 +48,10 @@ public partial class CalendarViewModel : LocalizedViewModel
 
     public CalendarViewModel(IWorkstationApi api, CurrentUser user, ILiveUpdates? live, TimeProvider time, ISettingsStore? settings = null, ToastState? toast = null,
         ITypeScaleController? typeScale = null, ITranslator? translator = null)
-        : base(translator, nameof(CancelledTip), nameof(MessagesTip), nameof(RoomFilterTip), nameof(SubscriptionsTip),
+        : base(translator, nameof(CancelledTip), nameof(MessagesButtonText), nameof(MessagesLabel), nameof(MessagesName), nameof(MessagesTip), nameof(RoomFilterTip), nameof(SubscriptionsTip),
             nameof(OverviewTip), nameof(AreaTip), nameof(WaitlistTip), nameof(AllStaffTip),
             nameof(FocusText), nameof(DayNotesText), nameof(RoomFilterText), nameof(SubscriptionsName),
-            nameof(AllStaffText), nameof(SearchPlaceholder), nameof(KeyHints))
+            nameof(AllStaffText), nameof(SearchPlaceholder), nameof(KeyHints), nameof(DayFactsText), nameof(DayFactsTip), nameof(OverviewDayLine))
     {
         _typeScale = typeScale;
         if (typeScale is not null)

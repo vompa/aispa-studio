@@ -230,5 +230,52 @@
     "textMissing": "Bitte den Text der Nachricht eintragen.",
     "textTooLong": "Der Text darf höchstens {{max}} Zeichen haben.",
     "reviseFailed": "Die KI konnte den Text nicht umformulieren."
+  },
+  "cancelled": {
+    "reason": "Grund: {{reason}}",
+    "appointments_one": "{{count}} Termin",
+    "appointments_other": "{{count}} Termine",
+    "waitlistEntries_one": "{{count}} Eintrag der Warteliste",
+    "waitlistEntries_other": "{{count}} Einträge der Warteliste",
+    "both": "{{appointments}} und {{entries}}",
+    "refundsFailed_one": "Bei {{count}} Termin ließ sich die Anzahlung nicht über die Kassa retournieren (z. B. Kassa außer Betrieb). Die Nachricht nennt keine Rückzahlung. Bitte an der Kassa erstatten.",
+    "refundsFailed_other": "Bei {{count}} Terminen ließ sich die Anzahlung nicht über die Kassa retournieren (z. B. Kassa außer Betrieb). Die Nachricht nennt keine Rückzahlung. Bitte an der Kassa erstatten.",
+    "appointmentsCancelled_one": "{{count}} Termin abgesagt",
+    "appointmentsCancelled_other": "{{count}} Termine abgesagt",
+    "messages_one": "{{count}} Nachricht",
+    "messages_other": "{{count}} Nachrichten",
+    "notified_one": "{{count}} Wartelisten-Eintrag benachrichtigt",
+    "notified_other": "{{count}} Wartelisten-Einträge benachrichtigt",
+    "refunded_one": "{{count}} Anzahlung retourniert",
+    "refunded_other": "{{count}} Anzahlungen retourniert",
+    "withoutContact_one": "{{count}} ohne Kontakt",
+    "withoutContact_other": "{{count}} ohne Kontakt"
+  },
+  "phase": {
+    "planned": "Geplant",
+    "active": "Läuft",
+    "ended": "Beendet"
+  },
+  "setup": {
+    "delayError": "Bitte eine ganze Zahl von 0 bis 60 eingeben.",
+    "notSaved": "Die Wartezeit wurde nicht gespeichert. Bitte noch einmal versuchen.",
+    "saved": "Wartezeit gespeichert"
+  },
+  "list": {
+    "type": {
+      "room": "Raum",
+      "location": "Standort"
+    },
+    "loadFailed": "Die Schließzeiten konnten nicht geladen werden.",
+    "filter": {
+      "all": "Alle",
+      "allCounted": "Alle {{total}}",
+      "location": "Standort geschlossen {{total}}",
+      "room": "Raum gesperrt {{total}}"
+    },
+    "emptyTitle": "{{location}} ist durchgehend offen",
+    "past": "Vergangene ({{total}})",
+    "open": "{{what}} offen",
+    "noneOpen": "keine offenen Termine"
   }
 }

@@ -9,17 +9,18 @@ using CommunityToolkit.Mvvm.Input;
 namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>Eine Zeile der gemeinsamen Liste: Art (Standort oder Raum), Zeitraum, was und warum, offene Termine und Zustand.</summary>
-public sealed record ClosureEntryRow(Guid Id, ClosureEntryType Type, string Title, string Period, string Reason, string AppointmentsText, string StatusText, bool IsEnded)
+public sealed record ClosureEntryRow(Guid Id, ClosureEntryType Type, string Title, string Period, string Reason, string AppointmentsText, string StatusText, bool IsEnded,
+    ITranslator? Translator = null)
 {
     public bool IsRoom => Type == ClosureEntryType.Room;
 
     /// <summary>Das Kennzeichen der Art: „Standort“ für eine Schließzeit des ganzen Standorts, „Raum“ für eine Raumsperre.</summary>
-    public string TypeText => IsRoom ? "Raum" : "Standort";
+    public string TypeText => (Translator ?? Translations.German).Translate(IsRoom ? TextKeys.Keys.Closures.List.Type.Room : TextKeys.Keys.Closures.List.Type.Location);
 
     public bool HasReason => Reason.Length > 0;
 
     /// <summary>Alles in einer Zeile für Screenreader; sonst läse die Liste den Typnamen.</summary>
-    public string Name => $"{TypeText}, {Title}, {Period}, {(HasReason ? Reason + ", " : "")}{AppointmentsText}, {StatusText}";
+    public string Name => string.Join(", ", new[] { TypeText, Title, Period, HasReason ? Reason : null, AppointmentsText, StatusText }.OfType<string>());
 }
 
 /// <summary>Eine Auswahl im Filter über der Liste („Alle 3“, „Standort geschlossen 2“, „Raum gesperrt 1“): Beschriftung mit Zahl und ob sie gilt.</summary>
@@ -54,8 +55,6 @@ public sealed partial class ClosuresPageViewModel : LocalizedViewModel, ITargete
     /// <summary>Früher eine eigene Maske, als Sprungziel weiter gültig: öffnet ein neues Formular „Einzelner Raum“ (mit Raum und Zeitraum des Sprungs).</summary>
     public const string RoomClosuresSection = "roomClosures";
 
-    private const string LoadFailedText = "Die Schließzeiten konnten nicht geladen werden.";
-
     private readonly IWorkstationApi _api;
     private readonly SynchronizationContext? _ui = SynchronizationContext.Current;
     private readonly Dictionary<Guid, LocationDto> _locations = [];
@@ -69,14 +68,14 @@ public sealed partial class ClosuresPageViewModel : LocalizedViewModel, ITargete
     private bool _internal;
 
     public ClosuresPageViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ToastState? toast = null, ITranslator? translator = null)
-        : base(translator, nameof(Title))
+        : base(translator, nameof(Title), nameof(EmptyTitle), nameof(PastLabel))
     {
         _api = api;
         Toast = toast ?? new ToastState(time);
         ClosureEditor = new ClosuresViewModel(api, user, time, translator);
         RoomEditor = new RoomClosuresViewModel(api, user, time, translator);
         Editor = ClosureEditor;
-        Setup = new ClosureSetupViewModel(api);
+        Setup = new ClosureSetupViewModel(api, translator);
         Setup.ToastRequested += text => Toast.Show(text);
         foreach (var editor in new PeriodAreaViewModel[] { ClosureEditor, RoomEditor })
         {
@@ -96,7 +95,7 @@ public sealed partial class ClosuresPageViewModel : LocalizedViewModel, ITargete
 
         Filters =
         [
-            new ClosureFilterOption(FilterAll, "Alle", SelectFilter) { IsOn = true },
+            new ClosureFilterOption(FilterAll, T(TextKeys.Keys.Closures.List.Filter.All), SelectFilter) { IsOn = true },
             new ClosureFilterOption(FilterLocation, T(TextKeys.Keys.Closures.Page.ClosureFilterOptionLabel), SelectFilter),
             new ClosureFilterOption(FilterRoom, T(TextKeys.Keys.Closures.Page.ClosureFilterOptionLabel2), SelectFilter),
         ];
@@ -152,7 +151,7 @@ public sealed partial class ClosuresPageViewModel : LocalizedViewModel, ITargete
     /// <summary>Keine kommende, aber vergangene Einträge: eine ruhige Zeile statt der Aktionen.</summary>
     public bool ShowNoUpcoming => IsLoaded && SelectedLocation is not null && UpcomingCount == 0 && PastCount > 0;
 
-    public string EmptyTitle => $"{SelectedLocation?.Title} ist durchgehend offen";
+    public string EmptyTitle => T(TextKeys.Keys.Closures.List.EmptyTitle, new { location = SelectedLocation?.Title });
 
     public const string EmptyText = "Betriebsurlaub, Feiertag oder eine Raumsperre eintragen.";
 
@@ -161,7 +160,7 @@ public sealed partial class ClosuresPageViewModel : LocalizedViewModel, ITargete
 
     public bool ShowList => IsLoaded && (UpcomingCount > 0 || PastCount > 0);
 
-    public string PastLabel => $"Vergangene ({PastCount})";
+    public string PastLabel => T(TextKeys.Keys.Closures.List.Past, new { total = PastCount });
 
     public bool HasPast => PastCount > 0;
 
@@ -271,7 +270,7 @@ public sealed partial class ClosuresPageViewModel : LocalizedViewModel, ITargete
         var locations = await _api.GetAsync<List<LocationDto>>("api/locations").ConfigureAwait(true);
         if (locations.Value is not { } list)
         {
-            LoadError = locations.Error ?? LoadFailedText;
+            LoadError = locations.Error ?? T(TextKeys.Keys.Closures.List.LoadFailed);
             return;
         }
 
@@ -390,7 +389,7 @@ public sealed partial class ClosuresPageViewModel : LocalizedViewModel, ITargete
         var result = await _api.GetAsync<ClosureOverview>($"api/locations/{locationId}/closure-overview?scope={scope}").ConfigureAwait(true);
         if (result.Value is not { } overview)
         {
-            LoadError = result.Error ?? LoadFailedText;
+            LoadError = result.Error ?? T(TextKeys.Keys.Closures.List.LoadFailed);
             return;
         }
 
@@ -405,18 +404,20 @@ public sealed partial class ClosuresPageViewModel : LocalizedViewModel, ITargete
     private ClosureEntryRow ToRow(ClosureOverviewItem item)
     {
         var isRoom = item.Type == ClosureEntryType.Room;
-        var kind = isRoom ? RoomClosuresViewModel.KindShort(Enum.TryParse<RoomClosureKind>(item.Kind, out var roomKind) ? roomKind : RoomClosureKind.Other)
+        var kind = isRoom ? RoomClosuresViewModel.KindShort(Enum.TryParse<RoomClosureKind>(item.Kind, out var roomKind) ? roomKind : RoomClosureKind.Other, Translator)
             : ClosuresViewModel.KindShort(Enum.TryParse<ClosureKind>(item.Kind, out var closureKind) ? closureKind : ClosureKind.Vacation, Translator);
         var title = isRoom ? $"{item.RoomName}, {kind}" : kind;
-        var appointments = item.OpenAppointments > 0 || item.OpenWaitlist > 0 ? $"{CalendarViewModel.ClosureWhat(item.OpenAppointments, item.OpenWaitlist)} offen" : "keine offenen Termine";
-        var status = item.Phase switch
+        var appointments = item.OpenAppointments > 0 || item.OpenWaitlist > 0
+            ? T(TextKeys.Keys.Closures.List.Open, new { what = CalendarViewModel.ClosureWhat(item.OpenAppointments, item.OpenWaitlist, Translator) })
+            : T(TextKeys.Keys.Closures.List.NoneOpen);
+        var status = T(item.Phase switch
         {
-            ClosurePhase.Active => "Läuft",
-            ClosurePhase.Planned => "Geplant",
-            _ => "Beendet",
-        };
+            ClosurePhase.Active => TextKeys.Keys.Closures.Phase.Active,
+            ClosurePhase.Planned => TextKeys.Keys.Closures.Phase.Planned,
+            _ => TextKeys.Keys.Closures.Phase.Ended,
+        });
         return new ClosureEntryRow(item.Id, item.Type, title, PeriodFormViewModel.Label(item.FromDate, item.FromTime, item.UntilDate, item.UntilTime), item.Reason ?? "", appointments, status,
-            item.Phase == ClosurePhase.Ended);
+            item.Phase == ClosurePhase.Ended, Translator);
     }
 
     // ---------- Filter und Auswahl ----------
@@ -448,9 +449,9 @@ public sealed partial class ClosuresPageViewModel : LocalizedViewModel, ITargete
         }
 
         var all = _upcomingAll.Concat(_pastAll).ToList();
-        Filters[0].Label = $"Alle {all.Count}";
-        Filters[1].Label = $"Standort geschlossen {all.Count(r => !r.IsRoom)}";
-        Filters[2].Label = $"Raum gesperrt {all.Count(r => r.IsRoom)}";
+        Filters[0].Label = T(TextKeys.Keys.Closures.List.Filter.AllCounted, new { total = all.Count });
+        Filters[1].Label = T(TextKeys.Keys.Closures.List.Filter.Location, new { total = all.Count(r => !r.IsRoom) });
+        Filters[2].Label = T(TextKeys.Keys.Closures.List.Filter.Room, new { total = all.Count(r => r.IsRoom) });
         foreach (var option in Filters)
         {
             option.IsOn = option.Id == Filter;

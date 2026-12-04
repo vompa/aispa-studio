@@ -179,7 +179,7 @@ public sealed class CustomerImportFlowTests
         await dialog.ContinueCommand.ExecuteAsync(null);
 
         dialog.Columns[0].Choice = ImportFieldChoice.For(null);
-        Assert.Equal(CustomerImportViewModel.LastNameMissing, dialog.MappingError);
+        Assert.Equal(UiText.T("customers.import.lastNameMissing"), dialog.MappingError);
         Assert.False(dialog.ContinueCommand.CanExecute(null));
 
         // Der Nachname geht an die Spalte „Vorname“; die Spalte, die ihn hatte, steht danach auf „nicht importieren“ (und umgekehrt der Vorname).
@@ -289,7 +289,7 @@ public sealed class CustomerImportFlowTests
 
         await dialog.SaveErrorsCommand.ExecuteAsync(null);
 
-        Assert.Equal(CustomerImportViewModel.NotSaved, dialog.Error);
+        Assert.Equal(UiText.T("customers.import.notSaved"), dialog.Error);
         Assert.Null(dialog.SavedText);
     }
 
@@ -301,15 +301,15 @@ public sealed class CustomerImportFlowTests
         var (_, dialog, _) = await OpenAsync(api, new FakeDialogs(), picker: picker);
 
         await dialog.ContinueCommand.ExecuteAsync(null);
-        Assert.Equal(CustomerImportViewModel.UnsupportedFile, dialog.FileError);
+        Assert.Equal(UiText.T("customers.import.unsupportedFile"), dialog.FileError);
 
         picker.Picked = new PickedBytes("gross.xlsx", CustomerImportViewModel.MaxBytes + 1, []);
         await dialog.ContinueCommand.ExecuteAsync(null);
-        Assert.Equal(CustomerImportViewModel.TooBig, dialog.FileError);
+        Assert.Equal(UiText.T("customers.import.tooBig"), dialog.FileError);
 
         picker.Picked = new PickedBytes("leer.csv", 0, []);
         await dialog.ContinueCommand.ExecuteAsync(null);
-        Assert.Equal(CustomerImportViewModel.EmptyFile, dialog.FileError);
+        Assert.Equal(UiText.T("customers.import.emptyFile"), dialog.FileError);
 
         picker.Picked = null;
         await dialog.ContinueCommand.ExecuteAsync(null);

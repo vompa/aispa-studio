@@ -28,17 +28,19 @@ public sealed partial class RoomClosuresViewModel : PeriodAreaViewModel
 
     private static readonly (RoomClosureKind Kind, string Label, string Short)[] KindNames =
     [
-        (RoomClosureKind.Maintenance, "Wartung", "Wartung"),
-        (RoomClosureKind.Damage, "Schaden (zum Beispiel Wasserschaden)", "Schaden"),
-        (RoomClosureKind.Renovation, "Umbau oder Renovierung", "Umbau"),
-        (RoomClosureKind.Other, "Sonstiges", "Sonstiges"),
+        (RoomClosureKind.Maintenance, TextKeys.Keys.Room.Closures.Kind.Maintenance.Label, TextKeys.Keys.Room.Closures.Kind.Maintenance.Short),
+        (RoomClosureKind.Damage, TextKeys.Keys.Room.Closures.Kind.Damage.Label, TextKeys.Keys.Room.Closures.Kind.Damage.Short),
+        (RoomClosureKind.Renovation, TextKeys.Keys.Room.Closures.Kind.Renovation.Label, TextKeys.Keys.Room.Closures.Kind.Renovation.Short),
+        (RoomClosureKind.Other, TextKeys.Keys.Room.Closures.Kind.Other.Label, TextKeys.Keys.Room.Closures.Kind.Other.Short),
     ];
 
     private RoomClosureDto? _current;
 
     public RoomClosuresViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ITranslator? translator = null)
-        : base(api, user, time, "Raumsperren", "Bitte den ersten gesperrten Tag wählen.", "Bitte den letzten gesperrten Tag wählen.", translator, nameof(NewText), nameof(SaveFailedText), nameof(SavedToast), nameof(DeletedToast)) =>
-        Kinds = [.. KindNames.Select(k => new KindOption(k.Kind, k.Label, () => Kind, value => Kind = (RoomClosureKind)value))];
+        : base(api, user, time, (translator ?? Translations.German).Translate(TextKeys.Keys.Room.Closures.FormTitle),
+            (translator ?? Translations.German).Translate(TextKeys.Keys.Room.Closures.FirstDayMissing), (translator ?? Translations.German).Translate(TextKeys.Keys.Room.Closures.LastDayMissing),
+            translator, nameof(NewText), nameof(SaveFailedText), nameof(SavedToast), nameof(DeletedToast)) =>
+        Kinds = [.. KindNames.Select(k => new KindOption(k.Kind, T(k.Label), () => Kind, value => Kind = (RoomClosureKind)value))];
 
     public override string NewText => T(TextKeys.Keys.Room.Closures.NewText);
 
@@ -83,7 +85,8 @@ public sealed partial class RoomClosuresViewModel : PeriodAreaViewModel
     public partial string? ReasonError { get; private set; }
 
     /// <summary>Die Art in einem Wort („Wartung“, „Schaden“, „Umbau“, „Sonstiges“), wie sie die Liste zeigt.</summary>
-    public static string KindShort(RoomClosureKind kind) => KindNames.First(k => k.Kind == kind).Short;
+    public static string KindShort(RoomClosureKind kind, ITranslator? translator = null) =>
+        (translator ?? Translations.German).Translate(KindNames.First(k => k.Kind == kind).Short);
 
     /// <summary>Die Räume des Standorts, den die Seite gewählt hat.</summary>
     public void SetRooms(IEnumerable<RoomOption> rooms)
@@ -123,8 +126,8 @@ public sealed partial class RoomClosuresViewModel : PeriodAreaViewModel
         Kind = current.Kind;
         Reason = current.Reason ?? "";
         ClearErrors();
-        SetInfo($"{current.RoomName}, {KindShort(current.Kind)}, {PeriodLabel(current)}", PhaseName(current.Phase), OpenText(current.OpenAppointments),
-            $"Angelegt von {current.CreatedBy} am {Stamp(current.CreatedAt)}.");
+        SetInfo($"{current.RoomName}, {KindShort(current.Kind, Translator)}, {PeriodLabel(current)}", PhaseName(current.Phase), OpenText(current.OpenAppointments),
+            T(TextKeys.Keys.Closures.Form.CreatedBy, new { by = current.CreatedBy, at = Stamp(current.CreatedAt) }));
     }
 
     protected override void ApplyBlank(AdminTarget? target)
@@ -160,8 +163,8 @@ public sealed partial class RoomClosuresViewModel : PeriodAreaViewModel
         return result.Ok ? null : T(TextKeys.Keys.Room.Closures.DeleteItem);
     }
 
-    protected override ConfirmRequest DeleteRequest(Guid id) => new("Raumsperre löschen?",
-        $"Die Raumsperre „{HeadingText}“ ist danach weg. Termine werden nicht angefasst; der Raum ist in der Zeit sofort wieder buchbar.", "Löschen");
+    protected override ConfirmRequest DeleteRequest(Guid id) => new(T(TextKeys.Keys.Room.Closures.DeleteTitle),
+        T(TextKeys.Keys.Room.Closures.DeleteText, new { name = HeadingText }), T(TextKeys.Keys.Room.Closures.DeleteConfirm));
 
     protected override void FormStateChanged() => OnPropertyChanged(nameof(CanSelectRoom));
 
@@ -196,7 +199,5 @@ public sealed partial class RoomClosuresViewModel : PeriodAreaViewModel
     }
 
     /// <summary>„1 Termin im gesperrten Raum bleibt gebucht. Umbuchen unter Meldungen.“ (höchstens zwei Zeilen in der Seitenleiste)</summary>
-    private static string? OpenText(int open) => open == 0
-        ? null
-        : $"{(open == 1 ? "1 Termin" : $"{open} Termine")} im gesperrten Raum {(open == 1 ? "bleibt" : "bleiben")} gebucht. Umbuchen unter Meldungen.";
+    private string? OpenText(int open) => open == 0 ? null : T(TextKeys.Keys.Room.Closures.Open, new { count = open });
 }

@@ -488,5 +488,80 @@
     "historySectionViewModelTip": "Wer die Kundendaten wann geändert hat",
     "historySectionViewModelTitle": "Änderungen",
     "historySectionViewModelNotLoadedMessage": "Die Änderungen wurden nicht geladen."
+  },
+  "import": {
+    "field": {
+      "skip": "nicht importieren",
+      "firstName": "Vorname",
+      "lastName": "Nachname",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "birthDate": "Geburtstag",
+      "salutation": "Anrede",
+      "street": "Straße",
+      "postalCode": "PLZ",
+      "city": "Ort",
+      "country": "Land",
+      "marketingConsent": "Werbe-Einwilligung"
+    },
+    "dateFormat": {
+      "auto": "Automatisch",
+      "dayMonthYear": "TT.MM.JJJJ",
+      "yearMonthDay": "JJJJ-MM-TT",
+      "monthDayYear": "MM/TT/JJJJ"
+    },
+    "column": {
+      "fallbackHeader": "(Spalte {{number}})",
+      "noSamples": "keine Werte"
+    },
+    "row": {
+      "new": "Neu",
+      "duplicate": "Dublette",
+      "invalid": "Fehlerhaft",
+      "noName": "(ohne Namen)",
+      "title": "Zeile {{row}}: {{name}}"
+    },
+    "dialog": {
+      "title": "Kunden importieren?",
+      "text": "Gäste aus einer Excel- oder CSV-Datei übernehmen, zum Beispiel beim Umstieg von einem anderen Programm.",
+      "confirm": "Importieren"
+    },
+    "notSaved": "Die Datei konnte nicht gespeichert werden. Wählen Sie einen anderen Ort.",
+    "noPicker": "Der Dateidialog ist nicht verfügbar.",
+    "unsupportedFile": "Bitte eine Excel-Datei (.xlsx) oder CSV-Datei wählen.",
+    "emptyFile": "Die Datei ist leer.",
+    "tooBig": "Die Datei ist größer als 10 MB. Bitte in mehrere Dateien aufteilen.",
+    "readFailed": "Die Datei konnte nicht gelesen werden. Wählen Sie eine andere Datei.",
+    "lastNameMissing": "Nachname fehlt. Bitte die Spalte mit dem Nachnamen zuordnen.",
+    "notChecked": "Der Import konnte nicht geprüft werden. Verbindung prüfen und erneut versuchen.",
+    "step": {
+      "file": "Schritt 1 von 4 · Datei wählen",
+      "mapping": "Schritt 2 von 4 · Spalten zuordnen",
+      "review": "Schritt 3 von 4 · Vorschau und Prüfung",
+      "run": "Schritt 4 von 4 · Probelauf und Import"
+    },
+    "continue": {
+      "chooseFile": "Datei wählen …",
+      "run": "Importieren",
+      "next": "Weiter"
+    },
+    "pick": {
+      "title": "Datei zum Import wählen",
+      "fileType": "Excel oder CSV"
+    },
+    "summary_one": "{{new}} neu, {{count}} Dublette, {{invalid}} fehlerhaft",
+    "summary_other": "{{new}} neu, {{count}} Dubletten, {{invalid}} fehlerhaft",
+    "errors": {
+      "fileName": "Importfehler.xlsx",
+      "fileType": "Excel-Arbeitsmappe",
+      "saved": "Gespeichert: {{name}}"
+    },
+    "failed": "Der Import ist fehlgeschlagen. Verbindung prüfen und erneut versuchen.",
+    "dryRun": "Probelauf: {{outcome}}. Es wurde nichts gespeichert.",
+    "outcome": {
+      "done": "{{created}} neu, {{merged}} ergänzt, {{skipped}} übersprungen",
+      "withFailures": "{{created}} neu, {{merged}} ergänzt, {{skipped}} übersprungen, {{failed}} fehlerhaft"
+    },
+    "notice": "Import: {{outcome}}"
   }
 }

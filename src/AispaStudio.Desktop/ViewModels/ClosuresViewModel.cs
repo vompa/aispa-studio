@@ -431,7 +431,7 @@ public sealed partial class ClosuresViewModel : PeriodAreaViewModel
             problems.Add(T(TextKeys.Keys.Closures.Form.RefundsFailed, new { count = done.RefundsFailed }));
         }
 
-        Notify(string.Join(", ", new[] { CalendarViewModel.CancelledText(done) }.Concat(problems).Where(p => p.Length > 0)), problems.Count > 0 ? InfoBarSeverity.Warning : InfoBarSeverity.Success);
+        Notify(string.Join(", ", new[] { CalendarViewModel.CancelledText(done, Translator) }.Concat(problems).Where(p => p.Length > 0)), problems.Count > 0 ? InfoBarSeverity.Warning : InfoBarSeverity.Success);
         await AnnounceChangedAsync().ConfigureAwait(true);
     }
 

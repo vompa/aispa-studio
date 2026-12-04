@@ -98,11 +98,11 @@ public sealed partial class ViewTests
         // ohne Nachname steht der Fehler am Feld, und „Weiter“ ist gesperrt
         dialog.Columns[0].Choice = ImportFieldChoice.For(null);
         await Pump();
-        Assert.Contains(CustomerImportViewModel.LastNameMissing, ImportTexts(window));
+        Assert.Contains(UiText.T("customers.import.lastNameMissing"), ImportTexts(window));
         Assert.False(DialogButton(window, "ConfirmButton").IsEffectivelyEnabled);
         dialog.Columns[0].Choice = ImportFieldChoice.For(CustomerImportField.LastName);
         await Pump();
-        Assert.DoesNotContain(CustomerImportViewModel.LastNameMissing, ImportTexts(window));
+        Assert.DoesNotContain(UiText.T("customers.import.lastNameMissing"), ImportTexts(window));
         Assert.True(DialogButton(window, "ConfirmButton").IsEffectivelyEnabled);
 
         // 3. Vorschau und Prüfung

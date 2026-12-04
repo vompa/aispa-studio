@@ -1385,5 +1385,76 @@
     "onTimeAfterAll": "Doch pünktlich",
     "arrivesLate": "Kommt {{late}}",
     "minutesLater": "{{minutes}} Min. später"
+  },
+  "messages": {
+    "button": {
+      "empty": "Meldungen",
+      "counted": "Meldungen {{total}}"
+    },
+    "tip": {
+      "count": "Die Zahl zählt die offenen Hinweise",
+      "notes": "Das Notizsymbol steht für {{notes}}"
+    },
+    "suggestion": {
+      "openCustomer": "Kunde öffnen",
+      "showInCalendar": "Im Kalender zeigen",
+      "showAll": "Alle Termine zeigen",
+      "openSearch": "Suche öffnen"
+    },
+    "doneAt": "erledigt um {{time}}",
+    "since": "seit {{time}}",
+    "reminderArea": "Bereich: {{area}}",
+    "postedTitle": "Hinweis",
+    "unknownPerson": "Person",
+    "break": {
+      "title": "Pause",
+      "line": "Verlangt: {{required}} Min., eingeplant: {{planned}} Min."
+    },
+    "absence": {
+      "text_one": "{{name}} ist {{absence}}: {{count}} Termin umbuchen.",
+      "text_other": "{{name}} ist {{absence}}: {{count}} Termine umbuchen.",
+      "short_one": "{{count}} Termin umbuchen",
+      "short_other": "{{count}} Termine umbuchen",
+      "title": "Abwesenheit"
+    },
+    "care": {
+      "overdue": "Raumpflege überfällig",
+      "open": "Raumpflege offen",
+      "restock_one": "{{text}}; {{count}} Material nachfüllen",
+      "restock_other": "{{text}}; {{count}} Materialien nachfüllen",
+      "line": "{{item}}: {{quantity}} von {{minimum}} {{unit}}",
+      "check": "Abhaken"
+    },
+    "stock": {
+      "low": "{{item}}: Bestand knapp",
+      "title": "Lager",
+      "short": "{{item}}: Lager",
+      "line_one": "Bestand {{onHand}} {{unit}}, Bedarf {{needed}} {{unit}} aus {{count}} Terminen.",
+      "line_other": "Bestand {{onHand}} {{unit}}, Bedarf {{needed}} {{unit}} aus {{count}} Terminen.",
+      "show": "Anzeigen"
+    },
+    "dayStart": {
+      "partial": "{{room}}: {{done}} von {{total}} Punkten abgehakt.",
+      "none": "{{room}}: noch nichts abgehakt."
+    },
+    "roomsBelow": {
+      "title_one": "{{count}} Raum unter Mindestbestand",
+      "title_other": "{{count}} Räume unter Mindestbestand",
+      "text": "{{rooms}}: Material im Raumschrank unter der Mindestmenge.",
+      "line": "{{room}}: {{item}} {{quantity}} von {{minimum}} {{unit}}",
+      "action": "Raumansicht"
+    }
+  },
+  "dayFacts": {
+    "chip": "Kalender-Abos",
+    "pickDate": "Datum wählen (G)",
+    "today": "Heute",
+    "closed": "Geschlossen: {{title}}",
+    "switchedOn": "{{name}}: eingeschaltet",
+    "switchedOff": "{{name}}: ausgeschaltet",
+    "reportText": "Die Leitung bekommt eine Meldung zu Abo ‚{{name}}‘ für den {{date}}, dem angezeigten Tag. Das Abo selbst ändert sich nicht.",
+    "reportConfirm": "Melden",
+    "reportReason": "Grund",
+    "resolve": "Erledigt"
   }
 }

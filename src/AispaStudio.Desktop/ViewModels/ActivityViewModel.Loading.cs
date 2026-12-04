@@ -244,7 +244,7 @@ public sealed partial class ActivityViewModel
             }
 
             Rows.Add(new ActivityRow(entry, local.ToString("HH:mm", CultureInfo.InvariantCulture),
-                entry.AppointmentStart is { } start ? ActivityRow.StartText(DayLayout.Local(start, zone)) : null, place.Currency, RowActions, IsAllLocations ? entry.LocationName : null));
+                entry.AppointmentStart is { } start ? ActivityRow.StartText(DayLayout.Local(start, zone)) : null, place.Currency, RowActions, IsAllLocations ? entry.LocationName : null, Translator));
         }
 
         _nextBefore = page.NextBefore;

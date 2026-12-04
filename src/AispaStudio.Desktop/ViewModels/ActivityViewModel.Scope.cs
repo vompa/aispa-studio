@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -15,8 +16,6 @@ public sealed record ActivityLocationOption(LocationDto? Location, string Name)
 // ---------- Standort, Ausgabe, Uhrzeit, Trefferzahlen und Tagessummen (T-154) ----------
 public sealed partial class ActivityViewModel
 {
-    public const string AllLocationsName = "Alle Standorte";
-
     private IReadOnlyDictionary<DateOnly, ActivityDaySum>? _daySums;
     private bool _sumsFiltered;
     private ExportViewModel? _export;
@@ -52,7 +51,7 @@ public sealed partial class ActivityViewModel
         List<ActivityLocationOption> wanted = [.. all.Select(l => new ActivityLocationOption(l, l.Name))];
         if (all.Count > 1 && _user.Access?.AllLocations == true)
         {
-            wanted.Insert(0, new ActivityLocationOption(null, AllLocationsName));
+            wanted.Insert(0, new ActivityLocationOption(null, T(TextKeys.Keys.Activity.Filter.AllLocations)));
         }
 
         var suspended = _suspended;

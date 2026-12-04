@@ -29,12 +29,12 @@ public partial class CalendarViewModel
 
     public bool CanManageSubscriptions => _user.Rights.Contains(AccessRight.ManageLocation);
 
-    public string SubscriptionsTip => ChipTip("Kalender-Abos", HasHiddenSubscriptions
+    public string SubscriptionsTip => ChipTip(T(TextKeys.Keys.Calendar.DayFacts.Chip), HasHiddenSubscriptions
         ? T(TextKeys.Keys.Calendar.View.ChipTipText5)
         : T(TextKeys.Keys.Calendar.View.ChipTipText6));
 
     /// <summary>Name für Screenreader: der Punkt allein sagt nicht, dass etwas ausgeblendet ist.</summary>
-    public string SubscriptionsName => HasHiddenSubscriptions ? T(TextKeys.Keys.Calendar.View.SubscriptionsName) : "Kalender-Abos";
+    public string SubscriptionsName => HasHiddenSubscriptions ? T(TextKeys.Keys.Calendar.View.SubscriptionsName) : T(TextKeys.Keys.Calendar.DayFacts.Chip);
 
     // ---------- Tagesfakten ----------
 
@@ -54,23 +54,40 @@ public partial class CalendarViewModel
     {
         get
         {
-            var lines = DayFacts.Select(f => $"{SubscriptionTexts.WithUntil(f, Date, Translator)} · {f.Source}{(f.AsOf is { } at ? $", {SubscriptionTexts.Stand(at, _time.GetUtcNow(), _zone, Translator)}" : "")}").ToList();
-            lines.Add("Datum wählen (G)");
+            var lines = DayFacts.Select(FactLine).ToList();
+            lines.Add(T(TextKeys.Keys.Calendar.DayFacts.PickDate));
             return string.Join(Environment.NewLine, lines);
         }
     }
 
+    private string FactLine(CalendarDayFact fact)
+    {
+        var line = $"{SubscriptionTexts.WithUntil(fact, Date, Translator)} · {fact.Source}";
+        return fact.AsOf is { } at ? $"{line}, {SubscriptionTexts.Stand(at, _time.GetUtcNow(), _zone, Translator)}" : line;
+    }
+
     /// <summary>Erste Zeile im Tagesüberblick: „Heute: Nationalfeiertag · Herbstferien bis 2.11.“; leer ohne Tagesfakten.</summary>
-    public string OverviewDayLine => DayFacts.Count == 0
-        ? ""
-        : $"{(IsToday ? "Heute" : Date.ToString("d.M.", System.Globalization.CultureInfo.GetCultureInfo("de-AT")))}: {string.Join(" · ", DayFacts.Select(f => SubscriptionTexts.WithUntil(f, Date, Translator)))}";
+    public string OverviewDayLine
+    {
+        get
+        {
+            if (DayFacts.Count == 0)
+            {
+                return "";
+            }
+
+            var day = IsToday ? T(TextKeys.Keys.Calendar.DayFacts.Today) : Date.ToString("d.M.", System.Globalization.CultureInfo.GetCultureInfo("de-AT"));
+            var facts = string.Join(" · ", DayFacts.Select(f => SubscriptionTexts.WithUntil(f, Date, Translator)));
+            return $"{day}: {facts}";
+        }
+    }
 
     public bool HasOverviewDayLine => DayFacts.Count > 0;
 
     private IEnumerable<string> TitleFacts()
     {
         var holidays = DayFacts.Where(f => f.Kind == SubscriptionKind.PublicHoliday).Select(f => f.Title).Distinct(StringComparer.Ordinal);
-        return ClosureChip is not null && _day?.Closures?.OrderBy(b => b.From).FirstOrDefault() is { } band ? holidays.Append($"Geschlossen: {band.Title}") : holidays;
+        return ClosureChip is not null && _day?.Closures?.OrderBy(b => b.From).FirstOrDefault() is { } band ? holidays.Append(T(TextKeys.Keys.Calendar.DayFacts.Closed, new { title = band.Title })) : holidays;
     }
 
     private void NotifyDayFacts()
@@ -151,7 +168,7 @@ public partial class CalendarViewModel
 
         row.Apply(dto, SubscriptionTexts.Status(dto, _time.GetUtcNow(), _zone, Translator));
         RefreshSubscriptionState();
-        ShowToast(active ? $"{dto.Name}: eingeschaltet" : $"{dto.Name}: ausgeschaltet");
+        ShowToast(T(active ? TextKeys.Keys.Calendar.DayFacts.SwitchedOn : TextKeys.Keys.Calendar.DayFacts.SwitchedOff, new { name = dto.Name }));
         await LoadAsync().ConfigureAwait(true);
         return true;
     }
@@ -166,8 +183,8 @@ public partial class CalendarViewModel
     {
         var date = Date;
         var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Calendar.View.Text13),
-            $"Die Leitung bekommt eine Meldung zu Abo ‚{row.Name}‘ für den {date:dd.MM.yyyy}, dem angezeigten Tag. Das Abo selbst ändert sich nicht.",
-            "Melden", IsDestructive: false, InputLabel: "Grund")).ConfigureAwait(true);
+            T(TextKeys.Keys.Calendar.DayFacts.ReportText, new { name = row.Name, date = $"{date:dd.MM.yyyy}" }),
+            T(TextKeys.Keys.Calendar.DayFacts.ReportConfirm), IsDestructive: false, InputLabel: T(TextKeys.Keys.Calendar.DayFacts.ReportReason))).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -204,7 +221,7 @@ public partial class CalendarViewModel
             var retry = failed && notice.CanRetry && notice.SubscriptionId is not null && CanManageSubscriptions;
             all.Add(Message(state, $"subscription:{notice.Id}", MessageKind.Subscription, failed ? MessageSeverity.Warning : MessageSeverity.Notice, notice.Title, notice.Text,
                 notice.Title, trigger: notice.CreatedAt.ToString("O", System.Globalization.CultureInfo.InvariantCulture), since: notice.CreatedAt,
-                actionLabel: retry ? T(TextKeys.Keys.Calendar.View.Message30) : failed ? null : "Erledigt",
+                actionLabel: retry ? T(TextKeys.Keys.Calendar.View.Message30) : failed ? null : T(TextKeys.Keys.Calendar.DayFacts.Resolve),
                 action: retry ? () => _ = RetrySubscriptionAsync(notice) : failed ? null : () => _ = ResolveSubscriptionNoticeAsync(notice)));
         }
     }

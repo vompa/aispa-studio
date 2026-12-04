@@ -81,7 +81,7 @@ public sealed partial class ActivityViewModel
     public bool HasPanel => PanelEntry is not null;
 
     /// <summary>Die Art als Wort wie in der Zeile; der Beleg einer Ausfallgebühr heißt „Ausfallgebühr“.</summary>
-    public string PanelTitle => PanelEntry is { } entry ? ActivityRow.TitleOf(entry) : "";
+    public string PanelTitle => PanelEntry is { } entry ? ActivityRow.TitleOf(entry, Translator) : "";
 
     /// <summary>„Mo. 9.11., 10:30“ in der Ortszeit des Standorts.</summary>
     public string PanelSubtitle
@@ -274,17 +274,17 @@ public sealed partial class ActivityViewModel
             var rules = await _api.GetAsync<LocationOnlineRules>($"api/locations/{location.Id}/online-rules").ConfigureAwait(true);
             if (version == _panelVersion && rules.Value is { } value)
             {
-                LateNotice = LateNoticeText(value);
+                LateNotice = LateNoticeText(value, Translator);
             }
         }
     }
 
     /// <summary>„Kurzfristig abgesagt: innerhalb der Stornofrist von 24 Stunden. Laut Regel fallen 50 % Ausfallgebühr an.“</summary>
-    internal static string LateNoticeText(LocationOnlineRules rules)
+    internal static string LateNoticeText(LocationOnlineRules rules, ITranslator? translator = null)
     {
-        var hours = rules.CancellationDeadlineHours == 1 ? "1 Stunde" : $"{rules.CancellationDeadlineHours} Stunden";
-        var text = $"Kurzfristig abgesagt: innerhalb der Stornofrist von {hours}.";
-        return rules.NoShowFeePercent > 0 ? $"{text} Laut Regel fallen {rules.NoShowFeePercent} % Ausfallgebühr an." : text;
+        var texts = translator ?? Translations.German;
+        var text = texts.Translate(TextKeys.Keys.Activity.LateNotice.Deadline, new { count = rules.CancellationDeadlineHours });
+        return rules.NoShowFeePercent > 0 ? $"{text} {texts.Translate(TextKeys.Keys.Activity.LateNotice.Fee, new { percent = rules.NoShowFeePercent })}" : text;
     }
 
     private void NotifyPanel()
