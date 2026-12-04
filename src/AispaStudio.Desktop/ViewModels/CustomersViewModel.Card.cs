@@ -45,8 +45,8 @@ public static class HealthWords
         return null;
     }
 
-    public static string? Warning(string? text) => Find(text) is { } word
-        ? $"„{word}“ klingt nach einer Gesundheitsangabe. Die gehört verschlüsselt in die Anamnese; hier lesen sie alle im Team, und der Gast kann den Vermerk einsehen."
+    public static string? Warning(string? text, ITranslator? translator = null) => Find(text) is { } word
+        ? (translator ?? Translations.German).Translate(TextKeys.Keys.Customers.HealthWords.Warning, new { word })
         : null;
 }
 
@@ -62,10 +62,10 @@ public partial class CustomersViewModel
     public string StarsGlyph => new('★', Insights?.Stars ?? 0);
 
     /// <summary>Chip im Kopf: „★ Stammgast“, bei mehr Sternen „★★ Stammgast“.</summary>
-    public string StarsChipText => $"{StarsGlyph} Stammgast";
+    public string StarsChipText => T(TextKeys.Keys.Customers.Card.StarsChip, new { stars = StarsGlyph });
 
     /// <summary>„Stammgast, 2 Sterne“: der Name des Chips „★ Stammgast“ für den Screenreader; den Grund nennt der Tooltip (<c>StarsText</c>).</summary>
-    public string StarsName => Insights?.Stars == 1 ? T(TextKeys.Keys.Customers.View.StarsName) : $"Stammgast, {Insights?.Stars ?? 0} Sterne";
+    public string StarsName => T(TextKeys.Keys.Customers.Card.StarsName, new { count = Insights?.Stars ?? 0 });
 
     public bool HasStars => Insights?.Stars > 0;
 
@@ -77,54 +77,55 @@ public partial class CustomersViewModel
     public string ReceptionNoteText => Insights?.ReceptionNote ?? "";
 
     /// <summary>Kennzahlen in einer Zeile statt Kacheln, z. B. „4 Besuche in 12 Monaten · zuletzt am 15.10. · meist alle 16 Tage · nie gefehlt“.</summary>
-    public string StatsLine => Insights is { } i ? Stats(i, DateOnly.FromDateTime(time.GetLocalNow().DateTime)) : "";
+    public string StatsLine => Insights is { } i ? Stats(i, DateOnly.FromDateTime(time.GetLocalNow().DateTime), Translator) : "";
 
     /// <summary>Was die Rezeption wissen muss, in warn mit Dreieck: „1× nicht erschienen · 1 späte Absage“; ohne beides null.</summary>
-    public string? StatsWarning => Insights is { } i ? Warnings(i) : null;
+    public string? StatsWarning => Insights is { } i ? Warnings(i, Translator) : null;
 
     /// <summary>Die Daten zu <see cref="StatsWarning"/> für den Tooltip.</summary>
-    public string? StatsWarningTip => Insights is { } i && Warnings(i) is not null
+    public string? StatsWarningTip => Insights is { } i && Warnings(i, Translator) is not null
         ? string.Join('\n', new[]
         {
-            i.NoShows.Count > 0 ? $"Nicht erschienen: {Dates(i.NoShows)}" : null,
-            i.LateCancellations.Count > 0 ? $"Späte Absagen: {Dates(i.LateCancellations)}" : null,
+            i.NoShows.Count > 0 ? T(TextKeys.Keys.Customers.Card.NoShowDates, new { dates = Dates(i.NoShows, Translator) }) : null,
+            i.LateCancellations.Count > 0 ? T(TextKeys.Keys.Customers.Card.LateDates, new { dates = Dates(i.LateCancellations, Translator) }) : null,
         }.OfType<string>())
         : null;
 
     /// <summary>Leere Angaben fallen weg; ohne jeden Besuch „Noch kein Besuch“. Den Umsatz sendet der Server nur mit dem Recht „Zahlen sehen“.</summary>
-    public static string Stats(CustomerInsights i, DateOnly today)
+    public static string Stats(CustomerInsights i, DateOnly today, ITranslator? translator = null)
     {
+        var texts = translator ?? Translations.German;
         if (i.Visits == 0 && i.NoShows.Count == 0)
         {
-            return "Noch kein Besuch";
+            return texts.Translate(TextKeys.Keys.Customers.Stats.NoVisit);
         }
 
-        var parts = new List<string> { $"{i.VisitsLastYear} {(i.VisitsLastYear == 1 ? "Besuch" : "Besuche")} in 12 Monaten" };
+        var parts = new List<string> { texts.Translate(TextKeys.Keys.Customers.Stats.Visits, new { count = i.VisitsLastYear }) };
         if (i.LastVisit is { } last)
         {
-            parts.Add($"zuletzt am {last.ToString(last.Year == today.Year ? "d.M." : "d.M.yyyy", CultureInfo.InvariantCulture)}");
+            parts.Add(texts.Translate(TextKeys.Keys.Customers.Stats.LastVisit, new { date = last.ToString(last.Year == today.Year ? "d.M." : "d.M.yyyy", CultureInfo.InvariantCulture) }));
         }
 
         if (i.IntervalDays is { } days)
         {
-            parts.Add($"meist {IntervalText(days)}");
+            parts.Add(texts.Translate(TextKeys.Keys.Customers.Stats.Interval, new { interval = IntervalText(days, texts) }));
         }
 
         if (i.NoShows.Count == 0)
         {
-            parts.Add("nie gefehlt");
+            parts.Add(texts.Translate(TextKeys.Keys.Customers.Stats.NeverMissed));
         }
 
-        parts.AddRange((i.Revenue ?? []).Select(r => $"{Money.Format(r.LastYear, r.Currency)} Umsatz in 12 Monaten ({Money.Format(r.Total, r.Currency)} gesamt)"));
+        parts.AddRange((i.Revenue ?? []).Select(r => texts.Translate(TextKeys.Keys.Customers.Stats.Revenue, new { lastYear = Money.Format(r.LastYear, r.Currency), total = Money.Format(r.Total, r.Currency) })));
         return string.Join(" · ", parts);
     }
 
-    private static string? Warnings(CustomerInsights i)
+    private static string? Warnings(CustomerInsights i, ITranslator texts)
     {
         var parts = new[]
         {
-            i.NoShows.Count > 0 ? $"{i.NoShows.Count}× nicht erschienen" : null,
-            i.LateCancellations.Count > 0 ? $"{i.LateCancellations.Count} {(i.LateCancellations.Count == 1 ? "späte Absage" : "späte Absagen")}" : null,
+            i.NoShows.Count > 0 ? texts.Translate(TextKeys.Keys.Customers.Stats.NoShows, new { times = i.NoShows.Count }) : null,
+            i.LateCancellations.Count > 0 ? texts.Translate(TextKeys.Keys.Customers.Stats.LateCancellations, new { count = i.LateCancellations.Count }) : null,
         }.OfType<string>().ToList();
         return parts.Count == 0 ? null : string.Join(" · ", parts);
     }
@@ -144,12 +145,19 @@ public partial class CustomersViewModel
     }
 
     /// <summary>„alle 5 Wochen“ ab drei Wochen, sonst in Tagen.</summary>
-    public static string IntervalText(int days) => days >= 21
-        ? $"alle {Math.Round(days / 7.0).ToString(CultureInfo.InvariantCulture)} Wochen"
-        : $"alle {days} {(days == 1 ? "Tag" : "Tage")}";
+    public static string IntervalText(int days, ITranslator? translator = null)
+    {
+        var texts = translator ?? Translations.German;
+        return days >= 21
+            ? texts.Translate(TextKeys.Keys.Customers.Stats.EveryWeeks, new { weeks = Math.Round(days / 7.0).ToString(CultureInfo.InvariantCulture) })
+            : texts.Translate(TextKeys.Keys.Customers.Stats.EveryDays, new { count = days });
+    }
 
-    private static string Dates(IReadOnlyList<DateOnly> dates) =>
-        string.Join(", ", dates.Take(5).Select(d => d.ToString("d.M.yyyy", CultureInfo.InvariantCulture))) + (dates.Count > 5 ? $" und {dates.Count - 5} weitere" : "");
+    private static string Dates(IReadOnlyList<DateOnly> dates, ITranslator texts)
+    {
+        var shown = string.Join(", ", dates.Take(5).Select(d => d.ToString("d.M.yyyy", CultureInfo.InvariantCulture)));
+        return dates.Count > 5 ? texts.Translate(TextKeys.Keys.Customers.Card.MoreDates, new { dates = shown, more = dates.Count - 5 }) : shown;
+    }
 
     // ---------- Rezeptionsvermerk ----------
 
@@ -161,7 +169,7 @@ public partial class CustomersViewModel
     [NotifyPropertyChangedFor(nameof(ReceptionNoteWarning))]
     public partial string ReceptionNoteDraft { get; set; } = "";
 
-    public string? ReceptionNoteWarning => HealthWords.Warning(ReceptionNoteDraft);
+    public string? ReceptionNoteWarning => HealthWords.Warning(ReceptionNoteDraft, Translator);
 
     [RelayCommand]
     private void EditReceptionNote()
@@ -214,31 +222,36 @@ public partial class CustomersViewModel
     partial void OnWishesChanged(CustomerPreferences? value)
     {
         WishChips.Clear();
-        foreach (var chip in value is null ? [] : Chips(value))
+        foreach (var chip in value is null ? [] : Chips(value, Translator))
         {
             WishChips.Add(chip);
         }
 
-        AvoidWarning = value?.AvoidAreas is { } avoid ? AvoidChip(avoid) : null;
+        AvoidWarning = value?.AvoidAreas is { } avoid ? AvoidChip(avoid, Translator) : null;
     }
 
-    public static IEnumerable<PreferenceChip> Chips(CustomerPreferences p) => new[]
+    public static IEnumerable<PreferenceChip> Chips(CustomerPreferences p, ITranslator? translator = null)
     {
-        p.Pressure is { } pressure ? new PreferenceChip($"Druck: {pressure}") : null,
-        p.Scent is { } scent ? new PreferenceChip($"Duft: {scent}") : null,
-        p.RoomTemperature is { } temperature ? new PreferenceChip($"Raum: {temperature}") : null,
-        p.Music is { } music ? new PreferenceChip($"Musik: {music}") : null,
-        p.PrefersQuiet == true ? new PreferenceChip("Gespräch: wenig") : null,
-        p.FocusAreas is { } focus ? new PreferenceChip($"Fokus: {focus}") : null,
-        p.Other is { } other ? new PreferenceChip(other) : null,
-    }.OfType<PreferenceChip>();
+        var texts = translator ?? Translations.German;
+        return new[]
+        {
+            p.Pressure is { } pressure ? new PreferenceChip(texts.Translate(TextKeys.Keys.Customers.Chip.Pressure, new { value = pressure })) : null,
+            p.Scent is { } scent ? new PreferenceChip(texts.Translate(TextKeys.Keys.Customers.Chip.Scent, new { value = scent })) : null,
+            p.RoomTemperature is { } temperature ? new PreferenceChip(texts.Translate(TextKeys.Keys.Customers.Chip.Room, new { value = temperature })) : null,
+            p.Music is { } music ? new PreferenceChip(texts.Translate(TextKeys.Keys.Customers.Chip.Music, new { value = music })) : null,
+            p.PrefersQuiet == true ? new PreferenceChip(texts.Translate(TextKeys.Keys.Customers.Chip.Quiet)) : null,
+            p.FocusAreas is { } focus ? new PreferenceChip(texts.Translate(TextKeys.Keys.Customers.Chip.Focus, new { value = focus })) : null,
+            p.Other is { } other ? new PreferenceChip(other) : null,
+        }.OfType<PreferenceChip>();
+    }
 
     /// <summary>„Füße (kitzlig)“ wird zum Chip „Nicht behandeln: Füße“; der Grund in Klammern steht im Tooltip.</summary>
-    public static PreferenceChip AvoidChip(string avoid)
+    public static PreferenceChip AvoidChip(string avoid, ITranslator? translator = null)
     {
-        var full = $"Nicht behandeln: {avoid}";
+        var texts = translator ?? Translations.German;
+        var full = texts.Translate(TextKeys.Keys.Customers.Chip.Avoid, new { areas = avoid });
         var cut = avoid.IndexOf(" (", StringComparison.Ordinal);
-        return cut > 0 ? new PreferenceChip($"Nicht behandeln: {avoid[..cut]}", true, full) : new PreferenceChip(full, true);
+        return cut > 0 ? new PreferenceChip(texts.Translate(TextKeys.Keys.Customers.Chip.Avoid, new { areas = avoid[..cut] }), true, full) : new PreferenceChip(full, true);
     }
 
     [ObservableProperty]
@@ -274,7 +287,7 @@ public partial class CustomersViewModel
     [NotifyPropertyChangedFor(nameof(WishesWarning))]
     public partial string WishOther { get; set; } = "";
 
-    public string? WishesWarning => HealthWords.Warning(string.Join(' ', WishPressure, WishScent, WishFocus, WishAvoid, WishOther));
+    public string? WishesWarning => HealthWords.Warning(string.Join(' ', WishPressure, WishScent, WishFocus, WishAvoid, WishOther), Translator);
 
     [RelayCommand]
     private void EditWishes()

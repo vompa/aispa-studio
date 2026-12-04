@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -56,8 +57,8 @@ public sealed partial class RosterPlanViewModel
             .. hourly.GroupBy(h => h.Hour).OrderBy(g => g.Key).Select(group =>
             {
                 var hour = group.Key;
-                var cells = week.Dates.Select(date => StaffingCellOf(date, hour, group.FirstOrDefault(h => h.Date == date))).ToList();
-                return new StaffingRowViewModel($"{hour}–{hour + 1}", $"{hour} bis {hour + 1} Uhr", cells);
+                var cells = week.Dates.Select(date => StaffingCellOf(date, hour, group.FirstOrDefault(h => h.Date == date), Translator)).ToList();
+                return new StaffingRowViewModel($"{hour}–{hour + 1}", T(TextKeys.Keys.Roster.Staffing.Hour, new { from = hour, until = hour + 1 }), cells);
             }),
         ];
         var hasDutyHere = Rows.Any(r => r.Cells.Any(c => c.Cell.Entries.Any(e => e.Kind == RosterKind.Work && e.LocationId == locationId)));
@@ -65,20 +66,17 @@ public sealed partial class RosterPlanViewModel
         ShowsStaffingHint = ShowsNames && StaffingRows.Count == 0 && hasDutyHere;
     }
 
-    private static StaffingCellViewModel StaffingCellOf(DateOnly date, int hour, HourlyStaffing? slot)
+    private static StaffingCellViewModel StaffingCellOf(DateOnly date, int hour, HourlyStaffing? slot, ITranslator texts)
     {
-        var start = $"{DayLayout.ShortDay(date)}, {hour} bis {hour + 1} Uhr: ";
+        string Name(string state) => texts.Translate(TextKeys.Keys.Roster.Staffing.Cell, new { day = DayLayout.ShortDay(date), from = hour, until = hour + 1, state });
         if (slot is not { Open: true })
         {
-            return new StaffingCellViewModel(string.Empty, true, false, start + "geschlossen");
+            return new StaffingCellViewModel(string.Empty, true, false, Name(texts.Translate(TextKeys.Keys.Roster.Staffing.Closed)));
         }
 
-        var state = slot.Count switch
-        {
-            0 => "niemand im Dienst",
-            1 => "1 Person im Dienst",
-            _ => $"{slot.Count} Personen im Dienst",
-        };
-        return new StaffingCellViewModel(slot.Count.ToString(CultureInfo.InvariantCulture), false, slot.Count == 0, start + state);
+        var state = slot.Count == 0
+            ? texts.Translate(TextKeys.Keys.Roster.Staffing.Nobody)
+            : texts.Translate(TextKeys.Keys.Roster.Staffing.Persons, new { count = slot.Count });
+        return new StaffingCellViewModel(slot.Count.ToString(CultureInfo.InvariantCulture), false, slot.Count == 0, Name(state));
     }
 }

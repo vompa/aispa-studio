@@ -73,6 +73,9 @@ public sealed partial class PersonRegulationsViewModel : LocalizedViewModel
         Toast = context.Toast;
         _basePath = $"api/employees/{employeeId}/regulations";
         IsEditable = !isReadOnly;
+        Visibilities = BuildVisibilities(Translator);
+        RuleKinds = BuildRuleKinds(Translator);
+        PowerKinds = BuildPowerKinds(Translator);
         Days = [.. Enum.GetValues<DayOfWeek>().OrderBy(d => ((int)d + 6) % 7).Select(d => new RegulationDayOption(d, DayNames[((int)d + 6) % 7], FormChanged))];
     }
 
@@ -86,30 +89,36 @@ public sealed partial class PersonRegulationsViewModel : LocalizedViewModel
 
     private DateOnly Today => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(_context.Now, _context.Zone).DateTime);
 
-    public IReadOnlyList<RegulationOption<StaffNoteVisibility>> Visibilities { get; } =
+    public IReadOnlyList<RegulationOption<StaffNoteVisibility>> Visibilities { get; }
+
+    private static RegulationOption<StaffNoteVisibility>[] BuildVisibilities(ITranslator texts) =>
     [
-        new(StaffNoteVisibility.Leadership, "Nur Leitung"),
-        new(StaffNoteVisibility.Team, "Ganzes Team"),
+        new(StaffNoteVisibility.Leadership, texts.Translate(TextKeys.Keys.Person.Visibility.Leadership)),
+        new(StaffNoteVisibility.Team, texts.Translate(TextKeys.Keys.Person.Visibility.Team)),
     ];
 
-    public IReadOnlyList<RegulationOption<StaffRuleKind>> RuleKinds { get; } =
+    public IReadOnlyList<RegulationOption<StaffRuleKind>> RuleKinds { get; }
+
+    private static RegulationOption<StaffRuleKind>[] BuildRuleKinds(ITranslator texts) =>
     [
-        new(StaffRuleKind.NoAppointmentsAfter, "Keine Termine nach Uhrzeit"),
-        new(StaffRuleKind.MaxHoursPerDay, "Höchstens Stunden pro Tag"),
-        new(StaffRuleKind.FixedDaysOff, "Feste freie Wochentage"),
-        new(StaffRuleKind.ProtectionPeriod, "Schutzfrist"),
+        new(StaffRuleKind.NoAppointmentsAfter, texts.Translate(TextKeys.Keys.Person.RuleKind.NoAppointmentsAfter)),
+        new(StaffRuleKind.MaxHoursPerDay, texts.Translate(TextKeys.Keys.Person.RuleKind.MaxHoursPerDay)),
+        new(StaffRuleKind.FixedDaysOff, texts.Translate(TextKeys.Keys.Person.RuleKind.FixedDaysOff)),
+        new(StaffRuleKind.ProtectionPeriod, texts.Translate(TextKeys.Keys.Person.RuleKind.ProtectionPeriod)),
     ];
 
-    public IReadOnlyList<RegulationOption<StaffPowerKind>> PowerKinds { get; } =
+    public IReadOnlyList<RegulationOption<StaffPowerKind>> PowerKinds { get; }
+
+    private static RegulationOption<StaffPowerKind>[] BuildPowerKinds(ITranslator texts) =>
     [
-        new(StaffPowerKind.CashVoid, "Kassa-Storno"),
-        new(StaffPowerKind.CashClosing, "Kassa-Abschluss"),
-        new(StaffPowerKind.Safe, "Tresor"),
-        new(StaffPowerKind.BankDeposit, "Bankeinzahlung"),
-        new(StaffPowerKind.Keys, "Schlüssel"),
-        new(StaffPowerKind.AcceptDeliveries, "Lieferungen annehmen"),
-        new(StaffPowerKind.TriggerOrders, "Bestellungen auslösen"),
-        new(StaffPowerKind.DeputyManagement, "Vertretung der Leitung"),
+        new(StaffPowerKind.CashVoid, texts.Translate(TextKeys.Keys.Person.PowerKind.CashVoid)),
+        new(StaffPowerKind.CashClosing, texts.Translate(TextKeys.Keys.Person.PowerKind.CashClosing)),
+        new(StaffPowerKind.Safe, texts.Translate(TextKeys.Keys.Person.PowerKind.Safe)),
+        new(StaffPowerKind.BankDeposit, texts.Translate(TextKeys.Keys.Person.PowerKind.BankDeposit)),
+        new(StaffPowerKind.Keys, texts.Translate(TextKeys.Keys.Person.PowerKind.Keys)),
+        new(StaffPowerKind.AcceptDeliveries, texts.Translate(TextKeys.Keys.Person.PowerKind.AcceptDeliveries)),
+        new(StaffPowerKind.TriggerOrders, texts.Translate(TextKeys.Keys.Person.PowerKind.TriggerOrders)),
+        new(StaffPowerKind.DeputyManagement, texts.Translate(TextKeys.Keys.Person.PowerKind.Deputy)),
     ];
 
     public IReadOnlyList<RegulationDayOption> Days { get; }
@@ -301,35 +310,37 @@ public sealed partial class PersonRegulationsViewModel : LocalizedViewModel
 
     private static string Day(DateOnly day) => day.ToString("d.M.yyyy", CultureInfo.InvariantCulture);
 
-    private static string Period(DateOnly? from, DateOnly? until) => (from, until) switch
+    private string Period(DateOnly? from, DateOnly? until) => (from, until) switch
     {
-        ({ } f, { } u) => $"Gültig von {Day(f)} bis {Day(u)}",
-        ({ } f, null) => $"Gültig ab {Day(f)}",
-        (null, { } u) => $"Gültig bis {Day(u)}",
-        _ => "Ohne Befristung",
+        ({ } f, { } u) => T(TextKeys.Keys.Person.RegulationRow.ValidRange, new { from = Day(f), until = Day(u) }),
+        ({ } f, null) => T(TextKeys.Keys.Person.RegulationRow.ValidFrom, new { from = Day(f) }),
+        (null, { } u) => T(TextKeys.Keys.Person.RegulationRow.ValidUntil, new { until = Day(u) }),
+        _ => T(TextKeys.Keys.Person.RegulationRow.Unlimited),
     };
 
-    private static string TitleOf(string title, bool isExpired) => isExpired ? $"{title} (abgelaufen)" : title;
+    private string TitleOf(string title, bool isExpired) => isExpired ? T(TextKeys.Keys.Person.RegulationRow.ExpiredTitle, new { title }) : title;
 
     private RegulationRow ToRow(StaffNoteDto note) => NewRow(
         TitleOf(note.Text, note.IsExpired),
-        [$"{Visibilities.First(v => v.Value == note.Visibility).Label}{(note.ShowAsSymbol ? ", mit Symbol im Dienstplan und Kalender" : "")}", Period(note.ValidFrom, note.ValidUntil)],
-        note.IsExpired, () => OpenNote(note), "Hinweis", $"{_basePath}/notes/{note.Id}");
+        [note.ShowAsSymbol ? T(TextKeys.Keys.Person.RegulationRow.WithSymbol, new { visibility = VisibilityLabel(note) }) : VisibilityLabel(note), Period(note.ValidFrom, note.ValidUntil)],
+        note.IsExpired, () => OpenNote(note), T(TextKeys.Keys.Person.RegulationKind.Note), $"{_basePath}/notes/{note.Id}");
+
+    private string VisibilityLabel(StaffNoteDto note) => Visibilities.First(v => v.Value == note.Visibility).Label;
 
     private RegulationRow ToRow(StaffRuleDto rule)
     {
         var lines = new List<string> { Period(rule.ValidFrom, rule.ValidUntil) };
         if (rule.Reason is { } reason)
         {
-            lines.Add($"Grund: {reason}");
+            lines.Add(T(TextKeys.Keys.Person.RegulationRow.Reason, new { reason }));
         }
 
-        return NewRow(TitleOf(rule.Summary, rule.IsExpired), lines, rule.IsExpired, () => OpenRule(rule), "Sonderregelung", $"{_basePath}/rules/{rule.Id}");
+        return NewRow(TitleOf(rule.Summary, rule.IsExpired), lines, rule.IsExpired, () => OpenRule(rule), T(TextKeys.Keys.Person.RegulationKind.Rule), $"{_basePath}/rules/{rule.Id}");
     }
 
     private RegulationRow ToRow(StaffPowerDto power) => NewRow(
-        TitleOf(power.Label, power.IsExpired), [Period(power.ValidFrom, power.ValidUntil), $"Erteilt von {power.GrantedBy}"],
-        power.IsExpired, () => OpenPower(power), "Vollmacht", $"{_basePath}/powers/{power.Id}");
+        TitleOf(power.Label, power.IsExpired), [Period(power.ValidFrom, power.ValidUntil), T(TextKeys.Keys.Person.RegulationRow.GrantedBy, new { name = power.GrantedBy })],
+        power.IsExpired, () => OpenPower(power), T(TextKeys.Keys.Person.RegulationKind.Power), $"{_basePath}/powers/{power.Id}");
 
     private RegulationRow NewRow(string title, IReadOnlyList<string> lines, bool isExpired, Action edit, string kind, string path) => new(
         title, lines, isExpired, IsEditable, new RelayCommand(edit, () => !IsEditing), new AsyncRelayCommand(() => DeleteAsync(kind, title, path), () => !IsEditing));

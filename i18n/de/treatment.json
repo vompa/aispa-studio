@@ -335,9 +335,33 @@
   },
   "cardRow": {
     "bookingNote": "Notiz zur Buchung: {{note}}",
-    "statusText": "1 Vorbereitung offen",
     "message": "Notiz gespeichert.",
     "error": "Die Vorlieben konnten nicht gespeichert werden.",
     "message2": "Vorlieben gespeichert."
+  },
+  "dayPlan": {
+    "openPreparations_one": "{{count}} Vorbereitung offen",
+    "openPreparations_other": "{{count}} Vorbereitungen offen",
+    "hints_one": "{{count}} Hinweis zum Tag",
+    "hints_other": "{{count}} Hinweise zum Tag",
+    "noTreatments": "Keine Behandlungen heute",
+    "nothingUrgent": "Nichts Dringendes offen",
+    "openTile_one": "Vorbereitung offen",
+    "openTile_other": "Vorbereitungen offen",
+    "noShift": "kein Dienst",
+    "historyWithNote": "{{day}} {{treatment}} bei {{employee}}: {{note}}",
+    "history": "{{day}} {{treatment}} bei {{employee}}",
+    "wishesHeading": "Das wünscht sich {{name}}",
+    "firstDue": "erste bis {{time}}"
+  },
+  "wishLine": {
+    "pressure": "Druck: {{value}}",
+    "scent": "Duft: {{value}}",
+    "roomTemperature": "Raumtemperatur: {{value}}",
+    "music": "Musik: {{value}}",
+    "focus": "Fokus: {{value}}",
+    "avoid": "Nicht behandeln: {{value}}",
+    "other": "Sonstiges: {{value}}",
+    "quiet": "Wenig Gespräch"
   }
 }

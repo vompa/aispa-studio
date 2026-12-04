@@ -102,18 +102,18 @@ public sealed partial class DayPlanReportViewModel(IWorkstationApi api, TimeProv
         var parts = new List<string>();
         if (open > 0)
         {
-            parts.Add(Plural(open, "Vorbereitung offen", "Vorbereitungen offen"));
+            parts.Add(T(TextKeys.Keys.Treatment.DayPlan.OpenPreparations, new { count = open }));
         }
 
         if (points.Count > 0)
         {
-            parts.Add(Plural(points.Count, "Hinweis zum Tag", "Hinweise zum Tag"));
+            parts.Add(T(TextKeys.Keys.Treatment.DayPlan.Hints, new { count = points.Count }));
         }
 
         var (status, ok) = (parts.Count, plan.Cards.Count) switch
         {
-            (0, 0) => ("Keine Behandlungen heute", true),
-            (0, _) => ("Nichts Dringendes offen", true),
+            (0, 0) => (T(TextKeys.Keys.Treatment.DayPlan.NoTreatments), true),
+            (0, _) => (T(TextKeys.Keys.Treatment.DayPlan.NothingUrgent), true),
             _ => (string.Join(", ", parts), false),
         };
         SetOverview(
@@ -122,8 +122,8 @@ public sealed partial class DayPlanReportViewModel(IWorkstationApi api, TimeProv
             points,
             [
                 new("Behandlungen", Cards.Count.ToString(CultureInfo.InvariantCulture)),
-                new(open == 1 ? "Vorbereitung offen" : "Vorbereitungen offen", open.ToString(CultureInfo.InvariantCulture)),
-                new("Dienst", plan.Shifts.Count == 0 ? "kein Dienst" : string.Join(", ", plan.Shifts.Select(s => $"{Clock(s.Start)}–{Clock(s.End)}"))),
+                new(T(TextKeys.Keys.Treatment.DayPlan.OpenTile, new { count = open }), open.ToString(CultureInfo.InvariantCulture)),
+                new("Dienst", plan.Shifts.Count == 0 ? T(TextKeys.Keys.Treatment.DayPlan.NoShift) : string.Join(", ", plan.Shifts.Select(s => $"{Clock(s.Start)}–{Clock(s.End)}"))),
             ]);
     }
 
@@ -187,10 +187,12 @@ public sealed partial class TreatmentCardRow : LocalizedViewModel
 
         RefreshStatus();
         TodoNotes = [.. card.Todo.Where(t => t.StepId is null && t.IsEquipment != true && t.Source != PreferenceSource).Select(t => t.Text)];
-        History = [.. card.History.Select(h => $"{day(h.Start)} {h.TreatmentName} bei {h.EmployeeName}{(h.Note is { } n ? $": {n}" : "")}")];
+        History = [.. card.History.Select(h => h.Note is { } n
+            ? T(TextKeys.Keys.Treatment.DayPlan.HistoryWithNote, new { day = day(h.Start), treatment = h.TreatmentName, employee = h.EmployeeName, note = n })
+            : T(TextKeys.Keys.Treatment.DayPlan.History, new { day = day(h.Start), treatment = h.TreatmentName, employee = h.EmployeeName }))];
         _savedNote = card.FollowUpNote ?? "";
         Note = unsavedNote ?? _savedNote;
-        WishesHeading = $"Das wünscht sich {FirstName(card.CustomerName)}";
+        WishesHeading = T(TextKeys.Keys.Treatment.DayPlan.WishesHeading, new { name = FirstName(card.CustomerName) });
         LoadPreferences(card.Preferences);
     }
 
@@ -228,7 +230,7 @@ public sealed partial class TreatmentCardRow : LocalizedViewModel
 
         // Die Zahl der offenen Schritte steht schon im Band und in der Kachel; die Pille nennt nur die Frist.
         var first = open.Where(t => t.due is not null).Select(t => t.due!.Value).Order().Cast<DateTimeOffset?>().FirstOrDefault();
-        StatusText = first is { } due ? $"erste bis {_clock(due)}" : open.Count == 1 ? T(TextKeys.Keys.Treatment.CardRow.StatusText) : $"{open.Count} Vorbereitungen offen";
+        StatusText = first is { } due ? T(TextKeys.Keys.Treatment.DayPlan.FirstDue, new { time = _clock(due) }) : T(TextKeys.Keys.Treatment.DayPlan.OpenPreparations, new { count = open.Count });
     }
 
     private static string FirstName(string customerName) => customerName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? customerName;
@@ -358,30 +360,30 @@ public sealed partial class TreatmentCardRow : LocalizedViewModel
     {
         (Pressure, Scent, RoomTemperature, Music) = (preferences.Pressure, preferences.Scent, preferences.RoomTemperature, preferences.Music);
         (FocusAreas, AvoidAreas, Other, PrefersQuiet) = (preferences.FocusAreas, preferences.AvoidAreas, preferences.Other, preferences.PrefersQuiet == true);
-        Wishes = WishLines(preferences);
+        Wishes = WishLines(preferences, Translator);
     }
 
-    private static List<string> WishLines(CustomerPreferences preferences)
+    private static List<string> WishLines(CustomerPreferences preferences, ITranslator texts)
     {
         var lines = new List<string>();
-        void Add(string label, string? value)
+        void Add(string key, string? value)
         {
             if (!string.IsNullOrWhiteSpace(value))
             {
-                lines.Add($"{label}: {value.Trim()}");
+                lines.Add(texts.Translate(key, new { value = value.Trim() }));
             }
         }
 
-        Add("Druck", preferences.Pressure);
-        Add("Duft", preferences.Scent);
-        Add("Raumtemperatur", preferences.RoomTemperature);
-        Add("Musik", preferences.Music);
-        Add("Fokus", preferences.FocusAreas);
-        Add("Nicht behandeln", preferences.AvoidAreas);
-        Add("Sonstiges", preferences.Other);
+        Add(TextKeys.Keys.Treatment.WishLine.Pressure, preferences.Pressure);
+        Add(TextKeys.Keys.Treatment.WishLine.Scent, preferences.Scent);
+        Add(TextKeys.Keys.Treatment.WishLine.RoomTemperature, preferences.RoomTemperature);
+        Add(TextKeys.Keys.Treatment.WishLine.Music, preferences.Music);
+        Add(TextKeys.Keys.Treatment.WishLine.Focus, preferences.FocusAreas);
+        Add(TextKeys.Keys.Treatment.WishLine.Avoid, preferences.AvoidAreas);
+        Add(TextKeys.Keys.Treatment.WishLine.Other, preferences.Other);
         if (preferences.PrefersQuiet == true)
         {
-            lines.Add("Wenig Gespräch");
+            lines.Add(texts.Translate(TextKeys.Keys.Treatment.WishLine.Quiet));
         }
 
         return lines;

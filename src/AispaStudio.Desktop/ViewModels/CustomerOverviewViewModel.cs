@@ -173,7 +173,7 @@ public sealed partial class CustomerOverviewViewModel : LocalizedViewModel
             .Where(a => a.Start > now && a.Status is AppointmentStatus.Booked or AppointmentStatus.CheckedIn)
             .OrderBy(a => a.Start).Take(3)
             .Select(a => $"{DayLayout.ShortDayTime(a.Start, zone)} · {a.TreatmentName}"));
-        Replace(Flags, flags.Select(CustomersViewModel.Title));
+        Replace(Flags, flags.Select(f => CustomersViewModel.Title(f, Translator)));
         Replace(Packages, (insights?.Packages ?? []).Where(p => p.UnitsLeft > 0).Select(p =>
             $"{p.TreatmentName}: {p.UnitsLeft} von {p.Units} offen" + (p.ValidUntil is { } until ? $", gültig bis {until.ToString("d.M.yyyy", CultureInfo.InvariantCulture)}" : "")));
         OnPropertyChanged(nameof(HasNext));

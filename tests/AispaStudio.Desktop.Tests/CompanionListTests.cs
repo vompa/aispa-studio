@@ -139,7 +139,7 @@ public sealed class CompanionListTests
         await companion.AskCommand.ExecuteAsync(null);
 
         Assert.Equal("Kaffee?", companion.Question);
-        Assert.Equal(CompanionViewModel.EmptyAnswer, companion.Error);
+        Assert.Equal(UiText.T("companion.view.emptyAnswer"), companion.Error);
         Assert.Null(companion.Answer);
     }
 

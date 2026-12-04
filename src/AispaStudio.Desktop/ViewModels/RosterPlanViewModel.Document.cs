@@ -1,4 +1,5 @@
 using System.Globalization;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -33,7 +34,7 @@ public sealed partial class RosterPlanViewModel
             return;
         }
 
-        var document = new DocumentActionsViewModel(DocumentSourceFor(locationId, WeekStart, _context.CanPlan), _context.Api, Dialogs) { ShowToast = text => _context.Toast.Show(text) };
+        var document = new DocumentActionsViewModel(DocumentSourceFor(locationId, WeekStart, _context.CanPlan, Translator), _context.Api, Dialogs) { ShowToast = text => _context.Toast.Show(text) };
         document.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(DocumentActionsViewModel.Error) && document.Error is { } problem)
@@ -50,7 +51,11 @@ public sealed partial class RosterPlanViewModel
     }
 
     /// <summary>Pfad des Aushangs (PDF-Ausgaben F): die Woche, in der der Tag liegt; nur die Leitung druckt ihn (wie die API).</summary>
-    internal static DocumentSource DocumentSourceFor(Guid locationId, DateOnly weekStart, bool isAllowed) =>
-        new($"Dienstplan {weekStart.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)}", $"api/locations/{locationId}/roster/pdf?week={weekStart.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}",
-            IsAllowed: isAllowed, DisabledHint: "Den Aushang druckt nur die Standortleitung.");
+    internal static DocumentSource DocumentSourceFor(Guid locationId, DateOnly weekStart, bool isAllowed, ITranslator? translator = null)
+    {
+        var texts = translator ?? Translations.German;
+        return new(texts.Translate(TextKeys.Keys.Roster.Document.Title, new { date = weekStart.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture) }),
+            $"api/locations/{locationId}/roster/pdf?week={weekStart.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}",
+            IsAllowed: isAllowed, DisabledHint: texts.Translate(TextKeys.Keys.Roster.Document.DisabledHint));
+    }
 }

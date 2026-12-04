@@ -27,7 +27,7 @@ public sealed partial class CompanionViewModel : LocalizedViewModel, ISidePanel,
     /// <param name="questions">Ablage der Fragen ohne Treffer (Slice 56); ohne Angabe <see cref="UnansweredQuestionLog.Current"/>.</param>
     public CompanionViewModel(IWorkstationApi api, ISettingsStore store, bool canAsk, AssistantAudience audience, Func<Guid?>? location = null,
         Func<string, HelpTopic?>? find = null, TimeProvider? time = null, IUnansweredQuestionStore? questions = null, ITranslator? translator = null)
-        : base(translator, nameof(HelpAction), nameof(PanelActionText), nameof(PanelActionTip), nameof(PanelTitle), nameof(PanelTabText), nameof(PanelCloseTip))
+        : base(translator, nameof(HelpAction), nameof(PanelActionText), nameof(PanelActionTip), nameof(PanelTitle), nameof(PanelTabText), nameof(PanelCloseTip), nameof(ShowAllText), nameof(Suggestions))
     {
         _api = api;
         _time = time ?? TimeProvider.System;
@@ -314,7 +314,7 @@ public sealed partial class CompanionViewModel : LocalizedViewModel, ISidePanel,
             }
             else
             {
-                Error = result.Ok ? EmptyAnswer : result.Status == 0 ? T(TextKeys.Keys.Companion.View.Error5) : T(TextKeys.Keys.Companion.View.Error6);
+                Error = result.Ok ? T(TextKeys.Keys.Companion.View.EmptyAnswer) : result.Status == 0 ? T(TextKeys.Keys.Companion.View.Error5) : T(TextKeys.Keys.Companion.View.Error6);
             }
         }
         finally
@@ -326,9 +326,6 @@ public sealed partial class CompanionViewModel : LocalizedViewModel, ISidePanel,
             }
         }
     }
-
-    /// <summary>Meldung, wenn die Antwort nichts enthält, was die Leiste zeigen könnte.</summary>
-    public const string EmptyAnswer = "Der Assistent hat keine Antwort geliefert.";
 
     private static bool IsEmpty(AssistantAnswer answer) =>
         string.IsNullOrWhiteSpace(answer.Text) && answer.Block is null && answer.Help.Count == 0 && answer.Suggestions.Count == 0 && answer.Figures.Count == 0;

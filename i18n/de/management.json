@@ -634,5 +634,21 @@
       "bottom": "Schwächstes Viertel",
       "noData": "Keine Daten"
     }
+  },
+  "analysisFinding": {
+    "cause": "Mögliche Ursache: {{cause}}",
+    "markName": "Kachel {{kpi}} im Bericht zeigen"
+  },
+  "analysisState": {
+    "failed": "Die KI war nicht erreichbar oder hat eine Zahl genannt, die nicht im Bericht steht. Erneut versuchen oder die Zahlen im Bericht selbst lesen.",
+    "tooSlow": "Die Auswertung dauert länger als üblich. Erneut versuchen oder die Zahlen im Bericht selbst lesen.",
+    "questionCount": "{{length}} von {{max}} Zeichen"
+  },
+  "analysisCopy": {
+    "heading": "KI-Auswertung, {{title}}",
+    "finding": "- {{observation}}{{newline}}  Mögliche Ursache (Vermutung): {{cause}}{{newline}}  Kennzahl: {{kpi}}",
+    "focusWithQuestion": "Schwerpunkt {{focus}} · Frage: {{question}}",
+    "focus": "Schwerpunkt {{focus}}",
+    "successSign": "Woran Sie den Erfolg sehen: {{sign}}"
   }
 }

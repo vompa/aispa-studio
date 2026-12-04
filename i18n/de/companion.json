@@ -122,6 +122,25 @@
     "companionActionLabel2": "Wunsch eintippen",
     "companionActionTip2": "Öffnet „Wunsch eintippen“ im Kalender",
     "companionActionLabel3": "Warteliste öffnen",
-    "companionActionTip3": "Öffnet die Warteliste im Kalender"
+    "companionActionTip3": "Öffnet die Warteliste im Kalender",
+    "emptyAnswer": "Der Assistent hat keine Antwort geliefert."
+  },
+  "list": {
+    "showAll": "Alle zeigen ({{total}})"
+  },
+  "order": {
+    "newAppointment": "Öffnet „Neuer Termin“ vorausgefüllt; gebucht wird erst mit „Termin buchen“",
+    "moveAppointment": "Öffnet „Verschieben“ im Termin; verschoben wird erst mit „Verschieben“",
+    "cancelAppointment": "Öffnet die Rückfrage zum Stornieren; storniert wird erst mit „Stornieren“",
+    "sendQuestionnaire": "Öffnet den Termin mit dem Abschnitt „Anamnese“",
+    "offerWaitlist": "Zeigt die freien Zeiten zum Wunsch auf der Warteliste",
+    "openBill": "Öffnet die Rechnung in der Kassa"
+  },
+  "suggestion": {
+    "openCustomer": "Kunde öffnen",
+    "showInCalendar": "Im Kalender zeigen",
+    "showAllAppointments": "Alle Termine zeigen",
+    "openSearch": "Suche öffnen",
+    "booked": "Gebucht: {{slot}} für {{name}}."
   }
 }

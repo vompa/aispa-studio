@@ -8,7 +8,7 @@ namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>Ein Grenzwert in der Seitenleiste: Beschriftung, erlaubter Bereich und wie er aus den Werten gelesen und in sie geschrieben wird.</summary>
 public sealed partial class ThresholdRow(
-    string label, decimal minimum, decimal maximum, Func<InsightThresholdsDto, int> read, Func<InsightThresholdsDto, int, InsightThresholdsDto> write) : ObservableObject
+    string label, decimal minimum, decimal maximum, Func<InsightThresholdsDto, int> read, Func<InsightThresholdsDto, int, InsightThresholdsDto> write, ITranslator? translator = null) : ObservableObject
 {
     public string Label { get; } = label;
 
@@ -38,7 +38,7 @@ public sealed partial class ThresholdRow(
     {
         Error = Value is { } value && value == decimal.Truncate(value) && value >= Minimum && value <= Maximum
             ? null
-            : $"Bitte eine ganze Zahl von {Minimum} bis {Maximum} eingeben.";
+            : (translator ?? Translations.German).Translate(TextKeys.Keys.Insight.Limit.Range, new { minimum = Minimum, maximum = Maximum });
         return Error is null;
     }
 
@@ -53,10 +53,6 @@ public sealed partial class InsightThresholdsViewModel(IWorkstationApi api, ITra
 {
     public const string IntroText = "Ab diesen Werten meldet „Das fällt auf“ etwas, in der Maske, in PDF, Excel und Word. Die Werte gelten für den gewählten Standort. Die Storno-Quote rechnet ohne Absagen durch den Betrieb.";
 
-    public const string CrossedText = "Die Untergrenze muss unter der Obergrenze liegen.";
-
-    public const string SavedText = "Grenzwerte gespeichert.";
-
     private static readonly InsightThresholdsDto Defaults = InsightThresholdsDto.Default;
 
     private LocationDto? _location;
@@ -70,18 +66,20 @@ public sealed partial class InsightThresholdsViewModel(IWorkstationApi api, ITra
     /// <summary>Die Ansicht setzt den Fokus in das erste fehlerhafte Feld (masken.md, R8).</summary>
     public event Action<ThresholdRow>? InvalidRowFound;
 
-    public IReadOnlyList<ThresholdRow> Rows { get; } =
+    public IReadOnlyList<ThresholdRow> Rows { get; } = BuildRows(translator ?? Translations.German);
+
+    private static ThresholdRow[] BuildRows(ITranslator texts) =>
     [
-        new("No-Show-Quote ab (%)", 1, 100, t => t.NoShowRatePercent, (t, v) => t with { NoShowRatePercent = v }),
-        new("Storno-Quote ab (%)", 1, 100, t => t.CancellationRatePercent, (t, v) => t with { CancellationRatePercent = v }),
-        new("Auslastung Personal unter (%)", 0, 100, t => t.StaffUtilizationFloorPercent, (t, v) => t with { StaffUtilizationFloorPercent = v }),
-        new("Auslastung Personal über (%)", 1, 100, t => t.StaffUtilizationCeilingPercent, (t, v) => t with { StaffUtilizationCeilingPercent = v }),
-        new("Auslastung Räume unter (%)", 0, 100, t => t.RoomUtilizationFloorPercent, (t, v) => t with { RoomUtilizationFloorPercent = v }),
-        new("Deckungsbeitrag unter (%)", 0, 100, t => t.MarginRateFloorPercent, (t, v) => t with { MarginRateFloorPercent = v }),
-        new("Deckungsbeitrag gefallen ab (Punkte)", 1, 100, t => t.MarginDropPoints, (t, v) => t with { MarginDropPoints = v }),
-        new("Umsatz ohne Gutscheine gefallen ab (%)", 1, 100, t => t.RevenueDropPercent, (t, v) => t with { RevenueDropPercent = v }),
-        new("Person unter dem Mittel um mehr als (Punkte)", 1, 100, t => t.EmployeeGapPoints, (t, v) => t with { EmployeeGapPoints = v }),
-        new("Personen zählen ab (Dienststunden)", 0, 1000, t => t.EmployeeMinShiftHours, (t, v) => t with { EmployeeMinShiftHours = v }),
+        new(texts.Translate(TextKeys.Keys.Insight.RowLabel.NoShow), 1, 100, t => t.NoShowRatePercent, (t, v) => t with { NoShowRatePercent = v }, texts),
+        new(texts.Translate(TextKeys.Keys.Insight.RowLabel.Cancellation), 1, 100, t => t.CancellationRatePercent, (t, v) => t with { CancellationRatePercent = v }, texts),
+        new(texts.Translate(TextKeys.Keys.Insight.RowLabel.StaffFloor), 0, 100, t => t.StaffUtilizationFloorPercent, (t, v) => t with { StaffUtilizationFloorPercent = v }, texts),
+        new(texts.Translate(TextKeys.Keys.Insight.RowLabel.StaffCeiling), 1, 100, t => t.StaffUtilizationCeilingPercent, (t, v) => t with { StaffUtilizationCeilingPercent = v }, texts),
+        new(texts.Translate(TextKeys.Keys.Insight.RowLabel.RoomFloor), 0, 100, t => t.RoomUtilizationFloorPercent, (t, v) => t with { RoomUtilizationFloorPercent = v }, texts),
+        new(texts.Translate(TextKeys.Keys.Insight.RowLabel.MarginFloor), 0, 100, t => t.MarginRateFloorPercent, (t, v) => t with { MarginRateFloorPercent = v }, texts),
+        new(texts.Translate(TextKeys.Keys.Insight.RowLabel.MarginDrop), 1, 100, t => t.MarginDropPoints, (t, v) => t with { MarginDropPoints = v }, texts),
+        new(texts.Translate(TextKeys.Keys.Insight.RowLabel.RevenueDrop), 1, 100, t => t.RevenueDropPercent, (t, v) => t with { RevenueDropPercent = v }, texts),
+        new(texts.Translate(TextKeys.Keys.Insight.RowLabel.EmployeeGap), 1, 100, t => t.EmployeeGapPoints, (t, v) => t with { EmployeeGapPoints = v }, texts),
+        new(texts.Translate(TextKeys.Keys.Insight.RowLabel.MinShiftHours), 0, 1000, t => t.EmployeeMinShiftHours, (t, v) => t with { EmployeeMinShiftHours = v }, texts),
     ];
 
     [ObservableProperty]
@@ -168,7 +166,7 @@ public sealed partial class InsightThresholdsViewModel(IWorkstationApi api, ITra
         }
 
         IsOpen = false;
-        ShowToast?.Invoke(SavedText);
+        ShowToast?.Invoke(T(TextKeys.Keys.Insight.Limit.Saved));
         if (Saved is { } saved)
         {
             await saved().ConfigureAwait(true);
@@ -213,7 +211,7 @@ public sealed partial class InsightThresholdsViewModel(IWorkstationApi api, ITra
             return null;
         }
 
-        floor.Error = CrossedText;
+        floor.Error = T(TextKeys.Keys.Insight.Limit.Crossed);
         return floor;
     }
 }

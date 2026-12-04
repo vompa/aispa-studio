@@ -456,7 +456,6 @@
     "text2": "Endgültig anonymisieren",
     "text3": "Buchungsvorlieben entfernen?",
     "text4": "Wunschperson, Tage, Zeiten und Geschlecht der Behandelnden gelten danach nicht mehr.",
-    "starsName": "Stammgast, 1 Stern",
     "otherEmailError": "Bitte eine E-Mail-Adresse mit @ eintragen, z. B. privat@example.at.",
     "consentText": "Nicht gefragt",
     "error": "Die Einwilligung wurde nicht gespeichert. Verbindung prüfen und erneut versuchen.",
@@ -563,5 +562,61 @@
       "withFailures": "{{created}} neu, {{merged}} ergänzt, {{skipped}} übersprungen, {{failed}} fehlerhaft"
     },
     "notice": "Import: {{outcome}}"
+  },
+  "healthWords": {
+    "warning": "„{{word}}“ klingt nach einer Gesundheitsangabe. Die gehört verschlüsselt in die Anamnese; hier lesen sie alle im Team, und der Gast kann den Vermerk einsehen."
+  },
+  "card": {
+    "starsChip": "{{stars}} Stammgast",
+    "starsName_one": "Stammgast, {{count}} Stern",
+    "starsName_other": "Stammgast, {{count}} Sterne",
+    "noShowDates": "Nicht erschienen: {{dates}}",
+    "lateDates": "Späte Absagen: {{dates}}",
+    "moreDates": "{{dates}} und {{more}} weitere"
+  },
+  "stats": {
+    "noVisit": "Noch kein Besuch",
+    "visits_one": "{{count}} Besuch in 12 Monaten",
+    "visits_other": "{{count}} Besuche in 12 Monaten",
+    "lastVisit": "zuletzt am {{date}}",
+    "interval": "meist {{interval}}",
+    "neverMissed": "nie gefehlt",
+    "revenue": "{{lastYear}} Umsatz in 12 Monaten ({{total}} gesamt)",
+    "noShows": "{{times}}× nicht erschienen",
+    "lateCancellations_one": "{{count}} späte Absage",
+    "lateCancellations_other": "{{count}} späte Absagen",
+    "everyWeeks": "alle {{weeks}} Wochen",
+    "everyDays_one": "alle {{count}} Tag",
+    "everyDays_other": "alle {{count}} Tage"
+  },
+  "chip": {
+    "pressure": "Druck: {{value}}",
+    "scent": "Duft: {{value}}",
+    "room": "Raum: {{value}}",
+    "music": "Musik: {{value}}",
+    "quiet": "Gespräch: wenig",
+    "focus": "Fokus: {{value}}",
+    "avoid": "Nicht behandeln: {{areas}}"
+  },
+  "flag": {
+    "tipReason": "{{effect}}\nGrund: {{reason}}",
+    "removeByPerson": "Aufheben kann nur {{name}} selbst oder die Leitung.",
+    "removeByUnnamed": "Aufheben kann nur die Person selbst oder die Leitung.",
+    "removeByBooker": "Aufheben darf, wer Termine buchen darf.",
+    "removeByManagement": "Aufheben darf nur die Leitung.",
+    "moreTime": "Braucht mehr Zeit",
+    "informManagement": "Leitung informieren",
+    "notWith": "Nicht bei {{name}}",
+    "notWithUnnamed": "Nicht bei einer Person",
+    "noBooking": "Nicht mehr buchen",
+    "reasonSince": "Grund: {{reason}} · seit {{date}}",
+    "since": "seit {{date}}"
+  },
+  "flagEffect": {
+    "moreTime": "Jeder neue Termin bekommt 10 Minuten Puffer danach.",
+    "informManagement": "Im Kalender steht „L“ am Termin; die Rezeption sagt der Leitung Bescheid, wenn der Gast kommt.",
+    "notWithUnnamed": "Kalender, Terminannahme und Online-Buchung schlagen diese Person für den Gast nicht mehr vor. Den Grund sehen nur die Person selbst und die Leitung.",
+    "notWith": "Kalender, Terminannahme und Online-Buchung schlagen {{name}} für den Gast nicht mehr vor. Den Grund sehen nur die Person selbst und die Leitung.",
+    "noBooking": "Online-Buchung und KI-Terminannahme buchen nicht und geben an die Rezeption ab. Die Rezeption kann trotzdem buchen."
   }
 }

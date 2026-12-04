@@ -49,7 +49,7 @@ public sealed class ManagementAnalysisTests
 
         // Then ist sie gescheitert: der Grund mit zwei Wegen, kein Text der KI, nichts zu übernehmen
         Assert.True(analysis.IsFailed);
-        Assert.Equal(ManagementAnalysisViewModel.FailedText, analysis.FailureText);
+        Assert.Equal(UiText.T("management.analysisState.failed"), analysis.FailureText);
         Assert.Empty(analysis.KeyFindings);
         Assert.False(analysis.CanAdopt);
 

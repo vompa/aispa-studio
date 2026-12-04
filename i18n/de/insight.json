@@ -18,5 +18,22 @@
   "thresholds": {
     "error": "Die Grenzwerte konnten nicht geladen werden.",
     "error2": "Die Grenzwerte konnten nicht gespeichert werden."
+  },
+  "limit": {
+    "range": "Bitte eine ganze Zahl von {{minimum}} bis {{maximum}} eingeben.",
+    "saved": "Grenzwerte gespeichert.",
+    "crossed": "Die Untergrenze muss unter der Obergrenze liegen."
+  },
+  "rowLabel": {
+    "noShow": "No-Show-Quote ab (%)",
+    "cancellation": "Storno-Quote ab (%)",
+    "staffFloor": "Auslastung Personal unter (%)",
+    "staffCeiling": "Auslastung Personal über (%)",
+    "roomFloor": "Auslastung Räume unter (%)",
+    "marginFloor": "Deckungsbeitrag unter (%)",
+    "marginDrop": "Deckungsbeitrag gefallen ab (Punkte)",
+    "revenueDrop": "Umsatz ohne Gutscheine gefallen ab (%)",
+    "employeeGap": "Person unter dem Mittel um mehr als (Punkte)",
+    "minShiftHours": "Personen zählen ab (Dienststunden)"
   }
 }

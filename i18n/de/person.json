@@ -731,5 +731,65 @@
     "openTitle4": "Sonderregelung ändern",
     "openTitle5": "Vollmacht erteilen",
     "openTitle6": "Vollmacht ändern"
+  },
+  "dutyRow": {
+    "replaceScan": "Scan ersetzen",
+    "addScan": "Scan hinzufügen",
+    "validRange": "Gültig von {{from}} bis {{until}}",
+    "validFrom": "Gültig ab {{from}}",
+    "deputy": "Vertretung: {{name}}",
+    "expiredTitle": "{{name}} (abgelaufen)",
+    "issuedOn": "Ausgestellt am {{date}}",
+    "validUntil": "Gültig bis {{date}}",
+    "unlimited": "Unbefristet",
+    "issuedBy": "Ausstellende Stelle: {{name}}",
+    "remind_one": "Erinnerung {{count}} Tage vor dem Ablauf",
+    "remind_other": "Erinnerung {{count}} Tage vor dem Ablauf",
+    "scanStored": "Scan gespeichert",
+    "expiredOn": "Abgelaufen am {{date}}",
+    "expiresOn": "Läuft am {{date}} ab",
+    "pickScan": "Scan des Zertifikats wählen",
+    "pickScanType": "PDF oder Bild"
+  },
+  "dutyKind": {
+    "duty": "Zuständigkeit",
+    "certificate": "Zertifikat",
+    "scan": "Scan",
+    "scanOf": "Scan zu {{name}}"
+  },
+  "visibility": {
+    "leadership": "Nur Leitung",
+    "team": "Ganzes Team"
+  },
+  "ruleKind": {
+    "noAppointmentsAfter": "Keine Termine nach Uhrzeit",
+    "maxHoursPerDay": "Höchstens Stunden pro Tag",
+    "fixedDaysOff": "Feste freie Wochentage",
+    "protectionPeriod": "Schutzfrist"
+  },
+  "powerKind": {
+    "cashVoid": "Kassa-Storno",
+    "cashClosing": "Kassa-Abschluss",
+    "safe": "Tresor",
+    "bankDeposit": "Bankeinzahlung",
+    "keys": "Schlüssel",
+    "acceptDeliveries": "Lieferungen annehmen",
+    "triggerOrders": "Bestellungen auslösen",
+    "deputy": "Vertretung der Leitung"
+  },
+  "regulationRow": {
+    "validRange": "Gültig von {{from}} bis {{until}}",
+    "validFrom": "Gültig ab {{from}}",
+    "validUntil": "Gültig bis {{until}}",
+    "unlimited": "Ohne Befristung",
+    "expiredTitle": "{{title}} (abgelaufen)",
+    "withSymbol": "{{visibility}}, mit Symbol im Dienstplan und Kalender",
+    "reason": "Grund: {{reason}}",
+    "grantedBy": "Erteilt von {{name}}"
+  },
+  "regulationKind": {
+    "note": "Hinweis",
+    "rule": "Sonderregelung",
+    "power": "Vollmacht"
   }
 }

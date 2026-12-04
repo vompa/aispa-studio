@@ -122,7 +122,7 @@ public sealed partial class ViewTests
         await AskByKeyboard(window, "Kaffee?");
 
         Assert.Equal("Kaffee?", Named<TextBox>(panel, "CompanionQuestion").Text);
-        Assert.Contains(CompanionViewModel.EmptyAnswer, TextsIn(panel));
+        Assert.Contains(UiText.T("companion.view.emptyAnswer"), TextsIn(panel));
         Assert.False(Named<Border>(panel, "AnswerCard").IsEffectivelyVisible);
         return shell.Companion;
     }, Api().On("POST /api/assistant", new AssistantAnswer(AssistantAudience.Management, "", [], [], "Antwort einer KI.", [])));

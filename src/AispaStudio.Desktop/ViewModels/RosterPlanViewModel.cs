@@ -10,8 +10,10 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Eine Zelle im Dienstplan: ein Tag einer Person mit Diensten, Entwurf und Warnungen; ein Klick öffnet den Tag zum Planen.</summary>
 public sealed partial class RosterCellViewModel : ObservableObject
 {
-    public RosterCellViewModel(RosterRowViewModel row, RosterCell cell, IReadOnlyList<string> lines, IReadOnlyList<RosterChipViewModel> chips, Action<RosterRowViewModel, RosterCellViewModel> open, bool canOpen)
+    public RosterCellViewModel(RosterRowViewModel row, RosterCell cell, IReadOnlyList<string> lines, IReadOnlyList<RosterChipViewModel> chips, Action<RosterRowViewModel, RosterCellViewModel> open, bool canOpen,
+        ITranslator? translator = null)
     {
+        _texts = translator ?? Translations.German;
         Row = row;
         Cell = cell;
         Lines = lines;
@@ -23,13 +25,9 @@ public sealed partial class RosterCellViewModel : ObservableObject
         Chips = ShowsChips ? chips : [];
         CanOpen = canOpen;
         OpenCommand = new RelayCommand(() => open(row, this), () => canOpen);
-        _nameStart = $"{row.Name}, {DayLayout.ShortDay(cell.Date)}";
-        _nameEnd = $"{(IsDraft ? " (Entwurf)" : "")}: {(HasLines ? string.Join(", ", lines) : "nicht eingeteilt")}"
-            + string.Concat(Warnings.Select(w => $". Warnung: {w}"));
     }
 
-    private readonly string _nameStart;
-    private readonly string _nameEnd;
+    private readonly ITranslator _texts;
 
     public RosterRowViewModel Row { get; }
 
@@ -64,7 +62,20 @@ public sealed partial class RosterCellViewModel : ObservableObject
 
     public bool CanOpen { get; }
 
-    public string AutomationName => $"{_nameStart}{(IsToday ? ", heute" : "")}{_nameEnd}";
+    public string AutomationName => string.Join(". ", Warnings.Select(w => _texts.Translate(TextKeys.Keys.Roster.Cell.Warning, new { warning = w })).Prepend(DayName));
+
+    private string DayName => _texts.Translate((IsToday, IsDraft) switch
+    {
+        (true, true) => TextKeys.Keys.Roster.Cell.NameTodayDraft,
+        (true, false) => TextKeys.Keys.Roster.Cell.NameToday,
+        (false, true) => TextKeys.Keys.Roster.Cell.NameDraft,
+        _ => TextKeys.Keys.Roster.Cell.Name,
+    }, new
+    {
+        name = Row.Name,
+        day = DayLayout.ShortDay(Cell.Date),
+        plan = HasLines ? string.Join(", ", Lines) : _texts.Translate(TextKeys.Keys.Roster.Cell.NotPlanned),
+    });
 
     public IRelayCommand OpenCommand { get; }
 
@@ -112,21 +123,27 @@ public sealed record RosterHeadViewModel(string Text, bool IsToday)
 }
 
 /// <summary>Besetzung eines Tages: die Zahl der Personen im Dienst am Standort.</summary>
-public sealed record RosterCoverageViewModel(string Text, bool IsToday)
+public sealed record RosterCoverageViewModel(string Text, bool IsToday, ITranslator? Translator = null)
 {
+    private ITranslator Texts => Translator ?? Translations.German;
+
     /// <summary>Niemand im Dienst: die Zahl steht schwach (fg-2, Gewicht 400), die übrigen als Summe (14/600).</summary>
     public bool IsZero => Text == "0";
 
-    public string AutomationName => $"{Text} im Dienst{(IsToday ? ", heute" : "")}";
+    public string AutomationName => IsToday
+        ? Texts.Translate(TextKeys.Keys.Roster.Coverage.OnDutyToday, new { number = Text })
+        : Texts.Translate(TextKeys.Keys.Roster.Coverage.OnDuty, new { number = Text });
 }
 
 /// <summary>Eine Zeile im Dienstplan: eine Person mit sieben Tagen, den Balken für Abwesenheiten und den Stunden der Woche gegen die Wochenarbeitszeit.</summary>
 public sealed class RosterRowViewModel
 {
     private readonly bool _hasTarget;
+    private readonly ITranslator _texts;
 
-    public RosterRowViewModel(RosterRow row, bool showsName, bool canOpenPerson, Action<Guid> openPerson, double? targetHours = null)
+    public RosterRowViewModel(RosterRow row, bool showsName, bool canOpenPerson, Action<Guid> openPerson, double? targetHours = null, ITranslator? translator = null)
     {
+        _texts = translator ?? Translations.German;
         ShowsName = showsName;
         Id = row.EmployeeId;
         Name = row.DisplayName;
@@ -134,7 +151,8 @@ public sealed class RosterRowViewModel
         var german = CultureInfo.GetCultureInfo("de-AT");
         var planned = row.PlannedHours.ToString("0.##", german);
         _hasTarget = targetHours is > 0;
-        HoursText = targetHours is > 0 ? $"{planned} / {targetHours.Value.ToString("0.##", german)} h" : $"{planned} h";
+        var target = targetHours is > 0 ? targetHours.Value.ToString("0.##", german) : null;
+        HoursText = target is null ? $"{planned} h" : $"{planned} / {target} h";
         Warnings = row.Warnings;
         CanOpenPerson = canOpenPerson;
         OpenPersonCommand = new RelayCommand(() => openPerson(row.EmployeeId), () => canOpenPerson);
@@ -150,7 +168,9 @@ public sealed class RosterRowViewModel
     public string HoursText { get; }
 
     /// <summary>Was „8 / 40 h“ heißt: geplant in dieser Woche, gegen die Wochenarbeitszeit (Soll), wenn die Person eine hat.</summary>
-    public string HoursTip => _hasTarget ? "Geplante Stunden dieser Woche von der Wochenarbeitszeit (Soll)" : "Geplante Stunden dieser Woche";
+    public string HoursTip => _hasTarget
+        ? _texts.Translate(TextKeys.Keys.Roster.Row.HoursOfTarget)
+        : _texts.Translate(TextKeys.Keys.Roster.Row.Hours);
 
     public IReadOnlyList<string> Warnings { get; }
 
@@ -177,7 +197,7 @@ public sealed class RosterRowViewModel
 
     public bool IsPlainName => !CanOpenPerson;
 
-    public string OpenPersonName => $"Karte von {Name} öffnen";
+    public string OpenPersonName => _texts.Translate(TextKeys.Keys.Roster.Row.OpenPerson, new { name = Name });
 
     public IRelayCommand OpenPersonCommand { get; }
 }
@@ -199,7 +219,7 @@ public sealed partial class RosterPlanViewModel : LocalizedViewModel, IEditableA
     private bool _reverting;
 
     public RosterPlanViewModel(TeamContext context, Guid? employeeId, Guid? preferredLocation = null)
-        : base(context.Translator, nameof(EmptyText), nameof(DraftBandText), nameof(RequestsButtonName))
+        : base(context.Translator, nameof(EmptyText), nameof(DraftBandText), nameof(RequestsButtonName), nameof(WeekTitle))
     {
         _context = context;
         _employeeId = employeeId;
@@ -234,7 +254,7 @@ public sealed partial class RosterPlanViewModel : LocalizedViewModel, IEditableA
     [NotifyPropertyChangedFor(nameof(WeekTitle))]
     public partial DateOnly WeekStart { get; private set; }
 
-    public string WeekTitle => $"Woche ab {DayLayout.ShortDay(WeekStart)}";
+    public string WeekTitle => T(TextKeys.Keys.Roster.Week.Title, new { day = DayLayout.ShortDay(WeekStart) });
 
     [ObservableProperty]
     public partial IReadOnlyList<RosterHeadViewModel> Heads { get; private set; } = [];
@@ -336,7 +356,7 @@ public sealed partial class RosterPlanViewModel : LocalizedViewModel, IEditableA
     public bool HasOpenRequests => OpenRequests > 0;
 
     /// <summary>Name des Knopfs für den Screenreader, mit der Zahl: „Anträge, 2 offene Anträge“.</summary>
-    public string RequestsButtonName => HasOpenRequests ? $"Anträge, {Requests!.CountText}" : T(TextKeys.Keys.Roster.Plan.RequestsButtonName);
+    public string RequestsButtonName => HasOpenRequests ? T(TextKeys.Keys.Roster.Week.RequestsButton, new { requests = Requests!.CountText }) : T(TextKeys.Keys.Roster.Plan.RequestsButtonName);
 
     partial void OnRequestsChanged(AbsenceRequestsViewModel? oldValue, AbsenceRequestsViewModel? newValue)
     {
@@ -452,7 +472,7 @@ public sealed partial class RosterPlanViewModel : LocalizedViewModel, IEditableA
         HasToday = todayIndex >= 0;
         DraftCount = week.Drafts;
         LastPublishedText = week.LastPublishedAt is { } at
-            ? $"Zuletzt veröffentlicht {TimeZoneInfo.ConvertTime(at, _context.ZoneAt(locationId)):d.M.yyyy HH:mm}"
+            ? T(TextKeys.Keys.Roster.Week.LastPublished, new { at = TimeZoneInfo.ConvertTime(at, _context.ZoneAt(locationId)).ToString("d.M.yyyy HH:mm", CultureInfo.CurrentCulture) })
             : null;
         var canOpenPerson = !IsCard && _context.CanPeople;
         var open = Day;
@@ -460,9 +480,9 @@ public sealed partial class RosterPlanViewModel : LocalizedViewModel, IEditableA
         [
             .. week.Employees.Select(row =>
             {
-                var vm = new RosterRowViewModel(row, ShowsNames, canOpenPerson, id => PersonRequested?.Invoke(id), WeeklyTargetHours(row.EmployeeId)) { NoteText = symbols.GetValueOrDefault(row.EmployeeId) };
+                var vm = new RosterRowViewModel(row, ShowsNames, canOpenPerson, id => PersonRequested?.Invoke(id), WeeklyTargetHours(row.EmployeeId), Translator) { NoteText = symbols.GetValueOrDefault(row.EmployeeId) };
                 vm.Cells = [.. row.Days.Select(cell => new RosterCellViewModel(vm, cell, [.. cell.Entries.Select(e => EntryText(e, locationId))],
-                    [.. cell.Entries.Select(e => ChipOf(e, locationId, cell.Source == RosterSource.Plan))], OpenDay, IsEditable)
+                    [.. cell.Entries.Select(e => ChipOf(e, locationId, cell.Source == RosterSource.Plan))], OpenDay, IsEditable, Translator)
                 {
                     IsOpen = open is not null && open.EmployeeId == row.EmployeeId && open.Date == cell.Date,
                     IsToday = cell.Date == today,
@@ -472,7 +492,7 @@ public sealed partial class RosterPlanViewModel : LocalizedViewModel, IEditableA
             }),
         ];
         BuildStaffing(week, locationId);
-        Coverage = [.. week.Dates.Select((date, day) => new RosterCoverageViewModel(Rows.Count(r => r.Cells[day].Cell.Entries.Any(e => e.Kind == RosterKind.Work && e.LocationId == locationId)).ToString(CultureInfo.InvariantCulture), date == today))];
+        Coverage = [.. week.Dates.Select((date, day) => new RosterCoverageViewModel(Rows.Count(r => r.Cells[day].Cell.Entries.Any(e => e.Kind == RosterKind.Work && e.LocationId == locationId)).ToString(CultureInfo.InvariantCulture), date == today, Translator))];
     }
 
     /// <summary>Soll der Woche aus der regelmäßigen Wochenarbeitszeit der Person (alle Standorte); ohne sie gibt es kein Soll.</summary>
@@ -523,7 +543,7 @@ public sealed partial class RosterPlanViewModel : LocalizedViewModel, IEditableA
         var times = $"{entry.Start:HH:mm}–{entry.End:HH:mm}";
         return entry.LocationId == locationId
             ? new RosterChipViewModel(times, string.Empty, isPlanned)
-            : new RosterChipViewModel(times, Locations.FirstOrDefault(l => l.Id == entry.LocationId)?.Label ?? "anderer Standort", isPlanned);
+            : new RosterChipViewModel(times, Locations.FirstOrDefault(l => l.Id == entry.LocationId)?.Label ?? T(TextKeys.Keys.Roster.Week.OtherLocation), isPlanned);
     }
 
     public static string KindLabel(RosterKind kind) => kind switch
@@ -705,13 +725,12 @@ public sealed partial class RosterPlanViewModel : LocalizedViewModel, IEditableA
 
         var lines = new List<string>
         {
-            $"{(published.Days == 1 ? "1 Tag" : $"{published.Days} Tage")} veröffentlicht; Kalender und Buchung richten sich ab sofort danach.",
+            T(TextKeys.Keys.Roster.Publish.Done, new { count = published.Days }),
         };
-        lines.AddRange(published.ShortNotice.Select(w => $"Kurzfristig: {w}"));
+        lines.AddRange(published.ShortNotice.Select(w => T(TextKeys.Keys.Roster.Publish.ShortNotice, new { warning = w })));
         if (published.AppointmentsOutsideShift.Count > 0)
         {
-            lines.Add($"{(published.AppointmentsOutsideShift.Count == 1 ? "Ein Termin liegt" : $"{published.AppointmentsOutsideShift.Count} Termine liegen")} jetzt außerhalb eines Dienstes. "
-                + "Bitte im Kalender verschieben oder den Ausfall-Assistenten am Tag verwenden.");
+            lines.Add(T(TextKeys.Keys.Roster.Publish.OutsideShift, new { count = published.AppointmentsOutsideShift.Count }));
         }
 
         PublishSeverity = lines.Count > 1 ? InfoBarSeverity.Warning : InfoBarSeverity.Success;
@@ -731,7 +750,7 @@ public sealed partial class RosterPlanViewModel : LocalizedViewModel, IEditableA
 
         var count = DraftCount;
         var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Roster.Plan.Text),
-            $"{(count == 1 ? "1 Entwurf dieser Woche ist" : $"{count} Entwürfe dieser Woche sind")} danach weg. Der veröffentlichte Stand bleibt.", "Verwerfen")).ConfigureAwait(true);
+            T(TextKeys.Keys.Roster.Publish.Discard, new { count }), T(TextKeys.Keys.Roster.Publish.DiscardConfirm))).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;

@@ -167,5 +167,50 @@
     "error": "Der Dienstplan wurde nicht veröffentlicht.",
     "text": "Entwürfe verwerfen?",
     "pairLabel": "Dienstplan der Woche"
+  },
+  "cell": {
+    "notPlanned": "nicht eingeteilt",
+    "warning": "Warnung: {{warning}}",
+    "name": "{{name}}, {{day}}: {{plan}}",
+    "nameToday": "{{name}}, {{day}}, heute: {{plan}}",
+    "nameDraft": "{{name}}, {{day}} (Entwurf): {{plan}}",
+    "nameTodayDraft": "{{name}}, {{day}}, heute (Entwurf): {{plan}}"
+  },
+  "coverage": {
+    "onDutyToday": "{{number}} im Dienst, heute",
+    "onDuty": "{{number}} im Dienst"
+  },
+  "row": {
+    "hoursOfTarget": "Geplante Stunden dieser Woche von der Wochenarbeitszeit (Soll)",
+    "hours": "Geplante Stunden dieser Woche",
+    "openPerson": "Karte von {{name}} öffnen"
+  },
+  "week": {
+    "title": "Woche ab {{day}}",
+    "requestsButton": "Anträge, {{requests}}",
+    "lastPublished": "Zuletzt veröffentlicht {{at}}",
+    "otherLocation": "anderer Standort"
+  },
+  "publish": {
+    "done_one": "{{count}} Tag veröffentlicht; Kalender und Buchung richten sich ab sofort danach.",
+    "done_other": "{{count}} Tage veröffentlicht; Kalender und Buchung richten sich ab sofort danach.",
+    "shortNotice": "Kurzfristig: {{warning}}",
+    "outsideShift_one": "Ein Termin liegt jetzt außerhalb eines Dienstes. Bitte im Kalender verschieben oder den Ausfall-Assistenten am Tag verwenden.",
+    "outsideShift_other": "{{count}} Termine liegen jetzt außerhalb eines Dienstes. Bitte im Kalender verschieben oder den Ausfall-Assistenten am Tag verwenden.",
+    "discard_one": "{{count}} Entwurf dieser Woche ist danach weg. Der veröffentlichte Stand bleibt.",
+    "discard_other": "{{count}} Entwürfe dieser Woche sind danach weg. Der veröffentlichte Stand bleibt.",
+    "discardConfirm": "Verwerfen"
+  },
+  "staffing": {
+    "hour": "{{from}} bis {{until}} Uhr",
+    "cell": "{{day}}, {{from}} bis {{until}} Uhr: {{state}}",
+    "closed": "geschlossen",
+    "nobody": "niemand im Dienst",
+    "persons_one": "{{count}} Person im Dienst",
+    "persons_other": "{{count}} Personen im Dienst"
+  },
+  "document": {
+    "title": "Dienstplan {{date}}",
+    "disabledHint": "Den Aushang druckt nur die Standortleitung."
   }
 }

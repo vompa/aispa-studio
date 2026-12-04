@@ -17,14 +17,16 @@ public sealed record AnalysisFocusChoice(ManagementAnalysisFocus Value, string L
 /// Auffälligkeit: Beobachtung, mögliche Ursache (die Ansicht stellt die Pille „Vermutung“ davor) und betroffene Kennzahl. Gibt es zur Kennzahl eine Kachel im Bericht, markiert
 /// <paramref name="Mark"/> sie (Chip als Knopf); sonst ist die Kennzahl nur Text.
 /// </summary>
-public sealed record AnalysisFindingRow(string Observation, string Cause, string Kpi, IRelayCommand? Mark = null)
+public sealed record AnalysisFindingRow(string Observation, string Cause, string Kpi, IRelayCommand? Mark = null, ITranslator? Translator = null)
 {
+    private ITranslator Texts => Translator ?? Translations.German;
+
     public bool HasTile => Mark is not null;
 
-    public string CauseText => $"Mögliche Ursache: {Cause}";
+    public string CauseText => Texts.Translate(TextKeys.Keys.Management.AnalysisFinding.Cause, new { cause = Cause });
 
     /// <summary>Name des Chips für Screenreader: was ein Klick tut.</summary>
-    public string MarkName => $"Kachel {Kpi} im Bericht zeigen";
+    public string MarkName => Texts.Translate(TextKeys.Keys.Management.AnalysisFinding.MarkName, new { kpi = Kpi });
 }
 
 /// <summary>Maßnahme mit „Woran Sie den Erfolg sehen“.</summary>
@@ -47,7 +49,7 @@ public enum AnalysisState
 /// Ausgabe trägt Pille und Hinweis. „In den Bericht übernehmen“ merkt sich die Auswertung, der Bericht hängt sie dann an PDF, Word und Excel. Wechselt der Zeitraum,
 /// der Vergleich oder der Standort, gilt die Auswertung nicht mehr und die Leiste beginnt neu.
 /// </summary>
-public sealed partial class ManagementAnalysisViewModel(IWorkstationApi api, TimeProvider time, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(RunLabel))
+public sealed partial class ManagementAnalysisViewModel(IWorkstationApi api, TimeProvider time, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(RunLabel), nameof(QuestionCount))
 {
     public const int MaxQuestionLength = 300;
 
@@ -56,10 +58,6 @@ public sealed partial class ManagementAnalysisViewModel(IWorkstationApi api, Tim
     public const string QuestionHint = "Die Frage ohne Zahlen stellen. Die KI darf nur Zahlen aus dem Bericht nennen; übernimmt sie eine Zahl aus Ihrer Frage, scheitert die Auswertung.";
 
     public const string RunningText = "Die KI wertet die Zahlen des Berichts aus …";
-
-    public const string FailedText = "Die KI war nicht erreichbar oder hat eine Zahl genannt, die nicht im Bericht steht. Erneut versuchen oder die Zahlen im Bericht selbst lesen.";
-
-    public const string TooSlowText = "Die Auswertung dauert länger als üblich. Erneut versuchen oder die Zahlen im Bericht selbst lesen.";
 
     public const string AdoptedText = "Im Bericht übernommen: PDF, Word und Excel enthalten die Auswertung mit dem Hinweis der KI.";
 
@@ -119,7 +117,7 @@ public sealed partial class ManagementAnalysisViewModel(IWorkstationApi api, Tim
     public partial string? Question { get; set; }
 
     /// <summary>„120 von 300 Zeichen“ unter dem Feld.</summary>
-    public string QuestionCount => $"{Question?.Length ?? 0} von {MaxQuestionLength} Zeichen";
+    public string QuestionCount => T(TextKeys.Keys.Management.AnalysisState.QuestionCount, new { length = Question?.Length ?? 0, max = MaxQuestionLength });
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsRunning), nameof(IsDone), nameof(IsFailed), nameof(CanAnalyze), nameof(RunLabel))]
@@ -237,7 +235,7 @@ public sealed partial class ManagementAnalysisViewModel(IWorkstationApi api, Tim
 
         if (created.Value is not { } analysis)
         {
-            Fail(created.Error ?? FailedText);
+            Fail(created.Error ?? T(TextKeys.Keys.Management.AnalysisState.Failed));
             return;
         }
 
@@ -259,10 +257,10 @@ public sealed partial class ManagementAnalysisViewModel(IWorkstationApi api, Tim
                 Show(analysis, result);
                 break;
             case { Status: ManagementAnalysisStatus.Pending }:
-                Fail(TooSlowText);
+                Fail(T(TextKeys.Keys.Management.AnalysisState.TooSlow));
                 break;
             default:
-                Fail(FailedText);
+                Fail(T(TextKeys.Keys.Management.AnalysisState.Failed));
                 break;
         }
     }
@@ -293,10 +291,10 @@ public sealed partial class ManagementAnalysisViewModel(IWorkstationApi api, Tim
         get
         {
             var text = new StringBuilder();
-            text.AppendLine("KI-Auswertung, " + ResultTitle);
+            text.AppendLine(T(TextKeys.Keys.Management.AnalysisCopy.Heading, new { title = ResultTitle }));
             Part(text, "Kernaussagen", KeyFindings.Select(k => $"- {k}"));
             Part(text, T(TextKeys.Keys.Management.Analysis.PartTitle), Findings.Select(f =>
-                $"- {f.Observation}{Environment.NewLine}  Mögliche Ursache (Vermutung): {f.Cause}{Environment.NewLine}  Kennzahl: {f.Kpi}"));
+                T(TextKeys.Keys.Management.AnalysisCopy.Finding, new { observation = f.Observation, newline = Environment.NewLine, cause = f.Cause, kpi = f.Kpi })));
             Part(text, T(TextKeys.Keys.Management.Analysis.PartTitle2), Measures.Select((m, i) => $"{i + 1}. {m.Action}{Environment.NewLine}   {m.SuccessSign}"));
             Part(text, T(TextKeys.Keys.Management.Analysis.PartTitle3), NotShown.Select(n => $"- {n}"));
             text.AppendLine();
@@ -323,10 +321,13 @@ public sealed partial class ManagementAnalysisViewModel(IWorkstationApi api, Tim
 
     private void Show(ManagementAnalysisDto analysis, ManagementAnalysisResult result)
     {
-        ResultTitle = $"Schwerpunkt {FocusChoices.First(f => f.Value == analysis.Focus).Label}{(analysis.Question is { } q ? $" · Frage: {q}" : "")}";
+        var focus = FocusChoices.First(f => f.Value == analysis.Focus).Label;
+        ResultTitle = analysis.Question is { } q
+            ? T(TextKeys.Keys.Management.AnalysisCopy.FocusWithQuestion, new { focus, question = q })
+            : T(TextKeys.Keys.Management.AnalysisCopy.Focus, new { focus });
         KeyFindings = result.KeyFindings;
-        Findings = [.. result.Findings.Select(f => new AnalysisFindingRow(f.Observation, f.PossibleCause, f.Kpi, MarkFor(f.Kpi)))];
-        Measures = [.. result.Measures.Select(m => new AnalysisMeasureRow(m.Action, $"Woran Sie den Erfolg sehen: {m.SuccessSign}"))];
+        Findings = [.. result.Findings.Select(f => new AnalysisFindingRow(f.Observation, f.PossibleCause, f.Kpi, MarkFor(f.Kpi), Translator))];
+        Measures = [.. result.Measures.Select(m => new AnalysisMeasureRow(m.Action, T(TextKeys.Keys.Management.AnalysisCopy.SuccessSign, new { sign = m.SuccessSign })))];
         NotShown = result.NotShown;
         Notice = analysis.Notice;
         AnalysisId = analysis.Id;

@@ -35,6 +35,27 @@
     "loadError": "Die Übersicht wurde nicht geladen.",
     "text": "{{person}} bei „{{subject}}“ entfernen?",
     "text2": "Der Eintrag verschwindet auch auf der Personenkarte. Im Verlauf bleibt nur, dass er entfernt wurde.",
-    "rightsFilterTitle": "Schaltet etwas frei"
+    "rightsFilterTitle": "Schaltet etwas frei",
+    "allLocations": "Alle Standorte",
+    "freesCount": "Schaltet etwas frei {{total}}"
+  },
+  "row": {
+    "addName": "Person für {{name}} eintragen",
+    "requires": "Verlangt: {{certificate}}"
+  },
+  "effectTip": {
+    "frees": "Die App prüft diese Vollmacht zusätzlich zur Rolle.",
+    "noticeOnly": "Der Eintrag zeigt nur, wer zuständig ist. Die App prüft nichts.",
+    "warnsRoster": "Beim Speichern eines Dienstplantags warnt die App, wenn zu wenige Ersthelfer im Dienst sind.",
+    "remindsOrders": "Die App erinnert die Zuständigen an Bestellungen und ablaufende Ware."
+  },
+  "holder": {
+    "grantedBy": "{{period}}, erteilt von {{by}}",
+    "withDeputy": "{{period}}, Vertretung {{deputy}}"
+  },
+  "period": {
+    "expired": "abgelaufen am {{date}}",
+    "until": "bis {{date}}",
+    "from": "ab {{date}}"
   }
 }

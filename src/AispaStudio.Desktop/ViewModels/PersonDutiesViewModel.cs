@@ -47,7 +47,9 @@ public sealed class DutyRow(string title, IReadOnlyList<string> lines, string? w
     public IAsyncRelayCommand? RemoveScanCommand { get; init; }
 
     /// <summary>„Scan hinzufügen“ bzw. „Scan ersetzen“, wenn schon einer da ist.</summary>
-    public string AddScanLabel => HasScan ? "Scan ersetzen" : "Scan hinzufügen";
+    public ITranslator Translator { get; init; } = Translations.German;
+
+    public string AddScanLabel => HasScan ? Translator.Translate(TextKeys.Keys.Person.DutyRow.ReplaceScan) : Translator.Translate(TextKeys.Keys.Person.DutyRow.AddScan);
 }
 
 /// <summary>
@@ -286,20 +288,22 @@ public sealed partial class PersonDutiesViewModel : LocalizedViewModel, ISavesFi
 
     private static string Day(DateOnly day) => day.ToString("d.M.yyyy", CultureInfo.InvariantCulture);
 
-    private static string Period(DateOnly from, DateOnly? until) => until is { } u ? $"Gültig von {Day(from)} bis {Day(u)}" : $"Gültig ab {Day(from)}";
+    private string Period(DateOnly from, DateOnly? until) => until is { } u
+        ? T(TextKeys.Keys.Person.DutyRow.ValidRange, new { from = Day(from), until = Day(u) })
+        : T(TextKeys.Keys.Person.DutyRow.ValidFrom, new { from = Day(from) });
 
     private DutyRow ToRow(StaffDutyDto duty)
     {
         var lines = new List<string> { Period(duty.ValidFrom, duty.ValidUntil) };
         if (duty.DeputyName is { } deputy)
         {
-            lines.Add($"Vertretung: {deputy}");
+            lines.Add(T(TextKeys.Keys.Person.DutyRow.Deputy, new { name = deputy }));
         }
 
-        var title = duty.IsExpired ? $"{duty.DutyTypeName} (abgelaufen)" : duty.DutyTypeName;
+        var title = duty.IsExpired ? T(TextKeys.Keys.Person.DutyRow.ExpiredTitle, new { name = duty.DutyTypeName }) : duty.DutyTypeName;
         return new DutyRow(title, lines, null, duty.IsExpired, IsEditable,
             new RelayCommand(() => OpenDuty(duty), () => !IsEditing),
-            new AsyncRelayCommand(() => DeleteAsync("Zuständigkeit", duty.DutyTypeName, $"{_dutiesPath}/{duty.Id}"), () => !IsEditing));
+            new AsyncRelayCommand(() => DeleteAsync(T(TextKeys.Keys.Person.DutyKind.Duty), duty.DutyTypeName, $"{_dutiesPath}/{duty.Id}"), () => !IsEditing));
     }
 
     private DutyRow ToRow(StaffCertificateDto certificate)
@@ -307,41 +311,42 @@ public sealed partial class PersonDutiesViewModel : LocalizedViewModel, ISavesFi
         var lines = new List<string>();
         if (certificate.IssuedOn is { } issued)
         {
-            lines.Add($"Ausgestellt am {Day(issued)}");
+            lines.Add(T(TextKeys.Keys.Person.DutyRow.IssuedOn, new { date = Day(issued) }));
         }
 
-        lines.Add(certificate.ValidUntil is { } until ? $"Gültig bis {Day(until)}" : "Unbefristet");
+        lines.Add(certificate.ValidUntil is { } until ? T(TextKeys.Keys.Person.DutyRow.ValidUntil, new { date = Day(until) }) : T(TextKeys.Keys.Person.DutyRow.Unlimited));
         if (certificate.IssuedBy is { } by)
         {
-            lines.Add($"Ausstellende Stelle: {by}");
+            lines.Add(T(TextKeys.Keys.Person.DutyRow.IssuedBy, new { name = by }));
         }
 
         if (certificate.ValidUntil is not null)
         {
-            lines.Add($"Erinnerung {certificate.RemindDays} Tage vor dem Ablauf");
+            lines.Add(T(TextKeys.Keys.Person.DutyRow.Remind, new { count = certificate.RemindDays }));
         }
 
         if (certificate.HasScan)
         {
-            lines.Add("Scan gespeichert");
+            lines.Add(T(TextKeys.Keys.Person.DutyRow.ScanStored));
         }
 
         var warning = (certificate.IsDue, certificate.IsExpired, certificate.ValidUntil) switch
         {
-            (true, true, { } day) => $"Abgelaufen am {Day(day)}",
-            (true, false, { } day) => $"Läuft am {Day(day)} ab",
+            (true, true, { } day) => T(TextKeys.Keys.Person.DutyRow.ExpiredOn, new { date = Day(day) }),
+            (true, false, { } day) => T(TextKeys.Keys.Person.DutyRow.ExpiresOn, new { date = Day(day) }),
             _ => null,
         };
         var scanPath = $"{_certificatesPath}/{certificate.Id}/scan";
         return new DutyRow(certificate.Name, lines, warning, certificate.IsExpired && !certificate.IsDue, IsEditable,
             new RelayCommand(() => OpenCertificate(certificate, T(TextKeys.Keys.Person.Duties.OpenCertificateTitle2), certificate.Id), () => !IsEditing),
-            new AsyncRelayCommand(() => DeleteAsync("Zertifikat", certificate.Name, $"{_certificatesPath}/{certificate.Id}"), () => !IsEditing))
+            new AsyncRelayCommand(() => DeleteAsync(T(TextKeys.Keys.Person.DutyKind.Certificate), certificate.Name, $"{_certificatesPath}/{certificate.Id}"), () => !IsEditing))
         {
             HasScan = certificate.HasScan,
+            Translator = Translator,
             RenewCommand = new RelayCommand(() => OpenCertificate(certificate with { IssuedOn = Today, ValidUntil = null }, T(TextKeys.Keys.Person.Duties.OpenCertificateTitle3), null), () => !IsEditing),
             AddScanCommand = new AsyncRelayCommand(() => AddScanAsync(certificate, scanPath), () => !IsEditing),
             SaveScanCommand = new AsyncRelayCommand(() => SaveScanAsync(certificate, scanPath)),
-            RemoveScanCommand = new AsyncRelayCommand(() => DeleteAsync("Scan", $"Scan zu {certificate.Name}", scanPath), () => !IsEditing),
+            RemoveScanCommand = new AsyncRelayCommand(() => DeleteAsync(T(TextKeys.Keys.Person.DutyKind.Scan), T(TextKeys.Keys.Person.DutyKind.ScanOf, new { name = certificate.Name }), scanPath), () => !IsEditing),
         };
     }
 
@@ -488,7 +493,7 @@ public sealed partial class PersonDutiesViewModel : LocalizedViewModel, ISavesFi
         }
 
         Error = null;
-        if (await picker.PickBytesAsync("Scan des Zertifikats wählen", "PDF oder Bild", ScanPatterns, MaxScanBytes).ConfigureAwait(true) is not { } content)
+        if (await picker.PickBytesAsync(T(TextKeys.Keys.Person.DutyRow.PickScan), T(TextKeys.Keys.Person.DutyRow.PickScanType), ScanPatterns, MaxScanBytes).ConfigureAwait(true) is not { } content)
         {
             return;
         }
