@@ -165,6 +165,47 @@
     "error2": "Der Eintrag wurde nicht gespeichert.",
     "text": "Eintrag archivieren?",
     "text2": "Der Eintrag „{{designation}}“ bleibt erhalten, steht aber nicht mehr in der Liste, und der Assistent nennt ihn nicht mehr. Im Archiv lässt er sich zurückholen.",
-    "error3": "Der Eintrag wurde nicht geändert."
+    "error3": "Der Eintrag wurde nicht geändert.",
+    "rowArchived": "Archiviert",
+    "rowManagementOnly": "Nur Leitung",
+    "phoneRule": "Keine gültige Telefonnummer. Erlaubt sind Ziffern, Leerzeichen und + ( ) / . -",
+    "emptyCategoryStart": "Noch nichts bei „{{category}}“. Mit „Neuer Eintrag“ beginnen.",
+    "emptyCategory": "Noch nichts bei „{{category}}“.",
+    "visibleTeam": "Team",
+    "visibleManagement": "Leitung",
+    "copyWhatAll": "Angaben",
+    "restored": "Zurückgeholt."
+  },
+  "category": {
+    "insurance": "Versicherung",
+    "craftsman": "Handwerker und Technik",
+    "supplier": "Lieferant",
+    "authority": "Behörde",
+    "accounting": "Buchhaltung",
+    "payroll": "Lohnverrechnung",
+    "taxAdvisor": "Steuerberatung",
+    "trustedPerson": "Vertrauensperson",
+    "emergency": "Notfall",
+    "other": "Sonstiges",
+    "all": "Alle Kategorien"
+  },
+  "field": {
+    "category": "Kategorie",
+    "company": "Firma",
+    "contactPerson": "Ansprechperson",
+    "address": "Adresse",
+    "responsibility": "Zuständig für",
+    "insurer": "Versicherer",
+    "policyNumber": "Polizzennummer",
+    "coverage": "Deckung",
+    "customerNumber": "Kunden-/Vertragsnummer",
+    "places": "Gilt an",
+    "visibility": "Sichtbar für",
+    "notes": "Notizen",
+    "designation": "Bezeichnung",
+    "phone": "Telefon",
+    "mobile": "Mobil",
+    "email": "E-Mail",
+    "claimsHotline": "Schadenshotline"
   }
 }

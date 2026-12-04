@@ -331,7 +331,21 @@
     "overviewTileHint3": "An 1 Standort",
     "overviewTileHint4": "An {{locationsWithRoom}} Standorten",
     "choiceLabel3": "frei erfasst",
-    "choiceLabel4": "Ohne Lager"
+    "choiceLabel4": "Ohne Lager",
+    "differentPrices_one": "Abweichend an {{count}} Standort",
+    "differentPrices_other": "Abweichend an {{count}} Standorten",
+    "priceRules_one": "{{count}} Preisregel nach Zeit",
+    "priceRules_other": "{{count}} Preisregeln nach Zeit",
+    "priceTile": "Preis",
+    "basePrice": "Grundpreis",
+    "durationTile": "Dauer",
+    "beforeAfter": "Davor {{before}}, danach {{after}} Min.",
+    "nobody": "Niemand",
+    "persons_one": "{{count}} Person",
+    "persons_other": "{{count}} Personen",
+    "rooms_one": "{{count}} Raum",
+    "rooms_other": "{{count}} Räume",
+    "articleGone": "Artikel nicht mehr an der Kassa"
   },
   "cardRow": {
     "bookingNote": "Notiz zur Buchung: {{note}}",
@@ -363,5 +377,10 @@
     "avoid": "Nicht behandeln: {{value}}",
     "other": "Sonstiges: {{value}}",
     "quiet": "Wenig Gespräch"
+  },
+  "section": {
+    "basics": "Grunddaten und Preis",
+    "execution": "Durchführung",
+    "resources": "Qualifikationen und Räume"
   }
 }

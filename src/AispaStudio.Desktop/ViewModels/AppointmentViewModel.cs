@@ -201,9 +201,9 @@ public partial class AppointmentViewModel(
 
     public string StatusText => Appointment.Status switch
     {
-        AppointmentStatus.Booked when Appointment.HeldSince is not null => CalendarItem.HeldName,
+        AppointmentStatus.Booked when Appointment.HeldSince is not null => CalendarItem.HeldName(Translator),
         AppointmentStatus.Booked => "Gebucht",
-        AppointmentStatus.CheckedIn when Appointment.StartedAt is not null => CalendarItem.RunningName,
+        AppointmentStatus.CheckedIn when Appointment.StartedAt is not null => CalendarItem.RunningName(Translator),
         AppointmentStatus.CheckedIn => "Eingecheckt",
         AppointmentStatus.Completed => "Erledigt",
         AppointmentStatus.NoShow => T(TextKeys.Keys.Appointment.View.StatusText),
@@ -612,7 +612,7 @@ public partial class AppointmentViewModel(
         foreach (var part in GroupAppointments.Where(a => a.Status == AppointmentStatus.Booked).ToList())
         {
             var result = await api.PostOrQueueAsync($"api/appointments/{part.Id}/status", new AppointmentStatusChange(AppointmentStatus.CheckedIn, part.Version),
-                $"{part.CustomerName}, {DateText} {DayLayout.TimeText(part.Start, part.End, zone)}: {CalendarItem.StatusName(AppointmentStatus.CheckedIn)}",
+                $"{part.CustomerName}, {DateText} {DayLayout.TimeText(part.Start, part.End, zone)}: {CalendarItem.StatusName(AppointmentStatus.CheckedIn, Translator)}",
                 part with { Status = AppointmentStatus.CheckedIn }).ConfigureAwait(true);
             if (result.Value is null)
             {
@@ -706,7 +706,7 @@ public partial class AppointmentViewModel(
     private async Task SetStatusAsync(AppointmentStatus status)
     {
         var result = await api.PostOrQueueAsync($"api/appointments/{Appointment.Id}/status", new AppointmentStatusChange(status, Appointment.Version),
-            $"{Describe()}: {CalendarItem.StatusName(status)}", Appointment with { Status = status }).ConfigureAwait(true);
+            $"{Describe()}: {CalendarItem.StatusName(status, Translator)}", Appointment with { Status = status }).ConfigureAwait(true);
         await DoneAsync(result).ConfigureAwait(true);
     }
 

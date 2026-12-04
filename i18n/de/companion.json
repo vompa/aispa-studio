@@ -142,5 +142,9 @@
     "showAllAppointments": "Alle Termine zeigen",
     "openSearch": "Suche öffnen",
     "booked": "Gebucht: {{slot}} für {{name}}."
+  },
+  "gap": {
+    "message": "{{text}} Zu ergänzen unter {{where}}.",
+    "messageWithHint": "{{text}} Zu ergänzen unter {{where}}. {{hint}}."
   }
 }

@@ -23,7 +23,7 @@ public sealed partial class AiViewModel : LocalizedViewModel, INativeArea, IDisp
     private bool _polling;
 
     public AiViewModel(IWorkstationApi api, TimeSpan? pollInterval = null, ITranslator? translator = null)
-        : base(translator, nameof(ClaudeText), nameof(ClaudeModelsText), nameof(KeyDisabledHint), nameof(KeyStatusText), nameof(LocalText))
+        : base(translator, nameof(ClaudeText), nameof(ClaudeModelsText), nameof(KeyDisabledHint), nameof(KeyStatusText), nameof(LocalText), nameof(ModelText))
     {
         _api = api;
         _pollInterval = pollInterval ?? TimeSpan.FromSeconds(2);
@@ -97,7 +97,9 @@ public sealed partial class AiViewModel : LocalizedViewModel, INativeArea, IDisp
 
     /// <summary>„Modell: gemma3:4b · 40 %“, wenn ein Modell eingerichtet ist; die Prozent nur während des Downloads.</summary>
     public string? ModelText => _status is { LocalModel: { Length: > 0 } model }
-        ? $"Modell: {model}{(IsDownloading && _status.DownloadPercent is { } percent ? $" · {percent} %" : "")}"
+        ? IsDownloading && _status.DownloadPercent is { } percent
+            ? T(TextKeys.Keys.Ai.Usage.ModelDownloading, new { model, percent })
+            : T(TextKeys.Keys.Ai.Usage.Model, new { model })
         : null;
 
     public bool HasModelText => ModelText is not null;
@@ -291,7 +293,7 @@ public sealed partial class AiViewModel : LocalizedViewModel, INativeArea, IDisp
     {
         var usage = await _api.GetAsync<AiUsageReport>("api/system/ai/usage?days=30").ConfigureAwait(true);
         UsageError = usage.Value is null ? usage.Error ?? T(TextKeys.Keys.Ai.View.UsageError) : null;
-        UsageLines = usage.Value is { } report ? [.. report.Rows.Select(AiUsageLine.From)] : [];
+        UsageLines = usage.Value is { } report ? [.. report.Rows.Select(row => AiUsageLine.From(row, Translator))] : [];
     }
 
     private void ShowKeyMessage(string message, InfoBarSeverity severity)
@@ -374,29 +376,36 @@ public sealed partial class AiViewModel : LocalizedViewModel, INativeArea, IDisp
 /// <summary>Eine Zeile der Tabelle „Verbrauch“: Aufgabe in Worten, Zahlen mit Tausenderpunkt.</summary>
 public sealed record AiUsageLine(string Task, string Model, string Calls, string InputTokens, string OutputTokens, string CacheReadTokens)
 {
-    public string SpokenName => $"{Task}, {Model}: {Calls} Aufrufe, {InputTokens} Tokens Eingang, {OutputTokens} Tokens Ausgang, {CacheReadTokens} aus dem Cache gelesen";
+    public string SpokenName { get; init; } = Describe(Task, Model, Calls, InputTokens, OutputTokens, CacheReadTokens, Translations.German);
 
-    public static AiUsageLine From(AiUsageRow row) =>
-        new(TaskName(row.Task), row.Model, Number(row.Calls), Number(row.InputTokens), Number(row.OutputTokens), Number(row.CacheReadTokens));
+    public static AiUsageLine From(AiUsageRow row, ITranslator? translator = null)
+    {
+        var texts = translator ?? Translations.German;
+        var (task, calls, input, output, cache) = (TaskName(row.Task, texts), Number(row.Calls), Number(row.InputTokens), Number(row.OutputTokens), Number(row.CacheReadTokens));
+        return new(task, row.Model, calls, input, output, cache) { SpokenName = Describe(task, row.Model, calls, input, output, cache, texts) };
+    }
+
+    private static string Describe(string task, string model, string calls, string input, string output, string cache, ITranslator texts) =>
+        texts.Translate(TextKeys.Keys.Ai.Usage.Line, new { task, model, calls, input, output, cache });
 
     private static string Number(long value) => value.ToString("#,##0", GermanNumbers.Format);
 
-    private static string TaskName(AiUsageTask task) => task switch
+    private static string TaskName(AiUsageTask task, ITranslator texts) => task switch
     {
-        AiUsageTask.BookingRequest => "Terminwunsch lesen",
-        AiUsageTask.ReplyDraft => "Antwortentwurf",
-        AiUsageTask.ReplyRevision => "Antwort überarbeiten",
-        AiUsageTask.Translation => "Übersetzung",
-        AiUsageTask.GuestQuestion => "Frage eines Gastes",
-        AiUsageTask.Treatwell => "Treatwell-Mail lesen",
-        AiUsageTask.DeliveryNote => "Lieferschein lesen",
-        AiUsageTask.Anamnesis => "Anamnesebogen lesen",
-        AiUsageTask.AssistantIntent => "Assistent: Frage verstehen",
-        AiUsageTask.AssistantAnswer => "Assistent: Antwort formulieren",
-        AiUsageTask.BriefingSummary => "Tagesbriefing",
-        AiUsageTask.ManagementSummary => "Management-Bericht",
-        AiUsageTask.ManagementAnalysis => "Management-Auswertung",
-        AiUsageTask.RebookText => "Wiederbuchen",
+        AiUsageTask.BookingRequest => texts.Translate(TextKeys.Keys.Ai.Task.BookingRequest),
+        AiUsageTask.ReplyDraft => texts.Translate(TextKeys.Keys.Ai.Task.ReplyDraft),
+        AiUsageTask.ReplyRevision => texts.Translate(TextKeys.Keys.Ai.Task.ReplyRevision),
+        AiUsageTask.Translation => texts.Translate(TextKeys.Keys.Ai.Task.Translation),
+        AiUsageTask.GuestQuestion => texts.Translate(TextKeys.Keys.Ai.Task.GuestQuestion),
+        AiUsageTask.Treatwell => texts.Translate(TextKeys.Keys.Ai.Task.Treatwell),
+        AiUsageTask.DeliveryNote => texts.Translate(TextKeys.Keys.Ai.Task.DeliveryNote),
+        AiUsageTask.Anamnesis => texts.Translate(TextKeys.Keys.Ai.Task.Anamnesis),
+        AiUsageTask.AssistantIntent => texts.Translate(TextKeys.Keys.Ai.Task.AssistantIntent),
+        AiUsageTask.AssistantAnswer => texts.Translate(TextKeys.Keys.Ai.Task.AssistantAnswer),
+        AiUsageTask.BriefingSummary => texts.Translate(TextKeys.Keys.Ai.Task.BriefingSummary),
+        AiUsageTask.ManagementSummary => texts.Translate(TextKeys.Keys.Ai.Task.ManagementSummary),
+        AiUsageTask.ManagementAnalysis => texts.Translate(TextKeys.Keys.Ai.Task.ManagementAnalysis),
+        AiUsageTask.RebookText => texts.Translate(TextKeys.Keys.Ai.Task.RebookText),
         _ => task.ToString(),
     };
 }

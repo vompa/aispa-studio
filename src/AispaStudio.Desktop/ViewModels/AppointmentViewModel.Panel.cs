@@ -15,7 +15,9 @@ public sealed record GroupPartRow(AppointmentDto Appointment, string Time, strin
     /// <summary>Zweite Zeile: „Hot-Stone-Massage · Marco Berger · Raum Zeder“.</summary>
     public string Detail => string.Join(" · ", new[] { Treatment, Person, Room }.Where(p => !string.IsNullOrEmpty(p)));
 
-    public string Status => CalendarItem.StatusName(Appointment.Status);
+    public ITranslator Texts { get; init; } = Translations.German;
+
+    public string Status => CalendarItem.StatusName(Appointment.Status, Texts);
 
     /// <summary>Name für den Screenreader wie bei der Terminkarte: „14:00–14:50 Paul Muster, Massage · Anna · Raum Zeder, Gebucht“.</summary>
     public string AccessibleName => $"{Time} {Guest}, {Detail}, {Status}";

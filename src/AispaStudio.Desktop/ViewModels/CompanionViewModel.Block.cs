@@ -49,7 +49,7 @@ public sealed partial class CompanionViewModel
     public void MarkCopied() => CopiedText = "Kopiert.";
 
     /// <summary>Angaben, die dem Spa fehlen, obwohl die Antwort möglich war („Unvollständig“, mit Verweis auf das Feld oder dem Hinweis „Nur Leitung“).</summary>
-    public IReadOnlyList<CompanionGap> Gaps => Block?.Incomplete?.Select(CompanionGap.Of).ToList() ?? [];
+    public IReadOnlyList<CompanionGap> Gaps => Block?.Incomplete?.Select(gap => CompanionGap.Of(gap, Translator)).ToList() ?? [];
 
     public bool HasGaps => Gaps.Count > 0;
 

@@ -75,27 +75,10 @@ public sealed partial class AdminPageViewModel : ViewModelBase
         ("Zahlen", Icons.Percent, ["Zahlen"]),
     ];
 
-    /// <summary>Hinweis, wenn ein Sprung auf eine Maske ohne das Recht dazu zeigt (meldungen.md M5: Problem und Ausweg).</summary>
-    public const string NoRightNotice = "Diese Maske lässt sich mit der eigenen Rolle nicht öffnen. Das Recht vergibt die Leitung im Bereich „Team“.";
-
-    /// <summary>Hinweis, wenn es das Ziel eines Sprungs in der Windows-App nicht gibt.</summary>
-    public const string UnknownNotice = "Diese Stelle gibt es in der Windows-App nicht. Die passende Maske oben im Balken der Verwaltung wählen.";
-
-    /// <summary>Kurzform von <see cref="NoRightNotice"/> für die Meldung unten (meldungen.md M1: eine Zeile, höchstens 60 Zeichen, ohne Punkt).</summary>
-    public const string NoRightToast = "Diese Maske braucht ein Recht, das die Leitung vergibt";
-
-    /// <summary>Kurzform von <see cref="UnknownNotice"/> für die Meldung unten.</summary>
-    public const string UnknownToast = "Diese Stelle gibt es in der Windows-App nicht";
-
-    /// <summary>Hinweis, wenn ein Sprung auf einen Bereich zeigt, dessen Webmodul ausgeschaltet ist (T-081; meldungen.md M5: Problem und Ausweg).</summary>
-    public const string ModuleOffNotice = "Dieses Webmodul ist in dieser Installation ausgeschaltet. Einschalten lässt es sich in den Einstellungen von AISPA Studio (Hilfe „Einzelplatz“).";
-
-    /// <summary>Kurzform von <see cref="ModuleOffNotice"/> für die Meldung unten.</summary>
-    public const string ModuleOffToast = "Dieses Webmodul ist ausgeschaltet";
-
     /// <summary>Die native Maske je erlaubtem Bereich; angelegt in <see cref="CreateNative"/>.</summary>
     private readonly Dictionary<AdminArea, ViewModelBase> _native = [];
     private readonly SystemModules? _modules;
+    private readonly ITranslator _texts;
     private bool _initialized;
     private bool _reverting;
 
@@ -110,6 +93,7 @@ public sealed partial class AdminPageViewModel : ViewModelBase
         ToastState? toast = null, ITranslator? translator = null)
     {
         _modules = modules;
+        _texts = translator ?? Translations.German;
         Areas = [.. All.Where(a => a.AnyOf.Any(user.Rights.Contains) && ModuleOn(a.Module)).Select(a => a.Area)];
         Groups = [.. GroupLayout
             .Select(g => (g.Title, g.Icon, Areas: Areas.Where(a => g.Areas.Contains(a.Title)).OrderBy(a => Array.IndexOf(g.Areas, a.Title)).ToList()))
@@ -315,7 +299,7 @@ public sealed partial class AdminPageViewModel : ViewModelBase
     /// <summary>
     /// Öffnet die Verwaltung bei einer bestimmten Stelle (Kalender, Assistent): den Bereich mit dieser Seite und diesem Reiter; die Maske setzt den Fokus auf das
     /// genannte Feld. Ohne Recht auf das Ziel oder ohne dieses Ziel öffnet die erste erlaubte Maske mit einem Hinweis (<see cref="Notice"/>). Zurück kommt die
-    /// Kurzform des Hinweises (<see cref="NoRightToast"/>, <see cref="UnknownToast"/>), damit die Shell ihn als Meldung zeigen kann, wenn die Person gar keinen Bereich hat;
+    /// Kurzform des Hinweises (Recht, Ziel oder Webmodul fehlt), damit die Shell ihn als Meldung zeigen kann, wenn die Person gar keinen Bereich hat;
     /// nach einem gelungenen Sprung <c>null</c>.
     /// </summary>
     public string? Show(string page, string? tab = null, Guid? id = null, string? area = null, Guid? location = null, DateOnly? from = null, DateOnly? until = null,
@@ -342,11 +326,13 @@ public sealed partial class AdminPageViewModel : ViewModelBase
             var known = Find(All.Select(a => a.Area), page, tab);
             if (known is null)
             {
-                return ShowNotice(UnknownNotice, UnknownToast);
+                return ShowNotice(TextKeys.Keys.Admin.Page.UnknownNotice, TextKeys.Keys.Admin.Page.UnknownToast);
             }
 
             var module = All.Single(a => a.Area == known).Module;
-            return ModuleOn(module) ? ShowNotice(NoRightNotice, NoRightToast) : ShowNotice(ModuleOffNotice, ModuleOffToast);
+            return ModuleOn(module)
+                ? ShowNotice(TextKeys.Keys.Admin.Page.NoRightNotice, TextKeys.Keys.Admin.Page.NoRightToast)
+                : ShowNotice(TextKeys.Keys.Admin.Page.ModuleOffNotice, TextKeys.Keys.Admin.Page.ModuleOffToast);
         }
 
         void Jump()
@@ -394,8 +380,9 @@ public sealed partial class AdminPageViewModel : ViewModelBase
     }
 
     /// <summary>Ziel ohne Recht oder unbekannt: die erste erlaubte Maske mit dem Hinweis; ohne jeden Bereich bleibt alles, wie es ist.</summary>
-    private string ShowNotice(string text, string toast)
+    private string ShowNotice(string textKey, string toastKey)
     {
+        var (text, toast) = (_texts.Translate(textKey), _texts.Translate(toastKey));
         if (Areas.Count == 0)
         {
             return toast;

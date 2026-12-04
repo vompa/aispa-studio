@@ -93,5 +93,26 @@
     "showKeyMessage5": "Der Schlüssel wurde nicht entfernt.",
     "showKeyMessage6": "Schlüssel entfernt. Claude ist aus.",
     "usageError": "Der Verbrauch wurde nicht geladen."
+  },
+  "usage": {
+    "line": "{{task}}, {{model}}: {{calls}} Aufrufe, {{input}} Tokens Eingang, {{output}} Tokens Ausgang, {{cache}} aus dem Cache gelesen",
+    "model": "Modell: {{model}}",
+    "modelDownloading": "Modell: {{model}} · {{percent}} %"
+  },
+  "task": {
+    "bookingRequest": "Terminwunsch lesen",
+    "replyDraft": "Antwortentwurf",
+    "replyRevision": "Antwort überarbeiten",
+    "translation": "Übersetzung",
+    "guestQuestion": "Frage eines Gastes",
+    "treatwell": "Treatwell-Mail lesen",
+    "deliveryNote": "Lieferschein lesen",
+    "anamnesis": "Anamnesebogen lesen",
+    "assistantIntent": "Assistent: Frage verstehen",
+    "assistantAnswer": "Assistent: Antwort formulieren",
+    "briefingSummary": "Tagesbriefing",
+    "managementSummary": "Management-Bericht",
+    "managementAnalysis": "Management-Auswertung",
+    "rebookText": "Wiederbuchen"
   }
 }

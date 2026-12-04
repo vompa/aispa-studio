@@ -27,7 +27,7 @@ public sealed partial class CompanionViewModel : LocalizedViewModel, ISidePanel,
     /// <param name="questions">Ablage der Fragen ohne Treffer (Slice 56); ohne Angabe <see cref="UnansweredQuestionLog.Current"/>.</param>
     public CompanionViewModel(IWorkstationApi api, ISettingsStore store, bool canAsk, AssistantAudience audience, Func<Guid?>? location = null,
         Func<string, HelpTopic?>? find = null, TimeProvider? time = null, IUnansweredQuestionStore? questions = null, ITranslator? translator = null)
-        : base(translator, nameof(HelpAction), nameof(PanelActionText), nameof(PanelActionTip), nameof(PanelTitle), nameof(PanelTabText), nameof(PanelCloseTip), nameof(ShowAllText), nameof(Suggestions))
+        : base(translator, nameof(HelpAction), nameof(PanelActionText), nameof(PanelActionTip), nameof(PanelTitle), nameof(PanelTabText), nameof(PanelCloseTip), nameof(ShowAllText), nameof(Suggestions), nameof(Gaps))
     {
         _api = api;
         _time = time ?? TimeProvider.System;

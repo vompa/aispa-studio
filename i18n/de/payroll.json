@@ -117,5 +117,38 @@
     "error": "Die Monatswerte wurden nicht geladen.",
     "error2": "Der Export konnte nicht erstellt werden.",
     "error3": "Die Datei konnte nicht gespeichert werden. Wähle einen anderen Ort."
+  },
+  "month": {
+    "january": "Jänner",
+    "february": "Februar",
+    "march": "März",
+    "april": "April",
+    "may": "Mai",
+    "june": "Juni",
+    "july": "Juli",
+    "august": "August",
+    "september": "September",
+    "october": "Oktober",
+    "november": "November",
+    "december": "Dezember"
+  },
+  "item": {
+    "hours": "Stunden gesamt",
+    "sundayHours": "davon Sonntag",
+    "holidayHours": "davon Feiertag",
+    "nightHours": "davon Nacht",
+    "vacationDays": "Urlaub",
+    "sickDays": "Krankenstand",
+    "trainingDays": "Schulung"
+  },
+  "row": {
+    "withWageType": "{{person}}, {{item}}: {{quantity}}, Lohnart {{wageType}}",
+    "withoutWageType": "{{person}}, {{item}}: {{quantity}}, ohne Lohnart"
+  },
+  "export": {
+    "noLines": "Der Export wurde nicht erstellt: Im Monat gibt es keine Dienste oder Abwesenheiten zum Übergeben. Wähle einen anderen Monat.",
+    "missingNumber": "Es fehlt die Personalnummer von {{names}}. Sie steht auf der Karte der Person im Reiter „Lohn“.",
+    "missingWageTypes": "Es fehlen Lohnarten. Sie stehen in den Einstellungen der Lohnverrechnung.",
+    "blocked": "Der Export wurde nicht erstellt, weil keine Zeile übergeben werden könnte. {{reasons}} Danach den Export erneut starten."
   }
 }

@@ -88,7 +88,7 @@ public sealed partial class RemindersViewModel : LocalizedViewModel, INativeArea
         Toast = toast ?? new ToastState(time ?? TimeProvider.System);
         RemindersOn = remindersOn;
         RebookingOn = rebookingOn;
-        Log = new DispatchLogViewModel(api, zone, time);
+        Log = new DispatchLogViewModel(api, zone, time, translator);
     }
 
     public string Title => "Erinnerungen";

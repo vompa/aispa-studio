@@ -1139,7 +1139,6 @@
     "showProblemTitle26": "Nicht von der Warteliste genommen",
     "chipTipText7": "Tagesüberblick und als Nächstes",
     "chipTipText8": "Belegung und Eintritte von Sauna und Ruheraum",
-    "chipTipText9": "1 offener Wunsch",
     "chipTipText10": "Nur Mitarbeitende mit Dienst an diesem Standort",
     "chipTipText11": "Auch Mitarbeitende ohne Dienst an diesem Standort, mit Grund",
     "showProblemTitle27": "Nicht geändert",
@@ -1149,7 +1148,19 @@
     "showProblemMessage5": "Die feste Therapeut:in des Gastes ist {{fixedTo}}; der Termin liegt jetzt bei einer anderen Person.",
     "showProblemActionText2": "Rückgängig",
     "showProblemTitle31": "Nicht zurückgenommen",
-    "showProblemTitle32": "Nicht zurückgenommen"
+    "showProblemTitle32": "Nicht zurückgenommen",
+    "waitlistMore": "und {{more}} weitere",
+    "overviewChip": "{{appointments}} Termine · {{checkedIn}} da · {{open}} offen",
+    "overviewUnconfirmed": "{{unconfirmed}} unbestätigt",
+    "overviewOverdue": "{{overdue}} überfällig",
+    "waitlistWishes_one": "{{count}} offener Wunsch",
+    "waitlistWishes_other": "{{count}} offene Wünsche",
+    "offlineNote": "Ohne Verbindung · Stand {{savedAt}}",
+    "queuedMove": "{{customer}}, {{date}}: verschieben auf {{target}}",
+    "otherPerson": "eine andere Person",
+    "movedTo": "Verschoben auf {{when}}",
+    "bookedAgain": "Wieder gebucht: {{customer}}, {{when}}",
+    "backTo": "Zurück auf {{when}}"
   },
   "entry": {
     "title": "Notiz bearbeiten",
@@ -1456,5 +1467,31 @@
     "reportConfirm": "Melden",
     "reportReason": "Grund",
     "resolve": "Erledigt"
+  },
+  "column": {
+    "openDayTip": "Klick: zu diesem Tag",
+    "filterTip": "Klick: alle Termine von {{title}} der nächsten {{days}} Tage",
+    "noAppointmentsToday": "Keine Termine heute",
+    "appointmentsToday_one": "{{count}} Termin heute",
+    "appointmentsToday_other": "{{count}} Termine heute",
+    "rebook_one": "{{count}} Termin umbuchen",
+    "rebook_other": "{{count}} Termine umbuchen"
+  },
+  "card": {
+    "overdue": "überfällig {{minutes}} Min.",
+    "rebook": "umbuchen",
+    "pending": "vorgemerkt",
+    "together": "gemeinsam",
+    "noteName": "Zettel {{tip}}",
+    "noteNameDone": "Zettel {{tip}}, erledigt"
+  },
+  "status": {
+    "held": "Vorgemerkt",
+    "running": "Läuft",
+    "checkedIn": "Eingecheckt",
+    "completed": "Erledigt",
+    "noShow": "Nicht erschienen",
+    "cancelled": "Storniert",
+    "booked": "Gebucht"
   }
 }

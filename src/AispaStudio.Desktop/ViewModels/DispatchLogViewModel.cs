@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -29,7 +30,8 @@ public sealed record DispatchPeriod(int Days, string Label)
 }
 
 /// <summary>Eine Zeile des Versandprotokolls; ein Klick klappt den Text oder den Grund auf, wenn es einen gibt.</summary>
-public sealed partial class DispatchLogRow(DispatchLogEntryDto entry, string when, string detail) : ObservableObject
+public sealed partial class DispatchLogRow(DispatchLogEntryDto entry, string when, string detail, ITranslator? translator = null)
+    : LocalizedViewModel(translator, nameof(StateText), nameof(Reason), nameof(ToggleTip), nameof(ToggleName))
 {
     public string When { get; } = when;
 
@@ -38,7 +40,7 @@ public sealed partial class DispatchLogRow(DispatchLogEntryDto entry, string whe
     /// <summary>„Wiederbuchung · Gesichtsbehandlung Klassik“ oder „Erinnerung · Massage · Termin 31.10., 09:00“.</summary>
     public string Detail { get; } = detail;
 
-    public string StateText { get; } = StateLabel(entry.State);
+    public string StateText => StateLabel(entry.State);
 
     /// <summary>Stilklasse der Marke: ok, crit oder leer.</summary>
     public string StateClass { get; } = entry.State switch
@@ -54,7 +56,7 @@ public sealed partial class DispatchLogRow(DispatchLogEntryDto entry, string whe
 
     public string? Text { get; } = entry.Text is { Length: > 0 } text ? $"„{text}“" : null;
 
-    public string? Reason { get; } = entry.Error is { Length: > 0 } error ? $"Grund: {error}" : null;
+    public string? Reason => entry.Error is { Length: > 0 } error ? T(TextKeys.Keys.Reminders.DispatchLog.Reason, new { error }) : null;
 
     public bool HasDetail => Text is not null || Reason is not null;
 
@@ -65,7 +67,7 @@ public sealed partial class DispatchLogRow(DispatchLogEntryDto entry, string whe
     public partial bool IsExpanded { get; set; }
 
     /// <summary>Hinweis am Pfeil: ohne Text der Nachricht und ohne Grund gibt es nichts aufzuklappen.</summary>
-    public string? ToggleTip => !HasDetail ? null : IsExpanded ? "Text der Nachricht ausblenden" : "Text der Nachricht anzeigen";
+    public string? ToggleTip => !HasDetail ? null : IsExpanded ? T(TextKeys.Keys.Reminders.DispatchLog.HideText) : T(TextKeys.Keys.Reminders.DispatchLog.ShowText);
 
     /// <summary>Name der Zeile für Screenreader: wer, wann, Stand und was der Pfeil tut („▸“ allein sagt nichts).</summary>
     public string ToggleName => $"{Recipient}, {When}, {StateText}, {Detail}{(ToggleTip is { } tip ? $". {tip}" : "")}";
@@ -82,12 +84,12 @@ public sealed partial class DispatchLogRow(DispatchLogEntryDto entry, string whe
         }
     }
 
-    internal static string StateLabel(string state) => state switch
+    private string StateLabel(string state) => state switch
     {
-        "Sent" => "Gesendet",
-        "Failed" => "Fehlgeschlagen",
-        "Skipped" => "Entfallen",
-        "Queued" => "Wird geschrieben",
+        "Sent" => T(TextKeys.Keys.Reminders.DispatchLog.State.Sent),
+        "Failed" => T(TextKeys.Keys.Reminders.DispatchLog.State.Failed),
+        "Skipped" => T(TextKeys.Keys.Reminders.DispatchLog.State.Skipped),
+        "Queued" => T(TextKeys.Keys.Reminders.DispatchLog.State.Queued),
         _ => state,
     };
 }
@@ -97,7 +99,7 @@ public sealed partial class DispatchLogRow(DispatchLogEntryDto entry, string whe
 /// „Erinnerungen“, mit Filter nach Art und Ergebnis, einem Zeitraum und Export. Die Liste kommt aus einem Aufruf der API (<c>api/dispatch-log</c>), die Filter rechnet der Server;
 /// der Text eines Hinweises klappt je Zeile auf.
 /// </summary>
-public sealed partial class DispatchLogViewModel : ObservableObject
+public sealed partial class DispatchLogViewModel : LocalizedViewModel
 {
     private readonly IWorkstationApi _api;
     private readonly TimeZoneInfo _zone;
@@ -105,7 +107,8 @@ public sealed partial class DispatchLogViewModel : ObservableObject
     private int _loadId;
     private bool _opening;
 
-    public DispatchLogViewModel(IWorkstationApi api, TimeZoneInfo zone, TimeProvider? time = null)
+    public DispatchLogViewModel(IWorkstationApi api, TimeZoneInfo zone, TimeProvider? time = null, ITranslator? translator = null)
+        : base(translator, nameof(EmptyText))
     {
         _api = api;
         _zone = zone;
@@ -169,10 +172,10 @@ public sealed partial class DispatchLogViewModel : ObservableObject
 
     public string EmptyText => Current switch
     {
-        DispatchFilter.Failed => "Nichts ist fehlgeschlagen. Alles ist angekommen.",
-        DispatchFilter.Reminder => "Im Zeitraum wurde keine Terminerinnerung verschickt.",
-        DispatchFilter.Rebook => "Im Zeitraum wurde kein Wiederbuchungs-Hinweis verschickt.",
-        _ => "Im Zeitraum wurde noch nichts verschickt.",
+        DispatchFilter.Failed => T(TextKeys.Keys.Reminders.DispatchLog.Empty.Failed),
+        DispatchFilter.Reminder => T(TextKeys.Keys.Reminders.DispatchLog.Empty.Reminder),
+        DispatchFilter.Rebook => T(TextKeys.Keys.Reminders.DispatchLog.Empty.Rebook),
+        _ => T(TextKeys.Keys.Reminders.DispatchLog.Empty.All),
     };
 
     /// <summary>Öffnet die Leiste mit dem Filter, den der Abschnitt der Maske vorgibt, und lädt die Liste.</summary>
@@ -203,7 +206,7 @@ public sealed partial class DispatchLogViewModel : ObservableObject
         Rows.Clear();
         if (result.Value is not { } entries)
         {
-            Error = result.Error ?? "Das Versandprotokoll wurde nicht geladen.";
+            Error = result.Error ?? T(TextKeys.Keys.Reminders.DispatchLog.NotLoaded);
             IsLoaded = true;
             OnPropertyChanged(nameof(ShowEmpty));
             return;
@@ -212,7 +215,7 @@ public sealed partial class DispatchLogViewModel : ObservableObject
         var thisYear = TimeZoneInfo.ConvertTime(_time.GetUtcNow(), _zone).Year;
         foreach (var entry in entries)
         {
-            Rows.Add(new DispatchLogRow(entry, When(entry.At, thisYear), Detail(entry, thisYear)));
+            Rows.Add(new DispatchLogRow(entry, When(entry.At, thisYear), Detail(entry, thisYear), Translator));
         }
 
         IsLoaded = true;
@@ -261,7 +264,7 @@ public sealed partial class DispatchLogViewModel : ObservableObject
     {
         if (entry.Kind == DispatchKind.Rebook)
         {
-            return $"Wiederbuchung · {entry.Subject}";
+            return T(TextKeys.Keys.Reminders.DispatchLog.DetailRebook, new { subject = entry.Subject });
         }
 
         var channel = entry.Channel switch
@@ -270,13 +273,13 @@ public sealed partial class DispatchLogViewModel : ObservableObject
             ReminderChannel.WhatsApp => " · WhatsApp",
             _ => "",
         };
-        var start = "";
-        if (entry.AppointmentStart is { } at)
+        if (entry.AppointmentStart is not { } at)
         {
-            var local = TimeZoneInfo.ConvertTime(at, _zone);
-            start = $" · Termin {local.ToString(local.Year == thisYear ? "dd.MM., HH:mm" : "dd.MM.yy, HH:mm", CultureInfo.InvariantCulture)}";
+            return T(TextKeys.Keys.Reminders.DispatchLog.DetailReminder, new { subject = entry.Subject }) + channel;
         }
 
-        return $"Erinnerung · {entry.Subject}{start}{channel}";
+        var local = TimeZoneInfo.ConvertTime(at, _zone);
+        var start = local.ToString(local.Year == thisYear ? "dd.MM., HH:mm" : "dd.MM.yy, HH:mm", CultureInfo.InvariantCulture);
+        return T(TextKeys.Keys.Reminders.DispatchLog.DetailReminderStart, new { subject = entry.Subject, start }) + channel;
     }
 }

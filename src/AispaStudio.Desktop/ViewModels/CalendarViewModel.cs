@@ -51,7 +51,7 @@ public partial class CalendarViewModel : LocalizedViewModel
         : base(translator, nameof(CancelledTip), nameof(MessagesButtonText), nameof(MessagesLabel), nameof(MessagesName), nameof(MessagesTip), nameof(RoomFilterTip), nameof(SubscriptionsTip),
             nameof(OverviewTip), nameof(AreaTip), nameof(WaitlistTip), nameof(AllStaffTip),
             nameof(FocusText), nameof(DayNotesText), nameof(RoomFilterText), nameof(SubscriptionsName),
-            nameof(AllStaffText), nameof(SearchPlaceholder), nameof(KeyHints), nameof(DayFactsText), nameof(DayFactsTip), nameof(OverviewDayLine))
+            nameof(AllStaffText), nameof(SearchPlaceholder), nameof(KeyHints), nameof(DayFactsText), nameof(DayFactsTip), nameof(OverviewDayLine), nameof(WaitlistMore), nameof(OverviewChip))
     {
         _typeScale = typeScale;
         if (typeScale is not null)
@@ -219,7 +219,7 @@ public partial class CalendarViewModel : LocalizedViewModel
 
     public string WaitlistTitle => $"WARTELISTE · {Waitlist.Count}";
 
-    public string WaitlistMore => $"und {Waitlist.Count - 3} weitere";
+    public string WaitlistMore => T(TextKeys.Keys.Calendar.View.WaitlistMore, new { more = Waitlist.Count - 3 });
 
     public bool HasWaitlistMore => Waitlist.Count > 3;
 
@@ -275,7 +275,12 @@ public partial class CalendarViewModel : LocalizedViewModel
 
     /// <summary>Kurzfassung des Tagesüberblicks für die Kopfzeile, z. B. „17 Termine · 2 da · 1 offen · 3 unbestätigt · 1 überfällig“.</summary>
     public string OverviewChip => Overview is { } o
-        ? $"{o.Appointments} Termine · {o.CheckedIn} da · {o.Open} offen{(o is { UsesConfirmation: true, Unconfirmed: > 0 } ? $" · {o.Unconfirmed} unbestätigt" : "")}{(o.Overdue > 0 ? $" · {o.Overdue} überfällig" : "")}"
+        ? string.Join(" · ", new[]
+        {
+            T(TextKeys.Keys.Calendar.View.OverviewChip, new { appointments = o.Appointments, checkedIn = o.CheckedIn, open = o.Open }),
+            o is { UsesConfirmation: true, Unconfirmed: > 0 } ? T(TextKeys.Keys.Calendar.View.OverviewUnconfirmed, new { unconfirmed = o.Unconfirmed }) : null,
+            o.Overdue > 0 ? T(TextKeys.Keys.Calendar.View.OverviewOverdue, new { overdue = o.Overdue }) : null,
+        }.OfType<string>())
         : "";
 
     /// <summary>Kompakte Kopfzeile: Zahl der Termine statt der Kurzfassung.</summary>
@@ -314,7 +319,7 @@ public partial class CalendarViewModel : LocalizedViewModel
     /// <summary>Name des Chips für Screenreader: immer der volle Text, auch wenn der Chip kompakt nur die Zahl zeigt.</summary>
     public string WaitlistName => $"Warteliste {Waitlist.Count}";
 
-    public string WaitlistTip => ChipTip("Warteliste", Waitlist.Count == 1 ? T(TextKeys.Keys.Calendar.View.ChipTipText9) : $"{Waitlist.Count} offene Wünsche");
+    public string WaitlistTip => ChipTip("Warteliste", T(TextKeys.Keys.Calendar.View.WaitlistWishes, new { count = Waitlist.Count }));
 
     /// <summary>Standortwahl nur, wenn es mehr als einen Standort gibt.</summary>
     public bool HasLocationChoice => Locations.Count > 1;
@@ -665,7 +670,7 @@ public partial class CalendarViewModel : LocalizedViewModel
         }
 
         OfflineNote = loaded.CachedAt is { } savedAt
-            ? $"Ohne Verbindung · Stand {DayLayout.Local(savedAt, _zone):dd.MM. HH:mm}"
+            ? T(TextKeys.Keys.Calendar.View.OfflineNote, new { savedAt = $"{DayLayout.Local(savedAt, _zone):dd.MM. HH:mm}" })
             : null;
         _week = span > 1 ? loaded.Days : null;
         _day = span > 1 ? Merge(loaded.Days) : loaded.Days[0];
@@ -1016,7 +1021,7 @@ public partial class CalendarViewModel : LocalizedViewModel
             DayLayout.TimeText(a.Start, a.End, _zone), AppointmentViewModel.GuestName(a),
             a.PlaceholderGuest is null && _day.Guests?.FirstOrDefault(g => g.CustomerId == a.CustomerId) is { } guest ? PersonNames.Symbol(guest.Salutation) : null,
             a.TreatmentName, _resources.Employees.FirstOrDefault(e => e.Id == a.EmployeeId)?.InHouseName() ?? "",
-            _resources.Rooms.FirstOrDefault(r => r.Id == a.RoomId)?.Name ?? "", a.Id == appointment.Id))];
+            _resources.Rooms.FirstOrDefault(r => r.Id == a.RoomId)?.Name ?? "", a.Id == appointment.Id) { Texts = Translator })];
     }
 
     /// <summary>Infos zum Raum des Termins: Raumart, Raumpflege, Behandlungen und die Termine des Raums an dem Tag (der im Panel ist dabei).</summary>
@@ -1405,7 +1410,7 @@ public partial class CalendarViewModel : LocalizedViewModel
 
         var result = await _api.PostOrQueueAsync($"api/appointments/{before.Id}/move",
             new MoveAppointmentRequest(start, ByRoom ? null : employeeId, ByRoom ? roomId : null, null, before.Version),
-            $"{before.CustomerName}, {DayLayout.DateText(LocalDateOf(before.Start))}: verschieben auf {DescribeMoved(before, moved)}", moved).ConfigureAwait(true);
+            T(TextKeys.Keys.Calendar.View.QueuedMove, new { customer = before.CustomerName, date = DayLayout.DateText(LocalDateOf(before.Start)), target = DescribeMoved(before, moved) }), moved).ConfigureAwait(true);
         if (result.Value is null)
         {
             Apply(before);
@@ -1441,10 +1446,10 @@ public partial class CalendarViewModel : LocalizedViewModel
         // Feste Therapeut:in: nicht stillschweigend zu jemand anderem; der Hinweis bleibt mit „Rückgängig“ stehen.
         var fixedTo = _day?.Guests?.FirstOrDefault(g => g.CustomerId == before.CustomerId)?.Booking is { EmployeeFixed: true, EmployeeId: { } id }
             && id != result.Value.EmployeeId && id == before.EmployeeId
-            ? _resources?.Employees.FirstOrDefault(e => e.Id == id)?.InHouseName() ?? "eine andere Person"
+            ? _resources?.Employees.FirstOrDefault(e => e.Id == id)?.InHouseName() ?? T(TextKeys.Keys.Calendar.View.OtherPerson)
             : null;
         var undo = new MoveUndo(before, After: result.Value.Version);
-        ShowToast($"Verschoben auf {WhenOf(result.Value)}", undo);
+        ShowToast(T(TextKeys.Keys.Calendar.View.MovedTo, new { when = WhenOf(result.Value) }), undo);
         if (fixedTo is not null)
         {
             ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle30), T(TextKeys.Keys.Calendar.View.ShowProblemMessage5, new { fixedTo }),
@@ -1474,7 +1479,7 @@ public partial class CalendarViewModel : LocalizedViewModel
         };
         var target = DateOnly.FromDateTime(DayLayout.Local(start, _zone));
         var result = await _api.PostOrQueueAsync($"api/appointments/{before.Id}/move", new MoveAppointmentRequest(start, null, null, null, before.Version),
-            $"{before.CustomerName}, {DayLayout.DateText(Date)}: verschieben auf {DescribeDay(preview)}", preview).ConfigureAwait(true);
+            T(TextKeys.Keys.Calendar.View.QueuedMove, new { customer = before.CustomerName, date = DayLayout.DateText(Date), target = DescribeDay(preview) }), preview).ConfigureAwait(true);
         if (result.Rejection is { Current: { } current } stale)
         {
             ShowStale(current, stale.Message);
@@ -1495,7 +1500,7 @@ public partial class CalendarViewModel : LocalizedViewModel
         }
         else
         {
-            ShowToast($"Verschoben auf {WhenOf(moved)}", new MoveUndo(before, After: moved.Version));
+            ShowToast(T(TextKeys.Keys.Calendar.View.MovedTo, new { when = WhenOf(moved) }), new MoveUndo(before, After: moved.Version));
         }
 
         if (target != Date)
@@ -1567,9 +1572,9 @@ public partial class CalendarViewModel : LocalizedViewModel
         Problem = null;
         ShowToast(undo.Kind switch
         {
-            UndoKind.Cancel => $"Wieder gebucht: {result.Value.CustomerName}, {WhenOf(result.Value)}",
+            UndoKind.Cancel => T(TextKeys.Keys.Calendar.View.BookedAgain, new { customer = result.Value.CustomerName, when = WhenOf(result.Value) }),
             UndoKind.CheckIn => T(TextKeys.Keys.Calendar.View.ShowToast31, new { customerName = result.Value.CustomerName }),
-            _ => $"Zurück auf {WhenOf(result.Value)}",
+            _ => T(TextKeys.Keys.Calendar.View.BackTo, new { when = WhenOf(result.Value) }),
         });
     }
 

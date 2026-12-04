@@ -24,8 +24,8 @@ public sealed partial class PersonPayrollViewModel : LocalizedViewModel
         _context = context;
         _employeeId = employeeId;
         _changed = changed;
-        Months = PayrollMonth.Last(context.Today);
-        SelectedMonth = PayrollMonth.Previous(context.Today);
+        Months = PayrollMonth.Last(context.Today, translator: context.Translator);
+        SelectedMonth = PayrollMonth.Previous(context.Today, context.Translator);
     }
 
     public bool IsEditable => _context.CanManagePayroll;
@@ -115,7 +115,7 @@ public sealed partial class PersonPayrollViewModel : LocalizedViewModel
         }
 
         LoadError = null;
-        Rows = [.. preview.Lines.Where(l => l.EmployeeId == _employeeId).Select(PayrollRow.From)];
+        Rows = [.. preview.Lines.Where(l => l.EmployeeId == _employeeId).Select(l => PayrollRow.From(l, Translator))];
         OnPropertyChanged(nameof(ShowsEmpty));
     }
 

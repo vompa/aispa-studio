@@ -166,6 +166,35 @@
     "leadHoursError": "Vorlauf in Stunden zwischen 1 und {{maxLeadHours}} angeben.",
     "slotsError": "Mindestens ein Feld im Wochenraster wählen.",
     "error2": "Die Aktion wurde nicht gespeichert.",
-    "error3": "Die Aktion wurde nicht geändert."
+    "error3": "Die Aktion wurde nicht geändert.",
+    "previewLine": "{{name}}: statt {{price}} nur {{guestPrice}}",
+    "leadHours": "bis {{hours}} Std. vor Beginn gebucht",
+    "gridFields_one": "{{count}} Feld im Wochenraster",
+    "gridFields_other": "{{count}} Felder im Wochenraster",
+    "dateRange": "{{from}} bis {{until}}",
+    "treatmentGone": "Behandlung (nicht mehr im Angebot)",
+    "restored": "Zurückgeholt."
+  },
+  "dayPart": {
+    "morning": "Vormittag",
+    "afternoon": "Nachmittag",
+    "evening": "Abend"
+  },
+  "dayPartHours": {
+    "morning": "bis 12 Uhr",
+    "afternoon": "12 bis 17 Uhr",
+    "evening": "ab 17 Uhr"
+  },
+  "kind": {
+    "lastMinute": "Kurzfristig frei",
+    "offPeak": "Schwache Zeiten",
+    "limited": "Befristet"
+  },
+  "phase": {
+    "archived": "Archiviert",
+    "running": "Läuft",
+    "planned": "Geplant",
+    "paused": "Pausiert",
+    "expired": "Abgelaufen"
   }
 }

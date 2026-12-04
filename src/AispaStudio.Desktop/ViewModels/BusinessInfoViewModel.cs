@@ -16,13 +16,14 @@ public sealed record BusinessCategoryChoice(BusinessContactCategory? Value, stri
 }
 
 /// <summary>Ein Eintrag der Liste; <c>GroupHeader</c> steht über dem ersten Eintrag einer Kategorie.</summary>
-public sealed record BusinessContactRow(Guid Id, string Designation, string Detail, string? GroupHeader, bool IsArchived, bool IsManagementOnly)
+public sealed record BusinessContactRow(Guid Id, string Designation, string Detail, string? GroupHeader, bool IsArchived, bool IsManagementOnly,
+    string ArchivedText, string ManagementOnlyText)
 {
     public bool HasGroupHeader => GroupHeader is not null;
 
     public bool HasDetail => Detail.Length > 0;
 
-    public string SpokenName => string.Join(", ", new[] { Designation, Detail, IsArchived ? "Archiviert" : "", IsManagementOnly ? "Nur Leitung" : "" }.Where(p => p.Length > 0));
+    public string SpokenName => string.Join(", ", new[] { Designation, Detail, IsArchived ? ArchivedText : "", IsManagementOnly ? ManagementOnlyText : "" }.Where(p => p.Length > 0));
 
     public override string ToString() => Designation;
 }
@@ -88,22 +89,6 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
 
     public const string SomeLocationsField = "BusinessSomeLocationsOption";
 
-    private const string PhoneRule = "Keine gültige Telefonnummer. Erlaubt sind Ziffern, Leerzeichen und + ( ) / . -";
-
-    private static readonly IReadOnlyList<BusinessCategoryChoice> Categories =
-    [
-        new(BusinessContactCategory.Insurance, "Versicherung"),
-        new(BusinessContactCategory.Craftsman, "Handwerker und Technik"),
-        new(BusinessContactCategory.Supplier, "Lieferant"),
-        new(BusinessContactCategory.Authority, "Behörde"),
-        new(BusinessContactCategory.Accounting, "Buchhaltung"),
-        new(BusinessContactCategory.Payroll, "Lohnverrechnung"),
-        new(BusinessContactCategory.TaxAdvisor, "Steuerberatung"),
-        new(BusinessContactCategory.TrustedPerson, "Vertrauensperson"),
-        new(BusinessContactCategory.Emergency, "Notfall"),
-        new(BusinessContactCategory.Other, "Sonstiges"),
-    ];
-
     private static readonly string[] Inputs =
     [
         nameof(Category), nameof(Designation), nameof(Company), nameof(ContactPerson), nameof(Responsibility), nameof(Phone), nameof(Mobile), nameof(Email), nameof(Address), nameof(Insurer),
@@ -121,6 +106,7 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
     private bool _applying;
     private bool _switching;
     private bool _reverting;
+    private IReadOnlyList<BusinessCategoryChoice>? _categoryFilters;
 
     public string Title => "Betriebsinfo";
 
@@ -129,9 +115,9 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
 
     public bool CanManage => user.Rights.Contains(AccessRight.ManageLocation);
 
-    public IReadOnlyList<BusinessCategoryChoice> CategoryFilters { get; } = [new(null, "Alle Kategorien"), .. Categories];
+    public IReadOnlyList<BusinessCategoryChoice> CategoryFilters => _categoryFilters ??= [new(null, T(TextKeys.Keys.Business.Category.All)), .. CategoryChoices];
 
-    public IReadOnlyList<BusinessCategoryChoice> CategoryChoices { get; } = Categories;
+    public IReadOnlyList<BusinessCategoryChoice> CategoryChoices { get; } = Categories(translator ?? Translations.German);
 
     public ObservableCollection<BusinessContactRow> Rows { get; } = [];
 
@@ -163,7 +149,7 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
     public partial BusinessContactRow? SelectedRow { get; set; }
 
     public string EmptyText => _all.Count == 0 ? CanManage ? T(TextKeys.Keys.Business.Info.EmptyText) : T(TextKeys.Keys.Business.Info.EmptyText2) : IsCategoryEmpty
-        ? CanManage ? $"Noch nichts bei „{CategoryFilter!.Name}“. Mit „Neuer Eintrag“ beginnen." : $"Noch nichts bei „{CategoryFilter!.Name}“." : T(TextKeys.Keys.Business.Info.EmptyText3);
+        ? CanManage ? T(TextKeys.Keys.Business.Info.EmptyCategoryStart, new { category = CategoryFilter!.Name }) : T(TextKeys.Keys.Business.Info.EmptyCategory, new { category = CategoryFilter!.Name }) : T(TextKeys.Keys.Business.Info.EmptyText3);
 
     /// <summary>Die gewählte Kategorie (zum Beispiel „Handwerker und Technik“) hat noch keinen Eintrag, und keine Suche schränkt ein: dasselbe Muster wie die leere Liste (ADR 0099).</summary>
     private bool IsCategoryEmpty => CategoryFilter?.Value is { } category && Query.Trim().Length == 0 && !_all.Any(c => c.Category == category);
@@ -404,7 +390,21 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
 
     // ---------- Liste ----------
 
-    private static string CategoryName(BusinessContactCategory category) => Categories.First(c => c.Value == category).Name;
+    private string CategoryName(BusinessContactCategory category) => CategoryChoices.First(c => c.Value == category).Name;
+
+    private static IReadOnlyList<BusinessCategoryChoice> Categories(ITranslator texts) =>
+    [
+        new(BusinessContactCategory.Insurance, texts.Translate(TextKeys.Keys.Business.Category.Insurance)),
+        new(BusinessContactCategory.Craftsman, texts.Translate(TextKeys.Keys.Business.Category.Craftsman)),
+        new(BusinessContactCategory.Supplier, texts.Translate(TextKeys.Keys.Business.Category.Supplier)),
+        new(BusinessContactCategory.Authority, texts.Translate(TextKeys.Keys.Business.Category.Authority)),
+        new(BusinessContactCategory.Accounting, texts.Translate(TextKeys.Keys.Business.Category.Accounting)),
+        new(BusinessContactCategory.Payroll, texts.Translate(TextKeys.Keys.Business.Category.Payroll)),
+        new(BusinessContactCategory.TaxAdvisor, texts.Translate(TextKeys.Keys.Business.Category.TaxAdvisor)),
+        new(BusinessContactCategory.TrustedPerson, texts.Translate(TextKeys.Keys.Business.Category.TrustedPerson)),
+        new(BusinessContactCategory.Emergency, texts.Translate(TextKeys.Keys.Business.Category.Emergency)),
+        new(BusinessContactCategory.Other, texts.Translate(TextKeys.Keys.Business.Category.Other)),
+    ];
 
     private bool Matches(BusinessContactDto contact)
     {
@@ -418,14 +418,15 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
         _switching = true;
         var keep = SelectedRow?.Id;
         Rows.Clear();
-        foreach (var category in Categories)
+        foreach (var category in CategoryChoices)
         {
             var group = _all.Where(c => c.Category == category.Value && (CategoryFilter?.Value is null || CategoryFilter.Value == c.Category) && Matches(c)).ToList();
             for (var i = 0; i < group.Count; i++)
             {
                 var contact = group[i];
                 Rows.Add(new BusinessContactRow(contact.Id, contact.Designation, string.Join(" · ", new[] { contact.Company, contact.ContactPerson }.Where(p => !string.IsNullOrEmpty(p))),
-                    i == 0 ? $"{category.Name} ({group.Count})" : null, contact.IsArchived, contact.Visibility == BusinessContactVisibility.Management));
+                    i == 0 ? $"{category.Name} ({group.Count})" : null, contact.IsArchived, contact.Visibility == BusinessContactVisibility.Management,
+                    T(TextKeys.Keys.Business.Info.RowArchived), T(TextKeys.Keys.Business.Info.RowManagementOnly)));
             }
         }
 
@@ -574,7 +575,7 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
         _applying = true;
         _current = contact;
         var single = _places.Count == 1;
-        Category = Categories.First(c => c.Value == (contact?.Category ?? CategoryFilter?.Value ?? BusinessContactCategory.Craftsman));
+        Category = CategoryChoices.First(c => c.Value == (contact?.Category ?? CategoryFilter?.Value ?? BusinessContactCategory.Craftsman));
         Designation = contact?.Designation ?? "";
         Company = contact?.Company ?? "";
         ContactPerson = contact?.ContactPerson ?? "";
@@ -659,18 +660,18 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
 
         var lines = new (string Label, string? Value)[]
         {
-            ("Kategorie", CategoryName(contact.Category)),
-            ("Firma", contact.Company),
-            ("Ansprechperson", contact.ContactPerson),
-            ("Adresse", contact.Address),
-            ("Zuständig für", contact.Responsibility),
-            ("Versicherer", contact.Insurer),
-            ("Polizzennummer", contact.PolicyNumber),
-            ("Deckung", contact.Coverage),
-            ("Kunden-/Vertragsnummer", contact.CustomerNumber),
-            ("Gilt an", PlacesLabel(contact)),
-            ("Sichtbar für", contact.Visibility == BusinessContactVisibility.Team ? "Team" : "Leitung"),
-            ("Notizen", contact.Notes),
+            (T(TextKeys.Keys.Business.Field.Category), CategoryName(contact.Category)),
+            (T(TextKeys.Keys.Business.Field.Company), contact.Company),
+            (T(TextKeys.Keys.Business.Field.ContactPerson), contact.ContactPerson),
+            (T(TextKeys.Keys.Business.Field.Address), contact.Address),
+            (T(TextKeys.Keys.Business.Field.Responsibility), contact.Responsibility),
+            (T(TextKeys.Keys.Business.Field.Insurer), contact.Insurer),
+            (T(TextKeys.Keys.Business.Field.PolicyNumber), contact.PolicyNumber),
+            (T(TextKeys.Keys.Business.Field.Coverage), contact.Coverage),
+            (T(TextKeys.Keys.Business.Field.CustomerNumber), contact.CustomerNumber),
+            (T(TextKeys.Keys.Business.Field.Places), PlacesLabel(contact)),
+            (T(TextKeys.Keys.Business.Field.Visibility), contact.Visibility == BusinessContactVisibility.Team ? T(TextKeys.Keys.Business.Info.VisibleTeam) : T(TextKeys.Keys.Business.Info.VisibleManagement)),
+            (T(TextKeys.Keys.Business.Field.Notes), contact.Notes),
         };
         foreach (var (label, value) in lines)
         {
@@ -706,29 +707,30 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
     }
 
     /// <summary>Eine Angabe je Zeile, alle befüllten Felder.</summary>
-    public static string CopyText(BusinessContactDto contact)
+    public static string CopyText(BusinessContactDto contact, ITranslator? translator = null)
     {
+        var texts = translator ?? Translations.German;
         var lines = new (string Label, string? Value)[]
         {
-            ("Bezeichnung", contact.Designation),
-            ("Firma", contact.Company),
-            ("Ansprechperson", contact.ContactPerson),
-            ("Telefon", contact.Phone),
-            ("Mobil", contact.Mobile),
-            ("E-Mail", contact.Email),
-            ("Adresse", contact.Address),
-            ("Zuständig für", contact.Responsibility),
-            ("Versicherer", contact.Insurer),
-            ("Polizzennummer", contact.PolicyNumber),
-            ("Deckung", contact.Coverage),
-            ("Schadenshotline", contact.ClaimsHotline),
-            ("Kunden-/Vertragsnummer", contact.CustomerNumber),
+            (texts.Translate(TextKeys.Keys.Business.Field.Designation), contact.Designation),
+            (texts.Translate(TextKeys.Keys.Business.Field.Company), contact.Company),
+            (texts.Translate(TextKeys.Keys.Business.Field.ContactPerson), contact.ContactPerson),
+            (texts.Translate(TextKeys.Keys.Business.Field.Phone), contact.Phone),
+            (texts.Translate(TextKeys.Keys.Business.Field.Mobile), contact.Mobile),
+            (texts.Translate(TextKeys.Keys.Business.Field.Email), contact.Email),
+            (texts.Translate(TextKeys.Keys.Business.Field.Address), contact.Address),
+            (texts.Translate(TextKeys.Keys.Business.Field.Responsibility), contact.Responsibility),
+            (texts.Translate(TextKeys.Keys.Business.Field.Insurer), contact.Insurer),
+            (texts.Translate(TextKeys.Keys.Business.Field.PolicyNumber), contact.PolicyNumber),
+            (texts.Translate(TextKeys.Keys.Business.Field.Coverage), contact.Coverage),
+            (texts.Translate(TextKeys.Keys.Business.Field.ClaimsHotline), contact.ClaimsHotline),
+            (texts.Translate(TextKeys.Keys.Business.Field.CustomerNumber), contact.CustomerNumber),
         };
         return string.Join('\n', lines.Where(l => !string.IsNullOrEmpty(l.Value)).Select(l => $"{l.Label}: {l.Value}"));
     }
 
     [RelayCommand]
-    private Task CopyAllAsync() => _current is { } contact ? CopyAsync(CopyText(contact), "Angaben") : Task.CompletedTask;
+    private Task CopyAllAsync() => _current is { } contact ? CopyAsync(CopyText(contact, Translator), T(TextKeys.Keys.Business.Info.CopyWhatAll)) : Task.CompletedTask;
 
     // ---------- Eingaben ----------
 
@@ -836,9 +838,9 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
         var designation = Designation.Trim();
         var email = Email.Trim();
         DesignationError = designation.Length is 0 or > 80 ? T(TextKeys.Keys.Business.Info.DesignationError) : null;
-        PhoneError = PhoneValid(Phone) ? null : PhoneRule;
-        MobileError = PhoneValid(Mobile) ? null : PhoneRule;
-        HotlineError = !IsInsurance || PhoneValid(ClaimsHotline) ? null : PhoneRule;
+        PhoneError = PhoneValid(Phone) ? null : T(TextKeys.Keys.Business.Info.PhoneRule);
+        MobileError = PhoneValid(Mobile) ? null : T(TextKeys.Keys.Business.Info.PhoneRule);
+        HotlineError = !IsInsurance || PhoneValid(ClaimsHotline) ? null : T(TextKeys.Keys.Business.Info.PhoneRule);
         EmailError = email.Length > 0 && (!EmailPattern().IsMatch(email) || email.Length > 200) ? T(TextKeys.Keys.Business.Info.EmailError) : null;
         ReachError = new[] { Company, ContactPerson, Phone, Mobile, Email }.All(string.IsNullOrWhiteSpace) ? T(TextKeys.Keys.Business.Info.ReachError) : null;
         LocationsError = !AllLocations && Locations.All(l => !l.IsSelected) ? T(TextKeys.Keys.Business.Info.LocationsError) : null;
@@ -937,7 +939,7 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
     {
         if (_current is { IsArchived: true } contact)
         {
-            await ChangeAsync(api.PostAsync<BusinessContactDto>($"api/business-contacts/{contact.Id}/unarchive", null), "Zurückgeholt.").ConfigureAwait(true);
+            await ChangeAsync(api.PostAsync<BusinessContactDto>($"api/business-contacts/{contact.Id}/unarchive", null), T(TextKeys.Keys.Business.Info.Restored)).ConfigureAwait(true);
         }
     }
 

@@ -140,7 +140,25 @@
     "text3": "Inventur buchen?",
     "text4": "Die Zählung am Lagerort „{{name}}“ stimmt mit dem Bestand überein. Sie wird abgeschlossen, gebucht wird nichts.",
     "text5": "Inventur buchen",
-    "handyHeadingMany": "{{count}} Zählungen vom Handy warten"
+    "handyHeadingMany": "{{count}} Zählungen vom Handy warten",
+    "sum_one": "Summe der Differenzen ({{count}} Position)",
+    "sum_other": "Summe der Differenzen ({{count}} Positionen)",
+    "heading": "Inventur: {{place}}",
+    "headingCountedBy": "Inventur: {{place}}, gezählt von {{by}}",
+    "unknownPerson": "Unbekannt",
+    "submitted": "gezählt von {{by}}, abgeschickt am {{date}} um {{time}} Uhr",
+    "adoptName": "Zählung {{place}} von {{by}} übernehmen",
+    "discardName": "Zählung {{place}} von {{by}} verwerfen",
+    "discardMessage": "Die Zählung „{{place}}“ von {{by}} wird verworfen. Es wird nichts gebucht, und die Zählung lässt sich nicht wiederherstellen.",
+    "notDiscarded": "Die Zählung wurde nicht verworfen: {{reason}}",
+    "unknownError": "unbekannter Fehler",
+    "booked_one": "Inventur gebucht: {{count}} Position.",
+    "booked_other": "Inventur gebucht: {{count}} Positionen.",
+    "bookMessage_one": "Eine Position wird am Lagerort „{{place}}“ auf den gezählten Bestand gebucht. Zurücknehmen lässt sich das nur mit einer Korrektur.",
+    "bookMessage_other": "{{count}} Positionen werden am Lagerort „{{place}}“ auf den gezählten Bestand gebucht. Zurücknehmen lässt sich das nur mit einer Korrektur.",
+    "bookMessageWorth_one": "Eine Position wird am Lagerort „{{place}}“ auf den gezählten Bestand gebucht (Wert der Differenzen {{worth}}). Zurücknehmen lässt sich das nur mit einer Korrektur.",
+    "bookMessageWorth_other": "{{count}} Positionen werden am Lagerort „{{place}}“ auf den gezählten Bestand gebucht (Wert der Differenzen {{worth}}). Zurücknehmen lässt sich das nur mit einer Korrektur.",
+    "notBooked": "nicht gebucht"
   },
   "demand": {
     "textBlock": {

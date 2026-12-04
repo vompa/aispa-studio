@@ -34,6 +34,7 @@ public partial class CalendarViewModel
             ? column
             : new CalendarColumn(filter.Id, filter.Title, filter.Color, column.Subtitle, filter.ByRoom)
             {
+                Texts = Translator,
                 Date = column.Date,
                 OffDuty = column.OffDuty,
                 Absence = column.Absence,

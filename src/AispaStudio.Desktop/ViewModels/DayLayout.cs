@@ -100,6 +100,7 @@ public static class DayLayout
                 var breakInfo = breaks.GetValueOrDefault(employee.Id);
                 var column = new CalendarColumn(employee.Id, employee.InHouseName(), employee.Color, subtitle)
                 {
+                    Texts = texts,
                     Place = shownAway?.LocationName,
                     ShiftText = shiftText,
                     TipLines = PersonTipLines(employee, shownAway?.LocationName, shiftText, texts),
@@ -147,6 +148,7 @@ public static class DayLayout
                 column.Items.Add(new CalendarItem(a.Id, a.PlaceholderGuest is { } number ? texts.Translate(TextKeys.Keys.Calendar.DayLayout.UnnamedGuest, new { number }) : a.CustomerName, a.TreatmentName, TimeText(a.Start, a.End, zone),
                     span.Top, span.Height, employee?.Color ?? "#2f6f5e", a.Status, a)
                 {
+                    Texts = texts,
                     IsSelected = a.Id == selected,
                     IsLifted = a.Id == lifted,
                     IsPending = pending?.Contains(a.Id) == true,
@@ -186,6 +188,7 @@ public static class DayLayout
                 column.Items.Add(new CalendarItem(b.Id, isBreak ? (legal ? texts.Translate(TextKeys.Keys.Calendar.DayLayout.LegalBreak) : texts.Translate(TextKeys.Keys.Calendar.DayLayout.Pause)) : b.Reason, isBreak ? "" : texts.Translate(TextKeys.Keys.Calendar.DayLayout.Blocked),
                     TimeText(b.From, b.Until, zone), span.Top, span.Height, BlockColor, null, null)
                 {
+                    Texts = texts,
                     IsBreak = isBreak,
                     IsLegalBreak = legal,
                     Block = b,
@@ -206,7 +209,7 @@ public static class DayLayout
             {
                 // Mit Ende wird der Zettel über die Dauer gezeichnet (mindestens 18 Pixel), sonst steht er nur zu seiner Uhrzeit.
                 var (time, height) = note.Until is { } until ? (TimeText(at, until, zone), Math.Max(MinNoteHeight * factor, Y(until) - Y(at))) : ($"{Local(at, zone):HH:mm}", NoteHeight * factor);
-                column.Notes.Add(new CalendarNoteItem(note.Id, Y(at), time, note.Text, note.Done, note) { Height = height });
+                column.Notes.Add(new CalendarNoteItem(note.Id, Y(at), time, note.Text, note.Done, note) { Height = height, Texts = texts });
             }
         }
 
@@ -457,6 +460,7 @@ public static class DayLayout
         var places = texts.Translate(TextKeys.Keys.Calendar.DayLayout.Places, new { places = room.Places });
         var column = new CalendarColumn(room.Id, room.Name, RoomColor, places, isRoom: true)
         {
+            Texts = texts,
             IsArea = true,
             // Kategorie in der Raumansicht: die Stammdaten kennen keine, sie folgt aus dem Typ.
             Category = texts.Translate(TextKeys.Keys.Calendar.DayLayout.AreasCategory),
@@ -467,7 +471,8 @@ public static class DayLayout
         {
             var place = span(visit.From, visit.Until);
             column.Items.Add(new CalendarItem(visit.Id, visit.CustomerName, texts.Translate(TextKeys.Keys.Calendar.DayLayout.Persons, new { count = visit.Persons }), TimeText(visit.From, visit.Until, zone),
-                place.Top, place.Height, RoomColor, null, null));
+                place.Top, place.Height, RoomColor, null, null)
+            { Texts = texts });
         }
 
         return column;
@@ -494,6 +499,7 @@ public static class DayLayout
 
             return new CalendarColumn(room.Id, room.Name, RoomColor, string.Join(" · ", new[] { facts.Cleaning, treatmentCount }.OfType<string>()), isRoom: true)
             {
+                Texts = texts,
                 IsCouple = isCouple,
                 ShortSecondLine = string.Join(" · ", new[] { facts.Cleaning is null ? null : texts.Translate(TextKeys.Keys.Calendar.DayLayout.ShortCare, new { minutes = room.CleaningMinutes }), shortTreatments }.OfType<string>()),
                 TipLines = tipLines,
@@ -510,6 +516,7 @@ public static class DayLayout
 
         return new CalendarColumn(room.Id, room.Name, RoomColor, RoomClosureHeadText(closures[0], day.Date, zone, texts), isRoom: true)
         {
+            Texts = texts,
             IsCouple = isCouple,
             TipLines = tip,
             Affected = affected,
@@ -760,7 +767,7 @@ public static class DayLayout
         var flow = FlowParts(a, texts).Concat(cleaning > 0 ? [texts.Translate(TextKeys.Keys.Calendar.DayLayout.Hover.FlowRoomCare, new { minutes = cleaning })] : []).ToList();
         var tag = flags.Any(f => f.Kind == GuestFlagKind.New) ? HoverCard.NewTag : flags.Any(f => f.Kind == GuestFlagKind.Regular) ? HoverCard.RegularTag : null;
         var flowText = string.Join(" · ", flow);
-        return new HoverCard(title, when, a.TreatmentName, a.Status == AppointmentStatus.Booked ? (a.HeldSince is null ? null : CalendarItem.HeldName) : CalendarItem.StatusName(a.Status))
+        return new HoverCard(title, when, a.TreatmentName, a.Status == AppointmentStatus.Booked ? (a.HeldSince is null ? null : CalendarItem.HeldName(texts)) : CalendarItem.StatusName(a.Status, texts))
         {
             DayTime = dayTime,
             Duration = $"{minutes} Min.",

@@ -24,11 +24,12 @@ public sealed record TreatmentCatalog(
     bool ShowsMaterial = true);
 
 /// <summary>Bereich der Behandlung in der Reiterschiene; höchstens vier (masken.md R15).</summary>
-public sealed partial class TreatmentSection(string id, string label, Action<string> select) : ObservableObject
+public sealed partial class TreatmentSection(string id, string labelKey, Action<string> select, ITranslator? translator = null)
+    : LocalizedViewModel(translator, nameof(Label))
 {
     public string Id => id;
 
-    public string Label => label;
+    public string Label => T(labelKey);
 
     [ObservableProperty]
     public partial bool IsOn { get; set; }
@@ -74,9 +75,9 @@ public sealed partial class TreatmentEditorViewModel : LocalizedViewModel, IEdit
     /// <summary>Mehr Vorschläge liest an der Rezeption niemand; die API lehnt mehr ab.</summary>
     public const int MaxRecommendedArticles = 5;
 
-    private static readonly (string Id, string Label)[] AllSections =
+    private static readonly (string Id, string LabelKey)[] AllSections =
     [
-        (Basics, "Grunddaten und Preis"), (Execution, "Durchführung"), (Resources, "Qualifikationen und Räume"),
+        (Basics, TextKeys.Keys.Treatment.Section.Basics), (Execution, TextKeys.Keys.Treatment.Section.Execution), (Resources, TextKeys.Keys.Treatment.Section.Resources),
     ];
 
     private static readonly string[] Inputs =
@@ -823,7 +824,7 @@ public sealed partial class TreatmentEditorViewModel : LocalizedViewModel, IEdit
 
         if (sectionsChange)
         {
-            Sections = [.. AllSections.Select(s => new TreatmentSection(s.Id, s.Label, SelectSection))];
+            Sections = [.. AllSections.Select(s => new TreatmentSection(s.Id, s.LabelKey, SelectSection, Translator))];
             SelectSection(SelectedSection);
         }
 
@@ -856,27 +857,28 @@ public sealed partial class TreatmentEditorViewModel : LocalizedViewModel, IEdit
         var priceHints = new List<string>();
         if (LocationPrices.Count(p => p.Price is not null) is > 0 and var different)
         {
-            priceHints.Add(different == 1 ? "Abweichend an 1 Standort" : $"Abweichend an {different} Standorten");
+            priceHints.Add(T(TextKeys.Keys.Treatment.Editor.DifferentPrices, new { count = different }));
         }
 
         if (PriceRules.Count > 0)
         {
-            priceHints.Add(PriceRules.Count == 1 ? "1 Preisregel nach Zeit" : $"{PriceRules.Count} Preisregeln nach Zeit");
+            priceHints.Add(T(TextKeys.Keys.Treatment.Editor.PriceRules, new { count = PriceRules.Count }));
         }
 
         Tiles =
         [
-            new OverviewTile("Preis", PriceText(Price ?? 0), priceHints.Count == 0 ? "Grundpreis" : string.Join(" · ", priceHints), StatTileState.None, new RelayCommand(() => FocusField(PriceField))),
-            new OverviewTile("Dauer", $"{(int)(Duration ?? 0)} Min.", $"Davor {(int)(PreparationMinutes ?? 0)}, danach {(int)(FollowUpMinutes ?? 0)} Min.", StatTileState.None,
+            new OverviewTile(T(TextKeys.Keys.Treatment.Editor.PriceTile), PriceText(Price ?? 0), priceHints.Count == 0 ? T(TextKeys.Keys.Treatment.Editor.BasePrice) : string.Join(" · ", priceHints), StatTileState.None, new RelayCommand(() => FocusField(PriceField))),
+            new OverviewTile(T(TextKeys.Keys.Treatment.Editor.DurationTile), $"{(int)(Duration ?? 0)} Min.",
+                T(TextKeys.Keys.Treatment.Editor.BeforeAfter, new { before = (int)(PreparationMinutes ?? 0), after = (int)(FollowUpMinutes ?? 0) }), StatTileState.None,
                 new RelayCommand(() => FocusField(DurationField))),
-            new OverviewTile(T(TextKeys.Keys.Treatment.Editor.OverviewTileLabel), WhoCanDo.Count switch { 0 => "Niemand", 1 => "1 Person", var n => $"{n} Personen" },
+            new OverviewTile(T(TextKeys.Keys.Treatment.Editor.OverviewTileLabel), WhoCanDo.Count == 0 ? T(TextKeys.Keys.Treatment.Editor.Nobody) : T(TextKeys.Keys.Treatment.Editor.Persons, new { count = WhoCanDo.Count }),
                 chosen.Count == 0 ? T(TextKeys.Keys.Treatment.Editor.OverviewTileHint) : string.Join(", ", chosen), WhoCanDo.Count == 0 ? StatTileState.Warn : StatTileState.None,
                 new RelayCommand(() =>
                 {
                     SelectSection(Resources);
                     FocusTarget = QualificationsField;
                 })),
-            new OverviewTile(T(TextKeys.Keys.Treatment.Editor.OverviewTileLabel2), rooms == 1 ? "1 Raum" : $"{rooms} Räume",
+            new OverviewTile(T(TextKeys.Keys.Treatment.Editor.OverviewTileLabel2), T(TextKeys.Keys.Treatment.Editor.Rooms, new { count = rooms }),
                 rooms == 0 ? T(TextKeys.Keys.Treatment.Editor.OverviewTileHint2) : locationsWithRoom == 1 ? T(TextKeys.Keys.Treatment.Editor.OverviewTileHint3) : T(TextKeys.Keys.Treatment.Editor.OverviewTileHint4, new { locationsWithRoom }),
                 rooms == 0 ? StatTileState.Warn : StatTileState.None, new RelayCommand(() => SelectSection(Resources))),
         ];
@@ -926,7 +928,7 @@ public sealed partial class TreatmentEditorViewModel : LocalizedViewModel, IEdit
         _applying = true;
         _savedRecommended = ids;
         Fill(RecommendedArticles, ids.Select(id => new RecommendedArticleRow(id,
-            _articles.FirstOrDefault(a => a.Id == id)?.Name ?? "Artikel nicht mehr an der Kassa", Changed, Remove)));
+            _articles.FirstOrDefault(a => a.Id == id)?.Name ?? T(TextKeys.Keys.Treatment.Editor.ArticleGone), Changed, Remove)));
         _recommendedState = RecommendedState();
         _applying = false;
         UpdateArticleChoices();

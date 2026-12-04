@@ -106,7 +106,7 @@ public sealed partial class StockCountViewModel : LocalizedViewModel
     private StockCountSessionDto? _adopted;
     private int _handyVersion;
 
-    internal StockCountViewModel(StockViewModel owner) : base(owner.PartTranslator, nameof(DocumentButtonText), nameof(DocumentHint), nameof(HandyHeading)) => _owner = owner;
+    internal StockCountViewModel(StockViewModel owner) : base(owner.PartTranslator, nameof(DocumentButtonText), nameof(DocumentHint), nameof(HandyHeading), nameof(SumText), nameof(Heading)) => _owner = owner;
 
     public ObservableCollection<StockPlaceOption> PlaceOptions { get; } = [];
 
@@ -187,13 +187,15 @@ public sealed partial class StockCountViewModel : LocalizedViewModel
 
     public decimal WorthSum => Rows.Where(r => r.IsChange).Sum(r => r.Worth);
 
-    public string SumText => $"Summe der Differenzen ({(ChangeCount == 1 ? "1 Position" : $"{ChangeCount} Positionen")})";
+    public string SumText => T(TextKeys.Keys.Stock.Count.Sum, new { count = ChangeCount });
 
     public string WorthSumText => Money.Format(WorthSum);
 
     public bool WorthSumIsNegative => WorthSum < 0;
 
-    public string Heading => $"Inventur: {SelectedPlace?.Name}{(_adopted?.StartedBy is { } by ? $", gezählt von {by}" : "")}";
+    public string Heading => _adopted?.StartedBy is { } by
+        ? T(TextKeys.Keys.Stock.Count.HeadingCountedBy, new { place = SelectedPlace?.Name, by })
+        : T(TextKeys.Keys.Stock.Count.Heading, new { place = SelectedPlace?.Name });
 
     public bool CanBook => !IsBooking && IsCounting && (ChangeCount > 0 || IsAdopted);
 
@@ -267,10 +269,12 @@ public sealed partial class StockCountViewModel : LocalizedViewModel
 
     private HandySessionRow Row(StockCountSessionDto session)
     {
-        var by = session.StartedBy ?? "Unbekannt";
+        var by = session.StartedBy ?? T(TextKeys.Keys.Stock.Count.UnknownPerson);
         var at = TimeZoneInfo.ConvertTime(session.SubmittedAt ?? session.StartedAt, _owner.Time.LocalTimeZone);
-        return new HandySessionRow(session.StoragePlaceName, $"gezählt von {by}, abgeschickt am {StockFormat.Date(DateOnly.FromDateTime(at.DateTime))} um {at:HH:mm} Uhr",
-            $"Zählung {session.StoragePlaceName} von {by} übernehmen", $"Zählung {session.StoragePlaceName} von {by} verwerfen")
+        return new HandySessionRow(session.StoragePlaceName,
+            T(TextKeys.Keys.Stock.Count.Submitted, new { by, date = StockFormat.Date(DateOnly.FromDateTime(at.DateTime)), time = $"{at:HH:mm}" }),
+            T(TextKeys.Keys.Stock.Count.AdoptName, new { place = session.StoragePlaceName, by }),
+            T(TextKeys.Keys.Stock.Count.DiscardName, new { place = session.StoragePlaceName, by }))
         {
             AdoptCommand = new AsyncRelayCommand(() => AdoptAsync(session)),
             DiscardCommand = new AsyncRelayCommand(() => DiscardSessionAsync(session)),
@@ -329,7 +333,7 @@ public sealed partial class StockCountViewModel : LocalizedViewModel
         }
 
         var answer = await AskAsyncFor(new ConfirmRequest(T(TextKeys.Keys.Stock.Count.Text),
-            $"Die Zählung „{session.StoragePlaceName}“ von {session.StartedBy ?? "Unbekannt"} wird verworfen. Es wird nichts gebucht, und die Zählung lässt sich nicht wiederherstellen.", T(TextKeys.Keys.Stock.Count.Text2))).ConfigureAwait(true);
+            T(TextKeys.Keys.Stock.Count.DiscardMessage, new { place = session.StoragePlaceName, by = session.StartedBy ?? T(TextKeys.Keys.Stock.Count.UnknownPerson) }), T(TextKeys.Keys.Stock.Count.Text2))).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -338,7 +342,7 @@ public sealed partial class StockCountViewModel : LocalizedViewModel
         var result = await _owner.Api.PostAsync<StockCountSessionDto>($"api/stock/locations/{location.Id}/count-sessions/{session.Id}/discard", null).ConfigureAwait(true);
         if (result.Value is null)
         {
-            _owner.ShowError($"Die Zählung wurde nicht verworfen: {result.Error ?? "unbekannter Fehler"}");
+            _owner.ShowError(T(TextKeys.Keys.Stock.Count.NotDiscarded, new { reason = result.Error ?? T(TextKeys.Keys.Stock.Count.UnknownError) }));
             return;
         }
 
@@ -365,7 +369,7 @@ public sealed partial class StockCountViewModel : LocalizedViewModel
         }
 
         Reset();
-        await _owner.ReloadAsync($"Inventur gebucht: {(changes == 1 ? "1 Position" : $"{changes} Positionen")}.").ConfigureAwait(true);
+        await _owner.ReloadAsync(T(TextKeys.Keys.Stock.Count.Booked, new { count = changes })).ConfigureAwait(true);
         return true;
     }
 
@@ -421,8 +425,9 @@ public sealed partial class StockCountViewModel : LocalizedViewModel
         var answer = await AskAsyncFor(new ConfirmRequest(T(TextKeys.Keys.Stock.Count.Text3),
             changes.Count == 0
                 ? T(TextKeys.Keys.Stock.Count.Text4, new { name = place.Name })
-                : $"{(changes.Count == 1 ? "Eine Position wird" : $"{changes.Count} Positionen werden")} am Lagerort „{place.Name}“ auf den gezählten Bestand gebucht"
-                    + $"{(worth != 0 ? $" (Wert der Differenzen {Money.Format(worth)})" : "")}. Zurücknehmen lässt sich das nur mit einer Korrektur.", T(TextKeys.Keys.Stock.Count.Text5), IsDestructive: false)).ConfigureAwait(true);
+                : worth != 0
+                    ? T(TextKeys.Keys.Stock.Count.BookMessageWorth, new { count = changes.Count, place = place.Name, worth = Money.Format(worth) })
+                    : T(TextKeys.Keys.Stock.Count.BookMessage, new { count = changes.Count, place = place.Name }), T(TextKeys.Keys.Stock.Count.Text5), IsDestructive: false)).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return false;
@@ -442,7 +447,7 @@ public sealed partial class StockCountViewModel : LocalizedViewModel
             if (result.Value is null)
             {
                 IsBooking = false;
-                Error = $"{row.Name}: {result.Error ?? "nicht gebucht"}";
+                Error = $"{row.Name}: {result.Error ?? T(TextKeys.Keys.Stock.Count.NotBooked)}";
                 if (done > 0)
                 {
                     await _owner.ReloadAsync().ConfigureAwait(true);
@@ -457,7 +462,7 @@ public sealed partial class StockCountViewModel : LocalizedViewModel
 
         IsBooking = false;
         Reset();
-        await _owner.ReloadAsync($"Inventur gebucht: {(done == 1 ? "1 Position" : $"{done} Positionen")}.").ConfigureAwait(true);
+        await _owner.ReloadAsync(T(TextKeys.Keys.Stock.Count.Booked, new { count = done })).ConfigureAwait(true);
         return true;
     }
 

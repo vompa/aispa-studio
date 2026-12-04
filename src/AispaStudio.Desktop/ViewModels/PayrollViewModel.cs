@@ -40,8 +40,8 @@ public sealed partial class PayrollViewModel : LocalizedViewModel, IEditableArea
         : base(context.Translator)
     {
         _context = context;
-        Months = PayrollMonth.Last(context.Today);
-        SelectedMonth = PayrollMonth.Previous(context.Today);
+        Months = PayrollMonth.Last(context.Today, translator: context.Translator);
+        SelectedMonth = PayrollMonth.Previous(context.Today, context.Translator);
         SelectedCountry = PayrollCountry.All[0];
     }
 
@@ -354,7 +354,7 @@ public sealed partial class PayrollViewModel : LocalizedViewModel, IEditableArea
             return null;
         }
 
-        Rows = [.. preview.Lines.Select(PayrollRow.From)];
+        Rows = [.. preview.Lines.Select(l => PayrollRow.From(l, Translator))];
         Warnings = preview.Warnings;
         HasPreview = true;
         OnPropertyChanged(nameof(ShowsEmpty));
@@ -399,7 +399,7 @@ public sealed partial class PayrollViewModel : LocalizedViewModel, IEditableArea
             return;
         }
 
-        if (PayrollExportCheck.Blocker(preview) is { } blocker)
+        if (PayrollExportCheck.Blocker(preview, Translator) is { } blocker)
         {
             Error = blocker;
             return;

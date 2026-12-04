@@ -48,7 +48,10 @@ public sealed record CalendarFilter(CalendarFilterKind Kind, Guid Id, string Tit
         // Ein Gast hat keine eigene Spalte: seine Termine aus allen Spalten des Tages in eine legen (zeitlich nacheinander, nie gleichzeitig).
         var items = columns.SelectMany(c => c.Items).Where(i => i.Appointment is { } a && a.CustomerId == Id).OrderBy(i => i.Top)
             .Select(i => i with { Place = LanePlace.Alone }).ToList();
-        var merged = new CalendarColumn(Id, Title, Color, items.Count switch { 0 => "kein Termin", 1 => "1 Termin", var n => $"{n} Termine" });
+        var merged = new CalendarColumn(Id, Title, Color, items.Count switch { 0 => "kein Termin", 1 => "1 Termin", var n => $"{n} Termine" })
+        {
+            Texts = columns.Count > 0 ? columns[0].Texts : Translations.German,
+        };
         merged.Items.AddRange(items);
         merged.Stripes.AddRange(columns.SelectMany(c => c.Stripes).Where(s => s.Appointment?.CustomerId == Id));
         return merged;
@@ -73,13 +76,13 @@ public static class WeekLayout
         {
             var built = DayLayout.Build(day, resources, filter.ByRoom, zone, selected, lifted, pending, scale, now, shared, translator: translator);
             first ??= built;
-            columns.Add(DayColumn(day, filter, filter.Pick(built.Columns), zone));
+            columns.Add(DayColumn(day, filter, filter.Pick(built.Columns), zone, translator ?? Translations.German));
         }
 
         return first! with { Columns = columns };
     }
 
-    private static CalendarColumn DayColumn(CalendarDay day, CalendarFilter filter, CalendarColumn? picked, TimeZoneInfo zone)
+    private static CalendarColumn DayColumn(CalendarDay day, CalendarFilter filter, CalendarColumn? picked, TimeZoneInfo zone, ITranslator texts)
     {
         var title = DayLayout.ShortDay(day.Date);
         // Unter dem Tag steht die Dienstzeit der Person bzw. die Öffnungszeit des Standorts, nicht noch einmal die Angaben zum Raum.
@@ -88,6 +91,7 @@ public static class WeekLayout
             : picked?.Subtitle ?? "ohne Dienst";
         var column = new CalendarColumn(filter.Id, title, filter.Color, subtitle)
         {
+            Texts = texts,
             Initials = day.Date.ToString("dd", System.Globalization.CultureInfo.InvariantCulture),
             IsDay = true,
             Date = day.Date,

@@ -496,7 +496,24 @@
     "dateError": "Trage das Datum ein, z. B. 21.10.2026.",
     "issuedByError": "Trage ein, wer die Verwarnung ausgesprochen hat.",
     "expiresError": "Wähle ein Ablaufdatum ab dem Datum der Verwarnung.",
-    "loadFailureFallback": "Die Personalakte wurde nicht geladen"
+    "loadFailureFallback": "Die Personalakte wurde nicht geladen",
+    "savedFile": "Gespeichert: {{fileName}}",
+    "conversation": "Gespräch",
+    "warningTitle": "Verwarnung, {{day}}",
+    "noteTitle": "Anmerkung, {{day}}",
+    "participants": "Teilnehmende: {{participants}}",
+    "agreementDone": "Erledigt: {{text}}",
+    "agreementOpen": "Offen: {{text}}",
+    "followUp": "Folgetermin: {{day}}",
+    "followUpDone": "Folgetermin: {{day}}, geführt",
+    "issuedBy": "Ausgesprochen von: {{issuedBy}}",
+    "handedOver": "Schriftlich übergeben",
+    "notHandedOver": "Nicht schriftlich übergeben",
+    "validUntil": "Gültig bis: {{day}}",
+    "deleteMessage": "„{{title}}“ wird gelöscht. Im Verlauf bleibt nur, dass gelöscht wurde.",
+    "enterReason": "Trage den Grund ein.",
+    "enterNotes": "Trage die Notizen ein.",
+    "enterNote": "Trage die Anmerkung ein."
   },
   "overview": {
     "textBlock": {
@@ -791,5 +808,11 @@
     "note": "Hinweis",
     "rule": "Sonderregelung",
     "power": "Vollmacht"
+  },
+  "hrConversation": {
+    "annual": "Jahresgespräch",
+    "feedback": "Feedback",
+    "return": "Rückkehr",
+    "occasion": "Anlass"
   }
 }

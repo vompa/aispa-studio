@@ -94,9 +94,9 @@ public sealed class ModuleTests
 
         var toast = shell.AdminPage.Show("masterData", "reminders");
 
-        Assert.Equal(AdminPageViewModel.ModuleOffToast, toast);
-        Assert.Equal(AdminPageViewModel.ModuleOffNotice, shell.AdminPage.Notice);
-        Assert.True(AdminPageViewModel.ModuleOffToast.Length <= 60);
-        Assert.False(AdminPageViewModel.ModuleOffToast.EndsWith('.'));
+        Assert.Equal(UiText.T("admin.page.moduleOffToast"), toast);
+        Assert.Equal(UiText.T("admin.page.moduleOffNotice"), shell.AdminPage.Notice);
+        Assert.True(UiText.T("admin.page.moduleOffToast").Length <= 60);
+        Assert.False(UiText.T("admin.page.moduleOffToast").EndsWith('.'));
     }
 }
