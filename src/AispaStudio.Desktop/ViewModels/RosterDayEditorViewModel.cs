@@ -429,9 +429,7 @@ public sealed partial class RosterDayEditorViewModel : LocalizedViewModel, IEdit
 
     private string OutsideMessage(IReadOnlyList<AppointmentDto> appointments)
     {
-        var head = appointments.Count == 1
-            ? "Ein Termin liegt jetzt außerhalb des Dienstes. Bitte im Kalender verschieben:"
-            : $"{appointments.Count} Termine liegen jetzt außerhalb des Dienstes. Bitte im Kalender verschieben:";
+        var head = T(TextKeys.Keys.Roster.DayEditor.OutsideDuty, new { count = appointments.Count });
         return head + string.Concat(appointments.Select(a => $"\n{DayLayout.Local(a.Start, _zone):HH:mm} {a.CustomerName} · {a.TreatmentName}"));
     }
 

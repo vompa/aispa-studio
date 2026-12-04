@@ -59,7 +59,9 @@
     "fieldError2": "Bitte Beginn und Ende angeben.",
     "fieldError3": "Beginn muss vor Ende liegen.",
     "error": "Der Tag wurde nicht gespeichert. Bitte die markierten Felder prüfen.",
-    "error2": "Der Tag wurde nicht gespeichert."
+    "error2": "Der Tag wurde nicht gespeichert.",
+    "outsideDuty_one": "Ein Termin liegt jetzt außerhalb des Dienstes. Bitte im Kalender verschieben:",
+    "outsideDuty_other": "{{count}} Termine liegen jetzt außerhalb des Dienstes. Bitte im Kalender verschieben:"
   },
   "plan": {
     "textBlock": {

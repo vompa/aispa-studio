@@ -1033,7 +1033,7 @@ public partial class CalendarViewModel : LocalizedViewModel
             .Select(a => new RoomDayRow(DayLayout.TimeText(a.Start, a.End, _zone), AppointmentViewModel.GuestName(a), a.TreatmentName, a.Id == appointment.Id)).ToList();
         var dayTitle = day == DateOnly.FromDateTime(_time.GetLocalNow().DateTime) ? "Heute" : $"Am {day:dd.MM.yyyy}";
         return new RoomInfoViewModel(room, DayLayout.RoomFactsOf(room, _resources), rows, dayTitle,
-            CanEditRooms ? () => AdminRequested!("masterData", "locations", room.Id) : null);
+            CanEditRooms ? () => AdminRequested!("masterData", "locations", room.Id) : null, Translator);
     }
 
     /// <summary>Kundendaten im Panel geändert: neu laden und den Termin mit den neuen Daten zeigen.</summary>

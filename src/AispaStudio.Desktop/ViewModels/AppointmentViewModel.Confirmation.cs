@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -23,7 +24,7 @@ public partial class AppointmentViewModel
     }
 
     internal DocumentSource ConfirmationSource() =>
-        new($"Terminbestätigung {ShortDateText}", $"api/appointments/{Appointment.Id}/confirmation/pdf", $"api/appointments/{Appointment.Id}/confirmation/send");
+        new(T(TextKeys.Keys.Appointment.Confirmation.DocumentTitle, new { date = ShortDateText }), $"api/appointments/{Appointment.Id}/confirmation/pdf", $"api/appointments/{Appointment.Id}/confirmation/send");
 
     /// <summary>Meldung im Kalender; nach dem Senden steht der Vermerk gleich im Verlauf des Termins.</summary>
     private void ConfirmationToast(string text)

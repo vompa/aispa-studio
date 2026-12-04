@@ -94,7 +94,7 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
                 deviceChanged?.Invoke(d);
             },
         };
-        Inbox = new InboxViewModel(api, live, time);
+        Inbox = new InboxViewModel(api, live, time, translator: Translator);
         Calendar.Dialogs = Customers.Dialogs = Activity.Dialogs = Pos.Dialogs = Devices.Dialogs = Inbox.Dialogs = dialogs;
         // Das Backoffice (ADR 0070) hat weder Kalender noch Kunden; es arbeitet in der Verwaltung.
         List<NavItem> pages = HasCalendar

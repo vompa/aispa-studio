@@ -263,7 +263,7 @@ public partial class CalendarViewModel
                         ShowPending();
                         await Task.CompletedTask.ConfigureAwait(true);
                     },
-                    Clear, gap, BookingViewModel.NoticeFor(_day), _time, SingleDay(date))
+                    Clear, gap, BookingViewModel.NoticeFor(_day), _time, SingleDay(date), Translator)
                 {
                     Links = ConflictLinksOf,
                     FreeTimeSearch = (prefill, day) => ShowFreeTimeAsync(prefill, day),
@@ -308,7 +308,7 @@ public partial class CalendarViewModel
                 ShowToast(first is null ? T(TextKeys.Keys.Calendar.View.ShowToast13) : $"Gemeinsam gebucht: {result.Appointments.Count} Termine ab {DayLayout.Local(first.Start, _zone):HH:mm}.");
                 await Task.CompletedTask.ConfigureAwait(true);
             },
-            clear, _time)
+            clear, _time, Translator)
         {
             Links = ConflictLinksOf,
             FocusRequested = RequestPanelFocus,

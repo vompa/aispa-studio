@@ -41,7 +41,7 @@ public partial class AppointmentViewModel
             if (_customerSection is null)
             {
                 _customerSection = new CustomerSectionViewModel(Api, Appointment.CustomerId, Title, DefaultCountry, Zone, Time, CanShowCustomer ? ShowCustomerAsync : null,
-                    OpenOtherAppointment, ShowToast, ContactActions, SectionTranslator);
+                    OpenOtherAppointment, ShowToast, ContactActions, Translator);
                 _ = _customerSection.LoadAsync();
             }
 

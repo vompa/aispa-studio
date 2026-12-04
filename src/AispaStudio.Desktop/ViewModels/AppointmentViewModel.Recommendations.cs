@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -48,7 +49,7 @@ public partial class AppointmentViewModel
         var result = await Api.GetAsync<List<RecommendedArticleDto>>($"api/appointments/{Appointment.Id}/recommendations").ConfigureAwait(true);
         _recommendationsLoaded = result.Value is not null;
         Recommendations = [.. (result.Value ?? []).Select(a => new PanelRecommendation(a,
-            $"{a.Name} · {Money.Format(a.Price, currency)} · {a.ShelfQuantity.ToString("0.###", CultureInfo.GetCultureInfo("de-AT"))} am Regal"))];
+            T(TextKeys.Keys.Appointment.Recommendation.Line, new { name = a.Name, price = Money.Format(a.Price, currency), quantity = a.ShelfQuantity.ToString("0.###", CultureInfo.GetCultureInfo("de-AT")) })))];
     }
 
     [RelayCommand]

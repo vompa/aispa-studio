@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -120,7 +121,7 @@ public sealed record GroupPreviewPart(DateTimeOffset Start, DateTimeOffset End, 
 /// Paar- oder Spa-Tag-Buchung an der Rezeption: Gäste wählen, je Abschnitt ihre Behandlungen. Der Server sucht Zeiten, zu denen
 /// alles zusammenpasst (Personen, Räume, Paarsuite), und bucht alles oder nichts (ADR 0005, Belegung nur im Backend).
 /// </summary>
-public partial class GroupBookingViewModel : ViewModelBase
+public partial class GroupBookingViewModel : LocalizedViewModel
 {
     public const int MaxGuests = 8;
     public const int MaxSteps = 4;
@@ -138,7 +139,8 @@ public partial class GroupBookingViewModel : ViewModelBase
     private Task? _search;
 
     public GroupBookingViewModel(IWorkstationApi api, LocationResources resources, DateOnly date, TimeZoneInfo zone,
-        Func<GroupBookingResult, bool, Task> booked, Action close, TimeProvider? time = null)
+        Func<GroupBookingResult, bool, Task> booked, Action close, TimeProvider? time = null, ITranslator? translator = null)
+        : base(translator, nameof(BookText), nameof(NameLaterNote), nameof(BookBlocker))
     {
         _api = api;
         _resources = resources;
@@ -318,7 +320,7 @@ public partial class GroupBookingViewModel : ViewModelBase
 
     public bool SharedRoom => Slot?.Slot.SharedRoom == true;
 
-    public string BookText => Slot is not null ? $"{Slot.Text} alles buchen" : IsOffline ? $"{OfflineStartText} vormerken" : "Alles buchen";
+    public string BookText => Slot is not null ? T(TextKeys.Keys.Group.Booking.BookText, new { text = Slot.Text }) : IsOffline ? $"{OfflineStartText} vormerken" : T(TextKeys.Keys.Group.Booking.BookText2);
 
     /// <summary>Server nicht erreichbar: freie Zeiten gibt es nicht, die Rezeption trägt den Beginn selbst ein.</summary>
     [ObservableProperty]
@@ -477,9 +479,8 @@ public partial class GroupBookingViewModel : ViewModelBase
     /// <summary>Hinweis unter den Gästen, sobald jemand „Name folgt“ hat.</summary>
     public string? NameLaterNote => !Guests.Any(g => g.NameLater) ? null
         : Booker is { } booker
-            ? $"Gäste ohne Namen laufen auf {$"{booker.FirstName} {booker.LastName}".Trim()}. Die Namen lassen sich später im Termin nachtragen, "
-                + "auch für Sauna und Ruheraum."
-            : "Mindestens ein Gast braucht einen Namen: wer bucht.";
+            ? T(TextKeys.Keys.Group.Names.RunningOn, new { name = $"{booker.FirstName} {booker.LastName}".Trim() })
+            : T(TextKeys.Keys.Group.Booking.NameLaterNote);
 
     /// <summary>Für die Suche reicht es, die Gäste zu unterscheiden; Gewählte gehen mit ihrer Id mit.</summary>
     private List<GroupBookingItem> Items(bool placeholders) =>
@@ -519,19 +520,19 @@ public partial class GroupBookingViewModel : ViewModelBase
         Slot = null;
         if (GuestsWithoutChoice().Any())
         {
-            SlotsNote = "Bitte erst für jeden Gast eine Behandlung wählen.";
+            SlotsNote = T(TextKeys.Keys.Group.Booking.SlotsNote);
             return;
         }
 
         if (items.Count == 0 || items.Count + areas.Count < 2)
         {
             SlotsNote = items.Count == 0 && areas.Count > 0
-                ? "Mindestens eine Behandlung wählen; Sauna oder Ruheraum allein bucht „Sauna und Ruheraum“."
-                : "Mindestens zwei Teile wählen, davon eine Behandlung.";
+                ? T(TextKeys.Keys.Group.Booking.SlotsNote2)
+                : T(TextKeys.Keys.Group.Booking.SlotsNote3);
             return;
         }
 
-        SlotsNote = "Suche Zeiten, zu denen alles passt …";
+        SlotsNote = T(TextKeys.Keys.Group.Booking.SlotsNote4);
         var result = await _api.PostAsync<List<GroupSlot>>($"api/locations/{_resources.Location.Id}/appointment-groups/availability",
             new GroupAvailabilityRequest(_date, items, Gap, areas.Count == 0 ? null : areas, Flexible)).ConfigureAwait(true);
         if (version != _searchVersion)
@@ -544,7 +545,7 @@ public partial class GroupBookingViewModel : ViewModelBase
         {
             _searchedKey = null;
             SlotsNote = IsOffline
-                ? "Ohne Verbindung: Beginn selbst eintragen. Ob alles zusammenpasst und wer behandelt, prüft AISPA Studio beim Abgleich."
+                ? T(TextKeys.Keys.Group.Booking.SlotsNote5)
                 : result.Error;
             return;
         }
@@ -563,7 +564,7 @@ public partial class GroupBookingViewModel : ViewModelBase
         }
     }
 
-    private const string NoCommonTimeNote = "An diesem Tag ist keine gemeinsame Zeit frei. Anderen Tag wählen.";
+    private string NoCommonTimeNote => T(TextKeys.Keys.Group.Slots.NoCommonTime);
 
     private bool NoCommonTime => SlotsNote == NoCommonTimeNote;
 
@@ -574,8 +575,8 @@ public partial class GroupBookingViewModel : ViewModelBase
 
     /// <summary>Warum „Alles buchen“ gesperrt ist: die Buchung läuft oder an dem Tag ist keine gemeinsame Zeit frei; sonst <c>null</c>. Fehlende Angaben sperren nicht, die Prüfung beim Klick zeigt sie am Feld.</summary>
     public string? BookBlocker =>
-        Busy ? "Verfügbar, sobald die laufende Buchung fertig ist."
-        : NoCommonTime ? "Verfügbar, sobald eine gemeinsame Zeit frei ist; anderen Tag wählen."
+        Busy ? T(TextKeys.Keys.Group.Booking.BookBlocker)
+        : NoCommonTime ? T(TextKeys.Keys.Group.Booking.BookBlocker2)
         : null;
 
     /// <summary>Namen der Felder für <see cref="FocusRequested"/>: das erste ungültige Feld bekommt nach „Alles buchen“ den Fokus.</summary>
@@ -598,17 +599,17 @@ public partial class GroupBookingViewModel : ViewModelBase
     {
         var day = DateInputParser.Parse(DateText, _today);
         DateError = day.Error ?? (day.Value is not { } date ? DateInputParser.MissingError
-            : date < _today ? "Der Tag liegt vor heute. Bitte heute oder einen späteren Tag wählen." : null);
+            : date < _today ? T(TextKeys.Keys.Group.Booking.DateError) : null);
         foreach (var guest in Guests)
         {
-            guest.Search.Error = !guest.NameLater && !guest.Search.HasCustomer ? $"Bitte {guest.Label} wählen oder „Name folgt“ einschalten." : null;
+            guest.Search.Error = !guest.NameLater && !guest.Search.HasCustomer ? T(TextKeys.Keys.Group.Booking.Error, new { label = guest.Label }) : null;
             guest.TreatmentError = null;
         }
 
         var withoutChoice = GuestsWithoutChoice().ToList();
         foreach (var guest in withoutChoice)
         {
-            guest.TreatmentError = $"Bitte für {guest.FullName} eine Behandlung wählen.";
+            guest.TreatmentError = T(TextKeys.Keys.Group.Booking.TreatmentError, new { fullName = guest.FullName });
         }
 
         var entries = Entries();
@@ -626,7 +627,7 @@ public partial class GroupBookingViewModel : ViewModelBase
         }
         else if (Booker is null)
         {
-            message = "Mindestens ein Gast braucht einen Namen: wer bucht. Schalte bei einem Gast „Name folgt“ aus und wähle ihn.";
+            message = T(TextKeys.Keys.Group.Validation.BookerMissing);
             field = NameLaterField;
         }
         else if (withoutChoice.Count > 0)
@@ -635,7 +636,7 @@ public partial class GroupBookingViewModel : ViewModelBase
         }
         else if (entries.Count < 2 || entries.All(e => e.TreatmentId is null))
         {
-            message = "Es braucht mindestens zwei Teile, davon eine Behandlung. Füge einen Gast oder einen Abschnitt hinzu oder wähle eine Behandlung.";
+            message = T(TextKeys.Keys.Group.Validation.TwoPartsNeeded);
             field = GuestTreatmentField;
         }
         else if (OfflineStartError is not null)
@@ -644,7 +645,7 @@ public partial class GroupBookingViewModel : ViewModelBase
         }
         else if (Slot is null && !IsOffline)
         {
-            message = SlotsNote ?? "Bitte eine freie Zeit wählen.";
+            message = SlotsNote ?? T(TextKeys.Keys.Group.Validation.SlotMissing);
         }
 
         if (field is null && message is null)
@@ -652,7 +653,7 @@ public partial class GroupBookingViewModel : ViewModelBase
             return true;
         }
 
-        Error = message ?? "Es ist nichts gebucht. Bitte die markierten Felder prüfen.";
+        Error = message ?? T(TextKeys.Keys.Group.Booking.Error2);
         if (field is not null)
         {
             FocusRequested?.Invoke(field);

@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -46,7 +47,7 @@ public partial class AppointmentViewModel
             List<(TimeBarKind Kind, int Minutes, string Label, string? Tone)> parts = [(TimeBarKind.Preparation, preparation, "Vorbereitung", null)];
             if (processing > 0)
             {
-                parts.Add((TimeBarKind.HandsOn, handsOn, "Hände", null));
+                parts.Add((TimeBarKind.HandsOn, handsOn, T(TextKeys.Keys.Appointment.TimeBar.HandsOn), null));
                 parts.Add((TimeBarKind.Processing, processing, "Einwirken", null));
                 parts.Add((TimeBarKind.Finishing, minutes - handsOn - processing, "Ausarbeiten", null));
             }

@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -48,7 +49,7 @@ public partial class AppointmentViewModel
             if (CardGuarantee is not { } card)
             {
                 return CardOffer is { } offer
-                    ? [$"Der Standort verlangt {offer.FeePercent} % ({Money.Format(offer.FeeAmount, offer.Currency)}). Der Gast bekommt einen Link (Mail, sonst SMS), stimmt zu und hinterlegt eine Karte."]
+                    ? [T(TextKeys.Keys.Appointment.Card.Offer, new { feePercent = offer.FeePercent, amount = Money.Format(offer.FeeAmount, offer.Currency) })]
                     : [];
             }
 
@@ -56,13 +57,13 @@ public partial class AppointmentViewModel
             AddIfPresent(lines, card.Hint);
             if (card.ReleaseAt is { } release)
             {
-                lines.Add($"Freigabe ohne Karte am {Stamp(release)}");
+                lines.Add(T(TextKeys.Keys.Appointment.Card.ReleaseAt, new { date = Stamp(release) }));
             }
 
             AddIfPresent(lines, card.Error);
             if (card.Status == CardGuaranteeStatus.Charged)
             {
-                lines.Add("Beleg an der Kassa erstellt, der Gast bekommt ihn per Mail.");
+                lines.Add(T(TextKeys.Keys.Appointment.Card.ReceiptCreated));
             }
 
             return lines;
@@ -71,7 +72,7 @@ public partial class AppointmentViewModel
 
     public bool CanRequestCard => MayBook && IsBooked && (CardGuarantee is { } card ? card.Status == CardGuaranteeStatus.AwaitingConsent : CardOffer is not null);
 
-    public string RequestCardText => CardGuarantee is null ? "Karte per Link anfordern" : "Link erneut senden";
+    public string RequestCardText => CardGuarantee is null ? T(TextKeys.Keys.Appointment.View.RequestCardText) : T(TextKeys.Keys.Appointment.View.RequestCardText2);
 
     public bool CanChargeFee => MayChargeFee && CardGuarantee is { CanCharge: true };
 
@@ -101,12 +102,12 @@ public partial class AppointmentViewModel
         var result = await Api.PostAsync<CardGuaranteeStaffDto>($"{CardPath}/request", null).ConfigureAwait(true);
         if (result.Value is not { } card)
         {
-            ShowFailure("Link nicht verschickt", result.Error);
+            ShowFailure(T(TextKeys.Keys.Appointment.Link.NotSent), result.Error);
             return;
         }
 
         CardGuarantee = card;
-        ShowToast?.Invoke("Link an den Gast verschickt");
+        ShowToast?.Invoke(T(TextKeys.Keys.Appointment.Link.Sent));
     }
 
     /// <summary>„Ausfallgebühr belasten“ fragt nach (Rückfragedialog, Design-Brief 5.27); erst „Belasten“ bucht von der Karte ab.</summary>
@@ -118,8 +119,8 @@ public partial class AppointmentViewModel
             return;
         }
 
-        var answer = await AskAsync(new ConfirmRequest("Ausfallgebühr belasten?",
-            $"{Money.Format(card.FeeAmount, card.Currency)} werden von der hinterlegten Karte abgebucht. Der Beleg entsteht an der Kassa.", "Belasten")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Appointment.View.Text),
+            T(TextKeys.Keys.Appointment.Card.ChargeMessage, new { amount = Money.Format(card.FeeAmount, card.Currency) }), "Belasten")).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -128,7 +129,7 @@ public partial class AppointmentViewModel
         var result = await Api.PostAsync<CardGuaranteeStaffDto>($"{CardPath}/charge", null).ConfigureAwait(true);
         if (result.Value is not { } charged)
         {
-            ShowFailure("Ausfallgebühr nicht belastet", result.Error);
+            ShowFailure(T(TextKeys.Keys.Appointment.Card.NotCharged), result.Error);
             return;
         }
 
@@ -151,18 +152,18 @@ public partial class AppointmentViewModel
         }
     }
 
-    private static string CardStatusText(CardGuaranteeStaffDto card) => card switch
+    private string CardStatusText(CardGuaranteeStaffDto card) => card switch
     {
-        { Status: CardGuaranteeStatus.Saved, CardRemovedAt: not null } => "Karte gelöscht",
-        { Status: CardGuaranteeStatus.Pending } => "Karte noch nicht hinterlegt",
-        { Status: CardGuaranteeStatus.Saved } => "Karte hinterlegt",
-        { Status: CardGuaranteeStatus.Failed } => "Hinterlegen abgebrochen",
-        { Status: CardGuaranteeStatus.Charging } => "Gebühr wird belastet …",
-        { Status: CardGuaranteeStatus.Charged } => "Gebühr belastet",
-        { Status: CardGuaranteeStatus.ChargeFailed } => "Belastung fehlgeschlagen",
-        { Status: CardGuaranteeStatus.Refunded } => "Gebühr erstattet",
-        { Status: CardGuaranteeStatus.AwaitingConsent } => "Link verschickt, Zustimmung offen",
-        _ => "Termin freigegeben (keine Karte)",
+        { Status: CardGuaranteeStatus.Saved, CardRemovedAt: not null } => T(TextKeys.Keys.Appointment.Card.Status.Removed),
+        { Status: CardGuaranteeStatus.Pending } => T(TextKeys.Keys.Appointment.Card.Status.Pending),
+        { Status: CardGuaranteeStatus.Saved } => T(TextKeys.Keys.Appointment.Card.Status.Saved),
+        { Status: CardGuaranteeStatus.Failed } => T(TextKeys.Keys.Appointment.Card.Status.Failed),
+        { Status: CardGuaranteeStatus.Charging } => T(TextKeys.Keys.Appointment.Card.Status.Charging),
+        { Status: CardGuaranteeStatus.Charged } => T(TextKeys.Keys.Appointment.Card.Status.Charged),
+        { Status: CardGuaranteeStatus.ChargeFailed } => T(TextKeys.Keys.Appointment.Card.Status.ChargeFailed),
+        { Status: CardGuaranteeStatus.Refunded } => T(TextKeys.Keys.Appointment.Card.Status.Refunded),
+        { Status: CardGuaranteeStatus.AwaitingConsent } => T(TextKeys.Keys.Appointment.Card.Status.AwaitingConsent),
+        _ => T(TextKeys.Keys.Appointment.Card.Status.Released),
     };
 
     private string CardSinceText(CardGuaranteeStaffDto card) => card switch
@@ -198,10 +199,10 @@ public partial class AppointmentViewModel
         };
         var state = reminder.State switch
         {
-            "Queued" => "wird gesendet",
-            "Sent" => "gesendet",
-            "Skipped" => "entfallen",
-            "Failed" => "fehlgeschlagen",
+            "Queued" => T(TextKeys.Keys.Appointment.ReminderState.Queued),
+            "Sent" => T(TextKeys.Keys.Appointment.ReminderState.Sent),
+            "Skipped" => T(TextKeys.Keys.Appointment.ReminderState.Skipped),
+            "Failed" => T(TextKeys.Keys.Appointment.ReminderState.Failed),
             _ => reminder.State,
         };
         var sent = reminder.SentAt is { } at ? $" {Stamp(at)}" : "";

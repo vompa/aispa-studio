@@ -145,6 +145,65 @@
     },
     "comboBox": {
       "placeholderText": "Standort wählen"
-    }
+    },
+    "liveText": "Nicht live",
+    "liveTip": "Neue Nachrichten erscheinen sofort.",
+    "liveTip2": "Keine Live-Verbindung: die App fragt regelmäßig nach neuen Nachrichten. „Aktualisieren“ fragt sofort."
+  },
+  "detail": {
+    "senderTip": "Kundenübersicht",
+    "candidatesHint": "Der Termin steht schon im Kalender, der Gast ist vorläufig angelegt. Mit „Zuordnen“ wandert der Termin auf den Kunden; den vorläufigen Gast gibt es danach nicht mehr. Oder den Gast bewusst als neu bestätigen.",
+    "candidatesHint2": "Der Absender ist keinem Kunden sicher zuzuordnen. Einen Vorschlag zuordnen oder bewusst neu anlegen; gebucht wird erst danach, und erst dann nutzen Antwort und Buchung Daten aus der Kundenkarte.",
+    "createCustomerText": "Als neuen Kunden bestätigen",
+    "createCustomerText2": "Neu anlegen",
+    "acceptPendingText": "Die Buchung {{platformReference}} steht im Kalender, gilt bei Treatwell aber erst, wenn Sie sie dort annehmen. Danach hier „In Treatwell angenommen“.",
+    "assignedText": "Einem Kunden zugeordnet",
+    "languageButtonTip": "Original zeigen (O)",
+    "languageButtonTip2": "Auf Deutsch zeigen (O)",
+    "translationNote": "Übersetzung läuft …",
+    "translationNote2": "Achtung: eine Zahl weicht vom Original ab.",
+    "replyLabel": "Antwort an {{replyTo}}",
+    "replyState": "Wird gesendet …",
+    "draftHint": "Beim Senden angehängt: „{{aiDisclosure}}“",
+    "freeTimeError": "Ohne Verbindung lässt sich keine freie Zeit suchen.",
+    "freeTimeError2": "Die freie Zeit ließ sich nicht laden.",
+    "holdDetail": "Der Gast hat geantwortet. Passt es, bestätigen; sonst freigeben.",
+    "holdDetail2": "Die Zeit bleibt frei, bis Sie bestätigen oder freigeben.",
+    "replyBodyError": "Bitte den Text der Antwort eintragen.",
+    "reviseInstructionError": "Bitte einen Hinweis für die KI eintragen, z. B. Parkplatz erwähnen.",
+    "notice": "Der Entwurf ließ sich nicht speichern.",
+    "text": "Termin stornieren?",
+    "text2": "Termin verschieben?",
+    "text3": "Der Termin des Gastes liegt danach am {{when}}; die Antwort an den Gast wird neu entworfen.",
+    "notice2": "Ohne Verbindung nicht möglich. Zuordnen, Antworten und Buchen gehen nur mit Verbindung; bitte später noch einmal versuchen.",
+    "notice3": "Das hat nicht geklappt."
+  },
+  "done": {
+    "platformAccepted": "Als in Treatwell angenommen vermerkt.",
+    "customerCreated": "Kunde neu angelegt und zugeordnet.",
+    "customerReleased": "Zuordnung gelöst.",
+    "holdPlaced": "Vorgemerkt. Der Vorschlag steht im Entwurf: prüfen und senden.",
+    "holdConfirmed": "Fest gebucht. Die Bestätigung an den Gast wird entworfen.",
+    "holdReleased": "Freigegeben. Die Zeit ist wieder frei.",
+    "draftSaved": "Entwurf gespeichert.",
+    "replySending": "Antwort wird gesendet.",
+    "revising": "Die KI überarbeitet den Entwurf …",
+    "revisionUndone": "Vorige Fassung wiederhergestellt.",
+    "retrying": "Wird erneut verarbeitet.",
+    "appointmentCancelled": "Termin storniert. Die Antwort wird neu entworfen.",
+    "dismissed": "Als erledigt markiert."
+  },
+  "sender": {
+    "aiSuggestion": "KI-Vorschlag aus der Mail: {{parts}} (bitte in der Kundenkarte prüfen und eintragen)"
+  },
+  "reply": {
+    "shortLabel": "Antwort per {{channel}} an {{replyTo}}"
+  },
+  "cancel": {
+    "chosenMessage": "{{appointment}} ist danach storniert; die Antwort an den Gast wird neu entworfen.",
+    "foundMessage": "Der gefundene Termin ist danach storniert; die Antwort an den Gast wird neu entworfen."
+  },
+  "move": {
+    "option": "Auf {{time}} verschieben"
   }
 }

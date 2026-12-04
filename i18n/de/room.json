@@ -44,5 +44,10 @@
     "error": "Die Checkliste wurde nicht geladen.",
     "error2": "Die Checkliste wurde nicht gespeichert.",
     "show": "Checkliste gespeichert"
+  },
+  "info": {
+    "treatmentsTitle": "Keine Behandlung zugeordnet",
+    "toggleTreatmentsText": "Weniger anzeigen",
+    "toggleTreatmentsText2": "Alle anzeigen"
   }
 }

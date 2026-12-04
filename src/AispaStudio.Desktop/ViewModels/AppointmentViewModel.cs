@@ -29,11 +29,14 @@ public partial class AppointmentViewModel(
     SeriesInfo? series = null,
     Func<SeriesResult, Task>? seriesChanged = null,
     Func<DateTimeOffset, Task<string?>>? moveTo = null,
-    ITranslator? translator = null) : ViewModelBase
+    ITranslator? translator = null) : LocalizedViewModel(translator,
+        nameof(ShowAccessesText), nameof(ShowRecordName), nameof(AnamnesisStateText), nameof(AnamnesisChipText), nameof(RequestCardText),
+        nameof(ConsentText), nameof(RequestDepositText), nameof(BookedBy), nameof(CancelOneText), nameof(CompleteHint),
+        nameof(NoShowHint), nameof(StatusText), nameof(GroupTitle), nameof(AnamnesisScans), nameof(TabletLinkValidity),
+        nameof(DepositText), nameof(DepositKeptNotice), nameof(DepositStateText), nameof(DepositLines), nameof(CardStateText),
+        nameof(CardLines), nameof(BoundText), nameof(SeriesRuleHint), nameof(CreateSeriesText), nameof(LateCancelNotice),
+        nameof(CheckInGroupText))
 {
-    /// <summary>Übersetzer des Kalenders für die Kundenteile; null gilt als Deutsch.</summary>
-    private ITranslator? SectionTranslator => translator;
-
     private IWorkstationApi Api => api;
 
     private Func<AppointmentDto, Task> Changed => changed;
@@ -106,11 +109,14 @@ public partial class AppointmentViewModel(
             var flow = DayLayout.ProcessingOf(Appointment).Processing > 0 ? $"\n{string.Join(" · ", DayLayout.FlowParts(Appointment))} Min." : "";
             if (parts.Count == 0)
             {
-                return $"Keine Vor- und Nachbereitung{flow}";
+                return T(TextKeys.Keys.Appointment.View.BoundText, new { flow });
             }
 
-            var changed = DayLayout.IsTimesChanged(Appointment, CatalogTreatment) ? " (geändert)" : "";
-            return $"Gebunden {DayLayout.TimeText(Appointment.BlockedFrom, Appointment.BlockedUntil, zone)} · {string.Join(" · ", parts)} Min.{changed}{flow}";
+            var time = DayLayout.TimeText(Appointment.BlockedFrom, Appointment.BlockedUntil, zone);
+            var times = string.Join(" · ", parts);
+            return DayLayout.IsTimesChanged(Appointment, CatalogTreatment)
+                ? T(TextKeys.Keys.Appointment.Bound.Changed, new { time, times, flow })
+                : T(TextKeys.Keys.Appointment.Bound.Unchanged, new { time, times, flow });
         }
     }
 
@@ -130,11 +136,11 @@ public partial class AppointmentViewModel(
     public bool ShowNoShow => CanChangeStatus && IsBooked && !IsOnFutureDay;
 
     /// <summary>Grund am gesperrten Knopf hinter „Mehr“.</summary>
-    public string CompleteHint => IsOnFutureDay ? FutureDayHint : "Verfügbar bei gebuchten und eingecheckten Terminen.";
+    public string CompleteHint => IsOnFutureDay ? FutureDayHint : T(TextKeys.Keys.Appointment.View.CompleteHint);
 
-    public string NoShowHint => IsOnFutureDay ? FutureDayHint : "Verfügbar bei gebuchten Terminen.";
+    public string NoShowHint => IsOnFutureDay ? FutureDayHint : T(TextKeys.Keys.Appointment.View.NoShowHint);
 
-    private const string FutureDayHint = "Verfügbar ab dem Tag des Termins.";
+    private string FutureDayHint => T(TextKeys.Keys.Appointment.Status.FutureDayHint);
 
     private DateOnly AppointmentDay => DateOnly.FromDateTime(DayLayout.Local(Appointment.Start, zone));
 
@@ -162,7 +168,7 @@ public partial class AppointmentViewModel(
     {
         Files = FileSaver,
         Saved = text => ShowToast?.Invoke(text),
-        Failed = text => ReportProblem?.Invoke("Kalenderdatei nicht gespeichert", text),
+        Failed = text => ReportProblem?.Invoke(T(TextKeys.Keys.Appointment.CalendarFile.NotSaved), text),
     };
 
     /// <summary>Der Speicherdialog des Fensters; der Kalender reicht ihn beim Öffnen des Panels weiter.</summary>
@@ -200,7 +206,7 @@ public partial class AppointmentViewModel(
         AppointmentStatus.CheckedIn when Appointment.StartedAt is not null => CalendarItem.RunningName,
         AppointmentStatus.CheckedIn => "Eingecheckt",
         AppointmentStatus.Completed => "Erledigt",
-        AppointmentStatus.NoShow => "Nicht erschienen",
+        AppointmentStatus.NoShow => T(TextKeys.Keys.Appointment.View.StatusText),
         _ => "Storniert",
     };
 
@@ -264,14 +270,15 @@ public partial class AppointmentViewModel(
                 return null;
             }
 
-            var until = $"Absage innerhalb der Stornofrist (bis {DayLayout.Local(deadline, zone):dd.MM. HH:mm}).";
+            var until = T(TextKeys.Keys.Appointment.Cancel.WithinDeadline, new { date = $"{DayLayout.Local(deadline, zone):dd.MM. HH:mm}" });
             if (LateCancelFeePercent <= 0)
             {
                 return until;
             }
 
-            var charge = MayChargeFee ? ". Belasten unter „Ausfallgebühr belasten …“ nach dem Stornieren." : "; belasten kann die Standortleitung.";
-            return $"{until} Laut Regel fallen {LateCancelFeePercent} % Ausfallgebühr an{charge}";
+            return MayChargeFee
+                ? T(TextKeys.Keys.Appointment.Cancel.FeeChargeable, new { until, lateCancelFeePercent = LateCancelFeePercent })
+                : T(TextKeys.Keys.Appointment.Cancel.FeeByLead, new { until, lateCancelFeePercent = LateCancelFeePercent });
         }
     }
 
@@ -297,9 +304,9 @@ public partial class AppointmentViewModel(
         var lateNotice = LateCancelNotice;
         var notice = lateNotice is null ? DepositKeptNotice : DepositKeptNotice is { } kept ? $"{lateNotice}\n{kept}" : lateNotice;
         var reason = lateNotice is not null && CancelReason == DefaultCancelReason ? LateCancelReason : CancelReason;
-        var answer = await AskAsync(new ConfirmRequest("Termin stornieren?",
-            $"Der Termin von {Title} am {ShortDateText}, {TimeText}, ist danach storniert und blockiert keine Zeit mehr.{(fee is null ? "" : $" {fee}")}", CancelOneText,
-            AlternativeText: CanCancelFollowing ? "Diesen und alle folgenden" : null, InputLabel: "Grund", InputText: reason, Notice: notice)).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Appointment.View.Text5),
+            $"{T(TextKeys.Keys.Appointment.Cancel.Message, new { title = Title, date = ShortDateText, time = TimeText })}{(fee is null ? "" : $" {fee}")}", CancelOneText,
+            AlternativeText: CanCancelFollowing ? T(TextKeys.Keys.Appointment.View.Text6) : null, InputLabel: "Grund", InputText: reason, Notice: notice)).ConfigureAwait(true);
         if (answer.Choice == ConfirmChoice.Cancelled)
         {
             return;
@@ -336,7 +343,7 @@ public partial class AppointmentViewModel(
     [RelayCommand]
     private Task UndoCheckInAsync() => SetStatusAsync(AppointmentStatus.Booked);
 
-    private AppointmentRestorer Restorer => new(api, AskAsync, zone, result => ReportedStale(result));
+    private AppointmentRestorer Restorer => new(api, AskAsync, zone, result => ReportedStale(result), Translator);
 
     /// <summary>
     /// Fragt vor dem Zurücknehmen nach (<see cref="AppointmentRestorer"/>): wartet die Absage-Nachricht an den Gast noch, geht sie nie raus; ist sie schon raus, entscheidet das Team über eine Korrektur.
@@ -445,7 +452,7 @@ public partial class AppointmentViewModel(
             }
             else if (ReportProblem is { } report)
             {
-                report("Zeiten nicht geändert", result.Error);
+                report(T(TextKeys.Keys.Appointment.Times.NotChanged), result.Error);
             }
             else
             {
@@ -571,7 +578,7 @@ public partial class AppointmentViewModel(
     {
         <= 1 => "Spa-Tag",
         2 => "Paar",
-        var guests => $"Gruppe · {guests} Gäste",
+        var guests => T(TextKeys.Keys.Appointment.View.GroupTitle, new { guests }),
     };
 
     /// <summary>Einen anderen Teil der Buchung öffnen (Klick auf die Zeile).</summary>
@@ -596,7 +603,7 @@ public partial class AppointmentViewModel(
     /// <summary>Gemeinsam einchecken: alle Teile, die noch gebucht sind. Nur mit Buchungsrecht, damit niemand fremde Termine einchecken kann.</summary>
     public bool CanCheckInGroup => IsGroup && MayBook && CanChangeStatus && IsOnToday && groupChanged is not null && GroupAppointments.Any(a => a.Status == AppointmentStatus.Booked);
 
-    public string CheckInGroupText => $"Alle einchecken ({GroupAppointments.Count(a => a.Status == AppointmentStatus.Booked)})";
+    public string CheckInGroupText => T(TextKeys.Keys.Appointment.Group.CheckInAll, new { open = GroupAppointments.Count(a => a.Status == AppointmentStatus.Booked) });
 
     [RelayCommand]
     private async Task CheckInGroupAsync()
@@ -652,8 +659,8 @@ public partial class AppointmentViewModel(
     private async Task AskCancelGroupAsync()
     {
         var count = GroupAppointments.Count();
-        var answer = await AskAsync(new ConfirmRequest("Ganze Buchung stornieren?",
-            $"Alle {count} Termine dieser Buchung sind danach storniert und blockieren keine Zeit mehr.", "Stornieren")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Appointment.View.Text7),
+            T(TextKeys.Keys.Appointment.Group.CancelMessage, new { total = count }), "Stornieren")).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
             await CancelGroupAsync().ConfigureAwait(true);

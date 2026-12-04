@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -51,7 +52,7 @@ public sealed record InboxRow(InboundMailSummary Mail, string TimeText)
 /// Posteingang der KI-Terminannahme an der Rezeption: Mails, SMS, WhatsApp, Anrufe und Treatwell-Buchungen, die die Queue verarbeitet hat.
 /// Neue Nachrichten kommen live; ohne Live-Verbindung fragt der Hintergrundabgleich der App regelmäßig nach.
 /// </summary>
-public partial class InboxViewModel : ViewModelBase
+public partial class InboxViewModel : LocalizedViewModel
 {
     private readonly IWorkstationApi _api;
     private readonly ILiveUpdates? _live;
@@ -62,7 +63,8 @@ public partial class InboxViewModel : ViewModelBase
     private bool _initialized;
     private int _version;
 
-    public InboxViewModel(IWorkstationApi api, ILiveUpdates? live, TimeProvider time, TimeSpan? poll = null)
+    public InboxViewModel(IWorkstationApi api, ILiveUpdates? live, TimeProvider time, TimeSpan? poll = null, ITranslator? translator = null)
+        : base(translator, nameof(LiveText), nameof(LiveTip))
     {
         _api = api;
         _live = live;
@@ -93,9 +95,9 @@ public partial class InboxViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(LiveText), nameof(LiveTip))]
     public partial bool IsLive { get; private set; }
 
-    public string LiveText => IsLive ? "Live" : "Nicht live";
+    public string LiveText => IsLive ? "Live" : T(TextKeys.Keys.Inbox.View.LiveText);
 
-    public string LiveTip => IsLive ? "Neue Nachrichten erscheinen sofort." : "Keine Live-Verbindung: die App fragt regelmäßig nach neuen Nachrichten. „Aktualisieren“ fragt sofort.";
+    public string LiveTip => IsLive ? T(TextKeys.Keys.Inbox.View.LiveTip) : T(TextKeys.Keys.Inbox.View.LiveTip2);
 
     /// <summary>Offene Nachrichten (Prüfen, Vorschlag, Fehler) für die Zahl in der Navigation.</summary>
     [ObservableProperty]
@@ -198,7 +200,7 @@ public partial class InboxViewModel : ViewModelBase
     }
 
     private InboxDetailViewModel NewDetail(InboundMailDto mail) =>
-        new(_api, mail, Zone(mail.LocationId), _poll, () => RefreshAsync(), () => SelectedRow = null, _locations, _time)
+        new(_api, mail, Zone(mail.LocationId), _poll, () => RefreshAsync(), () => SelectedRow = null, _locations, _time, Translator)
         {
             Dialogs = Dialogs,
             CustomerRequested = CustomerRequested,
@@ -317,7 +319,7 @@ public sealed record MoveOption(AvailableSlot Slot, string Text);
 /// durch die Rezeption, immer mit dem Hinweis auf die KI (AI Act Art. 50), den der Server anhängt.
 /// </summary>
 [AiOutput(AiFunctions.InboxRead, AiFunctions.InboxDraft)]
-public partial class InboxDetailViewModel : ViewModelBase
+public partial class InboxDetailViewModel : LocalizedViewModel
 {
     private readonly IWorkstationApi _api;
     private readonly TimeZoneInfo _zone;
@@ -327,7 +329,8 @@ public partial class InboxDetailViewModel : ViewModelBase
     private readonly TimeProvider _time;
 
     public InboxDetailViewModel(IWorkstationApi api, InboundMailDto mail, TimeZoneInfo zone, TimeSpan poll, Func<Task> changed, Action close,
-        IReadOnlyList<LocationDto>? locations = null, TimeProvider? time = null)
+        IReadOnlyList<LocationDto>? locations = null, TimeProvider? time = null, ITranslator? translator = null)
+        : base(translator, nameof(SenderTip), nameof(CandidatesHint), nameof(CreateCustomerText), nameof(AcceptPendingText), nameof(AssignedText), nameof(LanguageButtonTip), nameof(TranslationNote), nameof(ReplyLabel), nameof(ReplyState), nameof(DraftHint), nameof(HoldDetail), nameof(MoveOptions), nameof(SalutationSuggestionText))
     {
         _api = api;
         _zone = zone;
@@ -369,7 +372,7 @@ public partial class InboxDetailViewModel : ViewModelBase
 
     private CustomerOverviewViewModel OverviewFor(Guid customerId) => new(_api, customerId, _time,
         CustomerRequested is { } open ? () => open(customerId) : null,
-        CustomerEditRequested is { } edit ? () => _ = edit(customerId) : null);
+        CustomerEditRequested is { } edit ? () => _ = edit(customerId) : null, Translator);
 
     /// <summary>Kopf der Nachricht: der Name des erkannten Kunden, sonst der Absender, wie er schreibt.</summary>
     public string HeaderName => HasAssigned && AssignedName is { } name ? name : Mail.FromName ?? Mail.From;
@@ -380,7 +383,7 @@ public partial class InboxDetailViewModel : ViewModelBase
     public string AssignedInitials => DayLayout.Initials(AssignedName ?? Mail.FromName ?? "");
 
     /// <summary>Hinweis am Namen im Kopf; nur wenn er die Kundenübersicht zeigt.</summary>
-    public string? SenderTip => HasAssigned ? "Kundenübersicht" : null;
+    public string? SenderTip => HasAssigned ? T(TextKeys.Keys.Inbox.Detail.SenderTip) : null;
 
     public bool HasCandidates => Candidates.Count > 0;
 
@@ -396,10 +399,10 @@ public partial class InboxDetailViewModel : ViewModelBase
 
     /// <summary>Der Text im Kasten „Wer ist das?“; er trägt auch die Aussage des Hinweises vom Server, der darum bei den Vorschlägen entfällt (<see cref="HasNote"/>).</summary>
     public string CandidatesHint => AssignmentOpen
-        ? "Der Termin steht schon im Kalender, der Gast ist vorläufig angelegt. Mit „Zuordnen“ wandert der Termin auf den Kunden; den vorläufigen Gast gibt es danach nicht mehr. Oder den Gast bewusst als neu bestätigen."
-        : "Der Absender ist keinem Kunden sicher zuzuordnen. Einen Vorschlag zuordnen oder bewusst neu anlegen; gebucht wird erst danach, und erst dann nutzen Antwort und Buchung Daten aus der Kundenkarte.";
+        ? T(TextKeys.Keys.Inbox.Detail.CandidatesHint)
+        : T(TextKeys.Keys.Inbox.Detail.CandidatesHint2);
 
-    public string CreateCustomerText => AssignmentOpen ? "Als neuen Kunden bestätigen" : "Neu anlegen";
+    public string CreateCustomerText => AssignmentOpen ? T(TextKeys.Keys.Inbox.Detail.CreateCustomerText) : T(TextKeys.Keys.Inbox.Detail.CreateCustomerText2);
 
     /// <summary>
     /// „KI-Vorschlag aus der Mail: Frau · Dr.“; nur ein Hinweis, übernommen wird nichts von selbst (ADR 0064). Die Rezeption trägt es in der
@@ -407,7 +410,7 @@ public partial class InboxDetailViewModel : ViewModelBase
     /// </summary>
     public string? SalutationSuggestionText => new[] { Mail.SuggestedSalutation is { } s ? PersonNames.Label(s) : null, Mail.SuggestedTitlesBefore }
         .Where(p => !string.IsNullOrEmpty(p)).ToList() is { Count: > 0 } parts
-            ? $"KI-Vorschlag aus der Mail: {string.Join(" · ", parts)} (bitte in der Kundenkarte prüfen und eintragen)"
+            ? T(TextKeys.Keys.Inbox.Sender.AiSuggestion, new { parts = string.Join(" · ", parts) })
             : null;
 
     /// <summary>„Vorab über Treatwell bezahlt: 35,00 €“ oder „Zahlt vor Ort“.</summary>
@@ -419,11 +422,11 @@ public partial class InboxDetailViewModel : ViewModelBase
     /// <summary>Die Buchung steht im Kalender, ist in Treatwell aber noch anzunehmen, bis die Rezeption „Erledigt“ sagt.</summary>
     public bool ShowAcceptPending => Mail.AcceptInPlatformPending;
 
-    public string AcceptPendingText => $"Die Buchung {Mail.PlatformReference} steht im Kalender, gilt bei Treatwell aber erst, wenn Sie sie dort annehmen. Danach hier „In Treatwell angenommen“.";
+    public string AcceptPendingText => T(TextKeys.Keys.Inbox.Detail.AcceptPendingText, new { platformReference = Mail.PlatformReference });
 
     [RelayCommand(CanExecute = nameof(CanConfirmAccepted))]
     private Task PlatformAcceptedAsync() => ActAsync(
-        () => _api.PostAsync<InboundMailDto>($"api/inbox/{Id}/platform-accepted", null), "Als in Treatwell angenommen vermerkt.");
+        () => _api.PostAsync<InboundMailDto>($"api/inbox/{Id}/platform-accepted", null), T(TextKeys.Keys.Inbox.Done.PlatformAccepted));
 
     private bool CanConfirmAccepted => ShowAcceptPending && !Busy;
 
@@ -437,7 +440,7 @@ public partial class InboxDetailViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(AssignedText), nameof(HeaderName), nameof(AssignedInitials))]
     public partial string? AssignedName { get; private set; }
 
-    public string AssignedText => AssignedName is { } name ? $"Zugeordnet: {name}" : "Einem Kunden zugeordnet";
+    public string AssignedText => AssignedName is { } name ? $"Zugeordnet: {name}" : T(TextKeys.Keys.Inbox.Detail.AssignedText);
 
     public bool CanReleaseCustomer => HasAssigned && CanDecideCustomer && !Busy;
 
@@ -468,11 +471,11 @@ public partial class InboxDetailViewModel : ViewModelBase
     [RelayCommand(CanExecute = nameof(CanCreateCustomer))]
     private Task CreateCustomerAsync() => ActAsync(
         () => _api.PostAsync<InboundMailDto>($"api/inbox/{Id}/customer/new", new NewCustomerFromMailInput()),
-        "Kunde neu angelegt und zugeordnet.");
+        T(TextKeys.Keys.Inbox.Done.CustomerCreated));
 
     [RelayCommand(CanExecute = nameof(CanReleaseCustomer))]
     private Task ReleaseCustomerAsync() => ActAsync(
-        () => _api.PostAsync<InboundMailDto>($"api/inbox/{Id}/customer/release", null), "Zuordnung gelöst.");
+        () => _api.PostAsync<InboundMailDto>($"api/inbox/{Id}/customer/release", null), T(TextKeys.Keys.Inbox.Done.CustomerReleased));
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Subject), nameof(FromText), nameof(StatusText), nameof(IsCritical), nameof(IsWarn), nameof(IsOk),
@@ -547,13 +550,13 @@ public partial class InboxDetailViewModel : ViewModelBase
     /// <summary>„DE“ zeigt die Übersetzung, „Original“ wieder den Text des Gastes.</summary>
     public string LanguageButton => ShowsTranslation ? "Original" : "DE";
 
-    public string LanguageButtonTip => ShowsTranslation ? "Original zeigen (O)" : "Auf Deutsch zeigen (O)";
+    public string LanguageButtonTip => ShowsTranslation ? T(TextKeys.Keys.Inbox.Detail.LanguageButtonTip) : T(TextKeys.Keys.Inbox.Detail.LanguageButtonTip2);
 
     /// <summary>Höchstens eine kurze Zeile: übersetzt (mit Warnung bei abweichender Zahl) oder läuft noch.</summary>
     public string? TranslationNote => Mail.Translation switch
     {
-        MessageTranslationState.Pending when IsForeign => "Übersetzung läuft …",
-        MessageTranslationState.Mismatch when ShowsTranslation => "Achtung: eine Zahl weicht vom Original ab.",
+        MessageTranslationState.Pending when IsForeign => T(TextKeys.Keys.Inbox.Detail.TranslationNote),
+        MessageTranslationState.Mismatch when ShowsTranslation => T(TextKeys.Keys.Inbox.Detail.TranslationNote2),
         _ => null,
     };
 
@@ -615,20 +618,20 @@ public partial class InboxDetailViewModel : ViewModelBase
     public bool ShowReply => Mail.ReplyTo is not null && Mail.ReplyStatus != ReplyStatus.None;
 
     public string ReplyLabel => IsShortMessage
-        ? $"Antwort per {(Mail.Channel == BookingChannel.WhatsApp ? "WhatsApp" : "SMS")} an {Mail.ReplyTo}"
-        : $"Antwort an {Mail.ReplyTo}";
+        ? T(TextKeys.Keys.Inbox.Reply.ShortLabel, new { channel = Mail.Channel == BookingChannel.WhatsApp ? "WhatsApp" : "SMS", replyTo = Mail.ReplyTo })
+        : T(TextKeys.Keys.Inbox.Detail.ReplyLabel, new { replyTo = Mail.ReplyTo });
 
     public bool IsDraft => Mail.ReplyStatus == ReplyStatus.Draft;
 
     public string ReplyState => Mail.ReplyStatus switch
     {
         ReplyStatus.Sent => "Gesendet.",
-        ReplyStatus.Sending => "Wird gesendet …",
+        ReplyStatus.Sending => T(TextKeys.Keys.Inbox.Detail.ReplyState),
         _ => "",
     };
 
     /// <summary>Eine Zeile unter dem Entwurf: was beim Senden angehängt wird (AI Act Art. 50, Text vom Server).</summary>
-    public string DraftHint => $"Beim Senden angehängt: „{Mail.AiDisclosure}“";
+    public string DraftHint => T(TextKeys.Keys.Inbox.Detail.DraftHint, new { aiDisclosure = Mail.AiDisclosure });
 
     public bool CanRetry => Mail.Status == InboundMailStatus.Failed;
 
@@ -774,7 +777,7 @@ public partial class InboxDetailViewModel : ViewModelBase
 
         if (resources.Value is not { } loaded)
         {
-            FreeTimeError = _api.IsOffline ? "Ohne Verbindung lässt sich keine freie Zeit suchen." : resources.Error ?? "Die freie Zeit ließ sich nicht laden.";
+            FreeTimeError = _api.IsOffline ? T(TextKeys.Keys.Inbox.Detail.FreeTimeError) : resources.Error ?? T(TextKeys.Keys.Inbox.Detail.FreeTimeError2);
             return;
         }
 
@@ -790,7 +793,7 @@ public partial class InboxDetailViewModel : ViewModelBase
     private Task HoldAsync(FreeTimeBooking booking) => FreeTimeLocation is { } location
         ? ActAsync(() => _api.PostAsync<InboundMailDto>($"api/inbox/{Id}/hold",
                 new HoldTimeRequest(location.Id, booking.Treatment.Id, booking.Slot.Start, booking.Slot.EmployeeId, booking.Slot.RoomId, booking.Slot.EquipmentId)),
-            "Vorgemerkt. Der Vorschlag steht im Entwurf: prüfen und senden.")
+            T(TextKeys.Keys.Inbox.Done.HoldPlaced))
         : Task.CompletedTask;
 
     /// <summary>Die Zeit ist für den Gast vorgemerkt, bis die Rezeption bestätigt oder freigibt.</summary>
@@ -800,16 +803,16 @@ public partial class InboxDetailViewModel : ViewModelBase
 
     /// <summary>Was zu tun ist: auf die Antwort des Gastes warten oder, wenn sie da ist, entscheiden.</summary>
     public string HoldDetail => Mail.PreviousMailId is not null
-        ? "Der Gast hat geantwortet. Passt es, bestätigen; sonst freigeben."
-        : "Die Zeit bleibt frei, bis Sie bestätigen oder freigeben.";
+        ? T(TextKeys.Keys.Inbox.Detail.HoldDetail)
+        : T(TextKeys.Keys.Inbox.Detail.HoldDetail2);
 
     private bool CanDecideHold => HasHold && !Busy;
 
     [RelayCommand(CanExecute = nameof(CanDecideHold))]
-    private Task ConfirmHoldAsync() => HoldActionAsync("confirm", "Fest gebucht. Die Bestätigung an den Gast wird entworfen.");
+    private Task ConfirmHoldAsync() => HoldActionAsync("confirm", T(TextKeys.Keys.Inbox.Done.HoldConfirmed));
 
     [RelayCommand(CanExecute = nameof(CanDecideHold))]
-    private Task ReleaseHoldAsync() => HoldActionAsync("release", "Freigegeben. Die Zeit ist wieder frei.");
+    private Task ReleaseHoldAsync() => HoldActionAsync("release", T(TextKeys.Keys.Inbox.Done.HoldReleased));
 
     /// <summary>Bestätigen oder freigeben gilt dem Termin; danach steht die Anfrage neu geladen da.</summary>
     private Task HoldActionAsync(string action, string success) => ActAsync(async () =>
@@ -827,12 +830,12 @@ public partial class InboxDetailViewModel : ViewModelBase
     {
         if (ReplyBody.Trim().Length == 0)
         {
-            ReplyBodyError = "Bitte den Text der Antwort eintragen.";
+            ReplyBodyError = T(TextKeys.Keys.Inbox.Detail.ReplyBodyError);
             FocusRequested?.Invoke(ReplyBodyField);
             return Task.CompletedTask;
         }
 
-        return ActAsync(PutDraftAsync, "Entwurf gespeichert.");
+        return ActAsync(PutDraftAsync, T(TextKeys.Keys.Inbox.Done.DraftSaved));
     }
 
     private Task<ApiResult<InboundMailDto>> PutDraftAsync() =>
@@ -841,7 +844,7 @@ public partial class InboxDetailViewModel : ViewModelBase
     private bool CanSend => IsDraft && !DraftChanged && !Busy;
 
     [RelayCommand(CanExecute = nameof(CanSend))]
-    private Task SendAsync() => ActAsync(() => _api.PostAsync<InboundMailDto>($"api/inbox/{Id}/send", null), "Antwort wird gesendet.");
+    private Task SendAsync() => ActAsync(() => _api.PostAsync<InboundMailDto>($"api/inbox/{Id}/send", null), T(TextKeys.Keys.Inbox.Done.ReplySending));
 
     private bool CanReviseNow => CanRevise && !Busy && !IsRevising;
 
@@ -854,7 +857,7 @@ public partial class InboxDetailViewModel : ViewModelBase
     {
         if (ReviseInstruction.Trim().Length == 0)
         {
-            ReviseInstructionError = "Bitte einen Hinweis für die KI eintragen, z. B. Parkplatz erwähnen.";
+            ReviseInstructionError = T(TextKeys.Keys.Inbox.Detail.ReviseInstructionError);
             FocusRequested?.Invoke(ReviseInstructionField);
             return;
         }
@@ -873,7 +876,7 @@ public partial class InboxDetailViewModel : ViewModelBase
             var saved = await PutDraftAsync().ConfigureAwait(true);
             if (saved.Value is null)
             {
-                Notice = saved.Error ?? "Der Entwurf ließ sich nicht speichern.";
+                Notice = saved.Error ?? T(TextKeys.Keys.Inbox.Detail.Notice);
                 NoticeIsError = true;
                 return;
             }
@@ -881,7 +884,7 @@ public partial class InboxDetailViewModel : ViewModelBase
             Show(saved.Value);
         }
 
-        await ActAsync(() => _api.PostAsync<InboundMailDto>($"api/inbox/{Id}/reply/revise", input), "Die KI überarbeitet den Entwurf …").ConfigureAwait(true);
+        await ActAsync(() => _api.PostAsync<InboundMailDto>($"api/inbox/{Id}/reply/revise", input), T(TextKeys.Keys.Inbox.Done.Revising)).ConfigureAwait(true);
     }
 
     private bool CanUndoRevision => Mail.CanUndoReply && !Busy;
@@ -889,12 +892,12 @@ public partial class InboxDetailViewModel : ViewModelBase
     /// <summary>Strg+Z außerhalb des Textfelds: Fassung vor der letzten KI-Überarbeitung.</summary>
     [RelayCommand(CanExecute = nameof(CanUndoRevision))]
     public Task UndoRevisionAsync() =>
-        ActAsync(() => _api.PostAsync<InboundMailDto>($"api/inbox/{Id}/reply/undo", null), "Vorige Fassung wiederhergestellt.");
+        ActAsync(() => _api.PostAsync<InboundMailDto>($"api/inbox/{Id}/reply/undo", null), T(TextKeys.Keys.Inbox.Done.RevisionUndone));
 
     private bool CanAct => !Busy;
 
     [RelayCommand(CanExecute = nameof(CanAct))]
-    private Task RetryAsync() => ActAsync(() => _api.PostAsync<InboundMailDto>($"api/inbox/{Id}/retry", null), "Wird erneut verarbeitet.");
+    private Task RetryAsync() => ActAsync(() => _api.PostAsync<InboundMailDto>($"api/inbox/{Id}/retry", null), T(TextKeys.Keys.Inbox.Done.Retrying));
 
     /// <summary>Absage mit gefundenem Termin: die Rezeption storniert ihn mit einem Klick.</summary>
     public bool CanCancelAppointment => Mail.CanCancelAppointment;
@@ -948,9 +951,9 @@ public partial class InboxDetailViewModel : ViewModelBase
     private async Task AskCancelAppointmentAsync()
     {
         var text = SelectedCancelOption is { } chosen && HasCancelChoice
-            ? $"{chosen.Text} ist danach storniert; die Antwort an den Gast wird neu entworfen."
-            : "Der gefundene Termin ist danach storniert; die Antwort an den Gast wird neu entworfen.";
-        var answer = await AskAsync(new ConfirmRequest("Termin stornieren?", text, "Stornieren")).ConfigureAwait(true);
+            ? T(TextKeys.Keys.Inbox.Cancel.ChosenMessage, new { appointment = chosen.Text })
+            : T(TextKeys.Keys.Inbox.Cancel.FoundMessage);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Inbox.Detail.Text), text, "Stornieren")).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
             await CancelAppointmentAsync().ConfigureAwait(true);
@@ -961,7 +964,7 @@ public partial class InboxDetailViewModel : ViewModelBase
     private Task CancelAppointmentAsync() => ActAsync(
         () => _api.PostAsync<InboundMailDto>(
             SelectedCancelOption is { Option.Found: false } later ? $"api/inbox/{Id}/cancel-appointment?appointmentId={later.Option.Id}" : $"api/inbox/{Id}/cancel-appointment", null),
-        "Termin storniert. Die Antwort wird neu entworfen.");
+        T(TextKeys.Keys.Inbox.Done.AppointmentCancelled));
 
     // ---------- Verschiebungswunsch: die Rezeption wählt eine der vorgeschlagenen Zeiten ----------
 
@@ -970,7 +973,7 @@ public partial class InboxDetailViewModel : ViewModelBase
 
     /// <summary>Die freien Zeiten der Terminannahme, je ein Knopf „Auf Di. 24.11. 10:00 verschieben“.</summary>
     public IReadOnlyList<MoveOption> MoveOptions => Mail.CanMoveAppointment
-        ? [.. Mail.Proposals.Select(p => new MoveOption(p, $"Auf {DayLayout.ShortDayTime(p.Start, _zone)} verschieben"))]
+        ? [.. Mail.Proposals.Select(p => new MoveOption(p, T(TextKeys.Keys.Inbox.Move.Option, new { time = DayLayout.ShortDayTime(p.Start, _zone) })))]
         : [];
 
     /// <summary>„Auf … verschieben“ fragt nach (Rückfragedialog, Design-Brief 5.27); erst „Verschieben“ ändert den Termin.</summary>
@@ -983,8 +986,8 @@ public partial class InboxDetailViewModel : ViewModelBase
         }
 
         var when = DayLayout.ShortDayTime(option.Slot.Start, _zone);
-        var answer = await AskAsync(new ConfirmRequest("Termin verschieben?",
-            $"Der Termin des Gastes liegt danach am {when}; die Antwort an den Gast wird neu entworfen.", "Verschieben", IsDestructive: false)).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Inbox.Detail.Text2),
+            T(TextKeys.Keys.Inbox.Detail.Text3, new { when }), "Verschieben", IsDestructive: false)).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
             await ActAsync(() => _api.PostAsync<InboundMailDto>($"api/inbox/{Id}/move-appointment", new AcceptProposalRequest(option.Slot.Start, null, null, null)),
@@ -993,7 +996,7 @@ public partial class InboxDetailViewModel : ViewModelBase
     }
 
     [RelayCommand(CanExecute = nameof(CanAct))]
-    private Task DismissAsync() => ActAsync(() => _api.PostAsync<InboundMailDto>($"api/inbox/{Id}/dismiss", null), "Als erledigt markiert.");
+    private Task DismissAsync() => ActAsync(() => _api.PostAsync<InboundMailDto>($"api/inbox/{Id}/dismiss", null), T(TextKeys.Keys.Inbox.Done.Dismissed));
 
     [RelayCommand]
     private void Close() => _close();
@@ -1007,8 +1010,8 @@ public partial class InboxDetailViewModel : ViewModelBase
         {
             // Posteingang-Aktionen brauchen den Server (anders als Buchungen im Kalender wird hier nichts vorgemerkt).
             Notice = result.Status == 0
-                ? "Ohne Verbindung nicht möglich. Zuordnen, Antworten und Buchen gehen nur mit Verbindung; bitte später noch einmal versuchen."
-                : result.Error ?? "Das hat nicht geklappt.";
+                ? T(TextKeys.Keys.Inbox.Detail.Notice2)
+                : result.Error ?? T(TextKeys.Keys.Inbox.Detail.Notice3);
             NoticeIsError = true;
             return;
         }

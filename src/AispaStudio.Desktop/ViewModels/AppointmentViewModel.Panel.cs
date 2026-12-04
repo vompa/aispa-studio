@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -37,7 +38,8 @@ public sealed record RoomDayRow(string Time, string Guest, string Treatment, boo
 }
 
 /// <summary>Karte „Raum-Infos“ neben dem Seitenpanel: Raumart, Raumpflege, Behandlungen (aufklappbar) und die Termine des Raums an dem Tag; Link zur Verwaltung.</summary>
-public sealed partial class RoomInfoViewModel(RoomDto room, DayLayout.RoomFacts facts, IReadOnlyList<RoomDayRow> day, string dayTitle, Action? editInAdmin) : ViewModelBase
+public sealed partial class RoomInfoViewModel(RoomDto room, DayLayout.RoomFacts facts, IReadOnlyList<RoomDayRow> day, string dayTitle, Action? editInAdmin,
+    ITranslator? translator = null) : LocalizedViewModel(translator, nameof(TreatmentsTitle), nameof(ToggleTreatmentsText), nameof(MoreDayRowsText))
 {
     /// <summary>Ab so vielen Zeilen klappt die Liste der Behandlungen auf und zu.</summary>
     private const int CollapsedTreatmentRows = 6;
@@ -63,7 +65,7 @@ public sealed partial class RoomInfoViewModel(RoomDto room, DayLayout.RoomFacts 
     /// <summary>„11 Behandlungen“, „1 Behandlung“ bzw. „Keine Behandlung zugeordnet“.</summary>
     public string TreatmentsTitle => TreatmentRows.Count switch
     {
-        0 => "Keine Behandlung zugeordnet",
+        0 => T(TextKeys.Keys.Room.Info.TreatmentsTitle),
         1 => "1 Behandlung",
         var n => $"{n} Behandlungen",
     };
@@ -78,7 +80,7 @@ public sealed partial class RoomInfoViewModel(RoomDto room, DayLayout.RoomFacts 
 
     public IReadOnlyList<RoomTreatmentRow> VisibleTreatments => IsTreatmentsExpanded ? TreatmentRows : [.. TreatmentRows.Take(CollapsedTreatmentRows)];
 
-    public string ToggleTreatmentsText => IsTreatmentsExpanded ? "Weniger anzeigen" : "Alle anzeigen";
+    public string ToggleTreatmentsText => IsTreatmentsExpanded ? T(TextKeys.Keys.Room.Info.ToggleTreatmentsText) : T(TextKeys.Keys.Room.Info.ToggleTreatmentsText2);
 
     [RelayCommand]
     private void ToggleTreatments() => IsTreatmentsExpanded = !IsTreatmentsExpanded;
@@ -115,7 +117,7 @@ public sealed partial class RoomInfoViewModel(RoomDto room, DayLayout.RoomFacts 
     public bool HasMoreDayRows => day.Count > MaxDayRows;
 
     /// <summary>„und 3 weitere“.</summary>
-    public string MoreDayRowsText => $"und {day.Count - MaxDayRows} weitere";
+    public string MoreDayRowsText => T(TextKeys.Keys.Appointment.RoomInfo.MoreDayRows, new { rest = day.Count - MaxDayRows });
 
     public bool CanEdit => editInAdmin is not null;
 
@@ -187,7 +189,7 @@ public partial class AppointmentViewModel
     public bool CanShowOverview => !IsPlaceholder;
 
     public CustomerOverviewViewModel Overview => _overview ??= new CustomerOverviewViewModel(Api, Appointment.CustomerId, Time,
-        CanShowCustomer ? ShowCustomerAsync : null, CanEditCustomer ? () => EditCustomerCommand.Execute(null) : null, SectionTranslator);
+        CanShowCustomer ? ShowCustomerAsync : null, CanEditCustomer ? () => EditCustomerCommand.Execute(null) : null, Translator);
 
     [RelayCommand]
     private void ClearError() => Error = null;
@@ -235,6 +237,6 @@ public partial class AppointmentViewModel
                 CustomerForm = null;
                 await CustomerChanged!().ConfigureAwait(true);
             },
-            () => CustomerForm = null);
+            () => CustomerForm = null, Translator);
     }
 }

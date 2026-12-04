@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -36,11 +37,11 @@ public partial class AppointmentViewModel
     public string ConsentText => Consent switch
     {
         null => "",
-        { State: MarketingConsentState.Confirmed } c => $"Eingewilligt am {Day(c.ConfirmedAt)} ({c.Email})",
-        { State: MarketingConsentState.Pending } c => $"Angefragt am {Day(c.RequestedAt)}, wartet auf Bestätigung durch den Gast ({c.Email})",
-        { State: MarketingConsentState.Withdrawn } c => $"Widerrufen am {Day(c.WithdrawnAt)}",
-        { State: MarketingConsentState.Refused } c => $"Abgelehnt am {Day(c.WithdrawnAt)}",
-        _ => "Nicht angefragt",
+        { State: MarketingConsentState.Confirmed } c => T(TextKeys.Keys.Appointment.Consent.Confirmed, new { date = Day(c.ConfirmedAt), email = c.Email }),
+        { State: MarketingConsentState.Pending } c => T(TextKeys.Keys.Appointment.Consent.Pending, new { date = Day(c.RequestedAt), email = c.Email }),
+        { State: MarketingConsentState.Withdrawn } c => T(TextKeys.Keys.Appointment.Consent.Withdrawn, new { date = Day(c.WithdrawnAt) }),
+        { State: MarketingConsentState.Refused } c => T(TextKeys.Keys.Appointment.Consent.Refused, new { date = Day(c.WithdrawnAt) }),
+        _ => T(TextKeys.Keys.Appointment.View.ConsentText),
     };
 
     private string Day(DateTimeOffset? moment) => moment is { } value ? $"{DayLayout.Local(value, Zone):dd.MM.yyyy}" : "";
@@ -56,12 +57,12 @@ public partial class AppointmentViewModel
         var result = await Api.PostAsync<MarketingConsentDto>(ConsentPath, new MarketingConsentRequest(ConsentMailLanguage.Code)).ConfigureAwait(true);
         if (result.Value is not { } consent)
         {
-            ShowFailure("Einwilligung nicht angefragt", result.Error);
+            ShowFailure(T(TextKeys.Keys.Appointment.Consent.NotRequested), result.Error);
             return;
         }
 
         Consent = consent;
-        ShowToast?.Invoke(consent.State == MarketingConsentState.Confirmed ? "Der Gast hat schon eingewilligt" : "Mail zum Bestätigen ist unterwegs");
+        ShowToast?.Invoke(consent.State == MarketingConsentState.Confirmed ? T(TextKeys.Keys.Appointment.Consent.AlreadyGiven) : T(TextKeys.Keys.Appointment.Consent.MailSent));
     }
 
     /// <summary>Widerruf, wenn der Gast am Empfang sagt, er möchte keine Erinnerungen mehr.</summary>
@@ -71,11 +72,11 @@ public partial class AppointmentViewModel
         var result = await Api.DeleteAsync<MarketingConsentDto>(ConsentPath).ConfigureAwait(true);
         if (result.Value is not { } consent)
         {
-            ShowFailure("Einwilligung nicht widerrufen", result.Error);
+            ShowFailure(T(TextKeys.Keys.Appointment.Consent.NotWithdrawn), result.Error);
             return;
         }
 
         Consent = consent;
-        ShowToast?.Invoke("Einwilligung widerrufen");
+        ShowToast?.Invoke(T(TextKeys.Keys.Appointment.Consent.WithdrawnToast));
     }
 }
