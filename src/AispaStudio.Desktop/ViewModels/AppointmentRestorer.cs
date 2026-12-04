@@ -105,7 +105,7 @@ internal sealed class AppointmentRestorer(IWorkstationApi api, Func<ConfirmReque
             return new RestoreOutcome(RestoreStep.Failed, Error: result.Error);
         }
 
-        var notice = ConflictNotice.From(rejection, zone, DayOf(appointment), new ConflictLinks(null));
+        var notice = ConflictNotice.From(rejection, zone, DayOf(appointment), new ConflictLinks(null), translator: _text);
         var reason = notice?.Summary ?? result.Error ?? rejection.Message;
         var answer = await ask(new ConfirmRequest(_text.Translate(TextKeys.Keys.Appointment.Restore.OtherTimeTitle),
             _text.Translate(TextKeys.Keys.Appointment.Restore.OtherTimeMessage, new { reason }), _text.Translate(TextKeys.Keys.Appointment.Restore.Move), IsDestructive: false)).ConfigureAwait(true);
@@ -136,7 +136,7 @@ internal sealed class AppointmentRestorer(IWorkstationApi api, Func<ConfirmReque
     }
 
     private string ConflictReason(BookingRejected? conflict, AppointmentDto appointment) =>
-        ConflictNotice.From(conflict, zone, DayOf(appointment), new ConflictLinks(null)) is { } notice
+        ConflictNotice.From(conflict, zone, DayOf(appointment), new ConflictLinks(null), translator: _text) is { } notice
             ? _text.Translate(TextKeys.Keys.Appointment.Restore.OccupiedBy, new { lines = string.Join("; ", notice.Lines.Select(l => l.Text)) })
             : conflict?.Message ?? _text.Translate(TextKeys.Keys.Appointment.Restore.Occupied);
 

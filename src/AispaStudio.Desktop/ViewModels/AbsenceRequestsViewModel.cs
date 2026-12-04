@@ -16,16 +16,15 @@ public sealed class AbsenceRequestRow
         Request = request;
         Name = request.EmployeeName;
         KindText = RosterPlanViewModel.KindLabel(request.Kind);
-        PeriodText = request.From == request.Until ? Day(request.From) : $"{Day(request.From)} bis {Day(request.Until)}";
+        PeriodText = request.From == request.Until ? Day(request.From) : context.Translator.Translate(TextKeys.Keys.Absence.Requests.Period, new { from = Day(request.From), until = Day(request.Until) });
         Note = request.Note;
         HasNote = !string.IsNullOrWhiteSpace(request.Note);
-        RequestedText = $"Beantragt am {context.DateText(request.RequestedAt)}";
-        AffectedText = request.AffectedAppointments switch
-        {
-            0 => null,
-            1 => "In dieser Zeit liegt 1 Termin.",
-            var n => $"In dieser Zeit liegen {n} Termine.",
-        };
+        RequestedText = context.Translator.Translate(TextKeys.Keys.Absence.Requests.RequestedAt, new { date = context.DateText(request.RequestedAt) });
+        AffectedText = request.AffectedAppointments == 0 ? null
+            : context.Translator.Translate(TextKeys.Keys.Absence.Requests.Affected, new { count = request.AffectedAppointments });
+        Summary = context.Translator.Translate(TextKeys.Keys.Absence.Requests.Summary, new { kind = KindText, name = Name, period = PeriodText });
+        ApproveName = context.Translator.Translate(TextKeys.Keys.Absence.Requests.ApproveName, new { summary = Summary });
+        RejectName = context.Translator.Translate(TextKeys.Keys.Absence.Requests.RejectName, new { summary = Summary });
         HasAffected = AffectedText is not null;
         ApproveCommand = new AsyncRelayCommand(() => approve(this));
         RejectCommand = new AsyncRelayCommand(() => reject(this));
@@ -53,11 +52,11 @@ public sealed class AbsenceRequestRow
     public bool HasAffected { get; }
 
     /// <summary>„Urlaub von Lena Huber, 3.11.2026 bis 5.11.2026“ als Name der Knöpfe, damit der Screenreader weiß, welcher Antrag gemeint ist.</summary>
-    public string Summary => $"{KindText} von {Name}, {PeriodText}";
+    public string Summary { get; }
 
-    public string ApproveName => $"{Summary} genehmigen";
+    public string ApproveName { get; }
 
-    public string RejectName => $"{Summary} ablehnen";
+    public string RejectName { get; }
 
     public IAsyncRelayCommand ApproveCommand { get; }
 
@@ -92,7 +91,7 @@ public sealed partial class AbsenceRequestsViewModel : LocalizedViewModel
 
     public bool IsEmpty => IsLoaded && Rows.Count == 0 && !HasLoadError;
 
-    public string CountText => Rows.Count == 1 ? T(TextKeys.Keys.Absence.Requests.CountText) : $"{Rows.Count} offene Anträge";
+    public string CountText => T(TextKeys.Keys.Absence.Requests.OpenCount, new { count = Rows.Count });
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasLoadError), nameof(IsEmpty))]
@@ -145,15 +144,14 @@ public sealed partial class AbsenceRequestsViewModel : LocalizedViewModel
         if (affected > 0)
         {
             var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Absence.Requests.Text),
-                (affected == 1 ? $"1 Termin von {row.Name} liegt in dieser Zeit und muss danach umgebucht werden. " : $"{affected} Termine von {row.Name} liegen in dieser Zeit und müssen danach umgebucht werden. ")
-                + $"{row.KindText} {row.PeriodText} wird im Dienstplan eingetragen.", "Genehmigen", IsDestructive: false)).ConfigureAwait(true);
+                T(TextKeys.Keys.Absence.Requests.ApproveMessage, new { count = affected, name = row.Name, kind = row.KindText, period = row.PeriodText }), T(TextKeys.Keys.Absence.Requests.Approve), IsDestructive: false)).ConfigureAwait(true);
             if (!answer.IsConfirmed)
             {
                 return;
             }
         }
 
-        if (await DecideAsync(row, "approve", $"{row.Summary} ist genehmigt.").ConfigureAwait(true))
+        if (await DecideAsync(row, "approve", T(TextKeys.Keys.Absence.Requests.Approved, new { summary = row.Summary })).ConfigureAwait(true))
         {
             Approved?.Invoke();
         }
@@ -162,10 +160,10 @@ public sealed partial class AbsenceRequestsViewModel : LocalizedViewModel
     private async Task RejectAsync(AbsenceRequestRow row)
     {
         var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Absence.Requests.Text2),
-            T(TextKeys.Keys.Absence.Requests.Text3, new { kindText = row.KindText, periodText = row.PeriodText, name = row.Name }), "Ablehnen")).ConfigureAwait(true);
+            T(TextKeys.Keys.Absence.Requests.Text3, new { kindText = row.KindText, periodText = row.PeriodText, name = row.Name }), T(TextKeys.Keys.Absence.Requests.Reject))).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
-            await DecideAsync(row, "reject", $"{row.Summary} ist abgelehnt.").ConfigureAwait(true);
+            await DecideAsync(row, "reject", T(TextKeys.Keys.Absence.Requests.Rejected, new { summary = row.Summary })).ConfigureAwait(true);
         }
     }
 

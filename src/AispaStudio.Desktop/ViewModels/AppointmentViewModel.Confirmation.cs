@@ -20,7 +20,7 @@ public partial class AppointmentViewModel
     [RelayCommand]
     private void ToggleConfirmation()
     {
-        ConfirmationDocument = ConfirmationDocument is null ? new DocumentActionsViewModel(ConfirmationSource(), Api, Dialogs) { ShowToast = ConfirmationToast } : null;
+        ConfirmationDocument = ConfirmationDocument is null ? new DocumentActionsViewModel(ConfirmationSource(), Api, Dialogs, translator: Translator) { ShowToast = ConfirmationToast } : null;
     }
 
     internal DocumentSource ConfirmationSource() =>

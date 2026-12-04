@@ -157,7 +157,7 @@ public partial class CalendarViewModel
         var result = await _api.PatchAsync<BlockDto>($"api/blocks/{block.Id}", new BlockChange(from, until)).ConfigureAwait(true);
         if (result.Value is null)
         {
-            var notice = ConflictNotice.From(result.Rejection, _zone, Date, ConflictLinksOf);
+            var notice = ConflictNotice.From(result.Rejection, _zone, Date, ConflictLinksOf, translator: Translator);
             ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle7), notice?.Summary ?? result.Error,
                 actionText: notice?.ActionText, action: notice?.ActionCommand is { } go ? () => go.Execute(null) : null);
             return;

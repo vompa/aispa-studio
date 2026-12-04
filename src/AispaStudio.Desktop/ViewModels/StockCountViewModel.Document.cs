@@ -42,7 +42,7 @@ public sealed partial class StockCountViewModel
         OnPropertyChanged(nameof(DocumentButtonText));
         OnPropertyChanged(nameof(DocumentHint));
         Document = _documentOpen && _owner.Location is { } location && SelectedPlace is { } place
-            ? new DocumentActionsViewModel(DocumentSourceFor(location.Id, place, _adopted?.Id, _owner.CanManage), _owner.Api, _owner.Dialogs) { ShowToast = text => DocumentMessage = text }
+            ? new DocumentActionsViewModel(DocumentSourceFor(location.Id, place, _adopted?.Id, _owner.CanManage), _owner.Api, _owner.Dialogs, translator: _owner.PartTranslator) { ShowToast = text => DocumentMessage = text }
             : null;
     }
 

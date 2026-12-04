@@ -60,5 +60,23 @@
     "text": "Abschnitt entfernen?",
     "text2": "Der Abschnitt {{span}} wird mit dem Grund „{{reason}}“ entfernt und bleibt im Verlauf sichtbar.",
     "error2": "Der Verlauf wurde nicht geladen."
+  },
+  "record": {
+    "corrected": "korrigiert",
+    "added": "nachgetragen",
+    "changeName": "Abschnitt {{span}} ändern",
+    "historyName": "Verlauf von Abschnitt {{span}}",
+    "saved": "Gespeichert",
+    "removed": "Abschnitt entfernt",
+    "summary": "Soll {{planned}} h · Ist {{actual}} h · Pause {{break}} min",
+    "otherLocation": "anderer Standort",
+    "running": "läuft",
+    "runningSince": "seit {{start}} (läuft)",
+    "historyCreated": "{{at}} {{by}} nachgetragen",
+    "historyChanged": "{{at}} {{by}} geändert",
+    "historyRemoved": "{{at}} {{by}} entfernt",
+    "historyBefore": "{{entry}} (vorher {{start}}–{{end}})",
+    "open": "offen",
+    "removeConfirm": "Entfernen"
   }
 }

@@ -695,7 +695,7 @@ public partial class GroupBookingViewModel : LocalizedViewModel
         Busy = false;
         if (result.Value is null)
         {
-            Conflict = ConflictNotice.From(result.Rejection, _zone, _date, Links ?? new ConflictLinks(null));
+            Conflict = ConflictNotice.From(result.Rejection, _zone, _date, Links ?? new ConflictLinks(null), translator: Translator);
             Error = Conflict is null ? result.Error : null;
             return;
         }

@@ -71,6 +71,18 @@
     "error3": "Der Lagerort wurde nicht gelöscht.",
     "reload2": "Lagerort gelöscht.",
     "error4": "Der Lagerort wurde nicht aus der Verwendung genommen.",
-    "reload3": "Lagerort wird nicht mehr verwendet."
+    "reload3": "Lagerort wird nicht mehr verwendet.",
+    "minimum": "Mindestmenge",
+    "maximum": "Höchstmenge",
+    "removeMinimum": "Mindestmenge entfernen",
+    "removeMinimumOf": "Mindestmenge {{item}} entfernen",
+    "minimumOf": "Mindestmenge {{item}} ({{unit}})",
+    "maximumOf": "Höchstmenge {{item}} ({{unit}})",
+    "deactivated": "{{kind}}, deaktiviert",
+    "newPlace": "Neuer Lagerort",
+    "noRoom": "kein Raum",
+    "minimumInvalid": "Die Mindestmenge für {{item}} ist keine Zahl ab 0 oder steht doppelt. Prüfe die Mindestmengen.",
+    "maximumInvalid": "Die Höchstmenge für {{item}} ist keine Zahl oder liegt unter der Mindestmenge. Gib sie z. B. als 1000 ein.",
+    "saved": "Gespeichert."
   }
 }

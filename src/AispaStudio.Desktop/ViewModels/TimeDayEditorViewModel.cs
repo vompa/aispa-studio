@@ -9,17 +9,19 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Ein Abschnitt gearbeiteter Zeit im Tag: Zeitspanne, Standort (wenn fremd), „Ändern“ und „Verlauf“.</summary>
 public sealed partial class TimeRecordRow : ObservableObject
 {
-    public TimeRecordRow(TimeRecordDto record, string spanText, string? place, bool canChange, bool canHistory, Action<TimeRecordRow> change, Func<TimeRecordRow, Task> history)
+    public TimeRecordRow(TimeRecordDto record, string spanText, string? place, bool canChange, bool canHistory, Action<TimeRecordRow> change, Func<TimeRecordRow, Task> history,
+        ITranslator? translator = null)
     {
+        var text = translator ?? Translations.German;
         Record = record;
         SpanText = spanText;
-        var kind = record.Source == TimeRecordSource.Manual ? record.Changed ? "korrigiert" : "nachgetragen" : null;
+        var kind = record.Source == TimeRecordSource.Manual ? record.Changed ? text.Translate(TextKeys.Keys.Time.Record.Corrected) : text.Translate(TextKeys.Keys.Time.Record.Added) : null;
         DetailText = string.Join(" · ", new[] { place, kind }.Where(t => t is not null));
         HasDetail = DetailText.Length > 0;
         CanChange = canChange;
         CanHistory = canHistory;
-        ChangeName = $"Abschnitt {spanText} ändern";
-        HistoryName = $"Verlauf von Abschnitt {spanText}";
+        ChangeName = text.Translate(TextKeys.Keys.Time.Record.ChangeName, new { span = spanText });
+        HistoryName = text.Translate(TextKeys.Keys.Time.Record.HistoryName, new { span = spanText });
         ChangeCommand = new RelayCommand(() => change(this));
         HistoryCommand = new AsyncRelayCommand(() => history(this));
     }
@@ -63,10 +65,6 @@ public sealed partial class TimeRecordRow : ObservableObject
 /// </summary>
 public sealed partial class TimeDayEditorViewModel : LocalizedViewModel, IEditableArea
 {
-    public const string Saved = "Gespeichert";
-
-    public const string Removed = "Abschnitt entfernt";
-
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-AT");
 
     private readonly TeamContext _context;
@@ -185,7 +183,7 @@ public sealed partial class TimeDayEditorViewModel : LocalizedViewModel, IEditab
 
     private void Show(TimesheetDay day)
     {
-        SummaryText = $"Soll {Hours(day.PlannedHours)} h · Ist {Hours(day.ActualHours)} h · Pause {day.BreakMinutes} min";
+        SummaryText = T(TextKeys.Keys.Time.Record.Summary, new { planned = Hours(day.PlannedHours), actual = Hours(day.ActualHours), @break = day.BreakMinutes });
         WarningsText = day.Warnings.Count == 0 ? null : string.Join('\n', day.Warnings);
         Records = [.. day.Records.Select(RowOf)];
     }
@@ -195,9 +193,10 @@ public sealed partial class TimeDayEditorViewModel : LocalizedViewModel, IEditab
     private TimeRecordRow RowOf(TimeRecordDto record)
     {
         var own = record.LocationId == _locationId;
-        var place = own ? null : _locations.FirstOrDefault(l => l.Id == record.LocationId)?.Label ?? "anderer Standort";
-        var span = $"{Local(record.Start):HH:mm}–{(record.End is { } end ? Local(end).ToString("HH:mm", CultureInfo.InvariantCulture) : "läuft")}";
-        return new TimeRecordRow(record, span, place, CanEdit && own, own && record.Source == TimeRecordSource.Manual, row => OpenEditor(row.Record), ShowHistoryAsync);
+        var place = own ? null : _locations.FirstOrDefault(l => l.Id == record.LocationId)?.Label ?? T(TextKeys.Keys.Time.Record.OtherLocation);
+        var until = record.End is { } end ? Local(end).ToString("HH:mm", CultureInfo.InvariantCulture) : T(TextKeys.Keys.Time.Record.Running);
+        var span = $"{Local(record.Start):HH:mm}–{until}";
+        return new TimeRecordRow(record, span, place, CanEdit && own, own && record.Source == TimeRecordSource.Manual, row => OpenEditor(row.Record), ShowHistoryAsync, Translator);
     }
 
     private DateTime Local(DateTimeOffset at) => DayLayout.Local(at, _zone);
@@ -279,7 +278,7 @@ public sealed partial class TimeDayEditorViewModel : LocalizedViewModel, IEditab
             return false;
         }
 
-        await FinishAsync(Saved).ConfigureAwait(true);
+        await FinishAsync(T(TextKeys.Keys.Time.Record.Saved)).ConfigureAwait(true);
         return true;
     }
 
@@ -331,10 +330,10 @@ public sealed partial class TimeDayEditorViewModel : LocalizedViewModel, IEditab
             return;
         }
 
-        var span = record.End is { } end ? $"{Local(record.Start):HH:mm}–{Local(end):HH:mm}" : $"seit {Local(record.Start):HH:mm} (läuft)";
+        var span = record.End is { } end ? $"{Local(record.Start):HH:mm}–{Local(end):HH:mm}" : T(TextKeys.Keys.Time.Record.RunningSince, new { start = Local(record.Start).ToString("HH:mm", CultureInfo.CurrentCulture) });
         var reason = Reason.Trim();
         var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Time.DayEditor.Text),
-            T(TextKeys.Keys.Time.DayEditor.Text2, new { span, reason }), "Entfernen")).ConfigureAwait(true);
+            T(TextKeys.Keys.Time.DayEditor.Text2, new { span, reason }), T(TextKeys.Keys.Time.Record.RemoveConfirm))).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -347,7 +346,7 @@ public sealed partial class TimeDayEditorViewModel : LocalizedViewModel, IEditab
             return;
         }
 
-        await FinishAsync(Removed).ConfigureAwait(true);
+        await FinishAsync(T(TextKeys.Keys.Time.Record.Removed)).ConfigureAwait(true);
     }
 
     // ---------- Verlauf ----------
@@ -373,16 +372,20 @@ public sealed partial class TimeDayEditorViewModel : LocalizedViewModel, IEditab
     /// <summary>„03.03. 09:12 Marco Berger geändert (vorher 09:00–17:00): Stempeln vergessen“.</summary>
     private string HistoryLine(TimeRecordChangeDto change)
     {
-        var action = change.Action switch
+        var key = change.Action switch
         {
-            TimeRecordAction.Created => "nachgetragen",
-            TimeRecordAction.Changed => "geändert",
-            _ => "entfernt",
+            TimeRecordAction.Created => TextKeys.Keys.Time.Record.HistoryCreated,
+            TimeRecordAction.Changed => TextKeys.Keys.Time.Record.HistoryChanged,
+            _ => TextKeys.Keys.Time.Record.HistoryRemoved,
         };
-        var before = change.OldStart is { } oldStart
-            ? $" (vorher {Local(oldStart):HH:mm}–{(change.OldEnd is { } oldEnd ? Local(oldEnd).ToString("HH:mm", CultureInfo.InvariantCulture) : "offen")})"
-            : "";
-        return $"{Local(change.ChangedAt):dd.MM. HH:mm} {change.ChangedBy} {action}{before}{(string.IsNullOrWhiteSpace(change.Reason) ? "" : $": {change.Reason}")}";
+        var entry = T(key, new { at = $"{Local(change.ChangedAt):dd.MM. HH:mm}", by = change.ChangedBy });
+        if (change.OldStart is { } oldStart)
+        {
+            var end = change.OldEnd is { } oldEnd ? Local(oldEnd).ToString("HH:mm", CultureInfo.InvariantCulture) : T(TextKeys.Keys.Time.Record.Open);
+            entry = T(TextKeys.Keys.Time.Record.HistoryBefore, new { entry, start = $"{Local(oldStart):HH:mm}", end });
+        }
+
+        return string.IsNullOrWhiteSpace(change.Reason) ? entry : $"{entry}: {change.Reason}";
     }
 
     [RelayCommand]

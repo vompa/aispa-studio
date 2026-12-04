@@ -55,7 +55,7 @@ public partial class CalendarViewModel
         }
 
         panel.Scope = week.Length > 0 ? $"{CalendarFilter.Days} Tage ab {DayLayout.ShortDay(from)}{(person.Length > 0 ? $", nur {filter!.Title}" : "")}" : null;
-        panel.Show(result.Value?.Select(s => new GapRow(s, _zone, MoveGapAsync, showDay: week.Length > 0, select: panel.Select)).ToList());
+        panel.Show(result.Value?.Select(s => new GapRow(s, _zone, MoveGapAsync, showDay: week.Length > 0, select: panel.Select, translator: Translator)).ToList());
     }
 
     /// <summary>Die Termine des gewählten Vorschlags (der Termin selbst und die der Kette), die der Kalender hervorhebt.</summary>
@@ -137,7 +137,7 @@ public partial class CalendarViewModel
             new MoveAppointmentRequest(suggestion.SuggestedStart, suggestion.EmployeeId, null, null)).ConfigureAwait(true);
         if (result.Value is not { } moved)
         {
-            panel.Message = ConflictNotice.ToastText(result, _zone, Date);
+            panel.Message = ConflictNotice.ToastText(result, _zone, Date, Translator);
             return;
         }
 
@@ -154,7 +154,7 @@ public partial class CalendarViewModel
         var result = await _api.PostAsync<List<AppointmentDto>>("api/gap-chains", new GapChainRequest(steps)).ConfigureAwait(true);
         if (result.Value is not { } moved)
         {
-            panel.Message = ConflictNotice.ToastText(result, _zone, Date);
+            panel.Message = ConflictNotice.ToastText(result, _zone, Date, Translator);
             return;
         }
 

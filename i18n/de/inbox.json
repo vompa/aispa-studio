@@ -176,7 +176,13 @@
     "text2": "Termin verschieben?",
     "text3": "Der Termin des Gastes liegt danach am {{when}}; die Antwort an den Gast wird neu entworfen.",
     "notice2": "Ohne Verbindung nicht möglich. Zuordnen, Antworten und Buchen gehen nur mit Verbindung; bitte später noch einmal versuchen.",
-    "notice3": "Das hat nicht geklappt."
+    "notice3": "Das hat nicht geklappt.",
+    "language": "Sprache {{language}}",
+    "holdLabel": "Vormerken und vorschlagen",
+    "moved": "Termin auf {{when}} verschoben. Die Antwort wird neu entworfen.",
+    "move": "Verschieben",
+    "cancelConfirm": "Stornieren",
+    "replySent": "Gesendet."
   },
   "done": {
     "platformAccepted": "Als in Treatwell angenommen vermerkt.",
@@ -205,5 +211,27 @@
   },
   "move": {
     "option": "Auf {{time}} verschieben"
+  },
+  "status": {
+    "received": "In Arbeit",
+    "booked": "Eingetragen",
+    "proposed": "Vorschlag",
+    "cancelled": "Storniert",
+    "needsReview": "Prüfen",
+    "ignored": "Erledigt",
+    "failed": "Fehler"
+  },
+  "channel": {
+    "email": "Mail",
+    "call": "Anruf"
+  },
+  "candidate": {
+    "sharedContact": "Adresse oder Nummer gleich, aber mehrere Kunden teilen sie",
+    "numberMatches": "Nummer aus der Nachricht passt",
+    "nameAndMore": "Name und ein weiteres Merkmal passen",
+    "similarName": "Nur der Name ist ähnlich"
+  },
+  "cancelOption": {
+    "nextAppointment": "{{text}} (nächster Termin)"
   }
 }

@@ -2,6 +2,15 @@
   "notice": {
     "button": {
       "toolTip": "Im Kalender markieren"
-    }
+    },
+    "actionLine": "Zuerst verschieben oder einen anderen Zeitraum wählen.",
+    "title": "Zeitraum ist belegt.",
+    "showConflict": "Zum Konflikt",
+    "block": "Sperrzeit",
+    "appointment": "Termin",
+    "room": "Raum",
+    "equipment": "Gerät",
+    "person": "Person",
+    "roomFreeFrom": "{{resource}}: {{reason}}. Ein Raum ist frei ab {{time}}"
   }
 }

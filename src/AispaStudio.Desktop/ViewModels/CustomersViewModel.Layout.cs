@@ -207,7 +207,7 @@ public partial class CustomersViewModel
         insights?.Employees.MaxBy(e => e.Visits) is { } top && top.Visits * 2 > insights.Employees.Sum(e => e.Visits) ? top : null;
 
     /// <summary>Vergangene Termine tragen nur abweichende Zustände (nicht erschienen, storniert, noch eingecheckt) als Pille.</summary>
-    private static string? PastStatus(AppointmentDto a) =>
+    private string? PastStatus(AppointmentDto a) =>
         a.Status is AppointmentStatus.NoShow or AppointmentStatus.Cancelled or AppointmentStatus.CheckedIn ? StatusText(a.Status) : null;
 
     private void ShowTimeline(List<AppointmentDto> appointments, DateTimeOffset now, TimeZoneInfo zone)

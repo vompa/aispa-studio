@@ -120,7 +120,7 @@ public sealed partial class PurchaseOrderCard : ObservableObject
         ShowTextCommand = new AsyncRelayCommand(() => _owner.ShowTextAsync(this));
         DeliverCommand = new AsyncRelayCommand(() => _owner.DeliverAsync(this));
         CloseCommand = new AsyncRelayCommand(() => _owner.CloseAsync(this));
-        Document = new DocumentActionsViewModel(OrderSource(order), owner.Api, owner.DocumentDialogs) { ShowToast = owner.ShowMessage, Sent = owner.ReloadStock };
+        Document = new DocumentActionsViewModel(OrderSource(order), owner.Api, owner.DocumentDialogs, translator: owner.CardTranslator) { ShowToast = owner.ShowMessage, Sent = owner.ReloadStock };
     }
 
     internal PurchaseOrderDto Order { get; }
@@ -242,6 +242,9 @@ public sealed partial class StockOrdersViewModel : LocalizedViewModel, IEditable
     private readonly StockViewModel _owner;
 
     internal StockOrdersViewModel(StockViewModel owner) : base(owner.PartTranslator) => _owner = owner;
+
+    /// <summary>Der Übersetzer für die Bestellkarten.</summary>
+    internal ITranslator CardTranslator => Translator;
 
     /// <summary>Text aus dem Katalog für die Karten der Bestellungen, die kein eigenes ViewModel mit Übersetzer sind.</summary>
     internal string Translate(string key, object? values = null) => T(key, values);

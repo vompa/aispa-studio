@@ -1,6 +1,7 @@
 using System.Windows.Input;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -40,27 +41,21 @@ public sealed record ConflictLinks(Action<Guid, DateTimeOffset>? Show, Action<Bo
 /// </summary>
 public sealed partial class ConflictNotice : ObservableObject
 {
-    /// <summary>Handlungszeile der Meldung (über der Liste), wenn Zeiträume im Weg stehen.</summary>
-    public const string ActionLine = "Zuerst verschieben oder einen anderen Zeitraum wählen.";
-
-    /// <summary>Titel der Meldung.</summary>
-    public const string TitleText = "Zeitraum ist belegt.";
-
-    /// <summary>Beschriftung der Aktion der Meldung.</summary>
-    public const string ActionLabel = "Zum Konflikt";
-
-    private ConflictNotice(IReadOnlyList<ConflictLine> lines, (string Text, ICommand Command)? action = null)
+    private ConflictNotice(IReadOnlyList<ConflictLine> lines, (string Text, ICommand Command)? action, ITranslator translator)
     {
+        Title = translator.Translate(TextKeys.Keys.Conflict.Notice.Title);
+        Action = translator.Translate(TextKeys.Keys.Conflict.Notice.ActionLine);
         Lines = lines;
         ActionCommand = action?.Command ?? lines.FirstOrDefault(l => l.GoToCommand is not null)?.GoToCommand ?? lines.FirstOrDefault(l => l.CanShow)?.ShowCommand;
-        ActionText = ActionCommand is null ? null : action?.Text ?? ActionLabel;
+        ActionText = ActionCommand is null ? null : action?.Text ?? translator.Translate(TextKeys.Keys.Conflict.Notice.ShowConflict);
     }
 
-    public string Title { get; } = TitleText;
+    public string Title { get; }
 
     public IReadOnlyList<ConflictLine> Lines { get; }
 
-    public string Action { get; } = ActionLine;
+    /// <summary>Handlungszeile der Meldung (über der Liste), wenn Zeiträume im Weg stehen.</summary>
+    public string Action { get; }
 
     /// <summary>Aktion der Meldung: „Zum Konflikt“ zum ersten Termin der Liste, fehlt, wenn nur Sperrzeiten, Räume oder Geräte im Weg stehen; oder eine eigene Aktion.</summary>
     public string? ActionText { get; }
@@ -75,46 +70,53 @@ public sealed partial class ConflictNotice : ObservableObject
     private void Dismiss() => IsDismissed = true;
 
     /// <summary>Alles in einer Zeile für die Meldung unten (Toast) und Screenreader: „Zeitraum ist belegt. Termin · 09:40–10:50 · Clara Fischer; …“.</summary>
-    public string Summary => $"{Title} {string.Join("; ", Lines.Select(l => l.Text))}";
+    public string Summary
+    {
+        get
+        {
+            var lines = string.Join("; ", Lines.Select(l => l.Text));
+            return $"{Title} {lines}";
+        }
+    }
 
     /// <summary>
     /// Die Meldung zu einer abgelehnten Anfrage; null, wenn der Server keinen belegten Zeitraum nennt (Qualifikation, Öffnungszeit, kein Raum
     /// geeignet …): dann gilt der Text des Fehlers. <paramref name="day"/> ist der Tag, den der Kalender zeigt: Zeiten an diesem Tag stehen ohne Datum. <paramref name="show"/> markiert einen Termin
     /// (Id und Beginn, falls er an einem anderen Tag liegt) im Kalender.
     /// </summary>
-    public static ConflictNotice? From(BookingRejected? rejection, TimeZoneInfo zone, DateOnly day, Action<Guid, DateTimeOffset>? show = null) =>
-        From(rejection, zone, day, new ConflictLinks(show));
+    public static ConflictNotice? From(BookingRejected? rejection, TimeZoneInfo zone, DateOnly day, Action<Guid, DateTimeOffset>? show = null, ITranslator? translator = null) =>
+        From(rejection, zone, day, new ConflictLinks(show), translator: translator);
 
-    /// <summary>Wie oben, mit „Zum Konflikt“ und dem Gegenstück (Person bzw. Raum) des belegenden Termins.</summary>
-    public static ConflictNotice? From(BookingRejected? rejection, TimeZoneInfo zone, DateOnly day, ConflictLinks links) => From(rejection, zone, day, links, null);
-
-    /// <summary>Wie oben, mit eigener Aktion statt „Zum Konflikt“ (z. B. „Freie Zeit suchen“ in „Neuer Termin“).</summary>
-    public static ConflictNotice? From(BookingRejected? rejection, TimeZoneInfo zone, DateOnly day, ConflictLinks links, (string Text, ICommand Command)? action)
+    /// <summary>Wie oben, mit „Zum Konflikt“ und dem Gegenstück (Person bzw. Raum) des belegenden Termins; <paramref name="action"/> setzt eine eigene Aktion statt „Zum Konflikt“ (z. B. „Freie Zeit suchen“ in „Neuer Termin“).</summary>
+    public static ConflictNotice? From(BookingRejected? rejection, TimeZoneInfo zone, DateOnly day, ConflictLinks links, (string Text, ICommand Command)? action = null,
+        ITranslator? translator = null)
     {
+        var text = translator ?? Translations.German;
         return rejection is { Conflicts: { } conflicts } && conflicts.Any(c => c.From is not null)
-            ? new ConflictNotice([.. conflicts.Select(c => Line(c, zone, day, links))], action)
+            ? new ConflictNotice([.. conflicts.Select(c => Line(c, zone, day, links, text))], action, text)
             : null;
     }
 
     /// <summary>Der Text einer abgelehnten Anfrage für die Meldung unten: die Liste in Ortszeit, sonst der Text des Fehlers.</summary>
-    public static string? ToastText<T>(ApiResult<T> result, TimeZoneInfo zone, DateOnly day) =>
-        From(result.Rejection, zone, day)?.Summary ?? result.Error;
+    public static string? ToastText<T>(ApiResult<T> result, TimeZoneInfo zone, DateOnly day, ITranslator? translator = null) =>
+        From(result.Rejection, zone, day, translator: translator)?.Summary ?? result.Error;
 
-    private static ConflictLine Line(BookingConflict conflict, TimeZoneInfo zone, DateOnly day, ConflictLinks links)
+    private static ConflictLine Line(BookingConflict conflict, TimeZoneInfo zone, DateOnly day, ConflictLinks links, ITranslator translator)
     {
         var (icon, label) = conflict switch
         {
-            { IsBlock: true } => (Icons.Lock, "Sperrzeit"),
-            { AppointmentId: not null } => (Icons.Calendar, "Termin"),
-            { Kind: ResourceKind.Room } => (Icons.Door, "Raum"),
-            { Kind: ResourceKind.Equipment } => (Icons.Wrench, "Gerät"),
-            _ => (Icons.User, "Person"),
+            { IsBlock: true } => (Icons.Lock, translator.Translate(TextKeys.Keys.Conflict.Notice.Block)),
+            { AppointmentId: not null } => (Icons.Calendar, translator.Translate(TextKeys.Keys.Conflict.Notice.Appointment)),
+            { Kind: ResourceKind.Room } => (Icons.Door, translator.Translate(TextKeys.Keys.Conflict.Notice.Room)),
+            { Kind: ResourceKind.Equipment } => (Icons.Wrench, translator.Translate(TextKeys.Keys.Conflict.Notice.Equipment)),
+            _ => (Icons.User, translator.Translate(TextKeys.Keys.Conflict.Notice.Person)),
         };
         var counterpart = conflict is { AppointmentId: { } booked } ? links.Counterpart?.Invoke(booked, conflict.Kind) : null;
+        var other = counterpart is null ? "" : $" · {counterpart}";
         var text = conflict switch
         {
-            { From: { } from, Until: { } until } => $"{label} · {Range(from, until, zone, day)} · {conflict.ResourceName}{(counterpart is null ? "" : $" · {counterpart}")}",
-            { NextFree: { } next } => $"{conflict.ResourceName}: {conflict.Reason}. Ein Raum ist frei ab {At(next, zone, day)}",
+            { From: { } from, Until: { } until } => $"{label} · {Range(from, until, zone, day)} · {conflict.ResourceName}{other}",
+            { NextFree: { } next } => translator.Translate(TextKeys.Keys.Conflict.Notice.RoomFreeFrom, new { resource = conflict.ResourceName, reason = conflict.Reason, time = At(next, zone, day) }),
             _ => $"{conflict.ResourceName}: {conflict.Reason}",
         };
         ICommand? command = conflict is { AppointmentId: { } id, From: { } start } && links.Show is { } show

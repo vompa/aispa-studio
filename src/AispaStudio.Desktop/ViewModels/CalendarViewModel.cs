@@ -1422,7 +1422,7 @@ public partial class CalendarViewModel : LocalizedViewModel
                 return;
             }
 
-            var notice = ConflictNotice.From(result.Rejection, _zone, Date, ConflictLinksOf);
+            var notice = ConflictNotice.From(result.Rejection, _zone, Date, ConflictLinksOf, translator: Translator);
             ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle29), notice?.Summary ?? result.Error,
                 actionText: notice?.ActionText, action: notice?.ActionCommand is { } go ? () => go.Execute(null) : null);
             _moveProblem = Problem;
@@ -1488,7 +1488,7 @@ public partial class CalendarViewModel : LocalizedViewModel
 
         if (result.Value is not { } moved)
         {
-            return ConflictNotice.From(result.Rejection, _zone, Date, ConflictLinksOf)?.Summary ?? result.Error;
+            return ConflictNotice.From(result.Rejection, _zone, Date, ConflictLinksOf, translator: Translator)?.Summary ?? result.Error;
         }
 
         Selected = null;
@@ -1564,7 +1564,7 @@ public partial class CalendarViewModel : LocalizedViewModel
             }
 
             // Ist die Zeit der Stornierung inzwischen belegt, nennt die Meldung den Konflikt; das Team nimmt dann im Panel zurück und verschiebt dabei.
-            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle32), ConflictNotice.ToastText(result, _zone, Date), action: () => _ = UndoAsync(undo));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle32), ConflictNotice.ToastText(result, _zone, Date, Translator), action: () => _ = UndoAsync(undo));
             return;
         }
 

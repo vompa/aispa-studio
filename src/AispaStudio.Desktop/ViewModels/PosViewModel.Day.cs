@@ -501,7 +501,7 @@ public partial class PosViewModel
 
         Report = result.Value;
         IsClosed = true;
-        ClosingDocument = new DocumentActionsViewModel(ClosingDocumentSource(result.Value, MaySeeAmountReports, Translator), _api, Dialogs) { ShowToast = ShowToast };
+        ClosingDocument = new DocumentActionsViewModel(ClosingDocumentSource(result.Value, MaySeeAmountReports, Translator), _api, Dialogs, translator: Translator) { ShowToast = ShowToast };
         CountedCash = ClosingNote = "";
         CloseDayCommand.NotifyCanExecuteChanged();
     }

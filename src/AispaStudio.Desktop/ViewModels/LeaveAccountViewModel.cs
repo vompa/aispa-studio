@@ -21,14 +21,14 @@ public sealed partial class LeaveAccountViewModel : LocalizedViewModel, IEditabl
     private int _version;
 
     public LeaveAccountViewModel(TeamContext context, Guid employeeId, ITranslator? translator = null)
-        : base(translator)
+        : base(translator, nameof(Title))
     {
         _context = context;
         _employeeId = employeeId;
         Year = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(context.Time.GetUtcNow(), context.Zone).DateTime).Year;
     }
 
-    public string Title => "Urlaubskonto";
+    public string Title => T(TextKeys.Keys.Leave.Account.AreaTitle);
 
     /// <summary>Anspruch und Übertrag ändert, wer Standorte verwaltet; wer nur Personalunterlagen liest, sieht das Konto.</summary>
     public bool IsEditable => _context.CanPlan;
@@ -193,7 +193,7 @@ public sealed partial class LeaveAccountViewModel : LocalizedViewModel, IEditabl
 
         Error = null;
         Show(result.Value, keepInput: false);
-        Toast.Show("Gespeichert");
+        Toast.Show(T(TextKeys.Keys.Leave.Account.Saved));
         Saved?.Invoke();
         return true;
     }
@@ -217,34 +217,44 @@ public sealed partial class LeaveAccountViewModel : LocalizedViewModel, IEditabl
             CarriedOverText = FormatCarried(account.CarriedOver);
         }
 
-        TakenText = Days(account.Taken);
-        PlannedText = Days(account.Planned);
-        RemainingText = account.Remaining is { } rest ? Days(rest) : "–";
+        TakenText = Days(account.Taken, Translator);
+        PlannedText = Days(account.Planned, Translator);
+        RemainingText = account.Remaining is { } rest ? Days(rest, Translator) : "–";
         IsOverdrawn = account.Remaining < 0;
-        Hint = HintFor(account);
+        Hint = HintFor(account, Translator);
         IsLoaded = true;
         OnPropertyChanged(nameof(HasUnsavedChanges));
         SaveCommand.NotifyCanExecuteChanged();
     }
 
-    internal static string HintFor(LeaveAccountDto account)
+    internal static string HintFor(LeaveAccountDto account, ITranslator? translator = null)
     {
+        var text = translator ?? Translations.German;
         var days = string.Join(", ", account.Workdays.Select(d => German.DateTimeFormat.GetAbbreviatedDayName(d).TrimEnd('.')));
-        var counted = account.WorkdaysAssumed
-            ? "Keine Arbeitszeiten hinterlegt: gezählt wird Urlaub von Montag bis Freitag."
-            : $"Gezählt wird Urlaub an den Arbeitstagen laut Stammdaten ({days}).";
-        var none = account.Entitlement is null ? $" Für {account.Year} ist kein Anspruch eingetragen, darum steht kein Rest da." : "";
-        var uncounted = account.UncountedDays switch
+        List<string> sentences =
+        [
+            account.WorkdaysAssumed
+                ? text.Translate(TextKeys.Keys.Leave.Account.CountedAssumed)
+                : text.Translate(TextKeys.Keys.Leave.Account.CountedWorkdays, new { days }),
+            text.Translate(TextKeys.Keys.Leave.Account.HalfDay),
+        ];
+        if (account.UncountedDays != 0)
         {
-            0 => "",
-            1 => " 1 Urlaubseintrag an einem anderen Wochentag zählt nicht.",
-            var n => $" {n} Urlaubseinträge an anderen Wochentagen zählen nicht.",
-        };
-        return $"{counted} Ein Urlaubstag mit Dienst zählt halb. Es zählt der veröffentlichte Dienstplan.{uncounted}{none}";
+            sentences.Add(text.Translate(TextKeys.Keys.Leave.Account.Uncounted, new { count = account.UncountedDays }));
+        }
+
+        if (account.Entitlement is null)
+        {
+            sentences.Add(text.Translate(TextKeys.Keys.Leave.Account.NoEntitlement, new { year = account.Year }));
+        }
+
+        return string.Join(' ', sentences);
     }
 
     /// <summary>„1 Tag“, „24,5 Tage“; auch für die Übersicht der Personenkarte.</summary>
-    internal static string Days(decimal value) => value == 1 ? "1 Tag" : $"{value.ToString("0.#", German)} Tage";
+    internal static string Days(decimal value, ITranslator? translator = null) => value == 1
+        ? (translator ?? Translations.German).Translate(TextKeys.Keys.Leave.Account.OneDay)
+        : (translator ?? Translations.German).Translate(TextKeys.Keys.Leave.Account.Days, new { days = value.ToString("0.#", German) });
 
     private static string Format(decimal? value) => value?.ToString("0.#", German) ?? "";
 

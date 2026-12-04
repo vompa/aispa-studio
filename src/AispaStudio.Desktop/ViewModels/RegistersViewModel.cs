@@ -8,8 +8,9 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace AispaStudio.Desktop.ViewModels;
 
-public sealed class RegisterRow(CashRegisterDto register, string location) : ObservableObject
+public sealed class RegisterRow(CashRegisterDto register, string location, ITranslator? translator = null) : ObservableObject
 {
+    private readonly ITranslator _text = translator ?? Translations.German;
     private CashRegisterDto _register = register;
 
     public CashRegisterDto Register => _register;
@@ -20,9 +21,9 @@ public sealed class RegisterRow(CashRegisterDto register, string location) : Obs
 
     public string Country => Register.Country switch
     {
-        FiscalCountry.AT => "Österreich",
-        FiscalCountry.DE => "Deutschland",
-        FiscalCountry.CH => "Schweiz",
+        FiscalCountry.AT => _text.Translate(TextKeys.Keys.Registers.Row.CountryAt),
+        FiscalCountry.DE => _text.Translate(TextKeys.Keys.Registers.Row.CountryDe),
+        FiscalCountry.CH => _text.Translate(TextKeys.Keys.Registers.Row.CountryCh),
         _ => Register.Country.ToString(),
     };
 
@@ -30,17 +31,24 @@ public sealed class RegisterRow(CashRegisterDto register, string location) : Obs
 
     public string Status => (Register.IsActive, Register.OtherSite, Register.Readiness?.State) switch
     {
-        (false, _, _) => "Außer Betrieb",
-        (_, true, _) => "Andere Kassenstelle",
-        (_, _, FiscalReadinessState.Ready) => "Bereit",
-        (_, _, FiscalReadinessState.Practice) => "Übungsbetrieb",
-        (_, _, FiscalReadinessState.NotReady) => "Nicht bereit",
-        _ => "Aktiv",
+        (false, _, _) => _text.Translate(TextKeys.Keys.Registers.Row.Inactive),
+        (_, true, _) => _text.Translate(TextKeys.Keys.Registers.Row.OtherSite),
+        (_, _, FiscalReadinessState.Ready) => _text.Translate(TextKeys.Keys.Registers.Row.Ready),
+        (_, _, FiscalReadinessState.Practice) => _text.Translate(TextKeys.Keys.Registers.Row.Practice),
+        (_, _, FiscalReadinessState.NotReady) => _text.Translate(TextKeys.Keys.Registers.Row.NotReady),
+        _ => _text.Translate(TextKeys.Keys.Registers.Row.Active),
     };
 
     public bool IsPractice => Register.IsPractice;
 
-    public string Name => $"{Code}, {Place}, {Status}{(IsPractice ? ", Übungskassa" : "")}";
+    public string Name
+    {
+        get
+        {
+            var name = $"{Code}, {Place}, {Status}";
+            return IsPractice ? _text.Translate(TextKeys.Keys.Registers.Row.PracticeName, new { name }) : name;
+        }
+    }
 
     public IReadOnlyList<string> Reasons => Register.Readiness?.Reasons ?? [];
 
@@ -54,7 +62,7 @@ public sealed class RegisterRow(CashRegisterDto register, string location) : Obs
     }
 }
 
-public sealed partial class RegistersViewModel(IWorkstationApi api, ToastState toast, TimeProvider? time = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(LoadStatusTitle)), INativeArea
+public sealed partial class RegistersViewModel(IWorkstationApi api, ToastState toast, TimeProvider? time = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(LoadStatusTitle), nameof(Title)), INativeArea
 {
     private Guid? _requestedRegisterId;
     private Task? _loading;
@@ -127,7 +135,7 @@ public sealed partial class RegistersViewModel(IWorkstationApi api, ToastState t
 
     public bool HasSelection => SelectedRow is not null;
 
-    public string Title => "Kassen";
+    public string Title => T(TextKeys.Keys.Registers.View.AreaTitle);
 
     public bool HasUnsavedChanges => false;
 
@@ -161,7 +169,7 @@ public sealed partial class RegistersViewModel(IWorkstationApi api, ToastState t
         var row = Rows.FirstOrDefault(item => item.Register.Id == register.Id);
         if (row is null)
         {
-            row = new RegisterRow(register, location ?? "Unbekannter Standort");
+            row = new RegisterRow(register, location ?? T(TextKeys.Keys.Registers.Row.UnknownLocation), Translator);
             Rows.Add(row);
         }
 
@@ -225,7 +233,7 @@ public sealed partial class RegistersViewModel(IWorkstationApi api, ToastState t
                 Rows.Clear();
                 foreach (var register in registers.Value)
                 {
-                    Rows.Add(new RegisterRow(register, names.GetValueOrDefault(register.LocationId, "Unbekannter Standort")));
+                    Rows.Add(new RegisterRow(register, names.GetValueOrDefault(register.LocationId, T(TextKeys.Keys.Registers.Row.UnknownLocation)), Translator));
                 }
 
                 SelectedRow = Rows.FirstOrDefault(row => row.Register.Id == selectedId) ?? Rows.FirstOrDefault();

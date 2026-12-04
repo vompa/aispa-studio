@@ -258,7 +258,7 @@ public partial class CalendarEntryViewModel : LocalizedViewModel
     }
 
     private (string? Error, ConflictNotice? Conflict) Outcome<T>(ApiResult<T> result) =>
-        (result.Error, ConflictNotice.From(result.Rejection, _zone, _date, Links ?? new ConflictLinks(null)));
+        (result.Error, ConflictNotice.From(result.Rejection, _zone, _date, Links ?? new ConflictLinks(null), translator: Translator));
 
     [RelayCommand]
     private void Close() => _close();

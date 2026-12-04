@@ -23,6 +23,17 @@
     },
     "textBlock3": {
       "text": "Per Mail senden"
-    }
+    },
+    "saveReceiptFormat": "PDF im Bon-Format speichern",
+    "print": "Drucken",
+    "fileType": "PDF-Datei",
+    "missingRight": "Dafür fehlt das Recht.",
+    "printDialogOpen": "Druckdialog geöffnet",
+    "printNotNoted": "Der Druck wurde nicht vermerkt: {{error}}",
+    "saved": "Gespeichert: {{file}}",
+    "notSaved": "Nicht gespeichert: {{error}}",
+    "draftMissing": "Die Vorbelegung der Mail kam nicht an.",
+    "sentTo": "Gesendet an {{to}}",
+    "documentMissing": "Das Dokument kam nicht an."
   }
 }

@@ -33,7 +33,7 @@ public partial class CustomersViewModel
     {
         DataAccessMessage = null;
         DataAccessDocument = DataAccessDocument is null && Selected is { } customer
-            ? new DocumentActionsViewModel(DataAccessSource(customer), api, Dialogs) { ShowToast = text => DataAccessMessage = text }
+            ? new DocumentActionsViewModel(DataAccessSource(customer), api, Dialogs, translator: Translator) { ShowToast = text => DataAccessMessage = text }
             : null;
         if (DataAccessDocument is null)
         {
@@ -99,7 +99,7 @@ public partial class CustomersViewModel
     {
         MasterSheetMessage = null;
         MasterSheetDocument = MasterSheetDocument is null && Selected is { } customer
-            ? new DocumentActionsViewModel(MasterSheetSource(customer), api, Dialogs) { ShowToast = text => MasterSheetMessage = text }
+            ? new DocumentActionsViewModel(MasterSheetSource(customer), api, Dialogs, translator: Translator) { ShowToast = text => MasterSheetMessage = text }
             : null;
     }
 

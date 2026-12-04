@@ -39,7 +39,7 @@ public sealed partial class StockTasksViewModel
     private void UpdateDocument()
     {
         Document = _documentOpen && _owner.Location is { } location
-            ? new DocumentActionsViewModel(DocumentSourceFor(location.Id, SelectedDays, _owner.CanManage), _owner.Api, _owner.Dialogs) { ShowToast = text => DocumentMessage = text }
+            ? new DocumentActionsViewModel(DocumentSourceFor(location.Id, SelectedDays, _owner.CanManage), _owner.Api, _owner.Dialogs, translator: _owner.PartTranslator) { ShowToast = text => DocumentMessage = text }
             : null;
     }
 

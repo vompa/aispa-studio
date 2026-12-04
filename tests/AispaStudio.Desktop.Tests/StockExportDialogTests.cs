@@ -111,7 +111,7 @@ public sealed class StockExportDialogTests
         Assert.All(dialog.Choices, c => Assert.True(c.IsAvailable && !string.IsNullOrEmpty(c.Description)));
         Assert.Equal((new DateOnly(2027, 1, 30), new DateOnly(2027, 3, 1), true, "levels", false), (dialog.From, dialog.Until, dialog.IsExcel, dialog.Selected, dialog.ShowRange));
         Assert.False(dialog.IsDestructive);
-        Assert.Equal(StockExportDialogViewModel.DialogTitle, dialog.Title);
+        Assert.Equal(UiText.T("stock.exportDialog.title"), dialog.Title);
     }
 
     [Theory]

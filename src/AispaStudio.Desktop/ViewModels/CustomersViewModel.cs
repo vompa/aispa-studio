@@ -20,7 +20,7 @@ public sealed record CustomerVisit(string Date, string Time, string Treatment, s
 /// Kundenstamm an der Rezeption: suchen (Name, Telefon, E-Mail), Kundenkarte mit Kontakt, Notiz und allen Terminen,
 /// neue Kundin oder neuen Kunden anlegen. Der Kundenstamm ist standortübergreifend, Termine zeigt der Server je Zugang.
 /// </summary>
-public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, ToastState? toast = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(VCardOption), nameof(StarsName), nameof(StarsChipText), nameof(StatsLine), nameof(StatsWarning), nameof(StatsWarningTip), nameof(FlagHint), nameof(ReceptionNoteWarning), nameof(WishesWarning), nameof(FlagReasonWarning), nameof(ConsentText))
+public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, ToastState? toast = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(VCardOption), nameof(StarsName), nameof(StarsChipText), nameof(StatsLine), nameof(StatsWarning), nameof(StatsWarningTip), nameof(FlagHint), nameof(ReceptionNoteWarning), nameof(WishesWarning), nameof(FlagReasonWarning), nameof(ConsentText), nameof(DiscountText))
 {
     /// <summary>Die eine Bestätigung der App (Toast der Shell), z. B. nach dem Export.</summary>
     public ToastState Toast { get; } = toast ?? new ToastState(time);
@@ -332,7 +332,7 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
     private async Task AskRemoveBillingAsync()
     {
         var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Customers.View.Text7),
-            T(TextKeys.Keys.Customers.View.Text8), "Entfernen")).ConfigureAwait(true);
+            T(TextKeys.Keys.Customers.View.Text8), T(TextKeys.Keys.Customers.View.RemoveConfirm))).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
             await RemoveBillingAsync().ConfigureAwait(true);
@@ -370,12 +370,12 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
     ];
 
     public string DiscountText => Selected?.Discount is { } d
-        ? $"{d.Percent.ToString("0.##", German)} % {d.Scope switch
+        ? T(d.Scope switch
         {
-            CustomerDiscountScope.Treatments => "nur auf Behandlungen",
-            CustomerDiscountScope.Products => "nur auf Produkte",
-            _ => "auf alles außer Gutscheine",
-        }}. Die Kassa zieht ihn selbst ab und weist ihn auf dem Beleg aus."
+            CustomerDiscountScope.Treatments => TextKeys.Keys.Customers.Discount.TextTreatments,
+            CustomerDiscountScope.Products => TextKeys.Keys.Customers.Discount.TextProducts,
+            _ => TextKeys.Keys.Customers.Discount.TextAll,
+        }, new { percent = d.Percent.ToString("0.##", German) })
         : "";
 
     [ObservableProperty]
@@ -437,7 +437,7 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
         _settings = (await api.GetAsync<PosSettingsDto>("api/pos/settings").ConfigureAwait(true)).Value;
         if (_settings is { MayExceedLimit: false } settings)
         {
-            DiscountLimitHint = $"Bis {settings.DiscountLimitPercent.ToString("0.##", German)} % möglich, darüber gibt die Standortleitung mit ihrer PIN frei.";
+            DiscountLimitHint = T(TextKeys.Keys.Customers.Discount.LimitHint, new { percent = settings.DiscountLimitPercent.ToString("0.##", German) });
             Approvers.Clear();
             foreach (var person in (await api.GetAsync<List<QuickSwitchPerson>>("api/pos/approvers").ConfigureAwait(true)).Value ?? [])
             {
@@ -488,7 +488,7 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
     [RelayCommand]
     private async Task AskRemoveDiscountAsync()
     {
-        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Customers.View.Text9), T(TextKeys.Keys.Customers.View.Text10), "Entfernen")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Customers.View.Text9), T(TextKeys.Keys.Customers.View.Text10), T(TextKeys.Keys.Customers.View.RemoveConfirm))).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
             await RemoveDiscountAsync().ConfigureAwait(true);
@@ -710,12 +710,12 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
         }
     }
 
-    private static string StatusText(AppointmentStatus status) => status switch
+    private string StatusText(AppointmentStatus status) => T(status switch
     {
-        AppointmentStatus.Booked => "Gebucht",
-        AppointmentStatus.CheckedIn => "Eingecheckt",
-        AppointmentStatus.Completed => "Erledigt",
-        AppointmentStatus.NoShow => "Nicht erschienen",
-        _ => "Storniert",
-    };
+        AppointmentStatus.Booked => TextKeys.Keys.Customers.VisitStatus.Booked,
+        AppointmentStatus.CheckedIn => TextKeys.Keys.Customers.VisitStatus.CheckedIn,
+        AppointmentStatus.Completed => TextKeys.Keys.Customers.VisitStatus.Completed,
+        AppointmentStatus.NoShow => TextKeys.Keys.Customers.VisitStatus.NoShow,
+        _ => TextKeys.Keys.Customers.VisitStatus.Cancelled,
+    });
 }

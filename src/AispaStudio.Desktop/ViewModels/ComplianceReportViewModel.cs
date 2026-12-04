@@ -10,7 +10,7 @@ namespace AispaStudio.Desktop.ViewModels;
 public sealed record WorkingTimeRow(string Name, string Hours, string WorkDays, string VacationDays, string SickDays, string Warnings);
 
 /// <summary>Reiter „Pflichtberichte“ nach web/src/reports/ComplianceView.tsx: Kassen mit ihren Pflichten, Gutscheine, Arbeitszeit. Exporte kommen unverändert von der API.</summary>
-public sealed partial class ComplianceReportViewModel(IWorkstationApi api, TimeProvider time, ITranslator? translator = null) : ReportTabViewModel(api, time, translator)
+public sealed partial class ComplianceReportViewModel(IWorkstationApi api, TimeProvider time, ITranslator? translator = null) : ReportTabViewModel(api, time, translator, nameof(Vouchers), nameof(VoucherAmountText), nameof(PackageUnitsText))
 {
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowAmountsHint), nameof(ShowsSickDays), nameof(Reminders), nameof(Vouchers), nameof(NoRegisters), nameof(WorkingTime),
@@ -40,9 +40,17 @@ public sealed partial class ComplianceReportViewModel(IWorkstationApi api, TimeP
                 return "";
             }
 
-            var liabilities = report.VoucherLiabilities is { } amount ? $" über {Money.Format(amount)} (Verbindlichkeit, aktueller Stand)" : "";
-            var packages = report.OpenPackages > 0 ? $", {report.OpenPackages} {(report.OpenPackages == 1 ? "offenes Paket" : "offene Pakete")} mit {report.PackageUnitsLeft} {(report.PackageUnitsLeft == 1 ? "Behandlung" : "Behandlungen")}" : "";
-            return $"{report.OpenVouchers} {(report.OpenVouchers == 1 ? "offener Gutschein" : "offene Gutscheine")}{liabilities}{packages}.";
+            var vouchers = report.VoucherLiabilities is { } amount
+                ? T(TextKeys.Keys.Compliance.Report.OpenVouchersWithAmount, new { count = report.OpenVouchers, amount = Money.Format(amount) })
+                : T(TextKeys.Keys.Compliance.Report.OpenVouchers, new { count = report.OpenVouchers });
+            if (report.OpenPackages <= 0)
+            {
+                return T(TextKeys.Keys.Compliance.Report.VouchersSentence, new { vouchers });
+            }
+
+            var packages = T(TextKeys.Keys.Compliance.Report.OpenPackages, new { count = report.OpenPackages });
+            var units = T(TextKeys.Keys.Compliance.Report.PackageUnits, new { count = report.PackageUnitsLeft });
+            return T(TextKeys.Keys.Compliance.Report.VouchersWithPackages, new { vouchers, packages, units });
         }
     }
 
@@ -54,11 +62,11 @@ public sealed partial class ComplianceReportViewModel(IWorkstationApi api, TimeP
     public string OpenVoucherText => (Report?.OpenVouchers ?? 0).ToString(CultureInfo.GetCultureInfo("de-AT"));
 
     /// <summary>Verbindlichkeit der offenen Gutscheine; fehlt ohne das Recht auf Beträge.</summary>
-    public string? VoucherAmountText => Report?.VoucherLiabilities is { } amount ? $"{Money.Format(amount)} Verbindlichkeit" : null;
+    public string? VoucherAmountText => Report?.VoucherLiabilities is { } amount ? T(TextKeys.Keys.Compliance.Report.LiabilityAmount, new { amount = Money.Format(amount) }) : null;
 
     public string? OpenPackageText => Report is { OpenPackages: > 0 } report ? report.OpenPackages.ToString(CultureInfo.GetCultureInfo("de-AT")) : null;
 
-    public string? PackageUnitsText => Report is { OpenPackages: > 0 } report ? $"{report.PackageUnitsLeft} {(report.PackageUnitsLeft == 1 ? "Behandlung" : "Behandlungen")} offen" : null;
+    public string? PackageUnitsText => Report is { OpenPackages: > 0 } report ? T(TextKeys.Keys.Compliance.Report.PackageUnitsOpen, new { count = report.PackageUnitsLeft }) : null;
 
     public bool HasOpenVouchersOrPackages => Report is { } report && (report.OpenVouchers > 0 || report.OpenPackages > 0);
 
@@ -149,13 +157,15 @@ public sealed partial class RegisterComplianceRow : LocalizedViewModel
         : base(translator)
     {
         (_register, _save, _requestTse) = (register, save, requestTse);
-        Title = $"Kassa {register.Code} ({register.Country}){(register.IsActive ? "" : ", außer Betrieb")}";
+        Title = register.IsActive
+            ? T(TextKeys.Keys.Compliance.RegisterRow.Title, new { code = register.Code, country = register.Country.ToString() })
+            : T(TextKeys.Keys.Compliance.RegisterRow.TitleInactive, new { code = register.Code, country = register.Country.ToString() });
         Details = string.Join(" · ", new[]
         {
-            register.CertificateSerial is { } serial ? $"Zertifikat {serial}" : null,
-            register.StartedAt is { } started ? $"in Betrieb seit {day(started)}" : null,
-            register.LastMonthlyReceipt is { } monthly ? $"letzter Monatsbeleg {day(monthly)}" : null,
-            register.LastYearlyReceipt is { } yearly ? $"letzter Jahresbeleg {day(yearly)}" : null,
+            register.CertificateSerial is { } serial ? T(TextKeys.Keys.Compliance.RegisterRow.Certificate, new { serial }) : null,
+            register.StartedAt is { } started ? T(TextKeys.Keys.Compliance.RegisterRow.StartedAt, new { date = day(started) }) : null,
+            register.LastMonthlyReceipt is { } monthly ? T(TextKeys.Keys.Compliance.RegisterRow.LastMonthlyReceipt, new { date = day(monthly) }) : null,
+            register.LastYearlyReceipt is { } yearly ? T(TextKeys.Keys.Compliance.RegisterRow.LastYearlyReceipt, new { date = day(yearly) }) : null,
         }.Where(part => part is not null));
         ShowExport = showExports && register.ExportPath is not null;
         ExportText = register.Country == FiscalCountry.DE ? T(TextKeys.Keys.Register.ComplianceRow.ExportText) : T(TextKeys.Keys.Register.ComplianceRow.ExportText2);
@@ -180,13 +190,13 @@ public sealed partial class RegisterComplianceRow : LocalizedViewModel
     [NotifyCanExecuteChangedFor(nameof(RequestTseCommand))]
     public partial IReadOnlyList<TseExportRow> TseExports { get; private set; } = [];
 
-    public void SetExports(IReadOnlyList<TseExportDto> exports) => TseExports = [.. exports.Select(e => new TseExportRow(e, _save))];
+    public void SetExports(IReadOnlyList<TseExportDto> exports) => TseExports = [.. exports.Select(e => new TseExportRow(e, _save, Translator))];
 
     [RelayCommand]
     private Task ExportAsync()
     {
         var isGerman = _register.Country == FiscalCountry.DE;
-        return _save(_register.ExportPath!.TrimStart('/'), isGerman ? $"dsfinv-k-{_register.Code}.zip" : $"dep-{_register.Code}.json", isGerman ? "ZIP-Archiv" : "JSON-Datei", isGerman ? "*.zip" : "*.json");
+        return _save(_register.ExportPath!.TrimStart('/'), isGerman ? $"dsfinv-k-{_register.Code}.zip" : $"dep-{_register.Code}.json", isGerman ? T(TextKeys.Keys.Compliance.RegisterRow.ZipType) : T(TextKeys.Keys.Compliance.RegisterRow.JsonType), isGerman ? "*.zip" : "*.json");
     }
 
     [RelayCommand(CanExecute = nameof(CanRequestTse))]
@@ -196,23 +206,31 @@ public sealed partial class RegisterComplianceRow : LocalizedViewModel
 }
 
 /// <summary>Ein angeforderter TSE-Export mit Stand und, wenn fertig, seiner Datei.</summary>
-public sealed partial class TseExportRow(TseExportDto export, Func<string, string, string, string, Task> save) : ViewModelBase
+public sealed partial class TseExportRow(TseExportDto export, Func<string, string, string, string, Task> save, ITranslator? translator = null) : ViewModelBase
 {
-    public string Text { get; } = $"{StockFormat.Date(export.From)} bis {StockFormat.Date(export.Until)}: {StatusText(export.Status)}{(export.Error is { } error ? $" ({error})" : "")}";
+    public string Text { get; } = TextOf(export, translator ?? Translations.German);
 
     public bool IsPending => export.Status == TseExportStatus.Pending;
 
     public bool IsDone => export.Status == TseExportStatus.Done;
 
-    public string SaveText { get; } = $"{export.FileName} herunterladen";
+    public string SaveText { get; } = (translator ?? Translations.German).Translate(TextKeys.Keys.Compliance.TseExport.Save, new { file = export.FileName ?? "" });
 
     [RelayCommand]
     private Task SaveAsync() => save($"api/pos/tse-exports/{export.Id}/file", export.FileName ?? "tse-export.tar", "TSE-Export", "*.tar");
 
-    private static string StatusText(TseExportStatus status) => status switch
+    private static string TextOf(TseExportDto export, ITranslator translator)
     {
-        TseExportStatus.Pending => "läuft",
-        TseExportStatus.Done => "fertig",
-        _ => "fehlgeschlagen",
-    };
+        var (from, until, status) = (StockFormat.Date(export.From), StockFormat.Date(export.Until), StatusText(export.Status, translator));
+        return export.Error is { } error
+            ? translator.Translate(TextKeys.Keys.Compliance.TseExport.TextWithError, new { from, until, status, error })
+            : translator.Translate(TextKeys.Keys.Compliance.TseExport.Text, new { from, until, status });
+    }
+
+    private static string StatusText(TseExportStatus status, ITranslator translator) => translator.Translate(status switch
+    {
+        TseExportStatus.Pending => TextKeys.Keys.Compliance.TseExport.Status.Pending,
+        TseExportStatus.Done => TextKeys.Keys.Compliance.TseExport.Status.Done,
+        _ => TextKeys.Keys.Compliance.TseExport.Status.Failed,
+    });
 }

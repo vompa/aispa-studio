@@ -35,7 +35,7 @@ public sealed partial class TimesheetViewModel
             return;
         }
 
-        var document = new DocumentActionsViewModel(DocumentSourceFor(employeeId, WeekStart, _context.CanViewTimes), _context.Api, Dialogs) { ShowToast = text => _context.Toast.Show(text) };
+        var document = new DocumentActionsViewModel(DocumentSourceFor(employeeId, WeekStart, _context.CanViewTimes), _context.Api, Dialogs, translator: _context.Translator) { ShowToast = text => _context.Toast.Show(text) };
         document.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(DocumentActionsViewModel.Error) && document.Error is { } problem)

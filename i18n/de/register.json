@@ -63,7 +63,24 @@
     "itemLabel": "Registrierung in FinanzOnline",
     "itemLabel2": "Prüfung des Startbelegs",
     "itemLabel3": "Prüfung des Jahresbelegs {{year}}",
-    "itemLabel4": "Meldung über ELSTER"
+    "itemLabel4": "Meldung über ELSTER",
+    "saved": "Gespeichert",
+    "copy": "{{label}} kopieren",
+    "withdraw": "Zurücknehmen",
+    "confirm": "Bestätigen",
+    "withdrawName": "{{label}} – Bestätigung zurücknehmen",
+    "setName": "{{label}} – Bestätigung setzen",
+    "field": {
+      "registerId": "Kassen-ID",
+      "turnoverKey": "Umsatzzählerschlüssel",
+      "checksum": "Prüfwert",
+      "provider": "Anbieterkennung",
+      "certificateSerial": "Zertifikatsseriennummer"
+    },
+    "statusOffline": "Der aktuelle Kassenstatus ist ohne Verbindung nicht verfügbar.",
+    "confirmedAt": "Bestätigt am {{date}} von {{name}}",
+    "yearlyReceiptMissing": "Gültiger signierter Jahresbeleg fehlt.",
+    "confirmationOpen": "Bestätigung offen"
   },
   "wizard": {
     "userControl": {

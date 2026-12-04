@@ -60,7 +60,7 @@ public sealed partial class StockViewModel : ISavesFiles
         var today = DateOnly.FromDateTime(Time.GetLocalNow().DateTime);
         var excel = _settings.Load().StockExportFormat != "csv";
         StockExportDialogViewModel? dialog = null;
-        var answer = await dialogs.ShowAsync(done => dialog = new StockExportDialogViewModel(location.Name, lists.Lists, PreselectedExport, excel, today.AddDays(-30), today, done))
+        var answer = await dialogs.ShowAsync(done => dialog = new StockExportDialogViewModel(location.Name, lists.Lists, PreselectedExport, excel, today.AddDays(-30), today, done, Translator))
             .ConfigureAwait(true);
         if (!answer.IsConfirmed || dialog is not { Selected: { } list })
         {

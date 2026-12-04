@@ -187,5 +187,14 @@
     "unreachable": "Bondrucker unter {{address}} nicht erreichbar.",
     "noResponse": "Der Bondrucker unter {{address}} antwortet nicht. Papier und Deckel prüfen, den Drucker aus- und wieder einschalten.",
     "failed": "Der Bondrucker hat nicht gedruckt (Code {{code}})."
+  },
+  "recovery": {
+    "title": "Empfangsgerät neu anmelden",
+    "message": "Wählen Sie den Standort dieses PCs und die Zeit bis zur Abmeldung ohne Eingabe.",
+    "confirm": "Gerät anmelden",
+    "nameMissing": "Bitte einen Namen für das Gerät eintragen.",
+    "locationMissing": "Bitte einen Standort wählen.",
+    "notConfirmed": "Die Neuanmeldung des Geräts konnte nicht bestätigt werden.",
+    "storeNotConfirmed": "Der Gerätestand konnte auf diesem PC nicht bestätigt werden. Prüfen Sie den lokalen Speicher und versuchen Sie es erneut."
   }
 }

@@ -35,10 +35,12 @@ public sealed record StockRoomOption(Guid? Id, string Name)
 public sealed partial class MinimumRow : ObservableObject
 {
     private readonly Action _changed;
+    private readonly ITranslator _translator;
 
-    internal MinimumRow(StockItemChoice? item, string amount, string maximum, IReadOnlyList<StockItemChoice> choices, Action changed)
+    internal MinimumRow(StockItemChoice? item, string amount, string maximum, IReadOnlyList<StockItemChoice> choices, Action changed, ITranslator translator)
     {
         _changed = changed;
+        _translator = translator;
         Choices = choices;
         Item = item;
         Amount = amount;
@@ -61,11 +63,11 @@ public sealed partial class MinimumRow : ObservableObject
     /// <summary>Entfernt die Mindestmenge aus dem Formular; gesetzt vom Formular des Lagerorts.</summary>
     public ICommand? RemoveCommand { get; internal set; }
 
-    public string RemoveName => Item is null ? "Mindestmenge entfernen" : $"Mindestmenge {Item.Name} entfernen";
+    public string RemoveName => Item is null ? _translator.Translate(TextKeys.Keys.Storage.Places.RemoveMinimum) : _translator.Translate(TextKeys.Keys.Storage.Places.RemoveMinimumOf, new { item = Item.Name });
 
-    public string AmountName => Item is null ? "Mindestmenge" : $"Mindestmenge {Item.Name} ({Item.Unit})";
+    public string AmountName => Item is null ? _translator.Translate(TextKeys.Keys.Storage.Places.Minimum) : _translator.Translate(TextKeys.Keys.Storage.Places.MinimumOf, new { item = Item.Name, unit = Item.Unit });
 
-    public string MaximumName => Item is null ? "Höchstmenge" : $"Höchstmenge {Item.Name} ({Item.Unit})";
+    public string MaximumName => Item is null ? _translator.Translate(TextKeys.Keys.Storage.Places.Maximum) : _translator.Translate(TextKeys.Keys.Storage.Places.MaximumOf, new { item = Item.Name, unit = Item.Unit });
 
     partial void OnItemChanged(StockItemChoice? value)
     {
@@ -190,10 +192,10 @@ public sealed partial class StoragePlacesViewModel : LocalizedViewModel, IFocusT
         Rows.Clear();
         foreach (var place in _owner.Places)
         {
-            Rows.Add(new StoragePlaceRow(place.Id, place.Name, place.IsActive ? StockFormat.PlaceKind(place.Kind) : $"{StockFormat.PlaceKind(place.Kind)}, deaktiviert"));
+            Rows.Add(new StoragePlaceRow(place.Id, place.Name, place.IsActive ? StockFormat.PlaceKind(place.Kind) : T(TextKeys.Keys.Storage.Places.Deactivated, new { kind = StockFormat.PlaceKind(place.Kind) })));
         }
 
-        Rows.Add(new StoragePlaceRow(null, "Neuer Lagerort", ""));
+        Rows.Add(new StoragePlaceRow(null, T(TextKeys.Keys.Storage.Places.NewPlace), ""));
         ItemChoices.Clear();
         foreach (var item in _owner.Items.Where(i => i.IsActive).OrderBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase))
         {
@@ -216,7 +218,7 @@ public sealed partial class StoragePlacesViewModel : LocalizedViewModel, IFocusT
         }
 
         RoomOptions.Clear();
-        RoomOptions.Add(new StockRoomOption(null, "kein Raum"));
+        RoomOptions.Add(new StockRoomOption(null, T(TextKeys.Keys.Storage.Places.NoRoom)));
         foreach (var room in _rooms)
         {
             RoomOptions.Add(new StockRoomOption(room.Id, room.Name));
@@ -248,14 +250,14 @@ public sealed partial class StoragePlacesViewModel : LocalizedViewModel, IFocusT
             var amount = StockFormat.ParseOrZero(row.Amount);
             if (amount is null or < 0 || minimums.Any(m => m.ItemId == row.Item!.Id))
             {
-                Error = $"Die Mindestmenge für {row.Item!.Name} ist keine Zahl ab 0 oder steht doppelt. Prüfe die Mindestmengen.";
+                Error = T(TextKeys.Keys.Storage.Places.MinimumInvalid, new { item = row.Item!.Name });
                 return false;
             }
 
             var maximum = StockFormat.Parse(row.Maximum);
             if (row.Maximum.Trim().Length > 0 && (maximum is null || maximum < amount))
             {
-                Error = $"Die Höchstmenge für {row.Item!.Name} ist keine Zahl oder liegt unter der Mindestmenge. Gib sie z. B. als 1000 ein.";
+                Error = T(TextKeys.Keys.Storage.Places.MaximumInvalid, new { item = row.Item!.Name });
                 return false;
             }
 
@@ -283,7 +285,7 @@ public sealed partial class StoragePlacesViewModel : LocalizedViewModel, IFocusT
         _savedSignature = Signature();
         NotifyStateChanged();
         _selectAfterLoad = saved.Id;
-        await _owner.ReloadAsync("Gespeichert.").ConfigureAwait(true);
+        await _owner.ReloadAsync(T(TextKeys.Keys.Storage.Places.Saved)).ConfigureAwait(true);
         return true;
     }
 
@@ -314,7 +316,7 @@ public sealed partial class StoragePlacesViewModel : LocalizedViewModel, IFocusT
 
     private void AddMinimumRow(StockItemChoice? item, string amount, string maximum)
     {
-        var row = new MinimumRow(item, amount, maximum, ItemChoices, Touch);
+        var row = new MinimumRow(item, amount, maximum, ItemChoices, Touch, Translator);
         row.RemoveCommand = new RelayCommand(() =>
         {
             Minimums.Remove(row);

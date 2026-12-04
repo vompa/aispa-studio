@@ -123,7 +123,7 @@ public sealed partial class PersonDetailsViewModel : LocalizedViewModel
         WorkingHours.Clear();
         foreach (var hours in employee?.WorkingHours ?? [])
         {
-            WorkingHours.Add(new WorkingHoursRow(hours, _locations, Changed, Remove));
+            WorkingHours.Add(new WorkingHoursRow(hours, _locations, Changed, Remove, Translator));
         }
 
         NameError = null;
@@ -141,7 +141,7 @@ public sealed partial class PersonDetailsViewModel : LocalizedViewModel
         var day = Enumerable.Range(start, WorkDayChoice.All.Count).Select(i => WorkDayChoice.All[i % WorkDayChoice.All.Count]).FirstOrDefault(d => !taken.Contains(d.Day))
             ?? WorkDayChoice.All[0];
         var location = last?.Location?.Id ?? _locations[0].Id ?? Guid.Empty;
-        WorkingHours.Add(new WorkingHoursRow(new WorkingHours(location, day.Day, last?.Start ?? new(9, 0), last?.End ?? new(17, 0)), _locations, Changed, Remove));
+        WorkingHours.Add(new WorkingHoursRow(new WorkingHours(location, day.Day, last?.Start ?? new(9, 0), last?.End ?? new(17, 0)), _locations, Changed, Remove, Translator));
         Changed();
     }
 

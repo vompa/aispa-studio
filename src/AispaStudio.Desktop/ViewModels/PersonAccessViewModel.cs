@@ -131,8 +131,8 @@ public sealed partial class PersonAccessViewModel : LocalizedViewModel
 
     /// <summary>Hinweis unter der Rolle; bei Inhaber und Manager, wenn die angemeldete Person nicht Inhaber ist, dazu, wer sie vergibt.</summary>
     public string RoleHint => Role.Role is StaffRole.Owner or StaffRole.GeneralManager && !_context.IsOwner
-        ? $"{RoleChoice.HintOf(Role.Role)} Vergeben kann das nur der Inhaber."
-        : RoleChoice.HintOf(Role.Role);
+        ? $"{RoleChoice.HintOf(Role.Role, Translator)} Vergeben kann das nur der Inhaber."
+        : RoleChoice.HintOf(Role.Role, Translator);
 
     /// <summary>„Person im Team“: Personen ohne eigenen Zugang; die erste Wahl heißt je nach Rolle „Bitte wählen“ oder „Keine (z. B. nur Rezeption)“.</summary>
     [ObservableProperty]

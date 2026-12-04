@@ -19,11 +19,25 @@
     "button2": {
       "content": "Genehmigen"
     },
-    "countText": "1 offener Antrag",
     "loadError": "Die Anträge wurden nicht geladen.",
     "text": "Abwesenheit genehmigen?",
     "text2": "Antrag ablehnen?",
-    "text3": "{{kindText}} {{periodText}} von {{name}} wird nicht genehmigt. Im Dienstplan ändert sich nichts."
+    "text3": "{{kindText}} {{periodText}} von {{name}} wird nicht genehmigt. Im Dienstplan ändert sich nichts.",
+    "period": "{{from}} bis {{until}}",
+    "requestedAt": "Beantragt am {{date}}",
+    "affected_one": "In dieser Zeit liegt {{count}} Termin.",
+    "affected_other": "In dieser Zeit liegen {{count}} Termine.",
+    "summary": "{{kind}} von {{name}}, {{period}}",
+    "approveName": "{{summary}} genehmigen",
+    "rejectName": "{{summary}} ablehnen",
+    "openCount_one": "{{count}} offener Antrag",
+    "openCount_other": "{{count}} offene Anträge",
+    "approveMessage_one": "{{count}} Termin von {{name}} liegt in dieser Zeit und muss danach umgebucht werden. {{kind}} {{period}} wird im Dienstplan eingetragen.",
+    "approveMessage_other": "{{count}} Termine von {{name}} liegen in dieser Zeit und müssen danach umgebucht werden. {{kind}} {{period}} wird im Dienstplan eingetragen.",
+    "approve": "Genehmigen",
+    "reject": "Ablehnen",
+    "approved": "{{summary}} ist genehmigt.",
+    "rejected": "{{summary}} ist abgelehnt."
   },
   "assistant": {
     "title": "Umbuchung aus {{name}}",

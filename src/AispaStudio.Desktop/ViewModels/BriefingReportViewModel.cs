@@ -122,21 +122,21 @@ public sealed partial class BriefingReportViewModel(IWorkstationApi api, TimePro
         [
             .. new[]
             {
-                ("Gäste", briefing.Guests),
-                ("Räume und Geräte", briefing.Rooms),
+                (T(TextKeys.Keys.Briefing.Report.Section.Guests), briefing.Guests),
+                (T(TextKeys.Keys.Briefing.Report.Section.Rooms), briefing.Rooms),
             }.Where(s => s.Item2.Count > 0).Select(s => new ReportSection(s.Item1, [.. s.Item2.Select(i => i.Text)])),
         ];
         var points = briefing.ActionNeeded.Select(i => i.Text).ToList();
         var onDuty = briefing.Staff.Count(IsOnDuty);
         SetOverview(
-            points.Count == 0 ? "Nichts Dringendes offen" : Plural(points.Count, "Punkt braucht Aufmerksamkeit", "Punkte brauchen Aufmerksamkeit"),
+            points.Count == 0 ? T(TextKeys.Keys.Briefing.Report.NothingUrgent) : T(TextKeys.Keys.Briefing.Report.ActionNeeded, new { count = points.Count }),
             points.Count == 0,
             points,
             [
-                new("Behandlungen", briefing.Appointments.ToString(CultureInfo.InvariantCulture)),
-                new("Auslastung", $"{briefing.Utilization} %"),
-                new("Im Dienst", onDuty.ToString(CultureInfo.InvariantCulture)),
-                new("Abwesend", (briefing.Staff.Count - onDuty).ToString(CultureInfo.InvariantCulture)),
+                new(T(TextKeys.Keys.Briefing.Report.Tile.Treatments), briefing.Appointments.ToString(CultureInfo.InvariantCulture)),
+                new(T(TextKeys.Keys.Briefing.Report.Tile.Utilization), $"{briefing.Utilization} %"),
+                new(T(TextKeys.Keys.Briefing.Report.Tile.OnDuty), onDuty.ToString(CultureInfo.InvariantCulture)),
+                new(T(TextKeys.Keys.Briefing.Report.Tile.Absent), (briefing.Staff.Count - onDuty).ToString(CultureInfo.InvariantCulture)),
             ]);
         ApplyStaff(briefing.Staff);
         ApplyRegister(briefing);
@@ -221,11 +221,11 @@ public sealed partial class BriefingReportViewModel(IWorkstationApi api, TimePro
         row.Text = string.Join(" · ", new[]
         {
             $"{Clock(item.DueAt)} {item.Text}: {item.CustomerName}, {item.RoomName}",
-            item.Wishes is { } wishes ? $"Wunsch: {wishes}" : null,
-            item.AnamnesisOnFile ? "Anamnese beachten" : null,
+            item.Wishes is { } wishes ? T(TextKeys.Keys.Briefing.Report.Wish, new { wishes }) : null,
+            item.AnamnesisOnFile ? T(TextKeys.Keys.Briefing.Report.Anamnesis) : null,
         }.Where(part => part is not null));
         row.Done = item.Done;
-        row.Detail = item.Done && item.DoneAt is { } doneAt ? $"({(item.DoneBy is { } by ? $"{by}, " : "")}{Clock(doneAt)})" : null;
+        row.Detail = item.Done && item.DoneAt is { } doneAt ? item.DoneBy is { } by ? $"({by}, {Clock(doneAt)})" : $"({Clock(doneAt)})" : null;
     }
 
     private async Task ToggleServingAsync(ReportCheckRow row, Guid appointmentId)

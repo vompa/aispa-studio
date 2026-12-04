@@ -144,7 +144,7 @@ public sealed partial class RegisterWizardViewModel(IWorkstationApi api, Current
     partial void OnProviderChanged(FiscalProviderDto? value)
     {
         ClearCredentials();
-        CredentialFields = [.. (value?.Fields ?? []).Select(field => new FiscalCredentialEntry(field, NotifyCredentialChanged))];
+        CredentialFields = [.. (value?.Fields ?? []).Select(field => new FiscalCredentialEntry(field, NotifyCredentialChanged, Translator))];
         NotifyCredentialChanged();
         PracticeMode = false;
         PracticeConfirmed = false;

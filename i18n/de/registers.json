@@ -41,6 +41,20 @@
     "text": "Kassa außer Betrieb nehmen?",
     "text2": "An der Kassa {{code}} kann danach niemand mehr kassieren.",
     "text3": "Außer Betrieb nehmen",
-    "text4": "Die Kassa danach in FinanzOnline abmelden."
+    "text4": "Die Kassa danach in FinanzOnline abmelden.",
+    "areaTitle": "Kassen"
+  },
+  "row": {
+    "countryAt": "Österreich",
+    "countryDe": "Deutschland",
+    "countryCh": "Schweiz",
+    "inactive": "Außer Betrieb",
+    "otherSite": "Andere Kassenstelle",
+    "ready": "Bereit",
+    "practice": "Übungsbetrieb",
+    "notReady": "Nicht bereit",
+    "active": "Aktiv",
+    "practiceName": "{{name}}, Übungskassa",
+    "unknownLocation": "Unbekannter Standort"
   }
 }

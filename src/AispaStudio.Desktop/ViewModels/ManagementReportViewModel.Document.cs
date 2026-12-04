@@ -28,7 +28,7 @@ public sealed partial class ManagementReportViewModel
     /// </summary>
     private void UpdateDocument(LocationDto location, DateOnly from, DateOnly until, CompareChoice comparison)
     {
-        var document = new DocumentActionsViewModel(DocumentSourceFor(location, from, until, comparison, HasAiSummary, Analysis.AdoptedId, Translator), Api, Dialogs)
+        var document = new DocumentActionsViewModel(DocumentSourceFor(location, from, until, comparison, HasAiSummary, Analysis.AdoptedId, Translator), Api, Dialogs, translator: Translator)
         {
             ShowToast = ShowToast,
             Files = Files,

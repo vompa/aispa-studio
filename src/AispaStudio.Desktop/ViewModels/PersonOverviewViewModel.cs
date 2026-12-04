@@ -106,9 +106,9 @@ public sealed partial class PersonOverviewViewModel(TeamContext context, Guid em
 
         if (overview.Leave is { } leave)
         {
-            var planned = $"{LeaveAccountViewModel.Days(leave.Planned)} geplant";
+            var planned = $"{LeaveAccountViewModel.Days(leave.Planned, context.Translator)} geplant";
             yield return leave.Remaining is { } rest
-                ? Tile($"Resturlaub {leave.Year}", LeaveAccountViewModel.Days(rest), planned, rest < 0 ? StatTileState.Warn : StatTileState.None, PersonCardViewModel.RosterTab)
+                ? Tile($"Resturlaub {leave.Year}", LeaveAccountViewModel.Days(rest, context.Translator), planned, rest < 0 ? StatTileState.Warn : StatTileState.None, PersonCardViewModel.RosterTab)
                 : Tile($"Resturlaub {leave.Year}", "Kein Anspruch hinterlegt", planned, StatTileState.None, PersonCardViewModel.RosterTab);
         }
 

@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -102,17 +103,15 @@ public sealed record RoleChoice(StaffRole Role, string Label)
     public static string LabelOf(StaffRole role) => All.First(r => r.Role == role).Label;
 
     /// <summary>Hinweis unter der Rolle (<c>ROLE_HINT</c>).</summary>
-    public static string HintOf(StaffRole role) => role switch
+    public static string HintOf(StaffRole role, ITranslator? translator = null) => (translator ?? Translations.German).Translate(role switch
     {
-        StaffRole.Owner => "Alles an allen Standorten, auch Standorte anlegen und Inhaber ernennen. Der Inhaber bleibt Eigentümer des Kontos.",
-        StaffRole.GeneralManager =>
-            "Darf wie der Inhaber alles, legt aber keine Inhaber- und Manager-Zugänge an, ändert oder entfernt sie nicht und kündigt weder Lizenz noch Abrechnung.",
-        StaffRole.Manager => "Plant, pflegt Stammdaten und lädt Personen für die eigenen Standorte ein. Umsätze nur mit dem Recht „Berichte mit Beträgen“.",
-        StaffRole.Reception => "Bucht, verschiebt, storniert, checkt ein und legt Kunden an, liest die Anamnese. Umsätze nur mit dem Recht „Berichte mit Beträgen“.",
-        StaffRole.Backoffice =>
-            "Für Buchhaltung und Lohnverrechnung: liest Berichte mit Beträgen, Belege, Tagesabschlüsse, Dienstplan und Arbeitszeiten und exportiert sie. Bucht und kassiert nicht, sieht keine Kunden und ändert keine Einstellungen.",
-        _ => "Sieht den Kalender, liest die Anamnese und setzt den Status der eigenen Termine.",
-    };
+        StaffRole.Owner => TextKeys.Keys.Team.RoleHint.Owner,
+        StaffRole.GeneralManager => TextKeys.Keys.Team.RoleHint.GeneralManager,
+        StaffRole.Manager => TextKeys.Keys.Team.RoleHint.Manager,
+        StaffRole.Reception => TextKeys.Keys.Team.RoleHint.Reception,
+        StaffRole.Backoffice => TextKeys.Keys.Team.RoleHint.Backoffice,
+        _ => TextKeys.Keys.Team.RoleHint.Therapist,
+    });
 
     public override string ToString() => Label;
 }
@@ -153,15 +152,13 @@ public sealed partial class LanguageOption(string code, string label, bool isChe
 /// <summary>Eine Wochenarbeitszeit: Tag, Standort, von–bis.</summary>
 public sealed partial class WorkingHoursRow : ObservableObject
 {
-    private const string OtherLocation = "Anderer Standort";
-
     private readonly Action _changed;
 
-    public WorkingHoursRow(WorkingHours hours, IReadOnlyList<Choice> locations, Action changed, Action<WorkingHoursRow> remove)
+    public WorkingHoursRow(WorkingHours hours, IReadOnlyList<Choice> locations, Action changed, Action<WorkingHoursRow> remove, ITranslator? translator = null)
     {
         // Ein Standort, den die angemeldete Person nicht sieht, bleibt mit seiner Id stehen wie im Web; die API behält solche Zeiten selbst (MasterDataEndpoints).
         var known = locations.FirstOrDefault(l => l.Id == hours.LocationId);
-        Locations = known is null ? [.. locations, new Choice(hours.LocationId, OtherLocation)] : locations;
+        Locations = known is null ? [.. locations, new Choice(hours.LocationId, (translator ?? Translations.German).Translate(TextKeys.Keys.Team.WorkingHours.OtherLocation))] : locations;
         Day = WorkDayChoice.All.First(d => d.Day == hours.Day);
         Location = known ?? Locations[^1];
         Start = hours.Start;

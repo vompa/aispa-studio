@@ -26,7 +26,7 @@ public partial class CalendarViewModel
         var result = await _api.PutAsync<AppointmentDto>($"api/appointments/{appointment.Id}/late", new ReportLateRequest(minutes)).ConfigureAwait(true);
         if (result.Value is not { } late)
         {
-            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle13), ConflictNotice.ToastText(result, _zone, Date), action: () => _ = ReportLateAsync(appointment, minutes));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle13), ConflictNotice.ToastText(result, _zone, Date, Translator), action: () => _ = ReportLateAsync(appointment, minutes));
             return;
         }
 

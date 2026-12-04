@@ -874,5 +874,21 @@
     "text3": "Material anlegen",
     "text4": "Einem Material zuordnen",
     "allPlaces": "Alle Lagerorte"
+  },
+  "exportDialog": {
+    "title": "Lager exportieren",
+    "levelsTitle": "Bestand je Lagerort",
+    "levelsText": "Mengen und Mindestbestand von heute",
+    "movementsTitle": "Lagerbewegungen",
+    "movementsText": "Zugänge, Verbrauch und Korrekturen im Zeitraum",
+    "ordersTitle": "Bestellungen",
+    "ordersText": "Alle Bestellungen mit Status und Summe",
+    "expiryTitle": "Ablaufliste",
+    "expiryText": "Chargen nach Ablaufdatum",
+    "countTitle": "Inventur",
+    "countText": "Soll, gezählt und Differenz der letzten Zählung",
+    "message": "Eine Liste von {{location}} als Datei speichern.",
+    "confirm": "Exportieren",
+    "lockedName": "{{title}}, gesperrt: {{reason}}"
   }
 }

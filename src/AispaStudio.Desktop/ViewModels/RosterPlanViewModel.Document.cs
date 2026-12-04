@@ -34,7 +34,7 @@ public sealed partial class RosterPlanViewModel
             return;
         }
 
-        var document = new DocumentActionsViewModel(DocumentSourceFor(locationId, WeekStart, _context.CanPlan, Translator), _context.Api, Dialogs) { ShowToast = text => _context.Toast.Show(text) };
+        var document = new DocumentActionsViewModel(DocumentSourceFor(locationId, WeekStart, _context.CanPlan, Translator), _context.Api, Dialogs, translator: _context.Translator) { ShowToast = text => _context.Toast.Show(text) };
         document.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(DocumentActionsViewModel.Error) && document.Error is { } problem)

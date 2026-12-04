@@ -34,7 +34,7 @@ public partial class CustomersViewModel
 
     /// <summary>„Aus Mail angelegt“: die Terminannahme hat den Kunden aus einer Nachricht angelegt; die Rezeption prüft die Angaben.</summary>
     public string? CreatedFromText => Enum.TryParse<BookingChannel>(Selected?.CreatedFromChannel, out var channel)
-        ? $"Aus {InboxViewModel.ChannelName(channel)} angelegt, bitte Angaben prüfen"
+        ? $"Aus {InboxViewModel.ChannelName(channel, Translator)} angelegt, bitte Angaben prüfen"
         : null;
 
     private async Task LoadEmailsAsync(CustomerDto? customer)

@@ -64,7 +64,7 @@ public sealed class InboxHoldTests
         Assert.Equal(TestData.LocationId, detail.FreeTimeLocation?.Id);
         await Until(() => detail.FreeTime is { HasSlots: true });
         var freeTime = detail.FreeTime!;
-        Assert.Equal(InboxDetailViewModel.HoldLabel, freeTime.BookText);
+        Assert.Equal(InboxDetailViewModel.HoldLabel(), freeTime.BookText);
         Assert.False(freeTime.ShowGuest);
         Assert.Equal(TestData.MassageTreatment.Id, freeTime.Treatment?.Id);
 

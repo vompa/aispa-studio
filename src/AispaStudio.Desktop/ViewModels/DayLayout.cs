@@ -785,8 +785,8 @@ public static class DayLayout
                 .. flags.Where(NeedsAction).Select(f => f.Tip),
                 // Ab dem ersten Ausfall eine Warnung; ab zwei steht es schon im Hinweis (Flags).
                 guest is { NoShows: 1 } ? texts.Translate(TextKeys.Keys.Calendar.DayLayout.NoShows, new { count = 1 }) : null,
-                a is { CustomerAssignmentOpen: true, Status: not AppointmentStatus.Cancelled } ? PlatformText.AssignmentOpen : null,
-                a is { AcceptInPlatformPending: true, Status: not AppointmentStatus.Cancelled } ? PlatformText.AcceptInPlatform : null]),
+                a is { CustomerAssignmentOpen: true, Status: not AppointmentStatus.Cancelled } ? PlatformText.AssignmentOpen(texts) : null,
+                a is { AcceptInPlatformPending: true, Status: not AppointmentStatus.Cancelled } ? PlatformText.AcceptInPlatform(texts) : null]),
             Infos = Lines(a.ConfirmedAt is { } confirmed ? texts.Translate(TextKeys.Keys.Calendar.DayLayout.Hover.ConfirmedByLink, new { date = $"{Local(confirmed, zone):dd.MM.}", time = $"{Local(confirmed, zone):HH:mm}" }) : null),
             Birthday = BirthdayText.Line(guest?.Birthday),
             Appointment = Facts(
@@ -795,7 +795,7 @@ public static class DayLayout
                 ("Serie", series is null ? null : SeriesText(series, a.Start, zone, texts)),
                 ("Quelle", SourceText(a.Source, texts)),
                 ("Paket", packageText),
-                ("Zahlung", PlatformText.Payment(a.PlatformPayment, a.PrepaidAmount))),
+                ("Zahlung", PlatformText.Payment(a.PlatformPayment, a.PrepaidAmount, translator: texts))),
             Flags = [.. flags.Where(IsOtherFlag)],
             Guest = guest is null ? [] : Facts(
                 // Stammgast und Erstbesuch sagen es schon im Etikett.

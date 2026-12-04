@@ -1,11 +1,12 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>Eine der fünf Listen im Dialog „Lager exportieren“: Titel, ein Satz dazu und, wenn es sie noch nicht gibt, der Grund (die API nennt ihn).</summary>
-public sealed partial class StockExportChoice(string list, string title, string description, bool isAvailable, string? reason) : ObservableObject
+public sealed partial class StockExportChoice(string list, string title, string description, bool isAvailable, string? reason, ITranslator translator) : ObservableObject
 {
     public string List { get; } = list;
 
@@ -21,7 +22,7 @@ public sealed partial class StockExportChoice(string list, string title, string 
     public bool HasReason => !IsAvailable && !string.IsNullOrEmpty(Reason);
 
     /// <summary>Was ein Screenreader beim Optionsfeld liest: Titel, Satz und gegebenenfalls der Grund.</summary>
-    public string AutomationName => HasReason ? $"{Title}, gesperrt: {Reason}" : $"{Title}, {Description}";
+    public string AutomationName => HasReason ? translator.Translate(TextKeys.Keys.Stock.ExportDialog.LockedName, new { title = Title, reason = Reason }) : $"{Title}, {Description}";
 
     [ObservableProperty]
     public partial bool IsSelected { get; set; }
@@ -34,16 +35,15 @@ public sealed partial class StockExportChoice(string list, string title, string 
 /// </summary>
 public sealed partial class StockExportDialogViewModel : ConfirmDialogViewModel
 {
-    public const string DialogTitle = "Lager exportieren";
     public const string Movements = "movements";
 
     private static readonly (string List, string Title, string Description)[] Lists =
     [
-        ("levels", "Bestand je Lagerort", "Mengen und Mindestbestand von heute"),
-        (Movements, "Lagerbewegungen", "Zugänge, Verbrauch und Korrekturen im Zeitraum"),
-        ("orders", "Bestellungen", "Alle Bestellungen mit Status und Summe"),
-        ("expiry", "Ablaufliste", "Chargen nach Ablaufdatum"),
-        ("count", "Inventur", "Soll, gezählt und Differenz der letzten Zählung"),
+        ("levels", TextKeys.Keys.Stock.ExportDialog.LevelsTitle, TextKeys.Keys.Stock.ExportDialog.LevelsText),
+        (Movements, TextKeys.Keys.Stock.ExportDialog.MovementsTitle, TextKeys.Keys.Stock.ExportDialog.MovementsText),
+        ("orders", TextKeys.Keys.Stock.ExportDialog.OrdersTitle, TextKeys.Keys.Stock.ExportDialog.OrdersText),
+        ("expiry", TextKeys.Keys.Stock.ExportDialog.ExpiryTitle, TextKeys.Keys.Stock.ExportDialog.ExpiryText),
+        ("count", TextKeys.Keys.Stock.ExportDialog.CountTitle, TextKeys.Keys.Stock.ExportDialog.CountText),
     ];
 
     private bool _selecting;
@@ -53,15 +53,16 @@ public sealed partial class StockExportDialogViewModel : ConfirmDialogViewModel
     /// <param name="preselected">Die Liste, die zum offenen Bereich passt; ist sie gesperrt, steht die erste freie vorn.</param>
     /// <param name="excel">Das zuletzt gewählte Format: Excel (true) oder CSV.</param>
     public StockExportDialogViewModel(string locationName, IReadOnlyList<StockExportListAvailabilityDto> availability, string preselected, bool excel, DateOnly from, DateOnly until,
-        Action<ConfirmResult> answer)
-        : base(new ConfirmRequest(DialogTitle, $"Eine Liste von {locationName} als Datei speichern.", "Exportieren", IsDestructive: false), answer)
+        Action<ConfirmResult> answer, ITranslator? translator = null)
+        : base(RequestFor(locationName, translator ?? Translations.German), answer)
     {
+        var text = translator ?? Translations.German;
         Choices =
         [
             .. Lists.Select(l =>
             {
                 var info = availability.FirstOrDefault(a => a.List == l.List);
-                return new StockExportChoice(l.List, l.Title, l.Description, info?.Available ?? true, info?.Reason);
+                return new StockExportChoice(l.List, text.Translate(l.Title), text.Translate(l.Description), info?.Available ?? true, info?.Reason, text);
             }),
         ];
         foreach (var choice in Choices)
@@ -80,6 +81,9 @@ public sealed partial class StockExportDialogViewModel : ConfirmDialogViewModel
         Until = until;
         Select(Choices.FirstOrDefault(c => c.List == preselected && c.IsAvailable) ?? Choices.FirstOrDefault(c => c.IsAvailable));
     }
+
+    private static ConfirmRequest RequestFor(string locationName, ITranslator translator) => new(translator.Translate(TextKeys.Keys.Stock.ExportDialog.Title),
+        translator.Translate(TextKeys.Keys.Stock.ExportDialog.Message, new { location = locationName }), translator.Translate(TextKeys.Keys.Stock.ExportDialog.Confirm), IsDestructive: false);
 
     public IReadOnlyList<StockExportChoice> Choices { get; }
 

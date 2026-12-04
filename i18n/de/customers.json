@@ -486,7 +486,8 @@
     "flagChoiceLabel4": "Nicht mehr buchen",
     "historySectionViewModelTip": "Wer die Kundendaten wann geändert hat",
     "historySectionViewModelTitle": "Änderungen",
-    "historySectionViewModelNotLoadedMessage": "Die Änderungen wurden nicht geladen."
+    "historySectionViewModelNotLoadedMessage": "Die Änderungen wurden nicht geladen.",
+    "removeConfirm": "Entfernen"
   },
   "import": {
     "field": {
@@ -618,5 +619,36 @@
     "notWithUnnamed": "Kalender, Terminannahme und Online-Buchung schlagen diese Person für den Gast nicht mehr vor. Den Grund sehen nur die Person selbst und die Leitung.",
     "notWith": "Kalender, Terminannahme und Online-Buchung schlagen {{name}} für den Gast nicht mehr vor. Den Grund sehen nur die Person selbst und die Leitung.",
     "noBooking": "Online-Buchung und KI-Terminannahme buchen nicht und geben an die Rezeption ab. Die Rezeption kann trotzdem buchen."
+  },
+  "discount": {
+    "textTreatments": "{{percent}} % nur auf Behandlungen. Die Kassa zieht ihn selbst ab und weist ihn auf dem Beleg aus.",
+    "textProducts": "{{percent}} % nur auf Produkte. Die Kassa zieht ihn selbst ab und weist ihn auf dem Beleg aus.",
+    "textAll": "{{percent}} % auf alles außer Gutscheine. Die Kassa zieht ihn selbst ab und weist ihn auf dem Beleg aus.",
+    "limitHint": "Bis {{percent}} % möglich, darüber gibt die Standortleitung mit ihrer PIN frei."
+  },
+  "visitStatus": {
+    "booked": "Gebucht",
+    "checkedIn": "Eingecheckt",
+    "completed": "Erledigt",
+    "noShow": "Nicht erschienen",
+    "cancelled": "Storniert"
+  },
+  "consent": {
+    "yes": "Ja",
+    "no": "Nein",
+    "notAsked": "Nicht gefragt",
+    "yesReception": "Ja, am Empfang erfasst am {{date}}",
+    "yesReceptionBy": "Ja, am Empfang erfasst am {{date}} von {{name}}",
+    "yesImport": "Ja, aus dem Import übernommen am {{date}}",
+    "yesMail": "Ja, per Mail bestätigt am {{date}} ({{email}})",
+    "noReception": "Nein, am Empfang erfasst am {{date}}",
+    "noReceptionBy": "Nein, am Empfang erfasst am {{date}} von {{name}}",
+    "noSince": "Nein, seit {{date}}",
+    "pending": "Angefragt am {{date}}, wartet auf die Bestätigung durch den Gast ({{email}})",
+    "withdrawn": "Widerrufen am {{date}}",
+    "record": "Erfassen"
+  },
+  "export": {
+    "newsletterList": "Newsletter-Liste"
   }
 }

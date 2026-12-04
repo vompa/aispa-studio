@@ -10,7 +10,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Ein Vorschlag des Servers: der Termin rückt um wenige Minuten, damit bei der Person keine unbrauchbare Lücke bleibt. Zeiten, Person und Grund
 /// stammen vom Server; verschoben wird erst mit dem Knopf, nachdem die Rezeption mit dem Gast gesprochen hat.
 /// </summary>
-public sealed partial class GapRow(GapSuggestion suggestion, TimeZoneInfo zone, Func<GapRow, Task> move, bool showDay = false, Action<GapRow>? select = null) : ViewModelBase
+public sealed partial class GapRow(GapSuggestion suggestion, TimeZoneInfo zone, Func<GapRow, Task> move, bool showDay = false, Action<GapRow>? select = null, ITranslator? translator = null) : ViewModelBase
 {
     /// <summary>Der Vorschlag ist gewählt: der Kalender hebt den Termin hervor und zeigt das Ziel als Vorschau (Durchsicht, Befund 20).</summary>
     [ObservableProperty]
@@ -32,12 +32,12 @@ public sealed partial class GapRow(GapSuggestion suggestion, TimeZoneInfo zone, 
     public string Reason => Suggestion.Reason;
 
     /// <summary>Der Termin kommt von Treatwell: Die App bucht dort nicht um (ADR 0062).</summary>
-    public string? PlatformHint => Suggestion.Source == AppointmentSource.Treatwell ? PlatformText.MoveInPlatform : null;
+    public string? PlatformHint => Suggestion.Source == AppointmentSource.Treatwell ? PlatformText.MoveInPlatform(translator) : null;
 
     /// <summary>Kette: die Termine, die mitrücken, je „Danach: Anna Berg, Massage, 11:35 auf 11:15“.</summary>
     public IReadOnlyList<string> Followers => [.. (Suggestion.Chain ?? []).Select(c =>
         $"Danach: {c.CustomerName}, {c.TreatmentName}, {Time(c.CurrentStart)} auf {Time(c.SuggestedStart)}"
-        + (c.Source == AppointmentSource.Treatwell ? $" ({PlatformText.MoveInPlatform})" : ""))];
+        + (c.Source == AppointmentSource.Treatwell ? $" ({PlatformText.MoveInPlatform(translator)})" : ""))];
 
     public bool IsChain => Suggestion.Chain is { Count: > 0 };
 

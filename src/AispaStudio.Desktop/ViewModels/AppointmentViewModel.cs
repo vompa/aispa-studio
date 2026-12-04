@@ -181,7 +181,7 @@ public partial class AppointmentViewModel(
     public string? Note => Appointment.Note;
 
     /// <summary>Treatwell-Buchung: „Vorab über Treatwell bezahlt: 35,00 €“ oder „Zahlt vor Ort“.</summary>
-    public string? PaymentText => PlatformText.Payment(Appointment.PlatformPayment, Appointment.PrepaidAmount, currency);
+    public string? PaymentText => PlatformText.Payment(Appointment.PlatformPayment, Appointment.PrepaidAmount, currency, Translator);
 
     public bool HasPaymentText => PaymentText is not null;
 
@@ -238,7 +238,7 @@ public partial class AppointmentViewModel(
     private ConflictNotice? ConflictOf<T>(ApiResult<T> result) => ConflictOf(result.Rejection);
 
     private ConflictNotice? ConflictOf(BookingRejected? rejection) =>
-        ConflictNotice.From(rejection, zone, DateOnly.FromDateTime(DayLayout.Local(Appointment.Start, zone)), Links ?? new ConflictLinks(null));
+        ConflictNotice.From(rejection, zone, DateOnly.FromDateTime(DayLayout.Local(Appointment.Start, zone)), Links ?? new ConflictLinks(null), translator: Translator);
 
     [RelayCommand]
     private Task CheckInAsync() => SetStatusAsync(AppointmentStatus.CheckedIn);

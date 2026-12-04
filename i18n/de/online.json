@@ -71,5 +71,34 @@
     "toast": {
       "restored": "Vorgaben gelten wieder"
     }
+  },
+  "payments": {
+    "loadError": "Die Online-Zahlungen ließen sich nicht laden.",
+    "kind": {
+      "treatmentVoucher": "Behandlungsgutschein",
+      "valueVoucher": "Wertgutschein"
+    },
+    "order": {
+      "paid": "Bezahlt, wird ausgestellt …",
+      "issued": "Ausgestellt",
+      "failed": "Bezahlt, aber nicht ausgestellt",
+      "refunded": "Storniert und erstattet",
+      "open": "Offen"
+    },
+    "receipt": "Beleg {{receipt}}",
+    "recipient": "für {{name}}",
+    "voidReceipt": "Stornobeleg {{receipt}}",
+    "source": {
+      "voucher": "Online-Gutschein",
+      "noShowFee": "Ausfallgebühr",
+      "deposit": "Online-Anzahlung"
+    },
+    "refund": {
+      "refundedAt": "Erstattet am {{date}}",
+      "refunded": "Erstattet",
+      "failed": "Erstattung fehlgeschlagen",
+      "running": "Erstattung läuft …",
+      "retry": "Im Beleg erneut anstoßen (Kassenaufsicht)"
+    }
   }
 }

@@ -43,6 +43,16 @@
       "entitlementInvalid": "Bitte den Anspruch als Zahl eintragen, zum Beispiel 25 oder 12,5.",
       "carriedInvalid": "Bitte den Übertrag als Zahl eintragen, zum Beispiel 3 oder 2,5.",
       "notSaved": "Das Urlaubskonto ließ sich nicht speichern."
-    }
+    },
+    "countedAssumed": "Keine Arbeitszeiten hinterlegt: gezählt wird Urlaub von Montag bis Freitag.",
+    "countedWorkdays": "Gezählt wird Urlaub an den Arbeitstagen laut Stammdaten ({{days}}).",
+    "halfDay": "Ein Urlaubstag mit Dienst zählt halb. Es zählt der veröffentlichte Dienstplan.",
+    "uncounted_one": "{{count}} Urlaubseintrag an einem anderen Wochentag zählt nicht.",
+    "uncounted_other": "{{count}} Urlaubseinträge an anderen Wochentagen zählen nicht.",
+    "noEntitlement": "Für {{year}} ist kein Anspruch eingetragen, darum steht kein Rest da.",
+    "oneDay": "1 Tag",
+    "days": "{{days}} Tage",
+    "saved": "Gespeichert",
+    "areaTitle": "Urlaubskonto"
   }
 }

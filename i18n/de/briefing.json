@@ -21,6 +21,21 @@
     },
     "loadError": "Der Tagesstart konnte nicht geladen werden.",
     "reportValueLabel": "Kassa {{code}}: Anfangsbestand",
-    "reportValueText": "kein Abschluss"
+    "reportValueText": "kein Abschluss",
+    "section": {
+      "guests": "Gäste",
+      "rooms": "Räume und Geräte"
+    },
+    "nothingUrgent": "Nichts Dringendes offen",
+    "actionNeeded_one": "{{count}} Punkt braucht Aufmerksamkeit",
+    "actionNeeded_other": "{{count}} Punkte brauchen Aufmerksamkeit",
+    "tile": {
+      "treatments": "Behandlungen",
+      "utilization": "Auslastung",
+      "onDuty": "Im Dienst",
+      "absent": "Abwesend"
+    },
+    "wish": "Wunsch: {{wishes}}",
+    "anamnesis": "Anamnese beachten"
   }
 }

@@ -1928,9 +1928,9 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
     internal ReceiptViewModel ReceiptFor(ReceiptDto receipt, bool copy) => new(receipt, Zone, Register?.Country ?? FiscalCountry.AT, OwnerLevel, Translator)
     {
         InvoiceNotice = receipt.Id == _invoiceIssuedId ? _invoiceIssuedText : null,
-        Document = new DocumentActionsViewModel(ReceiptDocumentSource(receipt, copy, Translator), _api, Dialogs) { ShowToast = ShowToast },
+        Document = new DocumentActionsViewModel(ReceiptDocumentSource(receipt, copy, Translator), _api, Dialogs, translator: Translator) { ShowToast = ShowToast },
         VoucherDocuments = [.. receipt.IssuedVouchers.Select(v => new VoucherDocumentItem(
-            T(TextKeys.Keys.Pos.View.VoucherDocumentItemLabel, new { code = v.Code }), new DocumentActionsViewModel(VoucherDocumentSource(v), _api, Dialogs) { ShowToast = ShowToast },
+            T(TextKeys.Keys.Pos.View.VoucherDocumentItemLabel, new { code = v.Code }), new DocumentActionsViewModel(VoucherDocumentSource(v), _api, Dialogs, translator: Translator) { ShowToast = ShowToast },
             new AsyncRelayCommand(() => HandOverVoucherAsync(v))))],
     };
 

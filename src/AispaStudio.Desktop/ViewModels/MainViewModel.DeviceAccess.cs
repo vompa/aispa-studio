@@ -136,7 +136,7 @@ public partial class MainViewModel
             return;
         }
 
-        var answer = await DialogHost.ShowAsync(complete => new DeviceRecoveryDialogViewModel(api, allowed, IsCurrentLogin, complete)).ConfigureAwait(true);
+        var answer = await DialogHost.ShowAsync(complete => new DeviceRecoveryDialogViewModel(api, allowed, IsCurrentLogin, complete, Translator)).ConfigureAwait(true);
         if (!IsCurrentLogin())
         {
             return;

@@ -698,8 +698,8 @@ public partial class BookingViewModel : LocalizedViewModel
             // Statt „Zum Konflikt“ (führte in eine Woche, in der niemand den Termin übernehmen kann) die freie Zeit: sie ist immer buchbar.
             var links = Links ?? new ConflictLinks(null);
             Conflict = FreeTimeSearch is null
-                ? ConflictNotice.From(result.Rejection, _zone, Date, links)
-                : ConflictNotice.From(result.Rejection, _zone, Date, links with { GoTo = null }, (FreeTimeLabel, SearchFreeTimeCommand));
+                ? ConflictNotice.From(result.Rejection, _zone, Date, links, translator: Translator)
+                : ConflictNotice.From(result.Rejection, _zone, Date, links with { GoTo = null }, (FreeTimeLabel, SearchFreeTimeCommand), Translator);
             Error = Conflict is null ? result.Error : null;
             return;
         }

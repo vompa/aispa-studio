@@ -1493,5 +1493,14 @@
     "noShow": "Nicht erschienen",
     "cancelled": "Storniert",
     "booked": "Gebucht"
+  },
+  "platform": {
+    "prepaidAmount": "Vorab über Treatwell bezahlt: {{amount}}",
+    "prepaid": "Vorab über Treatwell bezahlt",
+    "onSite": "Zahlt vor Ort",
+    "accept": "In Treatwell noch annehmen",
+    "acceptHint": "Die Buchung steht im Kalender, gilt bei Treatwell aber erst, wenn Sie sie dort annehmen.",
+    "move": "Buchung über Treatwell: nach dem Verschieben auch dort umbuchen.",
+    "assignmentOpen": "Zuordnung offen: Der Gast ist vorläufig angelegt. Unter „Anfragen“ klären, wer das ist."
   }
 }
