@@ -160,7 +160,7 @@ public sealed class RemindersTests
         var reminders = await Loaded(Api());
         Assert.False(reminders.IsWhatsApp);
 
-        reminders.Channel = RemindersViewModel.Channels.Single(c => c.Value == ReminderChannel.WhatsApp);
+        reminders.Channel = ReminderChannelOption.For().Single(c => c.Value == ReminderChannel.WhatsApp);
 
         Assert.True(reminders.IsWhatsApp);
         Assert.Equal("de", reminders.WhatsAppLanguage);
@@ -244,7 +244,7 @@ public sealed class RemindersTests
         var api = Api();
         var reminders = await Loaded(api);
 
-        reminders.Channel = RemindersViewModel.Channels.Single(c => c.Value == ReminderChannel.WhatsApp);
+        reminders.Channel = ReminderChannelOption.For().Single(c => c.Value == ReminderChannel.WhatsApp);
         Assert.False(await reminders.SaveChangesAsync());
 
         Assert.Equal("Für WhatsApp braucht es eine freigegebene Vorlage.", reminders.TemplateError);

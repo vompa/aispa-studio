@@ -10,6 +10,17 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Auswahl, wofür der Kundenrabatt gilt.</summary>
 public sealed record DiscountScopeOption(CustomerDiscountScope Scope, string Label)
 {
+    public static IReadOnlyList<DiscountScopeOption> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new(CustomerDiscountScope.All, text.Translate(TextKeys.Keys.Customers.DiscountScope.All)),
+            new(CustomerDiscountScope.Treatments, text.Translate(TextKeys.Keys.Customers.DiscountScope.Treatments)),
+            new(CustomerDiscountScope.Products, text.Translate(TextKeys.Keys.Customers.DiscountScope.Products)),
+        ];
+    }
+
     public override string ToString() => Label;
 }
 
@@ -362,12 +373,7 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
 
     // ---------- Kundenrabatt: die Kassa zieht ihn bei neuen Positionen selbst ab und weist ihn auf dem Beleg aus ----------
 
-    public static IReadOnlyList<DiscountScopeOption> DiscountScopes { get; } =
-    [
-        new(CustomerDiscountScope.All, "Auf alles außer Gutscheine"),
-        new(CustomerDiscountScope.Treatments, "Nur auf Behandlungen"),
-        new(CustomerDiscountScope.Products, "Nur auf Produkte"),
-    ];
+    public IReadOnlyList<DiscountScopeOption> DiscountScopes => field ??= DiscountScopeOption.For(Translator);
 
     public string DiscountText => Selected?.Discount is { } d
         ? T(d.Scope switch
@@ -423,7 +429,7 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
     public partial string ApprovalPin { get; set; } = "";
 
     [ObservableProperty]
-    public partial DiscountScopeOption DiscountScope { get; set; } = DiscountScopes[0];
+    public partial DiscountScopeOption DiscountScope { get; set; } = DiscountScopeOption.For(translator)[0];
 
     /// <summary>Rabattgrenze des Spas: bis dahin darf die Rezeption, darüber nur die Standortleitung.</summary>
     [ObservableProperty]

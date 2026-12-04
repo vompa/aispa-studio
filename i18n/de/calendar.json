@@ -1542,5 +1542,64 @@
     "toggleName": "Notiz abhaken: {{text}}",
     "editName": "Notiz ändern: {{text}}",
     "deleteName": "Notiz löschen: {{text}}"
+  },
+  "keyHelp": {
+    "day": {
+      "title": "Tag",
+      "previousNext": "Tag zurück / vor (ohne Markierung)",
+      "today": "Heute",
+      "pickDate": "Datum wählen",
+      "refresh": "Aktualisieren",
+      "zoom": "Zoom, auch Strg + Mausrad",
+      "fitDay": "Tag einpassen",
+      "resetView": "Ansicht zurücksetzen (Filter, Team oder Räume, Tag)"
+    },
+    "booking": {
+      "title": "Buchen",
+      "newAppointment": "Neuer Termin (an der Stelle unter der Maus oder ab jetzt)",
+      "freeTime": "Freie Zeit suchen: ↑ ↓ wechseln, Enter bucht",
+      "aiWish": "Wunsch eintippen (KI): Enter bucht Vorschlag 1, Strg+2/3 die anderen",
+      "group": "Paar oder Spa-Tag",
+      "sauna": "Sauna-Eintritt",
+      "block": "Sperrzeit (z. B. Arzt 10 bis 12)",
+      "pause": "Pause der Person",
+      "timeNote": "Notiz an einer Uhrzeit",
+      "dayNote": "Tagesnotiz für den Standort",
+      "switchKind": "Art im Eingabefenster wechseln (Termin, Paar/Spa, Pause …)",
+      "search": "Suchen: Gast, Telefon oder Behandlung"
+    },
+    "marked": {
+      "title": "Markierter Termin",
+      "upDown": "Voriger / nächster Termin der Spalte",
+      "leftRight": "Termin in der Nachbarspalte",
+      "details": "Details, auch Doppelklick oder Alt+Enter",
+      "customerCard": "Kundenkarte",
+      "checkIn": "Einchecken",
+      "pay": "Kassieren",
+      "followUp": "Folgetermin in vier Wochen",
+      "moveQuarter": "Um eine Viertelstunde verschieben",
+      "moveColumn": "Zur Nachbarspalte verschieben",
+      "moveCard": "Verschieben-Karte: anderer Tag oder Beginn",
+      "cancel": "Stornieren (mit Rückfrage und Grund)",
+      "undo": "Verschieben, Stornieren, Einchecken zurücknehmen"
+    },
+    "panels": {
+      "title": "Seitenleiste und Reiter",
+      "close": "Gewählte Seite schließen, sonst Markierung aufheben",
+      "save": "Speichern wie der Knopf der Maske",
+      "nextTab": "Nächster Reiter (mit Umschalt der vorige)",
+      "closePage": "Gewählte Seite schließen (fragt bei Eingaben)",
+      "pickTab": "Reiter 1 bis 8 wählen, Strg+9 den letzten",
+      "switchRegion": "Bereich wechseln (mit Umschalt rückwärts)"
+    },
+    "general": {
+      "title": "Allgemein",
+      "rightClick": "Passende Schritte für Termin oder freie Stelle",
+      "rightClickHeader": "Ersatz für die Termine einer Person, krank melden",
+      "rightClickHeaderKey": "Rechtsklick Kopf",
+      "messages": "Meldungen öffnen oder schließen",
+      "help": "Diese Hilfe",
+      "helpKey": "? oder F1"
+    }
   }
 }

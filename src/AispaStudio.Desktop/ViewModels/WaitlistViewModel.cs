@@ -19,15 +19,7 @@ public sealed record WaitlistActions(
 public sealed partial class WaitlistRow(WaitlistStaffEntry entry, WaitlistActions actions, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(State), nameof(Period))
 {
     /// <summary>Gründe zum Schließen; die Wahl bestimmt, ob der Eintrag als gebucht oder als ausgetragen gilt.</summary>
-    public static IReadOnlyList<WaitlistReason> Reasons { get; } =
-    [
-        new(WaitlistCloseReason.Arranged, "Gebucht", "Der Termin ist vereinbart, z. B. am Telefon."),
-        new(WaitlistCloseReason.NoLongerWanted, "Abgesagt", "Der Gast braucht keinen Termin mehr."),
-        new(WaitlistCloseReason.NoLongerWanted, "Nicht erreichbar", "Der Gast war nicht zu erreichen; die Anfrage endet ohne Termin."),
-    ];
-
-    /// <summary>Name des Knopfs, der den Grund erfragt.</summary>
-    public const string CloseLabel = "Anfrage abschließen …";
+    public IReadOnlyList<WaitlistReason> Reasons => field ??= WaitlistReason.For(Translator);
 
     public WaitlistStaffEntry Entry { get; } = entry;
 
@@ -67,7 +59,7 @@ public sealed partial class WaitlistRow(WaitlistStaffEntry entry, WaitlistAction
     public partial bool IsClosing { get; private set; }
 
     [ObservableProperty]
-    public partial WaitlistReason Reason { get; set; } = Reasons[0];
+    public partial WaitlistReason Reason { get; set; } = WaitlistReason.For(translator)[0];
 
     /// <summary>Der Name öffnet die Kundenkarte.</summary>
     public bool CanOpenCustomer => actions.OpenCustomer is not null;
@@ -111,6 +103,17 @@ public sealed partial class WaitlistRow(WaitlistStaffEntry entry, WaitlistAction
 /// <summary>Ein Grund zum Schließen eines Wunsches, mit der Wirkung auf den Eintrag.</summary>
 public sealed record WaitlistReason(WaitlistCloseReason Value, string Label, string Hint)
 {
+    public static IReadOnlyList<WaitlistReason> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new(WaitlistCloseReason.Arranged, text.Translate(TextKeys.Keys.Waitlist.Reason.Arranged.Label), text.Translate(TextKeys.Keys.Waitlist.Reason.Arranged.Hint)),
+            new(WaitlistCloseReason.NoLongerWanted, text.Translate(TextKeys.Keys.Waitlist.Reason.Declined.Label), text.Translate(TextKeys.Keys.Waitlist.Reason.Declined.Hint)),
+            new(WaitlistCloseReason.NoLongerWanted, text.Translate(TextKeys.Keys.Waitlist.Reason.Unreachable.Label), text.Translate(TextKeys.Keys.Waitlist.Reason.Unreachable.Hint)),
+        ];
+    }
+
     public override string ToString() => Label;
 }
 

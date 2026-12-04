@@ -29,10 +29,10 @@
         <TextBox x:Name="RulePatternField" Text="{Binding NewPattern}" PlaceholderText="{loc:T sender.rules.rulePatternField.placeholderText}" />
       </ui:FormField>
       <ui:FormField Grid.Row="1" Label="{loc:T sender.rules.formField2.label}">
-        <ComboBox x:Name="RulePlatformField" ItemsSource="{x:Static vm:SenderRulesViewModel.Platforms}" SelectedItem="{Binding NewPlatform}" HorizontalAlignment="Stretch" />
+        <ComboBox x:Name="RulePlatformField" ItemsSource="{Binding Platforms}" SelectedItem="{Binding NewPlatform}" HorizontalAlignment="Stretch" />
       </ui:FormField>
       <ui:FormField Grid.Row="1" Grid.Column="1" Label="{loc:T sender.rules.formField3.label}">
-        <ComboBox x:Name="RuleHandlingField" ItemsSource="{x:Static vm:SenderRulesViewModel.Handlings}" SelectedItem="{Binding NewHandling}" HorizontalAlignment="Stretch" />
+        <ComboBox x:Name="RuleHandlingField" ItemsSource="{Binding Handlings}" SelectedItem="{Binding NewHandling}" HorizontalAlignment="Stretch" />
       </ui:FormField>
     </Grid>
     <ui:FormField Label="{loc:T sender.rules.formField4.label}">
@@ -56,11 +56,11 @@
               </Grid>
               <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                 <ui:FormField Label="{loc:T sender.rules.formField5.label}">
-                  <ComboBox ItemsSource="{x:Static vm:SenderRulesViewModel.Platforms}" SelectedItem="{Binding Platform}" HorizontalAlignment="Stretch"
+                  <ComboBox ItemsSource="{Binding Platforms}" SelectedItem="{Binding Platform}" HorizontalAlignment="Stretch"
                             AutomationProperties.Name="{Binding PlatformName}" />
                 </ui:FormField>
                 <ui:FormField Grid.Column="1" Label="{loc:T sender.rules.formField6.label}">
-                  <ComboBox ItemsSource="{x:Static vm:SenderRulesViewModel.Handlings}" SelectedItem="{Binding Handling}" HorizontalAlignment="Stretch"
+                  <ComboBox ItemsSource="{Binding Handlings}" SelectedItem="{Binding Handling}" HorizontalAlignment="Stretch"
                             AutomationProperties.Name="{Binding HandlingName}" />
                 </ui:FormField>
               </Grid>

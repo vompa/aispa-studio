@@ -166,7 +166,7 @@
       <TextBlock Text="{loc:T management.report.textBlock5.text}" Classes="h1" VerticalAlignment="Bottom" />
       <WrapPanel x:Name="ManagementFields" ItemSpacing="12" LineSpacing="8" VerticalAlignment="Bottom">
         <ui:FormField Label="{loc:T management.report.formField.label}">
-          <ComboBox x:Name="ManagementQuickRangeField" ItemsSource="{x:Static vm:ManagementReportViewModel.QuickRanges}" SelectedItem="{Binding SelectedQuickRange}" Width="160" />
+          <ComboBox x:Name="ManagementQuickRangeField" ItemsSource="{Binding QuickRanges}" SelectedItem="{Binding SelectedQuickRange}" Width="160" />
         </ui:FormField>
         <ui:FormField Label="{loc:T management.report.formField2.label}">
           <ui:DateField x:Name="ManagementFromField" Value="{Binding From}" />
@@ -178,7 +178,7 @@
           <StackPanel Orientation="Horizontal" Spacing="8">
             <StackPanel Orientation="Horizontal" Spacing="4">
               <ui:FormField Label="{loc:T management.report.formField4.label}">
-                <ComboBox x:Name="ManagementComparisonField" ItemsSource="{x:Static vm:ManagementReportViewModel.CompareChoices}" SelectedItem="{Binding SelectedComparison}" Width="160" />
+                <ComboBox x:Name="ManagementComparisonField" ItemsSource="{Binding CompareChoices}" SelectedItem="{Binding SelectedComparison}" Width="160" />
               </ui:FormField>
               <ui:HelpButton Topic="berichte-kennzahlen-ansehen" Section="vergleich" VerticalAlignment="Bottom" Margin="0,0,0,7" />
             </StackPanel>
@@ -187,7 +187,7 @@
       </WrapPanel>
       <WrapPanel Grid.Column="1" ItemSpacing="12" VerticalAlignment="Center" IsVisible="{Binding #ReportRoot.IsNarrow}">
         <TextBlock Text="{Binding CompareRangeText, StringFormat='Vergleichszeitraum {0}'}" Classes="muted small" IsVisible="{Binding CompareRangeText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-        <TextBlock Text="{x:Static vm:ManagementReportViewModel.TodayOpenText}" Classes="muted small" IsVisible="{Binding IsTodayOpen}" />
+        <TextBlock Text="{loc:T management.report.todayOpenHint}" Classes="muted small" IsVisible="{Binding IsTodayOpen}" />
         <TextBlock Text="{Binding ComparisonIncompleteText}" Classes="muted small" TextWrapping="Wrap" IsVisible="{Binding HasComparisonIncomplete}" />
       </WrapPanel>
       <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
@@ -253,7 +253,7 @@
         </Button>
         <!-- KI-Auswertung per Knopf (T-096 E2): öffnet die Seitenleiste; ohne Claude-Schlüssel gesperrt mit Grund -->
         <Button x:Name="ManagementAnalyzeButton" Command="{Binding Analysis.OpenCommand}" IsEnabled="{Binding AiAnalysisAvailable}"
-                ui:DisabledHint.Text="{x:Static vm:ManagementReportViewModel.AnalysisUnavailableHint}" AutomationProperties.Name="{loc:T management.report.managementAnalyzeButton.automationName}">
+                ui:DisabledHint.Text="{loc:T management.report.analysisUnavailableHint}" AutomationProperties.Name="{loc:T management.report.managementAnalyzeButton.automationName}">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <views:AiPill />
             <TextBlock Text="{loc:T management.report.textBlock7.text}" VerticalAlignment="Center" />
@@ -265,14 +265,14 @@
     <!-- Ergebnis eines Exports, klein unter der Kopfzeile (Drucken, PDF und Mail melden sich als Toast) -->
     <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right" IsVisible="{Binding HasExportSaved}">
       <TextBlock x:Name="ManagementExportSaved" Text="{Binding ExportSaved}" Classes="muted small" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
-      <Button x:Name="ManagementOpenFolder" Classes="link" Content="{x:Static vm:ManagementReportViewModel.OpenFolderText}" Command="{Binding OpenFolderCommand}"
+      <Button x:Name="ManagementOpenFolder" Classes="link" Content="{loc:T management.report.openFolderLink}" Command="{Binding OpenFolderCommand}"
               IsVisible="{Binding HasSavedPath}" VerticalAlignment="Center" />
     </StackPanel>
 
     <ui:InfoBar Severity="Error" Message="{Binding Error}" IsVisible="{Binding HasError}" CloseCommand="{Binding CloseErrorCommand}" />
     <ui:InfoBar Severity="Error" Title="{loc:T management.report.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
                 ActionText="{loc:T management.report.infoBar.actionText}" ActionCommand="{Binding RetryCommand}" />
-    <ui:InfoBar Severity="Info" Message="{x:Static vm:ManagementReportViewModel.AmountsHint}" IsVisible="{Binding AmountsHidden}" />
+    <ui:InfoBar Severity="Info" Message="{loc:T management.report.amountsPermissionHint}" IsVisible="{Binding AmountsHidden}" />
 
     <!-- Reiterleiste (design.md 5.4): ein Tab-Stopp, Pfeile bewegen den Fokus, Enter wählt (TabStripBehavior) -->
     <ui:ReflowRow Spacing="12" LineSpacing="8">
@@ -296,7 +296,7 @@
         <TextBlock x:Name="ManagementCompareInfo" Text="{Binding CompareRangeText, StringFormat='Vergleichszeitraum {0}'}" Classes="muted small" VerticalAlignment="Center"
                    IsVisible="{Binding CompareRangeText, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <!-- Dass der heutige Tag noch läuft -->
-        <TextBlock x:Name="ManagementTodayOpen" Text="{x:Static vm:ManagementReportViewModel.TodayOpenText}" Classes="muted small" VerticalAlignment="Center"
+        <TextBlock x:Name="ManagementTodayOpen" Text="{loc:T management.report.todayOpenHint}" Classes="muted small" VerticalAlignment="Center"
                    IsVisible="{Binding IsTodayOpen}" />
         <StackPanel x:Name="ManagementComparisonIncomplete" Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasComparisonIncomplete}">
           <ui:Icon Classes="warn" Data="{x:Static ui:Icons.Warning}" Width="14" Height="14" VerticalAlignment="Top" Margin="0,2,0,0" />

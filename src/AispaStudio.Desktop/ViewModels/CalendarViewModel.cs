@@ -51,7 +51,7 @@ public partial class CalendarViewModel : LocalizedViewModel
         : base(translator, nameof(CancelledTip), nameof(MessagesButtonText), nameof(MessagesLabel), nameof(MessagesName), nameof(MessagesTip), nameof(RoomFilterTip), nameof(SubscriptionsTip),
             nameof(OverviewTip), nameof(AreaTip), nameof(WaitlistTip), nameof(AllStaffTip),
             nameof(FocusText), nameof(DayNotesText), nameof(RoomFilterText), nameof(SubscriptionsName),
-            nameof(AllStaffText), nameof(SearchPlaceholder), nameof(KeyHints), nameof(DayFactsText), nameof(DayFactsTip), nameof(OverviewDayLine), nameof(WaitlistMore), nameof(OverviewChip))
+            nameof(AllStaffText), nameof(SearchPlaceholder), nameof(KeyHints), nameof(KeysLeft), nameof(KeysRight), nameof(DayFactsText), nameof(DayFactsTip), nameof(OverviewDayLine), nameof(WaitlistMore), nameof(OverviewChip))
     {
         _typeScale = typeScale;
         if (typeScale is not null)

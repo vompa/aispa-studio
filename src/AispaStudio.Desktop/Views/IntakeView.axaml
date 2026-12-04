@@ -39,7 +39,7 @@
 
             <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
               <ui:FormField Label="{loc:T intake.view.formField.label}">
-                <ComboBox x:Name="KindField" ItemsSource="{x:Static vm:IntakeViewModel.MailboxKinds}" SelectedItem="{Binding Kind}" HorizontalAlignment="Stretch" />
+                <ComboBox x:Name="KindField" ItemsSource="{Binding MailboxKinds}" SelectedItem="{Binding Kind}" HorizontalAlignment="Stretch" />
               </ui:FormField>
               <ui:FormField Grid.Column="1" Label="{loc:T intake.view.formField2.label}">
                 <TextBox x:Name="AddressField" Text="{Binding Address}" />
@@ -55,7 +55,7 @@
                 <ui:NumberField x:Name="PortField" Value="{Binding Port}" Minimum="1" Maximum="65535" />
               </ui:FormField>
               <ui:FormField Grid.Column="2" Label="{loc:T intake.view.formField5.label}">
-                <ComboBox x:Name="SecurityField" ItemsSource="{x:Static vm:IntakeViewModel.SecurityOptions}" SelectedItem="{Binding Security}" HorizontalAlignment="Stretch" />
+                <ComboBox x:Name="SecurityField" ItemsSource="{Binding SecurityOptions}" SelectedItem="{Binding Security}" HorizontalAlignment="Stretch" />
               </ui:FormField>
               <ui:FormField Grid.Row="1" Label="{loc:T intake.view.formField6.label}">
                 <TextBox x:Name="UserNameField" Text="{Binding UserName}" />
@@ -97,7 +97,7 @@
                   <ui:NumberField x:Name="SmtpPortField" Value="{Binding SmtpPort}" Minimum="1" Maximum="65535" />
                 </ui:FormField>
                 <ui:FormField Grid.Column="2" Label="{loc:T intake.view.formField12.label}">
-                  <ComboBox x:Name="SmtpSecurityField" ItemsSource="{x:Static vm:IntakeViewModel.SecurityOptions}" SelectedItem="{Binding SmtpSecurity}" HorizontalAlignment="Stretch" />
+                  <ComboBox x:Name="SmtpSecurityField" ItemsSource="{Binding SecurityOptions}" SelectedItem="{Binding SmtpSecurity}" HorizontalAlignment="Stretch" />
                 </ui:FormField>
               </Grid>
               <CheckBox x:Name="SaveSentCopyBox" IsChecked="{Binding SaveSentCopy}" Content="{loc:T intake.view.saveSentCopyBox.content}" />

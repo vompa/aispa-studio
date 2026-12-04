@@ -171,10 +171,10 @@ public sealed partial class LocalizationTests
     // jeder Block streicht hier die Masken, die er fertig hat.
     private static readonly string[] MasksWithTextsInCode =
     [
-        "ActivityView", "AdminPageView", "CalendarView", "CompanionContent", "CompanyView", "ComplianceReportView", "CustomerContactForm", "CustomersView",
-        "ClosuresPageView", "DevicesView", "HistorySectionView", "InsightThresholdsPanel", "JoinView", "LeaveAccountView", "LoginView", "ManagementAnalysisPanel",
+        "ActivityView", "AdminPageView", "CalendarView", "CompanionContent", "CompanyView", "CustomersView",
+        "ClosuresPageView", "DevicesView", "HistorySectionView", "JoinView", "LeaveAccountView", "LoginView", "ManagementAnalysisPanel",
         "ManagementReportView", "NetworkView", "PaymentsView", "PersonDutiesView", "PersonHrFileView", "PersonRegulationsView", "PosView", "ReceiptPaper",
-        "RegisterFiscalView", "RegisterWizardView", "RegistersView", "RemindersView", "ReportsView", "RosterPlanView", "ShellView", "StartupScreen",
+        "RegisterFiscalView", "RegisterWizardView", "RegistersView", "RemindersView", "ReportsView", "ShellView", "StartupScreen",
         "SyncView", "TeamView", "TimeDayEditorView", "TreatmentEditorView",
     ];
 

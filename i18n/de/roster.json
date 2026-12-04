@@ -209,7 +209,8 @@
     "closed": "geschlossen",
     "nobody": "niemand im Dienst",
     "persons_one": "{{count}} Person im Dienst",
-    "persons_other": "{{count}} Personen im Dienst"
+    "persons_other": "{{count}} Personen im Dienst",
+    "neverOpenHint": "In dieser Woche ist der Standort laut Öffnungszeiten nie geöffnet. Die Öffnungszeiten stehen unter Stammdaten › Standorte & Räume."
   },
   "document": {
     "title": "Dienstplan {{date}}",

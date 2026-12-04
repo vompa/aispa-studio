@@ -50,20 +50,20 @@ public sealed class ManagementCompareTests
         Assert.True(report.IsTodayOpen);
 
         // When die Inhaberin „Letzter Monat“ wählt; Then gilt der ganze Oktober, der Hinweis entfällt, und die Anfrage bleibt ohne compare (Standard)
-        report.SelectedQuickRange = ManagementReportViewModel.QuickRanges.Single(r => r.Label == "Letzter Monat");
+        report.SelectedQuickRange = report.QuickRanges.Single(r => r.Label == UiText.T("management.quickRange.lastMonth"));
         await WaitForAsync(api, Route("from=2026-10-01&until=2026-10-31"));
         Assert.Equal((new DateOnly(2026, 10, 1), new DateOnly(2026, 10, 31)), (report.From, report.Until));
         Assert.False(report.IsTodayOpen);
 
         // When sie mit dem Vorjahr vergleicht; Then fragt die Maske denselben Zeitraum mit compare=year, die Schnellwahl bleibt stehen
-        report.SelectedComparison = ManagementReportViewModel.CompareChoices.Single(c => c.Key == "year");
+        report.SelectedComparison = CompareChoice.For().Single(c => c.Key == "year");
         await WaitForAsync(api, Route("from=2026-10-01&until=2026-10-31", "&compare=year"));
         Assert.Contains(api.Calls, c => c.Route == Route("from=2026-10-01&until=2026-10-31", "&compare=year"));
         Assert.NotNull(report.SelectedQuickRange);
 
         // When sie ein Datum von Hand ändert; Then verlässt die Schnellwahl ihren Zeitraum und zeigt „Eigener Zeitraum“ statt eines leeren Felds (T-104)
         report.From = new DateOnly(2026, 10, 5);
-        Assert.Same(ManagementReportViewModel.CustomRange, report.SelectedQuickRange);
+        Assert.Same(report.CustomRange, report.SelectedQuickRange);
     }
 
     [Fact]
@@ -77,7 +77,7 @@ public sealed class ManagementCompareTests
             new Kpi("openRequests", "Offene Anfragen (heute)", 3m, null, "")));
         var report = new ManagementReportViewModel(api.Client(), new Today(new DateOnly(2026, 11, 26)))
         {
-            SelectedComparison = ManagementReportViewModel.CompareChoices.Single(c => c.Key == "year"),
+            SelectedComparison = CompareChoice.For().Single(c => c.Key == "year"),
         };
         report.SetRange(new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 26));
         await report.ShowAsync(Location, new DateOnly(2026, 11, 26));
@@ -104,7 +104,7 @@ public sealed class ManagementCompareTests
             new Kpi("vouchersSold", "Gutscheine verkauft", 80m, 40m, "€", Note: "ganzer Betrieb")));
         var report = new ManagementReportViewModel(api.Client(), new Today(new DateOnly(2026, 11, 26)))
         {
-            SelectedComparison = ManagementReportViewModel.CompareChoices.Single(c => c.Key == "year"),
+            SelectedComparison = CompareChoice.For().Single(c => c.Key == "year"),
         };
         report.SetRange(new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 26));
         await report.ShowAsync(Location, new DateOnly(2026, 11, 26));
@@ -123,7 +123,7 @@ public sealed class ManagementCompareTests
         var api = new StubApi().On(Route("from=2026-11-01&until=2026-11-26", "&compare=year"), Report());
         var report = new ManagementReportViewModel(api.Client(), new Today(new DateOnly(2026, 11, 26)))
         {
-            SelectedComparison = ManagementReportViewModel.CompareChoices.Single(c => c.Key == "year"),
+            SelectedComparison = CompareChoice.For().Single(c => c.Key == "year"),
         };
         report.SetRange(new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 26));
         await report.ShowAsync(Location, new DateOnly(2026, 11, 26));

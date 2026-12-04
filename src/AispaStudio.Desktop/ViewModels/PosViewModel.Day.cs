@@ -95,7 +95,7 @@ public partial class PosViewModel
     public bool VoidBlockedByRole => SelectedReceipt?.VoidBlockedByRole == true;
 
     /// <summary>Warum „Stornieren“ gesperrt ist: wegen der Rolle bei einem Anzahlungsbeleg; sonst ist der Knopf aktiv und prüft den Grund beim Klick.</summary>
-    public string? VoidDisabledHint => VoidBlockedByRole ? ReceiptViewModel.DepositVoidBlocked : null;
+    public string? VoidDisabledHint => VoidBlockedByRole ? T(TextKeys.Keys.Pos.Receipt.DepositVoidBlocked) : null;
 
     [ObservableProperty]
     public partial string VoidReasonInput { get; set; } = "";

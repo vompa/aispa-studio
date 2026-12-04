@@ -51,8 +51,6 @@ public sealed partial class ThresholdRow(
 /// </summary>
 public sealed partial class InsightThresholdsViewModel(IWorkstationApi api, ITranslator? translator = null) : LocalizedViewModel(translator)
 {
-    public const string IntroText = "Ab diesen Werten meldet „Das fällt auf“ etwas, in der Maske, in PDF, Excel und Word. Die Werte gelten für den gewählten Standort. Die Storno-Quote rechnet ohne Absagen durch den Betrieb.";
-
     private static readonly InsightThresholdsDto Defaults = InsightThresholdsDto.Default;
 
     private LocationDto? _location;

@@ -35,7 +35,7 @@ public partial class ViewTests
             var info = window.GetVisualDescendants().OfType<InfoBar>().Single(b => b.Name == "SubstituteInfo");
             Assert.True(info.IsEffectivelyVisible);
             Assert.Equal("Ersatzbeleg", info.Title);
-            Assert.Equal(PosViewModel.SubstituteHint, info.Message);
+            Assert.Equal(UiText.T("pos.offline.substituteHint"), info.Message);
             pos.FillRestCommand.Execute(pos.Payments.First(p => p.Method == PaymentMethod.Cash));
             await Pump();
             Assert.True(pos.CanPay);

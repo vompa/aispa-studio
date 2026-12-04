@@ -386,7 +386,7 @@
                   <DataTemplate x:DataType="vm:ExtraRow">
                     <Grid ColumnDefinitions="*,190,80,160,90,Auto" ColumnSpacing="8" Margin="0,0,0,8">
                       <TextBox Text="{Binding Name}" PlaceholderText="{loc:T treatment.editor.textBox5.placeholderText}" AutomationProperties.Name="{loc:T treatment.editor.textBox5.automationName}" />
-                      <ComboBox Grid.Column="1" ItemsSource="{x:Static vm:TimingChoice.All}" SelectedItem="{Binding Timing}" HorizontalAlignment="Stretch"
+                      <ComboBox Grid.Column="1" ItemsSource="{Binding Timings}" SelectedItem="{Binding Timing}" HorizontalAlignment="Stretch"
                                 AutomationProperties.Name="{loc:T treatment.editor.comboBox3.automationName}" />
                       <ui:NumberField Grid.Column="2" Value="{Binding MinutesBeforeEnd}" Minimum="0" Maximum="240" IsVisible="{Binding IsBeforeEnd}" Width="NaN"
                                       PlaceholderText="{loc:T treatment.editor.numberField6.placeholderText}" AutomationProperties.Name="{loc:T treatment.editor.numberField4.automationName}" />

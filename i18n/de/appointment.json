@@ -140,7 +140,9 @@
     "nextOnly_other": "Gebucht ist immer nur der nächste Termin; ist er erledigt, bucht der Kalender den folgenden {{count}} Wochen danach.",
     "weekly": "Jeden {{weekday}} um {{time}}, alle Termine werden gleich gebucht.",
     "create_one": "{{count}} Termin buchen",
-    "create_other": "{{count}} Termine buchen"
+    "create_other": "{{count}} Termine buchen",
+    "everyWeeks_one": "jede Woche",
+    "everyWeeks_other": "alle {{count}} Wochen"
   },
   "bound": {
     "changed": "Gebunden {{time}} · {{times}} Min. (geändert){{flow}}",

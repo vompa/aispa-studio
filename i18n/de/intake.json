@@ -116,5 +116,11 @@
     "notifyText6": "Postfach entfernt.",
     "secretKept": "Gespeichert. Leer lassen, um es zu behalten.",
     "lastChecked": "Zuletzt abgerufen {{time}}."
+  },
+  "mailboxKind": {
+    "imap": "IMAP (z. B. beim Hoster)"
+  },
+  "security": {
+    "none": "Keine (nur Test)"
   }
 }

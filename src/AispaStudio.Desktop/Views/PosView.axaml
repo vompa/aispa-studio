@@ -517,7 +517,7 @@
                 </StackPanel>
               </Button>
               <TextBlock Text="{Binding #Root.((vm:PosViewModel)DataContext)?.PrintText}" AutomationProperties.LiveSetting="Polite" Classes="muted" VerticalAlignment="Center" />
-              <TextBlock Text="{x:Static vm:PosViewModel.NoPrinterHint}" Classes="muted small" VerticalAlignment="Center"
+              <TextBlock Text="{loc:T pos.view.noPrinterHint}" Classes="muted small" VerticalAlignment="Center"
                          IsVisible="{Binding !#Root.((vm:PosViewModel)DataContext)?.HasPrinter, TargetNullValue=False}" />
             </StackPanel>
             <!-- PDF-Ausgaben (ADR 0092): Drucken auf dem Standarddrucker, PDF speichern, per Mail an den Gast; darunter die Vermerke der gesendeten Mails -->
@@ -869,7 +869,7 @@
       <StackPanel Spacing="12" Margin="0,0,0,2">
         <TextBlock Text="{loc:T pos.view.textBlock31.text}" Classes="h2" />
         <!-- Ohne Verbindung (ADR 0096): die Rechnung gibt es nur an diesem Gerät, bezahlt wird mit einem Ersatzbeleg -->
-        <ui:InfoBar x:Name="SubstituteInfo" Severity="Warning" Title="{loc:T pos.view.substituteInfo.title}" Message="{x:Static vm:PosViewModel.SubstituteHint}" IsVisible="{Binding IsSubstitute}" />
+        <ui:InfoBar x:Name="SubstituteInfo" Severity="Warning" Title="{loc:T pos.view.substituteInfo.title}" Message="{loc:T pos.offline.substituteHint}" IsVisible="{Binding IsSubstitute}" />
         <ItemsControl ItemsSource="{Binding PackageHints}" IsVisible="{Binding HasPackageHints}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:PackageHint">
@@ -1036,7 +1036,7 @@
               </StackPanel>
             </Button>
             <TextBlock Text="{Binding #Root.((vm:PosViewModel)DataContext)?.PrintText}" AutomationProperties.LiveSetting="Polite" Classes="muted" VerticalAlignment="Center" />
-            <TextBlock Text="{x:Static vm:PosViewModel.NoPrinterHint}" Classes="muted small" VerticalAlignment="Center"
+            <TextBlock Text="{loc:T pos.view.noPrinterHint}" Classes="muted small" VerticalAlignment="Center"
                        IsVisible="{Binding !#Root.((vm:PosViewModel)DataContext)?.HasPrinter, TargetNullValue=False}" />
           </StackPanel>
           <!-- Nachdruck (ADR 0092): das PDF trägt „Kopie“; der Bondrucker bleibt der erste Knopf -->
@@ -1107,7 +1107,7 @@
               <Button x:Name="VoidButton" Classes="danger" Content="{loc:T pos.view.voidButton.content}" HorizontalAlignment="Left"
                       Command="{Binding #Root.((vm:PosViewModel)DataContext)?.AskVoidReceiptCommand}" ui:DisabledHint.Text="{Binding #Root.((vm:PosViewModel)DataContext)?.VoidDisabledHint}" />
               <!-- Ist die Rolle der Grund, steht er als Satz da: ein Tooltip am gesperrten Knopf liest nicht jeder -->
-              <TextBlock x:Name="VoidBlockedNote" Text="{x:Static vm:ReceiptViewModel.DepositVoidBlocked}" Classes="muted small" TextWrapping="Wrap"
+              <TextBlock x:Name="VoidBlockedNote" Text="{loc:T pos.receipt.depositVoidBlocked}" Classes="muted small" TextWrapping="Wrap"
                          IsVisible="{Binding #Root.((vm:PosViewModel)DataContext)?.VoidBlockedByRole, TargetNullValue=False}" />
             </StackPanel>
           </Border>

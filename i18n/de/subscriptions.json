@@ -195,5 +195,8 @@
     "failed": "Abruf fehlgeschlagen: {{error}}",
     "unknownError": "unbekannter Fehler",
     "done": "Abgerufen: {{status}}"
+  },
+  "row": {
+    "holidayNote": "Nur zur Information, ändert keine Buchung; aktiv/inaktiv nur Leitung"
   }
 }

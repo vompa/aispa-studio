@@ -106,7 +106,7 @@
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <ui:Icon Classes="chevron" Data="{x:Static ui:Icons.ChevronRight}" Width="14" Height="14" Foreground="{DynamicResource Fg3Brush}" VerticalAlignment="Center" />
                 <TextBlock Text="{loc:T customer.contactForm.textBlock5.text}" Classes="h2" VerticalAlignment="Center" />
-                <TextBlock Text="{x:Static vm:CustomerContactFormViewModel.MoreSummary}" Classes="muted small" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:T customers.contactForm.moreSummary}" Classes="muted small" VerticalAlignment="Center" />
               </StackPanel>
               <ui:AccordionHeader.Styles>
                 <Style Selector="ui|Icon.chevron">
@@ -139,7 +139,7 @@
               </ui:FormField>
             </Grid>
             <ui:FormField Label="{loc:T customer.contactForm.formField16.label}" Help="{loc:T customer.contactForm.formField.help}" HorizontalAlignment="Left">
-              <ComboBox ItemsSource="{x:Static vm:GreetingTitleChoice.All}" SelectedItem="{Binding TitleInGreeting}" Width="200" HorizontalAlignment="Left" />
+              <ComboBox ItemsSource="{Binding GreetingTitles}" SelectedItem="{Binding TitleInGreeting}" Width="200" HorizontalAlignment="Left" />
             </ui:FormField>
             <ui:FormField Label="{loc:T customer.contactForm.formField17.label}" Help="{loc:T customer.contactForm.formField2.help}">
               <TextBox Text="{Binding Note}" AcceptsReturn="True" MaxLength="500" />

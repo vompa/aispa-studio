@@ -597,7 +597,7 @@ public sealed partial class TreatmentEditorViewModel : LocalizedViewModel, IEdit
     [RelayCommand]
     private void AddExtra()
     {
-        Extras.Add(new ExtraRow(new TreatmentExtraDto(Guid.Empty, "", ExtraTiming.OnArrival, null, null, null, null, 0), ExtraChoices(), Changed, Remove));
+        Extras.Add(new ExtraRow(new TreatmentExtraDto(Guid.Empty, "", ExtraTiming.OnArrival, null, null, null, null, 0), ExtraChoices(), Changed, Remove, Translator));
         Changed();
     }
 
@@ -915,7 +915,7 @@ public sealed partial class TreatmentEditorViewModel : LocalizedViewModel, IEdit
         if (extras is not null)
         {
             _savedExtras = extras;
-            Fill(Extras, extras.Select(e => new ExtraRow(e, ExtraChoices(), Changed, Remove)));
+            Fill(Extras, extras.Select(e => new ExtraRow(e, ExtraChoices(), Changed, Remove, Translator)));
             _extrasState = ExtrasState();
         }
 

@@ -54,7 +54,7 @@
         <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{loc:T person.access.textBlock2.text}" />
       </StackPanel>
       <ui:FormField Label="{loc:T person.access.formField6.label}" Help="{Binding RoleHint}" Error="{Binding RoleError}">
-        <ComboBox x:Name="RoleField" ItemsSource="{x:Static vm:RoleChoice.All}" SelectedItem="{Binding Role}" HorizontalAlignment="Stretch" />
+        <ComboBox x:Name="RoleField" ItemsSource="{Binding Roles}" SelectedItem="{Binding Role}" HorizontalAlignment="Stretch" />
       </ui:FormField>
       <StackPanel Spacing="8">
         <Grid ColumnDefinitions="*,Auto">

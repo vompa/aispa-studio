@@ -46,7 +46,12 @@
     },
     "analysisRemove": {
       "content": "Aus dem Bericht nehmen"
-    }
+    },
+    "introText": "Die KI liest die Zahlen dieses Berichts und schreibt Kernaussagen, Auffälligkeiten und Maßnahmen. Sie rechnet nichts; maßgeblich sind die Zahlen.",
+    "questionHint": "Die Frage ohne Zahlen stellen. Die KI darf nur Zahlen aus dem Bericht nennen; übernimmt sie eine Zahl aus Ihrer Frage, scheitert die Auswertung.",
+    "runningText": "Die KI wertet die Zahlen des Berichts aus …",
+    "adoptedText": "Im Bericht übernommen: PDF, Word und Excel enthalten die Auswertung mit dem Hinweis der KI.",
+    "alreadyRunningHint": "Die Auswertung läuft schon."
   },
   "report": {
     "textBlock": {
@@ -494,7 +499,11 @@
     "benchmarkError": "Der Vergleich konnte nicht geladen werden.",
     "forLabel": "Bericht (Excel)",
     "forLabel2": "Bericht (Word)",
-    "forLabel3": "Kennzahlen (CSV)"
+    "forLabel3": "Kennzahlen (CSV)",
+    "analysisUnavailableHint": "Verfügbar, sobald auf dem Server ein Claude-Schlüssel eingetragen ist.",
+    "todayOpenHint": "Heute läuft noch, die Zahlen können sich ändern.",
+    "amountsPermissionHint": "Beträge nur mit Berechtigung: Umsätze, Kosten und Margen sieht, wer das Recht „Berichte mit Beträgen“ hat. Das vergibt der Inhaber oder ein Manager unter „Zugänge“.",
+    "openFolderLink": "Ordner öffnen"
   },
   "analysis": {
     "runLabel": "Neu auswerten",
@@ -633,6 +642,11 @@
       "belowMedian": "Schlechter als die Mitte",
       "bottom": "Schwächstes Viertel",
       "noData": "Keine Daten"
+    },
+    "choice": {
+      "previous": "Zeitraum davor",
+      "month": "Vormonat",
+      "year": "Vorjahr"
     }
   },
   "analysisFinding": {
@@ -650,5 +664,23 @@
     "focusWithQuestion": "Schwerpunkt {{focus}} · Frage: {{question}}",
     "focus": "Schwerpunkt {{focus}}",
     "successSign": "Woran Sie den Erfolg sehen: {{sign}}"
+  },
+  "quickRange": {
+    "thisMonth": "Dieser Monat",
+    "lastMonth": "Letzter Monat",
+    "thisQuarter": "Dieses Quartal",
+    "thisYear": "Dieses Jahr",
+    "lastTwelveMonths": "Letzte 12 Monate",
+    "custom": "Eigener Zeitraum"
+  },
+  "analysisFocus": {
+    "overall": "Gesamt",
+    "revenueAndProfit": "Umsatz und Ertrag",
+    "utilizationAndRoster": "Auslastung und Dienstplan",
+    "guestsAndLoyalty": "Gäste und Bindung",
+    "offerAndPrices": "Angebot und Preise"
+  },
+  "thresholds": {
+    "introText": "Ab diesen Werten meldet „Das fällt auf“ etwas, in der Maske, in PDF, Excel und Word. Die Werte gelten für den gewählten Standort. Die Storno-Quote rechnet ohne Absagen durch den Betrieb."
   }
 }

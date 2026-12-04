@@ -348,10 +348,10 @@ public sealed partial class ViewTests
 
         var button = Named<Button>(window, "VoidButton");
         Assert.False(button.IsEffectivelyEnabled);
-        Assert.Equal(ReceiptViewModel.DepositVoidBlocked, ToolTip.GetTip(button));
+        Assert.Equal(UiText.T("pos.receipt.depositVoidBlocked"), ToolTip.GetTip(button));
         var note = Named<TextBlock>(window, "VoidBlockedNote");
         Assert.True(note.IsEffectivelyVisible);
-        Assert.Equal(ReceiptViewModel.DepositVoidBlocked, note.Text);
+        Assert.Equal(UiText.T("pos.receipt.depositVoidBlocked"), note.Text);
         var rect = InWindow(window, button);
         Assert.True(ClientRect(window).Contains(rect.BottomRight), $"Knopf {rect}, Fenster {ClientRect(window)}");
         var noteRect = InWindow(window, note);

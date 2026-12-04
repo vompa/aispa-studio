@@ -50,8 +50,6 @@ public sealed partial class ManagementReportViewModel
     /// <summary>„Ordner öffnen“ gibt es, wenn der Speicherdialog den Ort der Datei genannt hat.</summary>
     public bool HasSavedPath => HasExportSaved && _savedPath is not null;
 
-    public const string OpenFolderText = "Ordner öffnen";
-
     [RelayCommand]
     private void OpenFolder()
     {

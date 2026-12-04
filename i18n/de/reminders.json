@@ -141,5 +141,21 @@
     "detailRebook": "Wiederbuchung · {{subject}}",
     "detailReminder": "Erinnerung · {{subject}}",
     "detailReminderStart": "Erinnerung · {{subject}} · Termin {{start}}"
+  },
+  "dispatchPeriod": {
+    "last30Days": "Letzte 30 Tage",
+    "last90Days": "Letzte 90 Tage",
+    "lastYear": "Letztes Jahr"
+  },
+  "dispatchFilter": {
+    "all": "Alle",
+    "reminder": "Erinnerung",
+    "rebook": "Wiederbuchung",
+    "failed": "Fehlgeschlagen"
+  },
+  "channel": {
+    "email": "Mail",
+    "sms": "SMS",
+    "whatsApp": "WhatsApp (freigegebene Vorlage)"
   }
 }

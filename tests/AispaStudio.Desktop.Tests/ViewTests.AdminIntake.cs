@@ -144,7 +144,7 @@ public sealed partial class ViewTests
             var intake = shell.AdminPage.Intake!;
             await AssertNoBindingErrors(log, "Eingabe", () => { intake.Address = "x@y.example"; intake.Secret = "x"; intake.SendReplies = true; return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Ohne Kopie", () => { intake.SaveSentCopy = false; return Task.CompletedTask; });
-            await AssertNoBindingErrors(log, "Microsoft 365", () => { intake.Kind = IntakeViewModel.MailboxKinds[1]; return Task.CompletedTask; });
+            await AssertNoBindingErrors(log, "Microsoft 365", () => { intake.Kind = MailboxKindOption.For()[1]; return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Verworfen", () => { intake.Discard(); return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Regel", () => { intake.SenderRules.NewPattern = "x.example"; intake.SenderRules.Rules[0].Active = false; return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Anderer Bereich", () =>
@@ -173,7 +173,7 @@ public sealed partial class ViewTests
         intake.SendReplies = true;
         await Pump(Settling);
         Scan("Antworten aus dem Postfach");
-        intake.Kind = IntakeViewModel.MailboxKinds[1];
+        intake.Kind = MailboxKindOption.For()[1];
         await Pump(Settling);
         Scan("Microsoft 365");
 

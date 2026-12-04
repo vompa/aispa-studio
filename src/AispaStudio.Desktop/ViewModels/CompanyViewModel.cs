@@ -26,6 +26,17 @@ public sealed record SetupStepItem(SetupStepDto Step)
 /// <summary>Land des Unternehmenssitzes in der Auswahl: Kürzel für die API, Name für die Oberfläche.</summary>
 public sealed record CountryOption(string Code, string Label)
 {
+    public static IReadOnlyList<CountryOption> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new("AT", text.Translate(TextKeys.Keys.Company.Country.At)),
+            new("DE", text.Translate(TextKeys.Keys.Company.Country.De)),
+            new("CH", text.Translate(TextKeys.Keys.Company.Country.Ch)),
+        ];
+    }
+
     public override string ToString() => Label;
 }
 
@@ -62,6 +73,8 @@ public sealed partial class CompanyViewModel : LocalizedViewModel, INativeArea
     public CompanyViewModel(IWorkstationApi api, TimeZoneInfo zone, ToastState? toast = null, bool canManageRegisters = false, ITranslator? translator = null)
         : base(translator, nameof(Title), nameof(RegisterSetupState), nameof(EmbedCode))
     {
+        Countries = CountryOption.For(Translator);
+        Country = Countries[0];
         _api = api;
         Toast = toast ?? new ToastState(TimeProvider.System);
         History = new HistorySectionViewModel(api, "api/tenant/history", zone, T(TextKeys.Keys.Company.History.Tip), translator: Translator);
@@ -71,8 +84,7 @@ public sealed partial class CompanyViewModel : LocalizedViewModel, INativeArea
 
     public string Title => T(TextKeys.Keys.Company.Title);
 
-    public static IReadOnlyList<CountryOption> Countries { get; } =
-        [new("AT", "Österreich"), new("DE", "Deutschland"), new("CH", "Schweiz")];
+    public IReadOnlyList<CountryOption> Countries { get; }
 
     /// <summary>Abschnitt „Verlauf“ (ADR 0082): wer die Firmendaten wann geändert hat.</summary>
     public HistorySectionViewModel History { get; }
@@ -213,7 +225,7 @@ public sealed partial class CompanyViewModel : LocalizedViewModel, INativeArea
     public partial string Name { get; set; } = "";
 
     [ObservableProperty]
-    public partial CountryOption Country { get; set; } = Countries[0];
+    public partial CountryOption Country { get; set; }
 
     [ObservableProperty]
     public partial string LegalName { get; set; } = "";

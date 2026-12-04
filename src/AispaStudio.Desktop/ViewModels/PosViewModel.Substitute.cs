@@ -26,9 +26,6 @@ public sealed record SubstituteItem(Guid Id, string Number, string Time, string 
 /// </summary>
 public partial class PosViewModel
 {
-    public const string SubstituteHint =
-        "Keine Verbindung: Die Kassa gibt einen Ersatzbeleg aus. Der signierte Beleg entsteht, sobald die Verbindung wieder da ist.";
-
     private string SubstitutePaymentsOnly => T(TextKeys.Keys.Pos.Offline.PaymentsOnly);
 
     /// <summary>Artikel der Positionen einer Rechnung ohne Verbindung: die Nacherfassung braucht Artikel und Menge, die Zeile kennt nur den Text.</summary>

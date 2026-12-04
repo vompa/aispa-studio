@@ -64,7 +64,7 @@ public sealed class CustomerNameCardTests
 
         form.AddTitleAfterCommand.Execute("MBA");
         form.AddTitleAfterCommand.Execute("MBA");
-        form.TitleInGreeting = GreetingTitleChoice.All.Single(g => g.Value == false);
+        form.TitleInGreeting = form.GreetingTitles.Single(g => g.Value == false);
         Assert.Equal("Frau Mag. Stefanie Huber, MSc, MBA", form.AddressPreview);
         Assert.Equal("Anrede: Guten Tag Frau Huber", form.GreetingPreview);
 

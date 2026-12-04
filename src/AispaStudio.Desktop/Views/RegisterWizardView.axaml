@@ -45,7 +45,7 @@
                   </ComboBox>
                 </ui:FormField>
                 <ui:FormField Label="{loc:T register.wizard.formField2.label}" IsRequired="True" IsVisible="{Binding LocationsLoaded}">
-                  <ComboBox x:Name="RegisterCountryBox" ItemsSource="{x:Static vm:RegisterWizardViewModel.Countries}"
+                  <ComboBox x:Name="RegisterCountryBox" ItemsSource="{Binding Countries}"
                             SelectedItem="{Binding Country}" HorizontalAlignment="Stretch" />
                 </ui:FormField>
               </StackPanel>

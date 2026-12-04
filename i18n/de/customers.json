@@ -663,5 +663,18 @@
   "anonymize": {
     "notice": "Anonymisiert am {{date}}",
     "message": "Name, Kontaktdaten, Notizen, Anamnese und Online-Zugang von {{name}} werden endgültig gelöscht. Termine und Belege bleiben als „Gelöschter Gast“ erhalten. Das lässt sich nicht rückgängig machen."
+  },
+  "contactForm": {
+    "moreSummary": "Rufname, Pronomen, Titel, Notiz"
+  },
+  "discountScope": {
+    "all": "Auf alles außer Gutscheine",
+    "treatments": "Nur auf Behandlungen",
+    "products": "Nur auf Produkte"
+  },
+  "greetingTitle": {
+    "byCountry": "nach Land",
+    "yes": "ja",
+    "no": "nein"
   }
 }

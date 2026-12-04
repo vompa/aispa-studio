@@ -457,7 +457,7 @@
               <TextBlock Text="{loc:T roster.plan.textBlock6.text}" Classes="h3" VerticalAlignment="Center" />
               <ui:HelpButton Topic="seite-roster" Section="besetzung" VerticalAlignment="Center" />
             </StackPanel>
-            <TextBlock x:Name="RosterStaffingHint" Text="{x:Static vm:RosterPlanViewModel.StaffingHintText}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding ShowsStaffingHint}" />
+            <TextBlock x:Name="RosterStaffingHint" Text="{loc:T roster.staffing.neverOpenHint}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding ShowsStaffingHint}" />
           </StackPanel>
         </Border>
         <StackPanel x:Name="RosterStaffingMatrix" IsVisible="{Binding ShowsStaffing}" AutomationProperties.Name="{loc:T roster.plan.rosterStaffingMatrix.automationName}" AutomationProperties.ControlTypeOverride="Table">

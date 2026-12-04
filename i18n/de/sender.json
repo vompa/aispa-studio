@@ -80,5 +80,13 @@
     "activeName": "{{pattern}} aktiv",
     "noteName": "Notiz zu {{pattern}}",
     "deleteName": "Regel für {{pattern}} löschen"
+  },
+  "platform": {
+    "other": "Andere Plattform"
+  },
+  "handling": {
+    "automatic": "Buchung automatisch übernehmen",
+    "suggest": "Nur als Vorschlag in den Posteingang",
+    "ignore": "Ignorieren"
   }
 }

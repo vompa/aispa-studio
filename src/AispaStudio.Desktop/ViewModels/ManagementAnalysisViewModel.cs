@@ -10,6 +10,19 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Schwerpunkt der KI-Auswertung zur Auswahl in der Seitenleiste.</summary>
 public sealed record AnalysisFocusChoice(ManagementAnalysisFocus Value, string Label)
 {
+    public static IReadOnlyList<AnalysisFocusChoice> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new(ManagementAnalysisFocus.Overall, text.Translate(TextKeys.Keys.Management.AnalysisFocus.Overall)),
+            new(ManagementAnalysisFocus.RevenueAndProfit, text.Translate(TextKeys.Keys.Management.AnalysisFocus.RevenueAndProfit)),
+            new(ManagementAnalysisFocus.UtilizationAndRoster, text.Translate(TextKeys.Keys.Management.AnalysisFocus.UtilizationAndRoster)),
+            new(ManagementAnalysisFocus.GuestsAndLoyalty, text.Translate(TextKeys.Keys.Management.AnalysisFocus.GuestsAndLoyalty)),
+            new(ManagementAnalysisFocus.OfferAndPrices, text.Translate(TextKeys.Keys.Management.AnalysisFocus.OfferAndPrices)),
+        ];
+    }
+
     public override string ToString() => Label;
 }
 
@@ -53,27 +66,10 @@ public sealed partial class ManagementAnalysisViewModel(IWorkstationApi api, Tim
 {
     public const int MaxQuestionLength = 300;
 
-    public const string IntroText = "Die KI liest die Zahlen dieses Berichts und schreibt Kernaussagen, Auffälligkeiten und Maßnahmen. Sie rechnet nichts; maßgeblich sind die Zahlen.";
-
-    public const string QuestionHint = "Die Frage ohne Zahlen stellen. Die KI darf nur Zahlen aus dem Bericht nennen; übernimmt sie eine Zahl aus Ihrer Frage, scheitert die Auswertung.";
-
-    public const string RunningText = "Die KI wertet die Zahlen des Berichts aus …";
-
-    public const string AdoptedText = "Im Bericht übernommen: PDF, Word und Excel enthalten die Auswertung mit dem Hinweis der KI.";
-
-    public const string RunningHint = "Die Auswertung läuft schon.";
-
     /// <summary>So oft fragt die Leiste nach, solange die Auswertung läuft (mit <see cref="PollDelay"/> rund zwei Minuten).</summary>
     private const int Attempts = 60;
 
-    public static IReadOnlyList<AnalysisFocusChoice> FocusChoices { get; } =
-    [
-        new(ManagementAnalysisFocus.Overall, "Gesamt"),
-        new(ManagementAnalysisFocus.RevenueAndProfit, "Umsatz und Ertrag"),
-        new(ManagementAnalysisFocus.UtilizationAndRoster, "Auslastung und Dienstplan"),
-        new(ManagementAnalysisFocus.GuestsAndLoyalty, "Gäste und Bindung"),
-        new(ManagementAnalysisFocus.OfferAndPrices, "Angebot und Preise"),
-    ];
+    public IReadOnlyList<AnalysisFocusChoice> FocusChoices => field ??= AnalysisFocusChoice.For(Translator);
 
     private AnalysisScope? _scope;
     private int _run;
@@ -110,7 +106,7 @@ public sealed partial class ManagementAnalysisViewModel(IWorkstationApi api, Tim
     public partial bool IsOpen { get; set; }
 
     [ObservableProperty]
-    public partial AnalysisFocusChoice SelectedFocus { get; set; } = FocusChoices[0];
+    public partial AnalysisFocusChoice SelectedFocus { get; set; } = AnalysisFocusChoice.For(translator)[0];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(QuestionCount))]

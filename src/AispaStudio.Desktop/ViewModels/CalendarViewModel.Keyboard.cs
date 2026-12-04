@@ -126,64 +126,12 @@ public partial class CalendarViewModel
     /// Tastenhilfe: alle Tasten in Gruppen. Die Beschreibungen sind so kurz, dass sie in der Tastenhilfe höchstens zwei Zeilen brauchen (Runde 5 Ä35);
     /// das Handbuch (<see cref="KeyManualTopic"/>) nennt den Rest.
     /// </summary>
-    public static IReadOnlyList<KeyHintGroup> AllKeys { get; } =
-    [
-        new("Tag", [
-            new("← →", "Tag zurück / vor (ohne Markierung)"),
-            new("Pos1", "Heute"),
-            new("G", "Datum wählen"),
-            new("F5", "Aktualisieren"),
-            new("Strg + / −", "Zoom, auch Strg + Mausrad"),
-            new("Strg 0", "Tag einpassen"),
-            new("Strg+R", "Ansicht zurücksetzen (Filter, Team oder Räume, Tag)"),
-        ]),
-        new("Buchen", [
-            new("N", "Neuer Termin (an der Stelle unter der Maus oder ab jetzt)"),
-            new("Strg+N", "Freie Zeit suchen: ↑ ↓ wechseln, Enter bucht"),
-            new("Strg+K", "Wunsch eintippen (KI): Enter bucht Vorschlag 1, Strg+2/3 die anderen"),
-            new("P", "Paar oder Spa-Tag"),
-            new("S", "Sauna-Eintritt"),
-            new("B", "Sperrzeit (z. B. Arzt 10 bis 12)"),
-            new("Umschalt+B", "Pause der Person"),
-            new("Komma", "Notiz an einer Uhrzeit"),
-            new("Punkt", "Tagesnotiz für den Standort"),
-            new("Alt+1 … 6", "Art im Eingabefenster wechseln (Termin, Paar/Spa, Pause …)"),
-            new("Strg+F", "Suchen: Gast, Telefon oder Behandlung"),
-        ]),
-        new("Markierter Termin", [
-            new("↑ ↓", "Voriger / nächster Termin der Spalte"),
-            new("← →", "Termin in der Nachbarspalte"),
-            new("Enter", "Details, auch Doppelklick oder Alt+Enter"),
-            new("Strg+Enter", "Kundenkarte"),
-            new("E", "Einchecken"),
-            new("K", "Kassieren"),
-            new("F", "Folgetermin in vier Wochen"),
-            new("Alt+↑ ↓", "Um eine Viertelstunde verschieben"),
-            new("Alt+← →", "Zur Nachbarspalte verschieben"),
-            new("V", "Verschieben-Karte: anderer Tag oder Beginn"),
-            new("Entf", "Stornieren (mit Rückfrage und Grund)"),
-            new("Strg+Z", "Verschieben, Stornieren, Einchecken zurücknehmen"),
-        ]),
-        new("Seitenleiste und Reiter", [
-            new("Esc", "Gewählte Seite schließen, sonst Markierung aufheben"),
-            new("Strg+S", "Speichern wie der Knopf der Maske"),
-            new("Strg+Tab", "Nächster Reiter (mit Umschalt der vorige)"),
-            new("Strg+W", "Gewählte Seite schließen (fragt bei Eingaben)"),
-            new("Strg+1 … 9", "Reiter 1 bis 8 wählen, Strg+9 den letzten"),
-            new("F6", "Bereich wechseln (mit Umschalt rückwärts)"),
-        ]),
-        new("Allgemein", [
-            new("Rechtsklick", "Passende Schritte für Termin oder freie Stelle"),
-            new("Rechtsklick Kopf", "Ersatz für die Termine einer Person, krank melden"),
-            new("M", "Meldungen öffnen oder schließen"),
-            new("? oder F1", "Diese Hilfe"),
-        ]),
-    ];
+    public IReadOnlyList<KeyHintGroup> AllKeys => KeyHintGroup.All(key => T(key));
 
     /// <summary>Tastenhilfe in zwei gleich breiten Spalten: Tag und Buchen links, der markierte Termin, die Seitenleiste und Allgemein rechts (Reihenfolge wie in <see cref="AllKeys"/>).</summary>
-    public static IReadOnlyList<KeyHintGroup> KeysLeft { get; } = [AllKeys[0], AllKeys[1]];
+    public IReadOnlyList<KeyHintGroup> KeysLeft => [.. AllKeys.Take(2)];
 
-    public static IReadOnlyList<KeyHintGroup> KeysRight { get; } = [AllKeys[2], AllKeys[3], AllKeys[4]];
+    public IReadOnlyList<KeyHintGroup> KeysRight => [.. AllKeys.Skip(2)];
 
     /// <summary>Hilfe-Thema mit allen Tasten, zu dem „Alle Tasten im Handbuch“ führt.</summary>
     public const string KeyManualTopic = "kalender-tastenkuerzel";
@@ -1061,7 +1009,63 @@ public sealed record KeyHint(string Key, string Text, Avalonia.Input.Key? Press 
     public string AccessibleName => $"{Text}, Taste {Key}";
 }
 
-public sealed record KeyHintGroup(string Title, IReadOnlyList<KeyHint> Keys);
+public sealed record KeyHintGroup(string Title, IReadOnlyList<KeyHint> Keys)
+{
+    /// <summary>Alle Gruppen der Tastenhilfe in der Reihenfolge des Design-Briefs, mit den Texten aus <paramref name="text"/> (Schlüssel zu Text).</summary>
+    public static IReadOnlyList<KeyHintGroup> All(Func<string, string> text) =>
+    [
+        new(text(TextKeys.Keys.Calendar.KeyHelp.Day.Title), [
+            new("← →", text(TextKeys.Keys.Calendar.KeyHelp.Day.PreviousNext)),
+            new("Pos1", text(TextKeys.Keys.Calendar.KeyHelp.Day.Today)),
+            new("G", text(TextKeys.Keys.Calendar.KeyHelp.Day.PickDate)),
+            new("F5", text(TextKeys.Keys.Calendar.KeyHelp.Day.Refresh)),
+            new("Strg + / −", text(TextKeys.Keys.Calendar.KeyHelp.Day.Zoom)),
+            new("Strg 0", text(TextKeys.Keys.Calendar.KeyHelp.Day.FitDay)),
+            new("Strg+R", text(TextKeys.Keys.Calendar.KeyHelp.Day.ResetView)),
+        ]),
+        new(text(TextKeys.Keys.Calendar.KeyHelp.Booking.Title), [
+            new("N", text(TextKeys.Keys.Calendar.KeyHelp.Booking.NewAppointment)),
+            new("Strg+N", text(TextKeys.Keys.Calendar.KeyHelp.Booking.FreeTime)),
+            new("Strg+K", text(TextKeys.Keys.Calendar.KeyHelp.Booking.AiWish)),
+            new("P", text(TextKeys.Keys.Calendar.KeyHelp.Booking.Group)),
+            new("S", text(TextKeys.Keys.Calendar.KeyHelp.Booking.Sauna)),
+            new("B", text(TextKeys.Keys.Calendar.KeyHelp.Booking.Block)),
+            new("Umschalt+B", text(TextKeys.Keys.Calendar.KeyHelp.Booking.Pause)),
+            new("Komma", text(TextKeys.Keys.Calendar.KeyHelp.Booking.TimeNote)),
+            new("Punkt", text(TextKeys.Keys.Calendar.KeyHelp.Booking.DayNote)),
+            new("Alt+1 … 6", text(TextKeys.Keys.Calendar.KeyHelp.Booking.SwitchKind)),
+            new("Strg+F", text(TextKeys.Keys.Calendar.KeyHelp.Booking.Search)),
+        ]),
+        new(text(TextKeys.Keys.Calendar.KeyHelp.Marked.Title), [
+            new("↑ ↓", text(TextKeys.Keys.Calendar.KeyHelp.Marked.UpDown)),
+            new("← →", text(TextKeys.Keys.Calendar.KeyHelp.Marked.LeftRight)),
+            new("Enter", text(TextKeys.Keys.Calendar.KeyHelp.Marked.Details)),
+            new("Strg+Enter", text(TextKeys.Keys.Calendar.KeyHelp.Marked.CustomerCard)),
+            new("E", text(TextKeys.Keys.Calendar.KeyHelp.Marked.CheckIn)),
+            new("K", text(TextKeys.Keys.Calendar.KeyHelp.Marked.Pay)),
+            new("F", text(TextKeys.Keys.Calendar.KeyHelp.Marked.FollowUp)),
+            new("Alt+↑ ↓", text(TextKeys.Keys.Calendar.KeyHelp.Marked.MoveQuarter)),
+            new("Alt+← →", text(TextKeys.Keys.Calendar.KeyHelp.Marked.MoveColumn)),
+            new("V", text(TextKeys.Keys.Calendar.KeyHelp.Marked.MoveCard)),
+            new("Entf", text(TextKeys.Keys.Calendar.KeyHelp.Marked.Cancel)),
+            new("Strg+Z", text(TextKeys.Keys.Calendar.KeyHelp.Marked.Undo)),
+        ]),
+        new(text(TextKeys.Keys.Calendar.KeyHelp.Panels.Title), [
+            new("Esc", text(TextKeys.Keys.Calendar.KeyHelp.Panels.Close)),
+            new("Strg+S", text(TextKeys.Keys.Calendar.KeyHelp.Panels.Save)),
+            new("Strg+Tab", text(TextKeys.Keys.Calendar.KeyHelp.Panels.NextTab)),
+            new("Strg+W", text(TextKeys.Keys.Calendar.KeyHelp.Panels.ClosePage)),
+            new("Strg+1 … 9", text(TextKeys.Keys.Calendar.KeyHelp.Panels.PickTab)),
+            new("F6", text(TextKeys.Keys.Calendar.KeyHelp.Panels.SwitchRegion)),
+        ]),
+        new(text(TextKeys.Keys.Calendar.KeyHelp.General.Title), [
+            new("Rechtsklick", text(TextKeys.Keys.Calendar.KeyHelp.General.RightClick)),
+            new(text(TextKeys.Keys.Calendar.KeyHelp.General.RightClickHeaderKey), text(TextKeys.Keys.Calendar.KeyHelp.General.RightClickHeader)),
+            new("M", text(TextKeys.Keys.Calendar.KeyHelp.General.Messages)),
+            new(text(TextKeys.Keys.Calendar.KeyHelp.General.HelpKey), text(TextKeys.Keys.Calendar.KeyHelp.General.Help)),
+        ]),
+    ];
+}
 
 /// <summary>Eintrag im Rechtsklick-Menü (Design-Brief 5.21: keine Untermenüs); mit <paramref name="IsDanger"/> steht er unten nach einem Trenner in danger.</summary>
 public sealed record CalendarAction(string Header, string? Gesture, Action? Run, bool IsDanger = false, string? Icon = null);

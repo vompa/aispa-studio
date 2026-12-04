@@ -388,5 +388,10 @@
   },
   "preparation": {
     "quantity": "{{quantity}} {{unit}} je Termin laut Material"
+  },
+  "extraTiming": {
+    "onArrival": "Bei Ankunft",
+    "beforeEnd": "Minuten vor Ende",
+    "afterTreatment": "Nach der Behandlung"
   }
 }

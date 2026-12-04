@@ -134,7 +134,7 @@ public sealed class CustomerCardTests
         var hundredError = customers.DiscountPercentError;
         Assert.DoesNotContain(stub.Calls, c => c.Route.StartsWith("PUT ", StringComparison.Ordinal));
         customers.DiscountPercent = "12,5 %";
-        customers.DiscountScope = CustomersViewModel.DiscountScopes.Single(o => o.Scope == CustomerDiscountScope.Products);
+        customers.DiscountScope = customers.DiscountScopes.Single(o => o.Scope == CustomerDiscountScope.Products);
         await customers.SaveDiscountCommand.ExecuteAsync(null);
         var saved = JsonSerializer.Deserialize<CustomerDiscount>(stub.Calls.Last(c => c.Route.StartsWith("PUT ", StringComparison.Ordinal)).Body!, ApiClient.Json);
 

@@ -94,5 +94,27 @@
     "expired": "Abgelaufen",
     "endsSoonUntil": "Endet bald, bis {{date}}",
     "until": "bis {{date}}"
+  },
+  "personGender": {
+    "notStated": "keine Angabe",
+    "female": "Therapeutin",
+    "male": "Therapeut"
+  },
+  "roleName": {
+    "owner": "Inhaber",
+    "generalManager": "Manager",
+    "manager": "Standortleitung",
+    "reception": "Rezeption",
+    "backoffice": "Backoffice",
+    "therapist": "Therapeut:in"
+  },
+  "workDay": {
+    "monday": "Montag",
+    "tuesday": "Dienstag",
+    "wednesday": "Mittwoch",
+    "thursday": "Donnerstag",
+    "friday": "Freitag",
+    "saturday": "Samstag",
+    "sunday": "Sonntag"
   }
 }

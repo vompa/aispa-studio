@@ -24,18 +24,18 @@
     <ScrollViewer Grid.Row="1" x:Name="AnalysisScroll" Classes="panelbody" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
       <StackPanel Spacing="16" Margin="20,12,20,16">
         <StackPanel x:Name="AnalysisForm" Spacing="16" IsVisible="{Binding IsFormOpen}">
-          <TextBlock Text="{x:Static vm:ManagementAnalysisViewModel.IntroText}" Classes="muted small" TextWrapping="Wrap" />
+          <TextBlock Text="{loc:T management.analysisPanel.introText}" Classes="muted small" TextWrapping="Wrap" />
           <ui:FormField Label="{loc:T management.analysisPanel.formField.label}">
-            <ComboBox x:Name="AnalysisFocusField" ItemsSource="{x:Static vm:ManagementAnalysisViewModel.FocusChoices}" SelectedItem="{Binding SelectedFocus}"
+            <ComboBox x:Name="AnalysisFocusField" ItemsSource="{Binding FocusChoices}" SelectedItem="{Binding SelectedFocus}"
                       HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:T management.analysisPanel.analysisFocusField.automationName}" />
           </ui:FormField>
           <ui:FormField Label="{loc:T management.analysisPanel.formField2.label}">
             <StackPanel Spacing="4">
               <TextBox x:Name="AnalysisQuestionField" Text="{Binding Question}" MaxLength="{x:Static vm:ManagementAnalysisViewModel.MaxQuestionLength}"
                        AcceptsReturn="True" TextWrapping="Wrap" MinHeight="72" AutomationProperties.Name="{loc:T management.analysisPanel.analysisQuestionField.automationName}"
-                       AutomationProperties.HelpText="{x:Static vm:ManagementAnalysisViewModel.QuestionHint}" />
+                       AutomationProperties.HelpText="{loc:T management.analysisPanel.questionHint}" />
               <TextBlock Text="{Binding QuestionCount}" Classes="muted small" HorizontalAlignment="Right" />
-              <TextBlock x:Name="AnalysisQuestionHint" Text="{x:Static vm:ManagementAnalysisViewModel.QuestionHint}" Classes="muted small" TextWrapping="Wrap" />
+              <TextBlock x:Name="AnalysisQuestionHint" Text="{loc:T management.analysisPanel.questionHint}" Classes="muted small" TextWrapping="Wrap" />
             </StackPanel>
           </ui:FormField>
         </StackPanel>
@@ -43,7 +43,7 @@
         <!-- Läuft -->
         <StackPanel x:Name="AnalysisRunning" Spacing="8" IsVisible="{Binding IsRunning}">
           <ProgressBar IsIndeterminate="True" />
-          <TextBlock Text="{x:Static vm:ManagementAnalysisViewModel.RunningText}" Classes="muted" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+          <TextBlock Text="{loc:T management.analysisPanel.runningText}" Classes="muted" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
         </StackPanel>
 
         <!-- Gescheitert: nichts von der KI anzeigen -->
@@ -138,7 +138,7 @@
 
         <!-- Übernommen: steht in PDF, Word und Excel; wieder herausnehmen geht jederzeit -->
         <StackPanel x:Name="AnalysisAdopted" Spacing="4" IsVisible="{Binding IsAdopted}">
-          <TextBlock Text="{x:Static vm:ManagementAnalysisViewModel.AdoptedText}" Classes="small" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+          <TextBlock Text="{loc:T management.analysisPanel.adoptedText}" Classes="small" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
           <Button x:Name="AnalysisRemove" Classes="link" Content="{loc:T management.analysisPanel.analysisRemove.content}" Command="{Binding RemoveCommand}" HorizontalAlignment="Left" />
         </StackPanel>
       </StackPanel>
@@ -152,7 +152,7 @@
       <Border Classes="divider" />
       <StackPanel Spacing="12" Margin="20,12,76,20">
         <Button x:Name="AnalysisRun" Classes="primary" Content="{Binding RunLabel}" Command="{Binding AnalyzeCommand}" HorizontalAlignment="Left"
-                ui:DisabledHint.Text="{x:Static vm:ManagementAnalysisViewModel.RunningHint}" />
+                ui:DisabledHint.Text="{loc:T management.analysisPanel.alreadyRunningHint}" />
       </StackPanel>
     </StackPanel>
   </Grid>

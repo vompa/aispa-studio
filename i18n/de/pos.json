@@ -623,7 +623,8 @@
     "text18": "Zurück",
     "text19": "Rechnung verwerfen?",
     "text20": "Die Positionen dieser Rechnung sind danach weg; die Termine stehen wieder unter „Heute abzurechnen“.",
-    "voucherDocumentItemLabel": "Gutschein {{code}} als Geschenk"
+    "voucherDocumentItemLabel": "Gutschein {{code}} als Geschenk",
+    "noPrinterHint": "Kein Bondrucker eingerichtet (unter „Geräte“)."
   },
   "cash": {
     "notCheckedIn": "noch nicht eingecheckt",
@@ -751,11 +752,15 @@
       "recordedLater": "Der signierte Beleg wird nacherfasst",
       "namesNumber": "und nennt diese Nummer.",
       "heading": "ERSATZBELEG"
-    }
+    },
+    "substituteHint": "Keine Verbindung: Die Kassa gibt einen Ersatzbeleg aus. Der signierte Beleg entsteht, sobald die Verbindung wieder da ist."
   },
   "voucherList": {
     "endBeforeStart": "Das Ende darf nicht vor dem Beginn liegen.",
     "title": "Gutscheinliste",
     "notAllowed": "Die Gutscheinliste druckt nur die Kassenaufsicht oder wer „Berichte mit Beträgen“ sehen darf."
+  },
+  "receipt": {
+    "depositVoidBlocked": "Anzahlungsbelege storniert nur die Leitung."
   }
 }

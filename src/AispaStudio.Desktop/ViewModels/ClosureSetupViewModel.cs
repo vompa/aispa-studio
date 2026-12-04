@@ -17,8 +17,6 @@ public sealed partial class ClosureSetupViewModel(IWorkstationApi api, ITranslat
 
     public const int MaxDelayMinutes = 60;
 
-    public const string GuestDelayHint = "Sagt das Team ab, geht die Nachricht erst danach raus. Beginnt der Termin in weniger als 2 Stunden, geht sie sofort. 0 sendet immer sofort.";
-
     private Guid? _locationId;
     private int? _savedDelay;
 

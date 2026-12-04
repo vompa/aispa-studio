@@ -76,12 +76,12 @@ public sealed class DispatchLogViewModelTests
         var log = Log(api);
         await log.OpenAsync(DispatchFilter.Rebook);
 
-        log.SelectedFilter = DispatchLogViewModel.Filters.Single(f => f.Filter == DispatchFilter.Failed);
+        log.SelectedFilter = log.Filters.Single(f => f.Filter == DispatchFilter.Failed);
         await Settled(() => log.Rows.Count == 1);
         Assert.Equal("Anna Bauer", Assert.Single(log.Rows).Recipient);
 
-        log.SelectedFilter = DispatchLogViewModel.Filters[0];
-        log.Period = DispatchLogViewModel.Periods.Single(p => p.Days == 366);
+        log.SelectedFilter = log.Filters[0];
+        log.Period = log.Periods.Single(p => p.Days == 366);
         await Settled(() => api.Calls.Any(c => c.Route == "GET /api/dispatch-log?days=366"));
         Assert.Equal(3, log.Rows.Count);
     }
@@ -91,7 +91,7 @@ public sealed class DispatchLogViewModelTests
     {
         var log = Log(Api());
         await log.OpenAsync(DispatchFilter.Rebook);
-        log.Period = DispatchLogViewModel.Periods.Single(p => p.Days == 90);
+        log.Period = log.Periods.Single(p => p.Days == 90);
 
         Assert.Equal(["Versandprotokoll (Excel)", "Versandprotokoll (CSV)"], log.Export.Options.Select(o => o.Label));
         Assert.Equal("api/dispatch-log/export?kind=rebook&days=90&format=xlsx", log.Export.Options[0].Path());

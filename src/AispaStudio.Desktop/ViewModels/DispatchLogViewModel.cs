@@ -20,12 +20,35 @@ public enum DispatchFilter
 /// <summary>Ein Filter der Leiste als Auswahl-Chip.</summary>
 public sealed record DispatchFilterOption(DispatchFilter Filter, string Label)
 {
+    public static IReadOnlyList<DispatchFilterOption> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new(DispatchFilter.All, text.Translate(TextKeys.Keys.Reminders.DispatchFilter.All)),
+            new(DispatchFilter.Reminder, text.Translate(TextKeys.Keys.Reminders.DispatchFilter.Reminder)),
+            new(DispatchFilter.Rebook, text.Translate(TextKeys.Keys.Reminders.DispatchFilter.Rebook)),
+            new(DispatchFilter.Failed, text.Translate(TextKeys.Keys.Reminders.DispatchFilter.Failed)),
+        ];
+    }
+
     public override string ToString() => Label;
 }
 
 /// <summary>Zeitraum der Liste in Tagen; die Zusammenfassung in der Maske zählt die letzten 30.</summary>
 public sealed record DispatchPeriod(int Days, string Label)
 {
+    public static IReadOnlyList<DispatchPeriod> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new(30, text.Translate(TextKeys.Keys.Reminders.DispatchPeriod.Last30Days)),
+            new(90, text.Translate(TextKeys.Keys.Reminders.DispatchPeriod.Last90Days)),
+            new(366, text.Translate(TextKeys.Keys.Reminders.DispatchPeriod.LastYear)),
+        ];
+    }
+
     public override string ToString() => Label;
 }
 
@@ -113,6 +136,8 @@ public sealed partial class DispatchLogViewModel : LocalizedViewModel
         _api = api;
         _zone = zone;
         _time = time ?? TimeProvider.System;
+        Periods = DispatchPeriod.For(Translator);
+        Filters = DispatchFilterOption.For(Translator);
         SelectedFilter = Filters[0];
         Period = Periods[0];
         Export = new ExportViewModel(api, ListExportOptions.Pair("Versandprotokoll", ExportPath).ToList(), translator: Translator)
@@ -126,16 +151,9 @@ public sealed partial class DispatchLogViewModel : LocalizedViewModel
         };
     }
 
-    public static IReadOnlyList<DispatchPeriod> Periods { get; } =
-        [new(30, "Letzte 30 Tage"), new(90, "Letzte 90 Tage"), new(366, "Letztes Jahr")];
+    public IReadOnlyList<DispatchPeriod> Periods { get; }
 
-    public static IReadOnlyList<DispatchFilterOption> Filters { get; } =
-    [
-        new(DispatchFilter.All, "Alle"),
-        new(DispatchFilter.Reminder, "Erinnerung"),
-        new(DispatchFilter.Rebook, "Wiederbuchung"),
-        new(DispatchFilter.Failed, "Fehlgeschlagen"),
-    ];
+    public IReadOnlyList<DispatchFilterOption> Filters { get; }
 
     /// <summary>Der Knopf „Exportieren“ der Leiste: dieselben Filter und derselbe Zeitraum wie die Liste.</summary>
     public ExportViewModel Export { get; }

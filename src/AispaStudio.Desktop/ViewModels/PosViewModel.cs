@@ -212,7 +212,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
         : base(translator, nameof(ReportPayments), nameof(ReceiptsTitle), nameof(ReceiptsEmptyText), nameof(ReportTitle), nameof(MovementTitle), nameof(OnlineRefundProblem), nameof(SalesColumnTip), nameof(VatCheckText),
             nameof(RememberRecipientText), nameof(PaidChangeText),
             nameof(DiscountLimitHint), nameof(DiscountTitle), nameof(PlatformPrepaidText), nameof(CashDiscountText), nameof(ReportPeriod), nameof(ReportTaxes), nameof(ReportCash),
-            nameof(OnlineRefundTitle), nameof(OnlineRefundText), nameof(SubstitutesTitle))
+            nameof(OnlineRefundTitle), nameof(OnlineRefundText), nameof(SubstitutesTitle), nameof(VoidDisabledHint))
     {
         _api = api;
         _time = time;
@@ -278,9 +278,6 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
             _settings.Save(_settings.Load() with { PosSalesPanelOpen = value });
         }
     }
-
-    /// <summary>Hinweis neben „Drucken“, solange unter „Geräte“ kein Bondrucker eingerichtet ist.</summary>
-    public const string NoPrinterHint = "Kein Bondrucker eingerichtet (unter „Geräte“).";
 
     public bool HasPrinter => !string.IsNullOrWhiteSpace(_settings.Load().PrinterAddress);
 
@@ -2175,8 +2172,6 @@ public sealed class ReceiptViewModel(ReceiptDto receipt, TimeZoneInfo zone, Fisc
 
     /// <summary>Ein Anzahlungsbeleg lässt sich nur als Inhaber oder Manager stornieren; der Server lehnt es sonst mit 403 ab.</summary>
     public bool VoidBlockedByRole => Receipt.IsDepositReceipt && !ownerLevel;
-
-    public const string DepositVoidBlocked = "Anzahlungsbelege storniert nur die Leitung.";
 
     public string? VoidReason => Receipt.VoidReason is { } reason ? $"Storno: {reason}" : null;
 

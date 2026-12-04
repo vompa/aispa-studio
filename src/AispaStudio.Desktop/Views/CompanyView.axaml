@@ -98,7 +98,7 @@
               <TextBox x:Name="NameField" Text="{Binding Name}" />
             </ui:FormField>
             <ui:FormField Grid.Column="1" Label="{loc:T company.view.formField2.label}">
-              <ComboBox x:Name="CountryField" ItemsSource="{x:Static vm:CompanyViewModel.Countries}" SelectedItem="{Binding Country}" HorizontalAlignment="Stretch" />
+              <ComboBox x:Name="CountryField" ItemsSource="{Binding Countries}" SelectedItem="{Binding Country}" HorizontalAlignment="Stretch" />
             </ui:FormField>
           </Grid>
 

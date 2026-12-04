@@ -11,6 +11,12 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Abstand der Wiederholung in der Auswahl.</summary>
 public sealed record SeriesIntervalOption(int Weeks, string Label)
 {
+    public static IReadOnlyList<SeriesIntervalOption> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return [.. Enumerable.Range(1, 8).Select(w => new SeriesIntervalOption(w, text.Translate(TextKeys.Keys.Appointment.Series.EveryWeeks, new { count = w })))];
+    }
+
     public override string ToString() => Label;
 }
 
@@ -51,8 +57,7 @@ public sealed partial class SeriesRowViewModel(SeriesOccurrence occurrence, Time
 // ---------- Wiederholen: Serie ab diesem Termin, Vorschau mit Konflikten, ab hier stornieren ----------
 public partial class AppointmentViewModel
 {
-    public static IReadOnlyList<SeriesIntervalOption> Intervals { get; } =
-        [.. Enumerable.Range(1, 8).Select(w => new SeriesIntervalOption(w, w == 1 ? "jede Woche" : $"alle {w} Wochen"))];
+    public IReadOnlyList<SeriesIntervalOption> Intervals => field ??= SeriesIntervalOption.For(Translator);
 
     public bool IsSeries => Appointment.SeriesId is not null;
 
@@ -73,7 +78,7 @@ public partial class AppointmentViewModel
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SeriesRuleHint))]
-    public partial SeriesIntervalOption SeriesInterval { get; set; } = Intervals[3];
+    public partial SeriesIntervalOption SeriesInterval { get; set; } = SeriesIntervalOption.For(translator)[3];
 
     /// <summary>„N Wochen nach dem letzten Besuch“ statt fester Wochentag.</summary>
     [ObservableProperty]

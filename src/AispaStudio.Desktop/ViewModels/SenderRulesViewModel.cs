@@ -11,12 +11,33 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Plattform einer Absenderregel in der Auswahl (<c>PLATFORM</c> in <c>SenderRulesSection.tsx</c>).</summary>
 public sealed record PlatformOption(SenderPlatform Value, string Label)
 {
+    public static IReadOnlyList<PlatformOption> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new(SenderPlatform.Treatwell, "Treatwell"),
+            new(SenderPlatform.Other, text.Translate(TextKeys.Keys.Sender.Platform.Other)),
+        ];
+    }
+
     public override string ToString() => Label;
 }
 
 /// <summary>Verarbeitung einer Absenderregel in der Auswahl (<c>HANDLING</c> in <c>SenderRulesSection.tsx</c>).</summary>
 public sealed record HandlingOption(SenderHandling Value, string Label)
 {
+    public static IReadOnlyList<HandlingOption> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new(SenderHandling.Automatic, text.Translate(TextKeys.Keys.Sender.Handling.Automatic)),
+            new(SenderHandling.Suggest, text.Translate(TextKeys.Keys.Sender.Handling.Suggest)),
+            new(SenderHandling.Ignore, text.Translate(TextKeys.Keys.Sender.Handling.Ignore)),
+        ];
+    }
+
     public override string ToString() => Label;
 }
 
@@ -28,10 +49,16 @@ public sealed partial class SenderRuleRow : LocalizedViewModel
     private int _waiting;
     private SenderRuleDto _saved;
 
-    public SenderRuleRow(SenderRuleDto rule, Func<SenderRuleRow, SenderRuleInput, Task> changed, Func<SenderRuleRow, Task> delete, ITranslator? translator = null)
+    public SenderRuleRow(SenderRuleDto rule, IReadOnlyList<PlatformOption> platforms, IReadOnlyList<HandlingOption> handlings, Func<SenderRuleRow, SenderRuleInput, Task> changed,
+        Func<SenderRuleRow, Task> delete, ITranslator? translator = null)
         : base(translator, nameof(PlatformName), nameof(HandlingName), nameof(ActiveName), nameof(NoteName), nameof(DeleteName))
     {
+        _applying = true;
         _changed = changed;
+        Platforms = platforms;
+        Handlings = handlings;
+        Platform = platforms[0];
+        Handling = handlings[0];
         Id = rule.Id;
         Pattern = rule.Pattern;
         _saved = rule;
@@ -42,6 +69,11 @@ public sealed partial class SenderRuleRow : LocalizedViewModel
     public Guid Id { get; }
 
     public string Pattern { get; }
+
+    /// <summary>Die Auswahllisten der Maske; <see cref="Platform"/> und <see cref="Handling"/> stammen daraus.</summary>
+    public IReadOnlyList<PlatformOption> Platforms { get; }
+
+    public IReadOnlyList<HandlingOption> Handlings { get; }
 
     public IAsyncRelayCommand DeleteCommand { get; }
 
@@ -60,10 +92,10 @@ public sealed partial class SenderRuleRow : LocalizedViewModel
     public string DeleteName => T(TextKeys.Keys.Sender.RuleRow.DeleteName, new { pattern = Pattern });
 
     [ObservableProperty]
-    public partial PlatformOption Platform { get; set; } = SenderRulesViewModel.Platforms[0];
+    public partial PlatformOption Platform { get; set; }
 
     [ObservableProperty]
-    public partial HandlingOption Handling { get; set; } = SenderRulesViewModel.Handlings[0];
+    public partial HandlingOption Handling { get; set; }
 
     [ObservableProperty]
     public partial bool Active { get; set; }
@@ -99,8 +131,8 @@ public sealed partial class SenderRuleRow : LocalizedViewModel
     private void Show(SenderRuleDto rule)
     {
         _applying = true;
-        Platform = SenderRulesViewModel.Platforms.First(p => p.Value == rule.Platform);
-        Handling = SenderRulesViewModel.Handlings.First(h => h.Value == rule.Handling);
+        Platform = Platforms.First(p => p.Value == rule.Platform);
+        Handling = Handlings.First(h => h.Value == rule.Handling);
         Active = rule.Active;
         Note = rule.Note ?? "";
         _applying = false;
@@ -144,17 +176,15 @@ public sealed partial class SenderRulesViewModel : LocalizedViewModel, IFocusTar
     {
         _api = api;
         _ask = ask;
+        Platforms = PlatformOption.For(Translator);
+        Handlings = HandlingOption.For(Translator);
+        NewPlatform = Platforms[0];
+        NewHandling = Handlings[0];
     }
 
-    public static IReadOnlyList<PlatformOption> Platforms { get; } =
-        [new(SenderPlatform.Treatwell, "Treatwell"), new(SenderPlatform.Other, "Andere Plattform")];
+    public IReadOnlyList<PlatformOption> Platforms { get; }
 
-    public static IReadOnlyList<HandlingOption> Handlings { get; } =
-    [
-        new(SenderHandling.Automatic, "Buchung automatisch übernehmen"),
-        new(SenderHandling.Suggest, "Nur als Vorschlag in den Posteingang"),
-        new(SenderHandling.Ignore, "Ignorieren"),
-    ];
+    public IReadOnlyList<HandlingOption> Handlings { get; }
 
     public ObservableCollection<SenderRuleRow> Rules { get; } = [];
 
@@ -182,10 +212,10 @@ public sealed partial class SenderRulesViewModel : LocalizedViewModel, IFocusTar
     partial void OnNewPatternChanged(string value) => PatternError = null;
 
     [ObservableProperty]
-    public partial PlatformOption NewPlatform { get; set; } = Platforms[0];
+    public partial PlatformOption NewPlatform { get; set; }
 
     [ObservableProperty]
-    public partial HandlingOption NewHandling { get; set; } = Handlings[0];
+    public partial HandlingOption NewHandling { get; set; }
 
     [ObservableProperty]
     public partial string NewNote { get; set; } = "";
@@ -261,7 +291,7 @@ public sealed partial class SenderRulesViewModel : LocalizedViewModel, IFocusTar
         Refresh();
     }
 
-    private SenderRuleRow NewRow(SenderRuleDto rule) => new(rule, (row, input) => Enqueue(() => SaveRowAsync(row, input)), DeleteAsync, Translator);
+    private SenderRuleRow NewRow(SenderRuleDto rule) => new(rule, Platforms, Handlings, (row, input) => Enqueue(() => SaveRowAsync(row, input)), DeleteAsync, Translator);
 
     /// <summary>Die PUT-Aufrufe der Zeilen laufen nacheinander; jeder schickt den Stand der Zeile zu seiner Zeit.</summary>
     private Task Enqueue(Func<Task> work)

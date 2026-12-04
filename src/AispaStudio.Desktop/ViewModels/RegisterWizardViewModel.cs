@@ -20,7 +20,7 @@ public sealed partial class RegisterWizardViewModel(IWorkstationApi api, Current
     public event Func<CashRegisterDto, Task>? RegisterCreated;
     public event Action<CashRegisterDto>? RegisterUpdated;
 
-    public static IReadOnlyList<CountryOption> Countries => CompanyViewModel.Countries;
+    public IReadOnlyList<CountryOption> Countries => field ??= CountryOption.For(Translator);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowNoLocations))]
@@ -38,7 +38,7 @@ public sealed partial class RegisterWizardViewModel(IWorkstationApi api, Current
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(NextCommand), nameof(CreateCommand))]
-    public partial CountryOption Country { get; set; } = Countries[0];
+    public partial CountryOption Country { get; set; } = CountryOption.For(translator)[0];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowNoProviders))]

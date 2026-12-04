@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -16,8 +17,16 @@ public sealed record SalutationChoice(CustomerSalutation Value, string Label)
 /// <summary>„Titel in der Anrede“: nach dem Land des Standorts (null), immer oder nie.</summary>
 public sealed record GreetingTitleChoice(bool? Value, string Label)
 {
-    public static IReadOnlyList<GreetingTitleChoice> All { get; } =
-        [new(null, "nach Land"), new(true, "ja"), new(false, "nein")];
+    public static IReadOnlyList<GreetingTitleChoice> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new(null, text.Translate(TextKeys.Keys.Customers.GreetingTitle.ByCountry)),
+            new(true, text.Translate(TextKeys.Keys.Customers.GreetingTitle.Yes)),
+            new(false, text.Translate(TextKeys.Keys.Customers.GreetingTitle.No)),
+        ];
+    }
 
     public override string ToString() => Label;
 }

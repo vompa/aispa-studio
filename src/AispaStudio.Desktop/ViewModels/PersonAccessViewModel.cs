@@ -62,7 +62,8 @@ public sealed partial class PersonAccessViewModel : LocalizedViewModel
         InviteName = _employeeName;
         AccountName = _employeeName;
         Locations = [.. context.Data.Locations.Select(l => new CheckOption(l.Id, l.Name, false, Changed))];
-        Role = RoleChoice.All[0];
+        Roles = RoleChoice.For(Translator);
+        Role = Roles[0];
         People = [];
         _applying = false;
         Apply(member);
@@ -119,6 +120,8 @@ public sealed partial class PersonAccessViewModel : LocalizedViewModel
         ? T(TextKeys.Keys.Person.Access.InfoTip) : null;
 
     public bool HasInfoText => InfoText is not null;
+
+    public IReadOnlyList<RoleChoice> Roles { get; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(RoleHint), nameof(ShowsPlainReports), nameof(ShowsAmountReports), nameof(ShowsUntil), nameof(IsBackoffice),
@@ -280,7 +283,7 @@ public sealed partial class PersonAccessViewModel : LocalizedViewModel
     public bool HasResetText => ResetText is not null;
 
     // Offene Einladung
-    public string? InvitationText => _invitation is { } i ? $"{i.Email} · {RoleChoice.LabelOf(i.Role)} · gültig bis {_context.DateText(i.ExpiresAt)}" : null;
+    public string? InvitationText => _invitation is { } i ? $"{i.Email} · {RoleChoice.LabelOf(i.Role, Translator)} · gültig bis {_context.DateText(i.ExpiresAt)}" : null;
 
     /// <summary>Fehler der API bei Einladen, Anlegen, Zurücksetzen oder Zurückziehen.</summary>
     [ObservableProperty]
@@ -500,7 +503,7 @@ public sealed partial class PersonAccessViewModel : LocalizedViewModel
             location.IsChecked = member is not null ? member.LocationIds.Contains(location.Id) : Locations.Count == 1;
         }
 
-        Role = RoleChoice.All.First(r => r.Role == (member?.Role ?? StaffRole.Reception));
+        Role = Roles.First(r => r.Role == (member?.Role ?? StaffRole.Reception));
         People = PeopleFor(Role.Role);
         Person = People.FirstOrDefault(p => p.Id == (member?.EmployeeId ?? _employeeId)) ?? People[0];
         Until = _context.LastDay(member?.ExpiresAt);

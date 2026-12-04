@@ -71,9 +71,6 @@ public static class SubscriptionTexts
 /// </summary>
 public sealed partial class SubscriptionRowViewModel : ObservableObject
 {
-    /// <summary>Hinweis bei Abos für gesetzliche Feiertage: Sie sind nur eine Information (Ä50: Feiertage ändern keine Buchung), ein- und ausschalten darf nur die Leitung.</summary>
-    public const string HolidayNote = "Nur zur Information, ändert keine Buchung; aktiv/inaktiv nur Leitung";
-
     private readonly Func<SubscriptionRowViewModel, bool, Task<bool>> _setShow;
     private readonly Func<SubscriptionRowViewModel, bool, Task<bool>> _setActive;
     private readonly ITranslator _translator;

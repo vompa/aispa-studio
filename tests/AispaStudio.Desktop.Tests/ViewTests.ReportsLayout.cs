@@ -76,7 +76,7 @@ public sealed partial class ViewTests
     {
         // Given der Management-Bericht der Inhaberin bis heute, mit Vorjahr als Vergleich
         var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
-        reports.Management.SelectedComparison = ManagementReportViewModel.CompareChoices.Single(c => c.Key == "year");
+        reports.Management.SelectedComparison = CompareChoice.For().Single(c => c.Key == "year");
         await Pump(Settling);
         await Pump(Settling);
 
@@ -295,7 +295,7 @@ public sealed partial class ViewTests
         var button = Named<Button>(window, "ManagementAnalyzeButton");
         Assert.True(button.IsEffectivelyVisible);
         Assert.False(button.IsEffectivelyEnabled);
-        Assert.Equal(ManagementReportViewModel.AnalysisUnavailableHint, ToolTip.GetTip(button));
+        Assert.Equal(UiText.T("management.report.analysisUnavailableHint"), ToolTip.GetTip(button));
         return shell.AdminPage;
     }, ReportsApi());
 

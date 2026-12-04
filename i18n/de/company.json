@@ -190,5 +190,10 @@
   },
   "history": {
     "tip": "Wer die Firmendaten wann geändert hat"
+  },
+  "country": {
+    "at": "Österreich",
+    "de": "Deutschland",
+    "ch": "Schweiz"
   }
 }

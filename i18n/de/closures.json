@@ -86,7 +86,9 @@
     },
     "title": "Schließzeiten",
     "closureFilterOptionLabel": "Standort geschlossen",
-    "closureFilterOptionLabel2": "Raum gesperrt"
+    "closureFilterOptionLabel2": "Raum gesperrt",
+    "emptyHint": "Betriebsurlaub, Feiertag oder eine Raumsperre eintragen.",
+    "effectHint": "In dieser Zeit gibt es keine freien Zeiten. Bestehende Termine bleiben, bis man sie absagt oder umbucht."
   },
   "view": {
     "cancelAppointmentsButton": {
@@ -259,7 +261,8 @@
   "setup": {
     "delayError": "Bitte eine ganze Zahl von 0 bis 60 eingeben.",
     "notSaved": "Die Wartezeit wurde nicht gespeichert. Bitte noch einmal versuchen.",
-    "saved": "Wartezeit gespeichert"
+    "saved": "Wartezeit gespeichert",
+    "guestDelayHint": "Sagt das Team ab, geht die Nachricht erst danach raus. Beginnt der Termin in weniger als 2 Stunden, geht sie sofort. 0 sendet immer sofort."
   },
   "list": {
     "type": {

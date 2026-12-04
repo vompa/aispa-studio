@@ -9,7 +9,7 @@
   <StackPanel Spacing="16">
     <ui:InfoBar Severity="Error" Title="{loc:T compliance.report.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
                 ActionText="{loc:T compliance.report.infoBar.actionText}" ActionCommand="{Binding RetryCommand}" />
-    <ui:InfoBar Severity="Info" Message="{x:Static vm:ManagementReportViewModel.AmountsHint}" IsVisible="{Binding ShowAmountsHint}" />
+    <ui:InfoBar Severity="Info" Message="{loc:T management.report.amountsPermissionHint}" IsVisible="{Binding ShowAmountsHint}" />
     <ui:InfoBar Severity="Error" Message="{Binding Error}" IsVisible="{Binding HasError}" CloseCommand="{Binding CloseErrorCommand}" />
     <ui:InfoBar Severity="Success" Message="{Binding Message}" IsVisible="{Binding HasMessage}" CloseCommand="{Binding CloseMessageCommand}" />
     <ItemsControl ItemsSource="{Binding Reminders}">

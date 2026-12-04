@@ -14,12 +14,33 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Art des Postfachs in der Auswahl.</summary>
 public sealed record MailboxKindOption(MailboxKind Value, string Label)
 {
+    public static IReadOnlyList<MailboxKindOption> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new(MailboxKind.Imap, text.Translate(TextKeys.Keys.Intake.MailboxKind.Imap)),
+            new(MailboxKind.Graph, "Microsoft 365"),
+        ];
+    }
+
     public override string ToString() => Label;
 }
 
 /// <summary>Verschlüsselung der Verbindung in der Auswahl.</summary>
 public sealed record SecurityOption(MailboxSecurity Value, string Label)
 {
+    public static IReadOnlyList<SecurityOption> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new(MailboxSecurity.SslOnConnect, "SSL/TLS"),
+            new(MailboxSecurity.StartTls, "STARTTLS"),
+            new(MailboxSecurity.None, text.Translate(TextKeys.Keys.Intake.Security.None)),
+        ];
+    }
+
     public override string ToString() => Label;
 }
 
@@ -55,7 +76,9 @@ public sealed partial class IntakeViewModel : LocalizedViewModel, INativeArea
         Toast = toast ?? new ToastState(TimeProvider.System);
         _zone = zone;
         _checkInterval = checkInterval ?? TimeSpan.FromMilliseconds(750);
-        SenderRules = new SenderRulesViewModel(api, AskAsync);
+        SenderRules = new SenderRulesViewModel(api, AskAsync, Translator);
+        MailboxKinds = MailboxKindOption.For(Translator);
+        SecurityOptions = SecurityOption.For(Translator);
         Kind = MailboxKinds[0];
         Security = SecurityOptions[0];
         SmtpSecurity = SecurityOptions[1];
@@ -63,15 +86,9 @@ public sealed partial class IntakeViewModel : LocalizedViewModel, INativeArea
 
     public string Title => T(TextKeys.Keys.Intake.View.Title);
 
-    public static IReadOnlyList<MailboxKindOption> MailboxKinds { get; } =
-        [new(MailboxKind.Imap, "IMAP (z. B. beim Hoster)"), new(MailboxKind.Graph, "Microsoft 365")];
+    public IReadOnlyList<MailboxKindOption> MailboxKinds { get; }
 
-    public static IReadOnlyList<SecurityOption> SecurityOptions { get; } =
-    [
-        new(MailboxSecurity.SslOnConnect, "SSL/TLS"),
-        new(MailboxSecurity.StartTls, "STARTTLS"),
-        new(MailboxSecurity.None, "Keine (nur Test)"),
-    ];
+    public IReadOnlyList<SecurityOption> SecurityOptions { get; }
 
     public SenderRulesViewModel SenderRules { get; }
 

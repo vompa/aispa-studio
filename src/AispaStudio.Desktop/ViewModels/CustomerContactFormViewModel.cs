@@ -62,7 +62,8 @@ public sealed partial class CustomerContactFormViewModel : LocalizedViewModel
         Pronouns = customer.Pronouns ?? "";
         TitlesBefore = customer.TitlesBefore ?? "";
         TitlesAfter = customer.TitlesAfter ?? "";
-        TitleInGreeting = GreetingTitleChoice.All.First(g => g.Value == customer.TitleInGreeting);
+        GreetingTitles = GreetingTitleChoice.For(Translator);
+        TitleInGreeting = GreetingTitles.First(g => g.Value == customer.TitleInGreeting);
         Street = customer.Address?.Street ?? "";
         PostalCode = customer.Address?.PostalCode ?? "";
         City = customer.Address?.City ?? "";
@@ -91,13 +92,13 @@ public sealed partial class CustomerContactFormViewModel : LocalizedViewModel
     public static IReadOnlyList<LanguageChoice> AllLanguages { get; } =
         [new LanguageChoice(null, "Deutsch"), .. GuestLanguages.All.Select(l => new LanguageChoice(l.Code, l.Name))];
 
+    /// <summary>Auswahl „Titel in der Anrede“.</summary>
+    public IReadOnlyList<GreetingTitleChoice> GreetingTitles { get; }
+
     /// <summary>Titel zur Auswahl; die Vorschlagsliste hängt den gewählten Titel an, frei Eingetipptes bleibt erlaubt.</summary>
     public static IReadOnlyList<string> TitlesBeforeChoices => PersonNames.TitlesBefore;
 
     public static IReadOnlyList<string> TitlesAfterChoices => PersonNames.TitlesAfter;
-
-    /// <summary>Überschrift des eingeklappten Bereichs: was darin steht.</summary>
-    public static string MoreSummary => "Rufname, Pronomen, Titel, Notiz";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AddressPreview), nameof(GreetingPreview), nameof(ShowPreview))]

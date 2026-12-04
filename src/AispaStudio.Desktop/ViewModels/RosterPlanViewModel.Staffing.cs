@@ -23,9 +23,6 @@ public sealed record StaffingRowViewModel(string Label, string AutomationName, I
 
 public sealed partial class RosterPlanViewModel
 {
-    /// <summary>Satz statt Matrix, wenn Dienste da sind, der Standort laut Öffnungszeiten aber in der ganzen Woche nie geöffnet ist (auch ohne eingetragene Öffnungszeiten).</summary>
-    public const string StaffingHintText = "In dieser Woche ist der Standort laut Öffnungszeiten nie geöffnet. Die Öffnungszeiten stehen unter Stammdaten › Standorte & Räume.";
-
     /// <summary>Besetzung je Stunde (Zahlen vom Server, <c>RosterWeek.HourlyStaffing</c>): eine Zeile je Stunde, eine Zelle je Tag.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<StaffingRowViewModel> StaffingRows { get; private set; } = [];

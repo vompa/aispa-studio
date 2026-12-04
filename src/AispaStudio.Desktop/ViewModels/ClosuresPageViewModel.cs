@@ -153,8 +153,6 @@ public sealed partial class ClosuresPageViewModel : LocalizedViewModel, ITargete
 
     public string EmptyTitle => T(TextKeys.Keys.Closures.List.EmptyTitle, new { location = SelectedLocation?.Title });
 
-    public const string EmptyText = "Betriebsurlaub, Feiertag oder eine Raumsperre eintragen.";
-
     /// <summary>Der Filter lässt nichts übrig, obwohl es Einträge gibt.</summary>
     public bool ShowNoMatch => IsLoaded && Upcoming.Count == 0 && Past.Count == 0 && !ShowEmpty && !ShowNoUpcoming && Filter != FilterAll;
 
@@ -163,8 +161,6 @@ public sealed partial class ClosuresPageViewModel : LocalizedViewModel, ITargete
     public string PastLabel => T(TextKeys.Keys.Closures.List.Past, new { total = PastCount });
 
     public bool HasPast => PastCount > 0;
-
-    public const string HintText = "In dieser Zeit gibt es keine freien Zeiten. Bestehende Termine bleiben, bis man sie absagt oder umbucht.";
 
     // ---------- Zustand ----------
 

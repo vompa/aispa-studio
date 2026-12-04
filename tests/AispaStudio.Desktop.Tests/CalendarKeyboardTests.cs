@@ -226,7 +226,7 @@ public sealed class CalendarKeyboardTests
         Assert.True(vm.HandleKey(Key.V, KeyModifiers.None));
         Assert.False(vm.Selected!.IsMovingToDay);
         Assert.StartsWith("Verschieben: ziehen", vm.Toast.Text, StringComparison.Ordinal);
-        Assert.Contains(CalendarViewModel.AllKeys.Single(g => g.Title == "Markierter Termin").Keys, h => h.Key == "V");
+        Assert.Contains(vm.AllKeys.Single(g => g.Title == UiText.T("calendar.keyHelp.marked.title")).Keys, h => h.Key == "V");
     }
 
     [Fact]

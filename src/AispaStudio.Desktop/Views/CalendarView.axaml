@@ -637,7 +637,7 @@
               <ui:Icon Data="{x:Static ui:Icons.Refresh}" Width="16" Height="16" Foreground="{DynamicResource Fg2Brush}" VerticalAlignment="Center" />
               <TextBlock x:Name="SeriesTitle" Text="{loc:T calendar.view.seriesTitle.text}" FontWeight="Medium" VerticalAlignment="Center" />
             </StackPanel>
-            <ComboBox ItemsSource="{x:Static vm:AppointmentViewModel.Intervals}" SelectedItem="{Binding SeriesInterval}" HorizontalAlignment="Stretch"
+            <ComboBox ItemsSource="{Binding Intervals}" SelectedItem="{Binding SeriesInterval}" HorizontalAlignment="Stretch"
                       AutomationProperties.LabeledBy="{Binding #SeriesTitle}" />
             <CheckBox Content="{loc:T calendar.view.checkBox.content}" IsChecked="{Binding AfterLastVisit}" />
             <TextBlock Text="{Binding SeriesRuleHint}" Classes="muted small" TextWrapping="Wrap" />
@@ -1916,7 +1916,7 @@
                     <MenuItem Header="{loc:T calendar.view.menuItem2.header}" Command="{Binding BookCommand}" />
                     <MenuItem Header="{loc:T calendar.view.menuItem3.header}" Command="{Binding OpenCustomerCommand}" IsEnabled="{Binding CanOpenCustomer}" />
                     <Separator />
-                    <MenuItem Header="{x:Static vm:WaitlistRow.CloseLabel}" Command="{Binding AskCloseCommand}" />
+                    <MenuItem Header="{loc:T waitlist.row.closeAction}" Command="{Binding AskCloseCommand}" />
                   </ContextMenu>
                 </Border.ContextMenu>
                 <StackPanel Spacing="4">
@@ -1944,13 +1944,13 @@
                             ToolTip.Tip="{loc:T calendar.view.button37.toolTip}" />
                     <Button Classes="small primary" Content="{loc:T calendar.view.button39.content}" Command="{Binding BookCommand}" IsVisible="{Binding HasFree}" IsEnabled="{Binding !IsClosing}"
                             ToolTip.Tip="{loc:T calendar.view.button38.toolTip}" />
-                    <Button Classes="ghost small" Content="{x:Static vm:WaitlistRow.CloseLabel}" Command="{Binding AskCloseCommand}" IsVisible="{Binding !IsClosing}"
+                    <Button Classes="ghost small" Content="{loc:T waitlist.row.closeAction}" Command="{Binding AskCloseCommand}" IsVisible="{Binding !IsClosing}"
                             ToolTip.Tip="{loc:T calendar.view.button39.toolTip}" />
                   </WrapPanel>
                   <!-- Abschließen fragt nach dem Grund -->
                   <StackPanel Spacing="6" IsVisible="{Binding IsClosing}">
                     <ui:FormField Label="{loc:T calendar.view.formField30.label}">
-                      <ComboBox ItemsSource="{x:Static vm:WaitlistRow.Reasons}" SelectedItem="{Binding Reason}" HorizontalAlignment="Stretch" AutomationProperties.HelpText="{Binding Reason.Hint}" />
+                      <ComboBox ItemsSource="{Binding Reasons}" SelectedItem="{Binding Reason}" HorizontalAlignment="Stretch" AutomationProperties.HelpText="{Binding Reason.Hint}" />
                     </ui:FormField>
                     <TextBlock Text="{Binding Reason.Hint}" Classes="muted small" TextWrapping="Wrap" />
                     <UniformGrid Columns="2" ColumnSpacing="8">
@@ -2423,7 +2423,7 @@
                             <!-- Art und Stand über die ganze Breite, damit nichts gekürzt wird (der Schalter steht nur in der Zeile darüber) -->
                             <TextBlock Text="{Binding KindAndStatus}" Classes="muted small" TextWrapping="Wrap" Margin="0,-6,0,0" />
                             <ui:InfoBar Severity="Warning" Message="{Binding ErrorText}" IsVisible="{Binding HasError}" Stacked="True" />
-                            <TextBlock Text="{x:Static vm:SubscriptionRowViewModel.HolidayNote}" IsVisible="{Binding IsHoliday}" Classes="muted small" TextWrapping="Wrap" />
+                            <TextBlock Text="{loc:T subscriptions.row.holidayNote}" IsVisible="{Binding IsHoliday}" Classes="muted small" TextWrapping="Wrap" />
                             <Grid ColumnDefinitions="*,Auto">
                               <ToggleSwitch x:Name="ActiveSwitch" Content="{loc:T calendar.view.activeSwitch.content}" IsChecked="{Binding IsActive}" IsVisible="{Binding CanManage}"
                                             AutomationProperties.Name="{Binding ActiveName}" />
@@ -3223,8 +3223,8 @@
               </Grid>
               <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="24" Grid.IsSharedSizeScope="True" Margin="0,0,12,0">
-                  <ItemsControl ItemsSource="{x:Static vm:CalendarViewModel.KeysLeft}" ItemTemplate="{StaticResource KeyGroup}" />
-                  <ItemsControl Grid.Column="1" ItemsSource="{x:Static vm:CalendarViewModel.KeysRight}" ItemTemplate="{StaticResource KeyGroup}" />
+                  <ItemsControl ItemsSource="{Binding KeysLeft}" ItemTemplate="{StaticResource KeyGroup}" />
+                  <ItemsControl Grid.Column="1" ItemsSource="{Binding KeysRight}" ItemTemplate="{StaticResource KeyGroup}" />
                 </Grid>
               </ScrollViewer>
               <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="16">

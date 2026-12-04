@@ -876,7 +876,7 @@ public sealed partial class TeamViewModel : LocalizedViewModel, ITargetedArea
             var member = data.Members.FirstOrDefault(m => m.EmployeeId == employee.Id);
             var invitation = member is null ? data.Invitations.FirstOrDefault(i => i.EmployeeId == employee.Id) : null;
             var (role, badge, kind) = member is not null ? MemberLabels(member, now)
-                : invitation is not null ? (RoleChoice.LabelOf(invitation.Role), "Eingeladen", EntryBadgeKind.Neutral)
+                : invitation is not null ? (RoleChoice.LabelOf(invitation.Role, Translator), "Eingeladen", EntryBadgeKind.Neutral)
                 : ("", null, EntryBadgeKind.Neutral);
             rows.Add((0, new TeamEntry(TeamEntryKind.Person, employee.DisplayName, role, employee.Id, member?.UserId, invitation?.Id,
                 member?.Email ?? invitation?.Email, Badge: badge, BadgeKind: kind, HasNoAccess: CanStaff && member is null && invitation is null)));
@@ -891,7 +891,7 @@ public sealed partial class TeamViewModel : LocalizedViewModel, ITargetedArea
 
         foreach (var invitation in data.Invitations.Where(i => i.EmployeeId is not { } id || !team.Contains(id)))
         {
-            rows.Add((1, new TeamEntry(TeamEntryKind.Invitation, invitation.DisplayName, RoleChoice.LabelOf(invitation.Role),
+            rows.Add((1, new TeamEntry(TeamEntryKind.Invitation, invitation.DisplayName, RoleChoice.LabelOf(invitation.Role, Translator),
                 InvitationId: invitation.Id, Email: invitation.Email, Badge: "Eingeladen")));
         }
 
@@ -907,7 +907,7 @@ public sealed partial class TeamViewModel : LocalizedViewModel, ITargetedArea
     /// </summary>
     private (string Role, string? Badge, EntryBadgeKind Kind) MemberLabels(StaffMemberDto member, DateTimeOffset now)
     {
-        var role = RoleChoice.LabelOf(member.Role);
+        var role = RoleChoice.LabelOf(member.Role, Translator);
         if (!member.IsActive)
         {
             return (role, T(TextKeys.Keys.Team.Access.Blocked), EntryBadgeKind.Critical);

@@ -19,7 +19,7 @@
   <Grid RowDefinitions="*,Auto">
     <ScrollViewer x:Name="ThresholdsScroll" Classes="panelbody" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
       <StackPanel Spacing="12" Margin="20,12,20,16">
-        <TextBlock Text="{x:Static vm:InsightThresholdsViewModel.IntroText}" Classes="muted small" TextWrapping="Wrap" />
+        <TextBlock Text="{loc:T management.thresholds.introText}" Classes="muted small" TextWrapping="Wrap" />
         <ui:InfoBar Severity="Error" Title="{loc:T insight.thresholdsPanel.infoBar.title}" Message="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <ItemsControl x:Name="ThresholdRows" ItemsSource="{Binding Rows}">
           <ItemsControl.ItemTemplate>

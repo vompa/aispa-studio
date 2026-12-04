@@ -6,12 +6,27 @@
     "state": "{{offerCount}}× freien Termin gemeldet",
     "periodRange": "{{from}} bis {{until}}, {{dayPart}}",
     "periodDay": "{{date}}, {{dayPart}}",
-    "waiting": "Wartet"
+    "waiting": "Wartet",
+    "closeAction": "Anfrage abschließen …"
   },
   "dayPart": {
     "morning": "vormittags",
     "afternoon": "nachmittags",
     "evening": "abends",
     "allDay": "ganztags"
+  },
+  "reason": {
+    "arranged": {
+      "label": "Gebucht",
+      "hint": "Der Termin ist vereinbart, z. B. am Telefon."
+    },
+    "declined": {
+      "label": "Abgesagt",
+      "hint": "Der Gast braucht keinen Termin mehr."
+    },
+    "unreachable": {
+      "label": "Nicht erreichbar",
+      "hint": "Der Gast war nicht zu erreichen; die Anfrage endet ohne Termin."
+    }
   }
 }

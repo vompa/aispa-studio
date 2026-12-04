@@ -16,8 +16,16 @@ public sealed record Choice(Guid? Id, string Label)
 /// <summary>Zeitpunkt von „Zum Termin bereitstellen“ mit dem Text des Web (<c>ExtrasSection.tsx</c>).</summary>
 public sealed record TimingChoice(ExtraTiming Timing, string Label)
 {
-    public static IReadOnlyList<TimingChoice> All { get; } =
-        [new(ExtraTiming.OnArrival, "Bei Ankunft"), new(ExtraTiming.BeforeEnd, "Minuten vor Ende"), new(ExtraTiming.AfterTreatment, "Nach der Behandlung")];
+    public static IReadOnlyList<TimingChoice> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new(ExtraTiming.OnArrival, text.Translate(TextKeys.Keys.Treatment.ExtraTiming.OnArrival)),
+            new(ExtraTiming.BeforeEnd, text.Translate(TextKeys.Keys.Treatment.ExtraTiming.BeforeEnd)),
+            new(ExtraTiming.AfterTreatment, text.Translate(TextKeys.Keys.Treatment.ExtraTiming.AfterTreatment)),
+        ];
+    }
 
     public override string ToString() => Label;
 }
@@ -267,11 +275,12 @@ public sealed partial class MaterialRow : EditorRow
 /// <summary>„Zum Termin bereitstellen“ (<c>ExtrasSection.tsx</c>): Bezeichnung, Zeitpunkt und optional ein Lagerartikel mit Menge je Termin.</summary>
 public sealed partial class ExtraRow : EditorRow
 {
-    public ExtraRow(TreatmentExtraDto extra, IReadOnlyList<Choice> stock, Action changed, Action<EditorRow> remove) : base(changed, remove)
+    public ExtraRow(TreatmentExtraDto extra, IReadOnlyList<Choice> stock, Action changed, Action<EditorRow> remove, ITranslator? translator = null) : base(changed, remove)
     {
+        Timings = TimingChoice.For(translator);
         Stock = stock;
         Name = extra.Name;
-        Timing = TimingChoice.All.First(t => t.Timing == extra.Timing);
+        Timing = Timings.First(t => t.Timing == extra.Timing);
         MinutesBeforeEnd = extra.MinutesBeforeEnd;
         StockItem = stock.FirstOrDefault(s => s.Id == extra.StockItemId) ?? stock[0];
         Quantity = extra.StockItemId is null ? null : extra.Quantity;
@@ -280,7 +289,7 @@ public sealed partial class ExtraRow : EditorRow
 
     public IReadOnlyList<Choice> Stock { get; }
 
-    public static IReadOnlyList<TimingChoice> Timings => TimingChoice.All;
+    public IReadOnlyList<TimingChoice> Timings { get; }
 
     [ObservableProperty]
     public partial string Name { get; set; }

@@ -37,7 +37,7 @@
                   <ui:NumberField x:Name="SecondHoursField" Value="{Binding SecondHours}" Minimum="0" Maximum="168" Width="200" HorizontalAlignment="Left" />
                 </ui:FormField>
                 <ui:FormField Grid.Row="1" Label="{loc:T reminders.view.formField3.label}">
-                  <ComboBox x:Name="ChannelField" ItemsSource="{x:Static vm:RemindersViewModel.Channels}" SelectedItem="{Binding Channel}" HorizontalAlignment="Stretch" />
+                  <ComboBox x:Name="ChannelField" ItemsSource="{Binding Channels}" SelectedItem="{Binding Channel}" HorizontalAlignment="Stretch" />
                 </ui:FormField>
               </Grid>
 
@@ -167,7 +167,7 @@
       <ui:SidePanel.Body>
         <Grid RowDefinitions="Auto,*">
           <StackPanel Margin="20,12,20,8" Spacing="12">
-            <ListBox x:Name="LogFilters" Classes="chips" ItemsSource="{x:Static vm:DispatchLogViewModel.Filters}" SelectedItem="{Binding Log.SelectedFilter}"
+            <ListBox x:Name="LogFilters" Classes="chips" ItemsSource="{Binding Log.Filters}" SelectedItem="{Binding Log.SelectedFilter}"
                      AutomationProperties.Name="{loc:T reminders.view.logFilters.automationName}">
               <ListBox.Styles>
                 <Style Selector="ListBoxItem" x:DataType="vm:DispatchFilterOption">
@@ -187,7 +187,7 @@
             </ListBox>
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
               <ui:FormField Label="{loc:T reminders.view.formField6.label}">
-                <ComboBox x:Name="LogPeriod" ItemsSource="{x:Static vm:DispatchLogViewModel.Periods}" SelectedItem="{Binding Log.Period}" HorizontalAlignment="Stretch" />
+                <ComboBox x:Name="LogPeriod" ItemsSource="{Binding Log.Periods}" SelectedItem="{Binding Log.Period}" HorizontalAlignment="Stretch" />
               </ui:FormField>
               <ui:ExportButton x:Name="LogExportButton" Grid.Column="1" DataContext="{Binding Log.Export}" VerticalAlignment="Bottom" />
             </Grid>

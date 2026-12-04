@@ -11,6 +11,17 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Kanal der Terminerinnerung in der Auswahl.</summary>
 public sealed record ReminderChannelOption(ReminderChannel Value, string Label)
 {
+    public static IReadOnlyList<ReminderChannelOption> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new(ReminderChannel.Email, text.Translate(TextKeys.Keys.Reminders.Channel.Email)),
+            new(ReminderChannel.Sms, text.Translate(TextKeys.Keys.Reminders.Channel.Sms)),
+            new(ReminderChannel.WhatsApp, text.Translate(TextKeys.Keys.Reminders.Channel.WhatsApp)),
+        ];
+    }
+
     public override string ToString() => Label;
 }
 
@@ -88,6 +99,8 @@ public sealed partial class RemindersViewModel : LocalizedViewModel, INativeArea
         Toast = toast ?? new ToastState(time ?? TimeProvider.System);
         RemindersOn = remindersOn;
         RebookingOn = rebookingOn;
+        Channels = ReminderChannelOption.For(Translator);
+        Channel = Channels[0];
         Log = new DispatchLogViewModel(api, zone, time, translator);
     }
 
@@ -99,8 +112,7 @@ public sealed partial class RemindersViewModel : LocalizedViewModel, INativeArea
     /// <summary>Der Abschnitt „Wiederbuchungs-Hinweise“ gehört zur Maske.</summary>
     public bool RebookingOn { get; }
 
-    public static IReadOnlyList<ReminderChannelOption> Channels { get; } =
-        [new(ReminderChannel.Email, "Mail"), new(ReminderChannel.Sms, "SMS"), new(ReminderChannel.WhatsApp, "WhatsApp (freigegebene Vorlage)")];
+    public IReadOnlyList<ReminderChannelOption> Channels { get; }
 
     /// <summary>Das Versandprotokoll in der Seitenleiste.</summary>
     public DispatchLogViewModel Log { get; }
@@ -135,7 +147,7 @@ public sealed partial class RemindersViewModel : LocalizedViewModel, INativeArea
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsWhatsApp))]
-    public partial ReminderChannelOption Channel { get; set; } = Channels[0];
+    public partial ReminderChannelOption Channel { get; set; }
 
     /// <summary>Vorlage und Sprache gibt es nur für WhatsApp.</summary>
     public bool IsWhatsApp => Channel.Value == ReminderChannel.WhatsApp;

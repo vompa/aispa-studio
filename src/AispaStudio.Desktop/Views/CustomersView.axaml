@@ -674,7 +674,7 @@
                         <ui:NumberField x:Name="DiscountPercentBox" CommittedText="{Binding DiscountPercent}" Minimum="0.01" Maximum="99.99" DecimalPlaces="2" PlaceholderText="z. B. 10" />
                       </ui:FormField>
                       <ui:FormField Grid.Column="1" Label="{loc:T customers.view.formField27.label}">
-                        <ComboBox ItemsSource="{x:Static vm:CustomersViewModel.DiscountScopes}" SelectedItem="{Binding DiscountScope}" HorizontalAlignment="Stretch" />
+                        <ComboBox ItemsSource="{Binding DiscountScopes}" SelectedItem="{Binding DiscountScope}" HorizontalAlignment="Stretch" />
                       </ui:FormField>
                     </Grid>
                     <TextBlock Text="{loc:T customers.view.textBlock30.text}"

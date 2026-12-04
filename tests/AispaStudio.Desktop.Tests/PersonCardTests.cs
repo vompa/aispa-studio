@@ -444,7 +444,7 @@ public sealed class PersonCardTests
             HttpStatusCode.BadRequest);
         var team = await Loaded(api);
         var card = await Choose(team, "Lena Huber");
-        card.Access!.Role = RoleChoice.All.Single(r => r.Role == StaffRole.Owner);
+        card.Access!.Role = RoleChoice.For().Single(r => r.Role == StaffRole.Owner);
         card.SelectTab(PersonCardViewModel.WorkTimeArea);
 
         Assert.False(await team.SaveChangesAsync());

@@ -157,7 +157,7 @@
                       <ColumnDefinition Width="*" />
                       <ColumnDefinition Width="32" />
                     </Grid.ColumnDefinitions>
-                    <ComboBox ItemsSource="{x:Static vm:WorkDayChoice.All}" SelectedItem="{Binding Day}" HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:T person.card.comboBox.automationName}" />
+                    <ComboBox ItemsSource="{Binding Days}" SelectedItem="{Binding Day}" HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:T person.card.comboBox.automationName}" />
                     <ui:TimeField Grid.Column="1" Value="{Binding Start}" AutomationProperties.Name="{loc:T person.card.timeField.automationName}" />
                     <ui:TimeField Grid.Column="2" Value="{Binding End}" NotBefore="{Binding Start}" AutomationProperties.Name="{loc:T person.card.timeField2.automationName}" />
                     <ComboBox Grid.Column="3" ItemsSource="{Binding Locations}" SelectedItem="{Binding Location}" HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:T person.card.comboBox2.automationName}" />

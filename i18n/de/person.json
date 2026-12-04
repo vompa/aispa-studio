@@ -268,7 +268,8 @@
     "languagesField": {
       "automationName": "Sprachen"
     },
-    "nameError": "Der Name der Person fehlt. Trage den vollständigen Namen ein."
+    "nameError": "Der Name der Person fehlt. Trage den vollständigen Namen ein.",
+    "freeDays": "Frei: {{days}}"
   },
   "duties": {
     "button": {

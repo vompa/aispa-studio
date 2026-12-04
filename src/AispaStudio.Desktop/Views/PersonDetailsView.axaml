@@ -26,7 +26,7 @@
         </Grid>
       </ui:FormField>
       <ui:FormField Grid.Row="1" Grid.Column="1" Label="{loc:T person.details.formField4.label}">
-        <ComboBox x:Name="GenderField" ItemsSource="{x:Static vm:PersonGenderChoice.All}" SelectedItem="{Binding Gender}" HorizontalAlignment="Stretch" />
+        <ComboBox x:Name="GenderField" ItemsSource="{Binding Genders}" SelectedItem="{Binding Gender}" HorizontalAlignment="Stretch" />
       </ui:FormField>
     </Grid>
 

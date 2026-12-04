@@ -25,12 +25,42 @@ public sealed record KpiRow(string Label, string Value, string? Previous, string
 /// <summary>Wählbarer Vergleich (API-Parameter <c>compare</c>): Zeitraum davor, Vormonat bis zum selben Tag oder Vorjahr. <c>Noun</c> beschriftet den Vergleichswert, <c>Dative</c> den Satz für Screenreader.</summary>
 public sealed record CompareChoice(string Key, string Label, string Noun, string Dative)
 {
+    public static IReadOnlyList<CompareChoice> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new("previous", text.Translate(TextKeys.Keys.Management.Compare.Choice.Previous), "Vorperiode", "der Vorperiode"),
+            new("month", text.Translate(TextKeys.Keys.Management.Compare.Choice.Month), "Vormonat", "dem Vormonat"),
+            new("year", text.Translate(TextKeys.Keys.Management.Compare.Choice.Year), "Vorjahr", "dem Vorjahr"),
+        ];
+    }
+
     public override string ToString() => Label;
 }
 
 /// <summary>Schnellwahl für den Zeitraum; <c>Range</c> rechnet Von und Bis aus dem heutigen Tag, beim eigenen Zeitraum fehlt es.</summary>
 public sealed record QuickRange(string Label, Func<DateOnly, (DateOnly From, DateOnly Until)>? Range)
 {
+    /// <summary>Die Schnellwahlen; die letzte ist der eigene Zeitraum.</summary>
+    public static IReadOnlyList<QuickRange> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new(text.Translate(TextKeys.Keys.Management.QuickRange.ThisMonth), today => (new DateOnly(today.Year, today.Month, 1), today)),
+            new(text.Translate(TextKeys.Keys.Management.QuickRange.LastMonth), today =>
+            {
+                var first = new DateOnly(today.Year, today.Month, 1).AddMonths(-1);
+                return (first, first.AddMonths(1).AddDays(-1));
+            }),
+            new(text.Translate(TextKeys.Keys.Management.QuickRange.ThisQuarter), today => (new DateOnly(today.Year, (today.Month - 1) / 3 * 3 + 1, 1), today)),
+            new(text.Translate(TextKeys.Keys.Management.QuickRange.ThisYear), today => (new DateOnly(today.Year, 1, 1), today)),
+            new(text.Translate(TextKeys.Keys.Management.QuickRange.LastTwelveMonths), today => (today.AddYears(-1).AddDays(1), today)),
+            new(text.Translate(TextKeys.Keys.Management.QuickRange.Custom), null),
+        ];
+    }
+
     public override string ToString() => Label;
 }
 
@@ -161,11 +191,9 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
     /// </summary>
     private string? TileLabel(string kpi) => Kpis.FirstOrDefault(k => string.Equals(k.Label, kpi.Trim(), StringComparison.OrdinalIgnoreCase))?.Label;
 
-    /// <summary>Ohne Claude-Schlüssel im Server ist „Mit KI auswerten“ gesperrt (<see cref="AnalysisUnavailableHint"/>).</summary>
+    /// <summary>Ohne Claude-Schlüssel im Server ist „Mit KI auswerten“ gesperrt (Hinweis am Knopf in der Ansicht).</summary>
     [ObservableProperty]
     public partial bool AiAnalysisAvailable { get; private set; }
-
-    public const string AnalysisUnavailableHint = "Verfügbar, sobald auf dem Server ein Claude-Schlüssel eingetragen ist.";
 
     private void OnAnalysisAdoptedChanged()
     {
@@ -175,35 +203,18 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
         }
     }
 
-    public static IReadOnlyList<CompareChoice> CompareChoices { get; } =
-    [
-        new("previous", "Zeitraum davor", "Vorperiode", "der Vorperiode"),
-        new("month", "Vormonat", "Vormonat", "dem Vormonat"),
-        new("year", "Vorjahr", "Vorjahr", "dem Vorjahr"),
-    ];
+    public IReadOnlyList<CompareChoice> CompareChoices => field ??= CompareChoice.For(Translator);
+
+    public IReadOnlyList<QuickRange> QuickRanges => field ??= QuickRange.For(Translator);
 
     /// <summary>Steht in der Schnellwahl, wenn Von und Bis zu keiner anderen Wahl passen; die Schnellwahl zeigt so immer einen Wert.</summary>
-    public static QuickRange CustomRange { get; } = new("Eigener Zeitraum", null);
-
-    public static IReadOnlyList<QuickRange> QuickRanges { get; } =
-    [
-        new("Dieser Monat", today => (new DateOnly(today.Year, today.Month, 1), today)),
-        new("Letzter Monat", today =>
-        {
-            var first = new DateOnly(today.Year, today.Month, 1).AddMonths(-1);
-            return (first, first.AddMonths(1).AddDays(-1));
-        }),
-        new("Dieses Quartal", today => (new DateOnly(today.Year, (today.Month - 1) / 3 * 3 + 1, 1), today)),
-        new("Dieses Jahr", today => (new DateOnly(today.Year, 1, 1), today)),
-        new("Letzte 12 Monate", today => (today.AddYears(-1).AddDays(1), today)),
-        CustomRange,
-    ];
+    public QuickRange CustomRange => QuickRanges[^1];
 
     /// <summary>Womit der Zeitraum verglichen wird; wirkt auf alle Kacheln. Die Maske beginnt mit dem Vormonat im selben Abschnitt (ADR 0107) und sendet <c>compare</c> immer.</summary>
     [ObservableProperty]
-    public partial CompareChoice? SelectedComparison { get; set; } = DefaultComparison;
+    public partial CompareChoice? SelectedComparison { get; set; } = CompareChoice.For(translator)[1];
 
-    private static CompareChoice DefaultComparison => CompareChoices[1];
+    private CompareChoice DefaultComparison => CompareChoices[1];
 
     private CompareChoice Comparison => SelectedComparison ?? DefaultComparison;
 
@@ -215,8 +226,6 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
 
     /// <summary>Reicht „Bis“ bis heute oder darüber, fehlt dem heutigen Tag noch der Rest: Umsatz und Termine können noch wachsen.</summary>
     public bool IsTodayOpen => Until is { } until && until >= Today();
-
-    public const string TodayOpenText = "Heute läuft noch, die Zahlen können sich ändern.";
 
     /// <summary>„Vergleich: Vormonat · 01.10.2026 bis 26.10.2026“, damit klar ist, womit die Kacheln rechnen.</summary>
     [ObservableProperty]
@@ -274,8 +283,6 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
         MailReports = saved.Enabled;
         _settingMail = false;
     }
-
-    public const string AmountsHint = "Beträge nur mit Berechtigung: Umsätze, Kosten und Margen sieht, wer das Recht „Berichte mit Beträgen“ hat. Das vergibt der Inhaber oder ein Manager unter „Zugänge“.";
 
     private bool _rangeIsSet;
     private int _benchmarkVersion;
