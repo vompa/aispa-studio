@@ -15,24 +15,33 @@ namespace AispaStudio.Desktop.ViewModels;
 public sealed partial class ClosureNoticeRow : ObservableObject
 {
     private readonly bool _canAct;
+    private readonly ITranslator _translator;
 
-    public ClosureNoticeRow(ClosureNoticeDto notice, TimeZoneInfo zone, string currency, DateTimeOffset now, bool canBook, Func<ClosureNoticeRow, string, Task> change)
+    public ClosureNoticeRow(ClosureNoticeDto notice, TimeZoneInfo zone, string currency, DateTimeOffset now, bool canBook, Func<ClosureNoticeRow, string, Task> change,
+        ITranslator? translator = null)
     {
+        _translator = translator ?? Translations.German;
         Notice = notice;
         _canAct = canBook;
         State = notice.State;
         Guest = notice.CustomerName;
-        WhenText = When(notice, zone);
-        ChannelText = $"{ClosureAppointmentRow.ChannelName(notice.Channel)} · {ClosureLanguage.Code(notice.Language)}{(notice.AiWritten ? " · KI" : "")}";
-        LanguageTip = ClosureLanguage.Name(notice.Language);
-        RefundText = notice.RefundAmount is { } amount ? $"{Money.Format(amount, currency)} retourniert{(notice.RefundWay is { Length: > 0 } way ? $" ({way})" : "")}"
-            : notice.RefundError is not null ? "nicht retourniert" : "";
+        WhenText = When(notice, zone, _translator);
+        var channel = $"{ClosureAppointmentRow.ChannelName(notice.Channel, _translator)} · {ClosureLanguage.Code(notice.Language)}";
+        ChannelText = notice.AiWritten ? _translator.Translate(TextKeys.Keys.Closures.Notice.ChannelAi, new { channel }) : channel;
+        LanguageTip = ClosureLanguage.Name(notice.Language, _translator);
+        RefundText = notice.RefundAmount is { } amount
+            ? _translator.Translate(notice.RefundWay is { Length: > 0 } ? TextKeys.Keys.Closures.Notice.RefundedVia : TextKeys.Keys.Closures.Notice.Refunded,
+                new { amount = Money.Format(amount, currency), way = notice.RefundWay ?? "" })
+            : notice.RefundError is not null ? _translator.Translate(TextKeys.Keys.Closures.Notice.NotRefunded) : "";
         RefundTip = notice.RefundError;
         ErrorTip = notice.Error;
-        ByText = $"{notice.SentBy}, {TimeZoneInfo.ConvertTime(notice.CreatedAt, zone).ToString("dd.MM.yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture)}";
+        var createdAt = TimeZoneInfo.ConvertTime(notice.CreatedAt, zone).ToString("dd.MM.yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+        ByText = $"{notice.SentBy}, {createdAt}";
         IsWaiting = notice.State == ClosureNoticeState.Queued && notice.ScheduledFor is { } due && due > now;
-        WaitingText = IsWaiting ? $"Nachricht an den Gast geht um {TimeZoneInfo.ConvertTime(notice.ScheduledFor!.Value, zone).ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)} raus." : "";
-        StateText = IsWaiting ? WaitingText : StateName(notice.State);
+        WaitingText = IsWaiting
+            ? _translator.Translate(TextKeys.Keys.Closures.Notice.SendingAt, new { time = TimeZoneInfo.ConvertTime(notice.ScheduledFor!.Value, zone).ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture) })
+            : "";
+        StateText = IsWaiting ? WaitingText : StateName(notice.State, _translator);
         SendNowCommand = new AsyncRelayCommand(() => change(this, "send-now"));
         CancelCommand = new AsyncRelayCommand(() => change(this, "cancel"));
     }
@@ -70,9 +79,9 @@ public sealed partial class ClosureNoticeRow : ObservableObject
     /// <summary>Die Knöpfe „Jetzt senden“ und „Nicht senden“ gibt es nur für wartende Nachrichten und nur, wer buchen darf.</summary>
     public bool CanAct => IsWaiting && _canAct;
 
-    public string SendNowName => $"Nachricht an {Guest} jetzt senden";
+    public string SendNowName => _translator.Translate(TextKeys.Keys.Closures.Notice.SendNowName, new { guest = Guest });
 
-    public string CancelName => $"Nachricht an {Guest} nicht senden";
+    public string CancelName => _translator.Translate(TextKeys.Keys.Closures.Notice.CancelName, new { guest = Guest });
 
     public string Name => $"{Guest}, {WhenText}, {ChannelText}, {StateText}";
 
@@ -80,7 +89,7 @@ public sealed partial class ClosureNoticeRow : ObservableObject
 
     public IAsyncRelayCommand CancelCommand { get; }
 
-    private static string When(ClosureNoticeDto notice, TimeZoneInfo zone)
+    private static string When(ClosureNoticeDto notice, TimeZoneInfo zone, ITranslator translator)
     {
         if (notice.AppointmentStart is { } start)
         {
@@ -89,20 +98,21 @@ public sealed partial class ClosureNoticeRow : ObservableObject
 
         if (notice.WishFrom is { } from && notice.WishUntil is { } until)
         {
-            return $"Warteliste, Wunsch {DayLayout.ShortDay(from)}{(from == until ? "" : $" bis {DayLayout.ShortDay(until)}")}, {notice.TreatmentName}";
+            return translator.Translate(from == until ? TextKeys.Keys.Closures.Notice.WishDay : TextKeys.Keys.Closures.Notice.WishRange,
+                new { from = DayLayout.ShortDay(from), until = DayLayout.ShortDay(until), treatment = notice.TreatmentName });
         }
 
-        return $"Warteliste, {notice.TreatmentName}";
+        return translator.Translate(TextKeys.Keys.Closures.Notice.Waitlist, new { treatment = notice.TreatmentName });
     }
 
-    private static string StateName(ClosureNoticeState state) => state switch
+    private static string StateName(ClosureNoticeState state, ITranslator translator) => translator.Translate(state switch
     {
-        ClosureNoticeState.Queued => "wird gesendet",
-        ClosureNoticeState.Sent => "gesendet",
-        ClosureNoticeState.Skipped => "nicht gesendet",
-        ClosureNoticeState.Failed => "fehlgeschlagen",
-        _ => "nicht gesendet (zurückgenommen)",
-    };
+        ClosureNoticeState.Queued => TextKeys.Keys.Closures.Notice.State.Queued,
+        ClosureNoticeState.Sent => TextKeys.Keys.Closures.Notice.State.Sent,
+        ClosureNoticeState.Skipped => TextKeys.Keys.Closures.Notice.State.Skipped,
+        ClosureNoticeState.Failed => TextKeys.Keys.Closures.Notice.State.Failed,
+        _ => TextKeys.Keys.Closures.Notice.State.Withdrawn,
+    });
 }
 
 /// <summary>
@@ -117,19 +127,21 @@ public sealed partial class ClosuresViewModel : PeriodAreaViewModel
 
     private static readonly (ClosureKind Kind, string Label, string Short)[] KindNames =
     [
-        (ClosureKind.Vacation, "Betriebsurlaub", "Betriebsurlaub"),
-        (ClosureKind.SpecialClosure, "Feiertag oder Sonderschließung", "Sonderschließung"),
-        (ClosureKind.Outage, "Ausfall (Schaden, Krankheit, Behörde)", "Ausfall"),
+        (ClosureKind.Vacation, TextKeys.Keys.Closures.Kind.Vacation, TextKeys.Keys.Closures.Kind.Vacation),
+        (ClosureKind.SpecialClosure, TextKeys.Keys.Closures.Kind.SpecialClosure.Label, TextKeys.Keys.Closures.Kind.SpecialClosure.Short),
+        (ClosureKind.Outage, TextKeys.Keys.Closures.Kind.Outage.Label, TextKeys.Keys.Closures.Kind.Outage.Short),
     ];
 
     private ClosureDto? _current;
     private bool _noticesLoaded;
 
     public ClosuresViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ITranslator? translator = null)
-        : base(api, user, time, "Schließzeiten", "Bitte den ersten geschlossenen Tag wählen.", "Bitte den letzten geschlossenen Tag wählen.", translator, nameof(NewText), nameof(SaveFailedText), nameof(SavedToast), nameof(DeletedToast), nameof(NoDeleteHint), nameof(CancelHint))
+        : base(api, user, time, (translator ?? Translations.German).Translate(TextKeys.Keys.Closures.Form.Title),
+            (translator ?? Translations.German).Translate(TextKeys.Keys.Closures.Form.FirstDayMissing), (translator ?? Translations.German).Translate(TextKeys.Keys.Closures.Form.LastDayMissing),
+            translator, nameof(NewText), nameof(SaveFailedText), nameof(SavedToast), nameof(DeletedToast), nameof(NoDeleteHint), nameof(CancelHint), nameof(ProtocolHeader), nameof(GuestTextHint))
     {
         CanBook = user.Rights.Contains(AccessRight.Book);
-        Kinds = [.. KindNames.Select(k => new KindOption(k.Kind, k.Label, () => Kind, value => Kind = (ClosureKind)value))];
+        Kinds = [.. KindNames.Select(k => new KindOption(k.Kind, T(k.Label), () => Kind, value => Kind = (ClosureKind)value))];
     }
 
     public override string NewText => T(TextKeys.Keys.Closures.View.NewText);
@@ -158,7 +170,7 @@ public sealed partial class ClosuresViewModel : PeriodAreaViewModel
     [ObservableProperty]
     public partial bool IsProtocolOpen { get; set; }
 
-    public string ProtocolHeader => $"Protokoll der Absagen ({_current?.CancelledAppointments ?? 0})";
+    public string ProtocolHeader => T(TextKeys.Keys.Closures.Form.ProtocolHeader, new { total = _current?.CancelledAppointments ?? 0 });
 
     public bool IsProtocolLoading => HasProtocol && !_noticesLoaded;
 
@@ -198,10 +210,11 @@ public sealed partial class ClosuresViewModel : PeriodAreaViewModel
     public partial string? GuestTextError { get; private set; }
 
     /// <summary>Hinweis unter dem Text für Gäste: nennt den Standardsatz der gewählten Art.</summary>
-    public string GuestTextHint => $"Kurz; steht im Kundenbereich, beim Assistenten und in der Absage. Leer: „{KindShort(Kind)}“ in einem Standardsatz.";
+    public string GuestTextHint => T(TextKeys.Keys.Closures.Form.GuestTextHint, new { kind = KindShort(Kind, Translator) });
 
     /// <summary>Die Art in einem Wort („Betriebsurlaub“, „Sonderschließung“, „Ausfall“), wie sie die Liste zeigt.</summary>
-    public static string KindShort(ClosureKind kind) => KindNames.First(k => k.Kind == kind).Short;
+    public static string KindShort(ClosureKind kind, ITranslator? translator = null) =>
+        (translator ?? Translations.German).Translate(KindNames.First(k => k.Kind == kind).Short);
 
     // ---------- Laden und Anzeigen ----------
 
@@ -228,7 +241,8 @@ public sealed partial class ClosuresViewModel : PeriodAreaViewModel
         _noticesLoaded = false;
         IsProtocolOpen = false;
         Notices.Clear();
-        SetInfo($"{KindShort(current.Kind)}, {PeriodLabel(current)}", PhaseName(current.Phase), OpenText(current), $"Angelegt von {current.CreatedBy} am {Stamp(current.CreatedAt)}.");
+        SetInfo($"{KindShort(current.Kind, Translator)}, {PeriodLabel(current)}", PhaseName(current.Phase), OpenText(current),
+            T(TextKeys.Keys.Closures.Form.CreatedBy, new { by = current.CreatedBy, at = Stamp(current.CreatedAt) }));
         RaiseItemState();
     }
 
@@ -268,8 +282,8 @@ public sealed partial class ClosuresViewModel : PeriodAreaViewModel
         return result.Ok ? null : result.Error ?? T(TextKeys.Keys.Closures.View.DeleteItem);
     }
 
-    protected override ConfirmRequest DeleteRequest(Guid id) => new("Schließzeit löschen?",
-        $"Die Schließzeit „{HeadingText}“ ist danach weg. Termine werden nicht angefasst; ab dann gibt es in der Zeit wieder freie Zeiten.", "Löschen");
+    protected override ConfirmRequest DeleteRequest(Guid id) => new(T(TextKeys.Keys.Closures.Form.DeleteTitle),
+        T(TextKeys.Keys.Closures.Form.DeleteText, new { name = HeadingText }), T(TextKeys.Keys.Closures.Form.DeleteConfirm));
 
     protected override async Task OnItemShownAsync(Guid id)
     {
@@ -339,26 +353,26 @@ public sealed partial class ClosuresViewModel : PeriodAreaViewModel
     }
 
     /// <summary>„2 Termine liegen in der Schließzeit und bleiben gebucht, bis sie abgesagt werden. 1 Eintrag der Warteliste hat den Wunsch …“</summary>
-    private static string? OpenText(ClosureDto closure)
+    private string? OpenText(ClosureDto closure)
     {
         var parts = new List<string>();
         var open = closure.OpenAppointments;
         if (open > 0)
         {
-            parts.Add($"{(open == 1 ? "1 Termin liegt" : $"{open} Termine liegen")} in der Schließzeit und {(open == 1 ? "bleibt" : "bleiben")} gebucht, bis {(open == 1 ? "er" : "sie")} abgesagt {(open == 1 ? "wird" : "werden")}.");
+            parts.Add(T(TextKeys.Keys.Closures.Form.OpenAppointments, new { count = open }));
         }
 
         var waiting = closure.OpenWaitlist;
         if (waiting > 0)
         {
-            parts.Add($"{(waiting == 1 ? "1 Eintrag der Warteliste hat" : $"{waiting} Einträge der Warteliste haben")} den Wunsch in der Schließzeit und {(waiting == 1 ? "wartet" : "warten")} auf eine Nachricht.");
+            parts.Add(T(TextKeys.Keys.Closures.Form.OpenWaitlist, new { count = waiting }));
         }
 
         return parts.Count == 0 ? null : string.Join(' ', parts);
     }
 
     private ClosureNoticeRow NoticeRow(ClosureNoticeDto notice) =>
-        new(notice, Zone, CurrentLocation?.Currency ?? "EUR", UtcNow, CanBook, ChangeNoticeAsync);
+        new(notice, Zone, CurrentLocation?.Currency ?? "EUR", UtcNow, CanBook, ChangeNoticeAsync, Translator);
 
     // ---------- Aktionen ----------
 
@@ -380,7 +394,7 @@ public sealed partial class ClosuresViewModel : PeriodAreaViewModel
         var preview = await Api.GetAsync<ClosureCancellationPreview>($"{path}/cancellation").ConfigureAwait(true);
         if (preview.Value is null)
         {
-            Notify($"Die Termine wurden nicht geladen. {preview.Error}".TrimEnd(), InfoBarSeverity.Error);
+            Notify(T(TextKeys.Keys.Closures.Form.NotLoaded, new { error = preview.Error ?? "" }).TrimEnd(), InfoBarSeverity.Error);
             return;
         }
 
@@ -390,7 +404,7 @@ public sealed partial class ClosuresViewModel : PeriodAreaViewModel
             // Der bearbeitbare Text ist die deutsche Vorlage: die KI behält Deutsch (Ä46).
             var revised = await Api.PostAsync<ReviseClosureTextResult>($"{path}/cancellation/revise", new ReviseClosureTextRequest(text, kind, "de")).ConfigureAwait(true);
             return (revised.Value?.Text, revised.Value is null ? revised.Error : null);
-        }, currency)).ConfigureAwait(true);
+        }, currency, Translator)).ConfigureAwait(true);
         if (!answer.IsConfirmed || dialog is null)
         {
             return;
@@ -401,7 +415,7 @@ public sealed partial class ClosuresViewModel : PeriodAreaViewModel
         var result = await Api.PostAsync<CancelClosureAppointmentsResult>($"{path}/cancellation", request).ConfigureAwait(true);
         if (result.Value is not { } done)
         {
-            Notify($"Die Termine wurden nicht abgesagt. {result.Error}".TrimEnd(), InfoBarSeverity.Error);
+            Notify(T(TextKeys.Keys.Closures.Form.NotCancelled, new { error = result.Error ?? "" }).TrimEnd(), InfoBarSeverity.Error);
             return;
         }
 
@@ -409,12 +423,12 @@ public sealed partial class ClosuresViewModel : PeriodAreaViewModel
         var problems = new List<string>();
         if (done.Failed > 0)
         {
-            problems.Add($"{done.Failed} nicht möglich");
+            problems.Add(T(TextKeys.Keys.Closures.Form.Failed, new { failed = done.Failed }));
         }
 
         if (done.RefundsFailed > 0)
         {
-            problems.Add($"{(done.RefundsFailed == 1 ? "1 Anzahlung" : $"{done.RefundsFailed} Anzahlungen")} nicht retourniert (an der Kassa erstatten)");
+            problems.Add(T(TextKeys.Keys.Closures.Form.RefundsFailed, new { count = done.RefundsFailed }));
         }
 
         Notify(string.Join(", ", new[] { CalendarViewModel.CancelledText(done) }.Concat(problems).Where(p => p.Length > 0)), problems.Count > 0 ? InfoBarSeverity.Warning : InfoBarSeverity.Success);

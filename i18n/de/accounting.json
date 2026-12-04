@@ -153,5 +153,73 @@
     "text2": "Die eigene Zuordnung für {{name}} geht verloren. Danach gilt wieder der Standard.",
     "text3": "Zurücksetzen",
     "show": "Eigene Zuordnung entfernt, es gilt der Standard"
+  },
+  "posting": {
+    "spokenName": "{{date}}, Beleg {{document}}, Soll {{debit}}, Haben {{credit}}, {{amount}}, {{tax}}, {{costCenter}}, {{text}}"
+  },
+  "page": {
+    "title": "Buchhaltung",
+    "saved": "Gespeichert"
+  },
+  "country": {
+    "standard": "Standard (alle Länder)",
+    "at": "Österreich",
+    "de": "Deutschland",
+    "ch": "Schweiz"
+  },
+  "mapping": {
+    "transit": {
+      "label": "Verrechnungskonto Kassa",
+      "help": "Zwischenkonto für jeden Beleg."
+    },
+    "cash": {
+      "label": "Kassa bar",
+      "help": "Geldkonto für Barzahlungen."
+    },
+    "card": {
+      "label": "Karte",
+      "help": "Verrechnung des Kartenterminals."
+    },
+    "bank": {
+      "label": "Bank",
+      "help": "Geldkonto für Sofortüberweisungen."
+    },
+    "vouchers": {
+      "label": "Gutscheine",
+      "help": "Verbindlichkeit aus Gutscheinen."
+    },
+    "cashTransfer": {
+      "label": "Geldtransit",
+      "help": "Gegenkonto für Einlage und Entnahme."
+    },
+    "digitalEuro": {
+      "label": "Digitaler Euro",
+      "help": "Verrechnung für den digitalen Euro."
+    },
+    "treatwell": {
+      "label": "Treatwell",
+      "help": "Vorab bezahlte Forderung an Treatwell."
+    },
+    "shortage": {
+      "label": "Kassenfehlbetrag",
+      "help": "Fehlbetrag beim Tagesabschluss."
+    },
+    "surplus": {
+      "label": "Kassenüberschuss",
+      "help": "Überschuss beim Tagesabschluss."
+    },
+    "tips": {
+      "label": "Trinkgeld für das Team",
+      "help": "Verbindlichkeit gegenüber dem Team."
+    }
+  },
+  "datev": {
+    "ratesOfCountry": "{{rates}} (Kassen in {{country}})",
+    "and": " und ",
+    "missingKeys": "Für {{rates}} fehlt der DATEV-BU-Schlüssel. Unter „Kontenzuordnung“ das Land wählen und die Schlüssel der Steuerberatung eintragen, z. B. „20=…“, oder „20=“ ohne Schlüssel für ein Automatikkonto. Für Österreich passen meist BMD oder RZL."
+  },
+  "export": {
+    "csvFileType": "CSV-Datei",
+    "saved": "{{fileName}} gespeichert."
   }
 }

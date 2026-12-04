@@ -54,7 +54,7 @@ public partial class CalendarViewModel
     {
         get
         {
-            var lines = DayFacts.Select(f => $"{SubscriptionTexts.WithUntil(f, Date)} · {f.Source}{(f.AsOf is { } at ? $", {SubscriptionTexts.Stand(at, _time.GetUtcNow(), _zone)}" : "")}").ToList();
+            var lines = DayFacts.Select(f => $"{SubscriptionTexts.WithUntil(f, Date, Translator)} · {f.Source}{(f.AsOf is { } at ? $", {SubscriptionTexts.Stand(at, _time.GetUtcNow(), _zone, Translator)}" : "")}").ToList();
             lines.Add("Datum wählen (G)");
             return string.Join(Environment.NewLine, lines);
         }
@@ -63,7 +63,7 @@ public partial class CalendarViewModel
     /// <summary>Erste Zeile im Tagesüberblick: „Heute: Nationalfeiertag · Herbstferien bis 2.11.“; leer ohne Tagesfakten.</summary>
     public string OverviewDayLine => DayFacts.Count == 0
         ? ""
-        : $"{(IsToday ? "Heute" : Date.ToString("d.M.", System.Globalization.CultureInfo.GetCultureInfo("de-AT")))}: {string.Join(" · ", DayFacts.Select(f => SubscriptionTexts.WithUntil(f, Date)))}";
+        : $"{(IsToday ? "Heute" : Date.ToString("d.M.", System.Globalization.CultureInfo.GetCultureInfo("de-AT")))}: {string.Join(" · ", DayFacts.Select(f => SubscriptionTexts.WithUntil(f, Date, Translator)))}";
 
     public bool HasOverviewDayLine => DayFacts.Count > 0;
 
@@ -109,7 +109,7 @@ public partial class CalendarViewModel
     }
 
     private SubscriptionRowViewModel NewRow(CalendarSubscriptionDto dto) =>
-        new(dto, SubscriptionTexts.Status(dto, _time.GetUtcNow(), _zone), CanManage(dto), SetShowAsync, SetActiveAsync, ReportSubscriptionAsync);
+        new(dto, SubscriptionTexts.Status(dto, _time.GetUtcNow(), _zone, Translator), CanManage(dto), SetShowAsync, SetActiveAsync, ReportSubscriptionAsync, Translator);
 
     /// <summary>Nur die Leitung schaltet um; ein Abo für alle Standorte schaltet nur, wer alle Standorte sieht (der Server prüft es ebenso).</summary>
     private bool CanManage(CalendarSubscriptionDto dto) => CanManageSubscriptions && (dto.LocationId is not null || _user.Access?.AllLocations == true);
@@ -133,7 +133,7 @@ public partial class CalendarViewModel
             return false;
         }
 
-        row.Apply(dto, SubscriptionTexts.Status(dto, _time.GetUtcNow(), _zone));
+        row.Apply(dto, SubscriptionTexts.Status(dto, _time.GetUtcNow(), _zone, Translator));
         RefreshSubscriptionState();
         await LoadAsync().ConfigureAwait(true);
         return true;
@@ -149,7 +149,7 @@ public partial class CalendarViewModel
             return false;
         }
 
-        row.Apply(dto, SubscriptionTexts.Status(dto, _time.GetUtcNow(), _zone));
+        row.Apply(dto, SubscriptionTexts.Status(dto, _time.GetUtcNow(), _zone, Translator));
         RefreshSubscriptionState();
         ShowToast(active ? $"{dto.Name}: eingeschaltet" : $"{dto.Name}: ausgeschaltet");
         await LoadAsync().ConfigureAwait(true);

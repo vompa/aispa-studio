@@ -124,5 +124,76 @@
     "text3": "Löschen",
     "notifyText10": "Das Abo konnte nicht gelöscht werden.",
     "notifyText11": "Gelöscht."
+  },
+  "kind": {
+    "publicHoliday": "Gesetzliche Feiertage",
+    "schoolHoliday": "Schulferien",
+    "notice": "Hinweise",
+    "other": "Sonstiges"
+  },
+  "status": {
+    "neverStand": "noch nicht abgerufen",
+    "standToday": "Stand heute",
+    "standYesterday": "Stand gestern",
+    "standDaysAgo_one": "Stand vor {{count}} Tag",
+    "standDaysAgo_other": "Stand vor {{count}} Tagen",
+    "standDate": "Stand {{date}}",
+    "days_one": "{{count}} Tag",
+    "days_other": "{{count}} Tage",
+    "fileOnly": "Nur Datei · {{days}}",
+    "fileOnlyEmpty": "Nur Datei · noch keine Datei importiert",
+    "offWithCopy": "Ausgeschaltet · Kopie mit {{days}}",
+    "off": "Ausgeschaltet",
+    "never": "Noch nicht abgerufen",
+    "failedWithCopy": "Abruf fehlgeschlagen · es gilt die Kopie ({{stand}})",
+    "failedNoCopy": "Abruf fehlgeschlagen · noch keine Kopie",
+    "titleUntil": "{{title}} bis {{until}}"
+  },
+  "toggle": {
+    "showName": "{{name}} im Kalender zeigen",
+    "activeName": "{{name}} aktiv, für alle"
+  },
+  "badge": {
+    "off": "Aus",
+    "error": "Fehler",
+    "offTip": "Aus: kein Abruf und keine Anzeige.",
+    "errorTip": "Der letzte Abruf ist fehlgeschlagen. Die gespeicherte Kopie gilt weiter.",
+    "conflictsTip": "Das Abo und die Feiertagsregeln weichen ab. Im Formular unter Widersprüche entscheiden.",
+    "conflicts_one": "{{count}} Widerspruch",
+    "conflicts_other": "{{count}} Widersprüche"
+  },
+  "source": {
+    "own": "– eigene Adresse –",
+    "checked": "{{note}} Adresse geprüft am {{date}}; der Betrieb bestätigt oder tauscht die Quelle."
+  },
+  "conflict": {
+    "onlySubscription": "Nur im Abo, nicht in den Feiertagsregeln",
+    "onlyRules": "Nur in den Feiertagsregeln, nicht im Abo",
+    "groupName": "Entscheidung für {{date}} {{title}}",
+    "acceptName": "Übernehmen, {{date}} {{title}}",
+    "ignoreName": "Ignorieren, {{date}} {{title}}",
+    "open_one": "{{count}} Tag ohne Entscheidung. Nichts wird überschrieben.",
+    "open_other": "{{count}} Tage ohne Entscheidung. Nichts wird überschrieben."
+  },
+  "effect": {
+    "publicHoliday": "Erscheinen im Kalender, in der Feiertagsliste und beim Assistenten; die Buchung ändert sich nicht.",
+    "schoolHoliday": "Erscheinen im Kalender und beim Assistenten; die Buchung ändert sich nicht.",
+    "onDate": "Erscheinen im Kalender am Datum; die Buchung ändert sich nicht."
+  },
+  "form": {
+    "title": "Kalender-Abos",
+    "saveFailed": "Das Abo konnte nicht gespeichert werden. Bitte die markierten Felder prüfen.",
+    "saved": "Gespeichert",
+    "location": "Standort",
+    "statusRange": "{{status}} · {{from}} bis {{until}}"
+  },
+  "import": {
+    "pickTitle": "Datei zum Import wählen",
+    "fileType": "Kalenderdatei (ICS oder CSV)"
+  },
+  "fetch": {
+    "failed": "Abruf fehlgeschlagen: {{error}}",
+    "unknownError": "unbekannter Fehler",
+    "done": "Abgerufen: {{status}}"
   }
 }

@@ -110,7 +110,7 @@ public partial class CalendarViewModel
             // Der bearbeitbare Text ist die deutsche Vorlage: die KI behält Deutsch (Ä46).
             var revised = await _api.PostAsync<ReviseClosureTextResult>($"{path}/cancellation/revise", new ReviseClosureTextRequest(text, kind, "de")).ConfigureAwait(true);
             return (revised.Value?.Text, revised.Value is null ? revised.Error : null);
-        }, Location?.Currency)).ConfigureAwait(true);
+        }, Location?.Currency, Translator)).ConfigureAwait(true);
         if (!answer.IsConfirmed || dialog is null)
         {
             return;

@@ -402,11 +402,11 @@ public sealed partial class ClosuresPageViewModel : LocalizedViewModel, ITargete
         ApplyFilter();
     }
 
-    private static ClosureEntryRow ToRow(ClosureOverviewItem item)
+    private ClosureEntryRow ToRow(ClosureOverviewItem item)
     {
         var isRoom = item.Type == ClosureEntryType.Room;
         var kind = isRoom ? RoomClosuresViewModel.KindShort(Enum.TryParse<RoomClosureKind>(item.Kind, out var roomKind) ? roomKind : RoomClosureKind.Other)
-            : ClosuresViewModel.KindShort(Enum.TryParse<ClosureKind>(item.Kind, out var closureKind) ? closureKind : ClosureKind.Vacation);
+            : ClosuresViewModel.KindShort(Enum.TryParse<ClosureKind>(item.Kind, out var closureKind) ? closureKind : ClosureKind.Vacation, Translator);
         var title = isRoom ? $"{item.RoomName}, {kind}" : kind;
         var appointments = item.OpenAppointments > 0 || item.OpenWaitlist > 0 ? $"{CalendarViewModel.ClosureWhat(item.OpenAppointments, item.OpenWaitlist)} offen" : "keine offenen Termine";
         var status = item.Phase switch

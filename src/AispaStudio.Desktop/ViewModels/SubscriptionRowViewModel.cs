@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -10,50 +11,57 @@ public static class SubscriptionTexts
 {
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-AT");
 
-    public static string Kind(SubscriptionKind kind) => kind switch
+    public static string Kind(SubscriptionKind kind, ITranslator? translator = null) => (translator ?? Translations.German).Translate(kind switch
     {
-        SubscriptionKind.PublicHoliday => "Gesetzliche Feiertage",
-        SubscriptionKind.SchoolHoliday => "Schulferien",
-        SubscriptionKind.Notice => "Hinweise",
-        _ => "Sonstiges",
-    };
+        SubscriptionKind.PublicHoliday => TextKeys.Keys.Subscriptions.Kind.PublicHoliday,
+        SubscriptionKind.SchoolHoliday => TextKeys.Keys.Subscriptions.Kind.SchoolHoliday,
+        SubscriptionKind.Notice => TextKeys.Keys.Subscriptions.Kind.Notice,
+        _ => TextKeys.Keys.Subscriptions.Kind.Other,
+    });
 
     /// <summary>„Stand heute“, „Stand gestern“, „Stand vor 3 Tagen“ oder „Stand 12.10.2026“ nach Ortszeit; ohne Abruf „noch nicht abgerufen“.</summary>
-    public static string Stand(DateTimeOffset? asOf, DateTimeOffset now, TimeZoneInfo zone)
+    public static string Stand(DateTimeOffset? asOf, DateTimeOffset now, TimeZoneInfo zone, ITranslator? translator = null)
     {
+        var texts = translator ?? Translations.German;
         if (asOf is not { } at)
         {
-            return "noch nicht abgerufen";
+            return texts.Translate(TextKeys.Keys.Subscriptions.Status.NeverStand);
         }
 
         var days = DateOnly.FromDateTime(DayLayout.Local(now, zone)).DayNumber - DateOnly.FromDateTime(DayLayout.Local(at, zone)).DayNumber;
         return days switch
         {
-            <= 0 => "Stand heute",
-            1 => "Stand gestern",
-            <= 14 => $"Stand vor {days} Tagen",
-            _ => $"Stand {DayLayout.Local(at, zone).ToString("dd.MM.yyyy", German)}",
+            <= 0 => texts.Translate(TextKeys.Keys.Subscriptions.Status.StandToday),
+            1 => texts.Translate(TextKeys.Keys.Subscriptions.Status.StandYesterday),
+            <= 14 => texts.Translate(TextKeys.Keys.Subscriptions.Status.StandDaysAgo, new { count = days }),
+            _ => texts.Translate(TextKeys.Keys.Subscriptions.Status.StandDate, new { date = DayLayout.Local(at, zone).ToString("dd.MM.yyyy", German) }),
         };
     }
 
-    public static string Days(int count) => count == 1 ? "1 Tag" : $"{count} Tage";
+    public static string Days(int count, ITranslator? translator = null) => (translator ?? Translations.German).Translate(TextKeys.Keys.Subscriptions.Status.Days, new { count });
 
     /// <summary>Eine Zeile zum Zustand eines Abos: Stand und Umfang, bei einem Fehler, dass die Kopie gilt.</summary>
-    public static string Status(CalendarSubscriptionDto sub, DateTimeOffset now, TimeZoneInfo zone) => sub switch
+    public static string Status(CalendarSubscriptionDto sub, DateTimeOffset now, TimeZoneInfo zone, ITranslator? translator = null)
     {
-        { Url: "" } => sub.DayCount > 0 ? $"Nur Datei · {Days(sub.DayCount)}" : "Nur Datei · noch keine Datei importiert",
-        { IsActive: false } => sub.DayCount > 0 ? $"Ausgeschaltet · Kopie mit {Days(sub.DayCount)}" : "Ausgeschaltet",
-        { LastResult: SubscriptionFetchResult.Never } => "Noch nicht abgerufen",
-        { LastResult: SubscriptionFetchResult.Failed } => sub.DayCount > 0
-            ? $"Abruf fehlgeschlagen · es gilt die Kopie ({Stand(sub.LastFetchAt, now, zone)})"
-            : "Abruf fehlgeschlagen · noch keine Kopie",
-        _ => $"{Stand(sub.LastFetchAt, now, zone)} · {Days(sub.DayCount)}",
-    };
+        var texts = translator ?? Translations.German;
+        var days = Days(sub.DayCount, texts);
+        return sub switch
+        {
+            { Url: "" } => sub.DayCount > 0 ? texts.Translate(TextKeys.Keys.Subscriptions.Status.FileOnly, new { days }) : texts.Translate(TextKeys.Keys.Subscriptions.Status.FileOnlyEmpty),
+            { IsActive: false } => sub.DayCount > 0 ? texts.Translate(TextKeys.Keys.Subscriptions.Status.OffWithCopy, new { days }) : texts.Translate(TextKeys.Keys.Subscriptions.Status.Off),
+            { LastResult: SubscriptionFetchResult.Never } => texts.Translate(TextKeys.Keys.Subscriptions.Status.Never),
+            { LastResult: SubscriptionFetchResult.Failed } => sub.DayCount > 0
+                ? texts.Translate(TextKeys.Keys.Subscriptions.Status.FailedWithCopy, new { stand = Stand(sub.LastFetchAt, now, zone, texts) })
+                : texts.Translate(TextKeys.Keys.Subscriptions.Status.FailedNoCopy),
+            _ => $"{Stand(sub.LastFetchAt, now, zone, texts)} · {days}",
+        };
+    }
 
     /// <summary>„Herbstferien bis 2.11.“ für Ferien, die über den angezeigten Tag hinausgehen; Feiertage und eintägige Einträge nur mit dem Namen.</summary>
-    public static string WithUntil(CalendarDayFact fact, DateOnly day) =>
+    public static string WithUntil(CalendarDayFact fact, DateOnly day, ITranslator? translator = null) =>
         fact.Until > day && fact.Kind != SubscriptionKind.PublicHoliday
-            ? $"{fact.Title} bis {(fact.Until.Year == day.Year ? fact.Until.ToString("d.M.", German) : fact.Until.ToString("d.M.yyyy", German))}"
+            ? (translator ?? Translations.German).Translate(TextKeys.Keys.Subscriptions.Status.TitleUntil,
+                new { title = fact.Title, until = fact.Until.ToString(fact.Until.Year == day.Year ? "d.M." : "d.M.yyyy", German) })
             : fact.Title;
 }
 
@@ -68,11 +76,13 @@ public sealed partial class SubscriptionRowViewModel : ObservableObject
 
     private readonly Func<SubscriptionRowViewModel, bool, Task<bool>> _setShow;
     private readonly Func<SubscriptionRowViewModel, bool, Task<bool>> _setActive;
+    private readonly ITranslator _translator;
     private bool _applying;
 
     public SubscriptionRowViewModel(CalendarSubscriptionDto dto, string status, bool canManage, Func<SubscriptionRowViewModel, bool, Task<bool>> setShow,
-        Func<SubscriptionRowViewModel, bool, Task<bool>> setActive, Func<SubscriptionRowViewModel, Task> report)
+        Func<SubscriptionRowViewModel, bool, Task<bool>> setActive, Func<SubscriptionRowViewModel, Task> report, ITranslator? translator = null)
     {
+        _translator = translator ?? Translations.German;
         Dto = dto;
         Status = status;
         CanManage = canManage;
@@ -92,7 +102,7 @@ public sealed partial class SubscriptionRowViewModel : ObservableObject
     public string Name => Dto.Name;
 
     /// <summary>„Gesetzliche Feiertage · Stand gestern · 136 Tage“.</summary>
-    public string KindAndStatus => $"{SubscriptionTexts.Kind(Dto.Kind)} · {Status}";
+    public string KindAndStatus => $"{SubscriptionTexts.Kind(Dto.Kind, _translator)} · {Status}";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(KindAndStatus), nameof(HasError))]
@@ -115,9 +125,9 @@ public sealed partial class SubscriptionRowViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsActive { get; set; }
 
-    public string ShowName => $"{Name} im Kalender zeigen";
+    public string ShowName => _translator.Translate(TextKeys.Keys.Subscriptions.Toggle.ShowName, new { name = Name });
 
-    public string ActiveName => $"{Name} aktiv, für alle";
+    public string ActiveName => _translator.Translate(TextKeys.Keys.Subscriptions.Toggle.ActiveName, new { name = Name });
 
     public IAsyncRelayCommand ReportCommand { get; }
 
