@@ -42,6 +42,11 @@ internal static partial class ArchitectureScan
 
     private static bool IsGermanText(string literal)
     {
+        if (IsAddress(literal))
+        {
+            return false;
+        }
+
         var text = WithoutHoles(literal).Trim();
         if (IntendedLiterals.Contains(text) || DateFormat().IsMatch(text))
         {
@@ -52,11 +57,18 @@ internal static partial class ArchitectureScan
         return words.Any(w => ThreeLetters().IsMatch(w) && (words.Count > 1 || Umlaut().IsMatch(w)));
     }
 
-    // Platzhalter von innen nach außen entfernen, auch geschachtelte wie „{T(key, new { url })}“.
-    private static string WithoutHoles(string literal)
+    // API-Pfade, URLs und Query-Teile sind kein Oberflächentext: ohne Leerraum außerhalb der Platzhalter.
+    private static bool IsAddress(string literal)
     {
-        var text = Hole().Replace(literal, " ");
-        return text == literal ? text : WithoutHoles(text);
+        var text = WithoutHoles(literal, "");
+        return !text.Any(char.IsWhiteSpace) && Address().IsMatch(text);
+    }
+
+    // Platzhalter von innen nach außen entfernen, auch geschachtelte wie „{T(key, new { url })}“.
+    private static string WithoutHoles(string literal, string replacement = " ")
+    {
+        var text = Hole().Replace(literal, replacement);
+        return text == literal ? text : WithoutHoles(text, replacement);
     }
 
     private static bool IsTechnicalStatement(string codeBefore) =>
@@ -80,6 +92,9 @@ internal static partial class ArchitectureScan
 
     [GeneratedRegex(@"^[dMyHhmsf\s.,:/'-]+$")]
     private static partial Regex DateFormat();
+
+    [GeneratedRegex(@"^/?api/|://|[?&][\w-]+=")]
+    private static partial Regex Address();
 
     [GeneratedRegex(@"[äöüÄÖÜß]")]
     private static partial Regex Umlaut();

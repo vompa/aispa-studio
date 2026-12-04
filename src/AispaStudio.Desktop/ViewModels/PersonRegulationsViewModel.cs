@@ -256,7 +256,7 @@ public sealed partial class PersonRegulationsViewModel : LocalizedViewModel
                 return;
             }
 
-            LoadError = TeamContext.LoadFailure(result.Error, "Die Regelungen und Vollmachten wurden nicht geladen");
+            LoadError = TeamContext.LoadFailure(result.Error, T(TextKeys.Keys.Person.Regulations.LoadFailureFallback));
             return;
         }
 
@@ -336,7 +336,7 @@ public sealed partial class PersonRegulationsViewModel : LocalizedViewModel
 
     private void OpenNote(StaffNoteDto? note)
     {
-        Open(FormKind.Note, note?.Id, note is null ? "Hinweis anlegen" : "Hinweis ändern", () =>
+        Open(FormKind.Note, note?.Id, note is null ? T(TextKeys.Keys.Person.Regulations.OpenTitle) : T(TextKeys.Keys.Person.Regulations.OpenTitle2), () =>
         {
             NoteText = note?.Text ?? "";
             SelectedVisibility = Visibilities.First(v => v.Value == (note?.Visibility ?? StaffNoteVisibility.Leadership));
@@ -349,7 +349,7 @@ public sealed partial class PersonRegulationsViewModel : LocalizedViewModel
 
     private void OpenRule(StaffRuleDto? rule)
     {
-        Open(FormKind.Rule, rule?.Id, rule is null ? "Sonderregelung anlegen" : "Sonderregelung ändern", () =>
+        Open(FormKind.Rule, rule?.Id, rule is null ? T(TextKeys.Keys.Person.Regulations.OpenTitle3) : T(TextKeys.Keys.Person.Regulations.OpenTitle4), () =>
         {
             SelectedRuleKind = RuleKinds.First(k => k.Value == (rule?.Kind ?? StaffRuleKind.NoAppointmentsAfter));
             LatestEnd = rule?.LatestEnd;
@@ -368,7 +368,7 @@ public sealed partial class PersonRegulationsViewModel : LocalizedViewModel
 
     private void OpenPower(StaffPowerDto? power)
     {
-        Open(FormKind.Power, power?.Id, power is null ? "Vollmacht erteilen" : "Vollmacht ändern", () =>
+        Open(FormKind.Power, power?.Id, power is null ? T(TextKeys.Keys.Person.Regulations.OpenTitle5) : T(TextKeys.Keys.Person.Regulations.OpenTitle6), () =>
         {
             SelectedPowerKind = PowerKinds.First(k => k.Value == (power?.Kind ?? StaffPowerKind.CashVoid));
             ValidFrom = power?.ValidFrom ?? Today;

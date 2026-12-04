@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -25,7 +26,7 @@ public sealed record HistoryRow(string Text, string WhenText)
 /// <param name="title">Die Überschrift des Abschnitts; auf der Kundenkarte „Änderungen“, weil dort die rechte Spalte schon „Verlauf“ heißt (Ä369).</param>
 /// <param name="notLoadedMessage">Die Meldung, wenn das Laden scheitert; passt zur Überschrift.</param>
 public sealed partial class HistorySectionViewModel(IWorkstationApi api, string path, TimeZoneInfo zone, string tip, string title = "Verlauf",
-    string notLoadedMessage = "Der Verlauf wurde nicht geladen.") : ViewModelBase
+    string notLoadedMessage = "Der Verlauf wurde nicht geladen.", ITranslator? translator = null) : LocalizedViewModel(translator)
 {
     private int _version;
 
@@ -100,7 +101,7 @@ public sealed partial class HistorySectionViewModel(IWorkstationApi api, string 
 
         if (result.Value is not { } entries)
         {
-            Error = result.Error ?? "Der Verlauf konnte nicht geladen werden.";
+            Error = result.Error ?? T(TextKeys.Keys.History.Section.Error);
             IsLoading = false;
             return;
         }

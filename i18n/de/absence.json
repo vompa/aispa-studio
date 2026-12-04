@@ -37,5 +37,11 @@
     "error2": "Die Gäste ließen sich nicht benachrichtigen.",
     "outcome2": "Nicht benachrichtigt: {{message}}",
     "outcome3": "Gast benachrichtigt"
+  },
+  "row": {
+    "after": "gleiche Zeit bei {{employeeName}}, {{roomName}}",
+    "after2": "in {{locationName}} zur gleichen Zeit bei {{employeeName}}, {{roomName}}",
+    "after3": "kein anderer Raum an diesem Tag",
+    "after4": "kein Ersatz an diesem Tag"
   }
 }

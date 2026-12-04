@@ -41,9 +41,11 @@ public sealed class FixedUiTextTests
             _logger.LogWarning("Nicht geladen; neuer Versuch folgt {Id}", id);
             var store = settings as IStore ?? throw new IOException("Der Speicher fehlt.");
             Summary = $"{count} Gäste informiert"; Hint = $"{T(Key)} {T(Other, new { url = Page })}";
+            Orders = $"api/locations/{Id}/orders/{Order}"; Query = $"?from={From}&to={To}"; More = $"&employeeId={Id}";
+            Web = $"https://{Host}/buchen/{Slug}"; Export = $"/api/stock/{Id}/export"; Link = $"Siehe https://{Host} im Netz";
             """);
 
-        Assert.Equal(["Bitte einen Gast wählen.", "Österreich", "{count} Gäste informiert"], found);
+        Assert.Equal(["Bitte einen Gast wählen.", "Österreich", "{count} Gäste informiert", "Siehe https://{Host} im Netz"], found);
     }
 
     [Fact]

@@ -90,7 +90,7 @@ public sealed partial class DayPlanReportViewModel(IWorkstationApi api, TimeProv
         Heading = $"{plan.EmployeeName}, {StockFormat.Date(plan.Date)}";
         var notes = Cards.Where(c => c.HasUnsavedNote).ToDictionary(c => c.AppointmentId, c => c.Note);
         IsLoaded = true;
-        Cards = [.. plan.Cards.Select(card => new TreatmentCardRow(card, Api, Clock, Day, ReloadAsync, notes.GetValueOrDefault(card.AppointmentId)))];
+        Cards = [.. plan.Cards.Select(card => new TreatmentCardRow(card, Api, Clock, Day, ReloadAsync, notes.GetValueOrDefault(card.AppointmentId), Translator))];
         ApplyOverview(plan);
     }
 
@@ -143,14 +143,16 @@ public sealed record ReportPersonChoice(Guid Id, string Name)
 }
 
 /// <summary>Eine Behandlungskarte: Vorbereitung abhaken, Vorlieben des Gastes und die Notiz für die nächste Behandlung bearbeiten.</summary>
-public sealed partial class TreatmentCardRow : ViewModelBase
+public sealed partial class TreatmentCardRow : LocalizedViewModel
 {
     private readonly IWorkstationApi _api;
     private readonly Func<Task> _reload;
     private readonly Guid _customerId;
     private string _savedNote;
 
-    public TreatmentCardRow(AispaStudio.Contracts.TreatmentCard card, IWorkstationApi api, Func<DateTimeOffset, string> clock, Func<DateTimeOffset, string> day, Func<Task> reload, string? unsavedNote)
+    public TreatmentCardRow(AispaStudio.Contracts.TreatmentCard card, IWorkstationApi api, Func<DateTimeOffset, string> clock, Func<DateTimeOffset, string> day, Func<Task> reload, string? unsavedNote,
+        ITranslator? translator = null)
+        : base(translator)
     {
         (_api, _reload, _customerId) = (api, reload, card.CustomerId);
         AppointmentId = card.AppointmentId;
@@ -164,7 +166,7 @@ public sealed partial class TreatmentCardRow : ViewModelBase
         Guest = $"{card.CustomerName} · {visit}{last}{occasion}";
         Anamnesis = card.AnamnesisStatus;
         IsAnamnesisWarning = !card.AnamnesisStatus.StartsWith("Fragebogen vom", StringComparison.Ordinal);
-        BookingNote = card.BookingNote is { } note ? $"Notiz zur Buchung: {note}" : null;
+        BookingNote = card.BookingNote is { } note ? T(TextKeys.Keys.Treatment.CardRow.BookingNote, new { note }) : null;
         Todo = [.. card.Todo.Where(t => t.StepId is not null || t.IsEquipment == true).Select(t => new ReportCheckRow(t.StepId ?? card.AppointmentId, t.IsEquipment == true ? ToggleEquipmentAsync : ToggleStepAsync)
         {
             Text = t.Text,
@@ -226,7 +228,7 @@ public sealed partial class TreatmentCardRow : ViewModelBase
 
         // Die Zahl der offenen Schritte steht schon im Band und in der Kachel; die Pille nennt nur die Frist.
         var first = open.Where(t => t.due is not null).Select(t => t.due!.Value).Order().Cast<DateTimeOffset?>().FirstOrDefault();
-        StatusText = first is { } due ? $"erste bis {_clock(due)}" : open.Count == 1 ? "1 Vorbereitung offen" : $"{open.Count} Vorbereitungen offen";
+        StatusText = first is { } due ? $"erste bis {_clock(due)}" : open.Count == 1 ? T(TextKeys.Keys.Treatment.CardRow.StatusText) : $"{open.Count} Vorbereitungen offen";
     }
 
     private static string FirstName(string customerName) => customerName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? customerName;
@@ -320,7 +322,7 @@ public sealed partial class TreatmentCardRow : ViewModelBase
         }
 
         _savedNote = Note;
-        Message = "Notiz gespeichert.";
+        Message = T(TextKeys.Keys.Treatment.CardRow.Message);
         return true;
     }
 
@@ -341,12 +343,12 @@ public sealed partial class TreatmentCardRow : ViewModelBase
         var result = await _api.PutAsync<CustomerPreferences>($"api/reports/customers/{_customerId}/preferences", preferences).ConfigureAwait(true);
         if (result.Value is null)
         {
-            Error = result.Error ?? "Die Vorlieben konnten nicht gespeichert werden.";
+            Error = result.Error ?? T(TextKeys.Keys.Treatment.CardRow.Error);
             return;
         }
 
         IsEditingPreferences = false;
-        Message = "Vorlieben gespeichert.";
+        Message = T(TextKeys.Keys.Treatment.CardRow.Message2);
         await _reload().ConfigureAwait(true);
     }
 

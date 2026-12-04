@@ -207,8 +207,8 @@ public partial class PosViewModel
     /// <summary>Einchecken ohne Verbindung vormerken und den Termin auf die Rechnung legen; der Abgleich sendet das Einchecken vor dem Ersatzbeleg.</summary>
     private async Task CheckInForSubstituteAsync(AppointmentDto appointment)
     {
-        var answer = await AskAsync(new ConfirmRequest("Einchecken und kassieren?",
-            "Der Termin wird eingecheckt und auf die Rechnung gelegt. Ohne Verbindung wird das Einchecken vorgemerkt.", "Einchecken und kassieren",
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Pos.View.Text5),
+            T(TextKeys.Keys.Pos.View.Text6), T(TextKeys.Keys.Pos.View.Text7),
             IsDestructive: false)).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {

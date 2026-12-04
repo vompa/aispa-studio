@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -101,7 +102,7 @@ public sealed partial class ActivityViewModel
         var (from, until) = Range();
         if (until < from)
         {
-            Error = "Das Enddatum liegt vor dem Startdatum.";
+            Error = T(TextKeys.Keys.Activity.View.Error);
             return;
         }
 
@@ -122,7 +123,7 @@ public sealed partial class ActivityViewModel
         Selected = null;
         if (result.Value is not { } page)
         {
-            Error = result.Error ?? "Der Verlauf konnte nicht geladen werden.";
+            Error = result.Error ?? T(TextKeys.Keys.Activity.View.Error2);
             HasMore = false;
             Refreshed();
             return;
@@ -156,7 +157,7 @@ public sealed partial class ActivityViewModel
         IsLoading = false;
         if (result.Value is not { } page)
         {
-            Error = result.Error ?? "Der Verlauf konnte nicht geladen werden.";
+            Error = result.Error ?? T(TextKeys.Keys.Activity.View.Error3);
             Refreshed();
             return;
         }

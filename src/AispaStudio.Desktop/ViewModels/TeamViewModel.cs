@@ -898,8 +898,8 @@ public sealed partial class TeamViewModel : LocalizedViewModel, ITargetedArea
         }
 
         rows.AddRange(data.Former.Select(e => (2, new TeamEntry(TeamEntryKind.Former, e.DisplayName, "", e.Id, Badge: "Ausgeschieden"))));
-        _newPerson = CanShowFormer ? new TeamEntry(TeamEntryKind.NewPerson, "Person hinzufügen", "") : null;
-        _newAccess = CanStaff ? new TeamEntry(TeamEntryKind.NewAccess, _context.Standalone ? "Zugang anlegen" : "Person einladen", "") : null;
+        _newPerson = CanShowFormer ? new TeamEntry(TeamEntryKind.NewPerson, T(TextKeys.Keys.Team.View.TeamEntryTitle), "") : null;
+        _newAccess = CanStaff ? new TeamEntry(TeamEntryKind.NewAccess, _context.Standalone ? T(TextKeys.Keys.Team.View.TeamEntryTitle2) : T(TextKeys.Keys.Team.View.TeamEntryTitle3), "") : null;
         return [.. rows.OrderBy(r => r.Group).ThenBy(r => r.Entry.Title, StringComparer.CurrentCulture).ThenBy(r => r.Entry.Kind).Select(r => r.Entry)];
     }
 

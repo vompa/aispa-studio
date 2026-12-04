@@ -84,7 +84,9 @@
     "guestDelayButton": {
       "content": "Wartezeit speichern"
     },
-    "title": "Schließzeiten"
+    "title": "Schließzeiten",
+    "closureFilterOptionLabel": "Standort geschlossen",
+    "closureFilterOptionLabel2": "Raum gesperrt"
   },
   "view": {
     "cancelAppointmentsButton": {
@@ -127,6 +129,8 @@
     "fetch": "Die Schließzeit konnte nicht geladen werden.",
     "internalReasonError": "Höchstens {{maxText}} Zeichen.",
     "guestTextError": "Höchstens {{maxText}} Zeichen.",
-    "deleteItem": "Die Schließzeit wurde nicht gelöscht."
+    "deleteItem": "Die Schließzeit wurde nicht gelöscht.",
+    "notifyText": "Die Nachricht ist schon gesendet oder zurückgenommen.",
+    "notifyText2": "Die Nachricht ließ sich nicht ändern."
   }
 }

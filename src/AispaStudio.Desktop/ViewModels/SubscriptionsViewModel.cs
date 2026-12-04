@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -109,7 +110,7 @@ public sealed partial class ConflictRowViewModel : ObservableObject
 /// Feiertagsregeln mit „Übernehmen“ und „Ignorieren“ dazu. Wer mit ungespeicherten Änderungen das Abo oder die Seite wechselt, wird gefragt (<see cref="UnsavedChanges"/>). Prüfen und Speichern macht
 /// die API; vorab prüft die Maske die Regeln des Servers, damit der Fehler am Feld steht.
 /// </summary>
-public sealed partial class SubscriptionsViewModel : ViewModelBase, IEditableArea, ITargetedArea
+public sealed partial class SubscriptionsViewModel : LocalizedViewModel, IEditableArea, ITargetedArea
 {
     public const string NameField = "NameField";
 
@@ -155,7 +156,8 @@ public sealed partial class SubscriptionsViewModel : ViewModelBase, IEditableAre
     private bool _reverting;
     private bool _switching;
 
-    public SubscriptionsViewModel(IWorkstationApi api, TimeProvider time, ToastState? toast = null)
+    public SubscriptionsViewModel(IWorkstationApi api, TimeProvider time, ToastState? toast = null, ITranslator? translator = null)
+        : base(translator, nameof(SourceHint))
     {
         _api = api;
         _time = time;
@@ -224,7 +226,7 @@ public sealed partial class SubscriptionsViewModel : ViewModelBase, IEditableAre
     /// <summary>Hinweis unter der Quellenwahl: Anmerkung und Prüfdatum des Vorschlags, sonst was ein Vorschlag tut.</summary>
     public string SourceHint => SelectedSource?.Source is { } source
         ? $"{source.Note} Adresse geprüft am {source.CheckedOn.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)}; der Betrieb bestätigt oder tauscht die Quelle."
-        : "Ein Vorschlag füllt Adresse, Art und Region aus. Alles bleibt änderbar.";
+        : T(TextKeys.Keys.Subscriptions.View.SourceHint);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowEmpty), nameof(ShowSelectHint))]
@@ -341,7 +343,7 @@ public sealed partial class SubscriptionsViewModel : ViewModelBase, IEditableAre
         var list = await _api.GetAsync<List<CalendarSubscriptionDto>>("api/calendar-subscriptions").ConfigureAwait(true);
         if (list.Value is not { } subscriptions)
         {
-            LoadError = list.Error ?? "Die Kalender-Abos konnten nicht geladen werden.";
+            LoadError = list.Error ?? T(TextKeys.Keys.Subscriptions.View.LoadError);
             return;
         }
 
@@ -362,7 +364,7 @@ public sealed partial class SubscriptionsViewModel : ViewModelBase, IEditableAre
 
         _locationNames.Clear();
         Locations.Clear();
-        Locations.Add(new LocationChoice(null, "Alle Standorte"));
+        Locations.Add(new LocationChoice(null, T(TextKeys.Keys.Subscriptions.View.LocationChoiceTitle)));
         foreach (var location in locations.Value ?? [])
         {
             _locationNames[location.Id] = location.Name;
@@ -434,7 +436,7 @@ public sealed partial class SubscriptionsViewModel : ViewModelBase, IEditableAre
         var list = await _api.GetAsync<List<CalendarSubscriptionDto>>("api/calendar-subscriptions").ConfigureAwait(true);
         if (list.Value is not { } subscriptions)
         {
-            LoadError = list.Error ?? "Die Kalender-Abos konnten nicht geladen werden.";
+            LoadError = list.Error ?? T(TextKeys.Keys.Subscriptions.View.LoadError2);
             return;
         }
 
@@ -641,7 +643,7 @@ public sealed partial class SubscriptionsViewModel : ViewModelBase, IEditableAre
         Message = null;
         ResetFeedback();
         Apply(FillBlank);
-        HeadingText = "Neues Abo";
+        HeadingText = T(TextKeys.Keys.Subscriptions.View.HeadingText);
         IsPreset = false;
         StatusLine = "";
         LastErrorText = null;
@@ -729,7 +731,7 @@ public sealed partial class SubscriptionsViewModel : ViewModelBase, IEditableAre
     {
         var open = Conflicts.Count(c => c.Decision is null);
         ConflictsHint = open == 0
-            ? "Alle Widersprüche zu den Feiertagsregeln sind entschieden."
+            ? T(TextKeys.Keys.Subscriptions.View.ConflictsHint)
             : $"{(open == 1 ? "1 Tag" : $"{open} Tage")} ohne Entscheidung. Nichts wird überschrieben.";
         OnPropertyChanged(nameof(HasConflicts));
     }
@@ -746,14 +748,14 @@ public sealed partial class SubscriptionsViewModel : ViewModelBase, IEditableAre
         var result = await _api.PutAsync<object>($"api/calendar-subscriptions/{id}/decisions", new SubscriptionDecisionInput(row.Dto.Date, next)).ConfigureAwait(true);
         if (!result.Ok)
         {
-            Notify(result.Error ?? "Die Entscheidung wurde nicht gespeichert.", InfoBarSeverity.Error);
+            Notify(result.Error ?? T(TextKeys.Keys.Subscriptions.View.NotifyText), InfoBarSeverity.Error);
             row.Resync();
             return;
         }
 
         row.Decision = next;
         UpdateConflictsInfo();
-        Notify(next switch { SubscriptionDecision.Accepted => "Tag übernommen", SubscriptionDecision.Ignored => "Tag ignoriert", _ => "Entscheidung zurückgenommen" });
+        Notify(next switch { SubscriptionDecision.Accepted => T(TextKeys.Keys.Subscriptions.View.NotifyText2), SubscriptionDecision.Ignored => T(TextKeys.Keys.Subscriptions.View.NotifyText3), _ => T(TextKeys.Keys.Subscriptions.View.NotifyText4) });
         await RefreshListAsync().ConfigureAwait(true);
     }
 
@@ -920,15 +922,15 @@ public sealed partial class SubscriptionsViewModel : ViewModelBase, IEditableAre
     /// <summary>Die Regeln des Servers vorab, damit der Fehler am Feld steht; liefert die Kennung des ersten fehlerhaften Felds oder nichts.</summary>
     private string? Validate()
     {
-        NameError = Name.Trim().Length is 0 or > 120 ? "Name mit höchstens 120 Zeichen angeben." : null;
+        NameError = Name.Trim().Length is 0 or > 120 ? T(TextKeys.Keys.Subscriptions.View.NameError) : null;
         var url = Url.Trim();
         UrlError = url.Length == 0 ? null
-            : !SchemePattern.IsMatch(url) ? "Die Adresse muss mit https:// oder webcal:// beginnen."
-            : CredentialsPattern.IsMatch(url) ? "Die Adresse darf keinen Benutzernamen und kein Passwort enthalten."
-            : url.Length > 500 ? "Höchstens 500 Zeichen."
+            : !SchemePattern.IsMatch(url) ? T(TextKeys.Keys.Subscriptions.View.UrlError)
+            : CredentialsPattern.IsMatch(url) ? T(TextKeys.Keys.Subscriptions.View.UrlError2)
+            : url.Length > 500 ? T(TextKeys.Keys.Subscriptions.View.UrlError3)
             : null;
         var region = Region.Trim();
-        RegionError = region.Length > 0 && !RegionPattern.IsMatch(region) ? "Region als Ländercode oder ISO-Code, z. B. „AT“ oder „CH-ZH“." : null;
+        RegionError = region.Length > 0 && !RegionPattern.IsMatch(region) ? T(TextKeys.Keys.Subscriptions.View.RegionError) : null;
         return NameError is not null ? NameField : UrlError is not null ? UrlField : RegionError is not null ? RegionField : null;
     }
 
@@ -971,11 +973,11 @@ public sealed partial class SubscriptionsViewModel : ViewModelBase, IEditableAre
         var result = await _api.PostAsync<object>($"api/calendar-subscriptions/{dto.Id}/fetch", null).ConfigureAwait(true);
         if (!result.Ok)
         {
-            Notify(result.Error ?? "Der Abruf wurde nicht gestartet.", InfoBarSeverity.Error);
+            Notify(result.Error ?? T(TextKeys.Keys.Subscriptions.View.NotifyText5), InfoBarSeverity.Error);
             return;
         }
 
-        Notify("Der Abruf läuft im Hintergrund.");
+        Notify(T(TextKeys.Keys.Subscriptions.View.NotifyText6));
         Watch(dto.Id, dto.LastFetchAt);
     }
 
@@ -998,7 +1000,7 @@ public sealed partial class SubscriptionsViewModel : ViewModelBase, IEditableAre
 
         if (file.Size > MaxImportBytes)
         {
-            Notify("Die Datei ist größer als 2 MB.", InfoBarSeverity.Error);
+            Notify(T(TextKeys.Keys.Subscriptions.View.NotifyText7), InfoBarSeverity.Error);
             return;
         }
 
@@ -1007,7 +1009,7 @@ public sealed partial class SubscriptionsViewModel : ViewModelBase, IEditableAre
         IsSaving = false;
         if (result.Value is not { } imported)
         {
-            Notify(result.Error ?? "Die Datei wurde nicht importiert.", InfoBarSeverity.Error);
+            Notify(result.Error ?? T(TextKeys.Keys.Subscriptions.View.NotifyText8), InfoBarSeverity.Error);
             return;
         }
 
@@ -1033,7 +1035,7 @@ public sealed partial class SubscriptionsViewModel : ViewModelBase, IEditableAre
         var result = await _api.PutAsync<CalendarSubscriptionDto>($"api/calendar-subscriptions/{id}/show", new SubscriptionShowInput(!ShowInCalendar)).ConfigureAwait(true);
         if (result.Value is not { } changed)
         {
-            Notify(result.Error ?? "Die Anzeige im Kalender wurde nicht umgestellt.", InfoBarSeverity.Error);
+            Notify(result.Error ?? T(TextKeys.Keys.Subscriptions.View.NotifyText9), InfoBarSeverity.Error);
             OnPropertyChanged(nameof(ShowInCalendar));
             return;
         }
@@ -1051,8 +1053,8 @@ public sealed partial class SubscriptionsViewModel : ViewModelBase, IEditableAre
             return;
         }
 
-        var answer = await AskAsync(new ConfirmRequest("Abo löschen?",
-            $"Das Abo „{dto.Name}“ und seine gespeicherte Kopie werden gelöscht. Die Feiertagsregeln des Programms bleiben. Ausschalten behält die Kopie.", "Löschen")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Subscriptions.View.Text),
+            T(TextKeys.Keys.Subscriptions.View.Text2, new { name = dto.Name }), T(TextKeys.Keys.Subscriptions.View.Text3))).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -1061,12 +1063,12 @@ public sealed partial class SubscriptionsViewModel : ViewModelBase, IEditableAre
         var result = await _api.DeleteAsync<object>($"api/calendar-subscriptions/{id}").ConfigureAwait(true);
         if (!result.Ok)
         {
-            Notify(result.Error ?? "Das Abo konnte nicht gelöscht werden.", InfoBarSeverity.Error);
+            Notify(result.Error ?? T(TextKeys.Keys.Subscriptions.View.NotifyText10), InfoBarSeverity.Error);
             return;
         }
 
         await ReloadAsync().ConfigureAwait(true);
-        Notify("Gelöscht.");
+        Notify(T(TextKeys.Keys.Subscriptions.View.NotifyText11));
         Saved?.Invoke();
     }
 

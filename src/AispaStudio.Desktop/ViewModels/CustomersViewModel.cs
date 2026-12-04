@@ -20,7 +20,7 @@ public sealed record CustomerVisit(string Date, string Time, string Treatment, s
 /// Kundenstamm an der Rezeption: suchen (Name, Telefon, E-Mail), Kundenkarte mit Kontakt, Notiz und allen Terminen,
 /// neue Kundin oder neuen Kunden anlegen. Der Kundenstamm ist standortübergreifend, Termine zeigt der Server je Zugang.
 /// </summary>
-public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, ToastState? toast = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(StarsName), nameof(ConsentText))
+public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, ToastState? toast = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(VCardOption), nameof(StarsName), nameof(ConsentText))
 {
     /// <summary>Die eine Bestätigung der App (Toast der Shell), z. B. nach dem Export.</summary>
     public ToastState Toast { get; } = toast ?? new ToastState(time);
@@ -105,8 +105,8 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
         ResetCard();
         HistorySection = value is null
             ? null
-            : new HistorySectionViewModel(api, $"api/customers/{value.Id}/history", time.LocalTimeZone, "Wer die Kundendaten wann geändert hat",
-                "Änderungen", "Die Änderungen wurden nicht geladen.");
+            : new HistorySectionViewModel(api, $"api/customers/{value.Id}/history", time.LocalTimeZone, T(TextKeys.Keys.Customers.View.HistorySectionViewModelTip),
+                T(TextKeys.Keys.Customers.View.HistorySectionViewModelTitle), T(TextKeys.Keys.Customers.View.HistorySectionViewModelNotLoadedMessage), translator: Translator);
         _ = LoadVisitsAsync(value);
         _ = LoadEmailsAsync(value);
         _ = LoadConsentAsync(value);

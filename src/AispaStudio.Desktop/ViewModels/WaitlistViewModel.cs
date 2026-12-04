@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -15,7 +16,7 @@ public sealed record WaitlistActions(
 /// Ein Wunsch auf der Warteliste: Name (öffnet die Kundenkarte), Behandlung, Zeitraum, Stand als Pille, Telefonnummer zum Nachfragen und,
 /// sobald etwas frei ist, „Frei: Do. 23.10. 17:00“. Aktionen: Freie Zeiten zeigen, Buchen, Anfrage abschließen mit Grund (gebucht, abgesagt, nicht erreichbar).
 /// </summary>
-public sealed partial class WaitlistRow(WaitlistStaffEntry entry, WaitlistActions actions) : ViewModelBase
+public sealed partial class WaitlistRow(WaitlistStaffEntry entry, WaitlistActions actions, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(State))
 {
     /// <summary>Gründe zum Schließen; die Wahl bestimmt, ob der Eintrag als gebucht oder als ausgetragen gilt.</summary>
     public static IReadOnlyList<WaitlistReason> Reasons { get; } =
@@ -38,7 +39,7 @@ public sealed partial class WaitlistRow(WaitlistStaffEntry entry, WaitlistAction
     public string Period => $"{Day(Entry.From)}{(Entry.Until != Entry.From ? $" bis {Day(Entry.Until)}" : "")}, {DayPartName(Entry.DayPart)}";
 
     /// <summary>Stand als Pille: „Wartet“ oder „2× freien Termin gemeldet“.</summary>
-    public string State => Entry.OfferCount == 0 ? "Wartet" : $"{Entry.OfferCount}× freien Termin gemeldet";
+    public string State => Entry.OfferCount == 0 ? "Wartet" : T(TextKeys.Keys.Waitlist.Row.State, new { offerCount = Entry.OfferCount });
 
     public bool IsOffered => Entry.OfferCount > 0;
 

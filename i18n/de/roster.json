@@ -165,6 +165,7 @@
     "requestsButtonName": "Anträge",
     "loadError": "Der Dienstplan wurde nicht geladen.",
     "error": "Der Dienstplan wurde nicht veröffentlicht.",
-    "text": "Entwürfe verwerfen?"
+    "text": "Entwürfe verwerfen?",
+    "pairLabel": "Dienstplan der Woche"
   }
 }

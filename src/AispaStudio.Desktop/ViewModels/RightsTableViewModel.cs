@@ -85,7 +85,7 @@ public sealed partial class RightsTableViewModel : LocalizedViewModel
         _context = context;
         Locations = [new RightsLocation(null, "Alle Standorte")];
         SelectedLocation = Locations[0];
-        Filters = [new RightsFilter(AllId, "Alle", SelectFilter), new RightsFilter(UnstaffedId, "Unbesetzt", SelectFilter), new RightsFilter(FreesId, "Schaltet etwas frei", SelectFilter)];
+        Filters = [new RightsFilter(AllId, "Alle", SelectFilter), new RightsFilter(UnstaffedId, "Unbesetzt", SelectFilter), new RightsFilter(FreesId, T(TextKeys.Keys.Rights.Table.RightsFilterTitle), SelectFilter)];
         Filters[0].IsOn = true;
     }
 

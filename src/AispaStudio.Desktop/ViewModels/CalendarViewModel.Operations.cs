@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -110,7 +111,7 @@ public partial class CalendarViewModel
             .ConfigureAwait(true);
         if (!result.Ok)
         {
-            ShowProblem("Raumpflege nicht abgehakt", result.Error, action: () => _ = CheckCareAsync(task));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle17), result.Error, action: () => _ = CheckCareAsync(task));
             return;
         }
 

@@ -262,9 +262,9 @@ public sealed partial class RegistersViewModel(IWorkstationApi api, ToastState t
             return;
         }
 
-        var answer = await AskAsync(new ConfirmRequest("Kassa außer Betrieb nehmen?",
-            $"An der Kassa {register.Code} kann danach niemand mehr kassieren.", "Außer Betrieb nehmen",
-            Notice: register.Country == FiscalCountry.AT && !register.IsPractice ? "Die Kassa danach in FinanzOnline abmelden." : null)).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Registers.View.Text),
+            T(TextKeys.Keys.Registers.View.Text2, new { code = register.Code }), T(TextKeys.Keys.Registers.View.Text3),
+            Notice: register.Country == FiscalCountry.AT && !register.IsPractice ? T(TextKeys.Keys.Registers.View.Text4) : null)).ConfigureAwait(true);
         if (!answer.IsConfirmed || HasUnresolvedSubstitute(register.Id))
         {
             return;

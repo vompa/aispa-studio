@@ -60,7 +60,7 @@ public partial class CalendarViewModel
     /// <summary>Hinweis der Schaltfläche (Durchsicht, Befund 17c): sagt, was die Zahl und was das kleine Notizsymbol bedeuten; je Zeile ein Satz.</summary>
     public string MessagesTip => string.Join(Environment.NewLine, new[]
     {
-        ChipTip(MessagesButtonText, "Hinweise und Notizen des Tages (M)"),
+        ChipTip(MessagesButtonText, T(TextKeys.Keys.Calendar.View.ChipTipText2)),
         Messages.Count > 0 ? "Die Zahl zählt die offenen Hinweise" : null,
         HasDayNotes ? $"Das Notizsymbol steht für {DayNotesText}" : null,
     }.Where(line => line is not null));
@@ -289,7 +289,7 @@ public partial class CalendarViewModel
     /// seine Belegungsprüfung; sie verlangt für eine gewünschte Person einen Dienst.
     /// </summary>
     private void AskOffDuty(CalendarColumn column, Action proceed) =>
-        OffDuty = new OffDutyPrompt($"{column.Title} hat an diesem Tag keinen Dienst hier ({column.Subtitle}). Trotzdem einen Termin eintragen?", "Trotzdem buchen",
+        OffDuty = new OffDutyPrompt(T(TextKeys.Keys.Calendar.View.OffDutyPromptMessage, new { title = column.Title, subtitle = column.Subtitle }), T(TextKeys.Keys.Calendar.View.OffDutyPromptActionText),
             new RelayCommand(() =>
             {
                 OffDuty = null;

@@ -313,6 +313,31 @@
     "nameError": "Der Name der Behandlung fehlt. Trage ihn ein, wie Gäste ihn bei der Buchung sehen.",
     "priceError": "Der Preis fehlt. Trage ihn ein, z. B. 89,00.",
     "qualificationNotice": "Keine Qualifikation gewählt: Jede Person im Team kann diese Behandlung übernehmen.",
-    "error2": "Jede Preisregel braucht Beginn, Ende und Preis."
+    "error2": "Jede Preisregel braucht Beginn, Ende und Preis.",
+    "choiceLabel": "Ohne Material",
+    "choiceLabel2": "Alle Standorte",
+    "failedFallback": "Die Preisregeln wurden nicht gespeichert.",
+    "failedFallback2": "Die Vorbereitung wurde nicht gespeichert.",
+    "failedFallback3": "Das Material wurde nicht gespeichert.",
+    "failedFallback4": "„Zum Termin bereitstellen“ wurde nicht gespeichert.",
+    "failedFallback5": "„Passt dazu“ wurde nicht gespeichert.",
+    "historySectionViewModelTip": "Wer die Behandlung und ihre Preise wann geändert hat",
+    "historySectionViewModelTitle": "Änderungen",
+    "historySectionViewModelNotLoadedMessage": "Die Änderungen wurden nicht geladen.",
+    "overviewTileLabel": "Dürfen behandeln",
+    "overviewTileHint": "Keine Qualifikation nötig",
+    "overviewTileLabel2": "Räume",
+    "overviewTileHint2": "Ohne Raum nicht buchbar",
+    "overviewTileHint3": "An 1 Standort",
+    "overviewTileHint4": "An {{locationsWithRoom}} Standorten",
+    "choiceLabel3": "frei erfasst",
+    "choiceLabel4": "Ohne Lager"
+  },
+  "cardRow": {
+    "bookingNote": "Notiz zur Buchung: {{note}}",
+    "statusText": "1 Vorbereitung offen",
+    "message": "Notiz gespeichert.",
+    "error": "Die Vorlieben konnten nicht gespeichert werden.",
+    "message2": "Vorlieben gespeichert."
   }
 }

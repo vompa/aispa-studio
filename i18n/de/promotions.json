@@ -140,6 +140,32 @@
     "infoBar2": {
       "title": "Nicht gespeichert",
       "actionText": "Erneut versuchen"
-    }
+    },
+    "headingText": "Neue Aktion",
+    "valueHint": "Prozent vom Preis der Position.",
+    "valueHint2": "Fester Betrag je Position.",
+    "kindHint": "Für Termine, die kurz vor Beginn noch frei sind und kurzfristig gebucht werden.",
+    "kindHint2": "Für Termine in ruhigen Zeiten: die Felder im Wochenraster abhaken.",
+    "kindHint3": "Gilt an jedem Tag des Zeitraums.",
+    "periodHint": "Erster und letzter Tag der Aktion.",
+    "periodHint2": "In diesem Zeitraum gilt die Regel; danach läuft sie ab.",
+    "treatmentHint": "Betroffen sind die Pakete (Mehrfachkarten) dieser Behandlungen.",
+    "treatmentHint2": "Aus der Liste eine Behandlung wählen.",
+    "loadError": "Die Aktionen konnten nicht geladen werden.",
+    "error": "Die Aktionen wurden nicht geladen.",
+    "placesLabel": "alle Standorte",
+    "nameError": "Name mit höchstens {{maxName}} Zeichen angeben.",
+    "guestTextError": "Gästetext mit höchstens {{maxGuestText}} Zeichen angeben.",
+    "valueError": "Rabatt in Prozent zwischen 0,01 und 99,99.",
+    "valueError2": "Rabatt als Betrag größer als 0 mit höchstens zwei Nachkommastellen.",
+    "fromError": "Trage den Beginn ein.",
+    "untilError": "Trage das Ende ein.",
+    "untilError2": "Das Ende darf nicht vor dem Beginn liegen.",
+    "locationsError": "Mindestens einen Standort wählen.",
+    "treatmentsError": "Mindestens eine Behandlung wählen.",
+    "leadHoursError": "Vorlauf in Stunden zwischen 1 und {{maxLeadHours}} angeben.",
+    "slotsError": "Mindestens ein Feld im Wochenraster wählen.",
+    "error2": "Die Aktion wurde nicht gespeichert.",
+    "error3": "Die Aktion wurde nicht geändert."
   }
 }

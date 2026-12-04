@@ -491,10 +491,16 @@
     "treatmentBarsMore": "Alle Behandlungen im Reiter Umsatz",
     "loadError": "Die Einstellung wurde nicht gespeichert.",
     "loadError2": "Der Bericht konnte nicht geladen werden.",
-    "benchmarkError": "Der Vergleich konnte nicht geladen werden."
+    "benchmarkError": "Der Vergleich konnte nicht geladen werden.",
+    "forLabel": "Bericht (Excel)",
+    "forLabel2": "Bericht (Word)",
+    "forLabel3": "Kennzahlen (CSV)"
   },
   "analysis": {
     "runLabel": "Neu auswerten",
-    "copyStatus": "Kopieren nicht möglich."
+    "copyStatus": "Kopieren nicht möglich.",
+    "partTitle": "Auffälligkeiten",
+    "partTitle2": "Maßnahmen",
+    "partTitle3": "Was die Zahlen nicht zeigen"
   }
 }

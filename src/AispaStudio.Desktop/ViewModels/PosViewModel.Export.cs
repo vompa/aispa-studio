@@ -1,3 +1,5 @@
+using AispaStudio.Desktop.Localization;
+
 namespace AispaStudio.Desktop.ViewModels;
 
 // ---------- Export der Kassa-Listen für die Leitung (Export/Import, Aufgabe D; Menü „Ausgabe“ T-125) ----------
@@ -54,10 +56,10 @@ public partial class PosViewModel
     private List<ExportOption> ExportOptions() =>
     [
         .. ListExportOptions.Pair("Belegliste", format => ExportPath("receipts", format, withDay: true)),
-        .. ListExportOptions.Pair("Umsatz je Tag", format => ExportPath("revenue-days", format, withDay: true)),
-        .. ListExportOptions.Pair("Umsatz je Zahlart", format => ExportPath("revenue-payments", format, withDay: true)),
-        .. ListExportOptions.Pair("Umsatz je Behandlung und Person", format => ExportPath("revenue-treatments", format, withDay: true)),
-        .. ListExportOptions.Pair("Tagesabschlüsse", format => ExportPath("day-closings", format, withDay: true)),
+        .. ListExportOptions.Pair(T(TextKeys.Keys.Pos.View.PairLabel), format => ExportPath("revenue-days", format, withDay: true)),
+        .. ListExportOptions.Pair(T(TextKeys.Keys.Pos.View.PairLabel2), format => ExportPath("revenue-payments", format, withDay: true)),
+        .. ListExportOptions.Pair(T(TextKeys.Keys.Pos.View.PairLabel3), format => ExportPath("revenue-treatments", format, withDay: true)),
+        .. ListExportOptions.Pair(T(TextKeys.Keys.Pos.View.PairLabel4), format => ExportPath("day-closings", format, withDay: true)),
         .. ListExportOptions.Pair("Gutscheinbestand", format => ExportPath("vouchers", format, withDay: false)),
     ];
 

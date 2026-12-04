@@ -36,9 +36,9 @@ internal static class Report
 
         text.AppendLine();
         text.AppendLine("Eigenschaften mit Ausdruckskörper, die in die translated-Liste von LocalizedViewModel gehören (sonst kein Sprachwechsel):");
-        foreach (var group in all.Where(x => x.Finding.Verdict == Verdict.Replace && x.Finding.IsExpressionBodiedProperty).GroupBy(x => x.Finding.ClassName))
+        foreach (var group in all.Where(x => x.Finding.Verdict != Verdict.Skip && x.Finding.TranslatedProperty is not null).GroupBy(x => x.Finding.ClassName))
         {
-            text.AppendLine(CultureInfo.InvariantCulture, $"  {group.Key}: {string.Join(", ", group.Select(x => x.Finding.Purpose).Distinct(StringComparer.Ordinal))}");
+            text.AppendLine(CultureInfo.InvariantCulture, $"  {group.Key}: {string.Join(", ", group.Select(x => x.Finding.TranslatedProperty).Distinct(StringComparer.Ordinal))}");
         }
 
         foreach (var (title, verdict) in new[] { ("Ersetzbar", Verdict.Replace), ("Ersetzbar nach Basiswechsel", Verdict.AfterBaseSwitch), ("Nicht ersetzbar", Verdict.Skip) })
@@ -47,7 +47,7 @@ internal static class Report
             text.AppendLine(CultureInfo.InvariantCulture, $"{title}:");
             foreach (var (relative, finding) in all.Where(x => x.Finding.Verdict == verdict))
             {
-                var why = finding.Reason is null ? finding.Place : finding.Reason;
+                var why = finding.Reason ?? (finding.Place == Finding.DisplayArgument ? $"{finding.Place}: {finding.Purpose}" : finding.Place);
                 text.AppendLine(CultureInfo.InvariantCulture, $"  {relative}:{finding.Line}: „{finding.CatalogText.ReplaceLineEndings(" ")}“ ({why})");
             }
         }

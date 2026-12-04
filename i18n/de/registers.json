@@ -37,6 +37,10 @@
     "error": "Die Kassa konnte nicht außer Betrieb genommen werden.",
     "error2": "Die Kassa ist außer Betrieb. Der lokale Stand konnte nicht gespeichert werden.",
     "show": "Kassa außer Betrieb genommen",
-    "error3": "Vor der Außerbetriebnahme im Bereich „Abgleich“ alle Ersatzbelege dieser Kassa nacherfassen."
+    "error3": "Vor der Außerbetriebnahme im Bereich „Abgleich“ alle Ersatzbelege dieser Kassa nacherfassen.",
+    "text": "Kassa außer Betrieb nehmen?",
+    "text2": "An der Kassa {{code}} kann danach niemand mehr kassieren.",
+    "text3": "Außer Betrieb nehmen",
+    "text4": "Die Kassa danach in FinanzOnline abmelden."
   }
 }

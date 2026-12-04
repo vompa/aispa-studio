@@ -34,6 +34,7 @@
     },
     "loadError": "Die Übersicht wurde nicht geladen.",
     "text": "{{person}} bei „{{subject}}“ entfernen?",
-    "text2": "Der Eintrag verschwindet auch auf der Personenkarte. Im Verlauf bleibt nur, dass er entfernt wurde."
+    "text2": "Der Eintrag verschwindet auch auf der Personenkarte. Im Verlauf bleibt nur, dass er entfernt wurde.",
+    "rightsFilterTitle": "Schaltet etwas frei"
   }
 }

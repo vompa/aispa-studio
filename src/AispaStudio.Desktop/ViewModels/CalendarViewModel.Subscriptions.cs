@@ -30,8 +30,8 @@ public partial class CalendarViewModel
     public bool CanManageSubscriptions => _user.Rights.Contains(AccessRight.ManageLocation);
 
     public string SubscriptionsTip => ChipTip("Kalender-Abos", HasHiddenSubscriptions
-        ? "Feiertage, Ferien und Hinweise; einige sind ausgeblendet"
-        : "Feiertage, Ferien und Hinweise ein- oder ausblenden");
+        ? T(TextKeys.Keys.Calendar.View.ChipTipText5)
+        : T(TextKeys.Keys.Calendar.View.ChipTipText6));
 
     /// <summary>Name für Screenreader: der Punkt allein sagt nicht, dass etwas ausgeblendet ist.</summary>
     public string SubscriptionsName => HasHiddenSubscriptions ? T(TextKeys.Keys.Calendar.View.SubscriptionsName) : "Kalender-Abos";
@@ -129,7 +129,7 @@ public partial class CalendarViewModel
         var result = await _api.PutAsync<CalendarSubscriptionDto>($"api/calendar-subscriptions/{row.Id}/show", new SubscriptionShowInput(show)).ConfigureAwait(true);
         if (result.Value is not { } dto)
         {
-            ShowProblem("Abo nicht umgestellt", result.Error);
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle19), result.Error);
             return false;
         }
 
@@ -145,7 +145,7 @@ public partial class CalendarViewModel
         var result = await _api.PostAsync<CalendarSubscriptionDto>($"api/calendar-subscriptions/{row.Id}/active", new SubscriptionActiveInput(active)).ConfigureAwait(true);
         if (result.Value is not { } dto)
         {
-            ShowProblem("Abo nicht umgestellt", result.Error);
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle20), result.Error);
             return false;
         }
 
@@ -176,14 +176,14 @@ public partial class CalendarViewModel
         var reason = (answer.Input ?? "").Trim();
         if (reason.Length is < 3 or > 300)
         {
-            ShowProblem("Meldung nicht gesendet", "Bitte einen Grund angeben, 3 bis 300 Zeichen.", isError: false, actionText: "Grund eintragen", action: () => _ = ReportSubscriptionAsync(row));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle21), T(TextKeys.Keys.Calendar.View.ShowProblemMessage4), isError: false, actionText: T(TextKeys.Keys.Calendar.View.ShowProblemActionText), action: () => _ = ReportSubscriptionAsync(row));
             return;
         }
 
         var result = await _api.PostAsync<object>($"api/calendar-subscriptions/{row.Id}/report", new SubscriptionReportInput(date, reason, Location?.Id)).ConfigureAwait(true);
         if (!result.Ok)
         {
-            ShowProblem("Meldung nicht gesendet", result.Error, action: () => _ = ReportSubscriptionAsync(row));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle22), result.Error, action: () => _ = ReportSubscriptionAsync(row));
             return;
         }
 
@@ -214,7 +214,7 @@ public partial class CalendarViewModel
         var result = await _api.PostAsync<object>($"api/calendar-subscriptions/{notice.SubscriptionId}/fetch", null).ConfigureAwait(true);
         if (!result.Ok)
         {
-            ShowProblem("Abruf nicht angestoßen", result.Error);
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle23), result.Error);
             return;
         }
 
@@ -226,7 +226,7 @@ public partial class CalendarViewModel
         var result = await _api.PostAsync<object>($"api/calendar-subscriptions/notices/{notice.Id}/resolve", null).ConfigureAwait(true);
         if (!result.Ok)
         {
-            ShowProblem("Meldung nicht erledigt", result.Error);
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle24), result.Error);
             return;
         }
 

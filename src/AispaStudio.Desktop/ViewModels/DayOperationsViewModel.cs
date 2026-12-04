@@ -29,8 +29,8 @@ public sealed partial class StartItemRow(RoomStartItemStateDto item, bool canChe
 }
 
 /// <summary>Ein Raum mit seiner Checkliste für den Tagesstart und dem Stand der Abnahme.</summary>
-public sealed partial class RoomStartRow(RoomStartRoomDto room, IReadOnlyList<StartItemRow> items, bool canApprove, Func<RoomStartRow, Task> approve, TimeZoneInfo zone)
-    : ViewModelBase
+public sealed partial class RoomStartRow(RoomStartRoomDto room, IReadOnlyList<StartItemRow> items, bool canApprove, Func<RoomStartRow, Task> approve, TimeZoneInfo zone,
+    ITranslator? translator = null) : LocalizedViewModel(translator, nameof(StateText))
 {
     public RoomStartRoomDto Room { get; } = room;
 
@@ -49,8 +49,8 @@ public sealed partial class RoomStartRow(RoomStartRoomDto room, IReadOnlyList<St
     {
         RoomStartState.Open => "offen",
         RoomStartState.Partial => $"{Room.Items.Count(i => i.Done)} von {Room.Items.Count}",
-        RoomStartState.Checked => "geprüft",
-        RoomStartState.Approved => Room.ApprovedBy is null ? "abgenommen" : $"abgenommen von {Room.ApprovedBy}",
+        RoomStartState.Checked => T(TextKeys.Keys.Room.StartRow.StateText),
+        RoomStartState.Approved => Room.ApprovedBy is null ? "abgenommen" : T(TextKeys.Keys.Room.StartRow.StateText2, new { approvedBy = Room.ApprovedBy }),
         _ => "",
     };
 
@@ -237,7 +237,7 @@ public sealed partial class DayOperationsViewModel : LocalizedViewModel
 
     private RoomStartRow RowOf(RoomStartRoomDto room) =>
         new(room, [.. room.Items.Select(i => new StartItemRow(i, _canCheck && !_isFuture && room.State != RoomStartState.Approved, ToggleItemAsync, _zone))],
-            canApprove: !_isFuture, ApproveAsync, _zone);
+            canApprove: !_isFuture, ApproveAsync, _zone, Translator);
 
     private async Task ToggleItemAsync(StartItemRow row)
     {

@@ -195,7 +195,7 @@ public sealed partial class BriefingReportViewModel(IWorkstationApi api, TimePro
             return;
         }
 
-        RegisterValues = [.. registers.Select(r => new ReportValue($"Kassa {r.Code}: Anfangsbestand", r.OpeningCash is { } cash ? Money.Format(cash, r.Currency) : "kein Abschluss"))];
+        RegisterValues = [.. registers.Select(r => new ReportValue(T(TextKeys.Keys.Briefing.Report.ReportValueLabel, new { code = r.Code }), r.OpeningCash is { } cash ? Money.Format(cash, r.Currency) : T(TextKeys.Keys.Briefing.Report.ReportValueText)))];
         RegisterWarnings = [.. registers.SelectMany(r => r.Warnings.Select(w => $"Kassa {r.Code}: {w}"))];
     }
 

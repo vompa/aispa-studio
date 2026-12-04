@@ -98,9 +98,9 @@ public sealed partial class PersonOverviewViewModel(TeamContext context, Guid em
         if (overview.WeekPlannedHours is not null)
         {
             yield return overview.NextShift is { } shift
-                ? Tile("Nächster Dienst", $"{DayText(shift.Date)}, {Time(shift.Start)}–{Time(shift.End)}", shift.LocationName, StatTileState.None, PersonCardViewModel.RosterTab)
-                : Tile("Nächster Dienst", "Keiner geplant", $"in den nächsten {ShiftLookaheadDays} Tagen", StatTileState.None, PersonCardViewModel.RosterTab);
-            yield return Tile("Diese Woche", $"{Hours(overview.WeekPlannedHours.Value)} h geplant", $"{Hours(overview.WeekActualHours ?? 0)} h erfasst", StatTileState.None,
+                ? Tile(T(TextKeys.Keys.Person.Overview.TileLabel), $"{DayText(shift.Date)}, {Time(shift.Start)}–{Time(shift.End)}", shift.LocationName, StatTileState.None, PersonCardViewModel.RosterTab)
+                : Tile(T(TextKeys.Keys.Person.Overview.TileLabel2), "Keiner geplant", T(TextKeys.Keys.Person.Overview.TileHint, new { shiftLookaheadDays = ShiftLookaheadDays }), StatTileState.None, PersonCardViewModel.RosterTab);
+            yield return Tile(T(TextKeys.Keys.Person.Overview.TileLabel3), $"{Hours(overview.WeekPlannedHours.Value)} h geplant", $"{Hours(overview.WeekActualHours ?? 0)} h erfasst", StatTileState.None,
                 PersonCardViewModel.TimesTab);
         }
 
@@ -114,7 +114,7 @@ public sealed partial class PersonOverviewViewModel(TeamContext context, Guid em
 
         if (overview.OpenAbsenceRequests is { } requests)
         {
-            yield return Tile("Offene Anträge", requests.ToString(German), null, requests > 0 ? StatTileState.Warn : StatTileState.None, RequestsTarget);
+            yield return Tile(T(TextKeys.Keys.Person.Overview.TileLabel4), requests.ToString(German), null, requests > 0 ? StatTileState.Warn : StatTileState.None, RequestsTarget);
         }
 
         if (overview.DueCertificates is { } due)
@@ -122,7 +122,7 @@ public sealed partial class PersonOverviewViewModel(TeamContext context, Guid em
             var expired = overview.ExpiredCertificates ?? 0;
             yield return due == 0
                 ? Tile("Zertifikate", "Alle gültig", null, StatTileState.Ok, PersonCardViewModel.DutiesTab)
-                : Tile("Zertifikate", $"{due} fällig", expired > 0 ? $"davon {expired} abgelaufen" : null, StatTileState.Warn, PersonCardViewModel.DutiesTab);
+                : Tile("Zertifikate", $"{due} fällig", expired > 0 ? T(TextKeys.Keys.Person.Overview.TileHint2, new { expired }) : null, StatTileState.Warn, PersonCardViewModel.DutiesTab);
         }
     }
 

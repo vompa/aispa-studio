@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -42,7 +43,8 @@ public sealed partial class AccountMappingField(string label, string help, Func<
 /// unverändert von der API und wird Byte für Byte gespeichert; Buchungen und Dateiformat rechnet nur der Server. Vor dem DATEV-Export prüft die Maske wie das Web, ob jeder Steuersatz einen
 /// BU-Schlüssel hat. Erlöskonten legt nur an, wer den Katalog pflegen darf (ManageCatalog), die Kontenzuordnung ändert nur, wer die Organisation verwaltet (ManageOrganization).
 /// </summary>
-public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ToastState? toast = null) : ViewModelBase, INativeArea, IFocusTarget, ISavesFiles
+public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ToastState? toast = null, ITranslator? translator = null)
+    : LocalizedViewModel(translator, nameof(CountryHint)), INativeArea, IFocusTarget, ISavesFiles
 {
     public const string FromField = "AccountingFromField";
 
@@ -193,10 +195,10 @@ public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser
     public partial AccountingCountryChoice? SelectedCountry { get; set; }
 
     public string CountryHint => SelectedCountry?.Value is null
-        ? "Der Standard gilt für alle Kassen, deren Land keine eigene Zuordnung hat."
+        ? T(TextKeys.Keys.Accounting.View.CountryHint)
         : _settings?.Inherited == true
-            ? "Dieses Land hat noch keine eigene Zuordnung, gezeigt wird der Standard. Speichern legt eine eigene an, z. B. für den Schweizer Kontenrahmen."
-            : "Eigene Zuordnung für die Kassen dieses Landes.";
+            ? T(TextKeys.Keys.Accounting.View.CountryHint2)
+            : T(TextKeys.Keys.Accounting.View.CountryHint3);
 
     public bool CanResetCountry => CanEditSettings && SelectedCountry?.Value is not null && _settings is { Inherited: false };
 
@@ -263,7 +265,7 @@ public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser
             await Task.WhenAll(accounts, settings).ConfigureAwait(true);
             if (accounts.Result.Value is not { } list || settings.Result.Value is not { } loaded)
             {
-                LoadError = accounts.Result.Error ?? settings.Result.Error ?? "Die Buchhaltung konnte nicht geladen werden.";
+                LoadError = accounts.Result.Error ?? settings.Result.Error ?? T(TextKeys.Keys.Accounting.View.LoadError);
                 return;
             }
 
@@ -367,8 +369,8 @@ public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser
 
     private bool ValidateRange()
     {
-        FromError = From is null ? "Trage den Beginn ein." : null;
-        UntilError = Until is null ? "Trage das Ende ein." : From is { } from && Until < from ? "Das Ende darf nicht vor dem Beginn liegen." : null;
+        FromError = From is null ? T(TextKeys.Keys.Accounting.View.FromError) : null;
+        UntilError = Until is null ? T(TextKeys.Keys.Accounting.View.UntilError) : From is { } from && Until < from ? T(TextKeys.Keys.Accounting.View.UntilError2) : null;
         FocusTarget = FromError is not null ? FromField : UntilError is not null ? UntilField : null;
         return FromError is null && UntilError is null;
     }
@@ -384,7 +386,7 @@ public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser
             HasPreview = false;
             Postings.Clear();
             OnPropertyChanged(nameof(ShowPostings));
-            ExportError = result.Error ?? "Die Buchungen ließen sich nicht laden. Prüfen Sie die Verbindung und versuchen Sie es erneut.";
+            ExportError = result.Error ?? T(TextKeys.Keys.Accounting.View.ExportError);
             return null;
         }
 
@@ -483,7 +485,7 @@ public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser
         var result = await api.GetBytesAsync($"api/accounting/export?format={format}&{RangeQuery}").ConfigureAwait(true);
         if (result.Value is not { } content)
         {
-            ExportError = result.Error ?? "Der Export konnte nicht erstellt werden.";
+            ExportError = result.Error ?? T(TextKeys.Keys.Accounting.View.ExportError2);
             return;
         }
 
@@ -496,7 +498,7 @@ public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            ExportError = "Die Datei konnte nicht gespeichert werden. Wählen Sie einen anderen Ort.";
+            ExportError = T(TextKeys.Keys.Accounting.View.ExportError3);
         }
     }
 
@@ -506,8 +508,8 @@ public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser
     private async Task AddAccountAsync()
     {
         AccountError = AccountMessage = null;
-        AccountCodeError = AccountCode.Trim().Length == 0 ? "Trage die Kontonummer ein." : null;
-        AccountNameError = AccountName.Trim().Length == 0 ? "Trage die Bezeichnung ein." : null;
+        AccountCodeError = AccountCode.Trim().Length == 0 ? T(TextKeys.Keys.Accounting.View.AccountCodeError) : null;
+        AccountNameError = AccountName.Trim().Length == 0 ? T(TextKeys.Keys.Accounting.View.AccountNameError) : null;
         FocusTarget = AccountCodeError is not null ? AccountCodeField : AccountNameError is not null ? AccountNameField : null;
         if (FocusTarget is not null)
         {
@@ -518,13 +520,13 @@ public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser
         var result = await api.PostAsync<RevenueAccountDto>("api/pos/revenue-accounts", body).ConfigureAwait(true);
         if (result.Value is not { } created)
         {
-            AccountError = result.Error ?? "Das Erlöskonto wurde nicht angelegt.";
+            AccountError = result.Error ?? T(TextKeys.Keys.Accounting.View.AccountError);
             return;
         }
 
         Accounts.Add(created);
         AccountCode = AccountName = AccountCostCenter = "";
-        AccountMessage = $"Erlöskonto {created.Code} angelegt.";
+        AccountMessage = T(TextKeys.Keys.Accounting.View.AccountMessage, new { code = created.Code });
     }
 
     // ---------- Kontenzuordnung ----------
@@ -593,14 +595,14 @@ public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser
         }
         else
         {
-            Error = result.Error ?? "Die Kontenzuordnung wurde nicht geladen.";
+            Error = result.Error ?? T(TextKeys.Keys.Accounting.View.Error);
         }
     }
 
     private bool Validate()
     {
-        AccountLengthError = AccountLength is >= 4 and <= 8 ? null : "Die Sachkontenlänge liegt zwischen 4 und 8.";
-        FiscalYearError = FiscalYearStart is >= 1 and <= 12 ? null : "Der Monat liegt zwischen 1 und 12.";
+        AccountLengthError = AccountLength is >= 4 and <= 8 ? null : T(TextKeys.Keys.Accounting.View.AccountLengthError);
+        FiscalYearError = FiscalYearStart is >= 1 and <= 12 ? null : T(TextKeys.Keys.Accounting.View.FiscalYearError);
         FocusTarget = AccountLengthError is not null ? AccountLengthField : FiscalYearError is not null ? FiscalYearField : null;
         return FocusTarget is null;
     }
@@ -633,7 +635,7 @@ public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser
         IsSaving = false;
         if (result.Value is not { } saved)
         {
-            Error = result.Error ?? "Die Kontenzuordnung wurde nicht gespeichert.";
+            Error = result.Error ?? T(TextKeys.Keys.Accounting.View.Error2);
             return false;
         }
 
@@ -662,7 +664,7 @@ public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser
             return;
         }
 
-        var answer = await AskAsync(new ConfirmRequest("Auf Standard zurücksetzen?", $"Die eigene Zuordnung für {choice.Name} geht verloren. Danach gilt wieder der Standard.", "Zurücksetzen")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Accounting.View.Text), T(TextKeys.Keys.Accounting.View.Text2, new { name = choice.Name }), T(TextKeys.Keys.Accounting.View.Text3))).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -676,7 +678,7 @@ public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser
         }
 
         await LoadCountryAsync().ConfigureAwait(true);
-        Toast.Show("Eigene Zuordnung entfernt, es gilt der Standard");
+        Toast.Show(T(TextKeys.Keys.Accounting.View.Show));
     }
 
     [RelayCommand]

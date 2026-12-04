@@ -293,7 +293,7 @@ public sealed partial class IntakeViewModel : LocalizedViewModel, INativeArea
         if (!started.Ok)
         {
             IsChecking = false;
-            Notify("Prüfen geht nur mit einem eingeschalteten Postfach.", InfoBarSeverity.Warning);
+            Notify(T(TextKeys.Keys.Intake.View.NotifyText), InfoBarSeverity.Warning);
             return;
         }
 
@@ -307,13 +307,13 @@ public sealed partial class IntakeViewModel : LocalizedViewModel, INativeArea
                 IsChecking = false;
                 RefreshStatus();
                 var failed = !string.IsNullOrEmpty(data.LastError) || !string.IsNullOrEmpty(data.LastSendError);
-                Notify(failed ? "Geprüft, siehe Fehler oben." : "Geprüft: das Postfach antwortet.", failed ? InfoBarSeverity.Warning : InfoBarSeverity.Success);
+                Notify(failed ? T(TextKeys.Keys.Intake.View.NotifyText2) : T(TextKeys.Keys.Intake.View.NotifyText3), failed ? InfoBarSeverity.Warning : InfoBarSeverity.Success);
                 return;
             }
         }
 
         IsChecking = false;
-        Notify("Noch kein Ergebnis. Der Stand oben aktualisiert sich beim nächsten Öffnen.", InfoBarSeverity.Info);
+        Notify(T(TextKeys.Keys.Intake.View.NotifyText4), InfoBarSeverity.Info);
     }
 
     [RelayCommand]
@@ -329,13 +329,13 @@ public sealed partial class IntakeViewModel : LocalizedViewModel, INativeArea
         var result = await _api.DeleteAsync<object>("api/intake/mailbox").ConfigureAwait(true);
         if (!result.Ok)
         {
-            Notify(result.Error ?? "Das Postfach wurde nicht entfernt.", InfoBarSeverity.Error);
+            Notify(result.Error ?? T(TextKeys.Keys.Intake.View.NotifyText5), InfoBarSeverity.Error);
             return;
         }
 
         ApplyBox(null);
         Error = null;
-        Notify("Postfach entfernt.", InfoBarSeverity.Success);
+        Notify(T(TextKeys.Keys.Intake.View.NotifyText6), InfoBarSeverity.Success);
     }
 
     [RelayCommand]

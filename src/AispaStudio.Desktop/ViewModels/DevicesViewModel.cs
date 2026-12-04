@@ -409,7 +409,7 @@ public partial class DevicesViewModel(
         PrintAutomatically = current.PrintAutomatically;
 
         Terminals.Clear();
-        Terminals.Add(new TerminalChoice("Keines (Karte am eigenständigen Gerät oder anderer PC)", null));
+        Terminals.Add(new TerminalChoice(T(TextKeys.Keys.Devices.View.TerminalChoiceTitle), null));
         var locations = await api.GetAsync<List<LocationDto>>("api/locations", ct).ConfigureAwait(true);
         ct.ThrowIfCancellationRequested();
         Locations.Clear();

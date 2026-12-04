@@ -139,7 +139,7 @@ public partial class CalendarViewModel
         var result = await _api.PatchAsync<CalendarNoteDto>($"api/calendar-notes/{note.Id}", change).ConfigureAwait(true);
         if (result.Value is not { } changed)
         {
-            ShowProblem("Nicht geändert", result.Error);
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle6), result.Error);
             return;
         }
 
@@ -158,7 +158,7 @@ public partial class CalendarViewModel
         if (result.Value is null)
         {
             var notice = ConflictNotice.From(result.Rejection, _zone, Date, ConflictLinksOf);
-            ShowProblem("Nicht geändert", notice?.Summary ?? result.Error,
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle7), notice?.Summary ?? result.Error,
                 actionText: notice?.ActionText, action: notice?.ActionCommand is { } go ? () => go.Execute(null) : null);
             return;
         }

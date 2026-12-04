@@ -88,7 +88,7 @@ public sealed partial class ComplianceReportViewModel(IWorkstationApi api, TimeP
             return;
         }
 
-        Registers = [.. report.Registers.Select(r => new RegisterComplianceRow(r, !report.AmountsHidden, Day, Save, RequestTseAsync))];
+        Registers = [.. report.Registers.Select(r => new RegisterComplianceRow(r, !report.AmountsHidden, Day, Save, RequestTseAsync, Translator))];
         Report = report;
         IsLoaded = true;
         foreach (var register in Registers.Where(r => r.ShowTse))
@@ -138,13 +138,15 @@ public sealed partial class ComplianceReportViewModel(IWorkstationApi api, TimeP
 }
 
 /// <summary>Eine Kasse in den Pflichtberichten.</summary>
-public sealed partial class RegisterComplianceRow : ViewModelBase
+public sealed partial class RegisterComplianceRow : LocalizedViewModel
 {
     private readonly RegisterCompliance _register;
     private readonly Func<string, string, string, string, Task> _save;
     private readonly Func<RegisterComplianceRow, Task> _requestTse;
 
-    public RegisterComplianceRow(RegisterCompliance register, bool showExports, Func<DateTimeOffset, string> day, Func<string, string, string, string, Task> save, Func<RegisterComplianceRow, Task> requestTse)
+    public RegisterComplianceRow(RegisterCompliance register, bool showExports, Func<DateTimeOffset, string> day, Func<string, string, string, string, Task> save, Func<RegisterComplianceRow, Task> requestTse,
+        ITranslator? translator = null)
+        : base(translator)
     {
         (_register, _save, _requestTse) = (register, save, requestTse);
         Title = $"Kassa {register.Code} ({register.Country}){(register.IsActive ? "" : ", außer Betrieb")}";
@@ -156,7 +158,7 @@ public sealed partial class RegisterComplianceRow : ViewModelBase
             register.LastYearlyReceipt is { } yearly ? $"letzter Jahresbeleg {day(yearly)}" : null,
         }.Where(part => part is not null));
         ShowExport = showExports && register.ExportPath is not null;
-        ExportText = register.Country == FiscalCountry.DE ? "DSFinV-K seit Jahresbeginn herunterladen" : "Datenerfassungsprotokoll (DEP) herunterladen";
+        ExportText = register.Country == FiscalCountry.DE ? T(TextKeys.Keys.Register.ComplianceRow.ExportText) : T(TextKeys.Keys.Register.ComplianceRow.ExportText2);
         ShowTse = showExports && register.Country == FiscalCountry.DE;
     }
 

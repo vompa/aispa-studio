@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -78,7 +79,7 @@ public partial class CalendarViewModel
         var customer = await _api.GetAsync<CustomerDto>($"api/customers/{customerId}").ConfigureAwait(true);
         if (customer.Value is not { } guest)
         {
-            ShowProblem("Gast nicht gefunden", customer.Error, action: () => _ = FilterByCustomerAsync(customerId));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle10), customer.Error, action: () => _ = FilterByCustomerAsync(customerId));
             return;
         }
 

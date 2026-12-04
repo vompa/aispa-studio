@@ -432,7 +432,7 @@ public sealed partial class ClosuresViewModel : PeriodAreaViewModel
         var result = await Api.PostAsync<ClosureNoticeDto>($"api/locations/{locationId}/closures/{closure.Id}/notices/{row.Notice.Id}/{change}", null).ConfigureAwait(true);
         if (result.Value is not { } updated)
         {
-            Notify(result.Status == System.Net.HttpStatusCode.Conflict ? "Die Nachricht ist schon gesendet oder zurückgenommen." : result.Error ?? "Die Nachricht ließ sich nicht ändern.", InfoBarSeverity.Error);
+            Notify(result.Status == System.Net.HttpStatusCode.Conflict ? T(TextKeys.Keys.Closures.View.NotifyText) : result.Error ?? T(TextKeys.Keys.Closures.View.NotifyText2), InfoBarSeverity.Error);
             return;
         }
 

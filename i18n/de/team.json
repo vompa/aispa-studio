@@ -58,6 +58,9 @@
     "inviteLabel2": "Person einladen",
     "loadError": "Das Team wurde nicht geladen.",
     "loadError2": "Das Team wurde nicht geladen.",
-    "loadError3": "Das Team wurde nicht geladen."
+    "loadError3": "Das Team wurde nicht geladen.",
+    "teamEntryTitle": "Person hinzufügen",
+    "teamEntryTitle2": "Zugang anlegen",
+    "teamEntryTitle3": "Person einladen"
   }
 }

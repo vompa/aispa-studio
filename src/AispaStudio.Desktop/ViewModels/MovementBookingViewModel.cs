@@ -402,7 +402,7 @@ public sealed partial class MovementBookingViewModel : LocalizedViewModel, IFocu
             {
                 foreach (var location in OtherLocations)
                 {
-                    Targets.Add(new MovementTarget($"location:{location.Id}", $"{location.Name} (ins Hauptlager)"));
+                    Targets.Add(new MovementTarget($"location:{location.Id}", T(TextKeys.Keys.Movement.Booking.MovementTargetLabel, new { name = location.Name })));
                 }
             }
         }

@@ -56,7 +56,14 @@
     "error2": "Diese Signatureinrichtung ist im Anbieterkatalog nicht verfügbar.",
     "error3": "Die Registrierungsdaten wurden nicht geladen.",
     "error4": "Der Jahresbeleg wurde nicht erstellt.",
-    "error5": "Der Jahresbeleg wurde nicht geladen."
+    "error5": "Der Jahresbeleg wurde nicht geladen.",
+    "text": "Zugangsdaten löschen?",
+    "text2": "Die Signatureinrichtung verwendet danach keine gespeicherten Zugangsdaten mehr.",
+    "text3": "Löschen",
+    "itemLabel": "Registrierung in FinanzOnline",
+    "itemLabel2": "Prüfung des Startbelegs",
+    "itemLabel3": "Prüfung des Jahresbelegs {{year}}",
+    "itemLabel4": "Meldung über ELSTER"
   },
   "wizard": {
     "userControl": {
@@ -155,5 +162,9 @@
     "error": "Die Standorte wurden nicht geladen.",
     "error2": "Die Anbieter wurden nicht geladen.",
     "error3": "Die Kassa wurde nicht angelegt."
+  },
+  "complianceRow": {
+    "exportText": "DSFinV-K seit Jahresbeginn herunterladen",
+    "exportText2": "Datenerfassungsprotokoll (DEP) herunterladen"
   }
 }

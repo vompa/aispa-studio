@@ -64,6 +64,7 @@
     "amountProblem": "Bitte eine Menge eintragen.",
     "amountProblem2": "Die Menge ist keine Zahl. Gib sie z. B. als 2,5 ein.",
     "amountProblem3": "Die Menge darf nicht 0 sein. Gib z. B. −2 für Bruch ein.",
-    "amountProblem4": "Die Menge muss größer als 0 sein."
+    "amountProblem4": "Die Menge muss größer als 0 sein.",
+    "movementTargetLabel": "{{name}} (ins Hauptlager)"
   }
 }

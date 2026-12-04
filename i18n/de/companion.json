@@ -116,6 +116,12 @@
     "panelTabText": "KI und Hilfe",
     "panelCloseTip": "Schließen (Esc oder Strg+Leertaste)",
     "error5": "Der Assistent ist gerade nicht erreichbar.",
-    "error6": "Der Assistent konnte die Frage gerade nicht beantworten."
+    "error6": "Der Assistent konnte die Frage gerade nicht beantworten.",
+    "companionActionLabel": "Jetzt suchen",
+    "companionActionTip": "Öffnet „Freie Zeit suchen“ im Kalender",
+    "companionActionLabel2": "Wunsch eintippen",
+    "companionActionTip2": "Öffnet „Wunsch eintippen“ im Kalender",
+    "companionActionLabel3": "Warteliste öffnen",
+    "companionActionTip3": "Öffnet die Warteliste im Kalender"
   }
 }

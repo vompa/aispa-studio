@@ -107,6 +107,12 @@
     "loadError": "Das Postfach wurde nicht geladen.",
     "error": "Das Postfach wurde nicht gespeichert.",
     "text": "Postfach entfernen?",
-    "text2": "Das Postfach wird nicht mehr abgerufen, das gespeicherte {{secretLabel}} wird gelöscht. Bereits eingegangene Nachrichten bleiben im Posteingang."
+    "text2": "Das Postfach wird nicht mehr abgerufen, das gespeicherte {{secretLabel}} wird gelöscht. Bereits eingegangene Nachrichten bleiben im Posteingang.",
+    "notifyText": "Prüfen geht nur mit einem eingeschalteten Postfach.",
+    "notifyText2": "Geprüft, siehe Fehler oben.",
+    "notifyText3": "Geprüft: das Postfach antwortet.",
+    "notifyText4": "Noch kein Ergebnis. Der Stand oben aktualisiert sich beim nächsten Öffnen.",
+    "notifyText5": "Das Postfach wurde nicht entfernt.",
+    "notifyText6": "Postfach entfernt."
   }
 }

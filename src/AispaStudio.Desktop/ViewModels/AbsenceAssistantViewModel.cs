@@ -7,9 +7,10 @@ using CommunityToolkit.Mvvm.Input;
 namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>Ein Vorschlag des Ausfall-Assistenten; ohne Ersatz lässt er sich nicht übernehmen.</summary>
-public partial class AbsenceRow : ViewModelBase
+public partial class AbsenceRow : LocalizedViewModel
 {
-    public AbsenceRow(AbsenceProposalItem item, TimeZoneInfo zone, bool withDate = false)
+    public AbsenceRow(AbsenceProposalItem item, TimeZoneInfo zone, bool withDate = false, ITranslator? translator = null)
+        : base(translator)
     {
         Item = item;
         Guest = item.Appointment.CustomerName;
@@ -18,13 +19,13 @@ public partial class AbsenceRow : ViewModelBase
         Before = $"{day}{DayLayout.TimeText(item.Appointment.Start, item.Appointment.End, zone)} · {item.Appointment.TreatmentName}";
         After = item.Option switch
         {
-            AbsenceOption.SameTime => $"gleiche Zeit bei {item.EmployeeName}, {item.RoomName}",
+            AbsenceOption.SameTime => T(TextKeys.Keys.Absence.Row.After, new { employeeName = item.EmployeeName, roomName = item.RoomName }),
             AbsenceOption.OtherTime => $"{DayLayout.Local(item.Start!.Value, zone):HH:mm} bei {item.EmployeeName}, {item.RoomName}",
             AbsenceOption.OtherLocation => item.Start == item.Appointment.Start
-                ? $"in {item.LocationName} zur gleichen Zeit bei {item.EmployeeName}, {item.RoomName}"
+                ? T(TextKeys.Keys.Absence.Row.After2, new { locationName = item.LocationName, employeeName = item.EmployeeName, roomName = item.RoomName })
                 : $"in {item.LocationName} um {DayLayout.Local(item.Start!.Value, zone):HH:mm} bei {item.EmployeeName}, {item.RoomName}",
             AbsenceOption.OtherDay => $"{DayLayout.ShortDayTime(item.Start!.Value, zone)} bei {item.EmployeeName}, {item.RoomName}",
-            _ => withDate ? "kein anderer Raum an diesem Tag" : "kein Ersatz an diesem Tag",
+            _ => withDate ? T(TextKeys.Keys.Absence.Row.After3) : T(TextKeys.Keys.Absence.Row.After4),
         };
         CanApply = item.Option != AbsenceOption.None;
 
@@ -170,7 +171,7 @@ public partial class AbsenceAssistantViewModel : LocalizedViewModel
                 return;
             }
 
-            var rows = result.Value.Items.Select(i => new AbsenceRow(i, _zone, IsRoomClosure)).ToList();
+            var rows = result.Value.Items.Select(i => new AbsenceRow(i, _zone, IsRoomClosure, Translator)).ToList();
             Rows = [.. rows.Where(r => !r.IsOtherLocation && !r.IsOtherDay)];
             OtherRows = [.. rows.Where(r => r.IsOtherLocation)];
             DayRows = [.. rows.Where(r => r.IsOtherDay)];

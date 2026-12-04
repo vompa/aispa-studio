@@ -166,7 +166,7 @@ public partial class PosViewModel
     /// <summary>Zahlarten des Berichts; enthaltenes Trinkgeld steht als letzte Zeile, weil es kein Umsatz ist (ADR 0095).</summary>
     public IReadOnlyList<ReceiptRow> ReportPayments => Report is { } r
         ? [.. r.Payments.Select(p => new ReceiptRow(Money.MethodText(p.Method), Format(p.Amount))),
-            .. r.Tips != 0 ? new[] { new ReceiptRow("davon Trinkgeld (kein Umsatz)", Format(r.Tips)) } : [],
+            .. r.Tips != 0 ? new[] { new ReceiptRow(T(TextKeys.Keys.Pos.View.ReceiptRowLabel), Format(r.Tips)) } : [],
             .. (r.TipsByEmployee ?? []).Select(t => new ReceiptRow($"   Trinkgeld {t.Name}", Format(t.Amount)))]
         : [];
 
@@ -369,8 +369,8 @@ public partial class PosViewModel
             return;
         }
 
-        var answer = await AskAsync(new ConfirmRequest("Beleg stornieren?",
-            $"Es entsteht ein Stornobeleg zu Nr. {item.Receipt.Number}. Der Beleg selbst bleibt im Kassenjournal stehen.", "Stornieren")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Pos.View.Text),
+            T(TextKeys.Keys.Pos.View.Text2, new { number = item.Receipt.Number }), "Stornieren")).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
             await VoidReceiptAsync().ConfigureAwait(true);
@@ -480,7 +480,7 @@ public partial class PosViewModel
             return;
         }
 
-        var answer = await AskAsync(new ConfirmRequest("Tagesabschluss durchführen?", ClosingConsequence(fresh), "Abschließen")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Pos.View.Text3), ClosingConsequence(fresh), T(TextKeys.Keys.Pos.View.Text4))).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;

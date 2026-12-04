@@ -97,8 +97,8 @@ public sealed partial class ClosuresPageViewModel : LocalizedViewModel, ITargete
         Filters =
         [
             new ClosureFilterOption(FilterAll, "Alle", SelectFilter) { IsOn = true },
-            new ClosureFilterOption(FilterLocation, "Standort geschlossen", SelectFilter),
-            new ClosureFilterOption(FilterRoom, "Raum gesperrt", SelectFilter),
+            new ClosureFilterOption(FilterLocation, T(TextKeys.Keys.Closures.Page.ClosureFilterOptionLabel), SelectFilter),
+            new ClosureFilterOption(FilterRoom, T(TextKeys.Keys.Closures.Page.ClosureFilterOptionLabel2), SelectFilter),
         ];
     }
 

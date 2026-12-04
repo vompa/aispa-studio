@@ -97,7 +97,7 @@ public sealed partial class LocationsViewModel : LocalizedViewModel, IEditableAr
         Toast = toast ?? new ToastState(TimeProvider.System);
         _user = user;
         CanCreate = user.Rights.Contains(AccessRight.ManageOrganization);
-        _createChoice = CanCreate ? new LocationChoice(null, "Standort anlegen") : null;
+        _createChoice = CanCreate ? new LocationChoice(null, T(TextKeys.Keys.Locations.View.LocationChoiceTitle)) : null;
         Days = [.. Weekdays.Select(day => new OpeningDayViewModel(day))];
         foreach (var day in Days)
         {

@@ -295,10 +295,10 @@ public sealed partial class ManagementAnalysisViewModel(IWorkstationApi api, Tim
             var text = new StringBuilder();
             text.AppendLine("KI-Auswertung, " + ResultTitle);
             Part(text, "Kernaussagen", KeyFindings.Select(k => $"- {k}"));
-            Part(text, "Auffälligkeiten", Findings.Select(f =>
+            Part(text, T(TextKeys.Keys.Management.Analysis.PartTitle), Findings.Select(f =>
                 $"- {f.Observation}{Environment.NewLine}  Mögliche Ursache (Vermutung): {f.Cause}{Environment.NewLine}  Kennzahl: {f.Kpi}"));
-            Part(text, "Maßnahmen", Measures.Select((m, i) => $"{i + 1}. {m.Action}{Environment.NewLine}   {m.SuccessSign}"));
-            Part(text, "Was die Zahlen nicht zeigen", NotShown.Select(n => $"- {n}"));
+            Part(text, T(TextKeys.Keys.Management.Analysis.PartTitle2), Measures.Select((m, i) => $"{i + 1}. {m.Action}{Environment.NewLine}   {m.SuccessSign}"));
+            Part(text, T(TextKeys.Keys.Management.Analysis.PartTitle3), NotShown.Select(n => $"- {n}"));
             text.AppendLine();
             text.Append(Notice);
             return text.ToString();

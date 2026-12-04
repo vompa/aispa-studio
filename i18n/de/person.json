@@ -128,7 +128,9 @@
     "text2": "Der Link für {{displayName}} ({{email}}) gilt danach nicht mehr. Eine neue Einladung ist jederzeit möglich.",
     "text3": "Zurückziehen",
     "copyText": "Link kopiert.",
-    "copyText2": "Kopieren nicht möglich. Den markierten Link mit Strg+C kopieren."
+    "copyText2": "Kopieren nicht möglich. Den markierten Link mit Strg+C kopieren.",
+    "choiceLabel": "Bitte wählen",
+    "choiceLabel2": "Keine (z. B. nur Rezeption)"
   },
   "card": {
     "historyButton": {
@@ -224,7 +226,17 @@
     "error3": "Die Stammdaten wurden nicht gespeichert.",
     "text": "Aus dem Team nehmen?",
     "text2": "{{displayName}} wird nicht mehr eingeplant und steht danach unter „Ausgeschiedene“. Künftige Termine vorher umbuchen.",
-    "text3": "Aus dem Team nehmen"
+    "text3": "Aus dem Team nehmen",
+    "historySectionViewModelTip": "Wer Hinweise, Sonderregelungen und Vollmachten wann geändert hat, ohne Inhalte.",
+    "historySectionViewModelTitle": "Regelungen und Vollmachten",
+    "historySectionViewModelTip2": "Wer die Personalakte wann geändert hat, ohne Inhalt",
+    "historySectionViewModelTip3": "Wer Zuständigkeiten, Zertifikate und Scans wann geändert hat, ohne Inhalte.",
+    "historySectionViewModelTitle2": "Zuständigkeiten und Zertifikate",
+    "historySectionViewModelTip4": "Wer Zugang, Rolle und Standorte wann geändert hat",
+    "historySectionViewModelTitle3": "Zugang und Rolle",
+    "historySectionViewModelTip5": "Wer Dienstplan und Abwesenheiten wann geändert hat",
+    "historySectionViewModelTitle4": "Dienstplan und Abwesenheiten",
+    "flagLineText": "Zuständigkeit: {{text}}"
   },
   "details": {
     "formField": {
@@ -369,7 +381,14 @@
     "text": "{{kind}} löschen?",
     "text2": "„{{title}}“ wird gelöscht. Im Verlauf bleibt nur, dass gelöscht wurde.",
     "text3": "Löschen",
-    "show3": "Gelöscht"
+    "show3": "Gelöscht",
+    "loadFailureFallback": "Die Zuständigkeiten und Zertifikate wurden nicht geladen",
+    "openCertificateTitle": "Zertifikat hinzufügen",
+    "openCertificateTitle2": "Zertifikat ändern",
+    "openCertificateTitle3": "Zertifikat erneuern",
+    "openTitle": "Zuständigkeit hinzufügen",
+    "openTitle2": "Zuständigkeit ändern",
+    "regulationOptionLabel": "Keine Vertretung"
   },
   "hrFile": {
     "textBlock": {
@@ -476,7 +495,8 @@
     "show": "Gelöscht",
     "dateError": "Trage das Datum ein, z. B. 21.10.2026.",
     "issuedByError": "Trage ein, wer die Verwarnung ausgesprochen hat.",
-    "expiresError": "Wähle ein Ablaufdatum ab dem Datum der Verwarnung."
+    "expiresError": "Wähle ein Ablaufdatum ab dem Datum der Verwarnung.",
+    "loadFailureFallback": "Die Personalakte wurde nicht geladen"
   },
   "overview": {
     "textBlock": {
@@ -492,7 +512,13 @@
     "overviewTiles": {
       "automationName": "Kennzahlen"
     },
-    "loadError": "Die Übersicht wurde nicht geladen."
+    "loadError": "Die Übersicht wurde nicht geladen.",
+    "tileLabel": "Nächster Dienst",
+    "tileLabel2": "Nächster Dienst",
+    "tileHint": "in den nächsten {{shiftLookaheadDays}} Tagen",
+    "tileLabel3": "Diese Woche",
+    "tileLabel4": "Offene Anträge",
+    "tileHint2": "davon {{expired}} abgelaufen"
   },
   "payroll": {
     "infoBar": {
@@ -697,6 +723,13 @@
     "text": "{{kind}} löschen?",
     "text2": "„{{title}}“ wird gelöscht. Im Verlauf bleibt nur, dass gelöscht wurde.",
     "text3": "Löschen",
-    "show": "Gelöscht"
+    "show": "Gelöscht",
+    "loadFailureFallback": "Die Regelungen und Vollmachten wurden nicht geladen",
+    "openTitle": "Hinweis anlegen",
+    "openTitle2": "Hinweis ändern",
+    "openTitle3": "Sonderregelung anlegen",
+    "openTitle4": "Sonderregelung ändern",
+    "openTitle5": "Vollmacht erteilen",
+    "openTitle6": "Vollmacht ändern"
   }
 }

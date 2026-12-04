@@ -106,18 +106,18 @@ public partial class CustomersViewModel
         var rights = User?.Rights ?? [];
         if (rights.Contains(AccessRight.Book))
         {
-            FlagChoices.Add(new FlagChoice(CustomerFlagKind.MoreTime, "Braucht mehr Zeit", false));
+            FlagChoices.Add(new FlagChoice(CustomerFlagKind.MoreTime, T(TextKeys.Keys.Customers.View.FlagChoiceLabel), false));
         }
 
         if (User?.EmployeeId is not null)
         {
-            FlagChoices.Add(new FlagChoice(CustomerFlagKind.NotWithMe, "Nicht bei mir", false));
+            FlagChoices.Add(new FlagChoice(CustomerFlagKind.NotWithMe, T(TextKeys.Keys.Customers.View.FlagChoiceLabel2), false));
         }
 
         if (rights.Contains(AccessRight.ManageLocation))
         {
-            FlagChoices.Add(new FlagChoice(CustomerFlagKind.InformManagement, "Leitung informieren", false));
-            FlagChoices.Add(new FlagChoice(CustomerFlagKind.DoNotBook, "Nicht mehr buchen", true));
+            FlagChoices.Add(new FlagChoice(CustomerFlagKind.InformManagement, T(TextKeys.Keys.Customers.View.FlagChoiceLabel3), false));
+            FlagChoices.Add(new FlagChoice(CustomerFlagKind.DoNotBook, T(TextKeys.Keys.Customers.View.FlagChoiceLabel4), true));
         }
 
         OnPropertyChanged(nameof(CanAddFlag));

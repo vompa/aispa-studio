@@ -478,6 +478,15 @@
     "approvalPinError": "Bitte die PIN mit mindestens 4 Ziffern eintragen.",
     "text9": "Stammrabatt entfernen?",
     "text10": "Dieser Gast bekommt danach keinen Rabatt mehr auf seine Rechnungen.",
-    "notice": "Ohne Verbindung vorgemerkt: {{inHouseName}} wird beim Abgleich angelegt und ist schon jetzt buchbar."
+    "notice": "Ohne Verbindung vorgemerkt: {{inHouseName}} wird beim Abgleich angelegt und ist schon jetzt buchbar.",
+    "employeeChoiceLabel": "Keine Vorliebe",
+    "forLabel": "Kontakt als vCard",
+    "flagChoiceLabel": "Braucht mehr Zeit",
+    "flagChoiceLabel2": "Nicht bei mir",
+    "flagChoiceLabel3": "Leitung informieren",
+    "flagChoiceLabel4": "Nicht mehr buchen",
+    "historySectionViewModelTip": "Wer die Kundendaten wann geändert hat",
+    "historySectionViewModelTitle": "Änderungen",
+    "historySectionViewModelNotLoadedMessage": "Die Änderungen wurden nicht geladen."
   }
 }

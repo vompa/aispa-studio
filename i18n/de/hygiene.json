@@ -36,6 +36,10 @@
       "toolTip": "Hygieneprotokoll der letzten 30 Tage"
     },
     "loadError": "Die Hygiene-Übersicht konnte nicht geladen werden.",
-    "detail": "überfällig"
+    "detail": "überfällig",
+    "roomCareApprovalRowLabel": "Raumpflege in {{roomName}} abnehmen"
+  },
+  "roomRow": {
+    "equipment": "Ausstattung vollständig"
   }
 }

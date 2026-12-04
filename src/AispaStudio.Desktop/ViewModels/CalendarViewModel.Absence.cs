@@ -97,7 +97,7 @@ public partial class CalendarViewModel
             new RosterDayInput([new RosterEntry(RosterKind.Sick, null, null, null)], null)).ConfigureAwait(true);
         if (result.Value is null)
         {
-            ShowProblem("Krankmeldung nicht gespeichert", result.Error, action: () => _ = ReportSickAsync(column));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle), result.Error, action: () => _ = ReportSickAsync(column));
             return;
         }
 

@@ -249,7 +249,7 @@ public sealed partial class PersonHrFileViewModel : LocalizedViewModel, ISavesFi
                 return;
             }
 
-            LoadError = TeamContext.LoadFailure(result.Error, "Die Personalakte wurde nicht geladen");
+            LoadError = TeamContext.LoadFailure(result.Error, T(TextKeys.Keys.Person.HrFile.LoadFailureFallback));
             return;
         }
 

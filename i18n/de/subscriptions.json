@@ -98,6 +98,31 @@
     },
     "deleteButton": {
       "content": "Löschen"
-    }
+    },
+    "sourceHint": "Ein Vorschlag füllt Adresse, Art und Region aus. Alles bleibt änderbar.",
+    "loadError": "Die Kalender-Abos konnten nicht geladen werden.",
+    "locationChoiceTitle": "Alle Standorte",
+    "loadError2": "Die Kalender-Abos konnten nicht geladen werden.",
+    "headingText": "Neues Abo",
+    "conflictsHint": "Alle Widersprüche zu den Feiertagsregeln sind entschieden.",
+    "notifyText": "Die Entscheidung wurde nicht gespeichert.",
+    "notifyText2": "Tag übernommen",
+    "notifyText3": "Tag ignoriert",
+    "notifyText4": "Entscheidung zurückgenommen",
+    "nameError": "Name mit höchstens 120 Zeichen angeben.",
+    "urlError": "Die Adresse muss mit https:// oder webcal:// beginnen.",
+    "urlError2": "Die Adresse darf keinen Benutzernamen und kein Passwort enthalten.",
+    "urlError3": "Höchstens 500 Zeichen.",
+    "regionError": "Region als Ländercode oder ISO-Code, z. B. „AT“ oder „CH-ZH“.",
+    "notifyText5": "Der Abruf wurde nicht gestartet.",
+    "notifyText6": "Der Abruf läuft im Hintergrund.",
+    "notifyText7": "Die Datei ist größer als 2 MB.",
+    "notifyText8": "Die Datei wurde nicht importiert.",
+    "notifyText9": "Die Anzeige im Kalender wurde nicht umgestellt.",
+    "text": "Abo löschen?",
+    "text2": "Das Abo „{{name}}“ und seine gespeicherte Kopie werden gelöscht. Die Feiertagsregeln des Programms bleiben. Ausschalten behält die Kopie.",
+    "text3": "Löschen",
+    "notifyText10": "Das Abo konnte nicht gelöscht werden.",
+    "notifyText11": "Gelöscht."
   }
 }

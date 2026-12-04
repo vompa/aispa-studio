@@ -110,7 +110,7 @@ public partial class CustomersViewModel
 
         _employeeNames = employees.ToDictionary(e => e.Id, e => e.InHouseName());
         EmployeeChoices.Clear();
-        EmployeeChoices.Add(new EmployeeChoice(null, "Keine Vorliebe"));
+        EmployeeChoices.Add(new EmployeeChoice(null, T(TextKeys.Keys.Customers.View.EmployeeChoiceLabel)));
         foreach (var e in employees.OrderBy(e => e.InHouseName(), StringComparer.CurrentCulture))
         {
             EmployeeChoices.Add(new EmployeeChoice(e.Id, e.InHouseName()));

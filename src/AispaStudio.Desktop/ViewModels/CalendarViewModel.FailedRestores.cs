@@ -95,7 +95,7 @@ public partial class CalendarViewModel
         else if (result.Status != HttpStatusCode.NotFound)
         {
             // 404: den Fall gibt es nicht mehr (anderswo wiederhergestellt); das Nachladen nimmt die Warnung weg.
-            ShowProblem("Warnung nicht geschlossen", result.Error, action: () => _ = DismissFailedRestoreAsync(failure));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle8), result.Error, action: () => _ = DismissFailedRestoreAsync(failure));
         }
 
         ReloadFailedRestores();
@@ -110,7 +110,7 @@ public partial class CalendarViewModel
         var result = await _api.GetAsync<AppointmentDto>($"api/appointments/{failure.AppointmentId}").ConfigureAwait(true);
         if (result.Value is not { } appointment)
         {
-            ShowProblem("Termin nicht geladen", result.Error ?? "Der Termin ließ sich nicht laden.");
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle9), result.Error ?? T(TextKeys.Keys.Calendar.View.ShowProblemMessage2));
             return;
         }
 

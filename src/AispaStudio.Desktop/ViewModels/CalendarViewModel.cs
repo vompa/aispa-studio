@@ -48,7 +48,9 @@ public partial class CalendarViewModel : LocalizedViewModel
 
     public CalendarViewModel(IWorkstationApi api, CurrentUser user, ILiveUpdates? live, TimeProvider time, ISettingsStore? settings = null, ToastState? toast = null,
         ITypeScaleController? typeScale = null, ITranslator? translator = null)
-        : base(translator, nameof(FocusText), nameof(DayNotesText), nameof(RoomFilterText), nameof(SubscriptionsName),
+        : base(translator, nameof(CancelledTip), nameof(MessagesTip), nameof(RoomFilterTip), nameof(SubscriptionsTip),
+            nameof(OverviewTip), nameof(AreaTip), nameof(WaitlistTip), nameof(AllStaffTip),
+            nameof(FocusText), nameof(DayNotesText), nameof(RoomFilterText), nameof(SubscriptionsName),
             nameof(AllStaffText), nameof(SearchPlaceholder))
     {
         _typeScale = typeScale;
@@ -283,7 +285,7 @@ public partial class CalendarViewModel : LocalizedViewModel
     /// <summary>Text des Zählers in der Kopfzeile: die Kurzfassung, kompakt nur die Zahl der Termine.</summary>
     public string OverviewLabel => IsCompactHeader ? OverviewCompact : OverviewChip;
 
-    public string OverviewTip => ChipTip(OverviewChip, "Tagesüberblick und als Nächstes");
+    public string OverviewTip => ChipTip(OverviewChip, T(TextKeys.Keys.Calendar.View.ChipTipText7));
 
     /// <summary>Hinweis eines Chips der Kopfzeile: ein Satz ohne den Namen des Chips; nur kompakt, wo der Chip bloß Symbol und Zahl zeigt, steht der Name davor.</summary>
     private string ChipTip(string name, string text) => IsCompactHeader ? $"{name}: {text}" : text;
@@ -304,7 +306,7 @@ public partial class CalendarViewModel : LocalizedViewModel
 
     public string AreaLabel => IsCompactHeader ? AreaChipCompact : AreaChip;
 
-    public string AreaTip => ChipTip(AreaChip, "Belegung und Eintritte von Sauna und Ruheraum");
+    public string AreaTip => ChipTip(AreaChip, T(TextKeys.Keys.Calendar.View.ChipTipText8));
 
     /// <summary>Text des Chips in der Kopfzeile: „Warteliste 3“, kompakt nur die Zahl.</summary>
     public string WaitlistLabel => IsCompactHeader ? Waitlist.Count.ToString(System.Globalization.CultureInfo.CurrentCulture) : $"Warteliste {Waitlist.Count}";
@@ -312,7 +314,7 @@ public partial class CalendarViewModel : LocalizedViewModel
     /// <summary>Name des Chips für Screenreader: immer der volle Text, auch wenn der Chip kompakt nur die Zahl zeigt.</summary>
     public string WaitlistName => $"Warteliste {Waitlist.Count}";
 
-    public string WaitlistTip => ChipTip("Warteliste", Waitlist.Count == 1 ? "1 offener Wunsch" : $"{Waitlist.Count} offene Wünsche");
+    public string WaitlistTip => ChipTip("Warteliste", Waitlist.Count == 1 ? T(TextKeys.Keys.Calendar.View.ChipTipText9) : $"{Waitlist.Count} offene Wünsche");
 
     /// <summary>Standortwahl nur, wenn es mehr als einen Standort gibt.</summary>
     public bool HasLocationChoice => Locations.Count > 1;
@@ -490,7 +492,7 @@ public partial class CalendarViewModel : LocalizedViewModel
 
     public string AllStaffLabel => IsCompactHeader ? AllStaffCompact : AllStaffText;
 
-    public string AllStaffTip => ChipTip(AllStaffText, ShowAllStaff ? "Nur Mitarbeitende mit Dienst an diesem Standort" : "Auch Mitarbeitende ohne Dienst an diesem Standort, mit Grund");
+    public string AllStaffTip => ChipTip(AllStaffText, ShowAllStaff ? T(TextKeys.Keys.Calendar.View.ChipTipText10) : T(TextKeys.Keys.Calendar.View.ChipTipText11));
 
     partial void OnShowAllStaffChanged(bool value)
     {
@@ -866,7 +868,7 @@ public partial class CalendarViewModel : LocalizedViewModel
         Apply(current);
         if (Selected?.Appointment.Id != current.Id || _day?.Appointments.FirstOrDefault(a => a.Id == current.Id) is not { } shown)
         {
-            ShowProblem("Nicht geändert", message);
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle27), message);
             return;
         }
 
@@ -1410,13 +1412,13 @@ public partial class CalendarViewModel : LocalizedViewModel
             if (result.Rejection is { Current: { } current } stale)
             {
                 Apply(current);
-                ShowProblem("Nicht verschoben", stale.Message);
+                ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle28), stale.Message);
                 _moveProblem = Problem;
                 return;
             }
 
             var notice = ConflictNotice.From(result.Rejection, _zone, Date, ConflictLinksOf);
-            ShowProblem("Nicht verschoben", notice?.Summary ?? result.Error,
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle29), notice?.Summary ?? result.Error,
                 actionText: notice?.ActionText, action: notice?.ActionCommand is { } go ? () => go.Execute(null) : null);
             _moveProblem = Problem;
             return;
@@ -1445,8 +1447,8 @@ public partial class CalendarViewModel : LocalizedViewModel
         ShowToast($"Verschoben auf {WhenOf(result.Value)}", undo);
         if (fixedTo is not null)
         {
-            ShowProblem("Feste Therapeut:in", $"Die feste Therapeut:in des Gastes ist {fixedTo}; der Termin liegt jetzt bei einer anderen Person.",
-                isError: false, actionText: "Rückgängig", action: () => _ = UndoAsync(undo));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle30), T(TextKeys.Keys.Calendar.View.ShowProblemMessage5, new { fixedTo }),
+                isError: false, actionText: T(TextKeys.Keys.Calendar.View.ShowProblemActionText2), action: () => _ = UndoAsync(undo));
         }
     }
 
@@ -1552,12 +1554,12 @@ public partial class CalendarViewModel : LocalizedViewModel
             if (result.Rejection is { Current: { } current } stale)
             {
                 Apply(current);
-                ShowProblem("Nicht zurückgenommen", stale.Message);
+                ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle31), stale.Message);
                 return;
             }
 
             // Ist die Zeit der Stornierung inzwischen belegt, nennt die Meldung den Konflikt; das Team nimmt dann im Panel zurück und verschiebt dabei.
-            ShowProblem("Nicht zurückgenommen", ConflictNotice.ToastText(result, _zone, Date), action: () => _ = UndoAsync(undo));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle32), ConflictNotice.ToastText(result, _zone, Date), action: () => _ = UndoAsync(undo));
             return;
         }
 

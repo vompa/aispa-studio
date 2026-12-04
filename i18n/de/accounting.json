@@ -130,6 +130,28 @@
     },
     "resetCountryButton": {
       "content": "Auf Standard zurücksetzen"
-    }
+    },
+    "countryHint": "Der Standard gilt für alle Kassen, deren Land keine eigene Zuordnung hat.",
+    "countryHint2": "Dieses Land hat noch keine eigene Zuordnung, gezeigt wird der Standard. Speichern legt eine eigene an, z. B. für den Schweizer Kontenrahmen.",
+    "countryHint3": "Eigene Zuordnung für die Kassen dieses Landes.",
+    "loadError": "Die Buchhaltung konnte nicht geladen werden.",
+    "fromError": "Trage den Beginn ein.",
+    "untilError": "Trage das Ende ein.",
+    "untilError2": "Das Ende darf nicht vor dem Beginn liegen.",
+    "exportError": "Die Buchungen ließen sich nicht laden. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
+    "exportError2": "Der Export konnte nicht erstellt werden.",
+    "exportError3": "Die Datei konnte nicht gespeichert werden. Wählen Sie einen anderen Ort.",
+    "accountCodeError": "Trage die Kontonummer ein.",
+    "accountNameError": "Trage die Bezeichnung ein.",
+    "accountError": "Das Erlöskonto wurde nicht angelegt.",
+    "accountMessage": "Erlöskonto {{code}} angelegt.",
+    "error": "Die Kontenzuordnung wurde nicht geladen.",
+    "accountLengthError": "Die Sachkontenlänge liegt zwischen 4 und 8.",
+    "fiscalYearError": "Der Monat liegt zwischen 1 und 12.",
+    "error2": "Die Kontenzuordnung wurde nicht gespeichert.",
+    "text": "Auf Standard zurücksetzen?",
+    "text2": "Die eigene Zuordnung für {{name}} geht verloren. Danach gilt wieder der Standard.",
+    "text3": "Zurücksetzen",
+    "show": "Eigene Zuordnung entfernt, es gilt der Standard"
   }
 }

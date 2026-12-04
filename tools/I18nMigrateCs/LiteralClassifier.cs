@@ -33,14 +33,20 @@ internal sealed record Finding(
     Verdict Verdict,
     string? Reason,
     IReadOnlyList<Placeholder> Placeholders,
-    bool IsExpressionBodiedProperty,
     int Line,
-    string SampleRender);
+    string SampleRender)
+{
+    /// <summary>Ort „Argument eines Aufrufs, dessen Parameter nachweislich Anzeigetext ist“.</summary>
+    public const string DisplayArgument = "Anzeige-Argument";
+
+    /// <summary>Eigenschaft mit Ausdruckskörper, die den Text liefert und deshalb in die translated-Liste gehört.</summary>
+    public string? TranslatedProperty { get; init; }
+}
 
 /// <summary>
 /// Findet die deutschen Literale einer Datei und entscheidet je Stelle, ob sie sicher durch <c>T(key)</c> ersetzt werden kann.
 /// Erlaubt ist nur eine Positivliste von Orten (return, Ausdruckskörper, Zuweisung an eine string-Eigenschaft, rechte Seite von ??,
-/// Argument einer Fehler- oder Statusmeldung), durch Klammern, ?:-Zweige und Arme eines switch-Ausdrucks hindurch.
+/// Argument einer Fehler- oder Statusmeldung oder eines Parameters, der im Quelltext als Anzeigetext erkennbar ist), durch Klammern, ?:-Zweige und Arme eines switch-Ausdrucks hindurch.
 /// </summary>
 internal sealed partial class LiteralClassifier(GermanText german, TypeIndex types)
 {
@@ -68,6 +74,11 @@ internal sealed partial class LiteralClassifier(GermanText german, TypeIndex typ
 
     private Finding? ClassifyInterpolated(InterpolatedStringExpressionSyntax interpolated)
     {
+        if (GermanText.IsAddress(string.Concat(interpolated.Contents.OfType<InterpolatedStringTextSyntax>().Select(t => t.TextToken.ValueText))))
+        {
+            return null;
+        }
+
         var text = new StringBuilder();
         var withoutHoles = new StringBuilder();
         var sample = new StringBuilder();
@@ -119,7 +130,7 @@ internal sealed partial class LiteralClassifier(GermanText german, TypeIndex typ
 
     private Finding? Classify(ExpressionSyntax literal, string value, IReadOnlyList<Placeholder> placeholders, string? reason = null, string? sample = null)
     {
-        if (sample is null && !IsCounted(literal, value))
+        if (sample is null && (GermanText.IsAddress(value) || !IsCounted(literal, value)))
         {
             return null;
         }
@@ -132,7 +143,7 @@ internal sealed partial class LiteralClassifier(GermanText german, TypeIndex typ
         }
 
         reason ??= TextReason(value) ?? ContextReason(literal);
-        var (target, place, positionReason) = Position(literal);
+        var (target, place, positionReason, argumentPurpose) = Position(literal);
         reason ??= positionReason;
 
         var type = literal.Ancestors().OfType<TypeDeclarationSyntax>().FirstOrDefault();
@@ -146,9 +157,15 @@ internal sealed partial class LiteralClassifier(GermanText german, TypeIndex typ
             reason ??= "Klasse ohne LocalizedViewModel";
         }
 
-        var expressionBodied = target is PropertyDeclarationSyntax { ExpressionBody: not null };
-        return new Finding(literal.Span, value, className, PurposeOf(target), place, verdict, reason, placeholders, expressionBodied,
-            literal.GetLocation().GetLineSpan().StartLinePosition.Line + 1, sample ?? value);
+        // Bei einem Aufruf ist die Eigenschaft die umgebende mit Ausdruckskörper.
+        var translated = target is ArgumentSyntax or InvocationExpressionSyntax or BaseObjectCreationExpressionSyntax
+            ? literal.Ancestors().OfType<PropertyDeclarationSyntax>().FirstOrDefault(p => p.ExpressionBody is not null)
+            : target is PropertyDeclarationSyntax { ExpressionBody: not null } own ? own : null;
+        return new Finding(literal.Span, value, className, argumentPurpose ?? PurposeOf(target), place, verdict, reason, placeholders,
+            literal.GetLocation().GetLineSpan().StartLinePosition.Line + 1, sample ?? value)
+        {
+            TranslatedProperty = translated?.Identifier.ValueText,
+        };
     }
 
     // Wie die Sperre: deutsche Texte, ohne Literale in throw und Logger-Aufrufen. Ein Literal in einem $"…" zählt dort selbst.
@@ -201,7 +218,7 @@ internal sealed partial class LiteralClassifier(GermanText german, TypeIndex typ
     }
 
     // Läuft durch Klammern, ?:-Zweige, die rechte Seite von ?? und Arme eines switch-Ausdrucks bis zum eigentlichen Ort.
-    private (SyntaxNode? Target, string Place, string? Reason) Position(ExpressionSyntax literal)
+    private (SyntaxNode? Target, string Place, string? Reason, string? Purpose) Position(ExpressionSyntax literal)
     {
         SyntaxNode node = literal;
         while (true)
@@ -224,7 +241,12 @@ internal sealed partial class LiteralClassifier(GermanText german, TypeIndex typ
             break;
         }
 
-        return node.Parent switch
+        if (node.Parent is ArgumentSyntax argument && DisplayArgument(argument) is { } purpose)
+        {
+            return (argument, Finding.DisplayArgument, null, purpose);
+        }
+
+        var (target, place, reason) = node.Parent switch
         {
             ReturnStatementSyntax => EnclosingFunction(node) is { } function ? (function, "return", null) : (null, "", "Lambda (Ziel unklar)"),
             ArrowExpressionClauseSyntax arrow => arrow.Parent is LocalFunctionStatementSyntax or BaseMethodDeclarationSyntax
@@ -251,6 +273,34 @@ internal sealed partial class LiteralClassifier(GermanText german, TypeIndex typ
             InterpolationSyntax => (null, "", "Teil eines anderen Textes"),
             _ => (null, "", "anderer Ort"),
         };
+        return (target, place, reason, null);
+    }
+
+    // Meldungen und „ConfirmRequest“ behandelt der Ort „Meldung“. Sonst zählt nur ein Argument, dessen Zielparameter sich im Quelltext
+    // eindeutig auflösen lässt und einen Anzeigenamen trägt. Nie: *Async-Aufrufe und *Request/*Dto/*Command (gehen an den Server).
+    private string? DisplayArgument(ArgumentSyntax argument)
+    {
+        if (argument.Parent is not ArgumentListSyntax list)
+        {
+            return null;
+        }
+
+        var callee = list.Parent switch
+        {
+            InvocationExpressionSyntax call when !MessageCall().IsMatch(CalledName(call)) && !ToastReceiver().IsMatch(call.Expression.ToString()) => CalledName(call),
+            ObjectCreationExpressionSyntax creation when TypeIndex.SimpleName(creation.Type) != "ConfirmRequest" => TypeIndex.SimpleName(creation.Type),
+            _ => "",
+        };
+        if (callee.Length == 0 || callee == "Add" || ServerBound().IsMatch(callee))
+        {
+            return null;
+        }
+
+        var isMessage = list.Parent is InvocationExpressionSyntax && NamedMessageCall().IsMatch(callee);
+        var parameter = types.TargetParameter(argument, isMessage);
+        return parameter is not null && (DisplayName().IsMatch(parameter) || (isMessage && parameter is "error" or "fallback"))
+            ? Keys.Camel(callee) + char.ToUpperInvariant(parameter[0]) + parameter[1..]
+            : null;
     }
 
     private (SyntaxNode? Target, string Place, string? Reason) AssignmentTarget(AssignmentExpressionSyntax assignment)
@@ -326,6 +376,16 @@ internal sealed partial class LiteralClassifier(GermanText german, TypeIndex typ
 
     [GeneratedRegex(@"Error|Status|Message|Hint|Notice|Warning|Toast|^ReloadAsync$")]
     private static partial Regex MessageCall();
+
+    [GeneratedRegex(@"^(?:ShowProblem|Notify|LoadFailure|Failed)$")]
+    private static partial Regex NamedMessageCall();
+
+    [GeneratedRegex(@"Async$|(?:Request|Dto|Command)$")]
+    private static partial Regex ServerBound();
+
+    // Der Name oder sein letztes Wort: title, emptyText, ActionLabel.
+    [GeneratedRegex(@"^(?:title|text|message|label|hint|tip|description|heading)$|(?:Title|Text|Message|Label|Hint|Tip|Description|Heading)$")]
+    private static partial Regex DisplayName();
 
     [GeneratedRegex(@"(?i)toast\w*\.(?:Show|Success|Info|Error|Warn)\w*$")]
     private static partial Regex ToastReceiver();

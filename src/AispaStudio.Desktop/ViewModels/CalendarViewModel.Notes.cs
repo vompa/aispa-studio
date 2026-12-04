@@ -87,7 +87,7 @@ public partial class CalendarViewModel
         var result = await _api.DeleteAsync<object>($"api/blocks/{block.Id}").ConfigureAwait(true);
         if (!result.Ok)
         {
-            ShowProblem("Nicht gelöscht", result.Error, action: () => _ = DeleteBlockAsync(block));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle14), result.Error, action: () => _ = DeleteBlockAsync(block));
             return;
         }
 
@@ -107,7 +107,7 @@ public partial class CalendarViewModel
             .ConfigureAwait(true);
         if (result.Value is not { } changed)
         {
-            ShowProblem("Notiz nicht geändert", result.Error, action: () => _ = ToggleNoteAsync(note));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle15), result.Error, action: () => _ = ToggleNoteAsync(note));
             return;
         }
 
@@ -119,7 +119,7 @@ public partial class CalendarViewModel
         var result = await _api.DeleteAsync<object>($"api/calendar-notes/{note.Id}").ConfigureAwait(true);
         if (!result.Ok)
         {
-            ShowProblem("Notiz nicht gelöscht", result.Error, action: () => _ = DeleteNoteAsync(note));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle16), result.Error, action: () => _ = DeleteNoteAsync(note));
             return;
         }
 

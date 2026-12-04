@@ -87,7 +87,7 @@ public sealed partial class HygieneReportViewModel(IWorkstationApi api, TimeProv
     {
         ReportRows.Apply(Rooms, start.Rooms, r => r.RoomId, r => r.RoomId, r =>
         {
-            var row = new HygieneRoomRow(r.RoomId, ToggleStartAsync, ApproveDayStartAsync);
+            var row = new HygieneRoomRow(r.RoomId, ToggleStartAsync, ApproveDayStartAsync, Translator);
             row.Update(r, Clock);
             return row;
         }, (row, r) => row.Update(r, Clock));
@@ -98,7 +98,7 @@ public sealed partial class HygieneReportViewModel(IWorkstationApi api, TimeProv
             return row;
         }, Update);
         var approvable = care.Rooms.Where(r => r.CareOpen + r.CareOverdue == 0 && r.CareApprovedAt is null && care.Tasks.Any(t => t.RoomId == r.RoomId)).ToList();
-        ReportRows.Apply(CareApprovals, approvable, r => r.RoomId, r => r.RoomId, r => new RoomCareApprovalRow(r.RoomId, $"Raumpflege in {r.RoomName} abnehmen", ApproveCareAsync), (_, _) => { });
+        ReportRows.Apply(CareApprovals, approvable, r => r.RoomId, r => r.RoomId, r => new RoomCareApprovalRow(r.RoomId, T(TextKeys.Keys.Hygiene.Report.RoomCareApprovalRowLabel, new { roomName = r.RoomName }), ApproveCareAsync), (_, _) => { });
     }
 
     /// <summary>Status, Werte und Liste (R07 Slice 144): offene Punkte aus Tagesstart und Raumpflege, davon überfällige, und wie viele Räume schon abgenommen sind.</summary>
@@ -180,7 +180,8 @@ public sealed partial class HygieneReportViewModel(IWorkstationApi api, TimeProv
 }
 
 /// <summary>Ein Raum im Tagesstart: Checkliste, Ausstattung und Abnahme.</summary>
-public sealed partial class HygieneRoomRow(Guid roomId, Func<HygieneRoomRow, ReportCheckRow, Task> toggle, Func<HygieneRoomRow, Task> approve) : ViewModelBase
+public sealed partial class HygieneRoomRow(Guid roomId, Func<HygieneRoomRow, ReportCheckRow, Task> toggle, Func<HygieneRoomRow, Task> approve,
+    ITranslator? translator = null) : LocalizedViewModel(translator)
 {
     public Guid RoomId { get; } = roomId;
 
@@ -216,7 +217,7 @@ public sealed partial class HygieneRoomRow(Guid roomId, Func<HygieneRoomRow, Rep
             return row;
         }, (row, i) => Update(row, i, approved, clock));
         Equipment = room.Equipment is { } equipment
-            ? equipment.Complete ? "Ausstattung vollständig" : $"Ausstattung unvollständig: {(equipment.Below.Count == 1 ? "1 Material" : $"{equipment.Below.Count} Materialien")} unter Minimum"
+            ? equipment.Complete ? T(TextKeys.Keys.Hygiene.RoomRow.Equipment) : $"Ausstattung unvollständig: {(equipment.Below.Count == 1 ? "1 Material" : $"{equipment.Below.Count} Materialien")} unter Minimum"
             : null;
         EquipmentIsWarning = room.Equipment is { Complete: false };
         EquipmentLines = room.Equipment is { Complete: false } below

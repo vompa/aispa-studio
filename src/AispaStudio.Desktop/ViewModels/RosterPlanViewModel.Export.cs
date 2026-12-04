@@ -1,3 +1,5 @@
+using AispaStudio.Desktop.Localization;
+
 namespace AispaStudio.Desktop.ViewModels;
 
 // ---------- Export des Dienstplans und der Abwesenheiten der Woche für die Leitung (Export/Import, Aufgabe D) ----------
@@ -44,7 +46,7 @@ public sealed partial class RosterPlanViewModel
 
     private List<ExportOption> ExportOptions() =>
     [
-        .. ListExportOptions.Pair("Dienstplan der Woche", format => $"{StaffExportPath}?list=roster&from={ListExportOptions.Day(WeekStart)}&format={format}"),
+        .. ListExportOptions.Pair(T(TextKeys.Keys.Roster.Plan.PairLabel), format => $"{StaffExportPath}?list=roster&from={ListExportOptions.Day(WeekStart)}&format={format}"),
         .. ListExportOptions.Pair("Abwesenheiten",
             format => $"{StaffExportPath}?list=absences&from={ListExportOptions.Day(WeekStart)}&until={ListExportOptions.Day(WeekStart.AddDays(6))}&format={format}"),
     ];

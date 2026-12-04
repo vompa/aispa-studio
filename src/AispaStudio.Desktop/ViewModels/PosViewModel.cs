@@ -204,7 +204,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
 
     public PosViewModel(IWorkstationApi api, TimeProvider time, ISettingsStore? settings = null, Func<string, IReceiptPrinter>? printer = null,
         TimeSpan? cardPoll = null, ToastState? toast = null, ITranslator? translator = null)
-        : base(translator, nameof(ReceiptsTitle), nameof(ReceiptsEmptyText), nameof(ReportTitle), nameof(MovementTitle), nameof(OnlineRefundProblem), nameof(SalesColumnTip), nameof(VatCheckText),
+        : base(translator, nameof(ReportPayments), nameof(ReceiptsTitle), nameof(ReceiptsEmptyText), nameof(ReportTitle), nameof(MovementTitle), nameof(OnlineRefundProblem), nameof(SalesColumnTip), nameof(VatCheckText),
             nameof(RememberRecipientText), nameof(PaidChangeText))
     {
         _api = api;
@@ -1082,8 +1082,8 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
             }
 
             // Die Antwort „Einchecken und kassieren“ hat drei Wörter (Ausnahme zu 5.27): sie nennt genau, was geschieht; „Einchecken“ allein verschwiege die Rechnung.
-            var answer = await AskAsync(new ConfirmRequest("Einchecken und kassieren?",
-                "Der Termin wird eingecheckt und auf die Rechnung gelegt.", "Einchecken und kassieren", IsDestructive: false)).ConfigureAwait(true);
+            var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Pos.View.Text8),
+                T(TextKeys.Keys.Pos.View.Text9), T(TextKeys.Keys.Pos.View.Text10), IsDestructive: false)).ConfigureAwait(true);
             if (!answer.IsConfirmed)
             {
                 return;
@@ -1362,8 +1362,8 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
         }
 
         var session = _invoiceSession;
-        var answer = await AskAsync(new ConfirmRequest("Eingaben verwerfen?", "Die Eingaben zum Rechnungsempfänger gehen beim Schließen verloren.",
-            "Verwerfen", CancelText: "Weiter bearbeiten")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Pos.View.Text11), T(TextKeys.Keys.Pos.View.Text12),
+            "Verwerfen", CancelText: T(TextKeys.Keys.Pos.View.Text13))).ConfigureAwait(true);
         return answer.IsConfirmed && IsCurrentInvoice(target, session);
     }
 
@@ -1550,10 +1550,10 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
         var notChecked = vatId.Length > 0 && ValidCheckFor(vatId) is null;
         var lines = new[] { name }.Concat(address.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
             .Concat(vatId.Length == 0 ? [] : [$"UID {vatId}"]);
-        var answer = await AskAsync(new ConfirmRequest("Empfänger übernehmen?",
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Pos.View.Text14),
             "Er steht danach auf der Rechnung und lässt sich nicht mehr ändern. Ändern geht nur mit Storno und neu kassieren."
             + $"\n\n{string.Join('\n', lines)}" + (notChecked ? "\n\nDie UID ist nicht geprüft." : ""),
-            notChecked ? "Trotzdem übernehmen" : "Übernehmen", IsDestructive: false, CancelText: notChecked ? "Zurück und prüfen" : "Zurück")).ConfigureAwait(true);
+            notChecked ? T(TextKeys.Keys.Pos.View.Text15) : T(TextKeys.Keys.Pos.View.Text16), IsDestructive: false, CancelText: notChecked ? T(TextKeys.Keys.Pos.View.Text17) : T(TextKeys.Keys.Pos.View.Text18))).ConfigureAwait(true);
         if (!answer.IsConfirmed && notChecked)
         {
             FocusTarget = CheckVatIdField;
@@ -1717,8 +1717,8 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
             return;
         }
 
-        var answer = await AskAsync(new ConfirmRequest("Rechnung verwerfen?",
-            "Die Positionen dieser Rechnung sind danach weg; die Termine stehen wieder unter „Heute abzurechnen“.", "Verwerfen")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Pos.View.Text19),
+            T(TextKeys.Keys.Pos.View.Text20), "Verwerfen")).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
             await DiscardBillAsync().ConfigureAwait(true);
@@ -1922,7 +1922,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
         InvoiceNotice = receipt.Id == _invoiceIssuedId ? _invoiceIssuedText : null,
         Document = new DocumentActionsViewModel(ReceiptDocumentSource(receipt, copy), _api, Dialogs) { ShowToast = ShowToast },
         VoucherDocuments = [.. receipt.IssuedVouchers.Select(v => new VoucherDocumentItem(
-            $"Gutschein {v.Code} als Geschenk", new DocumentActionsViewModel(VoucherDocumentSource(v), _api, Dialogs) { ShowToast = ShowToast },
+            T(TextKeys.Keys.Pos.View.VoucherDocumentItemLabel, new { code = v.Code }), new DocumentActionsViewModel(VoucherDocumentSource(v), _api, Dialogs) { ShowToast = ShowToast },
             new AsyncRelayCommand(() => HandOverVoucherAsync(v))))],
     };
 

@@ -479,7 +479,7 @@ public sealed partial class PersonAccessViewModel : LocalizedViewModel
     private IReadOnlyList<Choice> PeopleFor(StaffRole role)
     {
         var linked = _context.Data.Members.Where(m => m.UserId != _member?.UserId && m.EmployeeId is not null).Select(m => m.EmployeeId).ToHashSet();
-        return [new Choice(null, role == StaffRole.Therapist ? "Bitte wählen" : "Keine (z. B. nur Rezeption)"),
+        return [new Choice(null, role == StaffRole.Therapist ? T(TextKeys.Keys.Person.Access.ChoiceLabel) : T(TextKeys.Keys.Person.Access.ChoiceLabel2)),
             .. _context.Data.Employees.Where(e => !linked.Contains(e.Id)).Select(e => new Choice(e.Id, e.DisplayName))];
     }
 

@@ -13,7 +13,7 @@ public partial class CalendarViewModel
     private const int MaxFreeLookups = 20;
 
     private WaitlistRow WaitlistRowOf(WaitlistStaffEntry entry) =>
-        new(entry, new WaitlistActions(ShowWaitlistFreeAsync, BookWaitlistAsync, CustomerRequested, CloseWaitlistEntryAsync));
+        new(entry, new WaitlistActions(ShowWaitlistFreeAsync, BookWaitlistAsync, CustomerRequested, CloseWaitlistEntryAsync), Translator);
 
     /// <summary>Ab wann der Wunsch gilt: sein Beginn, frühestens heute (vergangene Tage haben keine freie Zeit).</summary>
     private DateOnly WishFrom(WaitlistRow row) =>
@@ -38,7 +38,7 @@ public partial class CalendarViewModel
         var customer = await _api.GetAsync<CustomerDto>($"api/customers/{row.Entry.CustomerId}").ConfigureAwait(true);
         if (customer.Value is not { } guest)
         {
-            ShowProblem("Gast nicht gefunden", customer.Error, action: () => _ = BookWaitlistAsync(row));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle25), customer.Error, action: () => _ = BookWaitlistAsync(row));
             return;
         }
 
@@ -53,7 +53,7 @@ public partial class CalendarViewModel
         var result = await _api.PostAsync<WaitlistEntryDto>($"api/waitlist/{row.Entry.Id}/close", new WaitlistCloseInput(reason)).ConfigureAwait(true);
         if (!result.Ok)
         {
-            ShowProblem("Nicht von der Warteliste genommen", result.Error, action: () => _ = CloseWaitlistEntryAsync(row, reason));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle26), result.Error, action: () => _ = CloseWaitlistEntryAsync(row, reason));
             return;
         }
 

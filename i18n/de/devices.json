@@ -180,7 +180,8 @@
     "displayText2": "Kopplung von „{{name}}“ aufgehoben.",
     "savedText": "Gespeichert für diesen PC.",
     "printerText": "Erst die Adresse des Druckers eintragen.",
-    "printerText2": "Probedruck geschickt."
+    "printerText2": "Probedruck geschickt.",
+    "terminalChoiceTitle": "Keines (Karte am eigenständigen Gerät oder anderer PC)"
   },
   "printer": {
     "unreachable": "Bondrucker unter {{address}} nicht erreichbar.",

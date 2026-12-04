@@ -192,8 +192,8 @@ public sealed partial class RegisterFiscalViewModel : LocalizedViewModel
     [RelayCommand(CanExecute = nameof(CanRemoveCredentials))]
     private Task DeleteCredentialsAsync() => !CanRemoveCredentials() ? Task.CompletedTask : RunAsync(async () =>
     {
-        var answer = await AskAsync(new ConfirmRequest("Zugangsdaten löschen?",
-            "Die Signatureinrichtung verwendet danach keine gespeicherten Zugangsdaten mehr.", "Löschen")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Register.Fiscal.Text),
+            T(TextKeys.Keys.Register.Fiscal.Text2), T(TextKeys.Keys.Register.Fiscal.Text3))).ConfigureAwait(true);
         if (!answer.IsConfirmed || _stopped)
         {
             return;
@@ -392,10 +392,10 @@ public sealed partial class RegisterFiscalViewModel : LocalizedViewModel
         {
             if (!IsPractice)
             {
-                items.Add(Item(RegisterConfirmationKind.FinanzOnlineRegistration, "Registrierung in FinanzOnline"));
+                items.Add(Item(RegisterConfirmationKind.FinanzOnlineRegistration, T(TextKeys.Keys.Register.Fiscal.ItemLabel)));
             }
 
-            items.Add(Item(RegisterConfirmationKind.StartReceiptCheck, "Prüfung des Startbelegs"));
+            items.Add(Item(RegisterConfirmationKind.StartReceiptCheck, T(TextKeys.Keys.Register.Fiscal.ItemLabel2)));
             var years = (register.Confirmations ?? []).Where(value => value.Kind == RegisterConfirmationKind.YearlyReceiptCheck && value.Year.HasValue)
                 .ToDictionary(value => value.Year!.Value, value => new YearlyReceiptStatusDto(value.Year!.Value, value.ReceiptId, true, false));
             foreach (var pending in register.PendingYearlyReceipts ?? [])
@@ -408,11 +408,11 @@ public sealed partial class RegisterFiscalViewModel : LocalizedViewModel
             }
 
             items.AddRange(years.Values.OrderByDescending(status => status.Year).Select(status =>
-                Item(RegisterConfirmationKind.YearlyReceiptCheck, $"Prüfung des Jahresbelegs {status.Year}", status)));
+                Item(RegisterConfirmationKind.YearlyReceiptCheck, T(TextKeys.Keys.Register.Fiscal.ItemLabel3, new { year = status.Year }), status)));
         }
         else if (ShowGermany && !IsPractice)
         {
-            items.Add(Item(RegisterConfirmationKind.ElsterRegistration, "Meldung über ELSTER"));
+            items.Add(Item(RegisterConfirmationKind.ElsterRegistration, T(TextKeys.Keys.Register.Fiscal.ItemLabel4)));
         }
 
         Confirmations = items;

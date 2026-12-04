@@ -65,7 +65,7 @@ public sealed partial class PersonCardViewModel : LocalizedViewModel, IEditableA
     private bool _isSaving;
 
     public PersonCardViewModel(TeamContext context, TeamEntry entry, EmployeeDto? employee, StaffMemberDto? member, InvitationDto? invitation, ITranslator? translator = null)
-        : base(translator, nameof(Title), nameof(PillText), nameof(ToggleAccessLabel))
+        : base(translator, nameof(FlagItems), nameof(FlagLines), nameof(Title), nameof(PillText), nameof(ToggleAccessLabel))
     {
         _context = context;
         _employee = employee;
@@ -178,10 +178,10 @@ public sealed partial class PersonCardViewModel : LocalizedViewModel, IEditableA
             };
             Regulations.Changed += () => DataChanged?.Invoke(this, true) ?? Task.CompletedTask;
             RegulationsHistory = new HistorySectionViewModel(context.Api, $"api/employees/{employee.Id}/regulations/history", context.Zone,
-                "Wer Hinweise, Sonderregelungen und Vollmachten wann geändert hat, ohne Inhalte.", "Regelungen und Vollmachten")
+                T(TextKeys.Keys.Person.Card.HistorySectionViewModelTip), T(TextKeys.Keys.Person.Card.HistorySectionViewModelTitle), translator: Translator)
             { HintsNoAccess = true };
-            HrHistory = new HistorySectionViewModel(context.Api, $"api/employees/{employee.Id}/hr-file/history", context.Zone, "Wer die Personalakte wann geändert hat, ohne Inhalt",
-                "Personalakte")
+            HrHistory = new HistorySectionViewModel(context.Api, $"api/employees/{employee.Id}/hr-file/history", context.Zone, T(TextKeys.Keys.Person.Card.HistorySectionViewModelTip2),
+                "Personalakte", translator: Translator)
             { HintsNoAccess = true };
             Duties = new PersonDutiesViewModel(context, employee.Id, IsReadOnly);
             Duties.PropertyChanged += (_, e) =>
@@ -194,17 +194,17 @@ public sealed partial class PersonCardViewModel : LocalizedViewModel, IEditableA
             };
             Duties.Changed += () => DataChanged?.Invoke(this, true) ?? Task.CompletedTask;
             DutiesHistory = new HistorySectionViewModel(context.Api, $"api/employees/{employee.Id}/duties/history", context.Zone,
-                "Wer Zuständigkeiten, Zertifikate und Scans wann geändert hat, ohne Inhalte.", "Zuständigkeiten und Zertifikate")
+                T(TextKeys.Keys.Person.Card.HistorySectionViewModelTip3), T(TextKeys.Keys.Person.Card.HistorySectionViewModelTitle2), translator: Translator)
             { HintsNoAccess = true };
         }
 
         if (context.IsOwnerLevel)
         {
             AccessHistory = member is null ? null
-                : new HistorySectionViewModel(context.Api, $"api/staff/{member.UserId}/history", context.Zone, "Wer Zugang, Rolle und Standorte wann geändert hat", "Zugang und Rolle");
+                : new HistorySectionViewModel(context.Api, $"api/staff/{member.UserId}/history", context.Zone, T(TextKeys.Keys.Person.Card.HistorySectionViewModelTip4), T(TextKeys.Keys.Person.Card.HistorySectionViewModelTitle3), translator: Translator);
             RosterHistory = employee is null || !person ? null
                 : new HistorySectionViewModel(context.Api, $"api/employees/{employee.Id}/roster-history", context.Zone,
-                    "Wer Dienstplan und Abwesenheiten wann geändert hat", "Dienstplan und Abwesenheiten")
+                    T(TextKeys.Keys.Person.Card.HistorySectionViewModelTip5), T(TextKeys.Keys.Person.Card.HistorySectionViewModelTitle4), translator: Translator)
                 { HintsNoAccess = true };
         }
 
@@ -414,7 +414,7 @@ public sealed partial class PersonCardViewModel : LocalizedViewModel, IEditableA
             .. flags.Notes.Select(n => new FlagLine($"Hinweis: {n}", false)),
             .. flags.Rules.Select(r => new FlagLine($"Sonderregelung: {r}", false)),
             .. flags.Powers.Select(p => new FlagLine($"Vollmacht: {p}", false)),
-            .. (flags.Duties ?? []).Where(d => d.Warning is null).Select(d => new FlagLine($"Zuständigkeit: {d.Text}", false)),
+            .. (flags.Duties ?? []).Where(d => d.Warning is null).Select(d => new FlagLine(T(TextKeys.Keys.Person.Card.FlagLineText, new { text = d.Text }), false)),
         ]
         : [];
 

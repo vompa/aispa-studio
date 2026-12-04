@@ -19,6 +19,8 @@
     "textBlock5": {
       "text": "Bereitstellen"
     },
-    "loadError": "Der Tagesstart konnte nicht geladen werden."
+    "loadError": "Der Tagesstart konnte nicht geladen werden.",
+    "reportValueLabel": "Kassa {{code}}: Anfangsbestand",
+    "reportValueText": "kein Abschluss"
   }
 }

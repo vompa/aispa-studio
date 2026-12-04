@@ -43,6 +43,6 @@ public partial class CalendarViewModel
         }
 
         var days = string.Join(", ", result.Failed.Select(f => $"{DayLayout.ShortDay(DateOnly.FromDateTime(DayLayout.Local(f.Start, _zone)))} ({f.Reason})"));
-        ShowProblem("Nicht alle Termine frei", $"Nicht frei: {days}", isError: false);
+        ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle18), T(TextKeys.Keys.Calendar.View.ShowProblemMessage3, new { days }), isError: false);
     }
 }

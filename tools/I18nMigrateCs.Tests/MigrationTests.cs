@@ -20,6 +20,7 @@ public sealed class MigrationTests
             public sealed class StockOrdersViewModel : LocalizedViewModel
             {
                 public string? LoadError { get; set; }
+                public string Url => $"api/orders/{Id}/items";
                 public string Title => $"Bestellung {Order.Number} von {name}";
                 public string Mode => IsOpen ? "Offene Bestellung" : "Bestellung erledigt";
                 public string Pick(int n) { return n switch { 0 => "Nichts zu tun", _ => "Bitte prüfen" }; }
@@ -38,6 +39,52 @@ public sealed class MigrationTests
         Assert.Contains("result.Error ?? T(TextKeys.Keys.Stock.Orders.LoadError)", code, StringComparison.Ordinal);
         Assert.Contains("ShowError(T(TextKeys.Keys.Stock.Orders.ShowError))", code, StringComparison.Ordinal);
         Assert.Equal(["stock.orders.mode", "stock.orders.mode2"], result.Entries.Skip(1).Take(2).Select(e => e.Key));
+    }
+
+    [Fact]
+    public void Argumente_für_Parameter_mit_Anzeigenamen_werden_ersetzt()
+    {
+        const string Sample = """
+            namespace Demo;
+            public sealed record Tile(string Label, string Value);
+            public class StockBase : LocalizedViewModel { protected void Notify(string text, int severity = 0) { } }
+            public sealed class StockViewModel : StockBase
+            {
+                public Tile Next => new Tile("Nächster Dienst", Value);
+                public string Tip => Chip(tip: "Termine ansehen");
+                private string Chip(string tip) => tip;
+                public void Save(Result result) { Notify("Nicht gespeichert."); ShowProblem("Meldung fehlt noch", result.Error); }
+                private void ShowProblem(string title, string? message) { }
+            }
+            """;
+
+        var result = Plan(Sample);
+
+        Assert.Equal(["Nächster Dienst", "Termine ansehen", "Nicht gespeichert.", "Meldung fehlt noch"], result.Entries.Select(e => e.Text));
+        Assert.All(result.Findings, f => Assert.Equal(Finding.DisplayArgument, f.Place));
+        Assert.Equal(["Next", "Tip", null, null], result.Findings.Select(f => f.TranslatedProperty));
+    }
+
+    [Theory]
+    [InlineData("""public void Do() => Cancel("An der Rezeption storniert"); void Cancel(string reason) { }""")]
+    [InlineData("""public void Do() => Open("Neuer Termin"); void Open(string id) { }""")]
+    [InlineData("""public void Do(List list) => list.Add("Datum wählen"); void Add(string text) { }""")]
+    [InlineData("""public void Do(Other other) => other.Show("Datum wählen"); void Show(string text) { }""")]
+    [InlineData("""public void Do() => SendAsync("Bis morgen dann"); void SendAsync(string text) { }""")]
+    [InlineData("""public object Do() => new NoteRequest("Bis morgen dann"); record NoteRequest(string Text);""")]
+    [InlineData("""public void Do() => Pick("Bitte wählen"); void Pick(string text) { } void Pick(string key, int n = 0) { }""")]
+    public void Argumente_für_Kennungen_Server_und_Unklares_bleiben_stehen(string member)
+    {
+        var result = Plan($$"""
+            namespace Demo;
+            public sealed class StockViewModel : LocalizedViewModel
+            {
+                {{member}}
+            }
+            """);
+
+        Assert.Equal("Methodenargument", Assert.Single(result.Findings).Reason);
+        Assert.False(result.Changed);
     }
 
     [Theory]

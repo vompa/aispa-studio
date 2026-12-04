@@ -49,8 +49,8 @@ public partial class CalendarViewModel
     {
         get
         {
-            var hints = CanUndo ? [new KeyHint("Strg+Z", "Rückgängig", Key.Z, KeyModifiers.Control), .. BaseKeyHints] : BaseKeyHints;
-            return CanResetView ? [.. hints, new KeyHint("Strg+R", "Ansicht zurücksetzen", Key.R, KeyModifiers.Control)] : hints;
+            var hints = CanUndo ? [new KeyHint("Strg+Z", T(TextKeys.Keys.Calendar.View.KeyHintText), Key.Z, KeyModifiers.Control), .. BaseKeyHints] : BaseKeyHints;
+            return CanResetView ? [.. hints, new KeyHint("Strg+R", T(TextKeys.Keys.Calendar.View.KeyHintText2), Key.R, KeyModifiers.Control)] : hints;
         }
     }
 
@@ -723,7 +723,7 @@ public partial class CalendarViewModel
         await action(panel).ConfigureAwait(true);
         if (panel.Error is { } error)
         {
-            ShowProblem("Status nicht geändert", error, action: () => _ = RunOnAppointmentAsync(appointment, action, done));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle11), error, action: () => _ = RunOnAppointmentAsync(appointment, action, done));
             return;
         }
 
@@ -742,7 +742,7 @@ public partial class CalendarViewModel
         var customer = await _api.GetAsync<CustomerDto>($"api/customers/{appointment.CustomerId}").ConfigureAwait(true);
         if (customer.Value is null)
         {
-            ShowProblem("Folgetermin nicht möglich", customer.Error, action: () => _ = FollowUpAsync(appointment));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle12), customer.Error, action: () => _ = FollowUpAsync(appointment));
             return;
         }
 

@@ -20,6 +20,9 @@ internal sealed partial class GermanText(IReadOnlySet<string> intendedLiterals)
         return new GermanText(Quoted().Matches(block.Groups[1].Value).Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal));
     }
 
+    /// <summary>Wie die Sperre: API-Pfad, URL oder Query-Teil ohne Leerraum. <paramref name="textParts"/> ist der Text ohne die Platzhalter.</summary>
+    public static bool IsAddress(string textParts) => !textParts.Any(char.IsWhiteSpace) && Address().IsMatch(textParts);
+
     /// <summary>Ob der Text (Platzhalter schon durch Leerzeichen ersetzt) als deutscher Oberflächentext zählt.</summary>
     public bool IsGerman(string textWithoutHoles)
     {
@@ -44,6 +47,9 @@ internal sealed partial class GermanText(IReadOnlySet<string> intendedLiterals)
 
     [GeneratedRegex(@"^[dMyHhmsf\s.,:/'-]+$")]
     private static partial Regex DateFormat();
+
+    [GeneratedRegex(@"^/?api/|://|[?&][\w-]+=")]
+    private static partial Regex Address();
 
     [GeneratedRegex(@"[äöüÄÖÜß]")]
     private static partial Regex Umlaut();

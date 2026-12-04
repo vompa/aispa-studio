@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -518,7 +519,7 @@ public sealed record ActivityChannelOption(ActivityChannel? Channel, string Name
 /// Seite „Verlauf“: was im Betrieb passiert ist, neueste zuerst, nach Tagen gruppiert. Filtern, Suchen und Seitenweise rechnet der Server
 /// (<c>GET api/locations/{id}/history</c>); die Seite zeigt nur an. Welche Arten es gibt, folgt den Rechten der Sitzung wie auf dem Server.
 /// </summary>
-public sealed partial class ActivityViewModel : ViewModelBase
+public sealed partial class ActivityViewModel : LocalizedViewModel
 {
     /// <summary>Wartezeit nach dem letzten Tastendruck, bevor die Suche den Server fragt.</summary>
     public static readonly TimeSpan SearchDelay = TimeSpan.FromMilliseconds(300);
@@ -537,7 +538,9 @@ public sealed partial class ActivityViewModel : ViewModelBase
     /// <summary>Die eine Bestätigung der App (Toast der Shell), z. B. nach „Termin wiederherstellen“.</summary>
     public ToastState Toast { get; }
 
-    public ActivityViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ToastState? toast = null)
+    public ActivityViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ToastState? toast = null, ITranslator? translator = null)
+        : base(translator, nameof(ReceiptButtonText), nameof(AppointmentTip), nameof(TreatmentHint), nameof(TeamHint),
+            nameof(RestoreHint), nameof(AllKindsLabel), nameof(EmptyText))
     {
         _api = api;
         _user = user;
@@ -573,7 +576,7 @@ public sealed partial class ActivityViewModel : ViewModelBase
     /// <summary>Gewählte Arten, die nicht als Chip sichtbar sind.</summary>
     public int HiddenKindCount => KindChips.Count(c => c.IsOn && !c.IsQuick);
 
-    public string AllKindsLabel => HiddenKindCount > 0 ? $"Alle Arten · {HiddenKindCount} gewählt" : "Alle Arten";
+    public string AllKindsLabel => HiddenKindCount > 0 ? T(TextKeys.Keys.Activity.View.AllKindsLabel, new { hiddenKindCount = HiddenKindCount }) : T(TextKeys.Keys.Activity.View.AllKindsLabel2);
 
     public bool HasHiddenKinds => HiddenKindCount > 0;
 
@@ -659,7 +662,7 @@ public sealed partial class ActivityViewModel : ViewModelBase
 
     public bool ShowEmpty => !IsLoading && Error is null && _loaded && Rows.Count == 0;
 
-    public string EmptyText => HasFilter ? "Nichts gefunden." : Period == ActivityPeriod.Today ? "Heute ist noch nichts passiert." : "Im gewählten Zeitraum ist nichts passiert.";
+    public string EmptyText => HasFilter ? T(TextKeys.Keys.Activity.View.EmptyText) : Period == ActivityPeriod.Today ? T(TextKeys.Keys.Activity.View.EmptyText2) : T(TextKeys.Keys.Activity.View.EmptyText3);
 
     /// <summary>Heute ist nichts passiert und kein Filter ist gesetzt: die Maske bietet „Letzte 7 Tage anzeigen“ an.</summary>
     public bool ShowWeekOffer => !HasFilter && Period == ActivityPeriod.Today;
@@ -783,28 +786,28 @@ public sealed partial class ActivityViewModel : ViewModelBase
         var lead = _user.Access?.Role is StaffRole.Owner or StaffRole.GeneralManager;
         List<ActivityKindChip> appointments =
         [
-            Kind("Buchungen", "Neue Termine, gebucht von der Rezeption oder online.", true, ActivityKind.Booked),
-            Kind("Verschoben", "Termine, die auf eine andere Zeit, Person oder einen anderen Raum gelegt wurden.", true, ActivityKind.Moved),
-            Kind("Stornos", "Abgesagte Termine und Stornierungen, die zurückgenommen wurden.", true, ActivityKind.Cancelled, ActivityKind.Restored),
-            Kind(ActivityRow.StatusTitle, "Einchecken, Erledigt, Nicht erschienen und andere Änderungen am Termin.", false, ActivityKind.StatusChanged, ActivityKind.AppointmentChanged),
+            Kind("Buchungen", T(TextKeys.Keys.Activity.View.KindTip), true, ActivityKind.Booked),
+            Kind("Verschoben", T(TextKeys.Keys.Activity.View.KindTip2), true, ActivityKind.Moved),
+            Kind("Stornos", T(TextKeys.Keys.Activity.View.KindTip3), true, ActivityKind.Cancelled, ActivityKind.Restored),
+            Kind(ActivityRow.StatusTitle, T(TextKeys.Keys.Activity.View.KindTip4), false, ActivityKind.StatusChanged, ActivityKind.AppointmentChanged),
         ];
         List<ActivityKindChip> money = [];
         if (book)
         {
-            appointments.Add(Kind("Anfragen", "Eingegangene Anfragen und was daraus wurde: gebucht, Zeiten vorgeschlagen, erledigt, Antwort freigegeben.", false, ActivityKind.Request));
-            money.Add(Kind("Zahlungen", "Bezahlte Termine, Anzahlungen und stornierte Belege.", true, ActivityKind.Paid, ActivityKind.Deposit, ActivityKind.ReceiptVoided));
+            appointments.Add(Kind("Anfragen", T(TextKeys.Keys.Activity.View.KindTip5), false, ActivityKind.Request));
+            money.Add(Kind("Zahlungen", T(TextKeys.Keys.Activity.View.KindTip6), true, ActivityKind.Paid, ActivityKind.Deposit, ActivityKind.ReceiptVoided));
         }
 
         List<ActivityKindChip> customers =
         [
-            Kind("Neue Kunden", "Gäste, die neu angelegt wurden.", false, ActivityKind.CustomerCreated),
-            Kind("Kundendaten", "Änderungen an Kontakt, Notiz und Einstellungen eines Gastes.", false, ActivityKind.CustomerChanged),
+            Kind(T(TextKeys.Keys.Activity.View.KindLabel), T(TextKeys.Keys.Activity.View.KindTip7), false, ActivityKind.CustomerCreated),
+            Kind("Kundendaten", T(TextKeys.Keys.Activity.View.KindTip8), false, ActivityKind.CustomerChanged),
         ];
-        List<ActivityKindChip> operation = [Kind("Behandlungen", "Änderungen an Behandlungen und ihren Preisen.", false, ActivityKind.TreatmentChanged)];
+        List<ActivityKindChip> operation = [Kind("Behandlungen", T(TextKeys.Keys.Activity.View.KindTip9), false, ActivityKind.TreatmentChanged)];
         if (lead)
         {
-            operation.Add(Kind("Dienstplan", "Dienste, die eingetragen, geändert oder gelöscht wurden.", false, ActivityKind.RosterChanged));
-            operation.Add(Kind("Benutzer-Zugänge", "Änderungen an Zugängen, Rollen und Firmendaten.", false, ActivityKind.AccessChanged, ActivityKind.CompanyChanged));
+            operation.Add(Kind("Dienstplan", T(TextKeys.Keys.Activity.View.KindTip10), false, ActivityKind.RosterChanged));
+            operation.Add(Kind(T(TextKeys.Keys.Activity.View.KindLabel2), T(TextKeys.Keys.Activity.View.KindTip11), false, ActivityKind.AccessChanged, ActivityKind.CompanyChanged));
         }
 
         ActivityKindGroup[] groups = [new("Termine", appointments), new("Geld", money), new("Kunden", customers), new("Betrieb", operation)];

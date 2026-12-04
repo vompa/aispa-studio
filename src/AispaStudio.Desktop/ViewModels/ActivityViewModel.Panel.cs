@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -164,7 +165,7 @@ public sealed partial class ActivityViewModel
     public bool ShowReceipt => CanOpenReceipt && PanelEntry is { Kind: ActivityKind.Paid or ActivityKind.Deposit or ActivityKind.ReceiptVoided, ReceiptId: not null };
 
     /// <summary>„Stornobeleg öffnen“ beim stornierten Beleg (der Beleg der Zeile ist der Storno-Beleg), sonst „Beleg anzeigen“.</summary>
-    public string ReceiptButtonText => PanelEntry?.Kind == ActivityKind.ReceiptVoided ? "Stornobeleg öffnen" : "Beleg anzeigen";
+    public string ReceiptButtonText => PanelEntry?.Kind == ActivityKind.ReceiptVoided ? T(TextKeys.Keys.Activity.View.ReceiptButtonText) : T(TextKeys.Keys.Activity.View.ReceiptButtonText2);
 
     public bool ShowOriginalReceipt => CanOpenReceipt && PanelEntry is { Kind: ActivityKind.ReceiptVoided, OriginalReceiptId: not null };
 
@@ -201,8 +202,8 @@ public sealed partial class ActivityViewModel
     public bool IsAccessPrimary => !ShowRestore && !ShowReceipt && !ShowAppointment && !ShowCustomer && ShowAccess;
 
     public string AppointmentTip => PanelEntry?.Kind == ActivityKind.Cancelled
-        ? "Öffnet den stornierten Termin im Kalender."
-        : "Zeigt den Termin im Kalender.";
+        ? T(TextKeys.Keys.Activity.View.AppointmentTip)
+        : T(TextKeys.Keys.Activity.View.AppointmentTip2);
 
     public bool CanRestore => _user.Rights.Contains(AccessRight.Book);
 
@@ -211,13 +212,13 @@ public sealed partial class ActivityViewModel
     public bool CanOpenTeam => _user.Rights.Contains(AccessRight.ManageStaff);
 
     /// <summary>Warum „Behandlung öffnen“ gesperrt ist; leer, solange es geht.</summary>
-    public string TreatmentHint => CanOpenTreatment ? "" : "Dafür braucht der Zugang das Recht, Behandlungen zu verwalten.";
+    public string TreatmentHint => CanOpenTreatment ? "" : T(TextKeys.Keys.Activity.View.TreatmentHint);
 
     /// <summary>Warum „Dienstplan öffnen“ und „Zugang öffnen“ gesperrt sind; leer, solange es geht.</summary>
-    public string TeamHint => CanOpenTeam ? "" : "Dafür braucht der Zugang das Recht, das Team zu verwalten.";
+    public string TeamHint => CanOpenTeam ? "" : T(TextKeys.Keys.Activity.View.TeamHint);
 
     /// <summary>Warum „Stornierung zurücknehmen“ gesperrt ist; leer, solange es geht.</summary>
-    public string RestoreHint => CanRestore ? "" : "Dafür braucht der Zugang das Recht, Termine zu buchen.";
+    public string RestoreHint => CanRestore ? "" : T(TextKeys.Keys.Activity.View.RestoreHint);
 
     // ---------- Öffnen und Schließen ----------
 
@@ -228,7 +229,7 @@ public sealed partial class ActivityViewModel
         PanelEntry = entry;
         PanelPhone = null;
         PanelError = null;
-        LateNotice = entry.Kind == ActivityKind.Cancelled && entry.LateCancellation == true ? "Kurzfristig abgesagt: innerhalb der Stornofrist des Standorts." : null;
+        LateNotice = entry.Kind == ActivityKind.Cancelled && entry.LateCancellation == true ? T(TextKeys.Keys.Activity.View.LateNotice) : null;
         NotifyPanel();
         _ = LoadPanelDetailsAsync(entry, version);
     }
@@ -313,7 +314,7 @@ public sealed partial class ActivityViewModel
         var appointment = await _api.GetAsync<AppointmentDto>($"api/appointments/{id}").ConfigureAwait(true);
         if (appointment.Value is not { } found)
         {
-            PanelError = appointment.Error ?? "Der Termin konnte nicht geladen werden.";
+            PanelError = appointment.Error ?? T(TextKeys.Keys.Activity.View.PanelError);
             return;
         }
 

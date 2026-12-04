@@ -100,7 +100,7 @@ public partial class CalendarViewModel
         var preview = await _api.GetAsync<ClosureCancellationPreview>($"{path}/cancellation").ConfigureAwait(true);
         if (preview.Value is null)
         {
-            ShowProblem("Termine nicht geladen", preview.Error, action: () => _ = CancelClosureAppointmentsAsync(closureId));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle2), preview.Error, action: () => _ = CancelClosureAppointmentsAsync(closureId));
             return;
         }
 
@@ -121,7 +121,7 @@ public partial class CalendarViewModel
         var result = await _api.PostAsync<CancelClosureAppointmentsResult>($"{path}/cancellation", request).ConfigureAwait(true);
         if (result.Value is null)
         {
-            ShowProblem("Termine nicht abgesagt", result.Error, action: () => _ = CancelClosureAppointmentsAsync(closureId));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle3), result.Error, action: () => _ = CancelClosureAppointmentsAsync(closureId));
             return;
         }
 
@@ -129,12 +129,12 @@ public partial class CalendarViewModel
         ShowToast(CancelledText(result.Value));
         if (result.Value.Failed > 0)
         {
-            ShowProblem("Nicht alle Termine abgesagt", $"{result.Value.Failed} Termine ließen sich nicht absagen, weil sie sich inzwischen geändert haben. Sie stehen weiter in der Meldung.", isError: false);
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle4), T(TextKeys.Keys.Calendar.View.ShowProblemMessage, new { failed = result.Value.Failed }), isError: false);
         }
 
         if (result.Value.RefundsFailed > 0)
         {
-            ShowProblem("Anzahlung nicht retourniert",
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle5),
                 $"Bei {(result.Value.RefundsFailed == 1 ? "1 Termin" : $"{result.Value.RefundsFailed} Terminen")} ließ sich die Anzahlung nicht über die Kassa retournieren (z. B. Kassa außer Betrieb). "
                 + "Die Nachricht nennt keine Rückzahlung. Bitte an der Kassa erstatten.", isError: false);
         }

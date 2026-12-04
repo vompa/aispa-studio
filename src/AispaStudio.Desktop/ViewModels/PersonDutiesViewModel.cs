@@ -243,7 +243,7 @@ public sealed partial class PersonDutiesViewModel : LocalizedViewModel, ISavesFi
                 return;
             }
 
-            LoadError = TeamContext.LoadFailure(types.Error ?? duties.Error ?? certificates.Error, "Die Zuständigkeiten und Zertifikate wurden nicht geladen");
+            LoadError = TeamContext.LoadFailure(types.Error ?? duties.Error ?? certificates.Error, T(TextKeys.Keys.Person.Duties.LoadFailureFallback));
             return;
         }
 
@@ -258,7 +258,7 @@ public sealed partial class PersonDutiesViewModel : LocalizedViewModel, ISavesFi
     private void AddDuty() => OpenDuty(null);
 
     [RelayCommand]
-    private void AddCertificate() => OpenCertificate(null, "Zertifikat hinzufügen", null);
+    private void AddCertificate() => OpenCertificate(null, T(TextKeys.Keys.Person.Duties.OpenCertificateTitle), null);
 
     /// <summary>Für die Rückfrage der Karte: speichert nur, wenn etwas geändert ist.</summary>
     public Task<bool> SaveChangesAsync() => HasUnsavedChanges ? SaveFormAsync() : Task.FromResult(true);
@@ -334,11 +334,11 @@ public sealed partial class PersonDutiesViewModel : LocalizedViewModel, ISavesFi
         };
         var scanPath = $"{_certificatesPath}/{certificate.Id}/scan";
         return new DutyRow(certificate.Name, lines, warning, certificate.IsExpired && !certificate.IsDue, IsEditable,
-            new RelayCommand(() => OpenCertificate(certificate, "Zertifikat ändern", certificate.Id), () => !IsEditing),
+            new RelayCommand(() => OpenCertificate(certificate, T(TextKeys.Keys.Person.Duties.OpenCertificateTitle2), certificate.Id), () => !IsEditing),
             new AsyncRelayCommand(() => DeleteAsync("Zertifikat", certificate.Name, $"{_certificatesPath}/{certificate.Id}"), () => !IsEditing))
         {
             HasScan = certificate.HasScan,
-            RenewCommand = new RelayCommand(() => OpenCertificate(certificate with { IssuedOn = Today, ValidUntil = null }, "Zertifikat erneuern", null), () => !IsEditing),
+            RenewCommand = new RelayCommand(() => OpenCertificate(certificate with { IssuedOn = Today, ValidUntil = null }, T(TextKeys.Keys.Person.Duties.OpenCertificateTitle3), null), () => !IsEditing),
             AddScanCommand = new AsyncRelayCommand(() => AddScanAsync(certificate, scanPath), () => !IsEditing),
             SaveScanCommand = new AsyncRelayCommand(() => SaveScanAsync(certificate, scanPath)),
             RemoveScanCommand = new AsyncRelayCommand(() => DeleteAsync("Scan", $"Scan zu {certificate.Name}", scanPath), () => !IsEditing),
@@ -350,10 +350,10 @@ public sealed partial class PersonDutiesViewModel : LocalizedViewModel, ISavesFi
         var types = _types.Where(t => t.IsActive || t.Id == duty?.DutyTypeId).Select(t => new RegulationOption<Guid>(t.Id, t.Name)).ToList();
         var people = _context.Data.Employees.Where(e => e.Id != _employeeId).OrderBy(e => e.DisplayName, StringComparer.CurrentCulture)
             .Select(e => new RegulationOption<Guid?>(e.Id, e.DisplayName));
-        Open(FormKind.Duty, duty?.Id, duty is null ? "Zuständigkeit hinzufügen" : "Zuständigkeit ändern", () =>
+        Open(FormKind.Duty, duty?.Id, duty is null ? T(TextKeys.Keys.Person.Duties.OpenTitle) : T(TextKeys.Keys.Person.Duties.OpenTitle2), () =>
         {
             DutyTypes = types;
-            Deputies = [new RegulationOption<Guid?>(null, "Keine Vertretung"), .. people];
+            Deputies = [new RegulationOption<Guid?>(null, T(TextKeys.Keys.Person.Duties.RegulationOptionLabel)), .. people];
             SelectedDutyType = duty is null ? types.FirstOrDefault() : types.FirstOrDefault(t => t.Value == duty.DutyTypeId);
             SelectedDeputy = Deputies.FirstOrDefault(d => d.Value == duty?.DeputyId) ?? Deputies[0];
             ValidFrom = duty?.ValidFrom ?? Today;

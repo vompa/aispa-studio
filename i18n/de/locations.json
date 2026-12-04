@@ -127,6 +127,7 @@
     "roomMessage5": "Der Raum wurde nicht deaktiviert.",
     "newEquipmentError": "Bitte einen Namen für das Gerät eintragen.",
     "equipmentMessage3": "Das Gerät wurde nicht gespeichert.",
-    "equipmentMessage4": "Das Gerät wurde nicht entfernt."
+    "equipmentMessage4": "Das Gerät wurde nicht entfernt.",
+    "locationChoiceTitle": "Standort anlegen"
   }
 }

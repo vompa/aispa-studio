@@ -49,5 +49,9 @@
     "treatmentsTitle": "Keine Behandlung zugeordnet",
     "toggleTreatmentsText": "Weniger anzeigen",
     "toggleTreatmentsText2": "Alle anzeigen"
+  },
+  "startRow": {
+    "stateText": "geprüft",
+    "stateText2": "abgenommen von {{approvedBy}}"
   }
 }

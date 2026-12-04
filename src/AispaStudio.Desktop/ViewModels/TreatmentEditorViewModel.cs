@@ -115,8 +115,8 @@ public sealed partial class TreatmentEditorViewModel : LocalizedViewModel, IEdit
         Toast = toast;
         _catalog = catalog;
         _zone = zone;
-        _stock = [new Choice(null, "Ohne Material"), .. catalog.StockItems.Select(s => new Choice(s.Id, s.Name))];
-        _ruleLocations = [new Choice(null, "Alle Standorte"), .. catalog.Locations.Select(l => new Choice(l.Id, l.Name))];
+        _stock = [new Choice(null, T(TextKeys.Keys.Treatment.Editor.ChoiceLabel)), .. catalog.StockItems.Select(s => new Choice(s.Id, s.Name))];
+        _ruleLocations = [new Choice(null, T(TextKeys.Keys.Treatment.Editor.ChoiceLabel2)), .. catalog.Locations.Select(l => new Choice(l.Id, l.Name))];
         Apply(treatment);
         ApplyLists([], [], [], []);
         ApplyRecommended([]);
@@ -667,7 +667,7 @@ public sealed partial class TreatmentEditorViewModel : LocalizedViewModel, IEdit
             var result = await _api.PutAsync<List<TreatmentPriceRuleDto>>($"api/treatments/{id}/price-rules", Rules()).ConfigureAwait(true);
             if (result.Value is not { } rules)
             {
-                return Failed(result.Error, "Die Preisregeln wurden nicht gespeichert.", Prices);
+                return Failed(result.Error, T(TextKeys.Keys.Treatment.Editor.FailedFallback), Prices);
             }
 
             ApplyLists(rules, null, null, null);
@@ -678,7 +678,7 @@ public sealed partial class TreatmentEditorViewModel : LocalizedViewModel, IEdit
             var result = await _api.PutAsync<List<PreparationStepDto>>($"api/reports/treatments/{id}/preparation", Steps()).ConfigureAwait(true);
             if (result.Value is not { } steps)
             {
-                return Failed(result.Error, "Die Vorbereitung wurde nicht gespeichert.", Process);
+                return Failed(result.Error, T(TextKeys.Keys.Treatment.Editor.FailedFallback2), Process);
             }
 
             ApplyLists(null, steps, null, null);
@@ -689,7 +689,7 @@ public sealed partial class TreatmentEditorViewModel : LocalizedViewModel, IEdit
             var result = await _api.PutAsync<List<MaterialLine>>($"api/costs/treatments/{id}/materials", Lines()).ConfigureAwait(true);
             if (result.Value is not { } lines)
             {
-                return Failed(result.Error, "Das Material wurde nicht gespeichert.", Material);
+                return Failed(result.Error, T(TextKeys.Keys.Treatment.Editor.FailedFallback3), Material);
             }
 
             ApplyLists(null, null, lines, null);
@@ -700,7 +700,7 @@ public sealed partial class TreatmentEditorViewModel : LocalizedViewModel, IEdit
             var result = await _api.PutAsync<List<TreatmentExtraDto>>($"api/treatments/{id}/extras", ExtraInputs()).ConfigureAwait(true);
             if (result.Value is not { } extras)
             {
-                return Failed(result.Error, "„Zum Termin bereitstellen“ wurde nicht gespeichert.", Provide);
+                return Failed(result.Error, T(TextKeys.Keys.Treatment.Editor.FailedFallback4), Provide);
             }
 
             ApplyLists(null, null, null, extras);
@@ -711,7 +711,7 @@ public sealed partial class TreatmentEditorViewModel : LocalizedViewModel, IEdit
             var result = await _api.PutAsync<List<Guid>>($"api/treatments/{id}/recommended-articles", RecommendedIds()).ConfigureAwait(true);
             if (result.Value is not { } recommended)
             {
-                return Failed(result.Error, "„Passt dazu“ wurde nicht gespeichert.", Sales);
+                return Failed(result.Error, T(TextKeys.Keys.Treatment.Editor.FailedFallback5), Sales);
             }
 
             ApplyRecommended(recommended);
@@ -817,8 +817,8 @@ public sealed partial class TreatmentEditorViewModel : LocalizedViewModel, IEdit
         if (treatment is not null && History is null)
         {
             // Wie auf der Kundenkarte heißt der Abschnitt „Änderungen“: die Leiste darüber heißt schon „Verlauf“.
-            History = new HistorySectionViewModel(_api, $"api/treatments/{treatment.Id}/history", _zone, "Wer die Behandlung und ihre Preise wann geändert hat",
-                "Änderungen", "Die Änderungen wurden nicht geladen.");
+            History = new HistorySectionViewModel(_api, $"api/treatments/{treatment.Id}/history", _zone, T(TextKeys.Keys.Treatment.Editor.HistorySectionViewModelTip),
+                T(TextKeys.Keys.Treatment.Editor.HistorySectionViewModelTitle), T(TextKeys.Keys.Treatment.Editor.HistorySectionViewModelNotLoadedMessage), translator: Translator);
         }
 
         if (sectionsChange)
@@ -869,15 +869,15 @@ public sealed partial class TreatmentEditorViewModel : LocalizedViewModel, IEdit
             new OverviewTile("Preis", PriceText(Price ?? 0), priceHints.Count == 0 ? "Grundpreis" : string.Join(" · ", priceHints), StatTileState.None, new RelayCommand(() => FocusField(PriceField))),
             new OverviewTile("Dauer", $"{(int)(Duration ?? 0)} Min.", $"Davor {(int)(PreparationMinutes ?? 0)}, danach {(int)(FollowUpMinutes ?? 0)} Min.", StatTileState.None,
                 new RelayCommand(() => FocusField(DurationField))),
-            new OverviewTile("Dürfen behandeln", WhoCanDo.Count switch { 0 => "Niemand", 1 => "1 Person", var n => $"{n} Personen" },
-                chosen.Count == 0 ? "Keine Qualifikation nötig" : string.Join(", ", chosen), WhoCanDo.Count == 0 ? StatTileState.Warn : StatTileState.None,
+            new OverviewTile(T(TextKeys.Keys.Treatment.Editor.OverviewTileLabel), WhoCanDo.Count switch { 0 => "Niemand", 1 => "1 Person", var n => $"{n} Personen" },
+                chosen.Count == 0 ? T(TextKeys.Keys.Treatment.Editor.OverviewTileHint) : string.Join(", ", chosen), WhoCanDo.Count == 0 ? StatTileState.Warn : StatTileState.None,
                 new RelayCommand(() =>
                 {
                     SelectSection(Resources);
                     FocusTarget = QualificationsField;
                 })),
-            new OverviewTile("Räume", rooms == 1 ? "1 Raum" : $"{rooms} Räume",
-                rooms == 0 ? "Ohne Raum nicht buchbar" : locationsWithRoom == 1 ? "An 1 Standort" : $"An {locationsWithRoom} Standorten",
+            new OverviewTile(T(TextKeys.Keys.Treatment.Editor.OverviewTileLabel2), rooms == 1 ? "1 Raum" : $"{rooms} Räume",
+                rooms == 0 ? T(TextKeys.Keys.Treatment.Editor.OverviewTileHint2) : locationsWithRoom == 1 ? T(TextKeys.Keys.Treatment.Editor.OverviewTileHint3) : T(TextKeys.Keys.Treatment.Editor.OverviewTileHint4, new { locationsWithRoom }),
                 rooms == 0 ? StatTileState.Warn : StatTileState.None, new RelayCommand(() => SelectSection(Resources))),
         ];
     }
@@ -953,10 +953,10 @@ public sealed partial class TreatmentEditorViewModel : LocalizedViewModel, IEdit
         }
     }
 
-    private IReadOnlyList<Choice> MaterialChoices() => [new Choice(null, "frei erfasst"), .. _stock.Skip(1)];
+    private IReadOnlyList<Choice> MaterialChoices() => [new Choice(null, T(TextKeys.Keys.Treatment.Editor.ChoiceLabel3)), .. _stock.Skip(1)];
 
     private IReadOnlyList<Choice> ExtraChoices() =>
-        [new Choice(null, "Ohne Lager"), .. _catalog.StockItems.Select(s => new Choice(s.Id, $"{s.Name} ({s.Unit})"))];
+        [new Choice(null, T(TextKeys.Keys.Treatment.Editor.ChoiceLabel4)), .. _catalog.StockItems.Select(s => new Choice(s.Id, $"{s.Name} ({s.Unit})"))];
 
     /// <summary>Was gespeichert würde; leere Felder heißen „Regel des Standorts“ bzw. „keine Angabe“ wie im Web.</summary>
     private TreatmentInput Input() => new(

@@ -1,5 +1,8 @@
 {
   "panel": {
     "printHint": "Druckt die offenen Wünsche, die am {{date}} gelten."
+  },
+  "row": {
+    "state": "{{offerCount}}× freien Termin gemeldet"
   }
 }

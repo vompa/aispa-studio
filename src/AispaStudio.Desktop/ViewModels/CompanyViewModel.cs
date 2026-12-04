@@ -64,7 +64,7 @@ public sealed partial class CompanyViewModel : LocalizedViewModel, INativeArea
     {
         _api = api;
         Toast = toast ?? new ToastState(TimeProvider.System);
-        History = new HistorySectionViewModel(api, "api/tenant/history", zone, T(TextKeys.Keys.Company.History.Tip));
+        History = new HistorySectionViewModel(api, "api/tenant/history", zone, T(TextKeys.Keys.Company.History.Tip), translator: Translator);
         HistorySections = [History];
         CanManageRegisters = canManageRegisters;
     }

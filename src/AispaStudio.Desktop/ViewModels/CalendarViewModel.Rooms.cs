@@ -35,8 +35,8 @@ public partial class CalendarViewModel
     public string RoomFilterLabel => IsCompactHeader ? RoomFilterCompact : RoomFilterText;
 
     public string RoomFilterTip => ChipTip(RoomFilterText, OnlyAvailableRooms
-        ? "Auch Räume, die den ganzen Tag gesperrt sind"
-        : $"{UnavailableRoomCount} den ganzen Tag gesperrte Räume ausblenden");
+        ? T(TextKeys.Keys.Calendar.View.ChipTipText3)
+        : T(TextKeys.Keys.Calendar.View.ChipTipText4, new { unavailableRoomCount = UnavailableRoomCount }));
 
     partial void OnOnlyAvailableRoomsChanged(bool value) => Rebuild();
 

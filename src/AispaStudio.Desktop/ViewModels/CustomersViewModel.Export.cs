@@ -28,7 +28,7 @@ public partial class CustomersViewModel
     };
 
     /// <summary>„…“ › „Kontakt als vCard“: die ausgewählte Kundin als eine Datei.</summary>
-    public ExportOption VCardOption => ExportOption.For(ExportFormat.Vcf, () => $"api/customers/{Selected?.Id}/vcard", "Kontakt als vCard");
+    public ExportOption VCardOption => ExportOption.For(ExportFormat.Vcf, () => $"api/customers/{Selected?.Id}/vcard", T(TextKeys.Keys.Customers.View.ForLabel));
 
     private List<ExportOption> ExportOptions()
     {

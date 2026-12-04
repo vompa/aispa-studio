@@ -162,15 +162,15 @@ public sealed partial class CompanionViewModel
     public CompanionAction? HelpAction => FirstHelp?.Topic switch
     {
         "kalender-freie-zeit-suchen" when CanBook && FreeTimeRequested is { } search =>
-            new CompanionAction("Jetzt suchen", "Öffnet „Freie Zeit suchen“ im Kalender", () => search(new FreeTimePrefill(), null)),
+            new CompanionAction(T(TextKeys.Keys.Companion.View.CompanionActionLabel), T(TextKeys.Keys.Companion.View.CompanionActionTip), () => search(new FreeTimePrefill(), null)),
         "kalender-ki-anfrage" when CanBook && RequestRequested is { } request =>
-            new CompanionAction("Wunsch eintippen", "Öffnet „Wunsch eintippen“ im Kalender", () =>
+            new CompanionAction(T(TextKeys.Keys.Companion.View.CompanionActionLabel2), T(TextKeys.Keys.Companion.View.CompanionActionTip2), () =>
             {
                 request();
                 return Task.CompletedTask;
             }),
         "kalender-warteliste" when WaitlistRequested is { } waitlist =>
-            new CompanionAction("Warteliste öffnen", "Öffnet die Warteliste im Kalender", () =>
+            new CompanionAction(T(TextKeys.Keys.Companion.View.CompanionActionLabel3), T(TextKeys.Keys.Companion.View.CompanionActionTip3), () =>
             {
                 waitlist();
                 return Task.CompletedTask;

@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.Input;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -22,7 +23,7 @@ public partial class CalendarViewModel
     /// <summary>Name des Chips für Screenreader: immer „Storniert 2“, auch wenn der Chip kompakt nur die Zahl zeigt.</summary>
     public string CancelledName => $"Storniert {CancelledCount}";
 
-    public string CancelledTip => ChipTip(CancelledName, "Stornierte Termine dieses Tags im Verlauf ansehen.");
+    public string CancelledTip => ChipTip(CancelledName, T(TextKeys.Keys.Calendar.View.ChipTipText));
 
     private void NotifyCancelled()
     {
