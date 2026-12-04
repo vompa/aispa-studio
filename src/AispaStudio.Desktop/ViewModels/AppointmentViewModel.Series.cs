@@ -56,7 +56,7 @@ public partial class AppointmentViewModel
 
     public bool IsSeries => Appointment.SeriesId is not null;
 
-    public string? SeriesText => Series is { } s ? DayLayout.SeriesText(s, Appointment.Start, Zone) : null;
+    public string? SeriesText => Series is { } s ? DayLayout.SeriesText(s, Appointment.Start, Zone, Translator) : null;
 
     public bool CanRepeat => MayBook && SeriesChanged is not null && !IsSeries && !IsGroup
         && Appointment.Status is AppointmentStatus.Booked or AppointmentStatus.CheckedIn or AppointmentStatus.Completed;

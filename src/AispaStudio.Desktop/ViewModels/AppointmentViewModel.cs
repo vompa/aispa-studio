@@ -106,7 +106,7 @@ public partial class AppointmentViewModel(
         get
         {
             var parts = DayLayout.TimeParts(Appointment).ToList();
-            var flow = DayLayout.ProcessingOf(Appointment).Processing > 0 ? $"\n{string.Join(" · ", DayLayout.FlowParts(Appointment))} Min." : "";
+            var flow = DayLayout.ProcessingOf(Appointment).Processing > 0 ? $"\n{string.Join(" · ", DayLayout.FlowParts(Appointment, Translator))} Min." : "";
             if (parts.Count == 0)
             {
                 return T(TextKeys.Keys.Appointment.View.BoundText, new { flow });

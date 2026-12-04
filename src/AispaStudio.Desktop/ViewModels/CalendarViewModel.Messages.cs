@@ -475,7 +475,7 @@ public partial class CalendarViewModel
             var name = NameOfEmployee(absence.EmployeeId);
             var termine = open == 1 ? "1 Termin" : $"{open} Termine";
             all.Add(Message(state, $"absence:{absence.EmployeeId}", MessageKind.Absence, MessageSeverity.Warning, "Abwesenheit",
-                $"{name} ist {DayLayout.AbsenceText(absence, day.Date)}: {termine} umbuchen.", $"{termine} umbuchen", trigger: open.ToString(CultureInfo.InvariantCulture),
+                $"{name} ist {DayLayout.AbsenceText(absence, day.Date, Translator)}: {termine} umbuchen.", $"{termine} umbuchen", trigger: open.ToString(CultureInfo.InvariantCulture),
                 subjects: [new(MessageSubjectKind.Person, absence.EmployeeId, name)], actionLabel: CanBook ? T(TextKeys.Keys.Calendar.View.Message23) : null,
                 action: CanBook ? () => OpenAbsenceOf(absence.EmployeeId) : null));
         }

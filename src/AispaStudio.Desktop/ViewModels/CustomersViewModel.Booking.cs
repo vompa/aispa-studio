@@ -39,7 +39,7 @@ public partial class CustomersViewModel
     ];
 
     public string BookingText =>
-        DayLayout.BookingPreferenceText(Selected?.Booking, id => _employeeNames?.GetValueOrDefault(id))
+        DayLayout.BookingPreferenceText(Selected?.Booking, id => _employeeNames?.GetValueOrDefault(id), Translator)
         ?? "";
 
     [ObservableProperty]

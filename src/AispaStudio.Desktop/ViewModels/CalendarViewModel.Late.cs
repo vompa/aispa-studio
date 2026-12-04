@@ -11,10 +11,10 @@ public partial class CalendarViewModel
 
     private List<CalendarAction> LateActions(AppointmentDto appointment)
     {
-        var choices = LateChoices.Select(m => new CalendarAction($"{m} Min. später", null, () => _ = ReportLateAsync(appointment, m))).ToList();
+        var choices = LateChoices.Select(m => new CalendarAction(T(TextKeys.Keys.Calendar.Keyboard.MinutesLater, new { minutes = m }), null, () => _ = ReportLateAsync(appointment, m))).ToList();
         if (appointment.LateMinutes is not null)
         {
-            choices.Add(new("Doch pünktlich", null, () => _ = ReportLateAsync(appointment, 0)));
+            choices.Add(new(T(TextKeys.Keys.Calendar.Keyboard.OnTimeAfterAll), null, () => _ = ReportLateAsync(appointment, 0)));
         }
 
         return choices;

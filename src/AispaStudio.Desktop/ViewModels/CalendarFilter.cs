@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -62,7 +63,7 @@ public static class WeekLayout
     /// aus jedem Tag zählt nur die Spalte des Filters, mit dem Tag als Titel.
     /// </summary>
     public static DayLayout.Result Build(IReadOnlyList<CalendarDay> days, LocationResources resources, CalendarFilter filter, TimeZoneInfo zone,
-        Guid? selected = null, Guid? lifted = null, IReadOnlySet<Guid>? pending = null, CalendarScale? scale = null, DateTimeOffset? now = null)
+        Guid? selected = null, Guid? lifted = null, IReadOnlySet<Guid>? pending = null, CalendarScale? scale = null, DateTimeOffset? now = null, ITranslator? translator = null)
     {
         var ranges = days.Select(d => DayLayout.VisibleHours(d, zone)).ToList();
         var shared = (Start: ranges.Min(r => r.Start), End: ranges.Max(r => r.End));
@@ -70,7 +71,7 @@ public static class WeekLayout
         DayLayout.Result? first = null;
         foreach (var day in days)
         {
-            var built = DayLayout.Build(day, resources, filter.ByRoom, zone, selected, lifted, pending, scale, now, shared);
+            var built = DayLayout.Build(day, resources, filter.ByRoom, zone, selected, lifted, pending, scale, now, shared, translator: translator);
             first ??= built;
             columns.Add(DayColumn(day, filter, filter.Pick(built.Columns), zone));
         }

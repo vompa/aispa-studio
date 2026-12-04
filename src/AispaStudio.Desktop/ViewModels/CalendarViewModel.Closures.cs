@@ -33,8 +33,8 @@ public partial class CalendarViewModel
     private void RefreshClosures(CalendarDay day, DateTimeOffset dayStart, double dayHeight, CalendarScale scale)
     {
         var shown = Filter is null ? day.Closures : null;
-        ClosureBands = DayLayout.ClosureBands(shown, dayStart, dayHeight, scale, _zone);
-        ClosureChip = DayLayout.ClosureChip(shown, _zone);
+        ClosureBands = DayLayout.ClosureBands(shown, dayStart, dayHeight, scale, _zone, Translator);
+        ClosureChip = DayLayout.ClosureChip(shown, _zone, Translator);
     }
 
     /// <summary>Klick auf den Chip: die Schließzeiten in der Verwaltung; wer sie nicht verwalten darf, sieht den Hinweis.</summary>
@@ -58,7 +58,7 @@ public partial class CalendarViewModel
         foreach (var band in bands)
         {
             var what = ClosureWhat(band.OpenAppointments, band.WaitlistEntries);
-            var period = DayLayout.ClosurePeriod(band.From, band.Until, _zone);
+            var period = DayLayout.ClosurePeriod(band.From, band.Until, _zone, Translator);
             var key = $"closure:{band.Id}";
             var lines = new List<string> { band.Text };
             if (!string.IsNullOrWhiteSpace(band.InternalReason))

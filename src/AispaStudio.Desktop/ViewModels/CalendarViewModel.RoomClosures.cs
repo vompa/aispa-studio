@@ -24,7 +24,7 @@ public partial class CalendarViewModel
         foreach (var band in bands)
         {
             var termine = band.OpenAppointments == 1 ? "1 Termin" : $"{band.OpenAppointments} Termine";
-            var period = DayLayout.ClosurePeriod(band.From, band.Until, _zone);
+            var period = DayLayout.ClosurePeriod(band.From, band.Until, _zone, Translator);
             var lines = new List<string> { $"{band.RoomName}: {band.Title}, {period}" };
             if (!string.IsNullOrWhiteSpace(band.Reason))
             {
@@ -48,7 +48,7 @@ public partial class CalendarViewModel
 
         ClosePanels();
         Ghost = null;
-        var assistant = new AbsenceAssistantViewModel(_api, _resources.Location.Id, band.Id, band.RoomName, DayLayout.ClosurePeriod(band.From, band.Until, _zone), _zone,
+        var assistant = new AbsenceAssistantViewModel(_api, _resources.Location.Id, band.Id, band.RoomName, DayLayout.ClosurePeriod(band.From, band.Until, _zone, Translator), _zone,
             async moved =>
             {
                 ApplyAll(moved);

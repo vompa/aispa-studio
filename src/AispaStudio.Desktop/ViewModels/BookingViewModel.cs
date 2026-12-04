@@ -307,7 +307,7 @@ public partial class BookingViewModel : LocalizedViewModel
 
     /// <summary>Vorlieben der gewählten Kundin, z. B. „Feste Therapeut:in: Lena Huber · lieber Do.“.</summary>
     public string? PreferenceHint => DayLayout.BookingPreferenceText(Customer?.Booking,
-        id => _resources.Employees.FirstOrDefault(e => e.Id == id)?.InHouseName()) is { } text
+        id => _resources.Employees.FirstOrDefault(e => e.Id == id)?.InHouseName(), Translator) is { } text
         ? PreferenceIsWarning ? T(TextKeys.Keys.Booking.View.PreferenceHint, new { text, columnText = ColumnText }) : text
         : null;
 

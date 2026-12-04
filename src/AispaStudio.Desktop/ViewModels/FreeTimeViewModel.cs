@@ -122,7 +122,7 @@ public partial class FreeTimeViewModel : LocalizedViewModel
     public partial CustomerDto? GuestCustomer { get; private set; }
 
     /// <summary>Wünsche des Gastes in einer Zeile, z. B. „Feste Therapeut:in: Lena Huber · lieber Do.“.</summary>
-    public string? GuestHint => DayLayout.BookingPreferenceText(GuestCustomer?.Booking, id => _resources.Employees.FirstOrDefault(e => e.Id == id)?.InHouseName());
+    public string? GuestHint => DayLayout.BookingPreferenceText(GuestCustomer?.Booking, id => _resources.Employees.FirstOrDefault(e => e.Id == id)?.InHouseName(), Translator);
 
     public bool HasGuestHint => GuestHint is not null;
 

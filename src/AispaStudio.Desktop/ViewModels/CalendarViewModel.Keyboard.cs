@@ -54,7 +54,7 @@ public partial class CalendarViewModel
         }
     }
 
-    private const string KeyboardOnly = "Nur mit der Tastatur";
+    private string KeyboardOnly => T(TextKeys.Keys.Calendar.Keyboard.KeyboardOnly);
 
     /// <summary>Ein Klick auf einen Eintrag der Tastenleiste tut dasselbe wie die Taste.</summary>
     [RelayCommand]
@@ -72,52 +72,52 @@ public partial class CalendarViewModel
         {
             if (NewEntry is not null)
             {
-                return [new("Alt+1 … 6", "Art wechseln", BlockedReason: KeyboardOnly), new("Tab", "Nächstes Feld", BlockedReason: KeyboardOnly), new("Esc", "Schließen", Key.Escape), new("?", "Alle Tasten", Key.F1)];
+                return [new("Alt+1 … 6", T(TextKeys.Keys.Calendar.Keyboard.SwitchKind), BlockedReason: KeyboardOnly), new("Tab", T(TextKeys.Keys.Calendar.Keyboard.NextField), BlockedReason: KeyboardOnly), new("Esc", T(TextKeys.Keys.Calendar.Keyboard.Close), Key.Escape), new("?", T(TextKeys.Keys.Calendar.Keyboard.AllKeys), Key.F1)];
             }
 
             if (Request is not null)
             {
-                return [new("Enter", "Ersten buchen", Key.Enter), new("Strg+2 / 3", "Andere buchen", BlockedReason: KeyboardOnly), new("↑ ↓", "Vorschlag wechseln", BlockedReason: KeyboardOnly), new("Esc", "Schließen", Key.Escape)];
+                return [new("Enter", T(TextKeys.Keys.Calendar.Keyboard.BookFirst), Key.Enter), new("Strg+2 / 3", T(TextKeys.Keys.Calendar.Keyboard.BookOther), BlockedReason: KeyboardOnly), new("↑ ↓", T(TextKeys.Keys.Calendar.Keyboard.SwitchProposal), BlockedReason: KeyboardOnly), new("Esc", T(TextKeys.Keys.Calendar.Keyboard.Close), Key.Escape)];
             }
 
             if (FreeTime is not null)
             {
-                return [new("↑ ↓", "Freie Zeit wechseln", BlockedReason: KeyboardOnly), new("Enter", "Buchen", Key.Enter), new("Esc", "Suche schließen", Key.Escape), new("?", "Alle Tasten", Key.F1)];
+                return [new("↑ ↓", T(TextKeys.Keys.Calendar.Keyboard.SwitchFreeTime), BlockedReason: KeyboardOnly), new("Enter", T(TextKeys.Keys.Calendar.Keyboard.Book), Key.Enter), new("Esc", T(TextKeys.Keys.Calendar.Keyboard.CloseSearch), Key.Escape), new("?", T(TextKeys.Keys.Calendar.Keyboard.AllKeys), Key.F1)];
             }
 
             if (Marked is not { } marked)
             {
                 return
                 [
-                    new("N", "Neuer Termin", Key.N), new("Strg+N", "Freie Zeit", Key.N, KeyModifiers.Control), new("Strg+F", "Suchen", Key.F, KeyModifiers.Control),
-                    new("← →", "Tag", BlockedReason: "Mit den Pfeilen oben wechselst du den Tag"),
-                    new("↓", "Termine durchgehen", Key.Down, BlockedReason: HasAppointments ? null : "Heute gibt es keine Termine"),
-                    new("?", "Alle Tasten", Key.F1),
+                    new("N", T(TextKeys.Keys.Calendar.Keyboard.NewAppointment), Key.N), new("Strg+N", T(TextKeys.Keys.Calendar.Keyboard.FreeTime), Key.N, KeyModifiers.Control), new("Strg+F", T(TextKeys.Keys.Calendar.Keyboard.Search), Key.F, KeyModifiers.Control),
+                    new("← →", T(TextKeys.Keys.Calendar.Keyboard.Day), BlockedReason: T(TextKeys.Keys.Calendar.Keyboard.DayByArrows)),
+                    new("↓", T(TextKeys.Keys.Calendar.Keyboard.BrowseAppointments), Key.Down, BlockedReason: HasAppointments ? null : T(TextKeys.Keys.Calendar.Keyboard.NoAppointmentsToday)),
+                    new("?", T(TextKeys.Keys.Calendar.Keyboard.AllKeys), Key.F1),
                 ];
             }
 
-            var hints = new List<KeyHint> { new("Enter", "Details", Key.Enter) };
+            var hints = new List<KeyHint> { new("Enter", T(TextKeys.Keys.Calendar.Keyboard.Details), Key.Enter) };
             if (marked.Status == AppointmentStatus.Booked && CanChangeStatus(marked))
             {
-                hints.Add(IsOnToday(marked) ? new("E", "Einchecken", Key.E) : new("E", "Einchecken", BlockedReason: "Einchecken: nur am Tag des Termins"));
+                hints.Add(IsOnToday(marked) ? new("E", T(TextKeys.Keys.Calendar.Keyboard.CheckIn), Key.E) : new("E", T(TextKeys.Keys.Calendar.Keyboard.CheckIn), BlockedReason: T(TextKeys.Keys.Calendar.Keyboard.CheckInOnlyOnDay)));
             }
             else if (CheckoutRequested is not null && CanBook && !IsSettled(marked) && marked.Status is AppointmentStatus.CheckedIn or AppointmentStatus.Completed)
             {
-                hints.Add(new("K", "Kassieren", Key.K));
+                hints.Add(new("K", T(TextKeys.Keys.Calendar.Keyboard.Checkout), Key.K));
             }
 
             if (CanMoveAppointment(marked))
             {
-                hints.Add(new("Alt+Pfeile", "Verschieben", BlockedReason: "Ziehen mit der Maus oder Alt + Pfeiltasten"));
+                hints.Add(new("Alt+Pfeile", T(TextKeys.Keys.Calendar.Keyboard.Move), BlockedReason: T(TextKeys.Keys.Calendar.Keyboard.MoveByMouseOrKeys)));
             }
 
             if (CanBook && marked.Status is AppointmentStatus.Booked or AppointmentStatus.CheckedIn)
             {
-                hints.Add(new("Entf", "Stornieren", Key.Delete));
+                hints.Add(new("Entf", T(TextKeys.Keys.Calendar.Keyboard.Cancel), Key.Delete));
             }
 
-            hints.Add(new("Esc", "Markierung aufheben", Key.Escape));
-            hints.Add(new("?", "Alle Tasten", Key.F1));
+            hints.Add(new("Esc", T(TextKeys.Keys.Calendar.Keyboard.Unmark), Key.Escape));
+            hints.Add(new("?", T(TextKeys.Keys.Calendar.Keyboard.AllKeys), Key.F1));
             return hints;
         }
     }
@@ -567,7 +567,7 @@ public partial class CalendarViewModel
                 OpenAppointment(marked);
                 return true;
             case Key.E when marked.Status == AppointmentStatus.Booked && CanChangeStatus(marked) && IsOnToday(marked):
-                _ = RunOnAppointmentAsync(marked, panel => panel.CheckInCommand.ExecuteAsync(null), $"{marked.CustomerName} eingecheckt.");
+                _ = RunOnAppointmentAsync(marked, panel => panel.CheckInCommand.ExecuteAsync(null), T(TextKeys.Keys.Calendar.Keyboard.CheckedIn, new { name = marked.CustomerName }));
                 return true;
             case Key.K when CheckoutRequested is not null && CanBook && !IsSettled(marked) && marked.Status is AppointmentStatus.CheckedIn or AppointmentStatus.Completed:
                 _ = CheckoutRequested(marked);
@@ -796,63 +796,64 @@ public partial class CalendarViewModel
             return item.Block is { } block ? ActionsForBlock(block) : [];
         }
 
-        var actions = new List<CalendarAction> { new("Details öffnen", "Enter", () => OpenAppointment(appointment), Icon: Icons.Info) };
+        var actions = new List<CalendarAction> { new(T(TextKeys.Keys.Calendar.Keyboard.OpenDetails), "Enter", () => OpenAppointment(appointment), Icon: Icons.Info) };
         if (CanBook && appointment.PlaceholderGuest is not null && appointment.Status != AppointmentStatus.Cancelled)
         {
-            actions.Add(new("Namen nachtragen", null, () => OpenAppointment(appointment)));
+            actions.Add(new(T(TextKeys.Keys.Calendar.Keyboard.AddName), null, () => OpenAppointment(appointment)));
         }
 
         var canStatus = CanChangeStatus(appointment);
         if (appointment.Status == AppointmentStatus.Booked && canStatus && IsOnToday(appointment))
         {
-            actions.Add(new("Einchecken", "E", () => _ = RunOnAppointmentAsync(appointment, p => p.CheckInCommand.ExecuteAsync(null),
-                $"{appointment.CustomerName} eingecheckt."), Icon: Icons.SignIn));
+            actions.Add(new(T(TextKeys.Keys.Calendar.Keyboard.CheckIn), "E", () => _ = RunOnAppointmentAsync(appointment, p => p.CheckInCommand.ExecuteAsync(null),
+                T(TextKeys.Keys.Calendar.Keyboard.CheckedIn, new { name = appointment.CustomerName })), Icon: Icons.SignIn));
         }
 
         if (CheckoutRequested is not null && CanBook && !IsSettled(appointment) && appointment.Status is AppointmentStatus.CheckedIn or AppointmentStatus.Completed)
         {
-            actions.Add(new("Kassieren", "K", () => _ = CheckoutRequested(appointment)));
+            actions.Add(new(T(TextKeys.Keys.Calendar.Keyboard.Checkout), "K", () => _ = CheckoutRequested(appointment)));
         }
 
         if (CustomerRequested is not null)
         {
-            actions.Add(new("Kundenkarte", "Strg+Enter", () => _ = CustomerRequested(appointment.CustomerId), Icon: Icons.User));
+            actions.Add(new(T(TextKeys.Keys.Calendar.Keyboard.CustomerCard), "Strg+Enter", () => _ = CustomerRequested(appointment.CustomerId), Icon: Icons.User));
         }
 
         if (CanBook)
         {
-            actions.Add(new("Folgetermin", "F", () => _ = FollowUpAsync(appointment), Icon: Icons.CalendarPlus));
+            actions.Add(new(T(TextKeys.Keys.Calendar.Keyboard.FollowUp), "F", () => _ = FollowUpAsync(appointment), Icon: Icons.CalendarPlus));
         }
 
         if (CanMoveAppointment(appointment))
         {
-            actions.Add(new("Verschieben", "Alt+Pfeile", () => ShowToast(
+            actions.Add(new(T(TextKeys.Keys.Calendar.Keyboard.Move), "Alt+Pfeile", () => ShowToast(
                 T(TextKeys.Keys.Calendar.View.ShowToast8)), Icon: Icons.Move));
         }
 
         // Keine Untermenüs (Design-Brief 5.21): jede Verspätung ist ein eigener Eintrag.
         if (CanBook && appointment.Status == AppointmentStatus.Booked)
         {
-            actions.AddRange(LateActions(appointment).Select(a => a.Header == "Doch pünktlich" ? a : a with { Header = $"Kommt {a.Header}" }));
+            var onTime = T(TextKeys.Keys.Calendar.Keyboard.OnTimeAfterAll);
+            actions.AddRange(LateActions(appointment).Select(a => a.Header == onTime ? a : a with { Header = T(TextKeys.Keys.Calendar.Keyboard.ArrivesLate, new { late = a.Header }) }));
         }
 
         actions.AddRange(PreparationActions(appointment));
         if (canStatus && appointment.Status is AppointmentStatus.Booked or AppointmentStatus.CheckedIn && !IsOnFutureDay(appointment))
         {
-            actions.Add(new("Erledigt", null, () => _ = RunOnAppointmentAsync(appointment, p => p.CompleteCommand.ExecuteAsync(null),
-                $"{appointment.CustomerName}: erledigt."), Icon: Icons.Check));
+            actions.Add(new(T(TextKeys.Keys.Calendar.Keyboard.Completed), null, () => _ = RunOnAppointmentAsync(appointment, p => p.CompleteCommand.ExecuteAsync(null),
+                T(TextKeys.Keys.Calendar.Keyboard.CompletedToast, new { name = appointment.CustomerName })), Icon: Icons.Check));
         }
 
         if (canStatus && appointment.Status == AppointmentStatus.Booked && !IsOnFutureDay(appointment))
         {
-            actions.Add(new("Nicht erschienen", null, () => _ = RunOnAppointmentAsync(appointment, p => p.NoShowCommand.ExecuteAsync(null),
-                $"{appointment.CustomerName}: nicht erschienen."), Icon: Icons.UserX));
+            actions.Add(new(T(TextKeys.Keys.Calendar.Keyboard.NoShow), null, () => _ = RunOnAppointmentAsync(appointment, p => p.NoShowCommand.ExecuteAsync(null),
+                T(TextKeys.Keys.Calendar.Keyboard.NoShowToast, new { name = appointment.CustomerName })), Icon: Icons.UserX));
         }
 
         // Wiederholen und die ganze Buchung stehen wie im Panel hinter „Mehr“, hier flach (Brief 5.21).
         if (CanBook && appointment is { SeriesId: null, GroupId: null, Status: AppointmentStatus.Booked or AppointmentStatus.CheckedIn or AppointmentStatus.Completed })
         {
-            actions.Add(new("Wiederholen …", null, () =>
+            actions.Add(new(T(TextKeys.Keys.Calendar.Keyboard.Repeat), null, () =>
             {
                 OpenAppointment(appointment);
                 Selected?.EditSeriesCommand.Execute(null);
@@ -861,12 +862,12 @@ public partial class CalendarViewModel
 
         if (appointment.GroupId is not null)
         {
-            actions.Add(new("Ganze Buchung verschieben oder stornieren", null, () => OpenAppointment(appointment)));
+            actions.Add(new(T(TextKeys.Keys.Calendar.Keyboard.WholeBooking), null, () => OpenAppointment(appointment)));
         }
 
         if (CanBook && appointment.Status is AppointmentStatus.Booked or AppointmentStatus.CheckedIn)
         {
-            actions.Add(new("Stornieren …", "Entf", () => AskCancel(appointment), IsDanger: true, Icon: Icons.Close));
+            actions.Add(new(T(TextKeys.Keys.Calendar.Keyboard.CancelEllipsis), "Entf", () => AskCancel(appointment), IsDanger: true, Icon: Icons.Close));
         }
 
         return actions;
@@ -887,27 +888,27 @@ public partial class CalendarViewModel
         var when = column.Date is { } day ? $"{DayLayout.ShortDay(day)} {DayLayout.Local(start, _zone):HH:mm}" : $"{DayLayout.Local(start, _zone):HH:mm}";
         var actions = new List<CalendarAction>
         {
-            new($"Termin hier ({when}, {column.Title})", "N", () => StartBookingAt(x, y, suggest: false)),
-            new("Paar oder Spa-Tag", "P", () => OpenNewEntry(NewEntryKind.Group, AnchorAt(x, y))),
-            new("Freie Zeit suchen", "Strg+N", OpenFreeTime),
-            new("Wunsch eintippen (KI)", "Strg+K", OpenRequest),
+            new(T(TextKeys.Keys.Calendar.Keyboard.AppointmentHere, new { when, column = column.Title }), "N", () => StartBookingAt(x, y, suggest: false)),
+            new(T(TextKeys.Keys.Calendar.Keyboard.CoupleOrSpaDay), "P", () => OpenNewEntry(NewEntryKind.Group, AnchorAt(x, y))),
+            new(T(TextKeys.Keys.Calendar.Keyboard.FindFreeTime), "Strg+N", OpenFreeTime),
+            new(T(TextKeys.Keys.Calendar.Keyboard.TypeRequest), "Strg+K", OpenRequest),
         };
         if (!column.IsRoom)
         {
             var gap = _day is null ? null : DayLayout.GapAt(_day, ByRoom, column.Id, start);
-            actions.Add(new($"Pause hier ({BreakMinutes(column, gap, start, fillGap: false)} Min.)", "Umschalt+B", () => OpenBreakAt(x, y)));
+            actions.Add(new(T(TextKeys.Keys.Calendar.Keyboard.BreakHere, new { minutes = BreakMinutes(column, gap, start, fillGap: false) }), "Umschalt+B", () => OpenBreakAt(x, y)));
         }
 
-        actions.Add(new("Notiz hier", ",", () => OpenNoteAt(x, y)));
-        actions.Add(new("Sperrzeit hier", "B", () => OpenBlockAt(x, y)));
+        actions.Add(new(T(TextKeys.Keys.Calendar.Keyboard.NoteHere), ",", () => OpenNoteAt(x, y)));
+        actions.Add(new(T(TextKeys.Keys.Calendar.Keyboard.BlockHere), "B", () => OpenBlockAt(x, y)));
         if (HasAreas)
         {
-            actions.Add(new("Sauna-Eintritt", "S", () => OpenNewEntry(NewEntryKind.Area, AnchorAt(x, y))));
+            actions.Add(new(T(TextKeys.Keys.Calendar.Keyboard.SaunaVisit), "S", () => OpenNewEntry(NewEntryKind.Area, AnchorAt(x, y))));
         }
 
         if (!IsFiltered)
         {
-            actions.Add(new("Tagesnotiz", ".", OpenDayNote));
+            actions.Add(new(T(TextKeys.Keys.Calendar.Keyboard.DayNote), ".", OpenDayNote));
         }
 
         return actions;

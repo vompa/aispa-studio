@@ -51,7 +51,7 @@ public partial class CalendarViewModel : LocalizedViewModel
         : base(translator, nameof(CancelledTip), nameof(MessagesTip), nameof(RoomFilterTip), nameof(SubscriptionsTip),
             nameof(OverviewTip), nameof(AreaTip), nameof(WaitlistTip), nameof(AllStaffTip),
             nameof(FocusText), nameof(DayNotesText), nameof(RoomFilterText), nameof(SubscriptionsName),
-            nameof(AllStaffText), nameof(SearchPlaceholder))
+            nameof(AllStaffText), nameof(SearchPlaceholder), nameof(KeyHints))
     {
         _typeScale = typeScale;
         if (typeScale is not null)
@@ -1034,7 +1034,7 @@ public partial class CalendarViewModel : LocalizedViewModel
             .OrderBy(a => a.Start).ThenBy(a => a.Id)
             .Select(a => new RoomDayRow(DayLayout.TimeText(a.Start, a.End, _zone), AppointmentViewModel.GuestName(a), a.TreatmentName, a.Id == appointment.Id)).ToList();
         var dayTitle = day == DateOnly.FromDateTime(_time.GetLocalNow().DateTime) ? "Heute" : $"Am {day:dd.MM.yyyy}";
-        return new RoomInfoViewModel(room, DayLayout.RoomFactsOf(room, _resources), rows, dayTitle,
+        return new RoomInfoViewModel(room, DayLayout.RoomFactsOf(room, _resources, Translator), rows, dayTitle,
             CanEditRooms ? () => AdminRequested!("masterData", "locations", room.Id) : null, Translator);
     }
 
@@ -1115,9 +1115,9 @@ public partial class CalendarViewModel : LocalizedViewModel
         var day = _week is not null && Filter is null ? WeekDays().FirstOrDefault(d => d.Date == Date) ?? WeekDays()[0] : _day;
         var layout = _week is not null && Filter is { } filter
             ? WeekLayout.Build(WeekDays(), _resources, filter, _zone, Selected?.Appointment.Id ?? MarkedId, _drag?.Appointment.Id, _pending, layoutScale,
-                _time.GetUtcNow())
+                _time.GetUtcNow(), Translator)
             : DayLayout.Build(day, _resources, ByRoom, _zone, Selected?.Appointment.Id ?? MarkedId, _drag?.Appointment.Id, _pending, layoutScale,
-                _time.GetUtcNow(), servings: Operations?.ServingTexts, allStaff: ShowAllStaff, areaVisits: _areaVisits, onlyAvailableRooms: OnlyAvailableRooms);
+                _time.GetUtcNow(), servings: Operations?.ServingTexts, allStaff: ShowAllStaff, areaVisits: _areaVisits, onlyAvailableRooms: OnlyAvailableRooms, translator: Translator);
         HiddenStaffCount = ByRoom || Filter is not null ? 0 : DayLayout.HiddenStaffCount(day, _resources);
         UnavailableRoomCount = ByRoom && Filter is null ? DayLayout.UnavailableRoomCount(day, _resources) : 0;
         _teamColumns = ByRoom && Filter is null ? DayLayout.TeamColumnCount(day, _resources) : 0;
@@ -1139,7 +1139,7 @@ public partial class CalendarViewModel : LocalizedViewModel
         OverdueList = overdue.Items;
         OverdueMoreText = overdue.More > 0 ? T(TextKeys.Keys.Calendar.View.OverdueMoreText, new { more = overdue.More }) : "";
         // In der 7-Tage-Ansicht trägt jeder Tag sein eigenes „heute“; die Zeile gilt nur für den einen Tag.
-        BirthdayLine = _week is null ? DayLayout.BirthdayLine(scoped, _zone) : null;
+        BirthdayLine = _week is null ? DayLayout.BirthdayLine(scoped, _zone, Translator) : null;
         RefreshNow();
         UpdateSlotMarks();
         ApplyGapMarks();
