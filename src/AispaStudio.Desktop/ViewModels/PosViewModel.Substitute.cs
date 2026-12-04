@@ -29,19 +29,19 @@ public partial class PosViewModel
     public const string SubstituteHint =
         "Keine Verbindung: Die Kassa gibt einen Ersatzbeleg aus. Der signierte Beleg entsteht, sobald die Verbindung wieder da ist.";
 
-    public const string SubstitutePaymentsOnly = "Ohne Verbindung nur bar oder mit Karte am eigenständigen Gerät.";
+    private string SubstitutePaymentsOnly => T(TextKeys.Keys.Pos.Offline.PaymentsOnly);
 
     /// <summary>Artikel der Positionen einer Rechnung ohne Verbindung: die Nacherfassung braucht Artikel und Menge, die Zeile kennt nur den Text.</summary>
     private readonly Dictionary<Guid, SubstituteArticle> _substituteArticles = [];
 
-    public const string SubstituteWaiting = "wartet auf Nacherfassung";
+    private string SubstituteWaiting => T(TextKeys.Keys.Pos.Offline.Waiting);
 
     /// <summary>Ersatzbelege dieses Geräts, die die Kasse noch nicht nacherfasst hat: vorgemerkte und abgelehnte, die ältesten zuerst.</summary>
     public ObservableCollection<SubstituteItem> Substitutes { get; } = [];
 
     public bool HasSubstitutes => Substitutes.Count > 0;
 
-    public string SubstitutesTitle => $"Ersatzbelege, noch nicht nacherfasst ({Substitutes.Count})";
+    public string SubstitutesTitle => T(TextKeys.Keys.Pos.Offline.ListTitle, new { number = Substitutes.Count });
 
     /// <summary>Der rechts gezeigte Ersatzbeleg: ansehen und noch einmal drucken.</summary>
     [ObservableProperty]
@@ -66,7 +66,7 @@ public partial class PosViewModel
 
         var shown = SelectedSubstitute?.Id;
         var rows = offline.Pending.Where(p => p.Substitute is not null).Select(p => Row(p.Id, p.Substitute!, SubstituteWaiting, rejected: false))
-            .Concat(offline.Failed.Where(f => f.Substitute is not null).Select(f => Row(f.Id, f.Substitute!, $"nicht übernommen: {f.Reason}", rejected: true)))
+            .Concat(offline.Failed.Where(f => f.Substitute is not null).Select(f => Row(f.Id, f.Substitute!, T(TextKeys.Keys.Pos.Offline.Rejected, new { reason = f.Reason }), rejected: true)))
             .OrderBy(r => r.Receipt.IssuedAt).ToList();
         Substitutes.Clear();
         foreach (var row in rows)
@@ -254,14 +254,14 @@ public partial class PosViewModel
         if (register.Country == FiscalCountry.CH && total + tip - card is > 0 and var cashPart
             && (Math.Round(cashPart * 20m, MidpointRounding.AwayFromZero) / 20m) - cashPart is var rounding and not 0)
         {
-            lines.Add(new ReceiptLineDto("Rundungsdifferenz (5 Rappen)", 1, rounding, TaxCategory.Zero, 0, Guid.Empty, "", null));
+            lines.Add(new ReceiptLineDto(T(TextKeys.Keys.Pos.Offline.Rounding), 1, rounding, TaxCategory.Zero, 0, Guid.Empty, "", null));
             total += rounding;
         }
 
         var cashDue = total + tip - card;
         if (cashDue < 0 || cashGiven < cashDue)
         {
-            Error = cashDue < 0 ? T(TextKeys.Keys.Pos.View.Error12) : $"Es fehlen {Format(cashDue - cashGiven)}.";
+            Error = cashDue < 0 ? T(TextKeys.Keys.Pos.View.Error12) : T(TextKeys.Keys.Pos.Offline.Missing, new { amount = Format(cashDue - cashGiven) });
             return;
         }
 
@@ -292,7 +292,7 @@ public partial class PosViewModel
 
         Error = null;
         SetBill(null);
-        Receipt = new ReceiptViewModel(receipt, Zone, register.Country, OwnerLevel);
+        Receipt = new ReceiptViewModel(receipt, Zone, register.Country, OwnerLevel, Translator);
         if (_settings.Load().PrintAutomatically)
         {
             await PrintSubstituteAsync(receipt).ConfigureAwait(true);
@@ -312,7 +312,7 @@ public partial class PosViewModel
         PrintText = "Druckt …";
         var bytes = new List<byte> { 0x1B, 0x40, 0x1B, 0x74, 16 };
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-        bytes.AddRange(Encoding.GetEncoding(1252).GetBytes(SubstituteText(receipt, Zone, Currency, settings.PrinterWidth)));
+        bytes.AddRange(Encoding.GetEncoding(1252).GetBytes(SubstituteText(receipt, Zone, Currency, settings.PrinterWidth, Translator)));
         bytes.AddRange([0x1B, 0x64, 4, 0x1D, 0x56, 0x42, 0]);
         PrintText = await _printer(settings.PrinterAddress).PrintAsync([.. bytes], CancellationToken.None).ConfigureAwait(true) is { } error
             ? T(TextKeys.Keys.Pos.View.PrintText, new { error })
@@ -320,8 +320,9 @@ public partial class PosViewModel
     }
 
     /// <summary>Text des Ersatzbelegs für den Bondrucker: Kopf, Nummer, Zeit, Positionen, Summe, Zahlung und der Hinweis auf den signierten Beleg.</summary>
-    public static string SubstituteText(ReceiptDto receipt, TimeZoneInfo zone, string currency, int width)
+    public static string SubstituteText(ReceiptDto receipt, TimeZoneInfo zone, string currency, int width, ITranslator? translator = null)
     {
+        var texts = translator ?? Translations.German;
         width = Math.Clamp(width, 24, 64);
         var text = new StringBuilder();
         void Line(string value = "") => text.Append(value.Length > width ? value[..width] : value).Append('\n');
@@ -339,8 +340,8 @@ public partial class PosViewModel
             }
             else
             {
-                Line("ÜBUNGSKASSA");
-                Line("kein gültiger Beleg");
+                Line(texts.Translate(TextKeys.Keys.Pos.Offline.Slip.Practice));
+                Line(texts.Translate(TextKeys.Keys.Pos.Offline.Slip.NotValid));
             }
         }
 
@@ -350,9 +351,9 @@ public partial class PosViewModel
         }
 
         Line();
-        Line("ERSATZBELEG");
+        Line(texts.Translate(TextKeys.Keys.Pos.Offline.Slip.Heading));
         Line(receipt.SubstituteNumber ?? "");
-        Line($"{DayLayout.Local(receipt.IssuedAt, zone):dd.MM.yyyy HH:mm:ss}  Kassa {receipt.RegisterCode}");
+        Line($"{DayLayout.Local(receipt.IssuedAt, zone):dd.MM.yyyy HH:mm:ss}  {texts.Translate(TextKeys.Keys.Pos.Paper.Register, new { code = receipt.RegisterCode })}");
         Line(new string('-', width));
         foreach (var l in receipt.Lines)
         {
@@ -360,10 +361,10 @@ public partial class PosViewModel
         }
 
         Line(new string('-', width));
-        Columns("Summe inkl. USt", Money.Format(receipt.Total, currency));
+        Columns(texts.Translate(TextKeys.Keys.Pos.Offline.Slip.Total), Money.Format(receipt.Total, currency));
         if (receipt.Tip != 0)
         {
-            Columns("Trinkgeld (kein Umsatz)", Money.Format(receipt.Tip, currency));
+            Columns(texts.Translate(TextKeys.Keys.Pos.Paper.Tip), Money.Format(receipt.Tip, currency));
         }
 
         foreach (var p in receipt.Payments)
@@ -373,13 +374,13 @@ public partial class PosViewModel
 
         if (receipt.Change > 0)
         {
-            Columns("Rückgeld", Money.Format(receipt.Change, currency));
+            Columns(texts.Translate(TextKeys.Keys.Pos.Offline.Slip.Change), Money.Format(receipt.Change, currency));
         }
 
         Line();
-        Line("Die Kassa war nicht erreichbar.");
-        Line("Der signierte Beleg wird nacherfasst");
-        Line("und nennt diese Nummer.");
+        Line(texts.Translate(TextKeys.Keys.Pos.Offline.Slip.Unreachable));
+        Line(texts.Translate(TextKeys.Keys.Pos.Offline.Slip.RecordedLater));
+        Line(texts.Translate(TextKeys.Keys.Pos.Offline.Slip.NamesNumber));
         return text.ToString();
     }
 }

@@ -12,7 +12,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Gemeinsames der Berichtsreiter (R05 Slice 102): Standort und Tag kommen von <see cref="ReportsViewModel"/>, jeder Reiter lädt selbst. <see cref="Version"/> verwirft Antworten
 /// und beendet das Nachfragen, sobald der Reiter neu geladen oder verlassen wurde. Alle Zahlen kommen fertig von der API; hier wird nur formatiert.
 /// </summary>
-public abstract partial class ReportTabViewModel(IWorkstationApi api, TimeProvider time, ITranslator? translator = null) : LocalizedViewModel(translator), ISavesFiles
+public abstract partial class ReportTabViewModel(IWorkstationApi api, TimeProvider time, ITranslator? translator = null, params string[] translated) : LocalizedViewModel(translator, translated), ISavesFiles
 {
     /// <summary>Abstand beim Nachfragen (KI-Zusammenfassung, TSE-Export), wie im Web.</summary>
     protected static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(2);

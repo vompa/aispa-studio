@@ -356,9 +356,9 @@ public sealed partial class RegisterFiscalViewModel : LocalizedViewModel
     {
         if (!_stopped)
         {
-            YearlyReceipt = new ReceiptViewModel(receipt, _zone, _register.Country)
+            YearlyReceipt = new ReceiptViewModel(receipt, _zone, _register.Country, translator: Translator)
             {
-                Document = new DocumentActionsViewModel(PosViewModel.ReceiptDocumentSource(receipt, copy: false), _api, Dialogs)
+                Document = new DocumentActionsViewModel(PosViewModel.ReceiptDocumentSource(receipt, copy: false, Translator), _api, Dialogs)
                 {
                     ShowToast = text => _toast.Show(text),
                 },

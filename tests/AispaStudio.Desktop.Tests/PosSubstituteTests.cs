@@ -177,7 +177,7 @@ public sealed class PosSubstituteTests
         // Then stehen beide in der Liste, der älteste zuerst, mit Nummer, Betrag und Stand
         Assert.True(pos.HasSubstitutes);
         Assert.Equal("Ersatzbelege, noch nicht nacherfasst (2)", pos.SubstitutesTitle);
-        Assert.All(pos.Substitutes, s => Assert.Equal(PosViewModel.SubstituteWaiting, s.State));
+        Assert.All(pos.Substitutes, s => Assert.Equal(UiText.T("pos.offline.waiting"), s.State));
         Assert.All(pos.Substitutes, s => Assert.StartsWith("E-WIEN-1-", s.Number, StringComparison.Ordinal));
         Assert.Equal("89,00 €", pos.Substitutes[0].Total);
 
@@ -258,7 +258,7 @@ public sealed class PosSubstituteTests
         voucher.VoucherCode = "K7M3-Q9XA-B2CD";
         await pos.PayCommand.ExecuteAsync(null);
 
-        Assert.Equal(PosViewModel.SubstitutePaymentsOnly, pos.Error);
+        Assert.Equal(UiText.T("pos.offline.paymentsOnly"), pos.Error);
         Assert.Empty(cache.Pending);
         Assert.NotNull(pos.Bill);
 

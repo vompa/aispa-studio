@@ -102,8 +102,9 @@ public partial class PosViewModel
 
             var name = Treatments.FirstOrDefault(t => t.Id == package.TreatmentId)?.Name ?? "Behandlung";
             hints.Add(new PackageHint(package,
-                $"Paket {name}: {package.UnitsLeft} von {package.Units} offen{(package.ValidUntil is { } until ? $", gültig bis {until:dd.MM.yyyy}" : "")}",
-                lines.Count == 1 ? T(TextKeys.Keys.Pos.View.PackageHintButtonText) : $"{lines.Count} Termine abziehen",
+                T(package.ValidUntil is null ? TextKeys.Keys.Pos.Offer.PackageOpen : TextKeys.Keys.Pos.Offer.PackageOpenUntil,
+                    new { name, left = package.UnitsLeft, units = package.Units, until = $"{package.ValidUntil:dd.MM.yyyy}" }),
+                T(TextKeys.Keys.Pos.Offer.Deduct, new { count = lines.Count }),
                 lines.Sum(l => l.Amount - l.PaidAmount)));
         }
 

@@ -70,7 +70,7 @@ public partial class ViewTests
             Assert.True(list.IsEffectivelyVisible);
             var texts = () => window.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text).ToList();
             Assert.Contains("Ersatzbelege, noch nicht nacherfasst (1)", texts());
-            Assert.Contains(PosViewModel.SubstituteWaiting, texts());
+            Assert.Contains(UiText.T("pos.offline.waiting"), texts());
 
             // When er gewählt wird, Then steht er rechts mit „Drucken“, ohne Storno
             pos.SelectedSubstitute = pos.Substitutes[0];

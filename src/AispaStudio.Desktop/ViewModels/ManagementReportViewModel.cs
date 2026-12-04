@@ -78,7 +78,7 @@ public sealed record BenchmarkRow(string Label, string Own, string Rating, strin
 }
 
 /// <summary>Reiter „Management“ nach web/src/reports/ManagementView.tsx und BenchmarkView.tsx: Kennzahlen eines Zeitraums, auf Wunsch mit dem Vergleich zu anderen Spas.</summary>
-public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeProvider time, ITranslator? translator = null) : ReportTabViewModel(api, time, translator)
+public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeProvider time, ITranslator? translator = null) : ReportTabViewModel(api, time, translator, nameof(TrendSummary), nameof(BenchmarkTitle), nameof(BenchmarkSummary))
 {
     /// <summary>So oft fragt der Reiter nach dem KI-Kommentar, solange er aussteht (wie im Tagesstart).</summary>
     private const int AiAttempts = 15;
@@ -405,7 +405,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
     public bool BenchmarkIsSample => Benchmark?.IsSampleData == true;
 
     public string BenchmarkTitle => Benchmark is { } report
-        ? $"{report.PeerGroup}, {report.PeerCount} Spas · {StockFormat.Date(report.From)} bis {StockFormat.Date(report.Until)}"
+        ? T(TextKeys.Keys.Management.Compare.BenchmarkTitle, new { group = report.PeerGroup, spas = report.PeerCount, from = StockFormat.Date(report.From), until = StockFormat.Date(report.Until) })
         : "";
 
     public string BenchmarkSummary
@@ -415,7 +415,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
             var metrics = Benchmark?.Metrics ?? [];
             var top = metrics.Count(m => m.Rating == BenchmarkRating.Top);
             var levers = metrics.Count(m => m.Rating is BenchmarkRating.BelowMedian or BenchmarkRating.Bottom);
-            return $"{top} {(top == 1 ? "Kennzahl" : "Kennzahlen")} im stärksten Viertel, {levers} Hebel schlechter als die Mitte.";
+            return T(TextKeys.Keys.Management.Compare.BenchmarkSummary, new { count = top, levers });
         }
     }
 
@@ -586,7 +586,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
     private void Apply(ManagementReportDto report, CompareChoice comparison)
     {
         CompareInfo = report.CompareFrom is { } compareFrom && report.CompareUntil is { } compareUntil
-            ? $"Vergleich: {comparison.Label} · {compareFrom:dd.MM.yyyy} bis {compareUntil:dd.MM.yyyy}"
+            ? T(TextKeys.Keys.Management.Compare.Info, new { comparison = comparison.Label, from = $"{compareFrom:dd.MM.yyyy}", until = $"{compareUntil:dd.MM.yyyy}" })
             : null;
         AmountsHidden = report.AmountsHidden;
         Alerts = report.Alerts;
@@ -595,7 +595,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
         IsAiPending = report.AiSummaryPending;
         AiAnalysisAvailable = report.AiAnalysisAvailable;
         MarkedKpi = null;
-        Kpis = [.. report.Kpis.Select(k => KpiTile(k, comparison))];
+        Kpis = [.. report.Kpis.Select(k => KpiTile(k, comparison, Translator))];
         KpiGroups = [.. report.Kpis.Select((k, i) => (Kpi: k, Tile: Kpis[i])).GroupBy(k => k.Kpi.Group ?? "Kennzahlen")
             .Select(g => new KpiGroupRow(g.Key, [.. g.Select(k => k.Tile)]))];
         Trend = report.Trend ?? [];
@@ -611,26 +611,26 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
         LoadByWeekday = [.. (report.LoadByWeekday ?? []).Select(d =>
         {
             var day = German.DateTimeFormat.GetDayName(d.Day);
-            return new WeekdayLoadRow(day, Cell(day, "Vormittag", d.Morning, weakBelow), Cell(day, "Mittag", d.Midday, weakBelow),
-                Cell(day, "Nachmittag", d.Afternoon, weakBelow), Cell(day, "Abend", d.Evening, weakBelow));
+            return new WeekdayLoadRow(day, Cell(day, "Vormittag", d.Morning, weakBelow, Translator), Cell(day, "Mittag", d.Midday, weakBelow, Translator),
+                Cell(day, "Nachmittag", d.Afternoon, weakBelow, Translator), Cell(day, "Abend", d.Evening, weakBelow, Translator));
         })];
-        WeakLoadInfo = weakBelow is { } below ? $"Schwach: unter {Number(below)} % ausgelastet. Das sind die Lücken für Aktionen." : null;
+        WeakLoadInfo = weakBelow is { } below ? T(TextKeys.Keys.Management.Compare.WeakLoad, new { percent = Number(below) }) : null;
         Rooms = [.. (report.Rooms ?? []).Select(r => new ReportRow(r.Name, $"{r.Utilization} %", Number(r.Appointments)))];
         Channels = [.. (report.Channels ?? []).Select(c => new ReportRow(c.Label, Number(c.Appointments)))];
         TopGuests = [.. (report.TopGuests ?? []).Select(g => new ReportRow(g.Name, Number(g.Visits), g.Spent is { } spent ? Money.Format(spent) : "–"))];
         LapsingGuests = [.. (report.LapsingGuests ?? []).Select(g => new ReportRow(g.Name, StockFormat.Date(g.LastVisit), Number(g.Visits)))];
         Forecast = [.. (report.Forecast ?? []).Select(w => new ReportRow($"{w.From:dd.MM.}–{w.Until:dd.MM.}", Number(w.Appointments),
             w.BookedRevenue is { } revenue ? Money.Format(revenue) : "–", $"{Number(w.StaffUtilization, 1)} %"))];
-        ForecastInfo = report.ForecastAsOf is { } asOf ? $"Stand heute, {StockFormat.Date(asOf)}: nur, was schon gebucht ist." : null;
+        ForecastInfo = report.ForecastAsOf is { } asOf ? T(TextKeys.Keys.Management.Compare.Forecast, new { date = StockFormat.Date(asOf) }) : null;
         ApplyDashboard(report);
     }
 
     /// <summary>„33,3 %“, unter der Schwelle „33,3 % · schwach“, ohne Dienst „–“; der Screenreader hört Tag, Tageszeit und Wert.</summary>
-    private static LoadCell Cell(string day, string daypart, decimal? value, decimal? weakBelow)
+    private static LoadCell Cell(string day, string daypart, decimal? value, decimal? weakBelow, ITranslator translator)
     {
         if (value is not { } load)
         {
-            return new LoadCell("–", false, $"{day} {daypart}: kein Dienst");
+            return new LoadCell("–", false, translator.Translate(TextKeys.Keys.Management.Compare.NoShift, new { day, daypart }));
         }
 
         var weak = load < weakBelow;
@@ -642,13 +642,13 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
     /// Kachel mit Veränderung zum Vergleich: Quoten (Einheit %) in Prozentpunkten, alles andere in Prozent des Vergleichswerts; ein Vergleichswert 0 hat keine Prozent.
     /// Der Haken (besser) oder das Warnzeichen (schlechter) kommt nur bei Kennzahlen, deren Richtung die API kennt (<c>HigherIsBetter</c>); gleiche Werte bleiben ohne Zeichen.
     /// </summary>
-    private static KpiRow KpiTile(Kpi kpi, CompareChoice comparison)
+    private static KpiRow KpiTile(Kpi kpi, CompareChoice comparison, ITranslator translator)
     {
-        var tile = KpiTileWithoutNote(kpi, comparison);
+        var tile = KpiTileWithoutNote(kpi, comparison, translator);
         return kpi.Note is not { } note ? tile : tile with { Note = note, Spoken = tile.Spoken is { } spoken ? $"{spoken}, {note}" : null };
     }
 
-    private static KpiRow KpiTileWithoutNote(Kpi kpi, CompareChoice comparison)
+    private static KpiRow KpiTileWithoutNote(Kpi kpi, CompareChoice comparison, ITranslator translator)
     {
         var value = KpiValue(kpi.Value, kpi.Unit);
         if (kpi.Previous is not { } previous)
@@ -664,7 +664,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
         var same = delta == 0 || ((previous != 0 || points) && Math.Round(size, digits) == 0);
         if (same)
         {
-            return new KpiRow(kpi.Label, value, shown, "→ unverändert", StatTileState.None, $"unverändert gegenüber {comparison.Dative}");
+            return new KpiRow(kpi.Label, value, shown, translator.Translate(TextKeys.Keys.Management.Compare.Unchanged), StatTileState.None, translator.Translate(TextKeys.Keys.Management.Compare.UnchangedSpoken, new { comparison = comparison.Dative }));
         }
 
         var up = delta > 0;
@@ -717,8 +717,13 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
         BenchmarkRows = [.. (result.Value?.Metrics ?? []).Select(m => new BenchmarkRow(
             m.Label,
             m.Own is { } own ? BenchmarkValue(own, m.Unit, result.Value!.Currency) : "–",
-            RatingText(m.Rating),
-            $"Mitte {BenchmarkValue(m.Median, m.Unit, result.Value!.Currency)}, mittlere Hälfte {BenchmarkValue(Math.Min(m.P25, m.P75), m.Unit, result.Value!.Currency)} bis {BenchmarkValue(Math.Max(m.P25, m.P75), m.Unit, result.Value!.Currency)}{(m.HigherIsBetter ? "" : " (weniger ist besser)")}",
+            RatingText(m.Rating, Translator),
+            T(m.HigherIsBetter ? TextKeys.Keys.Management.Compare.Middle : TextKeys.Keys.Management.Compare.MiddleLowerIsBetter, new
+            {
+                median = BenchmarkValue(m.Median, m.Unit, result.Value!.Currency),
+                low = BenchmarkValue(Math.Min(m.P25, m.P75), m.Unit, result.Value!.Currency),
+                high = BenchmarkValue(Math.Max(m.P25, m.P75), m.Unit, result.Value!.Currency),
+            }),
             m.Tip))];
     }
 
@@ -730,12 +735,12 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
         _ => $"{Number(value, 1)} {unit}",
     };
 
-    private static string RatingText(BenchmarkRating? rating) => rating switch
+    private static string RatingText(BenchmarkRating? rating, ITranslator translator) => translator.Translate(rating switch
     {
-        BenchmarkRating.Top => "Stärkstes Viertel",
-        BenchmarkRating.AboveMedian => "Besser als die Mitte",
-        BenchmarkRating.BelowMedian => "Schlechter als die Mitte",
-        BenchmarkRating.Bottom => "Schwächstes Viertel",
-        _ => "Keine Daten",
-    };
+        BenchmarkRating.Top => TextKeys.Keys.Management.Compare.Rating.Top,
+        BenchmarkRating.AboveMedian => TextKeys.Keys.Management.Compare.Rating.AboveMedian,
+        BenchmarkRating.BelowMedian => TextKeys.Keys.Management.Compare.Rating.BelowMedian,
+        BenchmarkRating.Bottom => TextKeys.Keys.Management.Compare.Rating.Bottom,
+        _ => TextKeys.Keys.Management.Compare.Rating.NoData,
+    });
 }

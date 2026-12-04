@@ -502,5 +502,137 @@
     "partTitle": "Auffälligkeiten",
     "partTitle2": "Maßnahmen",
     "partTitle3": "Was die Zahlen nicht zeigen"
+  },
+  "dash": {
+    "voucherNote": "ganzer Betrieb, Stand heute",
+    "section": {
+      "overview": "Überblick",
+      "revenue": "Umsatz",
+      "utilization": "Auslastung",
+      "staff": "Personal",
+      "guests": "Gäste",
+      "losses": "No-Shows und Stornos",
+      "benchmark": "Vergleich mit anderen Spas"
+    },
+    "trend": {
+      "revenueWeek": "netto, ohne Gutscheinverkauf · höchste Woche {{max}} · Summe {{total}}",
+      "revenueDay": "netto, ohne Gutscheinverkauf · höchster Tag {{max}} · Summe {{total}}",
+      "treatmentsWeek": "Behandlungen · höchste Woche {{max}} · Summe {{total}}",
+      "treatmentsDay": "Behandlungen · höchster Tag {{max}} · Summe {{total}}"
+    },
+    "loadLegendWeak": "– kein Dienst in dieser Tageszeit · schwach = unter {{percent}} %",
+    "grossTotal": "brutto gesamt {{value}}",
+    "netTotal": "netto gesamt {{value}}",
+    "oldestToday": "älteste heute eingegangen",
+    "oldestDays_one": "älteste seit {{count}} Tag",
+    "oldestDays_other": "älteste seit {{count}} Tagen",
+    "noShowsOfBooked": "{{noShows}} von {{booked}} Terminen",
+    "lossesTileSpoken": "No-Shows und Stornos, No-Show-Quote {{rate}}; {{counts}}",
+    "guestCancellations": "Stornos durch Gäste",
+    "businessCancellations": "Absagen durch den Betrieb",
+    "lossBasis": "Quoten bezogen auf {{booked}} gebuchte Termine im Zeitraum: Behandlungen, No-Shows und Stornos. Die Storno-Quote zählt Absagen durch den Betrieb mit; die Auffälligkeit rechnet ohne sie.",
+    "listShows": "Liste zeigt {{shown}} von {{total}}",
+    "noShows_one": "{{count}} No-Show",
+    "noShows_other": "{{count}} No-Shows",
+    "cancellations_one": "{{count}} Storno",
+    "cancellations_other": "{{count}} Stornos",
+    "refusals_one": "{{count}} Absage",
+    "refusals_other": "{{count}} Absagen",
+    "cancellationsByGuests_one": "{{count}} Storno durch Gäste",
+    "cancellationsByGuests_other": "{{count}} Stornos durch Gäste",
+    "refusalsByBusiness_one": "{{count}} Absage durch den Betrieb",
+    "refusalsByBusiness_other": "{{count}} Absagen durch den Betrieb",
+    "noShowsLabel": "No-Shows",
+    "appointments_one": "{{count}} Termin",
+    "appointments_other": "{{count}} Termine"
+  },
+  "figures": {
+    "totalWithoutRate_one": "Summe ohne {{count}} Person ohne Satz",
+    "totalWithoutRate_other": "Summe ohne {{count}} Personen ohne Satz",
+    "labor": {
+      "note": "Eingetragene Zeiten mal Arbeitgeberkosten je Stunde (heutiger Satz aus „Kosten“). Ohne Urlaub, Krankenstand und Feiertage.",
+      "empty": "Keine eingetragenen Zeiten im Zeitraum.",
+      "hourlyRate": "Satz je Stunde",
+      "noRate": "kein Satz",
+      "title": "Lohnkosten",
+      "person": "Person",
+      "hours": "Stunden"
+    },
+    "tax": {
+      "note": "Aus den Belegen im Zeitraum, je Beleg gerundet wie gedruckt.",
+      "notTaxable": "Nicht in der Tabelle, weil nicht steuerbar: {{items}}.",
+      "title": "Umsatzsteuer je Satz",
+      "empty": "Keine steuerbaren Umsätze im Zeitraum.",
+      "rate": "Steuersatz",
+      "net": "Netto",
+      "amount": "Umsatzsteuer",
+      "gross": "Brutto"
+    },
+    "cash": {
+      "title": "Kassendifferenz je Tag",
+      "note": "Aus den Tagesabschlüssen: gezählter Bestand minus Sollbestand.",
+      "empty": "Kein Tagesabschluss im Zeitraum.",
+      "surplus": "Überschuss",
+      "closings_one": "{{count}} Abschluss",
+      "closings_other": "{{count}} Abschlüsse",
+      "day": "Tag",
+      "shortfall": "Fehlbetrag",
+      "balance": "Saldo"
+    },
+    "vouchers": {
+      "note": "Ganzer Betrieb, Stand heute, frühestes Ablaufdatum zuerst. Codes sind gekürzt.",
+      "shown": "Gezeigt: {{shown}} von {{total}}.",
+      "title": "Offene Gutscheine",
+      "empty": "Kein offener Gutschein.",
+      "validUntil": "Gültig bis",
+      "totalOfAll": "Summe aller {{total}}",
+      "voucher": "Gutschein",
+      "sold": "Verkauft",
+      "balance": "Restwert"
+    },
+    "late": {
+      "under24": "Unter 24 Stunden vor Beginn",
+      "earlier": "24 Stunden oder früher",
+      "afterStart": "Erst nach Beginn eingetragen",
+      "unknown": "Zeitpunkt unbekannt",
+      "automatic": "Nicht in der Summe: automatisch oder durch das Team freigegeben",
+      "title": "Stornos unter 24 Stunden",
+      "note": "Stornos durch Gäste für Termine im Zeitraum, nach dem Zeitpunkt der Absage im Verlauf. Ohne Absagen durch den Betrieb und ohne bereinigte Treatwell-Dubletten.",
+      "empty": "Kein Storno durch Gäste im Zeitraum.",
+      "total": "Summe durch Gäste",
+      "cancellation": "Absage",
+      "count": "Stornos",
+      "share": "Anteil"
+    },
+    "sick": {
+      "note": "Tage laut Dienstplan, alle Personen am Standort zusammen. Ohne Namen und Gründe.",
+      "current": "Im Zeitraum",
+      "previous": "Im Vergleichszeitraum",
+      "title": "Krankenstand",
+      "period": "Zeitraum",
+      "days": "Tage"
+    },
+    "total": "Summe"
+  },
+  "compare": {
+    "documentTitle": "Management-Bericht {{location}} {{from}} bis {{until}}",
+    "benchmarkTitle": "{{group}}, {{spas}} Spas · {{from}} bis {{until}}",
+    "benchmarkSummary_one": "{{count}} Kennzahl im stärksten Viertel, {{levers}} Hebel schlechter als die Mitte.",
+    "benchmarkSummary_other": "{{count}} Kennzahlen im stärksten Viertel, {{levers}} Hebel schlechter als die Mitte.",
+    "info": "Vergleich: {{comparison}} · {{from}} bis {{until}}",
+    "weakLoad": "Schwach: unter {{percent}} % ausgelastet. Das sind die Lücken für Aktionen.",
+    "forecast": "Stand heute, {{date}}: nur, was schon gebucht ist.",
+    "noShift": "{{day}} {{daypart}}: kein Dienst",
+    "unchanged": "→ unverändert",
+    "unchangedSpoken": "unverändert gegenüber {{comparison}}",
+    "middle": "Mitte {{median}}, mittlere Hälfte {{low}} bis {{high}}",
+    "middleLowerIsBetter": "Mitte {{median}}, mittlere Hälfte {{low}} bis {{high}} (weniger ist besser)",
+    "rating": {
+      "top": "Stärkstes Viertel",
+      "aboveMedian": "Besser als die Mitte",
+      "belowMedian": "Schlechter als die Mitte",
+      "bottom": "Schwächstes Viertel",
+      "noData": "Keine Daten"
+    }
   }
 }

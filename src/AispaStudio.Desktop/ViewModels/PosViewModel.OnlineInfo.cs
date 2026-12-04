@@ -53,14 +53,14 @@ public partial class PosViewModel
             return;
         }
 
-        var kind = voucher.Kind == VoucherKind.SinglePurpose ? "Behandlungsgutschein" : $"Restwert {Format(voucher.Balance)} · Wertgutschein";
+        var kind = voucher.Kind == VoucherKind.SinglePurpose ? T(TextKeys.Keys.Pos.Online.TreatmentVoucher) : T(TextKeys.Keys.Pos.Online.ValueVoucher, new { balance = Format(voucher.Balance) });
         if (voucher.Status != VoucherStatus.Active)
         {
             entry.VoucherError = T(TextKeys.Keys.Pos.View.VoucherError3, new { kind });
             return;
         }
 
-        entry.VoucherHelp = voucher.ValidUntil is { } until ? $"{kind} · gültig bis {until:dd.MM.yyyy}" : kind;
+        entry.VoucherHelp = voucher.ValidUntil is { } until ? T(TextKeys.Keys.Pos.Online.ValidUntil, new { kind, until = $"{until:dd.MM.yyyy}" }) : kind;
         if (voucher.Kind == VoucherKind.MultiPurpose && entry.Amount.Length == 0 && Bill is { } bill)
         {
             entry.Amount = Money.Input(Math.Min(voucher.Balance, bill.Open), Currency);
@@ -78,15 +78,22 @@ public partial class PosViewModel
 
     public bool HasOnlineRefund => OnlineRefund is not null;
 
-    public string OnlineRefundTitle => OnlineRefund is { } refund ? $"{SourceText(refund.Source)}, online bezahlt über {refund.Provider}." : "";
+    public string OnlineRefundTitle => OnlineRefund is { } refund
+        ? T(refund.Source switch
+        {
+            OnlinePaymentSource.Voucher => TextKeys.Keys.Pos.Online.PaidVoucher,
+            OnlinePaymentSource.NoShowFee => TextKeys.Keys.Pos.Online.PaidNoShowFee,
+            _ => TextKeys.Keys.Pos.Online.PaidDeposit,
+        }, new { provider = refund.Provider })
+        : "";
 
     /// <summary>Vor dem Storno der Weg des Geldes, danach der Stand der Erstattung.</summary>
     public string OnlineRefundText => OnlineRefund switch
     {
         null => "",
-        { Voided: false } refund => $"Ein Storno gibt {Money.Format(refund.Amount, refund.Currency)} über den Zahlungsanbieter zurück und schickt dem Gast den Stornobeleg.",
-        { Status: OnlineRefundStatus.Pending } refund => $"Erstattung von {Money.Format(refund.Amount, refund.Currency)} läuft …",
-        { Status: OnlineRefundStatus.Refunded } refund => $"{Money.Format(refund.Amount, refund.Currency)} zurückerstattet, der Gast hat den Stornobeleg per Mail.",
+        { Voided: false } refund => T(TextKeys.Keys.Pos.Online.RefundAhead, new { amount = Money.Format(refund.Amount, refund.Currency) }),
+        { Status: OnlineRefundStatus.Pending } refund => T(TextKeys.Keys.Pos.Online.RefundRunning, new { amount = Money.Format(refund.Amount, refund.Currency) }),
+        { Status: OnlineRefundStatus.Refunded } refund => T(TextKeys.Keys.Pos.Online.RefundDone, new { amount = Money.Format(refund.Amount, refund.Currency) }),
         _ => "",
     };
 
@@ -154,11 +161,4 @@ public partial class PosViewModel
             await LoadOnlineRefundAsync(item.Receipt).ConfigureAwait(true);
         }
     }
-
-    private static string SourceText(OnlinePaymentSource source) => source switch
-    {
-        OnlinePaymentSource.Voucher => "Online-Gutschein",
-        OnlinePaymentSource.NoShowFee => "Ausfallgebühr",
-        _ => "Online-Anzahlung",
-    };
 }

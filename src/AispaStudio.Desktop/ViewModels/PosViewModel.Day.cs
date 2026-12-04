@@ -85,7 +85,7 @@ public partial class PosViewModel
 
     /// <summary>Der gewählte Beleg der Liste; sein PDF ist ein Nachdruck und trägt „Kopie“. Ein gewählter Ersatzbeleg (ADR 0096) steht an seiner Stelle.</summary>
     public ReceiptViewModel? SelectedReceipt => SelectedReceiptItem is { } item ? ReceiptFor(item.Receipt, copy: true)
-        : SelectedSubstitute is { } substitute ? new ReceiptViewModel(substitute.Receipt, Zone, Register?.Country ?? FiscalCountry.AT, OwnerLevel)
+        : SelectedSubstitute is { } substitute ? new ReceiptViewModel(substitute.Receipt, Zone, Register?.Country ?? FiscalCountry.AT, OwnerLevel, Translator)
         : null;
 
     /// <summary>Rechts steht ein Beleg der Liste oder ein Ersatzbeleg.</summary>
@@ -156,10 +156,14 @@ public partial class PosViewModel
     public string ReportTitle => IsClosed ? T(TextKeys.Keys.Pos.View.ReportTitle) : T(TextKeys.Keys.Pos.View.ReportTitle2);
 
     public string ReportPeriod => Report is { } r
-        ? $"{DayLayout.Local(r.From, Zone):dd.MM.yyyy HH:mm} bis {DayLayout.Local(r.Until, Zone):dd.MM.yyyy HH:mm} · {Count(r.ReceiptCount, "Beleg", "Belege")}, {Count(r.VoidCount, "Storno", "Stornos")}"
+        ? T(TextKeys.Keys.Pos.Daily.Period, new
+        {
+            from = $"{DayLayout.Local(r.From, Zone):dd.MM.yyyy HH:mm}",
+            until = $"{DayLayout.Local(r.Until, Zone):dd.MM.yyyy HH:mm}",
+            receipts = T(TextKeys.Keys.Pos.Daily.Receipts, new { count = r.ReceiptCount }),
+            voids = T(TextKeys.Keys.Pos.Daily.Voids, new { count = r.VoidCount }),
+        })
         : "";
-
-    private static string Count(int count, string one, string many) => $"{count} {(count == 1 ? one : many)}";
 
     public string ReportRevenue => Format(Report?.Revenue ?? 0);
 
@@ -171,7 +175,7 @@ public partial class PosViewModel
         : [];
 
     public IReadOnlyList<ReceiptRow> ReportTaxes => Report?.Taxes
-        .Select(t => new ReceiptRow($"{t.Percent:0.#} % USt von {Format(t.Net)} netto", Format(t.Tax))).ToList() ?? [];
+        .Select(t => new ReceiptRow(T(TextKeys.Keys.Pos.Daily.TaxOfNet, new { percent = $"{t.Percent:0.#}", net = Format(t.Net) }), Format(t.Tax))).ToList() ?? [];
 
     public IReadOnlyList<ReceiptRow> ReportAccounts => Report?.Accounts
         .Select(a => new ReceiptRow($"{a.Code} {a.Name}{(a.CostCenter is { } cc ? $" · {cc}" : "")}", Format(a.Gross))).ToList() ?? [];
@@ -179,10 +183,10 @@ public partial class PosViewModel
     public IReadOnlyList<ReceiptRow> ReportCash => Report is { } r
         ?
         [
-            new("Anfangsbestand", Format(r.OpeningCash)),
-            new("Bar eingenommen", Format(r.Payments.Where(p => p.Method == PaymentMethod.Cash).Sum(p => p.Amount))),
-            new("Einlagen", Format(r.CashDeposits)),
-            new("Entnahmen", Format(-r.CashWithdrawals)),
+            new(T(TextKeys.Keys.Pos.Daily.OpeningCash), Format(r.OpeningCash)),
+            new(T(TextKeys.Keys.Pos.Daily.CashTaken), Format(r.Payments.Where(p => p.Method == PaymentMethod.Cash).Sum(p => p.Amount))),
+            new(T(TextKeys.Keys.Pos.Daily.Deposits), Format(r.CashDeposits)),
+            new(T(TextKeys.Keys.Pos.Daily.Withdrawals), Format(-r.CashWithdrawals)),
         ]
         : [];
 
@@ -336,8 +340,8 @@ public partial class PosViewModel
         foreach (var r in result.Value.Where(r => r.Kind is ReceiptKind.Sale or ReceiptKind.Void))
         {
             // Welcher Beleg dazugehört, steht nur im Tooltip und nur, wenn der andere Beleg am selben Tag liegt.
-            var relation = r.Kind == ReceiptKind.Void && r.VoidsReceiptId is { } voided && numbers.TryGetValue(voided, out var voidedNumber) ? $"Storniert Beleg Nr. {voidedNumber}"
-                : r.VoidedByReceiptId is { } voiding && numbers.TryGetValue(voiding, out var voidingNumber) ? $"Storniert mit Stornobeleg Nr. {voidingNumber}"
+            var relation = r.Kind == ReceiptKind.Void && r.VoidsReceiptId is { } voided && numbers.TryGetValue(voided, out var voidedNumber) ? T(TextKeys.Keys.Pos.Daily.VoidsReceipt, new { number = voidedNumber })
+                : r.VoidedByReceiptId is { } voiding && numbers.TryGetValue(voiding, out var voidingNumber) ? T(TextKeys.Keys.Pos.Daily.VoidedBy, new { number = voidingNumber })
                 : null;
             Receipts.Add(new ReceiptListItem($"Nr. {r.Number}", $"{DayLayout.Local(r.IssuedAt, Zone):HH:mm}", Format(r.Total),
                 string.Join(", ", r.Payments.Select(p => Money.MethodText(p.Method)).Distinct()), r.Kind == ReceiptKind.Void, r.VoidedByReceiptId is not null, r, relation));
@@ -497,20 +501,23 @@ public partial class PosViewModel
 
         Report = result.Value;
         IsClosed = true;
-        ClosingDocument = new DocumentActionsViewModel(ClosingDocumentSource(result.Value, MaySeeAmountReports), _api, Dialogs) { ShowToast = ShowToast };
+        ClosingDocument = new DocumentActionsViewModel(ClosingDocumentSource(result.Value, MaySeeAmountReports, Translator), _api, Dialogs) { ShowToast = ShowToast };
         CountedCash = ClosingNote = "";
         CloseDayCommand.NotifyCanExecuteChanged();
     }
 
     /// <summary>Pfad des PDFs des gespeicherten Abschlusses; Speichern und Drucken, kein Versand.</summary>
-    internal static DocumentSource ClosingDocumentSource(DayClosingDto closing, bool mayReadAmounts) =>
-        new(closing.IsPractice ? "Tagesabschluss · Übungskassa" : "Tagesabschluss", $"api/pos/registers/{closing.RegisterId}/day-closings/{closing.Id}/pdf", IsAllowed: mayReadAmounts,
-            DisabledHint: "Dafür braucht es das Recht „Berichte mit Beträgen“.");
+    internal static DocumentSource ClosingDocumentSource(DayClosingDto closing, bool mayReadAmounts, ITranslator? translator = null)
+    {
+        var texts = translator ?? Translations.German;
+        return new(texts.Translate(closing.IsPractice ? TextKeys.Keys.Pos.Daily.ClosingTitlePractice : TextKeys.Keys.Pos.Daily.ClosingTitle), $"api/pos/registers/{closing.RegisterId}/day-closings/{closing.Id}/pdf",
+            IsAllowed: mayReadAmounts, DisabledHint: texts.Translate(TextKeys.Keys.Pos.Daily.NeedsAmountRight));
+    }
 
     private string ClosingConsequence(DayClosingDto fresh)
     {
         var difference = Money.Parse(CountedCash)!.Value - fresh.ExpectedCash;
-        var state = difference == 0 ? "Der gezählte Bestand stimmt mit dem Soll überein." : $"Differenz zum Soll: {Signed(difference)}.";
+        var state = difference == 0 ? T(TextKeys.Keys.Pos.Daily.CashMatches) : T(TextKeys.Keys.Pos.Daily.CashDiffers, new { difference = Signed(difference) });
         return T(TextKeys.Keys.Pos.View.ClosingConsequence, new { state });
     }
 
