@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -22,7 +23,7 @@ public partial class CalendarViewModel
         }
 
         ClosePanels();
-        GapsPanel = new GapsViewModel(LocationName, () => GapsPanel = null);
+        GapsPanel = new GapsViewModel(LocationName, () => GapsPanel = null, Translator);
         GapsPanel.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(GapsViewModel.SelectedRow))
@@ -121,7 +122,7 @@ public partial class CalendarViewModel
         var before = _day?.Appointments.FirstOrDefault(a => a.Id == suggestion.AppointmentId);
         if (before is null)
         {
-            panel.Message = "Termin nicht mehr im Kalender.";
+            panel.Message = T(TextKeys.Keys.Calendar.View.Message11);
             return;
         }
 
@@ -141,7 +142,7 @@ public partial class CalendarViewModel
         }
 
         Apply(moved);
-        ShowToast($"{suggestion.CustomerName} auf {row.NewTime} verschoben", new MoveUndo(before));
+        ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast6, new { customerName = suggestion.CustomerName, newTime = row.NewTime }), new MoveUndo(before));
         await LoadGapsAsync().ConfigureAwait(true);
     }
 

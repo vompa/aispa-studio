@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -32,11 +33,11 @@ public partial class CalendarViewModel
         Apply(late);
         if (minutes == 0)
         {
-            ShowToast($"{late.CustomerName} kommt doch pünktlich.");
+            ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast9, new { customerName = late.CustomerName }));
             return;
         }
 
         var arrival = $"{DayLayout.Local(late.Start.AddMinutes(minutes), _zone):HH:mm}";
-        ShowToast($"{late.CustomerName} kommt {minutes} Min. später ({arrival})");
+        ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast10, new { customerName = late.CustomerName, minutes, arrival }));
     }
 }

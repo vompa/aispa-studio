@@ -1,5 +1,6 @@
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -53,9 +54,9 @@ public sealed partial class GapRow(GapSuggestion suggestion, TimeZoneInfo zone, 
 /// <summary>
 /// „Lücken schließen“ in der Seitenleiste des Kalenders: die Vorschläge des Servers für den angezeigten Tag und den Standort, je mit Knopf zum Verschieben.
 /// </summary>
-public sealed partial class GapsViewModel(string locationName, Action close) : ViewModelBase, ISidePanel
+public sealed partial class GapsViewModel(string locationName, Action close, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(PanelTitle), nameof(PanelTabText), nameof(Hint)), ISidePanel
 {
-    public string PanelTitle => "Lücken schließen";
+    public string PanelTitle => T(TextKeys.Keys.Gaps.View.PanelTitle);
 
     public string? PanelSubtitle => locationName;
 
@@ -63,14 +64,14 @@ public sealed partial class GapsViewModel(string locationName, Action close) : V
 
     public string PanelIcon => Icons.Move;
 
-    public string PanelTabText => "Lücken";
+    public string PanelTabText => T(TextKeys.Keys.Gaps.View.PanelTabText);
 
     public IRelayCommand CloseCommand => CloseGapsCommand;
 
     [RelayCommand]
     private void CloseGaps() => close();
 
-    public string Hint { get; } = "Vorher mit dem Gast absprechen; verschoben wird erst mit dem Knopf. Ein Klick auf einen Vorschlag zeigt ihn im Kalender.";
+    public string Hint => T(TextKeys.Keys.Gaps.View.Hint);
 
     /// <summary>Der gewählte Vorschlag; der Kalender hebt seinen Termin hervor und zeigt das Ziel.</summary>
     public GapRow? SelectedRow

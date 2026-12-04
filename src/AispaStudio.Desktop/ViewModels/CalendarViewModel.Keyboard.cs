@@ -1,5 +1,6 @@
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using Avalonia.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -325,7 +326,7 @@ public partial class CalendarViewModel
             return;
         }
 
-        ShowToast("Verschieben: ziehen oder Alt + Pfeiltasten, zurück mit Strg+Z");
+        ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast7));
     }
 
     /// <summary>Einchecken nur am Tag des Termins (L1), gerechnet in der Zeitzone des Standorts wie am Server.</summary>
@@ -826,7 +827,7 @@ public partial class CalendarViewModel
         if (CanMoveAppointment(appointment))
         {
             actions.Add(new("Verschieben", "Alt+Pfeile", () => ShowToast(
-                "Termin ziehen oder mit Alt + Pfeiltasten verschieben. Strg+Z nimmt die Verschiebung zurück."), Icon: Icons.Move));
+                T(TextKeys.Keys.Calendar.View.ShowToast8)), Icon: Icons.Move));
         }
 
         // Keine Untermenüs (Design-Brief 5.21): jede Verspätung ist ein eigener Eintrag.

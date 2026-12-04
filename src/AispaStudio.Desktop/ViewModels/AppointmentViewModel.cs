@@ -1,5 +1,6 @@
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -27,8 +28,12 @@ public partial class AppointmentViewModel(
     string? currency = null,
     SeriesInfo? series = null,
     Func<SeriesResult, Task>? seriesChanged = null,
-    Func<DateTimeOffset, Task<string?>>? moveTo = null) : ViewModelBase
+    Func<DateTimeOffset, Task<string?>>? moveTo = null,
+    ITranslator? translator = null) : ViewModelBase
 {
+    /// <summary>Übersetzer des Kalenders für die Kundenteile; null gilt als Deutsch.</summary>
+    private ITranslator? SectionTranslator => translator;
+
     private IWorkstationApi Api => api;
 
     private Func<AppointmentDto, Task> Changed => changed;

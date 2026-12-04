@@ -69,5 +69,13 @@
       "content": "Notiz speichern"
     },
     "loadError": "Der Tagesplan konnte nicht geladen werden."
+  },
+  "operations": {
+    "approvalTitle": "Abnahme {{name}}: Leitung mit Name und PIN bestätigen",
+    "error": "Nicht abgehakt: {{error}}",
+    "error2": "Für die Abnahme ist am Standort keine Leitung mit PIN eingerichtet.",
+    "approverError": "Bitte die Person wählen, die die Abnahme bestätigt.",
+    "approvalPinError": "Bitte die PIN mit mindestens 4 Ziffern eintragen.",
+    "error3": "Nicht abgenommen: {{error}}"
   }
 }

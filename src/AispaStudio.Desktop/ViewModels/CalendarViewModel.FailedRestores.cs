@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -63,10 +64,10 @@ public partial class CalendarViewModel
         foreach (var failure in _failedRestores)
         {
             var when = DayLayout.ShortDayTime(failure.Start, _zone);
-            all.Add(Message(state, $"failed-restore:{failure.AppointmentId}", MessageKind.FailedRestore, MessageSeverity.Warning, "Ersatztermin fehlt",
-                $"{failure.CustomerName} hat die Absage für {failure.TreatmentName}, {when} bekommen. Der Termin ließ sich nicht wiederherstellen. Ersatztermin buchen.",
-                $"{failure.CustomerName}: Ersatztermin fehlt", trigger: failure.FailedAt.ToString("O", CultureInfo.InvariantCulture), since: failure.FailedAt,
-                actionLabel: CanBook ? "Ersatztermin suchen" : null, action: CanBook ? () => _ = FindReplacementAsync(failure) : null, dismissable: false,
+            all.Add(Message(state, $"failed-restore:{failure.AppointmentId}", MessageKind.FailedRestore, MessageSeverity.Warning, T(TextKeys.Keys.Calendar.View.Message7),
+                T(TextKeys.Keys.Calendar.View.Message8, new { customerName = failure.CustomerName, treatmentName = failure.TreatmentName, when }),
+                T(TextKeys.Keys.Calendar.View.Message9, new { customerName = failure.CustomerName }), trigger: failure.FailedAt.ToString("O", CultureInfo.InvariantCulture), since: failure.FailedAt,
+                actionLabel: CanBook ? T(TextKeys.Keys.Calendar.View.Message10) : null, action: CanBook ? () => _ = FindReplacementAsync(failure) : null, dismissable: false,
                 secondary: CanBook ? (NoReplacementText, () => _ = DismissFailedRestoreAsync(failure)) : null));
         }
     }
@@ -79,8 +80,8 @@ public partial class CalendarViewModel
     private async Task DismissFailedRestoreAsync(FailedRestoreDto failure)
     {
         var answer = await AskAsync(new ConfirmRequest($"{NoReplacementText}?",
-            $"Die Warnung „Ersatztermin fehlt“ für {failure.CustomerName} wird geschlossen. Das lässt sich nicht zurücknehmen. Name und Zeit stehen im Verlauf des Termins.",
-            "Warnung schließen", IsDestructive: false)).ConfigureAwait(true);
+            T(TextKeys.Keys.Calendar.View.Text3, new { customerName = failure.CustomerName }),
+            T(TextKeys.Keys.Calendar.View.Text4), IsDestructive: false)).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -89,7 +90,7 @@ public partial class CalendarViewModel
         var result = await _api.PostAsync<object>($"api/appointments/{failure.AppointmentId}/restoration/dismissal", null).ConfigureAwait(true);
         if (result.Ok)
         {
-            ShowToast("Warnung ohne Ersatztermin geschlossen");
+            ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast5));
         }
         else if (result.Status != HttpStatusCode.NotFound)
         {

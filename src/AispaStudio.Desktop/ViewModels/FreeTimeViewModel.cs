@@ -1,5 +1,6 @@
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -28,7 +29,7 @@ public sealed record FreeTimePrefill(Guid? TreatmentId = null, Guid? EmployeeId 
 /// und lässt sich mit einem Klick direkt buchen.
 /// Welche Zeit mit welcher Person, welchem Raum und Gerät geht, rechnet der Server (<c>ResourcePlanner</c>); hier wird nur gezeigt und gewählt.
 /// </summary>
-public partial class FreeTimeViewModel : ViewModelBase
+public partial class FreeTimeViewModel : LocalizedViewModel
 {
     /// <summary>So viele Vorschläge liefert die Suche mindestens, solange irgendwo etwas frei ist.</summary>
     public const int MinProposals = 3;
@@ -50,7 +51,8 @@ public partial class FreeTimeViewModel : ViewModelBase
     private readonly string? _note;
 
     public FreeTimeViewModel(IWorkstationApi api, LocationResources resources, DateOnly date, TimeZoneInfo zone, DateTimeOffset notBefore,
-        Func<FreeTimeBooking, Task> book, Action close, TreatmentDto? treatment = null, FreeTimePrefill? prefill = null)
+        Func<FreeTimeBooking, Task> book, Action close, TreatmentDto? treatment = null, FreeTimePrefill? prefill = null, ITranslator? translator = null)
+        : base(translator, nameof(DayHint), nameof(Summary), nameof(RelaxText), nameof(BookText))
     {
         _api = api;
         _resources = resources;
@@ -182,13 +184,13 @@ public partial class FreeTimeViewModel : ViewModelBase
     public partial string? Error { get; private set; }
 
     /// <summary>Kleiner Hinweis über der Liste, wenn am gezeigten Tag nichts frei ist und die Vorschläge von späteren Tagen stammen.</summary>
-    public string? DayHint => Treatment is not null && !Busy && Slots.Count > 0 && Slots.All(s => !s.OnThisDay) ? "An diesem Tag ist nichts frei." : null;
+    public string? DayHint => Treatment is not null && !Busy && Slots.Count > 0 && Slots.All(s => !s.OnThisDay) ? T(TextKeys.Keys.Free.Time.DayHint) : null;
 
     public bool HasDayHint => DayHint is not null;
 
     public string Summary => Treatment is null
-        ? "Behandlung wählen; die freien Zeiten leuchten im Kalender."
-        : Slots.Count == 0 ? (Busy ? "Suche läuft …" : "")
+        ? T(TextKeys.Keys.Free.Time.Summary)
+        : Slots.Count == 0 ? (Busy ? T(TextKeys.Keys.Free.Time.Summary2) : "")
         : $"{Slots.Count} freie Zeiten. ↑ ↓ wechseln, Enter bucht.";
 
     /// <summary>Die Suche ist fertig und hat in allen Tagen nichts gefunden: die Meldung (InfoBar) mit Ursache und Weg ersetzt die Zusammenfassung.</summary>
@@ -216,12 +218,12 @@ public partial class FreeTimeViewModel : ViewModelBase
             }
 
             var head = $"In den nächsten {SearchDays} Tagen ist nichts frei";
-            return limits.Count > 0 ? $"{head}: {string.Join(", ", limits)}." : $"{head}. Eine andere Behandlung kann mehr Platz haben.";
+            return limits.Count > 0 ? $"{head}: {string.Join(", ", limits)}." : T(TextKeys.Keys.Free.Time.NoSlotsMessage, new { head });
         }
     }
 
     /// <summary>Knopf der Meldung: die erste Einschränkung, die sich aufheben lässt; ohne Einschränkung gibt es keinen.</summary>
-    public string? RelaxText => Part.Value != DayPart.Any ? "Tageszeit: egal" : Person.Id is not null ? "Alle Personen" : Room.Id is not null ? "Alle Räume" : null;
+    public string? RelaxText => Part.Value != DayPart.Any ? T(TextKeys.Keys.Free.Time.RelaxText) : Person.Id is not null ? T(TextKeys.Keys.Free.Time.RelaxText2) : Room.Id is not null ? T(TextKeys.Keys.Free.Time.RelaxText3) : null;
 
     [RelayCommand]
     private void Relax()
@@ -241,7 +243,7 @@ public partial class FreeTimeViewModel : ViewModelBase
     }
 
     /// <summary>Text des Hauptknopfs: mit Gast „Für Brigitte Müller buchen“, sonst „Diese Zeit buchen“; im Posteingang „Vormerken und vorschlagen“.</summary>
-    public string BookText => _bookLabel ?? (GuestCustomer is { } guest ? $"Für {guest.InHouseName} buchen (Enter)" : "Diese Zeit buchen (Enter)");
+    public string BookText => _bookLabel ?? (GuestCustomer is { } guest ? T(TextKeys.Keys.Free.Time.BookText, new { inHouseName = guest.InHouseName }) : T(TextKeys.Keys.Free.Time.BookText2));
 
     /// <summary>Das Feld „Gast“: nur im Kalender; im Posteingang ist der Gast die Anfrage.</summary>
     public bool ShowGuest => _bookLabel is null;

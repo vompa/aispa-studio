@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -27,8 +28,8 @@ public partial class CalendarViewModel
         ApplySeries(result);
         var others = result.Changed.Count - 1;
         ShowToast(created
-            ? others == 1 ? "Serie angelegt, 1 weiterer Termin gebucht" : $"Serie angelegt, {others} weitere Termine gebucht"
-            : result.Changed.Count == 1 ? "1 Termin storniert, Serie beendet" : $"{result.Changed.Count} Termine storniert, Serie beendet");
+            ? others == 1 ? T(TextKeys.Keys.Calendar.View.ShowToast22) : T(TextKeys.Keys.Calendar.View.ShowToast23, new { others })
+            : result.Changed.Count == 1 ? T(TextKeys.Keys.Calendar.View.ShowToast24) : $"{result.Changed.Count} Termine storniert, Serie beendet");
         WarnAboutFailed(result);
         await Task.CompletedTask.ConfigureAwait(true);
     }

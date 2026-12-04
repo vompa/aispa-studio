@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -181,7 +182,7 @@ public partial class CalendarViewModel
 
     private void ShowMessagesPanel(MessageSubject? filter)
     {
-        var panel = _messages ??= new MessagesPanelViewModel(() => MessagesPanel = null, NoteActions, RequestPanelFocus);
+        var panel = _messages ??= new MessagesPanelViewModel(() => MessagesPanel = null, NoteActions, RequestPanelFocus, Translator);
         panel.ShowNotesOf(DayNotes);
         panel.Show(Messages, DoneMessages, OfflineView);
         panel.ApplyFilter(filter);
@@ -401,8 +402,8 @@ public partial class CalendarViewModel
         var all = new List<MessageItem>();
         if (Error is { Length: > 0 } error)
         {
-            all.Add(Message(state, "error", MessageKind.Error, MessageSeverity.Error, "Kalender nicht geladen", error, "Kalender nicht geladen", trigger: error,
-                actionLabel: "Erneut versuchen", action: () => _ = LoadAsync(), needsConnection: false));
+            all.Add(Message(state, "error", MessageKind.Error, MessageSeverity.Error, T(TextKeys.Keys.Calendar.View.Message17), error, T(TextKeys.Keys.Calendar.View.Message18), trigger: error,
+                actionLabel: T(TextKeys.Keys.Calendar.View.Message19), action: () => _ = LoadAsync(), needsConnection: false));
         }
 
         if (!IsFiltered && _messageDay is { } day && _resources is not null)
@@ -438,7 +439,7 @@ public partial class CalendarViewModel
         AddSubscriptionNotices(state, all);
         foreach (var (key, text) in _posted)
         {
-            all.Add(Message(state, key, MessageKind.Posted, MessageSeverity.Warning, "Hinweis", text, "Hinweis zur Buchung"));
+            all.Add(Message(state, key, MessageKind.Posted, MessageSeverity.Warning, "Hinweis", text, T(TextKeys.Keys.Calendar.View.Message20)));
         }
 
         return all;
@@ -453,10 +454,10 @@ public partial class CalendarViewModel
         foreach (var info in (day.Breaks ?? []).Where(b => b.Warning is not null && _resources!.Employees.Any(e => e.Id == b.EmployeeId)))
         {
             var name = NameOfEmployee(info.EmployeeId);
-            all.Add(Message(state, $"break:{info.EmployeeId}", MessageKind.Break, MessageSeverity.Warning, "Pause", $"{name}: {info.Warning}", "Pause fehlt",
+            all.Add(Message(state, $"break:{info.EmployeeId}", MessageKind.Break, MessageSeverity.Warning, "Pause", $"{name}: {info.Warning}", T(TextKeys.Keys.Calendar.View.Message21),
                 trigger: info.Warning!, subjects: [new(MessageSubjectKind.Person, info.EmployeeId, name)],
                 lines: [$"Verlangt: {info.RequiredMinutes} Min., eingeplant: {info.PlannedMinutes} Min."],
-                actionLabel: CanBook ? "Pause eintragen" : null, action: CanBook ? () => OpenBreakFor(info) : null));
+                actionLabel: CanBook ? T(TextKeys.Keys.Calendar.View.Message22) : null, action: CanBook ? () => OpenBreakFor(info) : null));
         }
     }
 
@@ -475,7 +476,7 @@ public partial class CalendarViewModel
             var termine = open == 1 ? "1 Termin" : $"{open} Termine";
             all.Add(Message(state, $"absence:{absence.EmployeeId}", MessageKind.Absence, MessageSeverity.Warning, "Abwesenheit",
                 $"{name} ist {DayLayout.AbsenceText(absence, day.Date)}: {termine} umbuchen.", $"{termine} umbuchen", trigger: open.ToString(CultureInfo.InvariantCulture),
-                subjects: [new(MessageSubjectKind.Person, absence.EmployeeId, name)], actionLabel: CanBook ? "Ersatz suchen" : null,
+                subjects: [new(MessageSubjectKind.Person, absence.EmployeeId, name)], actionLabel: CanBook ? T(TextKeys.Keys.Calendar.View.Message23) : null,
                 action: CanBook ? () => OpenAbsenceOf(absence.EmployeeId) : null));
         }
     }
@@ -528,8 +529,8 @@ public partial class CalendarViewModel
                 ? $"{room.Name}: {room.Room.Items.Count(i => i.Done)} von {room.Room.Items.Count} Punkten abgehakt."
                 : $"{room.Name}: noch nichts abgehakt.";
             var key = $"daystart:{room.Room.RoomId}";
-            all.Add(Message(state, key, MessageKind.DayStart, MessageSeverity.Warning, "Tagesstart offen", text, "Tagesstart offen", trigger: room.Room.State.ToString(),
-                subjects: [new(MessageSubjectKind.Room, room.Room.RoomId, room.Name)], actionLabel: "Tagesstart öffnen", action: () => OpenMessageDetail(key)));
+            all.Add(Message(state, key, MessageKind.DayStart, MessageSeverity.Warning, T(TextKeys.Keys.Calendar.View.Message24), text, T(TextKeys.Keys.Calendar.View.Message25), trigger: room.Room.State.ToString(),
+                subjects: [new(MessageSubjectKind.Room, room.Room.RoomId, room.Name)], actionLabel: T(TextKeys.Keys.Calendar.View.Message26), action: () => OpenMessageDetail(key)));
         }
     }
 
@@ -543,7 +544,7 @@ public partial class CalendarViewModel
         }
 
         var title = count == 1 ? "1 Raum unter Mindestbestand" : $"{count} Räume unter Mindestbestand";
-        all.Add(Message(state, "belowminimum", MessageKind.RoomsBelowMinimum, MessageSeverity.Warning, "Räume unter Mindestbestand",
+        all.Add(Message(state, "belowminimum", MessageKind.RoomsBelowMinimum, MessageSeverity.Warning, T(TextKeys.Keys.Calendar.View.Message27),
             rooms.Count > 0 ? $"{string.Join(", ", rooms.Select(r => r.RoomName))}: Material im Raumschrank unter der Mindestmenge." : $"{title}.", title,
             trigger: string.Join(",", rooms.Select(r => r.RoomId)), subjects: [.. rooms.Select(r => new MessageSubject(MessageSubjectKind.Room, r.RoomId, r.RoomName))],
             lines: [.. rooms.SelectMany(r => (r.Equipment?.Below ?? []).Select(l => $"{r.RoomName}: {l.ItemName} {Num(l.Quantity)} von {Num(l.Minimum)} {l.Unit}"))],

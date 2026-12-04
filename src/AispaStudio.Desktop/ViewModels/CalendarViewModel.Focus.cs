@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -35,11 +36,11 @@ public partial class CalendarViewModel
     /// <summary>Chip in der Kopfzeile, solange hervorgehoben wird; ein Klick darauf hebt es auf.</summary>
     public string FocusText => Focus switch
     {
-        CalendarFocus.Appointments => $"Nur Termine: {FocusCount}",
-        CalendarFocus.CheckedIn => $"Nur eingecheckt: {FocusCount}",
-        CalendarFocus.Expected => $"Nur noch erwartet: {FocusCount}",
-        CalendarFocus.Unconfirmed => $"Nur unbestätigt: {FocusCount}",
-        CalendarFocus.Overdue => $"Nur überfällig: {FocusCount}",
+        CalendarFocus.Appointments => T(TextKeys.Keys.Calendar.View.FocusText, new { focusCount = FocusCount }),
+        CalendarFocus.CheckedIn => T(TextKeys.Keys.Calendar.View.FocusText2, new { focusCount = FocusCount }),
+        CalendarFocus.Expected => T(TextKeys.Keys.Calendar.View.FocusText3, new { focusCount = FocusCount }),
+        CalendarFocus.Unconfirmed => T(TextKeys.Keys.Calendar.View.FocusText4, new { focusCount = FocusCount }),
+        CalendarFocus.Overdue => T(TextKeys.Keys.Calendar.View.FocusText5, new { focusCount = FocusCount }),
         _ => "",
     };
 

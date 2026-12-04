@@ -32,6 +32,15 @@
     },
     "textBlock2": {
       "text": "Wunsch"
-    }
+    },
+    "dayHint": "An diesem Tag ist nichts frei.",
+    "summary": "Behandlung wählen; die freien Zeiten leuchten im Kalender.",
+    "summary2": "Suche läuft …",
+    "noSlotsMessage": "{{head}}. Eine andere Behandlung kann mehr Platz haben.",
+    "relaxText": "Tageszeit: egal",
+    "relaxText2": "Alle Personen",
+    "relaxText3": "Alle Räume",
+    "bookText": "Für {{inHouseName}} buchen (Enter)",
+    "bookText2": "Diese Zeit buchen (Enter)"
   }
 }

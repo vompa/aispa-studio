@@ -187,7 +187,7 @@ public partial class AppointmentViewModel
     public bool CanShowOverview => !IsPlaceholder;
 
     public CustomerOverviewViewModel Overview => _overview ??= new CustomerOverviewViewModel(Api, Appointment.CustomerId, Time,
-        CanShowCustomer ? ShowCustomerAsync : null, CanEditCustomer ? () => EditCustomerCommand.Execute(null) : null);
+        CanShowCustomer ? ShowCustomerAsync : null, CanEditCustomer ? () => EditCustomerCommand.Execute(null) : null, SectionTranslator);
 
     [RelayCommand]
     private void ClearError() => Error = null;

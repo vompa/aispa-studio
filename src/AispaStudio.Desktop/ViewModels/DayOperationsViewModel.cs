@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -67,7 +68,7 @@ public sealed record ReminderRow(string Title, string Text, string? Area);
 /// Rezeptionshandbuchs und Warnungen der Lager-Bedarfsprüfung. Die Seitenleiste „Meldungen“ macht daraus Karten; die Checkliste eines Raums und die Abnahme
 /// stehen im Detail einer Tagesstart-Meldung. Was das Spa tun muss, rechnet der Server; hier wird nur gezeigt und abgehakt.
 /// </summary>
-public sealed partial class DayOperationsViewModel : ViewModelBase
+public sealed partial class DayOperationsViewModel : LocalizedViewModel
 {
     private readonly IWorkstationApi _api;
     private readonly Guid _locationId;
@@ -82,7 +83,8 @@ public sealed partial class DayOperationsViewModel : ViewModelBase
     private int _remindersVersion;
     private int _stockVersion;
 
-    public DayOperationsViewModel(IWorkstationApi api, Guid locationId, DateOnly date, TimeZoneInfo zone, bool isFuture, bool canCheck, bool mayApprove, bool canSeeStock)
+    public DayOperationsViewModel(IWorkstationApi api, Guid locationId, DateOnly date, TimeZoneInfo zone, bool isFuture, bool canCheck, bool mayApprove, bool canSeeStock, ITranslator? translator = null)
+        : base(translator, nameof(ApprovalTitle))
     {
         _api = api;
         _locationId = locationId;
@@ -126,7 +128,7 @@ public sealed partial class DayOperationsViewModel : ViewModelBase
 
     public bool IsAskingApproval => ApprovingRoom is not null;
 
-    public string ApprovalTitle => ApprovingRoom is null ? "" : $"Abnahme {ApprovingRoom.Name}: Leitung mit Name und PIN bestätigen";
+    public string ApprovalTitle => ApprovingRoom is null ? "" : T(TextKeys.Keys.Day.Operations.ApprovalTitle, new { name = ApprovingRoom.Name });
 
     public ObservableCollection<QuickSwitchPerson> Approvers { get; } = [];
 
@@ -248,7 +250,7 @@ public sealed partial class DayOperationsViewModel : ViewModelBase
         var result = await _api.PutAsync<object>($"api/rooms/{room.Room.RoomId}/start-checks/{row.Item.ItemId}", new RoomStartCheckInput(_date, !row.IsDone)).ConfigureAwait(true);
         if (!result.Ok)
         {
-            Error = $"Nicht abgehakt: {result.Error}";
+            Error = T(TextKeys.Keys.Day.Operations.Error, new { error = result.Error });
             return;
         }
 
@@ -277,7 +279,7 @@ public sealed partial class DayOperationsViewModel : ViewModelBase
 
         if (Approvers.Count == 0)
         {
-            Error = "Für die Abnahme ist am Standort keine Leitung mit PIN eingerichtet.";
+            Error = T(TextKeys.Keys.Day.Operations.Error2);
             return;
         }
 
@@ -295,8 +297,8 @@ public sealed partial class DayOperationsViewModel : ViewModelBase
             return;
         }
 
-        ApproverError = Approver is null ? "Bitte die Person wählen, die die Abnahme bestätigt." : null;
-        ApprovalPinError = ApprovalPin.Trim().Length < 4 ? "Bitte die PIN mit mindestens 4 Ziffern eintragen." : null;
+        ApproverError = Approver is null ? T(TextKeys.Keys.Day.Operations.ApproverError) : null;
+        ApprovalPinError = ApprovalPin.Trim().Length < 4 ? T(TextKeys.Keys.Day.Operations.ApprovalPinError) : null;
         if (Approver is not { } approver || ApprovalPinError is not null)
         {
             FocusRequested?.Invoke(ApproverError is not null ? ApproverField : ApprovalPinField);
@@ -320,7 +322,7 @@ public sealed partial class DayOperationsViewModel : ViewModelBase
         ApprovalPin = "";
         if (!result.Ok)
         {
-            Error = $"Nicht abgenommen: {result.Error}";
+            Error = T(TextKeys.Keys.Day.Operations.Error3, new { error = result.Error });
             return;
         }
 
@@ -331,7 +333,7 @@ public sealed partial class DayOperationsViewModel : ViewModelBase
     public ServingPanelViewModel? ServingsFor(Guid appointmentId, bool canCheck, Func<Task> changed)
     {
         var items = ServingItems.Where(i => i.AppointmentId == appointmentId).OrderBy(i => i.DueAt).ToList();
-        return items.Count == 0 ? null : new ServingPanelViewModel(_api, items, _zone, canCheck, changed);
+        return items.Count == 0 ? null : new ServingPanelViewModel(_api, items, _zone, canCheck, changed, Translator);
     }
 }
 
@@ -353,12 +355,13 @@ public sealed partial class ServingRow(ServingItemDto item, string time, bool ca
 }
 
 /// <summary>„Bereitstellen“ im Terminfenster: „Tee 11:20“, „Früchteteller 11:20“ mit Haken; „Anamnese beachten“ nur als Hinweis (nie der Inhalt).</summary>
-public sealed partial class ServingPanelViewModel : ViewModelBase
+public sealed partial class ServingPanelViewModel : LocalizedViewModel
 {
     private readonly IWorkstationApi _api;
     private readonly Func<Task> _changed;
 
-    public ServingPanelViewModel(IWorkstationApi api, IReadOnlyList<ServingItemDto> items, TimeZoneInfo zone, bool canCheck, Func<Task> changed)
+    public ServingPanelViewModel(IWorkstationApi api, IReadOnlyList<ServingItemDto> items, TimeZoneInfo zone, bool canCheck, Func<Task> changed, ITranslator? translator = null)
+        : base(translator, nameof(WishesText))
     {
         _api = api;
         _changed = changed;
@@ -372,7 +375,7 @@ public sealed partial class ServingPanelViewModel : ViewModelBase
     /// <summary>Wünsche des Gastes von der Kundenkarte, z. B. die Teesorte.</summary>
     public string? Wishes { get; }
 
-    public string? WishesText => Wishes is null ? null : $"Wunsch des Gastes: {Wishes}";
+    public string? WishesText => Wishes is null ? null : T(TextKeys.Keys.Serving.Panel.WishesText, new { wishes = Wishes });
 
     public bool HasWishes => Wishes is not null;
 
@@ -391,7 +394,7 @@ public sealed partial class ServingPanelViewModel : ViewModelBase
         var result = await _api.PutAsync<object>($"api/appointments/{row.Item.AppointmentId}/extras/{row.Item.ExtraId}/check", new ServingCheck(!row.IsDone)).ConfigureAwait(true);
         if (!result.Ok)
         {
-            Error = $"Nicht abgehakt: {result.Error}";
+            Error = T(TextKeys.Keys.Serving.Panel.Error, new { error = result.Error });
             return;
         }
 

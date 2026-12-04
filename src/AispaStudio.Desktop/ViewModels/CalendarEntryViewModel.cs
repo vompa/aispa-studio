@@ -1,6 +1,7 @@
 using System.Globalization;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -23,7 +24,7 @@ public enum CalendarEntryKind
 /// Kleines Seitenpanel für Sperrzeit, Pause und Notiz an einer Zeit. Ob eine Sperrzeit passt, prüft der Server; eine Notiz belegt nichts.
 /// Die Tagesnotiz ohne Uhrzeit steht in der Seitenleiste „Meldungen“.
 /// </summary>
-public partial class CalendarEntryViewModel : ViewModelBase
+public partial class CalendarEntryViewModel : LocalizedViewModel
 {
     private readonly IWorkstationApi _api;
     private readonly Guid _locationId;
@@ -37,7 +38,8 @@ public partial class CalendarEntryViewModel : ViewModelBase
     private readonly CalendarNoteDto? _existing;
 
     public CalendarEntryViewModel(IWorkstationApi api, Guid locationId, DateOnly date, TimeZoneInfo zone, CalendarEntryKind kind, CalendarColumn column,
-        DateTimeOffset start, Func<Task> saved, Action close, int minutes = 60, CalendarNoteDto? existing = null)
+        DateTimeOffset start, Func<Task> saved, Action close, int minutes = 60, CalendarNoteDto? existing = null, ITranslator? translator = null)
+        : base(translator, nameof(Title), nameof(TextHint), nameof(SaveText))
     {
         _api = api;
         _locationId = locationId;
@@ -102,7 +104,7 @@ public partial class CalendarEntryViewModel : ViewModelBase
     {
         CalendarEntryKind.Block => "Sperrzeit",
         CalendarEntryKind.Break => "Pause",
-        _ => IsEditing ? "Notiz bearbeiten" : "Notiz",
+        _ => IsEditing ? T(TextKeys.Keys.Calendar.Entry.Title) : "Notiz",
     };
 
     public string Where => $"{_column.Title} · {DayLayout.DateText(_date)}";
@@ -111,15 +113,15 @@ public partial class CalendarEntryViewModel : ViewModelBase
 
     public string TextHint => Kind switch
     {
-        CalendarEntryKind.Block => "z. B. Arzt, Besprechung, Wartung",
-        _ => "z. B. Herr Lang ruft zurück",
+        CalendarEntryKind.Block => T(TextKeys.Keys.Calendar.Entry.TextHint),
+        _ => T(TextKeys.Keys.Calendar.Entry.TextHint2),
     };
 
     public string SaveText => Kind switch
     {
         CalendarEntryKind.Block => "Sperren",
-        CalendarEntryKind.Break => "Pause eintragen",
-        _ => IsEditing ? "Speichern" : "Notiz speichern",
+        CalendarEntryKind.Break => T(TextKeys.Keys.Calendar.Entry.SaveText),
+        _ => IsEditing ? "Speichern" : T(TextKeys.Keys.Calendar.Entry.SaveText2),
     };
 
     [ObservableProperty]
@@ -181,11 +183,11 @@ public partial class CalendarEntryViewModel : ViewModelBase
             // Eine Sperrzeit ohne Grund: Feldfehler am Feld „Grund“ (meldungen.md, Feldfehler), nicht als Leiste über dem Knopf.
             if (IsBlock)
             {
-                TextError = "Der Grund fehlt.";
+                TextError = T(TextKeys.Keys.Calendar.Entry.TextError);
             }
             else
             {
-                Error = "Bitte einen Text eingeben.";
+                Error = T(TextKeys.Keys.Calendar.Entry.Error);
             }
 
             return;
@@ -193,7 +195,7 @@ public partial class CalendarEntryViewModel : ViewModelBase
 
         if (Parse(StartText) is not { } from)
         {
-            Error = "Beginn bitte als Uhrzeit, z. B. 10:00.";
+            Error = T(TextKeys.Keys.Calendar.Entry.Error2);
             return;
         }
 
@@ -203,7 +205,7 @@ public partial class CalendarEntryViewModel : ViewModelBase
         {
             if (Parse(EndText) is not { } until || until <= from)
             {
-                Error = "Ende bitte als Uhrzeit nach dem Beginn, z. B. 12:00.";
+                Error = T(TextKeys.Keys.Calendar.Entry.Error3);
                 return;
             }
 
@@ -213,7 +215,7 @@ public partial class CalendarEntryViewModel : ViewModelBase
         {
             if (Parse(EndText) is not { } noteUntil || noteUntil <= from)
             {
-                Error = "Das Ende muss nach dem Beginn liegen.";
+                Error = T(TextKeys.Keys.Calendar.Entry.Error4);
                 return;
             }
 

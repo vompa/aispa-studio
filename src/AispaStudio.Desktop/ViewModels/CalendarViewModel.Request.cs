@@ -26,7 +26,7 @@ public partial class CalendarViewModel
         Filter = null;
         ClosePanels();
         Ghost = null;
-        var request = new CalendarRequestViewModel(_api, _resources, Date, _zone, BookProposalAsync, () =>
+        var request = new CalendarRequestViewModel(_api, _resources, Date, _zone, BookProposalAsync, translator: Translator, close: () =>
         {
             CloseRequest();
             Rebuild();

@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -143,7 +144,7 @@ public partial class CalendarViewModel
         }
 
         ReplaceNote(note.Id, changed);
-        ShowToast("Notiz geändert");
+        ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast3));
     }
 
     private async Task ChangeBlockTimeAsync(BlockDto block, DateTimeOffset from, DateTimeOffset until)
@@ -162,7 +163,7 @@ public partial class CalendarViewModel
             return;
         }
 
-        ShowToast("Pause geändert");
+        ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast4));
         // Der Tag kommt neu, damit auch die Pausenrechnung (geplante Minuten, Warnung) zur neuen Zeit passt.
         await LoadAsync().ConfigureAwait(true);
     }

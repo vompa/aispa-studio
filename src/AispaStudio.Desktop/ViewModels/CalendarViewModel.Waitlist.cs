@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -58,8 +59,8 @@ public partial class CalendarViewModel
 
         RemoveFromWaitlist(row);
         ShowToast(reason == WaitlistCloseReason.Arranged
-            ? $"{row.Name} von der Warteliste, Termin vereinbart"
-            : $"{row.Name} von der Warteliste genommen");
+            ? T(TextKeys.Keys.Calendar.View.ShowToast27, new { name = row.Name })
+            : T(TextKeys.Keys.Calendar.View.ShowToast28, new { name = row.Name }));
     }
 
     private void RemoveFromWaitlist(WaitlistRow row)

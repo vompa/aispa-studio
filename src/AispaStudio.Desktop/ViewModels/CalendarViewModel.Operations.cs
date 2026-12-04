@@ -45,7 +45,7 @@ public partial class CalendarViewModel
         var today = DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
         DayOperationsViewModel? operations = null;
         operations = new DayOperationsViewModel(_api, location.Id, date, _zone, date > today, CanCheckCare, _user.Rights.Contains(AccessRight.ManageLocation),
-            _user.Rights.Contains(AccessRight.Book))
+            _user.Rights.Contains(AccessRight.Book), Translator)
         {
             FocusRequested = RequestPanelFocus,
             Changed = () =>
@@ -125,7 +125,7 @@ public partial class CalendarViewModel
             {
                 RoomCarePanel = null;
                 Rebuild();
-            })
+            }, translator: Translator)
         {
             FocusRequested = RequestPanelFocus,
         };

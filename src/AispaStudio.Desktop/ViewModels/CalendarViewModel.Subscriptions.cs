@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -33,7 +34,7 @@ public partial class CalendarViewModel
         : "Feiertage, Ferien und Hinweise ein- oder ausblenden");
 
     /// <summary>Name für Screenreader: der Punkt allein sagt nicht, dass etwas ausgeblendet ist.</summary>
-    public string SubscriptionsName => HasHiddenSubscriptions ? "Kalender-Abos, einige ausgeblendet" : "Kalender-Abos";
+    public string SubscriptionsName => HasHiddenSubscriptions ? T(TextKeys.Keys.Calendar.View.SubscriptionsName) : "Kalender-Abos";
 
     // ---------- Tagesfakten ----------
 
@@ -164,7 +165,7 @@ public partial class CalendarViewModel
     private async Task ReportSubscriptionAsync(SubscriptionRowViewModel row)
     {
         var date = Date;
-        var answer = await AskAsync(new ConfirmRequest("Falsch melden?",
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Calendar.View.Text13),
             $"Die Leitung bekommt eine Meldung zu Abo ‚{row.Name}‘ für den {date:dd.MM.yyyy}, dem angezeigten Tag. Das Abo selbst ändert sich nicht.",
             "Melden", IsDestructive: false, InputLabel: "Grund")).ConfigureAwait(true);
         if (!answer.IsConfirmed)
@@ -186,7 +187,7 @@ public partial class CalendarViewModel
             return;
         }
 
-        ShowToast("Gemeldet, die Leitung sieht Tag und Grund");
+        ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast25));
     }
 
     // ---------- Meldungen zu Abos ----------
@@ -203,7 +204,7 @@ public partial class CalendarViewModel
             var retry = failed && notice.CanRetry && notice.SubscriptionId is not null && CanManageSubscriptions;
             all.Add(Message(state, $"subscription:{notice.Id}", MessageKind.Subscription, failed ? MessageSeverity.Warning : MessageSeverity.Notice, notice.Title, notice.Text,
                 notice.Title, trigger: notice.CreatedAt.ToString("O", System.Globalization.CultureInfo.InvariantCulture), since: notice.CreatedAt,
-                actionLabel: retry ? "Erneut versuchen" : failed ? null : "Erledigt",
+                actionLabel: retry ? T(TextKeys.Keys.Calendar.View.Message30) : failed ? null : "Erledigt",
                 action: retry ? () => _ = RetrySubscriptionAsync(notice) : failed ? null : () => _ = ResolveSubscriptionNoticeAsync(notice)));
         }
     }
@@ -217,7 +218,7 @@ public partial class CalendarViewModel
             return;
         }
 
-        ShowToast("Der Abruf läuft im Hintergrund");
+        ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast26));
     }
 
     private async Task ResolveSubscriptionNoticeAsync(SubscriptionNoticeDto notice)

@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -65,9 +66,9 @@ public partial class CalendarViewModel
                 lines.Add($"Grund: {band.InternalReason}");
             }
 
-            all.Add(Message(state, key, MessageKind.Closure, band.Urgent ? MessageSeverity.Error : MessageSeverity.Warning, "Schließzeit", $"{what} in der Schließzeit ({band.Title}, {period}).",
-                $"{what} in der Schließzeit", trigger: $"{band.OpenAppointments}/{band.WaitlistEntries}", lines: lines,
-                actionLabel: CanCancelClosure ? "Termine absagen …" : null, action: CanCancelClosure ? () => _ = CancelClosureAppointmentsAsync(band.Id) : null));
+            all.Add(Message(state, key, MessageKind.Closure, band.Urgent ? MessageSeverity.Error : MessageSeverity.Warning, T(TextKeys.Keys.Calendar.View.Message), T(TextKeys.Keys.Calendar.View.Message2, new { what, title = band.Title, period }),
+                T(TextKeys.Keys.Calendar.View.Message3, new { what }), trigger: $"{band.OpenAppointments}/{band.WaitlistEntries}", lines: lines,
+                actionLabel: CanCancelClosure ? T(TextKeys.Keys.Calendar.View.Message4) : null, action: CanCancelClosure ? () => _ = CancelClosureAppointmentsAsync(band.Id) : null));
         }
     }
 

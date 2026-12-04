@@ -1,5 +1,6 @@
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -27,7 +28,7 @@ public partial class CalendarViewModel
     /// <summary>Den Umschalter gibt es nur, wenn er etwas ändert.</summary>
     public bool CanToggleRooms => UnavailableRoomCount > 0;
 
-    public string RoomFilterText => OnlyAvailableRooms ? "Alle Räume" : "Nur verfügbare Räume";
+    public string RoomFilterText => OnlyAvailableRooms ? T(TextKeys.Keys.Calendar.View.RoomFilterText) : T(TextKeys.Keys.Calendar.View.RoomFilterText2);
 
     public string RoomFilterCompact => OnlyAvailableRooms ? "" : UnavailableRoomCount.ToString(System.Globalization.CultureInfo.CurrentCulture);
 

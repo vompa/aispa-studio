@@ -1,6 +1,7 @@
 using System.Globalization;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -15,7 +16,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Die KI liest nur den Text; Zeiten, Reihenfolge und Preise rechnet der Server. Gebucht wird erst auf Klick.
 /// </summary>
 [AiOutput(AiFunctions.Request)]
-public partial class CalendarRequestViewModel : ViewModelBase
+public partial class CalendarRequestViewModel : LocalizedViewModel
 {
     private readonly IWorkstationApi _api;
     private readonly LocationResources _resources;
@@ -29,7 +30,8 @@ public partial class CalendarRequestViewModel : ViewModelBase
     private int _version;
 
     public CalendarRequestViewModel(IWorkstationApi api, LocationResources resources, DateOnly date, TimeZoneInfo zone,
-        Func<CalendarProposal, CustomerDto?, Task> book, Action close, Action? searchFreeTime = null)
+        Func<CalendarProposal, CustomerDto?, Task> book, Action close, Action? searchFreeTime = null, ITranslator? translator = null)
+        : base(translator, nameof(BookText), nameof(Hint))
     {
         _searchFreeTime = searchFreeTime;
         _api = api;
@@ -57,7 +59,7 @@ public partial class CalendarRequestViewModel : ViewModelBase
     public partial CustomerDto? GuestCustomer { get; private set; }
 
     /// <summary>Hauptknopf: „Buchen (Enter)“ bzw. mit Gast „Für Brigitte Müller buchen (Enter)“.</summary>
-    public string BookText => GuestCustomer is { } guest ? $"Für {guest.InHouseName} buchen (Enter)" : "Buchen (Enter)";
+    public string BookText => GuestCustomer is { } guest ? T(TextKeys.Keys.Calendar.Request.BookText, new { inHouseName = guest.InHouseName }) : T(TextKeys.Keys.Calendar.Request.BookText2);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasChips))]
@@ -123,9 +125,9 @@ public partial class CalendarRequestViewModel : ViewModelBase
     [RelayCommand]
     private void SearchFreeTime() => _searchFreeTime?.Invoke();
 
-    public string Hint => Busy ? "Vorschläge werden gesucht …"
-        : HasProposals ? "Enter bucht den ersten, Strg+2 und Strg+3 die anderen. Ein Nachsatz wie „lieber Donnerstag“ ergänzt den Wunsch."
-        : "Zum Beispiel: „Massage morgen 17 Uhr, nicht bei Marco“. Enter sucht.";
+    public string Hint => Busy ? T(TextKeys.Keys.Calendar.Request.Hint)
+        : HasProposals ? T(TextKeys.Keys.Calendar.Request.Hint2)
+        : T(TextKeys.Keys.Calendar.Request.Hint3);
 
     private TreatmentCard CardOf(TreatmentDto treatment)
     {
@@ -211,7 +213,7 @@ public partial class CalendarRequestViewModel : ViewModelBase
         Busy = false;
         if (result.Value is not { } answer)
         {
-            Error = _api.IsOffline ? "Ohne Verbindung gibt es keine Vorschläge." : result.Error;
+            Error = _api.IsOffline ? T(TextKeys.Keys.Calendar.Request.Error) : result.Error;
             return;
         }
 

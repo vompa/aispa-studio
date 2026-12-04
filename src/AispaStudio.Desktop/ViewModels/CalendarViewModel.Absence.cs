@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -53,7 +54,7 @@ public partial class CalendarViewModel
             {
                 Absence = null;
                 Rebuild();
-            });
+            }, translator: Translator);
         // „Ohne Ersatz: informieren“ fragt nach, bevor Nachrichten hinausgehen.
         assistant.Dialogs = Dialogs;
         Absence = assistant;
@@ -72,9 +73,9 @@ public partial class CalendarViewModel
             return;
         }
 
-        var answer = await AskAsync(new ConfirmRequest($"{column.Title} krank melden?",
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Calendar.View.Text, new { title = column.Title }),
             $"Der Dienstplan bekommt für den {Date:dd.MM.} einen Krankenstand. Danach schlägt der Ausfall-Assistent für die offenen Termine Ersatz vor.",
-            "Krank melden")).ConfigureAwait(true);
+            T(TextKeys.Keys.Calendar.View.Text2))).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
             await ReportSickAsync(column).ConfigureAwait(true);
@@ -102,7 +103,7 @@ public partial class CalendarViewModel
 
         await LoadAsync().ConfigureAwait(true);
         var open = result.Value.AppointmentsOutsideShift.Count(a => a.Status is AppointmentStatus.Booked or AppointmentStatus.CheckedIn);
-        ShowToast($"{column.Title} krank gemeldet");
+        ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast, new { title = column.Title }));
         if (open > 0 && Columns.FirstOrDefault(c => c.Id == column.Id) is { } current)
         {
             OpenAbsence(current);

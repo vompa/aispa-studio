@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -10,7 +11,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Tageskalender der Rezeption: ein Standort, ein Tag, Spalten nach Team oder Räumen.
 /// Änderungen anderer Arbeitsplätze kommen live; eigene Buchungen erscheinen sofort nach der Antwort des Servers.
 /// </summary>
-public partial class CalendarViewModel : ViewModelBase
+public partial class CalendarViewModel : LocalizedViewModel
 {
     private readonly IWorkstationApi _api;
     private readonly CurrentUser _user;
@@ -46,7 +47,9 @@ public partial class CalendarViewModel : ViewModelBase
     private sealed record MoveUndo(AppointmentDto Before, UndoKind Kind = UndoKind.Move, uint? After = null);
 
     public CalendarViewModel(IWorkstationApi api, CurrentUser user, ILiveUpdates? live, TimeProvider time, ISettingsStore? settings = null, ToastState? toast = null,
-        ITypeScaleController? typeScale = null)
+        ITypeScaleController? typeScale = null, ITranslator? translator = null)
+        : base(translator, nameof(FocusText), nameof(DayNotesText), nameof(RoomFilterText), nameof(SubscriptionsName),
+            nameof(AllStaffText), nameof(SearchPlaceholder))
     {
         _typeScale = typeScale;
         if (typeScale is not null)
@@ -398,7 +401,7 @@ public partial class CalendarViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasLocationChoice));
         if (Locations.Count == 0)
         {
-            Error = "Noch kein Standort angelegt. Standorte, Räume und Team pflegst du unter „Verwaltung“ → „Stammdaten“.";
+            Error = T(TextKeys.Keys.Calendar.View.Error);
             return;
         }
 
@@ -480,7 +483,7 @@ public partial class CalendarViewModel : ViewModelBase
     /// <summary>Die Schaltfläche „Alle zeigen“ gibt es nur, wenn sie etwas ändert.</summary>
     public bool CanToggleAllStaff => HiddenStaffCount > 0;
 
-    public string AllStaffText => ShowAllStaff ? "Nur mit Dienst" : $"Alle zeigen ({HiddenStaffCount})";
+    public string AllStaffText => ShowAllStaff ? T(TextKeys.Keys.Calendar.View.AllStaffText) : T(TextKeys.Keys.Calendar.View.AllStaffText2, new { hiddenStaffCount = HiddenStaffCount });
 
     /// <summary>Kompakte Kopfzeile: die Zahl der verborgenen Personen, mit „Alle zeigen“ nur das Symbol.</summary>
     public string AllStaffCompact => ShowAllStaff ? "" : HiddenStaffCount.ToString(System.Globalization.CultureInfo.CurrentCulture);
@@ -553,7 +556,7 @@ public partial class CalendarViewModel : ViewModelBase
     public double SearchWidth => IsCompactHeader ? 130 : 200;
 
     /// <summary>Platzhalter des Suchfelds: kompakt ohne den Hinweis auf die Taste (er steht im Tooltip), damit nichts abgeschnitten wird.</summary>
-    public string SearchPlaceholder => IsCompactHeader ? "Suchen" : "Suchen (Strg+F)";
+    public string SearchPlaceholder => IsCompactHeader ? "Suchen" : T(TextKeys.Keys.Calendar.View.SearchPlaceholder);
 
     /// <summary>Sichtbare Fläche der Spalten; die Ansicht meldet sie bei jeder Größenänderung.</summary>
     public void SetViewport(double width, double height)
@@ -917,7 +920,7 @@ public partial class CalendarViewModel : ViewModelBase
             Location?.Currency,
             SeriesFor(appointment),
             CanBook ? SeriesChangedAsync : null,
-            CanBook ? start => MoveToDayAsync(appointment, start) : null)
+            CanBook ? start => MoveToDayAsync(appointment, start) : null, translator: Translator)
         {
             Symbol = appointment.PlaceholderGuest is null && _day!.Guests?.FirstOrDefault(g => g.CustomerId == appointment.CustomerId) is { } guest
                 ? PersonNames.Symbol(guest.Salutation)
@@ -1132,7 +1135,7 @@ public partial class CalendarViewModel : ViewModelBase
         Upcoming = DayLayout.Upcoming(scoped, _resources, IsToday ? _time.GetUtcNow() : DateTimeOffset.MinValue, _zone);
         var overdue = DayLayout.Overdue(scoped, _resources, _time.GetUtcNow(), _zone);
         OverdueList = overdue.Items;
-        OverdueMoreText = overdue.More > 0 ? $"und {overdue.More} weitere" : "";
+        OverdueMoreText = overdue.More > 0 ? T(TextKeys.Keys.Calendar.View.OverdueMoreText, new { more = overdue.More }) : "";
         // In der 7-Tage-Ansicht trägt jeder Tag sein eigenes „heute“; die Zeile gilt nur für den einen Tag.
         BirthdayLine = _week is null ? DayLayout.BirthdayLine(scoped, _zone) : null;
         RefreshNow();
@@ -1428,7 +1431,7 @@ public partial class CalendarViewModel : ViewModelBase
         if (result.Queued)
         {
             ShowPending();
-            ShowToast("Ohne Verbindung vorgemerkt, wird beim Abgleich geprüft");
+            ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast29));
             return;
         }
 
@@ -1486,7 +1489,7 @@ public partial class CalendarViewModel : ViewModelBase
         if (result.Queued)
         {
             ShowPending();
-            ShowToast("Ohne Verbindung vorgemerkt, wird beim Abgleich geprüft");
+            ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast30));
         }
         else
         {
@@ -1563,7 +1566,7 @@ public partial class CalendarViewModel : ViewModelBase
         ShowToast(undo.Kind switch
         {
             UndoKind.Cancel => $"Wieder gebucht: {result.Value.CustomerName}, {WhenOf(result.Value)}",
-            UndoKind.CheckIn => $"Einchecken zurückgenommen: {result.Value.CustomerName}",
+            UndoKind.CheckIn => T(TextKeys.Keys.Calendar.View.ShowToast31, new { customerName = result.Value.CustomerName }),
             _ => $"Zurück auf {WhenOf(result.Value)}",
         });
     }
@@ -1581,7 +1584,7 @@ public partial class CalendarViewModel : ViewModelBase
 
         if (before.Status != AppointmentStatus.Cancelled && after.Status == AppointmentStatus.Cancelled)
         {
-            ShowToast("Termin storniert", new MoveUndo(before, UndoKind.Cancel, after.Version));
+            ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast32), new MoveUndo(before, UndoKind.Cancel, after.Version));
         }
         else if (before.Status == AppointmentStatus.Booked && after.Status == AppointmentStatus.CheckedIn)
         {
@@ -1589,14 +1592,14 @@ public partial class CalendarViewModel : ViewModelBase
         }
         else if (before.Status == AppointmentStatus.Cancelled && after.Status == AppointmentStatus.Booked)
         {
-            ShowToast("Stornierung zurückgenommen");
+            ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast33));
         }
     }
 
     private void ShowToast(string text, MoveUndo? undo = null)
     {
         // Erst zeigen, dann merken: Beim Zeigen meldet der Toast Änderungen, und EndUndoWhenToastEnds sähe sonst noch die alte Aktion.
-        Toast.Show(text, "Rückgängig", undo is null ? null : UndoMoveCommand);
+        Toast.Show(text, T(TextKeys.Keys.Calendar.View.Show), undo is null ? null : UndoMoveCommand);
         _undo = undo;
         CanUndo = undo is not null;
     }

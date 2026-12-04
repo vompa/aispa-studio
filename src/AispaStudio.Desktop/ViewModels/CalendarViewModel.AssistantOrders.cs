@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -82,7 +83,7 @@ public partial class CalendarViewModel
 
         if (_day?.Appointments.FirstOrDefault(a => a.Id == id) is not { } appointment)
         {
-            ShowToast("Diesen Termin zeigt der Kalender am gewählten Standort nicht.");
+            ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast2));
             return;
         }
 

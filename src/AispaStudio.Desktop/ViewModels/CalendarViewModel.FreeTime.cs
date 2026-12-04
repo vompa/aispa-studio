@@ -51,7 +51,7 @@ public partial class CalendarViewModel
             {
                 CloseFreeTime();
                 Rebuild();
-            }, treatment, prefill);
+            }, treatment, prefill, translator: Translator);
         freeTime.PropertyChanged += OnFreeTimeChanged;
         FreeTime = freeTime;
         Rebuild();

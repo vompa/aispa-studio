@@ -1,5 +1,6 @@
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -31,7 +32,7 @@ public partial class CalendarViewModel
             }
 
             all.Add(Message(state, $"roomclosure:{band.Id}", MessageKind.RoomClosure, band.Urgent ? MessageSeverity.Error : MessageSeverity.Warning, "Raumsperre",
-                $"{band.RoomName} ist gesperrt ({band.Title}, {period}): {termine} umbuchen.", $"{termine} im gesperrten Raum", trigger: band.OpenAppointments.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                T(TextKeys.Keys.Calendar.View.Message28, new { roomName = band.RoomName, title = band.Title, period, termine }), T(TextKeys.Keys.Calendar.View.Message29, new { termine }), trigger: band.OpenAppointments.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 subjects: [new(MessageSubjectKind.Room, band.RoomId, band.RoomName)], lines: lines,
                 actionLabel: CanBook ? "Umbuchen …" : null, action: CanBook ? () => OpenRoomClosureRebooking(band) : null));
         }
@@ -57,7 +58,7 @@ public partial class CalendarViewModel
             {
                 Absence = null;
                 Rebuild();
-            });
+            }, translator: Translator);
         Absence = assistant;
         _ = assistant.LoadAsync();
         Rebuild();

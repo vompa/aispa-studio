@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using AispaStudio.Desktop.Localization;
 using Avalonia.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -468,8 +469,8 @@ public partial class CalendarViewModel
         // Im Eingabefenster zählen auch die gemerkten Arten, die gerade nicht angezeigt werden (Ä153).
         if (ActivePanel is { HasUnsavedChanges: true } || (NewEntry is { HasUnsavedChanges: true } entry && ReferenceEquals(ActivePanel, entry.Content)))
         {
-            var answer = await AskAsync(new ConfirmRequest("Änderungen verwerfen?", "Die Eingaben gehen beim Schließen verloren.",
-                "Verwerfen", CancelText: "Weiter bearbeiten")).ConfigureAwait(true);
+            var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Calendar.View.Text10), T(TextKeys.Keys.Calendar.View.Text11),
+                "Verwerfen", CancelText: T(TextKeys.Keys.Calendar.View.Text12))).ConfigureAwait(true);
             if (!answer.IsConfirmed)
             {
                 return;

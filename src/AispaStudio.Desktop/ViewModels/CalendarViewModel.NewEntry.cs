@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.Input;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -143,7 +144,7 @@ public partial class CalendarViewModel
         // In die Vergangenheit trägt der Kalender nichts ein; heute geht den ganzen Tag, damit sich ein Gast nachtragen lässt.
         if (IsBeforeToday(start))
         {
-            ShowToast("Termine lassen sich nicht in der Vergangenheit eintragen.");
+            ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast11));
             return;
         }
 
@@ -278,7 +279,7 @@ public partial class CalendarViewModel
                 return EntryPanel(CalendarEntryKind.Note, column, start, 15, Clear);
             case NewEntryKind.Area:
                 var areas = new AreasViewModel(_api, _resources.Location.Id, carried ?? date, _zone, _day.Opening, CanBook, _time, Clear, ShowAreaGlances,
-                    CanBook ? CheckoutVisitRequested : null)
+                    CanBook ? CheckoutVisitRequested : null, translator: Translator)
                 {
                     FocusRequested = RequestPanelFocus,
                     Dialogs = Dialogs,
@@ -297,14 +298,14 @@ public partial class CalendarViewModel
                 clear();
                 if (queued)
                 {
-                    ShowToast("Ohne Verbindung vorgemerkt, Abgleich folgt");
+                    ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast12));
                     return;
                 }
 
                 ApplyAll(result.Appointments);
 
                 var first = result.Appointments.MinBy(a => a.Start);
-                ShowToast(first is null ? "Gemeinsam gebucht." : $"Gemeinsam gebucht: {result.Appointments.Count} Termine ab {DayLayout.Local(first.Start, _zone):HH:mm}.");
+                ShowToast(first is null ? T(TextKeys.Keys.Calendar.View.ShowToast13) : $"Gemeinsam gebucht: {result.Appointments.Count} Termine ab {DayLayout.Local(first.Start, _zone):HH:mm}.");
                 await Task.CompletedTask.ConfigureAwait(true);
             },
             clear, _time)
@@ -324,9 +325,9 @@ public partial class CalendarViewModel
                 await LoadAsync().ConfigureAwait(true);
                 ShowToast(kind switch
                 {
-                    CalendarEntryKind.Block => "Sperrzeit eingetragen.",
-                    CalendarEntryKind.Break => "Pause eingetragen.",
-                    _ => existing is null ? "Notiz gespeichert." : "Notiz geändert.",
+                    CalendarEntryKind.Block => T(TextKeys.Keys.Calendar.View.ShowToast14),
+                    CalendarEntryKind.Break => T(TextKeys.Keys.Calendar.View.ShowToast15),
+                    _ => existing is null ? T(TextKeys.Keys.Calendar.View.ShowToast16) : T(TextKeys.Keys.Calendar.View.ShowToast17),
                 });
             },
             () =>
@@ -335,7 +336,8 @@ public partial class CalendarViewModel
                 Rebuild();
             },
             minutes,
-            existing)
+            existing,
+            Translator)
         {
             Links = ConflictLinksOf,
         };
