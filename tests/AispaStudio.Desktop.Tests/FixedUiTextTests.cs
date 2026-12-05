@@ -49,6 +49,18 @@ public sealed class FixedUiTextTests
     }
 
     [Fact]
+    public void Given_ein_Wort_neben_einem_Platzhalter_When_gesucht_wird_Then_zaehlt_es_ausser_bei_Abkuerzungen_und_Dateinamen()
+    {
+        var found = ArchitectureScan.GermanCodeTexts(
+            """
+            Name = $"{Text} entfernen"; Message = $"{fileName} gespeichert."; Net = $"netto {Money}";
+            File = $"{name}.pdf"; Iban = $"IBAN: {transfer.Iban}"; Both = $"{a} ({b})"; Id = $"employee-{Id}";
+            """);
+
+        Assert.Equal(["{Text} entfernen", "{fileName} gespeichert.", "netto {Money}"], found);
+    }
+
+    [Fact]
     public void Given_der_Bestand_fester_Texte_When_mit_der_Ausgangsliste_verglichen_wird_Then_ist_keine_Datei_gestiegen_oder_gesunken()
     {
         var current = CurrentCounts();

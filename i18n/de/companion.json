@@ -154,5 +154,20 @@
   "help": {
     "titleFor": "Hilfe: {{subject}}",
     "title": "Hilfe"
+  },
+  "example": {
+    "openingHours": "Wie lange haben wir heute offen?",
+    "topTreatments": "Top-Behandlungen diesen Monat",
+    "revenueLastWeek": "Wie war der Umsatz letzte Woche?",
+    "invitePerson": "Wie lade ich eine neue Person ein?",
+    "workingTomorrow": "Wer arbeitet morgen?",
+    "dueToday": "Was steht heute an?",
+    "freeRoom": "Welcher Raum ist jetzt frei?",
+    "tickPreparation": "Wie hake ich die Vorbereitung ab?",
+    "freeMassage": "Wann ist morgen Nachmittag eine Massage frei?",
+    "runningDiscounts": "Welche Rabatte oder Aktionen laufen gerade?",
+    "revenueByTreatment": "Umsatz nach Behandlung im letzten Monat",
+    "noShows": "Wie viele Nicht-erschienen hatten wir?",
+    "loadExport": "Wie lade ich einen Export?"
   }
 }

@@ -36,13 +36,13 @@ Nach den [i18next Best Practices](https://www.i18next.com/principles/best-practi
 
 ## Sperre gegen feste Texte
 
-`FixedUiTextTests` zählt je Datei der Windows-App die festen Texte: in AXAML die sichtbaren Attribute (`Text`, `Content`, `Header`, `ToolTip.Tip`, `Label`, `ActionText`, `Help`, `ui:DisabledHint.Text` …), in C# unter `ViewModels` und `Views` Literale mit zwei Wörtern oder mit Umlaut, ohne Logger-Aufrufe, `throw` und Adressen (ohne Leerraum außerhalb der Platzhalter: Beginn `api/` oder `/api/`, `://` oder ein Query-Teil wie `?from=`). Der Bestand steht in `tests/AispaStudio.Desktop.Tests/fixed-ui-texts.json` und darf nur sinken.
+`FixedUiTextTests` zählt je Datei der Windows-App die festen Texte: in AXAML die sichtbaren Attribute (`Text`, `Content`, `Header`, `ToolTip.Tip`, `Label`, `ActionText`, `Help`, `ui:DisabledHint.Text` …), in C# unter `ViewModels` und `Views` Literale mit zwei Wörtern, mit Umlaut oder mit einem Wort (mindestens drei Buchstaben, darunter ein Kleinbuchstabe), das durch Leerzeichen von einem Platzhalter getrennt ist (`$"{name} entfernen"`), ohne Logger-Aufrufe, `throw` und Adressen (ohne Leerraum außerhalb der Platzhalter: Beginn `api/` oder `/api/`, `://` oder ein Query-Teil wie `?from=`). Der Bestand steht in `tests/AispaStudio.Desktop.Tests/fixed-ui-texts.json` und darf nur sinken.
 
 - **Mehr Treffer:** den neuen Text als Schlüssel anlegen (unten).
 - **Weniger Treffer:** Liste senken und mit committen: den Test einmal mit der Umgebungsvariable `AISPA_UPDATE_TEXT_BASELINE=1` ausführen. Der Lauf hebt keinen Wert an.
 - **Datei umbenannt oder geteilt:** die Einträge in der Liste von Hand verschieben; die Summe bleibt gleich oder sinkt.
 
-Nicht erkannt: einzelne Wörter ohne Umlaut in C#, Elementinhalt und `Setter Value` in AXAML, `StringFormat` in Bindungen, C# außerhalb von `ViewModels` und `Views`. Auch dort gehören neue Texte in den Katalog.
+Nicht erkannt: einzelne Wörter ohne Umlaut in C# ohne Platzhalter daneben (auch mit Bindestrich wie „PDF-Datei“), Elementinhalt und `Setter Value` in AXAML, `StringFormat` in Bindungen, C# außerhalb von `ViewModels` und `Views`. Auch dort gehören neue Texte in den Katalog.
 
 ## Masken per Skript umstellen
 
@@ -55,7 +55,7 @@ Nicht erkannt: einzelne Wörter ohne Umlaut in C#, Elementinhalt und `Setter Val
 
 ## C#-Texte per Werkzeug umstellen
 
-`tools/I18nMigrateCs` (Roslyn, nicht in der Solution, nicht ausgeliefert) ersetzt deutsche Literale in C# unter `ViewModels` und `Views` auf Position durch `T(TextKeys.Keys.…)` und legt je Fundstelle einen Schlüssel `bereich.klasse.zweck` an (Zweck aus dem Zielnamen, sonst Zähler). Es erkennt dieselben Literale wie die Sperre.
+`tools/I18nMigrateCs` (Roslyn, nicht in der Solution, nicht ausgeliefert) ersetzt deutsche Literale in C# unter `ViewModels` und `Views` auf Position durch `T(TextKeys.Keys.…)` und legt je Fundstelle einen Schlüssel `bereich.klasse.zweck` an (Zweck aus dem Zielnamen, sonst Zähler). Es erkennt dieselben Literale wie die Sperre, ausgenommen ein einzelnes Wort neben einem Platzhalter; solche Stellen gehören von Hand in den Katalog.
 
 1. Trockenlauf aus dem Hauptordner: `dotnet run --project tools/I18nMigrateCs -- "ViewModels/Stock*.cs" --report .test-logs/i18n-cs.txt`. Ohne Muster prüft es alle Dateien. Der Bericht zählt je Datei: ersetzbar, ersetzbar nach Basiswechsel, nicht ersetzbar mit Grund, daneben die Zahl der Sperre.
 2. Ersetzt wird nur in Klassen, die von `LocalizedViewModel` erben. Klassen mit `ViewModelBase` vorher von Hand umstellen (`ITranslator? translator = null` als letzter Parameter, Teile bekommen den Übersetzer des Besitzers).
@@ -79,6 +79,7 @@ Ebenfalls fest bleiben:
 
 - Texte, die gespeichert oder an den Server gesendet werden: Stornogründe, „Folgetermin“, der Buchungsgrund im Lager und die Ergebnistexte von `Opi` und `Zvt`. Sie bleiben deutsch, bis eine eigene Aufgabe sie auf Kennungen umbaut.
 - Der Ersatzname `Export{ext}`, wenn der Server keinen Dateinamen nennt (`ExportViewModel`).
+- Vorgeschlagene Dateinamen wie `lohn-{format}-{monat}.csv` (`PayrollViewModel`): Dateien für Steuerberatung und Ablage heißen in jeder Sprache gleich.
 - Das Kennzeichen „DE“ im Posteingang.
 
 Zwei Texte auf dem Beleg kommen aus dem Katalog, aber immer aus dem deutschen Übersetzer (`Translations.German`): die Überschrift „ÜBUNGSKASSA – kein gültiger Beleg“ in der Belegansicht und auf dem breiten Ersatzbeleg und die Zeile mit der UID des Unternehmens in der Belegansicht. Die übrigen Belegtexte, auch der schmale Bon des Ersatzbelegs, folgen noch der Oberflächensprache; das ist vor der ersten zweiten Sprache offen.

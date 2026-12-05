@@ -7,9 +7,9 @@ using CommunityToolkit.Mvvm.Input;
 namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>Eine Person in einer Zeile der Tabelle, als Kennzeichen mit „✕“ zum Entfernen; abgelaufene stehen ausgegraut.</summary>
-public sealed record RightsHolder(string Text, string Tip, bool IsExpired, IAsyncRelayCommand RemoveCommand)
+public sealed record RightsHolder(string Text, string Tip, bool IsExpired, IAsyncRelayCommand RemoveCommand, ITranslator? Translator = null)
 {
-    public string RemoveName => $"{Text} entfernen";
+    public string RemoveName => (Translator ?? Translations.German).Translate(TextKeys.Keys.Rights.Holder.RemoveName, new { name = Text });
 }
 
 /// <summary>Eine Person, die in der Zeile noch fehlt („+ Person“).</summary>
@@ -224,8 +224,8 @@ public sealed partial class RightsTableViewModel : LocalizedViewModel
             Translator);
     }
 
-    private static RightsHolder Holder(string name, string period, string tip, bool expired, Func<Task> remove) =>
-        new(expired ? $"{name} ({period})" : name, tip, expired, new AsyncRelayCommand(remove));
+    private RightsHolder Holder(string name, string period, string tip, bool expired, Func<Task> remove) =>
+        new(expired ? $"{name} ({period})" : name, tip, expired, new AsyncRelayCommand(remove), Translator);
 
     private async Task AddAsync(string path, object input)
     {

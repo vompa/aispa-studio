@@ -54,7 +54,8 @@
   },
   "holder": {
     "grantedBy": "{{period}}, erteilt von {{by}}",
-    "withDeputy": "{{period}}, Vertretung {{deputy}}"
+    "withDeputy": "{{period}}, Vertretung {{deputy}}",
+    "removeName": "{{name}} entfernen"
   },
   "period": {
     "expired": "abgelaufen am {{date}}",

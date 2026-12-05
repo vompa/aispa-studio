@@ -27,7 +27,7 @@ public sealed partial class CompanionViewModel : LocalizedViewModel, ISidePanel,
     /// <param name="questions">Ablage der Fragen ohne Treffer (Slice 56); ohne Angabe <see cref="UnansweredQuestionLog.Current"/>.</param>
     public CompanionViewModel(IWorkstationApi api, ISettingsStore store, bool canAsk, AssistantAudience audience, Func<Guid?>? location = null,
         Func<string, HelpTopic?>? find = null, TimeProvider? time = null, IUnansweredQuestionStore? questions = null, ITranslator? translator = null)
-        : base(translator, nameof(SourceText), nameof(HelpTitle), nameof(HelpAction), nameof(PanelActionText), nameof(PanelActionTip), nameof(PanelTitle), nameof(PanelTabText), nameof(PanelCloseTip), nameof(ShowAllText), nameof(Suggestions), nameof(Gaps), nameof(WhyText), nameof(WhyTitle))
+        : base(translator, nameof(SourceText), nameof(HelpTitle), nameof(HelpAction), nameof(PanelActionText), nameof(PanelActionTip), nameof(PanelTitle), nameof(PanelTabText), nameof(PanelCloseTip), nameof(ShowAllText), nameof(Suggestions), nameof(Gaps), nameof(WhyText), nameof(WhyTitle), nameof(Examples))
     {
         _api = api;
         _time = time ?? TimeProvider.System;
@@ -37,11 +37,14 @@ public sealed partial class CompanionViewModel : LocalizedViewModel, ISidePanel,
         _location = location ?? (() => null);
         _find = find ?? HelpContent.Find;
         CanAsk = canAsk;
-        Examples = audience switch
+        _exampleKeys = audience switch
         {
-            AssistantAudience.Management => ["Wie lange haben wir heute offen?", "Top-Behandlungen diesen Monat", "Wie war der Umsatz letzte Woche?", "Wie lade ich eine neue Person ein?"],
-            AssistantAudience.Therapist => ["Wer arbeitet morgen?", "Was steht heute an?", "Welcher Raum ist jetzt frei?", "Wie hake ich die Vorbereitung ab?"],
-            _ => ["Wie lange haben wir heute offen?", "Wer arbeitet morgen?", "Wann ist morgen Nachmittag eine Massage frei?", "Welche Rabatte oder Aktionen laufen gerade?", "Top-Behandlungen diesen Monat"],
+            AssistantAudience.Management => [TextKeys.Keys.Companion.Example.OpeningHours, TextKeys.Keys.Companion.Example.TopTreatments,
+                TextKeys.Keys.Companion.Example.RevenueLastWeek, TextKeys.Keys.Companion.Example.InvitePerson],
+            AssistantAudience.Therapist => [TextKeys.Keys.Companion.Example.WorkingTomorrow, TextKeys.Keys.Companion.Example.DueToday,
+                TextKeys.Keys.Companion.Example.FreeRoom, TextKeys.Keys.Companion.Example.TickPreparation],
+            _ => [TextKeys.Keys.Companion.Example.OpeningHours, TextKeys.Keys.Companion.Example.WorkingTomorrow,
+                TextKeys.Keys.Companion.Example.FreeMassage, TextKeys.Keys.Companion.Example.RunningDiscounts, TextKeys.Keys.Companion.Example.TopTreatments],
         };
         IsOpen = store.Load().CompanionOpen;
         Presence.Update(IsOpen && !InCalendar);
@@ -89,25 +92,21 @@ public sealed partial class CompanionViewModel : LocalizedViewModel, ISidePanel,
     /// <summary>Der Gast der letzten Antwort über einen Gast; nur in dieser Leiste und nur im Speicher.</summary>
     private Guid? _lastGuest;
 
-    public IReadOnlyList<string> Examples { get; private set; }
+    /// <summary>Beispielfragen; sie folgen der Oberflächensprache, und ein Klick schickt genau diesen Text (ADR 0112).</summary>
+    public IReadOnlyList<string> Examples => [.. (ReportsOnly ? ReportExampleKeys : _exampleKeys).Select(key => T(key))];
+
+    private static readonly string[] ReportExampleKeys =
+    [
+        TextKeys.Keys.Companion.Example.TopTreatments, TextKeys.Keys.Companion.Example.RevenueByTreatment,
+        TextKeys.Keys.Companion.Example.NoShows, TextKeys.Keys.Companion.Example.LoadExport,
+    ];
+
+    private readonly string[] _exampleKeys;
 
     /// <summary>
     /// Zugang ohne Kalender (Backoffice, ADR 0070): der Assistent beantwortet nur Auswertungen und Fragen zur Bedienung; die Beispiele nennen deshalb nur diese.
     /// </summary>
-    public bool ReportsOnly
-    {
-        get => _reportsOnly;
-        init
-        {
-            _reportsOnly = value;
-            if (value)
-            {
-                Examples = ["Top-Behandlungen diesen Monat", "Umsatz nach Behandlung im letzten Monat", "Wie viele Nicht-erschienen hatten wir?", "Wie lade ich einen Export?"];
-            }
-        }
-    }
-
-    private readonly bool _reportsOnly;
+    public bool ReportsOnly { get; init; }
 
     /// <summary>Der Assistent ist zu sehen: als gewählter Reiter im Kalender, sonst in der Leiste der Shell.</summary>
     [ObservableProperty]

@@ -8,6 +8,10 @@ namespace AispaStudio.Desktop.Tests;
 internal static partial class ArchitectureScan
 {
     // Eigennamen und Eingabemuster, die in jeder Sprache gleich bleiben (i18n/README.md, „Nicht übersetzt“).
+    private const string HoleMark = "\u0001";
+
+    private const string Word = @"(?=\p{L}*\p{Ll})\p{L}{3,}";
+
     private static readonly string[] IntendedLiterals = ["AISPA Studio", "AISPA", "ABCD-EFGH", "Host=…;Database=…;Username=…;Password=…"];
 
     /// <summary>Feste Werte sichtbarer Attribute in AXAML mit mindestens einem Wort aus drei Buchstaben; Bindungen und Kommentare zählen nicht.</summary>
@@ -18,8 +22,8 @@ internal static partial class ArchitectureScan
                 && ThreeLetters().IsMatch(text) && !IntendedLiterals.Contains(text))];
 
     /// <summary>
-    /// Deutsche Satz-Literale in C#: mindestens zwei Wörter oder ein Wort mit Umlaut. Kommentare zählen nicht, ebenso wenig Literale in
-    /// Anweisungen nach <c>throw</c> oder in Logger-Aufrufen.
+    /// Deutsche Satz-Literale in C#: mindestens zwei Wörter, ein Wort mit Umlaut oder ein Wort, das durch Leerraum von einem Platzhalter
+    /// getrennt ist. Kommentare zählen nicht, ebenso wenig Literale in Anweisungen nach <c>throw</c> oder in Logger-Aufrufen.
     /// </summary>
     public static IReadOnlyList<string> GermanCodeTexts(string sourceText)
     {
@@ -54,8 +58,11 @@ internal static partial class ArchitectureScan
         }
 
         var words = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Where(w => w.Any(char.IsLetter)).ToList();
-        return words.Any(w => ThreeLetters().IsMatch(w) && (words.Count > 1 || Umlaut().IsMatch(w)));
+        return words.Any(w => ThreeLetters().IsMatch(w) && (words.Count > 1 || Umlaut().IsMatch(w))) || IsWordBesideHole(literal);
     }
+
+    // „{name} entfernen“: ein Wort neben einem Wert ist ein Satz. Abkürzungen ohne Kleinbuchstaben („IBAN: {iban}“) zählen nicht.
+    private static bool IsWordBesideHole(string literal) => WordBesideHole().IsMatch(WithoutHoles(literal, HoleMark).Trim());
 
     // API-Pfade, URLs und Query-Teile sind kein Oberflächentext: ohne Leerraum außerhalb der Platzhalter.
     private static bool IsAddress(string literal)
@@ -95,6 +102,9 @@ internal static partial class ArchitectureScan
 
     [GeneratedRegex(@"^/?api/|://|[?&][\w-]+=")]
     private static partial Regex Address();
+
+    [GeneratedRegex(@"\u0001\s+" + Word + @"[.!?…:]?(?!\S)|(?<!\S)" + Word + @":?\s+\u0001")]
+    private static partial Regex WordBesideHole();
 
     [GeneratedRegex(@"[äöüÄÖÜß]")]
     private static partial Regex Umlaut();

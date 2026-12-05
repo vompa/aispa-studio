@@ -1,6 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
+using AispaStudio.Api.Data;
+using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace AispaStudio.Api.Tests;
 
@@ -67,5 +71,30 @@ public sealed class CustomerBookingPreferencesTests(ApiFixture fixture)
         Assert.Equal(spa.Anna.Id, guest.Booking!.EmployeeId);
         Assert.True(guest.Booking.EmployeeFixed);
         Assert.Equal("Druck: kräftig · Duft: Lavendel · wenig Gespräch", guest.Likes);
+    }
+
+    [Fact]
+    public async Task Vorschlag_nennt_keine_ausgeschiedene_Person()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        foreach (var weeksAgo in new[] { 1, 2, 3 })
+        {
+            var past = await spa.BookOkAsync(TestSpa.At(14, date: TestSpa.Monday.AddDays(-7 * weeksAgo)), Ct, spa.Anna.Id);
+            await spa.SetStatusAsync(past.Id, AppointmentStatus.Completed, Ct);
+        }
+
+        // Direkt gesetzt: die API nimmt eine Person nur ohne spätere Termine heraus, und die Testwoche liegt in der Zukunft.
+        await using (var scope = fixture.Factory.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+            var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
+            await db.Employees.Where(e => e.Id == spa.Anna.Id).ExecuteUpdateAsync(u => u.SetProperty(e => e.IsActive, false), Ct);
+        }
+
+        var suggestion = await spa.GetAsync<CustomerPreferenceSuggestion>($"/api/customers/{spa.Customer.Id}/booking-preferences/suggestion", Ct);
+        Assert.Null(suggestion.EmployeeId);
+        Assert.Null(suggestion.EmployeeName);
+        Assert.Equal(0, suggestion.WithEmployee);
+        Assert.Equal("meist Montag · meist nachmittags", suggestion.Text);
     }
 }

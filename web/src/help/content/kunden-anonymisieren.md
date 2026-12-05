@@ -38,7 +38,7 @@ Gutscheine sperren nicht. Ein Gutschein gehört dem, der ihn in der Hand hat, un
 | Bleibt | Warum |
 |---|---|
 | Termine mit Behandlung, Person, Preis und Status | Kassa, Berichte und Ansprüche (3 Jahre). Nach 3 Jahren verjähren Forderungen. |
-| Belege samt Rechnungsanschrift auf dem Beleg | Aufbewahrungspflicht für Belege: 7 Jahre nach BAO (Bundesabgabenordnung, das Steuergesetz in Österreich). Ein Beleg ist unveränderlich. |
+| Belege samt Rechnungsanschrift auf dem Beleg | Aufbewahrungspflicht für Belege: in Österreich 7 Jahre (§ 132 BAO), in Deutschland 8 Jahre für Belege und 10 Jahre für Bücher und Aufzeichnungen (§ 147 AO), in der Schweiz 10 Jahre (Art. 958f OR). Ein Beleg ist unveränderlich. |
 | Gutscheine und Rechnungszeilen | Wert und Abrechnung |
 | Der Verlauf: wer wann gebucht, storniert oder kassiert hat | Nachvollziehbarkeit, aber ohne Werte des Gastes, ohne Notiz und Stornogrund |
 

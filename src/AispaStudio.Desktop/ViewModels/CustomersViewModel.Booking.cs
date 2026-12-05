@@ -100,13 +100,13 @@ public partial class CustomersViewModel
     private Task<string?> _employeeLoad = Task.FromResult<string?>(null);
 
     /// <summary>
-    /// Lädt die Therapeut:innen einmal; wer währenddessen kommt, wartet auf denselben Abruf. Ein zweiter Abruf würde die Auswahl
-    /// später neu aufbauen und dabei die Wahl in der offenen Karte leeren. Ohne Antwort lädt der nächste Aufruf neu.
-    /// Liefert die Fehlermeldung eines gescheiterten Abrufs.
+    /// Lädt die Therapeut:innen beim ersten Mal und mit <paramref name="refresh"/> erneut; wer währenddessen kommt, wartet auf denselben
+    /// Abruf. Ein zweiter Abruf würde die Auswahl später neu aufbauen und dabei die Wahl in der offenen Karte leeren; neu geladen wird
+    /// deshalb nur, bevor das Formular aufgeht. Scheitert der Abruf, bleibt die alte Liste. Liefert die Fehlermeldung eines gescheiterten Abrufs.
     /// </summary>
-    private Task<string?> LoadEmployeesAsync()
+    private Task<string?> LoadEmployeesAsync(bool refresh = false)
     {
-        if (_employeeNames is null && _employeeLoad.IsCompleted)
+        if ((refresh || _employeeNames is null) && _employeeLoad.IsCompleted)
         {
             _employeeLoad = FetchEmployeesAsync();
         }
@@ -167,7 +167,7 @@ public partial class CustomersViewModel
             return;
         }
 
-        // Der Vorschlag kennt auch ausgeschiedene Personen; nur eine wählbare ersetzt die gespeicherte.
+        // Zwischen Vorschlag und Übernahme kann die Person ausgeschieden sein; nur eine wählbare ersetzt die gespeicherte.
         var suggested = s.EmployeeId is { } id && _employeeNames!.ContainsKey(id) ? s.EmployeeId : null;
         Fill(new CustomerBookingPreferences(
             suggested ?? Selected?.Booking?.EmployeeId,
@@ -187,13 +187,18 @@ public partial class CustomersViewModel
     {
         CloseEditors();
         var generation = _editorGeneration;
-        var error = await LoadEmployeesAsync().ConfigureAwait(true);
+        var error = await LoadEmployeesAsync(refresh: true).ConfigureAwait(true);
         if (generation != _editorGeneration)
         {
             return false;
         }
 
-        Error = error;
+        // Eine schon stehende Meldung bleibt; nur ein gescheiterter Abruf ersetzt sie.
+        if (error is not null)
+        {
+            Error = error;
+        }
+
         return _employeeNames is not null;
     }
 

@@ -116,7 +116,8 @@
     "show": "Einstellungen gespeichert",
     "error": "Die Monatswerte wurden nicht geladen.",
     "error2": "Der Export konnte nicht erstellt werden.",
-    "error3": "Die Datei konnte nicht gespeichert werden. Wähle einen anderen Ort."
+    "error3": "Die Datei konnte nicht gespeichert werden. Wähle einen anderen Ort.",
+    "fileSaved": "{{fileName}} gespeichert."
   },
   "month": {
     "january": "Jänner",

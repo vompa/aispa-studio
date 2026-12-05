@@ -563,3 +563,12 @@ Expected: Die Rechnung verschwindet aus „Geparkte Rechnungen“, der Termin st
 Expected: Die Kassa lehnt mit „Auf dem Termin liegt eine Anzahlung von …; zuerst retournieren …“ ab, kein Beleg entsteht, der Restwert des Gutscheins bleibt.
 Closes: Aufgabe T-219
 Result: ☐
+
+### T-208 – Kundenkarte: Personenliste und Vorschlag
+Start: Windows-App mit Beispieldaten, als Inhaberin; „Kunden“.
+1. Bei einem Gast unter „Termine am liebsten“ das Formular öffnen und **Abbrechen**. Unter „Verwaltung“ › „Team“ eine neue Person anlegen. Zurück zum selben Gast und das Formular wieder öffnen, ohne sich neu anzumelden.
+Expected: Die neue Person steht unter **Person** zur Wahl.
+2. Einen Gast mit Vorschlag „… Besuchen bei …“ wählen. Die genannte Person unter „Verwaltung“ › „Team“ auf nicht mehr aktiv setzen (vorher ihre künftigen Termine verschieben) und die Kundenkarte neu öffnen.
+Expected: Der Vorschlag nennt diese Person nicht mehr; Wochentag und Tageszeit bleiben, wenn es dafür ein Muster gibt.
+Closes: Aufgabe T-208
+Result: ☐
