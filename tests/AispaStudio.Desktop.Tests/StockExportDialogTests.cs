@@ -274,7 +274,6 @@ public sealed class StockExportDialogTests
         Assert.True(setup.Stock.HasExportError);
         Assert.Null(setup.Stock.Error);
         Assert.Null(setup.Stock.Toast.Text);
-        Assert.Equal("Export nicht erstellt", StockViewModel.ExportErrorTitle);
 
         // Neuer Versuch: der alte Fehler ist weg, sobald der Dialog aufgeht; ein Abbruch lässt ihn nicht zurückkommen.
         (running, dialog) = await StartAsync(setup);

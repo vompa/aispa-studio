@@ -10,8 +10,6 @@ namespace AispaStudio.Desktop.ViewModels;
 // ---------- Export der Lager-Listen für die Leitung (Export/Import, Aufgabe D; Dialog seit P7) ----------
 public sealed partial class StockViewModel : ISavesFiles
 {
-    public const string ExportErrorTitle = "Export nicht erstellt";
-
     private string? _savedPath;
 
     /// <summary>Der Speicherdialog des Fensters; die Ansicht setzt ihn beim Einhängen.</summary>

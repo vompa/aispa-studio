@@ -201,10 +201,6 @@ public sealed partial class LocationsViewModel
 public sealed partial class FormerRowViewModel(Guid id, string name, bool isRoom, Func<FormerRowViewModel, Task> reactivate, ITranslator? translator = null)
     : LocalizedViewModel(translator, nameof(FormerRowViewModel.RowName))
 {
-    public const string ReactivateLabel = "Wieder verwenden";
-
-    public const string Tag = "Nicht mehr verwendet";
-
     public Guid Id { get; } = id;
 
     public string Name { get; } = name;

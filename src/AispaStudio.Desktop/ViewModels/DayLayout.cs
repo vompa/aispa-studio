@@ -1280,14 +1280,6 @@ public static class DayLayout
 
     public static DateTime Local(DateTimeOffset t, TimeZoneInfo zone) => TimeZoneInfo.ConvertTime(t, zone).DateTime;
 
-    /// <summary>Die Art einer Schließzeit in Worten, wie in Kalender und Meldungen: „Betriebsurlaub“, „Sonderschließung“, „Ausfall“.</summary>
-    public static string ClosureTitle(ClosureKind kind) => kind switch
-    {
-        ClosureKind.Vacation => "Betriebsurlaub",
-        ClosureKind.SpecialClosure => "Sonderschließung",
-        _ => "Ausfall",
-    };
-
     /// <summary>
     /// Der Zeitraum einer Schließzeit in Ortszeit, „Mo. 8.3. bis Mi. 10.3.“; ein Tag „Mo. 8.3.“, ein halber Tag „Mo. 8.3. ab 13:00 Uhr“. <paramref name="until"/> ist ausschließlich.
     /// </summary>

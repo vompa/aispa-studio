@@ -577,14 +577,6 @@ public partial class InboxDetailViewModel : LocalizedViewModel
         }
     }
 
-    public static string LanguageName(string? language) => language switch
-    {
-        "en" => "Englischen",
-        "it" => "Italienischen",
-        "fr" => "Französischen",
-        _ => "Fremdsprachigen",
-    };
-
     /// <summary>Rückübersetzung des Entwurfs, solange er nicht geändert ist.</summary>
     public string? ReplyTranslation => DraftChanged ? null : Mail.ReplyTranslation;
 
