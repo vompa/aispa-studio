@@ -22,21 +22,50 @@ public sealed record KpiRow(string Label, string Value, string? Previous, string
     public string? Hint => Change is not null && Previous is not null ? $"{Change}{Environment.NewLine}{Previous}" : Change ?? Previous;
 }
 
-/// <summary>Wählbarer Vergleich (API-Parameter <c>compare</c>): Zeitraum davor, Vormonat bis zum selben Tag oder Vorjahr. <c>Noun</c> beschriftet den Vergleichswert, <c>Dative</c> den Satz für Screenreader.</summary>
-public sealed record CompareChoice(string Key, string Label, string Noun, string Dative)
+/// <summary>Wählbarer Vergleich (API-Parameter <c>compare</c>): Zeitraum davor, Vormonat bis zum selben Tag oder Vorjahr.</summary>
+public sealed record CompareChoice(string Key, string Label)
 {
     public static IReadOnlyList<CompareChoice> For(ITranslator? translator = null)
     {
         var text = translator ?? Translations.German;
         return
         [
-            new("previous", text.Translate(TextKeys.Keys.Management.Compare.Choice.Previous), "Vorperiode", "der Vorperiode"),
-            new("month", text.Translate(TextKeys.Keys.Management.Compare.Choice.Month), "Vormonat", "dem Vormonat"),
-            new("year", text.Translate(TextKeys.Keys.Management.Compare.Choice.Year), "Vorjahr", "dem Vorjahr"),
+            new("previous", text.Translate(TextKeys.Keys.Management.Compare.Choice.Previous)),
+            new("month", text.Translate(TextKeys.Keys.Management.Compare.Choice.Month)),
+            new("year", text.Translate(TextKeys.Keys.Management.Compare.Choice.Year)),
         ];
     }
 
     public override string ToString() => Label;
+}
+
+/// <summary>Die Sätze zu einer Vergleichsart: je Art ganze Sätze, weil Fall und Wortstellung von der Sprache abhängen.</summary>
+internal sealed record ComparePhrases(string Value, string UnchangedSpoken, string RoseFromZero, string FellFromZero, string Above, string Below)
+{
+    public static ComparePhrases Of(CompareChoice comparison) => comparison.Key switch
+    {
+        "previous" => new(
+            TextKeys.Keys.Management.CompareWith.Previous.Value,
+            TextKeys.Keys.Management.CompareWith.Previous.UnchangedSpoken,
+            TextKeys.Keys.Management.CompareWith.Previous.RoseFromZero,
+            TextKeys.Keys.Management.CompareWith.Previous.FellFromZero,
+            TextKeys.Keys.Management.CompareWith.Previous.Above,
+            TextKeys.Keys.Management.CompareWith.Previous.Below),
+        "month" => new(
+            TextKeys.Keys.Management.CompareWith.Month.Value,
+            TextKeys.Keys.Management.CompareWith.Month.UnchangedSpoken,
+            TextKeys.Keys.Management.CompareWith.Month.RoseFromZero,
+            TextKeys.Keys.Management.CompareWith.Month.FellFromZero,
+            TextKeys.Keys.Management.CompareWith.Month.Above,
+            TextKeys.Keys.Management.CompareWith.Month.Below),
+        _ => new(
+            TextKeys.Keys.Management.CompareWith.Year.Value,
+            TextKeys.Keys.Management.CompareWith.Year.UnchangedSpoken,
+            TextKeys.Keys.Management.CompareWith.Year.RoseFromZero,
+            TextKeys.Keys.Management.CompareWith.Year.FellFromZero,
+            TextKeys.Keys.Management.CompareWith.Year.Above,
+            TextKeys.Keys.Management.CompareWith.Year.Below),
+    };
 }
 
 /// <summary>Schnellwahl für den Zeitraum; <c>Range</c> rechnet Von und Bis aus dem heutigen Tag, beim eigenen Zeitraum fehlt es.</summary>
@@ -663,7 +692,8 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
             return new KpiRow(kpi.Label, value, null);
         }
 
-        var shown = $"{comparison.Noun} {KpiValue(previous, kpi.Unit)}";
+        var phrases = ComparePhrases.Of(comparison);
+        var shown = translator.Translate(phrases.Value, new { value = KpiValue(previous, kpi.Unit) });
         var delta = kpi.Value - previous;
         var points = kpi.Unit == "%";
         var size = points ? Math.Abs(delta) : previous == 0 ? 0 : Math.Abs(delta / previous * 100);
@@ -671,7 +701,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
         var same = delta == 0 || ((previous != 0 || points) && Math.Round(size, digits) == 0);
         if (same)
         {
-            return new KpiRow(kpi.Label, value, shown, translator.Translate(TextKeys.Keys.Management.Compare.Unchanged), StatTileState.None, translator.Translate(TextKeys.Keys.Management.Compare.UnchangedSpoken, new { comparison = comparison.Dative }));
+            return new KpiRow(kpi.Label, value, shown, translator.Translate(TextKeys.Keys.Management.Compare.Unchanged), StatTileState.None, translator.Translate(phrases.UnchangedSpoken));
         }
 
         var up = delta > 0;
@@ -679,11 +709,11 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
         var state = kpi.HigherIsBetter is { } higherIsBetter ? up == higherIsBetter ? StatTileState.Ok : StatTileState.Warn : StatTileState.None;
         if (!points && previous == 0)
         {
-            return new KpiRow(kpi.Label, value, shown, $"{arrow} von 0", state, $"{(up ? "gestiegen" : "gesunken")}, {comparison.Noun} war 0");
+            return new KpiRow(kpi.Label, value, shown, translator.Translate(TextKeys.Keys.Management.Compare.FromZero, new { arrow }), state, translator.Translate(up ? phrases.RoseFromZero : phrases.FellFromZero));
         }
 
-        var amount = points ? $"{Number(size, 1)} Prozentpunkte" : $"{Number(size, digits)} %";
-        return new KpiRow(kpi.Label, value, shown, $"{arrow} {amount}", state, $"{amount} {(up ? "über" : "unter")} {comparison.Dative}");
+        var amount = points ? translator.Translate(TextKeys.Keys.Management.Compare.Points, new { value = Number(size, 1) }) : $"{Number(size, digits)} %";
+        return new KpiRow(kpi.Label, value, shown, $"{arrow} {amount}", state, translator.Translate(up ? phrases.Above : phrases.Below, new { amount }));
     }
 
     private static string KpiValue(decimal value, string unit) => unit switch

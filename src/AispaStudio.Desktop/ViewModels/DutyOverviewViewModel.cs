@@ -11,15 +11,15 @@ using CommunityToolkit.Mvvm.Input;
 namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>Ein Zertifikat in „Was läuft bald ab?“; abgelaufene mit Warnung als Text und Symbol.</summary>
-public sealed record ExpiringRow(string Text, bool IsExpired, string PersonName = "", ICommand? OpenCommand = null)
+public sealed record ExpiringRow(string Text, bool IsExpired, string PersonName = "", ICommand? OpenCommand = null, ITranslator? Translator = null)
 {
     /// <summary>Der Weg zur Person: ihre Karte öffnet bei den Zuständigkeiten (nur, wenn die Maske ihn anbietet).</summary>
     public bool CanOpen => OpenCommand is not null;
 
-    public string OpenName => $"Karte von {PersonName} öffnen";
+    public string OpenName => (Translator ?? Translations.German).Translate(TextKeys.Keys.Duty.Overview.OpenName, new { name = PersonName });
 
     /// <summary>Für den Screenreader: die Warnung gehört zum Namen, nicht nur zum Symbol.</summary>
-    public string AutomationName => IsExpired ? $"Warnung: {Text}" : Text;
+    public string AutomationName => IsExpired ? (Translator ?? Translations.German).Translate(TextKeys.Keys.Duty.Overview.WarningName, new { text = Text }) : Text;
 }
 
 /// <summary>Ein Eintrag der Liste der Zuständigkeiten zum Bearbeiten; die Mindestzahl im Dienst gibt es nur beim Ersthelfer.</summary>
@@ -123,7 +123,7 @@ public sealed partial class DutyOverviewViewModel(IWorkstationApi api, Action<Gu
 
         Expiring = [.. expiring.Value.Select(c => new ExpiringRow(
             T(c.IsExpired ? TextKeys.Keys.Duty.Overview.Expiring.Expired : TextKeys.Keys.Duty.Overview.Expiring.ExpiresOn, new { person = c.EmployeeName, name = c.Name, day = Day(c.ValidUntil) }), c.IsExpired,
-            c.EmployeeName, openPerson is null ? null : new RelayCommand(() => openPerson(c.EmployeeId))))];
+            c.EmployeeName, openPerson is null ? null : new RelayCommand(() => openPerson(c.EmployeeId)), Translator: Translator))];
         _applying = true;
         Types.Clear();
         foreach (var type in types.Value)

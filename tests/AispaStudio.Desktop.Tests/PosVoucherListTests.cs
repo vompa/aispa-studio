@@ -65,7 +65,7 @@ public sealed class PosVoucherListTests
 
         card.From = new DateOnly(2026, 10, 1);
         card.Until = new DateOnly(2026, 10, 31);
-        card.SelectedStatus = VoucherListPrintViewModel.StatusChoices.Single(c => c.Label == "abgelaufen");
+        card.SelectedStatus = card.StatusChoices.Single(c => c.Label == "abgelaufen");
         card.Expiring = true;
         card.NotSent = true;
 
@@ -73,7 +73,7 @@ public sealed class PosVoucherListTests
         Assert.Equal(card.Path, card.Document.Source.PdfPath);
         Assert.NotSame(before, card.Document);
 
-        card.SelectedStatus = VoucherListPrintViewModel.StatusChoices[0];
+        card.SelectedStatus = card.StatusChoices[0];
         card.Expiring = false;
         card.NotSent = false;
         card.From = card.Until = null;

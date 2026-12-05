@@ -762,5 +762,12 @@
   },
   "receipt": {
     "depositVoidBlocked": "Anzahlungsbelege storniert nur die Leitung."
+  },
+  "voucherStatus": {
+    "all": "Alle",
+    "active": "aktiv",
+    "redeemed": "aufgebraucht",
+    "expired": "abgelaufen",
+    "voided": "storniert"
   }
 }

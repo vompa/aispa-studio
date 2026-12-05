@@ -633,7 +633,6 @@
     "forecast": "Stand heute, {{date}}: nur, was schon gebucht ist.",
     "noShift": "{{day}} {{daypart}}: kein Dienst",
     "unchanged": "→ unverändert",
-    "unchangedSpoken": "unverändert gegenüber {{comparison}}",
     "middle": "Mitte {{median}}, mittlere Hälfte {{low}} bis {{high}}",
     "middleLowerIsBetter": "Mitte {{median}}, mittlere Hälfte {{low}} bis {{high}} (weniger ist besser)",
     "rating": {
@@ -647,7 +646,9 @@
       "previous": "Zeitraum davor",
       "month": "Vormonat",
       "year": "Vorjahr"
-    }
+    },
+    "fromZero": "{{arrow}} von 0",
+    "points": "{{value}} Prozentpunkte"
   },
   "analysisFinding": {
     "cause": "Mögliche Ursache: {{cause}}",
@@ -682,5 +683,31 @@
   },
   "thresholds": {
     "introText": "Ab diesen Werten meldet „Das fällt auf“ etwas, in der Maske, in PDF, Excel und Word. Die Werte gelten für den gewählten Standort. Die Storno-Quote rechnet ohne Absagen durch den Betrieb."
+  },
+  "compareWith": {
+    "previous": {
+      "value": "Vorperiode {{value}}",
+      "unchangedSpoken": "unverändert gegenüber der Vorperiode",
+      "roseFromZero": "gestiegen, Vorperiode war 0",
+      "fellFromZero": "gesunken, Vorperiode war 0",
+      "above": "{{amount}} über der Vorperiode",
+      "below": "{{amount}} unter der Vorperiode"
+    },
+    "month": {
+      "value": "Vormonat {{value}}",
+      "unchangedSpoken": "unverändert gegenüber dem Vormonat",
+      "roseFromZero": "gestiegen, Vormonat war 0",
+      "fellFromZero": "gesunken, Vormonat war 0",
+      "above": "{{amount}} über dem Vormonat",
+      "below": "{{amount}} unter dem Vormonat"
+    },
+    "year": {
+      "value": "Vorjahr {{value}}",
+      "unchangedSpoken": "unverändert gegenüber dem Vorjahr",
+      "roseFromZero": "gestiegen, Vorjahr war 0",
+      "fellFromZero": "gesunken, Vorjahr war 0",
+      "above": "{{amount}} über dem Vorjahr",
+      "below": "{{amount}} unter dem Vorjahr"
+    }
   }
 }

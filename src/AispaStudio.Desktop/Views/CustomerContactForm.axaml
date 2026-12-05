@@ -26,7 +26,7 @@
           <StackPanel Spacing="12">
             <Grid ColumnDefinitions="160,*,*" ColumnSpacing="12">
               <ui:FormField Label="{loc:T customer.contactForm.formField.label}">
-                <ComboBox ItemsSource="{x:Static vm:SalutationChoice.All}" SelectedItem="{Binding Salutation}" HorizontalAlignment="Stretch" />
+                <ComboBox ItemsSource="{Binding Salutations}" SelectedItem="{Binding Salutation}" HorizontalAlignment="Stretch" />
               </ui:FormField>
               <ui:FormField Grid.Column="1" Label="{loc:T customer.contactForm.formField2.label}" IsRequired="True" Error="{Binding NameError}">
                 <TextBox x:Name="FirstNameBox" Text="{Binding FirstName}" />
@@ -63,7 +63,7 @@
             </Grid>
             <Grid ColumnDefinitions="240,160" ColumnSpacing="12">
               <ui:FormField Label="{loc:T customer.contactForm.formField6.label}">
-                <ComboBox ItemsSource="{x:Static vm:CustomerContactFormViewModel.AllLanguages}" SelectedItem="{Binding Language}" HorizontalAlignment="Stretch" />
+                <ComboBox ItemsSource="{Binding AllLanguages}" SelectedItem="{Binding Language}" HorizontalAlignment="Stretch" />
               </ui:FormField>
               <ui:FormField Grid.Column="1" Label="{loc:T customer.contactForm.formField7.label}" Error="{Binding BirthDateError}">
                 <ui:DateField x:Name="BirthDateBox" CommittedText="{Binding BirthDate}" PlaceholderText="z. B. 14.03.1985" RequireYear="True" NotInFuture="True" />

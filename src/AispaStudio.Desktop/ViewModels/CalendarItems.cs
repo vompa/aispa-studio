@@ -625,8 +625,11 @@ public enum GuestFlagKind
 /// <summary>Wunsch „Therapeutin“ oder „Therapeut“ zur Auswahl; <c>Value</c> null ist „egal“.</summary>
 public sealed record GenderChoice(TherapistGender? Value, string Label)
 {
-    public static IReadOnlyList<GenderChoice> All { get; } =
-        [new(null, "egal"), new(TherapistGender.Female, "Therapeutin"), new(TherapistGender.Male, "Therapeut")];
+    public static IReadOnlyList<GenderChoice> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return [new(null, text.Translate(TextKeys.Keys.Choice.Gender.Any)), new(TherapistGender.Female, text.Translate(TextKeys.Keys.Choice.Gender.Female)), new(TherapistGender.Male, text.Translate(TextKeys.Keys.Choice.Gender.Male))];
+    }
 
     public override string ToString() => Label;
 }

@@ -59,9 +59,16 @@ public partial class AppointmentViewModel
     public string DepositTitle => DepositState is { Percent: >= 100 } ? "Vorauszahlung" : "Anzahlung";
 
     /// <summary>„Bezahlt, Anzahlungsbeleg erstellt · 30,00 € (30 %) am 19.10.2026 09:00“.</summary>
-    public string DepositStateText => DepositState is { } deposit
-        ? $"{DepositStatusText(deposit)} · {Money.Format(deposit.Amount, deposit.Currency)} ({deposit.Percent} %){(deposit.PaidAt is { } paid ? $" am {Stamp(paid)}" : "")}"
-        : "";
+    public string DepositStateText => DepositState is { } deposit ? DepositStateLine(deposit) : "";
+
+    private string DepositStateLine(DepositStaffDto deposit)
+    {
+        var status = DepositStatusText(deposit);
+        var amount = Money.Format(deposit.Amount, deposit.Currency);
+        return deposit.PaidAt is { } paid
+            ? T(TextKeys.Keys.Appointment.Deposit.StateLinePaid, new { status, amount, percent = deposit.Percent, date = Stamp(paid) })
+            : T(TextKeys.Keys.Appointment.Deposit.StateLine, new { status, amount, percent = deposit.Percent });
+    }
 
     /// <summary>Erklärung des Servers, Frist und Fehler unter dem Stand.</summary>
     public IReadOnlyList<string> DepositLines

@@ -37,7 +37,8 @@ public sealed class TeamContext(IWorkstationApi api, CurrentUser user, TimeProvi
     public bool Standalone => standalone;
 
     /// <summary>Ladefehler mit Weg (meldungen.md M5): was die API oder der Rückfall sagt, plus der Rat, es noch einmal zu versuchen.</summary>
-    public static string LoadFailure(string? error, string fallback) => $"{(error ?? fallback).Trim().TrimEnd('.')}. Verbindung prüfen und „Erneut laden“ wählen.";
+    public static string LoadFailure(string? error, string fallback, ITranslator? translator = null) =>
+        (translator ?? Translations.German).Translate(TextKeys.Keys.Team.Context.LoadFailure, new { reason = (error ?? fallback).Trim().TrimEnd('.') });
 
     public TeamData Data { get; set; } = new([], [], [], [], [], []);
 

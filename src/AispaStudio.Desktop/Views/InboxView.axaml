@@ -4,7 +4,6 @@
              xmlns:ui="using:AispaStudio.Desktop.Controls"
              xmlns:c="using:AispaStudio.Contracts"
              xmlns:views="using:AispaStudio.Desktop.Views"
-             xmlns:svc="using:AispaStudio.Desktop.Services"
              xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.InboxView"
              x:DataType="vm:InboxViewModel">
@@ -161,7 +160,7 @@
                       <views:AiPill VerticalAlignment="Top" Margin="0,1,0,0" />
                       <StackPanel Grid.Column="1" Spacing="2">
                         <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" />
-                        <views:AiFooter Why="{x:Static svc:AiLabels.WhyInboxRead}" />
+                        <views:AiFooter Why="{loc:T ai.label.whyInboxRead}" />
                       </StackPanel>
                     </Grid>
                     <Border Classes="card" Background="{DynamicResource WarnSoftBrush}" BorderBrush="{DynamicResource WarnBrush}" Padding="10,8"
@@ -295,7 +294,7 @@
                       <StackPanel Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                           <views:AiPill />
-                          <TextBlock Text="{x:Static svc:AiLabels.DraftNotice}" Classes="label" VerticalAlignment="Center" Margin="0" IsVisible="{Binding IsDraft}" />
+                          <TextBlock Text="{loc:T ai.label.draftNotice}" Classes="label" VerticalAlignment="Center" Margin="0" IsVisible="{Binding IsDraft}" />
                         </StackPanel>
                         <ui:FormField Label="{loc:T inbox.view.formField2.label}" IsVisible="{Binding !IsShortMessage}">
                           <TextBox Text="{Binding ReplySubject}" IsEnabled="{Binding IsDraft}" />
@@ -331,7 +330,7 @@
                         </StackPanel>
                         <ui:InfoBar Severity="Warning" Message="{Binding ReplyNotice}" IsVisible="{Binding HasReplyNotice}" Stacked="True" />
                         <!-- Eine Zeile: was beim Senden angehängt wird (ADR 0008), dahinter „Warum?“ -->
-                        <views:AiFooter Why="{x:Static svc:AiLabels.WhyInboxDraft}" Disclaimer="{Binding DraftHint}" />
+                        <views:AiFooter Why="{loc:T ai.label.whyInboxDraft}" Disclaimer="{Binding DraftHint}" />
                         <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsDraft}">
                           <Button Content="{loc:T inbox.view.button12.content}" Command="{Binding SaveDraftCommand}" ui:DisabledHint.Text="{loc:T inbox.view.button.uiDisabledHintText}" />
                           <Button Classes="primary" Command="{Binding SendCommand}" ui:DisabledHint.Text="{loc:T inbox.view.button2.uiDisabledHintText}">

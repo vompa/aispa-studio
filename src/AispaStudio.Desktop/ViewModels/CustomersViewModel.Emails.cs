@@ -34,7 +34,7 @@ public partial class CustomersViewModel
 
     /// <summary>„Aus Mail angelegt“: die Terminannahme hat den Kunden aus einer Nachricht angelegt; die Rezeption prüft die Angaben.</summary>
     public string? CreatedFromText => Enum.TryParse<BookingChannel>(Selected?.CreatedFromChannel, out var channel)
-        ? $"Aus {InboxViewModel.ChannelName(channel, Translator)} angelegt, bitte Angaben prüfen"
+        ? T(TextKeys.Keys.Customers.Emails.CreatedFrom, new { channel = InboxViewModel.ChannelName(channel, Translator) })
         : null;
 
     private async Task LoadEmailsAsync(CustomerDto? customer)
@@ -112,7 +112,7 @@ public partial class CustomersViewModel
     }
 
     /// <summary>Weitere Adressen ändern geht nur mit Verbindung (anders als das Anlegen wird nichts vorgemerkt).</summary>
-    private static string? EmailError<T>(ApiResult<T> result) => result.Status == 0
-        ? "Ohne Verbindung nicht möglich. Weitere Mailadressen lassen sich nur mit Verbindung ändern."
+    private string? EmailError<TResult>(ApiResult<TResult> result) => result.Status == 0
+        ? T(TextKeys.Keys.Customers.Emails.Offline)
         : result.Error;
 }

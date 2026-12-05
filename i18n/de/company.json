@@ -195,5 +195,8 @@
     "at": "Österreich",
     "de": "Deutschland",
     "ch": "Schweiz"
+  },
+  "embed": {
+    "copied": "Code kopiert."
   }
 }

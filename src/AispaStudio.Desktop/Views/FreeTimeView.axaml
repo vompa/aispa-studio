@@ -51,7 +51,7 @@
           </ui:FormField>
         </Grid>
         <ui:FormField Label="{loc:T free.time.formField4.label}">
-          <ComboBox ItemsSource="{x:Static vm:DayPartChoice.All}" SelectedItem="{Binding Part}" HorizontalAlignment="Stretch" />
+          <ComboBox ItemsSource="{Binding Parts}" SelectedItem="{Binding Part}" HorizontalAlignment="Stretch" />
         </ui:FormField>
         <!-- Beschriftung mit Fragezeichen daneben (Brief 5.11): per LabeledBy verbunden, nicht im FormField -->
         <!-- „Sprache des Gastes“ ausgeblendet am 27.10.2026 (Auftraggeber), für eine mögliche spätere Nutzung (Ä157): Logik im ViewModel bleibt -->
@@ -68,7 +68,7 @@
             <TextBlock x:Name="FreeTimeGenderLabel" Text="{loc:T free.time.freeTimeGenderLabel.text}" Classes="label" />
             <ui:HelpButton Topic="kunden-termine-am-liebsten" Section="therapeutin" Margin="6,0,0,0" />
           </StackPanel>
-          <ComboBox ItemsSource="{x:Static vm:GenderChoice.All}" SelectedItem="{Binding Gender}" HorizontalAlignment="Stretch"
+          <ComboBox ItemsSource="{Binding Genders}" SelectedItem="{Binding Gender}" HorizontalAlignment="Stretch"
                     AutomationProperties.LabeledBy="{Binding #FreeTimeGenderLabel}" />
         </StackPanel>
       </StackPanel>

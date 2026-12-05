@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.Input;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -7,8 +8,6 @@ namespace AispaStudio.Desktop.ViewModels;
 // ---------- „+ Termin“ › „Terminliste exportieren …“ (Export/Import, Aufgabe C) ----------
 public partial class CalendarViewModel
 {
-    public const string AppointmentListNotSaved = "Terminliste nicht exportiert";
-
     /// <summary>Fragt Zeitraum (vorbelegt mit der Woche des gezeigten Tages) und Format, holt die Datei vom Server und speichert sie über den Dialog des Fensters.</summary>
     [RelayCommand]
     private async Task ExportAppointmentListAsync()
@@ -34,7 +33,7 @@ public partial class CalendarViewModel
         {
             Files = FileSaver,
             Saved = text => ShowToast(text),
-            Failed = text => ShowProblem(AppointmentListNotSaved, text),
+            Failed = text => ShowProblem(T(TextKeys.Keys.Calendar.AppointmentList.NotSaved), text),
         };
         await export.ExportCommand.ExecuteAsync(option).ConfigureAwait(true);
     }

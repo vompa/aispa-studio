@@ -1,0 +1,6 @@
+{
+  "scanReview": {
+    "uncertain": "Unsicher: {{reason}}",
+    "uncertainCompare": "Unsicher: mit dem Foto vergleichen"
+  }
+}

@@ -90,7 +90,7 @@ public sealed class CustomerNameCardTests
         customers.StartNewCommand.Execute(null);
         customers.NewFirstName = "Stefanie";
         customers.NewLastName = "Huber";
-        customers.NewSalutation = SalutationChoice.All.Single(s => s.Value == CustomerSalutation.Female);
+        customers.NewSalutation = SalutationChoice.For().Single(s => s.Value == CustomerSalutation.Female);
         customers.NewTitlesBefore = "Mag.";
         customers.NewPreferredName = "Steffi";
 

@@ -12,10 +12,12 @@ public sealed partial class ScanQuestionRow : ObservableObject
 {
     private readonly AnamnesisQuestion _question;
     private readonly string? _reason;
+    private readonly ITranslator _translator;
     private readonly Action _changed;
 
-    public ScanQuestionRow(AnamnesisQuestion question, ExtractedAnswer? suggestion, Action changed)
+    public ScanQuestionRow(AnamnesisQuestion question, ExtractedAnswer? suggestion, Action changed, ITranslator? translator = null)
     {
+        _translator = translator ?? Translations.German;
         _question = question;
         _reason = suggestion?.Reason;
         _changed = () => { };
@@ -35,7 +37,7 @@ public sealed partial class ScanQuestionRow : ObservableObject
 
     public bool IsMissing => IsYesNo && Yes is null;
 
-    public string UncertainText => $"Unsicher: {_reason ?? "mit dem Foto vergleichen"}";
+    public string UncertainText => _reason is null ? _translator.Translate(TextKeys.Keys.Anamnesis.ScanReview.UncertainCompare) : _translator.Translate(TextKeys.Keys.Anamnesis.ScanReview.Uncertain, new { reason = _reason });
 
     public string YesName => $"{Label}: Ja";
 
@@ -116,7 +118,7 @@ public sealed partial class ScanReviewDialogViewModel : ConfirmDialogViewModel, 
     }
 
     private static ConfirmRequest DialogRequest(ITranslator text) => new(
-        text.Translate(TextKeys.Keys.Confirm.ScanReview.Title), AiLabels.Disclaimer, text.Translate(TextKeys.Keys.Common.Action.Apply),
+        text.Translate(TextKeys.Keys.Confirm.ScanReview.Title), text.Translate(TextKeys.Keys.Ai.Label.Disclaimer), text.Translate(TextKeys.Keys.Common.Action.Apply),
         CancelText: text.Translate(TextKeys.Keys.Common.Action.Close));
 
     [ObservableProperty]
@@ -251,7 +253,7 @@ public sealed partial class ScanReviewDialogViewModel : ConfirmDialogViewModel, 
         Signature = scan.Signature ?? "";
         HasConsentOnPaper = scan.ConsentChecked == true;
         IsSignatureUncertain = scan.SignatureUncertain;
-        Questions = [.. form.Questions.Select(q => new ScanQuestionRow(q, scan.Answers.FirstOrDefault(a => a.Key == q.Key), RefreshCounts))];
+        Questions = [.. form.Questions.Select(q => new ScanQuestionRow(q, scan.Answers.FirstOrDefault(a => a.Key == q.Key), RefreshCounts, _text))];
         RefreshCounts();
     }
 

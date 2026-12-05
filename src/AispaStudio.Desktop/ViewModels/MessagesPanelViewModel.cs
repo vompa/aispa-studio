@@ -69,9 +69,6 @@ public sealed partial class MessagesPanelViewModel(Action close, DayNoteActions?
     [ObservableProperty]
     public partial bool IsOffline { get; private set; }
 
-    /// <summary>Text des Banners; statisch für die Ansicht des Kalenders, bis dieser den Übersetzer durchreicht.</summary>
-    public static string OfflineText => Translations.German.Translate(TextKeys.Keys.Shell.Messages.Offline);
-
     // ---------- Notizen heute ----------
 
     /// <summary>Die Tagesnotizen ohne Uhrzeit in der Reihenfolge des Kalenders.</summary>

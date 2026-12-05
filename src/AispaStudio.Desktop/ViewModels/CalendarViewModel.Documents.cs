@@ -19,7 +19,7 @@ public partial class CalendarViewModel
     [RelayCommand]
     private void OpenDayPlanPrint() =>
         DayPlanPrint = DayPlanPrint is null && Location is { } location
-            ? new DayPlanPrintViewModel(location.Id, Date, ByRoom, _api, Dialogs, text => ShowToast(text), () => DayPlanPrint = null)
+            ? new DayPlanPrintViewModel(location.Id, Date, ByRoom, _api, Dialogs, text => ShowToast(text), () => DayPlanPrint = null, Translator)
             : null;
 
     private WaitlistViewModel NewWaitlistPanel()

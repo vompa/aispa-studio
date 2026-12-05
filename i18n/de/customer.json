@@ -148,6 +148,9 @@
     "lastVisitTip": "Noch kein Besuch",
     "nextTip": "Kein Termin gebucht",
     "anamnesisText": "Anamnese vorhanden",
-    "anamnesisText2": "Anamnese fehlt"
+    "anamnesisText2": "Anamnese fehlt",
+    "lastVisitOn": "Letzter Besuch: {{date}}",
+    "openAmount": "Offen {{amount}}",
+    "packageLeft": "Paket {{treatment}}: {{left}} von {{units}} offen"
   }
 }

@@ -356,6 +356,7 @@ public partial class CalendarViewModel
         var offline = OfflineView;
         return new MessageItem
         {
+            Texts = Translator,
             Key = key,
             Trigger = trigger,
             Kind = kind,

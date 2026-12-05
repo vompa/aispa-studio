@@ -196,7 +196,7 @@ public partial class CalendarViewModel
         OffDuty = null;
         ClosePanels();
         Ghost = null;
-        NewEntry = new NewEntryViewModel(AvailableKinds(column is not null), chosen, (k, carried) => CreateEntry(k, column, start, gap, suggested, minutes, carried))
+        NewEntry = new NewEntryViewModel(AvailableKinds(column is not null), chosen, (k, carried) => CreateEntry(k, column, start, gap, suggested, minutes, carried), Translator)
         {
             Anchor = column is null ? null : (column, start),
         };
@@ -306,7 +306,7 @@ public partial class CalendarViewModel
                 ApplyAll(result.Appointments);
 
                 var first = result.Appointments.MinBy(a => a.Start);
-                ShowToast(first is null ? T(TextKeys.Keys.Calendar.View.ShowToast13) : $"Gemeinsam gebucht: {result.Appointments.Count} Termine ab {DayLayout.Local(first.Start, _zone):HH:mm}.");
+                ShowToast(first is null ? T(TextKeys.Keys.Calendar.View.ShowToast13) : T(TextKeys.Keys.Calendar.GroupBooking.Booked, new { count = result.Appointments.Count, time = DayLayout.Local(first.Start, _zone).ToString("HH:mm", System.Globalization.CultureInfo.CurrentCulture) }));
                 await Task.CompletedTask.ConfigureAwait(true);
             },
             clear, _time, Translator)

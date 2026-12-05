@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -39,10 +40,14 @@ public sealed partial class StockTasksViewModel
     private void UpdateDocument()
     {
         Document = _documentOpen && _owner.Location is { } location
-            ? new DocumentActionsViewModel(DocumentSourceFor(location.Id, SelectedDays, _owner.CanManage), _owner.Api, _owner.Dialogs, translator: _owner.PartTranslator) { ShowToast = text => DocumentMessage = text }
+            ? new DocumentActionsViewModel(DocumentSourceFor(location.Id, SelectedDays, _owner.CanManage, _owner.PartTranslator), _owner.Api, _owner.Dialogs, translator: _owner.PartTranslator) { ShowToast = text => DocumentMessage = text }
             : null;
     }
 
-    internal static DocumentSource DocumentSourceFor(Guid locationId, int days, bool isAllowed) =>
-        new($"Ablaufliste {days} Tage", $"api/locations/{locationId}/stock/expiring/pdf?days={days}", IsAllowed: isAllowed, DisabledHint: "Die Ablaufliste druckt nur die Standortleitung.");
+    internal static DocumentSource DocumentSourceFor(Guid locationId, int days, bool isAllowed, ITranslator? translator = null)
+    {
+        var texts = translator ?? Translations.German;
+        return new(texts.Translate(TextKeys.Keys.Stock.ExpiryList.Title, new { count = days }), $"api/locations/{locationId}/stock/expiring/pdf?days={days}", IsAllowed: isAllowed,
+            DisabledHint: texts.Translate(TextKeys.Keys.Stock.ExpiryList.NotAllowed));
+    }
 }

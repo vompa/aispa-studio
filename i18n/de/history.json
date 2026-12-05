@@ -9,6 +9,8 @@
     "textBlock2": {
       "text": "Noch keine Einträge."
     },
-    "error": "Der Verlauf konnte nicht geladen werden."
+    "error": "Der Verlauf konnte nicht geladen werden.",
+    "title": "Verlauf",
+    "notLoaded": "Der Verlauf wurde nicht geladen."
   }
 }

@@ -306,7 +306,7 @@
                 </ui:FormField>
               </StackPanel>
               <ui:FormField Label="{loc:T pos.view.formField3.label}">
-                <ComboBox x:Name="VoucherListStatus" ItemsSource="{x:Static vm:VoucherListPrintViewModel.StatusChoices}" SelectedItem="{Binding SelectedStatus}" HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:T pos.view.voucherListStatus.automationName}">
+                <ComboBox x:Name="VoucherListStatus" ItemsSource="{Binding StatusChoices}" SelectedItem="{Binding SelectedStatus}" HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:T pos.view.voucherListStatus.automationName}">
                   <ComboBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:VoucherStatusChoice">
                       <TextBlock Text="{Binding Label}" />

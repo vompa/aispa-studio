@@ -1018,7 +1018,7 @@ public partial class CalendarViewModel : LocalizedViewModel
         }
 
         return [.. _day!.Appointments.Where(a => a.GroupId == groupId).OrderBy(a => a.Start).ThenBy(a => a.CustomerName, StringComparer.Ordinal).ThenBy(a => a.Id).Select(a => new GroupPartRow(a,
-            DayLayout.TimeText(a.Start, a.End, _zone), AppointmentViewModel.GuestName(a),
+            DayLayout.TimeText(a.Start, a.End, _zone), AppointmentViewModel.GuestName(a, Translator),
             a.PlaceholderGuest is null && _day.Guests?.FirstOrDefault(g => g.CustomerId == a.CustomerId) is { } guest ? PersonNames.Symbol(guest.Salutation) : null,
             a.TreatmentName, _resources.Employees.FirstOrDefault(e => e.Id == a.EmployeeId)?.InHouseName() ?? "",
             _resources.Rooms.FirstOrDefault(r => r.Id == a.RoomId)?.Name ?? "", a.Id == appointment.Id) { Texts = Translator })];
@@ -1037,7 +1037,7 @@ public partial class CalendarViewModel : LocalizedViewModel
             .Where(a => a.RoomId == room.Id && (a.Id == appointment.Id || a.Status != AppointmentStatus.Cancelled)
                 && DateOnly.FromDateTime(DayLayout.Local(a.Start, _zone)) == day)
             .OrderBy(a => a.Start).ThenBy(a => a.Id)
-            .Select(a => new RoomDayRow(DayLayout.TimeText(a.Start, a.End, _zone), AppointmentViewModel.GuestName(a), a.TreatmentName, a.Id == appointment.Id)).ToList();
+            .Select(a => new RoomDayRow(DayLayout.TimeText(a.Start, a.End, _zone), AppointmentViewModel.GuestName(a, Translator), a.TreatmentName, a.Id == appointment.Id)).ToList();
         var dayTitle = day == DateOnly.FromDateTime(_time.GetLocalNow().DateTime) ? "Heute" : $"Am {day:dd.MM.yyyy}";
         return new RoomInfoViewModel(room, DayLayout.RoomFactsOf(room, _resources, Translator), rows, dayTitle,
             CanEditRooms ? () => AdminRequested!("masterData", "locations", room.Id) : null, Translator);

@@ -73,8 +73,10 @@ public partial class FreeTimeViewModel : LocalizedViewModel
         Languages = [new LanguageChoice(null, "egal"), .. GuestLanguages.All.Where(l => spoken.Contains(l.Code)).Select(l => new LanguageChoice(l.Code, l.Name))];
         Language = Languages[0];
         HasGenders = resources.Employees.Any(e => e.Gender is not null);
-        Gender = GenderChoice.All[0];
-        Part = DayPartChoice.All[0];
+        Genders = GenderChoice.For(Translator);
+        Parts = DayPartChoice.For(Translator);
+        Gender = Genders[0];
+        Part = Parts[0];
         Guest = new CustomerSearchViewModel(api);
         Guest.Changed += OnGuestChanged;
 
@@ -92,7 +94,7 @@ public partial class FreeTimeViewModel : LocalizedViewModel
 
         if (prefill?.Part is { } part and not DayPart.Any)
         {
-            Part = DayPartChoice.All.First(p => p.Value == part);
+            Part = Parts.First(p => p.Value == part);
         }
 
         Treatment = treatment ?? (prefill?.TreatmentId is { } treatmentId ? resources.Treatments.FirstOrDefault(t => t.Id == treatmentId) : null);
@@ -153,6 +155,10 @@ public partial class FreeTimeViewModel : LocalizedViewModel
 
     /// <summary>„Therapeutin“ oder „Therapeut“ zur Auswahl, sobald im Team jemand eine Angabe hat.</summary>
     public bool HasGenders { get; }
+
+    public IReadOnlyList<GenderChoice> Genders { get; }
+
+    public IReadOnlyList<DayPartChoice> Parts { get; }
 
     /// <summary>Wunsch des Gastes: Zeiten bei Personen mit anderer Angabe fallen weg, Personen ohne Angabe bleiben.</summary>
     [ObservableProperty]
@@ -230,7 +236,7 @@ public partial class FreeTimeViewModel : LocalizedViewModel
     {
         if (Part.Value != DayPart.Any)
         {
-            Part = DayPartChoice.All[0];
+            Part = Parts[0];
         }
         else if (Person.Id is not null)
         {
@@ -323,7 +329,7 @@ public partial class FreeTimeViewModel : LocalizedViewModel
 
             if (wishes.Gender is { } gender && HasGenders)
             {
-                Gender = GenderChoice.All.First(g => g.Value == gender);
+                Gender = Genders.First(g => g.Value == gender);
             }
         }
 
@@ -356,7 +362,7 @@ public partial class FreeTimeViewModel : LocalizedViewModel
         var extra = (Person.Id is { } person ? $"&employeeId={person}" : "") + (Room.Id is { } room ? $"&roomId={room}" : "")
             + (GuestCustomer is { } guest ? $"&customerId={guest.Id}" : "");
         var (slots, error) = await FreeTimeFinder.FindAsync(_api, _resources.Location.Id, treatment.Id, _date, span, extra, MinProposals,
-            s => Keeps(s, employees), Day, () => version == _version).ConfigureAwait(true);
+            s => Keeps(s, employees), Day, () => version == _version, Translator).ConfigureAwait(true);
         if (version != _version)
         {
             return;
@@ -468,8 +474,15 @@ public sealed record RoomChoice(Guid? Id, string Name);
 /// <summary>Tageszeit zur Auswahl; „ganztags“ schränkt nicht ein.</summary>
 public sealed record DayPartChoice(DayPart Value, string Label)
 {
-    public static IReadOnlyList<DayPartChoice> All { get; } =
-        [new(DayPart.Any, "ganztags"), new(DayPart.Morning, "vormittags"), new(DayPart.Afternoon, "nachmittags"), new(DayPart.Evening, "abends")];
+    public static IReadOnlyList<DayPartChoice> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new(DayPart.Any, text.Translate(TextKeys.Keys.Choice.DayPart.Any)), new(DayPart.Morning, text.Translate(TextKeys.Keys.Choice.DayPart.Morning)),
+            new(DayPart.Afternoon, text.Translate(TextKeys.Keys.Choice.DayPart.Afternoon)), new(DayPart.Evening, text.Translate(TextKeys.Keys.Choice.DayPart.Evening)),
+        ];
+    }
 
     /// <summary>Liegt die Ortszeit-Stunde in der Tageszeit? Vormittags bis 12 Uhr, nachmittags 12 bis 17 Uhr, abends ab 17 Uhr (wie beim Server).</summary>
     public static bool Contains(DayPart part, int hour) => part switch

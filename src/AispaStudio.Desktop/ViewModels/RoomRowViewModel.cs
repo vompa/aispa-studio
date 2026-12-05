@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Localization;
@@ -10,7 +11,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Kassa-Artikel in der Auswahl „Eintritt“ eines Bereichs: ohne Id heißt „Nicht an der Kassa“.</summary>
 public sealed record ArticleOption(Guid? Id, string Title)
 {
-    public static ArticleOption None { get; } = new(null, "Nicht an der Kassa");
+    public static ArticleOption None(ITranslator? translator = null) => new(null, (translator ?? Translations.German).Translate(TextKeys.Keys.Rooms.Row.NoArticle));
 
     /// <summary>„Eintritt Sauna (12,00 €)“ wie in der Web-Maske.</summary>
     public static ArticleOption From(ArticleDto article) =>
@@ -73,7 +74,7 @@ public sealed partial class RoomRowViewModel : LocalizedViewModel
     public partial bool IsArea { get; set; }
 
     [ObservableProperty]
-    public partial ArticleOption Admission { get; set; } = ArticleOption.None;
+    public partial ArticleOption Admission { get; set; }
 
     /// <summary>Ein Raum nimmt höchstens 8 Gäste einer Buchung auf, ein Bereich bis zu 200 Eintritte.</summary>
     public decimal PlacesMaximum => IsArea ? 200 : 8;
@@ -121,7 +122,7 @@ public sealed partial class RoomRowViewModel : LocalizedViewModel
     {
         _articles = articles;
         Articles = articles;
-        Admission = articles.FirstOrDefault(a => a.Id == Admission.Id) ?? ArticleOption.None;
+        Admission = articles.FirstOrDefault(a => a.Id == Admission.Id) ?? ArticleOption.None(Translator);
         OnPropertyChanged(nameof(Articles));
     }
 
@@ -144,6 +145,7 @@ public sealed partial class RoomRowViewModel : LocalizedViewModel
         }
     }
 
+    [MemberNotNull(nameof(Admission))]
     private void Load(RoomDto? room)
     {
         _saved = room;
@@ -151,7 +153,7 @@ public sealed partial class RoomRowViewModel : LocalizedViewModel
         CleaningMinutes = room?.CleaningMinutes ?? 10;
         Places = room?.Places ?? 1;
         IsArea = room?.IsArea ?? false;
-        Admission = _articles.FirstOrDefault(a => a.Id == room?.AdmissionArticleId) ?? ArticleOption.None;
+        Admission = _articles.FirstOrDefault(a => a.Id == room?.AdmissionArticleId) ?? ArticleOption.None(Translator);
     }
 
     private void Refresh()

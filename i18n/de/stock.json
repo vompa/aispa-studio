@@ -713,7 +713,9 @@
     "expiringTitleMany": "{{count}} Chargen laufen bald ab",
     "expiredTitle": "1 Charge ist abgelaufen",
     "expiredTitleMany": "{{count}} Chargen laufen ab oder sind abgelaufen",
-    "batchesLink": "Chargen öffnen"
+    "batchesLink": "Chargen öffnen",
+    "itemBatch": "{{item}}, Charge {{batch}}",
+    "andMore": "{{text}} und {{rest}} weitere"
   },
   "usage": {
     "textBlock": {
@@ -931,5 +933,14 @@
     "partiallyReceived": "teilweise geliefert",
     "received": "geliefert",
     "cancelled": "storniert"
+  },
+  "expiryList": {
+    "title_one": "Ablaufliste {{count}} Tage",
+    "title_other": "Ablaufliste {{count}} Tage",
+    "notAllowed": "Die Ablaufliste druckt nur die Standortleitung."
+  },
+  "orderText": {
+    "copied": "Kopiert.",
+    "clipboardMissing": "Die Zwischenablage ist nicht erreichbar. Den Text markieren und mit Strg+C kopieren."
   }
 }

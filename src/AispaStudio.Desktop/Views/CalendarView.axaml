@@ -4,7 +4,6 @@
              xmlns:c="using:AispaStudio.Contracts"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
              xmlns:local="using:AispaStudio.Desktop.Views"
-             xmlns:svc="using:AispaStudio.Desktop.Services"
              xmlns:design="using:AispaStudio.Desktop.Design"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -690,7 +689,7 @@
     <!-- Seitenleiste „Meldungen“ (Design-Brief 5.12, Schritt 16): Gruppen nach Schwere mit Zwischentitel und Zähler, je Meldung eine Karte mit einer Aktion und „Ausblenden“ -->
     <DataTemplate DataType="vm:MessagesPanelViewModel">
       <StackPanel Spacing="12">
-        <ui:InfoBar Severity="Warning" Message="{x:Static vm:MessagesPanelViewModel.OfflineText}" IsVisible="{Binding IsOffline}" />
+        <ui:InfoBar Severity="Warning" Message="{loc:T shell.messages.offline}" IsVisible="{Binding IsOffline}" />
         <!-- Notizen heute (Runde 5, Ä31): die Tagesnotizen ohne Uhrzeit ganz oben; Notizen sind keine Meldungen und zählen nicht mit -->
         <StackPanel Spacing="8" IsVisible="{Binding ShowNotes}">
           <Grid ColumnDefinitions="*,Auto">
@@ -913,7 +912,7 @@
             <!-- Fehler: was nicht ging und der Weg ohne KI, das Handbuch zur Meldung (Design-Brief 5.28) -->
             <StackPanel Spacing="2" IsVisible="{Binding AskFailed}" AutomationProperties.LiveSetting="Polite">
               <TextBlock Text="{loc:T calendar.view.textBlock39.text}" TextWrapping="Wrap" />
-              <TextBlock Text="{x:Static svc:AiLabels.WayOutHelpTopic}" Classes="muted small" TextWrapping="Wrap" />
+              <TextBlock Text="{loc:T ai.label.wayOutHelpTopic}" Classes="muted small" TextWrapping="Wrap" />
             </StackPanel>
             <local:AiPill IsVisible="{Binding HasAnswer}" />
             <TextBlock Text="{Binding Answer?.Text, TargetNullValue=''}" TextWrapping="Wrap" IsVisible="{Binding HasAnswer}" />
@@ -939,7 +938,7 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <local:AiFooter Disclaimer="{Binding Disclosure}" Why="{x:Static svc:AiLabels.WhyWhatToDo}" IsVisible="{Binding HasAnswer}" />
+            <local:AiFooter Disclaimer="{Binding Disclosure}" Why="{loc:T ai.label.whyWhatToDo}" IsVisible="{Binding HasAnswer}" />
           </StackPanel>
         </Border>
       </StackPanel>
@@ -1170,7 +1169,7 @@
         <!-- Fehler: was nicht ging und ein Weg ohne KI (Design-Brief 5.28) -->
         <ui:InfoBar Severity="Error" Message="{Binding Error}" IsVisible="{Binding HasError}" ActionText="{loc:T calendar.view.infoBar2.actionText}" ActionCommand="{Binding SearchFreeTimeCommand}">
           <ui:InfoBar.Detail>
-            <TextBlock Text="{x:Static svc:AiLabels.WayOutFreeTime}" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:T ai.label.wayOutFreeTime}" TextWrapping="Wrap" />
           </ui:InfoBar.Detail>
         </ui:InfoBar>
 
@@ -1299,7 +1298,7 @@
                   ToolTip.Tip="{loc:T calendar.view.button29.toolTip}" />
         </StackPanel>
         <TextBlock Text="{Binding Hint}" Classes="muted small" TextWrapping="Wrap" />
-        <local:AiFooter Disclaimer="{Binding Disclosure}" Why="{x:Static svc:AiLabels.WhyRequest}"
+        <local:AiFooter Disclaimer="{Binding Disclosure}" Why="{loc:T ai.label.whyRequest}"
                         IsVisible="{Binding Answer, Converter={x:Static ObjectConverters.IsNotNull}}" />
       </StackPanel>
     </DataTemplate>

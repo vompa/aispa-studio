@@ -62,7 +62,7 @@ public sealed partial class RoomInfoViewModel(RoomDto room, DayLayout.RoomFacts 
     /// <summary>Name für den Screenreader: „Raum Lavendel, Einzelraum“.</summary>
     public string AccessibleName => $"{room.Name}, {facts.Kind}";
 
-    public IReadOnlyList<RoomTreatmentRow> TreatmentRows { get; } = MergeVariants(facts.Treatments);
+    public IReadOnlyList<RoomTreatmentRow> TreatmentRows { get; } = MergeVariants(facts.Treatments, translator);
 
     /// <summary>„11 Behandlungen“, „1 Behandlung“ bzw. „Keine Behandlung zugeordnet“.</summary>
     public string TreatmentsTitle => TreatmentRows.Count switch
@@ -130,7 +130,7 @@ public sealed partial class RoomInfoViewModel(RoomDto room, DayLayout.RoomFacts 
     /// Fasst Varianten desselben Namens zusammen: „Massage (60 Min.)“ und „Massage (90 Min.)“ werden „Massage“ mit „60 und 90 Min.“.
     /// Die Reihenfolge richtet sich nach dem ersten Vorkommen; Namen ohne Dauer in Klammern bleiben, wie sie sind.
     /// </summary>
-    public static IReadOnlyList<RoomTreatmentRow> MergeVariants(IEnumerable<string> names)
+    public static IReadOnlyList<RoomTreatmentRow> MergeVariants(IEnumerable<string> names, ITranslator? translator = null)
     {
         var order = new List<string>();
         var minutes = new Dictionary<string, List<int>>(StringComparer.Ordinal);
@@ -150,17 +150,17 @@ public sealed partial class RoomInfoViewModel(RoomDto room, DayLayout.RoomFacts 
             }
         }
 
-        return [.. order.Select(name => new RoomTreatmentRow(name, DurationText(minutes[name])))];
+        return [.. order.Select(name => new RoomTreatmentRow(name, DurationText(minutes[name], translator ?? Translations.German)))];
     }
 
-    private static string DurationText(List<int> minutes)
+    private static string DurationText(List<int> minutes, ITranslator texts)
     {
         var sorted = minutes.Distinct().Order().Select(m => m.ToString(CultureInfo.InvariantCulture)).ToList();
         return sorted.Count switch
         {
             0 => "",
-            1 => $"{sorted[0]} Min.",
-            _ => $"{string.Join(", ", sorted[..^1])} und {sorted[^1]} Min.",
+            1 => texts.Translate(TextKeys.Keys.Appointment.RoomInfo.Duration, new { minutes = sorted[0] }),
+            _ => texts.Translate(TextKeys.Keys.Appointment.RoomInfo.Durations, new { first = string.Join(", ", sorted[..^1]), last = sorted[^1] }),
         };
     }
 }

@@ -104,7 +104,9 @@
     },
     "reasonMissing": "Bitte einen Grund angeben.",
     "notReturned": "Anzahlung nicht retourniert",
-    "returned": "Anzahlung retourniert (Storno-Beleg {{registerCode}} Nr. {{number}})"
+    "returned": "Anzahlung retourniert (Storno-Beleg {{registerCode}} Nr. {{number}})",
+    "stateLine": "{{status}} · {{amount}} ({{percent}} %)",
+    "stateLinePaid": "{{status}} · {{amount}} ({{percent}} %) am {{date}}"
   },
   "consent": {
     "confirmed": "Eingewilligt am {{date}} ({{email}})",
@@ -124,7 +126,8 @@
     "hint": "Wer den Termin wann über welchen Weg angelegt und geändert hat"
   },
   "recommendation": {
-    "line": "{{name}} · {{price}} · {{quantity}} am Regal"
+    "line": "{{name}} · {{price}} · {{quantity}} am Regal",
+    "checkoutName": "{{name}} mit kassieren"
   },
   "timeBar": {
     "handsOn": "Hände"
@@ -168,7 +171,9 @@
     "cancelMessage": "Alle {{total}} Termine dieser Buchung sind danach storniert und blockieren keine Zeit mehr."
   },
   "roomInfo": {
-    "moreDayRows": "und {{rest}} weitere"
+    "moreDayRows": "und {{rest}} weitere",
+    "duration": "{{minutes}} Min.",
+    "durations": "{{first}} und {{last}} Min."
   },
   "restore": {
     "inPast": "Der Termin liegt in der Vergangenheit.",
@@ -189,5 +194,14 @@
     "depositReturned": "Die Anzahlung ging mit der Absage zurück; sie ist an der Kassa neu zu verlangen.",
     "occupiedBy": "Die Zeit ist inzwischen belegt: {{lines}}.",
     "occupied": "Die Zeit ist inzwischen belegt."
+  },
+  "consentLanguage": {
+    "german": "Deutsch",
+    "english": "Englisch",
+    "french": "Französisch",
+    "italian": "Italienisch"
+  },
+  "guest": {
+    "placeholder": "Gast {{number}} · Name folgt"
   }
 }

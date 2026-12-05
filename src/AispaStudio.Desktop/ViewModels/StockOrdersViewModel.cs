@@ -172,6 +172,10 @@ public sealed partial class PurchaseOrderCard : ObservableObject
     [ObservableProperty]
     public partial string? CopyHint { get; set; }
 
+    public void ConfirmCopied() => CopyHint = _owner.CardTranslator.Translate(TextKeys.Keys.Stock.OrderText.Copied);
+
+    public void ReportClipboardMissing() => CopyHint = _owner.CardTranslator.Translate(TextKeys.Keys.Stock.OrderText.ClipboardMissing);
+
     public string CloseText => IsPartial ? _owner.Translate(TextKeys.Keys.Stock.Orders.CloseComplete) : _owner.Translate(TextKeys.Keys.Stock.Orders.CloseCancel);
 
     public string CloseName => IsPartial ? _owner.Translate(TextKeys.Keys.Stock.Orders.CloseCompleteName, new { number = Order.Number }) : _owner.Translate(TextKeys.Keys.Stock.Orders.CloseCancelName, new { number = Order.Number });

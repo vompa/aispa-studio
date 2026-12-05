@@ -141,7 +141,7 @@ public sealed partial class ViewTests
         AssertFieldsNamedNotFromPlaceholder(booking, 4);
 
         var label = booking.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == "Wünscht" && t.IsEffectivelyVisible);
-        var gender = booking.GetVisualDescendants().OfType<ComboBox>().First(c => c.ItemsSource == GenderChoice.All);
+        var gender = booking.GetVisualDescendants().OfType<ComboBox>().First(c => c.ItemsSource == shell.Customers.BookingGenders);
         var labelBottom = label.TranslatePoint(new Point(0, label.Bounds.Height), window)!.Value.Y;
         var genderTop = gender.TranslatePoint(new Point(0, 0), window)!.Value.Y;
         Assert.True(labelBottom <= genderTop, $"„Wünscht“ endet bei {labelBottom}, die Auswahl beginnt bei {genderTop}");

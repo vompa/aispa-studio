@@ -63,6 +63,8 @@
     "expiring": {
       "expired": "{{person}}: {{name}}, abgelaufen am {{day}}",
       "expiresOn": "{{person}}: {{name}}, läuft am {{day}} ab"
-    }
+    },
+    "openName": "Karte von {{name}} öffnen",
+    "warningName": "Warnung: {{text}}"
   }
 }

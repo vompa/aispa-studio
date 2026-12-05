@@ -63,7 +63,9 @@ public partial class CustomersViewModel
 
     /// <summary>Wunsch „Therapeutin“ oder „Therapeut“.</summary>
     [ObservableProperty]
-    public partial GenderChoice BookingGender { get; set; } = GenderChoice.All[0];
+    public partial GenderChoice BookingGender { get; set; } = GenderChoice.For(translator)[0];
+
+    public IReadOnlyList<GenderChoice> BookingGenders => field ??= GenderChoice.For(Translator);
 
     [ObservableProperty]
     public partial string BookingFrom { get; set; } = "";
@@ -176,7 +178,7 @@ public partial class CustomersViewModel
     {
         BookingEmployee = EmployeeChoices.FirstOrDefault(c => c.Id == p?.EmployeeId) ?? EmployeeChoices.FirstOrDefault();
         BookingFixed = p?.EmployeeFixed == true && p.EmployeeId is not null;
-        BookingGender = GenderChoice.All.First(g => g.Value == p?.Gender);
+        BookingGender = BookingGenders.First(g => g.Value == p?.Gender);
         foreach (var day in Weekdays)
         {
             day.IsChecked = p?.Weekdays?.Contains(day.Day) == true;

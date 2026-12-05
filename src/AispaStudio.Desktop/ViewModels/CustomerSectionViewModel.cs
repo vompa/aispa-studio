@@ -188,13 +188,13 @@ public sealed partial class CustomerSectionViewModel : LocalizedViewModel
         var today = DateOnly.FromDateTime(DayLayout.Local(_time.GetUtcNow(), _zone));
         VisitsText = s.Visits.ToString(German);
         LastVisitText = s.LastVisit is { } last ? ShortDate(last, today) : "–";
-        LastVisitTip = s.LastVisit is { } lastDay ? $"Letzter Besuch: {lastDay.ToString("dddd, d. MMMM yyyy", German)}" : T(TextKeys.Keys.Customer.Section.LastVisitTip);
+        LastVisitTip = s.LastVisit is { } lastDay ? T(TextKeys.Keys.Customer.Section.LastVisitOn, new { date = lastDay.ToString("dddd, d. MMMM yyyy", German) }) : T(TextKeys.Keys.Customer.Section.LastVisitTip);
         NoShowsText = s.NoShows.ToString(German);
         NextText = s.Next is { } next ? ShortDate(DateOnly.FromDateTime(DayLayout.Local(next.Start, _zone)), today) : "–";
         NextTip = s.Next is { } nextAppointment ? $"{DayLayout.ShortDayTime(nextAppointment.Start, _zone)} · {nextAppointment.TreatmentName}" : T(TextKeys.Keys.Customer.Section.NextTip);
-        OpenText = s.Open is { OpenAmount: > 0 } open ? $"Offen {Money.Format(open.OpenAmount, open.Currency)}" : null;
+        OpenText = s.Open is { OpenAmount: > 0 } open ? T(TextKeys.Keys.Customer.Section.OpenAmount, new { amount = Money.Format(open.OpenAmount, open.Currency) }) : null;
         PackagesText = s.Open is { Packages.Count: > 0 } packages
-            ? string.Join(" · ", packages.Packages.Select(p => $"Paket {p.TreatmentName}: {p.UnitsLeft} von {p.Units} offen"))
+            ? string.Join(" · ", packages.Packages.Select(p => T(TextKeys.Keys.Customer.Section.PackageLeft, new { treatment = p.TreatmentName, left = p.UnitsLeft, units = p.Units })))
             : null;
         Note = string.IsNullOrWhiteSpace(s.Note) ? null : s.Note.Trim();
         AnamnesisText = s.AnamnesisOnFile ? T(TextKeys.Keys.Customer.Section.AnamnesisText) : T(TextKeys.Keys.Customer.Section.AnamnesisText2);

@@ -11,7 +11,11 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Land der gesetzlichen Feiertage in den Einstellungen der Lohnverrechnung (wie im Web: Österreich, Deutschland).</summary>
 public sealed record PayrollCountry(FiscalCountry Country, string Label)
 {
-    public static IReadOnlyList<PayrollCountry> All { get; } = [new(FiscalCountry.AT, "Österreich"), new(FiscalCountry.DE, "Deutschland")];
+    public static IReadOnlyList<PayrollCountry> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return [new(FiscalCountry.AT, text.Translate(TextKeys.Keys.Locations.Country.Austria)), new(FiscalCountry.DE, text.Translate(TextKeys.Keys.Locations.Country.Germany))];
+    }
 
     public override string ToString() => Label;
 }
@@ -42,7 +46,8 @@ public sealed partial class PayrollViewModel : LocalizedViewModel, IEditableArea
         _context = context;
         Months = PayrollMonth.Last(context.Today, translator: context.Translator);
         SelectedMonth = PayrollMonth.Previous(context.Today, context.Translator);
-        SelectedCountry = PayrollCountry.All[0];
+        Countries = PayrollCountry.For(context.Translator);
+        SelectedCountry = Countries[0];
     }
 
     /// <summary>Name der Maske in der Rückfrage.</summary>
@@ -60,7 +65,7 @@ public sealed partial class PayrollViewModel : LocalizedViewModel, IEditableArea
 
     public IReadOnlyList<PayrollMonth> Months { get; }
 
-    public IReadOnlyList<PayrollCountry> Countries { get; } = PayrollCountry.All;
+    public IReadOnlyList<PayrollCountry> Countries { get; }
 
     [ObservableProperty]
     public partial PayrollMonth SelectedMonth { get; set; }
@@ -227,7 +232,7 @@ public sealed partial class PayrollViewModel : LocalizedViewModel, IEditableArea
     private void Apply(PayrollSettingsDto settings)
     {
         _applying = true;
-        SelectedCountry = PayrollCountry.All.FirstOrDefault(c => c.Country == settings.Country) ?? PayrollCountry.All[0];
+        SelectedCountry = Countries.FirstOrDefault(c => c.Country == settings.Country) ?? Countries[0];
         NightStartText = settings.NightStart.ToString("HH:mm", CultureInfo.InvariantCulture);
         NightEndText = settings.NightEnd.ToString("HH:mm", CultureInfo.InvariantCulture);
         ConsultantNumber = settings.DatevConsultantNumber ?? "";
@@ -250,7 +255,7 @@ public sealed partial class PayrollViewModel : LocalizedViewModel, IEditableArea
         {
             _applying = true;
             var saved = _savedState;
-            SelectedCountry = PayrollCountry.All.First(c => c.Country == saved.Country);
+            SelectedCountry = Countries.First(c => c.Country == saved.Country);
             NightStartText = saved.NightStart;
             NightEndText = saved.NightEnd;
             ConsultantNumber = saved.Consultant;

@@ -26,13 +26,13 @@ public sealed partial class ReportsViewModel : LocalizedViewModel, ITargetedArea
     public const string BusinessInfoTab = "businessInfo";
 
     /// <summary>Die Reiterleiste in ihrer Reihenfolge: „Berichte“ zuerst und Startreiter (T-110), dahinter der Alltag, die Betriebsinfo zuletzt.</summary>
-    private static readonly (string Id, string Title)[] Strip =
+    private static readonly (string Id, string TitleKey)[] Strip =
     [
-        (ManagementTab, "Berichte"),
-        (BriefingTab, "Tagesstart"),
-        (DayTab, "Mein Tag"),
-        (HygieneTab, "Hygiene"),
-        (BusinessInfoTab, "Betriebsinfo"),
+        (ManagementTab, TextKeys.Keys.Reports.Tab.Management),
+        (BriefingTab, TextKeys.Keys.Reports.Tab.Briefing),
+        (DayTab, TextKeys.Keys.Reports.Tab.Day),
+        (HygieneTab, TextKeys.Keys.Reports.Tab.Hygiene),
+        (BusinessInfoTab, TextKeys.Keys.Reports.Tab.BusinessInfo),
     ];
 
     private readonly IWorkstationApi _api;
@@ -74,7 +74,7 @@ public sealed partial class ReportsViewModel : LocalizedViewModel, ITargetedArea
             };
         }
 
-        TabTitles = [.. Strip.Where(t => IsAllowed(t.Id)).Select(t => t.Title)];
+        TabTitles = [.. Strip.Where(t => IsAllowed(t.Id)).Select(t => T(t.TitleKey))];
         Date = DateOnly.FromDateTime(time.GetLocalNow().DateTime);
         Tab = FirstAllowedTab();
     }

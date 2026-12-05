@@ -14,10 +14,7 @@ public sealed record VoucherStatusChoice(string Label, string? Query);
 /// </summary>
 public sealed partial class VoucherListPrintViewModel : ObservableObject
 {
-    public static IReadOnlyList<VoucherStatusChoice> StatusChoices { get; } =
-    [
-        new("Alle", null), new("aktiv", "active"), new("aufgebraucht", "redeemed"), new("abgelaufen", "expired"), new("storniert", "voided"),
-    ];
+    public IReadOnlyList<VoucherStatusChoice> StatusChoices { get; }
 
     private readonly Guid _locationId;
     private readonly bool _isAllowed;
@@ -37,6 +34,12 @@ public sealed partial class VoucherListPrintViewModel : ObservableObject
         _dialogs = dialogs;
         _showToast = showToast;
         _close = close;
+        StatusChoices =
+        [
+            new(_translator.Translate(TextKeys.Keys.Pos.VoucherStatus.All), null), new(_translator.Translate(TextKeys.Keys.Pos.VoucherStatus.Active), "active"),
+            new(_translator.Translate(TextKeys.Keys.Pos.VoucherStatus.Redeemed), "redeemed"), new(_translator.Translate(TextKeys.Keys.Pos.VoucherStatus.Expired), "expired"),
+            new(_translator.Translate(TextKeys.Keys.Pos.VoucherStatus.Voided), "voided"),
+        ];
         SelectedStatus = StatusChoices[0];
         Document = DocumentFor();
     }

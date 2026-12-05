@@ -8,8 +8,15 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Sprache der Bestätigungsmail an den Gast.</summary>
 public sealed record ConsentLanguage(string Code, string Name)
 {
-    public static IReadOnlyList<ConsentLanguage> All { get; } =
-        [new("de", "Deutsch"), new("en", "Englisch"), new("fr", "Französisch"), new("it", "Italienisch")];
+    public static IReadOnlyList<ConsentLanguage> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new("de", text.Translate(TextKeys.Keys.Appointment.ConsentLanguage.German)), new("en", text.Translate(TextKeys.Keys.Appointment.ConsentLanguage.English)),
+            new("fr", text.Translate(TextKeys.Keys.Appointment.ConsentLanguage.French)), new("it", text.Translate(TextKeys.Keys.Appointment.ConsentLanguage.Italian)),
+        ];
+    }
 }
 
 // ---------- Einwilligung für Wiederbuchungs-Hinweise (Ä292) ----------
@@ -23,9 +30,9 @@ public partial class AppointmentViewModel
     public partial MarketingConsentDto? Consent { get; private set; }
 
     [ObservableProperty]
-    public partial ConsentLanguage ConsentMailLanguage { get; set; } = ConsentLanguage.All[0];
+    public partial ConsentLanguage ConsentMailLanguage { get; set; } = ConsentLanguage.For(translator)[0];
 
-    public IReadOnlyList<ConsentLanguage> ConsentLanguages { get; } = ConsentLanguage.All;
+    public IReadOnlyList<ConsentLanguage> ConsentLanguages => field ??= ConsentLanguage.For(Translator);
 
     public bool HasConsent => Consent is not null;
 

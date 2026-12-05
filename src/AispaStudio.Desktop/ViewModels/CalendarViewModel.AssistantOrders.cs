@@ -11,9 +11,11 @@ namespace AispaStudio.Desktop.ViewModels;
 public partial class CalendarViewModel
 {
     /// <summary>Hinweis in der Maske, die ein Auftrag geöffnet hat.</summary>
-    internal const string AssistantBookingNote = "Vorschlag des KI-Assistenten, bitte prüfen. Gebucht wird erst mit „Termin buchen“.";
+    internal static string AssistantBookingNote(ITranslator? translator = null) =>
+        (translator ?? Translations.German).Translate(TextKeys.Keys.Calendar.Assistant.BookingNote);
 
-    internal const string AssistantAppointmentNote = "Vom KI-Assistenten geöffnet, bitte prüfen. Geändert wird erst mit dem Knopf im Termin.";
+    internal static string AssistantAppointmentNote(ITranslator? translator = null) =>
+        (translator ?? Translations.German).Translate(TextKeys.Keys.Calendar.Assistant.AppointmentNote);
 
     public async Task OpenAssistantOrderAsync(AssistantSuggestion order)
     {
@@ -55,7 +57,7 @@ public partial class CalendarViewModel
 
         booking.Treatment = order.TreatmentId is { } treatment ? booking.Treatments.FirstOrDefault(t => t.Id == treatment) : null;
         booking.StartText = order.Start is { } begin ? $"{DayLayout.Local(begin, _zone):HH:mm}" : "";
-        booking.AssistantNote = AssistantBookingNote;
+        booking.AssistantNote = AssistantBookingNote(Translator);
         if (order.CustomerId is { } customer && (await _api.GetAsync<CustomerDto>($"api/customers/{customer}").ConfigureAwait(true)).Value is { } guest)
         {
             booking.Customers.Insert(0, guest);
@@ -93,7 +95,7 @@ public partial class CalendarViewModel
             return;
         }
 
-        panel.AssistantNote = AssistantAppointmentNote;
+        panel.AssistantNote = AssistantAppointmentNote(Translator);
         if (order.Kind == AssistantSuggestionKind.MoveAppointment)
         {
             panel.ProposeMove(order.Day, order.NewStart);

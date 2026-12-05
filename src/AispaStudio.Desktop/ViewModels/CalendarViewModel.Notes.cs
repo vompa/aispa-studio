@@ -179,7 +179,7 @@ public partial class CalendarViewModel
 
         ClosePanels();
         Ghost = null;
-        NewEntry = new NewEntryViewModel([NewEntryKind.Note], NewEntryKind.Note, (_, _) => EntryPanel(CalendarEntryKind.Note, ResourceColumn(column), at, 15, () => NewEntry = null, note));
+        NewEntry = new NewEntryViewModel([NewEntryKind.Note], NewEntryKind.Note, (_, _) => EntryPanel(CalendarEntryKind.Note, ResourceColumn(column), at, 15, () => NewEntry = null, note), Translator);
     }
 
     /// <summary>Rechtsklick auf einen Zettel.</summary>

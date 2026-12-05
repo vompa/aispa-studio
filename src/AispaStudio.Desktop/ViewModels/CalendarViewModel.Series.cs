@@ -29,7 +29,7 @@ public partial class CalendarViewModel
         var others = result.Changed.Count - 1;
         ShowToast(created
             ? others == 1 ? T(TextKeys.Keys.Calendar.View.ShowToast22) : T(TextKeys.Keys.Calendar.View.ShowToast23, new { others })
-            : result.Changed.Count == 1 ? T(TextKeys.Keys.Calendar.View.ShowToast24) : $"{result.Changed.Count} Termine storniert, Serie beendet");
+            : result.Changed.Count == 1 ? T(TextKeys.Keys.Calendar.View.ShowToast24) : T(TextKeys.Keys.Calendar.Series.Cancelled, new { count = result.Changed.Count }));
         WarnAboutFailed(result);
         await Task.CompletedTask.ConfigureAwait(true);
     }

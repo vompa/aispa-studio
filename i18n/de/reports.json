@@ -44,5 +44,12 @@
       "title": "Mit KI auswerten"
     },
     "loadError": "Die Standorte konnten nicht geladen werden."
+  },
+  "tab": {
+    "management": "Berichte",
+    "briefing": "Tagesstart",
+    "day": "Mein Tag",
+    "hygiene": "Hygiene",
+    "businessInfo": "Betriebsinfo"
   }
 }

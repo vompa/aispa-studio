@@ -676,5 +676,13 @@
     "byCountry": "nach Land",
     "yes": "ja",
     "no": "nein"
+  },
+  "dataAccess": {
+    "notice": "Alle gespeicherten Daten dieser Person als PDF, ohne Versand: Speichern oder Drucken und persönlich übergeben.",
+    "noticeWithBasis": "Alle gespeicherten Daten dieser Person ({{basis}}) als PDF, ohne Versand: Speichern oder Drucken und persönlich übergeben."
+  },
+  "emails": {
+    "createdFrom": "Aus {{channel}} angelegt, bitte Angaben prüfen",
+    "offline": "Ohne Verbindung nicht möglich. Weitere Mailadressen lassen sich nur mit Verbindung ändern."
   }
 }

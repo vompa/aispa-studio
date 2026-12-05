@@ -143,5 +143,8 @@
   "former": {
     "roomRowName": "Raum {{name}}, nicht mehr verwendet",
     "equipmentRowName": "Gerät {{name}}, nicht mehr verwendet"
+  },
+  "region": {
+    "none": "– nur landesweite Feiertage –"
   }
 }

@@ -116,5 +116,8 @@
     "friday": "Freitag",
     "saturday": "Samstag",
     "sunday": "Sonntag"
+  },
+  "context": {
+    "loadFailure": "{{reason}}. Verbindung prüfen und „Erneut laden“ wählen."
   }
 }

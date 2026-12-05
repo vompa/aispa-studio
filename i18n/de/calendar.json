@@ -1525,7 +1525,8 @@
     "confirm": "Exportieren",
     "missingRange": "Von und Bis angeben.",
     "endBeforeStart": "Bis liegt vor Von.",
-    "tooLong": "Höchstens ein Jahr auf einmal."
+    "tooLong": "Höchstens ein Jahr auf einmal.",
+    "notSaved": "Terminliste nicht exportiert"
   },
   "stripe": {
     "careUndo": "Raumpflege zurücknehmen",
@@ -1601,5 +1602,48 @@
       "help": "Diese Hilfe",
       "helpKey": "? oder F1"
     }
+  },
+  "filter": {
+    "noAppointment": "kein Termin",
+    "appointmentCount_one": "1 Termin",
+    "appointmentCount_other": "{{count}} Termine",
+    "closed": "geschlossen",
+    "noShift": "ohne Dienst"
+  },
+  "assistant": {
+    "bookingNote": "Vorschlag des KI-Assistenten, bitte prüfen. Gebucht wird erst mit „Termin buchen“.",
+    "appointmentNote": "Vom KI-Assistenten geöffnet, bitte prüfen. Geändert wird erst mit dem Knopf im Termin."
+  },
+  "edges": {
+    "back_one": "Zurück zu {{count}} Spalte: {{names}}",
+    "back_other": "Zurück zu {{count}} Spalten: {{names}}",
+    "forward_one": "Weiter zu {{count}} Spalte: {{names}}",
+    "forward_other": "Weiter zu {{count}} Spalten: {{names}}"
+  },
+  "gaps": {
+    "scope_one": "{{count}} Tage ab {{day}}",
+    "scope_other": "{{count}} Tage ab {{day}}",
+    "scopePerson_one": "{{count}} Tage ab {{day}}, nur {{name}}",
+    "scopePerson_other": "{{count}} Tage ab {{day}}, nur {{name}}",
+    "moved_one": "{{count}} Termine bei {{name}} verschoben",
+    "moved_other": "{{count}} Termine bei {{name}} verschoben"
+  },
+  "hrFollowUp": {
+    "due": "Fällig am {{date}}."
+  },
+  "groupBooking": {
+    "booked_one": "Gemeinsam gebucht: {{count}} Termine ab {{time}}.",
+    "booked_other": "Gemeinsam gebucht: {{count}} Termine ab {{time}}."
+  },
+  "series": {
+    "cancelled_one": "{{count}} Termine storniert, Serie beendet",
+    "cancelled_other": "{{count}} Termine storniert, Serie beendet"
+  },
+  "waitlist": {
+    "freeWith": "{{when}} bei {{name}}"
+  },
+  "failedRestore": {
+    "noReplacement": "Kein Ersatz gewünscht",
+    "noReplacementTitle": "Kein Ersatz gewünscht?"
   }
 }

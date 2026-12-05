@@ -87,11 +87,12 @@ public partial class CalendarViewModel
             var span = Math.Clamp(row.Entry.Until.DayNumber - from.DayNumber + 1, 1, FreeTimeViewModel.SearchDays);
             var (slots, _) = await FreeTimeFinder.FindAsync(_api, location.Id, row.Entry.TreatmentId, from, span, $"&customerId={row.Entry.CustomerId}", 1,
                 s => s.Start >= now && DayPartChoice.Contains(row.Entry.DayPart, DayLayout.Local(s.Start, _zone).Hour),
-                start => DateOnly.FromDateTime(DayLayout.Local(start, _zone)), () => Location?.Id == location.Id).ConfigureAwait(true);
+                start => DateOnly.FromDateTime(DayLayout.Local(start, _zone)), () => Location?.Id == location.Id, Translator).ConfigureAwait(true);
             if (slots is [var first, ..])
             {
                 var who = _resources.Employees.FirstOrDefault(e => e.Id == first.EmployeeId)?.InHouseName();
-                row.FreeLabel = $"{DayLayout.ShortDayTime(first.Start, _zone)}{(who is null ? "" : $" bei {who}")}";
+                var when = DayLayout.ShortDayTime(first.Start, _zone);
+                row.FreeLabel = who is null ? when : T(TextKeys.Keys.Calendar.Waitlist.FreeWith, new { when, name = who });
                 row.FreeSlot = first;
             }
         })).ConfigureAwait(true);

@@ -2,7 +2,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
-             xmlns:svc="using:AispaStudio.Desktop.Services"
              xmlns:contracts="using:AispaStudio.Contracts"
              xmlns:help="using:AispaStudio.Help"
              xmlns:views="using:AispaStudio.Desktop.Views"
@@ -83,7 +82,7 @@
       </StackPanel>
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
         <!-- Pfeil nach oben im leeren Feld holt die letzte Frage zurück (Ä316, Code-Behind) -->
-        <TextBox x:Name="CompanionQuestion" Text="{Binding Question}" PlaceholderText="{x:Static svc:AiLabels.QuestionPlaceholder}" TextWrapping="Wrap" AcceptsReturn="False"
+        <TextBox x:Name="CompanionQuestion" Text="{Binding Question}" PlaceholderText="{loc:T ai.label.questionPlaceholder}" TextWrapping="Wrap" AcceptsReturn="False"
                  AutomationProperties.Name="{loc:T companion.content.companionQuestion.automationName}">
           <TextBox.KeyBindings>
             <KeyBinding Gesture="Enter" Command="{Binding AskCommand}" />
@@ -122,14 +121,14 @@
         <ui:InfoBar Severity="Error" Message="{Binding Error}" ActionText="{loc:T companion.content.infoBar.actionText}" ActionCommand="{Binding AskCommand}" Stacked="True">
           <ui:InfoBar.Detail>
             <StackPanel Spacing="4">
-              <TextBlock Text="{x:Static svc:AiLabels.WayOutHelp}" TextWrapping="Wrap" />
+              <TextBlock Text="{loc:T ai.label.wayOutHelp}" TextWrapping="Wrap" />
               <Button Classes="ghost" Content="{loc:T companion.content.button3.content}" Command="{Binding OpenHelpCommand}" HorizontalAlignment="Left" />
             </StackPanel>
           </ui:InfoBar.Detail>
         </ui:InfoBar>
       </StackPanel>
       <StackPanel Spacing="4" IsVisible="{Binding !HasAnswer}">
-        <TextBlock Text="{x:Static svc:AiLabels.AssistantScope}" Classes="muted small" TextWrapping="Wrap" />
+        <TextBlock Text="{loc:T ai.label.assistantScope}" Classes="muted small" TextWrapping="Wrap" />
         <TextBlock Text="{loc:T companion.content.textBlock6.text}" Classes="muted small" />
         <ItemsControl ItemsSource="{Binding Examples}">
           <ItemsControl.ItemsPanel>

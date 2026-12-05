@@ -54,7 +54,9 @@ public partial class CalendarViewModel
             return;
         }
 
-        panel.Scope = week.Length > 0 ? $"{CalendarFilter.Days} Tage ab {DayLayout.ShortDay(from)}{(person.Length > 0 ? $", nur {filter!.Title}" : "")}" : null;
+        panel.Scope = week.Length == 0 ? null
+            : person.Length > 0 ? T(TextKeys.Keys.Calendar.Gaps.ScopePerson, new { count = CalendarFilter.Days, day = DayLayout.ShortDay(from), name = filter!.Title })
+            : T(TextKeys.Keys.Calendar.Gaps.Scope, new { count = CalendarFilter.Days, day = DayLayout.ShortDay(from) });
         panel.Show(result.Value?.Select(s => new GapRow(s, _zone, MoveGapAsync, showDay: week.Length > 0, select: panel.Select, translator: Translator)).ToList());
     }
 
@@ -163,7 +165,7 @@ public partial class CalendarViewModel
             Apply(appointment);
         }
 
-        ShowToast($"{steps.Count} Termine bei {suggestion.EmployeeName} verschoben");
+        ShowToast(T(TextKeys.Keys.Calendar.Gaps.Moved, new { count = steps.Count, name = suggestion.EmployeeName }));
         await LoadGapsAsync().ConfigureAwait(true);
     }
 }

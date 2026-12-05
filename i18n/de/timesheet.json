@@ -86,5 +86,9 @@
     "at": "Österreich (Arbeitszeitgesetz, Arbeitsruhegesetz)",
     "de": "Deutschland (Arbeitszeitgesetz)",
     "ch": "Schweiz (Arbeitsgesetz)"
+  },
+  "hoursList": {
+    "title": "Stundenliste {{month}}",
+    "notAllowed": "Die Stundenliste druckt nur, wer die Zeiten lesen darf."
   }
 }

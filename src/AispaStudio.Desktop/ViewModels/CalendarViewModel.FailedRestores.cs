@@ -68,18 +68,16 @@ public partial class CalendarViewModel
                 T(TextKeys.Keys.Calendar.View.Message8, new { customerName = failure.CustomerName, treatmentName = failure.TreatmentName, when }),
                 T(TextKeys.Keys.Calendar.View.Message9, new { customerName = failure.CustomerName }), trigger: failure.FailedAt.ToString("O", CultureInfo.InvariantCulture), since: failure.FailedAt,
                 actionLabel: CanBook ? T(TextKeys.Keys.Calendar.View.Message10) : null, action: CanBook ? () => _ = FindReplacementAsync(failure) : null, dismissable: false,
-                secondary: CanBook ? (NoReplacementText, () => _ = DismissFailedRestoreAsync(failure)) : null));
+                secondary: CanBook ? (T(TextKeys.Keys.Calendar.FailedRestore.NoReplacement), () => _ = DismissFailedRestoreAsync(failure)) : null));
         }
     }
-
-    private const string NoReplacementText = "Kein Ersatz gewünscht";
 
     /// <summary>
     /// „Kein Ersatz gewünscht“ (T-180): fragt nach, weil es sich nicht zurücknehmen lässt; der Server schließt den Fall mit Name und Zeit.
     /// </summary>
     private async Task DismissFailedRestoreAsync(FailedRestoreDto failure)
     {
-        var answer = await AskAsync(new ConfirmRequest($"{NoReplacementText}?",
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Calendar.FailedRestore.NoReplacementTitle),
             T(TextKeys.Keys.Calendar.View.Text3, new { customerName = failure.CustomerName }),
             T(TextKeys.Keys.Calendar.View.Text4), IsDestructive: false)).ConfigureAwait(true);
         if (!answer.IsConfirmed)

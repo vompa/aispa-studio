@@ -12,5 +12,10 @@
     "unknownToast": "Diese Stelle gibt es in der Windows-App nicht",
     "moduleOffNotice": "Dieses Webmodul ist in dieser Installation ausgeschaltet. Einschalten lässt es sich in den Einstellungen von AISPA Studio (Hilfe „Einzelplatz“).",
     "moduleOffToast": "Dieses Webmodul ist ausgeschaltet"
+  },
+  "overflow": {
+    "title": "Mehr",
+    "tip": "Weitere Einträge",
+    "chosen": "{{title}}, gewählt: {{name}}"
   }
 }

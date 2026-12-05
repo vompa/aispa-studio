@@ -21,5 +21,9 @@
     "within": "passt ({{needed}} von {{free}} Min.)",
     "prepConflict": "Vorbereitung passt nicht davor",
     "tooLong": "länger als die freie Zeit"
+  },
+  "form": {
+    "endText": "bis {{time}}",
+    "freeTimeLabel": "Freie Zeit suchen"
   }
 }

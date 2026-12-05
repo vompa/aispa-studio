@@ -62,6 +62,7 @@
     "save": "Speichern",
     "addName": "Neuen Raum hinzufügen",
     "saveName": "Raum {{name}} speichern",
-    "deactivateName": "Raum {{name}} nicht mehr verwenden"
+    "deactivateName": "Raum {{name}} nicht mehr verwenden",
+    "noArticle": "Nicht an der Kassa"
   }
 }

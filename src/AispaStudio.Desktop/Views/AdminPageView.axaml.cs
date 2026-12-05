@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.ViewModels;
 using Avalonia;
 using Avalonia.Automation;
@@ -11,8 +12,10 @@ namespace AispaStudio.Desktop.Views;
 /// <summary>Seite „Verwaltung“: Balken mit den Gruppen, Reiter der Masken und die Maske darunter (R05 Slice 125, Brief 6).</summary>
 public partial class AdminPageView : UserControl
 {
-    private const string MoreTitle = "Mehr";
-    private const string MoreTip = "Weitere Einträge";
+    // Wie die anderen Texte im Code-behind: der Übersetzer der App, derselbe wie für die Bindungen im AXAML.
+    private static string MoreTitle => Translations.Current.Translate(TextKeys.Keys.Admin.Overflow.Title);
+
+    private static string MoreTip => Translations.Current.Translate(TextKeys.Keys.Admin.Overflow.Tip);
 
     private AdminPageViewModel? _page;
     private AdminGroup? _shownGroup;
@@ -146,7 +149,7 @@ public partial class AdminPageView : UserControl
     {
         var hidden = strip.Overflowed.OfType<TabButton>().FirstOrDefault(e => e.IsSelected);
         var more = strip.OverflowButton;
-        var chosen = hidden is null ? null : $"{MoreTitle}, gewählt: {AutomationProperties.GetName(hidden)}";
+        var chosen = hidden is null ? null : Translations.Current.Translate(TextKeys.Keys.Admin.Overflow.Chosen, new { title = MoreTitle, name = AutomationProperties.GetName(hidden) });
         more.Classes.Set("on", hidden is not null);
         AutomationProperties.SetName(more, chosen ?? MoreTitle);
         ToolTip.SetTip(more, chosen ?? MoreTip);

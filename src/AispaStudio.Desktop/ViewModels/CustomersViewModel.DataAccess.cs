@@ -23,11 +23,11 @@ public partial class CustomersViewModel
 
     /// <summary>Erklärsatz der Karte „Auskunft über gespeicherte Daten“; die Rechtsgrundlage nennt die API nach dem Sitz des Unternehmens.</summary>
     [ObservableProperty]
-    public partial string DataAccessNotice { get; private set; } = DataAccessText(null);
+    public partial string DataAccessNotice { get; private set; } = DataAccessText(null, translator ?? Translations.German);
 
     /// <summary>Ohne Antwort der API steht der Satz ohne Rechtsgrundlage da, statt eine falsche zu nennen.</summary>
-    private static string DataAccessText(string? basis) =>
-        $"Alle gespeicherten Daten dieser Person{(basis is null ? "" : $" ({basis})")} als PDF, ohne Versand: Speichern oder Drucken und persönlich übergeben.";
+    private static string DataAccessText(string? basis, ITranslator texts) =>
+        basis is null ? texts.Translate(TextKeys.Keys.Customers.DataAccess.Notice) : texts.Translate(TextKeys.Keys.Customers.DataAccess.NoticeWithBasis, new { basis });
 
     [RelayCommand]
     private async Task ToggleDataAccessAsync()
@@ -42,7 +42,7 @@ public partial class CustomersViewModel
         }
 
         var tenant = await api.GetAsync<AispaStudio.Contracts.TenantDto>("api/tenant").ConfigureAwait(true);
-        DataAccessNotice = DataAccessText(tenant.Value?.DisclosureBasis);
+        DataAccessNotice = DataAccessText(tenant.Value?.DisclosureBasis, Translator);
     }
 
     /// <summary>

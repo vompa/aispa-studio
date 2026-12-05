@@ -36,7 +36,7 @@ public sealed class TherapistGenderTests
 
         await customers.EditBookingCommand.ExecuteAsync(null);
         Assert.Equal("egal", customers.BookingGender.Label);
-        customers.BookingGender = GenderChoice.All.Single(g => g.Value == TherapistGender.Female);
+        customers.BookingGender = GenderChoice.For().Single(g => g.Value == TherapistGender.Female);
         await customers.SaveBookingCommand.ExecuteAsync(null);
 
         var sent = JsonSerializer.Deserialize<CustomerBookingPreferences>(stub.Calls.Last(c => c.Route.StartsWith("PUT ", StringComparison.Ordinal)).Body!, ApiClient.Json)!;
@@ -73,7 +73,7 @@ public sealed class TherapistGenderTests
         Assert.True(vm.HasGenders);
         Assert.Equal(["Ben", "Anna"], vm.Slots.Select(s => s.Who));
 
-        vm.Gender = GenderChoice.All.Single(g => g.Value == TherapistGender.Female);
+        vm.Gender = GenderChoice.For().Single(g => g.Value == TherapistGender.Female);
         await Until(() => vm.Slots.Count == 1);
 
         Assert.Equal(["Anna"], vm.Slots.Select(s => s.Who));

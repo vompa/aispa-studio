@@ -293,6 +293,8 @@ public sealed partial class CompanyViewModel : LocalizedViewModel, INativeArea
     [ObservableProperty]
     public partial string? EmbedStatus { get; set; }
 
+    public void ConfirmEmbedCopied() => EmbedStatus = T(TextKeys.Keys.Company.Embed.Copied);
+
     /// <summary>Fehler am Feld der Websites (die API nennt Zeile und Grund).</summary>
     [ObservableProperty]
     public partial string? EmbedError { get; private set; }

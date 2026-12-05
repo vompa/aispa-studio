@@ -30,10 +30,10 @@ public sealed partial class StockOrdersSection : UserControl
         if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
         {
             await clipboard.SetTextAsync(text).ConfigureAwait(true);
-            card.CopyHint = "Kopiert.";
+            card.ConfirmCopied();
             return;
         }
 
-        card.CopyHint = "Die Zwischenablage ist nicht erreichbar. Den Text markieren und mit Strg+C kopieren.";
+        card.ReportClipboardMissing();
     }
 }

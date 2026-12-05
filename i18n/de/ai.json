@@ -114,5 +114,27 @@
     "managementSummary": "Management-Bericht",
     "managementAnalysis": "Management-Auswertung",
     "rebookText": "Wiederbuchen"
+  },
+  "label": {
+    "pill": "KI",
+    "pillName": "Von der KI erstellt",
+    "disclaimer": "KI-Vorschlag. Bitte prüfen, bevor Sie ihn übernehmen.",
+    "draftNotice": "KI-Entwurf, noch nicht gesendet",
+    "revisedNotice": "Die KI hat den Text umformuliert. Die Nachricht trägt beim Senden den Hinweis darauf.",
+    "whyTitle": "Warum?",
+    "whyAnswerTitle": "Warum diese Antwort?",
+    "whyAssistant": "Der Assistent hat nur Ihre Frage verstanden. Zahlen und Zeiten stammen aus Kalender und Kassa, die Anleitungen aus dem Handbuch. Gebucht wird nichts, bevor Sie einen Vorschlag wählen.",
+    "whyRequest": "Die KI liest nur den Wunschtext und zerlegt ihn in die Bausteine. Freie Zeiten, Person, Raum und Preis rechnet der Kalender; die Begründung steht bei jedem Vorschlag. Gebucht wird erst auf Ihren Klick.",
+    "whyInboxRead": "Die KI liest die Nachricht und erkennt Absicht, Behandlung und Wunschzeit. Die vorgeschlagenen Zeiten rechnet der Kalender, nicht die KI. Eingetragen wird erst, wenn Sie eine Zeit wählen; der Absender wird erst nach Ihrem Klick einem Gast zugeordnet.",
+    "whyInboxDraft": "Die KI schreibt den Entwurf aus der erkannten Absicht und den vorgeschlagenen Zeiten, in der Sprache des Gastes. Zahlen übernimmt sie nur aus dem Entwurf; erfindet sie eine, bleibt der Entwurf, wie er ist. Gesendet wird erst, wenn Sie auf Senden klicken.",
+    "whyManagementAnalysis": "Die KI liest nur die Kennzahlen und Tabellen dieses Berichts, ohne Gästenamen und Gesundheitsdaten. Sie rechnet nichts; nennt sie eine Zahl, die nicht im Bericht steht, scheitert die Auswertung. In PDF, Word und Excel steht sie erst, wenn Sie sie übernehmen.",
+    "whyWhatToDo": "Der Assistent hat die Meldung gelesen und fasst sie in wenigen Sätzen zusammen. Zahlen stammen aus Kalender und Kassa. Ausgeführt wird nur, was Sie anklicken.",
+    "assistantScope": "Der Assistent antwortet aus den Daten des Spas und dem Handbuch. Er bucht und ändert nichts; gebucht wird erst auf Ihren Klick.",
+    "questionPlaceholder": "Frage eingeben",
+    "wayOutHelp": "Ohne KI weiter: das Handbuch öffnen und dort nachlesen.",
+    "wayOutFreeTime": "Ohne KI weiter: die freie Zeit selbst suchen.",
+    "wayOutHelpTopic": "Ohne KI weiter: das Handbuch zur Meldung steht unten.",
+    "whyBlock": "Der Assistent hat nur Ihre Frage verstanden. Die KI rechnet nichts und erfindet nichts; gebucht oder geändert wird nichts.",
+    "whyBlockWithSource": "Der Assistent hat nur Ihre Frage verstanden. Die Angaben stehen fest und stammen aus: {{source}}. Die KI rechnet nichts und erfindet nichts; gebucht oder geändert wird nichts."
   }
 }

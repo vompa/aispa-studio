@@ -35,7 +35,7 @@ public partial class AppointmentViewModel(
         nameof(NoShowHint), nameof(StatusText), nameof(GroupTitle), nameof(AnamnesisScans), nameof(TabletLinkValidity),
         nameof(DepositText), nameof(DepositKeptNotice), nameof(DepositStateText), nameof(DepositLines), nameof(CardStateText),
         nameof(CardLines), nameof(BoundText), nameof(SeriesRuleHint), nameof(CreateSeriesText), nameof(LateCancelNotice),
-        nameof(CheckInGroupText))
+        nameof(CheckInGroupText), nameof(Title))
 {
     private IWorkstationApi Api => api;
 
@@ -51,7 +51,7 @@ public partial class AppointmentViewModel(
 
     public AppointmentDto Appointment { get; } = appointment;
 
-    public string Title => GuestName(Appointment);
+    public string Title => GuestName(Appointment, Translator);
 
     public string TimeText => DayLayout.TimeText(Appointment.Start, Appointment.End, zone);
 

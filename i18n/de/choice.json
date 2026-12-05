@@ -1,0 +1,22 @@
+{
+  "gender": {
+    "any": "egal",
+    "female": "Therapeutin",
+    "male": "Therapeut"
+  },
+  "dayPart": {
+    "any": "ganztags",
+    "morning": "vormittags",
+    "afternoon": "nachmittags",
+    "evening": "abends"
+  },
+  "salutation": {
+    "none": "keine Angabe",
+    "female": "Frau",
+    "male": "Herr",
+    "diverse": "divers"
+  },
+  "guestLanguage": {
+    "german": "Deutsch"
+  }
+}

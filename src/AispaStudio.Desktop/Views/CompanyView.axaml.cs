@@ -68,7 +68,7 @@ public partial class CompanyView : UserControl
         if (DataContext is CompanyViewModel { EmbedCode: { } code } model && TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
         {
             await clipboard.SetTextAsync(code).ConfigureAwait(true);
-            model.EmbedStatus = "Code kopiert.";
+            model.ConfirmEmbedCopied();
         }
     }
 

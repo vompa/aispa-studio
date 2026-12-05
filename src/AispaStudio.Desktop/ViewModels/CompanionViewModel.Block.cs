@@ -38,9 +38,11 @@ public sealed partial class CompanionViewModel
     public bool HasBlockActions => HasBlockLink || HasCopy;
 
     /// <summary>Begründung für „Warum diese Antwort?“ mit der Quelle; ohne Block der feste Text des Assistenten.</summary>
-    public string WhyText => Block is { } block ? AiLabels.WhyBlock(block.Kind is AssistantBlockKind.Answer or AssistantBlockKind.NotFound ? block.Source : null) : AiLabels.WhyAssistant;
+    public string WhyText => Block is { } block
+        ? AiLabels.WhyBlock(block.Kind is AssistantBlockKind.Answer or AssistantBlockKind.NotFound ? block.Source : null, Translator)
+        : T(TextKeys.Keys.Ai.Label.WhyAssistant);
 
-    public string WhyTitle => Block is null ? AiLabels.WhyTitle : AiLabels.WhyAnswerTitle;
+    public string WhyTitle => T(Block is null ? TextKeys.Keys.Ai.Label.WhyTitle : TextKeys.Keys.Ai.Label.WhyAnswerTitle);
 
     /// <summary>„Kopiert.“ nach dem Kopieren; die Ansicht legt den Text in die Zwischenablage und meldet es hier.</summary>
     [ObservableProperty]

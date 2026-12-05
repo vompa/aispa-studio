@@ -1,7 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Localization;
-using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -279,7 +278,7 @@ public sealed partial class CancelClosureDialogViewModel : ConfirmDialogViewMode
     /// <summary>Hinweis unter dem Textfeld: wie die Platzhalter wirken, welche Sprache der Text hat oder dass die KI umformuliert hat; ein Fehler ersetzt ihn.</summary>
     public string TextHint => TextError
         ?? (AiWritten
-            ? AiLabels.RevisedNotice
+            ? _translator.Translate(TextKeys.Keys.Ai.Label.RevisedNotice)
             : _translator.Translate(TextKeys.Keys.Closures.Cancel.TextHint));
 
     partial void OnTextChanged(string value)

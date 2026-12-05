@@ -166,11 +166,13 @@ public sealed partial class StockTodoViewModel : LocalizedViewModel
             ? (batches.Count == 1 ? T(TextKeys.Keys.Stock.Todo.ExpiringTitle) : T(TextKeys.Keys.Stock.Todo.ExpiringTitleMany, new { count = batches.Count }))
             : (batches.Count == 1 ? T(TextKeys.Keys.Stock.Todo.ExpiredTitle) : T(TextKeys.Keys.Stock.Todo.ExpiredTitleMany, new { count = batches.Count }));
         var first = batches[0];
-        var detail = $"{first.ItemName}{(first.Batch is null ? "" : $", Charge {first.Batch}")}, {StockFormat.Date(first.ExpiresOn)}{(batches.Count > 1 ? $" und {batches.Count - 1} weitere" : "")}";
+        var item = first.Batch is null ? first.ItemName : T(TextKeys.Keys.Stock.Todo.ItemBatch, new { item = first.ItemName, batch = first.Batch });
+        var dated = $"{item}, {StockFormat.Date(first.ExpiresOn)}";
+        var detail = batches.Count > 1 ? T(TextKeys.Keys.Stock.Todo.AndMore, new { text = dated, rest = batches.Count - 1 }) : dated;
         ICommand? link = _owner.CanManage ? new RelayCommand(() => _owner.SetTab(StockTab.Tasks)) : null;
         Items.Add(new StockTodoItem(title, detail, link is null ? null : T(TextKeys.Keys.Stock.Todo.BatchesLink), link));
     }
 
-    private static string Names(List<string> names) =>
-        names.Count <= NamesShown ? string.Join(", ", names) : $"{string.Join(", ", names.Take(NamesShown))} und {names.Count - NamesShown} weitere";
+    private string Names(List<string> names) =>
+        names.Count <= NamesShown ? string.Join(", ", names) : T(TextKeys.Keys.Stock.Todo.AndMore, new { text = string.Join(", ", names.Take(NamesShown)), rest = names.Count - NamesShown });
 }

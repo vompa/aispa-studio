@@ -28,7 +28,7 @@ public partial class BookingViewModel : LocalizedViewModel
     public BookingViewModel(IWorkstationApi api, LocationResources resources, DateOnly date, DateTimeOffset start, TimeZoneInfo zone,
         CalendarColumn column, bool columnIsRoom, Func<AppointmentDto, Task> booked, Action close, FreeGap? gap = null, string? dayNotice = null,
         TimeProvider? time = null, CalendarDay? day = null, ITranslator? translator = null)
-        : base(translator, nameof(ColumnScopeText), nameof(PreferenceHint), nameof(SuggestedTreatmentText), nameof(SuggestedWishText))
+        : base(translator, nameof(ColumnScopeText), nameof(PreferenceHint), nameof(SuggestedTreatmentText), nameof(SuggestedWishText), nameof(EndText))
     {
         DayNotice = dayNotice;
         _api = api;
@@ -106,7 +106,7 @@ public partial class BookingViewModel : LocalizedViewModel
 
     /// <summary>Ende des Termins neben dem Beginn („bis 15:50“, nur Anzeige): Beginn plus Dauer der gewählten Behandlung; leer, solange Beginn oder Behandlung fehlen.</summary>
     public string? EndText => Treatment is { } treatment && TryStart(out var start)
-        ? $"bis {DayLayout.Local(start.AddMinutes(treatment.DurationMinutes), _zone).ToString("HH:mm", CultureInfo.InvariantCulture)}"
+        ? T(TextKeys.Keys.Booking.Form.EndText, new { time = DayLayout.Local(start.AddMinutes(treatment.DurationMinutes), _zone).ToString("HH:mm", CultureInfo.InvariantCulture) })
         : null;
 
     partial void OnDateChanged(DateOnly value) => RefreshClosedHint();
@@ -494,9 +494,6 @@ public partial class BookingViewModel : LocalizedViewModel
 
     public bool CanSearchFreeTime => FreeTimeSearch is not null;
 
-    /// <summary>Beschriftung des Wegs aus der Maske zur freien Zeit.</summary>
-    public const string FreeTimeLabel = "Freie Zeit suchen";
-
     /// <summary>
     /// „Freie Zeit suchen“ mit Behandlung (sonst der gewählten) und Gast: zeigt nur Zeiten, in denen jemand mit der Qualifikation und ein Raum frei sind.
     /// Der Weg aus „passt hier nicht“, statt in eine Woche, in der niemand kann.
@@ -699,7 +696,7 @@ public partial class BookingViewModel : LocalizedViewModel
             var links = Links ?? new ConflictLinks(null);
             Conflict = FreeTimeSearch is null
                 ? ConflictNotice.From(result.Rejection, _zone, Date, links, translator: Translator)
-                : ConflictNotice.From(result.Rejection, _zone, Date, links with { GoTo = null }, (FreeTimeLabel, SearchFreeTimeCommand), Translator);
+                : ConflictNotice.From(result.Rejection, _zone, Date, links with { GoTo = null }, (T(TextKeys.Keys.Booking.Form.FreeTimeLabel), SearchFreeTimeCommand), Translator);
             Error = Conflict is null ? result.Error : null;
             return;
         }

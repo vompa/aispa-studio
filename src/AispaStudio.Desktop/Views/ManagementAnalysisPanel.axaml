@@ -3,7 +3,6 @@
              xmlns:views="using:AispaStudio.Desktop.Views"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
-             xmlns:svc="using:AispaStudio.Desktop.Services"
              xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.ManagementAnalysisPanel"
              x:DataType="vm:ManagementAnalysisViewModel">
@@ -126,7 +125,7 @@
           </StackPanel>
 
           <!-- Hinweiszeile unter der Ausgabe (Brief 5.28): Hinweis des Servers (AI Act Art. 50) mit „Warum?“; ob er in den Fuß wandert, ist eine offene Frage an den Auftraggeber -->
-          <views:AiFooter x:Name="AnalysisNotice" Disclaimer="{Binding Notice}" Why="{x:Static svc:AiLabels.WhyManagementAnalysis}" />
+          <views:AiFooter x:Name="AnalysisNotice" Disclaimer="{Binding Notice}" Why="{loc:T ai.label.whyManagementAnalysis}" />
 
           <WrapPanel ItemSpacing="8" LineSpacing="8">
             <Button x:Name="AnalysisCopy" Content="{loc:T management.analysisPanel.analysisCopy.content}" Click="OnCopy" />

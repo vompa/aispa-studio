@@ -48,10 +48,9 @@ public sealed record CalendarFilter(CalendarFilterKind Kind, Guid Id, string Tit
         // Ein Gast hat keine eigene Spalte: seine Termine aus allen Spalten des Tages in eine legen (zeitlich nacheinander, nie gleichzeitig).
         var items = columns.SelectMany(c => c.Items).Where(i => i.Appointment is { } a && a.CustomerId == Id).OrderBy(i => i.Top)
             .Select(i => i with { Place = LanePlace.Alone }).ToList();
-        var merged = new CalendarColumn(Id, Title, Color, items.Count switch { 0 => "kein Termin", 1 => "1 Termin", var n => $"{n} Termine" })
-        {
-            Texts = columns.Count > 0 ? columns[0].Texts : Translations.German,
-        };
+        var texts = columns.Count > 0 ? columns[0].Texts : Translations.German;
+        var summary = items.Count == 0 ? texts.Translate(TextKeys.Keys.Calendar.Filter.NoAppointment) : texts.Translate(TextKeys.Keys.Calendar.Filter.AppointmentCount, new { count = items.Count });
+        var merged = new CalendarColumn(Id, Title, Color, summary) { Texts = texts };
         merged.Items.AddRange(items);
         merged.Stripes.AddRange(columns.SelectMany(c => c.Stripes).Where(s => s.Appointment?.CustomerId == Id));
         return merged;
@@ -87,8 +86,8 @@ public static class WeekLayout
         var title = DayLayout.ShortDay(day.Date);
         // Unter dem Tag steht die Dienstzeit der Person bzw. die Öffnungszeit des Standorts, nicht noch einmal die Angaben zum Raum.
         var subtitle = filter.ByRoom
-            ? day.Opening.Count == 0 ? "geschlossen" : string.Join(", ", day.Opening.Select(o => DayLayout.TimeText(o.Start, o.End, zone)))
-            : picked?.Subtitle ?? "ohne Dienst";
+            ? day.Opening.Count == 0 ? texts.Translate(TextKeys.Keys.Calendar.Filter.Closed) : string.Join(", ", day.Opening.Select(o => DayLayout.TimeText(o.Start, o.End, zone)))
+            : picked?.Subtitle ?? texts.Translate(TextKeys.Keys.Calendar.Filter.NoShift);
         var column = new CalendarColumn(filter.Id, title, filter.Color, subtitle)
         {
             Texts = texts,

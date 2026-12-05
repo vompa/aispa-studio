@@ -7,9 +7,15 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Anrede zur Auswahl in der Kundenkarte.</summary>
 public sealed record SalutationChoice(CustomerSalutation Value, string Label)
 {
-    public static IReadOnlyList<SalutationChoice> All { get; } =
-        [.. new[] { CustomerSalutation.None, CustomerSalutation.Female, CustomerSalutation.Male, CustomerSalutation.Diverse }
-            .Select(s => new SalutationChoice(s, PersonNames.Label(s)))];
+    public static IReadOnlyList<SalutationChoice> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new(CustomerSalutation.None, text.Translate(TextKeys.Keys.Choice.Salutation.None)), new(CustomerSalutation.Female, text.Translate(TextKeys.Keys.Choice.Salutation.Female)),
+            new(CustomerSalutation.Male, text.Translate(TextKeys.Keys.Choice.Salutation.Male)), new(CustomerSalutation.Diverse, text.Translate(TextKeys.Keys.Choice.Salutation.Diverse)),
+        ];
+    }
 
     public override string ToString() => Label;
 }
@@ -73,7 +79,9 @@ public partial class CustomersViewModel
     // ---------- Neu anlegen: Anrede, Rufname und vorangestellte Titel gleich mit ----------
 
     [ObservableProperty]
-    public partial SalutationChoice NewSalutation { get; set; } = SalutationChoice.All[0];
+    public partial SalutationChoice NewSalutation { get; set; } = SalutationChoice.For(translator)[0];
+
+    public IReadOnlyList<SalutationChoice> Salutations => field ??= SalutationChoice.For(Translator);
 
     [ObservableProperty]
     public partial string NewPreferredName { get; set; } = "";
@@ -84,7 +92,7 @@ public partial class CustomersViewModel
     private void ClearNew()
     {
         NewFirstName = NewLastName = NewPhone = NewEmail = NewNote = NewPreferredName = NewTitlesBefore = "";
-        NewSalutation = SalutationChoice.All[0];
+        NewSalutation = Salutations[0];
         NewMoreOpen = false;
         NewNameError = null;
     }

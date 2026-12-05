@@ -30,7 +30,7 @@ public sealed partial class LocationChoice(Guid? id, string title) : ObservableO
 /// <summary>Bundesland oder Kanton in der Auswahl: ohne Kürzel heißt „nur landesweite Feiertage“.</summary>
 public sealed record RegionOption(string? Code, string Label)
 {
-    public static RegionOption None { get; } = new(null, "– nur landesweite Feiertage –");
+    public static RegionOption None(ITranslator? translator = null) => new(null, (translator ?? Translations.German).Translate(TextKeys.Keys.Locations.Region.None));
 
     public override string ToString() => Label;
 }
@@ -75,7 +75,7 @@ public sealed partial class LocationsViewModel : LocalizedViewModel, IEditableAr
     private readonly List<LocationDto> _locations = [];
     private readonly Dictionary<Guid, LocationResources> _resources = [];
     private readonly LocationChoice? _createChoice;
-    private IReadOnlyList<ArticleOption> _articles = [ArticleOption.None];
+    private IReadOnlyList<ArticleOption> _articles = [];
     private string? _savedSnapshot;
     private AdminTarget? _pending;
     private Task? _loading;
@@ -87,6 +87,9 @@ public sealed partial class LocationsViewModel : LocalizedViewModel, IEditableAr
         : base(translator, nameof(Title), nameof(HeadingText), nameof(CloseMenuText), nameof(ClosedText))
     {
         _api = api;
+        _articles = [ArticleOption.None(Translator)];
+        Regions.Add(RegionOption.None(Translator));
+        Region = Regions[0];
         Toast = toast ?? new ToastState(TimeProvider.System);
         _user = user;
         CanCreate = user.Rights.Contains(AccessRight.ManageOrganization);
@@ -114,7 +117,7 @@ public sealed partial class LocationsViewModel : LocalizedViewModel, IEditableAr
     /// <summary>Zeitzonen wie im Web; die des Standorts steht immer dabei.</summary>
     public ObservableCollection<string> TimeZones { get; } = ["Europe/Vienna", "Europe/Berlin", "Europe/Zurich"];
 
-    public ObservableCollection<RegionOption> Regions { get; } = [RegionOption.None];
+    public ObservableCollection<RegionOption> Regions { get; } = [];
 
     public IReadOnlyList<OpeningDayViewModel> Days { get; }
 
@@ -166,7 +169,7 @@ public sealed partial class LocationsViewModel : LocalizedViewModel, IEditableAr
     public partial string Currency { get; set; } = "EUR";
 
     [ObservableProperty]
-    public partial RegionOption Region { get; set; } = RegionOption.None;
+    public partial RegionOption Region { get; set; }
 
     [ObservableProperty]
     public partial string Street { get; set; } = "";
@@ -279,9 +282,9 @@ public sealed partial class LocationsViewModel : LocalizedViewModel, IEditableAr
             _resources[list[i].Id] = resources[i].Value ?? Empty(list[i]);
         }
 
-        _articles = [ArticleOption.None, .. (articles.Value ?? []).Select(ArticleOption.From)];
+        _articles = [ArticleOption.None(Translator), .. (articles.Value ?? []).Select(ArticleOption.From)];
         Regions.Clear();
-        Regions.Add(RegionOption.None);
+        Regions.Add(RegionOption.None(Translator));
         foreach (var region in regions.Value ?? [])
         {
             Regions.Add(new RegionOption(region.Code, $"{CountryName(region.Country)}: {region.Name}"));
@@ -954,7 +957,7 @@ public sealed partial class LocationsViewModel : LocalizedViewModel, IEditableAr
         Name = location.Name;
         TimeZone = location.TimeZone;
         Currency = location.Currency;
-        Region = Regions.FirstOrDefault(r => r.Code == location.Region) ?? RegionOption.None;
+        Region = Regions.FirstOrDefault(r => r.Code == location.Region) ?? RegionOption.None(Translator);
         Street = contact.Street ?? "";
         PostalCode = contact.PostalCode ?? "";
         City = contact.City ?? "";

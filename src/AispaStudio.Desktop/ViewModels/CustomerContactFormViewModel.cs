@@ -56,8 +56,10 @@ public sealed partial class CustomerContactFormViewModel : LocalizedViewModel
         Email = customer.Email ?? "";
         BirthDate = customer.BirthDate?.ToString("dd.MM.yyyy", German) ?? "";
         Note = customer.Note ?? "";
+        AllLanguages = [new LanguageChoice(null, Translator.Translate(TextKeys.Keys.Choice.GuestLanguage.German)), .. GuestLanguages.All.Select(l => new LanguageChoice(l.Code, l.Name))];
+        Salutations = SalutationChoice.For(Translator);
         Language = AllLanguages.FirstOrDefault(l => l.Code == customer.Language) ?? AllLanguages[0];
-        Salutation = SalutationChoice.All.First(s => s.Value == customer.Salutation);
+        Salutation = Salutations.First(s => s.Value == customer.Salutation);
         PreferredName = customer.PreferredName ?? "";
         Pronouns = customer.Pronouns ?? "";
         TitlesBefore = customer.TitlesBefore ?? "";
@@ -89,8 +91,10 @@ public sealed partial class CustomerContactFormViewModel : LocalizedViewModel
     public event Action<string>? FocusRequested;
 
     /// <summary>Sprache des Gastes; Deutsch steht zuerst und wird nicht gespeichert.</summary>
-    public static IReadOnlyList<LanguageChoice> AllLanguages { get; } =
-        [new LanguageChoice(null, "Deutsch"), .. GuestLanguages.All.Select(l => new LanguageChoice(l.Code, l.Name))];
+    public IReadOnlyList<LanguageChoice> AllLanguages { get; }
+
+    /// <summary>Anreden zur Auswahl.</summary>
+    public IReadOnlyList<SalutationChoice> Salutations { get; }
 
     /// <summary>Auswahl „Titel in der Anrede“.</summary>
     public IReadOnlyList<GreetingTitleChoice> GreetingTitles { get; }
