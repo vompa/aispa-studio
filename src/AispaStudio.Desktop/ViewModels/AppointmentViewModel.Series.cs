@@ -57,7 +57,20 @@ public sealed partial class SeriesRowViewModel(SeriesOccurrence occurrence, Time
 // ---------- Wiederholen: Serie ab diesem Termin, Vorschau mit Konflikten, ab hier stornieren ----------
 public partial class AppointmentViewModel
 {
-    public IReadOnlyList<SeriesIntervalOption> Intervals => field ??= SeriesIntervalOption.For(Translator);
+    private IReadOnlyList<SeriesIntervalOption>? _intervals;
+
+    public IReadOnlyList<SeriesIntervalOption> Intervals => CachedChoices(ref _intervals, SeriesIntervalOption.For);
+
+    private void RenewIntervals()
+    {
+        var chosen = PositionOf(_intervals, SeriesInterval, DefaultInterval);
+        _intervals = null;
+        OnPropertyChanged(nameof(Intervals));
+        SeriesInterval = Intervals[chosen];
+    }
+
+    /// <summary>Vorgabe des Abstands: alle vier Wochen.</summary>
+    private const int DefaultInterval = 3;
 
     public bool IsSeries => Appointment.SeriesId is not null;
 
@@ -76,9 +89,17 @@ public partial class AppointmentViewModel
 
     public bool ShowRepeat => CanRepeat && !IsEditingSeries;
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SeriesRuleHint))]
-    public partial SeriesIntervalOption SeriesInterval { get; set; } = SeriesIntervalOption.For(translator)[3];
+    public SeriesIntervalOption SeriesInterval
+    {
+        get;
+        set
+        {
+            if (SetChoice(ref field, value))
+            {
+                OnPropertyChanged(nameof(SeriesRuleHint));
+            }
+        }
+    } = SeriesIntervalOption.For(translator)[DefaultInterval];
 
     /// <summary>„N Wochen nach dem letzten Besuch“ statt fester Wochentag.</summary>
     [ObservableProperty]

@@ -77,6 +77,13 @@ public sealed partial class ManagementReportViewModel
         .. Sections.Where(s => s.Area != ReportArea.Benchmark || CanCompare).Select(s => new SectionTabItem(s.Area, s.Title) { IsSelected = s.Area == SelectedSection }),
     ];
 
+    /// <summary>Die Reiter tragen ihren Text fest; beim Sprachwechsel entstehen sie neu, die Wahl kommt aus <see cref="SelectedSection"/>.</summary>
+    protected override void RenewChoiceLists()
+    {
+        _sectionTabs = null;
+        OnPropertyChanged(nameof(SectionTabs));
+    }
+
     partial void OnSelectedSectionChanged(ReportArea value)
     {
         foreach (var tab in _sectionTabs ?? [])

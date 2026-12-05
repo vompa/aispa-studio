@@ -19,7 +19,18 @@ public sealed record WaitlistActions(
 public sealed partial class WaitlistRow(WaitlistStaffEntry entry, WaitlistActions actions, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(State), nameof(Period), nameof(FreeText))
 {
     /// <summary>Gründe zum Schließen; die Wahl bestimmt, ob der Eintrag als gebucht oder als ausgetragen gilt.</summary>
-    public IReadOnlyList<WaitlistReason> Reasons => field ??= WaitlistReason.For(Translator);
+    private IReadOnlyList<WaitlistReason>? _reasons;
+
+    public IReadOnlyList<WaitlistReason> Reasons => CachedChoices(ref _reasons, WaitlistReason.For);
+
+    /// <summary>Zwei Gründe wirken gleich, deshalb bleibt die Wahl an ihrer Stelle, nicht an ihrem Wert.</summary>
+    protected override void RenewChoiceLists()
+    {
+        var reason = PositionOf(_reasons, Reason);
+        _reasons = null;
+        OnPropertyChanged(nameof(Reasons));
+        Reason = Reasons[reason];
+    }
 
     public WaitlistStaffEntry Entry { get; } = entry;
 
@@ -58,8 +69,11 @@ public sealed partial class WaitlistRow(WaitlistStaffEntry entry, WaitlistAction
     [ObservableProperty]
     public partial bool IsClosing { get; private set; }
 
-    [ObservableProperty]
-    public partial WaitlistReason Reason { get; set; } = WaitlistReason.For(translator)[0];
+    public WaitlistReason Reason
+    {
+        get;
+        set => SetChoice(ref field, value);
+    } = WaitlistReason.For(translator)[0];
 
     /// <summary>Der Name öffnet die Kundenkarte.</summary>
     public bool CanOpenCustomer => actions.OpenCustomer is not null;
@@ -121,7 +135,8 @@ public sealed record WaitlistReason(WaitlistCloseReason Value, string Label, str
 /// Offene Wünsche der Warteliste am Standort. Freie Termine meldet der Server selbst per Mail, sobald etwas storniert wird;
 /// die Liste hilft der Rezeption, gezielt nachzufragen, Zeiten zu suchen und für den Gast gleich zu buchen.
 /// </summary>
-public sealed partial class WaitlistViewModel(string locationName, IReadOnlyList<WaitlistRow> rows, Action close, DocumentActionsViewModel? document = null, string? printHint = null)
+public sealed partial class WaitlistViewModel(string locationName, IReadOnlyList<WaitlistRow> rows, Action close, DocumentActionsViewModel? document = null, string? printHint = null, ITranslator? translator = null)
+    : LocalizedViewModel(translator, nameof(PanelTitle), nameof(PanelTabText), nameof(PanelCloseTip))
 {
     public string LocationName { get; } = locationName;
 

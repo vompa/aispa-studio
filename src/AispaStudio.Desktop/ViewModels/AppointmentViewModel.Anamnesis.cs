@@ -77,8 +77,11 @@ public partial class AppointmentViewModel
 
     public string ShowAccessesText => HealthAccesses is null ? T(TextKeys.Keys.Appointment.View.ShowAccessesText) : T(TextKeys.Keys.Appointment.View.ShowAccessesText2);
 
-    [ObservableProperty]
-    public partial ConsentLanguage AnamnesisLanguage { get; set; } = ConsentLanguage.For(translator)[0];
+    public ConsentLanguage AnamnesisLanguage
+    {
+        get;
+        set => SetChoice(ref field, value);
+    } = ConsentLanguage.For(translator)[0];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasAnamnesisMessage))]

@@ -35,8 +35,14 @@ public partial class AppointmentViewModel(
         nameof(NoShowHint), nameof(StatusText), nameof(GroupTitle), nameof(AnamnesisScans), nameof(TabletLinkValidity),
         nameof(DepositText), nameof(DepositKeptNotice), nameof(DepositStateText), nameof(DepositLines), nameof(CardStateText),
         nameof(CardLines), nameof(BoundText), nameof(SeriesRuleHint), nameof(CreateSeriesText), nameof(LateCancelNotice),
-        nameof(CheckInGroupText), nameof(Title))
+        nameof(CheckInGroupText), nameof(Title), nameof(PanelTabText), nameof(PanelCloseTip))
 {
+    protected override void RenewChoiceLists()
+    {
+        RenewConsentLanguages();
+        RenewIntervals();
+    }
+
     private IWorkstationApi Api => api;
 
     private Func<AppointmentDto, Task> Changed => changed;

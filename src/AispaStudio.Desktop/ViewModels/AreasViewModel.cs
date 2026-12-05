@@ -125,7 +125,7 @@ public partial class AreasViewModel : LocalizedViewModel
 
     public AreasViewModel(IWorkstationApi api, Guid locationId, DateOnly date, TimeZoneInfo zone, IReadOnlyList<TimeRange> opening, bool canBook,
         TimeProvider time, Action close, Action<IReadOnlyList<AreaDay>>? loaded = null, Func<AreaVisitDto, Task>? checkout = null, ITranslator? translator = null)
-        : base(translator, nameof(NamingTitle))
+        : base(translator, nameof(NamingTitle), nameof(PanelTitle), nameof(PanelTabText), nameof(PanelCloseTip))
     {
         _loaded = loaded;
         _checkout = checkout;

@@ -83,7 +83,7 @@ public partial class AbsenceAssistantViewModel : LocalizedViewModel
 
     public AbsenceAssistantViewModel(IWorkstationApi api, Guid locationId, Guid employeeId, string name, DateOnly date, TimeZoneInfo zone,
         Func<IReadOnlyList<AppointmentDto>, Task> moved, Action close, ITranslator? translator = null)
-        : base(translator, nameof(PanelTitle), nameof(Title), nameof(EmptyText))
+        : base(translator, nameof(PanelTitle), nameof(Title), nameof(EmptyText), nameof(PanelTabText), nameof(PanelCloseTip))
     {
         _api = api;
         _locationId = locationId;

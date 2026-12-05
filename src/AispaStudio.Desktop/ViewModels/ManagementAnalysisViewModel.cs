@@ -69,7 +69,17 @@ public sealed partial class ManagementAnalysisViewModel(IWorkstationApi api, Tim
     /// <summary>So oft fragt die Leiste nach, solange die Auswertung läuft (mit <see cref="PollDelay"/> rund zwei Minuten).</summary>
     private const int Attempts = 60;
 
-    public IReadOnlyList<AnalysisFocusChoice> FocusChoices => field ??= AnalysisFocusChoice.For(Translator);
+    private IReadOnlyList<AnalysisFocusChoice>? _focusChoices;
+
+    public IReadOnlyList<AnalysisFocusChoice> FocusChoices => CachedChoices(ref _focusChoices, AnalysisFocusChoice.For);
+
+    protected override void RenewChoiceLists()
+    {
+        var focus = PositionOf(_focusChoices, SelectedFocus);
+        _focusChoices = null;
+        OnPropertyChanged(nameof(FocusChoices));
+        SelectedFocus = FocusChoices[focus];
+    }
 
     private AnalysisScope? _scope;
     private int _run;
@@ -105,8 +115,11 @@ public sealed partial class ManagementAnalysisViewModel(IWorkstationApi api, Tim
     [ObservableProperty]
     public partial bool IsOpen { get; set; }
 
-    [ObservableProperty]
-    public partial AnalysisFocusChoice SelectedFocus { get; set; } = AnalysisFocusChoice.For(translator)[0];
+    public AnalysisFocusChoice SelectedFocus
+    {
+        get;
+        set => SetChoice(ref field, value);
+    } = AnalysisFocusChoice.For(translator)[0];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(QuestionCount))]

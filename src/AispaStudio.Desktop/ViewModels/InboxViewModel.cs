@@ -793,7 +793,7 @@ public partial class InboxDetailViewModel : LocalizedViewModel
         // Die Suche beginnt am Tag des ersten Vorschlags der KI, sonst heute; nie in der Vergangenheit.
         var day = Mail.Proposals.Count > 0 ? DateOnly.FromDateTime(DayLayout.Local(Mail.Proposals.Min(p => p.Start), zone)) : today;
         FreeTime = new FreeTimeViewModel(_api, loaded, day < today ? today : day, zone, now, HoldAsync, () => { },
-            prefill: new FreeTimePrefill(Mail.TreatmentId, BookLabel: HoldLabel(Translator)));
+            prefill: new FreeTimePrefill(Mail.TreatmentId, BookLabel: HoldLabel(Translator)), translator: Translator);
     }
 
     private Task HoldAsync(FreeTimeBooking booking) => FreeTimeLocation is { } location

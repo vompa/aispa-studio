@@ -29,10 +29,25 @@ public partial class AppointmentViewModel
     [NotifyPropertyChangedFor(nameof(HasConsent), nameof(ConsentText), nameof(CanRequestConsent), nameof(CanWithdrawConsent))]
     public partial MarketingConsentDto? Consent { get; private set; }
 
-    [ObservableProperty]
-    public partial ConsentLanguage ConsentMailLanguage { get; set; } = ConsentLanguage.For(translator)[0];
+    public ConsentLanguage ConsentMailLanguage
+    {
+        get;
+        set => SetChoice(ref field, value);
+    } = ConsentLanguage.For(translator)[0];
 
-    public IReadOnlyList<ConsentLanguage> ConsentLanguages => field ??= ConsentLanguage.For(Translator);
+    private IReadOnlyList<ConsentLanguage>? _consentLanguages;
+
+    public IReadOnlyList<ConsentLanguage> ConsentLanguages => CachedChoices(ref _consentLanguages, ConsentLanguage.For);
+
+    private void RenewConsentLanguages()
+    {
+        var mail = PositionOf(_consentLanguages, ConsentMailLanguage);
+        var anamnesis = PositionOf(_consentLanguages, AnamnesisLanguage);
+        _consentLanguages = null;
+        OnPropertyChanged(nameof(ConsentLanguages));
+        ConsentMailLanguage = ConsentLanguages[mail];
+        AnamnesisLanguage = ConsentLanguages[anamnesis];
+    }
 
     public bool HasConsent => Consent is not null;
 

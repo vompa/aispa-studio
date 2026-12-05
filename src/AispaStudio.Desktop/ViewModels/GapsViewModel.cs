@@ -64,7 +64,7 @@ public sealed partial class GapRow(GapSuggestion suggestion, TimeZoneInfo zone, 
 /// <summary>
 /// „Lücken schließen“ in der Seitenleiste des Kalenders: die Vorschläge des Servers für den angezeigten Tag und den Standort, je mit Knopf zum Verschieben.
 /// </summary>
-public sealed partial class GapsViewModel(string locationName, Action close, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(PanelTitle), nameof(PanelTabText), nameof(Hint)), ISidePanel
+public sealed partial class GapsViewModel(string locationName, Action close, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(PanelTitle), nameof(PanelTabText), nameof(PanelCloseTip), nameof(Hint)), ISidePanel
 {
     public string PanelTitle => T(TextKeys.Keys.Gaps.View.PanelTitle);
 
@@ -75,6 +75,8 @@ public sealed partial class GapsViewModel(string locationName, Action close, ITr
     public string PanelIcon => Icons.Move;
 
     public string PanelTabText => T(TextKeys.Keys.Gaps.View.PanelTabText);
+
+    public string PanelCloseTip => T(TextKeys.Keys.Shell.Panel.CloseTip);
 
     public IRelayCommand CloseCommand => CloseGapsCommand;
 

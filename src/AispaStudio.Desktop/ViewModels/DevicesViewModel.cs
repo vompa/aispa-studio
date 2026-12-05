@@ -144,11 +144,24 @@ public partial class DevicesViewModel(
 
     public bool CanManageDisplays => CanManageTerminals && DashboardOn;
 
-    public IReadOnlyList<ProtocolChoice> Protocols => field ??=
+    private IReadOnlyList<ProtocolChoice>? _protocols;
+
+    public IReadOnlyList<ProtocolChoice> Protocols => CachedChoices(ref _protocols, _ =>
     [
         new(T(TextKeys.Keys.Devices.Terminal.ProtocolZvt), TerminalProtocol.Zvt),
         new(T(TextKeys.Keys.Devices.Terminal.ProtocolOpi), TerminalProtocol.Opi),
-    ];
+    ]);
+
+    protected override void RenewChoiceLists()
+    {
+        var protocol = NewTerminalProtocol is { } chosen ? PositionOf(_protocols, chosen, -1) : -1;
+        _protocols = null;
+        OnPropertyChanged(nameof(Protocols));
+        if (protocol >= 0)
+        {
+            NewTerminalProtocol = Protocols[protocol];
+        }
+    }
 
     [ObservableProperty]
     public partial string NewTerminalName { get; set; } = "Empfang";
@@ -156,8 +169,18 @@ public partial class DevicesViewModel(
     [ObservableProperty]
     public partial LocationDto? NewTerminalLocation { get; set; }
 
-    [ObservableProperty]
-    public partial ProtocolChoice? NewTerminalProtocol { get; set; }
+    /// <summary>Wie <c>SetChoice</c>: das <c>null</c> der ComboBox beim Tausch der Liste bleibt ohne Wirkung; leer ist die Wahl nur vor dem ersten Laden.</summary>
+    public ProtocolChoice? NewTerminalProtocol
+    {
+        get;
+        set
+        {
+            if (value is not null)
+            {
+                SetProperty(ref field, value);
+            }
+        }
+    }
 
     [ObservableProperty]
     public partial string NewTerminalAddress { get; set; } = "";

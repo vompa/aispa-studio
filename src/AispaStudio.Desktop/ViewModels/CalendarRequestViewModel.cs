@@ -31,7 +31,7 @@ public partial class CalendarRequestViewModel : LocalizedViewModel
 
     public CalendarRequestViewModel(IWorkstationApi api, LocationResources resources, DateOnly date, TimeZoneInfo zone,
         Func<CalendarProposal, CustomerDto?, Task> book, Action close, Action? searchFreeTime = null, ITranslator? translator = null)
-        : base(translator, nameof(BookText), nameof(Hint))
+        : base(translator, nameof(BookText), nameof(Hint), nameof(PanelSubtitle), nameof(PanelTitle), nameof(PanelTabText), nameof(PanelCloseTip))
     {
         _searchFreeTime = searchFreeTime;
         _api = api;

@@ -466,7 +466,7 @@ public sealed partial class RosterDayEditorViewModel : LocalizedViewModel, IEdit
         }
 
         var assistant = new AbsenceAssistantViewModel(_context.Api, _locationId, _employeeId, _employeeName, _date, _zone,
-            _ => _saved(), () => Assistant = null)
+            _ => _saved(), () => Assistant = null, Translator)
         {
             Dialogs = Dialogs,
         };

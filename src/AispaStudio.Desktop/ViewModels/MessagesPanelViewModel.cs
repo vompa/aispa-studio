@@ -17,7 +17,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <param name="noteActions">Anlegen, Ändern, Abhaken und Löschen von Tagesnotizen; ohne sie (kein Buchungsrecht) sind die Notizen nur zu lesen.</param>
 /// <param name="focus">Bittet die Ansicht, ein Element der Seite zu fokussieren (Name der Konstanten <see cref="NoteBox"/> und <see cref="AddNoteButton"/>).</param>
 public sealed partial class MessagesPanelViewModel(Action close, DayNoteActions? noteActions = null, Action<string>? focus = null, ITranslator? translator = null)
-    : LocalizedViewModel(translator, nameof(PanelTitle), nameof(PanelTabText), nameof(EmptyText), nameof(FilterText), nameof(NoteSaveText)), ISidePanel
+    : LocalizedViewModel(translator, nameof(PanelTitle), nameof(PanelTabText), nameof(EmptyText), nameof(FilterText), nameof(NoteSaveText), nameof(PanelCloseTip)), ISidePanel
 {
     /// <summary>Name des Notizfelds in der Ansicht.</summary>
     public const string NoteBox = "DayNoteBox";
@@ -43,6 +43,8 @@ public sealed partial class MessagesPanelViewModel(Action close, DayNoteActions?
     public string PanelIcon => Icons.Bell;
 
     public string PanelTabText => T(TextKeys.Keys.Shell.Messages.Tab);
+
+    public string PanelCloseTip => T(TextKeys.Keys.Shell.Panel.CloseTip);
 
     /// <summary>Beim Schließen geht ein angefangener Notiztext verloren; dann fragt der Kalender „Änderungen verwerfen?“.</summary>
     public bool HasUnsavedChanges => IsEditingNote && NoteText != _noteAtOpen;

@@ -373,7 +373,18 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
 
     // ---------- Kundenrabatt: die Kassa zieht ihn bei neuen Positionen selbst ab und weist ihn auf dem Beleg aus ----------
 
-    public IReadOnlyList<DiscountScopeOption> DiscountScopes => field ??= DiscountScopeOption.For(Translator);
+    private IReadOnlyList<DiscountScopeOption>? _discountScopes;
+
+    public IReadOnlyList<DiscountScopeOption> DiscountScopes => CachedChoices(ref _discountScopes, DiscountScopeOption.For);
+
+    protected override void RenewChoiceLists()
+    {
+        var scope = PositionOf(_discountScopes, DiscountScope);
+        _discountScopes = null;
+        OnPropertyChanged(nameof(DiscountScopes));
+        DiscountScope = DiscountScopes[scope];
+        RenewSalutations();
+    }
 
     public string DiscountText => Selected?.Discount is { } d
         ? T(d.Scope switch
@@ -428,8 +439,11 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
     [ObservableProperty]
     public partial string ApprovalPin { get; set; } = "";
 
-    [ObservableProperty]
-    public partial DiscountScopeOption DiscountScope { get; set; } = DiscountScopeOption.For(translator)[0];
+    public DiscountScopeOption DiscountScope
+    {
+        get;
+        set => SetChoice(ref field, value);
+    } = DiscountScopeOption.For(translator)[0];
 
     /// <summary>Rabattgrenze des Spas: bis dahin darf die Rezeption, darüber nur die Standortleitung.</summary>
     [ObservableProperty]

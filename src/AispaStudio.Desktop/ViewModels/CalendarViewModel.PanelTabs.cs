@@ -47,7 +47,7 @@ public sealed partial class SidePanelTab : LocalizedViewModel
 
     private void OnPanelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(ISidePanel.PanelTabText) or nameof(ISidePanel.PanelInProgress))
+        if (e.PropertyName is nameof(ISidePanel.PanelTitle) or nameof(ISidePanel.PanelTabText) or nameof(ISidePanel.PanelInProgress))
         {
             OnPropertyChanged(nameof(Text));
             OnPropertyChanged(nameof(Tip));

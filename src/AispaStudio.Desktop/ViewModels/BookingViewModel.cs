@@ -28,7 +28,7 @@ public partial class BookingViewModel : LocalizedViewModel
     public BookingViewModel(IWorkstationApi api, LocationResources resources, DateOnly date, DateTimeOffset start, TimeZoneInfo zone,
         CalendarColumn column, bool columnIsRoom, Func<AppointmentDto, Task> booked, Action close, FreeGap? gap = null, string? dayNotice = null,
         TimeProvider? time = null, CalendarDay? day = null, ITranslator? translator = null)
-        : base(translator, nameof(ColumnText), nameof(PanelSubtitle), nameof(ColumnScopeText), nameof(PreferenceHint), nameof(SuggestedTreatmentText), nameof(SuggestedWishText), nameof(EndText))
+        : base(translator, nameof(ColumnText), nameof(PanelSubtitle), nameof(ColumnScopeText), nameof(PreferenceHint), nameof(SuggestedTreatmentText), nameof(SuggestedWishText), nameof(EndText), nameof(PanelTitle), nameof(PanelTabText), nameof(PanelCloseTip))
     {
         DayNotice = dayNotice;
         _api = api;

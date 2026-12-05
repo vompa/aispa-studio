@@ -28,7 +28,7 @@ public sealed record DetailSuggestion(AssistantSuggestion Suggestion, string Act
 /// steht der Abschnitt des Handbuchs zur Art der Meldung da. Bei einer Tagesstart-Meldung gehört die Checkliste des Raums mit der Abnahme dazu.
 /// </summary>
 [AiOutput(AiFunctions.WhatToDo)]
-public sealed partial class MessageDetailViewModel : ViewModelBase, ISidePanel
+public sealed partial class MessageDetailViewModel : LocalizedViewModel, ISidePanel
 {
     private readonly IWorkstationApi _api;
     private readonly Guid? _locationId;
@@ -36,12 +36,11 @@ public sealed partial class MessageDetailViewModel : ViewModelBase, ISidePanel
     private readonly Func<AssistantSuggestion, DetailSuggestion?> _resolve;
     private readonly Func<RoomStartRow?>? _startRoom;
     private readonly Action _close;
-    private readonly ITranslator _texts;
 
     public MessageDetailViewModel(MessageItem item, IWorkstationApi api, Guid? locationId, bool canAsk, Action<MessageSubject> openSubject,
         Func<AssistantSuggestion, DetailSuggestion?> resolve, DayOperationsViewModel? operations, Action close, ITranslator? translator = null)
+        : base(translator, nameof(PanelSubtitle), nameof(PanelCloseTip))
     {
-        _texts = translator ?? Translations.German;
         _api = api;
         _locationId = locationId;
         _canAsk = canAsk;
@@ -60,7 +59,9 @@ public sealed partial class MessageDetailViewModel : ViewModelBase, ISidePanel
     /// <summary>Der Titel der Meldung steht als Titel der Leiste (Durchsicht, Befund 18b); darunter, dass es eine Meldung ist.</summary>
     public string PanelTitle => Item.Title;
 
-    public string? PanelSubtitle => _texts.Translate(TextKeys.Keys.Messages.Detail.Subtitle);
+    public string? PanelSubtitle => T(TextKeys.Keys.Messages.Detail.Subtitle);
+
+    public string PanelCloseTip => T(TextKeys.Keys.Shell.Panel.CloseTip);
 
     public PanelKind PanelKind => PanelKind.MessageDetail;
 

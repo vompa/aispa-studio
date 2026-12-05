@@ -78,10 +78,23 @@ public partial class CustomersViewModel
 
     // ---------- Neu anlegen: Anrede, Rufname und vorangestellte Titel gleich mit ----------
 
-    [ObservableProperty]
-    public partial SalutationChoice NewSalutation { get; set; } = SalutationChoice.For(translator)[0];
+    public SalutationChoice NewSalutation
+    {
+        get;
+        set => SetChoice(ref field, value);
+    } = SalutationChoice.For(translator)[0];
 
-    public IReadOnlyList<SalutationChoice> Salutations => field ??= SalutationChoice.For(Translator);
+    private IReadOnlyList<SalutationChoice>? _salutations;
+
+    public IReadOnlyList<SalutationChoice> Salutations => CachedChoices(ref _salutations, SalutationChoice.For);
+
+    private void RenewSalutations()
+    {
+        var chosen = PositionOf(_salutations, NewSalutation);
+        _salutations = null;
+        OnPropertyChanged(nameof(Salutations));
+        NewSalutation = Salutations[chosen];
+    }
 
     [ObservableProperty]
     public partial string NewPreferredName { get; set; } = "";
