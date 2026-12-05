@@ -27,7 +27,15 @@ public sealed partial class GapRow(GapSuggestion suggestion, TimeZoneInfo zone, 
     public string Title => $"{Suggestion.CustomerName}, {Suggestion.TreatmentName}";
 
     /// <summary>In der 7-Tage-Ansicht steht der Tag davor: „Di. 20.10., bei Lena Huber von 10:30 auf 10:10“.</summary>
-    public string Detail => $"{(showDay ? $"{DayLayout.ShortDay(DateOnly.FromDateTime(DayLayout.Local(Suggestion.CurrentStart, zone)))}, " : "")}bei {Suggestion.EmployeeName} von {Time(Suggestion.CurrentStart)} auf {Time(Suggestion.SuggestedStart)}";
+    public string Detail => Texts.Translate(showDay ? TextKeys.Keys.Gaps.Row.DetailWithDay : TextKeys.Keys.Gaps.Row.Detail, new
+    {
+        day = DayLayout.ShortDay(DateOnly.FromDateTime(DayLayout.Local(Suggestion.CurrentStart, zone))),
+        name = Suggestion.EmployeeName,
+        from = Time(Suggestion.CurrentStart),
+        to = Time(Suggestion.SuggestedStart),
+    });
+
+    private ITranslator Texts => translator ?? Translations.German;
 
     public string Reason => Suggestion.Reason;
 
@@ -36,12 +44,14 @@ public sealed partial class GapRow(GapSuggestion suggestion, TimeZoneInfo zone, 
 
     /// <summary>Kette: die Termine, die mitrücken, je „Danach: Anna Berg, Massage, 11:35 auf 11:15“.</summary>
     public IReadOnlyList<string> Followers => [.. (Suggestion.Chain ?? []).Select(c =>
-        $"Danach: {c.CustomerName}, {c.TreatmentName}, {Time(c.CurrentStart)} auf {Time(c.SuggestedStart)}"
+        Texts.Translate(TextKeys.Keys.Gaps.Row.Follower, new { customer = c.CustomerName, treatment = c.TreatmentName, from = Time(c.CurrentStart), to = Time(c.SuggestedStart) })
         + (c.Source == AppointmentSource.Treatwell ? $" ({PlatformText.MoveInPlatform(translator)})" : ""))];
 
     public bool IsChain => Suggestion.Chain is { Count: > 0 };
 
-    public string MoveText => IsChain ? $"Alle {Suggestion.Chain!.Count + 1} verschieben" : $"Auf {Time(Suggestion.SuggestedStart)} verschieben";
+    public string MoveText => IsChain
+        ? Texts.Translate(TextKeys.Keys.Gaps.Row.MoveAll, new { count = Suggestion.Chain!.Count + 1 })
+        : Texts.Translate(TextKeys.Keys.Gaps.Row.MoveTo, new { time = Time(Suggestion.SuggestedStart) });
 
     public string NewTime => Time(Suggestion.SuggestedStart);
 

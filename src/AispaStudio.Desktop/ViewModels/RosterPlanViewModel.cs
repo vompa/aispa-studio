@@ -116,7 +116,10 @@ public sealed record RosterBarViewModel(int Column, int Span, string Text, Roste
 public sealed record RosterHeadViewModel(string Text, bool IsToday)
 {
     /// <summary>Was im Kopf steht: der Tag, für heute mit dem Wort davor; geschützte Leerzeichen halten Wochentag und Datum zusammen, damit eine schmale Spalte nach dem Punkt umbricht.</summary>
-    public string Label => IsToday ? $"Heute · {Text.Replace(' ', '\u00A0')}" : Text;
+    public string Label => IsToday ? (Translator ?? Translations.German).Translate(TextKeys.Keys.Roster.Head.Today, new { date = Text.Replace(' ', '\u00A0') }) : Text;
+
+    /// <summary>Übersetzer des Plans; ohne Angabe Deutsch.</summary>
+    public ITranslator? Translator { private get; init; }
 
     /// <summary>Nur der Wochentag („Mo.“), als Spaltenkopf der Besetzungsmatrix.</summary>
     public string Weekday => Text.Split(' ')[0];
@@ -466,7 +469,7 @@ public sealed partial class RosterPlanViewModel : LocalizedViewModel, IEditableA
     {
         _week = week;
         var today = TodayAt(locationId);
-        Heads = [.. week.Dates.Select(d => new RosterHeadViewModel(DayLayout.ShortDay(d), d == today))];
+        Heads = [.. week.Dates.Select(d => new RosterHeadViewModel(DayLayout.ShortDay(d), d == today) { Translator = Translator })];
         var todayIndex = week.Dates.ToList().FindIndex(d => d == today);
         TodayColumn = Math.Max(0, todayIndex);
         HasToday = todayIndex >= 0;

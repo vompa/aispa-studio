@@ -942,5 +942,26 @@
   "orderText": {
     "copied": "Kopiert.",
     "clipboardMissing": "Die Zwischenablage ist nicht erreichbar. Den Text markieren und mit Strg+C kopieren."
+  },
+  "countDocument": {
+    "inventoryTitle": "Inventurliste {{place}}",
+    "countSheetTitle": "Zählliste {{place}}",
+    "notAllowed": "Die Inventur druckt nur die Standortleitung."
+  },
+  "orderRow": {
+    "summary": "{{material}}, {{supplier}}, Bestand {{onHand}}, {{use}}, Ziel {{target}}, Vorschlag {{suggested}}, {{cost}}",
+    "sentMail": "Gesendet am {{date}} an {{to}}",
+    "sentMailBy": "Gesendet am {{date}} an {{to}} von {{by}}",
+    "belowMinimum": "Unter dem Mindestbestellwert von {{minimum}}: es fehlen {{missing}}.",
+    "orderTitle": "Bestellung {{number}}",
+    "dailyUse_one": "{{use}} {{unit}} am Tag × {{count}} Tag, {{booked}}",
+    "dailyUse_other": "{{use}} {{unit}} am Tag × {{count}} Tage, {{booked}}",
+    "noLeadTime": "Keine Lieferzeit, {{booked}}",
+    "booked": "Termine {{quantity}} {{unit}}",
+    "bookedOrdered": "Termine {{quantity}} {{unit}}, bestellt {{ordered}} {{unit}}"
+  },
+  "export": {
+    "unavailable": "Der Export ist gerade nicht möglich. Versuchen Sie es noch einmal.",
+    "openFolder": "Ordner öffnen"
   }
 }

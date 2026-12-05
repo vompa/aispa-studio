@@ -222,5 +222,8 @@
     "endName": "Dienst {{number}} Ende",
     "removeName": "Dienst {{number}} entfernen",
     "otherLocation": "Anderer Standort"
+  },
+  "head": {
+    "today": "Heute · {{date}}"
   }
 }

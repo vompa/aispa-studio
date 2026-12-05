@@ -97,7 +97,7 @@ public sealed partial class ViewTests
     private static async Task<ShellViewModel> OpenClosures(Window window, MainViewModel main)
     {
         var shell = await OpenAdminPage(window, main);
-        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Schließzeiten");
+        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "closures");
         await Pump(Settling);
         await Pump(Settling);
         Assert.Same(shell.AdminPage.ClosuresPage, shell.AdminPage.Content);
@@ -446,7 +446,7 @@ public sealed partial class ViewTests
             var shell = await OpenAdminPage(window, main);
             await AssertNoBindingErrors(log, "Schließzeiten", () =>
             {
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Schließzeiten");
+                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "closures");
                 return Task.CompletedTask;
             });
             var page = shell.AdminPage.ClosuresPage!;
@@ -462,7 +462,7 @@ public sealed partial class ViewTests
             await AssertNoBindingErrors(log, "Anderer Standort", () => { page.SelectedLocation = page.Locations[1]; return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Anderer Bereich", () =>
             {
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Behandlungen");
+                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "treatments");
                 return Task.CompletedTask;
             });
             log.AssertClean();

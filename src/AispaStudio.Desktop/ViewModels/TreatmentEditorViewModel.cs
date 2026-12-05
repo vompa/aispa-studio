@@ -868,7 +868,7 @@ public sealed partial class TreatmentEditorViewModel : LocalizedViewModel, IEdit
         Tiles =
         [
             new OverviewTile(T(TextKeys.Keys.Treatment.Editor.PriceTile), PriceText(Price ?? 0), priceHints.Count == 0 ? T(TextKeys.Keys.Treatment.Editor.BasePrice) : string.Join(" · ", priceHints), StatTileState.None, new RelayCommand(() => FocusField(PriceField))),
-            new OverviewTile(T(TextKeys.Keys.Treatment.Editor.DurationTile), $"{(int)(Duration ?? 0)} Min.",
+            new OverviewTile(T(TextKeys.Keys.Treatment.Editor.DurationTile), T(TextKeys.Keys.Treatment.Editor.DurationValue, new { minutes = (int)(Duration ?? 0) }),
                 T(TextKeys.Keys.Treatment.Editor.BeforeAfter, new { before = (int)(PreparationMinutes ?? 0), after = (int)(FollowUpMinutes ?? 0) }), StatTileState.None,
                 new RelayCommand(() => FocusField(DurationField))),
             new OverviewTile(T(TextKeys.Keys.Treatment.Editor.OverviewTileLabel), WhoCanDo.Count == 0 ? T(TextKeys.Keys.Treatment.Editor.Nobody) : T(TextKeys.Keys.Treatment.Editor.Persons, new { count = WhoCanDo.Count }),

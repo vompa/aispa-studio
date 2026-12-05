@@ -320,5 +320,9 @@
   },
   "restore": {
     "done": "Termin wiederhergestellt: {{guest}}, {{when}}"
+  },
+  "dayHeader": {
+    "today": "Heute, {{date}}",
+    "yesterday": "Gestern, {{date}}"
   }
 }

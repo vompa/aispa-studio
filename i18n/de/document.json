@@ -43,5 +43,8 @@
     "title": "{{title}} per Mail senden?",
     "message": "Der Empfänger bekommt das PDF als Anhang. Betreff und Text lassen sich vorher anpassen.",
     "confirm": "Senden"
+  },
+  "print": {
+    "windowTitle": "AISPA Studio – Drucken"
   }
 }

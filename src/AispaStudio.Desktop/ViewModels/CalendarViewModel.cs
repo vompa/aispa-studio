@@ -48,7 +48,7 @@ public partial class CalendarViewModel : LocalizedViewModel
 
     public CalendarViewModel(IWorkstationApi api, CurrentUser user, ILiveUpdates? live, TimeProvider time, ISettingsStore? settings = null, ToastState? toast = null,
         ITypeScaleController? typeScale = null, ITranslator? translator = null)
-        : base(translator, nameof(CancelledTip), nameof(MessagesButtonText), nameof(MessagesLabel), nameof(MessagesName), nameof(MessagesTip), nameof(RoomFilterTip), nameof(SubscriptionsTip),
+        : base(translator, nameof(DayTitle), nameof(CancelledLabel), nameof(CancelledName), nameof(CancelledTip), nameof(MessagesButtonText), nameof(MessagesLabel), nameof(MessagesName), nameof(MessagesTip), nameof(RoomFilterTip), nameof(SubscriptionsTip),
             nameof(OverviewTip), nameof(AreaTip), nameof(WaitlistTip), nameof(AllStaffTip),
             nameof(FocusText), nameof(DayNotesText), nameof(RoomFilterText), nameof(SubscriptionsName),
             nameof(AllStaffText), nameof(SearchPlaceholder), nameof(KeyHints), nameof(KeysLeft), nameof(KeysRight), nameof(DayFactsText), nameof(DayFactsTip), nameof(OverviewDayLine), nameof(WaitlistMore), nameof(OverviewChip))
@@ -343,7 +343,7 @@ public partial class CalendarViewModel : LocalizedViewModel
 
     public bool IsToday => Date == DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
 
-    public string DayTitle => Filter is { } filter ? filter.Title : IsToday ? "Heute" : Date.ToString("dddd", System.Globalization.CultureInfo.GetCultureInfo("de-AT"));
+    public string DayTitle => Filter is { } filter ? filter.Title : IsToday ? T(TextKeys.Keys.Calendar.Head.Today) : Date.ToString("dddd", System.Globalization.CultureInfo.GetCultureInfo("de-AT"));
 
     /// <summary>Datum unter dem Tagestitel; bei „Heute“ mit Wochentag, sonst steht der schon im Titel.</summary>
     public string DateShort => Filter is not null ? RangeText
@@ -1038,7 +1038,7 @@ public partial class CalendarViewModel : LocalizedViewModel
                 && DateOnly.FromDateTime(DayLayout.Local(a.Start, _zone)) == day)
             .OrderBy(a => a.Start).ThenBy(a => a.Id)
             .Select(a => new RoomDayRow(DayLayout.TimeText(a.Start, a.End, _zone), AppointmentViewModel.GuestName(a, Translator), a.TreatmentName, a.Id == appointment.Id)).ToList();
-        var dayTitle = day == DateOnly.FromDateTime(_time.GetLocalNow().DateTime) ? "Heute" : $"Am {day:dd.MM.yyyy}";
+        var dayTitle = day == DateOnly.FromDateTime(_time.GetLocalNow().DateTime) ? T(TextKeys.Keys.Calendar.Head.Today) : T(TextKeys.Keys.Calendar.RoomInfo.OnDay, new { date = $"{day:dd.MM.yyyy}" });
         return new RoomInfoViewModel(room, DayLayout.RoomFactsOf(room, _resources, Translator), rows, dayTitle,
             CanEditRooms ? () => AdminRequested!("masterData", "locations", room.Id) : null, Translator);
     }

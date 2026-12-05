@@ -965,7 +965,7 @@ public sealed partial class TeamViewModel : LocalizedViewModel, ITargetedArea
 
         LocationChips =
         [
-            .. new[] { new CardTab(AllLocations, "Alle", SelectLocation) }
+            .. new[] { new CardTab(AllLocations, T(TextKeys.Keys.Team.LocationFilter.All), SelectLocation) }
                 .Concat(locations.Select(l => new CardTab(l.Id.ToString(), l.Name, SelectLocation))),
         ];
         foreach (var chip in LocationChips)

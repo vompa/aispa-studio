@@ -36,11 +36,23 @@
     "dayHint": "An diesem Tag ist nichts frei.",
     "summary": "Behandlung wählen; die freien Zeiten leuchten im Kalender.",
     "summary2": "Suche läuft …",
-    "noSlotsMessage": "{{head}}. Eine andere Behandlung kann mehr Platz haben.",
     "relaxText": "Tageszeit: egal",
     "relaxText2": "Alle Personen",
     "relaxText3": "Alle Räume",
     "bookText": "Für {{inHouseName}} buchen (Enter)",
-    "bookText2": "Diese Zeit buchen (Enter)"
+    "bookText2": "Diese Zeit buchen (Enter)",
+    "slotCount_one": "{{count}} freie Zeiten. ↑ ↓ wechseln, Enter bucht.",
+    "slotCount_other": "{{count}} freie Zeiten. ↑ ↓ wechseln, Enter bucht.",
+    "noSlotsLimited": "In den nächsten {{days}} Tagen ist nichts frei: {{limits}}.",
+    "noSlotsOtherTreatment": "In den nächsten {{days}} Tagen ist nichts frei. Eine andere Behandlung kann mehr Platz haben.",
+    "limitPerson": "bei {{name}}",
+    "limitRoom": "im {{name}}",
+    "all": "Alle",
+    "leavesGap": "lässt eine Lücke",
+    "outsideWish": "außerhalb der Wunschzeit des Gastes",
+    "speaks": "spricht {{language}}",
+    "snugTip": "Schließt ohne Lücke an",
+    "snugName": "passt genau",
+    "wishName": "Wunsch"
   }
 }

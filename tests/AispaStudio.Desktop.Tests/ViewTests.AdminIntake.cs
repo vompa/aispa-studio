@@ -37,7 +37,7 @@ public sealed partial class ViewTests
     private static async Task<ShellViewModel> OpenIntake(Window window, MainViewModel main)
     {
         var shell = await OpenAdminPage(window, main);
-        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Postfach & Nummern");
+        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "intake");
         await Pump(Settling);
         await Pump(Settling);
         Assert.Same(shell.AdminPage.Intake, shell.AdminPage.Content);
@@ -138,7 +138,7 @@ public sealed partial class ViewTests
             var shell = await OpenAdminPage(window, main);
             await AssertNoBindingErrors(log, "Postfach", () =>
             {
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Postfach & Nummern");
+                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "intake");
                 return Task.CompletedTask;
             });
             var intake = shell.AdminPage.Intake!;
@@ -149,7 +149,7 @@ public sealed partial class ViewTests
             await AssertNoBindingErrors(log, "Regel", () => { intake.SenderRules.NewPattern = "x.example"; intake.SenderRules.Rules[0].Active = false; return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Anderer Bereich", () =>
             {
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Behandlungen");
+                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "treatments");
                 return Task.CompletedTask;
             });
             log.AssertClean();

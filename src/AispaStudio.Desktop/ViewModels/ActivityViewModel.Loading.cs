@@ -253,9 +253,10 @@ public sealed partial class ActivityViewModel
     }
 
     /// <summary>„Heute, Montag, 9. November“, „Gestern, Sonntag, 8. November“, sonst „Freitag, 6. November“; in einem anderen Jahr mit Jahreszahl.</summary>
-    private static string DayTitle(DateOnly day, DateOnly today)
+    private string DayTitle(DateOnly day, DateOnly today)
     {
         var text = day.ToString(day.Year == today.Year ? "dddd, d. MMMM" : "dddd, d. MMMM yyyy", German);
-        return day == today ? $"Heute, {text}" : day == today.AddDays(-1) ? $"Gestern, {text}" : text;
+        return day == today ? T(TextKeys.Keys.Activity.DayHeader.Today, new { date = text })
+            : day == today.AddDays(-1) ? T(TextKeys.Keys.Activity.DayHeader.Yesterday, new { date = text }) : text;
     }
 }

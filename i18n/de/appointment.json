@@ -149,10 +149,15 @@
   },
   "bound": {
     "changed": "Gebunden {{time}} · {{times}} Min. (geändert){{flow}}",
-    "unchanged": "Gebunden {{time}} · {{times}} Min.{{flow}}"
+    "unchanged": "Gebunden {{time}} · {{times}} Min.{{flow}}",
+    "flowMinutes": "{{flow}} Min."
   },
   "status": {
-    "futureDayHint": "Verfügbar ab dem Tag des Termins."
+    "futureDayHint": "Verfügbar ab dem Tag des Termins.",
+    "booked": "Gebucht",
+    "checkedIn": "Eingecheckt",
+    "completed": "Erledigt",
+    "cancelled": "Storniert"
   },
   "calendarFile": {
     "notSaved": "Kalenderdatei nicht gespeichert"
@@ -203,5 +208,8 @@
   },
   "guest": {
     "placeholder": "Gast {{number}} · Name folgt"
+  },
+  "head": {
+    "duration": "{{minutes}} Min."
   }
 }

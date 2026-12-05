@@ -157,5 +157,22 @@
     "email": "Mail",
     "sms": "SMS",
     "whatsApp": "WhatsApp (freigegebene Vorlage)"
+  },
+  "exception": {
+    "removeName": "Ausnahme für {{label}} entfernen",
+    "daysName": "Abstand in Tagen für {{label}}",
+    "category": "Kategorie {{category}}"
+  },
+  "summary": {
+    "nothing_one": "Letzte {{count}} Tage: noch nichts verschickt",
+    "nothing_other": "Letzte {{count}} Tage: noch nichts verschickt",
+    "allSent_one": "Letzte {{count}} Tage: {{sent}} verschickt, 0 fehlgeschlagen",
+    "allSent_other": "Letzte {{count}} Tage: {{sent}} verschickt, 0 fehlgeschlagen",
+    "sent_one": "Letzte {{count}} Tage: {{sent}} verschickt,",
+    "sent_other": "Letzte {{count}} Tage: {{sent}} verschickt,",
+    "failed": "{{failed}} fehlgeschlagen"
+  },
+  "template": {
+    "placeholders": "Platzhalter der Vorlage: {{first}} Vorname, {{second}} Behandlung, {{third}} Datum und Uhrzeit, {{fourth}} Standort, {{fifth}} Link zum Termin."
   }
 }

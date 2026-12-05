@@ -49,7 +49,7 @@ public sealed partial class PersonAccessViewModel : LocalizedViewModel
 
     public PersonAccessViewModel(TeamContext context, AccessMode mode, StaffMemberDto? member = null, InvitationDto? invitation = null,
         EmployeeDto? employee = null, Action? changed = null)
-        : base(context.Translator, nameof(Heading), nameof(InfoTip))
+        : base(context.Translator, nameof(Heading), nameof(InfoTip), nameof(InfoText), nameof(RoleHint), nameof(InvitationText))
     {
         _context = context;
         _changed = changed ?? (() => { });
@@ -112,8 +112,8 @@ public sealed partial class PersonAccessViewModel : LocalizedViewModel
     /// <summary>Unter der Überschrift: Adresse und Passkeys, im Einzelplatz der Benutzername (wie <c>MemberForm</c>).</summary>
     public string? InfoText => _member is not { } m ? null
         : _context.Standalone
-            ? $"Benutzername {m.UserName ?? "?"}{(m.MustChangePassword ? " · Startpasswort noch nicht geändert" : "")}"
-            : $"{m.Email} · {m.PasskeyCount} {(m.PasskeyCount == 1 ? "Passkey" : "Passkeys")}";
+            ? T(m.MustChangePassword ? TextKeys.Keys.Person.Access.UserNameLineInitial : TextKeys.Keys.Person.Access.UserNameLine, new { userName = m.UserName ?? "?" })
+            : T(TextKeys.Keys.Person.Access.PasskeyLine, new { email = m.Email, count = m.PasskeyCount });
 
     /// <summary>Tooltip der Zeile: was ein Passkey ist; im Einzelplatz steht in der Zeile kein Passkey, dann entfällt er.</summary>
     public string? InfoTip => _member is not null && !_context.Standalone
@@ -134,7 +134,7 @@ public sealed partial class PersonAccessViewModel : LocalizedViewModel
 
     /// <summary>Hinweis unter der Rolle; bei Inhaber und Manager, wenn die angemeldete Person nicht Inhaber ist, dazu, wer sie vergibt.</summary>
     public string RoleHint => Role.Role is StaffRole.Owner or StaffRole.GeneralManager && !_context.IsOwner
-        ? $"{RoleChoice.HintOf(Role.Role, Translator)} Vergeben kann das nur der Inhaber."
+        ? T(TextKeys.Keys.Person.Access.RoleHintOwnerOnly, new { hint = RoleChoice.HintOf(Role.Role, Translator) })
         : RoleChoice.HintOf(Role.Role, Translator);
 
     /// <summary>„Person im Team“: Personen ohne eigenen Zugang; die erste Wahl heißt je nach Rolle „Bitte wählen“ oder „Keine (z. B. nur Rezeption)“.</summary>
@@ -283,7 +283,7 @@ public sealed partial class PersonAccessViewModel : LocalizedViewModel
     public bool HasResetText => ResetText is not null;
 
     // Offene Einladung
-    public string? InvitationText => _invitation is { } i ? $"{i.Email} · {RoleChoice.LabelOf(i.Role, Translator)} · gültig bis {_context.DateText(i.ExpiresAt)}" : null;
+    public string? InvitationText => _invitation is { } i ? T(TextKeys.Keys.Person.Access.InvitationLine, new { email = i.Email, role = RoleChoice.LabelOf(i.Role, Translator), date = _context.DateText(i.ExpiresAt) }) : null;
 
     /// <summary>Fehler der API bei Einladen, Anlegen, Zurücksetzen oder Zurückziehen.</summary>
     [ObservableProperty]

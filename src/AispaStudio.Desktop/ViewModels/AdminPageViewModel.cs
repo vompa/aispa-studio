@@ -8,7 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>Gruppe im Balken der Verwaltung (R05 Slice 125, Brief 6): die erlaubten Masken, von denen <see cref="LastArea"/> beim Zurückkehren wieder gewählt wird.</summary>
-public sealed record AdminGroup(string Title, string Icon, IReadOnlyList<AdminArea> Areas)
+public sealed record AdminGroup(string Key, string Title, string Icon, IReadOnlyList<AdminArea> Areas)
 {
     public AdminArea LastArea { get; set; } = Areas[0];
 
@@ -22,6 +22,9 @@ public sealed record AdminGroup(string Title, string Icon, IReadOnlyList<AdminAr
 /// </summary>
 public sealed record AdminArea(string Title, string Page, string? Tab)
 {
+    /// <summary>Sprachunabhängige Kennung: der Reiter, sonst die Seite.</summary>
+    public string Key => Tab ?? Page;
+
     public override string ToString() => Title;
 }
 
@@ -33,46 +36,46 @@ public sealed record AdminArea(string Title, string Page, string? Tab)
 public sealed partial class AdminPageViewModel : ViewModelBase
 {
     /// <summary>
-    /// Alle Bereiche in der Reihenfolge des Inventars, mit den Rechten, von denen eines reicht, damit der Balken den Bereich zeigt, und dem Webmodul, das dafür eingeschaltet sein muss
+    /// Alle Bereiche (<c>Title</c> ist hier der Katalogschlüssel des Titels) in der Reihenfolge des Inventars, mit den Rechten, von denen eines reicht, damit der Balken den Bereich zeigt, und dem Webmodul, das dafür eingeschaltet sein muss
     /// (<c>null</c>: der Bereich braucht kein Modul). T-081: ohne das Modul antwortet die API mit 404, der Bereich steht dann gar nicht im Balken.
     /// </summary>
     private static readonly (AdminArea Area, AccessRight[] AnyOf, Func<SystemModules, bool>? Module)[] All =
     [
-        (new("Firmendaten", "masterData", "company"), [AccessRight.ManageOrganization], null),
-        (new("Standorte & Räume", "masterData", "locations"), [AccessRight.ManageLocation], null),
-        (new("Schließzeiten", "masterData", ClosuresPageViewModel.ClosuresSection), [AccessRight.ManageLocation], null),
-        (new("Kalender-Abos", "masterData", "subscriptions"), [AccessRight.ManageLocation], null),
-        (new("Handbuch", "masterData", "handbook"), [AccessRight.ManageLocation], null),
-        (new("Behandlungen", "masterData", "treatments"), [AccessRight.ManageCatalog], null),
-        (new("Team", "masterData", "team"),
+        (new(TextKeys.Keys.Admin.Area.Company, "masterData", "company"), [AccessRight.ManageOrganization], null),
+        (new(TextKeys.Keys.Admin.Area.Locations, "masterData", "locations"), [AccessRight.ManageLocation], null),
+        (new(TextKeys.Keys.Admin.Area.Closures, "masterData", ClosuresPageViewModel.ClosuresSection), [AccessRight.ManageLocation], null),
+        (new(TextKeys.Keys.Admin.Area.Subscriptions, "masterData", "subscriptions"), [AccessRight.ManageLocation], null),
+        (new(TextKeys.Keys.Admin.Area.Handbook, "masterData", "handbook"), [AccessRight.ManageLocation], null),
+        (new(TextKeys.Keys.Admin.Area.Treatments, "masterData", "treatments"), [AccessRight.ManageCatalog], null),
+        (new(TextKeys.Keys.Admin.Area.Team, "masterData", "team"),
             [AccessRight.ManageCatalog, AccessRight.ManageStaff, AccessRight.ViewCalendar, AccessRight.ManageLocation, AccessRight.ViewStaffRecords], null),
-        (new("Erinnerungen", "masterData", "reminders"), [AccessRight.ManageOrganization], m => m.Reminders || m.Rebooking),
-        (new("Postfach & Nummern", "masterData", "intake"), [AccessRight.ManageOrganization], m => m.BookingIntake),
-        (new("Zahlungen", "masterData", "payments"), [AccessRight.ManageOrganization], m => m.OnlineBooking),
-        (new("Kassa", "masterData", "kassa"), [AccessRight.ManageOrganization], null),
-        (new("Kassen", "masterData", "registers"), [AccessRight.ManageLocation], null),
-        (new("KI", "masterData", "ai"), [AccessRight.ManageOrganization], null),
-        (new("Lager", "stock", null), [AccessRight.Book], null),
-        (new("Aktionen", "promotions", null), [AccessRight.ManageCatalog], null),
-        (new("Zahlen", "reports", null), [AccessRight.ViewCalendar, AccessRight.ViewFinance], null),
-        (new("Kosten", "costs", null), [AccessRight.ViewAmountReports], null),
-        (new("Buchhaltung", "accounting", null), [AccessRight.ViewAmountReports], null),
+        (new(TextKeys.Keys.Admin.Area.Reminders, "masterData", "reminders"), [AccessRight.ManageOrganization], m => m.Reminders || m.Rebooking),
+        (new(TextKeys.Keys.Admin.Area.Intake, "masterData", "intake"), [AccessRight.ManageOrganization], m => m.BookingIntake),
+        (new(TextKeys.Keys.Admin.Area.Payments, "masterData", "payments"), [AccessRight.ManageOrganization], m => m.OnlineBooking),
+        (new(TextKeys.Keys.Admin.Area.Kassa, "masterData", "kassa"), [AccessRight.ManageOrganization], null),
+        (new(TextKeys.Keys.Admin.Area.Registers, "masterData", "registers"), [AccessRight.ManageLocation], null),
+        (new(TextKeys.Keys.Admin.Area.Ai, "masterData", "ai"), [AccessRight.ManageOrganization], null),
+        (new(TextKeys.Keys.Admin.Area.Stock, "stock", null), [AccessRight.Book], null),
+        (new(TextKeys.Keys.Admin.Area.Promotions, "promotions", null), [AccessRight.ManageCatalog], null),
+        (new(TextKeys.Keys.Admin.Area.Reports, "reports", null), [AccessRight.ViewCalendar, AccessRight.ViewFinance], null),
+        (new(TextKeys.Keys.Admin.Area.Costs, "costs", null), [AccessRight.ViewAmountReports], null),
+        (new(TextKeys.Keys.Admin.Area.Accounting, "accounting", null), [AccessRight.ViewAmountReports], null),
     ];
 
     /// <summary>
     /// Die Gruppen des Balkens mit ihren Masken (Auftraggeber, 31.10.2026, Ä293; acht Gruppen seit dem Nachtrag zu ADR 0098 vom 17.11.2026: „Angebot“ ist in „Behandlungen“ und „Aktionen“ geteilt). Keine Gruppe hat mehr als fünf Masken (ADR 0098): Schließzeiten und Raumsperren stehen auf einer
     /// Seite.
     /// </summary>
-    private static readonly (string Title, string Icon, string[] Areas)[] GroupLayout =
+    private static readonly (string Key, string TitleKey, string Icon, string[] Areas)[] GroupLayout =
     [
-        ("Betrieb", Icons.Location, ["Firmendaten", "Standorte & Räume", "Schließzeiten", "Kalender-Abos", "Handbuch"]),
-        ("Behandlungen", Icons.Steam, ["Behandlungen"]),
-        ("Aktionen", Icons.Gift, ["Aktionen"]),
-        ("Team", Icons.Users, ["Team"]),
-        ("Lager", Icons.Archive, ["Lager"]),
-        ("Kassa & Geld", Icons.Register, ["Kassa", "Kassen", "Zahlungen", "Kosten", "Buchhaltung"]),
-        ("Kontakt", Icons.Chat, ["Erinnerungen", "Postfach & Nummern", "KI"]),
-        ("Zahlen", Icons.Percent, ["Zahlen"]),
+        ("operations", TextKeys.Keys.Admin.Group.Operations, Icons.Location, ["company", "locations", ClosuresPageViewModel.ClosuresSection, "subscriptions", "handbook"]),
+        ("treatments", TextKeys.Keys.Admin.Group.Treatments, Icons.Steam, ["treatments"]),
+        ("promotions", TextKeys.Keys.Admin.Group.Promotions, Icons.Gift, ["promotions"]),
+        ("team", TextKeys.Keys.Admin.Group.Team, Icons.Users, ["team"]),
+        ("stock", TextKeys.Keys.Admin.Group.Stock, Icons.Archive, ["stock"]),
+        ("money", TextKeys.Keys.Admin.Group.Money, Icons.Register, ["kassa", "registers", "payments", "costs", "accounting"]),
+        ("contact", TextKeys.Keys.Admin.Group.Contact, Icons.Chat, ["reminders", "intake", "ai"]),
+        ("reports", TextKeys.Keys.Admin.Group.Reports, Icons.Percent, ["reports"]),
     ];
 
     /// <summary>Die native Maske je erlaubtem Bereich; angelegt in <see cref="CreateNative"/>.</summary>
@@ -94,11 +97,11 @@ public sealed partial class AdminPageViewModel : ViewModelBase
     {
         _modules = modules;
         _texts = translator ?? Translations.German;
-        Areas = [.. All.Where(a => a.AnyOf.Any(user.Rights.Contains) && ModuleOn(a.Module)).Select(a => a.Area)];
+        Areas = [.. All.Where(a => a.AnyOf.Any(user.Rights.Contains) && ModuleOn(a.Module)).Select(a => a.Area with { Title = _texts.Translate(a.Area.Title) })];
         Groups = [.. GroupLayout
-            .Select(g => (g.Title, g.Icon, Areas: Areas.Where(a => g.Areas.Contains(a.Title)).OrderBy(a => Array.IndexOf(g.Areas, a.Title)).ToList()))
+            .Select(g => (g.Key, g.TitleKey, g.Icon, Areas: Areas.Where(a => g.Areas.Contains(a.Key)).OrderBy(a => Array.IndexOf(g.Areas, a.Key)).ToList()))
             .Where(g => g.Areas.Count > 0)
-            .Select(g => new AdminGroup(g.Title, g.Icon, g.Areas))];
+            .Select(g => new AdminGroup(g.Key, _texts.Translate(g.TitleKey), g.Icon, g.Areas))];
         foreach (var area in Areas)
         {
             _native[area] = CreateNative(area, api, user, time, live, _modules, toast ?? new ToastState(time), translator);
@@ -225,8 +228,11 @@ public sealed partial class AdminPageViewModel : ViewModelBase
     }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SelectedGroup))]
+    [NotifyPropertyChangedFor(nameof(SelectedGroup), nameof(AreaName))]
     public partial AdminArea? SelectedArea { get; set; }
+
+    /// <summary>Name des Inhaltsbereichs für den Screenreader: der gewählte Bereich, sonst „Verwaltung“.</summary>
+    public string AreaName => SelectedArea?.Title ?? _texts.Translate(TextKeys.Keys.Shell.Nav.Admin);
 
     /// <summary>
     /// Hinweis über der Maske (InfoBar, Warnung) nach einem Sprung ohne Recht oder ohne Ziel (Slice 103); verschwindet mit dem nächsten Wechsel, der gelingt,

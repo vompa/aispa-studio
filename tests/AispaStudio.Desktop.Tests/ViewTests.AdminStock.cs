@@ -30,7 +30,7 @@ public sealed partial class ViewTests
     private static async Task<(ShellViewModel Shell, StockViewModel Stock)> OpenStockOverview(Window window, MainViewModel main)
     {
         var shell = await OpenAdminPage(window, main);
-        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Lager");
+        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "stock");
         await Pump(Settling);
         await Pump(Settling);
         Assert.Same(shell.AdminPage.Stock, shell.AdminPage.Content);
@@ -884,7 +884,7 @@ public sealed partial class ViewTests
             var shell = await OpenAdminPage(window, main);
             await AssertNoBindingErrors(log, "Lager öffnen", () =>
             {
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Lager");
+                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "stock");
                 return Task.CompletedTask;
             });
             var stock = shell.AdminPage.Stock!;
@@ -945,7 +945,7 @@ public sealed partial class ViewTests
             await AssertNoBindingErrors(log, "Hauptlager", () => { stock.PlacesAdmin.SelectedRow = stock.PlacesAdmin.Rows[0]; return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Anderer Bereich", () =>
             {
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Behandlungen");
+                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "treatments");
                 return Task.CompletedTask;
             });
             log.AssertClean();

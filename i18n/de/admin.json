@@ -17,5 +17,35 @@
     "title": "Mehr",
     "tip": "Weitere Einträge",
     "chosen": "{{title}}, gewählt: {{name}}"
+  },
+  "area": {
+    "company": "Firmendaten",
+    "locations": "Standorte & Räume",
+    "closures": "Schließzeiten",
+    "subscriptions": "Kalender-Abos",
+    "handbook": "Handbuch",
+    "treatments": "Behandlungen",
+    "team": "Team",
+    "reminders": "Erinnerungen",
+    "intake": "Postfach & Nummern",
+    "payments": "Zahlungen",
+    "kassa": "Kassa",
+    "registers": "Kassen",
+    "ai": "KI",
+    "stock": "Lager",
+    "promotions": "Aktionen",
+    "reports": "Zahlen",
+    "costs": "Kosten",
+    "accounting": "Buchhaltung"
+  },
+  "group": {
+    "operations": "Betrieb",
+    "treatments": "Behandlungen",
+    "promotions": "Aktionen",
+    "team": "Team",
+    "stock": "Lager",
+    "money": "Kassa & Geld",
+    "contact": "Kontakt",
+    "reports": "Zahlen"
   }
 }

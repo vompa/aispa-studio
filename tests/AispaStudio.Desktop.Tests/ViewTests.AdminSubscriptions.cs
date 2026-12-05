@@ -67,7 +67,7 @@ public sealed partial class ViewTests
     {
         var shell = await OpenAdminPage(window, main);
         shell.AdminPage.Subscriptions!.Files = files;
-        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Kalender-Abos");
+        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "subscriptions");
         await Pump(Settling);
         await Pump(Settling);
         Assert.Same(shell.AdminPage.Subscriptions, shell.AdminPage.Content);
@@ -318,7 +318,7 @@ public sealed partial class ViewTests
             var shell = await OpenAdminPage(window, main);
             await AssertNoBindingErrors(log, "Kalender-Abos", () =>
             {
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Kalender-Abos");
+                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "subscriptions");
                 return Task.CompletedTask;
             });
             var subscriptions = shell.AdminPage.Subscriptions!;
@@ -334,7 +334,7 @@ public sealed partial class ViewTests
             await AssertNoBindingErrors(log, "Anderes Abo", () => { subscriptions.SelectedRow = subscriptions.Rows[1]; return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Anderer Bereich", () =>
             {
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Behandlungen");
+                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "treatments");
                 return Task.CompletedTask;
             });
             log.AssertClean();

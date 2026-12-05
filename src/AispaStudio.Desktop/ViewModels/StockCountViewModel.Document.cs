@@ -42,12 +42,17 @@ public sealed partial class StockCountViewModel
         OnPropertyChanged(nameof(DocumentButtonText));
         OnPropertyChanged(nameof(DocumentHint));
         Document = _documentOpen && _owner.Location is { } location && SelectedPlace is { } place
-            ? new DocumentActionsViewModel(DocumentSourceFor(location.Id, place, _adopted?.Id, _owner.CanManage), _owner.Api, _owner.Dialogs, translator: _owner.PartTranslator) { ShowToast = text => DocumentMessage = text }
+            ? new DocumentActionsViewModel(DocumentSourceFor(location.Id, place, _adopted?.Id, _owner.CanManage, _owner.PartTranslator), _owner.Api, _owner.Dialogs, translator: _owner.PartTranslator) { ShowToast = text => DocumentMessage = text }
             : null;
     }
 
     /// <summary>Pfad der Inventurliste der übernommenen Zählung, sonst der Zählliste des Lagerorts; die Inventur druckt nur die Leitung (wie die API).</summary>
-    internal static DocumentSource DocumentSourceFor(Guid locationId, StockPlaceOption place, Guid? sessionId, bool isAllowed) => sessionId is { } id
-        ? new($"Inventurliste {place.Name}", $"api/locations/{locationId}/stock-counts/{id}/pdf", IsAllowed: isAllowed, DisabledHint: "Die Inventur druckt nur die Standortleitung.")
-        : new($"Zählliste {place.Name}", $"api/locations/{locationId}/storage-places/{place.Id}/count-sheet/pdf", IsAllowed: isAllowed, DisabledHint: "Die Inventur druckt nur die Standortleitung.");
+    internal static DocumentSource DocumentSourceFor(Guid locationId, StockPlaceOption place, Guid? sessionId, bool isAllowed, ITranslator? translator = null)
+    {
+        var texts = translator ?? Translations.German;
+        var notAllowed = texts.Translate(TextKeys.Keys.Stock.CountDocument.NotAllowed);
+        return sessionId is { } id
+            ? new(texts.Translate(TextKeys.Keys.Stock.CountDocument.InventoryTitle, new { place = place.Name }), $"api/locations/{locationId}/stock-counts/{id}/pdf", IsAllowed: isAllowed, DisabledHint: notAllowed)
+            : new(texts.Translate(TextKeys.Keys.Stock.CountDocument.CountSheetTitle, new { place = place.Name }), $"api/locations/{locationId}/storage-places/{place.Id}/count-sheet/pdf", IsAllowed: isAllowed, DisabledHint: notAllowed);
+    }
 }

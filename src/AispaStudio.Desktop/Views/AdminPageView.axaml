@@ -24,6 +24,6 @@
                 IsVisible="{Binding Notice, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
     <ContentControl Grid.Row="3" x:Name="AreaHost" Margin="16" Content="{Binding Content}" ui:RegionNavigation.IsRegion="True"
-                    AutomationProperties.Name="{Binding SelectedArea?.Title, TargetNullValue=Verwaltung}" />
+                    AutomationProperties.Name="{Binding AreaName}" />
   </Grid>
 </UserControl>

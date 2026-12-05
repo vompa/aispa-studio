@@ -157,7 +157,7 @@ public static class DayLayout
                     GroupLabel = groupLabel,
                     SeriesLabel = info is null ? null : SeriesLabel(info, a.Start),
                     SourceLabel = SourceText(a.Source, texts),
-                    LateLabel = LateText(a, zone),
+                    LateLabel = LateText(a, zone, texts),
                     ConfirmedLabel = a is { Status: AppointmentStatus.Booked, ConfirmedAt: not null } ? "✓ zugesagt" : null,
                     GroupColor = a.GroupId is { } g ? GroupColors[(int)((uint)g.GetHashCode() % (uint)GroupColors.Length)] : null,
                     OverdueMinutes = overdue,
@@ -765,21 +765,24 @@ public static class DayLayout
         var dayTime = $"{ShortDay(DateOnly.FromDateTime(Local(a.Start, zone)))} · {TimeText(a.Start, a.End, zone)}";
         var when = string.Join(" · ", new[] { dayTime, $"{minutes} Min.", employee, roomInfo?.Name }.Where(p => !string.IsNullOrEmpty(p)));
         var flow = FlowParts(a, texts).Concat(cleaning > 0 ? [texts.Translate(TextKeys.Keys.Calendar.DayLayout.Hover.FlowRoomCare, new { minutes = cleaning })] : []).ToList();
-        var tag = flags.Any(f => f.Kind == GuestFlagKind.New) ? HoverCard.NewTag : flags.Any(f => f.Kind == GuestFlagKind.Regular) ? HoverCard.RegularTag : null;
+        var isNew = flags.Any(f => f.Kind == GuestFlagKind.New);
+        var isRegular = !isNew && flags.Any(f => f.Kind == GuestFlagKind.Regular);
+        var tag = isNew ? texts.Translate(TextKeys.Keys.Calendar.HoverCard.FirstVisit) : isRegular ? texts.Translate(TextKeys.Keys.Calendar.HoverCard.Regular) : null;
         var flowText = string.Join(" · ", flow);
         return new HoverCard(title, when, a.TreatmentName, a.Status == AppointmentStatus.Booked ? (a.HeldSince is null ? null : CalendarItem.HeldName(texts)) : CalendarItem.StatusName(a.Status, texts))
         {
             DayTime = dayTime,
-            Duration = $"{minutes} Min.",
+            Duration = texts.Translate(TextKeys.Keys.Calendar.HoverCard.Duration, new { minutes }),
             Person = string.IsNullOrEmpty(employee) ? null : employee,
             Room = string.IsNullOrEmpty(roomInfo?.Name) ? null : roomInfo.Name,
             PersonFirst = byRoom,
             ShowFlow = IsTimesChanged(a, treatment) || ProcessingOf(a).Processing > 0,
             Symbol = guest is null ? null : PersonNames.Symbol(guest.Salutation),
             Tag = tag,
+            IsRegular = isRegular,
             Alerts = Lines([
                 overdue > 0 ? texts.Translate(TextKeys.Keys.Calendar.DayLayout.Hover.Overdue, new { minutes = overdue }) : null,
-                LateText(a, zone) is { } late ? $"Gast {late}" : null,
+                LateText(a, zone, texts) is { } late ? texts.Translate(TextKeys.Keys.Calendar.HoverCard.GuestLate, new { late }) : null,
                 absence is not null && IsOpen(a) ? AbsentAlert(absence.Kind, employee ?? texts.Translate(TextKeys.Keys.Calendar.DayLayout.Hover.ThePerson), texts) : null,
                 roomClosure is not null ? texts.Translate(TextKeys.Keys.Calendar.DayLayout.Hover.RoomClosed, new { room = roomInfo?.Name ?? roomClosure.RoomName, label = RoomClosureLabel(roomClosure) }) : null,
                 .. flags.Where(NeedsAction).Select(f => f.Tip),
@@ -790,21 +793,21 @@ public static class DayLayout
             Infos = Lines(a.ConfirmedAt is { } confirmed ? texts.Translate(TextKeys.Keys.Calendar.DayLayout.Hover.ConfirmedByLink, new { date = $"{Local(confirmed, zone):dd.MM.}", time = $"{Local(confirmed, zone):HH:mm}" }) : null),
             Birthday = BirthdayText.Line(guest?.Birthday, texts),
             Appointment = Facts(
-                ("Buchung", groupLabel is null or "gemeinsam" ? null : groupLabel),
-                ("Bereiche", areaText),
-                ("Serie", series is null ? null : SeriesText(series, a.Start, zone, texts)),
-                ("Quelle", SourceText(a.Source, texts)),
-                ("Paket", packageText),
-                ("Zahlung", PlatformText.Payment(a.PlatformPayment, a.PrepaidAmount, translator: texts))),
+                (texts.Translate(TextKeys.Keys.Calendar.HoverCard.Booking), groupLabel is null or "gemeinsam" ? null : groupLabel),
+                (texts.Translate(TextKeys.Keys.Calendar.HoverCard.Areas), areaText),
+                (texts.Translate(TextKeys.Keys.Calendar.HoverCard.Series), series is null ? null : SeriesText(series, a.Start, zone, texts)),
+                (texts.Translate(TextKeys.Keys.Calendar.HoverCard.Source), SourceText(a.Source, texts)),
+                (texts.Translate(TextKeys.Keys.Calendar.HoverCard.Package), packageText),
+                (texts.Translate(TextKeys.Keys.Calendar.HoverCard.Payment), PlatformText.Payment(a.PlatformPayment, a.PrepaidAmount, translator: texts))),
             Flags = [.. flags.Where(IsOtherFlag)],
             Guest = guest is null ? [] : Facts(
                 // Stammgast und Erstbesuch sagen es schon im Etikett.
-                ("Besuche", tag is null ? VisitsText(guest, texts) : null),
+                (texts.Translate(TextKeys.Keys.Calendar.HoverCard.Visits), tag is null ? VisitsText(guest, texts) : null),
                 (texts.Translate(TextKeys.Keys.Calendar.DayLayout.Hover.Wishes), BookingPreferenceText(guest.Booking, id => employees.GetValueOrDefault(id)?.InHouseName(), texts)),
-                ("Vorlieben", guest.Likes)),
+                (texts.Translate(TextKeys.Keys.Calendar.HoverCard.Likes), guest.Likes)),
             Flow = flow.Count == 0 ? null
                 : IsTimesChanged(a, treatment) ? texts.Translate(TextKeys.Keys.Calendar.DayLayout.Hover.FlowChanged, new { flow = flowText })
-                : $"{flowText} Min.",
+                : texts.Translate(TextKeys.Keys.Calendar.HoverCard.Flow, new { flow = flowText }),
             Preparation = before > 0 ? preparation : null,
             Note = string.IsNullOrWhiteSpace(a.Note) ? null : a.Note,
         };
@@ -844,10 +847,16 @@ public static class DayLayout
         && (preparation != treatment.PreparationMinutes || followUp != treatment.FollowUpMinutes);
 
     /// <summary>„Vorb. 5 · Nachb. 10 · Puffer 10“ ohne Einheit; Teile mit 0 Minuten fehlen.</summary>
-    public static IEnumerable<string> TimeParts(AppointmentDto a)
+    public static IEnumerable<string> TimeParts(AppointmentDto a, ITranslator? translator = null)
     {
+        var texts = translator ?? Translations.German;
         var (preparation, followUp, extra) = TimesOf(a);
-        return new[] { preparation > 0 ? $"Vorb. {preparation}" : null, followUp > 0 ? $"Nachb. {followUp}" : null, extra > 0 ? $"Puffer {extra}" : null }
+        return new[]
+            {
+                preparation > 0 ? texts.Translate(TextKeys.Keys.Calendar.DayLayout.Flow.Preparation, new { minutes = preparation }) : null,
+                followUp > 0 ? texts.Translate(TextKeys.Keys.Calendar.DayLayout.Flow.FollowUp, new { minutes = followUp }) : null,
+                extra > 0 ? texts.Translate(TextKeys.Keys.Calendar.DayLayout.Flow.Buffer, new { minutes = extra }) : null,
+            }
             .OfType<string>();
     }
 
@@ -865,26 +874,26 @@ public static class DayLayout
         var (handsOn, processing) = ProcessingOf(a);
         if (processing == 0)
         {
-            return TimeParts(a);
+            return TimeParts(a, texts);
         }
 
         var (preparation, followUp, extra) = TimesOf(a);
         var finishing = (int)(a.End - a.Start).TotalMinutes - handsOn - processing;
         return new[]
         {
-            preparation > 0 ? $"Vorb. {preparation}" : null,
+            preparation > 0 ? texts.Translate(TextKeys.Keys.Calendar.DayLayout.Flow.Preparation, new { minutes = preparation }) : null,
             texts.Translate(TextKeys.Keys.Calendar.DayLayout.Flow.HandsOn, new { minutes = handsOn }),
             texts.Translate(TextKeys.Keys.Calendar.DayLayout.Flow.Processing, new { minutes = processing }),
             finishing > 0 ? texts.Translate(TextKeys.Keys.Calendar.DayLayout.Flow.Finishing, new { minutes = finishing }) : null,
-            followUp > 0 ? $"Nachb. {followUp}" : null,
-            extra > 0 ? $"Puffer {extra}" : null,
+            followUp > 0 ? texts.Translate(TextKeys.Keys.Calendar.DayLayout.Flow.FollowUp, new { minutes = followUp }) : null,
+            extra > 0 ? texts.Translate(TextKeys.Keys.Calendar.DayLayout.Flow.Buffer, new { minutes = extra }) : null,
         }.OfType<string>();
     }
 
     /// <summary>„kommt 10:15“, solange der Gast eine Verspätung gemeldet hat und noch nicht eingecheckt ist.</summary>
-    public static string? LateText(AppointmentDto a, TimeZoneInfo zone) =>
+    public static string? LateText(AppointmentDto a, TimeZoneInfo zone, ITranslator? translator = null) =>
         a is { Status: AppointmentStatus.Booked, LateMinutes: { } minutes }
-            ? $"kommt {Local(a.Start.AddMinutes(minutes), zone):HH:mm}"
+            ? (translator ?? Translations.German).Translate(TextKeys.Keys.Calendar.HoverCard.Arrives, new { time = $"{Local(a.Start.AddMinutes(minutes), zone):HH:mm}" })
             : null;
 
     public static string GenderSymbol(TherapistGender gender) => gender == TherapistGender.Female ? "♀" : "♂";
@@ -1061,10 +1070,10 @@ public static class DayLayout
                 cleaningMinutes > 0 ? texts.Translate(TextKeys.Keys.Calendar.DayLayout.RoomCare, new { minutes = cleaningMinutes }) : null,
             }.OfType<string>());
             // Alles in einem schmalen Streifen: gekürzt, damit es in die Spalte passt („Nachb. 10 · Pflege 10“, ohne Einheit wie die Teile des Ablaufs); der volle Text steht im Hinweis.
-            var afterwards = TimeParts(a).Where(p => !p.StartsWith("Vorb.", StringComparison.Ordinal));
-            var shortParts = string.Join(" · ", cleaningMinutes > 0 ? afterwards.Append($"Pflege {cleaningMinutes}") : afterwards);
+            var afterwards = TimeParts(a, texts).Skip(TimesOf(a).Preparation > 0 ? 1 : 0); // ohne die Vorbereitung, sie ist der erste Teil
+            var shortParts = string.Join(" · ", cleaningMinutes > 0 ? afterwards.Append(texts.Translate(TextKeys.Keys.Calendar.DayLayout.Stripe.CareShort, new { minutes = cleaningMinutes })) : afterwards);
             var text = followUp > 0 || extra > 0
-                ? cleaningMinutes > 0 ? shortParts : $"{shortParts} Min."
+                ? cleaningMinutes > 0 ? shortParts : texts.Translate(TextKeys.Keys.Calendar.DayLayout.Stripe.ShortWithUnit, new { parts = shortParts })
                 : tip;
             column.Stripes.Add(new(y(a.End), Math.Max(MinStripeHeight * factor, y(until) - y(a.End)), text, followUp > 0 || extra > 0 ? StripeKind.FollowUp : StripeKind.Cleaning)
             {

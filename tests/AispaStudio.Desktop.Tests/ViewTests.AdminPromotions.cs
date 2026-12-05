@@ -19,7 +19,7 @@ public sealed partial class ViewTests
     private static async Task<(ShellViewModel Shell, PromotionsViewModel Promotions)> OpenPromotions(Window window, MainViewModel main)
     {
         var shell = await OpenAdminPage(window, main);
-        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Aktionen");
+        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "promotions");
         await Pump(Settling);
         await Pump(Settling);
         Assert.Same(shell.AdminPage.Promotions, shell.AdminPage.Content);
@@ -265,7 +265,7 @@ public sealed partial class ViewTests
             var shell = await OpenAdminPage(window, main);
             await AssertNoBindingErrors(log, "Aktionen", () =>
             {
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Aktionen");
+                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "promotions");
                 return Task.CompletedTask;
             });
             var promotions = shell.AdminPage.Promotions!;
@@ -291,7 +291,7 @@ public sealed partial class ViewTests
             await AssertNoBindingErrors(log, "Fehler", async () => await promotions.SaveChangesAsync());
             await AssertNoBindingErrors(log, "Anderer Bereich", () =>
             {
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Behandlungen");
+                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "treatments");
                 return Task.CompletedTask;
             });
             log.AssertClean();

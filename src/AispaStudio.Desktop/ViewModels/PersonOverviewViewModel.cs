@@ -99,17 +99,18 @@ public sealed partial class PersonOverviewViewModel(TeamContext context, Guid em
         {
             yield return overview.NextShift is { } shift
                 ? Tile(T(TextKeys.Keys.Person.Overview.TileLabel), $"{DayText(shift.Date)}, {Time(shift.Start)}–{Time(shift.End)}", shift.LocationName, StatTileState.None, PersonCardViewModel.RosterTab)
-                : Tile(T(TextKeys.Keys.Person.Overview.TileLabel2), "Keiner geplant", T(TextKeys.Keys.Person.Overview.TileHint, new { shiftLookaheadDays = ShiftLookaheadDays }), StatTileState.None, PersonCardViewModel.RosterTab);
-            yield return Tile(T(TextKeys.Keys.Person.Overview.TileLabel3), $"{Hours(overview.WeekPlannedHours.Value)} h geplant", $"{Hours(overview.WeekActualHours ?? 0)} h erfasst", StatTileState.None,
+                : Tile(T(TextKeys.Keys.Person.Overview.TileLabel2), T(TextKeys.Keys.Person.Overview.NoShift), T(TextKeys.Keys.Person.Overview.TileHint, new { shiftLookaheadDays = ShiftLookaheadDays }), StatTileState.None, PersonCardViewModel.RosterTab);
+            yield return Tile(T(TextKeys.Keys.Person.Overview.TileLabel3), T(TextKeys.Keys.Person.Overview.Planned, new { hours = Hours(overview.WeekPlannedHours.Value) }), T(TextKeys.Keys.Person.Overview.Recorded, new { hours = Hours(overview.WeekActualHours ?? 0) }), StatTileState.None,
                 PersonCardViewModel.TimesTab);
         }
 
         if (overview.Leave is { } leave)
         {
-            var planned = $"{LeaveAccountViewModel.Days(leave.Planned, context.Translator)} geplant";
+            var planned = T(TextKeys.Keys.Person.Overview.LeavePlanned, new { days = LeaveAccountViewModel.Days(leave.Planned, context.Translator) });
+            var leaveLabel = T(TextKeys.Keys.Person.Overview.LeaveLabel, new { year = leave.Year });
             yield return leave.Remaining is { } rest
-                ? Tile($"Resturlaub {leave.Year}", LeaveAccountViewModel.Days(rest, context.Translator), planned, rest < 0 ? StatTileState.Warn : StatTileState.None, PersonCardViewModel.RosterTab)
-                : Tile($"Resturlaub {leave.Year}", "Kein Anspruch hinterlegt", planned, StatTileState.None, PersonCardViewModel.RosterTab);
+                ? Tile(leaveLabel, LeaveAccountViewModel.Days(rest, context.Translator), planned, rest < 0 ? StatTileState.Warn : StatTileState.None, PersonCardViewModel.RosterTab)
+                : Tile(leaveLabel, T(TextKeys.Keys.Person.Overview.NoEntitlement), planned, StatTileState.None, PersonCardViewModel.RosterTab);
         }
 
         if (overview.OpenAbsenceRequests is { } requests)
@@ -121,15 +122,15 @@ public sealed partial class PersonOverviewViewModel(TeamContext context, Guid em
         {
             var expired = overview.ExpiredCertificates ?? 0;
             yield return due == 0
-                ? Tile("Zertifikate", "Alle gültig", null, StatTileState.Ok, PersonCardViewModel.DutiesTab)
-                : Tile("Zertifikate", $"{due} fällig", expired > 0 ? T(TextKeys.Keys.Person.Overview.TileHint2, new { expired }) : null, StatTileState.Warn, PersonCardViewModel.DutiesTab);
+                ? Tile(T(TextKeys.Keys.Person.Overview.Certificates), T(TextKeys.Keys.Person.Overview.AllValid), null, StatTileState.Ok, PersonCardViewModel.DutiesTab)
+                : Tile(T(TextKeys.Keys.Person.Overview.Certificates), T(TextKeys.Keys.Person.Overview.Due, new { count = due }), expired > 0 ? T(TextKeys.Keys.Person.Overview.TileHint2, new { expired }) : null, StatTileState.Warn, PersonCardViewModel.DutiesTab);
         }
     }
 
     private OverviewTile Tile(string label, string value, string? hint, StatTileState state, string target) =>
         new(label, value, hint, state, new RelayCommand(() => jump(target)));
 
-    private string DayText(DateOnly date) => date == context.Today ? "Heute" : DayLayout.ShortDay(date);
+    private string DayText(DateOnly date) => date == context.Today ? T(TextKeys.Keys.Person.Overview.Today) : DayLayout.ShortDay(date);
 
     private static string Time(TimeOnly time) => time.ToString("HH:mm", CultureInfo.InvariantCulture);
 

@@ -52,7 +52,7 @@ public partial class FreeTimeViewModel : LocalizedViewModel
 
     public FreeTimeViewModel(IWorkstationApi api, LocationResources resources, DateOnly date, TimeZoneInfo zone, DateTimeOffset notBefore,
         Func<FreeTimeBooking, Task> book, Action close, TreatmentDto? treatment = null, FreeTimePrefill? prefill = null, ITranslator? translator = null)
-        : base(translator, nameof(DayHint), nameof(Summary), nameof(RelaxText), nameof(BookText))
+        : base(translator, nameof(DayHint), nameof(Summary), nameof(NoSlotsMessage), nameof(RelaxText), nameof(BookText))
     {
         _api = api;
         _resources = resources;
@@ -65,7 +65,7 @@ public partial class FreeTimeViewModel : LocalizedViewModel
         _bookLabel = prefill?.BookLabel;
         _note = prefill?.Note;
         Treatments = [.. resources.Treatments.OrderBy(t => t.Category).ThenBy(t => t.Name)];
-        People = [new PersonChoice(null, "Alle"), .. resources.Employees.Select(e => new PersonChoice(e.Id, e.InHouseName()))];
+        People = [new PersonChoice(null, T(TextKeys.Keys.Free.Time.All)), .. resources.Employees.Select(e => new PersonChoice(e.Id, e.InHouseName()))];
         Person = People[0];
         Rooms = RoomsFor(null);
         Room = Rooms[0];
@@ -197,7 +197,7 @@ public partial class FreeTimeViewModel : LocalizedViewModel
     public string Summary => Treatment is null
         ? T(TextKeys.Keys.Free.Time.Summary)
         : Slots.Count == 0 ? (Busy ? T(TextKeys.Keys.Free.Time.Summary2) : "")
-        : $"{Slots.Count} freie Zeiten. ↑ ↓ wechseln, Enter bucht.";
+        : T(TextKeys.Keys.Free.Time.SlotCount, new { count = Slots.Count });
 
     /// <summary>Die Suche ist fertig und hat in allen Tagen nichts gefunden: die Meldung (InfoBar) mit Ursache und Weg ersetzt die Zusammenfassung.</summary>
     public bool HasNoSlots => Treatment is not null && !Busy && Error is null && Slots.Count == 0;
@@ -215,16 +215,17 @@ public partial class FreeTimeViewModel : LocalizedViewModel
 
             if (Person.Id is not null)
             {
-                limits.Add($"bei {Person.Name}");
+                limits.Add(T(TextKeys.Keys.Free.Time.LimitPerson, new { name = Person.Name }));
             }
 
             if (Room.Id is not null)
             {
-                limits.Add($"im {Room.Name}");
+                limits.Add(T(TextKeys.Keys.Free.Time.LimitRoom, new { name = Room.Name }));
             }
 
-            var head = $"In den nächsten {SearchDays} Tagen ist nichts frei";
-            return limits.Count > 0 ? $"{head}: {string.Join(", ", limits)}." : T(TextKeys.Keys.Free.Time.NoSlotsMessage, new { head });
+            return limits.Count > 0
+                ? T(TextKeys.Keys.Free.Time.NoSlotsLimited, new { days = SearchDays, limits = string.Join(", ", limits) })
+                : T(TextKeys.Keys.Free.Time.NoSlotsOtherTreatment, new { days = SearchDays });
         }
     }
 
@@ -301,7 +302,7 @@ public partial class FreeTimeViewModel : LocalizedViewModel
     }
 
     private IReadOnlyList<RoomChoice> RoomsFor(TreatmentDto? treatment) =>
-        [new RoomChoice(null, "Alle"), .. _resources.Rooms.Where(r => !r.IsArea && (treatment is null || treatment.RoomIds.Contains(r.Id))).Select(r => new RoomChoice(r.Id, r.Name))];
+        [new RoomChoice(null, T(TextKeys.Keys.Free.Time.All)), .. _resources.Rooms.Where(r => !r.IsArea && (treatment is null || treatment.RoomIds.Contains(r.Id))).Select(r => new RoomChoice(r.Id, r.Name))];
 
     private void OnGuestChanged()
     {
@@ -392,12 +393,13 @@ public partial class FreeTimeViewModel : LocalizedViewModel
                 employees.GetValueOrDefault(s.EmployeeId)?.Color ?? "#2f6f5e",
                 rooms.GetValueOrDefault(s.RoomId)?.Name ?? "",
                 s.Fit == SlotFit.Snug,
-                s.Fit == SlotFit.LeavesGap ? s.FitReason ?? "lässt eine Lücke" : null)
+                s.Fit == SlotFit.LeavesGap ? s.FitReason ?? T(TextKeys.Keys.Free.Time.LeavesGap) : null)
             {
-                SpeaksLanguage = Speaks(s) ? $"spricht {Language.Name}" : null,
+                Translator = Translator,
+                SpeaksLanguage = Speaks(s) ? T(TextKeys.Keys.Free.Time.Speaks, new { language = Language.Name }) : null,
                 DayText = Day(s.Start) == _date ? null : DayLayout.ShortDay(Day(s.Start)),
                 OnThisDay = Day(s.Start) == _date,
-                OutsideWish = WishRank(s) >= 2 ? "außerhalb der Wunschzeit des Gastes" : null,
+                OutsideWish = WishRank(s) >= 2 ? T(TextKeys.Keys.Free.Time.OutsideWish) : null,
                 IsWishPerson = GuestCustomer?.Booking is { EmployeeId: { } wished } && wished == s.EmployeeId,
             })];
         ActiveIndex = Slots.Count > 0 ? 0 : -1;
@@ -502,11 +504,16 @@ public sealed record FreeSlotRow(AvailableSlot Slot, string Time, string Who, st
     public bool HasGapNote => GapNote is not null;
 
     /// <summary>Hinweis an der Zeile, die ohne Lücke anschließt; sie trägt kein Kennzeichen, nur die Zeilen mit Abweichung nennen sie („lässt 30 Min. Lücke danach“).</summary>
-    public string? SnugTip => IsSnug ? "Schließt ohne Lücke an" : null;
+    public string? SnugTip => IsSnug ? Texts.Translate(TextKeys.Keys.Free.Time.SnugTip) : null;
+
+    /// <summary>Übersetzer der Liste; ohne Angabe Deutsch.</summary>
+    public ITranslator? Translator { private get; init; }
+
+    private ITranslator Texts => Translator ?? Translations.German;
 
     /// <summary>Name für Screenreader: alles, was die Zeile zeigt, in Lesereihenfolge („Do. 22.10., 09:00–10:20, Lena, Lotus, passt genau“).</summary>
     public string AccessibleName =>
-        AccessibleNames.Join(DayText, Time, Who, Room, SpeaksLanguage, OutsideWish, GapNote, IsSnug ? "passt genau" : null, IsWishPerson ? "Wunsch" : null);
+        AccessibleNames.Join(DayText, Time, Who, Room, SpeaksLanguage, OutsideWish, GapNote, IsSnug ? Texts.Translate(TextKeys.Keys.Free.Time.SnugName) : null, IsWishPerson ? Texts.Translate(TextKeys.Keys.Free.Time.WishName) : null);
 
     /// <summary>„spricht Italienisch“, wenn eine Sprache gewählt ist und die Person sie spricht.</summary>
     public string? SpeaksLanguage { get; init; }

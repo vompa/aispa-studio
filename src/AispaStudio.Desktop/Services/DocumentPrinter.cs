@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Views;
 
 namespace AispaStudio.Desktop.Services;
@@ -19,7 +20,7 @@ public interface IDocumentPrinter
 /// Drucker, Seiten, Kopien und Ausrichtung wählt der Nutzer, „Abbrechen“ druckt nichts. Kein Bondrucker (den bedient die Kassa über ESC/POS).
 /// Alte Druckdateien räumt der nächste Druck weg.
 /// </summary>
-public sealed class WindowsPrintDialogPrinter : IDocumentPrinter
+public sealed class WindowsPrintDialogPrinter(ITranslator? translator = null) : IDocumentPrinter
 {
     public const string NoPrinter = "Kein Drucker eingerichtet";
     public const string NoDialog = "Der Druckdialog ließ sich nicht öffnen";
@@ -47,7 +48,7 @@ public sealed class WindowsPrintDialogPrinter : IDocumentPrinter
         var path = Path.Combine(folder, $"{Path.GetFileNameWithoutExtension(fileName)}-{Guid.NewGuid():N}.pdf");
         // Auf dem UI-Thread bleiben: das Fenster des Dialogs gehört ihm.
         await File.WriteAllBytesAsync(path, pdf, ct).ConfigureAwait(true);
-        SharedHost ??= new PrintDialogHost();
+        SharedHost ??= new PrintDialogHost(translator ?? Translations.German);
         return await SharedHost.ShowAsync(new Uri(path), ct).ConfigureAwait(true) ? null : NoDialog;
     }
 

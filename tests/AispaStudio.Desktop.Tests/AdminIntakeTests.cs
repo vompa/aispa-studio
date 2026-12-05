@@ -372,14 +372,14 @@ public sealed class AdminIntakeTests
         var dialogs = new FakeDialogs().Answer(ConfirmChoice.Alternative);
         var shell = new ShellViewModel(Api().Client(), TestData.Owner(), null, TimeProvider.System, new ThemeController(new MemorySettingsStore()), "Test", () => Task.CompletedTask);
         shell.AdminPage.Dialogs = dialogs;
-        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Postfach & Nummern");
+        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "intake");
         await shell.AdminPage.InitializeAsync();
         var intake = shell.AdminPage.Intake!;
         Assert.Same(intake, shell.AdminPage.Content);
         await intake.EnsureLoadedAsync();
         intake.Address = "neu@day-spa-wien.at";
 
-        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "KI");
+        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "ai");
         await Task.Yield();
 
         var asked = Assert.Single(dialogs.AssertRules().Asked);

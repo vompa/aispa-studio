@@ -521,8 +521,8 @@ public sealed partial class TreatmentsViewModel : LocalizedViewModel, INativeAre
     }
 
     /// <summary>„60 Min. · 115 €“: Dauer und Grundpreis.</summary>
-    private static string Meta(TreatmentDto treatment) =>
-        $"{treatment.DurationMinutes} Min. · {TreatmentEditorViewModel.PriceText(treatment.BasePrice ?? treatment.Price)}";
+    private string Meta(TreatmentDto treatment) =>
+        T(TextKeys.Keys.Treatment.ListRow.Meta, new { minutes = treatment.DurationMinutes, price = TreatmentEditorViewModel.PriceText(treatment.BasePrice ?? treatment.Price) });
 
     /// <summary>Zurück zur Behandlung, die gefragt hat; gepostet, damit die Liste den Wert übernimmt (wie in der Verwaltung, Slice 93).</summary>
     private void ReturnTo(TreatmentEntry? entry)

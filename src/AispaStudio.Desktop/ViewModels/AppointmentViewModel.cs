@@ -30,7 +30,7 @@ public partial class AppointmentViewModel(
     Func<SeriesResult, Task>? seriesChanged = null,
     Func<DateTimeOffset, Task<string?>>? moveTo = null,
     ITranslator? translator = null) : LocalizedViewModel(translator,
-        nameof(ShowAccessesText), nameof(ShowRecordName), nameof(AnamnesisStateText), nameof(AnamnesisChipText), nameof(RequestCardText),
+        nameof(Duration), nameof(BoundText), nameof(ShowAccessesText), nameof(ShowRecordName), nameof(AnamnesisStateText), nameof(AnamnesisChipText), nameof(RequestCardText),
         nameof(ConsentText), nameof(RequestDepositText), nameof(BookedBy), nameof(CancelOneText), nameof(CompleteHint),
         nameof(NoShowHint), nameof(StatusText), nameof(GroupTitle), nameof(AnamnesisScans), nameof(TabletLinkValidity),
         nameof(DepositText), nameof(DepositKeptNotice), nameof(DepositStateText), nameof(DepositLines), nameof(CardStateText),
@@ -70,7 +70,7 @@ public partial class AppointmentViewModel(
     /// <summary>Kurzes Datum für Rückfragen („Do. 12.11.“, design.md 5.27).</summary>
     private string ShortDateText => DayLayout.ShortDay(DateOnly.FromDateTime(DayLayout.Local(Appointment.Start, zone)));
 
-    public string Duration => $"{(Appointment.End - Appointment.Start).TotalMinutes:0} Min.";
+    public string Duration => T(TextKeys.Keys.Appointment.Head.Duration, new { minutes = (Appointment.End - Appointment.Start).TotalMinutes.ToString("0", System.Globalization.CultureInfo.CurrentCulture) });
 
     /// <summary>Die Behandlung im Katalog: weichen Vor- oder Nachbereitung des Termins davon ab, steht „(geändert)“ dahinter.</summary>
     public TreatmentDto? CatalogTreatment { get; init; }
@@ -105,8 +105,14 @@ public partial class AppointmentViewModel(
     {
         get
         {
-            var parts = DayLayout.TimeParts(Appointment).ToList();
-            var flow = DayLayout.ProcessingOf(Appointment).Processing > 0 ? $"\n{string.Join(" · ", DayLayout.FlowParts(Appointment, Translator))} Min." : "";
+            var parts = DayLayout.TimeParts(Appointment, Translator).ToList();
+            var flow = "";
+            if (DayLayout.ProcessingOf(Appointment).Processing > 0)
+            {
+                var steps = string.Join(" · ", DayLayout.FlowParts(Appointment, Translator));
+                flow = "\n" + T(TextKeys.Keys.Appointment.Bound.FlowMinutes, new { flow = steps });
+            }
+
             if (parts.Count == 0)
             {
                 return T(TextKeys.Keys.Appointment.View.BoundText, new { flow });
@@ -202,12 +208,12 @@ public partial class AppointmentViewModel(
     public string StatusText => Appointment.Status switch
     {
         AppointmentStatus.Booked when Appointment.HeldSince is not null => CalendarItem.HeldName(Translator),
-        AppointmentStatus.Booked => "Gebucht",
+        AppointmentStatus.Booked => T(TextKeys.Keys.Appointment.Status.Booked),
         AppointmentStatus.CheckedIn when Appointment.StartedAt is not null => CalendarItem.RunningName(Translator),
-        AppointmentStatus.CheckedIn => "Eingecheckt",
-        AppointmentStatus.Completed => "Erledigt",
+        AppointmentStatus.CheckedIn => T(TextKeys.Keys.Appointment.Status.CheckedIn),
+        AppointmentStatus.Completed => T(TextKeys.Keys.Appointment.Status.Completed),
         AppointmentStatus.NoShow => T(TextKeys.Keys.Appointment.View.StatusText),
-        _ => "Storniert",
+        _ => T(TextKeys.Keys.Appointment.Status.Cancelled),
     };
 
     public bool CanChangeStatus { get; } = canChangeStatus && appointment.Status != AppointmentStatus.Cancelled;

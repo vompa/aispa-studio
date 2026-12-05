@@ -11,7 +11,11 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Eine Zeile des Bestellvorschlags mit dem Rechenweg der API.</summary>
 public sealed record ReorderRow(string Material, string SupplierText, string OnHandText, string UseText, string TargetText, string SuggestedText, string CostText)
 {
-    public string Summary => $"{Material}, {SupplierText}, Bestand {OnHandText}, {UseText}, Ziel {TargetText}, Vorschlag {SuggestedText}, {CostText}";
+    public string Summary => (Translator ?? Translations.German).Translate(TextKeys.Keys.Stock.OrderRow.Summary,
+        new { material = Material, supplier = SupplierText, onHand = OnHandText, use = UseText, target = TargetText, suggested = SuggestedText, cost = CostText });
+
+    /// <summary>Übersetzer der Liste; ohne Angabe Deutsch.</summary>
+    public ITranslator? Translator { private get; init; }
 
     public override string ToString() => Summary;
 }
@@ -120,7 +124,7 @@ public sealed partial class PurchaseOrderCard : ObservableObject
         ShowTextCommand = new AsyncRelayCommand(() => _owner.ShowTextAsync(this));
         DeliverCommand = new AsyncRelayCommand(() => _owner.DeliverAsync(this));
         CloseCommand = new AsyncRelayCommand(() => _owner.CloseAsync(this));
-        Document = new DocumentActionsViewModel(OrderSource(order), owner.Api, owner.DocumentDialogs, translator: owner.CardTranslator) { ShowToast = owner.ShowMessage, Sent = owner.ReloadStock };
+        Document = new DocumentActionsViewModel(OrderSource(order, owner.CardTranslator), owner.Api, owner.DocumentDialogs, translator: owner.CardTranslator) { ShowToast = owner.ShowMessage, Sent = owner.ReloadStock };
     }
 
     internal PurchaseOrderDto Order { get; }
@@ -132,14 +136,15 @@ public sealed partial class PurchaseOrderCard : ObservableObject
 
     /// <summary>Vermerke „Gesendet am … an …“, damit Doppelsendungen auffallen.</summary>
     public IReadOnlyList<string> SentMailLines => Order.SentMails is { } sent
-        ? [.. sent.Select(m => $"Gesendet am {DayLayout.Local(m.SentAt, _owner.Zone):dd.MM.yyyy HH:mm} an {m.To}{(m.SentBy is null ? "" : $" von {m.SentBy}")}")]
+        ? [.. sent.Select(m => _owner.CardTranslator.Translate(m.SentBy is null ? TextKeys.Keys.Stock.OrderRow.SentMail : TextKeys.Keys.Stock.OrderRow.SentMailBy,
+            new { date = $"{DayLayout.Local(m.SentAt, _owner.Zone):dd.MM.yyyy HH:mm}", to = m.To, by = m.SentBy }))]
         : [];
 
     public bool HasSentMails => SentMailLines.Count > 0;
 
     /// <summary>Pfade des Bestell-PDFs und der Mail an den Lieferanten; die Rechte prüft die API (ManageLocation), die Maske gibt es nur dafür.</summary>
-    internal static DocumentSource OrderSource(PurchaseOrderDto order) =>
-        new($"Bestellung {order.Number}", $"api/purchase-orders/{order.Id}/pdf", $"api/purchase-orders/{order.Id}/send");
+    internal static DocumentSource OrderSource(PurchaseOrderDto order, ITranslator? translator = null) =>
+        new((translator ?? Translations.German).Translate(TextKeys.Keys.Stock.OrderRow.OrderTitle, new { number = order.Number }), $"api/purchase-orders/{order.Id}/pdf", $"api/purchase-orders/{order.Id}/send");
 
     public AsyncRelayCommand SendCommand { get; }
 
@@ -212,7 +217,7 @@ public sealed partial class PurchaseOrderCard : ObservableObject
 
     public bool IsBelowMinimum => IsDraft && Order.MissingToMinimum > 0;
 
-    public string MinimumWarning => WarningOf(Order);
+    public string MinimumWarning => WarningOf(Order, _owner.CardTranslator);
 
     public string SendName => _owner.Translate(TextKeys.Keys.Stock.Orders.SendName, new { number = Order.Number });
 
@@ -225,8 +230,9 @@ public sealed partial class PurchaseOrderCard : ObservableObject
 
     internal bool IsDirty => IsDraft && Lines.Any(l => l.IsDirty);
 
-    internal static string WarningOf(PurchaseOrderDto order) =>
-        $"Unter dem Mindestbestellwert von {Money.Format(order.MinimumOrderValue ?? 0)}: es fehlen {Money.Format(order.MissingToMinimum)}.";
+    internal static string WarningOf(PurchaseOrderDto order, ITranslator? translator = null) =>
+        (translator ?? Translations.German).Translate(TextKeys.Keys.Stock.OrderRow.BelowMinimum,
+            new { minimum = Money.Format(order.MinimumOrderValue ?? 0), missing = Money.Format(order.MissingToMinimum) });
 
     private void Touch()
     {
@@ -294,7 +300,8 @@ public sealed partial class StockOrdersViewModel : LocalizedViewModel, IEditable
         foreach (var line in suggestions ?? [])
         {
             Suggestions.Add(new ReorderRow(line.ItemName, line.Supplier ?? T(TextKeys.Keys.Stock.Orders.NoSupplier), $"{StockFormat.Quantity(line.OnHand)} {line.Unit}", Use(line), $"{StockFormat.Quantity(line.Target)} {line.Unit}",
-                line.PackageText ?? $"{StockFormat.Quantity(line.Suggested)} {line.Unit}", Money.Format(line.Cost)));
+                line.PackageText ?? $"{StockFormat.Quantity(line.Suggested)} {line.Unit}", Money.Format(line.Cost))
+            { Translator = Translator });
         }
 
         // Ein Ladefehler lässt den alten Stand stehen, sonst wären angefangene Eingaben ohne Rückfrage weg.
@@ -335,13 +342,13 @@ public sealed partial class StockOrdersViewModel : LocalizedViewModel, IEditable
         }
     }
 
-    private static string Use(ReorderSuggestionDto line)
+    private string Use(ReorderSuggestionDto line)
     {
-        var ordered = line.OnOrder > 0 ? $", bestellt {StockFormat.Quantity(line.OnOrder)} {line.Unit}" : "";
-        var booked = $"Termine {StockFormat.Quantity(line.BookedUse)} {line.Unit}{ordered}";
+        var booked = T(line.OnOrder > 0 ? TextKeys.Keys.Stock.OrderRow.BookedOrdered : TextKeys.Keys.Stock.OrderRow.Booked,
+            new { quantity = StockFormat.Quantity(line.BookedUse), unit = line.Unit, ordered = StockFormat.Quantity(line.OnOrder) });
         return line.LeadTimeDays is { } days
-            ? $"{StockFormat.Quantity(line.DailyUse)} {line.Unit} am Tag × {days} {(days == 1 ? "Tag" : "Tage")}, {booked}"
-            : $"Keine Lieferzeit, {booked}";
+            ? T(TextKeys.Keys.Stock.OrderRow.DailyUse, new { use = StockFormat.Quantity(line.DailyUse), unit = line.Unit, count = days, booked })
+            : T(TextKeys.Keys.Stock.OrderRow.NoLeadTime, new { booked });
     }
 
     [RelayCommand]
@@ -377,7 +384,7 @@ public sealed partial class StockOrdersViewModel : LocalizedViewModel, IEditable
             return;
         }
 
-        var warning = order.MissingToMinimum > 0 ? $"{PurchaseOrderCard.WarningOf(order)} " : "";
+        var warning = order.MissingToMinimum > 0 ? $"{PurchaseOrderCard.WarningOf(order, Translator)} " : "";
         var answer = await _owner.Ask(new ConfirmRequest(T(TextKeys.Keys.Stock.Orders.Text, new { number = card.Order.Number }),
             T(TextKeys.Keys.Stock.Orders.Text2, new { warning, supplierEmail = card.Order.SupplierEmail }), T(TextKeys.Keys.Stock.Orders.Text3), IsDestructive: false)).ConfigureAwait(true);
         if (!answer.IsConfirmed)

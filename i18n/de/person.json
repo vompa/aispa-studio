@@ -130,7 +130,13 @@
     "copyText": "Link kopiert.",
     "copyText2": "Kopieren nicht möglich. Den markierten Link mit Strg+C kopieren.",
     "choiceLabel": "Bitte wählen",
-    "choiceLabel2": "Keine (z. B. nur Rezeption)"
+    "choiceLabel2": "Keine (z. B. nur Rezeption)",
+    "userNameLine": "Benutzername {{userName}}",
+    "userNameLineInitial": "Benutzername {{userName}} · Startpasswort noch nicht geändert",
+    "passkeyLine_one": "{{email}} · {{count}} Passkey",
+    "passkeyLine_other": "{{email}} · {{count}} Passkeys",
+    "roleHintOwnerOnly": "{{hint}} Vergeben kann das nur der Inhaber.",
+    "invitationLine": "{{email}} · {{role}} · gültig bis {{date}}"
   },
   "card": {
     "historyButton": {
@@ -540,7 +546,18 @@
     "tileHint": "in den nächsten {{shiftLookaheadDays}} Tagen",
     "tileLabel3": "Diese Woche",
     "tileLabel4": "Offene Anträge",
-    "tileHint2": "davon {{expired}} abgelaufen"
+    "tileHint2": "davon {{expired}} abgelaufen",
+    "noShift": "Keiner geplant",
+    "planned": "{{hours}} h geplant",
+    "recorded": "{{hours}} h erfasst",
+    "leaveLabel": "Resturlaub {{year}}",
+    "leavePlanned": "{{days}} geplant",
+    "noEntitlement": "Kein Anspruch hinterlegt",
+    "certificates": "Zertifikate",
+    "allValid": "Alle gültig",
+    "due_one": "{{count}} fällig",
+    "due_other": "{{count}} fällig",
+    "today": "Heute"
   },
   "payroll": {
     "infoBar": {

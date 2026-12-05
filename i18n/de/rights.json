@@ -57,5 +57,11 @@
     "expired": "abgelaufen am {{date}}",
     "until": "bis {{date}}",
     "from": "ab {{date}}"
+  },
+  "filter": {
+    "all": "Alle",
+    "unstaffed": "Unbesetzt",
+    "allCount": "Alle {{total}}",
+    "unstaffedCount": "Unbesetzt {{total}}"
   }
 }

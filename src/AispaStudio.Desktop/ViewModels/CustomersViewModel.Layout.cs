@@ -182,7 +182,8 @@ public partial class CustomersViewModel
     private string? EmployeeName(Guid id) =>
         _employeeNames?.GetValueOrDefault(id) ?? Insights?.Employees.FirstOrDefault(e => e.EmployeeId == id)?.Name;
 
-    private string VisitText(AppointmentDto a) => EmployeeName(a.EmployeeId) is { } person ? $"{a.TreatmentName} bei {person}" : a.TreatmentName;
+    private string VisitText(AppointmentDto a) =>
+        EmployeeName(a.EmployeeId) is { } person ? T(TextKeys.Keys.Customers.History.VisitWith, new { treatment = a.TreatmentName, person }) : a.TreatmentName;
 
     private string RecentText(AppointmentDto a, Guid? mainPerson) => a.EmployeeId == mainPerson ? a.TreatmentName : VisitText(a);
 
@@ -194,13 +195,17 @@ public partial class CustomersViewModel
     public static string ShortDate(DateOnly date, DateOnly today) => date.ToString(date.Year == today.Year ? "d.M." : "d.M.yyyy", CultureInfo.InvariantCulture);
 
     /// <summary>„heute“, „morgen“, „in 3 Tagen“, ab zwei Wochen „in 5 Wochen“.</summary>
-    public static string RelativeDays(int days) => days switch
+    public static string RelativeDays(int days, ITranslator? translator = null)
     {
-        <= 0 => "heute",
-        1 => "morgen",
-        < 14 => $"in {days} Tagen",
-        _ => $"in {days / 7} Wochen",
-    };
+        var texts = translator ?? Translations.German;
+        return days switch
+        {
+            <= 0 => texts.Translate(TextKeys.Keys.Customers.History.Today),
+            1 => texts.Translate(TextKeys.Keys.Customers.History.Tomorrow),
+            < 14 => texts.Translate(TextKeys.Keys.Customers.History.InDays, new { count = days }),
+            _ => texts.Translate(TextKeys.Keys.Customers.History.InWeeks, new { count = days / 7 }),
+        };
+    }
 
     /// <summary>Die Person mit mehr als der Hälfte aller Besuche (der Server zählt sie in <see cref="CustomerInsights.Employees"/>), sonst null.</summary>
     private static CustomerEmployeeVisits? MainPerson(CustomerInsights? insights) =>
@@ -217,7 +222,7 @@ public partial class CustomersViewModel
         var today = LocalDate(now, zone);
         var upcoming = appointments.Where(a => a.Start > now && a.Status is AppointmentStatus.Booked or AppointmentStatus.CheckedIn).OrderBy(a => a.Start).ToList();
         NextVisit = upcoming.FirstOrDefault() is { } next
-            ? new NextVisitEntry(When(next, zone), RelativeDays(LocalDate(next.Start, zone).DayNumber - today.DayNumber), VisitText(next))
+            ? new NextVisitEntry(When(next, zone), RelativeDays(LocalDate(next.Start, zone).DayNumber - today.DayNumber, Translator), VisitText(next))
             : null;
         foreach (var a in upcoming.Skip(1).Take(2))
         {
@@ -242,29 +247,31 @@ public partial class CustomersViewModel
         SideChips.Clear();
         foreach (var package in insights?.Packages ?? [])
         {
-            var text = $"Paket {package.TreatmentName}: {package.UnitsLeft} von {package.Units} offen";
-            SideChips.Add(new PreferenceChip(text, Tip: text + ValidUntil(package.ValidUntil)));
+            var values = new { treatment = package.TreatmentName, left = package.UnitsLeft, total = package.Units, date = LongDate(package.ValidUntil) };
+            var text = T(TextKeys.Keys.Customers.History.Package, values);
+            SideChips.Add(new PreferenceChip(text, Tip: package.ValidUntil is null ? text : T(TextKeys.Keys.Customers.History.PackageValid, values)));
         }
 
         foreach (var voucher in insights?.Vouchers ?? [])
         {
             var balance = Money.Format(voucher.Balance, voucher.Currency);
+            var tip = new { name = voucher.TreatmentName ?? T(TextKeys.Keys.Customers.History.ValueVoucher), code = voucher.CodeEnd, balance, date = LongDate(voucher.ValidUntil) };
             SideChips.Add(new PreferenceChip(
-                voucher.TreatmentName is { } treatment ? $"Gutschein {treatment} {balance}" : $"Gutschein {balance}",
-                Tip: $"{voucher.TreatmentName ?? "Wertgutschein"} …{voucher.CodeEnd}: {balance} offen{ValidUntil(voucher.ValidUntil)}"));
+                voucher.TreatmentName is { } treatment ? T(TextKeys.Keys.Customers.History.VoucherChipTreatment, new { treatment, balance }) : T(TextKeys.Keys.Customers.History.VoucherChip, new { balance }),
+                Tip: voucher.ValidUntil is null ? T(TextKeys.Keys.Customers.History.VoucherTip, tip) : T(TextKeys.Keys.Customers.History.VoucherTipValid, tip)));
         }
 
         if (insights?.Purchases is [var last, ..] purchases)
         {
             SideChips.Add(new PreferenceChip(
-                $"Letzter Kauf: {PurchaseText(last)}",
+                T(TextKeys.Keys.Customers.History.LastPurchase, new { purchase = PurchaseText(last) }),
                 Tip: string.Join("\n", purchases.Select(p => $"{p.Date.ToString("d.M.yyyy", CultureInfo.InvariantCulture)} · {PurchaseText(p)}"))));
         }
 
         RaiseSections();
     }
 
-    private static string ValidUntil(DateOnly? until) => until is { } date ? $", gültig bis {date.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)}" : "";
+    private static string LongDate(DateOnly? date) => date?.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture) ?? "";
 
     /// <summary>„Massageöl 2× · 24,00 €“.</summary>
     private static string PurchaseText(GuestPurchase purchase) =>

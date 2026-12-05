@@ -47,14 +47,14 @@ public sealed partial class RoomStartRow(RoomStartRoomDto room, IReadOnlyList<St
 
     public string StateText => Room.State switch
     {
-        RoomStartState.Open => "offen",
-        RoomStartState.Partial => $"{Room.Items.Count(i => i.Done)} von {Room.Items.Count}",
+        RoomStartState.Open => T(TextKeys.Keys.Room.StartState.Open),
+        RoomStartState.Partial => T(TextKeys.Keys.Room.StartState.Partial, new { done = Room.Items.Count(i => i.Done), total = Room.Items.Count }),
         RoomStartState.Checked => T(TextKeys.Keys.Room.StartRow.StateText),
-        RoomStartState.Approved => Room.ApprovedBy is null ? "abgenommen" : T(TextKeys.Keys.Room.StartRow.StateText2, new { approvedBy = Room.ApprovedBy }),
+        RoomStartState.Approved => Room.ApprovedBy is null ? T(TextKeys.Keys.Room.StartState.Approved) : T(TextKeys.Keys.Room.StartRow.StateText2, new { approvedBy = Room.ApprovedBy }),
         _ => "",
     };
 
-    public string? ApprovedAtText => Room.ApprovedAt is { } at ? $"um {DayLayout.Local(at, zone):HH:mm}" : null;
+    public string? ApprovedAtText => Room.ApprovedAt is { } at ? T(TextKeys.Keys.Room.StartState.ApprovedAt, new { time = $"{DayLayout.Local(at, zone):HH:mm}" }) : null;
 
     [RelayCommand]
     private Task ApproveAsync() => approve(this);

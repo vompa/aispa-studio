@@ -549,7 +549,7 @@ public sealed class AdminPromotionsTests
         Assert.Null(manager.AdminPage.Promotions);
         Assert.NotNull(catalog.AdminPage.Promotions);
         Assert.NotNull(owner.AdminPage.Promotions);
-        owner.AdminPage.SelectedArea = owner.AdminPage.Areas.Single(a => a.Title == "Aktionen");
+        owner.AdminPage.SelectedArea = owner.AdminPage.Areas.Single(a => a.Key == "promotions");
         Assert.Same(owner.AdminPage.Promotions, owner.AdminPage.Content);
     }
 

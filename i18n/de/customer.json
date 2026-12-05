@@ -141,7 +141,14 @@
     "error": "Der Gast konnte nicht geladen werden.",
     "visitsText": "1 Besuch in zwölf Monaten",
     "visitsText2": "{{visitsLastYear}} Besuche in zwölf Monaten",
-    "lastVisitText": "Noch kein Besuch"
+    "lastVisitText": "Noch kein Besuch",
+    "preferredName": "Rufname {{name}}",
+    "lastVisitDate": "Letzter Besuch {{date}}",
+    "packageLine": "{{treatment}}: {{left}} von {{total}} offen",
+    "packageLineValid": "{{treatment}}: {{left}} von {{total}} offen, gültig bis {{date}}",
+    "wishRoom": "Raum: {{value}}",
+    "wishQuiet": "Gespräch: wenig",
+    "wishAvoid": "nicht behandeln: {{value}}"
   },
   "section": {
     "error": "Der Überblick konnte nicht geladen werden.",

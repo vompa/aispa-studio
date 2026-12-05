@@ -88,7 +88,7 @@ public sealed partial class RightsTableViewModel : LocalizedViewModel
         _context = context;
         Locations = [new RightsLocation(null, T(TextKeys.Keys.Rights.Table.AllLocations))];
         SelectedLocation = Locations[0];
-        Filters = [new RightsFilter(AllId, "Alle", SelectFilter), new RightsFilter(UnstaffedId, "Unbesetzt", SelectFilter), new RightsFilter(FreesId, T(TextKeys.Keys.Rights.Table.RightsFilterTitle), SelectFilter)];
+        Filters = [new RightsFilter(AllId, T(TextKeys.Keys.Rights.Filter.All), SelectFilter), new RightsFilter(UnstaffedId, T(TextKeys.Keys.Rights.Filter.Unstaffed), SelectFilter), new RightsFilter(FreesId, T(TextKeys.Keys.Rights.Table.RightsFilterTitle), SelectFilter)];
         Filters[0].IsOn = true;
     }
 
@@ -302,8 +302,8 @@ public sealed partial class RightsTableViewModel : LocalizedViewModel
     private void UpdateFilterLabels()
     {
         var rows = _all.SelectMany(g => g.Rows).ToList();
-        Filters[0].Label = $"Alle {rows.Count}";
-        Filters[1].Label = $"Unbesetzt {rows.Count(r => r.IsUnstaffed)}";
+        Filters[0].Label = T(TextKeys.Keys.Rights.Filter.AllCount, new { total = rows.Count });
+        Filters[1].Label = T(TextKeys.Keys.Rights.Filter.UnstaffedCount, new { total = rows.Count(r => r.IsUnstaffed) });
         Filters[2].Label = T(TextKeys.Keys.Rights.Table.FreesCount, new { total = rows.Count(r => r.FreesSomething) });
     }
 

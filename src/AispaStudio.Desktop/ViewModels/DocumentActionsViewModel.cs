@@ -25,7 +25,7 @@ public sealed partial class DocumentActionsViewModel(DocumentSource source, IAis
 {
     private string FileTypeName => T(TextKeys.Keys.Document.Actions.FileType);
 
-    private readonly IDocumentPrinter _printer = printer ?? new WindowsPrintDialogPrinter();
+    private readonly IDocumentPrinter _printer = printer ?? new WindowsPrintDialogPrinter(translator);
 
     public DocumentSource Source => source;
 

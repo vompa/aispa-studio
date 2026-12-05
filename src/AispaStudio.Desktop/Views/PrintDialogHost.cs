@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using AispaStudio.Desktop.Localization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -23,7 +24,7 @@ internal sealed class PrintDialogHost
     private readonly TaskCompletionSource _adapterReady = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private TaskCompletionSource<bool>? _loaded;
 
-    public PrintDialogHost()
+    public PrintDialogHost(ITranslator translator)
     {
         // Ohne die Vorgabe wählt das Paket unter Windows auch WebView1, und das bricht beim Laden mit E_ABORT ab (Probe T-099).
         _browser = new NativeWebView { AdapterPreference = [WebViewAdapterType.WebView2] };
@@ -41,7 +42,7 @@ internal sealed class PrintDialogHost
         _browser.NavigationCompleted += (_, e) => _loaded?.TrySetResult(e.IsSuccess);
         _window = new Window
         {
-            Title = "AISPA Studio – Drucken",
+            Title = translator.Translate(TextKeys.Keys.Document.Print.WindowTitle),
             Width = 300,
             Height = 200,
             ShowInTaskbar = false,

@@ -724,11 +724,8 @@ public sealed record HoverCard(string Title, string When, string? Treatment, str
 
     public bool HasTag => Tag is not null;
 
-    public bool IsRegular => Tag == RegularTag;
-
-    public const string RegularTag = "Stammgast";
-
-    public const string NewTag = "Erstbesuch";
+    /// <summary>Das Etikett nennt den Stammgast (sonst den Erstbesuch).</summary>
+    public bool IsRegular { get; init; }
 
     /// <summary>Erste Zeile der Textfassung: „Steffi Huber ♀ · Stammgast · Eingecheckt“.</summary>
     public string Headline => string.Join(" · ", new[] { Symbol is null ? Title : $"{Title} {Symbol}", Tag, Status }.Where(p => !string.IsNullOrEmpty(p)));

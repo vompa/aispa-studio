@@ -345,7 +345,8 @@
     "persons_other": "{{count}} Personen",
     "rooms_one": "{{count}} Raum",
     "rooms_other": "{{count}} Räume",
-    "articleGone": "Artikel nicht mehr an der Kassa"
+    "articleGone": "Artikel nicht mehr an der Kassa",
+    "durationValue": "{{minutes}} Min."
   },
   "cardRow": {
     "bookingNote": "Notiz zur Buchung: {{note}}",
@@ -393,5 +394,14 @@
     "onArrival": "Bei Ankunft",
     "beforeEnd": "Minuten vor Ende",
     "afterTreatment": "Nach der Behandlung"
+  },
+  "visit": {
+    "duration": "{{minutes}} Min.",
+    "first": "Erstbesuch",
+    "number": "{{number}}. Besuch",
+    "lastOn": ", zuletzt {{date}}"
+  },
+  "listRow": {
+    "meta": "{{minutes}} Min. · {{price}}"
   }
 }

@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -10,8 +11,6 @@ namespace AispaStudio.Desktop.ViewModels;
 public sealed partial class StockViewModel : ISavesFiles
 {
     public const string ExportErrorTitle = "Export nicht erstellt";
-    public const string AvailabilityMissing = "Der Export ist gerade nicht möglich. Versuchen Sie es noch einmal.";
-    public const string OpenFolderText = "Ordner öffnen";
 
     private string? _savedPath;
 
@@ -53,7 +52,7 @@ public sealed partial class StockViewModel : ISavesFiles
         var availability = await Api.GetAsync<StockExportAvailabilityDto>($"api/stock/locations/{location.Id}/export/availability").ConfigureAwait(true);
         if (availability.Value is not { } lists)
         {
-            ExportError = availability.Error ?? AvailabilityMissing;
+            ExportError = availability.Error ?? T(TextKeys.Keys.Stock.Export.Unavailable);
             return;
         }
 
@@ -86,7 +85,7 @@ public sealed partial class StockViewModel : ISavesFiles
     private void ShowToast(string text, string? savedPath)
     {
         _savedPath = savedPath;
-        Toast.Show(text, OpenFolderText, savedPath is null ? null : OpenSavedFolderCommand);
+        Toast.Show(text, T(TextKeys.Keys.Stock.Export.OpenFolder), savedPath is null ? null : OpenSavedFolderCommand);
     }
 
     [RelayCommand]

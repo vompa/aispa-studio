@@ -3,5 +3,13 @@
     "panelTitle": "Lücken schließen",
     "panelTabText": "Lücken",
     "hint": "Vorher mit dem Gast absprechen; verschoben wird erst mit dem Knopf. Ein Klick auf einen Vorschlag zeigt ihn im Kalender."
+  },
+  "row": {
+    "detail": "bei {{name}} von {{from}} auf {{to}}",
+    "detailWithDay": "{{day}}, bei {{name}} von {{from}} auf {{to}}",
+    "follower": "Danach: {{customer}}, {{treatment}}, {{from}} auf {{to}}",
+    "moveAll_one": "Alle {{count}} verschieben",
+    "moveAll_other": "Alle {{count}} verschieben",
+    "moveTo": "Auf {{time}} verschieben"
   }
 }

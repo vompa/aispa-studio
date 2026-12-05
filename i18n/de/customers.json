@@ -684,5 +684,22 @@
   "emails": {
     "createdFrom": "Aus {{channel}} angelegt, bitte Angaben prüfen",
     "offline": "Ohne Verbindung nicht möglich. Weitere Mailadressen lassen sich nur mit Verbindung ändern."
+  },
+  "history": {
+    "today": "heute",
+    "tomorrow": "morgen",
+    "inDays_one": "in {{count}} Tagen",
+    "inDays_other": "in {{count}} Tagen",
+    "inWeeks_one": "in {{count}} Wochen",
+    "inWeeks_other": "in {{count}} Wochen",
+    "visitWith": "{{treatment}} bei {{person}}",
+    "package": "Paket {{treatment}}: {{left}} von {{total}} offen",
+    "packageValid": "Paket {{treatment}}: {{left}} von {{total}} offen, gültig bis {{date}}",
+    "voucherChip": "Gutschein {{balance}}",
+    "voucherChipTreatment": "Gutschein {{treatment}} {{balance}}",
+    "valueVoucher": "Wertgutschein",
+    "voucherTip": "{{name}} …{{code}}: {{balance}} offen",
+    "voucherTipValid": "{{name}} …{{code}}: {{balance}} offen, gültig bis {{date}}",
+    "lastPurchase": "Letzter Kauf: {{purchase}}"
   }
 }

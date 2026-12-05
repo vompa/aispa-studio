@@ -1276,7 +1276,10 @@
     "flow": {
       "handsOn": "Hände {{minutes}}",
       "processing": "Einwirken {{minutes}}",
-      "finishing": "Ausarbeiten {{minutes}}"
+      "finishing": "Ausarbeiten {{minutes}}",
+      "preparation": "Vorb. {{minutes}}",
+      "followUp": "Nachb. {{minutes}}",
+      "buffer": "Puffer {{minutes}}"
     },
     "source": {
       "email": "per Mail",
@@ -1310,7 +1313,9 @@
       "followUp": "Nachbereitung {{minutes}} Min.",
       "buffer": "Puffer {{minutes}} Min.",
       "clickUndo": "Klick: Raumpflege zurücknehmen",
-      "clickDone": "Klick: Raumpflege abhaken"
+      "clickDone": "Klick: Raumpflege abhaken",
+      "careShort": "Pflege {{minutes}}",
+      "shortWithUnit": "{{parts}} Min."
     },
     "absentAlert": {
       "sick": "{{name}} ist krank gemeldet: bitte umbuchen",
@@ -1645,5 +1650,30 @@
   "failedRestore": {
     "noReplacement": "Kein Ersatz gewünscht",
     "noReplacementTitle": "Kein Ersatz gewünscht?"
+  },
+  "head": {
+    "today": "Heute"
+  },
+  "roomInfo": {
+    "onDay": "Am {{date}}"
+  },
+  "cancelled": {
+    "chip": "Storniert {{total}}"
+  },
+  "hoverCard": {
+    "firstVisit": "Erstbesuch",
+    "regular": "Stammgast",
+    "duration": "{{minutes}} Min.",
+    "guestLate": "Gast {{late}}",
+    "arrives": "kommt {{time}}",
+    "booking": "Buchung",
+    "areas": "Bereiche",
+    "series": "Serie",
+    "source": "Quelle",
+    "package": "Paket",
+    "payment": "Zahlung",
+    "visits": "Besuche",
+    "likes": "Vorlieben",
+    "flow": "{{flow}} Min."
   }
 }

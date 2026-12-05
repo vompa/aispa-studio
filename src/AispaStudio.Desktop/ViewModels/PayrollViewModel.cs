@@ -424,7 +424,7 @@ public sealed partial class PayrollViewModel : LocalizedViewModel, IEditableArea
             {
                 Message = $"{fileName} gespeichert.";
                 _savedPath = (Files as IReportsSavedPath)?.LastSavedPath;
-                OpenFolderText = _savedPath is null ? null : StockViewModel.OpenFolderText;
+                OpenFolderText = _savedPath is null ? null : T(TextKeys.Keys.Stock.Export.OpenFolder);
             }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

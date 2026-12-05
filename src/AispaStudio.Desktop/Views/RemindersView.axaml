@@ -56,7 +56,7 @@
                   </ui:FormField>
                 </Grid>
                 <TextBlock Classes="muted" TextWrapping="Wrap"
-                           Text="Platzhalter der Vorlage: {{1}} Vorname, {{2}} Behandlung, {{3}} Datum und Uhrzeit, {{4}} Standort, {{5}} Link zum Termin." />
+                           Text="{Binding TemplatePlaceholders}" />
               </StackPanel>
 
               <Border Classes="divider" />

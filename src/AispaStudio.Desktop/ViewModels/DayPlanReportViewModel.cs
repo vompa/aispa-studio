@@ -158,10 +158,10 @@ public sealed partial class TreatmentCardRow : LocalizedViewModel
         AppointmentId = card.AppointmentId;
         _clock = clock;
         Title = $"{clock(card.Start)} {card.DisplayName ?? card.TreatmentName}";
-        DurationText = $"{card.DurationMinutes} Min.";
+        DurationText = T(TextKeys.Keys.Treatment.Visit.Duration, new { minutes = card.DurationMinutes });
         RoomName = card.RoomName;
-        var visit = card.VisitNumber == 1 ? "Erstbesuch" : $"{card.VisitNumber}. Besuch";
-        var last = card.LastVisit is { } lastVisit ? $", zuletzt {day(lastVisit)}" : "";
+        var visit = card.VisitNumber == 1 ? T(TextKeys.Keys.Treatment.Visit.First) : T(TextKeys.Keys.Treatment.Visit.Number, new { number = card.VisitNumber });
+        var last = card.LastVisit is { } lastVisit ? T(TextKeys.Keys.Treatment.Visit.LastOn, new { date = day(lastVisit) }) : "";
         var occasion = card.Occasion is { } text ? $" · {text}" : "";
         Guest = $"{card.CustomerName} · {visit}{last}{occasion}";
         Anamnesis = card.AnamnesisStatus;

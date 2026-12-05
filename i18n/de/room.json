@@ -90,5 +90,11 @@
   "restock": {
     "open": "{{item}}: {{quantity}} von {{minimum}} {{unit}}, {{suggested}} {{unit}} nachfüllen",
     "answered": "{{item}}: {{quantity}} von {{minimum}} {{unit}}"
+  },
+  "startState": {
+    "open": "offen",
+    "partial": "{{done}} von {{total}}",
+    "approved": "abgenommen",
+    "approvedAt": "um {{time}}"
   }
 }
