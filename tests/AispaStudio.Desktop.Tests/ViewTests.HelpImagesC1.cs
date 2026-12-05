@@ -23,8 +23,8 @@ public sealed partial class ViewTests
             var (shell, stock) = await OpenStock(window, main);
             await ClickScrolled(window, "BookMovementButton");
             await Pump(Settling);
-            Assert.True(Named<TabButton>(window, "CorrectionTab").IsEffectivelyVisible);
-            Named<TabButton>(window, "CorrectionTab").Command!.Execute(StockMovementKind.Correction);
+            Assert.True(Named<RadioButton>(window, "CorrectionTab").IsEffectivelyVisible);
+            Named<RadioButton>(window, "CorrectionTab").IsChecked = true;
             await Pump(Settling);
             Named<ComboBox>(window, "MovementItemField").SelectedItem = stock.Booking.Items.Single(i => i.Id == OilId);
             await TypeInto(window, "MovementAmountField", "-2");
@@ -33,11 +33,11 @@ public sealed partial class ViewTests
             await Pump(Settling);
             SaveShot(window, "verwaltung-lager-korrektur", "hell");
 
-            Assert.True(Named<TabButton>(window, "RefillTab").IsEffectivelyVisible, "vor Auswahl");
+            Assert.True(Named<RadioButton>(window, "RefillTab").IsEffectivelyVisible, "vor Auswahl");
             Assert.True(stock.Booking.ShowRefillTab);
             Assert.True(stock.Booking.ShowTransferTab);
 
-            Named<TabButton>(window, "RefillTab").Command!.Execute(StockMovementKind.Refill);
+            Named<RadioButton>(window, "RefillTab").IsChecked = true;
             await Pump(Settling);
             await TypeInto(window, "MovementAmountField", "1");
             stock.Booking.Reason = "";
@@ -45,7 +45,7 @@ public sealed partial class ViewTests
             await Pump(Settling);
             SaveShot(window, "verwaltung-lager-nachfuellen", "hell");
 
-            Named<TabButton>(window, "TransferTab").Command!.Execute(StockMovementKind.Transfer);
+            Named<RadioButton>(window, "TransferTab").IsChecked = true;
             await Pump(Settling);
             await TypeInto(window, "MovementAmountField", "1");
             Assert.True(stock.Booking.IsTransfer);

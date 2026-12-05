@@ -16,7 +16,7 @@ public sealed partial class ViewTests
 
     private static List<TabButton> StockRailTabs(Window window) => [.. Named<Border>(window, "Tabs").GetVisualDescendants().OfType<TabButton>().Where(t => t.IsEffectivelyVisible)];
 
-    /// <summary>Alle sichtbaren Reiterschienen der Lager-Maske (ohne die Leiste „Bewegung buchen“, die ihre vier Arten behält).</summary>
+    /// <summary>Alle sichtbaren Reiterschienen der Lager-Maske; die Leiste „Bewegung buchen“ hat keine, ihre Arten sind Optionsfelder.</summary>
     private static List<Border> StockRails(Window window) =>
     [
         .. window.GetVisualDescendants().OfType<StockView>().Single().GetVisualDescendants().OfType<Border>()

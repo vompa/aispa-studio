@@ -8,78 +8,75 @@
                          x:DataType="vm:StockItemFormViewModel">
   <!--
     Material anlegen und ändern (R05 Slice 101, Slice 112) nach web/src/stock/StockItemForm.tsx: Material oder Verkaufsprodukt, es gilt für alle Standorte. Pflicht sind Bezeichnung und
-    Einheit; ohne sie ist der Knopf aus. Dazu Lieferant aus dem Stamm, Packung, Gebinde, Richtwert je Behandlung und Ablaufwarnung.
+    Einheit. Dazu Lieferant aus dem Stamm, Packung, Gebinde, Richtwert je Behandlung und Ablaufwarnung.
+    Inhalt der Seitenleiste im Lager (T-212): Titel, „⋯“, Hilfe und Kreuz stehen im Kopf der Leiste; die Felder rollen, eine Spalte, Paare nur für Packung und Gebinde (design.md 6.3);
+    Fehler, Speichern und „Abbrechen“ stehen fest im Fuß.
   -->
-  <Border Classes="card">
-    <StackPanel Spacing="12">
-      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
-        <TextBlock Text="{Binding HeadingText}" Classes="h2" VerticalAlignment="Center" />
-        <!-- „⋯“ im Kopf der Karte (ADR 0099): „Nicht mehr verwenden“ bzw. „Wieder verwenden“, umkehrbar und ohne Rückfrage; Material wird nie gelöscht, Lagerbewegungen bleiben -->
-        <ui:MoreMenuButton Grid.Column="1" x:Name="ItemMoreMenu" IsVisible="{Binding IsEditing}" Subject="{Binding ItemName}"
-                           DeactivateText="{Binding ActiveMenuText}" DeactivateCommand="{Binding ToggleActiveCommand}" />
-        <ui:HelpButton Grid.Column="2" Topic="lager" Section="material-anlegen" />
-      </Grid>
-      <TextBlock x:Name="ItemInactiveNote" Classes="muted small" TextWrapping="Wrap" IsVisible="{Binding IsItemInactive}"
-                 Text="{loc:T stock.itemForm.itemInactiveNote.text}" />
-      <TextBlock Classes="muted small" TextWrapping="Wrap"
-                 Text="{loc:T stock.itemForm.textBlock.text}" />
-      <Grid ColumnDefinitions="*,120" ColumnSpacing="12">
+  <Grid RowDefinitions="*,Auto">
+    <ScrollViewer Classes="panelbody" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="12" Margin="20,12,20,16">
+        <TextBlock x:Name="ItemInactiveNote" Classes="muted small" TextWrapping="Wrap" IsVisible="{Binding IsItemInactive}"
+                   Text="{loc:T stock.itemForm.itemInactiveNote.text}" />
+        <TextBlock Classes="muted small" TextWrapping="Wrap"
+                   Text="{loc:T stock.itemForm.textBlock.text}" />
         <ui:FormField Label="{loc:T stock.itemForm.formField.label}" IsRequired="True" Error="{Binding NameError}">
           <TextBox x:Name="ItemNameField" Text="{Binding ItemName}" MaxLength="200" />
         </ui:FormField>
-        <ui:FormField Grid.Column="1" Label="{loc:T stock.itemForm.formField2.label}" IsRequired="True" Error="{Binding UnitError}">
+        <ui:FormField Label="{loc:T stock.itemForm.formField2.label}" IsRequired="True" Error="{Binding UnitError}">
           <TextBox x:Name="ItemUnitField" Text="{Binding Unit}" MaxLength="20" />
         </ui:FormField>
-      </Grid>
-      <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
         <ui:FormField Label="{loc:T stock.itemForm.formField3.label}" Help="{loc:T stock.itemForm.formField.help}" Error="{Binding UnitCostError}">
           <TextBox x:Name="ItemUnitCostField" Text="{Binding UnitCost}" Classes="num" />
         </ui:FormField>
-        <ui:FormField Grid.Column="1" Label="{loc:T stock.itemForm.formField4.label}" Error="{Binding MinimumError}">
+        <ui:FormField Label="{loc:T stock.itemForm.formField4.label}" Error="{Binding MinimumError}">
           <TextBox x:Name="ItemMinimumField" Text="{Binding MinimumQuantity}" Classes="num" />
         </ui:FormField>
-        <ui:FormField Grid.Column="2" Label="{loc:T stock.itemForm.formField5.label}">
+        <ui:FormField Label="{loc:T stock.itemForm.formField5.label}">
           <ComboBox x:Name="ItemArticleField" ItemsSource="{Binding Articles}" SelectedItem="{Binding SelectedArticle}" HorizontalAlignment="Stretch" />
         </ui:FormField>
-      </Grid>
-      <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
         <ui:FormField Label="{loc:T stock.itemForm.formField6.label}">
           <ComboBox x:Name="ItemSupplierField" ItemsSource="{Binding Suppliers}" SelectedItem="{Binding SelectedSupplier}" HorizontalAlignment="Stretch" />
         </ui:FormField>
-        <ui:FormField Grid.Column="1" Label="{loc:T stock.itemForm.formField7.label}">
+        <ui:FormField Label="{loc:T stock.itemForm.formField7.label}">
           <TextBox x:Name="ItemSupplierNumberField" Text="{Binding SupplierArticleNumber}" MaxLength="50" />
         </ui:FormField>
-        <ui:FormField Grid.Column="2" Label="{loc:T stock.itemForm.formField8.label}">
+        <ui:FormField Label="{loc:T stock.itemForm.formField8.label}">
           <TextBox x:Name="ItemBarcodeField" Text="{Binding Barcode}" MaxLength="50" />
         </ui:FormField>
-      </Grid>
-      <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
-        <ui:FormField Label="{loc:T stock.itemForm.formField9.label}" Help="{loc:T stock.itemForm.formField2.help}" Error="{Binding PackUnitError}">
-          <TextBox x:Name="ItemPackUnitField" Text="{Binding PackUnit}" MaxLength="20" />
-        </ui:FormField>
-        <ui:FormField Grid.Column="1" Label="{loc:T stock.itemForm.formField10.label}" Help="{loc:T stock.itemForm.formField3.help}" Error="{Binding PackSizeError}">
-          <TextBox x:Name="ItemPackSizeField" Text="{Binding PackSize}" Classes="num" />
-        </ui:FormField>
-        <ui:FormField Grid.Column="2" Label="{loc:T stock.itemForm.formField11.label}" Help="{loc:T stock.itemForm.formField4.help}" Error="{Binding CaseUnitError}">
-          <TextBox x:Name="ItemCaseUnitField" Text="{Binding CaseUnit}" MaxLength="20" />
-        </ui:FormField>
-      </Grid>
-      <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
-        <ui:FormField Label="{loc:T stock.itemForm.formField12.label}" Help="z. B. 4" Error="{Binding PacksPerCaseError}">
-          <TextBox x:Name="ItemPacksPerCaseField" Text="{Binding PacksPerCase}" Classes="num" />
-        </ui:FormField>
-        <ui:FormField Grid.Column="1" Label="{loc:T stock.itemForm.formField13.label}" Help="{loc:T stock.itemForm.formField5.help}" Error="{Binding DoseError}">
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+          <ui:FormField Label="{loc:T stock.itemForm.formField9.label}" Help="{loc:T stock.itemForm.formField2.help}" Error="{Binding PackUnitError}">
+            <TextBox x:Name="ItemPackUnitField" Text="{Binding PackUnit}" MaxLength="20" />
+          </ui:FormField>
+          <ui:FormField Grid.Column="1" Label="{loc:T stock.itemForm.formField10.label}" Help="{loc:T stock.itemForm.formField3.help}" Error="{Binding PackSizeError}">
+            <TextBox x:Name="ItemPackSizeField" Text="{Binding PackSize}" Classes="num" />
+          </ui:FormField>
+        </Grid>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+          <ui:FormField Label="{loc:T stock.itemForm.formField11.label}" Help="{loc:T stock.itemForm.formField4.help}" Error="{Binding CaseUnitError}">
+            <TextBox x:Name="ItemCaseUnitField" Text="{Binding CaseUnit}" MaxLength="20" />
+          </ui:FormField>
+          <ui:FormField Grid.Column="1" Label="{loc:T stock.itemForm.formField12.label}" Help="z. B. 4" Error="{Binding PacksPerCaseError}">
+            <TextBox x:Name="ItemPacksPerCaseField" Text="{Binding PacksPerCase}" Classes="num" />
+          </ui:FormField>
+        </Grid>
+        <ui:FormField Label="{loc:T stock.itemForm.formField13.label}" Help="{loc:T stock.itemForm.formField5.help}" Error="{Binding DoseError}">
           <TextBox x:Name="ItemDoseField" Text="{Binding TreatmentDose}" Classes="num" />
         </ui:FormField>
-        <ui:FormField Grid.Column="2" Label="{loc:T stock.itemForm.formField14.label}" Help="{loc:T stock.itemForm.formField6.help}" Error="{Binding WarningError}">
+        <ui:FormField Label="{loc:T stock.itemForm.formField14.label}" Help="{loc:T stock.itemForm.formField6.help}" Error="{Binding WarningError}">
           <TextBox x:Name="ItemWarningField" Text="{Binding ExpiryWarningDays}" Classes="num" />
         </ui:FormField>
-      </Grid>
-      <ui:InfoBar Severity="Error" Title="{Binding ErrorTitle}" Message="{Binding Error}" IsVisible="{Binding HasError}" CloseCommand="{Binding CloseErrorCommand}" />
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <Button x:Name="CreateItemButton" Classes="primary" Content="{Binding ButtonText}" Command="{Binding CreateCommand}" />
-        <Button x:Name="CancelItemEditButton" Content="{loc:T stock.itemForm.cancelItemEditButton.content}" Command="{Binding ClearCommand}" IsVisible="{Binding IsEditing}" />
       </StackPanel>
+    </ScrollViewer>
+    <!-- 60 unten: dort liegt die runde KI-Schaltfläche der Shell. Strg+S speichert nur, solange der Fokus in der Leiste steht (das Lager ist als Ganzes ein Speichern-Bereich). -->
+    <StackPanel Grid.Row="1" Spacing="8" Margin="20,12,20,60">
+      <ui:InfoBar Severity="Error" Title="{Binding ErrorTitle}" Message="{Binding Error}" IsVisible="{Binding HasError}" CloseCommand="{Binding CloseErrorCommand}" />
+      <Border Classes="divider" />
+      <!-- Knopfleiste nach Brief 5.1: primär links, „Abbrechen“ als Ghost daneben; bei großer Schrift darf sie umbrechen -->
+      <WrapPanel ItemSpacing="8" LineSpacing="8">
+        <Button x:Name="CreateItemButton" Classes="primary" Content="{Binding ButtonText}" Command="{Binding CreateCommand}"
+                ui:SaveShortcut.IsSave="{Binding $parent[ui:SidePanel].IsKeyboardFocusWithin, FallbackValue=False}" />
+        <Button x:Name="CancelItemEditButton" Classes="ghost" Content="{loc:T stock.itemForm.cancelItemEditButton.content}" Command="{Binding CancelCommand}" />
+      </WrapPanel>
     </StackPanel>
-  </Border>
+  </Grid>
 </views:FocusRequestView>

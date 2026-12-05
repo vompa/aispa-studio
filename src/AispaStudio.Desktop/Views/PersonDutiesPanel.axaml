@@ -1,0 +1,64 @@
+<views:CardFormView xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+                    xmlns:ui="using:AispaStudio.Desktop.Controls"
+                    xmlns:views="using:AispaStudio.Desktop.Views"
+                    xmlns:loc="using:AispaStudio.Desktop.Localization"
+                    x:Class="AispaStudio.Desktop.Views.PersonDutiesPanel"
+                    x:DataType="vm:PersonDutiesViewModel">
+  <!--
+    Zuständigkeit oder Zertifikat anlegen, ändern und erneuern.
+    Inhalt der Seitenleiste in TeamView (T-212): Überschrift, Hilfe und Kreuz stehen im Kopf der Leiste; die Felder rollen, Fehler und die Knopfleiste stehen fest im Fuß.
+  -->
+  <Grid x:Name="DutyForm" RowDefinitions="*,Auto">
+    <ScrollViewer Classes="panelbody" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="12" Margin="20,12,20,16">
+        <StackPanel Spacing="12" IsVisible="{Binding IsDutyForm}">
+          <ui:FormField Label="{loc:T person.duties.formField.label}" IsRequired="True" Error="{Binding DutyTypeError}">
+            <ComboBox x:Name="DutyTypeField" ItemsSource="{Binding DutyTypes}" SelectedItem="{Binding SelectedDutyType}" HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:T person.duties.dutyTypeField.automationName}" />
+          </ui:FormField>
+          <ui:FormField Label="{loc:T person.duties.formField2.label}" IsRequired="True" Error="{Binding ValidFromError}">
+            <ui:DateField x:Name="ValidFromField" Value="{Binding ValidFrom}" />
+          </ui:FormField>
+          <ui:FormField Label="{loc:T person.duties.formField3.label}" Error="{Binding ValidUntilError}" Help="{loc:T person.duties.formField.help}">
+            <ui:DateField x:Name="ValidUntilField" Value="{Binding ValidUntil}" />
+          </ui:FormField>
+          <ui:FormField Label="{loc:T person.duties.formField4.label}" Help="{loc:T person.duties.formField2.help}">
+            <ComboBox x:Name="DeputyField" ItemsSource="{Binding Deputies}" SelectedItem="{Binding SelectedDeputy}" HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:T person.duties.deputyField.automationName}" />
+          </ui:FormField>
+        </StackPanel>
+
+        <StackPanel Spacing="12" IsVisible="{Binding IsCertificateForm}">
+          <ui:FormField Label="{loc:T person.duties.formField5.label}" IsRequired="True" Error="{Binding CertificateNameError}" Help="{loc:T person.duties.formField3.help}">
+            <AutoCompleteBox x:Name="CertificateNameField" Text="{Binding CertificateName, Mode=TwoWay}" ItemsSource="{Binding CertificateSuggestions}" MinimumPrefixLength="0"
+                             HorizontalAlignment="Stretch" PlaceholderText="{loc:T person.duties.certificateNameField.placeholderText}" AutomationProperties.Name="{loc:T person.duties.certificateNameField.automationName}" />
+          </ui:FormField>
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+            <ui:FormField Label="{loc:T person.duties.formField6.label}">
+              <ui:DateField x:Name="IssuedOnField" Value="{Binding IssuedOn}" />
+            </ui:FormField>
+            <ui:FormField Grid.Column="1" Label="{loc:T person.duties.formField7.label}" Error="{Binding ValidUntilError}" Help="{loc:T person.duties.formField4.help}">
+              <ui:DateField x:Name="ValidUntilCertificateField" Value="{Binding ValidUntil}" />
+            </ui:FormField>
+          </Grid>
+          <ui:FormField Label="{loc:T person.duties.formField8.label}">
+            <TextBox x:Name="IssuedByField" Text="{Binding IssuedBy}" MaxLength="200" />
+          </ui:FormField>
+          <ui:FormField Label="{loc:T person.duties.formField9.label}" IsRequired="True" Error="{Binding RemindDaysError}" Help="{loc:T person.duties.formField5.help}">
+            <ui:NumberField x:Name="RemindDaysField" Value="{Binding RemindDays}" Minimum="1" Maximum="365" DecimalPlaces="0" HorizontalAlignment="Left" Width="120" />
+          </ui:FormField>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+    <!-- 60 unten: dort liegt die runde KI-Schaltfläche der Shell -->
+    <StackPanel Grid.Row="1" Spacing="8" Margin="20,12,20,60">
+      <ui:InfoBar Severity="Error" Title="{loc:T person.duties.infoBar3.title}" Message="{Binding Error}" IsVisible="{Binding ShowsFormError}" CloseCommand="{Binding CloseErrorCommand}" />
+      <Border Classes="divider" />
+      <!-- Knopfleiste wie in den Lager-Leisten (Brief 5.1): primär nennt den Gegenstand, „Verwerfen“ als Ghost daneben; passt beides nicht nebeneinander, bricht sie um -->
+      <WrapPanel ItemSpacing="8" LineSpacing="8">
+        <Button x:Name="SaveButton" Classes="primary" Content="{Binding SaveText}" Command="{Binding SaveCommand}" ui:SaveShortcut.IsSave="True" ToolTip.Tip="{loc:T common.action.saveTip}" />
+        <Button x:Name="DiscardButton" Classes="ghost" Content="{loc:T common.action.discard}" Command="{Binding CancelCommand}" ToolTip.Tip="{loc:T common.action.discardTip}" />
+      </WrapPanel>
+    </StackPanel>
+  </Grid>
+</views:CardFormView>

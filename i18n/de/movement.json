@@ -3,10 +3,6 @@
     "textBlock": {
       "text": "Bewegung buchen"
     },
-    "closeBookingButton": {
-      "toolTip": "Schließen",
-      "automationName": "Seitenleiste schließen"
-    },
     "receiptTab": {
       "content": "Wareneingang",
       "automationName": "Wareneingang"
@@ -40,7 +36,8 @@
       "title": "Nicht gebucht"
     },
     "bookButton": {
-      "content": "Buchen"
+      "content": "Buchen",
+      "toolTip": "Buchen (Strg+S)"
     }
   },
   "booking": {
@@ -65,6 +62,13 @@
     "amountProblem2": "Die Menge ist keine Zahl. Gib sie z. B. als 2,5 ein.",
     "amountProblem3": "Die Menge darf nicht 0 sein. Gib z. B. −2 für Bruch ein.",
     "amountProblem4": "Die Menge muss größer als 0 sein.",
+    "leaveTitle": "Bewegung noch buchen?",
+    "leaveMessage": "Ohne Buchen gehen die Eingaben in „{{area}}“ verloren.",
+    "booked": "Gebucht: {{quantity}} {{unit}} {{item}}, {{place}}",
+    "bookedMoved": "Gebucht: {{quantity}} {{unit}} {{item}}, {{source}} → {{target}}",
+    "bookedAdded": "Gebucht: {{quantity}} {{unit}} {{item}} hinzugefügt, {{place}}",
+    "bookedRemoved": "Gebucht: {{quantity}} {{unit}} {{item}} abgezogen, {{place}}",
+    "bookedPlain": "Gebucht",
     "movementTargetLabel": "{{name}} (ins Hauptlager)"
   }
 }

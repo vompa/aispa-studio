@@ -70,3 +70,7 @@ Eine Regel, die sich merken lässt: „Neu“ oben, „⋯“ im Kopf, der Dialo
 - Entscheidung 6 sagte: keine neue Schiene, nur die Karte. [ADR 0104](0104-gefuehrte-ersteinrichtung.md) ergänzt die Karte um einen Assistenten, der bis zum ersten buchbaren Termin führt (Auftraggeber, 27.11.2026).
 - Die Karte bleibt Einstieg und Stand. Der Assistent schreibt über dieselben Endpunkte wie die Masken; fällt er weg, fehlt keine Funktion.
 - Der leere Betrieb bleibt, wie im Nachtrag vom 17.11.2026 festgelegt: ein Standort und die Inhaberin.
+
+## Nachtrag 04.12.2026 (T-212): Materialformular als Seitenleiste
+
+- Das Formular „Material anlegen“ steht nicht mehr unter der Liste. „Material anlegen“ und „Ändern“ öffnen es als Seitenleiste; „Nicht mehr verwenden“ und „Wieder verwenden“ stehen im Menü „⋯“ im Kopf der Leiste ([ADR 0115](0115-eine-seitenleiste-je-verwaltungsmaske.md)).

@@ -34,7 +34,7 @@ public sealed class SidePanelHeader : Grid
     private readonly ContentControl _leading = new() { VerticalAlignment = VerticalAlignment.Top, IsVisible = false };
     private readonly ContentControl _titleContent = new() { IsVisible = false, Padding = new Thickness(0) };
     private readonly Button _close = new() { VerticalAlignment = VerticalAlignment.Top };
-    private readonly ContentControl _action = new() { VerticalAlignment = VerticalAlignment.Top, IsVisible = false };
+    private readonly ContentControl _action = new() { VerticalAlignment = VerticalAlignment.Center, IsVisible = false };
 
     static SidePanelHeader()
     {

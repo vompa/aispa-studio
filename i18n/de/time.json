@@ -3,10 +3,6 @@
     "timeDay": {
       "automationName": "Zeiten des Tages"
     },
-    "closeTimeDayButton": {
-      "content": "Schließen",
-      "toolTip": "Tag schließen"
-    },
     "timeWarnings": {
       "title": "Hinweise zur Arbeitszeit"
     },

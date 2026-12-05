@@ -56,7 +56,7 @@ public sealed class DutyRow(string title, IReadOnlyList<string> lines, string? w
 /// Reiter „Zuständigkeiten“ der Personenkarte (R05 Slice 117, Ä274): Zuständigkeiten aus der Liste des Spas mit Gültigkeit und Vertretung, dazu Zertifikate mit Ablauf, Erinnerungsfrist und Scan.
 /// Nur für Inhaberin und Manager (<c>ManageHrFile</c>); bei Ausgeschiedenen nur lesen. Ob ein Zertifikat fällig ist, rechnet die API. Ein offenes Formular zählt zu den ungespeicherten Änderungen der Karte.
 /// </summary>
-public sealed partial class PersonDutiesViewModel : LocalizedViewModel, ISavesFiles
+public sealed partial class PersonDutiesViewModel : CardFormViewModel, ISavesFiles
 {
     private enum FormKind
     {
@@ -81,7 +81,7 @@ public sealed partial class PersonDutiesViewModel : LocalizedViewModel, ISavesFi
     private bool _applying;
 
     public PersonDutiesViewModel(TeamContext context, Guid employeeId, bool isReadOnly)
-        : base(context.Translator)
+        : base(context, nameof(SaveText))
     {
         _context = context;
         Toast = context.Toast;
@@ -93,9 +93,6 @@ public sealed partial class PersonDutiesViewModel : LocalizedViewModel, ISavesFi
 
     /// <summary>Etwas wurde gespeichert oder gelöscht: Kennzeichen auf Karte und Liste neu holen.</summary>
     public event Func<Task>? Changed;
-
-    /// <summary>Die Ansicht setzt den Fokus auf das erste Feld oder das erste ungültige Feld.</summary>
-    public event Action<string>? FocusRequested;
 
     public bool IsEditable { get; }
 
@@ -152,7 +149,7 @@ public sealed partial class PersonDutiesViewModel : LocalizedViewModel, ISavesFi
     // ---------- Offenes Formular ----------
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsAddButtons), nameof(ShowsFormError), nameof(ShowsListError), nameof(HasUnsavedChanges))]
+    [NotifyPropertyChangedFor(nameof(ShowsAddButtons), nameof(ShowsFormError), nameof(ShowsListError), nameof(HasUnsavedChanges), nameof(HasForm))]
     public partial bool IsEditing { get; private set; }
 
     public bool ShowsAddButtons => IsEditable && !IsEditing && !ShowsNoAccess;
@@ -163,6 +160,9 @@ public sealed partial class PersonDutiesViewModel : LocalizedViewModel, ISavesFi
     public bool IsDutyForm => _form == FormKind.Duty;
 
     public bool IsCertificateForm => _form == FormKind.Certificate;
+
+    /// <summary>Beschriftung des primären Knopfs der Leiste; sie nennt den Gegenstand, denn daneben steht „Speichern“ der Karte.</summary>
+    public string SaveText => T(IsCertificateForm ? TextKeys.Keys.Person.Duties.SaveCertificate : TextKeys.Keys.Person.Duties.SaveDuty);
 
     /// <summary>Die aktiven Einträge der Liste; beim Ändern auch ein inzwischen ausgeblendeter, wenn die Zuständigkeit ihn hat.</summary>
     [ObservableProperty]
@@ -215,7 +215,11 @@ public sealed partial class PersonDutiesViewModel : LocalizedViewModel, ISavesFi
     [ObservableProperty]
     public partial string? RemindDaysError { get; private set; }
 
-    public bool HasUnsavedChanges => IsEditing && State() != _savedState;
+    public override bool HasUnsavedChanges => IsEditing && State() != _savedState;
+
+    public override bool HasForm => IsEditing;
+
+    public override string Title => FormTitle;
 
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
@@ -257,13 +261,13 @@ public sealed partial class PersonDutiesViewModel : LocalizedViewModel, ISavesFi
     }
 
     [RelayCommand]
-    private void AddDuty() => OpenDuty(null);
+    private Task AddDutyAsync() => OpenFormAsync(() => OpenDuty(null));
 
     [RelayCommand]
-    private void AddCertificate() => OpenCertificate(null, T(TextKeys.Keys.Person.Duties.OpenCertificateTitle), null);
+    private Task AddCertificateAsync() => OpenFormAsync(() => OpenCertificate(null, T(TextKeys.Keys.Person.Duties.OpenCertificateTitle), null));
 
     /// <summary>Für die Rückfrage der Karte: speichert nur, wenn etwas geändert ist.</summary>
-    public Task<bool> SaveChangesAsync() => HasUnsavedChanges ? SaveFormAsync() : Task.FromResult(true);
+    public override Task<bool> SaveChangesAsync() => HasUnsavedChanges ? SaveFormAsync() : Task.FromResult(true);
 
     [RelayCommand]
     private async Task SaveAsync()
@@ -280,7 +284,7 @@ public sealed partial class PersonDutiesViewModel : LocalizedViewModel, ISavesFi
     [RelayCommand]
     private void CloseError() => Error = null;
 
-    public void Discard()
+    public override void Discard()
     {
         Close();
         Error = null;
@@ -302,7 +306,7 @@ public sealed partial class PersonDutiesViewModel : LocalizedViewModel, ISavesFi
 
         var title = duty.IsExpired ? T(TextKeys.Keys.Person.DutyRow.ExpiredTitle, new { name = duty.DutyTypeName }) : duty.DutyTypeName;
         return new DutyRow(title, lines, null, duty.IsExpired, IsEditable,
-            new RelayCommand(() => OpenDuty(duty), () => !IsEditing),
+            new AsyncRelayCommand(() => OpenFormAsync(() => OpenDuty(duty)), () => !IsEditing),
             new AsyncRelayCommand(() => DeleteAsync(T(TextKeys.Keys.Person.DutyKind.Duty), duty.DutyTypeName, $"{_dutiesPath}/{duty.Id}"), () => !IsEditing));
     }
 
@@ -338,12 +342,12 @@ public sealed partial class PersonDutiesViewModel : LocalizedViewModel, ISavesFi
         };
         var scanPath = $"{_certificatesPath}/{certificate.Id}/scan";
         return new DutyRow(certificate.Name, lines, warning, certificate.IsExpired && !certificate.IsDue, IsEditable,
-            new RelayCommand(() => OpenCertificate(certificate, T(TextKeys.Keys.Person.Duties.OpenCertificateTitle2), certificate.Id), () => !IsEditing),
+            new AsyncRelayCommand(() => OpenFormAsync(() => OpenCertificate(certificate, T(TextKeys.Keys.Person.Duties.OpenCertificateTitle2), certificate.Id)), () => !IsEditing),
             new AsyncRelayCommand(() => DeleteAsync(T(TextKeys.Keys.Person.DutyKind.Certificate), certificate.Name, $"{_certificatesPath}/{certificate.Id}"), () => !IsEditing))
         {
             HasScan = certificate.HasScan,
             Translator = Translator,
-            RenewCommand = new RelayCommand(() => OpenCertificate(certificate with { IssuedOn = Today, ValidUntil = null }, T(TextKeys.Keys.Person.Duties.OpenCertificateTitle3), null), () => !IsEditing),
+            RenewCommand = new AsyncRelayCommand(() => OpenFormAsync(() => OpenCertificate(certificate with { IssuedOn = Today, ValidUntil = null }, T(TextKeys.Keys.Person.Duties.OpenCertificateTitle3), null)), () => !IsEditing),
             AddScanCommand = new AsyncRelayCommand(() => AddScanAsync(certificate, scanPath), () => !IsEditing),
             SaveScanCommand = new AsyncRelayCommand(() => SaveScanAsync(certificate, scanPath)),
             RemoveScanCommand = new AsyncRelayCommand(() => DeleteAsync(T(TextKeys.Keys.Person.DutyKind.Scan), T(TextKeys.Keys.Person.DutyKind.ScanOf, new { name = certificate.Name }), scanPath), () => !IsEditing),
@@ -364,7 +368,7 @@ public sealed partial class PersonDutiesViewModel : LocalizedViewModel, ISavesFi
             ValidFrom = duty?.ValidFrom ?? Today;
             ValidUntil = duty?.ValidUntil;
         });
-        FocusRequested?.Invoke("DutyTypeField");
+        RequestFocus("DutyTypeField");
     }
 
     private void OpenCertificate(StaffCertificateDto? certificate, string title, Guid? id)
@@ -377,7 +381,7 @@ public sealed partial class PersonDutiesViewModel : LocalizedViewModel, ISavesFi
             IssuedBy = certificate?.IssuedBy ?? "";
             RemindDays = certificate?.RemindDays ?? 60;
         });
-        FocusRequested?.Invoke(id is null && certificate is not null ? "ValidUntilCertificateField" : "CertificateNameField");
+        RequestFocus(id is null && certificate is not null ? "ValidUntilCertificateField" : "CertificateNameField");
     }
 
     private void Open(FormKind form, Guid? id, string title, Action fill)
@@ -406,6 +410,7 @@ public sealed partial class PersonDutiesViewModel : LocalizedViewModel, ISavesFi
     {
         OnPropertyChanged(nameof(IsDutyForm));
         OnPropertyChanged(nameof(IsCertificateForm));
+        OnPropertyChanged(nameof(SaveText));
         foreach (var row in Duties.Concat(Certificates))
         {
             row.EditCommand.NotifyCanExecuteChanged();
@@ -444,7 +449,7 @@ public sealed partial class PersonDutiesViewModel : LocalizedViewModel, ISavesFi
             : ValidUntilError is not null ? duty ? "ValidUntilField" : "ValidUntilCertificateField" : RemindDaysError is not null ? "RemindDaysField" : null;
         if (first is not null)
         {
-            FocusRequested?.Invoke(first);
+            RequestFocus(first);
         }
 
         return first is null;

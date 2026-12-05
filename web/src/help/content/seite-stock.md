@@ -55,7 +55,7 @@ Im Bestand steht außerdem die Auswahl **Ansicht**. Daneben steht das Feld **Lag
 
 - **Kacheln** über den Reitern: **Lagerwert**, **Nachbestellen**, **Unter Minimum** und **Chargen laufen ab**. Mit dem Recht auf Kennzahlen des Betriebs kommt **Mehrverbrauch** dazu.
 - **Zu tun**: „Was ist zu tun“ mit Links und der Abschnitt **Verbrauch** (Soll und Ist). Mehr dazu: [Kacheln und „Zu tun“](hilfe:lager#uebersicht).
-- **Bestand, Ansicht Material**: Material, Bestand mit Balken, „Reicht für“ und Status. Die übrigen Werte stehen im Seitenfenster einer Zeile. Darunter steht **Material anlegen**. Mehr dazu: [Bestand lesen](hilfe:lager#bestand).
+- **Bestand, Ansicht Material**: Material, Bestand mit Balken, „Reicht für“ und Status. Doppelklick oder **Enter** öffnet die übrigen Werte in der Seitenleiste. Über der Liste steht **Material anlegen**. Mehr dazu: [Bestand lesen](hilfe:lager#bestand).
 - **Bestand, Ansicht Chargen**: bald ablaufende Chargen, die Abverkaufsliste und Abgelaufenes zum Ausbuchen.
 - **Bestand, Ansicht Bewegungen**: alle Zu- und Abgänge im gewählten Zeitraum mit Art, Material, Lagerort, Menge, Preis und Grund. Darunter steht **Charge zurückverfolgen**.
 - **Bestellen**: **Bedarfsprüfung**, Bestellvorschlag mit **Bestellung anlegen**. Entwürfe ändern und nach Bestätigung per Mail senden. Lieferungen kommen ins Hauptlager.

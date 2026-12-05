@@ -23,12 +23,13 @@ Lieferanten stehen in einem eigenen Stamm mit Kontakt, Lieferzeit, Mindestbestel
 
 ## Lieferant am Material zuordnen {#zuordnen}
 
-1. Im Reiter **Bestand** die Zeile des Materials wählen und im Seitenfenster auf **Ändern** klicken.
+1. Im Reiter **Bestand** die Zeile des Materials doppelklicken und in der Seitenleiste auf **Ändern** klicken.
 2. Bei **Lieferant** den Lieferanten wählen.
 3. Auf **Speichern** klicken.
 
 ## Gut zu wissen {#hinweise}
 
+- Liste und Formular rollen getrennt. Der Knopf **Speichern** bleibt dabei sichtbar.
 - Zum Entfernen im Kopf der Karte das Menü **⋯** öffnen und **Löschen …** wählen. **Löschen …** prüft, ob dem Lieferanten noch Material zugeordnet ist.
 - Ist kein Material zugeordnet, ist der Lieferant nach der Rückfrage gelöscht.
 - Ist noch Material zugeordnet, nennt der Dialog „lässt sich nicht löschen“ die Zahl der Materialien. Der Dialog bietet **Nicht mehr verwenden** an.

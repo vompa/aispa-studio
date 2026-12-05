@@ -7,7 +7,7 @@
              x:DataType="vm:TimesheetViewModel">
   <!--
     Zeiten einer Woche (R05 Slice 99, Ä191, Ä250), nach web/src/time/TimesheetPage.tsx: Standort, Wochenwahl, Legende, eine Zeile je Person mit sieben Zellen „Soll / Ist“ und
-    Hinweisen, darunter der geöffnete Tag. Eine Zelle ist ein Knopf; mit nur Leserecht öffnet sie den Tag zum Ansehen. Farben nur über Ressourcen.
+    Hinweisen; der geöffnete Tag steht als Seitenleiste in TeamView. Eine Zelle ist ein Knopf; mit nur Leserecht öffnet sie den Tag zum Ansehen. Farben nur über Ressourcen.
   -->
   <UserControl.Styles>
     <Style Selector="Button.tcell">
@@ -110,7 +110,7 @@
     <TextBlock Text="{loc:T timesheet.view.textBlock2.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
     <TextBlock x:Name="TimesEmpty" Text="{Binding EmptyText}" Classes="muted" IsVisible="{Binding IsEmpty}" />
 
-    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" IsVisible="{Binding IsLoaded}">
+    <ScrollViewer x:Name="TimesTableScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" IsVisible="{Binding IsLoaded}">
       <StackPanel x:Name="TimesTable" Spacing="4" AutomationProperties.Name="{loc:T timesheet.view.timesTable.automationName}">
         <Grid ColumnDefinitions="Auto,*,Auto">
           <Border Width="176" IsVisible="{Binding ShowsNames}" />
@@ -175,7 +175,5 @@
         </ItemsControl>
       </StackPanel>
     </ScrollViewer>
-
-    <ContentControl x:Name="TimeDayHost" Content="{Binding Day}" IsVisible="{Binding HasDay}" />
   </StackPanel>
 </UserControl>

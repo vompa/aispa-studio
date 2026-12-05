@@ -10,12 +10,17 @@
     Lagerorte (R05 Slice 101, ADR 0068) nach web/src/stock/StoragePlacesAdmin.tsx: links „Neuer Lagerort“ fest über der Liste, rechts das Formular mit Name, Art, Raum, Beschreibung, Aktiv und
     den Mindestmengen je Material. Das Hauptlager gibt es immer; es lässt sich umbenennen, aber weder löschen noch deaktivieren. „Speichern / Verwerfen“ steht am Ende des Formulars (Strg+S); „Nicht mehr verwenden“ und „Löschen …“ im Menü „⋯“ im Kopf der Karte (ADR 0099).
   -->
-  <Grid ColumnDefinitions="300,*">
+  <Grid>
+    <!-- Die Liste gibt bei schmaler Fläche etwas ab (bis 260 sichtbar plus 16 Abstand), damit dem Formular Platz bleibt (T-212) -->
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="2*" MinWidth="276" MaxWidth="300" />
+      <ColumnDefinition Width="3*" />
+    </Grid.ColumnDefinitions>
     <Border Classes="card" Padding="8" Margin="0,0,16,0" VerticalAlignment="Top">
-      <StackPanel Spacing="8">
+      <Grid RowDefinitions="Auto,*" RowSpacing="8">
         <!-- „Neu“ steht fest über der Liste (ADR 0099); der Eintrag „Neuer Lagerort“ in der Liste bleibt als Auswahl, ist aber nicht zu sehen -->
         <Button x:Name="NewPlaceButton" Classes="small" Content="{loc:T storage.places.newPlaceButton.content}" Command="{Binding NewCommand}" HorizontalAlignment="Stretch" />
-        <ListBox x:Name="PlaceList" Classes="plain" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" AutomationProperties.Name="{loc:T storage.places.placeList.automationName}">
+        <ListBox x:Name="PlaceList" Grid.Row="1" Classes="plain" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" AutomationProperties.Name="{loc:T storage.places.placeList.automationName}">
           <ListBox.Styles>
             <!-- Der Name der Zeile nennt Lagerort und Art; sonst liest der Screenreader den Record-Typ -->
             <Style Selector="ListBoxItem" x:DataType="vm:StoragePlaceRow">
@@ -23,6 +28,12 @@
               <Setter Property="IsVisible" Value="{Binding !IsNew}" />
             </Style>
           </ListBox.Styles>
+          <!-- Ohne Virtualisierung: Beim Anlegen ist die unsichtbare Zeile am Ende gewählt; ein virtualisierendes Panel spränge dorthin und bliebe in der Resthöhe leer -->
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel />
+            </ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:StoragePlaceRow">
               <StackPanel Spacing="2" Margin="0,2">
@@ -32,83 +43,108 @@
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
-      </StackPanel>
+      </Grid>
     </Border>
 
-    <Border Grid.Column="1" Classes="card">
-      <StackPanel Spacing="16" MaxWidth="720" HorizontalAlignment="Left">
-        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
-          <TextBlock Text="{Binding HeadingText}" Classes="h2" VerticalAlignment="Center" TextWrapping="Wrap" />
-          <ui:MoreMenuButton x:Name="PlaceMoreMenu" Grid.Column="1" IsVisible="{Binding CanDelete}" Subject="{Binding HeadingText}"
-                             DeactivateCommand="{Binding DeactivateCommand}" DeleteCommand="{Binding DeleteCommand}" VerticalAlignment="Center" />
-          <ui:HelpButton Grid.Column="2" Topic="lager-lagerorte" Section="lagerorte" />
+    <!-- Kopf und Fuß stehen fest, dazwischen rollt das Formular; es endet unter dem letzten Feld, solange es in die Höhe passt -->
+    <Border Grid.Column="1" Classes="card" VerticalAlignment="Top">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MaxWidth="720" />
+          </Grid.ColumnDefinitions>
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
+            <TextBlock Text="{Binding HeadingText}" Classes="h2" VerticalAlignment="Center" TextWrapping="Wrap" />
+            <ui:MoreMenuButton x:Name="PlaceMoreMenu" Grid.Column="1" IsVisible="{Binding CanDelete}" Subject="{Binding HeadingText}"
+                               DeactivateCommand="{Binding DeactivateCommand}" DeleteCommand="{Binding DeleteCommand}" VerticalAlignment="Center" />
+            <ui:HelpButton Grid.Column="2" Topic="lager-lagerorte" Section="lagerorte" />
+          </Grid>
         </Grid>
 
-        <StackPanel Spacing="12">
-          <Grid ColumnDefinitions="*,200" ColumnSpacing="12">
-            <ui:FormField Label="{loc:T storage.places.formField.label}" IsRequired="True" Error="{Binding NameError}">
-              <TextBox x:Name="PlaceNameField" Text="{Binding PlaceName}" MaxLength="60" />
-            </ui:FormField>
-            <ui:FormField Grid.Column="1" Label="{loc:T storage.places.formField2.label}" Help="{Binding KindHelp}">
-              <ComboBox x:Name="PlaceKindField" ItemsSource="{Binding KindOptions}" SelectedItem="{Binding SelectedKind}" IsEnabled="{Binding CanEditKind}" HorizontalAlignment="Stretch"
-                        ToolTip.Tip="{Binding KindHelp}" ToolTip.ShowOnDisabled="True" />
-            </ui:FormField>
-          </Grid>
-          <ui:FormField Label="{loc:T storage.places.formField3.label}" IsVisible="{Binding ShowRoom}">
-            <ComboBox x:Name="PlaceRoomField" ItemsSource="{Binding RoomOptions}" SelectedItem="{Binding SelectedRoom}" MinWidth="240" HorizontalAlignment="Left" />
-          </ui:FormField>
-          <ui:FormField Label="{loc:T storage.places.formField4.label}">
-            <TextBox x:Name="PlaceDescriptionField" Text="{Binding Description}" MaxLength="160" />
-          </ui:FormField>
-          <StackPanel Spacing="4">
-            <CheckBox x:Name="PlaceActiveBox" IsChecked="{Binding IsActive}" IsEnabled="{Binding CanEditKind}" Content="{loc:T storage.places.placeActiveBox.content}" />
-            <TextBlock Text="{loc:T storage.places.textBlock.text}" Classes="muted small" IsVisible="{Binding IsMain}" />
-          </StackPanel>
-        </StackPanel>
+        <ScrollViewer x:Name="PlaceFormScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled" Margin="-20,8,-20,0">
+          <Grid Margin="20,4">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" MaxWidth="720" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="16">
+            <StackPanel Spacing="12">
+              <ui:MainSideColumns Share="0.65" Spacing="12" LineSpacing="12" StackBelow="440">
+                <ui:FormField Label="{loc:T storage.places.formField.label}" IsRequired="True" Error="{Binding NameError}">
+                  <TextBox x:Name="PlaceNameField" Text="{Binding PlaceName}" MaxLength="60" />
+                </ui:FormField>
+                <ui:FormField Label="{loc:T storage.places.formField2.label}" Help="{Binding KindHelp}">
+                  <ComboBox x:Name="PlaceKindField" ItemsSource="{Binding KindOptions}" SelectedItem="{Binding SelectedKind}" IsEnabled="{Binding CanEditKind}" HorizontalAlignment="Stretch"
+                            ToolTip.Tip="{Binding KindHelp}" ToolTip.ShowOnDisabled="True" />
+                </ui:FormField>
+              </ui:MainSideColumns>
+              <ui:FormField Label="{loc:T storage.places.formField3.label}" IsVisible="{Binding ShowRoom}">
+                <ComboBox x:Name="PlaceRoomField" ItemsSource="{Binding RoomOptions}" SelectedItem="{Binding SelectedRoom}" MinWidth="240" HorizontalAlignment="Left" />
+              </ui:FormField>
+              <ui:FormField Label="{loc:T storage.places.formField4.label}">
+                <TextBox x:Name="PlaceDescriptionField" Text="{Binding Description}" MaxLength="160" />
+              </ui:FormField>
+              <StackPanel Spacing="4">
+                <CheckBox x:Name="PlaceActiveBox" IsChecked="{Binding IsActive}" IsEnabled="{Binding CanEditKind}" Content="{loc:T storage.places.placeActiveBox.content}" />
+                <TextBlock Text="{loc:T storage.places.textBlock.text}" Classes="muted small" IsVisible="{Binding IsMain}" />
+              </StackPanel>
+            </StackPanel>
 
-        <StackPanel Spacing="8">
-          <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Text="{loc:T storage.places.textBlock2.text}" Classes="h3" VerticalAlignment="Center" />
-            <ui:HelpButton Grid.Column="1" Topic="lager-lagerorte" Section="mindestmengen" />
-          </Grid>
-          <TextBlock Classes="muted small" TextWrapping="Wrap"
-                     Text="{loc:T storage.places.textBlock3.text}" />
-          <Grid ColumnDefinitions="*,120,120,28" ColumnSpacing="8" IsVisible="{Binding HasMinimums}">
-            <TextBlock Text="{loc:T storage.places.textBlock4.text}" Classes="group" />
-            <TextBlock Grid.Column="1" Text="{loc:T storage.places.textBlock5.text}" Classes="group" />
-            <TextBlock Grid.Column="2" Text="{loc:T storage.places.textBlock6.text}" Classes="group" />
-          </Grid>
-          <ItemsControl x:Name="MinimumList" ItemsSource="{Binding Minimums}" IsVisible="{Binding HasMinimums}" AutomationProperties.Name="{loc:T storage.places.minimumList.automationName}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:MinimumRow">
-                <Grid ColumnDefinitions="*,120,120,Auto" ColumnSpacing="8" Margin="0,2">
-                  <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Item}" HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:T storage.places.comboBox.automationName}" />
-                  <TextBox Grid.Column="1" Text="{Binding Amount}" Classes="num" AutomationProperties.Name="{Binding AmountName}" />
-                  <TextBox Grid.Column="2" Text="{Binding Maximum}" Classes="num" AutomationProperties.Name="{Binding MaximumName}" />
-                  <Button Grid.Column="3" Classes="ghost icon" Width="28" Height="28" MinHeight="28" Command="{Binding RemoveCommand}" ToolTip.Tip="{loc:T storage.places.button.toolTip}"
-                          AutomationProperties.Name="{Binding RemoveName}" VerticalAlignment="Center">
-                    <ui:Icon Data="{x:Static ui:Icons.Close}" Width="16" Height="16" />
-                  </Button>
-                </Grid>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-          <StackPanel Orientation="Horizontal" Spacing="12">
-            <Button x:Name="AddMinimumButton" Classes="small" Content="{loc:T storage.places.addMinimumButton.content}" Command="{Binding AddMinimumCommand}" />
-          </StackPanel>
-          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasCopySources}">
-            <ComboBox x:Name="CopySourceField" ItemsSource="{Binding CopySources}" SelectedItem="{Binding CopySource}" MinWidth="200" PlaceholderText="{loc:T storage.places.copySourceField.placeholderText}"
-                      AutomationProperties.Name="{loc:T storage.places.copySourceField.automationName}" />
-            <Button x:Name="CopyMinimumsButton" Classes="small" Content="{loc:T storage.places.copyMinimumsButton.content}" Command="{Binding CopyMinimumsCommand}" VerticalAlignment="Center"
-                    ToolTip.Tip="{loc:T storage.places.copyMinimumsButton.toolTip}" />
-          </StackPanel>
-        </StackPanel>
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{loc:T storage.places.textBlock2.text}" Classes="h3" VerticalAlignment="Center" />
+                <ui:HelpButton Grid.Column="1" Topic="lager-lagerorte" Section="mindestmengen" />
+              </Grid>
+              <TextBlock Classes="muted small" TextWrapping="Wrap"
+                         Text="{loc:T storage.places.textBlock3.text}" />
+              <Grid ColumnDefinitions="*,120,120,28" ColumnSpacing="8" IsVisible="{Binding HasMinimums}">
+                <TextBlock Text="{loc:T storage.places.textBlock4.text}" Classes="group" />
+                <TextBlock Grid.Column="1" Text="{loc:T storage.places.textBlock5.text}" Classes="group" />
+                <TextBlock Grid.Column="2" Text="{loc:T storage.places.textBlock6.text}" Classes="group" />
+              </Grid>
+              <ItemsControl x:Name="MinimumList" ItemsSource="{Binding Minimums}" IsVisible="{Binding HasMinimums}" AutomationProperties.Name="{loc:T storage.places.minimumList.automationName}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:MinimumRow">
+                    <Grid ColumnDefinitions="*,120,120,Auto" ColumnSpacing="8" Margin="0,2">
+                      <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Item}" HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:T storage.places.comboBox.automationName}" />
+                      <TextBox Grid.Column="1" Text="{Binding Amount}" Classes="num" AutomationProperties.Name="{Binding AmountName}" />
+                      <TextBox Grid.Column="2" Text="{Binding Maximum}" Classes="num" AutomationProperties.Name="{Binding MaximumName}" />
+                      <Button Grid.Column="3" Classes="ghost icon" Width="28" Height="28" MinHeight="28" Command="{Binding RemoveCommand}" ToolTip.Tip="{loc:T storage.places.button.toolTip}"
+                              AutomationProperties.Name="{Binding RemoveName}" VerticalAlignment="Center">
+                        <ui:Icon Data="{x:Static ui:Icons.Close}" Width="16" Height="16" />
+                      </Button>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <Button x:Name="AddMinimumButton" Classes="small" Content="{loc:T storage.places.addMinimumButton.content}" Command="{Binding AddMinimumCommand}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasCopySources}">
+                <ComboBox x:Name="CopySourceField" ItemsSource="{Binding CopySources}" SelectedItem="{Binding CopySource}" MinWidth="200" PlaceholderText="{loc:T storage.places.copySourceField.placeholderText}"
+                          AutomationProperties.Name="{loc:T storage.places.copySourceField.automationName}" />
+                <Button x:Name="CopyMinimumsButton" Classes="small" Content="{loc:T storage.places.copyMinimumsButton.content}" Command="{Binding CopyMinimumsCommand}" VerticalAlignment="Center"
+                        ToolTip.Tip="{loc:T storage.places.copyMinimumsButton.toolTip}" />
+              </StackPanel>
+            </StackPanel>
 
-        <StackPanel x:Name="Footer" Spacing="12">
-          <ui:InfoBar Severity="Error" Title="{loc:T storage.places.infoBar.title}" Message="{Binding Error}" IsVisible="{Binding HasError}" CloseCommand="{Binding CloseErrorCommand}" />
-          <ui:SaveBar SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardCommand}" CanDiscard="{Binding HasUnsavedChanges}" />
+            </StackPanel>
+          </Grid>
+        </ScrollViewer>
+
+        <!-- Unten 12: So endet „Speichern“ beim Mindestfenster über der runden KI-Schaltfläche der Shell (60 vom Fensterrand) -->
+        <StackPanel x:Name="PlaceFooter" Grid.Row="2" Spacing="12" Margin="0,0,0,12">
+          <Border Classes="divider" />
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" MaxWidth="720" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="12">
+              <ui:InfoBar Severity="Error" Title="{loc:T storage.places.infoBar.title}" Message="{Binding Error}" IsVisible="{Binding HasError}" CloseCommand="{Binding CloseErrorCommand}" />
+              <ui:SaveBar SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardCommand}" CanDiscard="{Binding HasUnsavedChanges}" />
+            </StackPanel>
+          </Grid>
         </StackPanel>
-      </StackPanel>
+      </Grid>
     </Border>
   </Grid>
 </views:FocusRequestView>

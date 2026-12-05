@@ -38,6 +38,34 @@ public sealed class TimesheetTests
     private static bool WroteRecords(StubApi api) =>
         api.Calls.Any(c => c.Route.Contains("time-records", StringComparison.Ordinal) && !c.Route.StartsWith("GET ", StringComparison.Ordinal));
 
+    // ---------- Seitenleiste ----------
+
+    [Fact]
+    public async Task Given_ein_Tag_mit_Eingaben_When_die_Leiste_schliesst_Then_fragt_sie_und_bleibt_bei_Abbrechen_offen()
+    {
+        var (api, _) = RosterTests.Setup();
+        var team = await RosterTests.Loaded(api);
+        var times = await Times(team);
+        var dialogs = new FakeDialogs().Answer(ConfirmChoice.Cancelled).Answer(ConfirmChoice.Alternative);
+        times.Dialogs = dialogs;
+        var day = await OpenDay(times, "Lena Huber", 2);
+        day.Reason = "Nachtrag";
+        Assert.True(times.IsDayOpen);
+
+        times.IsDayOpen = false;
+
+        Assert.Single(dialogs.Asked);
+        Assert.True(times.IsDayOpen);
+        Assert.Equal("Nachtrag", times.Day!.Reason);
+
+        times.IsDayOpen = false;
+
+        Assert.Equal(2, dialogs.Asked.Count);
+        Assert.False(times.IsDayOpen);
+        Assert.Null(times.Day);
+        Assert.DoesNotContain(times.Rows.SelectMany(r => r.Cells), c => c.IsOpen);
+    }
+
     // ---------- Übersicht ----------
 
     [Fact]

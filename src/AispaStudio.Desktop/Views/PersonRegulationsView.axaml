@@ -6,7 +6,7 @@
              x:Class="AispaStudio.Desktop.Views.PersonRegulationsView"
              x:DataType="vm:PersonRegulationsViewModel">
   <!--
-    Reiter „Regelungen und Vollmachten“ der Personenkarte (R05 Slice 111, Ä252): drei Listen, abgelaufene Einträge ausgegraut. Ein Eintrag öffnet sich als Formular über den Listen.
+    Reiter „Regelungen und Vollmachten“ der Personenkarte (R05 Slice 111, Ä252): drei Listen, abgelaufene Einträge ausgegraut. Ein Eintrag öffnet sich als Formular in der Seitenleiste (PersonRegulationsPanel).
     Nur Inhaberin und Manager; bei Ausgeschiedenen nur lesen.
   -->
   <UserControl.DataTemplates>
@@ -48,63 +48,6 @@
       <Button x:Name="AddRuleButton" Content="{loc:T person.regulations.addRuleButton.content}" Command="{Binding AddRuleCommand}" />
       <Button x:Name="AddPowerButton" Content="{loc:T person.regulations.addPowerButton.content}" Command="{Binding AddPowerCommand}" />
     </WrapPanel>
-
-    <StackPanel x:Name="RegulationForm" Spacing="12" IsVisible="{Binding IsEditing}" ui:SaveShortcut.IsScope="True">
-      <TextBlock Text="{Binding FormTitle}" Classes="h3" />
-
-      <StackPanel Spacing="12" IsVisible="{Binding IsNoteForm}">
-        <ui:FormField Label="{loc:T person.regulations.formField.label}" IsRequired="True" Error="{Binding NoteTextError}">
-          <TextBox x:Name="NoteTextField" Text="{Binding NoteText}" MaxLength="500" />
-        </ui:FormField>
-        <ui:FormField Label="{loc:T person.regulations.formField2.label}">
-          <ComboBox x:Name="VisibilityField" ItemsSource="{Binding Visibilities}" SelectedItem="{Binding SelectedVisibility}" MinWidth="200" AutomationProperties.Name="{loc:T person.regulations.visibilityField.automationName}" />
-        </ui:FormField>
-        <CheckBox x:Name="ShowAsSymbolField" Content="{loc:T person.regulations.showAsSymbolField.content}" IsChecked="{Binding ShowAsSymbol}" />
-      </StackPanel>
-
-      <StackPanel Spacing="12" IsVisible="{Binding IsRuleForm}">
-        <ui:FormField Label="{loc:T person.regulations.formField3.label}">
-          <ComboBox x:Name="RuleKindField" ItemsSource="{Binding RuleKinds}" SelectedItem="{Binding SelectedRuleKind}" MinWidth="260" AutomationProperties.Name="{loc:T person.regulations.ruleKindField.automationName}" />
-        </ui:FormField>
-        <ui:FormField Label="{loc:T person.regulations.formField4.label}" IsRequired="True" Error="{Binding ValueError}" IsVisible="{Binding ShowsLatestEnd}">
-          <ui:TimeField x:Name="LatestEndField" Value="{Binding LatestEnd}" />
-        </ui:FormField>
-        <ui:FormField Label="{loc:T person.regulations.formField5.label}" IsRequired="True" Error="{Binding ValueError}" IsVisible="{Binding ShowsMaxHours}">
-          <ui:NumberField x:Name="MaxHoursField" Value="{Binding MaxHours}" Minimum="0" Maximum="24" DecimalPlaces="2" />
-        </ui:FormField>
-        <ui:FormField Label="{loc:T person.regulations.formField6.label}" IsRequired="True" Error="{Binding ValueError}" IsVisible="{Binding ShowsDaysOff}">
-          <ItemsControl x:Name="DaysOffField" ItemsSource="{Binding Days}" AutomationProperties.Name="{loc:T person.regulations.daysOffField.automationName}">
-            <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate>
-                <WrapPanel ItemSpacing="12" />
-              </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:RegulationDayOption">
-                <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" AutomationProperties.Name="{Binding Label}" />
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </ui:FormField>
-        <ui:FormField Label="{loc:T person.regulations.formField7.label}" Help="{loc:T person.regulations.formField.help}">
-          <TextBox x:Name="ReasonField" Text="{Binding Reason}" MaxLength="500" />
-        </ui:FormField>
-      </StackPanel>
-
-      <ui:FormField Label="{loc:T person.regulations.formField8.label}" IsVisible="{Binding IsPowerForm}">
-        <ComboBox x:Name="PowerKindField" ItemsSource="{Binding PowerKinds}" SelectedItem="{Binding SelectedPowerKind}" MinWidth="260" AutomationProperties.Name="{loc:T person.regulations.powerKindField.automationName}" />
-      </ui:FormField>
-
-      <ui:FormField Label="{loc:T person.regulations.formField9.label}" Error="{Binding ValidFromError}">
-        <ui:DateField x:Name="ValidFromField" Value="{Binding ValidFrom}" />
-      </ui:FormField>
-      <ui:FormField Label="{loc:T person.regulations.formField10.label}" Error="{Binding ValidUntilError}" Help="{loc:T person.regulations.formField2.help}">
-        <ui:DateField x:Name="ValidUntilField" Value="{Binding ValidUntil}" />
-      </ui:FormField>
-
-      <ui:InfoBar Severity="Error" Title="{loc:T person.regulations.infoBar3.title}" Message="{Binding Error}" IsVisible="{Binding ShowsFormError}" CloseCommand="{Binding CloseErrorCommand}" />
-      <ui:SaveBar SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding CancelCommand}" CanDiscard="True" />
-    </StackPanel>
 
     <TextBlock Text="{loc:T person.regulations.textBlock3.text}" Classes="muted" IsVisible="{Binding ShowsLoading}" />
     <ui:NoAccessHint IsVisible="{Binding ShowsNoAccess}" />

@@ -55,22 +55,24 @@ Das Feld **Lagerort** rechts daneben gilt für Material und Bewegungen. Die Ansi
 
 Unter der Überschrift steht klein der Lagerwert.
 
-![Der Bestand mit vier Spalten und dem Seitenfenster einer Zeile](images/app/verwaltung-lager-bestand.png)
+![Der Bestand mit vier Spalten und der Seitenleiste eines Materials](images/app/verwaltung-lager-bestand.png)
 
-- Ein Klick auf eine Zeile öffnet rechts das Seitenfenster mit den übrigen Werten: Einheit, Mindestbestand, Verbrauch geplant, Bestellt, Bestellvorschlag, Läuft ab, Wert und die Mengen je Lagerort. Dort stehen auch **Buchen**, **Nachfüllen** und **Ändern**.
+- Ein Klick wählt eine Zeile. Doppelklick oder **Enter** öffnet die Seitenleiste des Materials. Offen folgt die Seitenleiste der Auswahl. **Esc** oder das Kreuz schließt die Seitenleiste.
+- Die Seitenleiste nennt zuerst Bestand und Status. Darunter stehen Einheit, Mindestbestand, Verbrauch geplant und Bestellt. Es folgen Bestellvorschlag, „Läuft ab“, Wert und die Mengen je Lagerort. Leere Werte fehlen.
+- Die Seitenleiste hat die Knöpfe **Buchen**, **Nachfüllen** und **Ändern**. **Nachfüllen** gibt es nur bei einem gewählten Lagerort außer dem Hauptlager.
 - Bei **Alle Lagerorte** ist der Bestand die Summe des Standorts. Mit einem gewählten **Lagerort** zeigt der Bestand nur dessen Bestand, Mindestmenge und Wert. „Verbrauch geplant“, „Bestellt“ und „Bestellvorschlag“ gelten nur für den ganzen Standort und entfallen dort.
 - Der Chip **nachbestellen** steht bei zwei Bedingungen: Der Bestand liegt unter der Mindestmenge, oder er reicht nur noch für wenige Behandlungen. Der Chip **abgelaufen** steht, wenn eine Charge abgelaufen ist. **Nur unter Minimum** zeigt nur Zeilen unter der Mindestmenge.
 - Das Feld **Material suchen oder scannen** oben im Lager filtert den Bestand beim Tippen nach dem Namen. Beim Tippen im Reiter **Zu tun** wechselt das Lager zum Bestand.
 
 ## Material anlegen {#material-anlegen}
 
-Das Formular legt ein neues Material an. Das Material gilt für alle Standorte. Das Lager führt den Bestand je Standort. Anlegen dürfen Inhaber, Manager und Standortleitung. Nur sie sehen diesen Abschnitt. **Ändern** in der Zeile des Materials lädt das Material in dasselbe Formular.
+**Material anlegen** über der Liste öffnet das Formular als Seitenleiste. Das Material gilt für alle Standorte. Das Lager führt den Bestand je Standort. Anlegen dürfen Inhaber, Manager und Standortleitung. Nur sie sehen den Knopf. **Ändern** in der Seitenleiste eines Materials öffnet dasselbe Formular. **Abbrechen**, **Esc** oder das Kreuz schließt das Formular. Bei eigenen Eingaben fragt AISPA Studio vorher „Änderungen speichern?“.
 
 ### Nicht mehr verwenden {#material-nicht-mehr-verwenden}
 
-Im Kopf der Karte steht beim Ändern das Menü **⋯** mit **Nicht mehr verwenden**. Das Material bleibt gespeichert. Bestand und Bewegungen bleiben erhalten, aber das Material erscheint nicht mehr in Auswahl und Rezeptur.
+Im Kopf der Seitenleiste steht beim Ändern das Menü **⋯** mit **Nicht mehr verwenden**. Das Material bleibt gespeichert. Bestand und Bewegungen bleiben erhalten, aber das Material erscheint nicht mehr in Auswahl und Rezeptur.
 
-Der Eintrag fragt nichts nach und ist umkehrbar. Bei einem nicht mehr verwendeten Material heißt der Eintrag **Wieder verwenden**. Material löschen geht nie, denn Bewegungen und Rezepturen verweisen darauf. Der Schalter ändert nur diesen Zustand. Die ungespeicherten Eingaben im Formular ändert er nicht.
+Der Eintrag fragt nichts nach und ist umkehrbar. Bei einem nicht mehr verwendeten Material heißt der Eintrag **Wieder verwenden**. Material löschen geht nie, denn Bewegungen und Rezepturen verweisen darauf. Der Eintrag ändert nur diesen Zustand. Danach schließt die Seitenleiste. Ungespeicherte Eingaben im Formular speichert er nicht, sie gehen verloren.
 
 ### Bezeichnung {#bezeichnung}
 
@@ -134,10 +136,10 @@ Hier steht die Zahl der Tage vor dem Ablauf. Ab dann steht eine Charge dieses Ma
 
 Ein USB-Handscanner tippt den Code wie eine Tastatur und schließt mit Enter ab. Dafür ist keine Einstellung nötig. In das Feld **Material suchen oder scannen** oben im Lager klicken und scannen. Dasselbe Feld filtert den Bestand beim Tippen ohne Enter.
 
-- Die Zeile des Materials ist im Bestand gewählt. Mit dem Recht zu buchen öffnet sich zugleich die Buchung **Wareneingang**. Der Cursor steht im Feld **Menge**.
+- Die Zeile des Materials ist im Bestand gewählt. Mit dem Recht zu buchen öffnet sich die Seitenleiste mit **Wareneingang**. Der Cursor steht im Feld **Menge**. Ohne dieses Recht öffnet sich die Seitenleiste des Materials.
 - In der laufenden **Inventur** springt der Cursor in das Feld **Gezählt** der Zeile. Ohne gestartete Inventur erscheint ein Hinweis.
 - Gehört der Code zu keinem Material, fragt das Lager nach. Zur Wahl stehen **anlegen** und **zuordnen**. Beim Anlegen steht der Code schon im Feld **Barcode**.
-- Beim Zuordnen die Zeile des Materials wählen und im Seitenfenster auf **Ändern** klicken. Der Code steht danach im Formular. Dann speichern.
+- Beim Zuordnen die Zeile des Materials doppelklicken und in der Seitenleiste auf **Ändern** klicken. Der Code steht danach im Formular. Dann speichern.
 
 Scannen an der Kassa: [Artikel verkaufen](hilfe:kassa-artikel-verkaufen#scannen).
 

@@ -67,7 +67,7 @@ public sealed class HrEntryRow(HrEntryDto entry, string title, IReadOnlyList<str
 /// Ein offener Eintrag zählt zu den ungespeicherten Änderungen der Karte, hat aber seine eigene Leiste. Bei Ausgeschiedenen nur lesen und exportieren. Rechte, Pflichtfelder, die Vorgabe
 /// für das Ablaufdatum und die Verschlüsselung liegen in der API; die Felder hier sagen nur früher, was fehlt.
 /// </summary>
-public sealed partial class PersonHrFileViewModel : LocalizedViewModel, ISavesFiles
+public sealed partial class PersonHrFileViewModel : CardFormViewModel, ISavesFiles
 {
     private static readonly HashSet<string> FormFields =
     [
@@ -82,7 +82,7 @@ public sealed partial class PersonHrFileViewModel : LocalizedViewModel, ISavesFi
     private bool _applying;
 
     public PersonHrFileViewModel(TeamContext context, Guid employeeId, string personName, bool isReadOnly)
-        : base(context.Translator, nameof(FormTitle))
+        : base(context, nameof(FormTitle), nameof(SaveText))
     {
         _context = context;
         Toast = context.Toast;
@@ -141,18 +141,34 @@ public sealed partial class PersonHrFileViewModel : LocalizedViewModel, ISavesFi
     // ---------- Offener Eintrag ----------
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsEmpty), nameof(HasUnsavedChanges), nameof(ShowsAddButtons), nameof(ShowsFormError), nameof(ShowsListError))]
+    [NotifyPropertyChangedFor(nameof(ShowsEmpty), nameof(HasUnsavedChanges), nameof(ShowsAddButtons), nameof(ShowsFormError), nameof(ShowsListError), nameof(HasForm))]
     public partial bool IsEditing { get; private set; }
 
     public bool ShowsAddButtons => IsEditable && !IsEditing && !ShowsNoAccess;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsConversation), nameof(IsWarning), nameof(TextLabel))]
+    [NotifyPropertyChangedFor(nameof(IsConversation), nameof(IsWarning), nameof(TextLabel), nameof(SaveText), nameof(HelpSection))]
     public partial HrEntryKind EditKind { get; private set; }
+
+    /// <summary>Abschnitt des Hilfeartikels „Personalakte“, den das Fragezeichen der Leiste öffnet.</summary>
+    public string HelpSection => EditKind switch
+    {
+        HrEntryKind.Conversation => "gespraech",
+        HrEntryKind.Warning => "verwarnung",
+        _ => "anmerkung",
+    };
 
     public bool IsConversation => EditKind == HrEntryKind.Conversation;
 
     public bool IsWarning => EditKind == HrEntryKind.Warning;
+
+    /// <summary>Beschriftung des primären Knopfs der Leiste; sie nennt den Gegenstand, denn daneben steht „Speichern“ der Karte.</summary>
+    public string SaveText => T(EditKind switch
+    {
+        HrEntryKind.Conversation => TextKeys.Keys.Person.HrFile.SaveConversation,
+        HrEntryKind.Warning => TextKeys.Keys.Person.HrFile.SaveWarning,
+        _ => TextKeys.Keys.Person.HrFile.SaveNote,
+    });
 
     public string TextLabel => EditKind switch
     {
@@ -215,10 +231,11 @@ public sealed partial class PersonHrFileViewModel : LocalizedViewModel, ISavesFi
     /// <summary>„Gespeichert“, „Gelöscht“ und „Gespeichert: personalakte-Lena Huber.pdf“ als Toast (meldungen.md M1).</summary>
     public ToastState Toast { get; }
 
-    public bool HasUnsavedChanges => IsEditing && State() != _savedState;
+    public override bool HasUnsavedChanges => IsEditing && State() != _savedState;
 
-    /// <summary>Die Ansicht setzt den Fokus: zu Beginn auf den Inhalt, nach einer Prüfung auf das erste ungültige Feld.</summary>
-    public event Action<string>? FocusRequested;
+    public override bool HasForm => IsEditing;
+
+    public override string Title => FormTitle;
 
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
@@ -265,13 +282,13 @@ public sealed partial class PersonHrFileViewModel : LocalizedViewModel, ISavesFi
     }
 
     [RelayCommand]
-    private void AddConversation() => Open(HrEntryKind.Conversation, null);
+    private Task AddConversationAsync() => OpenFormAsync(() => Open(HrEntryKind.Conversation, null));
 
     [RelayCommand]
-    private void AddNote() => Open(HrEntryKind.Note, null);
+    private Task AddNoteAsync() => OpenFormAsync(() => Open(HrEntryKind.Note, null));
 
     [RelayCommand]
-    private void AddWarning() => Open(HrEntryKind.Warning, null);
+    private Task AddWarningAsync() => OpenFormAsync(() => Open(HrEntryKind.Warning, null));
 
     [RelayCommand]
     private void AddAgreement()
@@ -281,7 +298,7 @@ public sealed partial class PersonHrFileViewModel : LocalizedViewModel, ISavesFi
     }
 
     /// <summary>Für die Rückfrage der Karte: speichert nur, wenn etwas geändert ist; false, wenn ein Feld fehlt oder die API ablehnt (dann bleiben die Eingaben).</summary>
-    public Task<bool> SaveChangesAsync() => HasUnsavedChanges ? SaveEntryAsync() : Task.FromResult(true);
+    public override Task<bool> SaveChangesAsync() => HasUnsavedChanges ? SaveEntryAsync() : Task.FromResult(true);
 
     /// <summary>„Speichern“ prüft auch ein noch leeres Formular.</summary>
     [RelayCommand]
@@ -299,7 +316,7 @@ public sealed partial class PersonHrFileViewModel : LocalizedViewModel, ISavesFi
     [RelayCommand]
     private void CloseError() => Error = null;
 
-    public void Discard()
+    public override void Discard()
     {
         Close();
         Error = null;
@@ -383,7 +400,7 @@ public sealed partial class PersonHrFileViewModel : LocalizedViewModel, ISavesFi
     }
 
     private HrEntryRow ToRow(HrEntryDto entry) => new(entry, TitleOf(entry), [.. LinesOf(entry)], IsEditable,
-        new RelayCommand(() => Open(entry.Kind, entry), () => !IsEditing), new AsyncRelayCommand(() => DeleteAsync(entry), () => !IsEditing));
+        new AsyncRelayCommand(() => OpenFormAsync(() => Open(entry.Kind, entry)), () => !IsEditing), new AsyncRelayCommand(() => DeleteAsync(entry), () => !IsEditing));
 
     private async Task<bool> SaveEntryAsync()
     {
@@ -459,7 +476,7 @@ public sealed partial class PersonHrFileViewModel : LocalizedViewModel, ISavesFi
         _savedState = State();
         OnPropertyChanged(nameof(FormTitle));
         IsEditing = true;
-        FocusRequested?.Invoke("HrTextField");
+        RequestFocus("HrTextField");
     }
 
     private void Close()
@@ -500,7 +517,7 @@ public sealed partial class PersonHrFileViewModel : LocalizedViewModel, ISavesFi
             : null;
         if (first is not null)
         {
-            FocusRequested?.Invoke(first);
+            RequestFocus(first);
         }
 
         return first is null;

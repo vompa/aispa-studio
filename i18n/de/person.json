@@ -358,6 +358,8 @@
     "infoBar3": {
       "title": "Nicht gespeichert"
     },
+    "saveDuty": "Zuständigkeit speichern",
+    "saveCertificate": "Zertifikat speichern",
     "textBlock3": {
       "text": "Lade Zuständigkeiten und Zertifikate …"
     },
@@ -499,6 +501,9 @@
     "formTitle4": "Verwarnung bearbeiten",
     "formTitle5": "Neue Anmerkung",
     "formTitle6": "Anmerkung bearbeiten",
+    "saveConversation": "Gespräch speichern",
+    "saveWarning": "Verwarnung speichern",
+    "saveNote": "Anmerkung speichern",
     "error": "Das PDF konnte nicht erstellt werden.",
     "error2": "Die Datei konnte nicht gespeichert werden. Wähle einen anderen Ort.",
     "error3": "Der Eintrag wurde nicht gespeichert.",
@@ -724,6 +729,9 @@
     "infoBar3": {
       "title": "Nicht gespeichert"
     },
+    "saveNote": "Hinweis speichern",
+    "saveRule": "Sonderregelung speichern",
+    "savePower": "Vollmacht speichern",
     "textBlock3": {
       "text": "Lade Regelungen und Vollmachten …"
     },

@@ -338,9 +338,51 @@ public sealed class AdminStockTests
         var sent = SentMovement(api);
         Assert.Equal((OilId, StockMovementKind.GoodsReceipt, 5.5m, (decimal?)11.9m, "L-2", new DateOnly(2027, 12, 31), MainId, (Guid?)null, (Guid?)null, "Lieferung"),
             (sent.ItemId, sent.Kind, sent.Quantity, sent.UnitCost, sent.Batch, sent.ExpiresOn, sent.StoragePlaceId, sent.TargetStoragePlaceId, sent.TargetLocationId, sent.Reason));
-        Assert.Equal("Gebucht", stock.Toast.Text);
+        Assert.Equal("Gebucht: 1 Flasche Massageöl, Hauptlager", stock.Toast.Text);
         Assert.Null(stock.Booking.SelectedItem);
         Assert.Equal("", stock.Booking.Amount);
+    }
+
+    [Fact]
+    public async Task Given_eine_Antwort_der_API_When_gebucht_Then_nennt_die_Meldung_Menge_Material_und_Lagerort_aus_den_gebuchten_Bewegungen()
+    {
+        var api = Api(two: true);
+        var stock = await Open(api);
+        async Task Booked(string expected, StockMovementKind kind, params StockMovementDto[] answer)
+        {
+            api.On($"POST {Route("/movements")}", answer.ToList());
+            await Chosen(stock, b =>
+            {
+                b.Kind = kind;
+                b.SelectedItem = b.Items.Single(i => i.Id == answer[0].ItemId);
+                b.SelectedPackage = b.PackageOptions.FirstOrDefault(p => p.Package.Level == StockPackageLevel.Pack) ?? b.SelectedPackage;
+                b.Amount = "3";
+                b.Reason = "Bruch";
+            });
+            Assert.True(await stock.Booking.BookMovementAsync());
+            Assert.Equal(expected, stock.Toast.Text);
+        }
+
+        static StockMovementDto AtShop(StockMovementDto movement) => movement with { StoragePlaceId = ShopId, StoragePlaceName = "Verkaufsregal" };
+
+        await Booked("Gebucht: 1.250 Flasche Massageöl, Hauptlager", StockMovementKind.GoodsReceipt, Movement(StockMovementKind.GoodsReceipt, 1250));
+
+        // In Packungen erfasst: genannt wird die gebuchte Menge in der Einheit des Materials
+        await Booked("Gebucht: 30 Stück Handtuch, Hauptlager", StockMovementKind.GoodsReceipt,
+            Movement(StockMovementKind.GoodsReceipt, 30) with { ItemId = TowelId, ItemName = "Handtuch" });
+
+        // Nachfüllen aus zwei Chargen: je Charge ein Paar, gemeldet wird die Summe
+        await Booked("Gebucht: 3 Flasche Massageöl, Hauptlager → Verkaufsregal", StockMovementKind.Refill,
+            Movement(StockMovementKind.Refill, -2), AtShop(Movement(StockMovementKind.Refill, 2)),
+            Movement(StockMovementKind.Refill, -1), AtShop(Movement(StockMovementKind.Refill, 1)));
+
+        // An einen anderen Standort: dessen Name, „Hauptlager“ allein wäre doppeldeutig
+        await Booked("Gebucht: 2,5 Flasche Massageöl, Hauptlager → Salzburg", StockMovementKind.Transfer,
+            Movement(StockMovementKind.Transfer, -2.5m), Movement(StockMovementKind.Transfer, 2.5m) with { LocationId = Salzburg.Id, StoragePlaceId = Guid.NewGuid() });
+
+        // Die Korrektur ist eine Differenz, kein neuer Bestand
+        await Booked("Gebucht: 2 Flasche Massageöl abgezogen, Hauptlager", StockMovementKind.Correction, Movement(StockMovementKind.Correction, -2));
+        await Booked("Gebucht: 3 Flasche Massageöl hinzugefügt, Verkaufsregal", StockMovementKind.Correction, AtShop(Movement(StockMovementKind.Correction, 3)));
     }
 
     [Fact]

@@ -77,7 +77,8 @@ public partial class PersonCardView : UserControl
             }
 
             block.BringIntoView(new Rect(0, 0, block.Bounds.Width, Math.Min(block.Bounds.Height, 40)));
-            if (top.FocusManager?.GetFocusedElement() is Visual focused && block.IsVisualAncestorOf(focused))
+            // Steht der Fokus in einer Seitenleiste (nach abgelehntem Speichern im ungültigen Feld eines Formulars), bleibt er dort.
+            if (top.FocusManager?.GetFocusedElement() is Visual focused && (block.IsVisualAncestorOf(focused) || focused.FindAncestorOfType<SidePanel>() is not null))
             {
                 return;
             }

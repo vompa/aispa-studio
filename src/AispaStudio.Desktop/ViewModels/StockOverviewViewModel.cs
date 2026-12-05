@@ -11,6 +11,9 @@ namespace AispaStudio.Desktop.ViewModels;
 public sealed record StockRow(Guid ItemId, string Name, string Unit, decimal Quantity, string QuantityText, string MinimumText, string PlannedText, string OnOrderText,
     string SuggestedText, string ExpiryText, string ValueText, bool Below, bool Expired, string PlacesText)
 {
+    /// <summary>Trennt in <see cref="PlacesText"/> die Lagerorte.</summary>
+    internal const string PlaceSeparator = " · ";
+
     public bool HasPlaces => PlacesText.Length > 0;
 
     /// <summary>Verbrauch geplant, Bestellt und Bestellvorschlag gelten nur für den Standort, nicht für einen einzelnen Lagerort.</summary>
@@ -33,12 +36,15 @@ public sealed record StockRow(Guid ItemId, string Name, string Unit, decimal Qua
 
     public bool HasStatus => StatusText.Length > 0;
 
+    /// <summary>Die erste Zeile der Detailleiste: der Gesamtbestand des Standorts, bei gewähltem Lagerort dessen Bestand, mit Einheit.</summary>
+    public string StockLine => Translator.Translate(SiteColumns ? TextKeys.Keys.Stock.Overview.DetailTotal : TextKeys.Keys.Stock.Overview.DetailAtPlace, new { quantity = QuantityText, unit = Unit });
+
     /// <summary>Der Balken gegen den Mindestbestand: voll bei dem Doppelten des Mindestbestands; ohne Mindestbestand gibt es keinen Balken.</summary>
     public double Fill { get; init; }
 
     public bool HasBar { get; init; }
 
-    /// <summary>Die übrigen Werte der Zeile für das Seitenpanel; leere Werte fehlen.</summary>
+    /// <summary>Die übrigen Werte der Zeile für die Detailleiste; leere Werte fehlen.</summary>
     public IReadOnlyList<StockDetailLine> Details { get; init; } = [];
 
     public string ChangeName => Translator.Translate(TextKeys.Keys.Stock.Overview.ChangeName, new { name = Name });
@@ -56,7 +62,7 @@ public sealed record StockRow(Guid ItemId, string Name, string Unit, decimal Qua
     /// <summary>Öffnet die Leiste im Reiter „Nachfüllen“ (nur bei gewähltem Lagerort außer dem Hauptlager).</summary>
     public ICommand? RefillCommand { get; init; }
 
-    /// <summary>Setzt Chip, Balken, „Reicht für“ und die Werte des Seitenpanels aus Mindestbestand und Richtwert der Behandlungen.</summary>
+    /// <summary>Setzt Chip, Balken, „Reicht für“ und die Werte der Detailleiste aus Mindestbestand und Richtwert der Behandlungen.</summary>
     internal StockRow WithDisplay(decimal minimum, int? treatments, ITranslator translator)
     {
         var status = Expired ? "abgelaufen" : Below || StockOverviewViewModel.IsFew(treatments) ? "nachbestellen" : "";
@@ -66,7 +72,7 @@ public sealed record StockRow(Guid ItemId, string Name, string Unit, decimal Qua
             new(Label(TextKeys.Keys.Stock.Overview.DetailUnit), Unit), new(Label(TextKeys.Keys.Stock.Overview.DetailMinimum), MinimumText),
             new(Label(TextKeys.Keys.Stock.Overview.DetailPlanned), PlannedText), new(Label(TextKeys.Keys.Stock.Overview.DetailOnOrder), OnOrderText),
             new(Label(TextKeys.Keys.Stock.Overview.DetailSuggested), SuggestedText), new(Label(TextKeys.Keys.Stock.Overview.DetailExpiry), ExpiryText),
-            new(Label(TextKeys.Keys.Stock.Overview.DetailValue), ValueText), new(Label(TextKeys.Keys.Stock.Overview.DetailPlaces), PlacesText),
+            new(Label(TextKeys.Keys.Stock.Overview.DetailValue), ValueText), new(Label(TextKeys.Keys.Stock.Overview.DetailPlaces), PlacesText.Replace(PlaceSeparator, "\n", StringComparison.Ordinal), IsStacked: true),
         ];
         return this with
         {
@@ -92,18 +98,18 @@ public sealed record StockRow(Guid ItemId, string Name, string Unit, decimal Qua
     public override string ToString() => Summary;
 }
 
-/// <summary>Ein Wert im Seitenpanel einer Bestandszeile.</summary>
-public sealed record StockDetailLine(string Label, string Value)
+/// <summary>Ein Wert in der Detailleiste einer Bestandszeile; mit <paramref name="IsStacked"/> steht ein langer Wert unter seiner Beschriftung, je Zeile ein Eintrag.</summary>
+public sealed record StockDetailLine(string Label, string Value, bool IsStacked = false)
 {
     /// <summary>Der Name für Screenreader: „Mindestbestand 2“.</summary>
-    public string Summary => $"{Label} {Value}";
+    public string Summary => $"{Label} {Value.Replace("\n", ", ", StringComparison.Ordinal)}";
 
     public override string ToString() => Summary;
 }
 
 /// <summary>
 /// Reiter „Bestand“ (R05 Slice 101, R07 Slice 143) nach <c>StockOverview.tsx</c>: Liste mit vier Spalten (Material, Bestand mit Balken, „Reicht für“, Status-Chip), Suche und „Nur unter Minimum“;
-/// die übrigen Werte einer Zeile stehen im Seitenpanel. Bei „Alle Lagerorte“ ist der Bestand die Summe des Standorts (mit Verbrauch geplant, Bestellt und Bestellvorschlag); bei einem Lagerort nur
+/// die übrigen Werte einer Zeile stehen in der Detailleiste. Bei „Alle Lagerorte“ ist der Bestand die Summe des Standorts (mit Verbrauch geplant, Bestellt und Bestellvorschlag); bei einem Lagerort nur
 /// dessen Bestand, Mindestmenge und Wert. Die Maske zeigt nur an; gerechnet wird in der API. Die Übersicht („Was ist zu tun“) steht in <see cref="StockTodoViewModel"/>.
 /// </summary>
 public sealed partial class StockOverviewViewModel : LocalizedViewModel
@@ -113,6 +119,7 @@ public sealed partial class StockOverviewViewModel : LocalizedViewModel
 
     private readonly StockViewModel _owner;
     private List<StockRow> _all = [];
+    private bool _filtering;
 
     internal StockOverviewViewModel(StockViewModel owner) : base(owner.PartTranslator)
     {
@@ -124,10 +131,24 @@ public sealed partial class StockOverviewViewModel : LocalizedViewModel
 
     /// <summary>Die gewählte Zeile; ein Sprung aus Kalender oder Assistent wählt hier das Material.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSelection))]
+    [NotifyPropertyChangedFor(nameof(HasSelection), nameof(DetailTitle))]
     public partial StockRow? SelectedRow { get; set; }
 
     public bool HasSelection => SelectedRow is not null;
+
+    /// <summary>Titel der Detailleiste: das gewählte Material.</summary>
+    public string DetailTitle => SelectedRow?.Name ?? "";
+
+    /// <summary>Doppelklick oder Enter hat die Detailleiste verlangt: der Fokus gehört in sie, auch wenn sie schon offen ist.</summary>
+    public event Action? DetailRequested;
+
+    /// <summary>Kreuz oder Esc hat die Detailleiste geschlossen: der Fokus gehört zurück auf die Zeile.</summary>
+    public event Action? DetailClosed;
+
+    /// <summary>Eine Leiste, die aus der Detailleiste geöffnet war, ist zu: der Fokus gehört auf die Zeile, wenn er nicht schon woanders steht.</summary>
+    public event Action? RowReturnRequested;
+
+    internal void RequestRowReturn() => RowReturnRequested?.Invoke();
 
     [ObservableProperty]
     public partial string Search { get; set; } = "";
@@ -152,6 +173,8 @@ public sealed partial class StockOverviewViewModel : LocalizedViewModel
 
     public bool CanManage => _owner.CanManage;
 
+    public bool IsDetailOpen => _owner.IsDetailOpen;
+
     /// <summary>Nachfüllen gibt es bei gewähltem Lagerort außer dem Hauptlager.</summary>
     public bool ShowRefill => CanBook && PlaceView && _owner.PlaceFilterId != _owner.MainPlace?.Id;
 
@@ -160,7 +183,7 @@ public sealed partial class StockOverviewViewModel : LocalizedViewModel
     /// <summary>„Material anlegen“ steht fest über der Liste (ADR 0099), nur mit dem Recht auf den Katalog.</summary>
     public bool CanCreate => _owner.CanCatalog;
 
-    /// <summary>Leert das Formular „Material anlegen“ unter der Liste und setzt den Fokus auf die Bezeichnung.</summary>
+    /// <summary>Öffnet die Leiste „Material anlegen“ mit dem Fokus auf der Bezeichnung.</summary>
     [RelayCommand]
     private Task NewItemAsync() => _owner.StartNewItemAsync();
 
@@ -198,7 +221,7 @@ public sealed partial class StockOverviewViewModel : LocalizedViewModel
             _all = [.. overview.Items.Select(i => new StockRow(i.ItemId, i.Name, i.Unit, i.Quantity, StockFormat.Quantity(i.Quantity), StockFormat.Quantity(i.MinimumQuantity),
                 StockFormat.Quantity(i.PlannedUse), i.OnOrder != 0 ? StockFormat.Quantity(i.OnOrder) : "", i.Suggested > 0 ? StockFormat.Quantity(i.Suggested) : "",
                 i.NextExpiry is { } next ? StockFormat.Date(next) : "", Money.Format(i.Value), i.BelowMinimum, ExpiredIn(i.ItemId),
-                several ? string.Join(" · ", (i.Places ?? []).Select(p => $"{names.GetValueOrDefault(p.StoragePlaceId, "")}: {StockFormat.Quantity(p.Quantity)}")) : "")
+                several ? string.Join(StockRow.PlaceSeparator, (i.Places ?? []).Select(p => $"{names.GetValueOrDefault(p.StoragePlaceId, "")}: {StockFormat.Quantity(p.Quantity)}")) : "")
                 { BookCommand = BookCommandFor(i.ItemId), RefillCommand = RefillCommandFor(i.ItemId), SiteColumns = true, CanBook = _owner.CanBook, CanChange = _owner.CanCatalog,
                     ChangeCommand = ChangeCommandFor(i.ItemId) }.WithDisplay(i.MinimumQuantity, i.TreatmentsCovered, Translator))];
             ValueText = Money.Format(overview.TotalValue);
@@ -209,19 +232,48 @@ public sealed partial class StockOverviewViewModel : LocalizedViewModel
         ApplyFilter();
     }
 
-    /// <summary>Wählt das Material in der Liste (Sprung aus Kalender, Assistent oder Scanner); das Suchfeld wird dafür geleert.</summary>
-    internal void Select(Guid itemId)
+    /// <summary>
+    /// Wählt das Material in der Liste (Sprung aus Kalender, Assistent oder Scanner) und öffnet seine Detailleiste; das Suchfeld wird dafür geleert.
+    /// Ohne <paramref name="openDetail"/> wird nur gewählt.
+    /// </summary>
+    internal void Select(Guid itemId, bool openDetail = true)
     {
         _owner.ScanText = "";
         Search = "";
         OnlyBelow = false;
         SelectedRow = Rows.FirstOrDefault(r => r.ItemId == itemId);
+        if (openDetail && SelectedRow is not null)
+        {
+            _owner.IsDetailOpen = true;
+        }
     }
+
+    /// <summary>Öffnet die Detailleiste der gewählten Zeile; falsch, wenn keine gewählt ist. Solange sie offen ist, folgt sie der Auswahl.</summary>
+    public bool OpenSelected()
+    {
+        if (SelectedRow is null)
+        {
+            return false;
+        }
+
+        _owner.IsDetailOpen = true;
+        if (_owner.IsDetailOpen)
+        {
+            RequestDetailFocus();
+        }
+
+        return true;
+    }
+
+    /// <summary>Die Ansicht soll den Fokus in die Detailleiste setzen.</summary>
+    internal void RequestDetailFocus() => DetailRequested?.Invoke();
 
     private void ApplyFilter()
     {
         var selected = SelectedRow?.ItemId;
         var text = Search.Trim();
+        // Beim Neufüllen ist die Auswahl kurz leer (die Liste setzt sie selbst zurück); die Detailleiste entscheidet sich erst danach.
+        _filtering = true;
         Rows.Clear();
         foreach (var row in _all.Where(r => r.Name.Contains(text, StringComparison.CurrentCultureIgnoreCase) && (!OnlyBelow || r.Below)))
         {
@@ -229,12 +281,34 @@ public sealed partial class StockOverviewViewModel : LocalizedViewModel
         }
 
         SelectedRow = Rows.FirstOrDefault(r => r.ItemId == selected);
+        _filtering = false;
+        CloseDetailWithoutSelection();
         OnPropertyChanged(nameof(ShowEmpty));
     }
 
-    /// <summary>Schließt das Seitenpanel der Zeile.</summary>
+    /// <summary>Kreuz oder Esc: schließt die Detailleiste, die Zeile bleibt gewählt.</summary>
     [RelayCommand]
-    private void CloseDetail() => SelectedRow = null;
+    private void CloseDetail()
+    {
+        _owner.IsDetailOpen = false;
+        DetailClosed?.Invoke();
+    }
+
+    private void CloseDetailWithoutSelection()
+    {
+        if (SelectedRow is null)
+        {
+            _owner.IsDetailOpen = false;
+        }
+    }
+
+    partial void OnSelectedRowChanged(StockRow? value)
+    {
+        if (!_filtering)
+        {
+            CloseDetailWithoutSelection();
+        }
+    }
 
     partial void OnSearchChanged(string value) => ApplyFilter();
 
@@ -256,7 +330,7 @@ public sealed partial class StockOverviewViewModel : LocalizedViewModel
     /// <summary>Das Material reicht laut Richtwert nur noch für wenige Behandlungen.</summary>
     internal static bool IsFew(int? treatments) => treatments is { } count && count <= FewTreatments;
 
-    /// <summary>„Material ändern“: eine angefangene Eingabe im Formular wird vorher nachgefragt.</summary>
+    /// <summary>„Material ändern“: eigene Eingaben in der offenen Leiste werden vorher nachgefragt.</summary>
     public async Task ChangeAsync(Guid itemId)
     {
         if (_owner.Items.FirstOrDefault(i => i.Id == itemId) is not { } item)
@@ -264,7 +338,7 @@ public sealed partial class StockOverviewViewModel : LocalizedViewModel
             return;
         }
 
-        if (await UnsavedChanges.ConfirmLeaveAsync(_owner.Dialogs, _owner.ItemForm).ConfigureAwait(true))
+        if (await _owner.LeaveSidePanelAsync().ConfigureAwait(true))
         {
             _owner.ItemForm.Edit(item);
             if (_owner.TakeBarcodeToAssign() is { } code)

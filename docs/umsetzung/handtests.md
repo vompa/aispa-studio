@@ -536,6 +536,25 @@ Expected: Das Formular bleibt zu, die Karte zeigt eine Fehlermeldung. Nach dem S
 Closes: Aufgabe T-213
 Result: ☐
 
+### T-212 – Details und Formulare der Verwaltung als Seitenleiste
+Start: Windows-App mit Beispiel-Spa, echtes Fenster, als Inhaberin; Verwaltung › Lager › Bestand, Ansicht „Material“.
+1. Eine Materialzeile einmal anklicken, dann doppelklicken. Mit den Pfeiltasten eine andere Zeile wählen, die Liste ganz nach unten rollen, Esc drücken.
+Expected: Der einfache Klick wählt nur. Der Doppelklick öffnet rechts die Seitenleiste mit Bestand und Status; sie folgt der Auswahl, bleibt beim Rollen vollständig stehen und schließt mit Esc.
+2. **Bewegung buchen**, Material wählen, Menge eintragen, auf das Kreuz klicken, in der Rückfrage Enter drücken. Danach erneut das Kreuz und **Verwerfen**.
+Expected: Es fragt „Bewegung noch buchen?“ mit **Buchen**, **Verwerfen** und **Abbrechen**. Enter bucht nicht, die Leiste bleibt mit den Eingaben, der Fokus liegt an der früheren Stelle in der Leiste. **Verwerfen** schließt die Leiste; notieren, wo danach der Fokus steht.
+3. **Bewegung buchen**, eine Bewegung vollständig eintragen und **Buchen**; einmal im breiten Fenster, einmal im Mindestfenster (1100 × 680).
+Expected: Unten steht „Gebucht: …“ mit Menge, Material und Lagerort, die Leiste bleibt offen und leer. Im Mindestfenster darf die Meldung **Buchen** nicht so verdecken, dass der Knopf unbedienbar ist.
+4. Unter der Materialliste nach einem Formular suchen, dann **Material anlegen**, eine Bezeichnung tippen, Esc, **Abbrechen**, danach Strg+S.
+Expected: Unter der Liste steht kein Formular. Die Leiste „Material anlegen“ öffnet sich; Esc fragt „Änderungen speichern?“; nach **Abbrechen** bleibt die Eingabe; Strg+S legt das Material an und schließt die Leiste.
+5. Mindestfenster, **Einrichtung** › **Lagerorte**: „KI und Hilfe“ öffnen, einen Lagerort wählen, **Mindestmenge hinzufügen**, Liste und Formular rollen. Danach **Lieferanten** genauso rollen.
+Expected: Liste und Formular rollen getrennt, **Speichern** bleibt sichtbar, die Zeile der Mindestmenge ist vollständig zu sehen und zu bedienen.
+6. Verwaltung › Team › **Zeiten**: eine Zelle anklicken, **Ändern** oder **Zeit nachtragen**, **Verwerfen**, Esc.
+Expected: Die Zeiten des Tages stehen in der Seitenleiste, die gewählte Zelle bleibt daneben im Bild, Grund, **Speichern** und **Verwerfen** sind sichtbar. **Verwerfen** schließt nur die Eingabe, Esc die Leiste.
+7. Team › **Personen**, eine Person wählen: unter „Profil“ **Zertifikat hinzufügen** und **Verwerfen**. Unter „Lohn und Akte“ **Anmerkung anlegen**, Text tippen, dann bei den Regelungen **Hinweis anlegen**.
+Expected: Jedes Formular öffnet als Seitenleiste; der Hauptknopf nennt den Gegenstand. Vor dem Wechsel von der Anmerkung zum Hinweis fragt die App „Änderungen speichern?“; es steht nie mehr als eine Leiste offen.
+Closes: Auftrag T-212
+Result: ☐
+
 ### T-219 – Kassa: Verwerfen nach Storno, Anzahlung mit Gutschein
 Start: Windows-App mit Beispiel-Spa, echtes Fenster, als Inhaberin; „Kassa“.
 1. Einen Termin kassieren, den Beleg unter **Belege** stornieren, die Rechnung unter „Geparkte Rechnungen“ öffnen, **Verwerfen** und bestätigen.

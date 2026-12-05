@@ -60,18 +60,19 @@ public sealed partial class ViewTests
         Assert.True(Shows(window, "Status"));
         Assert.False(Shows(window, "Verbrauch geplant"));
         Assert.True(Shows(window, "nachbestellen"));
-        Assert.Null(Named<ContentControl>(window, "RowDetail").Content);
+        var panel = Named<SidePanel>(window, "StockDetailPanel");
+        Assert.False(panel.IsEffectivelyVisible);
 
         stock.Overview.Select(OilId);
         await Pump(Settling);
 
         Assert.True(Shows(window, "Mindestbestand"));
         Assert.True(Shows(window, "Verbrauch geplant"));
-        var closeButton = Named<Button>(window, "CloseRowDetailButton");
-        Assert.True(closeButton.IsEffectivelyVisible);
-        ClickCenter(window, closeButton);
+        Assert.True(panel.IsEffectivelyVisible);
+        ClickCenter(window, panel.GetVisualDescendants().OfType<SidePanelHeader>().Single().GetVisualDescendants().OfType<Button>().Last(b => b.IsEffectivelyVisible));
         await Pump(Settling);
-        Assert.Null(stock.Overview.SelectedRow);
+        Assert.False(panel.IsEffectivelyVisible);
+        Assert.Equal(OilId, stock.Overview.SelectedRow?.ItemId);
 
         // das Bild für das Handbuch endet mit offenem Seitenpanel
         stock.Overview.Select(TowelId);

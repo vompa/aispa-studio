@@ -102,8 +102,8 @@ public partial class ConfirmDialogView : UserControl
     });
 
     /// <summary>
-    /// Mit Eingabefeld (z. B. Grund beim Storno) bekommt das Feld den Anfangsfokus (Fluent 2); Enter im Feld löst nichts aus. Ohne Feld: zerstörende Aktion auf „Abbrechen“,
-    /// damit Enter sie nie auslöst; sonst auf den primären Knopf.
+    /// Mit Eingabefeld (z. B. Grund beim Storno) bekommt das Feld den Anfangsfokus (Fluent 2); Enter im Feld löst nichts aus. Ohne Feld: zerstörende Aktion (und eine Rückfrage mit <see cref="ConfirmRequest.FocusCancel"/>)
+    /// auf „Abbrechen“, damit Enter sie nie auslöst; sonst auf den primären Knopf.
     /// </summary>
     private void FocusInitial(ConfirmDialogViewModel dialog)
     {
@@ -126,7 +126,7 @@ public partial class ConfirmDialogView : UserControl
             return;
         }
 
-        var name = dialog.IsDestructive || !dialog.HasConfirm ? "CancelButton" : "ConfirmButton";
+        var name = dialog.IsDestructive || dialog.Request.FocusCancel || !dialog.HasConfirm ? "CancelButton" : "ConfirmButton";
         this.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.Name == name)?.Focus(NavigationMethod.Tab);
     }
 

@@ -3,6 +3,7 @@
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
              xmlns:loc="using:AispaStudio.Desktop.Localization"
+             xmlns:views="using:AispaStudio.Desktop.Views"
              x:Class="AispaStudio.Desktop.Views.TeamView"
              x:DataType="vm:TeamViewModel"
              ui:SaveShortcut.IsScope="True">
@@ -39,9 +40,21 @@
       <ContentControl x:Name="PlanHost" Content="{Binding Plan}" Margin="0,0,16,16" />
     </ScrollViewer>
 
-    <ScrollViewer Grid.Row="2" x:Name="TimesScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" IsVisible="{Binding ShowsTimesView}">
-      <ContentControl x:Name="TimesPlanHost" Content="{Binding Times}" Margin="0,0,16,16" />
-    </ScrollViewer>
+    <!--
+      Zeiten (T-212, Brief 5.12): der geöffnete Tag steht als Seitenleiste außerhalb der Rollfläche; neben der Tabelle, solange sie ihre Breite behält (Namen 176, sieben Tage 728,
+      Woche 104, Rand 16), sonst darüber.
+    -->
+    <ui:SidePanelHost Grid.Row="2" MinContentWidth="1024" IsVisible="{Binding ShowsTimesView}">
+      <ScrollViewer x:Name="TimesScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <ContentControl x:Name="TimesPlanHost" Content="{Binding Times}" Margin="0,0,16,16" />
+      </ScrollViewer>
+      <ui:SidePanel x:Name="TimesDayPanel" RestoresFocusOnReopen="True" DataContext="{Binding Times}" x:DataType="vm:TimesheetViewModel" Title="{Binding Day?.Heading}" IsOpen="{Binding IsDayOpen, Mode=TwoWay}"
+                    ui:SaveShortcut.IsScope="True">
+        <ui:SidePanel.Body>
+          <ContentControl Content="{Binding Day}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+        </ui:SidePanel.Body>
+      </ui:SidePanel>
+    </ui:SidePanelHost>
 
     <!--
       Seitenleiste „Anträge“ des Wochenplans (ADR 0098, Brief 5.12): liegt rechts über dem Wochenraster, denn das Raster braucht mit der Namensspalte 904 px und beim
@@ -159,6 +172,56 @@
 
       <ContentControl Grid.Column="1" x:Name="CardHost" Content="{Binding Card}" />
       <TextBlock Grid.Column="1" Text="{loc:T team.view.textBlock5.text}" Classes="muted" VerticalAlignment="Top" IsVisible="{Binding Card, Converter={x:Static ObjectConverters.IsNull}}" />
+
+      <!--
+        Geöffneter Tag der Zeiten auf der Karte (T-212), im selben Platz wie „Verlauf“. Der Rahmen blendet ihn in anderen Bereichen der Karte aus, offen und mit Eingaben bleibt er.
+      -->
+      <Panel Grid.Column="1" IsVisible="{Binding Card?.ShowsTimes, TargetNullValue=False}">
+        <ui:SidePanel x:Name="CardDayPanel" RestoresFocusOnReopen="True" HorizontalAlignment="Right" DataContext="{Binding Card?.Times}" x:DataType="vm:TimesheetViewModel" Title="{Binding Day?.Heading}"
+                      IsOpen="{Binding IsDayOpen, Mode=TwoWay}" ui:SaveShortcut.IsScope="True">
+          <ui:SidePanel.Body>
+            <ContentControl Content="{Binding Day}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+          </ui:SidePanel.Body>
+        </ui:SidePanel>
+      </Panel>
+
+      <!--
+        Formulare der Karte (T-212): „Zuständigkeiten“, „Personalakte“ und „Regelungen und Vollmachten“ im selben Platz. Wie beim Tag blendet der Rahmen sie in anderen
+        Bereichen aus, offen und mit Eingaben bleiben sie.
+      -->
+      <Panel Grid.Column="1" IsVisible="{Binding Card?.ShowsDuties, TargetNullValue=False}">
+        <ui:SidePanel x:Name="CardDutyPanel" RestoresFocusOnReopen="True" HorizontalAlignment="Right" DataContext="{Binding Card?.Duties}" x:DataType="vm:PersonDutiesViewModel" Title="{Binding FormTitle}"
+                      IsOpen="{Binding IsFormOpen, Mode=TwoWay}" ui:SaveShortcut.IsScope="True">
+          <ui:SidePanel.HeaderAction>
+            <ui:HelpButton Topic="zustaendigkeiten-zertifikate" Section="person" Margin="0,0,4,0" />
+          </ui:SidePanel.HeaderAction>
+          <ui:SidePanel.Body>
+            <views:PersonDutiesPanel />
+          </ui:SidePanel.Body>
+        </ui:SidePanel>
+      </Panel>
+      <Panel Grid.Column="1" IsVisible="{Binding Card?.ShowsHrFile, TargetNullValue=False}">
+        <ui:SidePanel x:Name="CardHrFilePanel" RestoresFocusOnReopen="True" HorizontalAlignment="Right" DataContext="{Binding Card?.HrFile}" x:DataType="vm:PersonHrFileViewModel" Title="{Binding FormTitle}"
+                      IsOpen="{Binding IsFormOpen, Mode=TwoWay}" ui:SaveShortcut.IsScope="True">
+          <ui:SidePanel.HeaderAction>
+            <ui:HelpButton Topic="personalakte" Section="{Binding HelpSection}" Margin="0,0,4,0" />
+          </ui:SidePanel.HeaderAction>
+          <ui:SidePanel.Body>
+            <views:PersonHrFilePanel />
+          </ui:SidePanel.Body>
+        </ui:SidePanel>
+      </Panel>
+      <Panel Grid.Column="1" IsVisible="{Binding Card?.ShowsRegulations, TargetNullValue=False}">
+        <ui:SidePanel x:Name="CardRegulationPanel" RestoresFocusOnReopen="True" HorizontalAlignment="Right" DataContext="{Binding Card?.Regulations}" x:DataType="vm:PersonRegulationsViewModel" Title="{Binding FormTitle}"
+                      IsOpen="{Binding IsFormOpen, Mode=TwoWay}" ui:SaveShortcut.IsScope="True">
+          <ui:SidePanel.HeaderAction>
+            <ui:HelpButton Topic="regelungen-vollmachten" Section="{Binding HelpSection}" Margin="0,0,4,0" />
+          </ui:SidePanel.HeaderAction>
+          <ui:SidePanel.Body>
+            <views:PersonRegulationsPanel />
+          </ui:SidePanel.Body>
+        </ui:SidePanel>
+      </Panel>
 
       <!-- Verlauf der Person als Seitenleiste (ADR 0098, Brief 5.12): liegt rechts über der Karte, denn beim Mindestfenster bliebe neben Liste und Leiste zu wenig für das Profil -->
       <ui:HistoryPanel Grid.Column="1" x:Name="CardHistory" HorizontalAlignment="Right" DataContext="{Binding Card}" x:DataType="vm:PersonCardViewModel"

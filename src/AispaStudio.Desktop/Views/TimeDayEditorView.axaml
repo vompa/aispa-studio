@@ -7,71 +7,78 @@
              x:DataType="vm:TimeDayEditorViewModel">
   <!--
     Zeiten eines Tages (R05 Slice 99), nach DayPanel und RecordEditor in web/src/time/TimesheetPage.tsx: Soll, Ist und Pause, Hinweise, die Abschnitte mit „Ändern“ und „Verlauf“,
-    darunter Nachtragen und Ändern mit Beginn, Ende und Pflichtgrund. Die Leiste „Speichern / Verwerfen“ gehört zum Editor; Strg+S gilt über den Bereich Team (TeamView).
+    darunter Nachtragen und Ändern mit Beginn, Ende und Pflichtgrund. Inhalt der Seitenleiste in TeamView (T-212): Titel und Kreuz stehen im Kopf der Leiste; der Inhalt rollt,
+    Fehler, „Speichern / Verwerfen“ und „Entfernen“ stehen fest im Fuß. Strg+S gilt über den Bereich Team (TeamView).
     Mit nur Leserecht (Backoffice) fehlen „Ändern“ und „Zeit nachtragen“.
   -->
-  <Border x:Name="TimeDay" Classes="card" Padding="16" AutomationProperties.Name="{loc:T time.dayEditor.timeDay.automationName}">
-    <StackPanel Spacing="12">
-      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-        <TextBlock x:Name="TimeDayHeading" Text="{Binding Heading}" Classes="h3" VerticalAlignment="Center" TextWrapping="Wrap" />
-        <Button Grid.Column="1" x:Name="CloseTimeDayButton" Content="{loc:T time.dayEditor.closeTimeDayButton.content}" Command="{Binding CloseCommand}" Classes="small" ToolTip.Tip="{loc:T time.dayEditor.closeTimeDayButton.toolTip}" />
-      </Grid>
+  <Border x:Name="TimeDay" AutomationProperties.Name="{loc:T time.dayEditor.timeDay.automationName}">
+    <Grid RowDefinitions="*,Auto">
+      <ScrollViewer x:Name="TimeDayScroll" Classes="panelbody" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="12" Margin="20,12,20,16">
+          <TextBlock x:Name="TimeSummary" Text="{Binding SummaryText}" Classes="muted num" TextWrapping="Wrap" />
+          <ui:InfoBar x:Name="TimeWarnings" Severity="Warning" Title="{loc:T time.dayEditor.timeWarnings.title}" Message="{Binding WarningsText}" IsVisible="{Binding HasWarnings}" />
 
-      <TextBlock x:Name="TimeSummary" Text="{Binding SummaryText}" Classes="muted num" />
-      <ui:InfoBar x:Name="TimeWarnings" Severity="Warning" Title="{loc:T time.dayEditor.timeWarnings.title}" Message="{Binding WarningsText}" IsVisible="{Binding HasWarnings}" />
-
-      <TextBlock Text="{loc:T time.dayEditor.textBlock.text}" Classes="muted small" IsVisible="{Binding HasNoRecords}" />
-      <ItemsControl x:Name="TimeRecords" ItemsSource="{Binding Records}" AutomationProperties.Name="{loc:T time.dayEditor.timeRecords.automationName}">
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="vm:TimeRecordRow">
-            <StackPanel Spacing="4" Margin="0,0,0,8">
-              <Grid ColumnDefinitions="*,88,88" ColumnSpacing="8">
-                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                  <TextBlock Text="{Binding SpanText}" Classes="num" />
-                  <TextBlock Text="{Binding DetailText}" Classes="muted small" IsVisible="{Binding HasDetail}" VerticalAlignment="Center" />
+          <TextBlock Text="{loc:T time.dayEditor.textBlock.text}" Classes="muted small" TextWrapping="Wrap" IsVisible="{Binding HasNoRecords}" />
+          <ItemsControl x:Name="TimeRecords" ItemsSource="{Binding Records}" AutomationProperties.Name="{loc:T time.dayEditor.timeRecords.automationName}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:TimeRecordRow">
+                <!-- Zwei Zeilen, denn die Leiste ist schmal: Zeitspanne mit Zusatz, darunter die beiden Knöpfe -->
+                <StackPanel Spacing="4" Margin="0,0,0,12">
+                  <WrapPanel ItemSpacing="8" LineSpacing="2">
+                    <TextBlock Text="{Binding SpanText}" Classes="num" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding DetailText}" Classes="muted small" TextWrapping="Wrap" IsVisible="{Binding HasDetail}" VerticalAlignment="Center" />
+                  </WrapPanel>
+                  <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Button Content="{loc:T time.dayEditor.button.content}" Classes="small" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding ChangeCommand}" IsVisible="{Binding CanChange}"
+                            AutomationProperties.Name="{Binding ChangeName}" />
+                    <Button Grid.Column="1" Content="{loc:T time.dayEditor.button2.content}" Classes="small" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding HistoryCommand}" IsVisible="{Binding CanHistory}"
+                            AutomationProperties.Name="{Binding HistoryName}" />
+                  </Grid>
+                  <ItemsControl ItemsSource="{Binding History}" IsVisible="{Binding HasHistory}" Margin="12,0,0,0">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String">
+                        <TextBlock Text="{Binding}" Classes="muted small" TextWrapping="Wrap" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
                 </StackPanel>
-                <Button Grid.Column="1" Content="{loc:T time.dayEditor.button.content}" Classes="small" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding ChangeCommand}" IsVisible="{Binding CanChange}"
-                        AutomationProperties.Name="{Binding ChangeName}" />
-                <Button Grid.Column="2" Content="{loc:T time.dayEditor.button2.content}" Classes="small" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding HistoryCommand}" IsVisible="{Binding CanHistory}"
-                        AutomationProperties.Name="{Binding HistoryName}" />
-              </Grid>
-              <ItemsControl ItemsSource="{Binding History}" IsVisible="{Binding HasHistory}" Margin="12,0,0,0">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="x:String">
-                    <TextBlock Text="{Binding}" Classes="muted small" TextWrapping="Wrap" />
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <Button x:Name="AddTimeButton" Content="{loc:T time.dayEditor.addTimeButton.content}" Command="{Binding AddCommand}" IsVisible="{Binding CanAdd}" HorizontalAlignment="Left" />
+
+          <StackPanel x:Name="TimeEditor" Spacing="12" IsVisible="{Binding IsEditing}">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding EditorTitle}" Classes="h3" VerticalAlignment="Center" TextWrapping="Wrap" />
+              <ui:HelpButton Topic="zeiten-korrigieren" Grid.Column="1" />
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="16">
+              <ui:FormField Label="{loc:T time.dayEditor.formField.label}" IsRequired="True" Error="{Binding StartError}">
+                <ui:TimeField x:Name="StartField" Value="{Binding Start}" AutomationProperties.Name="{loc:T time.dayEditor.startField.automationName}" />
+              </ui:FormField>
+              <ui:FormField Label="{loc:T time.dayEditor.formField2.label}" Help="{Binding NextDayHint}">
+                <ui:TimeField Value="{Binding End}" AutomationProperties.Name="{loc:T time.dayEditor.timeField.automationName}" />
+              </ui:FormField>
             </StackPanel>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-
-      <Button x:Name="AddTimeButton" Content="{loc:T time.dayEditor.addTimeButton.content}" Command="{Binding AddCommand}" IsVisible="{Binding CanAdd}" HorizontalAlignment="Left" />
-
-      <StackPanel x:Name="TimeEditor" Spacing="12" IsVisible="{Binding IsEditing}">
-        <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="{Binding EditorTitle}" Classes="h3" VerticalAlignment="Center" />
-          <ui:HelpButton Topic="zeiten-korrigieren" Grid.Column="1" />
-        </Grid>
-        <StackPanel Orientation="Horizontal" Spacing="16">
-          <ui:FormField Label="{loc:T time.dayEditor.formField.label}" IsRequired="True" Error="{Binding StartError}">
-            <ui:TimeField x:Name="StartField" Value="{Binding Start}" AutomationProperties.Name="{loc:T time.dayEditor.startField.automationName}" />
-          </ui:FormField>
-          <ui:FormField Label="{loc:T time.dayEditor.formField2.label}" Help="{Binding NextDayHint}">
-            <ui:TimeField Value="{Binding End}" AutomationProperties.Name="{loc:T time.dayEditor.timeField.automationName}" />
-          </ui:FormField>
+            <ui:FormField Label="{loc:T time.dayEditor.formField3.label}" IsRequired="True" Error="{Binding ReasonError}">
+              <TextBox x:Name="TimeReason" Text="{Binding Reason}" PlaceholderText="{loc:T time.dayEditor.timeReason.placeholderText}" AutomationProperties.Name="{loc:T time.dayEditor.timeReason.automationName}" />
+            </ui:FormField>
+          </StackPanel>
         </StackPanel>
-        <ui:FormField Label="{loc:T time.dayEditor.formField3.label}" IsRequired="True" Error="{Binding ReasonError}">
-          <TextBox x:Name="TimeReason" Text="{Binding Reason}" PlaceholderText="{loc:T time.dayEditor.timeReason.placeholderText}" AutomationProperties.Name="{loc:T time.dayEditor.timeReason.automationName}" />
-        </ui:FormField>
+      </ScrollViewer>
+      <!-- 60 unten: dort liegt die runde KI-Schaltfläche der Shell -->
+      <StackPanel Grid.Row="1" Spacing="8" Margin="20,12,20,60">
         <ui:InfoBar Severity="Error" Title="{loc:T time.dayEditor.infoBar.title}" Message="{Binding Error}" IsVisible="{Binding HasError}" CloseCommand="{Binding CloseErrorCommand}" />
-        <StackPanel Orientation="Horizontal" Spacing="24">
-          <ui:SaveBar SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardChangesCommand}" CanDiscard="True" />
-          <Button x:Name="RemoveTimeButton" Content="{loc:T time.dayEditor.removeTimeButton.content}" Classes="ghost danger" Command="{Binding RemoveCommand}" IsVisible="{Binding CanRemove}"
-                  ToolTip.Tip="{loc:T time.dayEditor.removeTimeButton.toolTip}" />
+        <StackPanel Spacing="8" IsVisible="{Binding IsEditing}">
+          <Border Classes="divider" />
+          <WrapPanel ItemSpacing="8" LineSpacing="8">
+            <ui:SaveBar SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardChangesCommand}" CanDiscard="True" />
+            <Button x:Name="RemoveTimeButton" Content="{loc:T time.dayEditor.removeTimeButton.content}" Classes="ghost danger" Command="{Binding RemoveCommand}" IsVisible="{Binding CanRemove}"
+                    ToolTip.Tip="{loc:T time.dayEditor.removeTimeButton.toolTip}" />
+          </WrapPanel>
         </StackPanel>
       </StackPanel>
-    </StackPanel>
+    </Grid>
   </Border>
 </UserControl>

@@ -124,6 +124,7 @@ public sealed partial class TimesheetViewModel : LocalizedViewModel, IEditableAr
     private int _version;
     private bool _loaded;
     private bool _reverting;
+    private bool _dayDismissed;
 
     public TimesheetViewModel(TeamContext context, Guid? employeeId, Guid? preferredLocation = null)
         : base(context.Translator, nameof(EmptyText), nameof(WeekTitle))
@@ -187,10 +188,39 @@ public sealed partial class TimesheetViewModel : LocalizedViewModel, IEditableAr
 
     /// <summary>Der geöffnete Tag; ein Klick auf eine andere Zelle ersetzt ihn (nach der Rückfrage bei ungespeicherten Änderungen).</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasDay), nameof(HasUnsavedChanges))]
+    [NotifyPropertyChangedFor(nameof(HasDay), nameof(IsDayOpen), nameof(HasUnsavedChanges))]
     public partial TimeDayEditorViewModel? Day { get; private set; }
 
     public bool HasDay => Day is not null;
+
+    /// <summary>Die Seitenleiste des Tages steht offen. Das Kreuz und Esc setzen den Wert aus der Ansicht auf falsch; mit eigenen Eingaben wird dann erst gefragt.</summary>
+    public bool IsDayOpen
+    {
+        get => HasDay && !_dayDismissed;
+        set
+        {
+            if (value || !IsDayOpen)
+            {
+                return;
+            }
+
+            if (!HasUnsavedChanges)
+            {
+                _ = TryCloseDayAsync();
+                return;
+            }
+
+            // Die Leiste ist schon zu: sie öffnet wieder, dann wird gefragt (Muster „Bewegung buchen“).
+            _dayDismissed = true;
+            OnPropertyChanged();
+            OnUi(() =>
+            {
+                _dayDismissed = false;
+                OnPropertyChanged(nameof(IsDayOpen));
+                _ = TryCloseDayAsync();
+            });
+        }
+    }
 
     public bool HasUnsavedChanges => Day?.HasUnsavedChanges == true;
 
@@ -335,22 +365,23 @@ public sealed partial class TimesheetViewModel : LocalizedViewModel, IEditableAr
         await LoadAsync().ConfigureAwait(true);
     }
 
-    private void ReturnTo(Choice? location)
+    private void ReturnTo(Choice? location) => OnUi(() =>
     {
-        void Return()
-        {
-            _reverting = true;
-            SelectedLocation = location;
-            _reverting = false;
-        }
+        _reverting = true;
+        SelectedLocation = location;
+        _reverting = false;
+    });
 
+    /// <summary>Nach dem laufenden Ereignis der Ansicht; ohne Oberfläche sofort.</summary>
+    private void OnUi(Action action)
+    {
         if (_ui is null)
         {
-            Return();
+            action();
         }
         else
         {
-            _ui.Post(_ => Return(), null);
+            _ui.Post(_ => action(), null);
         }
     }
 
@@ -371,7 +402,7 @@ public sealed partial class TimesheetViewModel : LocalizedViewModel, IEditableAr
             return;
         }
 
-        var editor = new TimeDayEditorViewModel(_context, locationId, Locations, _context.ZoneAt(locationId), row.Id, row.Name, cell.Day, ReloadAfterSaveAsync, () => _ = CloseDayAsync())
+        var editor = new TimeDayEditorViewModel(_context, locationId, Locations, _context.ZoneAt(locationId), row.Id, row.Name, cell.Day, ReloadAfterSaveAsync)
         {
             Dialogs = Dialogs,
         };
@@ -399,13 +430,17 @@ public sealed partial class TimesheetViewModel : LocalizedViewModel, IEditableAr
 
     private Task<bool> LeaveDayAsync() => Day is { } day ? UnsavedChanges.ConfirmLeaveAsync(Dialogs, day) : Task.FromResult(true);
 
-    private async Task CloseDayAsync()
+    /// <summary>Schließt den offenen Tag, mit ungespeicherten Eingaben nach der Rückfrage; false, wenn er offen bleibt.</summary>
+    public async Task<bool> TryCloseDayAsync()
     {
-        if (await LeaveDayAsync().ConfigureAwait(true))
+        if (!await LeaveDayAsync().ConfigureAwait(true))
         {
-            Day = null;
-            MarkOpen();
+            return false;
         }
+
+        Day = null;
+        MarkOpen();
+        return true;
     }
 
     /// <summary>Nach dem Speichern oder Entfernen: die Zeiten neu laden, der Tag bleibt offen und zeigt den neuen Stand.</summary>

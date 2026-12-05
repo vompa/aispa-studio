@@ -146,6 +146,121 @@ public sealed class StockSubtabsTests
     }
 
     [Fact]
+    public async Task Given_die_Detailleiste_ist_offen_When_Buchung_Ansicht_oder_Standort_wechseln_Then_schliesst_sie_und_rechts_steht_hoechstens_eine_Leiste()
+    {
+        var stock = await Open(Api(two: true));
+        stock.SetTab(StockTab.Stock);
+
+        stock.Overview.Select(OilId);
+        Assert.True(stock.IsDetailOpen);
+        stock.Overview.Book(OilId);
+        Assert.Equal(StockSidePanel.Booking, stock.RightPanel);
+        stock.Overview.Select(TowelId);
+        Assert.True(stock.IsDetailOpen);
+        Assert.False(stock.Booking.IsOpen);
+        stock.SetTab(StockTab.Movements);
+        Assert.Equal(StockSidePanel.None, stock.RightPanel);
+        stock.SetTab(StockTab.Stock);
+        stock.Overview.Select(TowelId);
+        stock.SelectedLocation = stock.Locations[1];
+        Assert.False(stock.IsDetailOpen);
+    }
+
+    [Fact]
+    public async Task Given_ein_Material_mit_Eingaben_When_etwas_die_Leiste_ersetzen_wuerde_Then_fragt_das_Lager_und_Reiter_und_Standort_lassen_es_offen()
+    {
+        var stock = await Open(Api(two: true));
+        var dialogs = new FakeDialogs();
+        stock.Dialogs = dialogs;
+        stock.SetTab(StockTab.Stock);
+        await stock.Overview.NewItemCommand.ExecuteAsync(null);
+        stock.ItemForm.ItemName = "Kerze";
+
+        // Reiter, Ansicht und Standort fragen nicht und lassen Leiste und Eingaben stehen
+        stock.SetTab(StockTab.Count);
+        stock.SetTab(StockTab.Stock);
+        stock.SelectedLocation = stock.Locations[1];
+        Assert.Empty(dialogs.Asked);
+        Assert.Equal((StockSidePanel.Item, true, "Kerze"), (stock.RightPanel, stock.ItemForm.IsOpen, stock.ItemForm.ItemName));
+
+        // Abbrechen: Details, „Bewegung buchen“, „Material anlegen“ und „Ändern“ lassen das Formular unverändert, nie stehen zwei Leisten offen
+        stock.Overview.Select(TowelId);
+        stock.OpenBookingPanelCommand.Execute(null);
+        await stock.Overview.NewItemCommand.ExecuteAsync(null);
+        await stock.Overview.ChangeAsync(TowelId);
+        Assert.Equal(4, dialogs.AssertRules().Asked.Count);
+        Assert.Equal((StockSidePanel.Item, false, "Kerze"), (stock.RightPanel, stock.Booking.IsOpen, stock.ItemForm.ItemName));
+
+        // Verwerfen: die Buchung ersetzt das Formular
+        dialogs.Answer(ConfirmChoice.Alternative);
+        stock.OpenBookingPanelCommand.Execute(null);
+        Assert.Equal((StockSidePanel.Booking, false, ""), (stock.RightPanel, stock.ItemForm.IsOpen, stock.ItemForm.ItemName));
+
+        // Eine unveränderte Leiste „Material ändern“ weicht ohne Rückfrage
+        await stock.Overview.ChangeAsync(TowelId);
+        Assert.Equal((StockSidePanel.Item, false), (stock.RightPanel, stock.Booking.IsOpen));
+        stock.Overview.Select(OilId);
+        Assert.Equal((5, StockSidePanel.Detail, false), (dialogs.Asked.Count, stock.RightPanel, stock.ItemForm.IsEditing));
+    }
+
+    [Fact]
+    public async Task Given_eine_Buchung_mit_Eingaben_When_etwas_sie_ersetzen_wuerde_Then_fragt_das_Lager_und_nach_dem_Buchen_oder_nur_vorbelegt_nicht()
+    {
+        var stock = await Open(Api(two: true));
+        var dialogs = new FakeDialogs();
+        stock.Dialogs = dialogs;
+        stock.SetTab(StockTab.Stock);
+
+        // Nur vorbelegt (aus der Zeile) und bloß die Art gewechselt ist keine Eingabe; Reiter und Ansicht lassen die Buchung offen
+        stock.Overview.Book(OilId);
+        stock.Booking.IsCorrection = true;
+        Assert.False(stock.Booking.HasUnsavedChanges);
+        stock.SetTab(StockTab.Movements);
+        Assert.Equal(StockSidePanel.Booking, stock.RightPanel);
+
+        // Mit Eingaben ebenso; ein Artwechsel danach lässt sie ungespeichert
+        stock.Booking.Amount = "2";
+        stock.Booking.IsReceipt = true;
+        Assert.True(stock.Booking.HasUnsavedChanges);
+        stock.SetTab(StockTab.Count);
+        stock.SetTab(StockTab.Stock);
+        Assert.Empty(dialogs.Asked);
+
+        // Abbrechen: Details, neue Vorbelegung und Standort lassen die Buchung unverändert
+        stock.Overview.Select(TowelId);
+        stock.Overview.Book(TowelId);
+        stock.SelectedLocation = stock.Locations[1];
+        Assert.Equal(3, dialogs.AssertRules().Asked.Count);
+        Assert.Equal((StockSidePanel.Booking, StockTab.Stock, stock.Locations[0]), (stock.RightPanel, stock.Tab, stock.SelectedLocation));
+        Assert.Equal((OilId, "2"), (stock.Booking.SelectedItem?.Id, stock.Booking.Amount));
+
+        // Verwerfen: die Details ersetzen die Buchung
+        dialogs.Answer(ConfirmChoice.Alternative);
+        stock.Overview.Select(TowelId);
+        Assert.Equal(StockSidePanel.Detail, stock.RightPanel);
+        Assert.False(stock.Booking.IsOpen);
+
+        // Ein Sprung ohne Material fragt nicht, die Buchung bleibt
+        stock.OpenBookingPanelCommand.Execute(null);
+        stock.Booking.Amount = "2";
+        stock.Open(null, null, null);
+        Assert.Equal((4, StockTab.Overview, StockSidePanel.Booking), (dialogs.Asked.Count, stock.Tab, stock.RightPanel));
+
+        // Ein Sprung auf ein Material fragt genau einmal und öffnet dann dessen Details
+        dialogs.Answer(ConfirmChoice.Alternative);
+        stock.Open(OilId, null, null);
+        Assert.Equal((5, StockTab.Stock, StockSidePanel.Detail), (dialogs.Asked.Count, stock.Tab, stock.RightPanel));
+
+        // Nach dem Buchen ist nichts mehr offen, was eine Rückfrage verlangt; ein Standortwechsel schließt die Leiste
+        stock.Overview.Book(OilId);
+        stock.Booking.Amount = "2";
+        Assert.True(await stock.Booking.BookMovementAsync());
+        stock.SelectedLocation = stock.Locations[1];
+        Assert.Equal(5, dialogs.Asked.Count);
+        Assert.False(stock.Booking.IsOpen);
+    }
+
+    [Fact]
     public async Task Given_man_tippt_in_das_Feld_Material_suchen_oder_scannen_When_kein_Enter_kommt_Then_filtert_der_Bestand()
     {
         var stock = await Open(Api());

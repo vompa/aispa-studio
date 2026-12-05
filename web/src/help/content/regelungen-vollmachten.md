@@ -11,6 +11,8 @@ Hinweise, Sonderregelungen und Vollmachten stehen in der Windows-App auf der Kar
 
 Bei einer ausgeschiedenen Person ist der Abschnitt nur lesbar.
 
+Anlegen und Ändern öffnen das Formular in einer Seitenleiste. Der Hauptknopf heißt **Hinweis speichern**, **Sonderregelung speichern** oder **Vollmacht speichern**. **Verwerfen** schließt die Seitenleiste ohne zu speichern. Bei **Esc** oder Kreuz mit Eingaben fragt AISPA Studio „Änderungen speichern?“.
+
 ## Hinweis {#hinweis}
 
 **Hinweis anlegen** hält einen kurzen Text fest. Unter **Sichtbar für** entweder **Nur Leitung** oder **Ganzes Team** wählen. **Als Symbol im Dienstplan und im Kalender zeigen** anhaken, wenn der Hinweis dort neben dem Namen stehen soll. Das Symbol zeigt den Hinweis als Tooltip. **Gültig von** und **Gültig bis** dürfen leer bleiben.

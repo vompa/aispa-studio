@@ -73,12 +73,11 @@ public sealed partial class TimeDayEditorViewModel : LocalizedViewModel, IEditab
     private readonly TimeZoneInfo _zone;
     private readonly string _employeeName;
     private readonly Func<Task> _saved;
-    private readonly Action _close;
     private TimeRecordDto? _editing;
     private string _savedState = "";
 
     public TimeDayEditorViewModel(TeamContext context, Guid locationId, IReadOnlyList<Choice> locations, TimeZoneInfo zone, Guid employeeId, string employeeName,
-        TimesheetDay day, Func<Task> saved, Action close)
+        TimesheetDay day, Func<Task> saved)
         : base(context.Translator, nameof(EditorTitle), nameof(NextDayHint))
     {
         _context = context;
@@ -88,7 +87,6 @@ public sealed partial class TimeDayEditorViewModel : LocalizedViewModel, IEditab
         EmployeeId = employeeId;
         _employeeName = employeeName;
         _saved = saved;
-        _close = close;
         Day = day;
         Show(day);
         if (CanEdit && day.Records.Count == 0)
@@ -390,7 +388,4 @@ public sealed partial class TimeDayEditorViewModel : LocalizedViewModel, IEditab
 
     [RelayCommand]
     private void CloseError() => Error = null;
-
-    [RelayCommand]
-    private void Close() => _close();
 }

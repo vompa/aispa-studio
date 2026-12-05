@@ -47,7 +47,7 @@ public sealed class RegulationRow(string title, IReadOnlyList<string> lines, boo
 /// Reiter „Regelungen und Vollmachten“ der Personenkarte (R05 Slice 111, Ä252, E10, E11): Hinweise, Sonderregelungen und Vollmachten mit Gültig-von und Gültig-bis, nur für Inhaberin und Manager.
 /// Ein offenes Formular zählt zu den ungespeicherten Änderungen der Karte, hat aber seine eigene Leiste. Bei Ausgeschiedenen nur lesen. Die Texte der Regelungen und die Prüfung liegen in der API.
 /// </summary>
-public sealed partial class PersonRegulationsViewModel : LocalizedViewModel
+public sealed partial class PersonRegulationsViewModel : CardFormViewModel
 {
     private enum FormKind
     {
@@ -67,7 +67,7 @@ public sealed partial class PersonRegulationsViewModel : LocalizedViewModel
     private bool _applying;
 
     public PersonRegulationsViewModel(TeamContext context, Guid employeeId, bool isReadOnly)
-        : base(context.Translator)
+        : base(context, nameof(SaveText))
     {
         _context = context;
         Toast = context.Toast;
@@ -81,9 +81,6 @@ public sealed partial class PersonRegulationsViewModel : LocalizedViewModel
 
     /// <summary>Etwas wurde gespeichert oder gelöscht: Kennzeichen auf Karte und Liste neu holen.</summary>
     public event Func<Task>? Changed;
-
-    /// <summary>Die Ansicht setzt den Fokus auf das erste Feld oder das erste ungültige Feld.</summary>
-    public event Action<string>? FocusRequested;
 
     public bool IsEditable { get; }
 
@@ -174,7 +171,7 @@ public sealed partial class PersonRegulationsViewModel : LocalizedViewModel
     // ---------- Offenes Formular ----------
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsAddButtons), nameof(ShowsFormError), nameof(ShowsListError), nameof(HasUnsavedChanges))]
+    [NotifyPropertyChangedFor(nameof(ShowsAddButtons), nameof(ShowsFormError), nameof(ShowsListError), nameof(HasUnsavedChanges), nameof(HasForm))]
     public partial bool IsEditing { get; private set; }
 
     public bool ShowsAddButtons => IsEditable && !IsEditing && !ShowsNoAccess;
@@ -187,6 +184,22 @@ public sealed partial class PersonRegulationsViewModel : LocalizedViewModel
     public bool IsRuleForm => _form == FormKind.Rule;
 
     public bool IsPowerForm => _form == FormKind.Power;
+
+    /// <summary>Beschriftung des primären Knopfs der Leiste; sie nennt den Gegenstand, denn daneben steht „Speichern“ der Karte.</summary>
+    public string SaveText => T(_form switch
+    {
+        FormKind.Rule => TextKeys.Keys.Person.Regulations.SaveRule,
+        FormKind.Power => TextKeys.Keys.Person.Regulations.SavePower,
+        _ => TextKeys.Keys.Person.Regulations.SaveNote,
+    });
+
+    /// <summary>Abschnitt des Hilfeartikels „Regelungen und Vollmachten“, den das Fragezeichen der Leiste öffnet.</summary>
+    public string HelpSection => _form switch
+    {
+        FormKind.Rule => "sonderregelung",
+        FormKind.Power => "vollmacht",
+        _ => "hinweis",
+    };
 
     [ObservableProperty]
     public partial string NoteText { get; set; } = "";
@@ -237,7 +250,11 @@ public sealed partial class PersonRegulationsViewModel : LocalizedViewModel
     [ObservableProperty]
     public partial string? ValueError { get; private set; }
 
-    public bool HasUnsavedChanges => IsEditing && State() != _savedState;
+    public override bool HasUnsavedChanges => IsEditing && State() != _savedState;
+
+    public override bool HasForm => IsEditing;
+
+    public override string Title => FormTitle;
 
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
@@ -276,16 +293,16 @@ public sealed partial class PersonRegulationsViewModel : LocalizedViewModel
     }
 
     [RelayCommand]
-    private void AddNote() => OpenNote(null);
+    private Task AddNoteAsync() => OpenFormAsync(() => OpenNote(null));
 
     [RelayCommand]
-    private void AddRule() => OpenRule(null);
+    private Task AddRuleAsync() => OpenFormAsync(() => OpenRule(null));
 
     [RelayCommand]
-    private void AddPower() => OpenPower(null);
+    private Task AddPowerAsync() => OpenFormAsync(() => OpenPower(null));
 
     /// <summary>Für die Rückfrage der Karte: speichert nur, wenn etwas geändert ist.</summary>
-    public Task<bool> SaveChangesAsync() => HasUnsavedChanges ? SaveFormAsync() : Task.FromResult(true);
+    public override Task<bool> SaveChangesAsync() => HasUnsavedChanges ? SaveFormAsync() : Task.FromResult(true);
 
     [RelayCommand]
     private async Task SaveAsync()
@@ -302,7 +319,7 @@ public sealed partial class PersonRegulationsViewModel : LocalizedViewModel
     [RelayCommand]
     private void CloseError() => Error = null;
 
-    public void Discard()
+    public override void Discard()
     {
         Close();
         Error = null;
@@ -343,7 +360,7 @@ public sealed partial class PersonRegulationsViewModel : LocalizedViewModel
         power.IsExpired, () => OpenPower(power), T(TextKeys.Keys.Person.RegulationKind.Power), $"{_basePath}/powers/{power.Id}");
 
     private RegulationRow NewRow(string title, IReadOnlyList<string> lines, bool isExpired, Action edit, string kind, string path) => new(
-        title, lines, isExpired, IsEditable, new RelayCommand(edit, () => !IsEditing), new AsyncRelayCommand(() => DeleteAsync(kind, title, path), () => !IsEditing));
+        title, lines, isExpired, IsEditable, new AsyncRelayCommand(() => OpenFormAsync(edit), () => !IsEditing), new AsyncRelayCommand(() => DeleteAsync(kind, title, path), () => !IsEditing));
 
     private void OpenNote(StaffNoteDto? note)
     {
@@ -355,7 +372,7 @@ public sealed partial class PersonRegulationsViewModel : LocalizedViewModel
             ValidFrom = note?.ValidFrom;
             ValidUntil = note?.ValidUntil;
         });
-        FocusRequested?.Invoke("NoteTextField");
+        RequestFocus("NoteTextField");
     }
 
     private void OpenRule(StaffRuleDto? rule)
@@ -374,7 +391,7 @@ public sealed partial class PersonRegulationsViewModel : LocalizedViewModel
             ValidFrom = rule?.ValidFrom ?? Today;
             ValidUntil = rule?.ValidUntil;
         });
-        FocusRequested?.Invoke("RuleKindField");
+        RequestFocus("RuleKindField");
     }
 
     private void OpenPower(StaffPowerDto? power)
@@ -385,7 +402,7 @@ public sealed partial class PersonRegulationsViewModel : LocalizedViewModel
             ValidFrom = power?.ValidFrom ?? Today;
             ValidUntil = power?.ValidUntil;
         });
-        FocusRequested?.Invoke("PowerKindField");
+        RequestFocus("PowerKindField");
     }
 
     private void Open(FormKind form, Guid? id, string title, Action fill)
@@ -415,6 +432,8 @@ public sealed partial class PersonRegulationsViewModel : LocalizedViewModel
         OnPropertyChanged(nameof(IsNoteForm));
         OnPropertyChanged(nameof(IsRuleForm));
         OnPropertyChanged(nameof(IsPowerForm));
+        OnPropertyChanged(nameof(SaveText));
+        OnPropertyChanged(nameof(HelpSection));
         foreach (var row in Notes.Concat(Rules).Concat(Powers))
         {
             row.EditCommand.NotifyCanExecuteChanged();
@@ -451,7 +470,7 @@ public sealed partial class PersonRegulationsViewModel : LocalizedViewModel
         var first = NoteTextError is not null ? "NoteTextField" : ValueError is not null ? ValueField() : ValidFromError is not null ? "ValidFromField" : ValidUntilError is not null ? "ValidUntilField" : null;
         if (first is not null)
         {
-            FocusRequested?.Invoke(first);
+            RequestFocus(first);
         }
 
         return first is null;

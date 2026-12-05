@@ -6,7 +6,7 @@
              x:Class="AispaStudio.Desktop.Views.PersonDutiesView"
              x:DataType="vm:PersonDutiesViewModel">
   <!--
-    Reiter „Zuständigkeiten“ der Personenkarte (R05 Slice 117, Ä274): Zuständigkeiten und Zertifikate in zwei Listen; ein Eintrag öffnet sich als Formular über den Listen.
+    Reiter „Zuständigkeiten“ der Personenkarte (R05 Slice 117, Ä274): Zuständigkeiten und Zertifikate in zwei Listen; ein Eintrag öffnet sich als Formular in der Seitenleiste (PersonDutiesPanel).
     Fällige und abgelaufene Zertifikate tragen die Warnung als Text mit Symbol. Nur Inhaberin und Manager; bei Ausgeschiedenen nur lesen.
   -->
   <UserControl.DataTemplates>
@@ -60,49 +60,6 @@
       <Button x:Name="AddDutyButton" Content="{loc:T person.duties.addDutyButton.content}" Command="{Binding AddDutyCommand}" />
       <Button x:Name="AddCertificateButton" Content="{loc:T person.duties.addCertificateButton.content}" Command="{Binding AddCertificateCommand}" />
     </WrapPanel>
-
-    <StackPanel x:Name="DutyForm" Spacing="12" IsVisible="{Binding IsEditing}" ui:SaveShortcut.IsScope="True">
-      <TextBlock Text="{Binding FormTitle}" Classes="h3" />
-
-      <StackPanel Spacing="12" IsVisible="{Binding IsDutyForm}">
-        <ui:FormField Label="{loc:T person.duties.formField.label}" IsRequired="True" Error="{Binding DutyTypeError}">
-          <ComboBox x:Name="DutyTypeField" ItemsSource="{Binding DutyTypes}" SelectedItem="{Binding SelectedDutyType}" MinWidth="260" AutomationProperties.Name="{loc:T person.duties.dutyTypeField.automationName}" />
-        </ui:FormField>
-        <ui:FormField Label="{loc:T person.duties.formField2.label}" IsRequired="True" Error="{Binding ValidFromError}">
-          <ui:DateField x:Name="ValidFromField" Value="{Binding ValidFrom}" />
-        </ui:FormField>
-        <ui:FormField Label="{loc:T person.duties.formField3.label}" Error="{Binding ValidUntilError}" Help="{loc:T person.duties.formField.help}">
-          <ui:DateField x:Name="ValidUntilField" Value="{Binding ValidUntil}" />
-        </ui:FormField>
-        <ui:FormField Label="{loc:T person.duties.formField4.label}" Help="{loc:T person.duties.formField2.help}">
-          <ComboBox x:Name="DeputyField" ItemsSource="{Binding Deputies}" SelectedItem="{Binding SelectedDeputy}" MinWidth="260" AutomationProperties.Name="{loc:T person.duties.deputyField.automationName}" />
-        </ui:FormField>
-      </StackPanel>
-
-      <StackPanel Spacing="12" IsVisible="{Binding IsCertificateForm}">
-        <ui:FormField Label="{loc:T person.duties.formField5.label}" IsRequired="True" Error="{Binding CertificateNameError}" Help="{loc:T person.duties.formField3.help}">
-          <AutoCompleteBox x:Name="CertificateNameField" Text="{Binding CertificateName, Mode=TwoWay}" ItemsSource="{Binding CertificateSuggestions}" MinimumPrefixLength="0"
-                           MaxWidth="400" HorizontalAlignment="Left" MinWidth="260" PlaceholderText="{loc:T person.duties.certificateNameField.placeholderText}" AutomationProperties.Name="{loc:T person.duties.certificateNameField.automationName}" />
-        </ui:FormField>
-        <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="12">
-          <ui:FormField Label="{loc:T person.duties.formField6.label}">
-            <ui:DateField x:Name="IssuedOnField" Value="{Binding IssuedOn}" />
-          </ui:FormField>
-          <ui:FormField Grid.Column="1" Label="{loc:T person.duties.formField7.label}" Error="{Binding ValidUntilError}" Help="{loc:T person.duties.formField4.help}">
-            <ui:DateField x:Name="ValidUntilCertificateField" Value="{Binding ValidUntil}" />
-          </ui:FormField>
-        </Grid>
-        <ui:FormField Label="{loc:T person.duties.formField8.label}">
-          <TextBox x:Name="IssuedByField" Text="{Binding IssuedBy}" MaxLength="200" MaxWidth="400" HorizontalAlignment="Left" MinWidth="260" />
-        </ui:FormField>
-        <ui:FormField Label="{loc:T person.duties.formField9.label}" IsRequired="True" Error="{Binding RemindDaysError}" Help="{loc:T person.duties.formField5.help}">
-          <ui:NumberField x:Name="RemindDaysField" Value="{Binding RemindDays}" Minimum="1" Maximum="365" DecimalPlaces="0" HorizontalAlignment="Left" Width="120" />
-        </ui:FormField>
-      </StackPanel>
-
-      <ui:InfoBar Severity="Error" Title="{loc:T person.duties.infoBar3.title}" Message="{Binding Error}" IsVisible="{Binding ShowsFormError}" CloseCommand="{Binding CloseErrorCommand}" />
-      <ui:SaveBar SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding CancelCommand}" CanDiscard="True" />
-    </StackPanel>
 
     <TextBlock Text="{loc:T person.duties.textBlock3.text}" Classes="muted" IsVisible="{Binding ShowsLoading}" />
     <ui:NoAccessHint IsVisible="{Binding ShowsNoAccess}" />

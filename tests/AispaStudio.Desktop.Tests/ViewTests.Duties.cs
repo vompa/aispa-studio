@@ -56,7 +56,7 @@ public sealed partial class ViewTests
             var input = JsonSerializer.Deserialize<StaffCertificateInput>(body!, ApiClient.Json)!;
             return new StaffCertificateDto(Guid.NewGuid(), RosterLena.Id, input.Name, input.IssuedOn, input.ValidUntil, input.IssuedBy, input.RemindDays, false, false, false);
         });
-        return Render(theme, "verwaltung-team-person-zustaendigkeiten", async (window, main) =>
+        return Render(theme, "verwaltung-team-person-zustaendigkeiten-gespeichert", async (window, main) =>
         {
             var team = await OpenTeam(window, main);
             await ClickRow(window, "Lena Huber");
@@ -65,6 +65,11 @@ public sealed partial class ViewTests
             await Pump(Settling);
             Assert.True(Shows(window, "Vertretung: Marco Berger"));
             Assert.True(Shows(window, "Abgelaufen am 3.10.2026"));
+            // Handbuchbild mit der Liste samt abgelaufenem Kurs: der Abschnitt rückt nach oben
+            var block = Named<Control>(window, CardSectionBlocks["Zuständigkeiten"]);
+            block.BringIntoView(new Avalonia.Rect(0, 0, block.Bounds.Width, 460));
+            await Pump(Settling);
+            SaveShot(window, "verwaltung-team-person-zustaendigkeiten", theme);
 
             await ClickButton(window, VisibleNamed<Button>(window, "AddCertificateButton"));
             await Pump(Settling);

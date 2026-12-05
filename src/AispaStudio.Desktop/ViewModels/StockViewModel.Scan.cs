@@ -55,7 +55,7 @@ public sealed partial class StockViewModel
         if (result.Value is { } item)
         {
             Error = null;
-            ApplyScanned(item);
+            await ApplyScannedAsync(item).ConfigureAwait(true);
         }
         else if (result.Status == System.Net.HttpStatusCode.NotFound && typedName)
         {
@@ -73,7 +73,7 @@ public sealed partial class StockViewModel
         }
     }
 
-    private void ApplyScanned(StockItemDto item)
+    private async Task ApplyScannedAsync(StockItemDto item)
     {
         if (Tab == StockTab.Count)
         {
@@ -89,12 +89,30 @@ public sealed partial class StockViewModel
             return;
         }
 
+        // Der Scan belegt die Buchung neu: eigene Eingaben darin werden vorher gefragt.
+        if (Booking.HasUnsavedChanges)
+        {
+            if (!await LeaveBookingAsync().ConfigureAwait(true))
+            {
+                return;
+            }
+
+            Booking.Close();
+        }
+
+        // Ebenso ein angefangenes Material: Buchung oder Details nehmen gleich seinen Platz.
+        if (!await LeaveItemFormAsync().ConfigureAwait(true))
+        {
+            return;
+        }
+
         if (Tab != StockTab.Stock)
         {
             SetTab(StockTab.Stock);
         }
 
-        Overview.Select(item.Id);
+        // Mit dem Recht zu buchen belegt gleich „Bewegung buchen“ den Platz rechts.
+        Overview.Select(item.Id, openDetail: !CanBook);
         if (!CanBook)
         {
             Message = $"{item.Name} gefunden.";
@@ -116,17 +134,17 @@ public sealed partial class StockViewModel
 
         var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Stock.View.Text), T(TextKeys.Keys.Stock.View.Text2, new { code }), T(TextKeys.Keys.Stock.View.Text3),
             IsDestructive: false, AlternativeText: T(TextKeys.Keys.Stock.View.Text4))).ConfigureAwait(true);
-        if (answer.Choice == ConfirmChoice.Cancelled || !await UnsavedChanges.ConfirmLeaveAsync(Dialogs, ItemForm).ConfigureAwait(true))
+        // „Anlegen“ belegt die rechte Seite neu; „Zuordnen“ braucht nur ein freies Formular, eine Buchung bleibt bis zur Wahl der Zeile.
+        var create = answer.Choice == ConfirmChoice.Confirmed;
+        if (answer.Choice == ConfirmChoice.Cancelled || !await (create ? LeaveSidePanelAsync() : LeaveItemFormAsync()).ConfigureAwait(true))
         {
             return;
         }
 
         SetTab(StockTab.Stock);
-        if (answer.Choice == ConfirmChoice.Confirmed)
+        if (create)
         {
-            ItemForm.Clear();
-            ItemForm.Barcode = code;
-            ItemForm.FocusTarget = StockItemFormViewModel.NameField;
+            ItemForm.StartNew(code);
             return;
         }
 

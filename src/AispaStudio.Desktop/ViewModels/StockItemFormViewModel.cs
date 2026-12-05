@@ -24,7 +24,7 @@ public sealed record SupplierChoice(Guid? Id, string Name)
 /// <summary>
 /// „Material anlegen“ und „Material ändern“ (R05 Slice 101, Slice 112) nach <c>StockItemForm.tsx</c>: Material oder Verkaufsprodukt, gilt für alle Standorte; den Bestand führt das Lager je Lagerort.
 /// Pflicht sind Bezeichnung und Einheit; dazu Lieferant aus dem Stamm, Packung, Gebinde, Richtwert je Behandlung und Ablaufwarnung. Ob die Angaben zusammenpassen, prüft die API. Nur mit dem Recht auf
-/// den Katalog (ManageCatalog).
+/// den Katalog (ManageCatalog). Das Formular steht als Seitenleiste im Lager (T-212): Speichern, „Nicht mehr verwenden“ bzw. „Wieder verwenden“ und Verwerfen schließen sie.
 /// </summary>
 public sealed partial class StockItemFormViewModel : LocalizedViewModel, IFocusTarget, IEditableArea
 {
@@ -68,6 +68,8 @@ public sealed partial class StockItemFormViewModel : LocalizedViewModel, IFocusT
     private StockItemDto? _editing;
     private string _editingCostText = "";
     private string _savedSignature;
+    private bool _closing;
+    private bool _reopening;
 
     internal StockItemFormViewModel(StockViewModel owner, IWorkstationApi api) : base(owner.PartTranslator, nameof(HeadingText), nameof(ButtonText), nameof(ErrorTitle), nameof(ActiveMenuText))
     {
@@ -87,6 +89,10 @@ public sealed partial class StockItemFormViewModel : LocalizedViewModel, IFocusT
     public Task<bool> SaveChangesAsync() => CreateItemAsync();
 
     public void Discard() => Clear();
+
+    /// <summary>Die Leiste mit dem Formular steht offen.</summary>
+    [ObservableProperty]
+    public partial bool IsOpen { get; set; }
 
     public ObservableCollection<ArticleChoice> Articles { get; }
 
@@ -191,6 +197,9 @@ public sealed partial class StockItemFormViewModel : LocalizedViewModel, IFocusT
 
     public string HeadingText => IsEditing ? T(TextKeys.Keys.Stock.ItemForm.HeadingText) : T(TextKeys.Keys.Stock.ItemForm.HeadingText2);
 
+    /// <summary>Untertitel der Leiste: das gespeicherte Material, das geändert wird; beim Anlegen keiner.</summary>
+    public string? EditingName => _editing?.Name;
+
     public string ButtonText => IsEditing ? "Speichern" : T(TextKeys.Keys.Stock.ItemForm.ButtonText);
 
     public string ErrorTitle => IsEditing ? T(TextKeys.Keys.Stock.ItemForm.ErrorTitle) : T(TextKeys.Keys.Stock.ItemForm.ErrorTitle2);
@@ -252,7 +261,16 @@ public sealed partial class StockItemFormViewModel : LocalizedViewModel, IFocusT
         return previous;
     }
 
-    /// <summary>Lädt ein Material zum Ändern ins Formular.</summary>
+    /// <summary>Öffnet das leere Formular „Material anlegen“; <paramref name="barcode"/> ist ein gescannter, noch unbekannter Code und zählt als ungespeicherte Eingabe.</summary>
+    internal void StartNew(string barcode = "")
+    {
+        Reset();
+        Barcode = barcode;
+        IsOpen = true;
+        FocusTarget = NameField;
+    }
+
+    /// <summary>Lädt ein Material zum Ändern ins Formular und öffnet die Leiste.</summary>
     internal void Edit(StockItemDto item)
     {
         _editing = item;
@@ -272,6 +290,7 @@ public sealed partial class StockItemFormViewModel : LocalizedViewModel, IFocusT
         TreatmentDose = item.TreatmentDose is { } dose ? StockFormat.Plain(dose) : "";
         ExpiryWarningDays = item.ExpiryWarningDays.ToString(CultureInfo.InvariantCulture);
         ResetState();
+        IsOpen = true;
         FocusTarget = NameField;
     }
 
@@ -322,8 +341,7 @@ public sealed partial class StockItemFormViewModel : LocalizedViewModel, IFocusT
             return false;
         }
 
-        Clear();
-        await _owner.ReloadAsync(editing is null ? $"{saved.Name} angelegt." : $"{saved.Name} gespeichert.").ConfigureAwait(true);
+        await CloseAndReloadAsync(editing is null ? $"{saved.Name} angelegt." : $"{saved.Name} gespeichert.").ConfigureAwait(true);
         return true;
     }
 
@@ -385,13 +403,66 @@ public sealed partial class StockItemFormViewModel : LocalizedViewModel, IFocusT
             return;
         }
 
-        Clear();
-        await _owner.ReloadAsync(body.IsActive ? T(TextKeys.Keys.Stock.ItemForm.Reload, new { name = saved.Name }) : T(TextKeys.Keys.Stock.ItemForm.Reload2, new { name = saved.Name })).ConfigureAwait(true);
+        await CloseAndReloadAsync(body.IsActive ? T(TextKeys.Keys.Stock.ItemForm.Reload, new { name = saved.Name }) : T(TextKeys.Keys.Stock.ItemForm.Reload2, new { name = saved.Name })).ConfigureAwait(true);
     }
 
-    /// <summary>Zurück auf das leere Formular.</summary>
-    [RelayCommand]
+    /// <summary>Schließt die Leiste und lädt neu. Das Laden baut die Zeilen neu auf: kam die Leiste aus der Detailleiste, wird die Zeile danach noch einmal verlangt.</summary>
+    private async Task CloseAndReloadAsync(string message)
+    {
+        var fromDetail = _owner.OpenedFromDetail;
+        Clear();
+        await _owner.ReloadAsync(message).ConfigureAwait(true);
+        if (fromDetail)
+        {
+            _owner.Overview.RequestRowReturn();
+        }
+    }
+
+    /// <summary>Schließt die Leiste ohne Rückfrage und setzt das Formular auf leer; die Eingaben sind damit verworfen.</summary>
     public void Clear()
+    {
+        _closing = true;
+        IsOpen = false;
+        _closing = false;
+        Reset();
+    }
+
+    /// <summary>„Abbrechen“ im Fuß der Leiste: schließt wie Kreuz und Esc, mit eigenen Eingaben erst nach der Rückfrage.</summary>
+    [RelayCommand]
+    private void Cancel() => IsOpen = false;
+
+    partial void OnIsOpenChanged(bool value)
+    {
+        if (_reopening)
+        {
+            return;
+        }
+
+        if (!value && !_closing && IsDirty)
+        {
+            // Esc, Kreuz und „Abbrechen“ haben die Leiste schon geschlossen: sie öffnet wieder, dann wird gefragt (wie „Bewegung buchen“). Der Platz rechts bleibt dabei belegt.
+            _owner.Revert(() =>
+            {
+                _reopening = true;
+                IsOpen = true;
+                _reopening = false;
+                _ = CloseAskAsync();
+            });
+            return;
+        }
+
+        _owner.SetRightPanel(StockSidePanel.Item, value);
+    }
+
+    private async Task CloseAskAsync()
+    {
+        if (await _owner.LeaveItemFormAsync().ConfigureAwait(true))
+        {
+            Clear();
+        }
+    }
+
+    private void Reset()
     {
         _editing = null;
         ItemName = "";
@@ -422,6 +493,7 @@ public sealed partial class StockItemFormViewModel : LocalizedViewModel, IFocusT
         Error = null;
         OnPropertyChanged(nameof(IsEditing));
         OnPropertyChanged(nameof(HeadingText));
+        OnPropertyChanged(nameof(EditingName));
         OnPropertyChanged(nameof(ButtonText));
         OnPropertyChanged(nameof(ErrorTitle));
         OnPropertyChanged(nameof(IsItemInactive));

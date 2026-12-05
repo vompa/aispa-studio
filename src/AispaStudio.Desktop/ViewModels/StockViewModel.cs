@@ -25,6 +25,15 @@ public enum StockTab
     Usage,
 }
 
+/// <summary>Wer den Platz für die rechte Seitenleiste des Lagers belegt; es ist höchstens eine offen (design.md 5.12, T-212).</summary>
+public enum StockSidePanel
+{
+    None,
+    Detail,
+    Booking,
+    Item,
+}
+
 /// <summary>Standort in der Auswahl.</summary>
 public sealed record StockLocationChoice(Guid Id, string Name)
 {
@@ -118,7 +127,7 @@ public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
 
     public StockTodoViewModel Todo { get; }
 
-    /// <summary>Die Sicht „Material“ im Bestand mit der Liste, ihrer Suche und dem Seitenpanel einer Zeile.</summary>
+    /// <summary>Die Sicht „Material“ im Bestand mit der Liste, ihrer Suche und der Detailleiste einer Zeile.</summary>
     public StockOverviewViewModel Overview { get; }
 
     public StockItemFormViewModel ItemForm { get; }
@@ -178,6 +187,97 @@ public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
     public partial StockTab Tab { get; private set; } = StockTab.Overview;
 
     public bool IsOverviewTab => Tab == StockTab.Overview;
+
+    /// <summary>Die offene rechte Seitenleiste; eine neue ersetzt die offene.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsDetailOpen))]
+    public partial StockSidePanel RightPanel { get; private set; }
+
+    /// <summary>Die Seitenleiste mit den Einzelheiten des gewählten Materials.</summary>
+    public bool IsDetailOpen
+    {
+        get => RightPanel == StockSidePanel.Detail;
+        set => SetRightPanel(StockSidePanel.Detail, value);
+    }
+
+    /// <summary>
+    /// Öffnet <paramref name="panel"/> auf dem Platz rechts oder gibt ihn frei, wenn gerade diese Leiste ihn belegt. Verdrängt es eine Buchung oder ein Material mit eigenen Eingaben,
+    /// wird erst gefragt. „Bewegung buchen“ und das Materialformular fragen schon vor dem Öffnen (<see cref="LeaveSidePanelAsync"/>), damit nie zwei Leisten offen stehen.
+    /// </summary>
+    internal void SetRightPanel(StockSidePanel panel, bool open)
+    {
+        if (open && panel != RightPanel && HasPanelEntries)
+        {
+            _ = ReplacePanelAsync(panel);
+        }
+        else if (open)
+        {
+            RightPanel = panel;
+        }
+        else if (RightPanel == panel)
+        {
+            RightPanel = StockSidePanel.None;
+        }
+    }
+
+    /// <summary>In der offenen Leiste stehen eigene Eingaben.</summary>
+    private bool HasPanelEntries => RightPanel switch
+    {
+        StockSidePanel.Booking => Booking.HasUnsavedChanges,
+        StockSidePanel.Item => ItemForm.IsDirty,
+        _ => false,
+    };
+
+    private async Task ReplacePanelAsync(StockSidePanel panel)
+    {
+        if (!await LeaveSidePanelAsync().ConfigureAwait(true))
+        {
+            return;
+        }
+
+        RightPanel = panel;
+        if (panel == StockSidePanel.Detail)
+        {
+            Overview.RequestDetailFocus();
+        }
+    }
+
+    /// <summary>
+    /// Darf die offene Buchung weg? Ohne eigene Eingaben sofort, sonst nach der Rückfrage „Bewegung noch buchen?“; „Buchen“ bucht, „Abbrechen“ lässt sie unverändert. „Abbrechen“ hat den
+    /// Anfangsfokus: ein gewohnheitsmäßiges Enter bucht nie.
+    /// </summary>
+    internal Task<bool> LeaveBookingAsync() =>
+        UnsavedChanges.ConfirmLeaveAsync(Dialogs, Booking, Translator, T(TextKeys.Keys.Movement.BookingPanel.BookButton.Content), focusCancel: true,
+            title: T(TextKeys.Keys.Movement.Booking.LeaveTitle), message: T(TextKeys.Keys.Movement.Booking.LeaveMessage, new { area = Booking.Title }));
+
+    /// <summary>Darf das Materialformular weg? Wie <see cref="LeaveBookingAsync"/>; „Speichern“ legt an bzw. speichert.</summary>
+    internal Task<bool> LeaveItemFormAsync() => UnsavedChanges.ConfirmLeaveAsync(Dialogs, ItemForm, Translator);
+
+    /// <summary>Darf die rechte Seite neu belegt werden? Fragt nach den Eingaben in „Bewegung buchen“ bzw. im Materialformular; höchstens eines davon steht offen.</summary>
+    internal async Task<bool> LeaveSidePanelAsync() => await LeaveBookingAsync().ConfigureAwait(true) && await LeaveItemFormAsync().ConfigureAwait(true);
+
+    /// <summary>Die offene Buchung bzw. das offene Materialformular hat die Detailleiste ersetzt: nach dem Schließen gehört der Fokus auf die Materialzeile (5.12 Punkt 9).</summary>
+    internal bool OpenedFromDetail { get; private set; }
+
+    partial void OnRightPanelChanged(StockSidePanel oldValue, StockSidePanel newValue)
+    {
+        var backToRow = OpenedFromDetail && newValue == StockSidePanel.None;
+        OpenedFromDetail = oldValue == StockSidePanel.Detail && newValue is StockSidePanel.Booking or StockSidePanel.Item;
+        if (backToRow)
+        {
+            Overview.RequestRowReturn();
+        }
+
+        if (newValue != StockSidePanel.Booking)
+        {
+            Booking.Close();
+        }
+
+        if (oldValue == StockSidePanel.Item)
+        {
+            ItemForm.Clear();
+        }
+    }
 
     /// <summary>Der Reiter „Bestand“ mit seinen drei Sichten.</summary>
     public bool IsStockTab => Tab is StockTab.Stock or StockTab.Tasks or StockTab.Movements;
@@ -576,6 +676,11 @@ public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
         }
 
         var entersOverview = tab == StockTab.Overview && Tab != StockTab.Overview;
+        if (tab != Tab)
+        {
+            IsDetailOpen = false;
+        }
+
         Tab = tab;
         if (tab == StockTab.Movements && Location is not null)
         {
@@ -597,9 +702,27 @@ public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
     [RelayCommand(CanExecute = nameof(CanBook))]
     private void OpenBookingPanel() => OpenBooking(new MovementPreset(PlaceId: PlaceFilterId));
 
+    /// <summary>Öffnet „Bewegung buchen“ mit dieser Vorbelegung; eine offene Buchung mit eigenen Eingaben wird nicht ungefragt überschrieben.</summary>
     internal void OpenBooking(MovementPreset preset)
     {
-        if (CanBook)
+        if (!CanBook)
+        {
+            return;
+        }
+
+        if (Booking.HasUnsavedChanges || ItemForm.IsDirty)
+        {
+            _ = ReplaceEntriesAsync(preset);
+        }
+        else
+        {
+            Booking.Open(preset);
+        }
+    }
+
+    private async Task ReplaceEntriesAsync(MovementPreset preset)
+    {
+        if (await LeaveSidePanelAsync().ConfigureAwait(true))
         {
             Booking.Open(preset);
         }
@@ -621,16 +744,15 @@ public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
     [RelayCommand]
     private void CloseError() => Error = null;
 
-    /// <summary>„Material anlegen“ über der Liste: fragt bei ungespeicherten Änderungen im Formular, leert es und setzt den Fokus auf die Bezeichnung.</summary>
+    /// <summary>„Material anlegen“ über der Liste: fragt bei eigenen Eingaben in der offenen Leiste und öffnet das leere Formular mit dem Fokus auf der Bezeichnung.</summary>
     internal async Task StartNewItemAsync()
     {
-        if (!CanCatalog || !await UnsavedChanges.ConfirmLeaveAsync(Dialogs, ItemForm).ConfigureAwait(true))
+        if (!CanCatalog || !await LeaveSidePanelAsync().ConfigureAwait(true))
         {
             return;
         }
 
-        ItemForm.Clear();
-        ItemForm.FocusTarget = StockItemFormViewModel.NameField;
+        ItemForm.StartNew();
     }
 
     /// <summary>Ein Sprung aus Kalender oder Assistent: das Material im Bestand wählen. Steht die Maske noch nicht, gilt das Ziel nach dem Laden.</summary>
@@ -694,7 +816,7 @@ public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
             return;
         }
 
-        if (Count.HasUnsavedChanges || PlacesAdmin.HasUnsavedChanges || Orders.HasUnsavedChanges)
+        if (Count.HasUnsavedChanges || PlacesAdmin.HasUnsavedChanges || Orders.HasUnsavedChanges || Booking.HasUnsavedChanges)
         {
             // Erst fragen, dann wechseln: die Auswahl bleibt beim alten Standort, bis die Antwort da ist.
             Revert(() => SelectedLocation = oldValue);
@@ -707,7 +829,8 @@ public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
 
     private async Task LeaveToLocationAsync(StockLocationChoice target)
     {
-        if (await UnsavedChanges.ConfirmLeaveAsync(Dialogs, this).ConfigureAwait(true))
+        // Die Buchung gehört zum Standort, zählt aber nicht zu den Änderungen der Maske (sonst buchte „Speichern“ beim Verlassen des Bereichs): sie wird für sich gefragt.
+        if (await LeaveBookingAsync().ConfigureAwait(true) && await UnsavedChanges.ConfirmLeaveAsync(Dialogs, this).ConfigureAwait(true))
         {
             _switching = true;
             SelectedLocation = target;
@@ -718,6 +841,7 @@ public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
 
     private async Task SwitchLocationAsync()
     {
+        IsDetailOpen = false;
         Booking.Close();
         Count.Reset();
         Orders.Reset();
@@ -763,7 +887,7 @@ public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
         Movements.Refresh();
     }
 
-    private void Revert(Action restore)
+    internal void Revert(Action restore)
     {
         void Restore()
         {

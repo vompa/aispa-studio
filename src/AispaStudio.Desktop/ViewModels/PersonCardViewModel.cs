@@ -13,7 +13,8 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Der Verlauf ist eine Seitenleiste (<see cref="IsHistoryOpen"/>). Die bisherigen Reiter-Ids gelten als Abschnitts-Ids weiter (<see cref="SelectTab"/>).
 /// Ein „Speichern“ für die Karte: geänderte Stammdaten und Qualifikationen gehen zusammen an <c>api/employees</c>, danach ein geänderter Zugang an <c>api/staff/{userId}</c>;
 /// der erste Fehler hält an, die Meldung der API steht über der Leiste und nennt, was schon gespeichert ist. Dienstplan, Zeiten, Personalakte, Regelungen und Zuständigkeiten haben
-/// ihre eigene Leiste; ihre offenen Änderungen zählen zu den ungespeicherten der Karte. Der Lohn (<see cref="PersonPayrollViewModel"/>) hat die Personalnummer, die mit der Leiste
+/// ihre eigene Leiste; ihre offenen Änderungen zählen zu den ungespeicherten der Karte. Die Formulare von Zuständigkeiten, Personalakte und Regelungen stehen wie der Tag der
+/// Zeiten und der Verlauf als Seitenleiste rechts; sichtbar ist immer nur eine, eine neue ersetzt die offene, mit ungespeicherten Eingaben nach der Rückfrage. Der Lohn (<see cref="PersonPayrollViewModel"/>) hat die Personalnummer, die mit der Leiste
 /// der Karte gespeichert wird, und die Monatswerte der Person.
 /// </summary>
 public sealed partial class PersonCardViewModel : LocalizedViewModel, IEditableArea
@@ -140,6 +141,12 @@ public sealed partial class PersonCardViewModel : LocalizedViewModel, IEditableA
             Times = new TimesheetViewModel(context, employee.Id, home == Guid.Empty ? null : home) { Dialogs = context.Dialogs };
             Times.PropertyChanged += (_, e) =>
             {
+                // Rechts steht nur eine Leiste: ein geöffneter Tag ersetzt den Verlauf (dort gibt es keine Eingaben).
+                if (e.PropertyName == nameof(TimesheetViewModel.Day) && Times.HasDay)
+                {
+                    IsHistoryOpen = false;
+                }
+
                 if (e.PropertyName == nameof(TimesheetViewModel.HasUnsavedChanges))
                 {
                     OnPropertyChanged(nameof(HasUnsavedChanges));
@@ -157,6 +164,7 @@ public sealed partial class PersonCardViewModel : LocalizedViewModel, IEditableA
         if (entry.Kind is TeamEntryKind.Person or TeamEntryKind.Former && employee is not null && context.CanHrFile)
         {
             HrFile = new PersonHrFileViewModel(context, employee.Id, employee.DisplayName, IsReadOnly);
+            HrFile.BeforeOpen = () => MakeRoomForFormAsync(HrFile, PayAndFileArea);
             HrFile.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName == nameof(PersonHrFileViewModel.HasUnsavedChanges))
@@ -166,6 +174,7 @@ public sealed partial class PersonCardViewModel : LocalizedViewModel, IEditableA
                 }
             };
             Regulations = new PersonRegulationsViewModel(context, employee.Id, IsReadOnly);
+            Regulations.BeforeOpen = () => MakeRoomForFormAsync(Regulations, PayAndFileArea);
             Regulations.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName == nameof(PersonRegulationsViewModel.HasUnsavedChanges))
@@ -182,6 +191,7 @@ public sealed partial class PersonCardViewModel : LocalizedViewModel, IEditableA
                 "Personalakte", translator: Translator)
             { HintsNoAccess = true };
             Duties = new PersonDutiesViewModel(context, employee.Id, IsReadOnly);
+            Duties.BeforeOpen = () => MakeRoomForFormAsync(Duties, ProfileArea);
             Duties.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName == nameof(PersonDutiesViewModel.HasUnsavedChanges))
@@ -321,9 +331,55 @@ public sealed partial class PersonCardViewModel : LocalizedViewModel, IEditableA
 
     public bool HasHistory => HistorySections.Count > 0;
 
-    /// <summary>Die Seitenleiste „Verlauf“ ist offen.</summary>
-    [ObservableProperty]
-    public partial bool IsHistoryOpen { get; set; }
+    /// <summary>Die Seitenleiste „Verlauf“ ist offen. Steht der Tag der Zeiten oder ein Formular in der Leiste, ersetzt sie ihn, mit ungespeicherten Eingaben erst nach der Rückfrage.</summary>
+    public bool IsHistoryOpen
+    {
+        get;
+        set
+        {
+            if (value && !field && (ShowsDay || ShownForm is not null))
+            {
+                _ = ReplaceWithHistoryAsync();
+                return;
+            }
+
+            SetProperty(ref field, value);
+        }
+    }
+
+    /// <summary>Die Leiste mit dem Tag der Zeiten steht auf dem Schirm; in einem anderen Bereich ist sie nur ausgeblendet.</summary>
+    private bool ShowsDay => ShowsTimes && Times is { HasDay: true };
+
+    /// <summary>Das offene Formular im gewählten Bereich; in einem anderen Bereich ist seine Leiste nur ausgeblendet.</summary>
+    private CardFormViewModel? ShownForm => FormsIn(SelectedTab).FirstOrDefault(f => f.HasForm);
+
+    private IEnumerable<CardFormViewModel> FormsIn(string area) =>
+        new (string Section, CardFormViewModel? Form)[] { (DutiesTab, Duties), (HrFileTab, HrFile), (RegulationsTab, Regulations) }
+            .Where(f => AreaOf(f.Section) == area).Select(f => f.Form).OfType<CardFormViewModel>();
+
+    private async Task ReplaceWithHistoryAsync()
+    {
+        var closed = ShowsDay ? Times!.TryCloseDayAsync() : ShownForm!.TryCloseAsync();
+        if (await closed.ConfigureAwait(true))
+        {
+            IsHistoryOpen = true;
+        }
+    }
+
+    /// <summary>Bevor ein Formular öffnet: das andere offene Formular desselben Bereichs schließt, mit ungespeicherten Eingaben nach der Rückfrage, und der Verlauf macht Platz.</summary>
+    private async Task<bool> MakeRoomForFormAsync(CardFormViewModel next, string area)
+    {
+        foreach (var other in FormsIn(area).Where(f => f != next && f.HasForm).ToList())
+        {
+            if (!await other.TryCloseAsync().ConfigureAwait(true))
+            {
+                return false;
+            }
+        }
+
+        IsHistoryOpen = false;
+        return true;
+    }
 
     [RelayCommand]
     private void ToggleHistory() => IsHistoryOpen = !IsHistoryOpen;
@@ -523,6 +579,12 @@ public sealed partial class PersonCardViewModel : LocalizedViewModel, IEditableA
         }
 
         SelectedTab = area;
+        if (ShowsDay || ShownForm is not null)
+        {
+            // Zurück im Bereich steht die Leiste des Tages oder Formulars wieder da und ersetzt den Verlauf.
+            IsHistoryOpen = false;
+        }
+
         LoadArea(area);
         FocusedSection = section;
         if (section is not null)

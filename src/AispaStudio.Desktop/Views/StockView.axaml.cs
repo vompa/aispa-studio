@@ -1,21 +1,32 @@
+using System.ComponentModel;
+using AispaStudio.Desktop.Controls;
 using AispaStudio.Desktop.ViewModels;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace AispaStudio.Desktop.Views;
 
 /// <summary>
 /// Lager in der Verwaltung (R05 Slice 101). Holt den Abschnitt „Verbrauch“ der Übersicht ins Bild, wenn das Modell es verlangt (Sprungziel <see cref="StockTab.Usage"/>, ADR 0098);
-/// das Modell lebt länger als die Ansicht, ausgehängt hört sie nicht mehr zu.
+/// das Modell lebt länger als die Ansicht, ausgehängt hört sie nicht mehr zu. In „Einrichtung“ gibt sie der Seite die sichtbare Höhe, damit Liste und Formular getrennt rollen (T-212).
 /// </summary>
 public partial class StockView : UserControl
 {
+    /// <summary>
+    /// So hoch bleibt ein Abschnitt der Einrichtung mindestens (Formular-Rollfläche dann rund 130). Reicht die sichtbare Höhe dafür nicht (Hilfe offen, große Schrift, Meldungen), rollt
+    /// wieder die ganze Seite, damit „Speichern“ erreichbar bleibt.
+    /// </summary>
+    private const double MinimumSetupHeight = 260;
+
     private StockViewModel? _model;
 
     public StockView()
     {
         InitializeComponent();
+        StockScroll.SizeChanged += (_, _) => FitSetup();
+        StockTop.SizeChanged += (_, _) => FitSetup();
         DataContextChanged += (_, _) =>
         {
             Detach();
@@ -45,7 +56,12 @@ public partial class StockView : UserControl
         if (_model is not null)
         {
             _model.Files ??= new StorageFileSaver(this);
+            _model.PropertyChanged += OnModelChanged;
             _model.UsageRequested += ShowUsage;
+            _model.Overview.DetailRequested += FocusDetail;
+            _model.Overview.DetailClosed += OverviewSection.FocusSelectedRow;
+            _model.Overview.RowReturnRequested += ReturnToRow;
+            FitSetup();
             ShowUsage();
         }
     }
@@ -54,10 +70,51 @@ public partial class StockView : UserControl
     {
         if (_model is not null)
         {
+            _model.PropertyChanged -= OnModelChanged;
             _model.UsageRequested -= ShowUsage;
+            _model.Overview.DetailRequested -= FocusDetail;
+            _model.Overview.DetailClosed -= OverviewSection.FocusSelectedRow;
+            _model.Overview.RowReturnRequested -= ReturnToRow;
             _model = null;
         }
     }
+
+    private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(StockViewModel.IsSetup))
+        {
+            FitSetup();
+        }
+    }
+
+    /// <summary>Ein ScrollViewer misst seinen Inhalt ohne Höhengrenze; erst eine feste Höhe gibt der Zeile unter dem Kopf den Rest. Außerhalb der Einrichtung wächst die Seite mit dem Inhalt.</summary>
+    private void FitSetup() =>
+        StockPage.Height = _model?.IsSetup == true
+            ? Math.Max(StockScroll.Bounds.Height - StockPage.Margin.Top - StockPage.Margin.Bottom, StockTop.Bounds.Height + StockPage.RowSpacing + MinimumSetupHeight)
+            : double.NaN;
+
+    /// <summary>Nach Doppelklick oder Enter bekommt die erste Aktion der Detailleiste den Fokus (5.12 Punkt 9), auch wenn die Leiste schon offen war.</summary>
+    private void FocusDetail() =>
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (StockDetailPanel.Body?.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.IsEffectivelyVisible && b.IsEffectivelyEnabled) is { } target)
+            {
+                ToolTipBehavior.FocusWithoutTip(target);
+            }
+        }, DispatcherPriority.Background);
+
+    /// <summary>Nach „Bewegung buchen“ oder „Material ändern“ aus der Detailleiste zurück auf die Zeile; steht der Fokus inzwischen sichtbar außerhalb der Leisten, bleibt er dort.</summary>
+    private void ReturnToRow() =>
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is Control { IsEffectivelyVisible: true } focused and not Window
+                && !StockBookingPanel.IsVisualAncestorOf(focused) && !StockItemPanel.IsVisualAncestorOf(focused))
+            {
+                return;
+            }
+
+            OverviewSection.FocusSelectedRow();
+        }, DispatcherPriority.Background);
 
     /// <summary>Erst nach dem Layout: der Abschnitt ist bis zum Wechsel in die Übersicht nicht sichtbar und hat noch keinen Platz.</summary>
     private void ShowUsage()

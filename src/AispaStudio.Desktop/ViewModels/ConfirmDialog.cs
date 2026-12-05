@@ -28,9 +28,10 @@ public enum ConfirmChoice
 /// <param name="AlternativeText">Eine zweite Aktion, z. B. „Diesen und alle folgenden“; ohne Text gibt es nur zwei Knöpfe.</param>
 /// <param name="InputLabel">Beschriftung eines Textfelds über den Knöpfen (z. B. „Grund“); ohne Text gibt es kein Feld.</param>
 /// <param name="InputText">Vorbelegung des Felds.</param>
+/// <param name="FocusCancel">Auch ohne zerstörende Aktion hat <b>Abbrechen</b> den Anfangsfokus, wenn die Aktion nie durch ein gewohnheitsmäßiges Enter laufen darf (z. B. eine Buchung).</param>
 /// <param name="Notice">Hinweis zum Objekt (meldungen.md M3) mit Symbol zwischen Text und Feld, z. B. die Stornofrist; ohne Text keine Zeile.</param>
 public sealed record ConfirmRequest(string Title, string Message, string ConfirmText, bool IsDestructive = true, string CancelText = "Abbrechen",
-    string? AlternativeText = null, string? InputLabel = null, string? InputText = null, string? Notice = null);
+    string? AlternativeText = null, string? InputLabel = null, string? InputText = null, string? Notice = null, bool FocusCancel = false);
 
 /// <summary>Die Antwort: welcher Knopf und, wenn die Rückfrage ein Feld hatte, dessen Text.</summary>
 public sealed record ConfirmResult(ConfirmChoice Choice, string? Input = null)
