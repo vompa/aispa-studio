@@ -20,7 +20,7 @@ Der Abschnitt „Pflichtberichte“ im Reiter „Berichte“ zeigt je Standort d
 Oben stehen Fristen, zum Beispiel:
 
 - Bis 15. Februar die Prüfung des Jahresbelegs mit der Belegcheck-App.
-- Ein Ausfall der Signatureinrichtung seit mehr als 48 Stunden. Die Signatureinrichtung erzeugt die Signatur (der vorgeschriebene Prüfcode auf jedem Beleg) für jeden Beleg. Den Ausfall in FinanzOnline melden.
+- Ein Ausfall der Signatureinrichtung seit mehr als 48 Stunden. Die Signatureinrichtung erzeugt die Signatur (der vorgeschriebene Prüfcode auf jedem Beleg) für jeden Beleg. Den Ausfall ohne unnötigen Aufschub über FinanzOnline melden, in der Regel binnen einer Woche.
 
 Je Kassa folgen Land, Zertifikat, Inbetriebnahme, letzter Monats- und Jahresbeleg und die Pflichten des Landes.
 

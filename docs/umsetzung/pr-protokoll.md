@@ -10279,3 +10279,12 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Nicht geprüft:** echtes Fenster (Handtest), echte API, volle Suite.
 - **Beim Schreiben festgestellt:** Der Lesetext der Karte zeigt für eine ausgeschiedene Person „unbekannt“. Der Server schlägt weiter auch ausgeschiedene Personen vor.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): ein neuer Oberflächentext und zwei Sätze im Hilfeartikel, kurz und aktiv.
+
+## Doku-Funde der Gesamtprüfung und einheitlicher Wortlaut der Ausfallmeldung (Aufgabe T-208, 05.12.2026)
+
+- **Auftrag:** Der Auftraggeber hat am 05.12.2026 beauftragt, die Doku-Funde der Gesamtprüfung zu beheben („Ja, beides“): ADR 0112, ADR-Index, Stand-Dokument und Wortlaut der Ausfallmeldung.
+- **Was:** ADR 0112 trennt Entschiedenes vom Umsetzungsstand und fasst Klasse 1 widerspruchsfrei; ADR 0114 steht im Index; das Stand-Dokument nennt T-200, T-202, T-206 bis T-209 und T-213. Die Warnungen der Kassa und die Erinnerung im Pflichtbericht zur Ausfallmeldung in Österreich verwenden den bestätigten Wortlaut „ohne unnötigen Aufschub über FinanzOnline, in der Regel binnen einer Woche“.
+- **Detailentscheidungen:** Der Text für andere Länder bleibt zeichengleich. Der Katalogtext `shell.offline.longOutage` bleibt unverändert; er nennt das Ende des Ausfalls nicht. Keine neue Rechtsaussage, keine Rechtsberatung.
+- **Geprüft:** Release-Build ohne Warnungen, `dotnet format --verify-no-changes`, Web-Hilfetests, API-Tests `SubstituteReceiptTests` und `ReportTests`.
+- **Nicht geprüft:** volle Suite; kein neuer Test und kein eigener Handtestblock für den geänderten Wortlaut.
+- **Beim Schreiben festgestellt:** Die Warnung zum Signaturausfall über 48 Stunden verweist auch bei Kassen außerhalb Österreichs auf FinanzOnline (Altbestand, eigene Aufgabe).

@@ -11,7 +11,7 @@ Grundlage ist [ADR 0112](../docs/entscheidungen/0112-mehrsprachigkeit-im-i18next
   - Der Text behauptet eine Rechtslage oder sichert sie zu (zum Beispiel „braucht keine Einwilligung“ oder „AISPA hält nie Geld“).
   - Der Text gehört zur Warnliste: Gesundheit, Geld, endgültiges Löschen, Wiederherstellungsschlüssel.
   - Ausnahme: Beim Storno von Termin und Eintritt ist der Dialog nur Pflichttext, wenn das Storno Geld oder Belege betrifft, dann samt Titel und Knopf.
-- Pflichttexte haben zwei Klassen (ADR 0112, zweiter Nachtrag vom 05.12.2026): Belegtexte (auch als PDF oder per Mail) und gesetzlich vorgegebener Wortlaut bleiben deutsch; alle übrigen werden übersetzt, aber nur mit namentlicher Freigabe. Im Katalog sind die Klassen noch nicht getrennt.
+- Pflichttexte haben zwei Klassen (ADR 0112, zweiter Nachtrag vom 05.12.2026): Belegtexte (auch als PDF oder per Mail) und gesetzlich vorgegebener Wortlaut werden nicht mit der Oberflächensprache übersetzt, ihre Sprache richtet sich nach dem Standort; alle übrigen werden übersetzt, aber nur mit namentlicher Freigabe. Im Katalog sind die Klassen noch nicht getrennt.
 - `de/{namensraum}.json` sind erzeugte i18next-Dateien. Sie werden committet, in die Windows-App eingebettet und von den Analyzern von `I18Next.Net.Generators` gelesen. Nicht von Hand ändern.
 
 ## Neuen Text anlegen
@@ -81,4 +81,4 @@ Ebenfalls fest bleiben:
 - Der Ersatzname `Export{ext}`, wenn der Server keinen Dateinamen nennt (`ExportViewModel`).
 - Das Kennzeichen „DE“ im Posteingang.
 
-Zwei Texte auf dem Beleg kommen aus dem Katalog, aber immer aus dem deutschen Übersetzer (`Translations.German`): die Überschrift „ÜBUNGSKASSA – kein gültiger Beleg“ in der Belegansicht und auf dem breiten Ersatzbeleg und die Zeile mit der UID des Unternehmens in der Belegansicht. Die übrigen Belegtexte, auch der schmale Bon des Ersatzbelegs, folgen noch der Oberflächensprache.
+Zwei Texte auf dem Beleg kommen aus dem Katalog, aber immer aus dem deutschen Übersetzer (`Translations.German`): die Überschrift „ÜBUNGSKASSA – kein gültiger Beleg“ in der Belegansicht und auf dem breiten Ersatzbeleg und die Zeile mit der UID des Unternehmens in der Belegansicht. Die übrigen Belegtexte, auch der schmale Bon des Ersatzbelegs, folgen noch der Oberflächensprache; das ist vor der ersten zweiten Sprache offen.

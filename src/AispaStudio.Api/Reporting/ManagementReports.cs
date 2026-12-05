@@ -645,7 +645,7 @@ internal sealed partial class ManagementReports(
                     duties.Add("Datenerfassungsprotokoll (DEP) mindestens vierteljährlich extern sichern.");
                     if (r.SignatureDeviceFailedSince is { } failed && now - failed > TimeSpan.FromHours(48))
                     {
-                        reminders.Add($"Kassa {r.Code}: Ausfall der Signatureinrichtung seit mehr als 48 Stunden, unverzüglich in FinanzOnline melden.");
+                        reminders.Add($"Kassa {r.Code}: Ausfall der Signatureinrichtung seit mehr als 48 Stunden, ohne unnötigen Aufschub über FinanzOnline melden, in der Regel binnen einer Woche.");
                     }
 
                     export = $"{ApiVersion.Current}/pos/registers/{r.Id}/dep";

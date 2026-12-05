@@ -94,17 +94,24 @@ Der Auftraggeber hat am 05.12.2026 entschieden:
   - Er hält eine Erklärung fest oder fragt sie ab (Einwilligung, Anamnese, Bestätigung vor Storno oder Abschluss).
   - Er behauptet eine Rechtslage oder sichert sie zu (zum Beispiel „braucht keine Einwilligung“ oder „AISPA hält nie Geld“).
 - **Grenzfälle.** `payments.view.textBlock3.text` ist Pflichttext. `customers.view.textBlock30.text` und `rooms.section.textBlock4.toolTip` sind es nicht.
-- **Umsortieren später.** Die vorhandenen Pflichtschlüssel werden erst vor der ersten zweiten Sprache nach der Regel umsortiert. Bis dahin gilt die Regel für neue und angefasste Schlüssel.
+- **Umsortieren später.** Die vorhandenen Pflichtschlüssel werden erst vor der ersten zweiten Sprache nach der Regel umsortiert.
 - **Gespeicherte und gesendete Texte bleiben deutsch:** Stornogründe, „Folgetermin“, der Buchungsgrund im Lager und die Ergebnistexte von `Opi` und `Zvt`. Der Umbau auf Kennungen ist eine spätere Aufgabe. Nur die Frage an den Assistenten zu einer Meldung („Was tun bei: …“) geht in der Oberflächensprache.
-- **Beleg.** „ÜBUNGSKASSA – kein gültiger Beleg“ und die Zeile mit der UID kommen als Pflichttexte aus dem Katalog. Immer deutsch sind die Überschrift in der Belegansicht und auf dem breiten Ersatzbeleg und die UID-Zeile des Unternehmens in der Belegansicht. Offen: Der schmale Bon des Ersatzbelegs folgt der Oberflächensprache.
+- **Beleg.** „ÜBUNGSKASSA – kein gültiger Beleg“ und die Zeile mit der UID kommen als Pflichttexte aus dem Katalog und bleiben deutsch.
 - **Fest bleiben** der Ersatzname `Export{ext}` und das Kennzeichen „DE“ im Posteingang.
-- **Kurze Kennzeichen am Termin** behalten ihr Layout. „STOP“ und „FEST“ haben in jeder Sprache höchstens 4 Zeichen, „L“ genau 1; ein Test prüft das.
+- **Kurze Kennzeichen am Termin** behalten ihr Layout. Die Höchstlänge steht in `note`.
+
+Umsetzung und offen (Stand der Sitzung, [ADR 0019](0019-autonomes-arbeiten-bis-zum-prototyp.md)):
+
+- Bis zum Umsortieren gilt die Regel für neue und angefasste Schlüssel.
+- Immer deutsch sind die Überschrift in der Belegansicht und auf dem breiten Ersatzbeleg und die UID-Zeile des Unternehmens in der Belegansicht.
+- Offen: Der schmale Bon des Ersatzbelegs und weitere Texte der Belegansicht folgen noch der Oberflächensprache.
+- „STOP“ und „FEST“ haben in jeder Sprache höchstens 4 Zeichen, „L“ genau 1; ein Test prüft das.
 
 ## Nachtrag 05.12.2026: zwei Klassen von Pflichttexten (T-208)
 
 Der Auftraggeber hat am 05.12.2026 entschieden, die Regel für Pflichttexte zu schärfen. Vorausgegangen sind zwei Durchsichten mit vier Prüfrollen (Recht, Übersetzung, Rezeption, Gegenposition). Das war keine Rechtsberatung.
 
-- **Klasse 1, bleibt deutsch:** Belegtexte, ob am Bondrucker, am PC (Ersatzbeleg, Belegansicht), als PDF oder per Mail, und gesetzlich vorgegebener Wortlaut. Die Sprache richtet sich nach dem Standort, nicht nach der Sprache der Benutzerin.
+- **Klasse 1, wird nicht mit der Oberflächensprache übersetzt:** Belegtexte, ob am Bondrucker, am PC (Ersatzbeleg, Belegansicht), als PDF oder per Mail, und gesetzlich vorgegebener Wortlaut. Die Sprache richtet sich nach dem Standort, nicht nach der Sprache der Benutzerin.
 - **Klasse 2, Pflichtübersetzung mit namentlicher Freigabe:** Einwilligungen, Erklärungen, Rechtsaussagen, die KI-Kennzeichnung und die Warnliste. Eine Sprache erscheint erst, wenn alle Texte der Klasse 2 freigegeben sind.
 - **Warnliste, eng und geschlossen:** Warnungen zu Gesundheit, Geld, endgültigem Löschen und zum Wiederherstellungsschlüssel. Sie sind Pflichttexte; andere Warnungen nicht.
 - **Storno von Termin und Eintritt:** Pflichttext nur, wenn das Storno Geld oder Belege betrifft. Dann gilt das für den ganzen Dialog samt Titel und Knopf. Für diese Dialoge ersetzt das „Bestätigung vor Storno oder Abschluss“ aus der Regel oben.
@@ -114,13 +121,14 @@ Der Auftraggeber hat am 05.12.2026 entschieden, die Regel für Pflichttexte zu s
 
 Nicht einstimmig waren zwei Punkte (drei zu eins): Die Gegenposition wollte nur den Hinweis an Gäste als KI-Kennzeichnung in Klasse 2 und beim Storno nur den Satz zur Folge statt des ganzen Dialogs.
 
-Der Auftraggeber hat am 05.12.2026 ergänzt: Ein Beleg bleibt Klasse 1, auch als PDF oder per Mail. Jeder andere Pflichttext außerhalb von Klasse 1 (zum Beispiel in einer Mail oder einem Export) gehört in Klasse 2. Die Klasse regelt nur die Übersetzung; die Sprache eines Dokuments richtet sich nach dem Standort.
+Der Auftraggeber hat am 05.12.2026 außerdem der Empfehlung der Zweitprüfung zugestimmt: Ein Beleg bleibt Klasse 1, auch als PDF oder per Mail. Jeder andere Pflichttext außerhalb von Klasse 1 (zum Beispiel in einer Mail oder einem Export) gehört in Klasse 2. Die Klasse regelt nur die Übersetzung; die Sprache eines Dokuments richtet sich nach dem Standort.
 
 Vor der ersten zweiten Sprache offen:
 
 - die Pflichtschlüssel und die strittigen Fälle auf die beiden Klassen verteilen (die Markierungen im Katalog bleiben bis dahin),
 - Länderfassungen für Steuerbegriffe („UID“, „USt“, in der Schweiz „MWST“),
 - ein Glossar (zum Beispiel für „Anzahlung“, das nicht als Angeld übersetzt werden darf),
+- den schmalen Bon des Ersatzbelegs und die Texte der Belegansicht von der Oberflächensprache lösen (Klasse 1),
 - die Dokumentsprache je Standort und die Freigabe je Sprache.
 
 ## Quellen
