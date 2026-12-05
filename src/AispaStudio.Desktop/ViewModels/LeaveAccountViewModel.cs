@@ -21,7 +21,7 @@ public sealed partial class LeaveAccountViewModel : LocalizedViewModel, IEditabl
     private int _version;
 
     public LeaveAccountViewModel(TeamContext context, Guid employeeId, ITranslator? translator = null)
-        : base(translator, nameof(Title))
+        : base(translator, nameof(Heading), nameof(Title))
     {
         _context = context;
         _employeeId = employeeId;

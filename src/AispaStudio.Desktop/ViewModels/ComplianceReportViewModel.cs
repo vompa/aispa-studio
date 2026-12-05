@@ -217,7 +217,7 @@ public sealed partial class TseExportRow(TseExportDto export, Func<string, strin
     public string SaveText { get; } = (translator ?? Translations.German).Translate(TextKeys.Keys.Compliance.TseExport.Save, new { file = export.FileName ?? "" });
 
     [RelayCommand]
-    private Task SaveAsync() => save($"api/pos/tse-exports/{export.Id}/file", export.FileName ?? "tse-export.tar", "TSE-Export", "*.tar");
+    private Task SaveAsync() => save($"api/pos/tse-exports/{export.Id}/file", export.FileName ?? "tse-export.tar", (translator ?? Translations.German).Translate(TextKeys.Keys.Compliance.TseExport.FileType), "*.tar");
 
     private static string TextOf(TseExportDto export, ITranslator translator)
     {

@@ -68,7 +68,7 @@ public sealed partial class TreatmentsViewModel : LocalizedViewModel, INativeAre
 
     /// <param name="showsMaterial">Recht auf Berichte mit Beträgen: nur dann gibt es den Abschnitt „Material“ (Kosten je Behandlung).</param>
     public TreatmentsViewModel(IWorkstationApi api, TimeZoneInfo zone, bool showsMaterial = true, ToastState? toast = null, ITranslator? translator = null)
-        : base(translator)
+        : base(translator, nameof(Title))
     {
         _newEntry = new TreatmentEntry(T(TextKeys.Keys.Treatments.List.NewTreatment), null) { Translator = Translator };
         _api = api;

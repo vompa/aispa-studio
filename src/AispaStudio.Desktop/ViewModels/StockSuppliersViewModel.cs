@@ -48,7 +48,7 @@ public sealed partial class StockSuppliersViewModel : LocalizedViewModel, IFocus
     private bool _switching;
     private bool _reverting;
 
-    internal StockSuppliersViewModel(StockViewModel owner) : base(owner.PartTranslator, nameof(HeadingText))
+    internal StockSuppliersViewModel(StockViewModel owner) : base(owner.PartTranslator, nameof(Title), nameof(HeadingText))
     {
         _owner = owner;
         ChannelOptions = [.. Enum.GetValues<SupplierOrderChannel>().Select(c => new SupplierChannelOption(c, StockFormat.OrderChannel(c, Translator)))];

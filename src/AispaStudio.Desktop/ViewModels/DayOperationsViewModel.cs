@@ -30,7 +30,7 @@ public sealed partial class StartItemRow(RoomStartItemStateDto item, bool canChe
 
 /// <summary>Ein Raum mit seiner Checkliste für den Tagesstart und dem Stand der Abnahme.</summary>
 public sealed partial class RoomStartRow(RoomStartRoomDto room, IReadOnlyList<StartItemRow> items, bool canApprove, Func<RoomStartRow, Task> approve, TimeZoneInfo zone,
-    ITranslator? translator = null) : LocalizedViewModel(translator, nameof(StateText))
+    ITranslator? translator = null) : LocalizedViewModel(translator, nameof(ApprovedAtText), nameof(StateText))
 {
     public RoomStartRoomDto Room { get; } = room;
 

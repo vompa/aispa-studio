@@ -222,7 +222,7 @@ public sealed partial class RosterPlanViewModel : LocalizedViewModel, IEditableA
     private bool _reverting;
 
     public RosterPlanViewModel(TeamContext context, Guid? employeeId, Guid? preferredLocation = null)
-        : base(context.Translator, nameof(EmptyText), nameof(DraftBandText), nameof(RequestsButtonName), nameof(WeekTitle))
+        : base(context.Translator, nameof(Title), nameof(EmptyText), nameof(DraftBandText), nameof(RequestsButtonName), nameof(WeekTitle))
     {
         _context = context;
         _employeeId = employeeId;

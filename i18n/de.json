@@ -7492,5 +7492,8 @@
   "pos.daily.tipOf": { "text": "Trinkgeld {{name}}", "note": "Kassa, Tagesbericht: Trinkgeld je Person", "area": "app", "mandatory": true },
   "stock.taskRow.summaryWithBatch": { "text": "{{material}} Charge {{batch}}, {{quantity}}, {{place}}, {{due}}", "note": "Lager, Aufgaben: Zeile einer Charge als Text", "area": "app", "mandatory": false },
   "stock.taskRow.writeOffName": { "text": "{{material}} ausbuchen", "note": "Lager, Aufgaben: Name des Knopfs für den Screenreader", "area": "app", "mandatory": false },
-  "stock.taskRow.writeOffNameWithBatch": { "text": "{{material}} Charge {{batch}} ausbuchen", "note": "Lager, Aufgaben: Name des Knopfs für den Screenreader, mit Charge", "area": "app", "mandatory": false }
+  "stock.taskRow.writeOffNameWithBatch": { "text": "{{material}} Charge {{batch}} ausbuchen", "note": "Lager, Aufgaben: Name des Knopfs für den Screenreader, mit Charge", "area": "app", "mandatory": false },
+  "customers.dataAccess.masterSheetTitle": { "text": "Stammblatt {{name}}", "note": "Kundenkarte: Titel des Dokuments Stammblatt in Vorschau und Versand", "area": "app", "mandatory": true },
+  "customers.dataAccess.disclosureTitle": { "text": "Auskunft {{name}}", "note": "Kundenkarte: Titel des Dokuments Datenschutzauskunft in Vorschau und Versand", "area": "app", "mandatory": true },
+  "compliance.tseExport.fileType": { "text": "TSE-Export", "note": "ViewModels/ComplianceReportViewModel.cs: Dateityp im Speicherdialog", "area": "app", "mandatory": true }
 }

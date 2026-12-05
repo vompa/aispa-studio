@@ -70,7 +70,7 @@ public sealed partial class IntakeViewModel : LocalizedViewModel, INativeArea
     private bool _applying;
 
     public IntakeViewModel(IWorkstationApi api, TimeZoneInfo zone, TimeSpan? checkInterval = null, ToastState? toast = null, ITranslator? translator = null)
-        : base(translator, nameof(Title), nameof(RepliesHint), nameof(StatusLine), nameof(SendNotice), nameof(CheckText), nameof(SecretHelp))
+        : base(translator, nameof(SecretLabel), nameof(Title), nameof(RepliesHint), nameof(StatusLine), nameof(SendNotice), nameof(CheckText), nameof(SecretHelp))
     {
         _api = api;
         Toast = toast ?? new ToastState(TimeProvider.System);

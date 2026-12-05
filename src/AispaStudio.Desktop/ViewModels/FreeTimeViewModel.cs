@@ -52,7 +52,7 @@ public partial class FreeTimeViewModel : LocalizedViewModel
 
     public FreeTimeViewModel(IWorkstationApi api, LocationResources resources, DateOnly date, TimeZoneInfo zone, DateTimeOffset notBefore,
         Func<FreeTimeBooking, Task> book, Action close, TreatmentDto? treatment = null, FreeTimePrefill? prefill = null, ITranslator? translator = null)
-        : base(translator, nameof(DayHint), nameof(Summary), nameof(NoSlotsMessage), nameof(RelaxText), nameof(BookText))
+        : base(translator, nameof(GuestHint), nameof(DayHint), nameof(Summary), nameof(NoSlotsMessage), nameof(RelaxText), nameof(BookText))
     {
         _api = api;
         _resources = resources;

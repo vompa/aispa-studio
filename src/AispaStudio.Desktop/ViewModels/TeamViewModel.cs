@@ -55,7 +55,7 @@ public sealed partial class TeamViewModel : LocalizedViewModel, ITargetedArea
     private (Guid? Id, string? Section, string? Field)? _pending;
 
     public TeamViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ToastState? toast = null, ITranslator? translator = null)
-        : base(translator, nameof(InviteLabel))
+        : base(translator, nameof(Title), nameof(InviteLabel))
     {
         _api = api;
         _user = user;

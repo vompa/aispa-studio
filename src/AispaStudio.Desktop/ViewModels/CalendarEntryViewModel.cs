@@ -39,7 +39,7 @@ public partial class CalendarEntryViewModel : LocalizedViewModel
 
     public CalendarEntryViewModel(IWorkstationApi api, Guid locationId, DateOnly date, TimeZoneInfo zone, CalendarEntryKind kind, CalendarColumn column,
         DateTimeOffset start, Func<Task> saved, Action close, int minutes = 60, CalendarNoteDto? existing = null, ITranslator? translator = null)
-        : base(translator, nameof(Title), nameof(TextLabel), nameof(TextHint), nameof(SaveText))
+        : base(translator, nameof(PanelTitle), nameof(PanelTabText), nameof(Title), nameof(TextLabel), nameof(TextHint), nameof(SaveText))
     {
         _api = api;
         _locationId = locationId;

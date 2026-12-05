@@ -34,7 +34,7 @@ public partial class CustomersViewModel
     {
         DataAccessMessage = null;
         DataAccessDocument = DataAccessDocument is null && Selected is { } customer
-            ? new DocumentActionsViewModel(DataAccessSource(customer), api, Dialogs, translator: Translator) { ShowToast = text => DataAccessMessage = text }
+            ? new DocumentActionsViewModel(DataAccessSource(customer, Translator), api, Dialogs, translator: Translator) { ShowToast = text => DataAccessMessage = text }
             : null;
         if (DataAccessDocument is null)
         {
@@ -100,13 +100,13 @@ public partial class CustomersViewModel
     {
         MasterSheetMessage = null;
         MasterSheetDocument = MasterSheetDocument is null && Selected is { } customer
-            ? new DocumentActionsViewModel(MasterSheetSource(customer), api, Dialogs, translator: Translator) { ShowToast = text => MasterSheetMessage = text }
+            ? new DocumentActionsViewModel(MasterSheetSource(customer, Translator), api, Dialogs, translator: Translator) { ShowToast = text => MasterSheetMessage = text }
             : null;
     }
 
-    internal static DocumentSource MasterSheetSource(AispaStudio.Contracts.CustomerDto customer) =>
-        new($"Stammblatt {customer.InHouseName}", $"api/customers/{customer.Id}/card/pdf");
+    internal static DocumentSource MasterSheetSource(AispaStudio.Contracts.CustomerDto customer, ITranslator? translator = null) =>
+        new((translator ?? Translations.German).Translate(TextKeys.Keys.Customers.DataAccess.MasterSheetTitle, new { name = customer.InHouseName ?? "" }), $"api/customers/{customer.Id}/card/pdf");
 
-    internal static DocumentSource DataAccessSource(AispaStudio.Contracts.CustomerDto customer) =>
-        new($"Auskunft {customer.InHouseName}", $"api/customers/{customer.Id}/history/pdf");
+    internal static DocumentSource DataAccessSource(AispaStudio.Contracts.CustomerDto customer, ITranslator? translator = null) =>
+        new((translator ?? Translations.German).Translate(TextKeys.Keys.Customers.DataAccess.DisclosureTitle, new { name = customer.InHouseName ?? "" }), $"api/customers/{customer.Id}/history/pdf");
 }

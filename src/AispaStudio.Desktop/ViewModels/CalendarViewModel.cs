@@ -48,7 +48,7 @@ public partial class CalendarViewModel : LocalizedViewModel
 
     public CalendarViewModel(IWorkstationApi api, CurrentUser user, ILiveUpdates? live, TimeProvider time, ISettingsStore? settings = null, ToastState? toast = null,
         ITypeScaleController? typeScale = null, ITranslator? translator = null)
-        : base(translator, nameof(DayTitle), nameof(CancelledLabel), nameof(CancelledName), nameof(CancelledTip), nameof(MessagesButtonText), nameof(MessagesLabel), nameof(MessagesName), nameof(MessagesTip), nameof(RoomFilterTip), nameof(SubscriptionsTip),
+        : base(translator, nameof(WaitlistTitle), nameof(WaitlistLabel), nameof(WaitlistName), nameof(OverviewLabel), nameof(AllStaffLabel), nameof(RoomFilterLabel), nameof(AllKeys), nameof(DayTitle), nameof(CancelledLabel), nameof(CancelledName), nameof(CancelledTip), nameof(MessagesButtonText), nameof(MessagesLabel), nameof(MessagesName), nameof(MessagesTip), nameof(RoomFilterTip), nameof(SubscriptionsTip),
             nameof(OverviewTip), nameof(AreaTip), nameof(WaitlistTip), nameof(AllStaffTip),
             nameof(FocusText), nameof(DayNotesText), nameof(RoomFilterText), nameof(SubscriptionsName),
             nameof(AllStaffText), nameof(SearchPlaceholder), nameof(KeyHints), nameof(KeysLeft), nameof(KeysRight), nameof(DayFactsText), nameof(DayFactsTip), nameof(OverviewDayLine), nameof(WaitlistMore), nameof(OverviewChip))

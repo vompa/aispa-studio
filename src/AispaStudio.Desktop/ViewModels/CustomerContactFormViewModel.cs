@@ -43,7 +43,7 @@ public sealed partial class CustomerContactFormViewModel : LocalizedViewModel
     /// <param name="saved">Der Gast wurde gespeichert; bekommt den neuen Stand.</param>
     /// <param name="cancel">Abbrechen.</param>
     public CustomerContactFormViewModel(IWorkstationApi api, CustomerDto customer, IReadOnlyList<FiscalCountry> countries, Func<CustomerDto, Task> saved, Action cancel, ITranslator? translator = null)
-        : base(translator)
+        : base(translator, nameof(GreetingPreview))
     {
         _api = api;
         Customer = customer;

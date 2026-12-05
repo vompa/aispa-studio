@@ -12,7 +12,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Stripe Connect richtet die API über die Queue ein; die Maske fragt den Stand ab, bis er da ist. Schlüssel gehen nur hin: ein hinterlegter Schlüssel steht nur als
 /// „••••“ mit seinen letzten vier Zeichen da, die Felder bleiben leer, und ein leeres Feld behält den gespeicherten.
 /// </summary>
-public sealed partial class PaymentsViewModel(IWorkstationApi api, ToastState? toast = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(Title), nameof(ConnectDescription), nameof(NoneDescription), nameof(ConnectButtonText)), INativeArea
+public sealed partial class PaymentsViewModel(IWorkstationApi api, ToastState? toast = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(ConnectAccountLine), nameof(SecretKeyPlaceholder), nameof(WebhookSecretPlaceholder), nameof(OwnKeysAccountLine), nameof(Title), nameof(ConnectDescription), nameof(NoneDescription), nameof(ConnectButtonText)), INativeArea
 {
     /// <summary>Ereignisse, die Stripe an den Webhook schicken muss (wie im Web).</summary>
     public const string CheckoutEvents =

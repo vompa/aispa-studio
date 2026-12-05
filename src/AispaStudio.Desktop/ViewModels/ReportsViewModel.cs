@@ -46,7 +46,7 @@ public sealed partial class ReportsViewModel : LocalizedViewModel, ITargetedArea
 
     /// <param name="benchmarkOn">Modul „Vergleich mit anderen Spas“ (ADR 0041); aus, etwa im Einzelplatz, fehlt das Kästchen im Management.</param>
     public ReportsViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ToastState? toast = null, bool benchmarkOn = true, ITranslator? translator = null)
-        : base(translator)
+        : base(translator, nameof(Title))
     {
         Toast = toast ?? new ToastState(time);
         (_api, _user) = (api, user);

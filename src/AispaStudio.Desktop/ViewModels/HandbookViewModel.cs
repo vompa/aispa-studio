@@ -57,7 +57,7 @@ public sealed partial class HandbookViewModel : LocalizedViewModel, INativeArea
     private bool _reverting;
 
     public HandbookViewModel(IWorkstationApi api, ToastState? toast = null, ITranslator? translator = null)
-        : base(translator, nameof(HeadingText))
+        : base(translator, nameof(Title), nameof(HeadingText))
     {
         _api = api;
         Toast = toast ?? new ToastState(TimeProvider.System);

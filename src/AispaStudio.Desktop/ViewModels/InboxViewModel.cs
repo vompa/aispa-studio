@@ -336,7 +336,7 @@ public partial class InboxDetailViewModel : LocalizedViewModel
 
     public InboxDetailViewModel(IWorkstationApi api, InboundMailDto mail, TimeZoneInfo zone, TimeSpan poll, Func<Task> changed, Action close,
         IReadOnlyList<LocationDto>? locations = null, TimeProvider? time = null, ITranslator? translator = null)
-        : base(translator, nameof(SenderTip), nameof(LanguageButton), nameof(CandidatesHint), nameof(CreateCustomerText), nameof(AcceptPendingText), nameof(AssignedText), nameof(LanguageButtonTip), nameof(TranslationNote), nameof(ReplyLabel), nameof(ReplyState), nameof(DraftHint), nameof(HoldDetail), nameof(MoveOptions), nameof(SalutationSuggestionText), nameof(StatusText), nameof(Details), nameof(PaymentText))
+        : base(translator, nameof(HoldText), nameof(Candidates), nameof(SenderTip), nameof(LanguageButton), nameof(CandidatesHint), nameof(CreateCustomerText), nameof(AcceptPendingText), nameof(AssignedText), nameof(LanguageButtonTip), nameof(TranslationNote), nameof(ReplyLabel), nameof(ReplyState), nameof(DraftHint), nameof(HoldDetail), nameof(MoveOptions), nameof(SalutationSuggestionText), nameof(StatusText), nameof(Details), nameof(PaymentText))
     {
         _api = api;
         _zone = zone;

@@ -54,6 +54,7 @@
       "pending": "läuft",
       "done": "fertig",
       "failed": "fehlgeschlagen"
-    }
+    },
+    "fileType": "TSE-Export"
   }
 }

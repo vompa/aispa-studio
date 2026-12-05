@@ -29,7 +29,7 @@ public partial class AppointmentViewModel(
     SeriesInfo? series = null,
     Func<SeriesResult, Task>? seriesChanged = null,
     Func<DateTimeOffset, Task<string?>>? moveTo = null,
-    ITranslator? translator = null) : LocalizedViewModel(translator,
+    ITranslator? translator = null) : LocalizedViewModel(translator, nameof(ShowRecordText), nameof(DepositTitle), nameof(PaymentText), nameof(SeriesText), nameof(TimeBar), nameof(PanelTitle),
         nameof(Duration), nameof(BoundText), nameof(ShowAccessesText), nameof(ShowRecordName), nameof(AnamnesisStateText), nameof(AnamnesisChipText), nameof(RequestCardText),
         nameof(ConsentText), nameof(RequestDepositText), nameof(BookedBy), nameof(CancelOneText), nameof(CompleteHint),
         nameof(NoShowHint), nameof(StatusText), nameof(GroupTitle), nameof(AnamnesisScans), nameof(TabletLinkValidity),

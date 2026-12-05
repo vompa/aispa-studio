@@ -82,7 +82,7 @@ public sealed class ChosenTreatment
 /// (<c>PromotionService.ValidateAsync</c>), damit der Fehler am Feld steht. Welche Standorte die Person sieht und ob sie „alle Standorte“ anlegen darf, entscheidet die API.
 /// </summary>
 public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvider time, ToastState? toast = null, ITranslator? translator = null)
-    : LocalizedViewModel(translator, nameof(Title), nameof(HeadingText), nameof(ValueHint), nameof(KindHint), nameof(PeriodHint), nameof(TreatmentHint), nameof(PhaseText)), INativeArea, IFocusTarget
+    : LocalizedViewModel(translator, nameof(PauseText), nameof(ValueLabel), nameof(Title), nameof(HeadingText), nameof(ValueHint), nameof(KindHint), nameof(PeriodHint), nameof(TreatmentHint), nameof(PhaseText)), INativeArea, IFocusTarget
 {
     public const string NameField = "PromotionNameField";
 

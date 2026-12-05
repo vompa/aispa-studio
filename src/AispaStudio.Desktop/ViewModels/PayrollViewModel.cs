@@ -41,7 +41,7 @@ public sealed partial class PayrollViewModel : LocalizedViewModel, IEditableArea
     private bool _applying;
 
     public PayrollViewModel(TeamContext context)
-        : base(context.Translator)
+        : base(context.Translator, nameof(Title))
     {
         _context = context;
         Months = PayrollMonth.Last(context.Today, translator: context.Translator);

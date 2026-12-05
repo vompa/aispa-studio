@@ -146,7 +146,7 @@ public partial class GroupBookingViewModel : LocalizedViewModel
 
     public GroupBookingViewModel(IWorkstationApi api, LocationResources resources, DateOnly date, TimeZoneInfo zone,
         Func<GroupBookingResult, bool, Task> booked, Action close, TimeProvider? time = null, ITranslator? translator = null)
-        : base(translator, nameof(BookText), nameof(NameLaterNote), nameof(BookBlocker))
+        : base(translator, nameof(Plan), nameof(BookText), nameof(NameLaterNote), nameof(BookBlocker))
     {
         _api = api;
         _resources = resources;

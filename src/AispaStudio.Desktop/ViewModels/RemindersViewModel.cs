@@ -95,7 +95,7 @@ public sealed partial class RemindersViewModel : LocalizedViewModel, INativeArea
     /// <param name="remindersOn">Modul „Terminerinnerungen“ (Terminerinnerung und Versandprotokoll); ausgeschaltet antwortet die API mit 404, die Maske lädt den Teil gar nicht (T-081).</param>
     /// <param name="rebookingOn">Modul „Wiederbuchung“ (in der Stufe „Start“ aus); ausgeschaltet gilt dasselbe.</param>
     public RemindersViewModel(IWorkstationApi api, TimeZoneInfo zone, TimeProvider? time = null, bool remindersOn = true, bool rebookingOn = true, ToastState? toast = null, ITranslator? translator = null)
-        : base(translator, nameof(TemplatePlaceholders))
+        : base(translator, nameof(Title), nameof(TemplatePlaceholders))
     {
         _api = api;
         Toast = toast ?? new ToastState(time ?? TimeProvider.System);

@@ -253,7 +253,7 @@ public sealed partial class StockOrdersViewModel : LocalizedViewModel, IEditable
 {
     private readonly StockViewModel _owner;
 
-    internal StockOrdersViewModel(StockViewModel owner) : base(owner.PartTranslator) => _owner = owner;
+    internal StockOrdersViewModel(StockViewModel owner) : base(owner.PartTranslator, nameof(Title)) => _owner = owner;
 
     /// <summary>Der Übersetzer für die Bestellkarten.</summary>
     internal ITranslator CardTranslator => Translator;
