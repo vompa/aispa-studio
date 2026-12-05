@@ -5,6 +5,7 @@ using AispaStudio.Desktop.ViewModels;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Data;
 using Avalonia.Layout;
 
 namespace AispaStudio.Desktop.Views;
@@ -14,8 +15,6 @@ public partial class AdminPageView : UserControl
 {
     // Wie die anderen Texte im Code-behind: der Übersetzer der App, derselbe wie für die Bindungen im AXAML.
     private static string MoreTitle => Translations.Current.Translate(TextKeys.Keys.Admin.Overflow.Title);
-
-    private static string MoreTip => Translations.Current.Translate(TextKeys.Keys.Admin.Overflow.Tip);
 
     private AdminPageViewModel? _page;
     private AdminGroup? _shownGroup;
@@ -57,8 +56,10 @@ public partial class AdminPageView : UserControl
 
     private void DressOverflows()
     {
-        DressOverflow(GroupStrip, BarContent(Icons.ChevronDown, MoreTitle), "adminbaritem");
-        DressOverflow(AreaStrip, MoreTitle, null);
+        var barTitle = NavTitle("");
+        barTitle.Bind(TextBlock.TextProperty, MoreTitleText());
+        DressOverflow(GroupStrip, BarContent(Icons.ChevronDown, barTitle), "adminbaritem");
+        DressOverflow(AreaStrip, null, null);
     }
 
     private void OnPagePropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -100,7 +101,7 @@ public partial class AdminPageView : UserControl
 
     private TabButton GroupEntry(AdminGroup group)
     {
-        var entry = new TabButton { Content = BarContent(group.Icon, group.Title), Command = _page!.SelectGroupCommand, CommandParameter = group };
+        var entry = new TabButton { Content = BarContent(group.Icon, NavTitle(group.Title)), Command = _page!.SelectGroupCommand, CommandParameter = group };
         entry.Classes.Add("adminbaritem");
         Describe(entry, group.Title, group.Icon);
         return entry;
@@ -126,14 +127,14 @@ public partial class AdminPageView : UserControl
         strip.Children.InsertRange(0, [.. entries]);
     }
 
-    private static StackPanel BarContent(string icon, string title) => new()
+    private static StackPanel BarContent(string icon, TextBlock title) => new()
     {
         Spacing = 4,
         HorizontalAlignment = HorizontalAlignment.Center,
         Children =
         {
             new Icon { Data = icon, Width = 22, Height = 22, HorizontalAlignment = HorizontalAlignment.Center },
-            NavTitle(title),
+            title,
             new Border { Classes = { "barmark" }, Width = 20, Height = 3, CornerRadius = new CornerRadius(2), HorizontalAlignment = HorizontalAlignment.Center },
         },
     };
@@ -147,7 +148,7 @@ public partial class AdminPageView : UserControl
     }
 
     /// <summary>Das Menü „Mehr“ sieht aus wie ein Eintrag seiner Schiene, nicht wie der Chip der Kalender-Kopfzeile.</summary>
-    private static void DressOverflow(OverflowStrip strip, object content, string? entryClass)
+    private static void DressOverflow(OverflowStrip strip, object? content, string? entryClass)
     {
         var more = strip.OverflowButton;
         more.Classes.Remove("headchip");
@@ -156,9 +157,25 @@ public partial class AdminPageView : UserControl
             more.Classes.Add(entryClass);
         }
 
-        more.Content = content;
-        ToolTip.SetTip(more, MoreTip);
-        AutomationProperties.SetName(more, MoreTitle);
+        if (content is null)
+        {
+            more.Bind(ContentControl.ContentProperty, MoreTitleText());
+        }
+        else
+        {
+            more.Content = content;
+        }
+
+        NameOverflow(more);
+    }
+
+    private static BindingBase MoreTitleText() => new TExtension(TextKeys.Keys.Admin.Overflow.Title).ProvideValue();
+
+    /// <summary>Name und Kurzinfo von „Mehr“ ohne Wahl im Überlauf; als Bindung, damit sie dem Sprachwechsel folgen.</summary>
+    private static void NameOverflow(Button more)
+    {
+        more.Bind(ToolTip.TipProperty, new TExtension(TextKeys.Keys.Admin.Overflow.Tip).ProvideValue());
+        more.Bind(AutomationProperties.NameProperty, MoreTitleText());
     }
 
     /// <summary>Steht die Wahl im Überlauf, trägt „Mehr“ ihren Zustand: Sonst hätte die Schiene keinen Tab-Stopp, und niemand sähe, was offen ist (Brief 6).</summary>
@@ -166,9 +183,17 @@ public partial class AdminPageView : UserControl
     {
         var hidden = strip.Overflowed.OfType<TabButton>().FirstOrDefault(e => e.IsSelected);
         var more = strip.OverflowButton;
-        var chosen = hidden is null ? null : Translations.Current.Translate(TextKeys.Keys.Admin.Overflow.Chosen, new { title = MoreTitle, name = AutomationProperties.GetName(hidden) });
+        var wasChosen = more.Classes.Contains("on");
         more.Classes.Set("on", hidden is not null);
-        AutomationProperties.SetName(more, chosen ?? MoreTitle);
-        ToolTip.SetTip(more, chosen ?? MoreTip);
+        if (hidden is not null)
+        {
+            var chosen = Translations.Current.Translate(TextKeys.Keys.Admin.Overflow.Chosen, new { title = MoreTitle, name = AutomationProperties.GetName(hidden) });
+            AutomationProperties.SetName(more, chosen);
+            ToolTip.SetTip(more, chosen);
+        }
+        else if (wasChosen)
+        {
+            NameOverflow(more);
+        }
     }
 }

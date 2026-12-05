@@ -171,10 +171,8 @@ public sealed partial class LocalizationTests
     // jeder Block streicht hier die Masken, die er fertig hat.
     private static readonly string[] MasksWithTextsInCode =
     [
-        "ActivityView", "AdminPageView", "CalendarView", "CompanyView", "CustomersView", "ClosuresPageView", "DevicesView", "JoinView", "LoginView",
-        "NetworkView", "PaymentsView", "PersonDutiesView", "PersonHrFileView", "PersonRegulationsView", "PosView", "ReceiptPaper", "RegisterFiscalView",
-        "RegisterWizardView", "RegistersView", "RemindersView", "ReportsView", "ShellView", "StartupScreen", "SyncView", "TeamView", "TimeDayEditorView",
-        "TreatmentEditorView",
+        "ClosuresPageView", "CompanyView", "PosView", "ReceiptPaper", "RegisterFiscalView", "RegisterWizardView", "RegistersView", "RemindersView",
+        "ReportsView", "TeamView", "TreatmentEditorView",
     ];
 
     private static readonly string[] Languages = [I18NextTranslator.DefaultLanguage, I18NextTranslator.PseudoLanguage];
@@ -210,7 +208,7 @@ public sealed partial class LocalizationTests
             Translations.Current.ChangeLanguage(I18NextTranslator.PseudoLanguage);
 
             var unchanged = german.Zip(ShownTexts(root)).Where(pair => pair.First == pair.Second).Select(pair => pair.First)
-                .Where(text => !IsKnownLeftover(text)).ToList();
+                .Where(text => !IsKnownLeftover(text) && !UntranslatedLiterals.Contains((view.Name, text))).ToList();
             Assert.True(unchanged.Count == 0, $"Feste Texte in {view.Name}: {string.Join(" | ", unchanged)}");
         }
         finally
@@ -285,6 +283,20 @@ public sealed partial class LocalizationTests
 
     private static bool IsKnownLeftover(string text) =>
         ControlTexts.Contains(text) || text.StartsWith("Hilfe zu ", StringComparison.Ordinal);
+
+    private const string ConnectionStringPattern = "Host=…;Database=…;Username=…;Password=…";
+
+    // Wortlaut, der in jeder Sprache gleich bleibt, je Maske genau benannt: Marke, Eingabemuster und die Ereignisnamen des Zahlungsanbieters.
+    private static readonly (string View, string Text)[] UntranslatedLiterals =
+    [
+        ("LoginView", "AISPA Studio"),
+        ("LoginView", "ABCD-EFGH"),
+        ("StartupScreen", "AISPA Studio"),
+        ("ShellView", "AISPA"),
+        ("JoinView", ConnectionStringPattern),
+        ("SyncView", ConnectionStringPattern),
+        ("PaymentsView", "checkout.session.completed, checkout.session.expired, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed"),
+    ];
 
     // Dieselben Eigenschaften wie in der Sperre (ArchitectureScan.Texts.cs), in fester Reihenfolge über den logischen Baum.
     private static IEnumerable<string> ShownTexts(Control root)

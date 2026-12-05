@@ -99,6 +99,9 @@
     "openTip": "KI und Hilfe (Strg+Leertaste)",
     "openName": "KI und Hilfe öffnen"
   },
+  "page": {
+    "name": "Seite"
+  },
   "demo": {
     "bar": "Sie sehen Beispieldaten.",
     "action": "Beispieldaten löschen …",

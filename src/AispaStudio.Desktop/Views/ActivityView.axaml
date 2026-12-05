@@ -264,7 +264,13 @@
 
     <!-- Seitenpanel (Design-Brief 5.12, Vorbild Warteliste): Kopf mit Art und Zeitpunkt, Hauptkarte, Werte, Aktionen; Esc schließt und gibt den Fokus an die Liste -->
     <Border Grid.Column="1" x:Name="SidePanel" Width="360" Padding="0" Classes="sidepanel" Classes.open="{Binding HasPanel}" IsVisible="{Binding HasPanel}"
-            AutomationProperties.Name="{Binding PanelTitle, FallbackValue=Seitenleiste}">
+            AutomationProperties.Name="{Binding PanelTitle}">
+      <!-- Name ohne Titel aus dem Katalog: greift, wo die Bindung nichts liefert -->
+      <Border.Styles>
+        <Style Selector="Border#SidePanel">
+          <Setter Property="AutomationProperties.Name" Value="{loc:T calendar.view.sidePanelName}" />
+        </Style>
+      </Border.Styles>
       <Grid RowDefinitions="Auto,Auto,*">
         <ui:SidePanelHeader x:Name="PanelHeader" Margin="20,16,12,12" Title="{Binding PanelTitle}" Subtitle="{Binding PanelSubtitle}" CloseTip="{loc:T activity.view.panelHeader.closeTip}"
                             CloseCommand="{Binding ClosePanelCommand}" />

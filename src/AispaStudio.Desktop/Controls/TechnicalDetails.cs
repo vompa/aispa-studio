@@ -24,6 +24,8 @@ public sealed class TechnicalDetails : StackPanel
     {
         Spacing = 4;
         _header.Classes.Add("more");
+        var title = new TextBlock { Classes = { "small" }, FontWeight = FontWeight.Medium };
+        title.Bind(TextBlock.TextProperty, new TExtension(TextKeys.Keys.Controls.TechnicalDetails.Title).ProvideValue());
         _header.Bind(AutomationProperties.NameProperty, new TExtension(TextKeys.Keys.Controls.TechnicalDetails.Title).ProvideValue());
         _header.Content = new StackPanel
         {
@@ -31,7 +33,7 @@ public sealed class TechnicalDetails : StackPanel
             Spacing = 6,
             Children =
             {
-                new TextBlock { Text = Translations.Current.Translate(TextKeys.Keys.Controls.TechnicalDetails.Title), Classes = { "small" }, FontWeight = FontWeight.Medium },
+                title,
                 new Icon { Data = Icons.ChevronDown, Width = 14, Height = 14, VerticalAlignment = VerticalAlignment.Center, Classes = { "chevron" } },
             },
         };

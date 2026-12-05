@@ -215,8 +215,15 @@
         <TextBlock Text="{Binding Banners.HiddenText}" Classes="muted" VerticalAlignment="Center" />
         <Button Classes="ghost" Content="{loc:T shell.banners.showAll}" Command="{Binding RevealBannersCommand}" />
       </StackPanel>
-      <ContentControl Grid.Row="3" x:Name="PageHost" Content="{Binding SelectedPage.Page, FallbackValue={x:Null}}" AutomationProperties.Name="{Binding SelectedPage.Title, FallbackValue=Seite}"
-                      IsVisible="{Binding !IsWizardOpen}" />
+      <ContentControl Grid.Row="3" x:Name="PageHost" Content="{Binding SelectedPage.Page, FallbackValue={x:Null}}" AutomationProperties.Name="{Binding SelectedPage.Title}"
+                      IsVisible="{Binding !IsWizardOpen}">
+        <!-- Name ohne Seite aus dem Katalog: greift, wo die Bindung nichts liefert -->
+        <ContentControl.Styles>
+          <Style Selector="ContentControl#PageHost">
+            <Setter Property="AutomationProperties.Name" Value="{loc:T shell.page.name}" />
+          </Style>
+        </ContentControl.Styles>
+      </ContentControl>
       <!-- Assistent „Betrieb einrichten“ (ADR 0104): ersetzt die Seite, solange er offen ist -->
       <ContentControl Grid.Row="3" x:Name="SetupWizardHost" Content="{Binding SetupWizard}" IsVisible="{Binding IsSetupWizardOpen}" />
       <ContentControl Grid.Row="3" x:Name="RegisterWizardHost" Content="{Binding RegisterWizard}" IsVisible="{Binding IsRegisterWizardOpen}" />

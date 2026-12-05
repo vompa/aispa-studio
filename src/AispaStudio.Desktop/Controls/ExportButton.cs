@@ -4,6 +4,7 @@ using AispaStudio.Desktop.Views;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Data;
 using Avalonia.Layout;
 
 namespace AispaStudio.Desktop.Controls;
@@ -15,13 +16,10 @@ namespace AispaStudio.Desktop.Controls;
 /// </summary>
 public sealed class ExportButton : Button
 {
-    public static string Label => Translations.Current.Translate(TextKeys.Keys.Controls.ExportButton.Label);
-    public static string BusyLabel => Translations.Current.Translate(TextKeys.Keys.Controls.ExportButton.Busy);
-    public static string Hint => Translations.Current.Translate(TextKeys.Keys.Controls.ExportButton.Hint);
-
-    private readonly TextBlock _text = new() { Text = Label, VerticalAlignment = VerticalAlignment.Center };
+    private readonly TextBlock _text = new() { VerticalAlignment = VerticalAlignment.Center };
     private readonly MenuFlyout _menu = new() { Placement = PlacementMode.BottomEdgeAlignedRight };
     private ExportViewModel? _model;
+    private BindingExpressionBase? _textBinding;
 
     public ExportButton()
     {
@@ -32,8 +30,9 @@ public sealed class ExportButton : Button
             Children = { new Icon { Data = Icons.Download, Width = 16, Height = 16 }, _text },
         };
         Flyout = _menu;
-        ToolTip.SetTip(this, Hint);
-        AutomationProperties.SetName(this, Label);
+        ShowText(TextKeys.Keys.Controls.ExportButton.Label);
+        Bind(ToolTip.TipProperty, new TExtension(TextKeys.Keys.Controls.ExportButton.Hint).ProvideValue());
+        Bind(AutomationProperties.NameProperty, new TExtension(TextKeys.Keys.Controls.ExportButton.Label).ProvideValue());
         DataContextChanged += (_, _) => Bind(DataContext as ExportViewModel);
         IsVisible = false;
     }
@@ -89,6 +88,12 @@ public sealed class ExportButton : Button
     private void ShowBusy(bool busy)
     {
         IsEnabled = !busy;
-        _text.Text = busy ? BusyLabel : Label;
+        ShowText(busy ? TextKeys.Keys.Controls.ExportButton.Busy : TextKeys.Keys.Controls.ExportButton.Label);
+    }
+
+    private void ShowText(string key)
+    {
+        _textBinding?.Dispose();
+        _textBinding = _text.Bind(TextBlock.TextProperty, new TExtension(key).ProvideValue());
     }
 }

@@ -395,6 +395,7 @@
   "shell.companion.closeTip": { "text": "Schließen (Esc oder Strg+Leertaste)", "note": "Kurzinfo am Kreuz der Leiste KI und Hilfe", "area": "app", "mandatory": false },
   "shell.companion.openTip": { "text": "KI und Hilfe (Strg+Leertaste)", "note": "Kurzinfo am runden Knopf unten rechts", "area": "app", "mandatory": false },
   "shell.companion.openName": { "text": "KI und Hilfe öffnen", "note": "Name des runden Knopfs für den Screenreader", "area": "app", "mandatory": false },
+  "shell.page.name": { "text": "Seite", "note": "Name des Seitenbereichs für Screenreader, solange keine Seite gewählt ist", "area": "app", "mandatory": false },
   "shell.demo.bar": { "text": "Sie sehen Beispieldaten.", "note": "Leiste über allen Seiten im Beispiel-Spa", "area": "app", "mandatory": false },
   "shell.demo.action": { "text": "Beispieldaten löschen …", "note": "Aktion in der Leiste", "area": "app", "mandatory": false },
   "shell.demo.confirm.title": { "text": "Beispieldaten löschen?", "note": "Titel der Rückfrage", "area": "app", "mandatory": false },
