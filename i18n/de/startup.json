@@ -96,5 +96,35 @@
       "placeholder": "z. B. K7QM-2XRT-…"
     },
     "submit": "Verbinden"
+  },
+  "requirement": {
+    "noX64Title": "Kein 64-Bit-Windows",
+    "noX64Text": "AISPA Studio läuft nur unter 64-Bit-Windows. Dieser PC hat ein 32-Bit-Windows. Ein PC mit 64-Bit-Windows 10 22H2 oder Windows 11 ist nötig.",
+    "windowsTooOldTitle": "Windows ist zu alt",
+    "windowsTooOldText": "AISPA Studio braucht Windows 10 22H2 oder neuer. Dieser PC hat Windows Build {{build}}. Windows über Windows Update auf Version 22H2 oder auf Windows 11 aktualisieren.",
+    "diskTitle": "Zu wenig freier Speicherplatz",
+    "diskText": "Der Einzelplatz braucht mindestens 1 GB frei auf dem Laufwerk {{drive}}, dort liegen die Daten. Frei sind {{free}} GB. Platz schaffen und AISPA Studio neu starten.",
+    "memoryTitle": "Wenig Arbeitsspeicher",
+    "memoryText": "Dieser PC hat {{memory}} GB Arbeitsspeicher. AISPA Studio braucht mindestens 4 GB und läuft hier womöglich langsam.",
+    "webViewTitle": "Hilfe nicht verfügbar",
+    "webViewText": "Die Hilfe in der App lässt sich nicht öffnen, weil die WebView2-Runtime fehlt. Alles andere funktioniert. Die „WebView2 Runtime“ (Evergreen) bei Microsoft kostenlos laden und installieren.",
+    "windows10Text": "Für Windows 10 gibt es Sicherheitsupdates nur noch mit erweitertem Support. Für einen PC mit Kassa ist Windows 11 besser."
+  },
+  "advice": {
+    "docker": "Den Server im Ordner von AISPA Studio mit „docker compose up -d“ starten, oder die App mit „--standalone“ als Einzelplatz starten.",
+    "noDocker": "Auf diesem PC läuft kein Server von AISPA Studio. Zum Ausprobieren ohne Server die App mit „--standalone“ starten. Für einen eigenen Server Docker Desktop installieren; die Anleitung steht unter github.com/vompa/aispa-studio, docs/installation/server.md."
+  },
+  "localServer": {
+    "packageIncomplete": "Für den Einzelplatz-Betrieb fehlt {{file}}. Bitte das vollständige Windows-Paket entpacken.",
+    "startingApp": "Starte AISPA Studio auf diesem PC …",
+    "creatingDatabase": "Lege die lokale Datenbank an …",
+    "startingDatabase": "Starte die lokale Datenbank …",
+    "databaseNotStarting": "Die lokale Datenbank startet nicht: {{output}} {{tail}} Protokoll: {{log}}",
+    "noConnection": "Keine Verbindung zur lokalen Datenbank: {{output}}",
+    "apiNotStarting": "AISPA Studio startet auf diesem PC nicht. {{error}}Protokoll: {{log}}",
+    "clusterFailed": "Die lokale Datenbank ließ sich nicht anlegen: {{output}}",
+    "databaseNotCreated": "Die Datenbank {{name}} ließ sich nicht anlegen: {{output}}",
+    "secretsUnreadable": "Die Zugangsdaten der lokalen Datenbank lassen sich nicht lesen (anderes Windows-Konto oder anderer PC?). Bitte mit der Sicherung wiederherstellen.",
+    "noFreePort": "Kein freier Port für den Einzelplatz-Betrieb."
   }
 }

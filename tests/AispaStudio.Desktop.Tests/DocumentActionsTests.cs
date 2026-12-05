@@ -373,7 +373,7 @@ public sealed class DocumentActionsTests
     {
         var toasts = new List<string>();
 
-        await Model(Api(), printer: new FakePrinter(WindowsPrintDialogPrinter.NoPrinter), toasts: toasts).PrintCommand.ExecuteAsync(null);
+        await Model(Api(), printer: new FakePrinter(UiText.T("document.print.noPrinter")), toasts: toasts).PrintCommand.ExecuteAsync(null);
 
         Assert.Equal(["Kein Drucker eingerichtet"], toasts);
     }

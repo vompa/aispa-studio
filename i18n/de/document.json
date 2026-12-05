@@ -45,6 +45,8 @@
     "confirm": "Senden"
   },
   "print": {
-    "windowTitle": "AISPA Studio – Drucken"
+    "windowTitle": "AISPA Studio – Drucken",
+    "noPrinter": "Kein Drucker eingerichtet",
+    "noDialog": "Der Druckdialog ließ sich nicht öffnen"
   }
 }

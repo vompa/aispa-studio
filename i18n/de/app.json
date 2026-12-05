@@ -28,5 +28,13 @@
   },
   "change": {
     "newValue": "Neu: {{value}}"
+  },
+  "session": {
+    "signInChanged": "Die Anmeldung hat gewechselt.",
+    "signInOrBusinessChanged": "Die Anmeldung oder der Betrieb hat gewechselt.",
+    "localSignOutIncomplete": "{{error}} Die lokale Abmeldung konnte nicht vollständig gespeichert werden."
+  },
+  "offline": {
+    "customerCreated": "Neu angelegt: {{firstName}} {{lastName}}"
   }
 }

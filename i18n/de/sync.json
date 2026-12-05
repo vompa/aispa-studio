@@ -78,5 +78,14 @@
   },
   "conflict": {
     "resolveName": "Erledigt: {{area}} {{when}}"
+  },
+  "shareCode": {
+    "incomplete": "Der Schlüsselcode des Spas hat 24 Zeichen, z. B. K7QM-2XRT-H9PW-4CNE-YB3D-ZF6A."
+  },
+  "central": {
+    "incomplete": "Bitte Server (Host), Datenbank (Database) und Konto (Username) der zentralen Datenbank angeben.",
+    "ownDatabase": "Das ist die Datenbank dieses PCs. Für den Abgleich die zentrale Datenbank angeben.",
+    "configured": "eingetragene Datenbank",
+    "unreadable": "Die Verbindungsangabe ist nicht lesbar. Format: Host=…;Database=…;Username=…;Password=…"
   }
 }

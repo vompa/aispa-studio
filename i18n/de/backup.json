@@ -40,5 +40,20 @@
     "failed": "Die Windows-Aufgabe für die Sicherung ließ sich nicht anlegen ({{error}}). Die App sichert weiter, solange sie läuft."
   },
   "running": "Sichert …",
-  "saved": "Gesichert: {{file}}"
+  "saved": "Gesichert: {{file}}",
+  "localServer": {
+    "recoveryKeyFirst": "Vor der ersten Sicherung einen Wiederherstellungsschlüssel erzeugen.",
+    "failed": "Die Sicherung ist fehlgeschlagen: {{output}}",
+    "folderUnreachable": "Der Ordner für die Sicherung ist nicht erreichbar ({{folder}}): {{detail}}",
+    "noDatabase": "Auf diesem PC gibt es noch keine lokale Datenbank zum Sichern."
+  },
+  "restore": {
+    "filesMissing": "Sicherung oder Schlüsseldatei nicht gefunden. Beide liegen im Ordner der Sicherung: aispa-….dump und aispa-….schluessel.json.",
+    "spaExists": "Auf diesem PC ist schon ein Spa eingerichtet. Wiederherstellen geht nur in eine leere Installation, damit nichts überschrieben wird.",
+    "settingAside": "Lege die bisherigen Daten beiseite …",
+    "recreating": "Lege die lokale Datenbank neu an …",
+    "importing": "Spiele die Sicherung ein …",
+    "failed": "Die Sicherung ließ sich nicht einspielen: {{output}}",
+    "wrongRecoveryKey": "Der Wiederherstellungsschlüssel passt nicht zu dieser Sicherung."
+  }
 }

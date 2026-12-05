@@ -33,7 +33,7 @@ public partial class MainViewModel
 
     private readonly Lazy<string?> _offlineAdvice = new(() => facts is null || local is not null
         ? null
-        : StartupRequirements.ServerAdvice(facts, api.BaseAddress));
+        : StartupRequirements.ServerAdvice(facts, api.BaseAddress, translator));
 
     /// <summary>Ein Fund verhindert den Start: die Karte „AISPA Studio kann auf diesem PC nicht starten“ steht statt der Verbindung.</summary>
     [ObservableProperty]
@@ -63,7 +63,7 @@ public partial class MainViewModel
         if (!_requirementsChecked)
         {
             _requirementsChecked = true;
-            var findings = StartupRequirements.Check(facts, standalone: local is not null);
+            var findings = StartupRequirements.Check(facts, standalone: local is not null, Translator);
             if (findings.Any(f => f.Severity == StartupSeverity.Blocking))
             {
                 BlockedFindings = [.. findings.OrderBy(f => f.Severity)];

@@ -5,7 +5,10 @@
   "page": {
     "heading": "Hilfe",
     "intro": "Abläufe Schritt für Schritt, jede Seite und jede Einstellung. Das Fragezeichen neben einer Einstellung öffnet die passende Stelle.",
-    "loading": "Wird geladen …"
+    "loading": "Wird geladen …",
+    "unreachable": "Der Server {{server}} ist nicht erreichbar. Die Verbindung prüfen und die Hilfe noch einmal öffnen.",
+    "notDelivered": "Der Server {{server}} liefert die Hilfe nicht aus (Antwort: {{status}}). Im Windows-Paket liegt sie neben der App unter „web\\help“; beim Entwickeln AISPA_TEAM_WEB_URL auf den Web-Server (Vite) setzen oder die App über den AppHost starten.",
+    "noPage": "Der Server {{server}} liefert die Hilfe nicht aus (Antwort: keine Seite). Im Windows-Paket liegt sie neben der App unter „web\\help“; beim Entwickeln AISPA_TEAM_WEB_URL auf den Web-Server (Vite) setzen oder die App über den AppHost starten."
   },
   "error": {
     "title": "Hilfe nicht erreichbar",

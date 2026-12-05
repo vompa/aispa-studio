@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using AispaStudio.Desktop.ViewModels;
 using Avalonia;
@@ -109,7 +110,7 @@ public sealed class HelpBrowser : Panel
     {
         try
         {
-            if (!model.IsLocal && await HelpPageCheck.ProblemAsync(address) is { } problem)
+            if (!model.IsLocal && await HelpPageCheck.ProblemAsync(address, translator: Translations.Current) is { } problem)
             {
                 // Hat inzwischen ein neuer Klick eine andere Adresse gesetzt, gilt diese Antwort nicht mehr.
                 if (model.Address == address)

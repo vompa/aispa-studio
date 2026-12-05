@@ -22,24 +22,23 @@ public interface IDocumentPrinter
 /// </summary>
 public sealed class WindowsPrintDialogPrinter(ITranslator? translator = null) : IDocumentPrinter
 {
-    public const string NoPrinter = "Kein Drucker eingerichtet";
-    public const string NoDialog = "Der Druckdialog ließ sich nicht öffnen";
-
     private static readonly TimeSpan KeepFiles = TimeSpan.FromDays(1);
 
     // Ein Fenster für die ganze Laufzeit: der Dialog meldet nicht, wann er zugeht (PrintDialogHost).
     private static PrintDialogHost? SharedHost;
 
+    private readonly ITranslator _translator = translator ?? Translations.German;
+
     public async Task<string?> PrintAsync(string fileName, byte[] pdf, CancellationToken ct)
     {
         if (!OperatingSystem.IsWindows() || !HasDefaultPrinter())
         {
-            return NoPrinter;
+            return _translator.Translate(TextKeys.Keys.Document.Print.NoPrinter);
         }
 
         if (!EmbeddedBrowser.UseNative)
         {
-            return NoDialog;
+            return _translator.Translate(TextKeys.Keys.Document.Print.NoDialog);
         }
 
         var folder = Path.Combine(Path.GetTempPath(), "AispaStudio", "Druck");
@@ -48,8 +47,8 @@ public sealed class WindowsPrintDialogPrinter(ITranslator? translator = null) : 
         var path = Path.Combine(folder, $"{Path.GetFileNameWithoutExtension(fileName)}-{Guid.NewGuid():N}.pdf");
         // Auf dem UI-Thread bleiben: das Fenster des Dialogs gehört ihm.
         await File.WriteAllBytesAsync(path, pdf, ct).ConfigureAwait(true);
-        SharedHost ??= new PrintDialogHost(translator ?? Translations.German);
-        return await SharedHost.ShowAsync(new Uri(path), ct).ConfigureAwait(true) ? null : NoDialog;
+        SharedHost ??= new PrintDialogHost(_translator);
+        return await SharedHost.ShowAsync(new Uri(path), ct).ConfigureAwait(true) ? null : _translator.Translate(TextKeys.Keys.Document.Print.NoDialog);
     }
 
     private static void CleanUp(string folder)

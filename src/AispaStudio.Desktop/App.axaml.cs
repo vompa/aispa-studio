@@ -43,14 +43,16 @@ public partial class App : Application
             var showStartChoice = StartChoice.IsDue(args, FileSettingsStore.Default.Load(), apiUrl);
             var local = StandaloneMode.Resolve(args, FileSettingsStore.Default)
                 ? new LocalServer(LocalServerPaths.Default, new SystemProcessRunner(),
-                    OperatingSystem.IsWindows() ? new DpapiProtector() : new PlainProtector(), demo: StandaloneMode.IsDemo(args))
+                    OperatingSystem.IsWindows() ? new DpapiProtector() : new PlainProtector(), demo: StandaloneMode.IsDemo(args),
+                    translator: Translations.Current)
                 : null;
             // Adresse der API im Server-Betrieb: Umgebungsvariable AISPA_API_URL, sonst der eingetragene Server oder Haupt-PC, sonst localhost.
             var server = ServerChoice.Resolve(FileSettingsStore.Default.Load(), apiUrl);
             // Im Einzelplatz bleiben Personendaten in der lokalen Datenbank. Nur die Gerätebindung braucht den geschützten Bestand.
             var api = local is null
-                ? new ApiClient(server.Address, store, offline: new OfflineCache(offline), deviceStore: device, certificateCode: server.Code)
-                : new ApiClient(local.ApiAddress, store, deviceStore: device, deviceMetadata: new OfflineCache(offline));
+                ? new ApiClient(server.Address, store, offline: new OfflineCache(offline), deviceStore: device, certificateCode: server.Code, translator: Translations.Current)
+                : new ApiClient(local.ApiAddress, store, deviceStore: device, deviceMetadata: new OfflineCache(offline),
+                    translator: Translations.Current);
             // Die Oberfläche nennt nur Problem und Weg; der Systemtext mit Host und Port steht im Protokoll der App.
             api.TransportFailed += error => CrashLog.Default.Write("Server nicht erreichbar", error);
             api.LocalStateFailed += error => CrashLog.Default.Write("Lokaler Sitzungs- oder Gerätestand", error);

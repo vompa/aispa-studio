@@ -50,7 +50,7 @@ public interface IReceiptPrinter
 /// Bondrucker im Netz (Port 9100, „RAW“), wie ihn die üblichen Geräte von Epson, Star und Bixolon anbieten.
 /// So braucht es keinen Windows-Druckertreiber; den Beleg samt QR-Code und Schnitt erzeugt der Server.
 /// </summary>
-public sealed class NetworkReceiptPrinter(string address) : IReceiptPrinter
+public sealed class NetworkReceiptPrinter(string address, ITranslator? translator = null) : IReceiptPrinter
 {
     public async Task<string?> PrintAsync(byte[] escPos, CancellationToken ct)
     {
@@ -68,7 +68,7 @@ public sealed class NetworkReceiptPrinter(string address) : IReceiptPrinter
         }
         catch (Exception ex) when (ex is SocketException or IOException or OperationCanceledException)
         {
-            return $"Bondrucker unter {address} nicht erreichbar.";
+            return (translator ?? Translations.German).Translate(TextKeys.Keys.Devices.Printer.Unreachable, new { address });
         }
     }
 }
@@ -88,7 +88,7 @@ public static class ReceiptPrinters
     public static IReceiptPrinter Create(string address, ReceiptPrinterConnection connection, ITranslator? translator = null) => connection switch
     {
         ReceiptPrinterConnection.EposHttps => new EposReceiptPrinter(address, translator: translator),
-        _ => new NetworkReceiptPrinter(address),
+        _ => new NetworkReceiptPrinter(address, translator),
     };
 }
 
