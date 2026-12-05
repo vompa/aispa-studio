@@ -11,7 +11,7 @@ Die Seite „Sicherung“ gibt es nur im Einzelplatz-Betrieb der Windows-App. Im
 
 Im Einzelplatz (AISPA Studio läuft nur auf einem PC, ohne Server) ist das Einrichten der Sicherung Sache der Leitung oder der IT-Betreuung.
 
-Ohne zentrale Datenbank für den Abgleich ist dieser PC die einzige Kopie aller Daten. Das gilt auch für die Kassa-Daten. Kassa-Daten haben eine Aufbewahrungsfrist von sieben Jahren in Österreich oder zehn Jahren in Deutschland. Deshalb sichert die App jeden Tag in einen Ordner. Den Ordner legt die Leitung fest.
+Ohne zentrale Datenbank für den Abgleich ist dieser PC die einzige Kopie aller Daten. Das gilt auch für die Kassa-Daten. Kassa-Daten müssen mindestens sieben Jahre (Österreich) oder zehn Jahre (Deutschland, Schweiz) aufbewahrt werden. Deshalb sichert die App jeden Tag in einen Ordner. Den Ordner legt die Leitung fest.
 
 Den Stand sehen alle, die angemeldet sind. Den Ordner wählt nur, wer den Standort verwalten darf. Das sind Inhaber, Manager und Standortleitung. Nur diese Personen erzeugen auch einen neuen Wiederherstellungsschlüssel.
 

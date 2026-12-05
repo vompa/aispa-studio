@@ -51,7 +51,7 @@
   "offline": {
     "banner": "Keine Verbindung. Kalender und Kunden zeigen den zuletzt geladenen Stand; Buchungen, Verschieben und Status werden vorgemerkt und beim nächsten Kontakt gesendet. Die Kassa gibt Ersatzbelege aus. Die App prüft alle {{seconds}} Sekunden von selbst und lädt neu, sobald die Verbindung wieder steht.",
     "bannerPending": "Keine Verbindung. Kalender und Kunden zeigen den zuletzt geladenen Stand; Buchungen, Verschieben und Status werden vorgemerkt und beim nächsten Kontakt gesendet. Die Kassa gibt Ersatzbelege aus. Die App prüft alle {{seconds}} Sekunden von selbst und lädt neu, sobald die Verbindung wieder steht. Vorgemerkt: {{pending}}.",
-    "longOutage": "Der älteste Ersatzbeleg ist vom {{issued}} und seit mehr als 48 Stunden nicht nacherfasst: In Österreich den Ausfall der Kassa über FinanzOnline melden.",
+    "longOutage": "Der älteste Ersatzbeleg ist vom {{issued}} und seit mehr als 48 Stunden nicht nacherfasst: In Österreich den Ausfall der Kassa ohne unnötigen Aufschub über FinanzOnline melden, in der Regel binnen einer Woche.",
     "check": "Verbindung prüfen"
   },
   "failed": {

@@ -1,6 +1,6 @@
 {
   "title": "Sicherung",
-  "intro": "Die Datenbank liegt auf diesem PC. Die App sichert sie einmal am Tag, unter Windows auch abends, wenn sie geschlossen ist, und behält die letzten 14 Sicherungen. Kassa-Daten müssen sieben Jahre (AT) bzw. zehn Jahre (DE) aufbewahrt werden.",
+  "intro": "Die Datenbank liegt auf diesem PC. Die App sichert sie einmal am Tag, unter Windows auch abends, wenn sie geschlossen ist, und behält die letzten 14 Sicherungen. Kassa-Daten müssen mindestens sieben Jahre (Österreich) oder zehn Jahre (Deutschland, Schweiz) aufbewahrt werden.",
   "key": {
     "noteTitle": "Wiederherstellungsschlüssel notieren",
     "noteText": "Ohne diesen Schlüssel sind die Gesundheitsdaten einer Sicherung auf einem anderen PC nicht lesbar, und er setzt vergessene Passwörter zurück. Ausdrucken oder aufschreiben und bei der Leitung aufbewahren, getrennt vom PC. Die App zeigt ihn nur jetzt.",

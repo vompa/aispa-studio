@@ -104,7 +104,7 @@ Der Auftraggeber hat am 05.12.2026 entschieden:
 
 Der Auftraggeber hat am 05.12.2026 entschieden, die Regel für Pflichttexte zu schärfen. Vorausgegangen sind zwei Durchsichten mit vier Prüfrollen (Recht, Übersetzung, Rezeption, Gegenposition). Das war keine Rechtsberatung.
 
-- **Klasse 1, bleibt deutsch:** gedruckte Belegtexte, auch am PC gedruckte wie Ersatzbeleg und Belegansicht, und gesetzlich vorgegebener Wortlaut. Die Sprache richtet sich nach dem Standort, nicht nach der Sprache der Benutzerin.
+- **Klasse 1, bleibt deutsch:** Belegtexte, ob am Bondrucker, am PC (Ersatzbeleg, Belegansicht), als PDF oder per Mail, und gesetzlich vorgegebener Wortlaut. Die Sprache richtet sich nach dem Standort, nicht nach der Sprache der Benutzerin.
 - **Klasse 2, Pflichtübersetzung mit namentlicher Freigabe:** Einwilligungen, Erklärungen, Rechtsaussagen, die KI-Kennzeichnung und die Warnliste. Eine Sprache erscheint erst, wenn alle Texte der Klasse 2 freigegeben sind.
 - **Warnliste, eng und geschlossen:** Warnungen zu Gesundheit, Geld, endgültigem Löschen und zum Wiederherstellungsschlüssel. Sie sind Pflichttexte; andere Warnungen nicht.
 - **Storno von Termin und Eintritt:** Pflichttext nur, wenn das Storno Geld oder Belege betrifft. Dann gilt das für den ganzen Dialog samt Titel und Knopf. Für diese Dialoge ersetzt das „Bestätigung vor Storno oder Abschluss“ aus der Regel oben.
@@ -114,7 +114,7 @@ Der Auftraggeber hat am 05.12.2026 entschieden, die Regel für Pflichttexte zu s
 
 Nicht einstimmig waren zwei Punkte (drei zu eins): Die Gegenposition wollte nur den Hinweis an Gäste als KI-Kennzeichnung in Klasse 2 und beim Storno nur den Satz zur Folge statt des ganzen Dialogs.
 
-Beim Eintragen ausgelegt, weil die Durchsichten es nicht ausdrücklich regeln: Ein Pflichttext, der nicht in Klasse 1 fällt (zum Beispiel in einer Mail oder einem Export), gehört in Klasse 2.
+Der Auftraggeber hat am 05.12.2026 ergänzt: Ein Beleg bleibt Klasse 1, auch als PDF oder per Mail. Jeder andere Pflichttext außerhalb von Klasse 1 (zum Beispiel in einer Mail oder einem Export) gehört in Klasse 2. Die Klasse regelt nur die Übersetzung; die Sprache eines Dokuments richtet sich nach dem Standort.
 
 Vor der ersten zweiten Sprache offen:
 

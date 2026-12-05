@@ -79,7 +79,7 @@ Stimmt etwas nicht überein, bucht die Kassa nichts. Die App zeigt dann oben „
 
 ## Länger ohne Verbindung {#laenger}
 
-- Fällt die Registrierkasse mehr als 48 Stunden aus, ist in Österreich eine Meldung Pflicht. Die Meldung geht über FinanzOnline.
+- Fällt die Registrierkasse mehr als 48 Stunden aus, ist in Österreich eine Meldung Pflicht. Die Meldung geht ohne unnötigen Aufschub über FinanzOnline, in der Regel binnen einer Woche.
 - Die App weist auf die Meldung hin. Ist der älteste Ersatzbeleg über 48 Stunden nicht nacherfasst, zeigt der Hinweis „Keine Verbindung“ zusätzlich „Der älteste Ersatzbeleg ist vom … und seit mehr als 48 Stunden nicht nacherfasst“.
 - Mit Verbindung steht derselbe Satz unter „Beim Abgleich nicht übernommen“. Das gilt, solange ein abgelehnter Ersatzbeleg so lange wartet.
 - Nach der Nacherfassung zeigt die Kassa eine Woche lang „Die Kassa war länger als 48 Stunden nicht erreichbar“. Dabei stehen Beginn und Ende des Ausfalls. Diese beiden Zeitpunkte sind für die Meldung nötig.
