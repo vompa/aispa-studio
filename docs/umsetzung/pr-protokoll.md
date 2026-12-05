@@ -10362,3 +10362,12 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Nicht geprüft:** volle Suite, übrige Ansichtstests und API-Klassen, echtes Fenster.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): eine Tabellenzelle der Hilfe geändert, Web-Hilfetests grün.
 - **Testaufwand:** 4 neue Testmethoden; Läufe: Desktop ohne Ansichtstests 1, API-Klasse 2 (der erste rot am Testaufbau), Ansichtstests 1, Web-Hilfe 1, Sperre 1 (rot, zum Zählen der neuen Funde).
+
+## Doku-Nachzug: ADR 0112, ADR 0116, Übergabe und Stand (T-220, 05.12.2026)
+
+- **Auftrag:** Funde der Prüfung vom 05.12.2026 zur Doku nachziehen.
+- **Was:** ADR 0112 um zwei Entscheidungen („Online“, „(Excel)/(CSV)“) und einen Klarstellungssatz ergänzt; neuer [ADR 0116](../entscheidungen/0116-reverse-proxy-caddy-fuer-die-https-variante.md) zu Caddy mit Zeile im Index; überholte Angaben in [Übergabe](../uebergabe.md) und [Stand](../stand-und-offene-punkte.md) berichtigt und die Entscheidungen des Auftraggebers vom 05.12.2026 dort genannt.
+- **Detailentscheidungen:** ADR 0116 belegt nur aus dem Repository und der Aufgabe T-174. In der Übergabe ersetzt der Stand vom 05.12.2026 die Reihenfolge vom 20.10.2026.
+- **Nicht geprüft:** keine Tests, kein Build; weder Hilfe noch Code geändert. Die übrigen Abschnitte der Übergabe (Stand 20.10.2026) sind nicht durchgesehen.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): kurze Sätze, aktiv, Rolle statt Name.
+- **Testaufwand:** keine Tests.

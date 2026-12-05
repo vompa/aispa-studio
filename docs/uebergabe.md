@@ -1,6 +1,6 @@
 # Übergabe an Claude Code
 
-Stand: 20.10.2026, 04:30 UTC, `main` nach PR #170. Hier zuerst lesen. Seit dem 20.10.2026 macht der Auftraggeber alle weiteren Punkte selbst in Claude Code; im Claude-Projekt arbeitet kein Thread mehr ([ADR 0046](entscheidungen/0046-uebergabe-an-claude-code-repository-als-einzige-quelle.md), Nachtrag vom 20.10.). Diese Seite sagt, wo was liegt, wie man lokal startet, was seit der ersten Übergabe vom 18.10. dazukam, was außerhalb von `main` liegt, was als Nächstes ansteht und nach welchen Regeln gearbeitet wird. Die wörtlichen Übergaben der Threads liegen unter [uebergabe/threads/](uebergabe/threads/).
+Stand: 05.12.2026 (Abschnitte 3 bis 5 und die ADR-Angaben berichtigt; der Rest stammt vom 20.10.2026). Hier zuerst lesen. Seit dem 20.10.2026 macht der Auftraggeber alle weiteren Punkte selbst in Claude Code; im Claude-Projekt arbeitet kein Thread mehr ([ADR 0046](entscheidungen/0046-uebergabe-an-claude-code-repository-als-einzige-quelle.md), Nachtrag vom 20.10.). Diese Seite sagt, wo was liegt, wie man lokal startet, was seit der ersten Übergabe vom 18.10. dazukam, was außerhalb von `main` liegt, was als Nächstes ansteht und nach welchen Regeln gearbeitet wird. Die wörtlichen Übergaben der Threads liegen unter [uebergabe/threads/](uebergabe/threads/).
 
 ## 1. Wo ist was
 
@@ -9,7 +9,7 @@ Stand: 20.10.2026, 04:30 UTC, `main` nach PR #170. Hier zuerst lesen. Seit dem 2
 | Was soll das Produkt sein? | [produkt/anforderungen.md](produkt/anforderungen.md): Ziel, Zielgruppe, Anforderungen des Auftraggebers mit Zitaten, Leitlinien, Rollen, Abgrenzung |
 | Wie soll der Kalender an der Rezeption arbeiten? | [produkt/kalender-rezeption.md](produkt/kalender-rezeption.md): Konzept mit Wünschen, Symbolen, Tastenkürzeln und Umsetzungsschritten (alle gebaut, Hotelgast bewusst weggelassen) |
 | Welche Rechner braucht ein Spa? | [produkt/systemanforderungen.md](produkt/systemanforderungen.md): schlank, Einzelplatz, lokale KI, Docker, Kassa-Geräte, mit Messprotokoll |
-| Warum wurde etwas so entschieden? | [entscheidungen/](entscheidungen/README.md): 59 Entscheidungen im ADR-Stil; Detailentscheidungen je PR im [PR-Protokoll](umsetzung/pr-protokoll.md) |
+| Warum wurde etwas so entschieden? | [entscheidungen/](entscheidungen/README.md): 115 Entscheidungen im ADR-Stil; Detailentscheidungen je PR im [PR-Protokoll](umsetzung/pr-protokoll.md) |
 | Wie ist der Code aufgebaut? | [architektur.md](architektur.md): Projekte, Fachmodule, verbindliche Muster |
 | Was ist fertig, was fehlt? | [stand-und-offene-punkte.md](stand-und-offene-punkte.md): Tabelle je PR, Echtbetrieb, offene Funktionen je Modul mit Reihenfolge |
 | Wie bedient und konfiguriert man es? | [README](../README.md) im Wurzelverzeichnis; für Anwender das Handbuch in der App (`web/src/help/content/`, Format in `web/src/help/README.md`) |
@@ -54,12 +54,12 @@ dotnet test --solution AispaStudio.slnx -c Release
 cd web && npm run gen:api && npm run format:check && npm run lint && npm run typecheck && npm run knip:check && npm test && npm run build && npm run check:bundle
 ```
 
-- Tests brauchen Docker (Testcontainers) oder `AISPA_TEST_POSTGRES="Host=localhost;Username=postgres;Password=…"`. Zuletzt (#170) 757 .NET- und 188 Web-Tests.
+- Tests brauchen Docker (Testcontainers) oder `AISPA_TEST_POSTGRES="Host=localhost;Username=postgres;Password=…"`. Welche Läufe zuletzt grün waren, steht je Aufgabe im [PR-Protokoll](umsetzung/pr-protokoll.md).
 - Bildschirmfotos der Windows-App ohne Windows: `AISPA_SCREENSHOTS=$PWD/bilder dotnet test --project tests/AispaStudio.Desktop.Tests`. Handbuch-Bilder: `scripts/help-images.sh` und `web/scripts/help-images.mjs`.
 
 ## 3. Was auf `main` ist
 
-`main` steht auf `5a3ec6c` (PR #170). Gemergt sind alle PRs bis #170 außer #91 (offen), #151 (Dependabot, offen) und den ohne Merge geschlossenen (#2, #44). Die Tabelle „Gebaut“ in [stand-und-offene-punkte.md](stand-und-offene-punkte.md#gebaut-prototyp) führt jeden Bereich mit PR-Nummer.
+Stand 05.12.2026: `main` steht auf `b300b7fc` (PR #124). Die Arbeit seither liegt auf `dev` und kommt gesammelt über den offenen Entwurfs-PR #125 nach `main` ([ADR 0060](entscheidungen/0060-weiterarbeit-auf-einem-branch-dev.md)). Die Tabelle „Gebaut“ in [stand-und-offene-punkte.md](stand-und-offene-punkte.md#gebaut-prototyp) führt die Bereiche. Die Abschnitte 3.1 und 3.2 zeigen den Stand vom 20.10.2026.
 
 ### 3.1 Seit der ersten Übergabe (18.10., PR #93) dazugekommen
 
@@ -91,24 +91,24 @@ cd web && npm run gen:api && npm run format:check && npm run lint && npm run typ
 
 Stand 08.11.2026: Seit diesem Tag ist dieses öffentliche Repository das einzige. Das frühere, nicht öffentliche Repository mit der ganzen Historie ist gelöscht. Alle PR-Nummern vor dem 08.11.2026 (in dieser Datei, im [PR-Protokoll](umsetzung/pr-protokoll.md) und in den ADRs) beziehen sich auf dieses frühere Repository. Ihr Inhalt steht im PR-Protokoll, die Historie hat der Auftraggeber lokal gesichert.
 
-Offen sind nur Dependabot-PRs dieses Repositorys (Stand 19.11.2026: keine; die Hauptversion 11 der ASP.NET-Core-Pakete überspringt Dependabot bis zum Umstieg auf .NET 11; Tabelle im [Stand](stand-und-offene-punkte.md#nicht-auf-main-offene-pull-requests-und-fertige-branch-stände)). Halbfertige Stände außerhalb von `main` gibt es nicht.
+Stand 05.12.2026: Offen sind der Entwurfs-PR #125 (`dev` nach `main`) und der Dependabot-PR #122 (Web-Pakete). Die Hauptversion 11 der ASP.NET-Core-Pakete überspringt Dependabot bis zum Umstieg auf .NET 11 (Tabelle im [Stand](stand-und-offene-punkte.md#nicht-auf-main-offene-pull-requests-und-fertige-branch-stände)). `dev` kann lokale Commits enthalten, die noch nicht auf `origin` liegen; vor der Arbeit mit `git status` prüfen.
 
 ## 5. Offene Arbeit, in vorgeschlagener Reihenfolge
 
-**Festgelegt vom Auftraggeber am 20.10.2026** nach dem Vergleich mit der Konkurrenz: nach dem laufenden Kalender-Paket (Eingabefenster mit Umschaltleiste, feste Kopfzeile, Hover-Karte, Anrede/Rufname/Titel mit Postanschrift; seit 20.10.2026 auf `dev`, [ADR 0064](entscheidungen/0064-namensregeln-gueltiger-name-rufname-titel-anrede.md)) zuerst die **Startfähigkeit der Kassa** (echte Signatureinrichtung, Terminal, Trinkgeld, Netzausfall; Steuer- und Rechtsfragen parallel), dann **Daten** (Import, Dubletten zusammenführen, DSGVO-Auskunft und Anonymisierung; die Anonymisierung ist seit 10.11.2026 gebaut, [ADR 0093](entscheidungen/0093-gast-anonymisieren.md)), **Team** (Zeiterfassung am Empfangsgerät: wird nicht gebaut, Auftraggeber am 16.11.2026, wie T-015 vom 05.11.2026; Urlaubskonto: seit 16.11.2026 gebaut, [ADR 0097](entscheidungen/0097-urlaubskonto-in-arbeitstagen-je-kalenderjahr.md)), **KI-gestützte Lagerwirtschaft** (Vorschlag, noch nicht vom Auftraggeber festgelegt: nach den Punkten Material je Vorbereitungsschritt und Extras je Buchung; zuerst Bedarf aus Terminen, Lieferant mit Lieferzeit, Bestellvorschlag mit Begründung und Versand nach Freigabe, danach Foto-Wareneingang und Inventur am Gerät), **Kalender-Lücken** (Einwirkzeit, Wochenansicht und Treatwell-Hinweis seit 16.11.2026 gebaut; Mindestlücke: bleibt die kürzeste Behandlung des Standorts, kein eigenes Feld, Auftraggeber am 16.11.2026), **Kommunikation** (Einwilligung beim Online-Buchen, Erinnerungs-Obergrenze: seit 16.11.2026 eine Terminerinnerung je Gast, Tag und Stufe, höchstens 2 je Gast und Tag (fester Wert, Einstellung in der Verwaltung später), dann Marketing). Die Liste unten bleibt als Detail je Modul.
+**Entschieden vom Auftraggeber am 05.12.2026:**
 
-Je Modul ausführlich in [stand-und-offene-punkte.md](stand-und-offene-punkte.md#offene-funktionen-je-modul). Die Reihenfolge folgt den letzten Vorgaben des Auftraggebers: zum Start nur die Windows-App, alle Verwaltung dort voll nutzbar, auch im Einzelplatz ([ADR 0059](entscheidungen/0059-zum-start-nur-die-windows-app.md)); Halbfertiges zuerst.
+- **Vor dem Merge nach `main`:** zuerst der Handtest zur Kundenkarte (T-213), eine Stichprobe zur Mehrsprachigkeit (T-208) und eine Update-Probe.
+- **Erster Betrieb:** Windows-App im Haus, in Österreich. Zum Start läuft kein Claude mit echten Gästedaten.
+- **Nächste große Aufgabe:** die echte Signatureinrichtung für Österreich.
+- **Handtests vor dem ersten Betrieb:** Setup, Kassa, Sicherung, Bondrucker und Kundenkarte ([Handtests](umsetzung/handtests.md)).
+- **Reihenfolge ab Kalenderwoche 50:** Mehrsprachigkeit (T-208; die Seitenleisten aus T-212 sind seit 05.12.2026 auf `dev`), Rechts-Beleg zur Gast-Auskunft (T-193), Handtests zur Kassa-Einrichtung (T-145), Paket-Updates (T-201).
+- **Sprache:** Vor dem Start kommt keine zweite Oberflächensprache. Der Antwortentwurf erst bei Bedarf (T-113) bleibt vertagt.
+- **Gast-Auskunft:** Empfänger werden namentlich genannt; dafür entsteht ein Feld am Unternehmen. Den Wortlaut prüft eine Fachperson.
+- **Bondrucker:** Das Zertifikat wird beim ersten Kontakt gemerkt; das ist eine Aufgabe vor dem Start.
 
-**Runde R05 (29.10.2026, [ADR 0084](entscheidungen/0084-alle-masken-nativ-web-fuer-dashboard-und-handy.md)):** Alle Masken werden nativ in der Windows-App gebaut, das Web liefert nur Dashboard, Handy-Apps und Hilfe; dazu Team mit Personenkarte und HR, besseres Lager. Slices und Reihenfolge in `work/rounds/R05-native-masks-web-apps.md`, Zuordnung der Web-Seiten im [Masken-Inventar](umsetzung/masken-inventar.md). Die Liste unten bleibt gültig, wo sie die Web-Verwaltung nicht betrifft.
+Vor dem ersten echten Betrieb müssen außerdem die gespeicherten deutschen Texte auf Kennungen umgebaut sein (T-214). Was für den Echtbetrieb und je Modul offen ist, steht in [stand-und-offene-punkte.md](stand-und-offene-punkte.md#für-den-echtbetrieb-nötig-echte-dienste-und-verträge). Die frühere Reihenfolge vom 20.10.2026 ist überholt.
 
-1. **Dependabot-PRs abarbeiten** (Abschnitt 4).
-2. **Prototyp unter Windows ausprobieren** (nächster Schritt des Auftraggebers laut [ADR 0019](entscheidungen/0019-autonomes-arbeiten-bis-zum-prototyp.md)): Hilfe mit WebView2, Einzelplatz, Mehrplatz im Netz, Speicher der App, ZVT/OPI an einem echten Gerät. Bisher nur unter Linux und in Tests geprüft.
-3. **Windows-App** ([windows-app-2.md](uebergabe/threads/windows-app-2.md)): neuen Kunden aus der Leiste „KI und Hilfe“ anlegen; Handbuch-Bild `web-calendar-assistent.png` neu erzeugen; Lotus-Knopf verdeckt auf manchen Seiten die rechte untere Ecke; Verwaltung über Aspire beim Auftraggeber prüfen (Ursache der fehlenden Weiterleitung API → Vite ungeklärt, #145 umgeht sie); Kassa ohne Verbindung mit Ersatzbelegen nach RKSV; Anzahlung anzeigen; Pakete in der Web-Kassa.
-4. **Kalender:** Ausfall-Assistent zu Ende denken (Gäste ohne Ersatz per SMS/WhatsApp, andere Tage; Paar und Spa-Tag verlegen bleibt laut Auftraggeber vom 18.11.2026 Handarbeit), Empfangsgeräte verwalten, Lückenketten; aus den Rezeptions-Schritten: „Kommt später“ durch den Gast selbst, Sauna und Ausfallgebühr für Gäste ohne Namen, Wunsch ♀/♂ online, Anamnese-Hinweis bei Paar, Spa-Tag und in „Mein Tag“, automatische Vorschläge für Kennzeichen.
-5. **Kundenbereich:** Erinnerung vor Fristablauf, Anzahlung per Link, Links per SMS, Bestätigung der E-Mail vor einer Gastbuchung, Gutschein mit Anzahlung verrechnen, Absage eines späteren Termins, Teilerstattung.
-6. **KI-Terminannahme:** Wissensbasis des Spas, Einwilligung beim Online-Buchen, Ansage je Spa, lokale KI mit echten Mails prüfen und Schalter in der App für den Einzelplatz.
-7. **Kassa und Lager:** wackeligen Test `CardGuaranteeTests…Frist_freigegeben` robust machen, Schweizer UID-Register, Preisregeln für Eintritte und Artikel, Prüfprogramm der Finanzverwaltung, Rückverfolgung exportieren.
-8. **Echtbetrieb vorbereiten** ([Stand, Abschnitt Echtbetrieb](stand-und-offene-punkte.md#für-den-echtbetrieb-nötig-echte-dienste-und-verträge)): Signatureinrichtung, TSE, Terminal, Stripe-Plattform, AV-Verträge, Geheimnisspeicher, Steuer- und Rechtsprüfung, Azure (der Rollout ist ein eigener Schritt, kostet und braucht Freigabe des Auftraggebers).
+Aus der früheren Fassung: Die Runde R05 steht in `work/rounds/R05-native-masks-web-apps.md`. Vom damals nur vorgeschlagenen Paket zur KI-gestützten Lagerwirtschaft sind laut [Stand](stand-und-offene-punkte.md) und [PR-Protokoll](umsetzung/pr-protokoll.md) Bestellvorschlag, Foto-Wareneingang und Inventur am Handy gebaut; die übrigen Punkte des Vorschlags sind nicht nachgeprüft.
 
 ## 6. Bekannte Fehler und Fallen
 
@@ -145,7 +145,7 @@ Aus dem Projektchat, verbindlich für jede Weiterarbeit (Quellen in den ADRs):
 
 - **Sprache:** Alles, was der Auftraggeber liest, auf Deutsch (Oberfläche, Fehlermeldungen, PR-Titel und -Texte, Commits, Doku); Bezeichner im Code englisch.
 - **Branch und Pull Request auf `main`, Merge erst nach grüner CI** ([ADR 0019](entscheidungen/0019-autonomes-arbeiten-bis-zum-prototyp.md)). GitHub Actions ist für dieses öffentliche Repository kostenlos; ein Lauf dauert etwa 10 bis 15 Minuten. Nur wenn die Jobs wirklich nicht starten, nach voller lokaler Prüfkette mergen und „CI ausgefallen, lokal geprüft“ vermerken ([ADR 0044](entscheidungen/0044-pull-requests-bleiben-merge-auch-bei-ci-ausfall.md)).
-- **Detailentscheidungen** trifft Claude selbst nach den bisherigen Festlegungen und hält sie im PR-Text fest; danach Abschnitt im [PR-Protokoll](umsetzung/pr-protokoll.md) und [Stand](stand-und-offene-punkte.md) nachziehen. Grundsatzentscheidungen als neuer ADR nach der [Vorlage](entscheidungen/vorlage.md); nächste freie Nummer: 0097, vor dem Merge im [Index](entscheidungen/README.md) prüfen (0063 ist für die offene Schnittstelle für Personal und Kunden reserviert).
+- **Detailentscheidungen** trifft Claude selbst nach den bisherigen Festlegungen und hält sie im PR-Text fest; danach Abschnitt im [PR-Protokoll](umsetzung/pr-protokoll.md) und [Stand](stand-und-offene-punkte.md) nachziehen. Grundsatzentscheidungen als neuer ADR nach der [Vorlage](entscheidungen/vorlage.md); nächste freie Nummer: 0117, vor dem Merge im [Index](entscheidungen/README.md) prüfen (0063 ist für die offene Schnittstelle für Personal und Kunden reserviert).
 - **Hilfe und Handbuch im selben PR:** neue Einstellungen mit Hilfetext und Fragezeichen ([ADR 0055](entscheidungen/0055-hilfe-zu-jeder-einstellung-im-repository.md)), neue oder geänderte Abläufe mit Handbuch und neu erzeugten Bildern ([ADR 0056](entscheidungen/0056-handbuch-mit-ablaeufen-und-bildern-als-grundlage-der-ki-hilfe.md)).
 - **Nicht ohne den Auftraggeber:** Produktion, Löschen, Nachrichten an Dritte (Partneranfragen an Treatwell und Google ruhen, [ADR 0014](entscheidungen/0014-buchungsplattformen-ohne-partnervertrag.md)).
 - **Nie bauen:** Funktionen, die Umsätze an Kasse oder Buchhaltung vorbeiführen. Getrennte Bereiche nur über eigene, versteuerte Erlöskonten ([ADR 0010](entscheidungen/0010-kassa-compliance-by-design.md)).

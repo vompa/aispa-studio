@@ -96,7 +96,9 @@ Der Auftraggeber hat am 05.12.2026 entschieden:
 - **Grenzfälle.** `payments.view.textBlock3.text` ist Pflichttext. `customers.view.textBlock30.text` und `rooms.section.textBlock4.toolTip` sind es nicht.
 - **Umsortieren später.** Die vorhandenen Pflichtschlüssel werden erst vor der ersten zweiten Sprache nach der Regel umsortiert.
 - **Gespeicherte und gesendete Texte bleiben deutsch:** Stornogründe, „Folgetermin“, der Buchungsgrund im Lager und die Ergebnistexte von `Opi` und `Zvt`. Der Umbau auf Kennungen ist eine spätere Aufgabe. Nur die Frage an den Assistenten zu einer Meldung („Was tun bei: …“) geht in der Oberflächensprache. Die Beispielfragen des Assistenten folgen wie „Was tun bei“ der Oberflächensprache (Entscheidung des Auftraggebers, 05.12.2026).
-- **Beleg.** „ÜBUNGSKASSA – kein gültiger Beleg“ und die Zeile mit der UID kommen als Pflichttexte aus dem Katalog und bleiben deutsch.
+- **Beleg.** „ÜBUNGSKASSA – kein gültiger Beleg“ und die Zeile mit der UID kommen als Pflichttexte aus dem Katalog und bleiben deutsch. „Deutsch“ beschreibt hier und unten bei Beleg und Belegansicht den heutigen Wert; es gilt die Regel „Sprache nach Standort“ aus dem Nachtrag zu den zwei Klassen.
+- **„Online“** kommt aus dem Katalog und ist kein Pflichttext (Auftraggeber, 05.12.2026).
+- **„(Excel)“ und „(CSV)“** stehen mit dem ganzen Satz im Katalog (Auftraggeber, 05.12.2026).
 - **Fest bleiben** der Ersatzname `Export{ext}` und das Kennzeichen „DE“ im Posteingang.
 - **Kurze Kennzeichen am Termin** behalten ihr Layout. Die Höchstlänge steht in `note`.
 
