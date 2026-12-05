@@ -6673,7 +6673,7 @@
   "management.analysisPanel.questionHint": { "text": "Die Frage ohne Zahlen stellen. Die KI darf nur Zahlen aus dem Bericht nennen; übernimmt sie eine Zahl aus Ihrer Frage, scheitert die Auswertung.", "note": "ViewModels/ManagementAnalysisViewModel.cs: T-208 Handarbeit 9", "area": "app", "mandatory": true },
   "management.analysisPanel.runningText": { "text": "Die KI wertet die Zahlen des Berichts aus …", "note": "ViewModels/ManagementAnalysisViewModel.cs: T-208 Handarbeit 9", "area": "app", "mandatory": true },
   "management.analysisPanel.adoptedText": { "text": "Im Bericht übernommen: PDF, Word und Excel enthalten die Auswertung mit dem Hinweis der KI.", "note": "ViewModels/ManagementAnalysisViewModel.cs: T-208 Handarbeit 9", "area": "app", "mandatory": true },
-  "management.analysisPanel.alreadyRunningHint": { "text": "Die Auswertung läuft schon.", "note": "ViewModels/ManagementAnalysisViewModel.cs: T-208 Handarbeit 9", "area": "app", "mandatory": false },
+  "management.analysisPanel.alreadyRunningHint": { "text": "Verfügbar, sobald die laufende Auswertung fertig ist.", "note": "ViewModels/ManagementAnalysisViewModel.cs: T-208 Handarbeit 9", "area": "app", "mandatory": false },
   "management.analysisFocus.overall": { "text": "Gesamt", "note": "ViewModels/ManagementAnalysisViewModel.cs: T-208 Handarbeit 9", "area": "app", "mandatory": false },
   "management.analysisFocus.revenueAndProfit": { "text": "Umsatz und Ertrag", "note": "ViewModels/ManagementAnalysisViewModel.cs: T-208 Handarbeit 9", "area": "app", "mandatory": false },
   "management.analysisFocus.utilizationAndRoster": { "text": "Auslastung und Dienstplan", "note": "ViewModels/ManagementAnalysisViewModel.cs: T-208 Handarbeit 9", "area": "app", "mandatory": false },

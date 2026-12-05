@@ -51,7 +51,7 @@
     "questionHint": "Die Frage ohne Zahlen stellen. Die KI darf nur Zahlen aus dem Bericht nennen; übernimmt sie eine Zahl aus Ihrer Frage, scheitert die Auswertung.",
     "runningText": "Die KI wertet die Zahlen des Berichts aus …",
     "adoptedText": "Im Bericht übernommen: PDF, Word und Excel enthalten die Auswertung mit dem Hinweis der KI.",
-    "alreadyRunningHint": "Die Auswertung läuft schon."
+    "alreadyRunningHint": "Verfügbar, sobald die laufende Auswertung fertig ist."
   },
   "report": {
     "textBlock": {
