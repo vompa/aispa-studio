@@ -31,7 +31,7 @@ public sealed record CustomerVisit(string Date, string Time, string Treatment, s
 /// Kundenstamm an der Rezeption: suchen (Name, Telefon, E-Mail), Kundenkarte mit Kontakt, Notiz und allen Terminen,
 /// neue Kundin oder neuen Kunden anlegen. Der Kundenstamm ist standortübergreifend, Termine zeigt der Server je Zugang.
 /// </summary>
-public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, ToastState? toast = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(VCardOption), nameof(StarsName), nameof(StarsChipText), nameof(StatsLine), nameof(StatsWarning), nameof(StatsWarningTip), nameof(FlagHint), nameof(ReceptionNoteWarning), nameof(WishesWarning), nameof(FlagReasonWarning), nameof(ConsentText), nameof(DiscountText), nameof(CreatedFromText))
+public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, ToastState? toast = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(VCardOption), nameof(StarsName), nameof(StarsChipText), nameof(StatsLine), nameof(StatsWarning), nameof(StatsWarningTip), nameof(FlagHint), nameof(ReceptionNoteWarning), nameof(WishesWarning), nameof(FlagReasonWarning), nameof(ConsentText), nameof(DiscountText), nameof(CreatedFromText), nameof(BillingText))
 {
     /// <summary>Die eine Bestätigung der App (Toast der Shell), z. B. nach dem Export.</summary>
     public ToastState Toast { get; } = toast ?? new ToastState(time);
@@ -278,7 +278,7 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
     // ---------- Rechnungsempfänger (z. B. Firma der Kundin), belegt die Rechnung an der Kassa vor ----------
 
     public string BillingText => Selected?.Billing is { } b
-        ? string.Join('\n', new[] { b.Name, b.Address, b.VatId is { } vat ? $"UID {vat}" : null }.Where(l => l is not null))
+        ? string.Join('\n', new[] { b.Name, b.Address, b.VatId is { } vat ? T(TextKeys.Keys.Customers.Billing.VatId, new { vat }) : null }.Where(l => l is not null))
         : "";
 
     [ObservableProperty]

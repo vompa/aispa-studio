@@ -23,13 +23,13 @@ public sealed partial class AiViewModel : LocalizedViewModel, INativeArea, IDisp
     private bool _polling;
 
     public AiViewModel(IWorkstationApi api, TimeSpan? pollInterval = null, ITranslator? translator = null)
-        : base(translator, nameof(ClaudeText), nameof(ClaudeModelsText), nameof(KeyDisabledHint), nameof(KeyStatusText), nameof(LocalText), nameof(ModelText))
+        : base(translator, nameof(Title), nameof(ClaudeText), nameof(ClaudeModelsText), nameof(KeyDisabledHint), nameof(KeyStatusText), nameof(LocalText), nameof(ModelText))
     {
         _api = api;
         _pollInterval = pollInterval ?? TimeSpan.FromSeconds(2);
     }
 
-    public string Title => "KI";
+    public string Title => T(TextKeys.Keys.Admin.Area.Ai);
 
     [ObservableProperty]
     public partial bool IsLoaded { get; private set; }

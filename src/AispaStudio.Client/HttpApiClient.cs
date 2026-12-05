@@ -15,7 +15,6 @@ namespace AispaStudio.Client;
 public partial class HttpApiClient : IAispaApi
 {
     private const string CookieName = "aispa.auth";
-    private const string UnconfirmedSignIn = "Der Server hat die Anmeldung nicht bestätigt.";
 
     /// <summary>Kennzeichen des Empfangsgeräts (ADR 0042); bleibt beim Abmelden und beim Personenwechsel erhalten.</summary>
     private const string DeviceCookieName = "aispa.device";
@@ -198,9 +197,6 @@ public partial class HttpApiClient : IAispaApi
     /// <summary>Ein Aufruf erreichte den Server nicht (technische Ursache für das Protokoll; die Oberfläche zeigt nur <see cref="Unreachable"/>).</summary>
     public event Action<Exception>? TransportFailed;
 
-    /// <summary>Lesbarer Fehler mit Weg, ohne Systemtext (meldungen.md M5).</summary>
-    public const string Unreachable = "Keine Verbindung. Verbindung prüfen und erneut versuchen.";
-
     /// <summary>Aktuelles Anmelde-Cookie für SignalR (das eine eigene Verbindung aufbaut).</summary>
     public string? SessionCookie
     {
@@ -227,7 +223,7 @@ public partial class HttpApiClient : IAispaApi
         var result = await AuthenticateAsync("api/auth/device-code/redeem", new DeviceCodeRedeem(code), ct).ConfigureAwait(false);
         if (result.Status == HttpStatusCode.Unauthorized)
         {
-            return result with { Error = "Der Code stimmt nicht, ist abgelaufen oder wurde schon verwendet." };
+            return result with { Error = SignInCodeRejectedMessage };
         }
 
         return result;
@@ -246,7 +242,7 @@ public partial class HttpApiClient : IAispaApi
         var result = await AuthenticateAsync("api/auth/standalone/login", new PasswordLogin(userName, password, true), ct).ConfigureAwait(false);
         if (result.Status == HttpStatusCode.Unauthorized)
         {
-            return result with { Error = "Benutzername oder Passwort stimmt nicht." };
+            return result with { Error = PasswordRejectedMessage };
         }
 
         return result;
@@ -329,7 +325,7 @@ public partial class HttpApiClient : IAispaApi
         var result = await AuthenticateAsync("api/auth/quick-switch", new QuickSwitchRequest(userId, pin), ct, remember: false).ConfigureAwait(false);
         if (result.Status == HttpStatusCode.Unauthorized)
         {
-            return result with { Error = "PIN falsch. Nach fünf Fehlversuchen ist sie 15 Minuten gesperrt." };
+            return result with { Error = PinRejectedMessage };
         }
 
         return result;
@@ -471,7 +467,7 @@ public partial class HttpApiClient : IAispaApi
         }
     }
 
-    private static async Task<ApiResult<ApiFile>> ReadFileAsync(HttpResponseMessage response, CancellationToken ct)
+    private async Task<ApiResult<ApiFile>> ReadFileAsync(HttpResponseMessage response, CancellationToken ct)
     {
         if (!response.IsSuccessStatusCode)
         {
@@ -579,7 +575,7 @@ public partial class HttpApiClient : IAispaApi
         catch (TaskCanceledException) when (!ct.IsCancellationRequested)
         {
             SetOffline(true);
-            return new(default, "AISPA Studio antwortet nicht.", 0);
+            return new(default, NoAnswerMessage, 0);
         }
     }
 
@@ -644,7 +640,7 @@ public partial class HttpApiClient : IAispaApi
         }
     }
 
-    private static async Task<string> ErrorAsync(HttpResponseMessage response, CancellationToken ct)
+    private async Task<string> ErrorAsync(HttpResponseMessage response, CancellationToken ct)
     {
         var text = await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
         try
@@ -667,7 +663,7 @@ public partial class HttpApiClient : IAispaApi
 
             if (root.TryGetProperty("detail", out var detail) || root.TryGetProperty("title", out detail))
             {
-                return detail.GetString() ?? response.ReasonPhrase ?? "Fehler";
+                return detail.GetString() ?? response.ReasonPhrase ?? UnnamedErrorMessage;
             }
         }
         catch (JsonException)
@@ -676,10 +672,10 @@ public partial class HttpApiClient : IAispaApi
 
         return response.StatusCode switch
         {
-            HttpStatusCode.Unauthorized => "Nicht mehr angemeldet.",
-            HttpStatusCode.Forbidden => "Dafür fehlt die Berechtigung.",
-            HttpStatusCode.NotFound => "Nicht gefunden.",
-            _ => $"Fehler {(int)response.StatusCode}.",
+            HttpStatusCode.Unauthorized => NotSignedInMessage,
+            HttpStatusCode.Forbidden => ForbiddenMessage,
+            HttpStatusCode.NotFound => NotFoundMessage,
+            _ => StatusErrorMessage((int)response.StatusCode),
         };
     }
 
@@ -731,7 +727,7 @@ public partial class HttpApiClient : IAispaApi
             {
                 if (ServerContextClosed)
                 {
-                    return new(null, "Die Serververbindung wurde beendet.", HttpStatusCode.Conflict);
+                    return new(null, ServerContextClosedMessage, HttpStatusCode.Conflict);
                 }
 
                 candidate = CopyTransport(deviceOnly: !renew);
@@ -744,7 +740,7 @@ public partial class HttpApiClient : IAispaApi
             {
                 if (_pendingLogouts != 0 || ServerContextClosed)
                 {
-                    return new(null, "Die Anmeldung wurde beendet.", HttpStatusCode.Conflict);
+                    return new(null, SignInEndedMessage, HttpStatusCode.Conflict);
                 }
 
                 if (!result.Ok)

@@ -342,7 +342,7 @@ public sealed partial class RemindersViewModel : LocalizedViewModel, INativeArea
             IsSaving = false;
         }
 
-        Toast.Show("Gespeichert");
+        Toast.Show(T(TextKeys.Keys.Common.State.Saved));
         Saved?.Invoke();
         return true;
     }

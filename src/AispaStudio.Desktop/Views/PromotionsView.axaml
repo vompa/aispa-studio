@@ -75,7 +75,7 @@
                     ToolTip.Tip="{loc:T promotions.view.unarchiveButton.toolTip}" VerticalAlignment="Center" />
             <!-- „⋯“ › Pausieren bzw. Fortsetzen und Archivieren: beides umkehrbar, ohne Rückfrage. Gelöscht wird eine Aktion nie (ADR 0071). -->
             <ui:MoreMenuButton Grid.Column="2" x:Name="MoreButton" Subject="{Binding HeadingText}" DeactivateText="{Binding PauseText}" DeactivateCommand="{Binding TogglePauseCommand}"
-                               SecondaryText="Archivieren" SecondaryCommand="{Binding ArchiveCommand}" IsVisible="{Binding CanArchive}" VerticalAlignment="Center" />
+                               SecondaryText="{loc:T common.action.archive}" SecondaryCommand="{Binding ArchiveCommand}" IsVisible="{Binding CanArchive}" VerticalAlignment="Center" />
             <ui:HelpButton Grid.Column="3" Topic="aktionen" Section="aktionen" VerticalAlignment="Center" />
           </Grid>
           <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{loc:T promotions.view.textBlock4.text}" />

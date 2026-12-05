@@ -18,7 +18,7 @@ public sealed record ExportOption(string Label, Func<string> Path, string TypeNa
         ExportFormat.Xlsx => new(label ?? "Excel", path, (translator ?? Translations.German).Translate(TextKeys.Keys.Export.File.ExcelType), ["*.xlsx"]),
         ExportFormat.Docx => new(label ?? "Word", path, (translator ?? Translations.German).Translate(TextKeys.Keys.Export.File.WordType), ["*.docx"]),
         ExportFormat.Portal => new(label ?? "Portal-CSV", path, (translator ?? Translations.German).Translate(TextKeys.Keys.Common.File.Csv), ["*.csv"]),
-        ExportFormat.Vcf => new(label ?? "vCard", path, "vCard-Datei", ["*.vcf"]),
+        ExportFormat.Vcf => new(label ?? "vCard", path, (translator ?? Translations.German).Translate(TextKeys.Keys.Export.File.VcardType), ["*.vcf"]),
         ExportFormat.Ics => new(label ?? (translator ?? Translations.German).Translate(TextKeys.Keys.Export.File.CalendarLabel), path, (translator ?? Translations.German).Translate(TextKeys.Keys.Export.File.CalendarType), ["*.ics"]),
         _ => new(label ?? "CSV", path, (translator ?? Translations.German).Translate(TextKeys.Keys.Common.File.Csv), ["*.csv"]),
     };

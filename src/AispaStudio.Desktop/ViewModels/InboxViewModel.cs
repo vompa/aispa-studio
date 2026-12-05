@@ -336,7 +336,7 @@ public partial class InboxDetailViewModel : LocalizedViewModel
 
     public InboxDetailViewModel(IWorkstationApi api, InboundMailDto mail, TimeZoneInfo zone, TimeSpan poll, Func<Task> changed, Action close,
         IReadOnlyList<LocationDto>? locations = null, TimeProvider? time = null, ITranslator? translator = null)
-        : base(translator, nameof(SenderTip), nameof(CandidatesHint), nameof(CreateCustomerText), nameof(AcceptPendingText), nameof(AssignedText), nameof(LanguageButtonTip), nameof(TranslationNote), nameof(ReplyLabel), nameof(ReplyState), nameof(DraftHint), nameof(HoldDetail), nameof(MoveOptions), nameof(SalutationSuggestionText), nameof(StatusText), nameof(Details), nameof(PaymentText))
+        : base(translator, nameof(SenderTip), nameof(LanguageButton), nameof(CandidatesHint), nameof(CreateCustomerText), nameof(AcceptPendingText), nameof(AssignedText), nameof(LanguageButtonTip), nameof(TranslationNote), nameof(ReplyLabel), nameof(ReplyState), nameof(DraftHint), nameof(HoldDetail), nameof(MoveOptions), nameof(SalutationSuggestionText), nameof(StatusText), nameof(Details), nameof(PaymentText))
     {
         _api = api;
         _zone = zone;
@@ -554,7 +554,7 @@ public partial class InboxDetailViewModel : LocalizedViewModel
     public bool HasMessageSubject => ShowsTranslation && Mail.TranslatedSubject is not null;
 
     /// <summary>„DE“ zeigt die Übersetzung, „Original“ wieder den Text des Gastes.</summary>
-    public string LanguageButton => ShowsTranslation ? "Original" : "DE";
+    public string LanguageButton => ShowsTranslation ? T(TextKeys.Keys.Inbox.Detail.OriginalButton) : "DE";
 
     public string LanguageButtonTip => ShowsTranslation ? T(TextKeys.Keys.Inbox.Detail.LanguageButtonTip) : T(TextKeys.Keys.Inbox.Detail.LanguageButtonTip2);
 

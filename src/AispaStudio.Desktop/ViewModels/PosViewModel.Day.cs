@@ -173,7 +173,7 @@ public partial class PosViewModel
     public IReadOnlyList<ReceiptRow> ReportPayments => Report is { } r
         ? [.. r.Payments.Select(p => new ReceiptRow(Money.MethodText(p.Method), Format(p.Amount))),
             .. r.Tips != 0 ? new[] { new ReceiptRow(T(TextKeys.Keys.Pos.View.ReceiptRowLabel), Format(r.Tips)) } : [],
-            .. (r.TipsByEmployee ?? []).Select(t => new ReceiptRow($"   Trinkgeld {t.Name}", Format(t.Amount)))]
+            .. (r.TipsByEmployee ?? []).Select(t => new ReceiptRow($"   {T(TextKeys.Keys.Pos.Daily.TipOf, new { name = t.Name })}", Format(t.Amount)))]
         : [];
 
     public IReadOnlyList<ReceiptRow> ReportTaxes => Report?.Taxes

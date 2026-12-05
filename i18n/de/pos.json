@@ -732,7 +732,8 @@
     "cashDiffers": "Differenz zum Soll: {{difference}}.",
     "openingCash": "Anfangsbestand",
     "deposits": "Einlagen",
-    "withdrawals": "Entnahmen"
+    "withdrawals": "Entnahmen",
+    "tipOf": "Trinkgeld {{name}}"
   },
   "online": {
     "treatmentVoucher": "Behandlungsgutschein",

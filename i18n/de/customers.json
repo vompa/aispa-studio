@@ -722,5 +722,8 @@
     "voucherTip": "{{name}} …{{code}}: {{balance}} offen",
     "voucherTipValid": "{{name}} …{{code}}: {{balance}} offen, gültig bis {{date}}",
     "lastPurchase": "Letzter Kauf: {{purchase}}"
+  },
+  "billing": {
+    "vatId": "UID {{vat}}"
   }
 }

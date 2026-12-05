@@ -991,5 +991,10 @@
     "batchName": "Charge {{item}}",
     "expiresName": "Ablaufdatum {{item}}",
     "quantityName": "Menge {{item}} ({{unit}})"
+  },
+  "taskRow": {
+    "summaryWithBatch": "{{material}} Charge {{batch}}, {{quantity}}, {{place}}, {{due}}",
+    "writeOffName": "{{material}} ausbuchen",
+    "writeOffNameWithBatch": "{{material}} Charge {{batch}} ausbuchen"
   }
 }

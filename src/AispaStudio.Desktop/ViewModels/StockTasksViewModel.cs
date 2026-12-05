@@ -8,11 +8,15 @@ using CommunityToolkit.Mvvm.Input;
 namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>Eine Charge in den Aufgaben des Lagers.</summary>
-public sealed record StockTaskRow(string Material, string BatchText, string PlaceName, string ExpiryText, string DueText, string QuantityText, string ArticleText)
+public sealed record StockTaskRow(string Material, string BatchText, string PlaceName, string ExpiryText, string DueText, string QuantityText, string ArticleText, ITranslator Texts)
 {
-    public string Summary => $"{Material}{(BatchText.Length == 0 ? "" : $" Charge {BatchText}")}, {QuantityText}, {PlaceName}, {DueText}";
+    public string Summary => BatchText.Length == 0
+        ? $"{Material}, {QuantityText}, {PlaceName}, {DueText}"
+        : Texts.Translate(TextKeys.Keys.Stock.TaskRow.SummaryWithBatch, new { material = Material, batch = BatchText, quantity = QuantityText, place = PlaceName, due = DueText });
 
-    public string WriteOffName => $"{Material}{(BatchText.Length == 0 ? "" : $" Charge {BatchText}")} ausbuchen";
+    public string WriteOffName => BatchText.Length == 0
+        ? Texts.Translate(TextKeys.Keys.Stock.TaskRow.WriteOffName, new { material = Material })
+        : Texts.Translate(TextKeys.Keys.Stock.TaskRow.WriteOffNameWithBatch, new { material = Material, batch = BatchText });
 
     public ICommand? WriteOffCommand { get; init; }
 
@@ -71,7 +75,7 @@ public sealed partial class StockTasksViewModel : LocalizedViewModel
         foreach (var task in tasks ?? [])
         {
             rows.Add(new StockTaskRow(task.ItemName, task.Batch ?? "", task.StoragePlaceName, StockFormat.Date(task.ExpiresOn), Due(task.DaysLeft),
-                $"{StockFormat.Quantity(task.Quantity)} {task.Unit}", task.ArticleName is { } article ? $"{article}, {Money.Format(task.SalePrice ?? 0)}" : "")
+                $"{StockFormat.Quantity(task.Quantity)} {task.Unit}", task.ArticleName is { } article ? $"{article}, {Money.Format(task.SalePrice ?? 0)}" : "", Translator)
             { WriteOffCommand = writeOff ? new AsyncRelayCommand(() => WriteOffAsync(task)) : null });
         }
     }

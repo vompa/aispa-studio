@@ -175,7 +175,10 @@
     "idleMinutes_other": "{{count}} Minuten",
     "noFileChosen": "Noch keine Datei gewählt",
     "chosenFile": "Datei: {{value}}",
-    "columnFieldName": "Feld für Spalte {{value}}"
+    "columnFieldName": "Feld für Spalte {{value}}",
+    "sendTo": {
+      "label": "An"
+    }
   },
   "deletion": {
     "confirmTitle": "„{{name}}“ löschen?",

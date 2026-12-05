@@ -457,7 +457,7 @@ public sealed partial class StockOrdersViewModel : LocalizedViewModel, IEditable
 
     internal async Task DiscardDraftAsync(PurchaseOrderCard card)
     {
-        var answer = await _owner.Ask(new ConfirmRequest(T(TextKeys.Keys.Stock.Orders.Text4, new { number = card.Order.Number }), T(TextKeys.Keys.Stock.Orders.Text5), "Verwerfen")).ConfigureAwait(true);
+        var answer = await _owner.Ask(new ConfirmRequest(T(TextKeys.Keys.Stock.Orders.Text4, new { number = card.Order.Number }), T(TextKeys.Keys.Stock.Orders.Text5), T(TextKeys.Keys.Common.Action.Discard))).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;

@@ -664,8 +664,8 @@ public static class DayLayout
         {
             flags.Add(kind switch
             {
-                CustomerFlagKind.DoNotBook => new GuestFlag("STOP", texts.Translate(TextKeys.Keys.Calendar.DayLayout.Flag.DoNotBook), GuestFlagKind.DoNotBook),
-                CustomerFlagKind.InformManagement => new GuestFlag("L", texts.Translate(TextKeys.Keys.Calendar.DayLayout.Flag.InformManagement), GuestFlagKind.InformManagement),
+                CustomerFlagKind.DoNotBook => new GuestFlag(texts.Translate(TextKeys.Keys.Calendar.DayLayout.Symbol.DoNotBook), texts.Translate(TextKeys.Keys.Calendar.DayLayout.Flag.DoNotBook), GuestFlagKind.DoNotBook),
+                CustomerFlagKind.InformManagement => new GuestFlag(texts.Translate(TextKeys.Keys.Calendar.DayLayout.Symbol.InformManagement), texts.Translate(TextKeys.Keys.Calendar.DayLayout.Flag.InformManagement), GuestFlagKind.InformManagement),
                 _ => new GuestFlag("+10", texts.Translate(TextKeys.Keys.Calendar.DayLayout.Flag.MoreTime), GuestFlagKind.MoreTime),
             });
         }
@@ -674,8 +674,8 @@ public static class DayLayout
         {
             var name = employees?.GetValueOrDefault(fixedId)?.InHouseName() ?? texts.Translate(TextKeys.Keys.Calendar.DayLayout.Flag.OtherPerson);
             flags.Add(fixedId == employeeId
-                ? new GuestFlag("FEST", texts.Translate(TextKeys.Keys.Calendar.DayLayout.FixedTherapist, new { name }), GuestFlagKind.Fixed)
-                : new GuestFlag("FEST", texts.Translate(TextKeys.Keys.Calendar.DayLayout.Flag.FixedElsewhere, new { name }), GuestFlagKind.FixedElsewhere));
+                ? new GuestFlag(texts.Translate(TextKeys.Keys.Calendar.DayLayout.Symbol.Fixed), texts.Translate(TextKeys.Keys.Calendar.DayLayout.FixedTherapist, new { name }), GuestFlagKind.Fixed)
+                : new GuestFlag(texts.Translate(TextKeys.Keys.Calendar.DayLayout.Symbol.Fixed), texts.Translate(TextKeys.Keys.Calendar.DayLayout.Flag.FixedElsewhere, new { name }), GuestFlagKind.FixedElsewhere));
         }
 
         if (guest.Booking?.Gender is { } gender)

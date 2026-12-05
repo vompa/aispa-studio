@@ -186,7 +186,8 @@
     "replySent": "Gesendet.",
     "assigned": "Zugeordnet: {{name}}",
     "assignedSentence": "Zugeordnet: {{name}}.",
-    "held": "Vorgemerkt: {{time}}"
+    "held": "Vorgemerkt: {{time}}",
+    "originalButton": "Original"
   },
   "done": {
     "platformAccepted": "Als in Treatwell angenommen vermerkt.",

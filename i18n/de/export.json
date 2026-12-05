@@ -5,6 +5,7 @@
     "notSaved": "Die Datei konnte nicht gespeichert werden. Wählen Sie einen anderen Ort.",
     "excelType": "Excel-Arbeitsmappe",
     "wordType": "Word-Dokument",
-    "calendarType": "Kalenderdatei"
+    "calendarType": "Kalenderdatei",
+    "vcardType": "vCard-Datei"
   }
 }

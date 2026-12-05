@@ -1398,7 +1398,12 @@
       "together": "gemeinsam",
       "spaDayStep": "Spa-Tag {{step}}"
     },
-    "minutes": "{{minutes}} Min."
+    "minutes": "{{minutes}} Min.",
+    "symbol": {
+      "doNotBook": "STOP",
+      "informManagement": "L",
+      "fixed": "FEST"
+    }
   },
   "keyboard": {
     "keyboardOnly": "Nur mit der Tastatur",

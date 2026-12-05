@@ -38,5 +38,20 @@
     "customerCreated": "Neu angelegt: {{firstName}} {{lastName}}",
     "deletedGuest": "Gelöschter Gast",
     "deletedGuestChange": "Gelöschter Gast: vorgemerkte Änderung"
+  },
+  "client": {
+    "unreachable": "Keine Verbindung. Verbindung prüfen und erneut versuchen.",
+    "unconfirmedSignIn": "Der Server hat die Anmeldung nicht bestätigt.",
+    "signInCodeRejected": "Der Code stimmt nicht, ist abgelaufen oder wurde schon verwendet.",
+    "passwordRejected": "Benutzername oder Passwort stimmt nicht.",
+    "pinRejected": "PIN falsch. Nach fünf Fehlversuchen ist sie 15 Minuten gesperrt.",
+    "signInEnded": "Die Anmeldung wurde beendet.",
+    "serverContextClosed": "Die Serververbindung wurde beendet.",
+    "unconfirmedDevice": "Der Server hat die Änderung des Empfangsgeräts nicht eindeutig bestätigt.",
+    "notSignedIn": "Nicht mehr angemeldet.",
+    "forbidden": "Dafür fehlt die Berechtigung.",
+    "notFound": "Nicht gefunden.",
+    "unnamedError": "Fehler",
+    "statusError": "Fehler {{status}}."
   }
 }
