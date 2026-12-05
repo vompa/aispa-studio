@@ -24,7 +24,7 @@
               <DataTemplate x:DataType="c:TreatmentDto">
                 <Grid ColumnDefinitions="*,Auto">
                   <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                  <TextBlock Grid.Column="1" Text="{Binding DurationMinutes, StringFormat='{}{0} Min.'}" Classes="muted small" Margin="8,0,0,0" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding DurationMinutes, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=free.time.durationMinutes}" Classes="muted small" Margin="8,0,0,0" VerticalAlignment="Center" />
                 </Grid>
               </DataTemplate>
             </ComboBox.ItemTemplate>

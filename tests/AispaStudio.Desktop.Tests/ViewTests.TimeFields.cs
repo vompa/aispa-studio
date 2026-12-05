@@ -47,11 +47,11 @@ public sealed partial class ViewTests
 
     /// <summary>Regressionstest Ä20 an der Oberfläche: eine falsche Uhrzeit ergibt einen Fehlertext am Feld, der Text bleibt, nichts stürzt ab.</summary>
     [Theory]
-    [InlineData("24", TimeInputParser.RangeError)]
-    [InlineData("9:60", TimeInputParser.RangeError)]
-    [InlineData("99", TimeInputParser.RangeError)]
-    [InlineData("12345", TimeInputParser.FormatError)]
-    [InlineData("9:", TimeInputParser.FormatError)]
+    [InlineData("24", TimeInputParser.RangeErrorKey)]
+    [InlineData("9:60", TimeInputParser.RangeErrorKey)]
+    [InlineData("99", TimeInputParser.RangeErrorKey)]
+    [InlineData("12345", TimeInputParser.FormatErrorKey)]
+    [InlineData("9:", TimeInputParser.FormatErrorKey)]
     public Task Falsche_Uhrzeit_im_Feld_zeigt_den_Fehler_am_Feld_und_laesst_den_Text_stehen(string typed, string error) => Session.Dispatch(async () =>
     {
         var anchor = new Button { Content = "Anker" };
@@ -63,14 +63,14 @@ public sealed partial class ViewTests
         window.KeyTextInput(typed);
         await Blur(anchor);
 
-        Assert.Equal(error, field.Error);
+        Assert.Equal(UiText.KeyOrText(error), field.Error);
         Assert.Equal(typed, field.Text);
         // Nach außen geht der unlesbare Text ohne Wert, kein alter gültiger Wert bleibt zurück, der beim Speichern unbemerkt gälte.
         Assert.Equal(typed, field.CommittedText);
         Assert.Null(field.Value);
         Assert.Contains("invalid", field.Classes);
         Assert.Equal(FieldMessageKind.Error, form.MessageKind);
-        Assert.Equal(error, form.Message);
+        Assert.Equal(UiText.KeyOrText(error), form.Message);
         SaveFieldShot(window, "zeitfeld-fehler");
 
         // Sofort beim Tippen neu prüfen: der Fehler verschwindet, sobald der Wert gültig ist.
@@ -185,7 +185,7 @@ public sealed partial class ViewTests
         Assert.Equal(0, committed);
         Assert.Equal("11:00", end.CommittedText);
         window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
-        Assert.Equal(TimeInputParser.EndBeforeStartError, end.Error);
+        Assert.Equal(UiText.T(TimeInputParser.EndBeforeStartErrorKey), end.Error);
         Assert.Equal(1, committed);
         Assert.Equal("9", end.CommittedText);
         Assert.Null(end.Value);
@@ -194,7 +194,7 @@ public sealed partial class ViewTests
         end.SelectAll();
         window.KeyTextInput("10");
         window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
-        Assert.Equal(TimeInputParser.EndEqualsStartError, end.Error);
+        Assert.Equal(UiText.T(TimeInputParser.EndEqualsStartErrorKey), end.Error);
 
         end.SelectAll();
         window.KeyTextInput("12");
@@ -207,7 +207,7 @@ public sealed partial class ViewTests
         // Wird der Beginn danach später gelegt als das Ende, meldet sich das Ende-Feld.
         start.CommittedText = "13:00";
         await Pump();
-        Assert.Equal(TimeInputParser.EndBeforeStartError, end.Error);
+        Assert.Equal(UiText.T(TimeInputParser.EndBeforeStartErrorKey), end.Error);
         window.Close();
         return true;
     }, CancellationToken.None);
@@ -224,7 +224,7 @@ public sealed partial class ViewTests
         window.KeyTextInput("24");
         window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
         await Pump();
-        Assert.Equal(TimeInputParser.RangeError, field.Error);
+        Assert.Equal(UiText.T(TimeInputParser.RangeErrorKey), field.Error);
         Assert.Equal(0, saved.Value);
 
         window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
@@ -266,7 +266,7 @@ public sealed partial class ViewTests
         window.KeyTextInput("11");
         window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
         await Pump();
-        Assert.Equal(TimeInputParser.EndBeforeStartError, end.Error);
+        Assert.Equal(UiText.T(TimeInputParser.EndBeforeStartErrorKey), end.Error);
         Assert.Equal("11", entry.EndText);
 
         // Speichern mit dem unlesbaren Ende lehnt das ViewModel selbst ab (kein stiller alter Wert).

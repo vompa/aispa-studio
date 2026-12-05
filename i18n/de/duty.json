@@ -65,6 +65,7 @@
       "expiresOn": "{{person}}: {{name}}, läuft am {{day}} ab"
     },
     "openName": "Karte von {{name}} öffnen",
-    "warningName": "Warnung: {{text}}"
+    "warningName": "Warnung: {{text}}",
+    "hideName": "Ausblenden: {{value}}"
   }
 }

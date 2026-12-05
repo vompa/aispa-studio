@@ -356,11 +356,11 @@ public partial class AreasViewModel : LocalizedViewModel
     private int? Validate()
     {
         Search.Error = Search.HasCustomer ? null : T(TextKeys.Keys.Areas.View.Error);
-        var from = TimeInputParser.Parse(FromText);
-        FromError = from.Error ?? (from.Value is null ? TimeInputParser.MissingError : null);
-        var until = TimeInputParser.Parse(UntilText);
-        UntilError = until.Error ?? (until.Value is null ? TimeInputParser.MissingError
-            : from.Value is { } start && until.Value <= start ? TimeInputParser.EndBeforeStartError : null);
+        var from = TimeInputParser.Parse(FromText, Translator);
+        FromError = from.Error ?? (from.Value is null ? T(TimeInputParser.MissingErrorKey) : null);
+        var until = TimeInputParser.Parse(UntilText, Translator);
+        UntilError = until.Error ?? (until.Value is null ? T(TimeInputParser.MissingErrorKey)
+            : from.Value is { } start && until.Value <= start ? T(TimeInputParser.EndBeforeStartErrorKey) : null);
         var persons = int.TryParse(PersonsText, NumberStyles.None, CultureInfo.InvariantCulture, out var count) && count is >= 1 and <= 20 ? count : (int?)null;
         PersonsError = persons is null ? T(TextKeys.Keys.Areas.View.PersonsError) : null;
         if (Search.Error is not null || FromError is not null || UntilError is not null || PersonsError is not null)

@@ -348,5 +348,10 @@
     "assistant": "Terminannahme",
     "background": "Automatisch",
     "reception": "Rezeption"
+  },
+  "panel": {
+    "actor": "Person: {{value}}",
+    "channel": "Kanal: {{value}}",
+    "reason": "Grund: {{value}}"
   }
 }

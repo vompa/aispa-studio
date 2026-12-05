@@ -46,7 +46,7 @@ public sealed class CustomerCardTests
         // Ein Geburtstag braucht das Jahr (Design-Brief 5.17); ein zweistelliges Jahr liegt nie in der Zukunft.
         form.BirthDate = "14.3.";
         await form.SaveCommand.ExecuteAsync(null);
-        Assert.Equal(DateInputParser.YearMissingError, form.BirthDateError);
+        Assert.Equal(UiText.T(DateInputParser.YearMissingErrorKey), form.BirthDateError);
 
         form.BirthDate = "14.3.85";
         await form.SaveCommand.ExecuteAsync(null);

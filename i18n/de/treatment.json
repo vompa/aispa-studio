@@ -346,7 +346,8 @@
     "rooms_one": "{{count}} Raum",
     "rooms_other": "{{count}} Räume",
     "articleGone": "Artikel nicht mehr an der Kassa",
-    "durationValue": "{{minutes}} Min."
+    "durationValue": "{{minutes}} Min.",
+    "removeName": "{{value}} entfernen"
   },
   "cardRow": {
     "bookingNote": "Notiz zur Buchung: {{note}}",

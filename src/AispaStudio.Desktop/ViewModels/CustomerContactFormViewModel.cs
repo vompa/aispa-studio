@@ -308,7 +308,7 @@ public sealed partial class CustomerContactFormViewModel : LocalizedViewModel
         NameError = FirstName.Trim().Length > 0 || LastName.Trim().Length > 0 ? null : T(TextKeys.Keys.Customer.ContactForm.NameError);
         EmailError = Email.Trim().Length > 0 && !Email.Contains('@', StringComparison.Ordinal) ? T(TextKeys.Keys.Customer.ContactForm.EmailError) : null;
         BirthDateError = null;
-        var birthday = DateInputParser.Parse(BirthDate, DateOnly.FromDateTime(Time.GetLocalNow().DateTime), BirthDateRules);
+        var birthday = DateInputParser.Parse(BirthDate, DateOnly.FromDateTime(Time.GetLocalNow().DateTime), BirthDateRules, Translator);
         BirthDateError = birthday.Error;
         birthDate = birthday.Value;
 

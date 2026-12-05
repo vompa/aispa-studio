@@ -148,7 +148,8 @@
     "packageLineValid": "{{treatment}}: {{left}} von {{total}} offen, gültig bis {{date}}",
     "wishRoom": "Raum: {{value}}",
     "wishQuiet": "Gespräch: wenig",
-    "wishAvoid": "nicht behandeln: {{value}}"
+    "wishAvoid": "nicht behandeln: {{value}}",
+    "guestNoteName": "Notiz zum Gast: {{value}}"
   },
   "section": {
     "error": "Der Überblick konnte nicht geladen werden.",

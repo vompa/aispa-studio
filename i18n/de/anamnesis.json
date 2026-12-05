@@ -2,6 +2,8 @@
   "scanReview": {
     "uncertain": "Unsicher: {{reason}}",
     "uncertainCompare": "Unsicher: mit dem Foto vergleichen",
-    "answer": "Antwort"
+    "answer": "Antwort",
+    "yesName": "{{label}}: Ja",
+    "noName": "{{label}}: Nein"
   }
 }

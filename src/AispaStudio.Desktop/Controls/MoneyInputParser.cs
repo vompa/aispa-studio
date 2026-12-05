@@ -1,3 +1,5 @@
+using AispaStudio.Desktop.Localization;
+
 namespace AispaStudio.Desktop.Controls;
 
 /// <summary>Was ein Betragsfeld zusätzlich verlangt: negativ nur bei Storno und Gutschrift, Grenzen.</summary>
@@ -10,13 +12,13 @@ public sealed record MoneyRules(bool AllowNegative = false, decimal? Minimum = n
 /// </summary>
 public static class MoneyInputParser
 {
-    public const string FormatError = "Bitte einen Betrag wie 12,50 eingeben.";
+    public const string FormatErrorKey = TextKeys.Keys.Input.Money.Format;
 
-    public const string FractionError = "Höchstens zwei Nachkommastellen.";
+    public const string FractionErrorKey = TextKeys.Keys.Input.Money.Fraction;
 
-    public const string NegativeError = "Der Betrag darf nicht negativ sein.";
+    public const string NegativeErrorKey = TextKeys.Keys.Input.Money.Negative;
 
-    public const string MissingError = "Der Betrag fehlt. Bitte wie 12,50 eingeben.";
+    public const string MissingErrorKey = TextKeys.Keys.Input.Money.Missing;
 
     /// <summary>Tippen erlaubt: Ziffern, Komma, Punkt und (nur bei Storno und Gutschrift) Minus.</summary>
     public static string AllowedCharacters(bool allowNegative) => allowNegative ? "0123456789,.-" : "0123456789,.";
@@ -26,8 +28,9 @@ public static class MoneyInputParser
     /// <summary>Für ViewModels: der Betrag oder null, wenn leer oder nicht lesbar.</summary>
     public static decimal? TryParse(string? text, MoneyRules? rules = null) => Parse(text, rules).Value;
 
-    public static InputResult<decimal> Parse(string? text, MoneyRules? rules = null)
+    public static InputResult<decimal> Parse(string? text, MoneyRules? rules = null, ITranslator? translator = null)
     {
+        var texts = translator ?? Translations.German;
         rules ??= new MoneyRules();
         // Währungszeichen und geschützte Leerzeichen entfernt schon das Einfügen; hier zur Sicherheit auch beim Lesen.
         var raw = (text ?? "").Replace("€", "", StringComparison.Ordinal).Trim();
@@ -38,21 +41,21 @@ public static class MoneyInputParser
 
         if (!GermanNumbers.TryRead(raw, dotMayBeDecimal: true, out var negative, out var integerDigits, out var fractionDigits))
         {
-            return InputResult.Fail<decimal>(FormatError);
+            return InputResult.Fail<decimal>(texts.Translate(FormatErrorKey));
         }
 
         if (fractionDigits.Length > 2)
         {
-            return InputResult.Fail<decimal>(FractionError);
+            return InputResult.Fail<decimal>(texts.Translate(FractionErrorKey));
         }
 
         var amount = GermanNumbers.ToDecimal(negative, integerDigits, fractionDigits);
         if (negative && amount != 0 && !rules.AllowNegative)
         {
-            return InputResult.Fail<decimal>(NegativeError);
+            return InputResult.Fail<decimal>(texts.Translate(NegativeErrorKey));
         }
 
-        return RangeError(amount, rules) is { } error ? InputResult.Fail<decimal>(error) : InputResult.Ok<decimal>(amount);
+        return RangeError(amount, rules, texts) is { } error ? InputResult.Fail<decimal>(error) : InputResult.Ok<decimal>(amount);
     }
 
     /// <summary>Ein Schritt (±1,00, Umschalt ±0,10, Bild ±10,00); ohne Wert beginnt er bei 0,00. Das Ergebnis liegt in den Grenzen.</summary>
@@ -65,11 +68,11 @@ public static class MoneyInputParser
         return Math.Clamp(target, lower, upper);
     }
 
-    private static string? RangeError(decimal amount, MoneyRules rules) => (rules.Minimum, rules.Maximum) switch
+    private static string? RangeError(decimal amount, MoneyRules rules, ITranslator texts) => (rules.Minimum, rules.Maximum) switch
     {
-        ({ } min, { } max) when amount < min || amount > max => $"Der Betrag liegt zwischen {Format(min)} und {Format(max)}.",
-        ({ } min, null) when amount < min => $"Der Betrag ist mindestens {Format(min)}.",
-        (null, { } max) when amount > max => $"Der Betrag ist höchstens {Format(max)}.",
+        ({ } min, { } max) when amount < min || amount > max => texts.Translate(TextKeys.Keys.Input.Money.Between, new { min = Format(min), max = Format(max) }),
+        ({ } min, null) when amount < min => texts.Translate(TextKeys.Keys.Input.Money.AtLeast, new { min = Format(min) }),
+        (null, { } max) when amount > max => texts.Translate(TextKeys.Keys.Input.Money.AtMost, new { max = Format(max) }),
         _ => null,
     };
 }

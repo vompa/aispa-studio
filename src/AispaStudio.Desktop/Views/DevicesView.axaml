@@ -36,7 +36,7 @@
           <ComboBox ItemsSource="{Binding Widths}" SelectedItem="{Binding PrinterWidth}" MinWidth="160" AutomationProperties.Name="{loc:T devices.view.comboBox.automationName}">
             <ComboBox.ItemTemplate>
               <DataTemplate x:DataType="x:Int32">
-                <TextBlock Text="{Binding StringFormat='{}{0} Zeichen'}" />
+                <TextBlock Text="{Binding Converter={x:Static loc:CatalogText.Count}, ConverterParameter=devices.view.widthCharacters}" />
               </DataTemplate>
             </ComboBox.ItemTemplate>
           </ComboBox>
@@ -136,7 +136,7 @@
                   <TextBlock VerticalAlignment="Center" Text="{Binding Name}" />
                   <Button Grid.Column="1" Content="{loc:T devices.view.button2.content}"
                           Command="{Binding #Root.((vm:DevicesViewModel)DataContext)?.AskRevokeDisplayCommand}"
-                          CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name, StringFormat='Kopplung der Anzeige {0} aufheben'}" />
+                          CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=devices.view.unpairDisplayName}" />
                 </Grid>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
@@ -221,7 +221,7 @@
                       AutomationProperties.Name="{loc:T devices.view.comboBox3.automationName}">
               <ComboBox.ItemTemplate>
                 <DataTemplate x:DataType="x:Int32">
-                  <TextBlock Text="{Binding StringFormat='{}{0} Minuten'}" />
+                  <TextBlock Text="{Binding Converter={x:Static loc:CatalogText.Count}, ConverterParameter=devices.view.idleMinutes}" />
                 </DataTemplate>
               </ComboBox.ItemTemplate>
             </ComboBox>

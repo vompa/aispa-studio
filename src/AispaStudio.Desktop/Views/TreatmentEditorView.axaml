@@ -136,7 +136,7 @@
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0,0,8">
                       <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextWrapping="Wrap" />
                       <Button Grid.Column="1" Classes="ghost icon" Width="32" Height="32" Command="{Binding RemoveCommand}" ToolTip.Tip="{loc:T treatment.editor.button.toolTip}"
-                              AutomationProperties.Name="{Binding Name, StringFormat='{}{0} entfernen'}">
+                              AutomationProperties.Name="{Binding Name, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=treatment.editor.removeName}">
                         <ui:Icon Data="{x:Static ui:Icons.Trash}" Width="16" Height="16" />
                       </Button>
                     </Grid>

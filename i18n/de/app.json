@@ -25,5 +25,8 @@
       "content": "Ohne Ersatz: informieren",
       "toolTip": "Gäste ohne Ersatz per Mail oder SMS benachrichtigen; der Termin bleibt stehen"
     }
+  },
+  "change": {
+    "newValue": "Neu: {{value}}"
   }
 }

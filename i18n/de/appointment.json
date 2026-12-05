@@ -93,7 +93,8 @@
     "queued": "wird gesendet",
     "sent": "gesendet",
     "skipped": "entfallen",
-    "failed": "fehlgeschlagen"
+    "failed": "fehlgeschlagen",
+    "line": "{{stage}}. per {{channel}}: {{state}}{{sent}}{{error}}"
   },
   "deposit": {
     "paidText": "{{amount}} bezahlt ({{way}}), Beleg {{receiptText}}. Beim Retournieren geht das Geld auf diesem Weg zurück: Storno-Beleg über die Kassa, der Grund steht darauf.",

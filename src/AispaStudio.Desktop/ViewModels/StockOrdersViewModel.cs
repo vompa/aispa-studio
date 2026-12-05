@@ -29,9 +29,11 @@ public sealed partial class PurchaseOrderLineRow : ObservableObject
     private readonly Action? _changed;
     private readonly string _outstanding;
     private string _saved;
+    private readonly ITranslator _translator;
 
-    internal PurchaseOrderLineRow(PurchaseOrderLineDto line, string quantity, Action changed, bool isReceiving, KeptDelivery? kept)
+    internal PurchaseOrderLineRow(PurchaseOrderLineDto line, string quantity, Action changed, bool isReceiving, KeptDelivery? kept, ITranslator translator)
     {
+        _translator = translator;
         Line = line;
         IsReceiving = isReceiving;
         _saved = StockFormat.Plain(line.Quantity);
@@ -46,13 +48,13 @@ public sealed partial class PurchaseOrderLineRow : ObservableObject
 
     public bool IsReceiving { get; }
 
-    public string ReceivedText => $"{StockFormat.Quantity(Line.Received)} {Line.Unit} geliefert";
+    public string ReceivedText => _translator.Translate(TextKeys.Keys.Stock.OrderLine.Received, new { quantity = StockFormat.Quantity(Line.Received), unit = Line.Unit });
 
-    public string DeliveryQuantityName => $"Geliefert {Line.ItemName} ({Line.Unit})";
+    public string DeliveryQuantityName => _translator.Translate(TextKeys.Keys.Stock.OrderLine.DeliveryQuantityName, new { item = Line.ItemName, unit = Line.Unit });
 
-    public string BatchName => $"Charge {Line.ItemName}";
+    public string BatchName => _translator.Translate(TextKeys.Keys.Stock.OrderLine.BatchName, new { item = Line.ItemName });
 
-    public string ExpiresName => $"Ablaufdatum {Line.ItemName}";
+    public string ExpiresName => _translator.Translate(TextKeys.Keys.Stock.OrderLine.ExpiresName, new { item = Line.ItemName });
 
     [ObservableProperty]
     public partial string DeliveryQuantity { get; set; }
@@ -83,7 +85,7 @@ public sealed partial class PurchaseOrderLineRow : ObservableObject
 
     public string OrderedText => $"{StockFormat.Quantity(Line.Quantity)} {Line.Unit}";
 
-    public string QuantityName => $"Menge {Line.ItemName} ({Line.Unit})";
+    public string QuantityName => _translator.Translate(TextKeys.Keys.Stock.OrderLine.QuantityName, new { item = Line.ItemName, unit = Line.Unit });
 
     internal bool IsDirty => Quantity != _saved;
 
@@ -116,7 +118,7 @@ public sealed partial class PurchaseOrderCard : ObservableObject
         _owner = owner;
         IsReceiving = order.Status is PurchaseOrderStatus.Ordered or PurchaseOrderStatus.PartiallyReceived;
         DeliveryNote = keptNote;
-        Lines = [.. order.Lines.Select(l => new PurchaseOrderLineRow(l, keptQuantities.GetValueOrDefault(l.Id) ?? StockFormat.Plain(l.Quantity), Touch, IsReceiving, keptDeliveries.GetValueOrDefault(l.Id)))];
+        Lines = [.. order.Lines.Select(l => new PurchaseOrderLineRow(l, keptQuantities.GetValueOrDefault(l.Id) ?? StockFormat.Plain(l.Quantity), Touch, IsReceiving, keptDeliveries.GetValueOrDefault(l.Id), owner.CardTranslator))];
         SendCommand = new AsyncRelayCommand(() => _owner.SendAsync(this), () => CanSend);
         SaveCommand = new AsyncRelayCommand(() => _owner.SaveAsync(this), () => IsDirty);
         DiscardCommand = new AsyncRelayCommand(() => _owner.DiscardDraftAsync(this));
@@ -197,7 +199,7 @@ public sealed partial class PurchaseOrderCard : ObservableObject
 
     public string DeliveryNoteName => _owner.Translate(TextKeys.Keys.Stock.Orders.DeliveryNoteName, new { number = Order.Number });
 
-    public string Title => $"Bestellung {Order.Number}, {Order.Supplier}";
+    public string Title => _owner.Translate(TextKeys.Keys.Stock.Orders.Title, new { number = Order.Number, supplier = Order.Supplier });
 
     public string StatusText => StockFormat.OrderStatus(Order.Status, _owner.CardTranslator);
 

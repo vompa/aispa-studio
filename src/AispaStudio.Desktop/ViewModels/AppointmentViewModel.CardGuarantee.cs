@@ -207,7 +207,7 @@ public partial class AppointmentViewModel
         };
         var sent = reminder.SentAt is { } at ? $" {Stamp(at)}" : "";
         var error = reminder.Error is { } text && reminder.State != "Sent" ? $" ({text})" : "";
-        return $"{reminder.Stage}. per {channel}: {state}{sent}{error}";
+        return T(TextKeys.Keys.Appointment.ReminderState.Line, new { stage = reminder.Stage, channel, state, sent, error });
     }
 
     // ---------- Gemeinsam ----------

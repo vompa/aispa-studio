@@ -56,7 +56,7 @@
                     <TextBlock Grid.Column="3" Text="{Binding DeviationText}" Classes="num" Classes.warn="{Binding IsLoss}" TextAlignment="Right" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="4" Text="{Binding ValueText}" Classes="num" Classes.crit="{Binding ValueIsNegative}" TextAlignment="Right" VerticalAlignment="Center" />
                   </Grid>
-                  <ItemsControl ItemsSource="{Binding Treatments}" Margin="26,0,0,4" IsVisible="{Binding IsExpanded}" AutomationProperties.Name="{Binding Material, StringFormat='Behandlungen mit {0}'}">
+                  <ItemsControl ItemsSource="{Binding Treatments}" Margin="26,0,0,4" IsVisible="{Binding IsExpanded}" AutomationProperties.Name="{Binding Material, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=stock.usage.treatmentsName}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:UsageTreatmentRow">
                         <Grid ColumnDefinitions="*,90,90,150,130" AutomationProperties.Name="{Binding Summary}" MinHeight="24">

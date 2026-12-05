@@ -204,7 +204,7 @@
             <StackPanel Grid.Column="1" Spacing="6" IsVisible="{Binding !IsEditingContact}">
               <WrapPanel>
                 <TextBlock x:Name="CardName" Text="{Binding SelectedName}" Classes="h1 value" Margin="0,0,8,0" VerticalAlignment="Center" ui:ToolTipBehavior.Reachable="True"
-                           ToolTip.Tip="{Binding SelectedGreeting, StringFormat='So beginnen Mails, Erinnerungen und Antworten der KI an diesen Gast:&#10;{0}'}" />
+                           ToolTip.Tip="{Binding SelectedGreeting, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=customers.view.greetingTip}" />
                 <ui:Icon Data="{Binding SelectedSymbolIcon}" Width="18" Height="18" Foreground="{DynamicResource Fg2Brush}" VerticalAlignment="Center" Margin="0,0,8,0"
                          ToolTip.Tip="{Binding SelectedSymbolText}" AutomationProperties.Name="{Binding SelectedSymbolText}" ui:ToolTipBehavior.Reachable="True"
                          IsVisible="{Binding SelectedSymbolIcon, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -222,7 +222,7 @@
                          IsVisible="{Binding SelectedAddressLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" ui:ToolTipBehavior.Reachable="True" />
               <WrapPanel x:Name="ContactLine">
                 <Button Classes="copy" Command="{Binding CopyPhoneCommand}" ToolTip.Tip="{loc:T customers.view.button.toolTip}"
-                        AutomationProperties.Name="{Binding Selected?.Phone, StringFormat='Telefon {0} kopieren', TargetNullValue=''}"
+                        AutomationProperties.Name="{Binding Selected?.Phone, Converter={x:Static loc:CatalogText.SentenceOrNothing}, ConverterParameter=customers.view.copyPhoneName}"
                         IsVisible="{Binding Selected?.Phone, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
                   <StackPanel Orientation="Horizontal" Spacing="6">
                     <ui:Icon Data="{x:Static ui:Icons.Phone}" Foreground="{DynamicResource Fg2Brush}" Width="16" Height="16" />
@@ -230,7 +230,7 @@
                   </StackPanel>
                 </Button>
                 <Button Classes="copy" Command="{Binding CopyEmailCommand}" ToolTip.Tip="{loc:T customers.view.button2.toolTip}"
-                        AutomationProperties.Name="{Binding Selected?.Email, StringFormat='E-Mail {0} kopieren', TargetNullValue=''}"
+                        AutomationProperties.Name="{Binding Selected?.Email, Converter={x:Static loc:CatalogText.SentenceOrNothing}, ConverterParameter=customers.view.copyEmailName}"
                         IsVisible="{Binding Selected?.Email, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
                   <StackPanel Orientation="Horizontal" Spacing="6">
                     <ui:Icon Data="{x:Static ui:Icons.Mail}" Foreground="{DynamicResource Fg2Brush}" Width="16" Height="16" />
@@ -334,7 +334,7 @@
                 <TextBlock x:Name="AvoidWarning" Text="{Binding AvoidWarning?.Text, TargetNullValue=''}" Foreground="{DynamicResource WarnBrush}" FontWeight="SemiBold" TextWrapping="Wrap"
                            ToolTip.Tip="{Binding AvoidWarning?.Tip}" ui:ToolTipBehavior.Reachable="True"
                            IsVisible="{Binding AvoidWarning, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                <StackPanel x:Name="StatsWarning" ToolTip.Tip="{Binding StatsWarningTip}" ui:ToolTipBehavior.Reachable="True" AutomationProperties.Name="{Binding StatsWarning, StringFormat='Zuverlässigkeit: {0}'}"
+                <StackPanel x:Name="StatsWarning" ToolTip.Tip="{Binding StatsWarningTip}" ui:ToolTipBehavior.Reachable="True" AutomationProperties.Name="{Binding StatsWarning, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=customers.view.reliabilityName}"
                             IsVisible="{Binding StatsWarning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
                   <!-- Wie „Nicht behandeln: …“ mit eigener Überschrift, damit klar ist, worum es geht -->
                   <TextBlock Text="{loc:T customers.view.textBlock15.text}" Classes="warn" FontWeight="SemiBold" />
@@ -437,7 +437,7 @@
                           <StackPanel Orientation="Horizontal" Spacing="4">
                             <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
                             <Button Classes="ghost chipx" VerticalAlignment="Center" IsVisible="{Binding MayRemove}" ToolTip.Tip="{loc:T customers.view.button3.toolTip}"
-                                    AutomationProperties.Name="{Binding Title, StringFormat='{}{0} aufheben'}"
+                                    AutomationProperties.Name="{Binding Title, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=customers.view.removeFlagName}"
                                     Command="{Binding $parent[UserControl].((vm:CustomersViewModel)DataContext)?.RemoveFlagCommand}" CommandParameter="{Binding}">
                               <ui:Icon Data="{x:Static ui:Icons.Close}" Width="12" Height="12" />
                             </Button>
@@ -454,9 +454,9 @@
                           <TextBlock Text="{Binding Heading}" FontWeight="Medium" TextWrapping="Wrap" />
                           <TextBlock Text="{Binding Evidence}" Classes="secondary small" TextWrapping="Wrap" />
                           <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button x:Name="AcceptFlagSuggestionButton" Content="{loc:T customers.view.acceptFlagSuggestionButton.content}" AutomationProperties.Name="{Binding Title, StringFormat='{}{0} übernehmen'}"
+                            <Button x:Name="AcceptFlagSuggestionButton" Content="{loc:T customers.view.acceptFlagSuggestionButton.content}" AutomationProperties.Name="{Binding Title, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=customers.view.acceptSuggestionName}"
                                     Command="{Binding $parent[UserControl].((vm:CustomersViewModel)DataContext)?.AcceptFlagSuggestionCommand}" CommandParameter="{Binding}" />
-                            <Button x:Name="DismissFlagSuggestionButton" Classes="ghost" Content="{loc:T customers.view.dismissFlagSuggestionButton.content}" AutomationProperties.Name="{Binding Title, StringFormat='Vorschlag {0} verwerfen'}"
+                            <Button x:Name="DismissFlagSuggestionButton" Classes="ghost" Content="{loc:T customers.view.dismissFlagSuggestionButton.content}" AutomationProperties.Name="{Binding Title, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=customers.view.dismissSuggestionName}"
                                     Command="{Binding $parent[UserControl].((vm:CustomersViewModel)DataContext)?.DismissFlagSuggestionCommand}" CommandParameter="{Binding}" />
                           </StackPanel>
                         </StackPanel>
@@ -526,7 +526,7 @@
                   </Grid>
                   <TextBlock Text="{Binding BookingText}" Classes="value" TextWrapping="Wrap" IsVisible="{Binding !IsEditingBooking}" />
                   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding IsEditingBooking}">
-                    <TextBlock Text="{Binding Suggestion?.Text, StringFormat='Aus den Besuchen: {0}', TargetNullValue=''}" Classes="secondary" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Suggestion?.Text, Converter={x:Static loc:CatalogText.SentenceOrNothing}, ConverterParameter=customers.view.fromVisits}" Classes="secondary" TextWrapping="Wrap" VerticalAlignment="Center" />
                     <Button Grid.Column="1" Classes="small" Content="{loc:T customers.view.button10.content}" Command="{Binding TakeSuggestionCommand}" />
                   </Grid>
                   <StackPanel Spacing="8" IsVisible="{Binding IsEditingBooking}" MaxWidth="520" HorizontalAlignment="Left">
@@ -584,7 +584,7 @@
                           <ui:Icon Data="{x:Static ui:Icons.Mail}" Foreground="{DynamicResource Fg2Brush}" Width="16" Height="16" />
                           <SelectableTextBlock Text="{Binding Address}" Classes="value" VerticalAlignment="Center" />
                           <Button Classes="ghost icon" Command="{Binding RemoveCommand}" ToolTip.Tip="{loc:T customers.view.button5.toolTip}"
-                                  AutomationProperties.Name="{Binding Address, StringFormat='Adresse {0} entfernen'}">
+                                  AutomationProperties.Name="{Binding Address, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=customers.view.removeAddressName}">
                             <ui:Icon Data="{x:Static ui:Icons.Close}" Width="14" Height="14" />
                           </Button>
                         </StackPanel>
@@ -733,7 +733,7 @@
               <StackPanel Spacing="8" IsVisible="{Binding NextVisit, Converter={x:Static ObjectConverters.IsNotNull}}">
                 <Border x:Name="NextVisitTile" Background="{DynamicResource Surface2Brush}" CornerRadius="8" Padding="16,12">
                   <StackPanel Spacing="2">
-                    <TextBlock Text="{Binding NextVisit?.Relative, StringFormat='Nächster Termin · {0}', FallbackValue='', TargetNullValue=''}" Classes="secondary" />
+                    <TextBlock Text="{Binding NextVisit?.Relative, FallbackValue='', Converter={x:Static loc:CatalogText.SentenceOrNothing}, ConverterParameter=customers.view.nextVisit}" Classes="secondary" />
                     <TextBlock Text="{Binding NextVisit?.When, FallbackValue='', TargetNullValue=''}" Classes="value num" FontSize="{DynamicResource FontSizeSubheading}" FontWeight="SemiBold" />
                     <TextBlock Text="{Binding NextVisit?.Text, FallbackValue='', TargetNullValue=''}" Classes="value" TextTrimming="CharacterEllipsis"
                                ToolTip.Tip="{Binding NextVisit?.Text, FallbackValue='', TargetNullValue=''}" />
@@ -800,7 +800,7 @@
                   </Style>
                 </Button.Styles>
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                  <TextBlock Text="{Binding Visits.Count, StringFormat='Alle Termine ({0})'}" />
+                  <TextBlock Text="{Binding Visits.Count, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=customers.view.allVisits}" />
                   <ui:Icon Classes="chevron" Classes.open="{Binding ShowAllVisits}" Data="{x:Static ui:Icons.ChevronRight}" Width="14" Height="14" VerticalAlignment="Center" />
                 </StackPanel>
               </Button>

@@ -215,7 +215,7 @@
                                   <StackPanel Spacing="2">
                                     <!-- Der Name zeigt die Kundenübersicht wie im Kalender: wer ist das, wie oft war er da -->
                                     <Button Classes="link" HorizontalAlignment="Left" Click="OnCandidateOverviewClick"
-                                            ToolTip.Tip="{loc:T inbox.view.button5.toolTip}" AutomationProperties.Name="{Binding Name, StringFormat='Kundenübersicht {0}'}">
+                                            ToolTip.Tip="{loc:T inbox.view.button5.toolTip}" AutomationProperties.Name="{Binding Name, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=inbox.view.customerOverviewName}">
                                       <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
                                       <Button.Flyout>
                                         <Flyout Placement="BottomEdgeAlignedLeft">

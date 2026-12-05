@@ -36,7 +36,7 @@
                   <ComboBox ItemsSource="{Binding IdleChoices}" SelectedItem="{Binding IdleMinutes}" HorizontalAlignment="Stretch">
                     <ComboBox.ItemTemplate>
                       <DataTemplate x:DataType="x:Int32">
-                        <TextBlock Text="{Binding StringFormat='{}{0} Minuten'}" />
+                        <TextBlock Text="{Binding Converter={x:Static loc:CatalogText.Count}, ConverterParameter=confirm.dialog.idleMinutes}" />
                       </DataTemplate>
                     </ComboBox.ItemTemplate>
                   </ComboBox>
@@ -188,7 +188,7 @@
                               <TextBlock Text="{Binding Label}" FontWeight="Medium" TextWrapping="Wrap" />
                               <TextBlock Text="{Binding UncertainText}" Classes="small" TextWrapping="Wrap" IsVisible="{Binding IsUncertain}" />
                               <StackPanel Orientation="Horizontal" Spacing="16" IsVisible="{Binding IsYesNo}">
-                                <RadioButton x:Name="ScanYes" Content="Ja" AutomationProperties.Name="{Binding YesName}" GroupName="{Binding Key}" IsChecked="{Binding YesChecked}" />
+                                <RadioButton x:Name="ScanYes" Content="{loc:T confirm.dialog.scanYes.content}" AutomationProperties.Name="{Binding YesName}" GroupName="{Binding Key}" IsChecked="{Binding YesChecked}" />
                                 <RadioButton x:Name="ScanNo" Content="{loc:T confirm.dialog.scanNo.content}" AutomationProperties.Name="{Binding NoName}" GroupName="{Binding Key}" IsChecked="{Binding NoChecked}" />
                               </StackPanel>
                               <TextBlock Text="{Binding MissingError}" Classes="small crit" TextWrapping="Wrap" IsVisible="{Binding MissingError, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -274,14 +274,14 @@
                   <!-- 1. Datei wählen -->
                   <StackPanel x:Name="ImportFileStep" Spacing="8" IsVisible="{Binding IsFileStep}">
                     <ui:FormField Label="{loc:T confirm.dialog.formField9.label}" Error="{Binding FileError}" Help="{loc:T confirm.dialog.formField.help}">
-                      <TextBlock x:Name="ImportFileName" Text="{Binding FileName, TargetNullValue='Noch keine Datei gewählt'}" TextWrapping="Wrap" />
+                      <TextBlock x:Name="ImportFileName" Text="{Binding FileName, Converter={x:Static loc:CatalogText.ValueOrText}, ConverterParameter=confirm.dialog.noFileChosen}" TextWrapping="Wrap" />
                     </ui:FormField>
                     <TextBlock Text="{loc:T confirm.dialog.textBlock3.text}" Classes="muted" TextWrapping="Wrap" />
                   </StackPanel>
 
                   <!-- 2. Spalten zuordnen -->
                   <StackPanel x:Name="ImportMappingStep" Spacing="12" IsVisible="{Binding IsMappingStep}">
-                    <TextBlock Text="{Binding FileName, StringFormat=Datei: {0}}" Classes="muted" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding FileName, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=confirm.dialog.chosenFile}" Classes="muted" TextWrapping="Wrap" />
                     <ui:FormField Label="{loc:T confirm.dialog.formField10.label}" Error="{Binding MappingError}">
                       <Border Classes="closurelist">
                        <StackPanel>
@@ -299,7 +299,7 @@
                                     <TextBlock Text="{Binding SamplesText}" Classes="muted small" TextTrimming="CharacterEllipsis" />
                                   </StackPanel>
                                   <ComboBox Grid.Column="1" ItemsSource="{Binding Choices}" SelectedItem="{Binding Choice}" HorizontalAlignment="Stretch"
-                                            AutomationProperties.Name="{Binding Header, StringFormat=Feld für Spalte {0}}" />
+                                            AutomationProperties.Name="{Binding Header, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=confirm.dialog.columnFieldName}" />
                                 </Grid>
                               </DataTemplate>
                             </ItemsControl.ItemTemplate>

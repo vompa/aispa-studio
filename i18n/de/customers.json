@@ -493,7 +493,18 @@
     "phoneExample": "z. B. 0664 1234567",
     "fromExample": "z. B. 14:00",
     "untilExample": "z. B. 18:00",
-    "discountExample": "z. B. 10"
+    "discountExample": "z. B. 10",
+    "greetingTip": "So beginnen Mails, Erinnerungen und Antworten der KI an diesen Gast:\n{{value}}",
+    "copyPhoneName": "Telefon {{value}} kopieren",
+    "copyEmailName": "E-Mail {{value}} kopieren",
+    "reliabilityName": "Zuverlässigkeit: {{value}}",
+    "removeFlagName": "{{value}} aufheben",
+    "acceptSuggestionName": "{{value}} übernehmen",
+    "dismissSuggestionName": "Vorschlag {{value}} verwerfen",
+    "fromVisits": "Aus den Besuchen: {{value}}",
+    "removeAddressName": "Adresse {{value}} entfernen",
+    "nextVisit": "Nächster Termin · {{value}}",
+    "allVisits": "Alle Termine ({{value}})"
   },
   "import": {
     "field": {

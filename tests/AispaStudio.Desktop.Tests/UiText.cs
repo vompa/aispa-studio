@@ -15,6 +15,9 @@ internal static partial class UiText
     /// <summary>Der deutsche Text zu einem Schlüssel, mit Platzhaltern und Mehrzahl über <paramref name="values"/>.</summary>
     public static string T(string key, object? values = null) => Translations.German.Translate(key, values);
 
+    /// <summary>Erwarteter Text aus Testdaten: ein Schlüssel (<c>namensraum:name</c>) oder schon der Wortlaut.</summary>
+    public static string KeyOrText(string value) => value.Contains(':') && !value.Contains(' ') ? T(value) : value;
+
     /// <summary>Der Inhalt einer AXAML-Datei, wie er vor der Umstellung auf Schlüssel gelesen würde.</summary>
     public static string Axaml(string path) => WithGermanTexts(File.ReadAllText(path));
 

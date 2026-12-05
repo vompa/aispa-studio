@@ -167,7 +167,15 @@
     "exportCsvButton": {
       "content": "CSV",
       "automationName": "CSV"
-    }
+    },
+    "scanYes": {
+      "content": "Ja"
+    },
+    "idleMinutes_one": "{{count}} Minute",
+    "idleMinutes_other": "{{count}} Minuten",
+    "noFileChosen": "Noch keine Datei gewählt",
+    "chosenFile": "Datei: {{value}}",
+    "columnFieldName": "Feld für Spalte {{value}}"
   },
   "deletion": {
     "confirmTitle": "„{{name}}“ löschen?",

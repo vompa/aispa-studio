@@ -260,7 +260,7 @@ public sealed class GroupAndAreaTests
         await group.SearchSlotsAsync();
         var searches = api.Calls.Count(c => c.Route == Availability);
 
-        group.Steps[0].Entries[1].Choice = TreatmentChoice.None;
+        group.Steps[0].Entries[1].Choice = TreatmentChoice.None();
         await group.SearchSlotsAsync();
 
         Assert.Equal("Bitte erst für jeden Gast eine Behandlung wählen.", group.SlotsNote);
@@ -306,7 +306,7 @@ public sealed class GroupAndAreaTests
         Assert.Equal("Verfügbar, sobald eine gemeinsame Zeit frei ist; anderen Tag wählen.", group.BookBlocker);
         Assert.False(group.BookCommand.CanExecute(null));
 
-        group.Steps[0].Entries[1].Choice = TreatmentChoice.None;
+        group.Steps[0].Entries[1].Choice = TreatmentChoice.None();
         Assert.Null(group.BookBlocker);
         await group.BookCommand.ExecuteAsync(null);
         Assert.Equal("Bitte für Paul Muster eine Behandlung wählen.", group.Guests[1].TreatmentError);

@@ -41,7 +41,7 @@ public sealed partial class ViewTests
     [Theory]
     [InlineData("30.02.2026", "Den 30.02.2026 gibt es nicht.")]
     [InlineData("31.4.26", "Den 31.04.2026 gibt es nicht.")]
-    [InlineData("21.10.2", DateInputParser.FormatError)]
+    [InlineData("21.10.2", DateInputParser.FormatErrorKey)]
     public Task Ungueltiges_Datum_zeigt_den_Fehler_am_Feld_und_laesst_den_Text_stehen(string typed, string error) => Session.Dispatch(async () =>
     {
         var anchor = new Button { Content = "Anker" };
@@ -53,11 +53,11 @@ public sealed partial class ViewTests
         window.KeyTextInput(typed);
         await Blur(anchor);
 
-        Assert.Equal(error, field.Error);
+        Assert.Equal(UiText.KeyOrText(error), field.Error);
         Assert.Equal(typed, field.Text);
         Assert.Equal(typed, field.CommittedText);
         Assert.Null(field.Value);
-        Assert.Equal(error, form.Message);
+        Assert.Equal(UiText.KeyOrText(error), form.Message);
         Assert.Contains("invalid", field.Classes);
         SaveFieldShot(window, "datumsfeld-fehler");
         window.Close();
@@ -146,7 +146,7 @@ public sealed partial class ViewTests
         birthday.Focus(NavigationMethod.Tab);
         window.KeyTextInput("14.3.");
         await Blur(anchor);
-        Assert.Equal(DateInputParser.YearMissingError, birthday.Error);
+        Assert.Equal(UiText.T(DateInputParser.YearMissingErrorKey), birthday.Error);
         window.Close();
         return true;
     }, CancellationToken.None);

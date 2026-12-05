@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Localization;
 using Avalonia;
 using Avalonia.Data;
 using Avalonia.Input;
@@ -74,13 +75,13 @@ public sealed class TimeField : ParsedField
 
     protected override string AllowedCharacters => TimeInputParser.AllowedCharacters;
 
-    protected override string MissingMessage => TimeInputParser.MissingError;
+    protected override string MissingMessage => Translations.Current.Translate(TimeInputParser.MissingErrorKey);
 
     protected override bool ReplacesFullTextOnFirstInput => true;
 
     protected override FieldReading Read(string raw)
     {
-        var result = TimeInputParser.Parse(raw);
+        var result = TimeInputParser.Parse(raw, Translations.Current);
         if (result.IsEmpty)
         {
             return FieldReading.Empty;
@@ -93,7 +94,7 @@ public sealed class TimeField : ParsedField
 
         if (NotBefore is { } start && time <= start)
         {
-            return FieldReading.Fail(time < start ? TimeInputParser.EndBeforeStartError : TimeInputParser.EndEqualsStartError);
+            return FieldReading.Fail(Translations.Current.Translate(time < start ? TimeInputParser.EndBeforeStartErrorKey : TimeInputParser.EndEqualsStartErrorKey));
         }
 
         if ((Minimum is { } min && time < min) || (Maximum is { } max && time > max))
@@ -161,10 +162,10 @@ public sealed class TimeField : ParsedField
 
     private string RangeText() => (Minimum, Maximum) switch
     {
-        ({ } min, { } max) => $"Die Uhrzeit liegt zwischen {TimeInputParser.Format(min)} und {TimeInputParser.Format(max)}.",
-        ({ } min, null) => $"Die Uhrzeit liegt ab {TimeInputParser.Format(min)}.",
-        (null, { } max) => $"Die Uhrzeit liegt bis {TimeInputParser.Format(max)}.",
-        _ => TimeInputParser.RangeError,
+        ({ } min, { } max) => Translations.Current.Translate(TextKeys.Keys.Input.Time.Between, new { min = TimeInputParser.Format(min), max = TimeInputParser.Format(max) }),
+        ({ } min, null) => Translations.Current.Translate(TextKeys.Keys.Input.Time.From, new { min = TimeInputParser.Format(min) }),
+        (null, { } max) => Translations.Current.Translate(TextKeys.Keys.Input.Time.Until, new { max = TimeInputParser.Format(max) }),
+        _ => Translations.Current.Translate(TimeInputParser.RangeErrorKey),
     };
 
     /// <summary>Ein Wert von außen (typisiert gebunden oder per Code) erscheint im Feld und im bestätigten Text.</summary>

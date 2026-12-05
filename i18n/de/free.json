@@ -53,6 +53,7 @@
     "speaks": "spricht {{language}}",
     "snugTip": "Schließt ohne Lücke an",
     "snugName": "passt genau",
-    "wishName": "Wunsch"
+    "wishName": "Wunsch",
+    "durationMinutes": "{{value}} Min."
   }
 }

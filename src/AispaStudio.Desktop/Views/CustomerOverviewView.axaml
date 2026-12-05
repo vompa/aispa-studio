@@ -80,7 +80,7 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
       </WrapPanel>
-      <Border x:Name="GuestNoteHint" Classes="hint warn" ToolTip.Tip="{loc:T customer.overview.guestNoteHint.toolTip}" AutomationProperties.Name="{Binding Note, StringFormat='Notiz zum Gast: {0}'}"
+      <Border x:Name="GuestNoteHint" Classes="hint warn" ToolTip.Tip="{loc:T customer.overview.guestNoteHint.toolTip}" AutomationProperties.Name="{Binding Note, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=customer.overview.guestNoteName}"
               IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}">
         <StackPanel Orientation="Horizontal" Spacing="8">
           <ui:Icon Data="{x:Static ui:Icons.Note}" Foreground="{DynamicResource WarnBrush}" VerticalAlignment="Top" />

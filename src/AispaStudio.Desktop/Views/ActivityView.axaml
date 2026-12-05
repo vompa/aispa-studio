@@ -290,15 +290,15 @@
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasPanelActor}" ToolTip.Tip="{loc:T activity.view.stackPanel2.toolTip}">
                   <ui:Icon Data="{x:Static ui:Icons.Pencil}" Width="16" Height="16" Foreground="{DynamicResource Fg2Brush}" />
-                  <TextBlock x:Name="PanelActorText" Text="{Binding PanelActor, StringFormat='Person: {0}'}" />
+                  <TextBlock x:Name="PanelActorText" Text="{Binding PanelActor, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=activity.panel.actor}" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="{loc:T activity.view.stackPanel3.toolTip}">
                   <ui:Icon Data="{x:Static ui:Icons.Globe}" Width="16" Height="16" Foreground="{DynamicResource Fg2Brush}" />
-                  <TextBlock x:Name="PanelChannelText" Text="{Binding PanelChannel, StringFormat='Kanal: {0}'}" />
+                  <TextBlock x:Name="PanelChannelText" Text="{Binding PanelChannel, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=activity.panel.channel}" />
                 </StackPanel>
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" IsVisible="{Binding HasPanelReason}">
                   <ui:Icon VerticalAlignment="Top" Data="{x:Static ui:Icons.Note}" Width="16" Height="16" Foreground="{DynamicResource Fg2Brush}" />
-                  <TextBlock Grid.Column="1" x:Name="PanelReasonText" Text="{Binding PanelReason, StringFormat='Grund: {0}'}" TextWrapping="Wrap" />
+                  <TextBlock Grid.Column="1" x:Name="PanelReasonText" Text="{Binding PanelReason, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=activity.panel.reason}" TextWrapping="Wrap" />
                 </Grid>
               </StackPanel>
             </Border>

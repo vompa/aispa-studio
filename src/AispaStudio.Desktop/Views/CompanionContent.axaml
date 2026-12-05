@@ -160,7 +160,7 @@
                   <TextBlock Text="{Binding Label}" Classes="secondary" TextWrapping="Wrap" />
                   <StackPanel Grid.Column="1" HorizontalAlignment="Right">
                     <TextBlock Text="{Binding Value}" FontWeight="SemiBold" HorizontalAlignment="Right" />
-                    <TextBlock Text="{Binding Previous, StringFormat='vorher {0}'}" Classes="muted small" HorizontalAlignment="Right"
+                    <TextBlock Text="{Binding Previous, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=help.companion.previousValue}" Classes="muted small" HorizontalAlignment="Right"
                                IsVisible="{Binding Previous, Converter={x:Static ObjectConverters.IsNotNull}}" />
                   </StackPanel>
                 </Grid>

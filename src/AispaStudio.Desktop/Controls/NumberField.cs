@@ -109,7 +109,7 @@ public sealed class NumberField : ParsedField
 
     protected override string AllowedCharacters => NumberInputParser.AllowedCharacters(Rules);
 
-    protected override string MissingMessage => NumberInputParser.MissingError;
+    protected override string MissingMessage => Translations.Current.Translate(NumberInputParser.MissingErrorKey);
 
     private NumberRules Rules => new(Minimum, Maximum, DecimalPlaces);
 
@@ -117,7 +117,7 @@ public sealed class NumberField : ParsedField
 
     protected override FieldReading Read(string raw)
     {
-        var result = NumberInputParser.Parse(raw, Rules);
+        var result = NumberInputParser.Parse(raw, Rules, Translations.Current);
         if (result.IsEmpty)
         {
             return FieldReading.Empty;

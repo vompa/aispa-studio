@@ -158,7 +158,8 @@
     "bookMessage_other": "{{count}} Positionen werden am Lagerort „{{place}}“ auf den gezählten Bestand gebucht. Zurücknehmen lässt sich das nur mit einer Korrektur.",
     "bookMessageWorth_one": "Eine Position wird am Lagerort „{{place}}“ auf den gezählten Bestand gebucht (Wert der Differenzen {{worth}}). Zurücknehmen lässt sich das nur mit einer Korrektur.",
     "bookMessageWorth_other": "{{count}} Positionen werden am Lagerort „{{place}}“ auf den gezählten Bestand gebucht (Wert der Differenzen {{worth}}). Zurücknehmen lässt sich das nur mit einer Korrektur.",
-    "notBooked": "nicht gebucht"
+    "notBooked": "nicht gebucht",
+    "countedName": "Gezählt {{value}}"
   },
   "demand": {
     "textBlock": {
@@ -464,7 +465,8 @@
     "saveTip": "Speichern (Strg+S)",
     "saveTipDisabled": "Keine Menge geändert",
     "discardName": "Entwurf verwerfen, Bestellung {{number}}",
-    "areaTitle": "Bestellungen"
+    "areaTitle": "Bestellungen",
+    "title": "Bestellung {{number}}, {{supplier}}"
   },
   "overview": {
     "textBlock": {
@@ -685,7 +687,9 @@
     "dueOneDay": "noch 1 Tag",
     "dueDays": "noch {{daysLeft}} Tage",
     "overdueOneDay": "seit 1 Tag abgelaufen",
-    "overdueDays": "seit {{days}} Tagen abgelaufen"
+    "overdueDays": "seit {{days}} Tagen abgelaufen",
+    "expiringDaysOption_one": "{{count}} Tag",
+    "expiringDaysOption_other": "{{count}} Tage"
   },
   "todo": {
     "textBlock": {
@@ -783,7 +787,9 @@
     "lastDays_one": "Letzte {{count}} Tage",
     "lastDays_other": "Letzte {{count}} Tage",
     "appointments_one": "{{count}} Termin",
-    "appointments_other": "{{count}} Termine"
+    "appointments_other": "{{count}} Termine",
+    "treatmentSummary": "{{name}}, Soll {{planned}}, {{appointments}}",
+    "treatmentsName": "Behandlungen mit {{value}}"
   },
   "view": {
     "stockStats": {
@@ -978,5 +984,12 @@
   "orderChannel": {
     "portal": "Portal",
     "representative": "Vertreter"
+  },
+  "orderLine": {
+    "received": "{{quantity}} {{unit}} geliefert",
+    "deliveryQuantityName": "Geliefert {{item}} ({{unit}})",
+    "batchName": "Charge {{item}}",
+    "expiresName": "Ablaufdatum {{item}}",
+    "quantityName": "Menge {{item}} ({{unit}})"
   }
 }

@@ -180,7 +180,7 @@ public sealed partial class PeriodFormViewModel : LocalizedViewModel
             return null;
         }
 
-        var result = DateInputParser.Parse(text, _today());
+        var result = DateInputParser.Parse(text, _today(), translator: Translator);
         if (result.IsEmpty)
         {
             error = missing;
@@ -191,7 +191,7 @@ public sealed partial class PeriodFormViewModel : LocalizedViewModel
         return result.Value;
     }
 
-    private static TimeOnly? ReadTime(string text, out string? error)
+    private TimeOnly? ReadTime(string text, out string? error)
     {
         error = null;
         if (text.Trim().Length == 0)
@@ -199,7 +199,7 @@ public sealed partial class PeriodFormViewModel : LocalizedViewModel
             return null;
         }
 
-        var result = TimeInputParser.Parse(text);
+        var result = TimeInputParser.Parse(text, Translator);
         error = result.Error;
         return result.IsEmpty ? null : result.Value;
     }

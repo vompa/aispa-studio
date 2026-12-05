@@ -631,7 +631,16 @@
     "walkIn": "Laufkundschaft",
     "discountPercent": "in %",
     "amountExample": "z. B. 50,00",
-    "voucherCodeExample": "z. B. K7M3-Q9XA-B2CD"
+    "voucherCodeExample": "z. B. K7M3-Q9XA-B2CD",
+    "registerCode": "Kassa {{value}}",
+    "addToBillName": "{{value}} auf die Rechnung",
+    "discountName": "Rabatt auf {{value}}",
+    "removeLineName": "{{value}} entfernen",
+    "voucherValueLabel": "Wert ({{value}})",
+    "packagePriceLabel": "Paketpreis ({{value}})",
+    "resendName": "Erneut senden: {{value}}",
+    "countedCashLabel": "Gezählter Bestand ({{value}})",
+    "movementAmountLabel": "Betrag ({{value}})"
   },
   "cash": {
     "notCheckedIn": "noch nicht eingecheckt",

@@ -186,7 +186,7 @@
         </StackPanel>
       </WrapPanel>
       <WrapPanel Grid.Column="1" ItemSpacing="12" VerticalAlignment="Center" IsVisible="{Binding #ReportRoot.IsNarrow}">
-        <TextBlock Text="{Binding CompareRangeText, StringFormat='Vergleichszeitraum {0}'}" Classes="muted small" IsVisible="{Binding CompareRangeText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock Text="{Binding CompareRangeText, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=management.report.compareRange}" Classes="muted small" IsVisible="{Binding CompareRangeText, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <TextBlock Text="{loc:T management.report.todayOpenHint}" Classes="muted small" IsVisible="{Binding IsTodayOpen}" />
         <TextBlock Text="{Binding ComparisonIncompleteText}" Classes="muted small" TextWrapping="Wrap" IsVisible="{Binding HasComparisonIncomplete}" />
       </WrapPanel>
@@ -293,7 +293,7 @@
       </Border>
         <!-- Zwei Zeilen untereinander, damit der Hinweis bei 1440 neben den Reitern Platz hat und keine eigene Zeile braucht -->
         <StackPanel Orientation="Vertical" Spacing="0" VerticalAlignment="Center" HorizontalAlignment="Right" IsVisible="{Binding !#ReportRoot.IsNarrow}">
-        <TextBlock x:Name="ManagementCompareInfo" Text="{Binding CompareRangeText, StringFormat='Vergleichszeitraum {0}'}" Classes="muted small" VerticalAlignment="Center"
+        <TextBlock x:Name="ManagementCompareInfo" Text="{Binding CompareRangeText, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=management.report.compareRange}" Classes="muted small" VerticalAlignment="Center"
                    IsVisible="{Binding CompareRangeText, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <!-- Dass der heutige Tag noch läuft -->
         <TextBlock x:Name="ManagementTodayOpen" Text="{loc:T management.report.todayOpenHint}" Classes="muted small" VerticalAlignment="Center"
@@ -439,7 +439,7 @@
         <Border x:Name="OverviewWorkingTimeCard" Classes="card" Padding="12,8" ui:CardColumns.ColumnSpan="2" IsVisible="{Binding Compliance.HasReport, FallbackValue=False}">
           <StackPanel Spacing="8">
             <TextBlock Text="{loc:T management.report.textBlock28.text}" Classes="h3" />
-            <TextBlock Text="{Binding Compliance.WorkingTimeMonth, StringFormat='Monat {0}, nach dem Datum der Pflichtberichte.'}" Classes="muted small" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Compliance.WorkingTimeMonth, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=management.report.workingTimeMonth}" Classes="muted small" TextWrapping="Wrap" />
             <ui:WorkingTimeTable x:Name="OverviewWorkingTime" Rows="{Binding Compliance.WorkingTime}" ShowsSickDays="{Binding Compliance.ShowsSickDays}" />
           </StackPanel>
         </Border>

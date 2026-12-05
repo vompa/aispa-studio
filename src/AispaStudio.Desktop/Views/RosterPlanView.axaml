@@ -361,7 +361,7 @@
                               AutomationProperties.Name="{Binding OpenPersonName}" VerticalAlignment="Center" />
                       <TextBlock Text="{Binding Name}" IsVisible="{Binding IsPlainName}" VerticalAlignment="Center" TextWrapping="Wrap" />
                       <Border x:Name="RosterNoteSymbol" Background="Transparent" VerticalAlignment="Center" IsVisible="{Binding HasNote}"
-                              ToolTip.Tip="{Binding NoteText}" ui:ToolTipBehavior.Reachable="True" AutomationProperties.Name="{Binding NoteText, StringFormat='Hinweis: {0}'}"
+                              ToolTip.Tip="{Binding NoteText}" ui:ToolTipBehavior.Reachable="True" AutomationProperties.Name="{Binding NoteText, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=roster.plan.noteName}"
                               AutomationProperties.ControlTypeOverride="Text" AutomationProperties.AccessibilityView="Content">
                         <ui:Icon Data="{x:Static ui:Icons.Note}" Width="16" Height="16" Foreground="{DynamicResource Fg2Brush}" />
                       </Border>

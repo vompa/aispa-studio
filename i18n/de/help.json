@@ -22,5 +22,8 @@
     "doneName": "Erledigt: {{question}}",
     "asked_one": "{{count}}-mal gefragt",
     "asked_other": "{{count}}-mal gefragt"
+  },
+  "companion": {
+    "previousValue": "vorher {{value}}"
   }
 }

@@ -99,7 +99,7 @@
                   <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                   <TextBlock Grid.Column="1" Text="{Binding Unit}" MinWidth="56" Margin="12,0,0,0" VerticalAlignment="Center" />
                   <TextBlock Grid.Column="2" Text="{Binding TargetText}" Classes="num" MinWidth="72" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding ShowTarget}" />
-                  <TextBox Grid.Column="3" Text="{Binding Entered}" IsReadOnly="{Binding IsReadOnly}" Classes="num" Width="104" Margin="12,0,0,0" TextAlignment="Right" AutomationProperties.Name="{Binding Name, StringFormat='Gezählt {0}'}" />
+                  <TextBox Grid.Column="3" Text="{Binding Entered}" IsReadOnly="{Binding IsReadOnly}" Classes="num" Width="104" Margin="12,0,0,0" TextAlignment="Right" AutomationProperties.Name="{Binding Name, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=stock.count.countedName}" />
                   <TextBlock Grid.Column="4" Text="{Binding DifferenceText}" Classes="num" Classes.crit="{Binding DifferenceIsNegative}" MinWidth="80" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding ShowTarget}" />
                   <TextBlock Grid.Column="5" Text="{Binding WorthText}" Classes="num" Classes.crit="{Binding WorthIsNegative}" MinWidth="88" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding ShowTarget}" />
                 </Grid>

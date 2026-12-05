@@ -550,14 +550,14 @@ public partial class AppointmentViewModel(
     [RelayCommand(CanExecute = nameof(MoveDateIsAllowed))]
     private async Task MoveToDayAsync()
     {
-        var (moveDate, dateError) = DateInputParser.ParseRequired(MoveDateText, LocalToday);
+        var (moveDate, dateError) = DateInputParser.ParseRequired(MoveDateText, LocalToday, translator: Translator);
         if (moveDate is not { } date)
         {
             Error = dateError;
             return;
         }
 
-        var (moveTime, timeError) = TimeInputParser.ParseRequired(MoveTimeText);
+        var (moveTime, timeError) = TimeInputParser.ParseRequired(MoveTimeText, Translator);
         if (moveTime is not { } time)
         {
             Error = timeError;
@@ -684,7 +684,7 @@ public partial class AppointmentViewModel(
     [RelayCommand]
     private async Task MoveGroupAsync()
     {
-        var (groupStart, startError) = TimeInputParser.ParseRequired(GroupStartText);
+        var (groupStart, startError) = TimeInputParser.ParseRequired(GroupStartText, Translator);
         if (groupStart is not { } time)
         {
             Error = startError;

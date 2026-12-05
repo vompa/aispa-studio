@@ -610,11 +610,11 @@ public partial class BookingViewModel : LocalizedViewModel
     {
         CustomerError = Customer is null ? T(TextKeys.Keys.Booking.View.CustomerError) : null;
         TreatmentError = Treatment is null ? T(TextKeys.Keys.Booking.View.TreatmentError) : null;
-        var day = DateInputParser.Parse(DateText, _today);
-        DateError = day.Error ?? (day.Value is not { } date ? DateInputParser.MissingError
+        var day = DateInputParser.Parse(DateText, _today, translator: Translator);
+        DateError = day.Error ?? (day.Value is not { } date ? T(DateInputParser.MissingErrorKey)
             : date < _today ? T(TextKeys.Keys.Booking.View.DateError) : null);
-        var time = TimeInputParser.Parse(StartText);
-        StartError = time.Error ?? (time.Value is null ? TimeInputParser.MissingError : null);
+        var time = TimeInputParser.Parse(StartText, Translator);
+        StartError = time.Error ?? (time.Value is null ? T(TimeInputParser.MissingErrorKey) : null);
         return CustomerError is not null ? CustomerSearchName
             : TreatmentError is not null ? TreatmentField
             : DateError is not null ? DateField

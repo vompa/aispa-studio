@@ -70,7 +70,9 @@
     },
     "toast": {
       "restored": "Vorgaben gelten wieder"
-    }
+    },
+    "slotStep_one": "{{count}} Minute",
+    "slotStep_other": "{{count}} Minuten"
   },
   "payments": {
     "loadError": "Die Online-Zahlungen ließen sich nicht laden.",

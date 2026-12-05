@@ -39,9 +39,9 @@ public sealed partial class ScanQuestionRow : ObservableObject
 
     public string UncertainText => _reason is null ? _translator.Translate(TextKeys.Keys.Anamnesis.ScanReview.UncertainCompare) : _translator.Translate(TextKeys.Keys.Anamnesis.ScanReview.Uncertain, new { reason = _reason });
 
-    public string YesName => $"{Label}: Ja";
+    public string YesName => _translator.Translate(TextKeys.Keys.Anamnesis.ScanReview.YesName, new { label = Label });
 
-    public string NoName => $"{Label}: Nein";
+    public string NoName => _translator.Translate(TextKeys.Keys.Anamnesis.ScanReview.NoName, new { label = Label });
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(YesChecked), nameof(NoChecked), nameof(IsMissing))]

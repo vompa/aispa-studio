@@ -148,7 +148,8 @@
     },
     "liveText": "Nicht live",
     "liveTip": "Neue Nachrichten erscheinen sofort.",
-    "liveTip2": "Keine Live-Verbindung: die App fragt regelmäßig nach neuen Nachrichten. „Aktualisieren“ fragt sofort."
+    "liveTip2": "Keine Live-Verbindung: die App fragt regelmäßig nach neuen Nachrichten. „Aktualisieren“ fragt sofort.",
+    "customerOverviewName": "Kundenübersicht {{value}}"
   },
   "detail": {
     "senderTip": "Kundenübersicht",

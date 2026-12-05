@@ -42,6 +42,12 @@
     "undoTitle": "{{names}}, {{date}} ab {{time}}: {{what}} gemeinsam buchen",
     "undoTreatments_one": "{{count}} Behandlung",
     "undoTreatments_other": "{{count}} Behandlungen",
-    "undoAreas": "und {{number}}× Sauna oder Ruheraum"
+    "undoAreas": "und {{number}}× Sauna oder Ruheraum",
+    "choice": {
+      "none": "– nichts –",
+      "withMinutes": "{{name}} · {{minutes}} Min."
+    },
+    "guestLabel": "Gast {{number}}",
+    "nameJoiner": " und "
   }
 }

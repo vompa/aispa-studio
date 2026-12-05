@@ -125,7 +125,7 @@
         <ComboBox ItemsSource="{Binding Registers}" SelectedItem="{Binding Register}" MinWidth="200" ToolTip.Tip="{loc:T pos.view.comboBox.toolTip}" AutomationProperties.Name="{loc:T pos.view.comboBox.automationName}">
           <ComboBox.ItemTemplate>
             <DataTemplate x:DataType="c:CashRegisterDto">
-              <TextBlock Text="{Binding Code, StringFormat='Kassa {0}'}" />
+              <TextBlock Text="{Binding Code, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=pos.view.registerCode}" />
             </DataTemplate>
           </ComboBox.ItemTemplate>
         </ComboBox>
@@ -389,7 +389,7 @@
                   <DataTemplate x:DataType="c:ArticleDto">
                     <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="10,7"
                             Command="{Binding #Root.((vm:PosViewModel)DataContext)?.AddArticleCommand}" CommandParameter="{Binding}"
-                            AutomationProperties.Name="{Binding Name, StringFormat='{}{0} auf die Rechnung'}">
+                            AutomationProperties.Name="{Binding Name, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=pos.view.addToBillName}">
                       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
                         <TextBlock Grid.Column="1" Classes="num secondary">
@@ -439,7 +439,7 @@
                     <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="10,7"
                             Command="{Binding #Root.((vm:PosViewModel)DataContext)?.OpenBillCommand}" CommandParameter="{Binding}">
                       <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Text="{Binding CustomerName, FallbackValue='Laufkundschaft', TargetNullValue='Laufkundschaft'}" FontWeight="Medium" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding CustomerName, Converter={x:Static loc:CatalogText.ValueOrText}, ConverterParameter=pos.view.walkIn}" FontWeight="Medium" TextWrapping="Wrap" />
                         <TextBlock Grid.Column="1" Classes="num secondary">
                           <TextBlock.Text>
                             <MultiBinding Converter="{x:Static vm:Converters.MoneyText}">
@@ -583,11 +583,11 @@
                       <TextBlock Grid.Column="1" Text="{Binding Amount}" FontWeight="SemiBold" Classes="num" VerticalAlignment="Center" Margin="12,0" />
                       <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
                         <Button Classes="ghost icon" ToolTip.Tip="{loc:T pos.view.button6.toolTip}" IsVisible="{Binding CanDiscount}"
-                                AutomationProperties.Name="{Binding Description, StringFormat='Rabatt auf {0}'}"
+                                AutomationProperties.Name="{Binding Description, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=pos.view.discountName}"
                                 Command="{Binding #Root.((vm:PosViewModel)DataContext)?.EditDiscountCommand}" CommandParameter="{Binding}">
                           <ui:Icon Data="{x:Static ui:Icons.Percent}" Width="16" Height="16" />
                         </Button>
-                        <Button Classes="ghost icon" ToolTip.Tip="{loc:T pos.view.button7.toolTip}" AutomationProperties.Name="{Binding Description, StringFormat='{}{0} entfernen'}"
+                        <Button Classes="ghost icon" ToolTip.Tip="{loc:T pos.view.button7.toolTip}" AutomationProperties.Name="{Binding Description, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=pos.view.removeLineName}"
                                 Command="{Binding #Root.((vm:PosViewModel)DataContext)?.RemoveLineCommand}" CommandParameter="{Binding}">
                           <ui:Icon Data="{x:Static ui:Icons.Close}" Width="16" Height="16" />
                         </Button>
@@ -784,7 +784,7 @@
                 </ui:FormField>
                 <!-- Knöpfe unter dem Feld: neben „… verkaufen“ bliebe dem Feld in der schmalen Spalte zu wenig Platz. -->
                 <StackPanel Spacing="8">
-                  <ui:FormField Label="{Binding CurrencyUnit, StringFormat='Wert ({0})'}" Error="{Binding VoucherValueError}">
+                  <ui:FormField Label="{Binding CurrencyUnit, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=pos.view.voucherValueLabel}" Error="{Binding VoucherValueError}">
                     <ui:MoneyField x:Name="VoucherValueBox" CommittedText="{Binding VoucherValue}" PlaceholderText="{loc:T pos.view.amountExample}" Width="NaN" HorizontalAlignment="Stretch"
                                    ToolTip.Tip="{loc:T pos.view.voucherValueBox.toolTip}" />
                   </ui:FormField>
@@ -813,7 +813,7 @@
                   <ui:FormField Label="{loc:T pos.view.formField8.label}" IsRequired="True" Error="{Binding PackageUnitsError}">
                     <ui:NumberField x:Name="PackageUnitsBox" CommittedText="{Binding PackageUnits}" Minimum="2" Maximum="50" ToolTip.Tip="{loc:T pos.view.packageUnitsBox.toolTip}" />
                   </ui:FormField>
-                  <ui:FormField Label="{Binding CurrencyUnit, StringFormat='Paketpreis ({0})'}">
+                  <ui:FormField Label="{Binding CurrencyUnit, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=pos.view.packagePriceLabel}">
                     <ui:MoneyField CommittedText="{Binding PackagePrice}" ToolTip.Tip="{loc:T pos.view.moneyField.toolTip}" />
                   </ui:FormField>
                   <Button Content="{loc:T pos.view.button8.content}" Command="{Binding SellPackageCommand}" VerticalAlignment="Bottom"
@@ -969,7 +969,7 @@
                     <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Time}" Classes="muted small num" />
                     <TextBlock Grid.Row="2" Text="{Binding State}" Classes="muted small" Classes.warn="{Binding IsRejected}" TextWrapping="Wrap" />
                     <Button Grid.Row="2" Grid.Column="1" Classes="link" Content="{loc:T pos.view.button10.content}" Margin="8,0,0,0" VerticalAlignment="Top" IsVisible="{Binding IsRejected}"
-                            AutomationProperties.Name="{Binding Number, StringFormat='Erneut senden: {0}'}"
+                            AutomationProperties.Name="{Binding Number, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=pos.view.resendName}"
                             Command="{Binding #Root.((vm:PosViewModel)DataContext)?.RetrySubstituteCommand}" CommandParameter="{Binding}" />
                   </Grid>
                 </DataTemplate>
@@ -1201,7 +1201,7 @@
             <TextBlock Text="{loc:T pos.view.textBlock47.text}" Classes="h2" />
             <TextBlock Text="{loc:T pos.view.textBlock48.text}"
                        Classes="muted small" TextWrapping="Wrap" />
-            <ui:FormField Label="{Binding CurrencyUnit, StringFormat='Gezählter Bestand ({0})'}" IsRequired="True" Error="{Binding CountedCashError}">
+            <ui:FormField Label="{Binding CurrencyUnit, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=pos.view.countedCashLabel}" IsRequired="True" Error="{Binding CountedCashError}">
               <ui:MoneyField x:Name="CountedCashBox" CommittedText="{Binding CountedCash}" PlaceholderText="0,00" />
             </ui:FormField>
             <!-- Die Zeile behält ihren Platz, auch leer: Sonst wandert der Knopf darunter, sobald der Bestand eingetragen ist (Handtest 30.11.2026). -->
@@ -1230,7 +1230,7 @@
                 <ui:TabButton Content="{loc:T pos.view.tabButton5.content}" IsSelected="{Binding MovementIsWithdrawal}" Click="OnWithdrawal" />
               </StackPanel>
             </Border>
-            <ui:FormField Label="{Binding CurrencyUnit, StringFormat='Betrag ({0})'}" IsRequired="True" Error="{Binding MovementAmountError}">
+            <ui:FormField Label="{Binding CurrencyUnit, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=pos.view.movementAmountLabel}" IsRequired="True" Error="{Binding MovementAmountError}">
               <ui:MoneyField x:Name="MovementAmountBox" CommittedText="{Binding MovementAmount}" PlaceholderText="{loc:T pos.view.amountExample}" />
             </ui:FormField>
             <ui:FormField Label="{loc:T pos.view.formField13.label}" IsRequired="True" Error="{Binding MovementReasonError}">

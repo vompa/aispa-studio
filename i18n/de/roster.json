@@ -168,7 +168,8 @@
     "loadError": "Der Dienstplan wurde nicht geladen.",
     "error": "Der Dienstplan wurde nicht veröffentlicht.",
     "text": "Entwürfe verwerfen?",
-    "pairLabel": "Dienstplan der Woche"
+    "pairLabel": "Dienstplan der Woche",
+    "noteName": "Hinweis: {{value}}"
   },
   "cell": {
     "notPlanned": "nicht eingeteilt",

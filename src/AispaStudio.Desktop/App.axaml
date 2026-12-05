@@ -245,7 +245,7 @@
           <StackPanel Grid.Column="1" Spacing="2">
             <TextBlock Text="{Binding Guest}" FontWeight="SemiBold" />
             <TextBlock Text="{Binding Before}" Classes="muted small num" />
-            <TextBlock Text="{Binding After, StringFormat='Neu: {0}'}" FontWeight="Medium" TextWrapping="Wrap" Classes.absent="{Binding NeedsCall}" />
+            <TextBlock Text="{Binding After, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=app.change.newValue}" FontWeight="Medium" TextWrapping="Wrap" Classes.absent="{Binding NeedsCall}" />
             <TextBlock Text="{Binding Explanation}" Classes="muted small" TextWrapping="Wrap" />
             <TextBlock Text="{Binding Outcome}" Classes="small" FontWeight="SemiBold" TextWrapping="Wrap"
                        IsVisible="{Binding Outcome, Converter={x:Static ObjectConverters.IsNotNull}}" />

@@ -31,7 +31,7 @@
           <ui:NumberField Value="{Binding CancellationDeadlineHours}" Minimum="0" Maximum="336" HorizontalAlignment="Left" Width="120" />
         </ui:FormField>
         <ui:FormField Grid.Row="1" Grid.Column="1" Label="{loc:T online.rules.formField4.label}">
-          <ComboBox ItemsSource="{x:Static vm:OnlineRulesViewModel.Steps}" SelectedItem="{Binding SlotStep}" MinWidth="160" />
+          <ComboBox ItemsSource="{Binding Steps}" SelectedItem="{Binding SlotStep}" MinWidth="160" />
         </ui:FormField>
         <ui:FormField Grid.Row="2" Label="{loc:T online.rules.formField5.label}" Help="{loc:T online.rules.formField.help}">
           <ui:NumberField Value="{Binding NoShowFeePercent}" Minimum="0" Maximum="100" HorizontalAlignment="Left" Width="120" />

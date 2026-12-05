@@ -7,9 +7,9 @@ using CommunityToolkit.Mvvm.Input;
 namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>Raster der angebotenen Startzeiten in der Auswahl (<c>STEPS</c> in <c>OnlineRulesSection.tsx</c>).</summary>
-public sealed record SlotStepOption(int Minutes)
+public sealed record SlotStepOption(int Minutes, string Text)
 {
-    public override string ToString() => $"{Minutes} Minuten";
+    public override string ToString() => Text;
 }
 
 /// <summary>
@@ -18,6 +18,8 @@ public sealed record SlotStepOption(int Minutes)
 /// </summary>
 public sealed partial class OnlineRulesViewModel : LocalizedViewModel
 {
+    private static readonly int[] StepMinutes = [5, 10, 15, 20, 30, 60];
+
     private readonly IWorkstationApi _api;
     private readonly Guid _locationId;
     private readonly ToastState _toast;
@@ -28,10 +30,12 @@ public sealed partial class OnlineRulesViewModel : LocalizedViewModel
         _api = api;
         _toast = toast;
         _locationId = locationId;
+        Steps = [.. StepMinutes.Select(StepOption)];
+        SlotStep = Steps[0];
         CanEdit = canEdit;
     }
 
-    public static IReadOnlyList<SlotStepOption> Steps { get; } = [.. new[] { 5, 10, 15, 20, 30, 60 }.Select(m => new SlotStepOption(m))];
+    public IReadOnlyList<SlotStepOption> Steps { get; }
 
     public bool CanEdit { get; }
 
@@ -77,7 +81,7 @@ public sealed partial class OnlineRulesViewModel : LocalizedViewModel
     public partial decimal? CardHoldHours { get; set; }
 
     [ObservableProperty]
-    public partial SlotStepOption SlotStep { get; set; } = Steps[0];
+    public partial SlotStepOption SlotStep { get; set; }
 
     [ObservableProperty]
     public partial bool NewCustomersOnly { get; set; }
@@ -87,6 +91,8 @@ public sealed partial class OnlineRulesViewModel : LocalizedViewModel
 
     [ObservableProperty]
     public partial string CancellationPolicy { get; set; } = "";
+
+    private SlotStepOption StepOption(int minutes) => new(minutes, T(TextKeys.Keys.Online.Rules.SlotStep, new { count = minutes }));
 
     public async Task LoadAsync()
     {
@@ -143,7 +149,7 @@ public sealed partial class OnlineRulesViewModel : LocalizedViewModel
         NoShowFeePercent = rules.NoShowFeePercent;
         DepositPercent = rules.DepositPercent;
         CardHoldHours = rules.CardHoldHours;
-        SlotStep = Steps.FirstOrDefault(s => s.Minutes == rules.SlotStepMinutes) ?? new SlotStepOption(rules.SlotStepMinutes);
+        SlotStep = Steps.FirstOrDefault(s => s.Minutes == rules.SlotStepMinutes) ?? StepOption(rules.SlotStepMinutes);
         NewCustomersOnly = rules.NoShowFeeNewCustomersOnly;
         GuestNote = rules.GuestNote ?? "";
         CancellationPolicy = rules.CancellationPolicy ?? "";

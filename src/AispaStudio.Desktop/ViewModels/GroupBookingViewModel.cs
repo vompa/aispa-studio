@@ -12,18 +12,24 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Auswahl in einem Abschnitt: eine Behandlung, Zeit in Sauna oder Ruheraum (<c>AreaId</c>) oder „nichts“ für diesen Gast.</summary>
 public sealed record TreatmentChoice(Guid? Id, string Text, Guid? AreaId = null, int Minutes = 0)
 {
-    public static readonly TreatmentChoice None = new(null, "– nichts –");
+    public static TreatmentChoice None(ITranslator? translator = null) =>
+        new(null, (translator ?? Translations.German).Translate(TextKeys.Keys.Booking.Group.Choice.None));
 
-    public static TreatmentChoice Of(TreatmentDto t) => new(t.Id, $"{t.Name} · {t.DurationMinutes} Min.");
+    public static TreatmentChoice Of(TreatmentDto t, ITranslator? translator = null) =>
+        new(t.Id, WithMinutes(t.Name, t.DurationMinutes, translator ?? Translations.German));
 
-    public static TreatmentChoice Area(RoomDto area, int minutes) => new(null, $"{area.Name} · {minutes} Min.", area.Id, minutes);
+    public static TreatmentChoice Area(RoomDto area, int minutes, ITranslator? translator = null) =>
+        new(null, WithMinutes(area.Name, minutes, translator ?? Translations.German), area.Id, minutes);
+
+    private static string WithMinutes(string name, int minutes, ITranslator translator) =>
+        translator.Translate(TextKeys.Keys.Booking.Group.Choice.WithMinutes, new { name, minutes });
 
     public bool IsNone => Id is null && AreaId is null;
 }
 
 /// <summary>Ein Gast der gemeinsamen Buchung; bei Gruppen auch ohne Namen („Name folgt“).</summary>
-public partial class GroupGuestViewModel(CustomerSearchViewModel search, Action<GroupGuestViewModel> remove, Action? nameLaterChanged = null)
-    : ViewModelBase
+public partial class GroupGuestViewModel(CustomerSearchViewModel search, Action<GroupGuestViewModel> remove, Action? nameLaterChanged = null, ITranslator? translator = null)
+    : LocalizedViewModel(translator, nameof(GroupGuestViewModel.Label), nameof(GroupGuestViewModel.ShortName), nameof(GroupGuestViewModel.FullName))
 {
     public CustomerSearchViewModel Search { get; } = search;
 
@@ -31,7 +37,7 @@ public partial class GroupGuestViewModel(CustomerSearchViewModel search, Action<
     [NotifyPropertyChangedFor(nameof(Label))]
     public partial int Number { get; set; }
 
-    public string Label => $"Gast {Number}";
+    public string Label => T(TextKeys.Keys.Booking.Group.GuestLabel, new { number = Number });
 
     /// <summary>Fehler am Feld „Behandlung“ in der Karte des Gastes (masken.md, R8); verschwindet mit der nächsten Wahl.</summary>
     [ObservableProperty]
@@ -98,7 +104,7 @@ public partial class GroupStepViewModel(Action<GroupStepViewModel> remove) : Vie
     public ObservableCollection<GroupEntryViewModel> Entries { get; } = [];
 
     [ObservableProperty]
-    public partial string Title { get; set; } = "Behandlungen";
+    public partial string Title { get; set; } = "";
 
     [ObservableProperty]
     public partial bool CanRemove { get; set; }
@@ -150,8 +156,8 @@ public partial class GroupBookingViewModel : LocalizedViewModel
         DateText = DateInputParser.Format(date);
         _booked = booked;
         _close = close;
-        _choices = [TreatmentChoice.None, .. resources.Treatments.Select(TreatmentChoice.Of),
-            .. resources.Rooms.Where(r => r.IsArea).SelectMany(r => AreaMinutes.Select(m => TreatmentChoice.Area(r, m)))];
+        _choices = [TreatmentChoice.None(Translator), .. resources.Treatments.Select(t => TreatmentChoice.Of(t, Translator)),
+            .. resources.Rooms.Where(r => r.IsArea).SelectMany(r => AreaMinutes.Select(m => TreatmentChoice.Area(r, m, Translator)))];
         Guests.CollectionChanged += (_, _) => OnPropertyChanged(nameof(CanAddGuest));
         Steps.CollectionChanged += (_, _) => OnPropertyChanged(nameof(CanAddStep));
         BookCommand.CanExecuteChanged += (_, _) => OnPropertyChanged(nameof(BookBlocker));
@@ -159,7 +165,7 @@ public partial class GroupBookingViewModel : LocalizedViewModel
         AddGuest();
         AddGuest();
         AddStep();
-        var first = _choices.Count > 1 ? _choices[1] : TreatmentChoice.None;
+        var first = _choices.Count > 1 ? _choices[1] : _choices[0];
         foreach (var entry in Steps[0].Entries)
         {
             entry.Choice = first;
@@ -362,7 +368,7 @@ public partial class GroupBookingViewModel : LocalizedViewModel
             OnPropertyChanged(nameof(Plan));
             OnPropertyChanged(nameof(NameLaterNote));
             BookCommand.NotifyCanExecuteChanged();
-        });
+        }, Translator);
         search.Changed += () =>
         {
             guest.NameChanged();
@@ -373,7 +379,7 @@ public partial class GroupBookingViewModel : LocalizedViewModel
         Guests.Add(guest);
         foreach (var step in Steps)
         {
-            step.Entries.Add(new GroupEntryViewModel(guest, _choices, TreatmentChoice.None, ChoicesChanged));
+            step.Entries.Add(new GroupEntryViewModel(guest, _choices, _choices[0], ChoicesChanged));
         }
 
         Renumber();
@@ -407,7 +413,7 @@ public partial class GroupBookingViewModel : LocalizedViewModel
         var step = new GroupStepViewModel(RemoveStep);
         foreach (var guest in Guests)
         {
-            step.Entries.Add(new GroupEntryViewModel(guest, _choices, TreatmentChoice.None, ChoicesChanged));
+            step.Entries.Add(new GroupEntryViewModel(guest, _choices, _choices[0], ChoicesChanged));
         }
 
         Steps.Add(step);
@@ -597,8 +603,8 @@ public partial class GroupBookingViewModel : LocalizedViewModel
     /// </summary>
     private bool Validate()
     {
-        var day = DateInputParser.Parse(DateText, _today);
-        DateError = day.Error ?? (day.Value is not { } date ? DateInputParser.MissingError
+        var day = DateInputParser.Parse(DateText, _today, translator: Translator);
+        DateError = day.Error ?? (day.Value is not { } date ? T(DateInputParser.MissingErrorKey)
             : date < _today ? T(TextKeys.Keys.Group.Booking.DateError) : null);
         foreach (var guest in Guests)
         {
@@ -613,8 +619,8 @@ public partial class GroupBookingViewModel : LocalizedViewModel
         }
 
         var entries = Entries();
-        var time = TimeInputParser.Parse(OfflineStartText);
-        OfflineStartError = IsOffline && Slot is null ? time.Error ?? (time.Value is null ? TimeInputParser.MissingError : null) : null;
+        var time = TimeInputParser.Parse(OfflineStartText, Translator);
+        OfflineStartError = IsOffline && Slot is null ? time.Error ?? (time.Value is null ? T(TimeInputParser.MissingErrorKey) : null) : null;
         string? message = null;
         string? field = null;
         if (DateError is not null)
@@ -684,7 +690,7 @@ public partial class GroupBookingViewModel : LocalizedViewModel
         Conflict = null;
         Busy = true;
         var note = string.IsNullOrWhiteSpace(Note) ? null : Note.Trim();
-        var names = string.Join(" und ", Guests.Select(g => g.NameLater ? g.Label : g.Search.Name));
+        var names = string.Join(T(TextKeys.Keys.Booking.Group.NameJoiner), Guests.Select(g => g.NameLater ? g.Label : g.Search.Name));
         var areas = Areas(placeholders: false);
         var request = new GroupBookingRequest(_resources.Location.Id, start, Items(placeholders: false), Gap, note, Guid.CreateVersion7(),
             areas.Count == 0 ? null : areas, Flexible);

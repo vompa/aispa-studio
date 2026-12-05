@@ -158,7 +158,7 @@ public partial class AppointmentViewModel
         }
         else
         {
-            var (endDate, dateError) = DateInputParser.ParseRequired(SeriesUntil, LocalToday);
+            var (endDate, dateError) = DateInputParser.ParseRequired(SeriesUntil, LocalToday, translator: Translator);
             if (endDate is not { } d)
             {
                 Error = dateError;

@@ -25,7 +25,7 @@
                       AutomationProperties.Name="{loc:T stock.tasks.expiringDays.automationName}">
               <ComboBox.ItemTemplate>
                 <DataTemplate x:DataType="x:Int32">
-                  <TextBlock Text="{Binding StringFormat='{}{0} Tage'}" />
+                  <TextBlock Text="{Binding Converter={x:Static loc:CatalogText.Count}, ConverterParameter=stock.tasks.expiringDaysOption}" />
                 </DataTemplate>
               </ComboBox.ItemTemplate>
             </ComboBox>

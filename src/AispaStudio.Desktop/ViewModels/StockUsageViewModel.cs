@@ -16,7 +16,10 @@ public sealed record UsagePeriod(int Days, string Label)
 /// <summary>Eine Behandlung, die den Artikel nutzt, mit ihrem Soll im Zeitraum.</summary>
 public sealed record UsageTreatmentRow(string Name, string PlannedText, string AppointmentsText)
 {
-    public string Summary => $"{Name}, Soll {PlannedText}, {AppointmentsText}";
+    public string Summary => Translator.Translate(TextKeys.Keys.Stock.Usage.TreatmentSummary, new { name = Name, planned = PlannedText, appointments = AppointmentsText });
+
+    /// <summary>Übersetzer des Berichts; ohne Angabe Deutsch.</summary>
+    internal ITranslator Translator { private get; init; } = Translations.German;
 
     public override string ToString() => Summary;
 }
@@ -200,7 +203,7 @@ public sealed partial class StockUsageViewModel : LocalizedViewModel
     private UsageRow Row(StockUsageLineDto line) =>
         new(line.Name, Amount(line.Planned, line.Unit), Amount(line.Actual, line.Unit), Deviation(line), line.Excess > 0, line.Excess != 0,
             line.ExcessValue is { } value ? Money.Format(value) : "",
-            [.. line.Treatments.Select(t => new UsageTreatmentRow(t.Name, Amount(t.Planned, line.Unit), T(TextKeys.Keys.Stock.Usage.Appointments, new { count = t.Appointments })))])
+            [.. line.Treatments.Select(t => new UsageTreatmentRow(t.Name, Amount(t.Planned, line.Unit), T(TextKeys.Keys.Stock.Usage.Appointments, new { count = t.Appointments })) { Translator = Translator })])
         {
             ValueIsNegative = line.ExcessValue < 0,
             Translator = Translator,

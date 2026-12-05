@@ -1,4 +1,5 @@
 using System.Globalization;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.Controls;
 
@@ -12,11 +13,11 @@ public sealed record DateRules(DateOnly? Minimum = null, DateOnly? Maximum = nul
 /// </summary>
 public static class DateInputParser
 {
-    public const string FormatError = "Bitte das Datum im Format 21.10.2026 eingeben.";
+    public const string FormatErrorKey = TextKeys.Keys.Input.Date.Format;
 
-    public const string MissingError = "Das Datum fehlt. Bitte im Format 21.10.2026 eingeben.";
+    public const string MissingErrorKey = TextKeys.Keys.Input.Date.Missing;
 
-    public const string YearMissingError = "Bitte das Jahr angeben, z. B. 14.03.1985.";
+    public const string YearMissingErrorKey = TextKeys.Keys.Input.Date.YearMissing;
 
     /// <summary>Tippen erlaubt: Ziffern, Punkt, Schrägstrich und Bindestrich.</summary>
     public const string AllowedCharacters = "0123456789./-";
@@ -29,14 +30,16 @@ public static class DateInputParser
     public static DateOnly? TryParse(string? text, DateOnly today, DateRules? rules = null) => Parse(text, today, rules).Value;
 
     /// <summary>Für ViewModels, wo das Datum Pflicht ist: das Datum oder ein Fehlertext (auch bei leerer Eingabe).</summary>
-    public static (DateOnly? Date, string? Error) ParseRequired(string? text, DateOnly today, DateRules? rules = null)
+    public static (DateOnly? Date, string? Error) ParseRequired(string? text, DateOnly today, DateRules? rules = null, ITranslator? translator = null)
     {
-        var result = Parse(text, today, rules);
-        return result.IsEmpty ? (null, MissingError) : (result.Value, result.Error);
+        var texts = translator ?? Translations.German;
+        var result = Parse(text, today, rules, texts);
+        return result.IsEmpty ? (null, texts.Translate(MissingErrorKey)) : (result.Value, result.Error);
     }
 
-    public static InputResult<DateOnly> Parse(string? text, DateOnly today, DateRules? rules = null)
+    public static InputResult<DateOnly> Parse(string? text, DateOnly today, DateRules? rules = null, ITranslator? translator = null)
     {
+        var texts = translator ?? Translations.German;
         var raw = (text ?? "").Trim();
         if (raw.Length == 0)
         {
@@ -45,14 +48,14 @@ public static class DateInputParser
 
         if (raw.Length > MaxLength || raw.Any(c => !AllowedCharacters.Contains(c, StringComparison.Ordinal)) || !TrySplit(raw, out var parts))
         {
-            return InputResult.Fail<DateOnly>(FormatError);
+            return InputResult.Fail<DateOnly>(texts.Translate(FormatErrorKey));
         }
 
         rules ??= new DateRules();
         var (dayText, monthText, yearText) = parts;
         if (yearText is null && rules.RequireYear)
         {
-            return InputResult.Fail<DateOnly>(YearMissingError);
+            return InputResult.Fail<DateOnly>(texts.Translate(YearMissingErrorKey));
         }
 
         var day = int.Parse(dayText, CultureInfo.InvariantCulture);
@@ -65,12 +68,12 @@ public static class DateInputParser
         };
         if (year is < 1 or > 9999 || month is < 1 or > 12 || day < 1 || day > DateTime.DaysInMonth(year, month))
         {
-            return InputResult.Fail<DateOnly>($"Den {day:00}.{month:00}.{year:0000} gibt es nicht.");
+            return InputResult.Fail<DateOnly>(texts.Translate(TextKeys.Keys.Input.Date.NoSuchDay, new { date = $"{day:00}.{month:00}.{year:0000}" }));
         }
 
         var date = new DateOnly(year, month, day);
         var maximum = rules.NotInFuture && (rules.Maximum is null || rules.Maximum > today) ? today : rules.Maximum;
-        return RangeError(date, rules.Minimum, maximum) is { } error ? InputResult.Fail<DateOnly>(error) : InputResult.Ok<DateOnly>(date);
+        return RangeError(date, rules.Minimum, maximum, texts) is { } error ? InputResult.Fail<DateOnly>(error) : InputResult.Ok<DateOnly>(date);
     }
 
     /// <summary>Ein Schritt in Tagen, Monaten oder Jahren; ohne Wert setzt der erste Schritt den heutigen Tag. Das Ergebnis liegt in den Grenzen.</summary>
@@ -86,11 +89,11 @@ public static class DateInputParser
         return maximum is { } max && target > max ? max : target;
     }
 
-    private static string? RangeError(DateOnly date, DateOnly? minimum, DateOnly? maximum) => (minimum, maximum) switch
+    private static string? RangeError(DateOnly date, DateOnly? minimum, DateOnly? maximum, ITranslator texts) => (minimum, maximum) switch
     {
-        ({ } min, { } max) when date < min || date > max => $"Das Datum liegt zwischen {Format(min)} und {Format(max)}.",
-        ({ } min, null) when date < min => $"Das Datum liegt am {Format(min)} oder später.",
-        (null, { } max) when date > max => $"Das Datum liegt am {Format(max)} oder früher.",
+        ({ } min, { } max) when date < min || date > max => texts.Translate(TextKeys.Keys.Input.Date.Between, new { min = Format(min), max = Format(max) }),
+        ({ } min, null) when date < min => texts.Translate(TextKeys.Keys.Input.Date.OnOrAfter, new { min = Format(min) }),
+        (null, { } max) when date > max => texts.Translate(TextKeys.Keys.Input.Date.OnOrBefore, new { max = Format(max) }),
         _ => null,
     };
 
