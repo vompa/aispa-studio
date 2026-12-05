@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using AispaStudio.Contracts;
@@ -166,13 +167,12 @@ public sealed partial class LocalizationTests
     public static TheoryData<Type> UmgestellteMasken() =>
         [.. LocalizedViewTypes().Where(t => !MasksWithTextsInCode.Contains(t.Name)).OrderBy(t => t.Name, StringComparer.Ordinal)];
 
-    // Masken, die neben dem AXAML noch feste Texte aus C# zeigen (Code-behind, eigene Steuerelemente, Kennzeichen wie „ÜBUNGSKASSA“, Standardtexte
+    // Masken, die neben dem AXAML noch feste Texte aus C# zeigen (Code-behind, eigene Steuerelemente, Standardtexte
     // von SidePanelHeader und AiPill) oder bewusste Literale tragen. Sie folgen dem Sprachwechsel erst nach den C#-Blöcken der i18n-Umstellung;
     // jeder Block streicht hier die Masken, die er fertig hat.
     private static readonly string[] MasksWithTextsInCode =
     [
-        "ClosuresPageView", "CompanyView", "PosView", "ReceiptPaper", "RegisterFiscalView", "RegisterWizardView", "RegistersView", "RemindersView",
-        "ReportsView", "TeamView", "TreatmentEditorView",
+        "ClosuresPageView", "CompanyView", "PosView", "RemindersView", "ReportsView", "TeamView", "TreatmentEditorView",
     ];
 
     private static readonly string[] Languages = [I18NextTranslator.DefaultLanguage, I18NextTranslator.PseudoLanguage];
@@ -207,8 +207,8 @@ public sealed partial class LocalizationTests
         {
             Translations.Current.ChangeLanguage(I18NextTranslator.PseudoLanguage);
 
-            var unchanged = german.Zip(ShownTexts(root)).Where(pair => pair.First == pair.Second).Select(pair => pair.First)
-                .Where(text => !IsKnownLeftover(text) && !UntranslatedLiterals.Contains((view.Name, text))).ToList();
+            var unchanged = german.Zip(ShownTexts(root)).Where(pair => pair.First.Text == pair.Second.Text).Select(pair => pair.First)
+                .Where(shown => !IsKnownLeftover(shown.Text) && !UntranslatedLiterals.Contains(shown)).Select(shown => shown.Text).ToList();
             Assert.True(unchanged.Count == 0, $"Feste Texte in {view.Name}: {string.Join(" | ", unchanged)}");
         }
         finally
@@ -296,10 +296,59 @@ public sealed partial class LocalizationTests
         ("JoinView", ConnectionStringPattern),
         ("SyncView", ConnectionStringPattern),
         ("PaymentsView", "checkout.session.completed, checkout.session.expired, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed"),
+        // Pflichttext auf dem Beleg: Belege folgen nicht der Oberflächensprache (ADR 0112, Punkt 9). Nur die Überschrift der
+        // Belegansicht, auch dort, wo eine Maske die Belegansicht einbettet.
+        ("ReceiptPaper", ReceiptViewModel.PracticeLabel),
     ];
 
+    [Fact]
+    public Task Auf_dem_Beleg_bleiben_Uebungshinweis_und_UID_Zeile_auch_in_anderer_Oberflaechensprache_deutsch() => ViewTests.Session.Dispatch(() =>
+    {
+        var translator = new I18NextTranslator();
+        translator.ChangeLanguage(I18NextTranslator.PseudoLanguage);
+        try
+        {
+            Translations.Current.ChangeLanguage(I18NextTranslator.PseudoLanguage);
+
+            var paper = new ReceiptViewModel(SpaSample.Receipt() with { IsPractice = true, Company = new LocationCompany(null, "ATU99999999", null, null) },
+                TimeZoneInfo.Utc, FiscalCountry.AT, translator: translator);
+
+            Assert.Equal("ÜBUNGSKASSA – kein gültiger Beleg", ReceiptViewModel.PracticeLabel);
+            Assert.Equal(["UID ATU99999999"], paper.CompanyLines);
+        }
+        finally
+        {
+            Translations.Current.ChangeLanguage(I18NextTranslator.DefaultLanguage);
+        }
+
+        return true;
+    }, CancellationToken.None);
+
+    // Die Kennzeichen stehen am Termin in einem Kreis (1 Zeichen) oder einer schmalen Pille; längere Übersetzungen verdrängen den Namen.
+    [Fact]
+    public void Kurze_Kennzeichen_am_Termin_halten_in_jeder_Sprache_ihre_Hoechstlaenge()
+    {
+        var files = Directory.GetDirectories(Path.Combine(ArchitectureScan.RepoRoot, "i18n")).Select(language => Path.Combine(language, "calendar.json"))
+            .Where(File.Exists).ToList();
+
+        Assert.Contains(Path.Combine(Dictionaries, "calendar.json"), files);
+        foreach (var file in files)
+        {
+            using var dictionary = JsonDocument.Parse(File.ReadAllText(file));
+            var texts = new Dictionary<string, string>(StringComparer.Ordinal);
+            Flatten(dictionary.RootElement, "calendar", texts);
+            int Length(string key) => new StringInfo(texts[key]).LengthInTextElements;
+
+            Assert.InRange(Length(TextKeys.Keys.Calendar.DayLayout.Symbol.DoNotBook.Replace(':', '.')), 1, 4);
+            Assert.InRange(Length(TextKeys.Keys.Calendar.DayLayout.Symbol.Fixed.Replace(':', '.')), 1, 4);
+            // Wie GuestFlag.IsWide: nur ein einzelnes char bleibt im Kreis.
+            Assert.Equal(1, texts[TextKeys.Keys.Calendar.DayLayout.Symbol.InformManagement.Replace(':', '.')].Length);
+        }
+    }
+
     // Dieselben Eigenschaften wie in der Sperre (ArchitectureScan.Texts.cs), in fester Reihenfolge über den logischen Baum.
-    private static IEnumerable<string> ShownTexts(Control root)
+    // Owner ist die Maske, für die eine Ausnahme gilt: Texte der eingebetteten Belegansicht gehören ihr, nicht der äußeren Maske.
+    private static IEnumerable<(string Owner, string Text)> ShownTexts(Control root)
     {
         string[] names = ["Text", "Content", "Header", "Title", "PlaceholderText", "Watermark", "Label", "Description", "Message", "Hint", "Subtitle", "ActionText", "Help", "DeactivateText", "DeleteText", "CloseTip", "AddText"];
         foreach (var control in root.GetLogicalDescendants().OfType<Control>().Prepend(root))
@@ -308,7 +357,7 @@ public sealed partial class LocalizationTests
                 .Append(ToolTip.GetTip(control)).Append(AutomationProperties.GetName(control)).Append(AutomationProperties.GetHelpText(control)).Append(DisabledHint.GetText(control)).Append(OverflowStrip.GetHeader(control));
             foreach (var text in values.OfType<string>().Where(v => ThreeLetters().IsMatch(v)))
             {
-                yield return text;
+                yield return (control.FindLogicalAncestorOfType<ReceiptPaper>(includeSelf: true) is null ? root.GetType().Name : nameof(ReceiptPaper), text);
             }
         }
     }

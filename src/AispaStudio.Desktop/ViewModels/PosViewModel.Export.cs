@@ -56,10 +56,10 @@ public partial class PosViewModel
     private List<ExportOption> ExportOptions() =>
     [
         .. ListExportOptions.Pair(T(TextKeys.Keys.Pos.Export.ReceiptList), format => ExportPath("receipts", format, withDay: true), Translator),
-        .. ListExportOptions.Pair(T(TextKeys.Keys.Pos.View.PairLabel), format => ExportPath("revenue-days", format, withDay: true)),
-        .. ListExportOptions.Pair(T(TextKeys.Keys.Pos.View.PairLabel2), format => ExportPath("revenue-payments", format, withDay: true)),
-        .. ListExportOptions.Pair(T(TextKeys.Keys.Pos.View.PairLabel3), format => ExportPath("revenue-treatments", format, withDay: true)),
-        .. ListExportOptions.Pair(T(TextKeys.Keys.Pos.View.PairLabel4), format => ExportPath("day-closings", format, withDay: true)),
+        .. ListExportOptions.Pair(T(TextKeys.Keys.Pos.View.PairLabel), format => ExportPath("revenue-days", format, withDay: true), Translator),
+        .. ListExportOptions.Pair(T(TextKeys.Keys.Pos.View.PairLabel2), format => ExportPath("revenue-payments", format, withDay: true), Translator),
+        .. ListExportOptions.Pair(T(TextKeys.Keys.Pos.View.PairLabel3), format => ExportPath("revenue-treatments", format, withDay: true), Translator),
+        .. ListExportOptions.Pair(T(TextKeys.Keys.Pos.View.PairLabel4), format => ExportPath("day-closings", format, withDay: true), Translator),
         .. ListExportOptions.Pair(T(TextKeys.Keys.Pos.Export.VoucherStock), format => ExportPath("vouchers", format, withDay: false), Translator),
     ];
 

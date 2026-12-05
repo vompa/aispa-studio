@@ -7,5 +7,9 @@
     "wordType": "Word-Dokument",
     "calendarType": "Kalenderdatei",
     "vcardType": "vCard-Datei"
+  },
+  "list": {
+    "excel": "{{label}} (Excel)",
+    "csv": "{{label}} (CSV)"
   }
 }

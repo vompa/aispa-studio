@@ -1555,7 +1555,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
     {
         var notChecked = vatId.Length > 0 && ValidCheckFor(vatId) is null;
         var lines = new[] { name }.Concat(address.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
-            .Concat(vatId.Length == 0 ? [] : [$"UID {vatId}"]);
+            .Concat(vatId.Length == 0 ? [] : [T(TextKeys.Keys.Customers.Billing.VatId, new { vat = vatId })]);
         var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Pos.View.Text14),
             T(notChecked ? TextKeys.Keys.Pos.Cash.RecipientConfirmUnchecked : TextKeys.Keys.Pos.Cash.RecipientConfirm, new { lines = string.Join('\n', lines) }),
             notChecked ? T(TextKeys.Keys.Pos.View.Text15) : T(TextKeys.Keys.Pos.View.Text16), IsDestructive: false, CancelText: notChecked ? T(TextKeys.Keys.Pos.View.Text17) : T(TextKeys.Keys.Pos.View.Text18))).ConfigureAwait(true);
@@ -2082,7 +2082,8 @@ public sealed class ReceiptViewModel(ReceiptDto receipt, TimeZoneInfo zone, Fisc
 {
     private string T(string key, object? values = null) => (translator ?? Translations.German).Translate(key, values);
 
-    public const string PracticeLabel = "ÜBUNGSKASSA – kein gültiger Beleg";
+    /// <summary>Überschrift auf Übungsbelegen; wie alles auf dem Beleg immer deutsch, nicht in der Oberflächensprache (ADR 0112, Punkt 9).</summary>
+    public static string PracticeLabel => Translations.German.Translate(TextKeys.Keys.Pos.Paper.PracticeLabel);
 
     public ReceiptDto Receipt { get; } = receipt;
 
@@ -2156,7 +2157,7 @@ public sealed class ReceiptViewModel(ReceiptDto receipt, TimeZoneInfo zone, Fisc
         ? [.. new[]
             {
                 c.LegalName,
-                c.VatId is { } vat ? $"UID {vat}" : null,
+                c.VatId is { } vat ? Translations.German.Translate(TextKeys.Keys.Customers.Billing.VatId, new { vat }) : null,
                 c.CompanyRegisterNumber is { } fn ? string.Join(", ", new[] { fn, c.CompanyRegisterCourt }.Where(x => !string.IsNullOrWhiteSpace(x))) : null,
             }
             .Where(l => !string.IsNullOrWhiteSpace(l) && !Receipt.ReceiptHeader.Contains(l, StringComparison.OrdinalIgnoreCase))

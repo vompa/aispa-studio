@@ -164,7 +164,7 @@ public sealed partial class MessageDetailViewModel : LocalizedViewModel, ISidePa
         try
         {
             var result = await _api.PostAsync<AssistantAnswer>("api/assistant",
-                new AssistantQuestion($"Was tun bei: {Item.Title}. {Item.Text}", _locationId, "kalender", HelpContent.Surface)).ConfigureAwait(true);
+                new AssistantQuestion(T(TextKeys.Keys.Messages.Detail.HelpQuestion, new { title = Item.Title, text = Item.Text }), _locationId, "kalender", HelpContent.Surface)).ConfigureAwait(true);
             if (result is { Ok: true, Value: { } answer })
             {
                 Answer = answer;

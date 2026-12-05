@@ -5,6 +5,10 @@ Grundlage ist [ADR 0112](../docs/entscheidungen/0112-mehrsprachigkeit-im-i18next
 ## Dateien
 
 - `de.json` ist der Katalog und die einzige Quelle: je Schlüssel `text`, `note` (Hinweis für die Übersetzung), `area` und `mandatory` (Pflichttext, wird ohne namentliche Freigabe nicht übersetzt).
+- `mandatory` ist `true`, wenn mindestens eines zutrifft ([ADR 0112](../docs/entscheidungen/0112-mehrsprachigkeit-im-i18next-format.md), Nachtrag 05.12.2026):
+  - Der Text steht auf einem Dokument, das das Haus verlässt oder aufbewahrt wird (Beleg, Bon, PDF, Export, Mail).
+  - Der Text hält eine Erklärung fest oder fragt sie ab (Einwilligung, Anamnese, Bestätigung vor Storno oder Abschluss).
+  - Der Text behauptet eine Rechtslage oder sichert sie zu (zum Beispiel „braucht keine Einwilligung“ oder „AISPA hält nie Geld“).
 - `de/{namensraum}.json` sind erzeugte i18next-Dateien. Sie werden committet, in die Windows-App eingebettet und von den Analyzern von `I18Next.Net.Generators` gelesen. Nicht von Hand ändern.
 
 ## Neuen Text anlegen
@@ -43,7 +47,7 @@ Nicht erkannt: einzelne Wörter ohne Umlaut in C#, Elementinhalt und `Setter Val
 
 1. Trockenlauf: `python -X utf8 scripts/i18n-migrate-axaml.py "Views/Stock*.axaml" --report .test-logs/i18n.txt`. Der Bericht nennt ersetzte und übersprungene Stellen, Pflichttexte zur Durchsicht und die Tests mit ersetztem Wortlaut.
 2. Mit `--apply` schreiben, dann `python -X utf8 scripts/i18n-generate.py` und die Ausgangsliste senken (oben).
-3. `mandatory` setzt das Skript nach dem Dateinamen (Kassa, Register, Beleg, Buchhaltung, Compliance, Anamnese, Rechnungsempfänger, KI-Fußzeile und KI-Seiten). Die Liste „zur Durchsicht“ von Hand prüfen.
+3. Für `mandatory` macht das Skript nur einen Vorschlag nach dem Dateinamen (Kassa, Register, Beleg, Buchhaltung, Compliance, Anamnese, Rechnungsempfänger, KI-Fußzeile und KI-Seiten). Es gilt die Regel unter „Dateien“: jeden neuen Schlüssel daran prüfen, nicht nur die Liste „zur Durchsicht“. Die vorhandenen Pflichtschlüssel werden erst vor der ersten zweiten Sprache nach der Regel umsortiert.
 4. Übersprungen werden Texte mit `{{` oder `$t(` und Elemente, die kein Steuerelement sind. Eine `string`-Eigenschaft ohne AvaloniaProperty bricht den Bau (AVLN3000); eine `object`-Eigenschaft ohne AvaloniaProperty baut durch und zeigt zur Laufzeit den Typnamen der Bindung, solche Ziele gehören in die Ausschlussliste `UNBINDABLE`.
 
 ## C#-Texte per Werkzeug umstellen
@@ -67,3 +71,11 @@ Nicht erkannt: einzelne Wörter ohne Umlaut in C#, Elementinhalt und `Setter Val
 ## Nicht übersetzt
 
 Eigennamen und Formate bleiben Literale: der Produktname „AISPA Studio“ (in der Navigation „AISPA“), Schrittziffern, Eingabemuster wie `ABCD-EFGH`, Zeichen für verdeckte Eingaben. Bewusste Literale mit Wörtern stehen in `IntendedLiterals` (`ArchitectureScan.Texts.cs`).
+
+Ebenfalls fest bleiben:
+
+- Texte, die gespeichert oder an den Server gesendet werden: Stornogründe, „Folgetermin“, der Buchungsgrund im Lager und die Ergebnistexte von `Opi` und `Zvt`. Sie bleiben deutsch, bis eine eigene Aufgabe sie auf Kennungen umbaut.
+- Der Ersatzname `Export{ext}`, wenn der Server keinen Dateinamen nennt (`ExportViewModel`).
+- Das Kennzeichen „DE“ im Posteingang.
+
+Zwei Texte auf dem Beleg kommen aus dem Katalog, aber immer aus dem deutschen Übersetzer (`Translations.German`): die Überschrift „ÜBUNGSKASSA – kein gültiger Beleg“ in der Belegansicht und auf dem breiten Ersatzbeleg und die Zeile mit der UID des Unternehmens in der Belegansicht. Die übrigen Belegtexte, auch der schmale Bon des Ersatzbelegs, folgen noch der Oberflächensprache.

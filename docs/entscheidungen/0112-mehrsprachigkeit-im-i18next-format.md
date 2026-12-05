@@ -85,6 +85,21 @@ Gegen ICU spricht nur die Schreibweise: Wer die Texte pflegt oder prüft, liest 
 - **Teilstand Block 1 der C#-Umstellung (T-208):** Lösch-Dialog, Rückfrage bei ungespeicherten Änderungen, Kopier-Bestätigung und neun kleinere ViewModels tragen ihre Texte aus dem Katalog (Katalog 3505 Schlüssel, Ausgangsliste C# von 3150 auf 3066). Der Übersetzer ist überall ein optionaler letzter Konstruktorparameter; Erzeuger ohne Übersetzer zeigen bis zu ihrem Block Deutsch. 254 Fundstellen aus Block 1 sind offen (siehe PR-Protokoll).
 - **Werkzeug für C# (T-209):** `tools/I18nMigrateCs` ersetzt die einfachen C#-Texte auf Position (Roslyn, nicht ausgeliefert). Trockenlauf über alle C#-Dateien: 3017 Fundstellen, davon 1 sofort und 843 nach Wechsel der Basisklasse auf `LocalizedViewModel` ersetzbar, 2173 nicht (Gründe im PR-Protokoll). Probelauf Lager: 101 Stellen ersetzt, Katalog 3606 Schlüssel, Ausgangsliste C# 2965.
 
+## Nachtrag 05.12.2026: Regel für Pflichttexte und feste Texte (T-208)
+
+Der Auftraggeber hat am 05.12.2026 entschieden:
+
+- **Regel für `mandatory`** (zu Punkt 9). Ein Text ist Pflichttext, wenn mindestens eines zutrifft:
+  - Er steht auf einem Dokument, das das Haus verlässt oder aufbewahrt wird (Beleg, Bon, PDF, Export, Mail).
+  - Er hält eine Erklärung fest oder fragt sie ab (Einwilligung, Anamnese, Bestätigung vor Storno oder Abschluss).
+  - Er behauptet eine Rechtslage oder sichert sie zu (zum Beispiel „braucht keine Einwilligung“ oder „AISPA hält nie Geld“).
+- **Grenzfälle.** `payments.view.textBlock3.text` ist Pflichttext. `customers.view.textBlock30.text` und `rooms.section.textBlock4.toolTip` sind es nicht.
+- **Umsortieren später.** Die vorhandenen Pflichtschlüssel werden erst vor der ersten zweiten Sprache nach der Regel umsortiert. Bis dahin gilt die Regel für neue und angefasste Schlüssel.
+- **Gespeicherte und gesendete Texte bleiben deutsch:** Stornogründe, „Folgetermin“, der Buchungsgrund im Lager und die Ergebnistexte von `Opi` und `Zvt`. Der Umbau auf Kennungen ist eine spätere Aufgabe. Nur die Frage an den Assistenten zu einer Meldung („Was tun bei: …“) geht in der Oberflächensprache.
+- **Beleg.** „ÜBUNGSKASSA – kein gültiger Beleg“ und die Zeile mit der UID kommen als Pflichttexte aus dem Katalog. Immer deutsch sind die Überschrift in der Belegansicht und auf dem breiten Ersatzbeleg und die UID-Zeile des Unternehmens in der Belegansicht. Offen: Der schmale Bon des Ersatzbelegs folgt der Oberflächensprache.
+- **Fest bleiben** der Ersatzname `Export{ext}` und das Kennzeichen „DE“ im Posteingang.
+- **Kurze Kennzeichen am Termin** behalten ihr Layout. „STOP“ und „FEST“ haben in jeder Sprache höchstens 4 Zeichen, „L“ genau 1; ein Test prüft das.
+
 ## Quellen
 
 - [Mehrsprachigkeit: Entscheidungsvorlage mit Aufwand](../konzepte/mehrsprachigkeit.md), besonders die Festlegungen vom 31.10.2026 und 02.12.2026

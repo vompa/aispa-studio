@@ -905,7 +905,7 @@ public static class DayLayout
         var texts = translator ?? Translations.German;
         return source switch
         {
-            AppointmentSource.Online => "Online",
+            AppointmentSource.Online => texts.Translate(TextKeys.Keys.Calendar.DayLayout.Source.Online),
             AppointmentSource.Email => texts.Translate(TextKeys.Keys.Calendar.DayLayout.Source.Email),
             AppointmentSource.Sms => texts.Translate(TextKeys.Keys.Calendar.DayLayout.Source.Sms),
             AppointmentSource.WhatsApp => texts.Translate(TextKeys.Keys.Calendar.DayLayout.Source.WhatsApp),

@@ -704,6 +704,7 @@
     "tip": "Trinkgeld (kein Umsatz)",
     "voucherTreatment": "Gutschein {{code}} (Behandlung)",
     "redeemUntil": "Einzulösen bis {{until}}",
+    "practiceLabel": "ÜBUNGSKASSA – kein gültiger Beleg",
     "signature": {
       "substitute": "Ersatzbeleg, der signierte Beleg folgt",
       "deviceFailed": "Sicherheitseinrichtung ausgefallen",

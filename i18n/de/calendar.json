@@ -1324,7 +1324,8 @@
       "email": "per Mail",
       "sms": "per SMS",
       "whatsApp": "per WhatsApp",
-      "phone": "per Anruf"
+      "phone": "per Anruf",
+      "online": "Online"
     },
     "series": {
       "weekly_one": "↻ jede Woche",

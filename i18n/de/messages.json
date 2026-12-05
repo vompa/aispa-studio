@@ -20,6 +20,7 @@
     "notice": "Hinweis"
   },
   "detail": {
-    "subtitle": "Meldung"
+    "subtitle": "Meldung",
+    "helpQuestion": "Was tun bei: {{title}}. {{text}}"
   }
 }
