@@ -478,6 +478,7 @@
     "text9": "Stammrabatt entfernen?",
     "text10": "Dieser Gast bekommt danach keinen Rabatt mehr auf seine Rechnungen.",
     "notice": "Ohne Verbindung vorgemerkt: {{inHouseName}} wird beim Abgleich angelegt und ist schon jetzt buchbar.",
+    "employeeChoiceKept": "Bisherige Person (nicht in der Auswahl)",
     "employeeChoiceLabel": "Keine Vorliebe",
     "forLabel": "Kontakt als vCard",
     "flagChoiceLabel": "Braucht mehr Zeit",

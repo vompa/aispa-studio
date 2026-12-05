@@ -526,3 +526,12 @@ Expected: Der Beleg kommt vollständig mit Umlauten, €-Zeichen, QR-Code und Sc
 Expected: Daneben steht „Der Bondrucker unter … antwortet nicht. …“ oder ein Code, die App hängt nicht.
 Closes: Auftrag T-210
 Result: ☐
+
+### T-213 – Kundenkarte „Termine am liebsten“ behält die feste Therapeut:in
+Start: Windows-App mit Beispieldaten, als Inhaberin; „Kunden“.
+1. Bei einer Kundin unter „Termine am liebsten“ eine Person wählen, **fest (nur diese Person)** ankreuzen, **Speichern**. Diese Person unter „Verwaltung“ › „Team“ auf nicht mehr aktiv setzen. In der Kundenkarte den Stift klicken, nur die Wunschzeit ändern, **Speichern**.
+Expected: Unter **Person** steht „Bisherige Person (nicht in der Auswahl)“; nach dem Speichern ist die Vorliebe samt „fest“ noch da.
+2. Die App mit Server betreiben, den Server stoppen, bevor eine Kundenkarte zum ersten Mal den Stift bekommt, dann den Stift klicken.
+Expected: Das Formular bleibt zu, die Karte zeigt eine Fehlermeldung. Nach dem Start des Servers öffnet der nächste Klick das Formular.
+Closes: Aufgabe T-213
+Result: ☐

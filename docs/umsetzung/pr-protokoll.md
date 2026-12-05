@@ -10269,3 +10269,13 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Nicht geprüft:** volle Suite, CI, „Netzwerk (Standard)“ an einem Drucker ohne Secure Printing, Kartenterminal mit eigenem Speichern am echten Gerät.
 - **Beim Schreiben festgestellt:** Warum der TM-T20IV nach Daten an Port 9100 ganz stehen bleibt, ist ungeklärt (Firmware). Der Demo-Modus aus dem Build-Ordner scheitert lokal am fehlenden PostgreSQL; lokale Prüfungen laufen über Docker. Das Beleg-Layout nach Vorlage des Auftraggebers mit Logo und der Probedruck mit allen Angaben des Spas gehören zu T-211.
 - **Testaufwand:** 6 neue Tests (`EposReceiptPrinterTests` 4, `DeviceTests` 2), einer über dem Budget von 5 wegen des Nachtrags „Speichern je Abschnitt“; Läufe: gezielte Desktop-Klassen 3, Bildtests der Geräteseite 2.
+
+## Kundenkarte: „Speichern“ löscht die feste Therapeut:in nicht mehr (Aufgabe T-213, 05.12.2026)
+
+- **Auftrag:** Der Auftraggeber hat am 05.12.2026 die Empfehlungen zu den offenen Fragen angenommen („Ja alle“) und die Einschränkung beim Ladefehler bestätigt („Nein, wie gebaut“).
+- **Was:** Das Formular „Termine am liebsten“ öffnet nicht mehr, wenn die Personenliste nicht lädt. Eine gespeicherte Person, die nicht in der Auswahl steht, bleibt als „Bisherige Person (nicht in der Auswahl)“ gewählt. „Übernehmen“ ersetzt sie nur durch eine wählbare Person. Gleichzeitige Abrufe der Liste teilen sich einen Abruf.
+- **Detailentscheidungen:** Beim Ladefehler bleibt das Formular zu, statt mit dem Ersatzeintrag zu öffnen; damit lassen sich dann auch Wunschtage und Zeiten nicht ändern. Keine Änderung an der API.
+- **Geprüft:** je Verlustweg ein zuerst roter Test gegen die Stub-API; nach dem Einmischen von `dev` Build und Desktop-Tests (Ergebnis in der Aufgabenliste).
+- **Nicht geprüft:** echtes Fenster (Handtest), echte API, volle Suite.
+- **Beim Schreiben festgestellt:** Der Lesetext der Karte zeigt für eine ausgeschiedene Person „unbekannt“. Der Server schlägt weiter auch ausgeschiedene Personen vor.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): ein neuer Oberflächentext und zwei Sätze im Hilfeartikel, kurz und aktiv.
