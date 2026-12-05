@@ -1,22 +1,22 @@
 using System.Collections.ObjectModel;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>Ein Dienst im Tageseditor: Standort, Beginn und Ende, wie die Arbeitszeiten in den Stammdaten (<see cref="WorkingHoursRow"/>).</summary>
-public sealed partial class ShiftRow : ObservableObject
+public sealed partial class ShiftRow : LocalizedViewModel
 {
-    private const string OtherLocation = "Anderer Standort";
-
     private readonly Action _changed;
 
-    public ShiftRow(int number, IReadOnlyList<Choice> locations, Guid? locationId, TimeOnly? start, TimeOnly? end, Action changed, Action<ShiftRow> remove)
+    public ShiftRow(int number, IReadOnlyList<Choice> locations, Guid? locationId, TimeOnly? start, TimeOnly? end, Action changed, Action<ShiftRow> remove, ITranslator? translator = null)
+        : base(translator, nameof(LocationName), nameof(StartName), nameof(EndName), nameof(RemoveName))
     {
         // Ein Standort, den die angemeldete Person nicht sieht, bleibt mit seiner Id stehen; die API behält solche Dienste selbst.
         var known = locations.FirstOrDefault(l => l.Id == locationId);
-        Locations = known is null && locationId is not null ? [.. locations, new Choice(locationId, OtherLocation)] : locations;
+        Locations = known is null && locationId is not null ? [.. locations, new Choice(locationId, T(TextKeys.Keys.Roster.ShiftRow.OtherLocation))] : locations;
         Location = known ?? (locationId is null ? (Locations.Count > 0 ? Locations[0] : null) : Locations[^1]);
         Start = start;
         End = end;
@@ -49,13 +49,13 @@ public sealed partial class ShiftRow : ObservableObject
 
     public bool HasFieldError => FieldError is not null;
 
-    public string LocationName => $"Dienst {Number} Standort";
+    public string LocationName => T(TextKeys.Keys.Roster.ShiftRow.LocationName, new { number = Number });
 
-    public string StartName => $"Dienst {Number} Beginn";
+    public string StartName => T(TextKeys.Keys.Roster.ShiftRow.StartName, new { number = Number });
 
-    public string EndName => $"Dienst {Number} Ende";
+    public string EndName => T(TextKeys.Keys.Roster.ShiftRow.EndName, new { number = Number });
 
-    public string RemoveName => $"Dienst {Number} entfernen";
+    public string RemoveName => T(TextKeys.Keys.Roster.ShiftRow.RemoveName, new { number = Number });
 
     public string StateText => $"{Location?.Id}|{Start}|{End}";
 
@@ -94,12 +94,8 @@ public sealed partial class RosterKindOption(RosterKind kind, string label, Acti
 /// die jetzt außerhalb des Dienstes liegen (Zahl aus <see cref="RosterDayResult.AppointmentsOutsideShift"/>, die App rechnet nichts); „Ersatz vorschlagen“ öffnet den Ausfall-Assistenten.
 /// Vorbild: <c>DayEditor</c> in <c>web/src/roster/RosterPage.tsx</c>.
 /// </summary>
-public sealed partial class RosterDayEditorViewModel : ViewModelBase, IEditableArea
+public sealed partial class RosterDayEditorViewModel : LocalizedViewModel, IEditableArea
 {
-    public const string DraftSaved = "Als Entwurf gespeichert";
-
-    public const string Saved = "Gespeichert";
-
     private const int MaxShifts = 6;
 
     private readonly TeamContext _context;
@@ -117,6 +113,7 @@ public sealed partial class RosterDayEditorViewModel : ViewModelBase, IEditableA
 
     public RosterDayEditorViewModel(TeamContext context, Guid locationId, IReadOnlyList<Choice> locations, Guid employeeId, string employeeName, RosterCell cell,
         bool inCard, Func<Task> saved, Action close)
+        : base(context.Translator)
     {
         _context = context;
         _locationId = locationId;
@@ -131,8 +128,8 @@ public sealed partial class RosterDayEditorViewModel : ViewModelBase, IEditableA
         Cell = cell;
         Kinds =
         [
-            new(RosterKind.Work, "Dienst", Choose), new(RosterKind.Vacation, "Urlaub", Choose), new(RosterKind.Sick, "Krank", Choose),
-            new(RosterKind.DayOff, "Frei", Choose), new(RosterKind.Training, "Schulung", Choose),
+            new(RosterKind.Work, T(TextKeys.Keys.Roster.Kind.Work), Choose), new(RosterKind.Vacation, T(TextKeys.Keys.Roster.Kind.Vacation), Choose), new(RosterKind.Sick, T(TextKeys.Keys.Roster.Kind.Sick), Choose),
+            new(RosterKind.DayOff, T(TextKeys.Keys.Roster.Kind.DayOff), Choose), new(RosterKind.Training, T(TextKeys.Keys.Roster.Kind.Training), Choose),
         ];
         Seed(cell);
         _savedState = State();
@@ -269,7 +266,7 @@ public sealed partial class RosterDayEditorViewModel : ViewModelBase, IEditableA
     }
 
     private ShiftRow NewShift(Guid? locationId, TimeOnly start, TimeOnly end) =>
-        new(Shifts.Count + 1, _locations, locationId, start, end, Changed, Remove);
+        new(Shifts.Count + 1, _locations, locationId, start, end, Changed, Remove, Translator);
 
     private void Choose(RosterKind kind)
     {
@@ -343,9 +340,9 @@ public sealed partial class RosterDayEditorViewModel : ViewModelBase, IEditableA
         var ok = true;
         foreach (var shift in Kind == RosterKind.Work ? Shifts.ToList() : new List<ShiftRow>())
         {
-            shift.FieldError = shift.Location?.Id is null ? "Bitte einen Standort wählen."
-                : shift.Start is null || shift.End is null ? "Bitte Beginn und Ende angeben."
-                : shift.Start >= shift.End ? "Beginn muss vor Ende liegen."
+            shift.FieldError = shift.Location?.Id is null ? T(TextKeys.Keys.Roster.DayEditor.FieldError)
+                : shift.Start is null || shift.End is null ? T(TextKeys.Keys.Roster.DayEditor.FieldError2)
+                : shift.Start >= shift.End ? T(TextKeys.Keys.Roster.DayEditor.FieldError3)
                 : null;
             ok &= shift.FieldError is null;
         }
@@ -367,7 +364,7 @@ public sealed partial class RosterDayEditorViewModel : ViewModelBase, IEditableA
         RuleWarning = null;
         if (!Check())
         {
-            Error = "Der Tag wurde nicht gespeichert. Bitte die markierten Felder prüfen.";
+            Error = T(TextKeys.Keys.Roster.DayEditor.Error);
             InvalidField?.Invoke(Shifts.First(s => s.FieldError is not null));
             return false;
         }
@@ -407,7 +404,7 @@ public sealed partial class RosterDayEditorViewModel : ViewModelBase, IEditableA
 
         if (result.Value is not { } saved)
         {
-            Error = result.Error ?? "Der Tag wurde nicht gespeichert.";
+            Error = result.Error ?? T(TextKeys.Keys.Roster.DayEditor.Error2);
             return false;
         }
 
@@ -415,7 +412,7 @@ public sealed partial class RosterDayEditorViewModel : ViewModelBase, IEditableA
         OnPropertyChanged(nameof(CanReset));
         _savedState = State();
         OnPropertyChanged(nameof(HasUnsavedChanges));
-        Toast.Show(saved.Day.Draft ? DraftSaved : Saved);
+        Toast.Show(saved.Day.Draft ? T(TextKeys.Keys.Roster.DayEditor.DraftSaved) : T(TextKeys.Keys.Roster.DayEditor.Saved));
         ShowsOpenWeekPlan = saved.Day.Draft && InCard;
         WarningsText = saved.Day.Warnings.Count == 0 ? null : string.Join('\n', saved.Day.Warnings);
         OutsideCount = saved.AppointmentsOutsideShift.Count;
@@ -427,9 +424,7 @@ public sealed partial class RosterDayEditorViewModel : ViewModelBase, IEditableA
 
     private string OutsideMessage(IReadOnlyList<AppointmentDto> appointments)
     {
-        var head = appointments.Count == 1
-            ? "Ein Termin liegt jetzt außerhalb des Dienstes. Bitte im Kalender verschieben:"
-            : $"{appointments.Count} Termine liegen jetzt außerhalb des Dienstes. Bitte im Kalender verschieben:";
+        var head = T(TextKeys.Keys.Roster.DayEditor.OutsideDuty, new { count = appointments.Count });
         return head + string.Concat(appointments.Select(a => $"\n{DayLayout.Local(a.Start, _zone):HH:mm} {a.CustomerName} · {a.TreatmentName}"));
     }
 
@@ -471,7 +466,7 @@ public sealed partial class RosterDayEditorViewModel : ViewModelBase, IEditableA
         }
 
         var assistant = new AbsenceAssistantViewModel(_context.Api, _locationId, _employeeId, _employeeName, _date, _zone,
-            _ => _saved(), () => Assistant = null)
+            _ => _saved(), () => Assistant = null, Translator)
         {
             Dialogs = Dialogs,
         };

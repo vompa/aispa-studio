@@ -75,7 +75,7 @@ public sealed partial class ViewTests
             company.OpenSetupStepCommand.Execute(company.SetupSteps.Single(s => s.Step.Key == "people"));
             await Pump(Settling);
             Assert.Equal("Team", shell.AdminPage.SelectedArea?.Title);
-            shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Firmendaten");
+            shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "company");
             await Pump(Settling);
             return shell.AdminPage;
         }, CompanyApi().On("GET /api/setup/progress?includeRegister=false", new SetupProgressDto(

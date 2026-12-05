@@ -1,0 +1,150 @@
+{
+  "view": {
+    "newLocationButton": {
+      "content": "Standort anlegen"
+    },
+    "locationList": {
+      "automationName": "Standorte"
+    },
+    "infoBar": {
+      "title": "Standorte nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock": {
+      "text": "Lade Standorte …"
+    },
+    "closedBar": {
+      "title": "Geschlossen"
+    },
+    "textBlock2": {
+      "text": "Standort schließen ab"
+    },
+    "textBlock3": {
+      "text": "Ab diesem Tag gibt es keine Buchung mehr, auch nicht von der Rezeption. Vergangene Termine, Belege und Berichte bleiben. Liegen ab dem Tag noch offene Termine am Standort, lehnt die Software ab: erst verschieben oder stornieren."
+    },
+    "closeDateField": {
+      "automationName": "Geschlossen ab"
+    },
+    "confirmCloseButton": {
+      "content": "Schließen"
+    },
+    "cancelCloseButton": {
+      "content": "Abbrechen"
+    },
+    "formField": {
+      "label": "Name",
+      "help": "Bestimmt die gesetzlichen Feiertage, auch für den KI-Assistenten."
+    },
+    "formField2": {
+      "label": "Zeitzone",
+      "help": "Gäste lesen ihn im Kundenbereich und in der Bestätigungsmail."
+    },
+    "formField3": {
+      "label": "Währung"
+    },
+    "formField4": {
+      "label": "Bundesland / Kanton"
+    },
+    "textBlock4": {
+      "text": "Anschrift und Kontakt"
+    },
+    "textBlock5": {
+      "text": "Erscheinen im Kundenbereich und in den Mails an Gäste."
+    },
+    "formField5": {
+      "label": "Straße und Nummer"
+    },
+    "formField6": {
+      "label": "PLZ"
+    },
+    "formField7": {
+      "label": "Ort"
+    },
+    "formField8": {
+      "label": "Telefon"
+    },
+    "formField9": {
+      "label": "E-Mail für Gäste"
+    },
+    "textBlock6": {
+      "text": "Anreise und Parkplätze"
+    },
+    "formField10": {
+      "label": "Wegbeschreibung"
+    },
+    "directionsField": {
+      "placeholderText": "z. B. U1 bis Stephansplatz, Garage Am Graben 2 Minuten zu Fuß."
+    },
+    "textBlock7": {
+      "text": "Eigene Gesellschaft"
+    },
+    "textBlock8": {
+      "text": "Nur ausfüllen, wenn dieser Standort zu einer anderen Gesellschaft gehört."
+    },
+    "formField11": {
+      "label": "Firmenwortlaut"
+    },
+    "formField12": {
+      "label": "UID-Nummer"
+    },
+    "formField13": {
+      "label": "Firmenbuch- bzw. Handelsregisternummer"
+    },
+    "formField14": {
+      "label": "Firmenbuchgericht"
+    },
+    "textBlock9": {
+      "text": "Öffnungszeiten"
+    },
+    "textBlock10": {
+      "text": "geschlossen"
+    },
+    "infoBar2": {
+      "title": "Nicht gespeichert",
+      "actionText": "Erneut versuchen"
+    },
+    "roomMessage": "Die nicht mehr verwendeten Räume wurden nicht geladen.",
+    "equipmentMessage": "Die nicht mehr verwendeten Geräte wurden nicht geladen.",
+    "roomMessage2": "Der Raum wird weiter nicht verwendet; das Zurückholen hat nicht geklappt.",
+    "roomNotice": "Raum {{name}} wird wieder verwendet",
+    "equipmentMessage2": "Das Gerät wird weiter nicht verwendet; das Zurückholen hat nicht geklappt.",
+    "equipmentNotice": "Gerät {{name}} wird wieder verwendet",
+    "title": "Standorte & Räume",
+    "headingText": "Neuer Standort",
+    "loadError": "Die Standorte wurden nicht geladen.",
+    "closeMenuText": "Wieder öffnen",
+    "closeMenuText2": "Schließen ab Datum …",
+    "closeDateError": "Das Datum fehlt. Trage ein, ab wann der Standort geschlossen ist, z. B. 01.12.2026.",
+    "closeDateError2": "Der Standort wurde nicht geschlossen.",
+    "error": "Der Standort wurde nicht wieder geöffnet.",
+    "error2": "Der Standort wurde nicht gelöscht.",
+    "nameError": "Der Name des Standorts fehlt. Trage ihn ein, damit Team und Gäste den Standort erkennen.",
+    "hoursError": "Trage für jeden geöffneten Tag Beginn und Ende ein, z. B. 09:00 und 18:00.",
+    "error3": "Der Standort wurde nicht gespeichert.",
+    "nameError2": "Bitte einen Namen für den Raum eintragen.",
+    "roomMessage3": "Der Raum ist nicht gespeichert. Bitte den markierten Namen eintragen.",
+    "roomMessage4": "Der Raum wurde nicht gespeichert.",
+    "roomMessage5": "Der Raum wurde nicht deaktiviert.",
+    "newEquipmentError": "Bitte einen Namen für das Gerät eintragen.",
+    "equipmentMessage3": "Das Gerät wurde nicht gespeichert.",
+    "equipmentMessage4": "Das Gerät wurde nicht entfernt.",
+    "locationChoiceTitle": "Standort anlegen",
+    "closedHint": "Dieser Standort ist ab {{date}} geschlossen. Ab dann gibt es keine Buchung mehr; vergangene Termine, Belege und Berichte bleiben.",
+    "closedFromNote": "geschlossen ab {{date}}"
+  },
+  "country": {
+    "austria": "Österreich",
+    "germany": "Deutschland",
+    "switzerland": "Schweiz"
+  },
+  "equipment": {
+    "removeName": "Gerät {{name}} nicht mehr verwenden"
+  },
+  "former": {
+    "roomRowName": "Raum {{name}}, nicht mehr verwendet",
+    "equipmentRowName": "Gerät {{name}}, nicht mehr verwendet"
+  },
+  "region": {
+    "none": "– nur landesweite Feiertage –"
+  }
+}

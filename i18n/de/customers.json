@@ -1,0 +1,732 @@
+{
+  "view": {
+    "textBlock": {
+      "text": "Kunden",
+      "toolTip": "Adresszeile mit dem gültigen Namen: so steht es auf Rechnungen und Belegen."
+    },
+    "textBlock2": {
+      "text": "Gemeinsamer Kundenstamm aller Standorte"
+    },
+    "importMoreButton": {
+      "toolTip": "Weitere Aktionen",
+      "automationName": "Weitere Aktionen zur Kundenliste"
+    },
+    "importItem": {
+      "header": "Kunden importieren …"
+    },
+    "textBlock3": {
+      "text": "Neue Kundin / neuer Kunde"
+    },
+    "searchField": {
+      "placeholderText": "Name, Telefon oder E-Mail",
+      "automationName": "Kunden suchen"
+    },
+    "textBlock4": {
+      "text": "Keine Kundin gefunden."
+    },
+    "textBlock5": {
+      "text": "Neue Kundin / neuer Kunde"
+    },
+    "textBlock6": {
+      "text": "Nur ein Name ist Pflicht."
+    },
+    "formField": {
+      "label": "Vorname",
+      "help": "Vorlieben; keine Gesundheitsdaten (die gehören in die Anamnese)."
+    },
+    "newFirstNameBox": {
+      "automationName": "Vorname"
+    },
+    "formField2": {
+      "label": "Nachname",
+      "help": "Bei „Nicht mehr buchen“ ist der Grund Pflicht. Der Gast kann ihn einsehen, deshalb sachlich schreiben."
+    },
+    "newLastNameBox": {
+      "automationName": "Nachname"
+    },
+    "formField3": {
+      "label": "Telefon"
+    },
+    "textBox": {
+      "automationName": "Telefon",
+      "placeholderText": "z. B. Mag. oder Dr."
+    },
+    "formField4": {
+      "label": "E-Mail"
+    },
+    "newEmailBox": {
+      "placeholderText": "z. B. name@beispiel.at",
+      "automationName": "E-Mail"
+    },
+    "textBlock7": {
+      "text": "Schon vorhanden?"
+    },
+    "button": {
+      "content": "Diese Kundin nehmen",
+      "toolTip": "Klicken kopiert die Nummer.",
+      "automationName": "Notiz ändern"
+    },
+    "newMoreToggle": {
+      "automationName": "Weitere Angaben"
+    },
+    "textBlock8": {
+      "text": "Weitere Angaben"
+    },
+    "textBlock9": {
+      "text": "Anrede, Titel, Rufname, Notiz"
+    },
+    "formField5": {
+      "label": "Anrede"
+    },
+    "comboBox": {
+      "automationName": "Anrede"
+    },
+    "formField6": {
+      "label": "Titel vorangestellt"
+    },
+    "textBox2": {
+      "automationName": "Titel vorangestellt",
+      "placeholderText": "z. B. Steffi; leer = Vorname"
+    },
+    "formField7": {
+      "label": "Rufname im Haus"
+    },
+    "textBox3": {
+      "automationName": "Rufname im Haus",
+      "placeholderText": "z. B. Lavendel"
+    },
+    "formField8": {
+      "label": "Notiz"
+    },
+    "textBox4": {
+      "automationName": "Notiz",
+      "placeholderText": "z. B. eher warm"
+    },
+    "button2": {
+      "content": "Anlegen und Termin buchen",
+      "toolTip": "Klicken kopiert die Adresse."
+    },
+    "button3": {
+      "content": "Anlegen",
+      "toolTip": "Aufheben"
+    },
+    "button4": {
+      "content": "Abbrechen",
+      "toolTip": "Notiz ändern"
+    },
+    "textBlock10": {
+      "text": "Eine Kundin oder einen Kunden aus der Liste wählen."
+    },
+    "border": {
+      "toolTip": "Die Terminannahme hat den Kunden aus einer Nachricht angelegt; Name, Telefon und Adresse stammen daher"
+    },
+    "checkoutButton": {
+      "content": "Kassieren",
+      "toolTip": "Den heutigen Termin auf die Rechnung setzen"
+    },
+    "textBlock11": {
+      "text": "Termin buchen"
+    },
+    "moreButton": {
+      "toolTip": "Weitere Aktionen",
+      "automationName": "Weitere Aktionen"
+    },
+    "menuItem": {
+      "header": "Bearbeiten (Name, Anrede, Kontakt, Notiz)"
+    },
+    "menuItem2": {
+      "header": "Weitere E-Mail-Adresse"
+    },
+    "menuItem3": {
+      "header": "Rechnungsempfänger"
+    },
+    "menuItem4": {
+      "header": "Stammrabatt"
+    },
+    "masterSheetMenuItem": {
+      "header": "Stammblatt als PDF"
+    },
+    "dataAccessMenuItem": {
+      "header": "Auskunft als PDF"
+    },
+    "dataExportMenuItem": {
+      "header": "Daten als Datei (JSON)"
+    },
+    "menuItem5": {
+      "header": "Kontakt als vCard"
+    },
+    "menuItem6": {
+      "header": "Leitung informieren …"
+    },
+    "menuItem7": {
+      "header": "Nicht mehr buchen …"
+    },
+    "anonymizeItem": {
+      "header": "Gast anonymisieren …",
+      "automationName": "Gast anonymisieren"
+    },
+    "textBlock12": {
+      "text": "Auskunft über gespeicherte Daten"
+    },
+    "textBlock13": {
+      "text": "Stammblatt"
+    },
+    "textBlock14": {
+      "text": "Kontakt, Wünsche, nächste Termine und die letzten fünf Besuche als PDF, ohne Gesundheitsangaben: Speichern oder Drucken."
+    },
+    "textBlock15": {
+      "text": "Zuverlässigkeit"
+    },
+    "textBlock16": {
+      "text": "Gut zu wissen"
+    },
+    "textBlock17": {
+      "text": "Wünsche"
+    },
+    "editWishesButton": {
+      "toolTip": "Wünsche ändern",
+      "automationName": "Wünsche ändern"
+    },
+    "formField9": {
+      "label": "Druck"
+    },
+    "wishPressureBox": {
+      "placeholderText": "z. B. kräftig"
+    },
+    "formField10": {
+      "label": "Öl oder Duft"
+    },
+    "formField11": {
+      "label": "Raumtemperatur"
+    },
+    "formField12": {
+      "label": "Musik"
+    },
+    "textBox5": {
+      "placeholderText": "z. B. leise Klavier"
+    },
+    "formField13": {
+      "label": "Fokus"
+    },
+    "textBox6": {
+      "placeholderText": "z. B. Nacken"
+    },
+    "formField14": {
+      "label": "Nicht behandeln"
+    },
+    "textBox7": {
+      "placeholderText": "z. B. Füße"
+    },
+    "formField15": {
+      "label": "Sonstiges"
+    },
+    "textBox8": {
+      "placeholderText": "z. B. Decke statt Handtuch"
+    },
+    "checkBox": {
+      "content": "wenig Gespräch"
+    },
+    "button5": {
+      "content": "Speichern",
+      "toolTip": "Adresse entfernen"
+    },
+    "button6": {
+      "content": "Abbrechen"
+    },
+    "textBlock18": {
+      "text": "Kennzeichen"
+    },
+    "addFlagButton": {
+      "toolTip": "Kennzeichen setzen",
+      "automationName": "Kennzeichen setzen"
+    },
+    "acceptFlagSuggestionButton": {
+      "content": "Übernehmen"
+    },
+    "dismissFlagSuggestionButton": {
+      "content": "Verwerfen"
+    },
+    "textBlock19": {
+      "text": "Ihre Rolle darf hier keine Kennzeichen setzen."
+    },
+    "formField16": {
+      "label": "Neues Kennzeichen"
+    },
+    "formField17": {
+      "label": "Grund"
+    },
+    "button7": {
+      "content": "Kennzeichen setzen"
+    },
+    "cancelFlagButton": {
+      "content": "Abbrechen"
+    },
+    "textBlock20": {
+      "text": "Notiz"
+    },
+    "textBlock21": {
+      "text": "Rezeptionsvermerk"
+    },
+    "editReceptionNoteButton": {
+      "toolTip": "Rezeptionsvermerk ändern",
+      "automationName": "Rezeptionsvermerk ändern"
+    },
+    "receptionNoteBox": {
+      "automationName": "Rezeptionsvermerk",
+      "placeholderText": "z. B. zahlt immer mit Firmenkarte; so schreiben, als läse der Gast mit"
+    },
+    "button8": {
+      "content": "Speichern"
+    },
+    "button9": {
+      "content": "Abbrechen"
+    },
+    "textBlock22": {
+      "text": "Termine am liebsten"
+    },
+    "editBookingButton": {
+      "toolTip": "Termine am liebsten ändern",
+      "automationName": "Termine am liebsten ändern"
+    },
+    "button10": {
+      "content": "Übernehmen"
+    },
+    "formField18": {
+      "label": "Person"
+    },
+    "checkBox2": {
+      "content": "fest (nur diese Person)"
+    },
+    "formField19": {
+      "label": "Wünscht"
+    },
+    "formField20": {
+      "label": "Frühester Beginn"
+    },
+    "formField21": {
+      "label": "Spätestes Ende"
+    },
+    "textBlock23": {
+      "text": "Die Terminannahme schlägt zuerst diese Person vor und erst, wenn sie nicht frei ist, andere. Bei „fest“ zeigt der Kalender FEST am Termin und warnt beim Verschieben zu jemand anderem."
+    },
+    "button11": {
+      "content": "Speichern"
+    },
+    "button12": {
+      "content": "Abbrechen"
+    },
+    "button13": {
+      "content": "Entfernen"
+    },
+    "textBlock24": {
+      "text": "Weitere E-Mail-Adressen"
+    },
+    "otherEmailBox": {
+      "placeholderText": "z. B. privat@example.at",
+      "automationName": "Weitere E-Mail-Adresse"
+    },
+    "textBlock25": {
+      "text": "Nachrichten von diesen Adressen werden diesem Kunden sicher zugeordnet."
+    },
+    "button14": {
+      "content": "Hinzufügen"
+    },
+    "cancelEmailButton": {
+      "content": "Abbrechen"
+    },
+    "textBlock26": {
+      "text": "Werbung per Mail"
+    },
+    "editConsentButton": {
+      "toolTip": "Einwilligung ändern",
+      "automationName": "Einwilligung ändern"
+    },
+    "formField22": {
+      "label": "Werbung per Mail"
+    },
+    "consentBox": {
+      "automationName": "Werbung per Mail"
+    },
+    "textBlock27": {
+      "text": "„Ja“ gilt als am Empfang erfasst (mündlich oder Unterschrift). Eine Einwilligung per Mail fragt das Termin-Panel an."
+    },
+    "button15": {
+      "content": "Speichern"
+    },
+    "button16": {
+      "content": "Abbrechen"
+    },
+    "textBlock28": {
+      "text": "Rechnungsempfänger"
+    },
+    "editBillingButton": {
+      "toolTip": "Rechnungsempfänger ändern",
+      "automationName": "Rechnungsempfänger ändern"
+    },
+    "formField23": {
+      "label": "Empfänger"
+    },
+    "billingNameBox": {
+      "placeholderText": "Name oder Firma"
+    },
+    "formField24": {
+      "label": "Anschrift"
+    },
+    "formField25": {
+      "label": "UID-Nummer"
+    },
+    "textBox9": {
+      "placeholderText": "z. B. ATU12345678"
+    },
+    "button17": {
+      "content": "Speichern"
+    },
+    "button18": {
+      "content": "Abbrechen"
+    },
+    "button19": {
+      "content": "Entfernen"
+    },
+    "textBlock29": {
+      "text": "Rabatt"
+    },
+    "editDiscountButton": {
+      "toolTip": "Rabatt ändern",
+      "automationName": "Rabatt ändern"
+    },
+    "formField26": {
+      "label": "Rabatt (%)"
+    },
+    "formField27": {
+      "label": "Gilt für"
+    },
+    "textBlock30": {
+      "text": "Gutscheine werden immer zum vollen Wert verkauft. Ein an der Kassa von Hand gegebener Rabatt geht vor."
+    },
+    "formField28": {
+      "label": "Freigabe durch"
+    },
+    "formField29": {
+      "label": "PIN"
+    },
+    "button20": {
+      "content": "Speichern"
+    },
+    "button21": {
+      "content": "Abbrechen"
+    },
+    "button22": {
+      "content": "Entfernen"
+    },
+    "textBlock31": {
+      "text": "Noch nicht erfasst:"
+    },
+    "addWishesLink": {
+      "content": "+ Wünsche",
+      "toolTip": "Vorlieben wie Druck oder Musik; das Team sieht sie in „Mein Tag“ und am Termin im Kalender."
+    },
+    "addFlagLink": {
+      "content": "+ Kennzeichen",
+      "toolTip": "Kennzeichen beschreiben sachlich einen Bedarf und wirken im Kalender, zum Beispiel 10 Minuten Puffer."
+    },
+    "addReceptionNoteLink": {
+      "content": "+ Rezeptionsvermerk",
+      "toolTip": "Organisatorisches wie „zahlt mit Firmenkarte“ oder „Mann holt ab“; sehen nur Rezeption und Leitung."
+    },
+    "addBookingLink": {
+      "content": "+ Termine am liebsten",
+      "toolTip": "Wenn der Gast immer zur selben Person möchte, jemanden bestimmten wünscht oder feste Tage und Zeiten hat; Kalender und Terminannahme richten sich danach."
+    },
+    "textBlock32": {
+      "text": "Termine"
+    },
+    "textBlock33": {
+      "text": "Noch keine Termine."
+    },
+    "textBlock34": {
+      "text": "Demnächst"
+    },
+    "noUpcomingLine": {
+      "text": "Kein Termin geplant."
+    },
+    "textBlock35": {
+      "text": "Zuletzt"
+    },
+    "text": "Gast anonymisieren?",
+    "text2": "Endgültig anonymisieren",
+    "text3": "Buchungsvorlieben entfernen?",
+    "text4": "Wunschperson, Tage, Zeiten und Geschlecht der Behandelnden gelten danach nicht mehr.",
+    "otherEmailError": "Bitte eine E-Mail-Adresse mit @ eintragen, z. B. privat@example.at.",
+    "consentText": "Nicht gefragt",
+    "error": "Die Einwilligung wurde nicht gespeichert. Verbindung prüfen und erneut versuchen.",
+    "show": "Werbe-Einwilligung gespeichert",
+    "text5": "Hat der Gast zugestimmt?",
+    "text6": "{{firstName}} {{lastName}} steht danach in der Newsletter-Liste und bekommt Werbung per Mail{{address}}. Nur erfassen, wenn der Gast mündlich oder schriftlich zugestimmt hat.",
+    "flagError": "Bitte ein Kennzeichen wählen.",
+    "flagReasonError": "Bitte einen Grund eintragen.",
+    "mainPersonText": "meist bei {{name}}",
+    "newNameError": "Bitte einen Vor- oder Nachnamen eintragen.",
+    "newEmailError": "Keine gültige E-Mail-Adresse. Mit @ angeben, z. B. name@beispiel.at.",
+    "createFromSearchText": "Neue Kundin „{{text}}“ anlegen",
+    "billingNameError": "Bitte den Empfänger (Name oder Firma) eintragen.",
+    "billingAddressError": "Bitte die Anschrift eintragen.",
+    "text7": "Rechnungsanschrift entfernen?",
+    "text8": "Name, Anschrift und UID stehen danach nicht mehr auf Rechnungen dieses Gastes.",
+    "discountPercentError": "Bitte einen Rabatt zwischen 0,01 und 99,99 % eintragen.",
+    "approverError": "Bitte die Person wählen, die den Rabatt freigibt.",
+    "approvalPinError": "Bitte die PIN mit mindestens 4 Ziffern eintragen.",
+    "text9": "Stammrabatt entfernen?",
+    "text10": "Dieser Gast bekommt danach keinen Rabatt mehr auf seine Rechnungen.",
+    "notice": "Ohne Verbindung vorgemerkt: {{inHouseName}} wird beim Abgleich angelegt und ist schon jetzt buchbar.",
+    "employeeChoiceKept": "Bisherige Person (nicht in der Auswahl)",
+    "employeeChoiceLabel": "Keine Vorliebe",
+    "forLabel": "Kontakt als vCard",
+    "flagChoiceLabel": "Braucht mehr Zeit",
+    "flagChoiceLabel2": "Nicht bei mir",
+    "flagChoiceLabel3": "Leitung informieren",
+    "flagChoiceLabel4": "Nicht mehr buchen",
+    "historySectionViewModelTip": "Wer die Kundendaten wann geändert hat",
+    "historySectionViewModelTitle": "Änderungen",
+    "historySectionViewModelNotLoadedMessage": "Die Änderungen wurden nicht geladen.",
+    "removeConfirm": "Entfernen",
+    "speaks": "Spricht {{name}}",
+    "salutation": "Anrede: {{salutation}}",
+    "phoneExample": "z. B. 0664 1234567",
+    "fromExample": "z. B. 14:00",
+    "untilExample": "z. B. 18:00",
+    "discountExample": "z. B. 10",
+    "greetingTip": "So beginnen Mails, Erinnerungen und Antworten der KI an diesen Gast:\n{{value}}",
+    "copyPhoneName": "Telefon {{value}} kopieren",
+    "copyEmailName": "E-Mail {{value}} kopieren",
+    "reliabilityName": "Zuverlässigkeit: {{value}}",
+    "removeFlagName": "{{value}} aufheben",
+    "acceptSuggestionName": "{{value}} übernehmen",
+    "dismissSuggestionName": "Vorschlag {{value}} verwerfen",
+    "fromVisits": "Aus den Besuchen: {{value}}",
+    "removeAddressName": "Adresse {{value}} entfernen",
+    "nextVisit": "Nächster Termin · {{value}}",
+    "allVisits": "Alle Termine ({{value}})"
+  },
+  "import": {
+    "field": {
+      "skip": "nicht importieren",
+      "firstName": "Vorname",
+      "lastName": "Nachname",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "birthDate": "Geburtstag",
+      "salutation": "Anrede",
+      "street": "Straße",
+      "postalCode": "PLZ",
+      "city": "Ort",
+      "country": "Land",
+      "marketingConsent": "Werbe-Einwilligung"
+    },
+    "dateFormat": {
+      "auto": "Automatisch",
+      "dayMonthYear": "TT.MM.JJJJ",
+      "yearMonthDay": "JJJJ-MM-TT",
+      "monthDayYear": "MM/TT/JJJJ"
+    },
+    "column": {
+      "fallbackHeader": "(Spalte {{number}})",
+      "noSamples": "keine Werte"
+    },
+    "row": {
+      "new": "Neu",
+      "duplicate": "Dublette",
+      "invalid": "Fehlerhaft",
+      "noName": "(ohne Namen)",
+      "title": "Zeile {{row}}: {{name}}"
+    },
+    "dialog": {
+      "title": "Kunden importieren?",
+      "text": "Gäste aus einer Excel- oder CSV-Datei übernehmen, zum Beispiel beim Umstieg von einem anderen Programm.",
+      "confirm": "Importieren"
+    },
+    "notSaved": "Die Datei konnte nicht gespeichert werden. Wählen Sie einen anderen Ort.",
+    "noPicker": "Der Dateidialog ist nicht verfügbar.",
+    "unsupportedFile": "Bitte eine Excel-Datei (.xlsx) oder CSV-Datei wählen.",
+    "emptyFile": "Die Datei ist leer.",
+    "tooBig": "Die Datei ist größer als 10 MB. Bitte in mehrere Dateien aufteilen.",
+    "readFailed": "Die Datei konnte nicht gelesen werden. Wählen Sie eine andere Datei.",
+    "lastNameMissing": "Nachname fehlt. Bitte die Spalte mit dem Nachnamen zuordnen.",
+    "notChecked": "Der Import konnte nicht geprüft werden. Verbindung prüfen und erneut versuchen.",
+    "step": {
+      "file": "Schritt 1 von 4 · Datei wählen",
+      "mapping": "Schritt 2 von 4 · Spalten zuordnen",
+      "review": "Schritt 3 von 4 · Vorschau und Prüfung",
+      "run": "Schritt 4 von 4 · Probelauf und Import"
+    },
+    "continue": {
+      "chooseFile": "Datei wählen …",
+      "run": "Importieren",
+      "next": "Weiter"
+    },
+    "pick": {
+      "title": "Datei zum Import wählen",
+      "fileType": "Excel oder CSV"
+    },
+    "summary_one": "{{new}} neu, {{count}} Dublette, {{invalid}} fehlerhaft",
+    "summary_other": "{{new}} neu, {{count}} Dubletten, {{invalid}} fehlerhaft",
+    "errors": {
+      "fileName": "Importfehler.xlsx",
+      "fileType": "Excel-Arbeitsmappe",
+      "saved": "Gespeichert: {{name}}"
+    },
+    "failed": "Der Import ist fehlgeschlagen. Verbindung prüfen und erneut versuchen.",
+    "dryRun": "Probelauf: {{outcome}}. Es wurde nichts gespeichert.",
+    "outcome": {
+      "done": "{{created}} neu, {{merged}} ergänzt, {{skipped}} übersprungen",
+      "withFailures": "{{created}} neu, {{merged}} ergänzt, {{skipped}} übersprungen, {{failed}} fehlerhaft"
+    },
+    "notice": "Import: {{outcome}}"
+  },
+  "healthWords": {
+    "warning": "„{{word}}“ klingt nach einer Gesundheitsangabe. Die gehört verschlüsselt in die Anamnese; hier lesen sie alle im Team, und der Gast kann den Vermerk einsehen."
+  },
+  "card": {
+    "starsChip": "{{stars}} Stammgast",
+    "starsName_one": "Stammgast, {{count}} Stern",
+    "starsName_other": "Stammgast, {{count}} Sterne",
+    "noShowDates": "Nicht erschienen: {{dates}}",
+    "lateDates": "Späte Absagen: {{dates}}",
+    "moreDates": "{{dates}} und {{more}} weitere"
+  },
+  "stats": {
+    "noVisit": "Noch kein Besuch",
+    "visits_one": "{{count}} Besuch in 12 Monaten",
+    "visits_other": "{{count}} Besuche in 12 Monaten",
+    "lastVisit": "zuletzt am {{date}}",
+    "interval": "meist {{interval}}",
+    "neverMissed": "nie gefehlt",
+    "revenue": "{{lastYear}} Umsatz in 12 Monaten ({{total}} gesamt)",
+    "noShows": "{{times}}× nicht erschienen",
+    "lateCancellations_one": "{{count}} späte Absage",
+    "lateCancellations_other": "{{count}} späte Absagen",
+    "everyWeeks": "alle {{weeks}} Wochen",
+    "everyDays_one": "alle {{count}} Tag",
+    "everyDays_other": "alle {{count}} Tage"
+  },
+  "chip": {
+    "pressure": "Druck: {{value}}",
+    "scent": "Duft: {{value}}",
+    "room": "Raum: {{value}}",
+    "music": "Musik: {{value}}",
+    "quiet": "Gespräch: wenig",
+    "focus": "Fokus: {{value}}",
+    "avoid": "Nicht behandeln: {{areas}}"
+  },
+  "flag": {
+    "tipReason": "{{effect}}\nGrund: {{reason}}",
+    "removeByPerson": "Aufheben kann nur {{name}} selbst oder die Leitung.",
+    "removeByUnnamed": "Aufheben kann nur die Person selbst oder die Leitung.",
+    "removeByBooker": "Aufheben darf, wer Termine buchen darf.",
+    "removeByManagement": "Aufheben darf nur die Leitung.",
+    "moreTime": "Braucht mehr Zeit",
+    "informManagement": "Leitung informieren",
+    "notWith": "Nicht bei {{name}}",
+    "notWithUnnamed": "Nicht bei einer Person",
+    "noBooking": "Nicht mehr buchen",
+    "reasonSince": "Grund: {{reason}} · seit {{date}}",
+    "since": "seit {{date}}",
+    "suggestionHeading": "Vorschlag: {{title}}"
+  },
+  "flagEffect": {
+    "moreTime": "Jeder neue Termin bekommt 10 Minuten Puffer danach.",
+    "informManagement": "Im Kalender steht „L“ am Termin; die Rezeption sagt der Leitung Bescheid, wenn der Gast kommt.",
+    "notWithUnnamed": "Kalender, Terminannahme und Online-Buchung schlagen diese Person für den Gast nicht mehr vor. Den Grund sehen nur die Person selbst und die Leitung.",
+    "notWith": "Kalender, Terminannahme und Online-Buchung schlagen {{name}} für den Gast nicht mehr vor. Den Grund sehen nur die Person selbst und die Leitung.",
+    "noBooking": "Online-Buchung und KI-Terminannahme buchen nicht und geben an die Rezeption ab. Die Rezeption kann trotzdem buchen."
+  },
+  "discount": {
+    "textTreatments": "{{percent}} % nur auf Behandlungen. Die Kassa zieht ihn selbst ab und weist ihn auf dem Beleg aus.",
+    "textProducts": "{{percent}} % nur auf Produkte. Die Kassa zieht ihn selbst ab und weist ihn auf dem Beleg aus.",
+    "textAll": "{{percent}} % auf alles außer Gutscheine. Die Kassa zieht ihn selbst ab und weist ihn auf dem Beleg aus.",
+    "limitHint": "Bis {{percent}} % möglich, darüber gibt die Standortleitung mit ihrer PIN frei."
+  },
+  "visitStatus": {
+    "booked": "Gebucht",
+    "checkedIn": "Eingecheckt",
+    "completed": "Erledigt",
+    "noShow": "Nicht erschienen",
+    "cancelled": "Storniert"
+  },
+  "consent": {
+    "yes": "Ja",
+    "no": "Nein",
+    "notAsked": "Nicht gefragt",
+    "yesReception": "Ja, am Empfang erfasst am {{date}}",
+    "yesReceptionBy": "Ja, am Empfang erfasst am {{date}} von {{name}}",
+    "yesImport": "Ja, aus dem Import übernommen am {{date}}",
+    "yesMail": "Ja, per Mail bestätigt am {{date}} ({{email}})",
+    "noReception": "Nein, am Empfang erfasst am {{date}}",
+    "noReceptionBy": "Nein, am Empfang erfasst am {{date}} von {{name}}",
+    "noSince": "Nein, seit {{date}}",
+    "pending": "Angefragt am {{date}}, wartet auf die Bestätigung durch den Gast ({{email}})",
+    "withdrawn": "Widerrufen am {{date}}",
+    "record": "Erfassen"
+  },
+  "export": {
+    "newsletterList": "Newsletter-Liste"
+  },
+  "birthday": {
+    "todayWithAge": "Geburtstag heute · {{age}}",
+    "today": "Geburtstag heute",
+    "on": "Geburtstag am {{date}}",
+    "next_one": "Nächster Geburtstag morgen",
+    "next_other": "Nächster Geburtstag in {{count}} Tagen",
+    "ageAndNext_one": "{{count}} Jahre · {{next}}",
+    "ageAndNext_other": "{{count}} Jahre · {{next}}"
+  },
+  "anonymize": {
+    "notice": "Anonymisiert am {{date}}",
+    "message": "Name, Kontaktdaten, Notizen, Anamnese und Online-Zugang von {{name}} werden endgültig gelöscht. Termine und Belege bleiben als „Gelöschter Gast“ erhalten. Das lässt sich nicht rückgängig machen."
+  },
+  "contactForm": {
+    "moreSummary": "Rufname, Pronomen, Titel, Notiz",
+    "phoneExample": "z. B. +43 664 1234567",
+    "birthDateExample": "z. B. 14.03.1985"
+  },
+  "discountScope": {
+    "all": "Auf alles außer Gutscheine",
+    "treatments": "Nur auf Behandlungen",
+    "products": "Nur auf Produkte"
+  },
+  "greetingTitle": {
+    "byCountry": "nach Land",
+    "yes": "ja",
+    "no": "nein"
+  },
+  "dataAccess": {
+    "notice": "Alle gespeicherten Daten dieser Person als PDF, ohne Versand: Speichern oder Drucken und persönlich übergeben.",
+    "noticeWithBasis": "Alle gespeicherten Daten dieser Person ({{basis}}) als PDF, ohne Versand: Speichern oder Drucken und persönlich übergeben.",
+    "jsonType": "JSON-Datei",
+    "masterSheetTitle": "Stammblatt {{name}}",
+    "disclosureTitle": "Auskunft {{name}}"
+  },
+  "emails": {
+    "createdFrom": "Aus {{channel}} angelegt, bitte Angaben prüfen",
+    "offline": "Ohne Verbindung nicht möglich. Weitere Mailadressen lassen sich nur mit Verbindung ändern."
+  },
+  "history": {
+    "today": "heute",
+    "tomorrow": "morgen",
+    "inDays_one": "in {{count}} Tagen",
+    "inDays_other": "in {{count}} Tagen",
+    "inWeeks_one": "in {{count}} Wochen",
+    "inWeeks_other": "in {{count}} Wochen",
+    "visitWith": "{{treatment}} bei {{person}}",
+    "package": "Paket {{treatment}}: {{left}} von {{total}} offen",
+    "packageValid": "Paket {{treatment}}: {{left}} von {{total}} offen, gültig bis {{date}}",
+    "voucherChip": "Gutschein {{balance}}",
+    "voucherChipTreatment": "Gutschein {{treatment}} {{balance}}",
+    "valueVoucher": "Wertgutschein",
+    "voucherTip": "{{name}} …{{code}}: {{balance}} offen",
+    "voucherTipValid": "{{name}} …{{code}}: {{balance}} offen, gültig bis {{date}}",
+    "lastPurchase": "Letzter Kauf: {{purchase}}"
+  },
+  "billing": {
+    "vatId": "UID {{vat}}"
+  }
+}

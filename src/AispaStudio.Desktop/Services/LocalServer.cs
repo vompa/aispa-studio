@@ -8,6 +8,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.Services;
 
@@ -199,12 +200,14 @@ public sealed class LocalServer : ILocalServer
     private IRunningProcess? _api;
     private LocalSecrets? _secrets;
     private readonly bool _demo;
+    private readonly ITranslator _translator;
 
     /// <param name="demo">Beispiel-Spa (<c>--demo</c>, ADR 0100): die API arbeitet in der Datenbank <c>aispademo</c>; Sicherung und Wiederherstellung bleiben bei <c>aispadb</c>.</param>
     public LocalServer(LocalServerPaths paths, IProcessRunner runner, ISecretProtector protector,
         Func<Uri, CancellationToken, Task<bool>>? isApiReady = null, TimeSpan? apiTimeout = null, TimeProvider? time = null,
-        TimeSpan? stopTimeout = null, bool demo = false)
+        TimeSpan? stopTimeout = null, bool demo = false, ITranslator? translator = null)
     {
+        _translator = translator ?? Translations.German;
         _demo = demo;
         _time = time ?? TimeProvider.System;
         _paths = paths;
@@ -227,7 +230,7 @@ public sealed class LocalServer : ILocalServer
             if (!File.Exists(required))
             {
                 throw new LocalServerException(
-                    $"Für den Einzelplatz-Betrieb fehlt {required}. Bitte das vollständige Windows-Paket entpacken.");
+                    _translator.Translate(TextKeys.Keys.Startup.LocalServer.PackageIncomplete, new { file = required }));
             }
         }
 
@@ -240,7 +243,7 @@ public sealed class LocalServer : ILocalServer
             return;
         }
 
-        progress?.Report("Starte AISPA Studio auf diesem PC …");
+        progress?.Report(_translator.Translate(TextKeys.Keys.Startup.LocalServer.StartingApp));
         await StartApiAsync(secrets, ct).ConfigureAwait(false);
     }
 
@@ -249,14 +252,14 @@ public sealed class LocalServer : ILocalServer
     {
         if (!File.Exists(Path.Combine(_paths.Cluster, "PG_VERSION")))
         {
-            progress?.Report("Lege die lokale Datenbank an …");
+            progress?.Report(_translator.Translate(TextKeys.Keys.Startup.LocalServer.CreatingDatabase));
             await InitClusterAsync(secrets, ct).ConfigureAwait(false);
         }
 
         var status = await _runner.RunAsync(_paths.Tool("pg_ctl"), ["status", "-D", _paths.Cluster], ct: ct).ConfigureAwait(false);
         if (status.ExitCode != 0)
         {
-            progress?.Report("Starte die lokale Datenbank …");
+            progress?.Report(_translator.Translate(TextKeys.Keys.Startup.LocalServer.StartingDatabase));
             var started = await _runner.RunAsync(_paths.Tool("pg_ctl"),
             [
                 "start", "-D", _paths.Cluster, "-w", "-t", "60", "-l", Path.Combine(_paths.Logs, "datenbank.log"),
@@ -266,21 +269,21 @@ public sealed class LocalServer : ILocalServer
             {
                 var log = Path.Combine(_paths.Logs, "datenbank.log");
                 throw new LocalServerException(
-                    $"Die lokale Datenbank startet nicht: {started.Output.Trim()} {LogTail(log)} Protokoll: {log}");
+                    _translator.Translate(TextKeys.Keys.Startup.LocalServer.DatabaseNotStarting, new { output = started.Output.Trim(), tail = LogTail(log), log }));
             }
         }
 
         await EnsureDatabaseAsync(secrets, ct).ConfigureAwait(false);
     }
 
-    public string? CentralDescription => _secrets?.CentralConnectionString is { } central ? CentralConnection.Describe(central) : null;
+    public string? CentralDescription => _secrets?.CentralConnectionString is { } central ? CentralConnection.Describe(central, _translator) : null;
 
     public async Task<bool> SetCentralAsync(string? connectionString, CancellationToken ct = default)
     {
         var central = string.IsNullOrWhiteSpace(connectionString) ? null : connectionString.Trim();
         if (central is not null)
         {
-            CentralConnection.Validate(central, _config.DatabasePort);
+            CentralConnection.Validate(central, _config.DatabasePort, _translator);
         }
 
         var secrets = (_secrets ?? LoadOrCreateSecrets()) with { CentralConnectionString = central };
@@ -318,7 +321,7 @@ public sealed class LocalServer : ILocalServer
         _config = _config with
         {
             Shared = share,
-            NetworkPort = _config.NetworkPort > 0 ? _config.NetworkPort : FreeNetworkPort(NetworkShare.DefaultPort),
+            NetworkPort = _config.NetworkPort > 0 ? _config.NetworkPort : FreeNetworkPort(NetworkShare.DefaultPort, _translator),
         };
         SaveConfig(_config);
         if (_api is not { HasExited: false } running)
@@ -357,7 +360,7 @@ public sealed class LocalServer : ILocalServer
     {
         if (code is not null && !KeySeal.IsComplete(code))
         {
-            throw new LocalServerException("Der Schlüsselcode des Spas hat 24 Zeichen, z. B. K7QM-2XRT-H9PW-4CNE-YB3D-ZF6A.");
+            throw new LocalServerException(_translator.Translate(TextKeys.Keys.Sync.ShareCode.Incomplete));
         }
 
         var normalized = code is null
@@ -386,7 +389,7 @@ public sealed class LocalServer : ILocalServer
         var secrets = _secrets ?? LoadOrCreateSecrets();
         if (secrets.RecoveryBlob is null)
         {
-            throw new LocalServerException("Vor der ersten Sicherung einen Wiederherstellungsschlüssel erzeugen.");
+            throw new LocalServerException(_translator.Translate(TextKeys.Keys.Backup.LocalServer.RecoveryKeyFirst));
         }
 
         var name = $"aispa-{TimeZoneInfo.ConvertTime(_time.GetUtcNow(), _time.LocalTimeZone):yyyyMMdd-HHmmss}";
@@ -403,7 +406,7 @@ public sealed class LocalServer : ILocalServer
             if (result.ExitCode != 0)
             {
                 File.Delete(partial);
-                throw new LocalServerException($"Die Sicherung ist fehlgeschlagen: {result.Output.Trim()}");
+                throw new LocalServerException(_translator.Translate(TextKeys.Keys.Backup.LocalServer.Failed, new { output = result.Output.Trim() }));
             }
 
             // Erst der Schlüssel, dann die Sicherung unter ihrem Namen: eine Sicherung ohne Schlüssel daneben gibt es nie.
@@ -414,7 +417,7 @@ public sealed class LocalServer : ILocalServer
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            throw new LocalServerException($"Der Ordner für die Sicherung ist nicht erreichbar ({folder}): {ex.Message}");
+            throw new LocalServerException(_translator.Translate(TextKeys.Keys.Backup.LocalServer.FolderUnreachable, new { folder, detail = ex.Message }));
         }
     }
 
@@ -426,7 +429,7 @@ public sealed class LocalServer : ILocalServer
     {
         if (!File.Exists(Path.Combine(_paths.Cluster, "PG_VERSION")))
         {
-            throw new LocalServerException("Auf diesem PC gibt es noch keine lokale Datenbank zum Sichern.");
+            throw new LocalServerException(_translator.Translate(TextKeys.Keys.Backup.LocalServer.NoDatabase));
         }
 
         var secrets = _secrets = LoadOrCreateSecrets();
@@ -457,22 +460,22 @@ public sealed class LocalServer : ILocalServer
         if (!File.Exists(dumpFile) || !File.Exists(keyFile))
         {
             throw new LocalServerException(
-                "Sicherung oder Schlüsseldatei nicht gefunden. Beide liegen im Ordner der Sicherung: aispa-….dump und aispa-….schluessel.json.");
+                _translator.Translate(TextKeys.Keys.Backup.Restore.FilesMissing));
         }
 
         var sealedKey = await File.ReadAllTextAsync(keyFile, ct).ConfigureAwait(false);
-        var (keyId, healthKey) = RecoveryKey.Open(sealedKey, recoveryCode);
+        var (keyId, healthKey) = RecoveryKey.Open(sealedKey, recoveryCode, _translator);
         if (File.Exists(Path.Combine(_paths.Cluster, "PG_VERSION")) && TryLoadSecrets() is { } current)
         {
             await StartDatabaseAsync(current, null, ct).ConfigureAwait(false);
             if (await HasSpaAsync(current, ct).ConfigureAwait(false))
             {
                 throw new LocalServerException(
-                    "Auf diesem PC ist schon ein Spa eingerichtet. Wiederherstellen geht nur in eine leere Installation, damit nichts überschrieben wird.");
+                    _translator.Translate(TextKeys.Keys.Backup.Restore.SpaExists));
             }
         }
 
-        progress?.Report("Lege die bisherigen Daten beiseite …");
+        progress?.Report(_translator.Translate(TextKeys.Keys.Backup.Restore.SettingAside));
         await StopAsync().ConfigureAwait(false);
         var stamp = TimeZoneInfo.ConvertTime(_time.GetUtcNow(), _time.LocalTimeZone).ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture);
         if (Directory.Exists(_paths.Cluster))
@@ -490,10 +493,10 @@ public sealed class LocalServer : ILocalServer
         SaveSecrets(secrets);
         _secrets = secrets;
         Directory.CreateDirectory(_paths.Logs);
-        progress?.Report("Lege die lokale Datenbank neu an …");
+        progress?.Report(_translator.Translate(TextKeys.Keys.Backup.Restore.Recreating));
         await StartDatabaseAsync(secrets, null, ct).ConfigureAwait(false);
 
-        progress?.Report("Spiele die Sicherung ein …");
+        progress?.Report(_translator.Translate(TextKeys.Keys.Backup.Restore.Importing));
         var restored = await _runner.RunAsync(_paths.Tool("pg_restore"),
         [
             .. Connection(), "-d", DatabaseName, "--no-owner", "--no-privileges", "--exit-on-error", dumpFile,
@@ -503,7 +506,7 @@ public sealed class LocalServer : ILocalServer
             // Halb eingespielt hilft niemandem: beiseitelegen, beim nächsten Start entsteht eine leere Datenbank.
             await StopAsync().ConfigureAwait(false);
             Directory.Move(_paths.Cluster, $"{_paths.Cluster}-abgebrochen-{stamp}");
-            throw new LocalServerException($"Die Sicherung ließ sich nicht einspielen: {restored.Output.Trim()}");
+            throw new LocalServerException(_translator.Translate(TextKeys.Keys.Backup.Restore.Failed, new { output = restored.Output.Trim() }));
         }
 
         await StartAsync(progress, ct).ConfigureAwait(false);
@@ -518,7 +521,7 @@ public sealed class LocalServer : ILocalServer
             .ConfigureAwait(false);
         if (table.ExitCode != 0)
         {
-            throw new LocalServerException($"Keine Verbindung zur lokalen Datenbank: {table.Output.Trim()}");
+            throw new LocalServerException(_translator.Translate(TextKeys.Keys.Startup.LocalServer.NoConnection, new { output = table.Output.Trim() }));
         }
 
         if (table.Output.Trim() == "0")
@@ -557,7 +560,7 @@ public sealed class LocalServer : ILocalServer
             if (_api.HasExited || DateTime.UtcNow > deadline)
             {
                 var log = Path.Combine(_paths.Logs, "api.log");
-                throw new LocalServerException($"AISPA Studio startet auf diesem PC nicht. {LastError(log)}Protokoll: {log}");
+                throw new LocalServerException(_translator.Translate(TextKeys.Keys.Startup.LocalServer.ApiNotStarting, new { error = LastError(log), log }));
             }
 
             await Task.Delay(500, ct).ConfigureAwait(false);
@@ -683,7 +686,7 @@ public sealed class LocalServer : ILocalServer
             ], ct: ct).ConfigureAwait(false);
             if (result.ExitCode != 0)
             {
-                throw new LocalServerException($"Die lokale Datenbank ließ sich nicht anlegen: {result.Output.Trim()}");
+                throw new LocalServerException(_translator.Translate(TextKeys.Keys.Startup.LocalServer.ClusterFailed, new { output = result.Output.Trim() }));
             }
         }
         finally
@@ -700,7 +703,7 @@ public sealed class LocalServer : ILocalServer
             [.. connection, "-d", "postgres", "-tAc", $"SELECT 1 FROM pg_database WHERE datname = '{DatabaseName}'"], env, ct).ConfigureAwait(false);
         if (exists.ExitCode != 0)
         {
-            throw new LocalServerException($"Keine Verbindung zur lokalen Datenbank: {exists.Output.Trim()}");
+            throw new LocalServerException(_translator.Translate(TextKeys.Keys.Startup.LocalServer.NoConnection, new { output = exists.Output.Trim() }));
         }
 
         // Die Datenbank muss vor der API da sein, weil Wolverine vor der Migration verbindet.
@@ -709,7 +712,7 @@ public sealed class LocalServer : ILocalServer
             var created = await _runner.RunAsync(_paths.Tool("createdb"), [.. connection, DatabaseName], env, ct).ConfigureAwait(false);
             if (created.ExitCode != 0)
             {
-                throw new LocalServerException($"Die Datenbank {DatabaseName} ließ sich nicht anlegen: {created.Output.Trim()}");
+                throw new LocalServerException(_translator.Translate(TextKeys.Keys.Startup.LocalServer.DatabaseNotCreated, new { name = DatabaseName, output = created.Output.Trim() }));
             }
         }
     }
@@ -729,7 +732,7 @@ public sealed class LocalServer : ILocalServer
             // Kaputte Datei: neu wählen.
         }
 
-        var config = new LocalServerConfig(FreePort(55432), FreePort(55086));
+        var config = new LocalServerConfig(FreePort(55432, _translator), FreePort(55086, _translator));
         SaveConfig(config);
         return config;
     }
@@ -758,7 +761,7 @@ public sealed class LocalServer : ILocalServer
             }
 
             throw new LocalServerException(
-                "Die Zugangsdaten der lokalen Datenbank lassen sich nicht lesen (anderes Windows-Konto oder anderer PC?). Bitte mit der Sicherung wiederherstellen.");
+                _translator.Translate(TextKeys.Keys.Startup.LocalServer.SecretsUnreadable));
         }
 
         var secrets = new LocalSecrets(NewDatabasePassword(), Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)),
@@ -853,14 +856,14 @@ public sealed class LocalServer : ILocalServer
     /// den das System vergibt. Geprüft wird über die Liste der lauschenden Endpunkte und Loopback, nie auf allen
     /// Netzwerkkarten: das löste je Programmpfad die Firewall-Abfrage von Windows aus (T-178).
     /// </summary>
-    private static int FreeNetworkPort(int preferred)
+    private static int FreeNetworkPort(int preferred, ITranslator translator)
     {
         var taken = IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(endpoint => endpoint.Port == preferred);
-        return FreePort(taken ? 0 : preferred);
+        return FreePort(taken ? 0 : preferred, translator);
     }
 
     /// <summary>Der Wunsch-Port, wenn auf Loopback frei; sonst einer, den das System vergibt.</summary>
-    private static int FreePort(int preferred)
+    private static int FreePort(int preferred, ITranslator translator)
     {
         foreach (var port in new[] { preferred, 0 })
         {
@@ -878,7 +881,7 @@ public sealed class LocalServer : ILocalServer
             }
         }
 
-        throw new LocalServerException("Kein freier Port für den Einzelplatz-Betrieb.");
+        throw new LocalServerException(translator.Translate(TextKeys.Keys.Startup.LocalServer.NoFreePort));
     }
 
     private static async Task<bool> PingAsync(Uri address, CancellationToken ct)

@@ -1,0 +1,824 @@
+{
+  "settings": {
+    "infoBar": {
+      "title": "Kassa-Einstellungen nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock": {
+      "text": "Lade Einstellungen …"
+    },
+    "textBlock2": {
+      "text": "Rabatte"
+    },
+    "textBlock3": {
+      "text": "Rabatte werden immer in Prozent gerechnet und auf dem Beleg mit Prozentsatz ausgewiesen. Bis zur Grenze darf jede Person an der Kassa und in der Kundenkartei Rabatt geben, darüber gibt die Leitung mit ihrer PIN frei."
+    },
+    "formField": {
+      "label": "Rabatt ohne Freigabe bis (%)",
+      "help": "0 schaltet den Barzahlungsrabatt aus."
+    },
+    "textBlock4": {
+      "text": "Barzahlungsrabatt"
+    },
+    "textBlock5": {
+      "text": "Der Barzahlungsrabatt gilt, wenn ein Beleg ganz bar bezahlt wird, nicht auf verkaufte Gutscheine. Er steht als eigene Zeile auf dem Beleg, die Umsatzsteuer wird vom verminderten Betrag gerechnet."
+    },
+    "formField2": {
+      "label": "Barzahlungsrabatt (%)"
+    },
+    "infoBar2": {
+      "title": "Nicht gespeichert",
+      "actionText": "Erneut versuchen"
+    },
+    "loadError": "Die Kassa-Einstellungen wurden nicht geladen.",
+    "limitError": "Die Rabattgrenze fehlt. Trage einen Wert von 0 bis 100 ein, 0 heißt: jeder Rabatt braucht die Freigabe.",
+    "error": "Die Kassa-Einstellungen wurden nicht gespeichert.",
+    "areaTitle": "Kassa"
+  },
+  "view": {
+    "textBlock": {
+      "text": "Kassa",
+      "toolTip": "Gültiger Name, so steht er auf Belegen mit Empfänger"
+    },
+    "tabButton": {
+      "content": "Kassieren"
+    },
+    "tabButton2": {
+      "content": "Belege"
+    },
+    "tabButton3": {
+      "content": "Kassenlade & Abschluss"
+    },
+    "comboBox": {
+      "toolTip": "Kassa",
+      "automationName": "Kassa"
+    },
+    "button": {
+      "toolTip": "Aktualisieren",
+      "automationName": "Aktualisieren",
+      "uiDisabledHintText": "Verfügbar, sobald unter „Geräte“ ein Bondrucker eingerichtet ist.",
+      "content": "Parken"
+    },
+    "onlinePaymentsButton": {
+      "toolTip": "Online-Zahlungen: online gekaufte Gutscheine und Erstattungen des Standorts",
+      "automationName": "Online-Zahlungen"
+    },
+    "textBlock2": {
+      "text": "Online-Zahlungen",
+      "toolTip": "Der Umsatz, aufgeteilt auf die Konten der Buchhaltung"
+    },
+    "textBlock3": {
+      "text": "Die neuesten 100 je Liste. Erstattet wird über das Storno des Belegs; eine fehlgeschlagene Erstattung stößt die Kassenaufsicht (Inhaber, Manager, Standortleitung) im Beleg erneut an.",
+      "toolTip": "Das Bargeld, das laut Kassa in der Lade sein muss"
+    },
+    "button2": {
+      "toolTip": "Schließen",
+      "automationName": "Online-Zahlungen schließen",
+      "content": "Verwerfen"
+    },
+    "textBlock4": {
+      "text": "Wird geladen …"
+    },
+    "textBlock5": {
+      "text": "Online gekaufte Gutscheine"
+    },
+    "textBlock6": {
+      "text": "Noch keine."
+    },
+    "textBlock7": {
+      "text": "Erstattungen"
+    },
+    "textBlock8": {
+      "text": "Noch keine."
+    },
+    "posOutputButton": {
+      "automationName": "Ausgabe",
+      "toolTip": "Gutscheinliste drucken, Kassa-Listen als Excel oder CSV speichern"
+    },
+    "textBlock9": {
+      "text": "Ausgabe"
+    },
+    "menuItem": {
+      "header": "Gutscheinliste · alle Gutscheine",
+      "automationName": "Gutscheinliste, alle Gutscheine"
+    },
+    "posVoucherListItem": {
+      "header": "Drucken oder als PDF speichern …",
+      "automationName": "Gutscheinliste drucken oder als PDF speichern"
+    },
+    "menuItem2": {
+      "header": "Listen · Belegtag",
+      "automationName": "Listen, Belegtag"
+    },
+    "posReceiptsExcelItem": {
+      "header": "Belegliste als Excel",
+      "automationName": "Belegliste als Excel speichern"
+    },
+    "posReceiptsCsvItem": {
+      "header": "Belegliste als CSV",
+      "automationName": "Belegliste als CSV speichern"
+    },
+    "posRevenueDaysExcelItem": {
+      "header": "Umsatz je Tag als Excel",
+      "automationName": "Umsatz je Tag als Excel speichern"
+    },
+    "posRevenueDaysCsvItem": {
+      "header": "Umsatz je Tag als CSV",
+      "automationName": "Umsatz je Tag als CSV speichern"
+    },
+    "posRevenuePaymentsExcelItem": {
+      "header": "Umsatz je Zahlart als Excel",
+      "automationName": "Umsatz je Zahlart als Excel speichern"
+    },
+    "posRevenuePaymentsCsvItem": {
+      "header": "Umsatz je Zahlart als CSV",
+      "automationName": "Umsatz je Zahlart als CSV speichern"
+    },
+    "posRevenueTreatmentsExcelItem": {
+      "header": "Umsatz je Behandlung und Person als Excel",
+      "automationName": "Umsatz je Behandlung und Person als Excel speichern"
+    },
+    "posRevenueTreatmentsCsvItem": {
+      "header": "Umsatz je Behandlung und Person als CSV",
+      "automationName": "Umsatz je Behandlung und Person als CSV speichern"
+    },
+    "posDayClosingsExcelItem": {
+      "header": "Tagesabschlüsse als Excel",
+      "automationName": "Tagesabschlüsse als Excel speichern"
+    },
+    "posDayClosingsCsvItem": {
+      "header": "Tagesabschlüsse als CSV",
+      "automationName": "Tagesabschlüsse als CSV speichern"
+    },
+    "posVouchersExcelItem": {
+      "header": "Gutscheinbestand als Excel",
+      "automationName": "Gutscheinbestand als Excel speichern"
+    },
+    "posVouchersCsvItem": {
+      "header": "Gutscheinbestand als CSV",
+      "automationName": "Gutscheinbestand als CSV speichern"
+    },
+    "textBlock10": {
+      "text": "Gutscheinliste"
+    },
+    "textBlock11": {
+      "text": "A4 quer: alle Gutscheine des Standorts mit Werten, Status, Käufer, Kanal und Versandvermerk und der Summe der offenen Restwerte am Ende."
+    },
+    "button3": {
+      "toolTip": "Schließen",
+      "automationName": "Gutscheinliste schließen",
+      "content": "Anwenden"
+    },
+    "formField": {
+      "label": "Ausgestellt von"
+    },
+    "formField2": {
+      "label": "bis"
+    },
+    "formField3": {
+      "label": "Status"
+    },
+    "voucherListStatus": {
+      "automationName": "Status"
+    },
+    "voucherListExpiring": {
+      "content": "Läuft in 30 Tagen ab"
+    },
+    "voucherListNotSent": {
+      "content": "Noch nicht versendet",
+      "toolTip": "Gutscheine ohne Versandvermerk: nicht gemailt, nicht gedruckt, nicht übergeben"
+    },
+    "practiceRegisterBand": {
+      "title": "Übungskassa",
+      "message": "Diese Kassa erstellt nur Übungsbelege."
+    },
+    "progressBar": {
+      "automationName": "Der Termin wird eingecheckt"
+    },
+    "textBlock12": {
+      "text": "Heute abzurechnen"
+    },
+    "posScanField": {
+      "placeholderText": "Gast, Code oder Artikel",
+      "automationName": "Gast, Code oder Artikel suchen",
+      "toolTip": "Tippen filtert die Liste; ein gescannter Code kommt mit Menge 1 auf die Rechnung."
+    },
+    "textBlock13": {
+      "text": "Alle Termine und Eintritte von heute sind abgerechnet."
+    },
+    "textBlock14": {
+      "text": "Nichts passt zur Suche. Enter sucht den Text als Code."
+    },
+    "todayList": {
+      "automationName": "Heute abzurechnen"
+    },
+    "textBlock15": {
+      "text": "Artikel"
+    },
+    "textBlock16": {
+      "text": "Geparkte Rechnungen"
+    },
+    "noBillHint": {
+      "text": "Keine offene Rechnung. In „Heute abzurechnen“ einen Gast wählen oder einen Code scannen."
+    },
+    "textBlock17": {
+      "text": "Bezahlt"
+    },
+    "button4": {
+      "toolTip": "Schließen",
+      "automationName": "Beleg schließen",
+      "content": "Dazugeben"
+    },
+    "textBlock18": {
+      "text": "Rechnung mit Empfänger"
+    },
+    "textBlock19": {
+      "text": "Für Firmenkunden: Name, Anschrift und UID einmal ergänzen; der Beleg wird damit zur Rechnung."
+    },
+    "startInvoiceButton": {
+      "content": "Empfänger erfassen"
+    },
+    "printInvoiceButton": {
+      "content": "Rechnung drucken"
+    },
+    "textBlock20": {
+      "text": "Drucken"
+    },
+    "voucherHandOverButton": {
+      "content": "Übergeben",
+      "toolTip": "Vermerkt für die Gutscheinliste, dass der Gutschein persönlich übergeben wurde"
+    },
+    "textBlock21": {
+      "text": "Offene Rechnung"
+    },
+    "button5": {
+      "toolTip": "Rechnung offen lassen und später weiterkassieren",
+      "content": "Übernehmen",
+      "automationName": "Tag davor"
+    },
+    "button6": {
+      "toolTip": "Rabatt auf diese Position",
+      "content": "Abbrechen",
+      "automationName": "Tag danach"
+    },
+    "button7": {
+      "toolTip": "Position entfernen",
+      "content": "Behandlung verkaufen"
+    },
+    "button8": {
+      "toolTip": "Rabatt der Aktion auf die passenden Positionen setzen; der Beleg nennt die Aktion",
+      "content": "Paket verkaufen"
+    },
+    "button9": {
+      "toolTip": "Den Artikel mit Menge 1 auf die Rechnung legen",
+      "content": "Rest"
+    },
+    "radioButton": {
+      "content": "als Betrag"
+    },
+    "discountPercentBox": {
+      "automationName": "Rabatt in Prozent",
+      "toolTip": "Rabatt auf die Position; leer oder 0 nimmt ihn zurück"
+    },
+    "discountAmountBox": {
+      "automationName": "Rabatt als Betrag",
+      "toolTip": "Rabatt auf die Position; leer oder 0 nimmt ihn zurück"
+    },
+    "formField4": {
+      "label": "Freigabe durch"
+    },
+    "discountApproverBox": {
+      "toolTip": "Inhaber oder Standortleitung gibt mit der eigenen PIN frei"
+    },
+    "formField5": {
+      "label": "PIN"
+    },
+    "textBlock22": {
+      "text": "Summe"
+    },
+    "billOpenLabel": {
+      "text": "davon offen"
+    },
+    "salesColumnHeader": {
+      "automationName": "Artikel und Gutscheine"
+    },
+    "salesColumnTitle": {
+      "text": "Artikel und Gutscheine"
+    },
+    "textBlock23": {
+      "text": "Artikel und Gutscheine"
+    },
+    "textBlock24": {
+      "text": "Artikel"
+    },
+    "textBlock25": {
+      "text": "Gutschein verkaufen"
+    },
+    "formField6": {
+      "label": "Einzulösen bis"
+    },
+    "dateField": {
+      "toolTip": "Steht auf Beleg und Gutschein; leer heißt unbefristet"
+    },
+    "voucherValueBox": {
+      "toolTip": "Wertgutschein über einen frei gewählten Betrag"
+    },
+    "button10": {
+      "toolTip": "Wertgutschein auf die Rechnung setzen",
+      "content": "Erneut senden"
+    },
+    "textBlock26": {
+      "text": "Wertgutschein verkaufen"
+    },
+    "formField7": {
+      "label": "Behandlung"
+    },
+    "button11": {
+      "toolTip": "Gutschein für genau diese Behandlung zum Preis dieses Standorts",
+      "content": "Tagesabschluss durchführen"
+    },
+    "textBlock27": {
+      "text": "Paket für die gewählte Behandlung (gehört dem Gast der Rechnung)"
+    },
+    "formField8": {
+      "label": "Anzahl"
+    },
+    "packageUnitsBox": {
+      "toolTip": "Anzahl Behandlungen, z. B. 10"
+    },
+    "moneyField": {
+      "toolTip": "Leer: Einzelpreis mal Anzahl"
+    },
+    "button12": {
+      "toolTip": "Paket auf die Rechnung setzen; es wird beim Verkauf versteuert und je Termin abgezogen",
+      "content": "Buchen"
+    },
+    "payButton": {
+      "uiDisabledHintText": "Verfügbar, sobald die Zahlungen den Betrag decken und jeder Betrag lesbar ist."
+    },
+    "textBlock28": {
+      "text": "Bezahlen und Beleg erstellen"
+    },
+    "payFooterNote": {
+      "text": "Der Beleg wird signiert und im Kassenjournal gespeichert."
+    },
+    "textBlock29": {
+      "text": "Bezahlen"
+    },
+    "textBlock30": {
+      "text": "Die nächste Rechnung beginnt mit einem Termin oder Artikel."
+    },
+    "textBlock31": {
+      "text": "Bezahlen"
+    },
+    "substituteInfo": {
+      "title": "Ersatzbeleg"
+    },
+    "button13": {
+      "toolTip": "Paket als Gutschein-Zahlung eintragen; je Termin wird eine Behandlung abgezogen"
+    },
+    "button14": {
+      "toolTip": "Den noch offenen Betrag eintragen"
+    },
+    "button15": {
+      "toolTip": "Betrag (ohne Eingabe den offenen Rest) an das Kartenterminal schicken"
+    },
+    "textBlock32": {
+      "text": "Am Terminal zahlen"
+    },
+    "transferDetailsButton": {
+      "content": "Zahlungsdaten anzeigen",
+      "toolTip": "Zeigt Empfänger, IBAN und Betrag zum Überweisen; ohne Eingabe gilt der offene Rest."
+    },
+    "transferQrImage": {
+      "automationName": "QR-Code für die Sofortüberweisung"
+    },
+    "formField9": {
+      "label": "Zahlungstext (EPC)"
+    },
+    "transferPayloadBox": {
+      "automationName": "Zahlungstext (EPC)"
+    },
+    "formField10": {
+      "label": "Gutschein-Code"
+    },
+    "tipField": {
+      "label": "Trinkgeld",
+      "help": "Für das Team, kein Umsatz."
+    },
+    "tipFromSurplusButton": {
+      "content": "Als Trinkgeld eintragen"
+    },
+    "button16": {
+      "toolTip": "Tag davor"
+    },
+    "button17": {
+      "toolTip": "Tag danach"
+    },
+    "textBlock33": {
+      "text": "Stornobeleg"
+    },
+    "textBlock34": {
+      "text": "storniert"
+    },
+    "button18": {
+      "toolTip": "Bondrucker unter „Geräte“ einrichten"
+    },
+    "textBlock35": {
+      "text": "Drucken"
+    },
+    "voucherHandOverButton2": {
+      "content": "Übergeben",
+      "toolTip": "Vermerkt für die Gutscheinliste, dass der Gutschein persönlich übergeben wurde"
+    },
+    "textBlock36": {
+      "text": "Rechnung mit Empfänger"
+    },
+    "textBlock37": {
+      "text": "Für Firmenkunden: Name, Anschrift und UID einmal ergänzen; der Beleg wird damit zur Rechnung."
+    },
+    "journalStartInvoiceButton": {
+      "content": "Empfänger erfassen"
+    },
+    "journalPrintInvoiceButton": {
+      "content": "Rechnung drucken"
+    },
+    "retryRefundButton": {
+      "content": "Erstattung erneut anstoßen"
+    },
+    "textBlock38": {
+      "text": "Beleg stornieren"
+    },
+    "textBlock39": {
+      "text": "Es entsteht ein Stornobeleg mit Begründung. Ohne Kassenaufsicht nur eigene Belege der letzten 15 Minuten."
+    },
+    "formField11": {
+      "label": "Grund"
+    },
+    "voidReasonBox": {
+      "placeholderText": "z. B. falsche Behandlung erfasst"
+    },
+    "voidButton": {
+      "content": "Stornieren"
+    },
+    "practiceClosingBand": {
+      "title": "Übungskassa",
+      "message": "Dieser Abschluss enthält Übungsumsätze."
+    },
+    "textBlock40": {
+      "text": "Umsatz"
+    },
+    "textBlock41": {
+      "text": "Zahlungsarten"
+    },
+    "textBlock42": {
+      "text": "Steuern"
+    },
+    "textBlock43": {
+      "text": "Erlöskonten"
+    },
+    "textBlock44": {
+      "text": "Bargeld in der Lade"
+    },
+    "textBlock45": {
+      "text": "Soll-Bestand"
+    },
+    "textBlock46": {
+      "text": "Tagesabschluss als PDF"
+    },
+    "textBlock47": {
+      "text": "Tagesabschluss"
+    },
+    "textBlock48": {
+      "text": "Bargeld in der Lade zählen und eintragen. Der Abschluss wird unveränderlich gespeichert."
+    },
+    "formField12": {
+      "label": "Notiz"
+    },
+    "textBox": {
+      "placeholderText": "z. B. Grund einer Differenz"
+    },
+    "tabButton4": {
+      "content": "Einlage"
+    },
+    "tabButton5": {
+      "content": "Entnahme"
+    },
+    "formField13": {
+      "label": "Grund"
+    },
+    "movementReasonBox": {
+      "placeholderText": "z. B. Wechselgeld oder Abschöpfung zur Bank"
+    },
+    "textBlock49": {
+      "text": "Kein Umsatz. Entnehmen darf nur, wer die Kassenaufsicht hat."
+    },
+    "recipientPanel": {
+      "title": "Rechnung mit Empfänger"
+    },
+    "invoiceErrorBar": {
+      "title": "Nicht übernommen",
+      "actionText": "Erneut versuchen"
+    },
+    "textBlock50": {
+      "text": "Nach dem Übernehmen nicht mehr änderbar."
+    },
+    "addRecipientButton": {
+      "content": "Empfänger übernehmen",
+      "toolTip": "Übernehmen (Strg+S)"
+    },
+    "cancelRecipientButton": {
+      "content": "Abbrechen"
+    },
+    "receiptsTitle": "Belege heute",
+    "receiptsTitle2": "Belege gestern",
+    "receiptsEmptyText": "Heute noch keine Belege an dieser Kassa.",
+    "receiptsEmptyText2": "An diesem Tag gab es keine Belege an dieser Kassa.",
+    "reportTitle": "Tagesabschluss gespeichert",
+    "reportTitle2": "Zwischenbericht seit dem letzten Abschluss",
+    "differenceText": "Keine Differenz",
+    "differenceText2": "Stimmt mit dem Soll überein",
+    "voidReasonError": "Bitte einen Grund mit mindestens 3 Zeichen eintragen.",
+    "movementAmountError": "Bitte einen Betrag über 0 eintragen.",
+    "movementReasonError": "Bitte einen Grund eintragen.",
+    "countedCashError": "Bitte den gezählten Bargeldbestand eintragen, z. B. 120,50.",
+    "closingConsequence": "Der Abschluss wird unveränderlich gespeichert. {{state}}",
+    "error": "Die Zahlungsdaten ließen sich nicht abrufen.",
+    "movementTitle": "Einlage oder Entnahme",
+    "voucherError": "Diesen Gutschein-Code gibt es nicht.",
+    "voucherError2": "Der Gutschein ließ sich nicht abfragen.",
+    "voucherError3": "{{kind}} · nicht mehr gültig",
+    "onlineRefundProblem": "Nicht erstattet: {{error}}",
+    "onlineRefundProblem2": "Storniert, aber das Geld ist noch nicht zurück.",
+    "voucherTreatmentError": "Bitte eine Behandlung wählen.",
+    "packageUnitsError": "Bitte eine Anzahl von 2 bis 50 eintragen.",
+    "error2": "Paketpreis nicht lesbar.",
+    "error3": "Gutscheine sind an dieser Kassa nicht als Zahlungsart eingestellt.",
+    "error4": "Der Gast ist noch nicht eingecheckt. Zuerst im Kalender einchecken.",
+    "error5": "Der Termin steht schon auf der Rechnung.",
+    "error6": "Für diesen Termin gibt es schon einen Ersatzbeleg.",
+    "error7": "Der Eintritt ist storniert.",
+    "error8": "Der Preis dieses Eintritts ist ohne Verbindung nicht bekannt. Den Betrag notieren und mit Verbindung kassieren.",
+    "error9": "Der Eintritt steht schon auf der Rechnung.",
+    "error10": "Für diesen Eintritt gibt es schon einen Ersatzbeleg.",
+    "error11": "Ohne Verbindung nur Termine, Eintritte und Artikel.",
+    "error12": "Zu viel bezahlt. Rückgeld gibt es nur bar.",
+    "printText": "Nicht gedruckt: {{error}}",
+    "printText2": "Ersatzbeleg gedruckt.",
+    "salesColumnTip": "Artikel und Gutscheine einklappen",
+    "salesColumnTip2": "Artikel und Gutscheine aufklappen",
+    "vatCheckText": "UID wird geprüft …",
+    "vatCheckText2": "UID ungültig laut VIES.",
+    "vatCheckText3": "VIES hat nicht geantwortet; später nochmals prüfen.",
+    "rememberRecipientText": "Bei {{inHouseName}} als Rechnungsempfänger merken",
+    "paidChangeText": "Rückgeld: {{change}}",
+    "error13": "Die Kassen dieses Spas sind an einer anderen Stelle eingerichtet. Unter „Verwaltung“ → „Kassen“ eine Kassa für diese Stelle anlegen.",
+    "error14": "Kein offener Betrag für die Karte.",
+    "groupTitle": "Wartet auf Abrechnung",
+    "groupTitle2": "Später heute",
+    "error15": "Der Code {{code}} gehört zu keinem Artikel der Kassa. Das Material und sein Verkaufsprodukt legt die Leitung im Lager an.",
+    "error16": "Der Code wurde nicht gesucht.",
+    "voucherValueError": "Bitte einen Betrag über 0 eintragen.",
+    "voucherTreatmentError2": "Bitte eine Behandlung wählen.",
+    "recipientVatIdError": "Bitte die UID-Nummer eintragen, mindestens 4 Zeichen.",
+    "recipientVatIdError2": "Die UID-Prüfung ist nicht gelungen.",
+    "recipientNameError": "Bitte den Namen oder die Firma eintragen.",
+    "recipientStreetError": "Bitte Straße und Hausnummer eintragen.",
+    "recipientPostalCodeError": "Bitte die PLZ eintragen.",
+    "recipientCityError": "Bitte den Ort eintragen.",
+    "error17": "Rechnung erstellt, aber der Empfänger wurde nicht bei der Kundin gespeichert: {{error}}",
+    "discountInputError": "Der Rabatt ist nicht lesbar. Bitte z. B. 10 oder 5,50 eintragen.",
+    "approverError": "Bitte die Person wählen, die den Rabatt freigibt.",
+    "approvalPinError": "Bitte die PIN mit mindestens 4 Ziffern eintragen.",
+    "error18": "Die Kassa dieser Rechnung ist an diesem Gerät nicht verfügbar.",
+    "error19": "Ohne Verbindung lässt sich die Rechnung nicht parken. Bezahlen oder verwerfen.",
+    "error20": "Am Terminal läuft eine Zahlung oder sie ist genehmigt: erst bezahlen oder am Terminal stornieren.",
+    "printText3": "Nicht gedruckt: {{error}}",
+    "printText4": "Nicht gedruckt: {{error}}",
+    "printText5": "Beleg gedruckt.",
+    "showToast": "Gutschein {{code}} als übergeben vermerkt",
+    "coverText": "Betrag nicht lesbar",
+    "coverText2": "Alles gedeckt",
+    "receiptRowLabel": "davon Trinkgeld (kein Umsatz)",
+    "text": "Beleg stornieren?",
+    "text2": "Es entsteht ein Stornobeleg zu Nr. {{number}}. Der Beleg selbst bleibt im Kassenjournal stehen.",
+    "text3": "Tagesabschluss durchführen?",
+    "text4": "Abschließen",
+    "pairLabel": "Umsatz je Tag",
+    "pairLabel2": "Umsatz je Zahlart",
+    "pairLabel3": "Umsatz je Behandlung und Person",
+    "pairLabel4": "Tagesabschlüsse",
+    "text5": "Einchecken und kassieren?",
+    "text6": "Der Termin wird eingecheckt und auf die Rechnung gelegt. Ohne Verbindung wird das Einchecken vorgemerkt.",
+    "text7": "Einchecken und kassieren",
+    "text8": "Einchecken und kassieren?",
+    "text9": "Der Termin wird eingecheckt und auf die Rechnung gelegt.",
+    "text10": "Einchecken und kassieren",
+    "text11": "Eingaben verwerfen?",
+    "text12": "Die Eingaben zum Rechnungsempfänger gehen beim Schließen verloren.",
+    "text13": "Weiter bearbeiten",
+    "text14": "Empfänger übernehmen?",
+    "text15": "Trotzdem übernehmen",
+    "text16": "Übernehmen",
+    "text17": "Zurück und prüfen",
+    "text18": "Zurück",
+    "text19": "Rechnung verwerfen?",
+    "text20": "Die Positionen dieser Rechnung sind danach weg; die Termine stehen wieder unter „Heute abzurechnen“.",
+    "voucherDocumentItemLabel": "Gutschein {{code}} als Geschenk",
+    "noPrinterHint": "Kein Bondrucker eingerichtet (unter „Geräte“).",
+    "doneTitle": "Erledigt ({{number}})",
+    "paid": "Bezahlt · {{title}}",
+    "walkIn": "Laufkundschaft",
+    "discountPercent": "in %",
+    "amountExample": "z. B. 50,00",
+    "voucherCodeExample": "z. B. K7M3-Q9XA-B2CD",
+    "registerCode": "Kassa {{value}}",
+    "addToBillName": "{{value}} auf die Rechnung",
+    "discountName": "Rabatt auf {{value}}",
+    "removeLineName": "{{value}} entfernen",
+    "voucherValueLabel": "Wert ({{value}})",
+    "packagePriceLabel": "Paketpreis ({{value}})",
+    "resendName": "Erneut senden: {{value}}",
+    "countedCashLabel": "Gezählter Bestand ({{value}})",
+    "movementAmountLabel": "Betrag ({{value}})"
+  },
+  "cash": {
+    "notCheckedIn": "noch nicht eingecheckt",
+    "discountLimit": "Bis {{percent}} % möglich, darüber gibt die Standortleitung mit ihrer PIN frei.",
+    "vatIdValid": "UID gültig",
+    "vatIdQuery": "Abfrage {{number}}",
+    "discountTitle": "Rabatt auf „{{description}}“ in {{unit}}",
+    "platformPrepaidBooking": "Vorab über Treatwell bezahlt: {{amount}} (Buchung {{reference}}). Der Betrag wird nicht noch einmal vom Gast verlangt; der Umsatz läuft trotzdem über die Kassa.",
+    "platformPrepaid": "Vorab über Treatwell bezahlt: {{amount}}. Der Betrag wird nicht noch einmal vom Gast verlangt; der Umsatz läuft trotzdem über die Kassa.",
+    "cashDiscount": "Bar {{amount}} günstiger ({{percent}} % Barzahlungsrabatt)",
+    "needsConnection": "Kassieren braucht eine Verbindung. Verbindung prüfen und erneut versuchen.",
+    "noRegister": "An diesem Standort ist noch keine Kassa eingerichtet. Kassen legt die Standortleitung unter „Verwaltung“ → „Kassen“ an.",
+    "noPrice": "kein Preis",
+    "finishedSince": "fertig seit {{time}}",
+    "finished": "fertig",
+    "recipientConfirm": "Er steht danach auf der Rechnung und lässt sich nicht mehr ändern. Ändern geht nur mit Storno und neu kassieren.\n\n{{lines}}",
+    "recipientConfirmUnchecked": "Er steht danach auf der Rechnung und lässt sich nicht mehr ändern. Ändern geht nur mit Storno und neu kassieren.\n\n{{lines}}\n\nDie UID ist nicht geprüft.",
+    "stillOpen": "Noch offen: {{amount}}",
+    "coveredWithTip": "Alles gedeckt, davon {{amount}} Trinkgeld",
+    "tooMuch": "Zu viel: {{amount}} über dem offenen Betrag",
+    "change": "Rückgeld: {{amount}}",
+    "deposit": "Einlage"
+  },
+  "terminal": {
+    "cashGiven": "Bar gegeben",
+    "payee": "Empfänger: {{name}}",
+    "amount": "Betrag: {{amount}}",
+    "lockedApproved": "Am Terminal bezahlt. Zum Ändern die Kartenzahlung stornieren.",
+    "lockedPending": "Am Terminal läuft die Zahlung. Der Betrag steht fest.",
+    "cancelPayment": "Kartenzahlung stornieren",
+    "presentCard": "Bitte Karte am Terminal …",
+    "reversalPending": "Storno am Terminal läuft …",
+    "refundPending": "Gutschrift am Terminal läuft …",
+    "refunded": "Am Terminal gutgeschrieben",
+    "refundFailed": "Gutschrift am Terminal fehlgeschlagen",
+    "reversed": "Am Terminal storniert",
+    "abort": "Abbrechen",
+    "aborted": "Abgebrochen",
+    "approved": "Genehmigt",
+    "declinedBecause": "Nicht genehmigt: {{message}}",
+    "declined": "Nicht genehmigt"
+  },
+  "paper": {
+    "invoiceIssued": "{{title}} ausgestellt an {{name}}.",
+    "printA4": "A4 drucken",
+    "inclusiveTax": "inkl. USt",
+    "taxWithDiscount": "{{percent}} % USt · {{discount}} −{{amount}}",
+    "discount": "Rabatt",
+    "sentByMail": "Per Mail gesendet an {{to}} am {{at}}",
+    "sentByMailFrom": "Per Mail gesendet an {{to}} am {{at}} von {{by}}",
+    "recordedLater": "Nacherfassung zu Ersatzbeleg {{number}} vom {{at}}",
+    "title": {
+      "substitute": "Ersatzbeleg {{number}}",
+      "voided": "Stornobeleg Nr. {{number}}",
+      "invoice": "Rechnung Nr. {{register}}-{{number}}",
+      "sale": "Beleg Nr. {{number}}",
+      "special": "Sonderbeleg Nr. {{number}}"
+    },
+    "invoiceHint": "Über {{limit}}: Für ein Unternehmen braucht die Rechnung Name und Anschrift des Empfängers.",
+    "taxOf": "{{percent}} % USt von {{net}}",
+    "tip": "Trinkgeld (kein Umsatz)",
+    "voucherTreatment": "Gutschein {{code}} (Behandlung)",
+    "redeemUntil": "Einzulösen bis {{until}}",
+    "practiceLabel": "ÜBUNGSKASSA – kein gültiger Beleg",
+    "signature": {
+      "substitute": "Ersatzbeleg, der signierte Beleg folgt",
+      "deviceFailed": "Sicherheitseinrichtung ausgefallen",
+      "notRequired": "Ohne Signaturpflicht",
+      "tse": "Signiert (TSE)",
+      "rksv": "Signiert nach RKSV",
+      "test": "Test-Signatur"
+    },
+    "voucher": "Gutschein {{code}}",
+    "register": "Kassa {{code}}"
+  },
+  "daily": {
+    "period": "{{from}} bis {{until}} · {{receipts}}, {{voids}}",
+    "receipts_one": "{{count}} Beleg",
+    "receipts_other": "{{count}} Belege",
+    "voids_one": "{{count}} Storno",
+    "voids_other": "{{count}} Stornos",
+    "taxOfNet": "{{percent}} % USt von {{net}} netto",
+    "cashTaken": "Bar eingenommen",
+    "voidsReceipt": "Storniert Beleg Nr. {{number}}",
+    "voidedBy": "Storniert mit Stornobeleg Nr. {{number}}",
+    "closingTitlePractice": "Tagesabschluss · Übungskassa",
+    "closingTitle": "Tagesabschluss",
+    "needsAmountRight": "Dafür braucht es das Recht „Berichte mit Beträgen“.",
+    "cashMatches": "Der gezählte Bestand stimmt mit dem Soll überein.",
+    "cashDiffers": "Differenz zum Soll: {{difference}}.",
+    "openingCash": "Anfangsbestand",
+    "deposits": "Einlagen",
+    "withdrawals": "Entnahmen",
+    "tipOf": "Trinkgeld {{name}}"
+  },
+  "online": {
+    "treatmentVoucher": "Behandlungsgutschein",
+    "valueVoucher": "Restwert {{balance}} · Wertgutschein",
+    "validUntil": "{{kind}} · gültig bis {{until}}",
+    "paidVoucher": "Online-Gutschein, online bezahlt über {{provider}}.",
+    "paidNoShowFee": "Ausfallgebühr, online bezahlt über {{provider}}.",
+    "paidDeposit": "Online-Anzahlung, online bezahlt über {{provider}}.",
+    "refundAhead": "Ein Storno gibt {{amount}} über den Zahlungsanbieter zurück und schickt dem Gast den Stornobeleg.",
+    "refundRunning": "Erstattung von {{amount}} läuft …",
+    "refundDone": "{{amount}} zurückerstattet, der Gast hat den Stornobeleg per Mail."
+  },
+  "offer": {
+    "packageOpen": "Paket {{name}}: {{left}} von {{units}} offen",
+    "packageOpenUntil": "Paket {{name}}: {{left}} von {{units}} offen, gültig bis {{until}}",
+    "deduct_one": "{{count}} Termin abziehen",
+    "deduct_other": "{{count}} Termine abziehen",
+    "goesWith": "Passt dazu: {{name}}",
+    "onShelf": "{{price}} · {{quantity}} {{unit}} am Regal"
+  },
+  "offline": {
+    "paymentsOnly": "Ohne Verbindung nur bar oder mit Karte am eigenständigen Gerät.",
+    "waiting": "wartet auf Nacherfassung",
+    "listTitle": "Ersatzbelege, noch nicht nacherfasst ({{number}})",
+    "rejected": "nicht übernommen: {{reason}}",
+    "rounding": "Rundungsdifferenz (5 Rappen)",
+    "missing": "Es fehlen {{amount}}.",
+    "slip": {
+      "practice": "ÜBUNGSKASSA",
+      "notValid": "kein gültiger Beleg",
+      "total": "Summe inkl. USt",
+      "change": "Rückgeld",
+      "unreachable": "Die Kassa war nicht erreichbar.",
+      "recordedLater": "Der signierte Beleg wird nacherfasst",
+      "namesNumber": "und nennt diese Nummer.",
+      "heading": "ERSATZBELEG"
+    },
+    "substituteHint": "Keine Verbindung: Die Kassa gibt einen Ersatzbeleg aus. Der signierte Beleg entsteht, sobald die Verbindung wieder da ist."
+  },
+  "voucherList": {
+    "endBeforeStart": "Das Ende darf nicht vor dem Beginn liegen.",
+    "title": "Gutscheinliste",
+    "notAllowed": "Die Gutscheinliste druckt nur die Kassenaufsicht oder wer „Berichte mit Beträgen“ sehen darf."
+  },
+  "receipt": {
+    "depositVoidBlocked": "Anzahlungsbelege storniert nur die Leitung."
+  },
+  "voucherStatus": {
+    "all": "Alle",
+    "active": "aktiv",
+    "redeemed": "aufgebraucht",
+    "expired": "abgelaufen",
+    "voided": "storniert"
+  },
+  "export": {
+    "receiptList": "Belegliste",
+    "voucherStock": "Gutscheinbestand"
+  },
+  "voucher": {
+    "documentTitle": "Gutschein {{code}}"
+  },
+  "bill": {
+    "vatRate": "{{percent}} % USt"
+  },
+  "receipts": {
+    "titleDay": "Belege {{date}}",
+    "voidReceipt": "Stornobeleg",
+    "voided": "storniert",
+    "number": "Nr. {{number}}"
+  },
+  "day": {
+    "difference": "Differenz {{amount}}"
+  },
+  "packages": {
+    "treatment": "Behandlung"
+  },
+  "promotion": {
+    "positions_one": "{{count}} Position",
+    "positions_other": "{{count}} Positionen",
+    "title": "Aktion „{{name}}“ {{discount}}",
+    "detail": "{{positions}}, zusammen −{{amount}}"
+  },
+  "substitute": {
+    "checkedIn": "Eingecheckt: {{name}}",
+    "receipt": "Ersatzbeleg {{number}}: {{total}}"
+  }
+}

@@ -1,3 +1,5 @@
+using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.ViewModels;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -213,6 +215,85 @@ public sealed partial class ViewTests
             before.Focus(NavigationMethod.Tab);
             await Pump();
             Assert.False(ToolTip.GetIsOpen(target));
+        });
+
+    [Fact]
+    public Task Per_Enter_geoeffnete_Seitenleiste_zeigt_keinen_Tooltip_erst_das_Weiterschalten_mit_Tab() =>
+        InWindow("hell", () =>
+        {
+            var first = new Button { Content = "Erster" };
+            ToolTip.SetTip(first, "Hinweis zum ersten Knopf");
+            var second = new Button { Content = "Zweiter" };
+            ToolTip.SetTip(second, "Hinweis zum zweiten Knopf");
+            var side = new SidePanel { Title = "Leiste", Body = new StackPanel { Children = { first, second } } };
+            var opener = new Button { Content = "Öffnen" };
+            opener.Click += (_, _) => side.IsOpen = true;
+            return new StackPanel { Children = { opener, side } };
+        }, 520, 400, async window =>
+        {
+            var panel = (StackPanel)window.Content!;
+            var side = (SidePanel)panel.Children[1];
+            var buttons = (StackPanel)side.Body!;
+            var first = (Button)buttons.Children[0];
+            var second = (Button)buttons.Children[1];
+            ((Button)panel.Children[0]).Focus(NavigationMethod.Tab);
+
+            Press(window, PhysicalKey.Enter);
+            await Pump();
+            await Task.Delay(400);
+            await Pump();
+            Assert.True(first.IsFocused, "Der Fokus liegt auf dem ersten Knopf der Leiste");
+            Assert.False(ToolTip.GetIsOpen(first), "Beim Öffnen verdeckt kein Hinweis den zweiten Knopf");
+
+            Press(window, PhysicalKey.Tab);
+            await Pump();
+            await Task.Delay(400);
+            await Pump();
+            Assert.True(second.IsFocused);
+            Assert.True(ToolTip.GetIsOpen(second), "Weiterschalten mit Tab zeigt den Hinweis");
+
+            Press(window, PhysicalKey.Tab, RawInputModifiers.Shift);
+            await Pump();
+            await Task.Delay(400);
+            await Pump();
+            Assert.True(ToolTip.GetIsOpen(first), "Zurück auf dem ersten Knopf erscheint auch sein Hinweis");
+        });
+
+    [Fact]
+    public Task Verlauf_Panel_per_Enter_geoeffnet_zeigt_keinen_Hinweis_am_fokussierten_Knopf() => Render("hell", "verlauf-panel-enter-ohne-hinweis", async (window, main) =>
+    {
+        await SignedInCalendar(main);
+        var shell = (ShellViewModel)main.Content!;
+        await OpenActivity(shell);
+        shell.Activity.SelectedItem = shell.Activity.Rows[1];
+        await Pump(Settling);
+        var list = Named<ListBox>(window.GetVisualDescendants().OfType<AispaStudio.Desktop.Views.ActivityView>().Single(), "List");
+        list.ContainerFromItem(shell.Activity.SelectedItem!)!.Focus(NavigationMethod.Tab);
+
+        Press(window, PhysicalKey.Enter, RawInputModifiers.None);
+        await Pump(Settling);
+        await Task.Delay(400);
+        await Pump(Settling);
+
+        var focused = Assert.IsAssignableFrom<Button>(TopLevel.GetTopLevel(window)!.FocusManager!.GetFocusedElement());
+        Assert.NotNull(ToolTip.GetTip(focused));
+        Assert.False(ToolTip.GetIsOpen(focused), "Der Hinweis verdeckt nach dem Öffnen nicht den nächsten Knopf");
+        return shell.Calendar;
+    }, PanelApi());
+
+    [Fact]
+    public Task Gesperrter_Knopf_mit_Tooltip_zeigt_ihn_beim_Ueberfahren() =>
+        InWindow("hell", () => new StackPanel { Children = { new Button { Content = "Bon drucken", IsEnabled = false } } }, 300, 200, async window =>
+        {
+            var button = (Button)((StackPanel)window.Content!).Children[0];
+            ToolTip.SetTip(button, "Bondrucker unter „Geräte“ einrichten");
+
+            window.MouseMove(button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value);
+            await Pump(Settling + 10);
+            await Task.Delay(400);
+            await Pump(Settling);
+
+            Assert.True(ToolTip.GetIsOpen(button), "Auch gesperrt erscheint der Hinweis");
         });
 
     [Fact]

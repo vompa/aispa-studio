@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -18,9 +19,11 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <param name="questions">Ablage der offenen Fragen an die Hilfe (Slice 56); ohne Angabe <see cref="UnansweredQuestionLog.Current"/>.</param>
 /// <param name="prepare">Läuft vor dem ersten Anzeigen (<see cref="ShowAsync"/>), z. B. die Frage nach der Web-Adresse des Servers (<see cref="ServerWeb.LookUpAsync"/>).</param>
 /// <param name="typeScale">Schriftstufe der App; der eingebettete Browser zoomt die Seite mit (<see cref="ZoomFactor"/>, T-155).</param>
+/// <param name="translator">Texte aus dem Katalog; ohne Angabe Deutsch.</param>
 /// <param name="theme">Farbschema der App; der eingebettete Browser zeigt dasselbe, bei „Wie Windows“ das des Systems (<see cref="ColorScheme"/>, ADR 0079 Nachtrag).</param>
 public sealed partial class HelpViewModel(Func<Uri?>? serverWeb = null, string? webRoot = null, IUnansweredQuestionStore? questions = null,
-    TimeProvider? time = null, Func<Task>? prepare = null, ITypeScaleController? typeScale = null, ThemeController? theme = null) : ViewModelBase
+    TimeProvider? time = null, Func<Task>? prepare = null, ITypeScaleController? typeScale = null, ThemeController? theme = null,
+    ITranslator? translator = null) : LocalizedViewModel(translator, nameof(QuestionsTitle))
 {
     /// <summary>Virtueller Hostname, dem der eingebettete Browser den Ordner <see cref="LocalFolder"/> zuordnet.</summary>
     public const string VirtualHost = "help.aispa.local";
@@ -138,7 +141,7 @@ public sealed partial class HelpViewModel(Func<Uri?>? serverWeb = null, string? 
         }
     }
 
-    public string QuestionsTitle => $"Offene Fragen an die Hilfe ({OpenQuestions.Count})";
+    public string QuestionsTitle => T(TextKeys.Keys.Help.Questions.Title, new { total = OpenQuestions.Count });
 
     public bool HasNoQuestions => OpenQuestions.Count == 0;
 
@@ -150,7 +153,7 @@ public sealed partial class HelpViewModel(Func<Uri?>? serverWeb = null, string? 
         {
             foreach (var entry in Questions.List(_time.GetUtcNow()))
             {
-                OpenQuestions.Add(new OpenQuestionRow(entry, Meta(entry)));
+                OpenQuestions.Add(new OpenQuestionRow(entry, Meta(entry), T(TextKeys.Keys.Help.Questions.DoneName, new { question = entry.Question })));
             }
         }
 
@@ -176,7 +179,7 @@ public sealed partial class HelpViewModel(Func<Uri?>? serverWeb = null, string? 
         parts.Add(TimeZoneInfo.ConvertTime(entry.At, _time.LocalTimeZone).ToString("dd.MM.yyyy", CultureInfo.GetCultureInfo("de-AT")));
         if (entry.Count > 1)
         {
-            parts.Add($"{entry.Count}-mal gefragt");
+            parts.Add(T(TextKeys.Keys.Help.Questions.Asked, new { count = entry.Count }));
         }
 
         return string.Join(" · ", parts);
@@ -204,8 +207,7 @@ public sealed partial class HelpViewModel(Func<Uri?>? serverWeb = null, string? 
         if (page is null)
         {
             Address = null;
-            Error = "Die Hilfe ist hier nicht eingebaut. Im Windows-Paket liegt sie neben der App unter „web\\help“; beim Entwickeln die Adresse des "
-                + "Web-Servers (Vite) in AISPA_TEAM_WEB_URL setzen oder die App über den AppHost starten.";
+            Error = T(TextKeys.Keys.Help.Error.NotBuiltIn);
             return;
         }
 
@@ -337,7 +339,14 @@ public sealed partial class HelpViewModel(Func<Uri?>? serverWeb = null, string? 
     public void ReportMappingFailed()
     {
         Address = null;
-        Error = "Die Hilfe lässt sich hier nicht öffnen: Der eingebettete Browser (WebView2) nahm den Hilfe-Ordner neben der App nicht an.";
+        Error = T(TextKeys.Keys.Help.Error.MappingFailed);
+    }
+
+    /// <summary>Der Browser konnte die Seite nicht laden; <paramref name="reason"/> ist der technische Grund.</summary>
+    public void ReportOpenFailed(string reason)
+    {
+        Address = null;
+        Error = T(TextKeys.Keys.Help.Error.OpenFailed, new { reason });
     }
 
     /// <summary>Der Server liefert die Hilfe-Seite nicht aus (<see cref="HelpPageCheck"/>): der Grund steht statt der Seite da.</summary>
@@ -360,11 +369,9 @@ public sealed partial class HelpViewModel(Func<Uri?>? serverWeb = null, string? 
 }
 
 /// <summary>Eine Zeile der Liste „Offene Fragen an die Hilfe“: Frage, darunter Seite, Datum und Anzahl; der Knopf „Erledigt“ nennt die Frage für den Screenreader.</summary>
-public sealed record OpenQuestionRow(UnansweredQuestion Entry, string Meta)
+public sealed record OpenQuestionRow(UnansweredQuestion Entry, string Meta, string DoneLabel)
 {
     public string Question => Entry.Question;
-
-    public string DoneLabel => $"Erledigt: {Entry.Question}";
 }
 
 /// <summary>Farbschema, das die App der Hilfe-Seite sagt: in der Adresse (<c>schema</c>) und beim Wechsel per Skript; <c>Auto</c> lässt die Seite dem System folgen.</summary>

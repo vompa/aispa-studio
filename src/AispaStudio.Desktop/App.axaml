@@ -3,6 +3,7 @@
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:views="using:AispaStudio.Desktop.Views"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.App"
              RequestedThemeVariant="Default">
   <!-- "Default" folgt dem Hell/Dunkel-Modus von Windows; in der App umschaltbar. -->
@@ -244,7 +245,7 @@
           <StackPanel Grid.Column="1" Spacing="2">
             <TextBlock Text="{Binding Guest}" FontWeight="SemiBold" />
             <TextBlock Text="{Binding Before}" Classes="muted small num" />
-            <TextBlock Text="{Binding After, StringFormat='Neu: {0}'}" FontWeight="Medium" TextWrapping="Wrap" Classes.absent="{Binding NeedsCall}" />
+            <TextBlock Text="{Binding After, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=app.change.newValue}" FontWeight="Medium" TextWrapping="Wrap" Classes.absent="{Binding NeedsCall}" />
             <TextBlock Text="{Binding Explanation}" Classes="muted small" TextWrapping="Wrap" />
             <TextBlock Text="{Binding Outcome}" Classes="small" FontWeight="SemiBold" TextWrapping="Wrap"
                        IsVisible="{Binding Outcome, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -255,32 +256,32 @@
 
     <DataTemplate DataType="vm:AbsenceAssistantViewModel">
       <StackPanel Spacing="12">
-        <TextBlock Text="Vorschläge werden gesucht …" Classes="muted" IsVisible="{Binding IsLoading}" />
+        <TextBlock Text="{loc:T app.view.textBlock.text}" Classes="muted" IsVisible="{Binding IsLoading}" />
         <TextBlock Text="{Binding EmptyText}" Classes="muted" IsVisible="{Binding IsEmpty}" />
         <ItemsControl ItemsSource="{Binding Rows}" />
         <StackPanel Spacing="4" IsVisible="{Binding HasOtherRows}">
-          <TextBlock Text="Andere Standorte" Classes="group" />
-          <TextBlock Text="Hier ist niemand frei. Nur nach Rücksprache mit dem Gast anhaken; der Termin wird dann dorthin verlegt, der Preis bleibt."
+          <TextBlock Text="{loc:T app.view.textBlock2.text}" Classes="group" />
+          <TextBlock Text="{loc:T app.view.textBlock3.text}"
                      Classes="muted small" TextWrapping="Wrap" />
           <ItemsControl ItemsSource="{Binding OtherRows}" Margin="0,8,0,0" />
         </StackPanel>
         <StackPanel Spacing="4" IsVisible="{Binding HasDayRows}">
-          <TextBlock Text="Andere Tage" Classes="group" />
-          <TextBlock Text="An diesem Tag ist nirgends jemand frei. Nur nach Rücksprache mit dem Gast anhaken; der Termin wird dann auf diesen Tag verschoben."
+          <TextBlock Text="{loc:T app.view.textBlock4.text}" Classes="group" />
+          <TextBlock Text="{loc:T app.view.textBlock5.text}"
                      Classes="muted small" TextWrapping="Wrap" />
           <ItemsControl ItemsSource="{Binding DayRows}" Margin="0,8,0,0" />
         </StackPanel>
-        <CheckBox IsChecked="{Binding NotifyCustomers}" IsVisible="{Binding HasRows}" Content="Gäste per Mail über die Änderung informieren" />
+        <CheckBox IsChecked="{Binding NotifyCustomers}" IsVisible="{Binding HasRows}" Content="{loc:T app.view.checkBox.content}" />
         <ui:InfoBar Severity="Error" Message="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <Border IsVisible="{Binding HasSummary}" Padding="12,10" CornerRadius="8" Background="{DynamicResource OkSoftBrush}">
           <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" />
         </Border>
         <Button Classes="primary" HorizontalAlignment="Stretch" Command="{Binding ApplyCommand}" IsEnabled="{Binding !IsBusy}"
-                IsVisible="{Binding HasRows}" Content="Gewählte übernehmen" />
+                IsVisible="{Binding HasRows}" Content="{loc:T app.view.button.content}" />
         <!-- Termine ohne Ersatz: die Gäste erfahren, dass der Termin nicht wie geplant stattfindet; der Termin bleibt stehen -->
         <Button x:Name="NotifyWithoutCoverButton" HorizontalAlignment="Stretch" Command="{Binding NotifyWithoutCoverCommand}" IsEnabled="{Binding !IsBusy}"
-                IsVisible="{Binding CanNotifyWithoutCover}" Content="Ohne Ersatz: informieren"
-                ToolTip.Tip="Gäste ohne Ersatz per Mail oder SMS benachrichtigen; der Termin bleibt stehen" />
+                IsVisible="{Binding CanNotifyWithoutCover}" Content="{loc:T app.view.notifyWithoutCoverButton.content}"
+                ToolTip.Tip="{loc:T app.view.notifyWithoutCoverButton.toolTip}" />
       </StackPanel>
     </DataTemplate>
   </Application.DataTemplates>

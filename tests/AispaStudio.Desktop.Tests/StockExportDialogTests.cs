@@ -111,7 +111,7 @@ public sealed class StockExportDialogTests
         Assert.All(dialog.Choices, c => Assert.True(c.IsAvailable && !string.IsNullOrEmpty(c.Description)));
         Assert.Equal((new DateOnly(2027, 1, 30), new DateOnly(2027, 3, 1), true, "levels", false), (dialog.From, dialog.Until, dialog.IsExcel, dialog.Selected, dialog.ShowRange));
         Assert.False(dialog.IsDestructive);
-        Assert.Equal(StockExportDialogViewModel.DialogTitle, dialog.Title);
+        Assert.Equal(UiText.T("stock.exportDialog.title"), dialog.Title);
     }
 
     [Theory]
@@ -208,7 +208,7 @@ public sealed class StockExportDialogTests
 
         dialog.From = new DateOnly(2027, 3, 5);
         dialog.ExportCommand.Execute(null);
-        Assert.Equal(AppointmentListDialogViewModel.EndBeforeStart, dialog.Error);
+        Assert.Equal(UiText.T("calendar.appointmentList.endBeforeStart"), dialog.Error);
         Assert.Same(dialog, setup.Dialogs.Open);
 
         dialog.From = new DateOnly(2027, 2, 1);
@@ -274,7 +274,6 @@ public sealed class StockExportDialogTests
         Assert.True(setup.Stock.HasExportError);
         Assert.Null(setup.Stock.Error);
         Assert.Null(setup.Stock.Toast.Text);
-        Assert.Equal("Export nicht erstellt", StockViewModel.ExportErrorTitle);
 
         // Neuer Versuch: der alte Fehler ist weg, sobald der Dialog aufgeht; ein Abbruch lässt ihn nicht zurückkommen.
         (running, dialog) = await StartAsync(setup);

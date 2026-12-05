@@ -46,7 +46,7 @@ public sealed class CustomerCardTests
         // Ein Geburtstag braucht das Jahr (Design-Brief 5.17); ein zweistelliges Jahr liegt nie in der Zukunft.
         form.BirthDate = "14.3.";
         await form.SaveCommand.ExecuteAsync(null);
-        Assert.Equal(DateInputParser.YearMissingError, form.BirthDateError);
+        Assert.Equal(UiText.T(DateInputParser.YearMissingErrorKey), form.BirthDateError);
 
         form.BirthDate = "14.3.85";
         await form.SaveCommand.ExecuteAsync(null);
@@ -134,7 +134,7 @@ public sealed class CustomerCardTests
         var hundredError = customers.DiscountPercentError;
         Assert.DoesNotContain(stub.Calls, c => c.Route.StartsWith("PUT ", StringComparison.Ordinal));
         customers.DiscountPercent = "12,5 %";
-        customers.DiscountScope = CustomersViewModel.DiscountScopes.Single(o => o.Scope == CustomerDiscountScope.Products);
+        customers.DiscountScope = customers.DiscountScopes.Single(o => o.Scope == CustomerDiscountScope.Products);
         await customers.SaveDiscountCommand.ExecuteAsync(null);
         var saved = JsonSerializer.Deserialize<CustomerDiscount>(stub.Calls.Last(c => c.Route.StartsWith("PUT ", StringComparison.Ordinal)).Body!, ApiClient.Json);
 
@@ -392,6 +392,26 @@ public sealed class CustomerCardTests
         Assert.False(flags.Single(f => f.Symbol == "+10").IsNote);
     }
 
+    [Fact]
+    public async Task Daten_als_Datei_laedt_den_Export_der_API_speichert_ihn_und_meldet_den_Dateinamen()
+    {
+        var customer = SpaSample.Customers[0];
+        var stub = new StubApi()
+            .On("GET /api/customers?search=", SpaSample.Customers.ToList())
+            .On($"GET /api/customers/{customer.Id}/appointments", new List<AppointmentDto>())
+            .OnFile($"GET /api/customers/{customer.Id}/export", [0x7B, 0x7D], "Daten-Eva-Muster.json", "application/json");
+        var customers = new CustomersViewModel(stub.Client(), TimeProvider.System);
+        await customers.InitializeAsync();
+        customers.Selected = customers.Results[0];
+        var saver = new RecordingFileSaver();
+        customers.Export.Files = saver;
+
+        await customers.SaveDataExportCommand.ExecuteAsync(null);
+
+        Assert.Equal("Daten-Eva-Muster.json", saver.SavedName);
+        Assert.Equal("Gespeichert: Daten-Eva-Muster.json", customers.DataAccessMessage);
+    }
+
     private sealed class RecordingFileSaver : IFileSaver
     {
         public string? SavedName { get; private set; }
@@ -430,5 +450,23 @@ public sealed class CustomerCardTests
         customers.Selected = customers.Results[1];
         Assert.False(customers.IsDataAccessOpen);
         Assert.Null(customers.DataAccessMessage);
+    }
+
+    [Fact]
+    public async Task Die_Karte_der_Auskunft_nennt_bei_Sitz_in_der_Schweiz_Art_25_DSG()
+    {
+        var customer = SpaSample.Customers[0];
+        var stub = new StubApi()
+            .On("GET /api/customers?search=", SpaSample.Customers.ToList())
+            .On($"GET /api/customers/{customer.Id}/appointments", new List<AppointmentDto>())
+            .On("GET /api/tenant", new TenantDto(Guid.NewGuid(), "Day-Spa Zürich", "CH", CompanyProfile.Empty, "Art. 25 DSG"));
+        var customers = new CustomersViewModel(stub.Client(), TimeProvider.System);
+        await customers.InitializeAsync();
+        customers.Selected = customers.Results[0];
+
+        await customers.ToggleDataAccessCommand.ExecuteAsync(null);
+
+        Assert.Contains("(Art. 25 DSG)", customers.DataAccessNotice, StringComparison.Ordinal);
+        Assert.DoesNotContain("DSGVO", customers.DataAccessNotice, StringComparison.Ordinal);
     }
 }

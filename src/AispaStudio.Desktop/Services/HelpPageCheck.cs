@@ -1,4 +1,5 @@
 using System.Globalization;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.Services;
 
@@ -9,8 +10,10 @@ namespace AispaStudio.Desktop.Services;
 public static class HelpPageCheck
 {
     /// <summary>Der Satz zum Problem; <c>null</c>, wenn die Adresse eine HTML-Seite liefert.</summary>
-    public static async Task<string?> ProblemAsync(Uri page, HttpMessageHandler? handler = null, CancellationToken cancellationToken = default)
+    public static async Task<string?> ProblemAsync(Uri page, HttpMessageHandler? handler = null, ITranslator? translator = null,
+        CancellationToken cancellationToken = default)
     {
+        var texts = translator ?? Translations.German;
         using var client = handler is null ? new HttpClient() : new HttpClient(handler, disposeHandler: false);
         client.Timeout = TimeSpan.FromSeconds(5);
         try
@@ -18,18 +21,16 @@ public static class HelpPageCheck
             using var response = await client.GetAsync(page, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
             if (!response.IsSuccessStatusCode)
             {
-                return Missing(page, ((int)response.StatusCode).ToString(CultureInfo.InvariantCulture));
+                return texts.Translate(TextKeys.Keys.Help.Page.NotDelivered,
+                    new { server = page.Authority, status = ((int)response.StatusCode).ToString(CultureInfo.InvariantCulture) });
             }
 
-            return response.Content.Headers.ContentType?.MediaType is "text/html" ? null : Missing(page, "keine Seite");
+            return response.Content.Headers.ContentType?.MediaType is "text/html" ? null
+                : texts.Translate(TextKeys.Keys.Help.Page.NoPage, new { server = page.Authority });
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
-            return $"Der Server {page.Authority} ist nicht erreichbar. Die Verbindung prüfen und die Hilfe noch einmal öffnen.";
+            return texts.Translate(TextKeys.Keys.Help.Page.Unreachable, new { server = page.Authority });
         }
     }
-
-    private static string Missing(Uri page, string answer) =>
-        $"Der Server {page.Authority} liefert die Hilfe nicht aus (Antwort: {answer}). Im Windows-Paket liegt sie neben der App unter „web\\help“; "
-        + "beim Entwickeln AISPA_TEAM_WEB_URL auf den Web-Server (Vite) setzen oder die App über den AppHost starten.";
 }

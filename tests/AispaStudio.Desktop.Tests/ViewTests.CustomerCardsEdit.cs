@@ -1,3 +1,4 @@
+using AispaStudio.Contracts;
 using AispaStudio.Desktop.ViewModels;
 using AispaStudio.Desktop.Views;
 using Avalonia.Controls;
@@ -103,6 +104,38 @@ public sealed partial class ViewTests
             await OpenEditor(shell.Customers, editor);
             await Pump();
             Assert.Equal([editor], OpenEditors(shell.Customers));
+        }
+
+        return calendar;
+    });
+
+    [Fact]
+    public Task Kundenkarte_Termine_behaelt_eine_nicht_waehlbare_feste_Therapeutin_in_der_Auswahl() => Render("hell", "kunden-termine-bisherige-person", async (window, main) =>
+    {
+        var calendar = await SignedInCalendar(main);
+        var shell = (ShellViewModel)main.Content!;
+        await shell.ShowCustomerAsync(SpaSample.Customers[0].Id);
+        await Pump();
+        var customers = shell.Customers;
+        var former = Guid.NewGuid();
+        var guest = customers.Selected! with { Booking = new CustomerBookingPreferences(former, true) };
+        customers.Results[customers.Results.IndexOf(customers.Selected!)] = guest;
+        customers.Selected = guest;
+        await Pump();
+
+        // Zweimal öffnen: Beim zweiten Mal wird der Ersatzeintrag ersetzt, während die Auswahl ihn gewählt hat.
+        for (var round = 0; round < 2; round++)
+        {
+            await customers.EditBookingCommand.ExecuteAsync(null);
+            await Pump();
+
+            var box = window.GetVisualDescendants().OfType<ComboBox>().Single(c => c.Name == "BookingEmployeeBox");
+            Assert.Equal(former, Assert.IsType<EmployeeChoice>(box.SelectedItem).Id);
+            Assert.Equal(former, customers.BookingEmployee?.Id);
+            Assert.True(customers.BookingFixed);
+
+            customers.CancelBookingCommand.Execute(null);
+            await Pump();
         }
 
         return calendar;

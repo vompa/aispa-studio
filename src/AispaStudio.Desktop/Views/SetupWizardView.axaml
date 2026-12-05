@@ -2,10 +2,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.SetupWizardView"
              x:DataType="vm:SetupWizardViewModel"
              Background="{DynamicResource BgBrush}"
-             AutomationProperties.Name="Betrieb einrichten">
+             AutomationProperties.Name="{loc:T setup.title}">
   <!--
     Assistent „Betrieb einrichten“ (ADR 0104, Entscheidungen 4 bis 6): ein Schritt je Seite im Inhaltsbereich der Shell. Aufbau wie die übrigen Verwaltungsmasken
     (masken.md): Überschrift mit Fragezeichen, ein Schritt als Karte, Knopfleiste fest im Fuß. Genau ein Standardknopf je Zustand (SetupWizardViewModel.DefaultButton).
@@ -19,17 +20,17 @@
         <StackPanel Spacing="20">
           <StackPanel Spacing="8">
             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-              <TextBlock Text="Betrieb einrichten" Classes="h2" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:T setup.title}" Classes="h2" VerticalAlignment="Center" />
               <TextBlock Grid.Column="1" x:Name="StepText" Text="{Binding StepText}" Classes="muted" VerticalAlignment="Center" IsVisible="{Binding HasStep}"
                          AutomationProperties.LiveSetting="Polite" />
               <ui:HelpButton Grid.Column="2" Topic="firmendaten" Section="betrieb-einrichten-assistent" />
             </Grid>
-            <TextBlock Classes="muted" TextWrapping="Wrap" Text="Von den Öffnungszeiten bis zum ersten buchbaren Termin. Jeder Schritt lässt sich überspringen." />
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T setup.intro}" />
           </StackPanel>
 
-          <ui:InfoBar x:Name="LoadErrorBar" Severity="Error" Title="Einrichtung nicht geladen" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
-                      ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
-          <TextBlock Text="Lade Einrichtung …" Classes="muted" IsVisible="{Binding IsLoading}" />
+          <ui:InfoBar x:Name="LoadErrorBar" Severity="Error" Title="{loc:T setup.load.errorTitle}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                      ActionText="{loc:T setup.reload}" ActionCommand="{Binding LoadCommand}" />
+          <TextBlock Text="{loc:T setup.load.busy}" Classes="muted" IsVisible="{Binding IsLoading}" />
 
           <Border Classes="card" IsVisible="{Binding HasStep}">
             <StackPanel Spacing="12">
@@ -39,7 +40,7 @@
               <TextBlock x:Name="MissingText" Text="{Binding Missing}" TextWrapping="Wrap" IsVisible="{Binding Missing, Converter={x:Static ObjectConverters.IsNotNull}}" />
               <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsDone}">
                 <ui:Icon Data="{x:Static ui:Icons.Check}" Width="16" Height="16" VerticalAlignment="Center" />
-                <TextBlock Text="Erledigt" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:T setup.done}" VerticalAlignment="Center" />
               </StackPanel>
               <TextBlock x:Name="NoteText" Text="{Binding Note}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
@@ -58,13 +59,13 @@
                         <ui:TimeField Grid.Column="1" CommittedText="{Binding OpensText}" IsVisible="{Binding IsOpen}" AutomationProperties.Name="{Binding OpensName}" />
                         <TextBlock Grid.Column="2" Text="–" VerticalAlignment="Center" IsVisible="{Binding IsOpen}" />
                         <ui:TimeField Grid.Column="3" CommittedText="{Binding ClosesText}" IsVisible="{Binding IsOpen}" AutomationProperties.Name="{Binding ClosesName}" />
-                        <TextBlock Grid.Column="1" Text="geschlossen" Classes="muted" VerticalAlignment="Center" IsVisible="{Binding !IsOpen}" />
+                        <TextBlock Grid.Column="1" Text="{loc:T setup.hours.closed}" Classes="muted" VerticalAlignment="Center" IsVisible="{Binding !IsOpen}" />
                       </Grid>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                  <Button x:Name="CopyDayButton" Content="Für alle Tage übernehmen" ToolTip.Tip="Überträgt die Zeiten des ersten geöffneten Tages auf alle geöffneten Tage" Command="{Binding CopyFirstDayCommand}" />
+                  <Button x:Name="CopyDayButton" Content="{loc:T setup.hours.copy}" ToolTip.Tip="{loc:T setup.hours.copyTip}" Command="{Binding CopyFirstDayCommand}" />
                 </StackPanel>
               </StackPanel>
 
@@ -83,12 +84,12 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                  <ui:FormField Label="Name des Raums" IsRequired="True">
-                    <TextBox x:Name="NewRoomBox" Text="{Binding NewRoomName}" PlaceholderText="Neuer Raum" />
+                  <ui:FormField Label="{loc:T setup.rooms.name}" IsRequired="True">
+                    <TextBox x:Name="NewRoomBox" Text="{Binding NewRoomName}" PlaceholderText="{loc:T setup.rooms.placeholder}" />
                   </ui:FormField>
-                  <Button Grid.Column="1" x:Name="AddRoomButton" Content="Raum hinzufügen" Command="{Binding AddRoomCommand}" VerticalAlignment="Top" Margin="0,22,0,0"
+                  <Button Grid.Column="1" x:Name="AddRoomButton" Content="{loc:T setup.rooms.add}" Command="{Binding AddRoomCommand}" VerticalAlignment="Top" Margin="0,22,0,0"
                           Classes.primary="{Binding AddRoomIsDefault}" IsDefault="{Binding AddRoomIsDefault}"
-                          ui:DisabledHint.Text="Verfügbar, sobald der Name des Raums eingetragen ist." />
+                          ui:DisabledHint.Text="{loc:T setup.rooms.addHint}" />
                 </Grid>
               </StackPanel>
 
@@ -116,7 +117,7 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <TextBlock Text="Räume für die gewählten Behandlungen" Classes="h3" IsVisible="{Binding HasTreatmentRoom}" />
+                <TextBlock Text="{loc:T setup.treatments.rooms}" Classes="h3" IsVisible="{Binding HasTreatmentRoom}" />
                 <ItemsControl x:Name="RoomChoiceList" ItemsSource="{Binding RoomChoices}">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -130,12 +131,12 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <StackPanel x:Name="NoRoomHint" Spacing="8" IsVisible="{Binding ShowNoRoomHint}">
-                  <TextBlock Text="{x:Static vm:SetupWizardViewModel.NoRoomHint}" TextWrapping="Wrap" />
-                  <Button x:Name="ShowRoomsButton" Content="Zum Schritt Räume" Command="{Binding ShowRoomsStepCommand}" HorizontalAlignment="Left" />
+                  <TextBlock Text="{loc:T setup.treatments.noRoom}" TextWrapping="Wrap" />
+                  <Button x:Name="ShowRoomsButton" Content="{loc:T setup.treatments.toRooms}" Command="{Binding ShowRoomsStepCommand}" HorizontalAlignment="Left" />
                 </StackPanel>
-                <Button x:Name="ApplyCatalogButton" Content="Behandlungen anlegen" Command="{Binding ApplyCatalogCommand}" HorizontalAlignment="Left"
+                <Button x:Name="ApplyCatalogButton" Content="{loc:T setup.treatments.apply}" Command="{Binding ApplyCatalogCommand}" HorizontalAlignment="Left"
                         Classes.primary="{Binding ApplyCatalogIsDefault}" IsDefault="{Binding ApplyCatalogIsDefault}"
-                        ui:DisabledHint.Text="Verfügbar, sobald ein Paket und ein Raum gewählt sind." />
+                        ui:DisabledHint.Text="{loc:T setup.treatments.applyHint}" />
                 <ui:InfoBar x:Name="CatalogResult" Severity="Success" Message="{Binding CatalogMessage}" IsVisible="{Binding HasCatalogMessage}" />
               </StackPanel>
 
@@ -154,14 +155,14 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                  <ui:FormField Label="Vorname" IsRequired="True">
+                  <ui:FormField Label="{loc:T setup.team.firstName}" IsRequired="True">
                     <TextBox x:Name="FirstNameBox" Text="{Binding FirstName}" />
                   </ui:FormField>
-                  <ui:FormField Grid.Column="1" Label="Nachname" IsRequired="True">
+                  <ui:FormField Grid.Column="1" Label="{loc:T setup.team.lastName}" IsRequired="True">
                     <TextBox x:Name="LastNameBox" Text="{Binding LastName}" />
                   </ui:FormField>
                 </Grid>
-                <TextBlock Text="Qualifikationen" Classes="h3" IsVisible="{Binding HasQualifications}" />
+                <TextBlock Text="{loc:T setup.team.qualifications}" Classes="h3" IsVisible="{Binding HasQualifications}" />
                 <ItemsControl x:Name="QualificationList" ItemsSource="{Binding QualificationChoices}">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -174,10 +175,10 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <CheckBox x:Name="WorksAtOpeningHoursCheck" IsChecked="{Binding WorksAtOpeningHours}" Content="Arbeitet zu den Öffnungszeiten" />
-                <Button x:Name="AddPersonButton" Content="Person hinzufügen" Command="{Binding AddPersonCommand}" HorizontalAlignment="Left"
+                <CheckBox x:Name="WorksAtOpeningHoursCheck" IsChecked="{Binding WorksAtOpeningHours}" Content="{loc:T setup.team.worksOpeningHours}" />
+                <Button x:Name="AddPersonButton" Content="{loc:T setup.team.add}" Command="{Binding AddPersonCommand}" HorizontalAlignment="Left"
                         Classes.primary="{Binding AddPersonIsDefault}" IsDefault="{Binding AddPersonIsDefault}"
-                        ui:DisabledHint.Text="Verfügbar, sobald Vorname und Nachname eingetragen sind." />
+                        ui:DisabledHint.Text="{loc:T setup.team.addHint}" />
               </StackPanel>
 
               <ui:InfoBar x:Name="StepError" Severity="Error" Message="{Binding Error}" IsVisible="{Binding HasError}" />
@@ -186,22 +187,22 @@
           <!-- Abschlussseite „Fertig“: Bereitschaft aus der API und die offenen Schritte -->
           <Border x:Name="FinishCard" Classes="card" IsVisible="{Binding IsFinishStep}">
             <StackPanel Spacing="12">
-              <ui:InfoBar x:Name="ReadinessErrorBar" Severity="Error" Title="Bereitschaft nicht geladen" Message="{Binding ReadinessError}" IsVisible="{Binding HasReadinessError}"
-                          ActionText="Erneut laden" ActionCommand="{Binding LoadReadinessCommand}" />
-              <TextBlock Text="Prüfe die Bereitschaft …" Classes="muted" IsVisible="{Binding IsBusy}" />
+              <ui:InfoBar x:Name="ReadinessErrorBar" Severity="Error" Title="{loc:T setup.readiness.errorTitle}" Message="{Binding ReadinessError}" IsVisible="{Binding HasReadinessError}"
+                          ActionText="{loc:T setup.reload}" ActionCommand="{Binding LoadReadinessCommand}" />
+              <TextBlock Text="{loc:T setup.readiness.busy}" Classes="muted" IsVisible="{Binding IsBusy}" />
               <StackPanel x:Name="ReadyPanel" Spacing="8" IsVisible="{Binding IsReady}">
-                <TextBlock x:Name="ReadyTitle" Text="Das Spa ist bereit für den ersten Termin" Classes="h2" TextWrapping="Wrap" />
+                <TextBlock x:Name="ReadyTitle" Text="{loc:T setup.readiness.ready}" Classes="h2" TextWrapping="Wrap" />
                 <TextBlock x:Name="ReadyTreatment" Text="{Binding FirstSlotTreatment}" TextWrapping="Wrap" />
                 <TextBlock x:Name="ReadyWhen" Text="{Binding FirstSlotWhen}" Classes="muted" TextWrapping="Wrap" />
-                <Button x:Name="OpenCalendarButton" Content="Probetermin im Kalender" Command="{Binding OpenCalendarCommand}" HorizontalAlignment="Left"
+                <Button x:Name="OpenCalendarButton" Content="{loc:T setup.readiness.openCalendar}" Command="{Binding OpenCalendarCommand}" HorizontalAlignment="Left"
                         Classes.primary="{Binding OpenCalendarIsDefault}" IsDefault="{Binding OpenCalendarIsDefault}" />
               </StackPanel>
               <StackPanel x:Name="NotReadyPanel" Spacing="8" IsVisible="{Binding IsNotReady}">
-                <TextBlock Text="Noch nicht buchbar" Classes="h2" TextWrapping="Wrap" />
+                <TextBlock Text="{loc:T setup.readiness.notReady}" Classes="h2" TextWrapping="Wrap" />
                 <TextBlock x:Name="NotReadyReason" Text="{Binding NotReadyReason}" TextWrapping="Wrap" />
               </StackPanel>
               <StackPanel x:Name="OpenStepsPanel" Spacing="8" IsVisible="{Binding HasOpenSteps}">
-                <TextBlock Text="Noch zu tun" Classes="h3" />
+                <TextBlock Text="{loc:T setup.readiness.openSteps}" Classes="h3" />
                 <ItemsControl x:Name="OpenStepList" ItemsSource="{Binding OpenSteps}">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -215,7 +216,7 @@
                           <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
                           <TextBlock Text="{Binding Missing}" Classes="muted small" TextWrapping="Wrap" />
                         </StackPanel>
-                        <Button Grid.Column="1" Content="Zum Schritt" Classes="ghost" VerticalAlignment="Center"
+                        <Button Grid.Column="1" Content="{loc:T setup.readiness.toStep}" Classes="ghost" VerticalAlignment="Center"
                                 Command="{Binding $parent[UserControl].((vm:SetupWizardViewModel)DataContext)?.GoToStepCommand}" CommandParameter="{Binding}"
                                 AutomationProperties.Name="{Binding JumpName}" />
                       </Grid>
@@ -231,16 +232,16 @@
 
     <Border Grid.Row="1" Classes="divider" VerticalAlignment="Top" />
     <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" Margin="0,12,16,12">
-      <Button x:Name="BackButton" Content="Zurück" Classes.ghost="{Binding !BackIsDefault}" Command="{Binding BackCommand}" IsVisible="{Binding HasBack}"
+      <Button x:Name="BackButton" Content="{loc:T setup.back}" Classes.ghost="{Binding !BackIsDefault}" Command="{Binding BackCommand}" IsVisible="{Binding HasBack}"
               Classes.primary="{Binding BackIsDefault}" IsDefault="{Binding BackIsDefault}" />
-      <Button x:Name="SaveButton" Content="Speichern" Command="{Binding SaveHoursCommand}" IsVisible="{Binding IsHoursStep}"
+      <Button x:Name="SaveButton" Content="{loc:T setup.save}" Command="{Binding SaveHoursCommand}" IsVisible="{Binding IsHoursStep}"
               Classes.primary="{Binding SaveIsDefault}" IsDefault="{Binding SaveIsDefault}" />
-      <Button x:Name="OpenAdminButton" Content="In der Verwaltung öffnen" Command="{Binding OpenAdminCommand}" IsVisible="{Binding ShowOpenAdmin}"
+      <Button x:Name="OpenAdminButton" Content="{loc:T setup.openAdmin}" Command="{Binding OpenAdminCommand}" IsVisible="{Binding ShowOpenAdmin}"
               Classes.primary="{Binding OpenAdminIsDefault}" IsDefault="{Binding OpenAdminIsDefault}" />
-      <Button x:Name="NextButton" Content="Weiter" Command="{Binding NextCommand}" IsVisible="{Binding ShowNext}"
+      <Button x:Name="NextButton" Content="{loc:T setup.next}" Command="{Binding NextCommand}" IsVisible="{Binding ShowNext}"
               Classes.primary="{Binding NextIsDefault}" IsDefault="{Binding NextIsDefault}" />
-      <Button x:Name="SkipButton" Content="Überspringen" Classes="ghost" Command="{Binding NextCommand}" IsVisible="{Binding ShowSkip}" />
-      <Button x:Name="CloseButton" Content="Schließen" Command="{Binding CloseCommand}"
+      <Button x:Name="SkipButton" Content="{loc:T setup.skip}" Classes="ghost" Command="{Binding NextCommand}" IsVisible="{Binding ShowSkip}" />
+      <Button x:Name="CloseButton" Content="{loc:T setup.close}" Command="{Binding CloseCommand}"
               Classes.primary="{Binding CloseIsDefault}" IsDefault="{Binding CloseIsDefault}" />
     </StackPanel>
   </Grid>

@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -16,7 +17,7 @@ internal static class FreeTimeFinder
     /// Ergebnis ohne Zeiten und ohne Fehler heißt: <paramref name="isCurrent"/> sagt, dass eine neuere Suche läuft.
     /// </summary>
     public static async Task<(List<AvailableSlot>? Slots, string? Error)> FindAsync(IWorkstationApi api, Guid locationId, Guid treatmentId, DateOnly from, int span,
-        string extraQuery, int wanted, Func<AvailableSlot, bool> keep, Func<DateTimeOffset, DateOnly> dayOf, Func<bool> isCurrent)
+        string extraQuery, int wanted, Func<AvailableSlot, bool> keep, Func<DateTimeOffset, DateOnly> dayOf, Func<bool> isCurrent, ITranslator? translator = null)
     {
         var found = new List<AvailableSlot>();
         var last = from.AddDays(span);
@@ -34,7 +35,8 @@ internal static class FreeTimeFinder
 
             if (result.Value is null)
             {
-                return (null, api.IsOffline ? "Ohne Verbindung lassen sich freie Zeiten nicht suchen." : result.Error ?? "Die Suche hat nicht geklappt.");
+                var texts = translator ?? Translations.German;
+                return (null, api.IsOffline ? texts.Translate(TextKeys.Keys.FreeTime.Finder.Offline) : result.Error ?? texts.Translate(TextKeys.Keys.FreeTime.Finder.Failed));
             }
 
             found.AddRange(result.Value.Where(keep));

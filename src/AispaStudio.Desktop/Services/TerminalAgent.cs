@@ -1,4 +1,6 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
+using AispaStudio.Desktop.ViewModels;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AispaStudio.Desktop.Services;
@@ -8,18 +10,23 @@ namespace AispaStudio.Desktop.Services;
 /// führt sie am Gerät aus und meldet das Ergebnis. Läuft nur auf dem PC, der in den Geräte-Einstellungen dafür gewählt ist,
 /// damit nie zwei PCs denselben Auftrag ans Gerät schicken.
 /// </summary>
-public sealed partial class TerminalAgent(IWorkstationApi api, Guid terminalId, ICardTerminalDriver driver, TimeSpan? interval = null) : ObservableObject, IAsyncDisposable
+public sealed partial class TerminalAgent(IWorkstationApi api, Guid terminalId, ICardTerminalDriver driver, TimeSpan? interval = null,
+    ITranslator? translator = null) : LocalizedViewModel(translator, nameof(Status)), IAsyncDisposable
 {
     private readonly HashSet<Guid> _done = [];
     private readonly Dictionary<Guid, CardTerminalResult> _unreported = [];
     private readonly CancellationTokenSource _stop = new();
     private Task? _loop;
+    private string? _status;
 
     public Guid TerminalId => terminalId;
 
     /// <summary>Zuletzt Erlebtes für die Anzeige, z. B. „Zahlung 89,00 € genehmigt“.</summary>
-    [ObservableProperty]
-    public partial string Status { get; private set; } = "Wartet auf Zahlungen.";
+    public string Status
+    {
+        get => _status ?? T(TextKeys.Keys.Devices.Terminal.Waiting);
+        private set => SetProperty(ref _status, value);
+    }
 
     /// <summary>Ausgang ungewiss (Verbindung während der Zahlung abgebrochen): an der Kasse prüfen, nicht automatisch melden.</summary>
     [ObservableProperty]
@@ -65,18 +72,11 @@ public sealed partial class TerminalAgent(IWorkstationApi api, Guid terminalId, 
                 continue;
             }
 
-            var (kind, genitive, done) = job.Status switch
-            {
-                CardPaymentStatus.ReversalPending => ("Storno", "des Stornos", "storniert"),
-                CardPaymentStatus.RefundPending => ("Gutschrift", "der Gutschrift", "gutgeschrieben"),
-                _ => ("Zahlung", "der Zahlung", "genehmigt"),
-            };
+            var texts = TextsFor(job.Status);
             CardTerminalResult result;
             try
             {
-                Status = job.Status == CardPaymentStatus.RefundPending
-                    ? $"Gutschrift {Money(job)} läuft am Terminal: bitte die Karte des Gastes vorlegen …"
-                    : $"{kind} {Money(job)} läuft am Terminal …";
+                Status = Text(texts.Running, job);
                 result = job.Status switch
                 {
                     CardPaymentStatus.ReversalPending => await driver.ReverseAsync(job.Reference, ct).ConfigureAwait(true),
@@ -92,10 +92,7 @@ public sealed partial class TerminalAgent(IWorkstationApi api, Guid terminalId, 
             catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
             {
                 NeedsAttention = true;
-                Status = $"Verbindung zum Terminal während {genitive} über {Money(job)} abgebrochen. " +
-                    (job.Status == CardPaymentStatus.RefundPending
-                        ? "Bitte am Terminal den letzten Beleg prüfen und die Gutschrift falls nötig direkt am Terminal ausführen."
-                        : "Bitte am Terminal den letzten Beleg prüfen und die Zahlung an der Kassa abbrechen oder stornieren.");
+                Status = Text(texts.Interrupted, job);
                 continue;
             }
 
@@ -106,12 +103,23 @@ public sealed partial class TerminalAgent(IWorkstationApi api, Guid terminalId, 
             }
 
             Status = reported.Ok
-                ? $"{kind} {Money(job)} {(result.Approved ? done : "nicht " + done)}."
-                : $"Ergebnis konnte nicht gemeldet werden: {reported.Error}";
+                ? Text(result.Approved ? texts.Done : texts.NotDone, job)
+                : T(TextKeys.Keys.Devices.Terminal.ReportFailed, new { error = reported.Error ?? "" });
         }
     }
 
-    private static string Money(CardPaymentDto job) => ViewModels.Money.Format(job.Amount);
+    /// <summary>Ganze Sätze je Art des Auftrags (Zahlung, Storno, Gutschrift).</summary>
+    private static (string Running, string Done, string NotDone, string Interrupted) TextsFor(CardPaymentStatus status) => status switch
+    {
+        CardPaymentStatus.ReversalPending => (TextKeys.Keys.Devices.Terminal.Reversal.Running, TextKeys.Keys.Devices.Terminal.Reversal.Done,
+            TextKeys.Keys.Devices.Terminal.Reversal.NotDone, TextKeys.Keys.Devices.Terminal.Reversal.Interrupted),
+        CardPaymentStatus.RefundPending => (TextKeys.Keys.Devices.Terminal.Refund.Running, TextKeys.Keys.Devices.Terminal.Refund.Done,
+            TextKeys.Keys.Devices.Terminal.Refund.NotDone, TextKeys.Keys.Devices.Terminal.Refund.Interrupted),
+        _ => (TextKeys.Keys.Devices.Terminal.Payment.Running, TextKeys.Keys.Devices.Terminal.Payment.Done,
+            TextKeys.Keys.Devices.Terminal.Payment.NotDone, TextKeys.Keys.Devices.Terminal.Payment.Interrupted),
+    };
+
+    private string Text(string key, CardPaymentDto job) => T(key, new { amount = Money.Format(job.Amount) });
 
     public async ValueTask DisposeAsync()
     {

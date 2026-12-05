@@ -1,0 +1,59 @@
+{
+  "time": {
+    "textBlock": {
+      "text": "Gast (optional)"
+    },
+    "formField": {
+      "label": "Behandlung"
+    },
+    "freeTimeTreatment": {
+      "placeholderText": "Behandlung wählen"
+    },
+    "formField2": {
+      "label": "Bei"
+    },
+    "formField3": {
+      "label": "Raum"
+    },
+    "formField4": {
+      "label": "Tageszeit"
+    },
+    "freeTimeLanguageLabel": {
+      "text": "Sprache des Gastes"
+    },
+    "freeTimeGenderLabel": {
+      "text": "Gast wünscht"
+    },
+    "grid": {
+      "toolTip": "Der Punkt zeigt die Farbe der Person im Kalender"
+    },
+    "border": {
+      "toolTip": "Die bevorzugte oder feste Therapeut:in des Gastes"
+    },
+    "textBlock2": {
+      "text": "Wunsch"
+    },
+    "dayHint": "An diesem Tag ist nichts frei.",
+    "summary": "Behandlung wählen; die freien Zeiten leuchten im Kalender.",
+    "summary2": "Suche läuft …",
+    "relaxText": "Tageszeit: egal",
+    "relaxText2": "Alle Personen",
+    "relaxText3": "Alle Räume",
+    "bookText": "Für {{inHouseName}} buchen (Enter)",
+    "bookText2": "Diese Zeit buchen (Enter)",
+    "slotCount_one": "{{count}} freie Zeiten. ↑ ↓ wechseln, Enter bucht.",
+    "slotCount_other": "{{count}} freie Zeiten. ↑ ↓ wechseln, Enter bucht.",
+    "noSlotsLimited": "In den nächsten {{days}} Tagen ist nichts frei: {{limits}}.",
+    "noSlotsOtherTreatment": "In den nächsten {{days}} Tagen ist nichts frei. Eine andere Behandlung kann mehr Platz haben.",
+    "limitPerson": "bei {{name}}",
+    "limitRoom": "im {{name}}",
+    "all": "Alle",
+    "leavesGap": "lässt eine Lücke",
+    "outsideWish": "außerhalb der Wunschzeit des Gastes",
+    "speaks": "spricht {{language}}",
+    "snugTip": "Schließt ohne Lücke an",
+    "snugName": "passt genau",
+    "wishName": "Wunsch",
+    "durationMinutes": "{{value}} Min."
+  }
+}

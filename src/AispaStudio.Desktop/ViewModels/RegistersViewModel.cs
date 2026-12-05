@@ -1,14 +1,16 @@
 using System.Collections.ObjectModel;
 using System.Security.Cryptography;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace AispaStudio.Desktop.ViewModels;
 
-public sealed class RegisterRow(CashRegisterDto register, string location) : ObservableObject
+public sealed class RegisterRow(CashRegisterDto register, string location, ITranslator? translator = null) : ObservableObject
 {
+    private readonly ITranslator _text = translator ?? Translations.German;
     private CashRegisterDto _register = register;
 
     public CashRegisterDto Register => _register;
@@ -19,9 +21,9 @@ public sealed class RegisterRow(CashRegisterDto register, string location) : Obs
 
     public string Country => Register.Country switch
     {
-        FiscalCountry.AT => "Österreich",
-        FiscalCountry.DE => "Deutschland",
-        FiscalCountry.CH => "Schweiz",
+        FiscalCountry.AT => _text.Translate(TextKeys.Keys.Registers.Row.CountryAt),
+        FiscalCountry.DE => _text.Translate(TextKeys.Keys.Registers.Row.CountryDe),
+        FiscalCountry.CH => _text.Translate(TextKeys.Keys.Registers.Row.CountryCh),
         _ => Register.Country.ToString(),
     };
 
@@ -29,17 +31,24 @@ public sealed class RegisterRow(CashRegisterDto register, string location) : Obs
 
     public string Status => (Register.IsActive, Register.OtherSite, Register.Readiness?.State) switch
     {
-        (false, _, _) => "Außer Betrieb",
-        (_, true, _) => "Andere Kassenstelle",
-        (_, _, FiscalReadinessState.Ready) => "Bereit",
-        (_, _, FiscalReadinessState.Practice) => "Übungsbetrieb",
-        (_, _, FiscalReadinessState.NotReady) => "Nicht bereit",
-        _ => "Aktiv",
+        (false, _, _) => _text.Translate(TextKeys.Keys.Registers.Row.Inactive),
+        (_, true, _) => _text.Translate(TextKeys.Keys.Registers.Row.OtherSite),
+        (_, _, FiscalReadinessState.Ready) => _text.Translate(TextKeys.Keys.Registers.Row.Ready),
+        (_, _, FiscalReadinessState.Practice) => _text.Translate(TextKeys.Keys.Registers.Row.Practice),
+        (_, _, FiscalReadinessState.NotReady) => _text.Translate(TextKeys.Keys.Registers.Row.NotReady),
+        _ => _text.Translate(TextKeys.Keys.Registers.Row.Active),
     };
 
     public bool IsPractice => Register.IsPractice;
 
-    public string Name => $"{Code}, {Place}, {Status}{(IsPractice ? ", Übungskassa" : "")}";
+    public string Name
+    {
+        get
+        {
+            var name = $"{Code}, {Place}, {Status}";
+            return IsPractice ? _text.Translate(TextKeys.Keys.Registers.Row.PracticeName, new { name }) : name;
+        }
+    }
 
     public IReadOnlyList<string> Reasons => Register.Readiness?.Reasons ?? [];
 
@@ -53,7 +62,7 @@ public sealed class RegisterRow(CashRegisterDto register, string location) : Obs
     }
 }
 
-public sealed partial class RegistersViewModel(IWorkstationApi api, ToastState toast, TimeProvider? time = null) : ViewModelBase, INativeArea
+public sealed partial class RegistersViewModel(IWorkstationApi api, ToastState toast, TimeProvider? time = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(LoadStatusTitle), nameof(Title)), INativeArea
 {
     private Guid? _requestedRegisterId;
     private Task? _loading;
@@ -82,7 +91,7 @@ public sealed partial class RegistersViewModel(IWorkstationApi api, ToastState t
             return;
         }
 
-        var fiscal = new RegisterFiscalViewModel(api, value.Register, toast, (time ?? TimeProvider.System).LocalTimeZone, showProvider: true)
+        var fiscal = new RegisterFiscalViewModel(api, value.Register, toast, (time ?? TimeProvider.System).LocalTimeZone, showProvider: true, Translator)
         {
             Dialogs = Dialogs,
         };
@@ -117,7 +126,7 @@ public sealed partial class RegistersViewModel(IWorkstationApi api, ToastState t
     [NotifyPropertyChangedFor(nameof(ShowEmpty))]
     public partial string? LoadError { get; private set; }
 
-    public string LoadStatusTitle => IsLoaded ? "Kassenstand möglicherweise veraltet" : "Die Kassen konnten nicht geladen werden.";
+    public string LoadStatusTitle => IsLoaded ? T(TextKeys.Keys.Registers.View.LoadStatusTitle) : T(TextKeys.Keys.Registers.View.LoadStatusTitle2);
 
     [ObservableProperty]
     public partial string? Error { get; private set; }
@@ -126,7 +135,7 @@ public sealed partial class RegistersViewModel(IWorkstationApi api, ToastState t
 
     public bool HasSelection => SelectedRow is not null;
 
-    public string Title => "Kassen";
+    public string Title => T(TextKeys.Keys.Registers.View.AreaTitle);
 
     public bool HasUnsavedChanges => false;
 
@@ -160,7 +169,7 @@ public sealed partial class RegistersViewModel(IWorkstationApi api, ToastState t
         var row = Rows.FirstOrDefault(item => item.Register.Id == register.Id);
         if (row is null)
         {
-            row = new RegisterRow(register, location ?? "Unbekannter Standort");
+            row = new RegisterRow(register, location ?? T(TextKeys.Keys.Registers.Row.UnknownLocation), Translator);
             Rows.Add(row);
         }
 
@@ -207,12 +216,12 @@ public sealed partial class RegistersViewModel(IWorkstationApi api, ToastState t
 
                 if (registers.Value is null || locations?.Value is null)
                 {
-                    LoadError = registers.Error ?? locations?.Error ?? "Der aktuelle Kassenstand wurde nicht geladen.";
+                    LoadError = registers.Error ?? locations?.Error ?? T(TextKeys.Keys.Registers.View.LoadError);
                     return;
                 }
 
                 var cached = registers.CachedAt is not null || locations.CachedAt is not null;
-                LoadError = cached ? "Die Verbindung fehlt. Angezeigt wird der letzte verfügbare Stand." : null;
+                LoadError = cached ? T(TextKeys.Keys.Registers.View.LoadError2) : null;
                 if (cached && IsLoaded)
                 {
                     return;
@@ -224,7 +233,7 @@ public sealed partial class RegistersViewModel(IWorkstationApi api, ToastState t
                 Rows.Clear();
                 foreach (var register in registers.Value)
                 {
-                    Rows.Add(new RegisterRow(register, names.GetValueOrDefault(register.LocationId, "Unbekannter Standort")));
+                    Rows.Add(new RegisterRow(register, names.GetValueOrDefault(register.LocationId, T(TextKeys.Keys.Registers.Row.UnknownLocation)), Translator));
                 }
 
                 SelectedRow = Rows.FirstOrDefault(row => row.Register.Id == selectedId) ?? Rows.FirstOrDefault();
@@ -261,9 +270,9 @@ public sealed partial class RegistersViewModel(IWorkstationApi api, ToastState t
             return;
         }
 
-        var answer = await AskAsync(new ConfirmRequest("Kassa außer Betrieb nehmen?",
-            $"An der Kassa {register.Code} kann danach niemand mehr kassieren.", "Außer Betrieb nehmen",
-            Notice: register.Country == FiscalCountry.AT && !register.IsPractice ? "Die Kassa danach in FinanzOnline abmelden." : null)).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Registers.View.Text),
+            T(TextKeys.Keys.Registers.View.Text2, new { code = register.Code }), T(TextKeys.Keys.Registers.View.Text3),
+            Notice: register.Country == FiscalCountry.AT && !register.IsPractice ? T(TextKeys.Keys.Registers.View.Text4) : null)).ConfigureAwait(true);
         if (!answer.IsConfirmed || HasUnresolvedSubstitute(register.Id))
         {
             return;
@@ -272,7 +281,7 @@ public sealed partial class RegistersViewModel(IWorkstationApi api, ToastState t
         var result = await api.PostAsync<ReceiptDto>($"api/pos/registers/{register.Id}/decommission", null).ConfigureAwait(true);
         if (result.Value is null)
         {
-            Error = result.Error ?? "Die Kassa konnte nicht außer Betrieb genommen werden.";
+            Error = result.Error ?? T(TextKeys.Keys.Registers.View.Error);
             return;
         }
 
@@ -289,11 +298,11 @@ public sealed partial class RegistersViewModel(IWorkstationApi api, ToastState t
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or CryptographicException)
         {
-            Error = "Die Kassa ist außer Betrieb. Der lokale Stand konnte nicht gespeichert werden.";
+            Error = T(TextKeys.Keys.Registers.View.Error2);
             return;
         }
 
-        toast.Show("Kassa außer Betrieb genommen");
+        toast.Show(T(TextKeys.Keys.Registers.View.Show));
     }
 
     private bool HasUnresolvedSubstitute(Guid registerId)
@@ -303,7 +312,7 @@ public sealed partial class RegistersViewModel(IWorkstationApi api, ToastState t
             return false;
         }
 
-        Error = "Vor der Außerbetriebnahme im Bereich „Abgleich“ alle Ersatzbelege dieser Kassa nacherfassen.";
+        Error = T(TextKeys.Keys.Registers.View.Error3);
         return true;
     }
 }

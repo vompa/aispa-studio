@@ -3,6 +3,7 @@
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
              xmlns:c="using:AispaStudio.Contracts"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.LoginView"
              x:DataType="vm:LoginViewModel"
              x:Name="Root">
@@ -25,23 +26,23 @@
           </Border>
           <StackPanel Spacing="6">
             <TextBlock x:Name="BrandName" Text="AISPA Studio" FontSize="34" FontWeight="SemiBold" Foreground="{DynamicResource RailFgBrush}" />
-            <TextBlock Text="Rezeption, Kalender und Kassa für Ihr Day-Spa." FontSize="{DynamicResource FontSizeSubheading}" Foreground="{DynamicResource RailFg2Brush}"
+            <TextBlock Text="{loc:T login.brand.tagline}" FontSize="{DynamicResource FontSizeSubheading}" Foreground="{DynamicResource RailFg2Brush}"
                        TextWrapping="Wrap" />
-            <TextBlock Text="Eine Konzeptstudie zur KI-nativen Softwareentwicklung." FontSize="{DynamicResource FontSizeText}" Foreground="{DynamicResource RailFg2Brush}"
+            <TextBlock Text="{loc:T login.brand.study}" FontSize="{DynamicResource FontSizeText}" Foreground="{DynamicResource RailFg2Brush}"
                        TextWrapping="Wrap" />
           </StackPanel>
           <StackPanel Spacing="12" Margin="0,8,0,0">
             <StackPanel Orientation="Horizontal" Spacing="12">
               <ui:Icon Data="{x:Static ui:Icons.Calendar}" Foreground="{DynamicResource RailMarkBrush}" />
-              <TextBlock Text="Team und Räume in einem Kalender" Foreground="{DynamicResource RailFgBrush}" />
+              <TextBlock Text="{loc:T login.brand.calendar}" Foreground="{DynamicResource RailFgBrush}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="12">
               <ui:Icon Data="{x:Static ui:Icons.Register}" Foreground="{DynamicResource RailMarkBrush}" />
-              <TextBlock Text="Kassa mit RKSV-Signatur und Tagesabschluss" Foreground="{DynamicResource RailFgBrush}" />
+              <TextBlock Text="{loc:T login.brand.register}" Foreground="{DynamicResource RailFgBrush}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="12">
               <ui:Icon Data="{x:Static ui:Icons.Mail}" Foreground="{DynamicResource RailMarkBrush}" />
-              <TextBlock Text="Anfragen aus allen Kanälen, von der KI vorbereitet" Foreground="{DynamicResource RailFgBrush}" />
+              <TextBlock Text="{loc:T login.brand.inquiries}" Foreground="{DynamicResource RailFgBrush}" />
             </StackPanel>
           </StackPanel>
         </StackPanel>
@@ -57,19 +58,19 @@
             <ui:Icon Data="{x:Static ui:Icons.Logo}" Foreground="{DynamicResource AccentFgBrush}" Width="26" Height="26" />
           </Border>
           <StackPanel VerticalAlignment="Center">
-            <TextBlock Text="Willkommen" Classes="h1" />
-            <TextBlock Text="Rezeption" Classes="muted" />
+            <TextBlock Text="{loc:T login.welcome}" Classes="h1" />
+            <TextBlock Text="{loc:T login.reception}" Classes="muted" />
           </StackPanel>
         </StackPanel>
 
         <!-- Empfangsgerät: Name wählen, PIN eingeben (ADR 0042) -->
         <StackPanel Spacing="10" IsVisible="{Binding IsQuickSwitch}">
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <TextBlock Text="Wer meldet sich an?" Classes="h2" />
+            <TextBlock Text="{loc:T login.quickSwitch.title}" Classes="h2" />
             <ui:HelpButton Topic="geraete" Section="empfangsgeraet" />
           </StackPanel>
           <TextBlock Text="{Binding DeviceText}" Classes="muted small" />
-          <TextBlock Text="Noch niemand hat eine PIN. Nach der Anmeldung mit Code legt jede Person ihre PIN über ihr Profilbild in der Navigationsleiste fest."
+          <TextBlock Text="{loc:T login.quickSwitch.noPin}"
                      Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !HasPeople}" />
           <ItemsControl ItemsSource="{Binding People}">
             <ItemsControl.ItemsPanel>
@@ -90,14 +91,14 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
           <StackPanel Spacing="8" IsVisible="{Binding HasPerson}">
-            <ui:FormField Label="{Binding PinTitle}" Help="4 bis 8 Ziffern." IsRequired="True">
+            <ui:FormField Label="{Binding PinTitle}" Help="{loc:T login.quickSwitch.pinHelp}" IsRequired="True">
               <TextBox Text="{Binding Pin}" PasswordChar="•" MaxLength="8" FontSize="24" Classes="num" LetterSpacing="6"
                        HorizontalContentAlignment="Center" />
             </ui:FormField>
             <!-- Standardknopf nur, solange „Anderes Konto“ nicht aufgeklappt ist: sonst feuerten beide Anmeldeknöpfe bei Enter -->
-            <Button Classes="primary" Content="Anmelden" Command="{Binding QuickSwitchCommand}"
+            <Button Classes="primary" Content="{loc:T login.signIn}" Command="{Binding QuickSwitchCommand}"
                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                    ui:DisabledHint.Text="Verfügbar, sobald die PIN mindestens 4 Ziffern hat.">
+                    ui:DisabledHint.Text="{loc:T login.quickSwitch.signInHint}">
               <Button.IsDefault>
                 <MultiBinding Converter="{x:Static BoolConverters.And}">
                   <Binding Path="IsQuickSwitch" />
@@ -112,110 +113,110 @@
         </StackPanel>
 
         <!-- Beispiel-Spa (ADR 0100): welches Konto und Passwort gelten -->
-        <ui:InfoBar Severity="Info" Message="{x:Static vm:LoginViewModel.DemoHint}" IsVisible="{Binding HasDemoHint}" />
+        <ui:InfoBar Severity="Info" Message="{loc:T login.demoHint}" IsVisible="{Binding HasDemoHint}" />
 
         <!-- Einzelplatz-Betrieb (ADR 0041): Benutzername und Passwort -->
         <StackPanel Spacing="10" IsVisible="{Binding ShowPasswordLogin}">
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <TextBlock Text="Anmelden" Classes="h2" />
+            <TextBlock Text="{loc:T login.passwordLogin.title}" Classes="h2" />
             <ui:HelpButton Topic="einzelplatz" Section="anmelden" />
           </StackPanel>
-          <ui:FormField Label="Benutzername" IsRequired="True">
+          <ui:FormField Label="{loc:T login.userName}" IsRequired="True">
             <TextBox Text="{Binding UserName}" />
           </ui:FormField>
-          <ui:FormField Label="Passwort" IsRequired="True">
+          <ui:FormField Label="{loc:T login.password}" IsRequired="True">
             <TextBox Text="{Binding Password}" PasswordChar="●" />
           </ui:FormField>
-          <Button Classes="primary" Content="Anmelden" Command="{Binding SignInWithPasswordCommand}" IsDefault="{Binding ShowPasswordLogin}"
+          <Button Classes="primary" Content="{loc:T login.signIn}" Command="{Binding SignInWithPasswordCommand}" IsDefault="{Binding ShowPasswordLogin}"
                   HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                  ui:DisabledHint.Text="Verfügbar, sobald Benutzername und Passwort eingetragen sind." />
-          <Button Classes="ghost" Content="Passwort vergessen?" Command="{Binding ToggleRecoveryCommand}" HorizontalAlignment="Left" />
+                  ui:DisabledHint.Text="{loc:T login.passwordLogin.signInHint}" />
+          <Button Classes="ghost" Content="{loc:T login.passwordLogin.forgot}" Command="{Binding ToggleRecoveryCommand}" HorizontalAlignment="Left" />
         </StackPanel>
 
         <!-- Einzelplatz: Passwort vergessen, auch ohne Leitung -->
         <StackPanel Spacing="10" IsVisible="{Binding ShowRecovery}">
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <TextBlock Text="Passwort vergessen" Classes="h2" />
+            <TextBlock Text="{loc:T login.recovery.title}" Classes="h2" />
             <ui:HelpButton Topic="einzelplatz" Section="passwort-vergessen" />
           </StackPanel>
-          <TextBlock Text="Die Leitung kann unter „Zugänge“ ein neues Startpasswort vergeben. Ohne Leitung geht es am Haupt-PC mit dem Wiederherstellungsschlüssel, der beim Einrichten der Sicherung notiert wurde."
+          <TextBlock Text="{loc:T login.recovery.text}"
                      TextWrapping="Wrap" Classes="secondary" />
-          <ui:FormField Label="Benutzername" IsRequired="True">
+          <ui:FormField Label="{loc:T login.userName}" IsRequired="True">
             <TextBox Text="{Binding UserName}" />
           </ui:FormField>
-          <ui:FormField Label="Wiederherstellungsschlüssel" Help="24 Zeichen, beim Einrichten der Sicherung notiert." IsRequired="True">
-            <TextBox Text="{Binding RecoveryCode}" PlaceholderText="z. B. K7QM-2XRT-…" />
+          <ui:FormField Label="{loc:T login.recovery.key}" Help="{loc:T login.recovery.keyHelp}" IsRequired="True">
+            <TextBox Text="{Binding RecoveryCode}" PlaceholderText="{loc:T login.recovery.keyPlaceholder}" />
           </ui:FormField>
-          <ui:FormField Label="Neues Passwort" Help="Mindestens 8 Zeichen." IsRequired="True">
+          <ui:FormField Label="{loc:T login.newPassword}" Help="{loc:T login.passwordHelp}" IsRequired="True">
             <TextBox Text="{Binding NewPassword}" PasswordChar="●" />
           </ui:FormField>
-          <ui:FormField Label="Neues Passwort wiederholen" IsRequired="True">
+          <ui:FormField Label="{loc:T login.newPasswordRepeat}" IsRequired="True">
             <TextBox Text="{Binding NewPasswordRepeat}" PasswordChar="●" />
           </ui:FormField>
-          <Button Classes="primary" Content="Passwort setzen und anmelden" Command="{Binding RecoverPasswordCommand}" IsDefault="{Binding ShowRecovery}"
+          <Button Classes="primary" Content="{loc:T login.recovery.submit}" Command="{Binding RecoverPasswordCommand}" IsDefault="{Binding ShowRecovery}"
                   HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
-          <Button Classes="ghost" Content="Zurück zur Anmeldung" Command="{Binding ToggleRecoveryCommand}" HorizontalAlignment="Left" />
+          <Button Classes="ghost" Content="{loc:T login.recovery.back}" Command="{Binding ToggleRecoveryCommand}" HorizontalAlignment="Left" />
         </StackPanel>
 
         <!-- Einzelplatz, erster Start: Spa und Inhaber-Konto anlegen -->
         <!-- Neuer PC eines bestehenden Spas: wartet auf den ersten Abgleich -->
         <StackPanel Spacing="10" IsVisible="{Binding Joining}">
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <TextBlock Text="Mit dem Spa verbinden" Classes="h2" />
+            <TextBlock Text="{loc:T login.join.title}" Classes="h2" />
             <ui:HelpButton Topic="einzelplatz" Section="verbinden" />
           </StackPanel>
-          <TextBlock Text="Die zentrale Datenbank ist eingetragen. Der erste Abgleich holt das Spa mit allen Zugängen; beim ersten Mal dauert das etwas. Danach erscheint hier die Anmeldung."
+          <TextBlock Text="{loc:T login.join.text}"
                      TextWrapping="Wrap" Classes="secondary" />
           <ui:InfoBar Severity="Error" Message="{Binding JoinError}" IsVisible="{Binding JoinError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-          <Button Classes="ghost" Content="Neu prüfen" Command="{Binding RefreshSetupCommand}" HorizontalAlignment="Left" />
+          <Button Classes="ghost" Content="{loc:T login.join.refresh}" Command="{Binding RefreshSetupCommand}" HorizontalAlignment="Left" />
           <ContentControl Content="{Binding Join}" IsVisible="{Binding Join, Converter={x:Static ObjectConverters.IsNotNull}}" />
         </StackPanel>
 
         <StackPanel Spacing="10" IsVisible="{Binding ShowSetupForm}">
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <TextBlock Text="Spa einrichten" Classes="h2" />
+            <TextBlock Text="{loc:T login.setup.title}" Classes="h2" />
             <ui:HelpButton Topic="einzelplatz" Section="einrichten" />
           </StackPanel>
           <TextBlock x:Name="SetupStepText" Text="{Binding SetupStepText}" Classes="group" />
           <!-- 1. Name und Land -->
           <StackPanel x:Name="SetupSpaStep" Spacing="10" IsVisible="{Binding IsSetupSpaStep}">
             <TextBlock Text="{Binding SetupHint}" TextWrapping="Wrap" Classes="secondary" />
-            <ui:FormField Label="Name des Spas" IsRequired="True">
+            <ui:FormField Label="{loc:T login.setup.spaName}" IsRequired="True">
               <TextBox x:Name="SetupSpaNameBox" Text="{Binding SpaName}" />
             </ui:FormField>
-            <ui:FormField Label="Land" IsRequired="True">
-              <ComboBox ItemsSource="{x:Static vm:LoginViewModel.Countries}" SelectedItem="{Binding Country}" HorizontalAlignment="Stretch" />
+            <ui:FormField Label="{loc:T login.setup.country}" IsRequired="True">
+              <ComboBox ItemsSource="{Binding Countries}" SelectedItem="{Binding Country}" HorizontalAlignment="Stretch" />
             </ui:FormField>
           </StackPanel>
           <!-- 2. Erster Standort -->
           <StackPanel x:Name="SetupLocationStep" Spacing="10" IsVisible="{Binding IsSetupLocationStep}">
-            <ui:FormField Label="Erster Standort" IsRequired="True">
-              <TextBox x:Name="SetupLocationBox" Text="{Binding LocationName}" PlaceholderText="z. B. Ort oder Adresse" />
+            <ui:FormField Label="{loc:T login.setup.location}" IsRequired="True">
+              <TextBox x:Name="SetupLocationBox" Text="{Binding LocationName}" PlaceholderText="{loc:T login.setup.locationPlaceholder}" />
             </ui:FormField>
           </StackPanel>
           <!-- 3. Konto der Inhaberin bzw. des Inhabers -->
           <StackPanel x:Name="SetupAccountStep" Spacing="10" IsVisible="{Binding IsSetupAccountStep}">
-            <ui:FormField Label="Ihr Name" IsRequired="True">
+            <ui:FormField Label="{loc:T login.setup.ownerName}" IsRequired="True">
               <TextBox x:Name="SetupOwnerBox" Text="{Binding OwnerName}" />
             </ui:FormField>
-            <ui:FormField Label="Benutzername" IsRequired="True">
+            <ui:FormField Label="{loc:T login.userName}" IsRequired="True">
               <TextBox Text="{Binding UserName}" />
             </ui:FormField>
-            <ui:FormField Label="Passwort" Help="Mindestens 8 Zeichen." IsRequired="True">
+            <ui:FormField Label="{loc:T login.password}" Help="{loc:T login.passwordHelp}" IsRequired="True">
               <TextBox Text="{Binding Password}" PasswordChar="●" />
             </ui:FormField>
-            <ui:FormField Label="Passwort wiederholen" IsRequired="True">
+            <ui:FormField Label="{loc:T login.passwordRepeat}" IsRequired="True">
               <TextBox Text="{Binding NewPasswordRepeat}" PasswordChar="●" />
             </ui:FormField>
           </StackPanel>
-          <Button x:Name="SetupContinueButton" Classes="primary" Content="Weiter" Command="{Binding SetupContinueCommand}"
+          <Button x:Name="SetupContinueButton" Classes="primary" Content="{loc:T login.setup.continue}" Command="{Binding SetupContinueCommand}"
                   IsVisible="{Binding ShowSetupContinue}" IsDefault="{Binding SetupContinueIsDefault}"
                   HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                  ui:DisabledHint.Text="Verfügbar, sobald die Pflichtfelder dieses Schritts ausgefüllt sind." />
-          <Button x:Name="SetupFinishButton" Classes="primary" Content="Spa einrichten" Command="{Binding CompleteSetupCommand}"
+                  ui:DisabledHint.Text="{loc:T login.setup.continueHint}" />
+          <Button x:Name="SetupFinishButton" Classes="primary" Content="{loc:T login.setup.title}" Command="{Binding CompleteSetupCommand}"
                   IsVisible="{Binding ShowSetupFinish}" IsDefault="{Binding ShowSetupFinish}"
                   HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
-          <Button x:Name="SetupBackButton" Classes="ghost" Content="Zurück" Command="{Binding SetupBackCommand}" IsVisible="{Binding ShowSetupBack}"
+          <Button x:Name="SetupBackButton" Classes="ghost" Content="{loc:T login.setup.back}" Command="{Binding SetupBackCommand}" IsVisible="{Binding ShowSetupBack}"
                   HorizontalAlignment="Left" />
           <!-- Neuer PC: statt neu einrichten aus der täglichen Sicherung -->
           <StackPanel Spacing="10" IsVisible="{Binding IsSetupSpaStep}">
@@ -227,18 +228,18 @@
 
         <StackPanel Spacing="10" IsVisible="{Binding ChangePasswordRequired}">
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <TextBlock Text="Eigenes Passwort wählen" Classes="h2" />
+            <TextBlock Text="{loc:T login.changePassword.title}" Classes="h2" />
             <ui:HelpButton Topic="einzelplatz" Section="passwort-waehlen" />
           </StackPanel>
-          <TextBlock Text="Sie haben ein Startpasswort bekommen. Wählen Sie jetzt ein eigenes mit mindestens 8 Zeichen, bevor es weitergeht."
+          <TextBlock Text="{loc:T login.changePassword.text}"
                      TextWrapping="Wrap" Classes="secondary" />
-          <ui:FormField Label="Neues Passwort" Help="Mindestens 8 Zeichen." IsRequired="True">
+          <ui:FormField Label="{loc:T login.newPassword}" Help="{loc:T login.passwordHelp}" IsRequired="True">
             <TextBox Text="{Binding NewPassword}" PasswordChar="●" />
           </ui:FormField>
-          <ui:FormField Label="Neues Passwort wiederholen" IsRequired="True">
+          <ui:FormField Label="{loc:T login.newPasswordRepeat}" IsRequired="True">
             <TextBox Text="{Binding NewPasswordRepeat}" PasswordChar="●" />
           </ui:FormField>
-          <Button Classes="primary" Content="Passwort ändern und anmelden" Command="{Binding ChangePasswordCommand}" IsDefault="{Binding ChangePasswordRequired}"
+          <Button Classes="primary" Content="{loc:T login.changePassword.submit}" Command="{Binding ChangePasswordCommand}" IsDefault="{Binding ChangePasswordRequired}"
                   HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
         </StackPanel>
 
@@ -254,24 +255,24 @@
 
         <StackPanel Spacing="16" IsVisible="{Binding ShowCodeForm}">
         <StackPanel Spacing="10">
-          <TextBlock Text="Diesen PC verbinden" Classes="h2" />
+          <TextBlock Text="{loc:T login.code.title}" Classes="h2" />
           <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="10">
             <Border Classes="pill accent"><TextBlock Text="1" /></Border>
             <TextBlock Grid.Column="1" Text="{Binding CodeStep}" TextWrapping="Wrap" Classes="secondary" />
             <Border Grid.Row="1" Classes="pill accent"><TextBlock Text="2" /></Border>
-            <TextBlock Grid.Row="1" Grid.Column="1" Text="„Code für die Windows-App“ wählen." TextWrapping="Wrap" Classes="secondary" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="{loc:T login.code.stepChoose}" TextWrapping="Wrap" Classes="secondary" />
             <Border Grid.Row="2" Classes="pill accent"><TextBlock Text="3" /></Border>
-            <TextBlock Grid.Row="2" Grid.Column="1" Text="Den angezeigten Code hier eintippen." TextWrapping="Wrap" Classes="secondary" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Text="{loc:T login.code.stepType}" TextWrapping="Wrap" Classes="secondary" />
           </Grid>
         </StackPanel>
 
-        <ui:FormField Label="Code" IsRequired="True">
+        <ui:FormField Label="{loc:T login.code.label}" IsRequired="True">
           <TextBox Text="{Binding Code}" PlaceholderText="ABCD-EFGH" FontSize="24" MaxLength="9" Classes="num"
                    HorizontalContentAlignment="Center" LetterSpacing="3" />
         </ui:FormField>
-        <Button Classes="primary" Content="Anmelden" Command="{Binding SignInCommand}" IsDefault="{Binding ShowCodeForm}"
+        <Button Classes="primary" Content="{loc:T login.signIn}" Command="{Binding SignInCommand}" IsDefault="{Binding ShowCodeForm}"
                 HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                ui:DisabledHint.Text="Verfügbar, sobald der Code mit 8 Zeichen eingetragen ist." />
+                ui:DisabledHint.Text="{loc:T login.code.signInHint}" />
         <ui:InfoBar Severity="Error" Message="{Binding Error}">
           <ui:InfoBar.IsVisible>
             <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -280,7 +281,7 @@
             </MultiBinding>
           </ui:InfoBar.IsVisible>
         </ui:InfoBar>
-        <TextBlock Text="Die App bleibt danach auf diesem PC angemeldet." Classes="muted small" HorizontalAlignment="Center" />
+        <TextBlock Text="{loc:T login.code.staysSignedIn}" Classes="muted small" HorizontalAlignment="Center" />
         </StackPanel>
 
         <!-- Entwicklung oder Beispiel-Spa: API migriert noch oder spielt das Beispiel-Spa ein (oder das scheiterte) -->
@@ -296,15 +297,15 @@
         <Border Classes="card" Background="{DynamicResource WarnSoftBrush}" BorderBrush="{DynamicResource WarnBrush}" Padding="12,10"
                 IsVisible="{Binding HasTestAccounts}">
           <StackPanel Spacing="8">
-            <TextBlock Text="Entwicklung: Testkonto des Beispiel-Spas" Classes="group" Foreground="{DynamicResource WarnBrush}" />
+            <TextBlock Text="{loc:T login.dev.title}" Classes="group" Foreground="{DynamicResource WarnBrush}" />
             <!-- Schnellanmeldung mit einem Klick; die Liste darunter für alle übrigen Konten -->
             <UniformGrid Columns="2" ColumnSpacing="8">
-              <Button Classes="primary" Content="Als Inhaberin" Command="{Binding SignInAsOwnerCommand}" IsVisible="{Binding HasOwnerAccount}"
-                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" ToolTip.Tip="Alle Seiten samt Stammdaten" />
-              <Button Content="Als Rezeption" Command="{Binding SignInAsReceptionCommand}" IsVisible="{Binding HasReceptionAccount}"
-                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" ToolTip.Tip="So sieht es der Empfang" />
+              <Button Classes="primary" Content="{loc:T login.dev.asOwner}" Command="{Binding SignInAsOwnerCommand}" IsVisible="{Binding HasOwnerAccount}"
+                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" ToolTip.Tip="{loc:T login.dev.asOwnerTip}" />
+              <Button Content="{loc:T login.dev.asReception}" Command="{Binding SignInAsReceptionCommand}" IsVisible="{Binding HasReceptionAccount}"
+                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" ToolTip.Tip="{loc:T login.dev.asReceptionTip}" />
             </UniformGrid>
-            <ui:FormField Label="Testkonto">
+            <ui:FormField Label="{loc:T login.dev.testAccount}">
               <ComboBox ItemsSource="{Binding TestAccounts}" SelectedItem="{Binding TestAccount}" HorizontalAlignment="Stretch">
                 <ComboBox.ItemTemplate>
                   <DataTemplate x:DataType="c:DevAccount">
@@ -316,7 +317,7 @@
                 </ComboBox.ItemTemplate>
               </ComboBox>
             </ui:FormField>
-            <Button Content="Als Testkonto anmelden" Command="{Binding SignInAsTestAccountCommand}" HorizontalAlignment="Stretch"
+            <Button Content="{loc:T login.dev.signInAsTestAccount}" Command="{Binding SignInAsTestAccountCommand}" HorizontalAlignment="Stretch"
                     HorizontalContentAlignment="Center" />
           </StackPanel>
         </Border>

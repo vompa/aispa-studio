@@ -1,0 +1,29 @@
+{
+  "booking": {
+    "bookText": "{{text}} alles buchen",
+    "bookText2": "Alles buchen",
+    "nameLaterNote": "Mindestens ein Gast braucht einen Namen: wer bucht.",
+    "slotsNote": "Bitte erst für jeden Gast eine Behandlung wählen.",
+    "slotsNote2": "Mindestens eine Behandlung wählen; Sauna oder Ruheraum allein bucht „Sauna und Ruheraum“.",
+    "slotsNote3": "Mindestens zwei Teile wählen, davon eine Behandlung.",
+    "slotsNote4": "Suche Zeiten, zu denen alles passt …",
+    "slotsNote5": "Ohne Verbindung: Beginn selbst eintragen. Ob alles zusammenpasst und wer behandelt, prüft AISPA Studio beim Abgleich.",
+    "bookBlocker": "Verfügbar, sobald die laufende Buchung fertig ist.",
+    "bookBlocker2": "Verfügbar, sobald eine gemeinsame Zeit frei ist; anderen Tag wählen.",
+    "dateError": "Der Tag liegt vor heute. Bitte heute oder einen späteren Tag wählen.",
+    "error": "Bitte {{label}} wählen oder „Name folgt“ einschalten.",
+    "treatmentError": "Bitte für {{fullName}} eine Behandlung wählen.",
+    "error2": "Es ist nichts gebucht. Bitte die markierten Felder prüfen."
+  },
+  "names": {
+    "runningOn": "Gäste ohne Namen laufen auf {{name}}. Die Namen lassen sich später im Termin nachtragen, auch für Sauna und Ruheraum."
+  },
+  "slots": {
+    "noCommonTime": "An diesem Tag ist keine gemeinsame Zeit frei. Anderen Tag wählen."
+  },
+  "validation": {
+    "bookerMissing": "Mindestens ein Gast braucht einen Namen: wer bucht. Schalte bei einem Gast „Name folgt“ aus und wähle ihn.",
+    "twoPartsNeeded": "Es braucht mindestens zwei Teile, davon eine Behandlung. Füge einen Gast oder einen Abschnitt hinzu oder wähle eine Behandlung.",
+    "slotMissing": "Bitte eine freie Zeit wählen."
+  }
+}

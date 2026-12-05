@@ -321,7 +321,7 @@ public sealed partial class ViewTests
         await Pump(Settling);
 
         var intro = Named<TextBlock>(window, "WaitlistIntro");
-        Assert.Equal("Wird etwas frei, schreibt AISPA Studio den Wartenden selbst.", intro.Text);
+        Assert.Equal(UiText.T("calendar.view.waitlistIntro.text"), intro.Text);
         var help = SidePanelOf(window).GetVisualDescendants().OfType<HelpButton>().Single(b => b.Topic == "kalender-warteliste");
         Assert.Equal("uebersicht", help.Section);
 
@@ -550,7 +550,7 @@ public sealed partial class ViewTests
         // 26b: „Aufgefüllt“ ist neutral wie „Reicht noch“, ungewählt nicht grün getönt.
         var refill = window.GetVisualDescendants().OfType<Button>().First(b => b.Name == "RefillButton" && b.IsEffectivelyVisible);
         Assert.DoesNotContain("ok", refill.Classes);
-        var enough = window.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "Reicht noch" && b.IsEffectivelyVisible);
+        var enough = window.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == UiText.T("calendar.view.button42.content") && b.IsEffectivelyVisible);
         Assert.Equal(enough.Classes.Where(c => c is not (":pointerover" or ":focus")).OrderBy(c => c), refill.Classes.Where(c => c is not (":pointerover" or ":focus")).OrderBy(c => c));
         return calendar;
     }, OperationsApi().On($"GET /api/locations/{SpaSample.LocationId}/calendar?date=2026-10-19", BusyDayWithRoomCheck()));

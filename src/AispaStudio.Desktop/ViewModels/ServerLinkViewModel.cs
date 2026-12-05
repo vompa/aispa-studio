@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -11,20 +12,21 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <param name="current">Die beim Start gewählte Verbindung.</param>
 /// <param name="restart">Startet die App neu, damit sie ohne den Eintrag arbeitet.</param>
 /// <param name="forgetSignIn">Widerruft den lokalen Zugang zum bisherigen Server.</param>
-public partial class ServerLinkViewModel(ISettingsStore settings, ServerChoice.Choice current, Action restart, Action? forgetSignIn = null) : ViewModelBase
+public partial class ServerLinkViewModel(ISettingsStore settings, ServerChoice.Choice current, Action restart, Action? forgetSignIn = null,
+    ITranslator? translator = null) : LocalizedViewModel(translator, nameof(Text))
 {
-    internal ConnectionSettings Connection { get; init; } = new(settings, restart, forgetSignIn);
+    internal ConnectionSettings Connection { get; init; } = new(settings, restart, forgetSignIn, translator);
 
     [ObservableProperty]
     public partial string? Error { get; private set; }
 
-    public string Text => current.Source switch
+    public string Text => T(current.Source switch
     {
-        ServerSource.Server => $"Die App ist mit dem Server {current.Address} verbunden.",
-        ServerSource.MainPc => $"Die App ist mit dem Haupt-PC {current.Address} im Netz verbunden.",
-        ServerSource.Environment => $"Die App ist über die Umgebungsvariable AISPA_API_URL mit {current.Address} verbunden. Sie hat Vorrang vor einem eingetragenen Server und lässt sich hier nicht lösen.",
-        _ => $"Es ist kein Server eingetragen. Die App sucht ihn unter {current.Address}.",
-    };
+        ServerSource.Server => TextKeys.Keys.Network.Link.Server,
+        ServerSource.MainPc => TextKeys.Keys.Network.Link.MainPc,
+        ServerSource.Environment => TextKeys.Keys.Network.Link.Environment,
+        _ => TextKeys.Keys.Network.Link.None,
+    }, new { address = $"{current.Address}" });
 
     private bool CanRelease => current.Source is ServerSource.Server or ServerSource.MainPc;
 
@@ -33,10 +35,12 @@ public partial class ServerLinkViewModel(ISettingsStore settings, ServerChoice.C
 }
 
 internal sealed class ConnectionSettings(ISettingsStore settings, Action restart, string? environmentUrl, Func<Task> endContext,
-    Action<string, string>? showClosedError, Action<Exception>? log)
+    Action<string, string>? showClosedError, Action<Exception>? log, ITranslator? translator = null)
 {
-    public ConnectionSettings(ISettingsStore settings, Action restart, Action? forgetSignIn)
-        : this(settings, restart, null, () => { forgetSignIn?.Invoke(); return Task.CompletedTask; }, null, null)
+    private readonly ITranslator _text = translator ?? Translations.German;
+
+    public ConnectionSettings(ISettingsStore settings, Action restart, Action? forgetSignIn, ITranslator? translator = null)
+        : this(settings, restart, null, () => { forgetSignIn?.Invoke(); return Task.CompletedTask; }, null, null, translator)
     {
     }
 
@@ -46,7 +50,7 @@ internal sealed class ConnectionSettings(ISettingsStore settings, Action restart
     {
         if (Interlocked.Exchange(ref _changing, 1) != 0)
         {
-            showError("Ein Verbindungswechsel läuft bereits.");
+            showError(_text.Translate(TextKeys.Keys.Network.Change.Running));
             return;
         }
 
@@ -79,13 +83,13 @@ internal sealed class ConnectionSettings(ISettingsStore settings, Action restart
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or ArgumentException or NotSupportedException
                 || closing && error is AggregateException)
             {
-                var message = publishing ? "Der Serverwechsel konnte nicht bestätigt werden. Die App wurde nicht neu gestartet."
-                    : closing ? "Die bisherige Anmeldung konnte nicht vollständig entfernt werden. Die Serververbindung wurde nicht geändert."
-                    : "Die Änderung der Serververbindung konnte nicht vorbereitet werden. Die App wurde nicht neu gestartet.";
+                var message = _text.Translate(publishing ? TextKeys.Keys.Network.Change.NotConfirmed
+                    : closing ? TextKeys.Keys.Network.Change.SignOutIncomplete
+                    : TextKeys.Keys.Network.Change.NotPrepared);
                 log?.Invoke(error);
                 if (closing && showClosedError is not null)
                 {
-                    showClosedError("Serverwechsel unterbrochen", message);
+                    showClosedError(_text.Translate(TextKeys.Keys.Network.Change.InterruptedTitle), message);
                 }
                 else
                 {

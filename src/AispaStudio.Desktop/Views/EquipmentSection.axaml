@@ -2,21 +2,22 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.EquipmentSection"
              x:DataType="vm:LocationsViewModel">
   <!-- Geräte des Standorts (R05 Slice 95), nach EquipmentList in web/src/admin/LocationsTab.tsx: Zeile zum Hinzufügen fest über der Liste, je Gerät das Menü „⋯“ mit „Nicht mehr verwenden“ und „Löschen …“ (ADR 0099) -->
-  <StackPanel Spacing="8" AutomationProperties.Name="Geräte">
+  <StackPanel Spacing="8" AutomationProperties.Name="{loc:T equipment.section.stackPanel.automationName}">
     <Grid ColumnDefinitions="*,Auto">
-      <TextBlock Text="Geräte" Classes="h2" VerticalAlignment="Center" />
+      <TextBlock Text="{loc:T equipment.section.textBlock.text}" Classes="h2" VerticalAlignment="Center" />
       <ui:HelpButton Grid.Column="1" Topic="standorte" Section="geraete" />
     </Grid>
     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
       <ui:FormField Error="{Binding NewEquipmentError}">
-        <TextBox x:Name="NewEquipmentField" Text="{Binding NewEquipmentName}" PlaceholderText="Neues Gerät" AutomationProperties.Name="Neues Gerät" MaxLength="100" />
+        <TextBox x:Name="NewEquipmentField" Text="{Binding NewEquipmentName}" PlaceholderText="{loc:T equipment.section.newEquipmentField.placeholderText}" AutomationProperties.Name="{loc:T equipment.section.newEquipmentField.automationName}" MaxLength="100" />
       </ui:FormField>
-      <Button Grid.Column="1" Content="Hinzufügen" Command="{Binding AddEquipmentCommand}" VerticalAlignment="Top" />
+      <Button Grid.Column="1" Content="{loc:T equipment.section.button.content}" Command="{Binding AddEquipmentCommand}" VerticalAlignment="Top" />
     </Grid>
-    <TextBlock x:Name="EquipmentEmpty" Text="Noch kein Gerät angelegt." Classes="muted" IsVisible="{Binding !Equipment.Count}" />
+    <TextBlock x:Name="EquipmentEmpty" Text="{loc:T equipment.section.equipmentEmpty.text}" Classes="muted" IsVisible="{Binding !Equipment.Count}" />
     <ItemsControl x:Name="EquipmentList" ItemsSource="{Binding Equipment}">
       <ItemsControl.ItemsPanel>
         <ItemsPanelTemplate>
@@ -43,14 +44,14 @@
           <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" AutomationProperties.Name="{Binding RowName}">
             <TextBlock Text="{Binding Name}" Classes="muted" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
             <Border Grid.Column="1" Classes="tag" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw">
-              <TextBlock Text="Nicht mehr verwendet" />
+              <TextBlock Text="{loc:T equipment.section.textBlock2.text}" />
             </Border>
-            <ui:MoreMenuButton Grid.Column="2" Subject="{Binding Name}" DeactivateText="Wieder verwenden" DeactivateCommand="{Binding ReactivateCommand}" />
+            <ui:MoreMenuButton Grid.Column="2" Subject="{Binding Name}" DeactivateText="{loc:T equipment.section.moreMenuButton.deactivateText}" DeactivateCommand="{Binding ReactivateCommand}" />
           </Grid>
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
-    <CheckBox x:Name="ShowFormerEquipmentBox" Content="Nicht mehr verwendete zeigen" IsChecked="{Binding ShowFormerEquipment}" IsVisible="{Binding CanShowFormer}" />
+    <CheckBox x:Name="ShowFormerEquipmentBox" Content="{loc:T equipment.section.showFormerEquipmentBox.content}" IsChecked="{Binding ShowFormerEquipment}" IsVisible="{Binding CanShowFormer}" />
     <ui:InfoBar Severity="Success" Message="{Binding EquipmentNotice}" IsVisible="{Binding HasEquipmentNotice}" CloseCommand="{Binding CloseEquipmentNoticeCommand}" />
     <ui:InfoBar Severity="Error" Message="{Binding EquipmentMessage}" IsVisible="{Binding HasEquipmentMessage}" />
   </StackPanel>

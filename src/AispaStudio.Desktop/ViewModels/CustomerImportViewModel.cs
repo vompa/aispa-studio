@@ -1,7 +1,7 @@
 using System.Collections.ObjectModel;
-using System.Globalization;
 using System.Text.Json;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -19,23 +19,27 @@ public enum CustomerImportStep
 /// <summary>Ein Feld des Gastes in der Auswahl rechts neben einer Spalte; <c>Field = null</c> heißt „nicht importieren“.</summary>
 public sealed record ImportFieldChoice(CustomerImportField? Field, string Label)
 {
-    public static IReadOnlyList<ImportFieldChoice> All { get; } =
-    [
-        new(null, "nicht importieren"),
-        new(CustomerImportField.FirstName, "Vorname"),
-        new(CustomerImportField.LastName, "Nachname"),
-        new(CustomerImportField.Email, "E-Mail"),
-        new(CustomerImportField.Phone, "Telefon"),
-        new(CustomerImportField.BirthDate, "Geburtstag"),
-        new(CustomerImportField.Salutation, "Anrede"),
-        new(CustomerImportField.Street, "Straße"),
-        new(CustomerImportField.PostalCode, "PLZ"),
-        new(CustomerImportField.City, "Ort"),
-        new(CustomerImportField.Country, "Land"),
-        new(CustomerImportField.MarketingConsent, "Werbe-Einwilligung"),
-    ];
+    public static IReadOnlyList<ImportFieldChoice> All(ITranslator? translator = null)
+    {
+        var texts = translator ?? Translations.German;
+        return
+        [
+            new(null, texts.Translate(TextKeys.Keys.Customers.Import.Field.Skip)),
+            new(CustomerImportField.FirstName, texts.Translate(TextKeys.Keys.Customers.Import.Field.FirstName)),
+            new(CustomerImportField.LastName, texts.Translate(TextKeys.Keys.Customers.Import.Field.LastName)),
+            new(CustomerImportField.Email, texts.Translate(TextKeys.Keys.Customers.Import.Field.Email)),
+            new(CustomerImportField.Phone, texts.Translate(TextKeys.Keys.Customers.Import.Field.Phone)),
+            new(CustomerImportField.BirthDate, texts.Translate(TextKeys.Keys.Customers.Import.Field.BirthDate)),
+            new(CustomerImportField.Salutation, texts.Translate(TextKeys.Keys.Customers.Import.Field.Salutation)),
+            new(CustomerImportField.Street, texts.Translate(TextKeys.Keys.Customers.Import.Field.Street)),
+            new(CustomerImportField.PostalCode, texts.Translate(TextKeys.Keys.Customers.Import.Field.PostalCode)),
+            new(CustomerImportField.City, texts.Translate(TextKeys.Keys.Customers.Import.Field.City)),
+            new(CustomerImportField.Country, texts.Translate(TextKeys.Keys.Customers.Import.Field.Country)),
+            new(CustomerImportField.MarketingConsent, texts.Translate(TextKeys.Keys.Customers.Import.Field.MarketingConsent)),
+        ];
+    }
 
-    public static ImportFieldChoice For(CustomerImportField? field) => All.First(c => c.Field == field);
+    public static ImportFieldChoice For(CustomerImportField? field, ITranslator? translator = null) => All(translator).First(c => c.Field == field);
 
     public override string ToString() => Label;
 }
@@ -43,15 +47,19 @@ public sealed record ImportFieldChoice(CustomerImportField? Field, string Label)
 /// <summary>Das Datumsformat der Datei in der Auswahl von Schritt 2.</summary>
 public sealed record ImportDateFormatChoice(ImportDateFormat Format, string Label)
 {
-    public static IReadOnlyList<ImportDateFormatChoice> All { get; } =
-    [
-        new(ImportDateFormat.Auto, "Automatisch"),
-        new(ImportDateFormat.DayMonthYear, "TT.MM.JJJJ"),
-        new(ImportDateFormat.YearMonthDay, "JJJJ-MM-TT"),
-        new(ImportDateFormat.MonthDayYear, "MM/TT/JJJJ"),
-    ];
+    public static IReadOnlyList<ImportDateFormatChoice> All(ITranslator? translator = null)
+    {
+        var texts = translator ?? Translations.German;
+        return
+        [
+            new(ImportDateFormat.Auto, texts.Translate(TextKeys.Keys.Customers.Import.DateFormat.Auto)),
+            new(ImportDateFormat.DayMonthYear, texts.Translate(TextKeys.Keys.Customers.Import.DateFormat.DayMonthYear)),
+            new(ImportDateFormat.YearMonthDay, texts.Translate(TextKeys.Keys.Customers.Import.DateFormat.YearMonthDay)),
+            new(ImportDateFormat.MonthDayYear, texts.Translate(TextKeys.Keys.Customers.Import.DateFormat.MonthDayYear)),
+        ];
+    }
 
-    public static ImportDateFormatChoice For(ImportDateFormat format) => All.First(c => c.Format == format);
+    public static ImportDateFormatChoice For(ImportDateFormat format, ITranslator? translator = null) => All(translator).First(c => c.Format == format);
 
     public override string ToString() => Label;
 }
@@ -61,12 +69,14 @@ public sealed partial class ImportColumnRow : ObservableObject
 {
     private Action<ImportColumnRow>? _changed;
 
-    public ImportColumnRow(ImportColumn column, CustomerImportField? field)
+    public ImportColumnRow(ImportColumn column, CustomerImportField? field, ITranslator? translator = null)
     {
+        var texts = translator ?? Translations.German;
         Index = column.Index;
-        Header = string.IsNullOrWhiteSpace(column.Header) ? string.Create(CultureInfo.InvariantCulture, $"(Spalte {column.Index + 1})") : column.Header;
-        SamplesText = column.Samples.Count == 0 ? "keine Werte" : string.Join(" · ", column.Samples);
-        Choice = ImportFieldChoice.For(field);
+        Header = string.IsNullOrWhiteSpace(column.Header) ? texts.Translate(TextKeys.Keys.Customers.Import.Column.FallbackHeader, new { number = column.Index + 1 }) : column.Header;
+        SamplesText = column.Samples.Count == 0 ? texts.Translate(TextKeys.Keys.Customers.Import.Column.NoSamples) : string.Join(" · ", column.Samples);
+        Choices = ImportFieldChoice.All(texts);
+        Choice = Choices.First(c => c.Field == field);
     }
 
     public int Index { get; }
@@ -75,7 +85,7 @@ public sealed partial class ImportColumnRow : ObservableObject
 
     public string SamplesText { get; }
 
-    public IReadOnlyList<ImportFieldChoice> Choices { get; } = ImportFieldChoice.All;
+    public IReadOnlyList<ImportFieldChoice> Choices { get; }
 
     [ObservableProperty]
     public partial ImportFieldChoice Choice { get; set; }
@@ -87,21 +97,26 @@ public sealed partial class ImportColumnRow : ObservableObject
 }
 
 /// <summary>Eine Zeile der Vorschau in Schritt 3.</summary>
-public sealed record ImportPreviewRow(int Row, string Status, string Name, string Contact, string? Reason)
+public sealed record ImportPreviewRow(int Row, string Status, string Name, string Contact, string? Reason, ITranslator? Translator = null)
 {
-    public static ImportPreviewRow From(ImportRowPreview row) => new(
-        row.Row,
-        row.Status switch
-        {
-            ImportRowStatus.New => "Neu",
-            ImportRowStatus.Duplicate => "Dublette",
-            _ => "Fehlerhaft",
-        },
-        string.IsNullOrWhiteSpace(row.Name) ? "(ohne Namen)" : row.Name,
-        string.Join(" · ", new[] { row.Email, row.Phone }.Where(v => !string.IsNullOrWhiteSpace(v))),
-        row.Reason);
+    public static ImportPreviewRow From(ImportRowPreview row, ITranslator? translator = null)
+    {
+        var texts = translator ?? Translations.German;
+        return new(
+            row.Row,
+            texts.Translate(row.Status switch
+            {
+                ImportRowStatus.New => TextKeys.Keys.Customers.Import.Row.New,
+                ImportRowStatus.Duplicate => TextKeys.Keys.Customers.Import.Row.Duplicate,
+                _ => TextKeys.Keys.Customers.Import.Row.Invalid,
+            }),
+            string.IsNullOrWhiteSpace(row.Name) ? texts.Translate(TextKeys.Keys.Customers.Import.Row.NoName) : row.Name,
+            string.Join(" · ", new[] { row.Email, row.Phone }.Where(v => !string.IsNullOrWhiteSpace(v))),
+            row.Reason,
+            texts);
+    }
 
-    public string Title => string.Create(CultureInfo.InvariantCulture, $"Zeile {Row}: {Name}");
+    public string Title => (Translator ?? Translations.German).Translate(TextKeys.Keys.Customers.Import.Row.Title, new { row = Row, name = Name });
 
     public bool HasReason => !string.IsNullOrWhiteSpace(Reason);
 }
@@ -135,16 +150,7 @@ public sealed partial class ImportDuplicateRow(ImportPreviewRow row) : Observabl
 /// </summary>
 public sealed partial class CustomerImportViewModel : ConfirmDialogViewModel
 {
-    public const string DialogTitle = "Kunden importieren?";
     public const long MaxBytes = 10L * 1024 * 1024;
-    public const string NotSaved = "Die Datei konnte nicht gespeichert werden. Wählen Sie einen anderen Ort.";
-    public const string NoPicker = "Der Dateidialog ist nicht verfügbar.";
-    public const string UnsupportedFile = "Bitte eine Excel-Datei (.xlsx) oder CSV-Datei wählen.";
-    public const string EmptyFile = "Die Datei ist leer.";
-    public const string TooBig = "Die Datei ist größer als 10 MB. Bitte in mehrere Dateien aufteilen.";
-    public const string ReadFailed = "Die Datei konnte nicht gelesen werden. Wählen Sie eine andere Datei.";
-    public const string LastNameMissing = "Nachname fehlt. Bitte die Spalte mit dem Nachnamen zuordnen.";
-    public const string NotChecked = "Der Import konnte nicht geprüft werden. Verbindung prüfen und erneut versuchen.";
 
     private static readonly string[] FilePatterns = ["*.xlsx", "*.csv"];
     private static readonly string[] Extensions = [".xlsx", ".csv"];
@@ -152,18 +158,25 @@ public sealed partial class CustomerImportViewModel : ConfirmDialogViewModel
     private readonly IAispaApi _api;
     private readonly IFilePicker? _picker;
     private readonly Func<IFileSaver?> _saver;
+    private readonly ITranslator _translator;
     private byte[] _bytes = [];
     private string _fileName = "";
 
-    public CustomerImportViewModel(IAispaApi api, IFilePicker? picker, Func<IFileSaver?> saver, Action<ConfirmResult> answer)
-        : base(new ConfirmRequest(DialogTitle, "Gäste aus einer Excel- oder CSV-Datei übernehmen, zum Beispiel beim Umstieg von einem anderen Programm.", "Importieren", IsDestructive: false), answer)
+    public CustomerImportViewModel(IAispaApi api, IFilePicker? picker, Func<IFileSaver?> saver, Action<ConfirmResult> answer, ITranslator? translator = null)
+        : base(Question(translator ?? Translations.German), answer)
     {
+        _translator = translator ?? Translations.German;
+        DateFormats = ImportDateFormatChoice.All(_translator);
+        SelectedDateFormat = DateFormats[0];
         _api = api;
         _picker = picker;
         _saver = saver;
     }
 
-    public IReadOnlyList<ImportDateFormatChoice> DateFormats { get; } = ImportDateFormatChoice.All;
+    private static ConfirmRequest Question(ITranslator translator) => new(
+        translator.Translate(TextKeys.Keys.Customers.Import.Dialog.Title), translator.Translate(TextKeys.Keys.Customers.Import.Dialog.Text), translator.Translate(TextKeys.Keys.Customers.Import.Dialog.Confirm), IsDestructive: false);
+
+    public IReadOnlyList<ImportDateFormatChoice> DateFormats { get; }
 
     public ObservableCollection<ImportColumnRow> Columns { get; } = [];
 
@@ -197,7 +210,7 @@ public sealed partial class CustomerImportViewModel : ConfirmDialogViewModel
     public partial string? Error { get; private set; }
 
     [ObservableProperty]
-    public partial ImportDateFormatChoice SelectedDateFormat { get; set; } = ImportDateFormatChoice.All[0];
+    public partial ImportDateFormatChoice SelectedDateFormat { get; set; }
 
     [ObservableProperty]
     public partial CustomerImportPreview? Preview { get; private set; }
@@ -239,25 +252,25 @@ public sealed partial class CustomerImportViewModel : ConfirmDialogViewModel
 
     public bool HasInvalid => InvalidRows.Count > 0;
 
-    public string StepText => Step switch
+    public string StepText => T(Step switch
     {
-        CustomerImportStep.File => "Schritt 1 von 4 · Datei wählen",
-        CustomerImportStep.Mapping => "Schritt 2 von 4 · Spalten zuordnen",
-        CustomerImportStep.Review => "Schritt 3 von 4 · Vorschau und Prüfung",
-        _ => "Schritt 4 von 4 · Probelauf und Import",
-    };
+        CustomerImportStep.File => TextKeys.Keys.Customers.Import.Step.File,
+        CustomerImportStep.Mapping => TextKeys.Keys.Customers.Import.Step.Mapping,
+        CustomerImportStep.Review => TextKeys.Keys.Customers.Import.Step.Review,
+        _ => TextKeys.Keys.Customers.Import.Step.Run,
+    });
 
-    public string ContinueText => Step switch
+    public string ContinueText => T(Step switch
     {
-        CustomerImportStep.File => "Datei wählen …",
-        CustomerImportStep.Run => "Importieren",
-        _ => "Weiter",
-    };
+        CustomerImportStep.File => TextKeys.Keys.Customers.Import.Continue.ChooseFile,
+        CustomerImportStep.Run => TextKeys.Keys.Customers.Import.Continue.Run,
+        _ => TextKeys.Keys.Customers.Import.Continue.Next,
+    });
 
     public bool CanGoBack => Step != CustomerImportStep.File && !IsBusy;
 
     /// <summary>Fehler am Feld „Zuordnung“: ohne Nachname lässt sich kein Gast anlegen.</summary>
-    public string? MappingError => Columns.Any(c => c.Choice.Field == CustomerImportField.LastName) ? null : LastNameMissing;
+    public string? MappingError => Columns.Any(c => c.Choice.Field == CustomerImportField.LastName) ? null : T(TextKeys.Keys.Customers.Import.LastNameMissing);
 
     /// <summary>Solange ein Aufruf läuft, lässt sich der Dialog nicht schließen (ein halber Import bliebe sonst unbemerkt).</summary>
     protected override bool CanCancel() => !IsBusy;
@@ -308,18 +321,18 @@ public sealed partial class CustomerImportViewModel : ConfirmDialogViewModel
         Error = null;
         if (_picker is null)
         {
-            FileError = NoPicker;
+            FileError = T(TextKeys.Keys.Customers.Import.NoPicker);
             return;
         }
 
         PickedBytes? picked;
         try
         {
-            picked = await _picker.PickFileAsync("Datei zum Import wählen", "Excel oder CSV", FilePatterns, MaxBytes).ConfigureAwait(true);
+            picked = await _picker.PickFileAsync(T(TextKeys.Keys.Customers.Import.Pick.Title), T(TextKeys.Keys.Customers.Import.Pick.FileType), FilePatterns, MaxBytes).ConfigureAwait(true);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            FileError = ReadFailed;
+            FileError = T(TextKeys.Keys.Customers.Import.ReadFailed);
             return;
         }
 
@@ -331,7 +344,7 @@ public sealed partial class CustomerImportViewModel : ConfirmDialogViewModel
         FileName = picked.Name;
         if (FileProblem(picked) is { } problem)
         {
-            FileError = problem;
+            FileError = T(problem);
             return;
         }
 
@@ -348,11 +361,12 @@ public sealed partial class CustomerImportViewModel : ConfirmDialogViewModel
         Step = CustomerImportStep.Mapping;
     }
 
+    // Der Katalogschlüssel des Problems mit der Datei.
     private static string? FileProblem(PickedBytes file) => file switch
     {
-        _ when !Extensions.Contains(Path.GetExtension(file.Name), StringComparer.OrdinalIgnoreCase) => UnsupportedFile,
-        { Size: > MaxBytes } => TooBig,
-        { Content.Length: 0 } => EmptyFile,
+        _ when !Extensions.Contains(Path.GetExtension(file.Name), StringComparer.OrdinalIgnoreCase) => TextKeys.Keys.Customers.Import.UnsupportedFile,
+        { Size: > MaxBytes } => TextKeys.Keys.Customers.Import.TooBig,
+        { Content.Length: 0 } => TextKeys.Keys.Customers.Import.EmptyFile,
         _ => null,
     };
 
@@ -364,12 +378,12 @@ public sealed partial class CustomerImportViewModel : ConfirmDialogViewModel
         foreach (var column in preview.Columns)
         {
             var field = preview.Mapping.Columns.Where(m => m.Column == column.Index).Select(m => (CustomerImportField?)m.Field).FirstOrDefault();
-            var row = new ImportColumnRow(column, field);
+            var row = new ImportColumnRow(column, field, _translator);
             row.Watch(OnColumnChanged);
             Columns.Add(row);
         }
 
-        SelectedDateFormat = ImportDateFormatChoice.For(preview.Mapping.DateFormat);
+        SelectedDateFormat = DateFormats.First(c => c.Format == preview.Mapping.DateFormat);
         OnPropertyChanged(nameof(MappingError));
         ContinueCommand.NotifyCanExecuteChanged();
     }
@@ -381,7 +395,7 @@ public sealed partial class CustomerImportViewModel : ConfirmDialogViewModel
         {
             foreach (var other in Columns.Where(c => c != changed && c.Choice.Field == field))
             {
-                other.Choice = ImportFieldChoice.For(null);
+                other.Choice = ImportFieldChoice.For(null, _translator);
             }
         }
 
@@ -406,22 +420,22 @@ public sealed partial class CustomerImportViewModel : ConfirmDialogViewModel
         SampleRows.Clear();
         foreach (var row in preview.Rows)
         {
-            SampleRows.Add(ImportPreviewRow.From(row));
+            SampleRows.Add(ImportPreviewRow.From(row, _translator));
         }
 
         DuplicateRows.Clear();
         foreach (var row in preview.DuplicateRows)
         {
-            DuplicateRows.Add(new ImportDuplicateRow(ImportPreviewRow.From(row)));
+            DuplicateRows.Add(new ImportDuplicateRow(ImportPreviewRow.From(row, _translator)));
         }
 
         InvalidRows.Clear();
         foreach (var row in preview.InvalidRows)
         {
-            InvalidRows.Add(ImportPreviewRow.From(row));
+            InvalidRows.Add(ImportPreviewRow.From(row, _translator));
         }
 
-        Summary = string.Create(CultureInfo.InvariantCulture, $"{preview.New} neu, {preview.Duplicates} {(preview.Duplicates == 1 ? "Dublette" : "Dubletten")}, {preview.Invalid} fehlerhaft");
+        Summary = T(TextKeys.Keys.Customers.Import.Summary, new { @new = preview.New, count = preview.Duplicates, invalid = preview.Invalid });
         OnPropertyChanged(nameof(HasDuplicates));
         OnPropertyChanged(nameof(HasInvalid));
         SavedText = null;
@@ -437,7 +451,7 @@ public sealed partial class CustomerImportViewModel : ConfirmDialogViewModel
             var result = await _api.PostAsync<CustomerImportPreview>("api/customers/import/preview", form).ConfigureAwait(true);
             if (result.Value is not { } preview)
             {
-                Error = result.Error ?? NotChecked;
+                Error = result.Error ?? T(TextKeys.Keys.Customers.Import.NotChecked);
                 return null;
             }
 
@@ -465,25 +479,25 @@ public sealed partial class CustomerImportViewModel : ConfirmDialogViewModel
             var result = await _api.PostFileAsync("api/customers/import/errors", form).ConfigureAwait(true);
             if (result.Value is not { } file)
             {
-                Error = result.Error ?? NotChecked;
+                Error = result.Error ?? T(TextKeys.Keys.Customers.Import.NotChecked);
                 return;
             }
 
-            var name = file.FileName ?? "Importfehler.xlsx";
+            var name = file.FileName ?? T(TextKeys.Keys.Customers.Import.Errors.FileName);
             if (_saver() is not { } saver)
             {
-                Error = NotSaved;
+                Error = T(TextKeys.Keys.Customers.Import.NotSaved);
                 return;
             }
 
-            if (await saver.SaveAsync(name, "Excel-Arbeitsmappe", ["*.xlsx"], file.Content).ConfigureAwait(true))
+            if (await saver.SaveAsync(name, T(TextKeys.Keys.Customers.Import.Errors.FileType), ["*.xlsx"], file.Content).ConfigureAwait(true))
             {
-                SavedText = $"Gespeichert: {name}";
+                SavedText = T(TextKeys.Keys.Customers.Import.Errors.Saved, new { name });
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Error = NotSaved;
+            Error = T(TextKeys.Keys.Customers.Import.NotSaved);
         }
         finally
         {
@@ -510,13 +524,13 @@ public sealed partial class CustomerImportViewModel : ConfirmDialogViewModel
             var result = await _api.PostAsync<CustomerImportResult>("api/customers/import", form).ConfigureAwait(true);
             if (result.Value is not { } import)
             {
-                Error = result.Error ?? (dryRun ? NotChecked : "Der Import ist fehlgeschlagen. Verbindung prüfen und erneut versuchen.");
+                Error = result.Error ?? T(dryRun ? TextKeys.Keys.Customers.Import.NotChecked : TextKeys.Keys.Customers.Import.Failed);
                 return;
             }
 
             if (dryRun)
             {
-                DryRunText = $"Probelauf: {ResultText(import)}. Es wurde nichts gespeichert.";
+                DryRunText = T(TextKeys.Keys.Customers.Import.DryRun, new { outcome = ResultText(import, _translator) });
                 return;
             }
 
@@ -530,11 +544,11 @@ public sealed partial class CustomerImportViewModel : ConfirmDialogViewModel
     }
 
     /// <summary>„240 neu, 12 ergänzt, 3 übersprungen“, bei Fehlern dazu „, 2 fehlerhaft“.</summary>
-    public static string ResultText(CustomerImportResult result)
-    {
-        var text = string.Create(CultureInfo.InvariantCulture, $"{result.Created} neu, {result.Merged} ergänzt, {result.Skipped} übersprungen");
-        return result.Failed > 0 ? string.Create(CultureInfo.InvariantCulture, $"{text}, {result.Failed} fehlerhaft") : text;
-    }
+    public static string ResultText(CustomerImportResult result, ITranslator? translator = null) => (translator ?? Translations.German).Translate(
+        result.Failed > 0 ? TextKeys.Keys.Customers.Import.Outcome.WithFailures : TextKeys.Keys.Customers.Import.Outcome.Done,
+        new { created = result.Created, merged = result.Merged, skipped = result.Skipped, failed = result.Failed });
+
+    private string T(string key, object? values = null) => _translator.Translate(key, values);
 
     // ---------- Formular ----------
 

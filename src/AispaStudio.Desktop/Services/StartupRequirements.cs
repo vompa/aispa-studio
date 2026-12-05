@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using AispaStudio.Desktop.Localization;
 using Microsoft.Win32;
 
 namespace AispaStudio.Desktop.Services;
@@ -58,43 +59,44 @@ public static class StartupRequirements
 
     private const double BytesPerGb = 1024.0 * 1024 * 1024;
 
-    public static IReadOnlyList<StartupFinding> Check(ISystemFacts facts, bool standalone)
+    public static IReadOnlyList<StartupFinding> Check(ISystemFacts facts, bool standalone, ITranslator? translator = null)
     {
+        var texts = translator ?? Translations.German;
         var findings = new List<StartupFinding>();
         if (!facts.Is64BitOperatingSystem)
         {
-            findings.Add(new(StartupSeverity.Blocking, "Kein 64-Bit-Windows",
-                "AISPA Studio läuft nur unter 64-Bit-Windows. Dieser PC hat ein 32-Bit-Windows. Ein PC mit 64-Bit-Windows 10 22H2 oder Windows 11 ist nötig."));
+            findings.Add(new(StartupSeverity.Blocking, texts.Translate(TextKeys.Keys.Startup.Requirement.NoX64Title),
+                texts.Translate(TextKeys.Keys.Startup.Requirement.NoX64Text)));
         }
 
         if (facts.WindowsBuild < MinimumBuild)
         {
-            findings.Add(new(StartupSeverity.Blocking, "Windows ist zu alt",
-                $"AISPA Studio braucht Windows 10 22H2 oder neuer. Dieser PC hat Windows Build {facts.WindowsBuild}. Windows über Windows Update auf Version 22H2 oder auf Windows 11 aktualisieren."));
+            findings.Add(new(StartupSeverity.Blocking, texts.Translate(TextKeys.Keys.Startup.Requirement.WindowsTooOldTitle),
+                texts.Translate(TextKeys.Keys.Startup.Requirement.WindowsTooOldText, new { build = facts.WindowsBuild })));
         }
 
         if (standalone && facts.FreeDiskBytes is { } free && free < MinimumFreeDiskBytes)
         {
-            findings.Add(new(StartupSeverity.Blocking, "Zu wenig freier Speicherplatz",
-                $"Der Einzelplatz braucht mindestens 1 GB frei auf dem Laufwerk {facts.DataDrive}, dort liegen die Daten. Frei sind {Gb(free)} GB. Platz schaffen und AISPA Studio neu starten."));
+            findings.Add(new(StartupSeverity.Blocking, texts.Translate(TextKeys.Keys.Startup.Requirement.DiskTitle),
+                texts.Translate(TextKeys.Keys.Startup.Requirement.DiskText, new { drive = facts.DataDrive, free = Gb(free) })));
         }
 
         if (facts.TotalMemoryBytes is { } memory && memory < MinimumMemoryBytes)
         {
-            findings.Add(new(StartupSeverity.Hint, "Wenig Arbeitsspeicher",
-                $"Dieser PC hat {Gb(memory)} GB Arbeitsspeicher. AISPA Studio braucht mindestens 4 GB und läuft hier womöglich langsam."));
+            findings.Add(new(StartupSeverity.Hint, texts.Translate(TextKeys.Keys.Startup.Requirement.MemoryTitle),
+                texts.Translate(TextKeys.Keys.Startup.Requirement.MemoryText, new { memory = Gb(memory) })));
         }
 
         if (!facts.HasWebView2)
         {
-            findings.Add(new(StartupSeverity.Hint, "Hilfe nicht verfügbar",
-                "Die Hilfe in der App lässt sich nicht öffnen, weil die WebView2-Runtime fehlt. Alles andere funktioniert. Die „WebView2 Runtime“ (Evergreen) bei Microsoft kostenlos laden und installieren."));
+            findings.Add(new(StartupSeverity.Hint, texts.Translate(TextKeys.Keys.Startup.Requirement.WebViewTitle),
+                texts.Translate(TextKeys.Keys.Startup.Requirement.WebViewText)));
         }
 
         if (facts.WindowsBuild is >= MinimumBuild and < Windows11Build)
         {
             findings.Add(new(StartupSeverity.Hint, "Windows 10",
-                "Für Windows 10 gibt es Sicherheitsupdates nur noch mit erweitertem Support. Für einen PC mit Kassa ist Windows 11 besser."));
+                texts.Translate(TextKeys.Keys.Startup.Requirement.Windows10Text)));
         }
 
         return findings;
@@ -104,17 +106,15 @@ public static class StartupRequirements
     /// Der Weg, wenn der Server fehlt: nur für eine Adresse auf diesem PC (<c>localhost</c> oder <c>127.0.0.1</c>), sonst <c>null</c>;
     /// eine fremde Adresse kann auch ein Server im Netz sein, den dieser PC nicht starten kann.
     /// </summary>
-    public static string? ServerAdvice(ISystemFacts facts, Uri address)
+    public static string? ServerAdvice(ISystemFacts facts, Uri address, ITranslator? translator = null)
     {
+        var texts = translator ?? Translations.German;
         if (!address.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase) && address.Host != "127.0.0.1")
         {
             return null;
         }
 
-        return facts.HasDocker
-            ? "Den Server im Ordner von AISPA Studio mit „docker compose up -d“ starten, oder die App mit „--standalone“ als Einzelplatz starten."
-            : "Auf diesem PC läuft kein Server von AISPA Studio. Zum Ausprobieren ohne Server die App mit „--standalone“ starten. "
-              + "Für einen eigenen Server Docker Desktop installieren; die Anleitung steht unter github.com/vompa/aispa-studio, docs/installation/server.md.";
+        return texts.Translate(facts.HasDocker ? TextKeys.Keys.Startup.Advice.Docker : TextKeys.Keys.Startup.Advice.NoDocker);
     }
 
     private static string Gb(long bytes) => (bytes / BytesPerGb).ToString("0.0", CultureInfo.GetCultureInfo("de-AT"));

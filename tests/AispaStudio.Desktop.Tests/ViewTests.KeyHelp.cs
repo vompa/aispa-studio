@@ -14,13 +14,12 @@ public sealed partial class ViewTests
     [Fact]
     public void Tastenhilfe_hat_die_Gruppen_in_der_Reihenfolge_des_Briefs_mit_den_neuen_Reiter_Tasten()
     {
-        Assert.Equal(KeyGroupTitles, CalendarViewModel.AllKeys.Select(g => g.Title));
-        Assert.Equal(["Tag", "Buchen"], CalendarViewModel.KeysLeft.Select(g => g.Title));
-        Assert.Equal(["Markierter Termin", "Seitenleiste und Reiter", "Allgemein"], CalendarViewModel.KeysRight.Select(g => g.Title));
-        var rail = CalendarViewModel.AllKeys.Single(g => g.Title == "Seitenleiste und Reiter");
+        var all = KeyHintGroup.All(key => UiText.T(key));
+        Assert.Equal(KeyGroupTitles, all.Select(g => g.Title));
+        var rail = all.Single(g => g.Title == "Seitenleiste und Reiter");
         Assert.Equal(["Esc", "Strg+S", "Strg+Tab", "Strg+W", "Strg+1 … 9", "F6"], rail.Keys.Select(k => k.Key));
-        Assert.Contains(CalendarViewModel.AllKeys.SelectMany(g => g.Keys), k => k.Key == "Rechtsklick Kopf");
-        Assert.Equal("Wunsch eintippen (KI): Enter bucht Vorschlag 1, Strg+2/3 die anderen", CalendarViewModel.AllKeys.SelectMany(g => g.Keys).Single(k => k.Key == "Strg+K").Text);
+        Assert.Contains(all.SelectMany(g => g.Keys), k => k.Key == "Rechtsklick Kopf");
+        Assert.Equal("Wunsch eintippen (KI): Enter bucht Vorschlag 1, Strg+2/3 die anderen", all.SelectMany(g => g.Keys).Single(k => k.Key == "Strg+K").Text);
     }
 
     [Theory]
@@ -29,6 +28,8 @@ public sealed partial class ViewTests
     {
         var calendar = await SignedInCalendar(main);
         calendar.ShowKeyHelp = true;
+        Assert.Equal(["Tag", "Buchen"], calendar.KeysLeft.Select(g => g.Title));
+        Assert.Equal(["Markierter Termin", "Seitenleiste und Reiter", "Allgemein"], calendar.KeysRight.Select(g => g.Title));
         await Pump(Settling);
 
         var card = Named<Border>(window, "KeyHelp");
@@ -50,7 +51,7 @@ public sealed partial class ViewTests
         Assert.Equal(lists[0].Bounds.Width, lists[1].Bounds.Width, 0.5);
 
         var rows = card.GetVisualDescendants().OfType<Grid>().Where(g => g.Children.OfType<Border>().Any(b => b.Classes.Contains("kbd"))).ToList();
-        Assert.Equal(CalendarViewModel.AllKeys.Sum(g => g.Keys.Count), rows.Count);
+        Assert.Equal(calendar.AllKeys.Sum(g => g.Keys.Count), rows.Count);
 
         // Feste Tastenspalte: in beiden Spalten dieselbe Breite, nach der längsten Taste; kein Chip ist breiter oder abgeschnitten.
         var chips = rows.Select(r => r.Children.OfType<Border>().Single(b => b.Classes.Contains("kbd"))).ToList();
@@ -105,6 +106,8 @@ public sealed partial class ViewTests
         var calendar = await SignedInCalendar(main);
         var shell = Assert.IsType<ShellViewModel>(main.Content);
         calendar.ShowKeyHelp = true;
+        Assert.Equal(["Tag", "Buchen"], calendar.KeysLeft.Select(g => g.Title));
+        Assert.Equal(["Markierter Termin", "Seitenleiste und Reiter", "Allgemein"], calendar.KeysRight.Select(g => g.Title));
         await Pump(Settling);
 
         Named<Button>(window, "KeyManualLink").Command!.Execute(null);

@@ -275,7 +275,7 @@ public sealed class AdminLocationsTests
         Assert.False(manager.NewLocationCommand.CanExecute(null));
         Assert.True(owner.CanCreate);
         Assert.Equal(["Wien", "Salzburg"], owner.Choices.Select(c => c.Title));
-        Assert.Equal("Standort anlegen", owner.CreateChoice!.Title);
+        Assert.Equal(UiText.T("locations.view.newLocationButton.content"), owner.CreateChoice!.Title);
     }
 
     [Fact]

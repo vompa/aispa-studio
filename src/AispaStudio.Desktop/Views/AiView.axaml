@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.AiView"
              x:DataType="vm:AiViewModel">
   <!--
@@ -12,37 +13,37 @@
   <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
     <StackPanel Spacing="20" MaxWidth="720" HorizontalAlignment="Left" Margin="0,0,16,16">
 
-      <ui:InfoBar Severity="Error" Title="Stand der KI nicht geladen" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
-                  ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
-      <TextBlock Text="Lade Stand der KI …" Classes="muted" IsVisible="{Binding !IsLoaded}" />
+      <ui:InfoBar Severity="Error" Title="{loc:T ai.view.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                  ActionText="{loc:T ai.view.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
+      <TextBlock Text="{loc:T ai.view.textBlock.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
 
       <StackPanel Spacing="20" IsVisible="{Binding IsLoaded}">
         <StackPanel Spacing="8">
           <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Text="Claude" Classes="h2" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:T ai.view.textBlock2.text}" Classes="h2" VerticalAlignment="Center" />
             <ui:HelpButton Grid.Column="1" Topic="ki" Section="claude" />
           </Grid>
           <TextBlock x:Name="ClaudeState" Text="{Binding ClaudeText}" TextWrapping="Wrap" />
           <TextBlock x:Name="ClaudeModels" Classes="muted" Text="{Binding ClaudeModelsText}" IsVisible="{Binding HasClaudeModelsText}" TextWrapping="Wrap" />
           <TextBlock Classes="muted" TextWrapping="Wrap"
-                     Text="Claude schreibt Antworten an Gäste, übersetzt, fasst zusammen und liest Anamnesebögen. Das braucht Internet." />
+                     Text="{loc:T ai.view.textBlock3.text}" />
         </StackPanel>
 
         <StackPanel Spacing="8">
           <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Text="API-Schlüssel" Classes="h3" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:T ai.view.textBlock4.text}" Classes="h3" VerticalAlignment="Center" />
             <ui:HelpButton Grid.Column="1" Topic="ki-schluessel-eintragen" />
           </Grid>
           <TextBlock x:Name="KeyState" Text="{Binding KeyStatusText}" TextWrapping="Wrap" />
-          <ui:FormField Label="Neuer Schlüssel" Help="Beginnt mit „sk-ant-“. Sie finden ihn in der Claude Console unter „API Keys“.">
+          <ui:FormField Label="{loc:T ai.view.formField.label}" Help="{loc:T ai.view.formField.help}">
             <TextBox x:Name="ApiKeyField" Text="{Binding ApiKeyInput}" PasswordChar="●" IsEnabled="{Binding CanEditKey}"
-                     ui:DisabledHint.Text="{Binding KeyDisabledHint}" AutomationProperties.Name="Neuer Claude-Schlüssel" />
+                     ui:DisabledHint.Text="{Binding KeyDisabledHint}" AutomationProperties.Name="{loc:T ai.view.apiKeyField.automationName}" />
           </ui:FormField>
           <Grid ColumnDefinitions="Auto,8,Auto,*,Auto">
-            <Button x:Name="SaveKeyButton" Content="Speichern" Classes="primary" Command="{Binding SaveKeyCommand}"
+            <Button x:Name="SaveKeyButton" Content="{loc:T ai.view.saveKeyButton.content}" Classes="primary" Command="{Binding SaveKeyCommand}"
                     ui:DisabledHint.Text="{Binding KeyDisabledHint}" />
-            <Button x:Name="CheckKeyButton" Grid.Column="2" Content="Prüfen" Command="{Binding CheckKeyCommand}" />
-            <Button x:Name="RemoveKeyButton" Grid.Column="4" Content="Entfernen" Classes="danger" Command="{Binding RemoveKeyCommand}"
+            <Button x:Name="CheckKeyButton" Grid.Column="2" Content="{loc:T ai.view.checkKeyButton.content}" Command="{Binding CheckKeyCommand}" />
+            <Button x:Name="RemoveKeyButton" Grid.Column="4" Content="{loc:T ai.view.removeKeyButton.content}" Classes="danger" Command="{Binding RemoveKeyCommand}"
                     ui:DisabledHint.Text="{Binding KeyDisabledHint}" />
           </Grid>
           <ui:InfoBar x:Name="KeyMessageBar" Severity="{Binding KeyMessageSeverity}" Message="{Binding KeyMessage}" IsVisible="{Binding HasKeyMessage}"
@@ -51,26 +52,26 @@
 
         <StackPanel Spacing="8">
           <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Text="Lokales Modell" Classes="h2" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:T ai.view.textBlock5.text}" Classes="h2" VerticalAlignment="Center" />
             <ui:HelpButton Grid.Column="1" Topic="ki" Section="lokales-modell" />
           </Grid>
           <TextBlock x:Name="LocalState" Text="{Binding LocalText}" TextWrapping="Wrap" />
           <TextBlock Text="{Binding ModelText}" Classes="muted" IsVisible="{Binding HasModelText}" />
           <ProgressBar x:Name="DownloadProgress" Minimum="0" Maximum="100" Value="{Binding DownloadPercent}" IsVisible="{Binding IsDownloading}"
-                       AutomationProperties.Name="Fortschritt des Downloads" />
+                       AutomationProperties.Name="{loc:T ai.view.downloadProgress.automationName}" />
           <ui:InfoBar Severity="Error" Message="{Binding LocalError}" IsVisible="{Binding HasLocalError}" />
-          <Button x:Name="DownloadButton" Content="Modell herunterladen" Command="{Binding DownloadCommand}" IsVisible="{Binding CanDownload}" HorizontalAlignment="Left" />
+          <Button x:Name="DownloadButton" Content="{loc:T ai.view.downloadButton.content}" Command="{Binding DownloadCommand}" IsVisible="{Binding CanDownload}" HorizontalAlignment="Left" />
           <ui:InfoBar Severity="{Binding MessageSeverity}" Message="{Binding Message}" IsVisible="{Binding HasMessage}" CloseCommand="{Binding CloseMessageCommand}" />
         </StackPanel>
 
         <!-- Verbrauch von Claude (T-112a): nur Tokens, keine Geldbeträge -->
         <StackPanel Spacing="8">
           <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Text="Verbrauch (letzte 30 Tage)" Classes="h2" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:T ai.view.textBlock6.text}" Classes="h2" VerticalAlignment="Center" />
             <ui:HelpButton Grid.Column="1" Topic="ki" Section="verbrauch" />
           </Grid>
-          <TextBlock Classes="muted" TextWrapping="Wrap" Text="Aufrufe von Claude und Tokens je Aufgabe. Tokens sind die Einheit, nach der Anthropic abrechnet." />
-          <TextBlock x:Name="NoUsage" Classes="muted" Text="Noch keine Aufrufe gemessen." IsVisible="{Binding ShowNoUsage}" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T ai.view.textBlock7.text}" />
+          <TextBlock x:Name="NoUsage" Classes="muted" Text="{loc:T ai.view.noUsage.text}" IsVisible="{Binding ShowNoUsage}" />
           <ui:InfoBar Severity="Error" Message="{Binding UsageError}" IsVisible="{Binding HasUsageError}" />
           <Border Classes="card" Padding="12" IsVisible="{Binding HasUsage}">
             <StackPanel Grid.IsSharedSizeScope="True" Spacing="4">
@@ -84,14 +85,14 @@
                   <ColumnDefinition Width="Auto" SharedSizeGroup="CacheRead" />
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="Aufgabe" Classes="tablehead" />
-                <TextBlock Grid.Column="1" Text="Modell" Classes="tablehead" />
-                <TextBlock Grid.Column="2" Text="Aufrufe" Classes="tablehead" HorizontalAlignment="Right" />
-                <TextBlock Grid.Column="3" Text="Tokens Eingang" Classes="tablehead" HorizontalAlignment="Right" />
-                <TextBlock Grid.Column="4" Text="Tokens Ausgang" Classes="tablehead" HorizontalAlignment="Right" />
-                <TextBlock Grid.Column="5" Text="Cache gelesen" Classes="tablehead" HorizontalAlignment="Right" />
+                <TextBlock Text="{loc:T ai.view.textBlock8.text}" Classes="tablehead" />
+                <TextBlock Grid.Column="1" Text="{loc:T ai.view.textBlock9.text}" Classes="tablehead" />
+                <TextBlock Grid.Column="2" Text="{loc:T ai.view.textBlock10.text}" Classes="tablehead" HorizontalAlignment="Right" />
+                <TextBlock Grid.Column="3" Text="{loc:T ai.view.textBlock11.text}" Classes="tablehead" HorizontalAlignment="Right" />
+                <TextBlock Grid.Column="4" Text="{loc:T ai.view.textBlock12.text}" Classes="tablehead" HorizontalAlignment="Right" />
+                <TextBlock Grid.Column="5" Text="{loc:T ai.view.textBlock13.text}" Classes="tablehead" HorizontalAlignment="Right" />
               </Grid>
-              <ItemsControl x:Name="UsageList" ItemsSource="{Binding UsageLines}" AutomationProperties.Name="Verbrauch von Claude">
+              <ItemsControl x:Name="UsageList" ItemsSource="{Binding UsageLines}" AutomationProperties.Name="{loc:T ai.view.usageList.automationName}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:AiUsageLine">
                     <Border Classes="tablerow">

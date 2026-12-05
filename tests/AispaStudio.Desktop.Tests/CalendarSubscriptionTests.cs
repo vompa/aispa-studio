@@ -188,7 +188,7 @@ public sealed class CalendarSubscriptionTests
         Assert.Contains("einige sind ausgeblendet", vm.SubscriptionsTip, StringComparison.Ordinal);
         // Nur Feiertags-Abos tragen den Hinweis zur Wirkung.
         Assert.Equal([true, false], vm.Subscriptions.Select(s => s.IsHoliday));
-        Assert.Equal("Nur zur Information, ändert keine Buchung; aktiv/inaktiv nur Leitung", SubscriptionRowViewModel.HolidayNote);
+        Assert.Equal("Nur zur Information, ändert keine Buchung; aktiv/inaktiv nur Leitung", UiText.T("subscriptions.row.holidayNote"));
 
         var noneHidden = await OpenAsync(Api(TestData.Day(), shown));
         Assert.False(noneHidden.HasHiddenSubscriptions);

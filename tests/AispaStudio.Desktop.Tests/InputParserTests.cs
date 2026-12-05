@@ -35,21 +35,21 @@ public sealed class InputParserTests
     }
 
     [Theory]
-    [InlineData("24", TimeInputParser.RangeError)]
-    [InlineData("9:60", TimeInputParser.RangeError)]
-    [InlineData("25:00", TimeInputParser.RangeError)]
-    [InlineData("2460", TimeInputParser.RangeError)]
-    [InlineData("abc", TimeInputParser.FormatError)]
-    [InlineData("9:", TimeInputParser.FormatError)]
-    [InlineData(":30", TimeInputParser.FormatError)]
-    [InlineData("12345", TimeInputParser.FormatError)]
-    [InlineData("9:300", TimeInputParser.FormatError)]
-    [InlineData("9:30:00", TimeInputParser.FormatError)]
-    [InlineData("9 30", TimeInputParser.FormatError)]
+    [InlineData("24", TimeInputParser.RangeErrorKey)]
+    [InlineData("9:60", TimeInputParser.RangeErrorKey)]
+    [InlineData("25:00", TimeInputParser.RangeErrorKey)]
+    [InlineData("2460", TimeInputParser.RangeErrorKey)]
+    [InlineData("abc", TimeInputParser.FormatErrorKey)]
+    [InlineData("9:", TimeInputParser.FormatErrorKey)]
+    [InlineData(":30", TimeInputParser.FormatErrorKey)]
+    [InlineData("12345", TimeInputParser.FormatErrorKey)]
+    [InlineData("9:300", TimeInputParser.FormatErrorKey)]
+    [InlineData("9:30:00", TimeInputParser.FormatErrorKey)]
+    [InlineData("9 30", TimeInputParser.FormatErrorKey)]
     public void Ungueltige_Uhrzeit_ergibt_einen_Fehlertext_statt_einer_Ausnahme(string input, string error)
     {
         var result = TimeInputParser.Parse(input);
-        Assert.Equal(error, result.Error);
+        Assert.Equal(UiText.T(error), result.Error);
         Assert.Null(result.Value);
         Assert.Null(TimeInputParser.TryParse(input));
     }
@@ -117,16 +117,16 @@ public sealed class InputParserTests
     [InlineData("32.01.2026", "Den 32.01.2026 gibt es nicht.")]
     [InlineData("21.13.2026", "Den 21.13.2026 gibt es nicht.")]
     [InlineData("00.10.2026", "Den 00.10.2026 gibt es nicht.")]
-    [InlineData("abc", DateInputParser.FormatError)]
-    [InlineData("21.10.2", DateInputParser.FormatError)]
-    [InlineData("21.10.202", DateInputParser.FormatError)]
-    [InlineData("21..10", DateInputParser.FormatError)]
-    [InlineData("12345", DateInputParser.FormatError)]
-    [InlineData("1.2.3.4", DateInputParser.FormatError)]
+    [InlineData("abc", DateInputParser.FormatErrorKey)]
+    [InlineData("21.10.2", DateInputParser.FormatErrorKey)]
+    [InlineData("21.10.202", DateInputParser.FormatErrorKey)]
+    [InlineData("21..10", DateInputParser.FormatErrorKey)]
+    [InlineData("12345", DateInputParser.FormatErrorKey)]
+    [InlineData("1.2.3.4", DateInputParser.FormatErrorKey)]
     public void Ungueltiges_Datum_ergibt_einen_Fehlertext(string input, string error)
     {
         var result = DateInputParser.Parse(input, Today);
-        Assert.Equal(error, result.Error);
+        Assert.Equal(UiText.KeyOrText(error), result.Error);
         Assert.Null(DateInputParser.TryParse(input, Today));
     }
 
@@ -147,7 +147,7 @@ public sealed class InputParserTests
 
     [Fact]
     public void Datum_ohne_Jahr_ist_nur_erlaubt_wenn_das_Feld_es_zulaesst() =>
-        Assert.Equal(DateInputParser.YearMissingError, DateInputParser.Parse("21.10.", Today, new DateRules(RequireYear: true)).Error);
+        Assert.Equal(UiText.T(DateInputParser.YearMissingErrorKey), DateInputParser.Parse("21.10.", Today, new DateRules(RequireYear: true)).Error);
 
     [Fact]
     public void Datum_ausserhalb_der_Grenzen_nennt_die_Grenzen()
@@ -204,17 +204,17 @@ public sealed class InputParserTests
     }
 
     [Theory]
-    [InlineData("12,505", MoneyInputParser.FractionError)]
-    [InlineData("12,500", MoneyInputParser.FractionError)]
-    [InlineData("0,001", MoneyInputParser.FractionError)]
-    [InlineData("abc", MoneyInputParser.FormatError)]
-    [InlineData("1,2,3", MoneyInputParser.FormatError)]
-    [InlineData("12.5.5", MoneyInputParser.FormatError)]
-    [InlineData("1.23,50", MoneyInputParser.FormatError)]
-    [InlineData("12-5", MoneyInputParser.FormatError)]
-    [InlineData("-5", MoneyInputParser.NegativeError)]
+    [InlineData("12,505", MoneyInputParser.FractionErrorKey)]
+    [InlineData("12,500", MoneyInputParser.FractionErrorKey)]
+    [InlineData("0,001", MoneyInputParser.FractionErrorKey)]
+    [InlineData("abc", MoneyInputParser.FormatErrorKey)]
+    [InlineData("1,2,3", MoneyInputParser.FormatErrorKey)]
+    [InlineData("12.5.5", MoneyInputParser.FormatErrorKey)]
+    [InlineData("1.23,50", MoneyInputParser.FormatErrorKey)]
+    [InlineData("12-5", MoneyInputParser.FormatErrorKey)]
+    [InlineData("-5", MoneyInputParser.NegativeErrorKey)]
     public void Betrag_wird_nie_stumm_gerundet_und_Unlesbares_ist_ein_Fehler(string input, string error) =>
-        Assert.Equal(error, MoneyInputParser.Parse(input).Error);
+        Assert.Equal(UiText.T(error), MoneyInputParser.Parse(input).Error);
 
     [Fact]
     public void Leerer_Betrag_ist_keine_Angabe_und_nicht_null()
@@ -261,12 +261,12 @@ public sealed class InputParserTests
 
     [Theory]
     [InlineData("121", "Der Wert liegt zwischen 0 und 120.")]
-    [InlineData("-1", NumberInputParser.FormatError)]
-    [InlineData("abc", NumberInputParser.FormatError)]
-    [InlineData("5+5", NumberInputParser.FormatError)]
-    [InlineData("12,5", NumberInputParser.WholeError)]
+    [InlineData("-1", NumberInputParser.FormatErrorKey)]
+    [InlineData("abc", NumberInputParser.FormatErrorKey)]
+    [InlineData("5+5", NumberInputParser.FormatErrorKey)]
+    [InlineData("12,5", NumberInputParser.WholeErrorKey)]
     public void Ungueltige_Zahl_ergibt_einen_Fehlertext_mit_den_Grenzen(string input, string error) =>
-        Assert.Equal(error, NumberInputParser.Parse(input, Minutes).Error);
+        Assert.Equal(UiText.KeyOrText(error), NumberInputParser.Parse(input, Minutes).Error);
 
     [Fact]
     public void Zahl_mit_Nachkommastellen_und_Tausenderpunkt()

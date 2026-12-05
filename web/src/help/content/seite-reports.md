@@ -43,7 +43,7 @@ Der Abschnitt **Pflichtberichte** enthält:
 - Den Download von DEP oder DSFinV-K. Das Datenerfassungsprotokoll (DEP) ist die vorgeschriebene Liste aller Belege der Kassa. Die DSFinV-K ist das Dateiformat für eine Kassenprüfung in Deutschland.
 - Fristen.
 - Offene Gutscheine.
-- Die Arbeitszeitaufzeichnung des Monats.
+- Die Arbeitszeitaufzeichnung des Monats. Der Krankenstand je Person fehlt darin der Rezeption.
 
 Sichtbar ist der Abschnitt wie **Management**. Die Gutscheinsumme und die Downloads gibt es nur mit dem Recht „Berichte mit Beträgen“.
 

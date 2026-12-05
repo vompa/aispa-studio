@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -14,6 +15,9 @@ public sealed record StockRow(Guid ItemId, string Name, string Unit, decimal Qua
 
     /// <summary>Verbrauch geplant, Bestellt und Bestellvorschlag gelten nur für den Standort, nicht für einen einzelnen Lagerort.</summary>
     public bool SiteColumns { get; init; }
+
+    /// <summary>Der Übersetzer für die Texte, die die Zeile selbst berechnet.</summary>
+    internal ITranslator Translator { get; init; } = Translations.German;
 
     public bool CanBook { get; init; }
 
@@ -37,14 +41,14 @@ public sealed record StockRow(Guid ItemId, string Name, string Unit, decimal Qua
     /// <summary>Die übrigen Werte der Zeile für das Seitenpanel; leere Werte fehlen.</summary>
     public IReadOnlyList<StockDetailLine> Details { get; init; } = [];
 
-    public string ChangeName => $"{Name} ändern";
+    public string ChangeName => Translator.Translate(TextKeys.Keys.Stock.Overview.ChangeName, new { name = Name });
 
     /// <summary>Lädt das Material ins Formular „Material ändern“.</summary>
     public ICommand? ChangeCommand { get; init; }
 
-    public string BookName => $"{Name} buchen";
+    public string BookName => Translator.Translate(TextKeys.Keys.Stock.Overview.BookName, new { name = Name });
 
-    public string RefillName => $"{Name} nachfüllen";
+    public string RefillName => Translator.Translate(TextKeys.Keys.Stock.Overview.RefillName, new { name = Name });
 
     /// <summary>Öffnet die Leiste „Bewegung buchen“ für dieses Material.</summary>
     public ICommand? BookCommand { get; init; }
@@ -53,16 +57,20 @@ public sealed record StockRow(Guid ItemId, string Name, string Unit, decimal Qua
     public ICommand? RefillCommand { get; init; }
 
     /// <summary>Setzt Chip, Balken, „Reicht für“ und die Werte des Seitenpanels aus Mindestbestand und Richtwert der Behandlungen.</summary>
-    internal StockRow WithDisplay(decimal minimum, int? treatments)
+    internal StockRow WithDisplay(decimal minimum, int? treatments, ITranslator translator)
     {
         var status = Expired ? "abgelaufen" : Below || StockOverviewViewModel.IsFew(treatments) ? "nachbestellen" : "";
+        string Label(string key) => translator.Translate(key);
         StockDetailLine[] lines =
         [
-            new("Einheit", Unit), new("Mindestbestand", MinimumText), new("Verbrauch geplant", PlannedText), new("Bestellt", OnOrderText), new("Bestellvorschlag", SuggestedText),
-            new("Läuft ab", ExpiryText), new("Wert", ValueText), new("Lagerorte", PlacesText),
+            new(Label(TextKeys.Keys.Stock.Overview.DetailUnit), Unit), new(Label(TextKeys.Keys.Stock.Overview.DetailMinimum), MinimumText),
+            new(Label(TextKeys.Keys.Stock.Overview.DetailPlanned), PlannedText), new(Label(TextKeys.Keys.Stock.Overview.DetailOnOrder), OnOrderText),
+            new(Label(TextKeys.Keys.Stock.Overview.DetailSuggested), SuggestedText), new(Label(TextKeys.Keys.Stock.Overview.DetailExpiry), ExpiryText),
+            new(Label(TextKeys.Keys.Stock.Overview.DetailValue), ValueText), new(Label(TextKeys.Keys.Stock.Overview.DetailPlaces), PlacesText),
         ];
         return this with
         {
+            Translator = translator,
             ReachText = StockOverviewViewModel.Reach(treatments),
             StatusText = status,
             HasBar = minimum > 0,
@@ -72,7 +80,14 @@ public sealed record StockRow(Guid ItemId, string Name, string Unit, decimal Qua
     }
 
     /// <summary>Der Name für Screenreader: Material mit Bestand und Hinweisen.</summary>
-    public string Summary => $"{Name}, {QuantityText} {Unit}{(ReachText.Length > 0 ? $", reicht für {ReachText}" : "")}{(Below ? ", unter Minimum" : "")}{(Expired ? ", abgelaufen" : "")}{(HasStatus && !Expired ? $", {StatusText}" : "")}";
+    public string Summary => string.Join(", ", new[]
+    {
+        $"{Name}, {QuantityText} {Unit}",
+        ReachText.Length > 0 ? Translator.Translate(TextKeys.Keys.Stock.Overview.SummaryReach, new { reach = ReachText }) : null,
+        Below ? Translator.Translate(TextKeys.Keys.Stock.Overview.SummaryBelow) : null,
+        Expired ? Translator.Translate(TextKeys.Keys.Stock.Overview.SummaryExpired) : null,
+        HasStatus && !Expired ? StatusText : null,
+    }.OfType<string>());
 
     public override string ToString() => Summary;
 }
@@ -91,7 +106,7 @@ public sealed record StockDetailLine(string Label, string Value)
 /// die übrigen Werte einer Zeile stehen im Seitenpanel. Bei „Alle Lagerorte“ ist der Bestand die Summe des Standorts (mit Verbrauch geplant, Bestellt und Bestellvorschlag); bei einem Lagerort nur
 /// dessen Bestand, Mindestmenge und Wert. Die Maske zeigt nur an; gerechnet wird in der API. Die Übersicht („Was ist zu tun“) steht in <see cref="StockTodoViewModel"/>.
 /// </summary>
-public sealed partial class StockOverviewViewModel : ViewModelBase
+public sealed partial class StockOverviewViewModel : LocalizedViewModel
 {
     /// <summary>Bis zu dieser Zahl an Behandlungen gilt ein Material als „nur noch für wenige Behandlungen“.</summary>
     internal const int FewTreatments = 5;
@@ -99,7 +114,11 @@ public sealed partial class StockOverviewViewModel : ViewModelBase
     private readonly StockViewModel _owner;
     private List<StockRow> _all = [];
 
-    internal StockOverviewViewModel(StockViewModel owner) => _owner = owner;
+    internal StockOverviewViewModel(StockViewModel owner) : base(owner.PartTranslator)
+    {
+        _owner = owner;
+        ValueNote = T(TextKeys.Keys.Stock.Overview.ValueNoteSite);
+    }
 
     public ObservableCollection<StockRow> Rows { get; } = [];
 
@@ -120,7 +139,7 @@ public sealed partial class StockOverviewViewModel : ViewModelBase
     public partial string ValueText { get; private set; } = "";
 
     [ObservableProperty]
-    public partial string ValueNote { get; private set; } = "am Standort";
+    public partial string ValueNote { get; private set; }
 
     /// <summary>Ein Lagerort ist gewählt: „Verbrauch geplant“, „Bestellt“ und „Bestellvorschlag“ gelten nur für den Standort und entfallen.</summary>
     [ObservableProperty]
@@ -168,9 +187,9 @@ public sealed partial class StockOverviewViewModel : ViewModelBase
             _all = [.. (_owner.LevelData?.Items ?? []).Select(l => new StockRow(l.ItemId, l.Name, l.Unit, l.Quantity, StockFormat.Quantity(l.Quantity),
                 l.MinimumQuantity is { } minimum ? StockFormat.Quantity(minimum) : "", "", "", "", l.NextExpiry is { } next ? StockFormat.Date(next) : "",
                 Money.Format(l.Value), l.BelowMinimum, ExpiredIn(l.ItemId), "") { BookCommand = BookCommandFor(l.ItemId), RefillCommand = RefillCommandFor(l.ItemId), CanBook = _owner.CanBook, CanRefill = canRefill, CanChange = _owner.CanCatalog, ChangeCommand = ChangeCommandFor(l.ItemId) }
-                .WithDisplay(l.MinimumQuantity ?? 0, l.TreatmentsCovered))];
+                .WithDisplay(l.MinimumQuantity ?? 0, l.TreatmentsCovered, Translator))];
             ValueText = Money.Format(_owner.LevelData?.TotalValue ?? 0);
-            ValueNote = "am gewählten Lagerort";
+            ValueNote = T(TextKeys.Keys.Stock.Overview.ValueNote);
         }
         else
         {
@@ -181,9 +200,9 @@ public sealed partial class StockOverviewViewModel : ViewModelBase
                 i.NextExpiry is { } next ? StockFormat.Date(next) : "", Money.Format(i.Value), i.BelowMinimum, ExpiredIn(i.ItemId),
                 several ? string.Join(" · ", (i.Places ?? []).Select(p => $"{names.GetValueOrDefault(p.StoragePlaceId, "")}: {StockFormat.Quantity(p.Quantity)}")) : "")
                 { BookCommand = BookCommandFor(i.ItemId), RefillCommand = RefillCommandFor(i.ItemId), SiteColumns = true, CanBook = _owner.CanBook, CanChange = _owner.CanCatalog,
-                    ChangeCommand = ChangeCommandFor(i.ItemId) }.WithDisplay(i.MinimumQuantity, i.TreatmentsCovered))];
+                    ChangeCommand = ChangeCommandFor(i.ItemId) }.WithDisplay(i.MinimumQuantity, i.TreatmentsCovered, Translator))];
             ValueText = Money.Format(overview.TotalValue);
-            ValueNote = "am Standort";
+            ValueNote = T(TextKeys.Keys.Stock.Overview.ValueNote2);
         }
 
         OnPropertyChanged(nameof(ShowRefill));
@@ -274,7 +293,7 @@ public sealed partial class StockOverviewViewModel : ViewModelBase
         var result = await _owner.Api.PostAsync<List<StockMovementDto>>($"api/stock/locations/{location.Id}/movements", body).ConfigureAwait(true);
         if (result.Value is null)
         {
-            _owner.ShowError(result.Error ?? "Die Charge wurde nicht ausgebucht.");
+            _owner.ShowError(result.Error ?? T(TextKeys.Keys.Stock.Overview.ShowError));
             return;
         }
 

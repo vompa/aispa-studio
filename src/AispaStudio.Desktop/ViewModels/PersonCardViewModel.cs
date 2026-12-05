@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -15,7 +16,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// ihre eigene Leiste; ihre offenen Änderungen zählen zu den ungespeicherten der Karte. Der Lohn (<see cref="PersonPayrollViewModel"/>) hat die Personalnummer, die mit der Leiste
 /// der Karte gespeichert wird, und die Monatswerte der Person.
 /// </summary>
-public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
+public sealed partial class PersonCardViewModel : LocalizedViewModel, IEditableArea
 {
     /// <summary>Bis T-109 der Bereich „Übersicht“; die Kacheln stehen jetzt über jedem Bereich, als Sprungziel führt die Adresse in den ersten Bereich.</summary>
     public const string OverviewArea = "uebersicht";
@@ -53,17 +54,16 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
         (PayrollTab, PayAndFileArea), (HrFileTab, PayAndFileArea), (RegulationsTab, PayAndFileArea),
     ];
 
-    private static readonly (string Id, string Label)[] Areas =
-        [(ProfileArea, "Profil"), (WorkTimeArea, "Arbeitszeit"), (PayAndFileArea, "Lohn und Akte")];
-
-    private const string EmployeePartSaved = "Stammdaten und Qualifikationen sind gespeichert.";
+    private static readonly (string Id, string LabelKey)[] Areas =
+        [(ProfileArea, TextKeys.Keys.Person.Area.Profile), (WorkTimeArea, TextKeys.Keys.Person.Area.WorkTime), (PayAndFileArea, TextKeys.Keys.Person.Area.PayAndFile)];
 
     private readonly TeamContext _context;
     private EmployeeDto? _employee;
     private string _detailsState = "";
     private bool _isSaving;
 
-    public PersonCardViewModel(TeamContext context, TeamEntry entry, EmployeeDto? employee, StaffMemberDto? member, InvitationDto? invitation)
+    public PersonCardViewModel(TeamContext context, TeamEntry entry, EmployeeDto? employee, StaffMemberDto? member, InvitationDto? invitation, ITranslator? translator = null)
+        : base(translator, nameof(FlagItems), nameof(FlagLines), nameof(Title), nameof(PillText), nameof(ToggleAccessLabel))
     {
         _context = context;
         _employee = employee;
@@ -77,13 +77,13 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
 
         if (person && context.CanCatalog)
         {
-            Details = new PersonDetailsViewModel(employee, context.Data.Locations, Changed, IsReadOnly);
+            Details = new PersonDetailsViewModel(employee, context.Data.Locations, Changed, IsReadOnly, Translator);
             _detailsState = Details.State();
         }
 
         if (entry.Kind is TeamEntryKind.Person or TeamEntryKind.NewPerson && context.CanCatalog)
         {
-            Qualifications = new PersonQualificationsViewModel(context.Api, context.Data.Qualifications, employee?.QualificationIds ?? [], Changed);
+            Qualifications = new PersonQualificationsViewModel(context.Api, context.Data.Qualifications, employee?.QualificationIds ?? [], Changed, Translator);
             Qualifications.ListChanged += list => _context.Data = _context.Data with { Qualifications = list };
         }
 
@@ -176,9 +176,11 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
             };
             Regulations.Changed += () => DataChanged?.Invoke(this, true) ?? Task.CompletedTask;
             RegulationsHistory = new HistorySectionViewModel(context.Api, $"api/employees/{employee.Id}/regulations/history", context.Zone,
-                "Wer Hinweise, Sonderregelungen und Vollmachten wann geändert hat, ohne Inhalte.", "Regelungen und Vollmachten");
-            HrHistory = new HistorySectionViewModel(context.Api, $"api/employees/{employee.Id}/hr-file/history", context.Zone, "Wer die Personalakte wann geändert hat, ohne Inhalt",
-                "Personalakte");
+                T(TextKeys.Keys.Person.Card.HistorySectionViewModelTip), T(TextKeys.Keys.Person.Card.HistorySectionViewModelTitle), translator: Translator)
+            { HintsNoAccess = true };
+            HrHistory = new HistorySectionViewModel(context.Api, $"api/employees/{employee.Id}/hr-file/history", context.Zone, T(TextKeys.Keys.Person.Card.HistorySectionViewModelTip2),
+                "Personalakte", translator: Translator)
+            { HintsNoAccess = true };
             Duties = new PersonDutiesViewModel(context, employee.Id, IsReadOnly);
             Duties.PropertyChanged += (_, e) =>
             {
@@ -190,21 +192,23 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
             };
             Duties.Changed += () => DataChanged?.Invoke(this, true) ?? Task.CompletedTask;
             DutiesHistory = new HistorySectionViewModel(context.Api, $"api/employees/{employee.Id}/duties/history", context.Zone,
-                "Wer Zuständigkeiten, Zertifikate und Scans wann geändert hat, ohne Inhalte.", "Zuständigkeiten und Zertifikate");
+                T(TextKeys.Keys.Person.Card.HistorySectionViewModelTip3), T(TextKeys.Keys.Person.Card.HistorySectionViewModelTitle2), translator: Translator)
+            { HintsNoAccess = true };
         }
 
         if (context.IsOwnerLevel)
         {
             AccessHistory = member is null ? null
-                : new HistorySectionViewModel(context.Api, $"api/staff/{member.UserId}/history", context.Zone, "Wer Zugang, Rolle und Standorte wann geändert hat", "Zugang und Rolle");
+                : new HistorySectionViewModel(context.Api, $"api/staff/{member.UserId}/history", context.Zone, T(TextKeys.Keys.Person.Card.HistorySectionViewModelTip4), T(TextKeys.Keys.Person.Card.HistorySectionViewModelTitle3), translator: Translator);
             RosterHistory = employee is null || !person ? null
                 : new HistorySectionViewModel(context.Api, $"api/employees/{employee.Id}/roster-history", context.Zone,
-                    "Wer Dienstplan und Abwesenheiten wann geändert hat", "Dienstplan und Abwesenheiten");
+                    T(TextKeys.Keys.Person.Card.HistorySectionViewModelTip5), T(TextKeys.Keys.Person.Card.HistorySectionViewModelTitle4), translator: Translator)
+                { HintsNoAccess = true };
         }
 
         HistorySections = [.. new[] { AccessHistory, RosterHistory, HrHistory, RegulationsHistory, DutiesHistory }.OfType<HistorySectionViewModel>()];
         Sections = [.. Layout.Where(l => SectionExists(l.Section)).Select(l => l.Section)];
-        Tabs = [.. Areas.Where(a => Layout.Any(l => l.Area == a.Id && HasSection(l.Section))).Select(a => new CardTab(a.Id, a.Label, SelectTab))];
+        Tabs = [.. Areas.Where(a => Layout.Any(l => l.Area == a.Id && HasSection(l.Section))).Select(a => new CardTab(a.Id, T(a.LabelKey), SelectTab))];
         SelectTab(null);
         _ = Overview?.EnsureLoadedAsync();
     }
@@ -223,8 +227,8 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
     /// <summary>Überschrift und Name in der Rückfrage.</summary>
     public string Title => Entry.Kind switch
     {
-        TeamEntryKind.NewPerson => "Neue Person",
-        TeamEntryKind.NewAccess => _context.Standalone ? "Zugang anlegen" : "Person einladen",
+        TeamEntryKind.NewPerson => T(TextKeys.Keys.Person.Card.Title),
+        TeamEntryKind.NewAccess => _context.Standalone ? T(TextKeys.Keys.Person.Card.Title2) : T(TextKeys.Keys.Person.Card.Title3),
         _ => _employee?.DisplayName ?? Entry.Title,
     };
 
@@ -242,7 +246,7 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
     /// Das Kennzeichen im Kopf: die Abweichung der Liste („Gesperrt“, „bis 19.12.2026“, „Eingeladen“), „Ohne Zugang“ (in der Liste ein Filter statt eines Kennzeichens), sonst
     /// „Zugang aktiv“ bei einem Zugang. Eine neue Zeile und der eigene Zugang einer Person ohne Karte haben keines.
     /// </summary>
-    public string? PillText => Entry.IsNew ? null : Entry.Badge ?? (Member is not null ? "Zugang aktiv" : Entry.HasNoAccess ? "Ohne Zugang" : null);
+    public string? PillText => Entry.IsNew ? null : Entry.Badge ?? (Member is not null ? T(TextKeys.Keys.Person.Card.PillText) : Entry.HasNoAccess ? T(TextKeys.Keys.Person.Card.PillText2) : null);
 
     public bool HasPill => PillText is not null;
 
@@ -350,7 +354,12 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
     /// </summary>
     public ExportViewModel? CalendarFile { get; }
 
-    public bool HasCalendarFile => CalendarFile is not null;
+    public bool HasCalendarFile => CalendarFile is not null && !ShowsNoCalendarFile;
+
+    /// <summary>Der Server hat die Kalenderdatei dieser Person verweigert (anderer Standort): grauer Hinweis statt des Knopfes.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasCalendarFile))]
+    public partial bool ShowsNoCalendarFile { get; private set; }
 
     /// <summary>„Gespeichert: Kalender_Ben.ics“ unter dem Knopf, bis zum nächsten Speichern.</summary>
     [ObservableProperty]
@@ -363,10 +372,11 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
         var today = DateOnly.FromDateTime(context.Time.GetLocalNow().DateTime);
         var path = string.Create(CultureInfo.InvariantCulture,
             $"api/employees/{employeeId}/ics?from={today:yyyy-MM-dd}&until={today.AddDays(CalendarFileDays):yyyy-MM-dd}");
-        return new ExportViewModel(context.Api, [ExportOption.For(ExportFormat.Ics, () => path, "Kalenderdatei …")])
+        return new ExportViewModel(context.Api, [ExportOption.For(ExportFormat.Ics, () => path, "Kalenderdatei …")], context.Translator)
         {
             Saved = text => CalendarFileSaved = text,
             Failed = text => Error = text,
+            Denied = () => ShowsNoCalendarFile = true,
         };
     }
 
@@ -402,7 +412,7 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
             .. flags.Notes.Select(n => new FlagLine($"Hinweis: {n}", false)),
             .. flags.Rules.Select(r => new FlagLine($"Sonderregelung: {r}", false)),
             .. flags.Powers.Select(p => new FlagLine($"Vollmacht: {p}", false)),
-            .. (flags.Duties ?? []).Where(d => d.Warning is null).Select(d => new FlagLine($"Zuständigkeit: {d.Text}", false)),
+            .. (flags.Duties ?? []).Where(d => d.Warning is null).Select(d => new FlagLine(T(TextKeys.Keys.Person.Card.FlagLineText, new { text = d.Text }), false)),
         ]
         : [];
 
@@ -451,7 +461,7 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
     public bool CanToggleAccess => !IsReadOnly && Access is { IsMember: true };
 
     /// <summary>Der Eintrag im Menü ändert den Schalter „Zugang aktiv“; gesperrt wird erst mit „Speichern“, wie alles auf der Karte.</summary>
-    public string ToggleAccessLabel => Access is { IsActive: false } ? "Zugang freigeben" : "Zugang sperren";
+    public string ToggleAccessLabel => Access is { IsActive: false } ? T(TextKeys.Keys.Person.Card.ToggleAccessLabel) : T(TextKeys.Keys.Person.Card.ToggleAccessLabel2);
 
     /// <summary>Das Menü „⋯“ im Kopf hat einen Eintrag, sonst steht der Knopf nicht da.</summary>
     public bool HasMoreMenu => CanToggleAccess || CanRemove;
@@ -622,10 +632,10 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
                 var result = await access.SaveAsync().ConfigureAwait(true);
                 if (result.Value is null)
                 {
-                    var reason = result.Error ?? "Der Zugang wurde nicht gespeichert.";
+                    var reason = result.Error ?? T(TextKeys.Keys.Person.Card.AccessNotSaved);
                     access.Rejected(reason);
                     SelectTab(AccessTab);
-                    Error = employeeSaved ? $"{EmployeePartSaved} Der Zugang ist nicht gespeichert: {reason}" : reason;
+                    Error = employeeSaved ? T(TextKeys.Keys.Person.Card.Error, new { employeePartSaved = T(TextKeys.Keys.Person.Card.EmployeePartSaved), reason }) : reason;
                     await ReportSavedAsync(employeeSaved, !created).ConfigureAwait(true);
                     return false;
                 }
@@ -638,9 +648,9 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
                 // Einladen und Anlegen haben eigene Knöpfe; „Speichern“ schickt keine Mail und legt kein Konto an.
                 SelectTab(AccessTab);
                 var open = form.IsInvite
-                    ? "Die Einladung ist noch nicht gesendet. Sende sie oder verwirf die Eingaben."
-                    : "Der Zugang ist noch nicht angelegt. Lege ihn an oder verwirf die Eingaben.";
-                Error = employeeSaved ? $"{EmployeePartSaved} {open}" : open;
+                    ? T(TextKeys.Keys.Person.Card.InvitationOpen)
+                    : T(TextKeys.Keys.Person.Card.AccessOpen);
+                Error = employeeSaved ? $"{T(TextKeys.Keys.Person.Card.EmployeePartSaved)} {open}" : open;
                 await ReportSavedAsync(employeeSaved, !created).ConfigureAwait(true);
                 return false;
             }
@@ -652,7 +662,7 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
                 {
                     SelectTab(PayrollTab);
                     var saved = employeeSaved || accessSaved;
-                    Error = saved ? $"Die übrigen Änderungen sind gespeichert. Die Personalnummer ist nicht gespeichert: {reason}" : reason;
+                    Error = saved ? T(TextKeys.Keys.Person.Card.Error2, new { reason }) : reason;
                     await ReportSavedAsync(saved, !created).ConfigureAwait(true);
                     return false;
                 }
@@ -738,7 +748,7 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
             : await _context.Api.PostAsync<EmployeeDto>("api/employees", input).ConfigureAwait(true);
         if (result.Value is not { } saved)
         {
-            Error = result.Error ?? "Die Stammdaten wurden nicht gespeichert.";
+            Error = result.Error ?? T(TextKeys.Keys.Person.Card.Error3);
             return false;
         }
 
@@ -782,9 +792,9 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
             return false;
         }
 
-        var answer = await dialogs.AskAsync(new ConfirmRequest("Aus dem Team nehmen?",
-            $"{employee.DisplayName} wird nicht mehr eingeplant und steht danach unter „Ausgeschiedene“. Künftige Termine vorher umbuchen.",
-            "Aus dem Team nehmen")).ConfigureAwait(true);
+        var answer = await dialogs.AskAsync(new ConfirmRequest(T(TextKeys.Keys.Person.Card.Text),
+            T(TextKeys.Keys.Person.Card.Text2, new { displayName = employee.DisplayName }),
+            T(TextKeys.Keys.Person.Card.Text3))).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return false;

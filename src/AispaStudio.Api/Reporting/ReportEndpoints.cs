@@ -400,7 +400,8 @@ internal static class ReportEndpoints
                 var access = (await accessService.CurrentAsync(ct))!;
                 // Gästenamen (beste und abwandernde Gäste) mit demselben Recht wie die Kundenliste.
                 return await reports.ManagementAsync(locationId, from, until, access.Has(AccessRight.ViewAmountReports), ct, compare,
-                        guests: access.Has(AccessRight.ViewCalendar)) is { } report
+                        guests: access.Has(AccessRight.ViewCalendar), wages: ManagementReports.MaySeeLaborCosts(access),
+                        vouchers: true, sickLeave: ManagementReports.MaySeeSickLeave(access)) is { } report
                     ? TypedResults.Ok(await summaries.AttachAsync(report, ct, compare) with { AiAnalysisAvailable = analyst.Enabled })
                     : TypedResults.NotFound();
             })
@@ -488,11 +489,14 @@ internal static class ReportEndpoints
 
         group.MapGet("/locations/{locationId:guid}/compliance", async Task<Results<Ok<ComplianceReportDto>, NotFound>> (
                 Guid locationId, DateOnly date, ManagementReports reports, AccessService accessService, CancellationToken ct) =>
-                await reports.ComplianceAsync(locationId, date, (await accessService.CurrentAsync(ct))!.Has(AccessRight.ViewAmountReports), ct) is { } report
+            {
+                var access = (await accessService.CurrentAsync(ct))!;
+                return await reports.ComplianceAsync(locationId, date, access.Has(AccessRight.ViewAmountReports), ManagementReports.MaySeeSickLeave(access), ct) is { } report
                     ? TypedResults.Ok(report)
-                    : TypedResults.NotFound())
+                    : TypedResults.NotFound();
+            })
             .WithName("GetComplianceReport")
-            .WithSummary("Pflichtberichte: Kassen je Land, Gutscheinbestand (Summe nur mit dem Recht „Berichte mit Beträgen“), Pakete, Arbeitszeitaufzeichnungen des Monats.")
+            .WithSummary("Pflichtberichte: Kassen je Land, Gutscheinbestand (Summe nur mit dem Recht „Berichte mit Beträgen“), Pakete, Arbeitszeitaufzeichnungen des Monats (Krankenstand je Person nur mit dem Recht, den Standort zu verwalten oder Personalunterlagen zu lesen).")
             .RequirePermission(AccessRight.ViewFinance);
 
         return routes;

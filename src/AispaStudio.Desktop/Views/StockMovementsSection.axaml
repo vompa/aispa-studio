@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.StockMovementsSection"
              x:DataType="vm:StockMovementsViewModel">
   <!--
@@ -10,18 +11,18 @@
   -->
   <Border Classes="card">
     <StackPanel Spacing="12" Grid.IsSharedSizeScope="True">
-      <TextBlock Text="Bewegungen" Classes="h2" />
+      <TextBlock Text="{loc:T stock.movements.textBlock.text}" Classes="h2" />
       <StackPanel Orientation="Horizontal" Spacing="12">
-        <ui:FormField Label="Von">
+        <ui:FormField Label="{loc:T stock.movements.formField.label}">
           <ui:DateField x:Name="MovementsFromField" Value="{Binding From}" Width="160" />
         </ui:FormField>
-        <ui:FormField Label="Bis" Error="{Binding PeriodError}">
+        <ui:FormField Label="{loc:T stock.movements.formField2.label}" Error="{Binding PeriodError}">
           <ui:DateField x:Name="MovementsUntilField" Value="{Binding Until}" Width="160" />
         </ui:FormField>
       </StackPanel>
-      <ui:InfoBar Severity="Error" Title="Bewegungen nicht geladen" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}" ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
-      <TextBlock Text="Wird geladen …" Classes="muted" IsVisible="{Binding !IsLoaded}" />
-      <TextBlock Text="Noch keine Einträge." Classes="muted" IsVisible="{Binding ShowEmpty}" />
+      <ui:InfoBar Severity="Error" Title="{loc:T stock.movements.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}" ActionText="{loc:T stock.movements.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
+      <TextBlock Text="{loc:T stock.movements.textBlock2.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
+      <TextBlock Text="{loc:T stock.movements.textBlock3.text}" Classes="muted" IsVisible="{Binding ShowEmpty}" />
 
       <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
         <StackPanel Spacing="8">
@@ -35,15 +36,15 @@
               <ColumnDefinition Width="Auto" SharedSizeGroup="Price" />
               <ColumnDefinition Width="*" MinWidth="120" />
             </Grid.ColumnDefinitions>
-            <TextBlock Text="Datum" Classes="tablehead" MinWidth="104" />
-            <TextBlock Grid.Column="1" Text="Art" Classes="tablehead" MinWidth="104" Margin="12,0,0,0" />
-            <TextBlock Grid.Column="2" Text="Material" Classes="tablehead" Margin="12,0,0,0" />
-            <TextBlock Grid.Column="3" Text="Lagerort" Classes="tablehead" MinWidth="112" Margin="12,0,0,0" />
-            <TextBlock Grid.Column="4" Text="Menge" Classes="tablehead" MinWidth="72" Margin="12,0,0,0" TextAlignment="Right" />
-            <TextBlock Grid.Column="5" Text="Preis" Classes="tablehead" MinWidth="80" Margin="12,0,0,0" TextAlignment="Right" />
-            <TextBlock Grid.Column="6" Text="Grund und Bezug" Classes="tablehead" Margin="12,0,0,0" />
+            <TextBlock Text="{loc:T stock.movements.textBlock4.text}" Classes="tablehead" MinWidth="104" />
+            <TextBlock Grid.Column="1" Text="{loc:T stock.movements.textBlock5.text}" Classes="tablehead" MinWidth="104" Margin="12,0,0,0" />
+            <TextBlock Grid.Column="2" Text="{loc:T stock.movements.textBlock6.text}" Classes="tablehead" Margin="12,0,0,0" />
+            <TextBlock Grid.Column="3" Text="{loc:T stock.movements.textBlock7.text}" Classes="tablehead" MinWidth="112" Margin="12,0,0,0" />
+            <TextBlock Grid.Column="4" Text="{loc:T stock.movements.textBlock8.text}" Classes="tablehead" MinWidth="72" Margin="12,0,0,0" TextAlignment="Right" />
+            <TextBlock Grid.Column="5" Text="{loc:T stock.movements.textBlock9.text}" Classes="tablehead" MinWidth="80" Margin="12,0,0,0" TextAlignment="Right" />
+            <TextBlock Grid.Column="6" Text="{loc:T stock.movements.textBlock10.text}" Classes="tablehead" Margin="12,0,0,0" />
           </Grid>
-          <ItemsControl x:Name="MovementList" ItemsSource="{Binding Rows}" AutomationProperties.Name="Bewegungen">
+          <ItemsControl x:Name="MovementList" ItemsSource="{Binding Rows}" AutomationProperties.Name="{loc:T stock.movements.movementList.automationName}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:MovementRow">
                 <Border Classes="tablerow">

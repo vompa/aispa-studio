@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Windows.Input;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.Input;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -30,13 +31,13 @@ public sealed record StockStat(string Label, string Value, string? Hint, StatTil
 /// Mehrverbrauch) stehen seit T-109 über jedem Reiter, „Was ist zu tun“ mit den Einzelheiten im Reiter „Zu tun“, alles aus dem Stand, den die Maske ohnehin geladen hat. Nichts wird hier gerechnet, was die API nicht schon liefert.
 /// Was ein Recht verlangt, erscheint ohne das Recht nicht: der Bestellvorschlag nur mit ManageLocation, der Sprung zu den Chargen ebenso.
 /// </summary>
-public sealed partial class StockTodoViewModel : ViewModelBase
+public sealed partial class StockTodoViewModel : LocalizedViewModel
 {
     private const int NamesShown = 3;
 
     private readonly StockViewModel _owner;
 
-    internal StockTodoViewModel(StockViewModel owner) => _owner = owner;
+    internal StockTodoViewModel(StockViewModel owner) : base(owner.PartTranslator) => _owner = owner;
 
     public ObservableCollection<StockTodoItem> Items { get; } = [];
 
@@ -70,27 +71,27 @@ public sealed partial class StockTodoViewModel : ViewModelBase
         var overview = _owner.OverviewData;
         if (overview is not null)
         {
-            Stats.Add(new StockStat("Lagerwert", Money.Format(overview.TotalValue), "am Standort", StatTileState.None, null));
+            Stats.Add(new StockStat(T(TextKeys.Keys.Stock.Todo.StatValue), Money.Format(overview.TotalValue), T(TextKeys.Keys.Stock.Todo.StatValueHint), StatTileState.None, null));
         }
 
         if (_owner.CanManage && !_owner.Orders.HasLoadError)
         {
-            Stats.Add(Count("Nachbestellen", _owner.Orders.Suggestions.Count, "im Bestellvorschlag", new RelayCommand(() => _owner.SetTab(StockTab.Orders))));
+            Stats.Add(Count(T(TextKeys.Keys.Stock.Todo.StatReorder), _owner.Orders.Suggestions.Count, T(TextKeys.Keys.Stock.Todo.StatReorderHint), new RelayCommand(() => _owner.SetTab(StockTab.Orders))));
         }
 
         if (overview is not null)
         {
-            Stats.Add(Count("Unter Minimum", overview.Items.Count(i => i.BelowMinimum), null, new RelayCommand(ShowBelowMinimum)));
+            Stats.Add(Count(T(TextKeys.Keys.Stock.Todo.StatBelowMinimum), overview.Items.Count(i => i.BelowMinimum), null, new RelayCommand(ShowBelowMinimum)));
         }
 
         if (_owner.BatchData is { } batches)
         {
-            Stats.Add(Count("Chargen laufen ab", batches.Batches.Count(b => b.ExpiresSoon), null, _owner.CanManage ? new RelayCommand(() => _owner.SetTab(StockTab.Tasks)) : null));
+            Stats.Add(Count(T(TextKeys.Keys.Stock.Todo.StatExpiring), batches.Batches.Count(b => b.ExpiresSoon), null, _owner.CanManage ? new RelayCommand(() => _owner.SetTab(StockTab.Tasks)) : null));
         }
 
         if (_owner.CanViewUsage && _owner.Usage.ExcessValueText is { } excess)
         {
-            Stats.Add(new StockStat("Mehrverbrauch", excess, _owner.Usage.SelectedPeriod.Label, StatTileState.None, new RelayCommand(() => _owner.SetTab(StockTab.Usage))));
+            Stats.Add(new StockStat(T(TextKeys.Keys.Stock.Todo.StatExcess), excess, _owner.Usage.SelectedPeriod.Label, StatTileState.None, new RelayCommand(() => _owner.SetTab(StockTab.Usage))));
         }
     }
 
@@ -120,8 +121,8 @@ public sealed partial class StockTodoViewModel : ViewModelBase
             return;
         }
 
-        var title = suggestions.Count == 1 ? "1 Position nachbestellen" : $"{suggestions.Count} Positionen nachbestellen";
-        Items.Add(new StockTodoItem(title, Names(suggestions.Select(s => s.Material).ToList()), "Bestellen öffnen", new RelayCommand(() => _owner.SetTab(StockTab.Orders))));
+        var title = suggestions.Count == 1 ? T(TextKeys.Keys.Stock.Todo.ReorderTitle) : T(TextKeys.Keys.Stock.Todo.ReorderTitleMany, new { count = suggestions.Count });
+        Items.Add(new StockTodoItem(title, Names(suggestions.Select(s => s.Material).ToList()), T(TextKeys.Keys.Stock.Todo.ReorderLink), new RelayCommand(() => _owner.SetTab(StockTab.Orders))));
     }
 
     private void AddBelowMinimum(StockOverviewDto? overview)
@@ -132,8 +133,8 @@ public sealed partial class StockTodoViewModel : ViewModelBase
             return;
         }
 
-        var title = below.Count == 1 ? "1 Material unter dem Mindestbestand" : $"{below.Count} Materialien unter dem Mindestbestand";
-        Items.Add(new StockTodoItem(title, Names(below), "Im Bestand ansehen", new RelayCommand(ShowBelowMinimum)));
+        var title = below.Count == 1 ? T(TextKeys.Keys.Stock.Todo.BelowTitle) : T(TextKeys.Keys.Stock.Todo.BelowTitleMany, new { count = below.Count });
+        Items.Add(new StockTodoItem(title, Names(below), T(TextKeys.Keys.Stock.Todo.StockLink), new RelayCommand(ShowBelowMinimum)));
     }
 
     private void AddFewTreatments(StockOverviewDto? overview)
@@ -144,8 +145,8 @@ public sealed partial class StockTodoViewModel : ViewModelBase
             return;
         }
 
-        var title = few.Count == 1 ? "1 Material reicht nur noch für wenige Behandlungen" : $"{few.Count} Materialien reichen nur noch für wenige Behandlungen";
-        Items.Add(new StockTodoItem(title, Names(few.Select(i => $"{i.Name} ({i.TreatmentsCovered})").ToList()), "Im Bestand ansehen", new RelayCommand(() =>
+        var title = few.Count == 1 ? T(TextKeys.Keys.Stock.Todo.FewTitle) : T(TextKeys.Keys.Stock.Todo.FewTitleMany, new { count = few.Count });
+        Items.Add(new StockTodoItem(title, Names(few.Select(i => $"{i.Name} ({i.TreatmentsCovered})").ToList()), T(TextKeys.Keys.Stock.Todo.StockLink), new RelayCommand(() =>
         {
             ShowWholeSite();
             _owner.SetTab(StockTab.Stock);
@@ -162,14 +163,16 @@ public sealed partial class StockTodoViewModel : ViewModelBase
 
         var expired = batches.Count(b => b.Expired);
         var title = expired == 0
-            ? (batches.Count == 1 ? "1 Charge läuft bald ab" : $"{batches.Count} Chargen laufen bald ab")
-            : (batches.Count == 1 ? "1 Charge ist abgelaufen" : $"{batches.Count} Chargen laufen ab oder sind abgelaufen");
+            ? (batches.Count == 1 ? T(TextKeys.Keys.Stock.Todo.ExpiringTitle) : T(TextKeys.Keys.Stock.Todo.ExpiringTitleMany, new { count = batches.Count }))
+            : (batches.Count == 1 ? T(TextKeys.Keys.Stock.Todo.ExpiredTitle) : T(TextKeys.Keys.Stock.Todo.ExpiredTitleMany, new { count = batches.Count }));
         var first = batches[0];
-        var detail = $"{first.ItemName}{(first.Batch is null ? "" : $", Charge {first.Batch}")}, {StockFormat.Date(first.ExpiresOn)}{(batches.Count > 1 ? $" und {batches.Count - 1} weitere" : "")}";
+        var item = first.Batch is null ? first.ItemName : T(TextKeys.Keys.Stock.Todo.ItemBatch, new { item = first.ItemName, batch = first.Batch });
+        var dated = $"{item}, {StockFormat.Date(first.ExpiresOn)}";
+        var detail = batches.Count > 1 ? T(TextKeys.Keys.Stock.Todo.AndMore, new { text = dated, rest = batches.Count - 1 }) : dated;
         ICommand? link = _owner.CanManage ? new RelayCommand(() => _owner.SetTab(StockTab.Tasks)) : null;
-        Items.Add(new StockTodoItem(title, detail, link is null ? null : "Chargen öffnen", link));
+        Items.Add(new StockTodoItem(title, detail, link is null ? null : T(TextKeys.Keys.Stock.Todo.BatchesLink), link));
     }
 
-    private static string Names(List<string> names) =>
-        names.Count <= NamesShown ? string.Join(", ", names) : $"{string.Join(", ", names.Take(NamesShown))} und {names.Count - NamesShown} weitere";
+    private string Names(List<string> names) =>
+        names.Count <= NamesShown ? string.Join(", ", names) : T(TextKeys.Keys.Stock.Todo.AndMore, new { text = string.Join(", ", names.Take(NamesShown)), rest = names.Count - NamesShown });
 }

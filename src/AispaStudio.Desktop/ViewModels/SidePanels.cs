@@ -1,4 +1,5 @@
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.Input;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -45,8 +46,8 @@ public interface ISidePanel
     /// <summary>Kennzeichen „in Bearbeitung“ am Reiter: hier entsteht etwas, das noch nicht gebucht ist (Ä149).</summary>
     bool PanelInProgress => false;
 
-    /// <summary>Hinweis am Schließen-Kreuz: wie die Seite noch zu schließen ist.</summary>
-    string PanelCloseTip => "Schließen (Esc)";
+    /// <summary>Hinweis am Schließen-Kreuz: wie die Seite noch zu schließen ist. Der Rückfall ist Deutsch; Seiten mit Übersetzer haben eine eigene Eigenschaft.</summary>
+    string PanelCloseTip => Translations.German.Translate(TextKeys.Keys.Shell.Panel.CloseTip);
 
     /// <summary>Die Seite enthält Eingaben, die beim Schließen verloren gingen; dann fragt der Kalender „Änderungen verwerfen?“ (Design-Brief 5.27).</summary>
     bool HasUnsavedChanges => false;
@@ -74,7 +75,9 @@ public partial class AppointmentViewModel : ISidePanel
 
     public string PanelIcon => Icons.Calendar;
 
-    public string PanelTabText => "Termin";
+    public string PanelTabText => T(TextKeys.Keys.Shell.Panel.Appointment.Tab);
+
+    public string PanelCloseTip => T(TextKeys.Keys.Shell.Panel.CloseTip);
 
     /// <summary>Geändert und noch nicht übernommen: Zeiten, Notiz, Kundendaten.</summary>
     public bool HasUnsavedChanges => (IsEditingTimes && (TimesPreparation != PreparationAtOpen || TimesFollowUp != FollowUpAtOpen)) || NoteChanged || CustomerForm is { HasChanges: true };
@@ -82,7 +85,7 @@ public partial class AppointmentViewModel : ISidePanel
 
 public partial class BookingViewModel : ISidePanel
 {
-    public string PanelTitle => "Neuer Termin";
+    public string PanelTitle => T(TextKeys.Keys.Shell.Panel.Booking.Title);
 
     public string? PanelSubtitle => ColumnText;
 
@@ -91,7 +94,11 @@ public partial class BookingViewModel : ISidePanel
     public string PanelIcon => Icons.Plus;
 
     /// <summary>„Neuer Termin · Andrea Auer“, sobald ein Gast gewählt ist (Ä149).</summary>
-    public string PanelTabText => Customer is { } customer ? $"Neuer Termin · {customer.InHouseName}" : "Neuer Termin";
+    public string PanelTabText => Customer is { } customer
+        ? T(TextKeys.Keys.Shell.Panel.Booking.TabWithGuest, new { guest = customer.InHouseName })
+        : T(TextKeys.Keys.Shell.Panel.Booking.Tab);
+
+    public string PanelCloseTip => T(TextKeys.Keys.Shell.Panel.CloseTip);
 
     /// <summary>Solange „Neuer Termin“ offen ist, ist er nicht gebucht; nach dem Buchen schließt die Seite.</summary>
     public bool PanelInProgress => true;
@@ -101,7 +108,7 @@ public partial class BookingViewModel : ISidePanel
 
 public partial class GroupBookingViewModel : ISidePanel
 {
-    public string PanelTitle => "Paar oder Spa-Tag";
+    public string PanelTitle => T(TextKeys.Keys.Shell.Panel.Group.Title);
 
     public string? PanelSubtitle => DateText;
 
@@ -109,14 +116,16 @@ public partial class GroupBookingViewModel : ISidePanel
 
     public string PanelIcon => Icons.Plus;
 
-    public string PanelTabText => "Paar oder Spa-Tag";
+    public string PanelTabText => T(TextKeys.Keys.Shell.Panel.Group.Tab);
+
+    public string PanelCloseTip => T(TextKeys.Keys.Shell.Panel.CloseTip);
 
     public bool HasUnsavedChanges => Guests.Any(g => g.Search.HasCustomer) || !string.IsNullOrWhiteSpace(Note);
 }
 
 public partial class AreasViewModel : ISidePanel
 {
-    public string PanelTitle => "Sauna und Ruheraum";
+    public string PanelTitle => T(TextKeys.Keys.Shell.Panel.Areas.Title);
 
     public string? PanelSubtitle => DateText;
 
@@ -124,7 +133,9 @@ public partial class AreasViewModel : ISidePanel
 
     public string PanelIcon => Icons.Plus;
 
-    public string PanelTabText => "Sauna";
+    public string PanelTabText => T(TextKeys.Keys.Shell.Panel.Areas.Tab);
+
+    public string PanelCloseTip => T(TextKeys.Keys.Shell.Panel.CloseTip);
 
     public bool HasUnsavedChanges => Search.HasCustomer || !string.IsNullOrWhiteSpace(Note);
 }
@@ -141,6 +152,8 @@ public partial class CalendarEntryViewModel : ISidePanel
 
     public string PanelTabText => Title;
 
+    public string PanelCloseTip => T(TextKeys.Keys.Shell.Panel.CloseTip);
+
     /// <summary>Ein eingetragener Text oder geänderte Zeiten.</summary>
     public bool HasUnsavedChanges => !string.IsNullOrWhiteSpace(Text) || StartText != _startAtOpen || EndText != _endAtOpen;
 }
@@ -155,12 +168,14 @@ public partial class AbsenceAssistantViewModel : ISidePanel
 
     public string PanelIcon => Icons.Warning;
 
-    public string PanelTabText => IsRoomClosure ? "Umbuchung" : "Ausfall";
+    public string PanelTabText => T(IsRoomClosure ? TextKeys.Keys.Shell.Panel.Absence.RebookTab : TextKeys.Keys.Shell.Panel.Absence.AbsenceTab);
+
+    public string PanelCloseTip => T(TextKeys.Keys.Shell.Panel.CloseTip);
 }
 
 public partial class FreeTimeViewModel : ISidePanel
 {
-    public string PanelTitle => "Freie Zeit suchen";
+    public string PanelTitle => T(TextKeys.Keys.Shell.Panel.FreeTime.Title);
 
     public string? PanelSubtitle => DateText;
 
@@ -168,20 +183,24 @@ public partial class FreeTimeViewModel : ISidePanel
 
     public string PanelIcon => Icons.Search;
 
-    public string PanelTabText => "Freie Zeit";
+    public string PanelTabText => T(TextKeys.Keys.Shell.Panel.FreeTime.Tab);
+
+    public string PanelCloseTip => T(TextKeys.Keys.Shell.Panel.CloseTip);
 }
 
 public partial class CalendarRequestViewModel : ISidePanel
 {
-    public string PanelTitle => "Wunsch eintippen";
+    public string PanelTitle => T(TextKeys.Keys.Shell.Panel.Request.Title);
 
-    public string? PanelSubtitle => "Die KI liest den Wunsch, die Zeiten rechnet der Kalender.";
+    public string? PanelSubtitle => T(TextKeys.Keys.Shell.Panel.Request.Subtitle);
 
     public PanelKind PanelKind => PanelKind.Request;
 
     public string PanelIcon => Icons.Pencil;
 
-    public string PanelTabText => "Wunsch";
+    public string PanelTabText => T(TextKeys.Keys.Shell.Panel.Request.Tab);
+
+    public string PanelCloseTip => T(TextKeys.Keys.Shell.Panel.CloseTip);
 
     /// <summary>Der Wunsch ist eingetippt, aber noch nicht gesucht oder gebucht.</summary>
     public bool HasUnsavedChanges => !string.IsNullOrWhiteSpace(Text);
@@ -189,7 +208,7 @@ public partial class CalendarRequestViewModel : ISidePanel
 
 public sealed partial class WaitlistViewModel : ISidePanel
 {
-    public string PanelTitle => "Warteliste";
+    public string PanelTitle => T(TextKeys.Keys.Shell.Panel.Waitlist.Title);
 
     public string? PanelSubtitle => LocationName;
 
@@ -197,5 +216,7 @@ public sealed partial class WaitlistViewModel : ISidePanel
 
     public string PanelIcon => Icons.Clock;
 
-    public string PanelTabText => "Warteliste";
+    public string PanelTabText => T(TextKeys.Keys.Shell.Panel.Waitlist.Tab);
+
+    public string PanelCloseTip => T(TextKeys.Keys.Shell.Panel.CloseTip);
 }

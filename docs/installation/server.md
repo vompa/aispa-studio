@@ -91,7 +91,8 @@ erneuert das Zertifikat selbst und leitet Port 80 auf HTTPS um. nginx im Dienst 
 **Voraussetzungen**
 
 - Ein DNS-Name, der auf den Server zeigt, zum Beispiel `spa.example.org`.
-- Die Ports 80 und 443 des Servers sind aus dem Internet erreichbar (Firewall und Router). Let's Encrypt prüft über Port 80 oder 443.
+- Port 443 des Servers ist aus dem Internet erreichbar (Firewall und Router); Let's Encrypt prüft darüber. Port 80 braucht es nur, damit
+  `http://` auf HTTPS umleitet.
 - Docker Compose 2.24 oder neuer.
 - Eine Mailadresse für Let's Encrypt (Warnung vor Ablauf des Zertifikats).
 
@@ -151,11 +152,34 @@ Befehle brauchen `AISPA_DOMAIN` ebenfalls, deshalb gehört es in `.env`.
 
 **Erste Anmeldung:** Die Datenbank ist leer, es gibt keine Testkonten. Im Browser `https://<AISPA_DOMAIN>/anmelden/` öffnen,
 **Neues Spa registrieren** wählen und den Passkey anlegen. Die Inhaberin holt dort auch den Code für die Windows-App.
+Das gleich nach dem Start tun: Auf der leeren Datenbank gewinnt, wer zuerst registriert.
+
+**Weitere Spas:** Sobald ein Spa angelegt ist, lehnt der Server jede weitere Registrierung ab. Wer auf demselben Server ein
+weiteres Spa anlegen will, setzt in `.env` `AISPA_ALLOW_SIGNUP=true`, wiederholt den Aufruf `docker compose … up -d`, registriert
+das Spa, entfernt die Zeile wieder und wiederholt den Aufruf. Solange der Schalter an ist, kann jede Person, die die Seite
+erreicht, ein Spa anlegen. `compose.yaml` ohne `compose.https.yaml` läuft in der Entwicklung; dort ist der Schalter an.
 
 **Windows-App verbinden:** an `https://<AISPA_DOMAIN>` (ohne Port), nicht an `:5086`.
 
 **Prüfen:** `https://<AISPA_DOMAIN>/anmelden/` öffnet ohne Warnung des Browsers, `http://<AISPA_DOMAIN>/` leitet auf HTTPS um,
 `https://<AISPA_DOMAIN>/health` antwortet mit 404. Beim ersten Start braucht das Zertifikat einige Sekunden (`docker compose logs caddy`).
+
+### Server im Haus mit DynDNS und Portweiterleitung
+
+Ein Server hinter dem Router des Spas braucht drei Dinge, bevor `acme` funktioniert:
+
+1. **Eine eigene öffentliche IPv4-Adresse.** Die WAN-Adresse im Router muss dieselbe sein, mit der der Server ins Internet
+   geht. Weichen sie ab (häufig bei Kabelanschlüssen), greift keine Portweiterleitung; dann beim Internetanbieter eine öffentliche
+   IPv4-Adresse anfragen. Eine Abfrage „wie ist meine IP“ am Handy taugt nicht: Mobilnetz und Relay-Dienste zeigen eine fremde Adresse.
+2. **Eine Portweiterleitung:** TCP 443 auf die Adresse des Servers im eigenen Netz. Diese Adresse im Router fest reservieren.
+   Datenbank und andere Ports nie weiterleiten.
+3. **DynDNS**, wenn die öffentliche Adresse wechselt. Der Router oder ein kleiner Dienst auf dem Server (zum Beispiel der
+   Container `qmcgaw/ddns-updater`) meldet jede neue Adresse an den DNS-Anbieter. Hält der DynDNS-Zugang einen neutralen Namen
+   wie `home.example.org`, zeigt der Name des Spas mit einem CNAME-Eintrag darauf. Nur den neuen Eintrag anlegen; die Einträge
+   für Webseite und E-Mail bleiben unverändert.
+
+Den Zugriff von außen mit einem Handy im Mobilnetz prüfen. Manche Router leiten die eigene öffentliche Adresse aus dem WLAN
+nicht zurück.
 
 ## Mehrere Server-Instanzen
 
@@ -199,6 +223,7 @@ Die API wird über Umgebungsvariablen eingestellt: Aus dem Schlüssel `Abschnitt
 | `Ai__Claude__ApiKey` | – | KI mit Claude für alle Betriebe; hat Vorrang vor dem Schlüssel aus der App (ADR 0103). Ohne beide sind Assistent und Terminannahme aus |
 | `Ai__Claude__Model` | – | Claude-Modell für Texte (Antworten, Übersetzungen, Zusammenfassungen, Auswertungen), Standard `claude-opus-5-5` |
 | `Ai__Claude__ModelExtract` | – | kleineres Claude-Modell für das Auslesen (Terminwünsche, Treatwell, Lieferscheine, Anamnesebögen, Absicht im Assistenten), Standard `claude-haiku-5-5` |
+| `Tenancy__AllowSignup` (mit `compose.https.yaml`: `AISPA_ALLOW_SIGNUP`) | – | `true` erlaubt, neben dem vorhandenen Spa weitere zu registrieren; Standard `false` |
 | `Modules__<Name>` | – | Webmodule einzeln ein- oder ausschalten |
 | `Hosting__Role` | – | `All` (Standard), `Api` oder `Worker` für mehrere Instanzen |
 

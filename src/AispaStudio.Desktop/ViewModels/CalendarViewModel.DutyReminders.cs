@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -54,14 +55,14 @@ public partial class CalendarViewModel
             {
                 var open = CanOpenStock ? () => AdminRequested!("stock", null, null) : (Action?)null;
                 all.Add(Message(state, $"duty-stock:{reminder.Kind}:{reminder.LocationId}", MessageKind.StockDuty, MessageSeverity.Notice, reminder.Title, reminder.Text, reminder.Text,
-                    trigger: $"{date}:{reminder.Text}", actionLabel: "Zum Lager", action: open));
+                    trigger: $"{date}:{reminder.Text}", actionLabel: T(TextKeys.Keys.Calendar.View.Message5), action: open));
                 continue;
             }
 
             var person = reminder.EmployeeId is { } id && CanOpenPersonDuties ? () => PersonDutiesRequested!(id) : (Action?)null;
             var severity = reminder.Kind == DutyReminderKind.CertificateExpired ? MessageSeverity.Warning : MessageSeverity.Notice;
             all.Add(Message(state, $"duty-certificate:{reminder.EmployeeId}:{reminder.Text}", MessageKind.Certificate, severity, reminder.Title, reminder.Text, reminder.Text,
-                trigger: $"{reminder.Kind}:{date}", actionLabel: "Zur Personenkarte", action: person));
+                trigger: $"{reminder.Kind}:{date}", actionLabel: T(TextKeys.Keys.Calendar.View.Message6), action: person));
         }
     }
 }

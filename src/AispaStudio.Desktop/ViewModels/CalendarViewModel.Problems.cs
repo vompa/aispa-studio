@@ -1,6 +1,7 @@
 using System.Windows.Input;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -24,8 +25,8 @@ public partial class CalendarViewModel
     /// <param name="actionText">Verb des Knopfes, z. B. „Erneut versuchen“; nur zusammen mit <paramref name="action"/>.</param>
     private void ShowProblem(string title, string? message, bool isError = true, string? actionText = null, Action? action = null)
     {
-        Problem = new CalendarProblem(isError ? InfoBarSeverity.Error : InfoBarSeverity.Warning, title, string.IsNullOrWhiteSpace(message) ? "Bitte noch einmal versuchen." : message,
-            action is null ? null : actionText ?? "Erneut versuchen",
+        Problem = new CalendarProblem(isError ? InfoBarSeverity.Error : InfoBarSeverity.Warning, title, string.IsNullOrWhiteSpace(message) ? T(TextKeys.Keys.Calendar.View.CalendarProblemMessage) : message,
+            action is null ? null : actionText ?? T(TextKeys.Keys.Calendar.View.CalendarProblemActionText),
             action is null ? null : new RelayCommand(() =>
             {
                 Problem = null;
@@ -53,9 +54,9 @@ public partial class CalendarViewModel
         var filter = conflict.Kind switch
         {
             ResourceKind.Employee when _resources?.Employees.FirstOrDefault(e => e.Id == conflict.ResourceId) is { } person =>
-                new CalendarFilter(CalendarFilterKind.Employee, person.Id, person.InHouseName(), person.Color),
+                new CalendarFilter(CalendarFilterKind.Employee, person.Id, person.InHouseName(), person.Color) { Texts = Translator },
             ResourceKind.Room when _resources?.Rooms.FirstOrDefault(r => r.Id == conflict.ResourceId) is { } room =>
-                new CalendarFilter(CalendarFilterKind.Room, room.Id, room.Name, DayLayout.RoomColor),
+                new CalendarFilter(CalendarFilterKind.Room, room.Id, room.Name, DayLayout.RoomColor) { Texts = Translator },
             _ => null,
         };
         if (filter is null)

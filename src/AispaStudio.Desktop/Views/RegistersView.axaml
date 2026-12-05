@@ -3,33 +3,34 @@
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
              xmlns:views="using:AispaStudio.Desktop.Views"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.RegistersView"
              x:DataType="vm:RegistersViewModel">
   <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12">
     <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
-      <TextBlock Text="Kassen" Classes="h2" VerticalAlignment="Center" />
+      <TextBlock Text="{loc:T registers.view.textBlock.text}" Classes="h2" VerticalAlignment="Center" />
       <ui:HelpButton Grid.Column="1" Topic="kassa-einrichten" />
       <Button Grid.Column="2" Classes="icon" Command="{Binding LoadCommand}"
-              ToolTip.Tip="Aktualisieren" AutomationProperties.Name="Kassen aktualisieren">
+              ToolTip.Tip="{loc:T registers.view.button.toolTip}" AutomationProperties.Name="{loc:T registers.view.button.automationName}">
         <ui:Icon Data="{x:Static ui:Icons.Refresh}" />
       </Button>
       <Button Grid.Column="3" x:Name="CreateRegisterButton" Classes="primary"
-              Content="Kassa anlegen" Command="{Binding StartRegisterWizardCommand}" />
+              Content="{loc:T registers.view.createRegisterButton.content}" Command="{Binding StartRegisterWizardCommand}" />
     </Grid>
 
     <StackPanel Grid.Row="1" Spacing="8">
-      <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}" AutomationProperties.Name="Kassen werden geladen" />
+      <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}" AutomationProperties.Name="{loc:T registers.view.progressBar.automationName}" />
       <ui:InfoBar Severity="Error" Title="{Binding LoadStatusTitle}"
                   Message="{Binding LoadError}" IsVisible="{Binding LoadError, Converter={x:Static ObjectConverters.IsNotNull}}"
-                  ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
+                  ActionText="{loc:T registers.view.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
       <ui:InfoBar Severity="Error" Message="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
-      <TextBlock Text="Es ist noch keine Kassa eingerichtet." Classes="muted" TextWrapping="Wrap" IsVisible="{Binding ShowEmpty}" />
+      <TextBlock Text="{loc:T registers.view.textBlock2.text}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding ShowEmpty}" />
     </StackPanel>
 
     <Grid Grid.Row="2" ColumnDefinitions="240,*" ColumnSpacing="16" IsVisible="{Binding HasSelection}">
       <Border Classes="card" Padding="8">
         <ListBox x:Name="RegisterList" Classes="plain" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
-                 AutomationProperties.Name="Kassen" SelectionMode="AlwaysSelected"
+                 AutomationProperties.Name="{loc:T registers.view.registerList.automationName}" SelectionMode="AlwaysSelected"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
           <ListBox.Styles>
             <Style Selector="ListBoxItem" x:DataType="vm:RegisterRow">
@@ -45,7 +46,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="4">
                   <TextBlock Text="{Binding Status}" Classes="secondary small" />
                   <Border Classes="pill warn" IsVisible="{Binding IsPractice}" AutomationProperties.AccessibilityView="Raw">
-                    <TextBlock Text="Übungskassa" />
+                    <TextBlock Text="{loc:T registers.view.textBlock3.text}" />
                   </Border>
                 </StackPanel>
               </StackPanel>
@@ -68,9 +69,9 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-              <ui:InfoBar Severity="Warning" Title="Übungskassa" Message="Diese Kassa erstellt nur Übungsbelege."
+              <ui:InfoBar Severity="Warning" Title="{loc:T registers.view.infoBar.title}" Message="{loc:T registers.view.infoBar.message}"
                           IsVisible="{Binding SelectedRow?.IsPractice, TargetNullValue=False}" />
-              <Button x:Name="DecommissionRegisterButton" Content="Außer Betrieb nehmen" Classes="danger secondary"
+              <Button x:Name="DecommissionRegisterButton" Content="{loc:T registers.view.decommissionRegisterButton.content}" Classes="danger secondary"
                       Command="{Binding DecommissionCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" />
             </StackPanel>
           </Border>

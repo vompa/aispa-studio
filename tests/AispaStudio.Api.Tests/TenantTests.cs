@@ -1,6 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
 using AispaStudio.Contracts;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Npgsql;
 
 namespace AispaStudio.Api.Tests;
 
@@ -80,6 +84,95 @@ public sealed class TenantTests(ApiFixture fixture)
         var again = await anonymous.PostAsJsonAsync("/api/tenant/signup",
             new TenantSignup("Noch ein Spa", "AT", email, "Maria Inhaberin"), TestSpa.Json, Ct);
         Assert.Equal(HttpStatusCode.BadRequest, again.StatusCode);
+    }
+
+    [Fact]
+    public async Task Ohne_Schalter_entsteht_neben_einem_vorhandenen_Spa_kein_weiteres()
+    {
+        var a = await TestSpa.CreateAsync(fixture, Ct);
+        var email = (await a.GetAsync<CurrentUser>("/api/auth/me", Ct)).UserName;
+        await using var host = fixture.Factory.WithWebHostBuilder(b => b.UseSetting("Tenancy:AllowSignup", "false"));
+        using var anonymous = host.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
+
+        // Auch mit vergebener E-Mail kommt nur die Ablehnung: Der geschlossene Endpunkt verrät keine Konten.
+        var response = await anonymous.PostAsJsonAsync("/api/tenant/signup",
+            new TenantSignup("Fremdes Spa", "AT", email!, "Fremde Person"), TestSpa.Json, Ct);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.False(response.Headers.Contains("Set-Cookie"));
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(Ct);
+        Assert.Contains("Betreiber", problem!.Detail, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Ohne_Schalter_legt_eine_leere_Datenbank_genau_das_erste_Spa_an()
+    {
+        var connection = await fixture.CreateDatabaseAsync(Ct);
+        // Leer wie ein unbelegter Wert aus Compose: gilt wie die fehlende Einstellung als aus.
+        await using var host = fixture.Factory.WithWebHostBuilder(b =>
+        {
+            b.UseSetting("ConnectionStrings:aispadb", connection);
+            b.UseSetting("Tenancy:AllowSignup", "");
+        });
+        using var anonymous = host.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
+
+        var first = await anonymous.PostAsJsonAsync("/api/tenant/signup",
+            new TenantSignup("Erstes Spa", "AT", $"erste-{Guid.NewGuid():N}@aispa.test", "Maria Inhaberin"), TestSpa.Json, Ct);
+        var second = await anonymous.PostAsJsonAsync("/api/tenant/signup",
+            new TenantSignup("Zweites Spa", "AT", $"zweite-{Guid.NewGuid():N}@aispa.test", "Nora Inhaberin"), TestSpa.Json, Ct);
+
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, second.StatusCode);
+    }
+
+    [Fact]
+    public async Task Ohne_Schalter_entsteht_bei_zwei_gleichzeitigen_ersten_Registrierungen_nur_ein_Spa()
+    {
+        var connection = await fixture.CreateDatabaseAsync(Ct);
+        void Closed(IWebHostBuilder b)
+        {
+            b.UseSetting("ConnectionStrings:aispadb", connection);
+            b.UseSetting("Tenancy:AllowSignup", "false");
+        }
+
+        // Zwei Hosts auf einer Datenbank wie zwei API-Instanzen (ADR 0087): Eine Sperre nur im Prozess reicht nicht.
+        await using var hostA = fixture.Factory.WithWebHostBuilder(Closed);
+        using var clientA = hostA.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
+        await using var hostB = fixture.Factory.WithWebHostBuilder(Closed);
+        using var clientB = hostB.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
+
+        // Die Schreibsperre hält das Anlegen an, das Prüfen auf vorhandene Spas nicht. So sind beide sicher gleichzeitig unterwegs.
+        await using var gate = new NpgsqlConnection(connection);
+        await gate.OpenAsync(Ct);
+        await using var transaction = await gate.BeginTransactionAsync(Ct);
+        await using (var block = new NpgsqlCommand("LOCK TABLE aispa.\"Tenants\" IN SHARE MODE", gate, transaction))
+        {
+            await block.ExecuteNonQueryAsync(Ct);
+        }
+
+        Task<HttpResponseMessage> SignUp(HttpClient client, string name) => client.PostAsJsonAsync("/api/tenant/signup",
+            new TenantSignup(name, "AT", $"{Guid.NewGuid():N}@aispa.test", "Maria Inhaberin"), TestSpa.Json, Ct);
+        var first = SignUp(clientA, "Erstes Spa");
+        var second = SignUp(clientB, "Zweites Spa");
+        await WaitForBlockedSessionsAsync(connection, 2);
+        await transaction.CommitAsync(Ct);
+        var responses = await Task.WhenAll(first, second);
+
+        Assert.Equal([HttpStatusCode.OK, HttpStatusCode.Forbidden], responses.Select(r => r.StatusCode).Order());
+    }
+
+    private static async Task WaitForBlockedSessionsAsync(string connection, int count)
+    {
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        limit.CancelAfter(TimeSpan.FromSeconds(20));
+        await using var observer = new NpgsqlConnection(connection);
+        await observer.OpenAsync(limit.Token);
+        await using var query = new NpgsqlCommand(
+            "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'", observer);
+        while ((long)(await query.ExecuteScalarAsync(limit.Token))! < count)
+        {
+            await Task.Delay(50, limit.Token);
+        }
     }
 
     [Fact]

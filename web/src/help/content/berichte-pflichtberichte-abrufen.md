@@ -20,7 +20,7 @@ Der Abschnitt „Pflichtberichte“ im Reiter „Berichte“ zeigt je Standort d
 Oben stehen Fristen, zum Beispiel:
 
 - Bis 15. Februar die Prüfung des Jahresbelegs mit der Belegcheck-App.
-- Ein Ausfall der Signatureinrichtung seit mehr als 48 Stunden. Die Signatureinrichtung erzeugt die Signatur (der vorgeschriebene Prüfcode auf jedem Beleg) für jeden Beleg. Den Ausfall in FinanzOnline melden.
+- Ein Ausfall der Signatureinrichtung seit mehr als 48 Stunden. Die Signatureinrichtung erzeugt die Signatur (der vorgeschriebene Prüfcode auf jedem Beleg) für jeden Beleg. Den Ausfall ohne unnötigen Aufschub über FinanzOnline melden, in der Regel binnen einer Woche.
 
 Je Kassa folgen Land, Zertifikat, Inbetriebnahme, letzter Monats- und Jahresbeleg und die Pflichten des Landes.
 
@@ -49,6 +49,7 @@ Für Schweizer Kassen gibt es keinen eigenen Download. Dort gilt die Aufbewahrun
 
 - **Gutscheine**: Zahl und Summe der offenen Gutscheine als Verbindlichkeit, aktueller Stand.
 - **Arbeitszeitaufzeichnung laut Dienstplan**: je Person Stunden, Arbeitstage, Urlaub und Krankenstand im Monat. Dazu kommen Hinweise nach dem Arbeitszeitrecht, zum Beispiel zu lange Dienste oder zu kurze Ruhezeit.
+- Den Krankenstand je Person sehen nur Inhaber, Manager, Standortleitung und Backoffice. Der Rezeption fehlt er, auch mit „Berichte mit Beträgen“. Im Dienstplan und im Tagesstart steht er weiter.
 
 Dieselben Zahlen stehen im Überblick des Managements als Karten **Gutscheine** und **Arbeitszeit laut Dienstplan**. Die Karten zeigen das Datum dieses Abschnitts. Mehr dazu unter [Was angezeigt wird](hilfe:berichte-kennzahlen-ansehen#inhalt).
 

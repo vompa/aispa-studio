@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -15,7 +16,10 @@ public sealed record UsagePeriod(int Days, string Label)
 /// <summary>Eine Behandlung, die den Artikel nutzt, mit ihrem Soll im Zeitraum.</summary>
 public sealed record UsageTreatmentRow(string Name, string PlannedText, string AppointmentsText)
 {
-    public string Summary => $"{Name}, Soll {PlannedText}, {AppointmentsText}";
+    public string Summary => Translator.Translate(TextKeys.Keys.Stock.Usage.TreatmentSummary, new { name = Name, planned = PlannedText, appointments = AppointmentsText });
+
+    /// <summary>Übersetzer des Berichts; ohne Angabe Deutsch.</summary>
+    internal ITranslator Translator { private get; init; } = Translations.German;
 
     public override string ToString() => Summary;
 }
@@ -44,9 +48,13 @@ public sealed partial class UsageRow(string material, string plannedText, string
     /// <summary>Ein negativer Mehrverbrauch (die Inventuren fanden mehr als erwartet) steht wie jeder negative Betrag in der Gefahrenfarbe (design.md 5.7).</summary>
     public bool ValueIsNegative { get; init; }
 
+    /// <summary>Der Übersetzer für die Hinweise, die die Zeile selbst berechnet.</summary>
+    internal ITranslator Translator { get; init; } = Translations.German;
+
     public IReadOnlyList<UsageTreatmentRow> Treatments { get; } = treatments;
 
-    public string Summary => $"{Material}, Soll {PlannedText}, Ist {ActualText}, Abweichung {DeviationText}{(ValueText.Length > 0 ? $", Mehrverbrauch {ValueText}" : "")}";
+    public string Summary => Translator.Translate(ValueText.Length > 0 ? TextKeys.Keys.Stock.Usage.SummaryWithValue : TextKeys.Keys.Stock.Usage.Summary,
+        new { material = Material, planned = PlannedText, actual = ActualText, deviation = DeviationText, value = ValueText });
 
     public bool HasTreatments => Treatments.Count > 0;
 
@@ -57,9 +65,9 @@ public sealed partial class UsageRow(string material, string plannedText, string
     public string Glyph => IsExpanded ? "▾" : "▸";
 
     /// <summary>Hinweis am Pfeil vor dem Material; der Name der Zeile nennt zusätzlich das Material.</summary>
-    public string ToggleTip => IsExpanded ? "Behandlungen ausblenden" : "Behandlungen zeigen";
+    public string ToggleTip => IsExpanded ? Translator.Translate(TextKeys.Keys.Stock.Usage.ToggleHide) : Translator.Translate(TextKeys.Keys.Stock.Usage.ToggleShow);
 
-    public string ToggleName => $"{Material}, Behandlungen {(IsExpanded ? "ausblenden" : "zeigen")}";
+    public string ToggleName => Translator.Translate(IsExpanded ? TextKeys.Keys.Stock.Usage.HideTreatments : TextKeys.Keys.Stock.Usage.ShowTreatments, new { material = Material });
 
     [RelayCommand]
     private void Toggle() => IsExpanded = !IsExpanded;
@@ -72,21 +80,24 @@ public sealed partial class UsageRow(string material, string plannedText, string
 /// in Menge und Prozent und ihr Wert. Reihenfolge und Prozent liefert die API (größter Wert zuerst); als Standard zeigt die Tabelle nur Materialien mit Abweichung, die übrigen stehen als eine Zeile mit „Alle zeigen“.
 /// Rechnet in der API (Recht ViewFinance) und bucht nichts; den Wert in Euro liefert sie nur mit dem Recht „Berichte mit Beträgen“. Die Summe zeigt allein die Kachel der Übersicht.
 /// </summary>
-public sealed partial class StockUsageViewModel : ViewModelBase
+public sealed partial class StockUsageViewModel : LocalizedViewModel
 {
     private readonly StockViewModel _owner;
     private readonly TimeProvider _time;
     private List<UsageRow> _all = [];
     private int _version;
 
-    internal StockUsageViewModel(StockViewModel owner, TimeProvider time)
+    internal StockUsageViewModel(StockViewModel owner, TimeProvider time) : base(owner.PartTranslator, nameof(HiddenText))
     {
         _owner = owner;
         _time = time;
+        Periods = [PeriodOf(7), PeriodOf(30), PeriodOf(90)];
         SelectedPeriod = Periods[1];
     }
 
-    public IReadOnlyList<UsagePeriod> Periods { get; } = [new(7, "Letzte 7 Tage"), new(30, "Letzte 30 Tage"), new(90, "Letzte 90 Tage")];
+    public IReadOnlyList<UsagePeriod> Periods { get; }
+
+    private UsagePeriod PeriodOf(int days) => new(days, T(TextKeys.Keys.Stock.Usage.LastDays, new { count = days }));
 
     /// <summary>Die gezeigten Zeilen: mit „Nur Abweichungen“ ohne die Materialien, die genau nach Rezept verbraucht wurden.</summary>
     public ObservableCollection<UsageRow> Rows { get; } = [];
@@ -127,7 +138,7 @@ public sealed partial class StockUsageViewModel : ViewModelBase
 
     public bool HasHidden => HiddenCount > 0;
 
-    public string HiddenText => HiddenCount == 1 ? "1 weiteres Material nach Rezept verbraucht" : $"{HiddenCount} weitere Materialien nach Rezept verbraucht";
+    public string HiddenText => HiddenCount == 1 ? T(TextKeys.Keys.Stock.Usage.HiddenText) : T(TextKeys.Keys.Stock.Usage.HiddenText2, new { hiddenCount = HiddenCount });
 
     [RelayCommand]
     public async Task LoadAsync()
@@ -146,7 +157,7 @@ public sealed partial class StockUsageViewModel : ViewModelBase
             return; // Zeitraum oder Standort wurden inzwischen gewechselt; die neuere Antwort gilt.
         }
 
-        LoadError = result.Value is null ? result.Error ?? "Der Verbrauch wurde nicht geladen." : null;
+        LoadError = result.Value is null ? result.Error ?? T(TextKeys.Keys.Stock.Usage.LoadError) : null;
         Show(result.Value);
     }
 
@@ -189,12 +200,13 @@ public sealed partial class StockUsageViewModel : ViewModelBase
         OnPropertyChanged(nameof(HiddenText));
     }
 
-    private static UsageRow Row(StockUsageLineDto line) =>
+    private UsageRow Row(StockUsageLineDto line) =>
         new(line.Name, Amount(line.Planned, line.Unit), Amount(line.Actual, line.Unit), Deviation(line), line.Excess > 0, line.Excess != 0,
             line.ExcessValue is { } value ? Money.Format(value) : "",
-            [.. line.Treatments.Select(t => new UsageTreatmentRow(t.Name, Amount(t.Planned, line.Unit), t.Appointments == 1 ? "1 Termin" : $"{t.Appointments} Termine"))])
+            [.. line.Treatments.Select(t => new UsageTreatmentRow(t.Name, Amount(t.Planned, line.Unit), T(TextKeys.Keys.Stock.Usage.Appointments, new { count = t.Appointments })) { Translator = Translator })])
         {
             ValueIsNegative = line.ExcessValue < 0,
+            Translator = Translator,
         };
 
     /// <summary>„+120 ml · 18 %“ bei Mehrverbrauch, „-50 ml · -17 %“ bei Fund, „0 ml“ ohne Abweichung; den Prozentanteil rechnet die API.</summary>

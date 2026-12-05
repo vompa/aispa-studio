@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using System.Globalization;
+using System.Net;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -45,14 +47,16 @@ public sealed class DutyRow(string title, IReadOnlyList<string> lines, string? w
     public IAsyncRelayCommand? RemoveScanCommand { get; init; }
 
     /// <summary>„Scan hinzufügen“ bzw. „Scan ersetzen“, wenn schon einer da ist.</summary>
-    public string AddScanLabel => HasScan ? "Scan ersetzen" : "Scan hinzufügen";
+    public ITranslator Translator { get; init; } = Translations.German;
+
+    public string AddScanLabel => HasScan ? Translator.Translate(TextKeys.Keys.Person.DutyRow.ReplaceScan) : Translator.Translate(TextKeys.Keys.Person.DutyRow.AddScan);
 }
 
 /// <summary>
 /// Reiter „Zuständigkeiten“ der Personenkarte (R05 Slice 117, Ä274): Zuständigkeiten aus der Liste des Spas mit Gültigkeit und Vertretung, dazu Zertifikate mit Ablauf, Erinnerungsfrist und Scan.
 /// Nur für Inhaberin und Manager (<c>ManageHrFile</c>); bei Ausgeschiedenen nur lesen. Ob ein Zertifikat fällig ist, rechnet die API. Ein offenes Formular zählt zu den ungespeicherten Änderungen der Karte.
 /// </summary>
-public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
+public sealed partial class PersonDutiesViewModel : LocalizedViewModel, ISavesFiles
 {
     private enum FormKind
     {
@@ -77,6 +81,7 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
     private bool _applying;
 
     public PersonDutiesViewModel(TeamContext context, Guid employeeId, bool isReadOnly)
+        : base(context.Translator)
     {
         _context = context;
         Toast = context.Toast;
@@ -106,7 +111,12 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
     [NotifyPropertyChangedFor(nameof(ShowsLoading))]
     public partial bool IsLoaded { get; private set; }
 
-    public bool ShowsLoading => !IsLoaded && !HasLoadError;
+    public bool ShowsLoading => !IsLoaded && !HasLoadError && !ShowsNoAccess;
+
+    /// <summary>Der Server gibt diesen Abschnitt für die Person nicht frei (403, anderer Standort): kein Fehler, nur der Hinweis <see cref="Controls.NoAccessHint"/>.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsLoading), nameof(ShowsAddButtons))]
+    public partial bool ShowsNoAccess { get; private set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasLoadError), nameof(ShowsLoading))]
@@ -145,7 +155,7 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
     [NotifyPropertyChangedFor(nameof(ShowsAddButtons), nameof(ShowsFormError), nameof(ShowsListError), nameof(HasUnsavedChanges))]
     public partial bool IsEditing { get; private set; }
 
-    public bool ShowsAddButtons => IsEditable && !IsEditing;
+    public bool ShowsAddButtons => IsEditable && !IsEditing && !ShowsNoAccess;
 
     [ObservableProperty]
     public partial string FormTitle { get; private set; } = "";
@@ -223,12 +233,19 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
     public async Task LoadAsync()
     {
         LoadError = null;
+        ShowsNoAccess = false;
         var types = await _context.Api.GetAsync<List<DutyTypeDto>>("api/staff-duties/types").ConfigureAwait(true);
         var duties = await _context.Api.GetAsync<List<StaffDutyDto>>(_dutiesPath).ConfigureAwait(true);
         var certificates = await _context.Api.GetAsync<List<StaffCertificateDto>>(_certificatesPath).ConfigureAwait(true);
         if (types.Value is null || duties.Value is null || certificates.Value is null)
         {
-            LoadError = TeamContext.LoadFailure(types.Error ?? duties.Error ?? certificates.Error, "Die Zuständigkeiten und Zertifikate wurden nicht geladen");
+            if (duties.Status == HttpStatusCode.Forbidden || certificates.Status == HttpStatusCode.Forbidden)
+            {
+                ShowsNoAccess = true;
+                return;
+            }
+
+            LoadError = TeamContext.LoadFailure(types.Error ?? duties.Error ?? certificates.Error, T(TextKeys.Keys.Person.Duties.LoadFailureFallback));
             return;
         }
 
@@ -243,7 +260,7 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
     private void AddDuty() => OpenDuty(null);
 
     [RelayCommand]
-    private void AddCertificate() => OpenCertificate(null, "Zertifikat hinzufügen", null);
+    private void AddCertificate() => OpenCertificate(null, T(TextKeys.Keys.Person.Duties.OpenCertificateTitle), null);
 
     /// <summary>Für die Rückfrage der Karte: speichert nur, wenn etwas geändert ist.</summary>
     public Task<bool> SaveChangesAsync() => HasUnsavedChanges ? SaveFormAsync() : Task.FromResult(true);
@@ -271,20 +288,22 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
 
     private static string Day(DateOnly day) => day.ToString("d.M.yyyy", CultureInfo.InvariantCulture);
 
-    private static string Period(DateOnly from, DateOnly? until) => until is { } u ? $"Gültig von {Day(from)} bis {Day(u)}" : $"Gültig ab {Day(from)}";
+    private string Period(DateOnly from, DateOnly? until) => until is { } u
+        ? T(TextKeys.Keys.Person.DutyRow.ValidRange, new { from = Day(from), until = Day(u) })
+        : T(TextKeys.Keys.Person.DutyRow.ValidFrom, new { from = Day(from) });
 
     private DutyRow ToRow(StaffDutyDto duty)
     {
         var lines = new List<string> { Period(duty.ValidFrom, duty.ValidUntil) };
         if (duty.DeputyName is { } deputy)
         {
-            lines.Add($"Vertretung: {deputy}");
+            lines.Add(T(TextKeys.Keys.Person.DutyRow.Deputy, new { name = deputy }));
         }
 
-        var title = duty.IsExpired ? $"{duty.DutyTypeName} (abgelaufen)" : duty.DutyTypeName;
+        var title = duty.IsExpired ? T(TextKeys.Keys.Person.DutyRow.ExpiredTitle, new { name = duty.DutyTypeName }) : duty.DutyTypeName;
         return new DutyRow(title, lines, null, duty.IsExpired, IsEditable,
             new RelayCommand(() => OpenDuty(duty), () => !IsEditing),
-            new AsyncRelayCommand(() => DeleteAsync("Zuständigkeit", duty.DutyTypeName, $"{_dutiesPath}/{duty.Id}"), () => !IsEditing));
+            new AsyncRelayCommand(() => DeleteAsync(T(TextKeys.Keys.Person.DutyKind.Duty), duty.DutyTypeName, $"{_dutiesPath}/{duty.Id}"), () => !IsEditing));
     }
 
     private DutyRow ToRow(StaffCertificateDto certificate)
@@ -292,41 +311,42 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
         var lines = new List<string>();
         if (certificate.IssuedOn is { } issued)
         {
-            lines.Add($"Ausgestellt am {Day(issued)}");
+            lines.Add(T(TextKeys.Keys.Person.DutyRow.IssuedOn, new { date = Day(issued) }));
         }
 
-        lines.Add(certificate.ValidUntil is { } until ? $"Gültig bis {Day(until)}" : "Unbefristet");
+        lines.Add(certificate.ValidUntil is { } until ? T(TextKeys.Keys.Person.DutyRow.ValidUntil, new { date = Day(until) }) : T(TextKeys.Keys.Person.DutyRow.Unlimited));
         if (certificate.IssuedBy is { } by)
         {
-            lines.Add($"Ausstellende Stelle: {by}");
+            lines.Add(T(TextKeys.Keys.Person.DutyRow.IssuedBy, new { name = by }));
         }
 
         if (certificate.ValidUntil is not null)
         {
-            lines.Add($"Erinnerung {certificate.RemindDays} Tage vor dem Ablauf");
+            lines.Add(T(TextKeys.Keys.Person.DutyRow.Remind, new { count = certificate.RemindDays }));
         }
 
         if (certificate.HasScan)
         {
-            lines.Add("Scan gespeichert");
+            lines.Add(T(TextKeys.Keys.Person.DutyRow.ScanStored));
         }
 
         var warning = (certificate.IsDue, certificate.IsExpired, certificate.ValidUntil) switch
         {
-            (true, true, { } day) => $"Abgelaufen am {Day(day)}",
-            (true, false, { } day) => $"Läuft am {Day(day)} ab",
+            (true, true, { } day) => T(TextKeys.Keys.Person.DutyRow.ExpiredOn, new { date = Day(day) }),
+            (true, false, { } day) => T(TextKeys.Keys.Person.DutyRow.ExpiresOn, new { date = Day(day) }),
             _ => null,
         };
         var scanPath = $"{_certificatesPath}/{certificate.Id}/scan";
         return new DutyRow(certificate.Name, lines, warning, certificate.IsExpired && !certificate.IsDue, IsEditable,
-            new RelayCommand(() => OpenCertificate(certificate, "Zertifikat ändern", certificate.Id), () => !IsEditing),
-            new AsyncRelayCommand(() => DeleteAsync("Zertifikat", certificate.Name, $"{_certificatesPath}/{certificate.Id}"), () => !IsEditing))
+            new RelayCommand(() => OpenCertificate(certificate, T(TextKeys.Keys.Person.Duties.OpenCertificateTitle2), certificate.Id), () => !IsEditing),
+            new AsyncRelayCommand(() => DeleteAsync(T(TextKeys.Keys.Person.DutyKind.Certificate), certificate.Name, $"{_certificatesPath}/{certificate.Id}"), () => !IsEditing))
         {
             HasScan = certificate.HasScan,
-            RenewCommand = new RelayCommand(() => OpenCertificate(certificate with { IssuedOn = Today, ValidUntil = null }, "Zertifikat erneuern", null), () => !IsEditing),
+            Translator = Translator,
+            RenewCommand = new RelayCommand(() => OpenCertificate(certificate with { IssuedOn = Today, ValidUntil = null }, T(TextKeys.Keys.Person.Duties.OpenCertificateTitle3), null), () => !IsEditing),
             AddScanCommand = new AsyncRelayCommand(() => AddScanAsync(certificate, scanPath), () => !IsEditing),
             SaveScanCommand = new AsyncRelayCommand(() => SaveScanAsync(certificate, scanPath)),
-            RemoveScanCommand = new AsyncRelayCommand(() => DeleteAsync("Scan", $"Scan zu {certificate.Name}", scanPath), () => !IsEditing),
+            RemoveScanCommand = new AsyncRelayCommand(() => DeleteAsync(T(TextKeys.Keys.Person.DutyKind.Scan), T(TextKeys.Keys.Person.DutyKind.ScanOf, new { name = certificate.Name }), scanPath), () => !IsEditing),
         };
     }
 
@@ -335,10 +355,10 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
         var types = _types.Where(t => t.IsActive || t.Id == duty?.DutyTypeId).Select(t => new RegulationOption<Guid>(t.Id, t.Name)).ToList();
         var people = _context.Data.Employees.Where(e => e.Id != _employeeId).OrderBy(e => e.DisplayName, StringComparer.CurrentCulture)
             .Select(e => new RegulationOption<Guid?>(e.Id, e.DisplayName));
-        Open(FormKind.Duty, duty?.Id, duty is null ? "Zuständigkeit hinzufügen" : "Zuständigkeit ändern", () =>
+        Open(FormKind.Duty, duty?.Id, duty is null ? T(TextKeys.Keys.Person.Duties.OpenTitle) : T(TextKeys.Keys.Person.Duties.OpenTitle2), () =>
         {
             DutyTypes = types;
-            Deputies = [new RegulationOption<Guid?>(null, "Keine Vertretung"), .. people];
+            Deputies = [new RegulationOption<Guid?>(null, T(TextKeys.Keys.Person.Duties.RegulationOptionLabel)), .. people];
             SelectedDutyType = duty is null ? types.FirstOrDefault() : types.FirstOrDefault(t => t.Value == duty.DutyTypeId);
             SelectedDeputy = Deputies.FirstOrDefault(d => d.Value == duty?.DeputyId) ?? Deputies[0];
             ValidFrom = duty?.ValidFrom ?? Today;
@@ -412,14 +432,14 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
     private bool Check()
     {
         var duty = _form == FormKind.Duty;
-        DutyTypeError = duty && SelectedDutyType is null ? "Bitte eine Zuständigkeit wählen." : null;
-        ValidFromError = duty && ValidFrom is null ? "Bitte ein Datum eingeben." : null;
-        CertificateNameError = !duty && string.IsNullOrWhiteSpace(CertificateName) ? "Bitte eine Bezeichnung eingeben." : null;
+        DutyTypeError = duty && SelectedDutyType is null ? T(TextKeys.Keys.Person.Duties.DutyTypeError) : null;
+        ValidFromError = duty && ValidFrom is null ? T(TextKeys.Keys.Person.Duties.ValidFromError) : null;
+        CertificateNameError = !duty && string.IsNullOrWhiteSpace(CertificateName) ? T(TextKeys.Keys.Person.Duties.CertificateNameError) : null;
         var start = duty ? ValidFrom : IssuedOn;
         ValidUntilError = start is { } from && ValidUntil is { } until && until < from
-            ? duty ? "„Gültig bis“ darf nicht vor „Gültig von“ liegen." : "„Gültig bis“ darf nicht vor „Ausgestellt am“ liegen."
+            ? duty ? T(TextKeys.Keys.Person.Duties.ValidUntilError) : T(TextKeys.Keys.Person.Duties.ValidUntilError2)
             : null;
-        RemindDaysError = !duty && RemindDays is not (>= 1 and <= 365) ? "Bitte 1 bis 365 Tage eingeben." : null;
+        RemindDaysError = !duty && RemindDays is not (>= 1 and <= 365) ? T(TextKeys.Keys.Person.Duties.RemindDaysError) : null;
         var first = DutyTypeError is not null ? "DutyTypeField" : CertificateNameError is not null ? "CertificateNameField" : ValidFromError is not null ? "ValidFromField"
             : ValidUntilError is not null ? duty ? "ValidUntilField" : "ValidUntilCertificateField" : RemindDaysError is not null ? "RemindDaysField" : null;
         if (first is not null)
@@ -473,20 +493,20 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
         }
 
         Error = null;
-        if (await picker.PickBytesAsync("Scan des Zertifikats wählen", "PDF oder Bild", ScanPatterns, MaxScanBytes).ConfigureAwait(true) is not { } content)
+        if (await picker.PickBytesAsync(T(TextKeys.Keys.Person.DutyRow.PickScan), T(TextKeys.Keys.Person.DutyRow.PickScanType), ScanPatterns, MaxScanBytes).ConfigureAwait(true) is not { } content)
         {
             return;
         }
 
         if (content.Length == 0)
         {
-            Error = "Der Scan ist größer als 5 MB. Bitte kleiner scannen oder als PDF verkleinern.";
+            Error = T(TextKeys.Keys.Person.Duties.Error);
             return;
         }
 
         if (ScanType(content) is not { } type)
         {
-            Error = "Der Scan muss ein PDF, JPEG oder PNG sein. Bitte die Datei als PDF speichern oder fotografieren.";
+            Error = T(TextKeys.Keys.Person.Duties.Error2);
             return;
         }
 
@@ -498,7 +518,7 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
         }
 
         await AfterChangeAsync().ConfigureAwait(true);
-        Toast.Show("Scan gespeichert");
+        Toast.Show(T(TextKeys.Keys.Person.Duties.Show));
     }
 
     private async Task SaveScanAsync(StaffCertificateDto certificate, string path)
@@ -512,14 +532,14 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
         var result = await _context.Api.GetBytesAsync(path).ConfigureAwait(true);
         if (result.Value is not { } content)
         {
-            Error = result.Error ?? "Der Scan wurde nicht geladen.";
+            Error = result.Error ?? T(TextKeys.Keys.Person.Duties.Error3);
             return;
         }
 
         var extension = ScanType(content)?.Extension ?? ".pdf";
         if (await files.SaveAsync(certificate.Name + extension, "Scan", [$"*{extension}"], content).ConfigureAwait(true))
         {
-            Toast.Show("Scan als Datei gespeichert");
+            Toast.Show(T(TextKeys.Keys.Person.Duties.Show2));
         }
     }
 
@@ -530,7 +550,7 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
             return;
         }
 
-        var answer = await dialogs.AskAsync(new ConfirmRequest($"{kind} löschen?", $"„{title}“ wird gelöscht. Im Verlauf bleibt nur, dass gelöscht wurde.", "Löschen", IsDestructive: true)).ConfigureAwait(true);
+        var answer = await dialogs.AskAsync(new ConfirmRequest(T(TextKeys.Keys.Person.Duties.Text, new { kind }), T(TextKeys.Keys.Person.Duties.Text2, new { title }), T(TextKeys.Keys.Person.Duties.Text3), IsDestructive: true)).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -544,7 +564,7 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
         }
 
         await AfterChangeAsync().ConfigureAwait(true);
-        Toast.Show("Gelöscht");
+        Toast.Show(T(TextKeys.Keys.Person.Duties.Show3));
     }
 
     private async Task AfterChangeAsync()

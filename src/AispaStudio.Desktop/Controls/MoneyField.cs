@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Localization;
 using Avalonia;
 using Avalonia.Data;
 using Avalonia.Input;
@@ -67,13 +68,13 @@ public sealed class MoneyField : ParsedField
 
     protected override string AllowedCharacters => MoneyInputParser.AllowedCharacters(AllowNegative);
 
-    protected override string MissingMessage => MoneyInputParser.MissingError;
+    protected override string MissingMessage => Translations.Current.Translate(MoneyInputParser.MissingErrorKey);
 
     private MoneyRules Rules => new(AllowNegative, Minimum, Maximum);
 
     protected override FieldReading Read(string raw)
     {
-        var result = MoneyInputParser.Parse(raw, Rules);
+        var result = MoneyInputParser.Parse(raw, Rules, Translations.Current);
         if (result.IsEmpty)
         {
             return FieldReading.Empty;

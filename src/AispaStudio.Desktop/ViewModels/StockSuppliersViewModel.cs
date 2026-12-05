@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -28,7 +29,7 @@ public sealed record SupplierChannelOption(SupplierOrderChannel Channel, string 
 /// Lieferanten (R05 Slice 112, Ä251): links die Liste, rechts das Formular mit Kontakt, Lieferzeit, Mindestbestellwert und Bestellweg, nach dem Vorbild der Lagerorte. Löschen geht nur, wenn
 /// kein Material mehr am Lieferanten hängt, sonst bleibt „Nicht mehr verwenden“ (ADR 0099; beides im Menü „⋯“). Nur mit ManageCatalog; geprüft wird in der API.
 /// </summary>
-public sealed partial class StockSuppliersViewModel : ViewModelBase, IFocusTarget, IEditableArea
+public sealed partial class StockSuppliersViewModel : LocalizedViewModel, IFocusTarget, IEditableArea
 {
     public const string NameField = "SupplierNameField";
 
@@ -47,15 +48,15 @@ public sealed partial class StockSuppliersViewModel : ViewModelBase, IFocusTarge
     private bool _switching;
     private bool _reverting;
 
-    internal StockSuppliersViewModel(StockViewModel owner)
+    internal StockSuppliersViewModel(StockViewModel owner) : base(owner.PartTranslator, nameof(Title), nameof(HeadingText))
     {
         _owner = owner;
-        ChannelOptions = [.. Enum.GetValues<SupplierOrderChannel>().Select(c => new SupplierChannelOption(c, StockFormat.OrderChannel(c)))];
+        ChannelOptions = [.. Enum.GetValues<SupplierOrderChannel>().Select(c => new SupplierChannelOption(c, StockFormat.OrderChannel(c, Translator)))];
         SelectedChannel = ChannelOptions[0];
         Rows.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasNone));
     }
 
-    public string Title => "Lieferanten";
+    public string Title => T(TextKeys.Keys.Stock.Suppliers.AreaTitle);
 
     public ObservableCollection<StockSupplierRow> Rows { get; } = [];
 
@@ -116,7 +117,7 @@ public sealed partial class StockSuppliersViewModel : ViewModelBase, IFocusTarge
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     public partial bool IsSaving { get; private set; }
 
-    public string HeadingText => _current?.Name ?? "Neuer Lieferant";
+    public string HeadingText => _current?.Name ?? T(TextKeys.Keys.Stock.Suppliers.HeadingText);
 
     public bool CanRemove => _current is not null;
 
@@ -140,7 +141,7 @@ public sealed partial class StockSuppliersViewModel : ViewModelBase, IFocusTarge
             Rows.Add(new StockSupplierRow(supplier.Id, supplier.Name, Describe(supplier)));
         }
 
-        Rows.Add(new StockSupplierRow(null, "Neuer Lieferant", ""));
+        Rows.Add(new StockSupplierRow(null, T(TextKeys.Keys.Stock.Suppliers.NewRow), ""));
         if (keepInput)
         {
             SelectedRow = Rows.FirstOrDefault(r => r.Id == select) ?? Rows[^1];
@@ -152,15 +153,15 @@ public sealed partial class StockSuppliersViewModel : ViewModelBase, IFocusTarge
         Select(select is { } id && _owner.Suppliers.Any(s => s.Id == id) ? id : null);
     }
 
-    private static string Describe(StockSupplierDto supplier)
+    private string Describe(StockSupplierDto supplier)
     {
         var parts = new List<string>();
         if (supplier.LeadTimeDays is { } days)
         {
-            parts.Add(days == 1 ? "1 Tag Lieferzeit" : $"{days} Tage Lieferzeit");
+            parts.Add(days == 1 ? T(TextKeys.Keys.Stock.Suppliers.LeadTime) : T(TextKeys.Keys.Stock.Suppliers.LeadTimeMany, new { days }));
         }
 
-        parts.Add(StockFormat.OrderChannel(supplier.OrderChannel));
+        parts.Add(StockFormat.OrderChannel(supplier.OrderChannel, Translator));
         if (!supplier.IsActive)
         {
             parts.Add("deaktiviert");
@@ -180,21 +181,21 @@ public sealed partial class StockSuppliersViewModel : ViewModelBase, IFocusTarge
         }
 
         var name = SupplierName.Trim();
-        NameError = name.Length == 0 ? "Der Name fehlt. Trage ihn ein."
-            : _owner.Suppliers.Any(s => s.Id != _current?.Id && string.Equals(s.Name, name, StringComparison.OrdinalIgnoreCase)) ? "Diesen Lieferanten gibt es schon. Wähle ihn in der Liste."
+        NameError = name.Length == 0 ? T(TextKeys.Keys.Stock.Suppliers.NameError)
+            : _owner.Suppliers.Any(s => s.Id != _current?.Id && string.Equals(s.Name, name, StringComparison.OrdinalIgnoreCase)) ? T(TextKeys.Keys.Stock.Suppliers.NameError2)
             : null;
-        EmailError = Email.Trim().Length > 0 && !Email.Contains('@', StringComparison.Ordinal) ? "Die Mailadresse ist nicht gültig. Gib sie z. B. als bestellung@lieferant.example ein." : null;
+        EmailError = Email.Trim().Length > 0 && !Email.Contains('@', StringComparison.Ordinal) ? T(TextKeys.Keys.Stock.Suppliers.EmailError) : null;
         int? leadTime = null;
         LeadTimeError = null;
         if (LeadTimeDays.Trim().Length > 0)
         {
             leadTime = int.TryParse(LeadTimeDays.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var days) ? days : null;
-            LeadTimeError = leadTime is null or > 365 ? "Die Lieferzeit ist keine ganze Zahl von 0 bis 365. Gib sie z. B. als 5 ein." : null;
+            LeadTimeError = leadTime is null or > 365 ? T(TextKeys.Keys.Stock.Suppliers.LeadTimeError) : null;
         }
 
         var minimum = MinimumOrderValue.Trim().Length == 0 ? null : StockFormat.Parse(MinimumOrderValue);
         MinimumOrderError = MinimumOrderValue.Trim().Length > 0 && (minimum is null or < 0 || decimal.Round(minimum.Value, 2) != minimum)
-            ? "Der Mindestbestellwert ist keine Zahl ab 0 mit höchstens zwei Nachkommastellen. Gib ihn z. B. als 150 ein."
+            ? T(TextKeys.Keys.Stock.Suppliers.MinimumOrderError)
             : null;
         if (NameError is not null || EmailError is not null || LeadTimeError is not null || MinimumOrderError is not null)
         {
@@ -211,7 +212,7 @@ public sealed partial class StockSuppliersViewModel : ViewModelBase, IFocusTarge
         IsSaving = false;
         if (result.Value is not { } saved)
         {
-            Error = result.Error ?? "Der Lieferant wurde nicht gespeichert.";
+            Error = result.Error ?? T(TextKeys.Keys.Stock.Suppliers.Error);
             return false;
         }
 
@@ -219,7 +220,7 @@ public sealed partial class StockSuppliersViewModel : ViewModelBase, IFocusTarge
         _savedSignature = Signature();
         NotifyStateChanged();
         _selectAfterLoad = saved.Id;
-        await _owner.ReloadAsync("Gespeichert.").ConfigureAwait(true);
+        await _owner.ReloadAsync(T(TextKeys.Keys.Common.State.SavedSentence)).ConfigureAwait(true);
         return true;
     }
 
@@ -264,13 +265,13 @@ public sealed partial class StockSuppliersViewModel : ViewModelBase, IFocusTarge
                 var result = await _owner.Api.DeleteAsync<object>(path).ConfigureAwait(true);
                 if (!result.Ok)
                 {
-                    Error = result.Error ?? "Der Lieferant wurde nicht gelöscht.";
+                    Error = result.Error ?? T(TextKeys.Keys.Stock.Suppliers.Error2);
                     return;
                 }
 
                 Error = null;
                 _current = null;
-                await _owner.ReloadAsync("Lieferant gelöscht.").ConfigureAwait(true);
+                await _owner.ReloadAsync(T(TextKeys.Keys.Stock.Suppliers.Reload)).ConfigureAwait(true);
                 break;
             case DeletionChoice.Alternative:
                 await DeactivateAsync().ConfigureAwait(true);
@@ -291,13 +292,13 @@ public sealed partial class StockSuppliersViewModel : ViewModelBase, IFocusTarge
         var result = await _owner.Api.PutAsync<StockSupplierDto>($"api/stock/suppliers/{supplier.Id}", body).ConfigureAwait(true);
         if (result.Value is null)
         {
-            Error = result.Error ?? "Der Lieferant wurde nicht aus der Verwendung genommen.";
+            Error = result.Error ?? T(TextKeys.Keys.Stock.Suppliers.Error3);
             return;
         }
 
         Error = null;
         _selectAfterLoad = supplier.Id;
-        await _owner.ReloadAsync("Lieferant wird nicht mehr verwendet.").ConfigureAwait(true);
+        await _owner.ReloadAsync(T(TextKeys.Keys.Stock.Suppliers.Reload2)).ConfigureAwait(true);
     }
 
     [RelayCommand]

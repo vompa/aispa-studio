@@ -21,7 +21,7 @@ public sealed partial class ViewTests
     private static async Task<ShellViewModel> OpenAi(Window window, MainViewModel main)
     {
         var shell = await OpenAdminPage(window, main);
-        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "KI");
+        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "ai");
         await Pump(Settling);
         await Pump(Settling);
         Assert.Same(shell.AdminPage.Ai, shell.AdminPage.Content);
@@ -79,13 +79,13 @@ public sealed partial class ViewTests
             var shell = await OpenAdminPage(window, main);
             await AssertNoBindingErrors(log, "KI", () =>
             {
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "KI");
+                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "ai");
                 return Task.CompletedTask;
             });
             await AssertNoBindingErrors(log, "Herunterladen", async () => await shell.AdminPage.Ai!.DownloadCommand.ExecuteAsync(null));
             await AssertNoBindingErrors(log, "Anderer Bereich", () =>
             {
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Behandlungen");
+                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "treatments");
                 return Task.CompletedTask;
             });
             log.AssertClean();

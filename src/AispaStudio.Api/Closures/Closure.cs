@@ -158,7 +158,10 @@ internal static class ClosureModel
         {
             e.ToTable("RestoreFailures");
             e.Property(f => f.Id).ValueGeneratedNever();
-            e.HasIndex(f => f.AppointmentId).IsUnique();
+            e.Property(f => f.DismissedByUserId).HasMaxLength(450);
+            e.Property(f => f.DismissedByName).HasMaxLength(200);
+            // Je Termin höchstens ein offener Fall; Vermerke „Kein Ersatz gewünscht“ (T-180) bleiben daneben stehen.
+            e.HasIndex(f => f.AppointmentId).IsUnique().HasFilter("\"DismissedAt\" IS NULL");
             e.HasOne<Appointment>().WithMany().HasForeignKey(f => f.AppointmentId).OnDelete(DeleteBehavior.Cascade);
         });
     }

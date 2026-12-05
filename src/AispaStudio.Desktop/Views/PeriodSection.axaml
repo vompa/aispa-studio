@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.PeriodSection"
              x:DataType="vm:PeriodAreaViewModel">
   <!--
@@ -10,24 +11,24 @@
   -->
   <StackPanel Spacing="8">
     <Grid ColumnDefinitions="*,Auto">
-      <TextBlock Text="Zeitraum" Classes="h2" VerticalAlignment="Center" />
+      <TextBlock Text="{loc:T period.section.textBlock.text}" Classes="h2" VerticalAlignment="Center" />
       <ui:HelpButton Grid.Column="1" Topic="{Binding HelpTopic}" Section="zeitraum" />
     </Grid>
     <!-- Width="NaN": das Datumsfeld ist sonst 160 breit, zwei davon passen nicht in die 320 der Seitenleiste und das rechte reichte unter die Bildlaufleiste -->
     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-      <ui:FormField Label="Von" IsRequired="True" Error="{Binding Period.FromDateError}">
+      <ui:FormField Label="{loc:T period.section.formField.label}" IsRequired="True" Error="{Binding Period.FromDateError}">
         <ui:DateField x:Name="FromDateField" CommittedText="{Binding Period.FromDate}" Width="NaN" MinWidth="120" />
       </ui:FormField>
-      <ui:FormField Grid.Column="1" Label="Bis" IsRequired="True" Error="{Binding Period.UntilDateError}">
+      <ui:FormField Grid.Column="1" Label="{loc:T period.section.formField2.label}" IsRequired="True" Error="{Binding Period.UntilDateError}">
         <ui:DateField x:Name="UntilDateField" CommittedText="{Binding Period.UntilDate}" Width="NaN" MinWidth="120" />
       </ui:FormField>
     </Grid>
-    <CheckBox x:Name="PartialBox" IsChecked="{Binding Period.IsPartial}" Content="Nur ein Teil der Tage (mit Uhrzeit)" />
+    <CheckBox x:Name="PartialBox" IsChecked="{Binding Period.IsPartial}" Content="{loc:T period.section.partialBox.content}" />
     <WrapPanel Orientation="Horizontal" IsVisible="{Binding Period.IsPartial}">
-      <ui:FormField Label="Ab Uhrzeit" Help="Am ersten Tag; leer: ab 0:00 Uhr." Error="{Binding Period.FromTimeError}" MinWidth="140" Margin="0,0,12,8">
+      <ui:FormField Label="{loc:T period.section.formField3.label}" Help="{loc:T period.section.formField.help}" Error="{Binding Period.FromTimeError}" MinWidth="140" Margin="0,0,12,8">
         <ui:TimeField x:Name="FromTimeField" CommittedText="{Binding Period.FromTime}" HorizontalAlignment="Left" />
       </ui:FormField>
-      <ui:FormField Label="Bis Uhrzeit" Help="Am letzten Tag; leer: bis zum Ende des Tages." Error="{Binding Period.UntilTimeError}" MinWidth="140" Margin="0,0,12,8">
+      <ui:FormField Label="{loc:T period.section.formField4.label}" Help="{loc:T period.section.formField2.help}" Error="{Binding Period.UntilTimeError}" MinWidth="140" Margin="0,0,12,8">
         <ui:TimeField x:Name="UntilTimeField" CommittedText="{Binding Period.UntilTime}" HorizontalAlignment="Left" />
       </ui:FormField>
     </WrapPanel>

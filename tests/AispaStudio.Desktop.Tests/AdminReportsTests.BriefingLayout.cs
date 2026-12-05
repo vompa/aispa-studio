@@ -56,7 +56,7 @@ public sealed partial class AdminReportsTests
         var reports = Reports(AddReports(new StubApi()));
         await reports.EnsureLoadedAsync();
 
-        Assert.Equal(["Berichte", "Tagesstart", "Mein Tag", "Hygiene", "Betriebsinfo"], reports.TabTitles);
+        Assert.Equal(["Berichte", "Tagesstart", UiText.T("reports.view.reportDayTab.content"), "Hygiene", "Betriebsinfo"], reports.TabTitles);
         Assert.True(reports.IsManagementTab);
         Assert.NotNull(reports.BusinessInfo);
 
@@ -75,7 +75,7 @@ public sealed partial class AdminReportsTests
         reports.Open(new AdminTarget(Section: ReportsViewModel.BusinessInfoTab));
         await reports.EnsureLoadedAsync();
 
-        Assert.Equal(["Tagesstart", "Mein Tag", "Hygiene", "Betriebsinfo"], reports.TabTitles);
+        Assert.Equal(["Tagesstart", UiText.T("reports.view.reportDayTab.content"), "Hygiene", "Betriebsinfo"], reports.TabTitles);
         Assert.True(reports.CanSeeBusinessInfo);
         Assert.True(reports.IsBusinessInfoTab);
         var info = Assert.IsType<BusinessInfoViewModel>(reports.BusinessInfo);
@@ -91,7 +91,7 @@ public sealed partial class AdminReportsTests
 
         await reports.EnsureLoadedAsync();
 
-        Assert.Equal(["Mein Tag"], reports.TabTitles);
+        Assert.Equal([UiText.T("reports.view.reportDayTab.content")], reports.TabTitles);
         Assert.True(reports.IsDayTab);
     }
 

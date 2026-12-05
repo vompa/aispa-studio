@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.PersonAccessView"
              x:DataType="vm:PersonAccessViewModel">
   <!--
@@ -17,31 +18,31 @@
 
     <!-- Eigener Zugang: nur lesbar. -->
     <TextBlock IsVisible="{Binding IsOwn}" TextWrapping="Wrap"
-               Text="Das ist dein eigener Zugang. Ändern kann ihn eine andere Person mit Verwaltungsrecht." />
+               Text="{loc:T person.access.textBlock.text}" />
 
     <!-- Offene Einladung. -->
     <StackPanel Spacing="8" IsVisible="{Binding IsInvitation}">
       <TextBlock Text="{Binding InvitationText}" TextWrapping="Wrap" />
-      <Button x:Name="RevokeButton" Classes="ghost danger" Content="Einladung zurückziehen" Command="{Binding RevokeCommand}" HorizontalAlignment="Left" />
+      <Button x:Name="RevokeButton" Classes="ghost danger" Content="{loc:T person.access.revokeButton.content}" Command="{Binding RevokeCommand}" HorizontalAlignment="Left" />
     </StackPanel>
 
     <!-- Person einladen bzw. Zugang anlegen. -->
     <Grid ColumnDefinitions="*,*" ColumnSpacing="12" RowSpacing="12" RowDefinitions="Auto" IsVisible="{Binding IsInvite}">
-      <ui:FormField Label="Name" IsRequired="True" Error="{Binding InviteNameError}">
+      <ui:FormField Label="{loc:T person.access.formField.label}" IsRequired="True" Error="{Binding InviteNameError}">
         <TextBox x:Name="InviteNameField" Text="{Binding InviteName}" MaxLength="100" />
       </ui:FormField>
-      <ui:FormField Grid.Column="1" Label="E-Mail" IsRequired="True" Error="{Binding InviteEmailError}">
-        <TextBox x:Name="InviteEmailField" Text="{Binding InviteEmail}" MaxLength="200" PlaceholderText="z. B. lena@spa.at" />
+      <ui:FormField Grid.Column="1" Label="{loc:T person.access.formField2.label}" IsRequired="True" Error="{Binding InviteEmailError}">
+        <TextBox x:Name="InviteEmailField" Text="{Binding InviteEmail}" MaxLength="200" PlaceholderText="{loc:T person.access.inviteEmailField.placeholderText}" />
       </ui:FormField>
     </Grid>
     <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12" RowDefinitions="Auto" IsVisible="{Binding IsAccount}">
-      <ui:FormField Label="Name" IsRequired="True" Error="{Binding AccountNameError}">
+      <ui:FormField Label="{loc:T person.access.formField3.label}" IsRequired="True" Error="{Binding AccountNameError}">
         <TextBox x:Name="AccountNameField" Text="{Binding AccountName}" MaxLength="100" />
       </ui:FormField>
-      <ui:FormField Grid.Column="1" Label="Benutzername" IsRequired="True" Error="{Binding UserNameError}">
+      <ui:FormField Grid.Column="1" Label="{loc:T person.access.formField4.label}" IsRequired="True" Error="{Binding UserNameError}">
         <TextBox x:Name="UserNameField" Text="{Binding UserName}" MaxLength="60" />
       </ui:FormField>
-      <ui:FormField Grid.Column="2" Label="Startpasswort" IsRequired="True" Error="{Binding PasswordError}" Help="Mindestens 8 Zeichen; die Person wählt bei der ersten Anmeldung ein eigenes.">
+      <ui:FormField Grid.Column="2" Label="{loc:T person.access.formField5.label}" IsRequired="True" Error="{Binding PasswordError}" Help="{loc:T person.access.formField.help}">
         <TextBox x:Name="PasswordField" Text="{Binding Password}" PasswordChar="●" MaxLength="100" />
       </ui:FormField>
     </Grid>
@@ -49,21 +50,21 @@
     <!-- Rolle und Rechte. Schalter statt Häkchen: die Beschriftung steht einmal am Schalter, der Hinweis darunter (P5). -->
     <StackPanel Spacing="12" IsVisible="{Binding ShowsFields}">
       <StackPanel Spacing="4" IsVisible="{Binding IsMember}">
-        <ToggleSwitch x:Name="ActiveField" Content="Zugang aktiv" IsChecked="{Binding IsActive}" />
-        <TextBlock Classes="muted small" TextWrapping="Wrap" Text="Ausschalten sperrt sofort, auch auf angemeldeten Geräten." />
+        <ToggleSwitch x:Name="ActiveField" Content="{loc:T person.access.activeField.content}" IsChecked="{Binding IsActive}" />
+        <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{loc:T person.access.textBlock2.text}" />
       </StackPanel>
-      <ui:FormField Label="Rolle" Help="{Binding RoleHint}" Error="{Binding RoleError}">
-        <ComboBox x:Name="RoleField" ItemsSource="{x:Static vm:RoleChoice.All}" SelectedItem="{Binding Role}" HorizontalAlignment="Stretch" />
+      <ui:FormField Label="{loc:T person.access.formField6.label}" Help="{Binding RoleHint}" Error="{Binding RoleError}">
+        <ComboBox x:Name="RoleField" ItemsSource="{Binding Roles}" SelectedItem="{Binding Role}" HorizontalAlignment="Stretch" />
       </ui:FormField>
       <StackPanel Spacing="8">
         <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="Standorte" Classes="h3" VerticalAlignment="Center" />
+          <TextBlock Text="{loc:T person.access.textBlock3.text}" Classes="h3" VerticalAlignment="Center" />
           <ui:HelpButton Topic="zugaenge" Section="standorte" Grid.Column="1" />
         </Grid>
-        <TextBlock Classes="muted" Text="Das Backoffice arbeitet für alle Standorte, auch künftige." IsVisible="{Binding IsBackoffice}" TextWrapping="Wrap" />
+        <TextBlock Classes="muted" Text="{loc:T person.access.textBlock4.text}" IsVisible="{Binding IsBackoffice}" TextWrapping="Wrap" />
         <StackPanel Spacing="8" IsVisible="{Binding ShowsLocationChoice}">
-          <ToggleSwitch x:Name="AllLocationsField" Content="Alle Standorte, auch künftige" IsChecked="{Binding AllLocations}" IsVisible="{Binding CanAllLocations}" />
-          <ItemsControl x:Name="LocationsField" ItemsSource="{Binding Locations}" IsVisible="{Binding ShowsLocationList}" AutomationProperties.Name="Standorte">
+          <ToggleSwitch x:Name="AllLocationsField" Content="{loc:T person.access.allLocationsField.content}" IsChecked="{Binding AllLocations}" IsVisible="{Binding CanAllLocations}" />
+          <ItemsControl x:Name="LocationsField" ItemsSource="{Binding Locations}" IsVisible="{Binding ShowsLocationList}" AutomationProperties.Name="{loc:T person.access.locationsField.automationName}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
                 <WrapPanel ItemSpacing="8" LineSpacing="8" />
@@ -78,24 +79,24 @@
         </StackPanel>
       </StackPanel>
       <StackPanel Spacing="4" IsVisible="{Binding ShowsPlainReports}">
-        <ToggleSwitch x:Name="PlainReportsField" Content="Auswertungen ohne Beträge im Assistenten" IsChecked="{Binding PlainReports}" />
-        <TextBlock Classes="muted small" TextWrapping="Wrap" Text="Top-Behandlungen, Auslastung, Termine je Person" />
+        <ToggleSwitch x:Name="PlainReportsField" Content="{loc:T person.access.plainReportsField.content}" IsChecked="{Binding PlainReports}" />
+        <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{loc:T person.access.textBlock5.text}" />
       </StackPanel>
       <StackPanel Spacing="4" IsVisible="{Binding ShowsAmountReports}">
-        <ToggleSwitch x:Name="AmountReportsField" Content="Berichte mit Beträgen" IsChecked="{Binding AmountReports}" IsEnabled="{Binding CanGrant}" />
-        <TextBlock Classes="muted small" TextWrapping="Wrap" Text="Umsätze, Kosten, Buchhaltungsexport" />
-        <TextBlock Classes="muted small" TextWrapping="Wrap" Text="Vergeben können das nur Inhaberin und Geschäftsführung." IsVisible="{Binding ShowsAmountHint}" />
+        <ToggleSwitch x:Name="AmountReportsField" Content="{loc:T person.access.amountReportsField.content}" IsChecked="{Binding AmountReports}" IsEnabled="{Binding CanGrant}" />
+        <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{loc:T person.access.textBlock6.text}" />
+        <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{loc:T person.access.textBlock7.text}" IsVisible="{Binding ShowsAmountHint}" />
       </StackPanel>
 
       <!-- Weitere Angaben: eingeklappt, offen, wenn der Zugang befristet ist (masken.md R2) -->
       <Border Classes="divider" />
       <StackPanel Spacing="12">
         <ui:AccordionHeader x:Name="MoreToggle" Classes="more" IsChecked="{Binding MoreOpen, Mode=TwoWay}" HorizontalAlignment="Left" Padding="0,4,10,4"
-                            HorizontalContentAlignment="Left" AutomationProperties.Name="Weitere Angaben">
+                            HorizontalContentAlignment="Left" AutomationProperties.Name="{loc:T person.access.moreToggle.automationName}">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <ui:Icon Classes="chevron" Data="{x:Static ui:Icons.ChevronRight}" Width="14" Height="14" Foreground="{DynamicResource Fg3Brush}" VerticalAlignment="Center" />
-            <TextBlock Text="Weitere Angaben" Classes="h3" VerticalAlignment="Center" />
-            <TextBlock Text="Befristung, Zuordnung" Classes="muted small" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:T person.access.textBlock8.text}" Classes="h3" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:T person.access.textBlock9.text}" Classes="muted small" VerticalAlignment="Center" />
           </StackPanel>
           <ui:AccordionHeader.Styles>
             <Style Selector="ui|Icon.chevron">
@@ -107,15 +108,15 @@
           </ui:AccordionHeader.Styles>
         </ui:AccordionHeader>
         <StackPanel Spacing="12" IsVisible="{Binding MoreOpen}">
-          <ui:FormField Label="Person im Team">
+          <ui:FormField Label="{loc:T person.access.formField7.label}">
             <ComboBox x:Name="PersonField" ItemsSource="{Binding People}" SelectedItem="{Binding Person}" HorizontalAlignment="Stretch" />
           </ui:FormField>
-          <ui:FormField Label="Befristet bis einschließlich" IsVisible="{Binding ShowsUntil}"
-                        Help="Leer heißt unbefristet. Danach wirkt der Zugang wie gesperrt, z. B. für Aushilfen oder Praktika.">
+          <ui:FormField Label="{loc:T person.access.formField8.label}" IsVisible="{Binding ShowsUntil}"
+                        Help="{loc:T person.access.formField2.help}">
             <StackPanel Orientation="Horizontal" Spacing="8">
-              <ui:DateField x:Name="UntilField" Value="{Binding Until}" Width="160" PlaceholderText="z. B. 30.04.2027" AutomationProperties.Name="Befristet bis einschließlich" />
-              <Button x:Name="ExtendButton" Content="Um 30 Tage verlängern" Command="{Binding ExtendCommand}" IsVisible="{Binding CanExtend}"
-                      ToolTip.Tip="Danach speichern." />
+              <ui:DateField x:Name="UntilField" Value="{Binding Until}" Width="160" PlaceholderText="{loc:T person.access.untilExample}" AutomationProperties.Name="{loc:T person.access.untilField.automationName}" />
+              <Button x:Name="ExtendButton" Content="{loc:T person.access.extendButton.content}" Command="{Binding ExtendCommand}" IsVisible="{Binding CanExtend}"
+                      ToolTip.Tip="{loc:T person.access.extendButton.toolTip}" />
             </StackPanel>
           </ui:FormField>
         </StackPanel>
@@ -123,17 +124,17 @@
     </StackPanel>
 
     <!-- Aktionen für neue Zugänge. -->
-    <Button x:Name="InviteButton" Classes="primary" Content="Einladung senden" Command="{Binding InviteCommand}"
+    <Button x:Name="InviteButton" Classes="primary" Content="{loc:T person.access.inviteButton.content}" Command="{Binding InviteCommand}"
             IsVisible="{Binding IsInvite}" HorizontalAlignment="Left" />
-    <Button x:Name="CreateAccountButton" Classes="primary" Content="Zugang anlegen" Command="{Binding CreateAccountCommand}"
+    <Button x:Name="CreateAccountButton" Classes="primary" Content="{loc:T person.access.createAccountButton.content}" Command="{Binding CreateAccountCommand}"
             IsVisible="{Binding IsAccount}" HorizontalAlignment="Left" />
 
     <StackPanel Spacing="8" IsVisible="{Binding HasSent}">
       <ui:InfoBar Severity="Success" Message="{Binding SentText}" />
-      <TextBlock Text="Diesen Link der Person schicken (7 Tage gültig, einmal verwendbar). Sie legt damit ihren Passkey an." TextWrapping="Wrap" />
+      <TextBlock Text="{loc:T person.access.textBlock10.text}" TextWrapping="Wrap" />
       <StackPanel Orientation="Horizontal" Spacing="8">
-        <TextBox x:Name="InviteLinkField" Text="{Binding InviteLink}" IsReadOnly="True" Width="420" AutomationProperties.Name="Einladungslink" />
-        <Button x:Name="CopyLinkButton" Content="Einladungslink kopieren" Click="OnCopyLinkClick" />
+        <TextBox x:Name="InviteLinkField" Text="{Binding InviteLink}" IsReadOnly="True" Width="420" AutomationProperties.Name="{loc:T person.access.inviteLinkField.automationName}" />
+        <Button x:Name="CopyLinkButton" Content="{loc:T person.access.copyLinkButton.content}" Click="OnCopyLinkClick" />
       </StackPanel>
       <TextBlock Text="{Binding CopyText}" Classes="muted small" />
     </StackPanel>
@@ -142,14 +143,14 @@
     <!-- Einzelplatz: Startpasswort neu setzen. -->
     <StackPanel Spacing="8" IsVisible="{Binding CanResetPassword}">
       <Grid ColumnDefinitions="*,Auto">
-        <TextBlock Text="Neues Startpasswort" Classes="h3" VerticalAlignment="Center" />
+        <TextBlock Text="{loc:T person.access.textBlock11.text}" Classes="h3" VerticalAlignment="Center" />
         <ui:HelpButton Topic="zugaenge" Section="neues-startpasswort" Grid.Column="1" />
       </Grid>
       <StackPanel Orientation="Horizontal" Spacing="8">
         <ui:FormField Width="240" Error="{Binding NewPasswordError}">
-          <TextBox x:Name="NewPasswordField" Text="{Binding NewPassword}" PasswordChar="●" MaxLength="100" AutomationProperties.Name="Neues Startpasswort" />
+          <TextBox x:Name="NewPasswordField" Text="{Binding NewPassword}" PasswordChar="●" MaxLength="100" AutomationProperties.Name="{loc:T person.access.newPasswordField.automationName}" />
         </ui:FormField>
-        <Button x:Name="ResetPasswordButton" Content="Passwort zurücksetzen" Command="{Binding ResetPasswordCommand}" VerticalAlignment="Top" />
+        <Button x:Name="ResetPasswordButton" Content="{loc:T person.access.resetPasswordButton.content}" Command="{Binding ResetPasswordCommand}" VerticalAlignment="Top" />
       </StackPanel>
       <ui:InfoBar Severity="Success" Message="{Binding ResetText}" IsVisible="{Binding HasResetText}" />
     </StackPanel>

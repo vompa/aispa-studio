@@ -30,7 +30,7 @@ public sealed partial class ViewTests
     private static async Task<(ShellViewModel Shell, StockViewModel Stock)> OpenStockOverview(Window window, MainViewModel main)
     {
         var shell = await OpenAdminPage(window, main);
-        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Lager");
+        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "stock");
         await Pump(Settling);
         await Pump(Settling);
         Assert.Same(shell.AdminPage.Stock, shell.AdminPage.Content);
@@ -738,7 +738,7 @@ public sealed partial class ViewTests
             await ClickScrolled(window, "TraceBatchButton");
             await Pump(Settling);
 
-            Assert.True(Shows(window, "Zu dieser Charge ist nichts gebucht."));
+            Assert.True(Shows(window, UiText.T("stock.batchTrace.textBlock3.text")));
             return shell.AdminPage;
         }, api);
     }
@@ -884,7 +884,7 @@ public sealed partial class ViewTests
             var shell = await OpenAdminPage(window, main);
             await AssertNoBindingErrors(log, "Lager öffnen", () =>
             {
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Lager");
+                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "stock");
                 return Task.CompletedTask;
             });
             var stock = shell.AdminPage.Stock!;
@@ -897,7 +897,7 @@ public sealed partial class ViewTests
             await AssertNoBindingErrors(log, "Bestand wieder", () => { stock.SetTab(StockTab.Stock); return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Lagerort gewählt", () => { stock.SelectedPlace = stock.PlaceFilter.Single(p => p.Id == ShopId); return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Alle Lagerorte", () => { stock.SelectedPlace = stock.PlaceFilter[0]; return Task.CompletedTask; });
-            await AssertNoBindingErrors(log, "Material anlegen", () => { stock.ItemForm.ItemName = "x"; stock.ItemForm.UnitCost = "abc"; return Task.CompletedTask; });
+            await AssertNoBindingErrors(log, UiText.T("stock.overview.newItemButton.content"), () => { stock.ItemForm.ItemName = "x"; stock.ItemForm.UnitCost = "abc"; return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Material verworfen", () => { stock.ItemForm.Clear(); return Task.CompletedTask; });
             foreach (var kind in new[] { StockMovementKind.GoodsReceipt, StockMovementKind.Refill, StockMovementKind.Transfer, StockMovementKind.Correction })
             {
@@ -931,7 +931,7 @@ public sealed partial class ViewTests
                 await stock.BatchTrace.TraceCommand.ExecuteAsync(null);
             });
             await AssertNoBindingErrors(log, "Lieferanten", () => { stock.SetTab(StockTab.Suppliers); return Task.CompletedTask; });
-            await AssertNoBindingErrors(log, "Neuer Lieferant", () => { stock.SuppliersAdmin.SelectedRow = stock.SuppliersAdmin.Rows.Last(); return Task.CompletedTask; });
+            await AssertNoBindingErrors(log, UiText.T("stock.suppliers.newSupplierButton.content"), () => { stock.SuppliersAdmin.SelectedRow = stock.SuppliersAdmin.Rows.Last(); return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Material ändern", async () => { stock.SetTab(StockTab.Stock); await stock.Overview.ChangeAsync(TowelId); });
             await AssertNoBindingErrors(log, "Ändern abgebrochen", () => { stock.ItemForm.Clear(); return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Lagerorte", () => { stock.SetTab(StockTab.Places); return Task.CompletedTask; });
@@ -945,7 +945,7 @@ public sealed partial class ViewTests
             await AssertNoBindingErrors(log, "Hauptlager", () => { stock.PlacesAdmin.SelectedRow = stock.PlacesAdmin.Rows[0]; return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Anderer Bereich", () =>
             {
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Behandlungen");
+                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "treatments");
                 return Task.CompletedTask;
             });
             log.AssertClean();

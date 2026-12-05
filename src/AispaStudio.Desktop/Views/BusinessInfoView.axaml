@@ -3,6 +3,7 @@
                         xmlns:vm="using:AispaStudio.Desktop.ViewModels"
                         xmlns:ui="using:AispaStudio.Desktop.Controls"
                         xmlns:views="using:AispaStudio.Desktop.Views"
+                        xmlns:loc="using:AispaStudio.Desktop.Localization"
                         x:Class="AispaStudio.Desktop.Views.BusinessInfoView"
                         x:DataType="vm:BusinessInfoViewModel"
                         ui:SaveShortcut.IsScope="True">
@@ -13,19 +14,19 @@
   <Grid ColumnDefinitions="300,*">
     <Border Classes="card" Padding="8" Margin="0,0,16,0" VerticalAlignment="Top">
       <StackPanel Spacing="8">
-        <Button x:Name="NewBusinessContactButton" Classes="primary" Content="Neuer Eintrag" Command="{Binding NewCommand}" IsVisible="{Binding CanManage}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
-        <ui:FormField Label="Suchen">
-          <TextBox x:Name="BusinessSearchField" Text="{Binding Query}" PlaceholderText="z. B. Versicherung, Heizung" />
+        <Button x:Name="NewBusinessContactButton" Classes="primary" Content="{loc:T business.info.newBusinessContactButton.content}" Command="{Binding NewCommand}" IsVisible="{Binding CanManage}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+        <ui:FormField Label="{loc:T business.info.formField.label}">
+          <TextBox x:Name="BusinessSearchField" Text="{Binding Query}" PlaceholderText="{loc:T business.info.businessSearchField.placeholderText}" />
         </ui:FormField>
-        <ui:FormField Label="Kategorie">
+        <ui:FormField Label="{loc:T business.info.formField2.label}">
           <ComboBox x:Name="BusinessCategoryFilter" ItemsSource="{Binding CategoryFilters}" SelectedItem="{Binding CategoryFilter}" HorizontalAlignment="Stretch" />
         </ui:FormField>
-        <CheckBox x:Name="BusinessArchivedBox" IsChecked="{Binding ShowArchived}" Content="Archivierte zeigen" IsVisible="{Binding CanManage}" Margin="4,0" />
-        <ui:InfoBar Severity="Error" Title="Betriebsinformationen nicht geladen" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
-                    ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
-        <TextBlock Text="Wird geladen …" Classes="muted" Margin="8,4" IsVisible="{Binding !IsLoaded}" />
+        <CheckBox x:Name="BusinessArchivedBox" IsChecked="{Binding ShowArchived}" Content="{loc:T business.info.businessArchivedBox.content}" IsVisible="{Binding CanManage}" Margin="4,0" />
+        <ui:InfoBar Severity="Error" Title="{loc:T business.info.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                    ActionText="{loc:T business.info.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
+        <TextBlock Text="{loc:T business.info.textBlock.text}" Classes="muted" Margin="8,4" IsVisible="{Binding !IsLoaded}" />
         <TextBlock Classes="muted" TextWrapping="Wrap" Margin="8,4" IsVisible="{Binding ShowEmpty}" Text="{Binding EmptyText}" />
-        <ListBox x:Name="BusinessContactList" Classes="plain" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" AutomationProperties.Name="Betriebsinformationen nach Kategorie">
+        <ListBox x:Name="BusinessContactList" Classes="plain" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" AutomationProperties.Name="{loc:T business.info.businessContactList.automationName}">
           <ListBox.Styles>
             <Style Selector="ListBoxItem" x:DataType="vm:BusinessContactRow">
               <Setter Property="AutomationProperties.Name" Value="{Binding SpokenName}" />
@@ -38,11 +39,11 @@
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                   <TextBlock Text="{Binding Designation}" Classes="listname" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                   <Border Grid.Column="1" Classes="pill" IsVisible="{Binding IsArchived}">
-                    <TextBlock Text="Archiviert" />
+                    <TextBlock Text="{loc:T business.info.textBlock2.text}" />
                   </Border>
                 </Grid>
                 <TextBlock Text="{Binding Detail}" Classes="muted small" TextTrimming="CharacterEllipsis" IsVisible="{Binding HasDetail}" />
-                <TextBlock Text="Nur Leitung" Classes="muted small" IsVisible="{Binding IsManagementOnly}" />
+                <TextBlock Text="{loc:T business.info.textBlock3.text}" Classes="muted small" IsVisible="{Binding IsManagementOnly}" />
               </StackPanel>
             </DataTemplate>
           </ListBox.ItemTemplate>
@@ -59,33 +60,33 @@
           <StackPanel Orientation="Horizontal" Spacing="12">
             <TextBlock Text="{Binding HeadingText}" Classes="h2" VerticalAlignment="Center" TextWrapping="Wrap" />
             <Border Classes="pill" IsVisible="{Binding IsArchived}" VerticalAlignment="Center">
-              <TextBlock Text="Archiviert" />
+              <TextBlock Text="{loc:T business.info.textBlock4.text}" />
             </Border>
             <Border Classes="pill" IsVisible="{Binding IsManagementOnly}" VerticalAlignment="Center">
-              <TextBlock Text="Nur Leitung" />
+              <TextBlock Text="{loc:T business.info.textBlock5.text}" />
             </Border>
           </StackPanel>
-          <Button Grid.Column="1" x:Name="CopyAllButton" Content="Alles kopieren" Command="{Binding CopyAllCommand}" IsVisible="{Binding !IsCreating}" />
-          <ui:MoreMenuButton Grid.Column="2" x:Name="BusinessMoreMenu" Subject="{Binding HeadingText}" DeactivateText="Archivieren" DeactivateCommand="{Binding ArchiveCommand}"
+          <Button Grid.Column="1" x:Name="CopyAllButton" Content="{loc:T business.info.copyAllButton.content}" Command="{Binding CopyAllCommand}" IsVisible="{Binding !IsCreating}" />
+          <ui:MoreMenuButton Grid.Column="2" x:Name="BusinessMoreMenu" Subject="{Binding HeadingText}" DeactivateText="{loc:T business.info.businessMoreMenu.deactivateText}" DeactivateCommand="{Binding ArchiveCommand}"
                              IsVisible="{Binding CanArchive}" VerticalAlignment="Center" />
-          <Button Grid.Column="3" x:Name="BusinessUnarchiveButton" Content="Zurückholen" Command="{Binding UnarchiveCommand}" IsVisible="{Binding CanUnarchive}" />
+          <Button Grid.Column="3" x:Name="BusinessUnarchiveButton" Content="{loc:T business.info.businessUnarchiveButton.content}" Command="{Binding UnarchiveCommand}" IsVisible="{Binding CanUnarchive}" />
           <ui:HelpButton Grid.Column="4" Topic="betriebsinformationen" Section="verwalten" />
         </Grid>
 
-        <ItemsControl x:Name="BusinessReachList" ItemsSource="{Binding Reach}" IsVisible="{Binding HasReach}" AutomationProperties.Name="Erreichen">
+        <ItemsControl x:Name="BusinessReachList" ItemsSource="{Binding Reach}" IsVisible="{Binding HasReach}" AutomationProperties.Name="{loc:T business.info.businessReachList.automationName}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:BusinessReachEntry">
               <Grid ColumnDefinitions="120,Auto,Auto" ColumnSpacing="12" Margin="0,4">
                 <TextBlock Text="{Binding Label}" Classes="muted" VerticalAlignment="Center" />
                 <Button Grid.Column="1" Classes="link" Content="{Binding Value}" Command="{Binding LaunchCommand}" AutomationProperties.Name="{Binding LaunchName}" />
-                <Button Grid.Column="2" Classes="small" Content="Kopieren" Command="{Binding CopyCommand}" AutomationProperties.Name="{Binding CopyName}" />
+                <Button Grid.Column="2" Classes="small" Content="{loc:T business.info.button.content}" Command="{Binding CopyCommand}" AutomationProperties.Name="{Binding CopyName}" />
               </Grid>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
 
         <!-- Nachschlagen -->
-        <ItemsControl x:Name="BusinessDetailList" ItemsSource="{Binding Details}" IsVisible="{Binding ShowLookup}" AutomationProperties.Name="Angaben">
+        <ItemsControl x:Name="BusinessDetailList" ItemsSource="{Binding Details}" IsVisible="{Binding ShowLookup}" AutomationProperties.Name="{loc:T business.info.businessDetailList.automationName}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:BusinessDetailLine">
               <Grid ColumnDefinitions="200,*" ColumnSpacing="12" Margin="0,4">
@@ -99,26 +100,26 @@
         <!-- Formular -->
         <StackPanel Spacing="20" IsVisible="{Binding ShowForm}">
           <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding IsArchived}"
-                     Text="Dieser Eintrag ist archiviert und wird nicht mehr genannt. Mit „Zurückholen“ lässt er sich wieder bearbeiten." />
+                     Text="{loc:T business.info.textBlock6.text}" />
           <StackPanel Spacing="20" IsEnabled="{Binding IsEditable}">
             <StackPanel Spacing="8">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="Eintrag" Classes="h2" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:T business.info.textBlock7.text}" Classes="h2" VerticalAlignment="Center" />
                 <ui:HelpButton Grid.Column="1" Topic="betriebsinformationen" Section="eintrag" />
               </Grid>
-              <ui:FormField Label="Kategorie" IsRequired="True">
+              <ui:FormField Label="{loc:T business.info.formField3.label}" IsRequired="True">
                 <ComboBox x:Name="BusinessCategoryField" ItemsSource="{Binding CategoryChoices}" SelectedItem="{Binding Category}" HorizontalAlignment="Stretch" />
               </ui:FormField>
-              <ui:FormField Label="Bezeichnung" IsRequired="True" Error="{Binding DesignationError}" Help="Wofür der Eintrag steht, z. B. „Installateur“.">
+              <ui:FormField Label="{loc:T business.info.formField4.label}" IsRequired="True" Error="{Binding DesignationError}" Help="{loc:T business.info.formField.help}">
                 <TextBox x:Name="BusinessDesignationField" Text="{Binding Designation}" MaxLength="80" />
               </ui:FormField>
-              <ui:FormField Label="Firma">
+              <ui:FormField Label="{loc:T business.info.formField5.label}">
                 <TextBox x:Name="BusinessCompanyField" Text="{Binding Company}" MaxLength="120" />
               </ui:FormField>
-              <ui:FormField Label="Ansprechperson">
+              <ui:FormField Label="{loc:T business.info.formField6.label}">
                 <TextBox x:Name="BusinessPersonField" Text="{Binding ContactPerson}" MaxLength="120" />
               </ui:FormField>
-              <ui:FormField Label="Zuständig für" Help="Wofür man den Kontakt anruft, z. B. „Wasserschaden, Heizung“. Der Assistent sucht hier.">
+              <ui:FormField Label="{loc:T business.info.formField7.label}" Help="{loc:T business.info.formField2.help}">
                 <TextBox x:Name="BusinessResponsibilityField" Text="{Binding Responsibility}" MaxLength="300" />
               </ui:FormField>
               <TextBlock Text="{Binding ReachError}" Classes="small error" TextWrapping="Wrap" IsVisible="{Binding HasReachError}" />
@@ -126,61 +127,61 @@
 
             <StackPanel Spacing="8">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="Erreichbarkeit" Classes="h2" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:T business.info.textBlock8.text}" Classes="h2" VerticalAlignment="Center" />
                 <ui:HelpButton Grid.Column="1" Topic="betriebsinformationen" Section="erreichbarkeit" />
               </Grid>
               <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                <ui:FormField Label="Telefon" Error="{Binding PhoneError}">
-                  <TextBox x:Name="BusinessPhoneField" Text="{Binding Phone}" MaxLength="40" PlaceholderText="z. B. +43 1 234 56 78" />
+                <ui:FormField Label="{loc:T business.info.formField8.label}" Error="{Binding PhoneError}">
+                  <TextBox x:Name="BusinessPhoneField" Text="{Binding Phone}" MaxLength="40" PlaceholderText="{loc:T businessInfo.view.phoneExample}" />
                 </ui:FormField>
-                <ui:FormField Grid.Column="1" Label="Mobil" Error="{Binding MobileError}">
+                <ui:FormField Grid.Column="1" Label="{loc:T business.info.formField9.label}" Error="{Binding MobileError}">
                   <TextBox x:Name="BusinessMobileField" Text="{Binding Mobile}" MaxLength="40" />
                 </ui:FormField>
               </Grid>
-              <ui:FormField Label="E-Mail" Error="{Binding EmailError}">
+              <ui:FormField Label="{loc:T business.info.formField10.label}" Error="{Binding EmailError}">
                 <TextBox x:Name="BusinessEmailField" Text="{Binding Email}" MaxLength="200" />
               </ui:FormField>
-              <ui:FormField Label="Adresse">
+              <ui:FormField Label="{loc:T business.info.formField11.label}">
                 <TextBox x:Name="BusinessAddressField" Text="{Binding Address}" MaxLength="300" />
               </ui:FormField>
             </StackPanel>
 
             <StackPanel Spacing="8" IsVisible="{Binding IsInsurance}">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="Versicherung" Classes="h2" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:T business.info.textBlock9.text}" Classes="h2" VerticalAlignment="Center" />
                 <ui:HelpButton Grid.Column="1" Topic="betriebsinformationen" Section="versicherung" />
               </Grid>
-              <ui:FormField Label="Versicherer">
+              <ui:FormField Label="{loc:T business.info.formField12.label}">
                 <TextBox x:Name="BusinessInsurerField" Text="{Binding Insurer}" MaxLength="120" />
               </ui:FormField>
               <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                <ui:FormField Label="Polizzennummer">
+                <ui:FormField Label="{loc:T business.info.formField13.label}">
                   <TextBox x:Name="BusinessPolicyField" Text="{Binding PolicyNumber}" MaxLength="60" />
                 </ui:FormField>
-                <ui:FormField Grid.Column="1" Label="Schadenshotline" Error="{Binding HotlineError}">
+                <ui:FormField Grid.Column="1" Label="{loc:T business.info.formField14.label}" Error="{Binding HotlineError}">
                   <TextBox x:Name="BusinessHotlineField" Text="{Binding ClaimsHotline}" MaxLength="40" />
                 </ui:FormField>
               </Grid>
-              <ui:FormField Label="Deckung" Help="Frei beschreiben, z. B. „Betriebshaftpflicht bis 3 Mio. EUR“.">
+              <ui:FormField Label="{loc:T business.info.formField15.label}" Help="{loc:T business.info.formField3.help}">
                 <TextBox x:Name="BusinessCoverageField" Text="{Binding Coverage}" MaxLength="300" />
               </ui:FormField>
             </StackPanel>
 
             <StackPanel Spacing="8">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="Sichtbarkeit und Standorte" Classes="h2" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:T business.info.textBlock10.text}" Classes="h2" VerticalAlignment="Center" />
                 <ui:HelpButton Grid.Column="1" Topic="betriebsinformationen" Section="sichtbarkeit" />
               </Grid>
-              <StackPanel Spacing="4" AutomationProperties.Name="Wer den Eintrag liest">
-                <RadioButton x:Name="BusinessTeamOption" GroupName="BusinessVisibility" IsChecked="{Binding IsTeamVisible}" Content="Team" />
-                <RadioButton x:Name="BusinessManagementOption" GroupName="BusinessVisibility" IsChecked="{Binding IsManagementVisible}" Content="Leitung" />
+              <StackPanel Spacing="4" AutomationProperties.Name="{loc:T business.info.stackPanel.automationName}">
+                <RadioButton x:Name="BusinessTeamOption" GroupName="BusinessVisibility" IsChecked="{Binding IsTeamVisible}" Content="{loc:T business.info.businessTeamOption.content}" />
+                <RadioButton x:Name="BusinessManagementOption" GroupName="BusinessVisibility" IsChecked="{Binding IsManagementVisible}" Content="{loc:T business.info.businessManagementOption.content}" />
               </StackPanel>
               <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{Binding VisibilityHint}" />
-              <StackPanel Spacing="4" AutomationProperties.Name="Wo der Eintrag gilt">
-                <RadioButton x:Name="BusinessAllLocationsOption" GroupName="BusinessPlaces" IsChecked="{Binding AllLocations}" Content="Alle Standorte" />
-                <RadioButton x:Name="BusinessSomeLocationsOption" GroupName="BusinessPlaces" IsChecked="{Binding SomeLocations}" Content="Ausgewählte Standorte" />
+              <StackPanel Spacing="4" AutomationProperties.Name="{loc:T business.info.stackPanel2.automationName}">
+                <RadioButton x:Name="BusinessAllLocationsOption" GroupName="BusinessPlaces" IsChecked="{Binding AllLocations}" Content="{loc:T business.info.businessAllLocationsOption.content}" />
+                <RadioButton x:Name="BusinessSomeLocationsOption" GroupName="BusinessPlaces" IsChecked="{Binding SomeLocations}" Content="{loc:T business.info.businessSomeLocationsOption.content}" />
               </StackPanel>
-              <ItemsControl x:Name="BusinessLocationList" ItemsSource="{Binding Locations}" IsVisible="{Binding ShowLocationList}" AutomationProperties.Name="Standorte" Margin="24,0,0,0">
+              <ItemsControl x:Name="BusinessLocationList" ItemsSource="{Binding Locations}" IsVisible="{Binding ShowLocationList}" AutomationProperties.Name="{loc:T business.info.businessLocationList.automationName}" Margin="24,0,0,0">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:BusinessLocationChoice">
                     <CheckBox IsChecked="{Binding IsSelected}" Content="{Binding Name}" />
@@ -192,21 +193,21 @@
 
             <StackPanel Spacing="8">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="Weitere Angaben" Classes="h2" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:T business.info.textBlock11.text}" Classes="h2" VerticalAlignment="Center" />
                 <ui:HelpButton Grid.Column="1" Topic="betriebsinformationen" Section="weitere-angaben" />
               </Grid>
-              <ui:FormField Label="Kunden-/Vertragsnummer">
+              <ui:FormField Label="{loc:T business.info.formField16.label}">
                 <TextBox x:Name="BusinessCustomerNumberField" Text="{Binding CustomerNumber}" MaxLength="60" />
               </ui:FormField>
-              <ui:FormField Label="Notizen" Help="Keine Passwörter oder Zugangsdaten eintragen.">
+              <ui:FormField Label="{loc:T business.info.formField17.label}" Help="{loc:T business.info.formField4.help}">
                 <TextBox x:Name="BusinessNotesField" Text="{Binding Notes}" MaxLength="1000" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" />
               </ui:FormField>
             </StackPanel>
           </StackPanel>
 
           <StackPanel x:Name="Footer" Spacing="12">
-            <ui:InfoBar Severity="Error" Title="Nicht gespeichert" Message="{Binding Error}" IsVisible="{Binding HasError}"
-                        ActionText="Erneut versuchen" ActionCommand="{Binding SaveCommand}" CloseCommand="{Binding CloseErrorCommand}" />
+            <ui:InfoBar Severity="Error" Title="{loc:T business.info.infoBar2.title}" Message="{Binding Error}" IsVisible="{Binding HasError}"
+                        ActionText="{loc:T business.info.infoBar2.actionText}" ActionCommand="{Binding SaveCommand}" CloseCommand="{Binding CloseErrorCommand}" />
             <ui:SaveBar SaveCommand="{Binding SaveCommand}" DiscardCommand="{Binding DiscardCommand}" CanDiscard="{Binding HasUnsavedChanges}"
                         IsVisible="{Binding IsEditable}" />
           </StackPanel>

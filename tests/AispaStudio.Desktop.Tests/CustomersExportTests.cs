@@ -99,7 +99,7 @@ public sealed class CustomersExportTests
         customers.EditConsentCommand.Execute(null);
         Assert.True(customers.IsEditingConsent);
         Assert.Equal("Nicht gefragt", customers.ConsentChoice.Label);
-        customers.ConsentChoice = ConsentChoice.All[0];
+        customers.ConsentChoice = ConsentChoice.For()[0];
         var dialogs = new FakeDialogs().Answer(ConfirmChoice.Cancelled).Answer(ConfirmChoice.Confirmed);
         customers.Dialogs = dialogs;
         await customers.SaveConsentCommand.ExecuteAsync(null);

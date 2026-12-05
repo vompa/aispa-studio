@@ -27,6 +27,8 @@ Stand: 20.10.2026. Beschreibt, wie Claude im Projekt bis zur Übergabe gearbeite
 7. **CI abwarten, dann mergen** (Abschnitt 3 und 4).
 8. **Branch löschen,** nachdem der PR gemergt ist (nur eigene Branches; bei fremden Branches den Auftraggeber fragen).
 
+**Texte der Windows-App** (seit 03.12.2026): Neue Oberflächentexte entstehen nur als Katalogschlüssel ([i18n/README.md](../i18n/README.md), Regel T23 in [texte.md](gestaltung/texte.md)). `FixedUiTextTests` wird bei jedem neuen festen Text rot; wer Texte umstellt oder entfernt, senkt im selben Commit die Ausgangsliste.
+
 ## 3. Prüfen: CI und lokale Prüfkette
 
 Die CI (`.github/workflows/ci.yml`) läuft bei jedem PR und bei jedem Push auf `main`. Sie war von Tag eins an da. Jobs: Backend (Format, Release-Build mit Warnungen als Fehler, OpenAPI aktuell, API-Tests mit PostgreSQL), Web (Typen aktuell, Formatierung, Lint, Typecheck, kein neuer unbenutzter Code, Tests, Build, Bundle-Grenze des Kundenbereichs), Avalonia-Linter (`avalonia-lint` mit `--fail-on error` über das ganze Repository, Waivers in `.avalonia-lint.json`), Windows-App (Desktop-Tests ohne Ansichtstests und Veröffentlichung, danach Release-Tag `windows-app`), Windows-App-Ansichtstests (vier Jobs, je eine Gruppe aus `scripts/view-tests.ps1 -Group`) und Docker-Compose-Start. Seit 04.11.2026 so aufgeteilt, weil die Desktop-Suite in einem Prozess die 30 Minuten riss; jeder Windows-Job baut selbst.
@@ -87,6 +89,10 @@ Jeder neue oder geänderte Test gehört auf die tiefste Ebene, die ihn prüfen k
 5. **Zwei Farbschemata nur bei Farb- oder Kontrastprüfung.** Alle anderen Bildtests nehmen `ImageThemes`: hell im normalen Lauf, dunkel zusätzlich nur im Bildlauf (wenn `AISPA_SCREENSHOTS` gesetzt ist). Ein Quelltext-Test sichert das.
 
 Die Regel gilt für neue und geänderte Tests. Bestehende Ansichtstests ohne Oberflächen-Assert ziehen nur um, wenn eine Aufgabe die Datei ohnehin anfasst.
+
+### Oberflächentexte in Tests
+
+Tests, die einen Text der Windows-App suchen oder vergleichen, holen ihn über den Schlüssel aus dem Katalog (`UiText.T`); Quelltextprüfungen lesen AXAML mit eingesetztem deutschem Text (`UiText.Axaml`). Neue Tests prüfen keine fest geschriebenen deutschen Oberflächentexte. Ausnahme sind wenige benannte Wortlaut-Tests für Pflichttexte ([i18n/README.md](../i18n/README.md), „Tests“).
 
 ## 4. Commits und Pull Requests
 

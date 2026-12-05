@@ -1,0 +1,59 @@
+{
+  "title": "Sicherung",
+  "intro": "Die Datenbank liegt auf diesem PC. Die App sichert sie einmal am Tag, unter Windows auch abends, wenn sie geschlossen ist, und behält die letzten 14 Sicherungen. Kassa-Daten müssen mindestens sieben Jahre (Österreich) oder zehn Jahre (Deutschland, Schweiz) aufbewahrt werden.",
+  "key": {
+    "noteTitle": "Wiederherstellungsschlüssel notieren",
+    "noteText": "Ohne diesen Schlüssel sind die Gesundheitsdaten einer Sicherung auf einem anderen PC nicht lesbar, und er setzt vergessene Passwörter zurück. Ausdrucken oder aufschreiben und bei der Leitung aufbewahren, getrennt vom PC. Die App zeigt ihn nur jetzt.",
+    "noted": "Verstanden",
+    "create": "Neuen Wiederherstellungsschlüssel erzeugen",
+    "createTip": "Falls der alte verloren ist; ältere Sicherungen brauchen weiter den alten Schlüssel",
+    "new": "Neuer Wiederherstellungsschlüssel. Er gilt ab der nächsten Sicherung; ältere Sicherungen brauchen weiter den alten."
+  },
+  "status": {
+    "title": "Stand"
+  },
+  "now": "Jetzt sichern",
+  "folder": {
+    "title": "Ordner",
+    "advice": "Am besten ein zweites Laufwerk, ein USB-Laufwerk, das angesteckt bleibt, oder ein Netzordner. Nicht dieselbe Festplatte wie Windows: fällt sie aus, ist sonst auch die Sicherung weg.",
+    "field": "Sicherungsordner",
+    "placeholder": "z. B. D:\\Sicherung oder \\\\server\\freigabe\\aispa",
+    "save": "Speichern und sichern",
+    "current": "Sicherung täglich nach {{folder}}.",
+    "none": "Noch kein Ordner für die Sicherung gewählt.",
+    "missing": "Bitte den Ordner für die Sicherung eintragen, z. B. D:\\Sicherung.",
+    "notFullPath": "Bitte den vollständigen Pfad angeben, z. B. D:\\Sicherung oder \\\\server\\freigabe\\aispa."
+  },
+  "demo": "Im Beispiel-Spa wird nicht gesichert.",
+  "last": {
+    "at": "Letzte Sicherung: {{time}}.",
+    "none": "Noch keine Sicherung."
+  },
+  "reminder": {
+    "noFolder": "Noch keine tägliche Sicherung eingerichtet. Die Daten liegen nur auf diesem PC; die Leitung wählt unter „Sicherung“ einen Ordner auf einem zweiten Laufwerk oder im Netz.",
+    "never": "Noch keine Sicherung erstellt. Bitte unter „Sicherung“ prüfen, ob der Ordner erreichbar ist.",
+    "old": "Die letzte Sicherung ist vom {{time}} und damit älter als sieben Tage. Bitte unter „Sicherung“ prüfen."
+  },
+  "nowHint": "Verfügbar, sobald ein Sicherungsordner gespeichert ist.",
+  "schedule": {
+    "active": "Auch wenn die App geschlossen ist, sichert Windows jeden Abend um {{time}} Uhr; war der PC aus, beim nächsten Start.",
+    "failed": "Die Windows-Aufgabe für die Sicherung ließ sich nicht anlegen ({{error}}). Die App sichert weiter, solange sie läuft."
+  },
+  "running": "Sichert …",
+  "saved": "Gesichert: {{file}}",
+  "localServer": {
+    "recoveryKeyFirst": "Vor der ersten Sicherung einen Wiederherstellungsschlüssel erzeugen.",
+    "failed": "Die Sicherung ist fehlgeschlagen: {{output}}",
+    "folderUnreachable": "Der Ordner für die Sicherung ist nicht erreichbar ({{folder}}): {{detail}}",
+    "noDatabase": "Auf diesem PC gibt es noch keine lokale Datenbank zum Sichern."
+  },
+  "restore": {
+    "filesMissing": "Sicherung oder Schlüsseldatei nicht gefunden. Beide liegen im Ordner der Sicherung: aispa-….dump und aispa-….schluessel.json.",
+    "spaExists": "Auf diesem PC ist schon ein Spa eingerichtet. Wiederherstellen geht nur in eine leere Installation, damit nichts überschrieben wird.",
+    "settingAside": "Lege die bisherigen Daten beiseite …",
+    "recreating": "Lege die lokale Datenbank neu an …",
+    "importing": "Spiele die Sicherung ein …",
+    "failed": "Die Sicherung ließ sich nicht einspielen: {{output}}",
+    "wrongRecoveryKey": "Der Wiederherstellungsschlüssel passt nicht zu dieser Sicherung."
+  }
+}

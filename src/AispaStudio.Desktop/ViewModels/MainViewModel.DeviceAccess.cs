@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -86,8 +87,7 @@ public partial class MainViewModel
     private void BlockDeviceAccess(string? reason = null)
     {
         IdleSecondsLeft = null;
-        const string Instruction = "Melden Sie sich online mit einem Konto an, das Zugänge verwalten darf.";
-        DeviceAccessMessage = reason is null ? $"Der Stand des Empfangsgeräts muss bestätigt werden. {Instruction}" : $"{reason} {Instruction}";
+        DeviceAccessMessage = reason is null ? T(TextKeys.Keys.Startup.Device.ConfirmRequired) : T(TextKeys.Keys.Startup.Device.ConfirmWithReason, new { reason });
         IsDeviceAccessBlocked = true;
     }
 
@@ -120,7 +120,7 @@ public partial class MainViewModel
         if (!user.Rights.Contains(AccessRight.ManageStaff))
         {
             await SignOutAsync().ConfigureAwait(true);
-            DeviceAccessMessage = "Dieses Konto darf keine Zugänge verwalten. Verwenden Sie ein entsprechend berechtigtes Konto.";
+            DeviceAccessMessage = T(TextKeys.Keys.Startup.Device.AccountNotAllowed);
             return;
         }
 
@@ -132,11 +132,11 @@ public partial class MainViewModel
         if (!locations.Ok || locations.CachedAt is not null || locations.Value is not { Count: > 0 } allowed)
         {
             await SignOutAsync().ConfigureAwait(true);
-            DeviceAccessMessage = "Die Standorte konnten nicht online geladen werden. Prüfen Sie die Verbindung und melden Sie sich erneut an.";
+            DeviceAccessMessage = T(TextKeys.Keys.Startup.Device.LocationsNotLoaded);
             return;
         }
 
-        var answer = await DialogHost.ShowAsync(complete => new DeviceRecoveryDialogViewModel(api, allowed, IsCurrentLogin, complete)).ConfigureAwait(true);
+        var answer = await DialogHost.ShowAsync(complete => new DeviceRecoveryDialogViewModel(api, allowed, IsCurrentLogin, complete, Translator)).ConfigureAwait(true);
         if (!IsCurrentLogin())
         {
             return;

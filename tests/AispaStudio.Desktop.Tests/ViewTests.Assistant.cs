@@ -273,10 +273,10 @@ public sealed partial class ViewTests
         var booking = Assert.IsType<BookingViewModel>(calendar.Booking);
         Assert.Equal(SpaSample.Customers[0].Id, booking.Customer?.Id);
         Assert.Equal("16:00", booking.StartText);
-        Assert.Equal(CalendarViewModel.AssistantBookingNote, booking.AssistantNote);
+        Assert.Equal(CalendarViewModel.AssistantBookingNote(), booking.AssistantNote);
 
         // Der Hinweis steht am Ende des scrollenden Inhalts, „Termin buchen“ fest im Fuß darunter (A4); fürs Bild den Hinweis in den sichtbaren Bereich holen.
-        var note = window.GetVisualDescendants().OfType<InfoBar>().Single(b => b.Message == CalendarViewModel.AssistantBookingNote);
+        var note = window.GetVisualDescendants().OfType<InfoBar>().Single(b => b.Message == CalendarViewModel.AssistantBookingNote());
         Assert.True(note.IsEffectivelyVisible);
         var book = window.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && Equals(b.Content, "Termin buchen"));
         Assert.DoesNotContain(book.GetVisualAncestors(), a => a is ScrollViewer);

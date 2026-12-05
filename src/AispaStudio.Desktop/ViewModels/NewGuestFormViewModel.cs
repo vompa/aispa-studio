@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -9,13 +10,14 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Kurze Neuanlage eines Gasts, wo es nur eine Suche gibt (Leiste „KI und Hilfe“): Vorname, Nachname, Telefon, E-Mail und „Gibt es schon?“
 /// wie beim Buchen im Kalender. Was in der Suche getippt ist, steht als Name darin (letztes Wort Nachname, davor Vorname).
 /// </summary>
-public sealed partial class NewGuestFormViewModel : ViewModelBase
+public sealed partial class NewGuestFormViewModel : LocalizedViewModel
 {
     private readonly IWorkstationApi _api;
     private readonly Action<CustomerDto> _chosen;
     private readonly Action _cancel;
 
-    public NewGuestFormViewModel(IWorkstationApi api, string query, Action<CustomerDto> chosen, Action cancel)
+    public NewGuestFormViewModel(IWorkstationApi api, string query, Action<CustomerDto> chosen, Action cancel, ITranslator? translator = null)
+        : base(translator)
     {
         _api = api;
         _chosen = chosen;
@@ -95,7 +97,7 @@ public sealed partial class NewGuestFormViewModel : ViewModelBase
         Error = null;
         if (FirstName.Trim().Length == 0 && LastName.Trim().Length == 0)
         {
-            NameError = "Bitte einen Vor- oder Nachnamen eintragen.";
+            NameError = T(TextKeys.Keys.New.GuestForm.NameError);
             FocusRequested?.Invoke(NameField);
             return;
         }

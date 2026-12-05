@@ -1,0 +1,206 @@
+{
+  "view": {
+    "textBlock": {
+      "text": "Firmendaten"
+    },
+    "historyButton": {
+      "toolTip": "Wer die Firmendaten wann geändert hat",
+      "automationName": "Verlauf"
+    },
+    "textBlock2": {
+      "text": "Verlauf"
+    },
+    "textBlock3": {
+      "text": "Gelten für alle Standorte ohne eigene Gesellschaft."
+    },
+    "setupCard": {
+      "automationName": "Betrieb einrichten"
+    },
+    "textBlock4": {
+      "text": "Betrieb einrichten"
+    },
+    "setupProgress": {
+      "automationName": "Fortschritt der Einrichtung"
+    },
+    "setupWizardButton": {
+      "content": "Assistent starten"
+    },
+    "button": {
+      "content": "Öffnen"
+    },
+    "registerSetupCard": {
+      "automationName": "Kassa einrichten"
+    },
+    "textBlock5": {
+      "text": "Kassa einrichten"
+    },
+    "registerSetupErrorBar": {
+      "title": "Kassenstatus nicht aktualisiert",
+      "actionText": "Erneut laden"
+    },
+    "registerSetupButton": {
+      "content": "Kassa einrichten"
+    },
+    "infoBar": {
+      "title": "Firmendaten nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock6": {
+      "text": "Lade Firmendaten …"
+    },
+    "formField": {
+      "label": "Name des Spas",
+      "help": "So sehen Gäste und Team den Namen."
+    },
+    "formField2": {
+      "label": "Land des Unternehmenssitzes",
+      "help": "Eine Website je Zeile, nur mit https:// und ohne Pfad."
+    },
+    "textBlock7": {
+      "text": "Unternehmen"
+    },
+    "formField3": {
+      "label": "Firmenwortlaut mit Rechtsform"
+    },
+    "legalNameField": {
+      "placeholderText": "z. B. Day Spa Huber GmbH"
+    },
+    "formField4": {
+      "label": "UID-Nummer"
+    },
+    "textBox": {
+      "placeholderText": "z. B. ATU12345678"
+    },
+    "formField5": {
+      "label": "Firmenbuch- bzw. Handelsregisternummer"
+    },
+    "formField6": {
+      "label": "Firmenbuchgericht"
+    },
+    "textBox2": {
+      "placeholderText": "Handelsgericht Wien"
+    },
+    "textBlock8": {
+      "text": "Sitz und Kontakt"
+    },
+    "formField7": {
+      "label": "Straße und Nummer"
+    },
+    "formField8": {
+      "label": "PLZ"
+    },
+    "formField9": {
+      "label": "Ort"
+    },
+    "formField10": {
+      "label": "Telefon"
+    },
+    "formField11": {
+      "label": "E-Mail"
+    },
+    "formField12": {
+      "label": "Website"
+    },
+    "websiteField": {
+      "placeholderText": "https://"
+    },
+    "textBlock9": {
+      "text": "Bankverbindung"
+    },
+    "textBlock10": {
+      "text": "Für die Sofortüberweisung an der Kassa (QR-Code)."
+    },
+    "formField13": {
+      "label": "Kontoinhaber"
+    },
+    "formField14": {
+      "label": "IBAN"
+    },
+    "formField15": {
+      "label": "BIC"
+    },
+    "textBlock11": {
+      "text": "Impressum"
+    },
+    "textBlock12": {
+      "text": "Ergänzt das Impressum der Online-Buchung."
+    },
+    "formField16": {
+      "label": "Unternehmensgegenstand"
+    },
+    "textBox3": {
+      "placeholderText": "Betrieb eines Day-Spas"
+    },
+    "formField17": {
+      "label": "Gewerbe- bzw. Aufsichtsbehörde"
+    },
+    "textBox4": {
+      "placeholderText": "Magistratisches Bezirksamt …"
+    },
+    "formField18": {
+      "label": "Kammer und berufsrechtliche Vorschriften"
+    },
+    "textBox5": {
+      "placeholderText": "Mitglied der WKO; Gewerbeordnung, www.ris.bka.gv.at"
+    },
+    "textBlock13": {
+      "text": "Kundenbereich einbetten"
+    },
+    "formField19": {
+      "label": "Einbetten erlaubt auf"
+    },
+    "embedField": {
+      "placeholderText": "https://www.beispiel-spa.at"
+    },
+    "copyEmbedButton": {
+      "content": "Code kopieren"
+    },
+    "textBlock14": {
+      "text": "Der Code zeigt die Online-Buchung dieses Spas. Den Code in die Seite der Website einfügen; die Website muss oben eingetragen sein."
+    },
+    "infoBar2": {
+      "title": "Nicht gespeichert",
+      "actionText": "Erneut versuchen"
+    },
+    "companyHistoryPanel": {
+      "subtitle": "Firmendaten"
+    },
+    "embedCode": "<iframe src=\"{{bookingUrl}}\" title=\"Online-Buchung\" width=\"100%\" height=\"900\" style=\"border:0\" loading=\"lazy\"></iframe>"
+  },
+  "title": "Firmendaten",
+  "registerSetup": {
+    "state": {
+      "ready": "Bereit",
+      "practice": "Übungsbetrieb",
+      "notReady": "Offen",
+      "unknown": "Unbekannt"
+    },
+    "error": {
+      "notLoaded": "Der aktuelle Kassenstatus wurde nicht geladen."
+    }
+  },
+  "setup": {
+    "summary": "{{done}} von {{total}} Schritten erledigt"
+  },
+  "error": {
+    "notLoaded": "Die Firmendaten wurden nicht geladen.",
+    "nameMissing": "Der Name des Spas fehlt. Trage ihn ein, wie Gäste und Team ihn sehen.",
+    "notSaved": "Die Firmendaten wurden nicht gespeichert.",
+    "embedNotSaved": "Die Websites wurden nicht gespeichert."
+  },
+  "history": {
+    "tip": "Wer die Firmendaten wann geändert hat"
+  },
+  "country": {
+    "at": "Österreich",
+    "de": "Deutschland",
+    "ch": "Schweiz"
+  },
+  "embed": {
+    "copied": "Code kopiert."
+  },
+  "setupStep": {
+    "done": "erledigt",
+    "open": "noch offen"
+  }
+}

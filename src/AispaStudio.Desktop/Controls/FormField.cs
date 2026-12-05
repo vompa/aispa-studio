@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Localization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -211,7 +212,7 @@ public sealed class FormField : ContentControl
         }
 
         var left = box.MaxLength - (box.Text?.Length ?? 0);
-        return (left == 1 ? "noch 1 Zeichen" : $"noch {left} Zeichen", (box.Text?.Length ?? 0) >= box.MaxLength * 0.9);
+        return (Translations.Current.Translate(TextKeys.Keys.Controls.FormField.CharactersLeft, new { count = left }), (box.Text?.Length ?? 0) >= box.MaxLength * 0.9);
     }
 
     private sealed class ActionObserver<T>(Action<T> action) : IObserver<T>

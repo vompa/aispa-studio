@@ -1617,7 +1617,7 @@ export interface paths {
         /** Vorbelegung für „Per Mail senden“: die eigene Mailadresse der angemeldeten Person, Betreff mit Standort und Zeitraum, kurzer Text. */
         get: operations["ManagementReportMailDraft"];
         put?: never;
-        /** Management-Bericht als PDF per Mail an die eingetippte Adresse (über die Queue); Inhalt wie GET …/management/pdf, auch mit analysisId. Vermerk im Export-Protokoll mit Empfänger. */
+        /** Management-Bericht als PDF per Mail an die eingetippte Adresse (über die Queue); Inhalt wie GET …/management/pdf, auch mit analysisId, aber ohne die Liste der offenen Gutscheine und ohne Krankenstand. Vermerk im Export-Protokoll mit Empfänger. */
         post: operations["SendManagementReportPdf"];
         delete?: never;
         options?: never;
@@ -1981,6 +1981,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/appointments/{appointmentId}/restoration/dismissal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** „Kein Ersatz gewünscht“ (T-180): schließt den offenen Fall aus „failed-restores“ mit angemeldeter Person und Zeit; beides steht im Verlauf des Termins. Ist nichts mehr offen, ändert sich nichts (204); 404, wenn es zu dem Termin keinen Fall gibt. Scheitert das Zurücknehmen später erneut, ist wieder ein Fall offen. */
+        post: operations["DismissFailedRestore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/{locationId}/failed-restores": {
         parameters: {
             query?: never;
@@ -1988,7 +2005,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Offene Fälle des Standorts (T-156): der Gast hat die Absage des Betriebs bekommen, das Zurücknehmen ist gescheitert, und es steht noch kein Ersatztermin (Zurücknehmen zu neuer Zeit oder ein neuer Termin für den Gast seit dem Scheitern). */
+        /** Offene Fälle des Standorts (T-156): der Gast hat die Absage des Betriebs bekommen, das Zurücknehmen ist gescheitert, und es steht noch kein Ersatztermin (Zurücknehmen zu neuer Zeit oder ein neuer Termin für den Gast seit dem Scheitern) und niemand „Kein Ersatz gewünscht“ gemeldet hat (T-180). */
         get: operations["ListFailedRestores"];
         put?: never;
         post?: never;
@@ -2363,8 +2380,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Datenschutz-Auskunft nach Art. 15 DSGVO als PDF: Stammdaten, Kontakt, Wünsche, Termine, Eintritte, Warteliste, Zahlungen, Gutscheine, Einwilligung in Werbung, Nachrichten, Online-Konto, Verlauf der Änderungen; die Anamnese nur mit dem Recht „Anamnese lesen“, sonst ein fester Satz. */
+        /** Datenschutz-Auskunft nach Art. 15 DSGVO als PDF: Stammdaten, Kontakt, Wünsche, Termine mit Notiz und Stornogrund, Nachsorge, Terminserien, Eintritte, Warteliste, Zahlungen, Gutscheine, Einwilligung in Werbung, Nachrichten, Nachrichten an den Gast, Online-Konto, Verlauf der Änderungen, immer alle Standorte; die Anamnese nur mit dem Recht „Anamnese lesen“, sonst ein fester Satz. Jedes Erzeugen wird vermerkt und steht in der nächsten Auskunft unter „Frühere Auskünfte“. Anonymisierte Gäste sind nicht gefunden, dann entsteht auch kein Vermerk. */
         get: operations["CustomerDisclosurePdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/{customerId}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export nach Art. 20 DSGVO als JSON-Datei: die Daten, die der Gast selbst bereitgestellt hat (Stammdaten, Kontakt, Wünsche, Termine, Eintritte, Warteliste, Einwilligung in Werbung), immer alle Standorte; ohne interne Notizen, Vermerke, Kennzeichen, Stornogründe, Nachsorge, Zahlungen und Verlauf. Die Anamnese nur mit dem Recht „Anamnese lesen“, sonst „healthWithheld“. Anonymisierte Gäste sind nicht gefunden. */
+        get: operations["CustomerDataExport"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6177,7 +6211,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Registriert ein neues Spa-Unternehmen mit Inhaber-Konto und meldet an. Danach einen Passkey hinzufügen. */
+        /** Registriert ein neues Spa-Unternehmen mit Inhaber-Konto und meldet an; neben einem vorhandenen Spa nur, wenn der Betreiber das einschaltet (sonst 403). Danach einen Passkey hinzufügen. */
         post: operations["SignUpTenant"];
         delete?: never;
         options?: never;
@@ -6192,7 +6226,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Name, Land und Firmendaten des Spas. */
+        /** Name, Land und Firmendaten des Spas, dazu die Rechtsgrundlage der Datenschutz-Auskunft nach dem Land. */
         get: operations["GetTenant"];
         /** Name, Land und Firmendaten ändern. Firmendaten gelten für alle Standorte ohne eigene Unternehmensangaben. */
         put: operations["UpdateTenant"];
@@ -7029,7 +7063,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Vollkosten und Deckungsbeitrag je Behandlung an einem Standort; ohne Monat der laufende Monat. */
+        /** Vollkosten und Deckungsbeitrag je Behandlung an einem Standort; ohne Monat der laufende Monat. Die Herleitung zum Personal nennt den Stundensatz nur mit dem Recht auf die Stundensätze je Person. */
         get: operations["AnalyzeTreatmentCosts"];
         put?: never;
         post?: never;
@@ -8020,7 +8054,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Pflichtberichte: Kassen je Land, Gutscheinbestand (Summe nur mit dem Recht „Berichte mit Beträgen“), Pakete, Arbeitszeitaufzeichnungen des Monats. */
+        /** Pflichtberichte: Kassen je Land, Gutscheinbestand (Summe nur mit dem Recht „Berichte mit Beträgen“), Pakete, Arbeitszeitaufzeichnungen des Monats (Krankenstand je Person nur mit dem Recht, den Standort zu verwalten oder Personalunterlagen zu lesen). */
         get: operations["GetComplianceReport"];
         put?: never;
         post?: never;
@@ -10582,6 +10616,18 @@ export interface components {
             authorizationCode: null | string;
             reference: null | string;
         };
+        CashDifferenceDay: {
+            /** Format: date */
+            date: string;
+            /** Format: int32 */
+            closings: number;
+            /** Format: double */
+            surplus: number;
+            /** Format: double */
+            shortfall: number;
+            /** Format: double */
+            balance: number;
+        };
         CashMovementDto: {
             /** Format: uuid */
             id: string;
@@ -10936,6 +10982,8 @@ export interface components {
             packageUnitsLeft: number;
             /** @default false */
             amountsHidden: boolean;
+            /** @default false */
+            sickLeaveHidden: boolean;
         };
         CostAnalysisDto: {
             /** Format: uuid */
@@ -12435,6 +12483,18 @@ export interface components {
             group?: null | string;
             note?: null | string;
         };
+        LaborCostRow: {
+            /** Format: uuid */
+            employeeId: string;
+            name: string;
+            /** Format: double */
+            hours: number;
+            /** Format: double */
+            hourlyCost: null | number;
+            defaultRate: boolean;
+            /** Format: double */
+            cost: null | number;
+        };
         LapsingGuest: {
             /** Format: uuid */
             customerId: string;
@@ -12443,6 +12503,21 @@ export interface components {
             lastVisit: string;
             /** Format: int32 */
             visits: number;
+        };
+        LateCancellationSummary: {
+            /** Format: int32 */
+            late: number;
+            /** Format: int32 */
+            earlier: number;
+            /** Format: int32 */
+            afterStart: number;
+            /** Format: int32 */
+            unknown: number;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            automatic: number;
         };
         LeaveAccountDto: {
             /** Format: uuid */
@@ -12676,6 +12751,13 @@ export interface components {
             /** Format: date */
             compareUntil?: null | string;
             trend?: null | components["schemas"]["TrendPoint"][];
+            cashDifferences?: null | components["schemas"]["CashDifferenceDay"][];
+            taxByRate?: null | components["schemas"]["TaxLineDto"][];
+            notTaxable?: null | components["schemas"]["NonTaxableAmount"][];
+            laborCosts?: null | components["schemas"]["LaborCostRow"][];
+            openVouchers?: null | components["schemas"]["OpenVoucherList"];
+            lateCancellations?: null | components["schemas"]["LateCancellationSummary"];
+            sickLeave?: null | components["schemas"]["SickLeaveSummary"];
             loadByWeekday?: null | components["schemas"]["WeekdayLoad"][];
             /** Format: double */
             weakLoadBelow?: null | number;
@@ -12783,6 +12865,11 @@ export interface components {
             lastName?: null | string;
             email?: null | string;
             phone?: null | string;
+        };
+        NonTaxableAmount: {
+            label: string;
+            /** Format: double */
+            amount: number;
         };
         OnlineAppointment: {
             /** Format: uuid */
@@ -13090,6 +13177,26 @@ export interface components {
             opens: string;
             /** Format: time */
             closes: string;
+        };
+        OpenVoucherList: {
+            /** Format: int32 */
+            count: number;
+            /** Format: double */
+            balance: number;
+            rows: components["schemas"]["OpenVoucherRow"][];
+        };
+        OpenVoucherRow: {
+            maskedCode: string;
+            kind: string;
+            /** Format: date */
+            soldOn: string;
+            /** Format: date */
+            validUntil: null | string;
+            /** Format: double */
+            balance: number;
+            /** Format: int32 */
+            unitsLeft: null | number;
+            expired: boolean;
         };
         OperatorIntakeRouteDto: {
             /** Format: uuid */
@@ -14418,6 +14525,12 @@ export interface components {
             /** Format: date-time */
             end: string;
         };
+        SickLeaveSummary: {
+            /** Format: int32 */
+            days: number;
+            /** Format: int32 */
+            previousDays: number;
+        };
         SignInCodeRequest: {
             email: string;
             language: null | string;
@@ -15354,6 +15467,7 @@ export interface components {
             name: string;
             country: string;
             company?: null | components["schemas"]["CompanyProfile"];
+            disclosureBasis?: null | string;
         };
         TenantInput: {
             name: string;
@@ -21221,6 +21335,42 @@ export interface operations {
             };
         };
     };
+    DismissFailedRestore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appointmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     ListFailedRestores: {
         parameters: {
             query?: never;
@@ -22384,6 +22534,35 @@ export interface operations {
         };
     };
     CustomerDisclosurePdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CustomerDataExport: {
         parameters: {
             query?: never;
             header?: never;

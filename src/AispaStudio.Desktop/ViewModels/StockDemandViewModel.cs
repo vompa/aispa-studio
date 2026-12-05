@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -15,7 +16,11 @@ public sealed record DemandPeriod(int Days, string Label)
 /// <summary>Bedarf eines Materials im Zeitraum; alle Zahlen stammen aus der API.</summary>
 public sealed record DemandRow(string Material, string OnHandText, string NeededText, string ShortfallText, bool IsShort, string AppointmentsText, string LeftText)
 {
-    public string Summary => $"{Material}, Bestand {OnHandText}, Bedarf {NeededText}, {(IsShort ? $"es fehlen {ShortfallText}, " : "")}{AppointmentsText}, danach noch für {LeftText}";
+    /// <summary>Der Übersetzer für den Namen, den die Zeile selbst zusammensetzt.</summary>
+    internal ITranslator Translator { get; init; } = Translations.German;
+
+    public string Summary => Translator.Translate(IsShort ? TextKeys.Keys.Stock.Demand.SummaryShort : TextKeys.Keys.Stock.Demand.Summary,
+        new { material = Material, onHand = OnHandText, needed = NeededText, shortfall = ShortfallText, appointments = AppointmentsText, left = LeftText });
 
     public override string ToString() => Summary;
 }
@@ -23,20 +28,23 @@ public sealed record DemandRow(string Material, string OnHandText, string Needed
 /// <summary>
 /// Bedarfsprüfung (R05 Slice 123, Ä223) nach <c>StockDemand.tsx</c>: reicht der Bestand für die gebuchten, offenen Termine des Zeitraums? Rechnet in der API und bucht nichts.
 /// </summary>
-public sealed partial class StockDemandViewModel : ViewModelBase
+public sealed partial class StockDemandViewModel : LocalizedViewModel
 {
     private readonly StockViewModel _owner;
     private readonly TimeProvider _time;
     private int _version;
 
-    internal StockDemandViewModel(StockViewModel owner, TimeProvider time)
+    internal StockDemandViewModel(StockViewModel owner, TimeProvider time) : base(owner.PartTranslator)
     {
         _owner = owner;
         _time = time;
+        Periods = [new(1, T(TextKeys.Keys.Stock.Demand.Today)), NextDays(7), NextDays(14)];
         SelectedPeriod = Periods[1];
     }
 
-    public IReadOnlyList<DemandPeriod> Periods { get; } = [new(1, "Heute"), new(7, "Nächste 7 Tage"), new(14, "Nächste 14 Tage")];
+    public IReadOnlyList<DemandPeriod> Periods { get; }
+
+    private DemandPeriod NextDays(int days) => new(days, T(TextKeys.Keys.Stock.Demand.NextDays, new { count = days }));
 
     public ObservableCollection<DemandRow> Rows { get; } = [];
 
@@ -84,7 +92,7 @@ public sealed partial class StockDemandViewModel : ViewModelBase
             return; // Zeitraum oder Standort wurden inzwischen gewechselt; die neuere Antwort gilt.
         }
 
-        LoadError = result.Value is null ? result.Error ?? "Die Bedarfsprüfung wurde nicht geladen." : null;
+        LoadError = result.Value is null ? result.Error ?? T(TextKeys.Keys.Stock.Demand.LoadError) : null;
         Show(result.Value);
     }
 
@@ -102,16 +110,17 @@ public sealed partial class StockDemandViewModel : ViewModelBase
         foreach (var line in demand?.Lines ?? [])
         {
             Rows.Add(new DemandRow(line.ItemName, Amount(line.OnHand, line), Amount(line.Needed, line), line.Shortfall > 0 ? Amount(line.Shortfall, line) : "", line.Shortfall > 0,
-                line.Appointments == 1 ? "1 Termin" : $"{line.Appointments} Termine", line.TreatmentsLeft == 1 ? "1 Behandlung" : $"{line.TreatmentsLeft} Behandlungen"));
+                T(TextKeys.Keys.Stock.Demand.Appointments, new { count = line.Appointments }), T(TextKeys.Keys.Stock.Demand.TreatmentsLeft, new { count = line.TreatmentsLeft }))
+            { Translator = Translator });
         }
 
         WarningText = demand is { Warnings.Count: > 0 } ? string.Join(Environment.NewLine, demand.Warnings.Select(w => w.Message)) : null;
-        WarningTitle = demand is { Warnings.Count: > 0 } ? (demand.Warnings.Count == 1 ? "1 Hinweis zur Bedarfsprüfung" : $"{demand.Warnings.Count} Hinweise zur Bedarfsprüfung") : null;
+        WarningTitle = demand is { Warnings.Count: > 0 } ? (demand.Warnings.Count == 1 ? T(TextKeys.Keys.Stock.Demand.WarningTitle) : T(TextKeys.Keys.Stock.Demand.WarningTitleMany, new { count = demand.Warnings.Count })) : null;
         SummaryText = demand is null or { Warnings.Count: > 0 } ? null : demand.Appointments switch
         {
-            0 => "Keine gebuchten offenen Termine mit Lagermaterial in diesem Zeitraum.",
-            1 => "Der Bestand reicht für den gebuchten Termin.",
-            var count => $"Der Bestand reicht für die {count} gebuchten Termine.",
+            0 => T(TextKeys.Keys.Stock.Demand.SummaryText),
+            1 => T(TextKeys.Keys.Stock.Demand.SummaryText2),
+            var count => T(TextKeys.Keys.Stock.Demand.SummaryMany, new { count }),
         };
         OnPropertyChanged(nameof(HasRows));
     }

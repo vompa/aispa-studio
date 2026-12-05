@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -10,6 +11,17 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Kanal der Terminerinnerung in der Auswahl.</summary>
 public sealed record ReminderChannelOption(ReminderChannel Value, string Label)
 {
+    public static IReadOnlyList<ReminderChannelOption> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new(ReminderChannel.Email, text.Translate(TextKeys.Keys.Reminders.Channel.Email)),
+            new(ReminderChannel.Sms, text.Translate(TextKeys.Keys.Reminders.Channel.Sms)),
+            new(ReminderChannel.WhatsApp, text.Translate(TextKeys.Keys.Reminders.Channel.WhatsApp)),
+        ];
+    }
+
     public override string ToString() => Label;
 }
 
@@ -27,8 +39,10 @@ public sealed record RebookExceptionChoice(RebookExceptionKind Kind, string Labe
 }
 
 /// <summary>Eine Ausnahme vom Standardabstand; die Tage leer heißen für sie kein Hinweis.</summary>
-public sealed partial class RebookExceptionRow(RebookExceptionChoice choice, Action<RebookExceptionRow> remove) : ObservableObject
+public sealed partial class RebookExceptionRow(RebookExceptionChoice choice, Action<RebookExceptionRow> remove, ITranslator? translator = null) : ObservableObject
 {
+    private ITranslator Texts => translator ?? Translations.German;
+
     public RebookExceptionKind Kind => choice.Kind;
 
     public Guid? TreatmentId => choice.TreatmentId;
@@ -38,9 +52,9 @@ public sealed partial class RebookExceptionRow(RebookExceptionChoice choice, Act
     /// <summary>„Kategorie Gesicht“ oder der Name der Behandlung.</summary>
     public string Label => choice.Label;
 
-    public string RemoveName => $"Ausnahme für {Label} entfernen";
+    public string RemoveName => Texts.Translate(TextKeys.Keys.Reminders.Exception.RemoveName, new { label = Label });
 
-    public string DaysName => $"Abstand in Tagen für {Label}";
+    public string DaysName => Texts.Translate(TextKeys.Keys.Reminders.Exception.DaysName, new { label = Label });
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasNoHint))]
@@ -60,7 +74,7 @@ public sealed partial class RebookExceptionRow(RebookExceptionChoice choice, Act
 /// mit den Zahlen der letzten 30 Tage je Abschnitt. Ein „Speichern“ schickt nur, was sich geändert hat; geplant und versendet wird in der API nach dem gespeicherten Stand,
 /// welcher Abstand für eine Behandlung gilt, rechnet sie ebenfalls.
 /// </summary>
-public sealed partial class RemindersViewModel : ViewModelBase, INativeArea
+public sealed partial class RemindersViewModel : LocalizedViewModel, INativeArea
 {
     private static readonly string[] Inputs =
         [nameof(Enabled), nameof(FirstHours), nameof(SecondHours), nameof(Channel), nameof(WhatsAppTemplate), nameof(WhatsAppLanguage), nameof(RebookEnabled), nameof(RebookDefaultDays)];
@@ -80,16 +94,19 @@ public sealed partial class RemindersViewModel : ViewModelBase, INativeArea
 
     /// <param name="remindersOn">Modul „Terminerinnerungen“ (Terminerinnerung und Versandprotokoll); ausgeschaltet antwortet die API mit 404, die Maske lädt den Teil gar nicht (T-081).</param>
     /// <param name="rebookingOn">Modul „Wiederbuchung“ (in der Stufe „Start“ aus); ausgeschaltet gilt dasselbe.</param>
-    public RemindersViewModel(IWorkstationApi api, TimeZoneInfo zone, TimeProvider? time = null, bool remindersOn = true, bool rebookingOn = true, ToastState? toast = null)
+    public RemindersViewModel(IWorkstationApi api, TimeZoneInfo zone, TimeProvider? time = null, bool remindersOn = true, bool rebookingOn = true, ToastState? toast = null, ITranslator? translator = null)
+        : base(translator, nameof(Title), nameof(TemplatePlaceholders))
     {
         _api = api;
         Toast = toast ?? new ToastState(time ?? TimeProvider.System);
         RemindersOn = remindersOn;
         RebookingOn = rebookingOn;
-        Log = new DispatchLogViewModel(api, zone, time);
+        Channels = ReminderChannelOption.For(Translator);
+        Channel = Channels[0];
+        Log = new DispatchLogViewModel(api, zone, time, translator);
     }
 
-    public string Title => "Erinnerungen";
+    public string Title => T(TextKeys.Keys.Reminders.Area.Title);
 
     /// <summary>Der Abschnitt „Terminerinnerungen“ mit Versandprotokoll gehört zur Maske.</summary>
     public bool RemindersOn { get; }
@@ -97,8 +114,7 @@ public sealed partial class RemindersViewModel : ViewModelBase, INativeArea
     /// <summary>Der Abschnitt „Wiederbuchungs-Hinweise“ gehört zur Maske.</summary>
     public bool RebookingOn { get; }
 
-    public static IReadOnlyList<ReminderChannelOption> Channels { get; } =
-        [new(ReminderChannel.Email, "Mail"), new(ReminderChannel.Sms, "SMS"), new(ReminderChannel.WhatsApp, "WhatsApp (freigegebene Vorlage)")];
+    public IReadOnlyList<ReminderChannelOption> Channels { get; }
 
     /// <summary>Das Versandprotokoll in der Seitenleiste.</summary>
     public DispatchLogViewModel Log { get; }
@@ -133,7 +149,7 @@ public sealed partial class RemindersViewModel : ViewModelBase, INativeArea
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsWhatsApp))]
-    public partial ReminderChannelOption Channel { get; set; } = Channels[0];
+    public partial ReminderChannelOption Channel { get; set; }
 
     /// <summary>Vorlage und Sprache gibt es nur für WhatsApp.</summary>
     public bool IsWhatsApp => Channel.Value == ReminderChannel.WhatsApp;
@@ -154,6 +170,10 @@ public sealed partial class RemindersViewModel : ViewModelBase, INativeArea
 
     /// <summary>Die Ausnahmen vom Standardabstand: erst Kategorien, dann Behandlungen, je nach Name.</summary>
     public ObservableCollection<RebookExceptionRow> Exceptions { get; } = [];
+
+    /// <summary>Erklärt die Platzhalter der WhatsApp-Vorlage; sie sind wörtlicher Text und kommen als Werte in den Katalogsatz.</summary>
+    public string TemplatePlaceholders => T(TextKeys.Keys.Reminders.Template.Placeholders,
+        new { first = "{{1}}", second = "{{2}}", third = "{{3}}", fourth = "{{4}}", fifth = "{{5}}" });
 
     /// <summary>Kategorien und Behandlungen, für die es noch keine Ausnahme gibt (Auswahl „+ Ausnahme“).</summary>
     public ObservableCollection<RebookExceptionChoice> ExceptionChoices { get; } = [];
@@ -228,7 +248,7 @@ public sealed partial class RemindersViewModel : ViewModelBase, INativeArea
         var summary = RemindersOn ? await _api.GetAsync<DispatchSummaryDto>("api/dispatch-log/summary").ConfigureAwait(true) : null;
         if ((reminders is not null && reminders.Value is null) || (rebook is not null && rebook.Value is null) || (treatments is not null && treatments.Value is null))
         {
-            LoadError = reminders?.Error ?? rebook?.Error ?? treatments?.Error ?? "Die Erinnerungen wurden nicht geladen.";
+            LoadError = reminders?.Error ?? rebook?.Error ?? treatments?.Error ?? T(TextKeys.Keys.Reminders.View.LoadError);
             return;
         }
 
@@ -271,7 +291,7 @@ public sealed partial class RemindersViewModel : ViewModelBase, INativeArea
             return;
         }
 
-        InsertException(new RebookExceptionRow(choice, RemoveException));
+        InsertException(new RebookExceptionRow(choice, RemoveException, Translator));
         RefreshChoices();
         Changed();
     }
@@ -298,7 +318,7 @@ public sealed partial class RemindersViewModel : ViewModelBase, INativeArea
                 var result = await _api.PutAsync<ReminderSettingsDto>("api/reminders/settings", reminders).ConfigureAwait(true);
                 if (result.Value is not { } settings)
                 {
-                    Error = result.Error ?? "Die Terminerinnerungen wurden nicht gespeichert.";
+                    Error = result.Error ?? T(TextKeys.Keys.Reminders.View.Error);
                     return false;
                 }
 
@@ -310,7 +330,7 @@ public sealed partial class RemindersViewModel : ViewModelBase, INativeArea
                 var result = await _api.PutAsync<RebookSettingsDto>("api/retention/settings", rebook).ConfigureAwait(true);
                 if (result.Value is not { } settings)
                 {
-                    Error = result.Error ?? "Die Wiederbuchungs-Hinweise wurden nicht gespeichert.";
+                    Error = result.Error ?? T(TextKeys.Keys.Reminders.View.Error2);
                     return false;
                 }
 
@@ -322,7 +342,7 @@ public sealed partial class RemindersViewModel : ViewModelBase, INativeArea
             IsSaving = false;
         }
 
-        Toast.Show("Gespeichert");
+        Toast.Show(T(TextKeys.Keys.Common.State.Saved));
         Saved?.Invoke();
         return true;
     }
@@ -431,9 +451,9 @@ public sealed partial class RemindersViewModel : ViewModelBase, INativeArea
 
         var first = (int)(FirstHours ?? 0);
         var second = (int)(SecondHours ?? 0);
-        SecondHoursError = first == 0 || second == 0 || first > second ? null : "Die zweite Erinnerung muss näher am Termin liegen als die erste.";
-        TemplateError = !IsWhatsApp || WhatsAppTemplate.Trim().Length > 0 ? null : "Für WhatsApp braucht es eine freigegebene Vorlage.";
-        LanguageError = WhatsAppLanguage.Trim().Length > 0 ? null : "Sprache der Vorlage, z. B. „de“.";
+        SecondHoursError = first == 0 || second == 0 || first > second ? null : T(TextKeys.Keys.Reminders.View.SecondHoursError);
+        TemplateError = !IsWhatsApp || WhatsAppTemplate.Trim().Length > 0 ? null : T(TextKeys.Keys.Reminders.View.TemplateError);
+        LanguageError = WhatsAppLanguage.Trim().Length > 0 ? null : T(TextKeys.Keys.Reminders.View.LanguageError);
         FocusTarget = SecondHoursError is not null ? SecondHoursField
             : TemplateError is not null ? TemplateField
             : LanguageError is not null ? LanguageField
@@ -477,7 +497,7 @@ public sealed partial class RemindersViewModel : ViewModelBase, INativeArea
         Exceptions.Clear();
         foreach (var category in settings.CategoryIntervals ?? [])
         {
-            InsertException(new RebookExceptionRow(new(RebookExceptionKind.Category, $"Kategorie {category.Category}", null, category.Category), RemoveException)
+            InsertException(new RebookExceptionRow(new(RebookExceptionKind.Category, T(TextKeys.Keys.Reminders.Exception.Category, new { category = category.Category }), null, category.Category), RemoveException, Translator)
             {
                 Days = category.Days,
             });
@@ -486,7 +506,7 @@ public sealed partial class RemindersViewModel : ViewModelBase, INativeArea
         var names = _treatments.ToDictionary(t => t.Id, t => t.Name);
         foreach (var interval in settings.Intervals.Where(i => names.ContainsKey(i.TreatmentId)))
         {
-            InsertException(new RebookExceptionRow(new(RebookExceptionKind.Treatment, names[interval.TreatmentId], interval.TreatmentId, null), RemoveException)
+            InsertException(new RebookExceptionRow(new(RebookExceptionKind.Treatment, names[interval.TreatmentId], interval.TreatmentId, null), RemoveException, Translator)
             {
                 Days = interval.Days,
             });
@@ -494,7 +514,7 @@ public sealed partial class RemindersViewModel : ViewModelBase, INativeArea
 
         foreach (var id in (settings.SilentTreatmentIds ?? []).Where(names.ContainsKey))
         {
-            InsertException(new RebookExceptionRow(new(RebookExceptionKind.Treatment, names[id], id, null), RemoveException));
+            InsertException(new RebookExceptionRow(new(RebookExceptionKind.Treatment, names[id], id, null), RemoveException, Translator));
         }
 
         RefreshChoices();
@@ -538,7 +558,7 @@ public sealed partial class RemindersViewModel : ViewModelBase, INativeArea
             .Order(StringComparer.CurrentCultureIgnoreCase);
         foreach (var category in categories)
         {
-            AddChoice(new RebookExceptionChoice(RebookExceptionKind.Category, $"Kategorie {category}", null, category));
+            AddChoice(new RebookExceptionChoice(RebookExceptionKind.Category, T(TextKeys.Keys.Reminders.Exception.Category, new { category }), null, category));
         }
 
         foreach (var treatment in _treatments.OrderBy(t => t.Name, StringComparer.CurrentCultureIgnoreCase))
@@ -569,7 +589,7 @@ public sealed partial class RemindersViewModel : ViewModelBase, INativeArea
     }
 
     /// <summary>„Letzte 30 Tage: 34 verschickt, 0 fehlgeschlagen“; ist etwas fehlgeschlagen, steht es als eigene Marke daneben („1 fehlgeschlagen“).</summary>
-    private static (string? Line, string? Failed) Summarize(DispatchKindSummaryDto? counts, int days)
+    private (string? Line, string? Failed) Summarize(DispatchKindSummaryDto? counts, int days)
     {
         if (counts is null)
         {
@@ -578,12 +598,12 @@ public sealed partial class RemindersViewModel : ViewModelBase, INativeArea
 
         if (counts.Sent + counts.Failed + counts.Skipped == 0)
         {
-            return ($"Letzte {days} Tage: noch nichts verschickt", null);
+            return (T(TextKeys.Keys.Reminders.Summary.Nothing, new { count = days }), null);
         }
 
         return counts.Failed == 0
-            ? ($"Letzte {days} Tage: {counts.Sent} verschickt, 0 fehlgeschlagen", null)
-            : ($"Letzte {days} Tage: {counts.Sent} verschickt,", $"{counts.Failed} fehlgeschlagen");
+            ? (T(TextKeys.Keys.Reminders.Summary.AllSent, new { count = days, sent = counts.Sent }), null)
+            : (T(TextKeys.Keys.Reminders.Summary.Sent, new { count = days, sent = counts.Sent }), T(TextKeys.Keys.Reminders.Summary.Failed, new { failed = counts.Failed }));
     }
 
     private void OnRowChanged(object? sender, PropertyChangedEventArgs e)

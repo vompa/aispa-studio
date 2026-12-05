@@ -1,15 +1,16 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>Vorschlag im Termin-Panel (Slice 115): „Massageöl Lavendel 100 ml · 24,90 € · 4 am Regal“ mit dem Knopf „Mit kassieren“.</summary>
-public sealed record PanelRecommendation(RecommendedArticleDto Article, string Text)
+public sealed record PanelRecommendation(RecommendedArticleDto Article, string Text, ITranslator? Translator = null)
 {
     /// <summary>Name des Knopfes für Screenreader, damit nicht nur „Mit kassieren“ vorgelesen wird.</summary>
-    public string CheckoutName => $"{Article.Name} mit kassieren";
+    public string CheckoutName => (Translator ?? Translations.German).Translate(TextKeys.Keys.Appointment.Recommendation.CheckoutName, new { name = Article.Name });
 }
 
 // ---------- „Passt dazu“ (Slice 115): nach dem Abschließen schlägt das Panel Artikel mit Bestand am Verkaufsregal vor ----------
@@ -48,7 +49,7 @@ public partial class AppointmentViewModel
         var result = await Api.GetAsync<List<RecommendedArticleDto>>($"api/appointments/{Appointment.Id}/recommendations").ConfigureAwait(true);
         _recommendationsLoaded = result.Value is not null;
         Recommendations = [.. (result.Value ?? []).Select(a => new PanelRecommendation(a,
-            $"{a.Name} · {Money.Format(a.Price, currency)} · {a.ShelfQuantity.ToString("0.###", CultureInfo.GetCultureInfo("de-AT"))} am Regal"))];
+            T(TextKeys.Keys.Appointment.Recommendation.Line, new { name = a.Name, price = Money.Format(a.Price, currency), quantity = a.ShelfQuantity.ToString("0.###", CultureInfo.GetCultureInfo("de-AT")) }), Translator))];
     }
 
     [RelayCommand]

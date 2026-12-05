@@ -1,0 +1,225 @@
+{
+  "view": {
+    "infoBar": {
+      "title": "Buchhaltung nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock": {
+      "text": "Wird geladen …"
+    },
+    "textBlock2": {
+      "text": "Export für die Buchhaltung"
+    },
+    "formField": {
+      "label": "Von",
+      "help": "Zum Beispiel 19=3;7=2."
+    },
+    "formField2": {
+      "label": "Bis",
+      "help": "Zum Beispiel 8.1=UN81."
+    },
+    "showPostingsButton": {
+      "content": "Buchungen anzeigen"
+    },
+    "exportDatevButton": {
+      "content": "DATEV-Buchungsstapel"
+    },
+    "exportBmdButton": {
+      "content": "BMD-Import"
+    },
+    "exportRzlButton": {
+      "content": "RZL-Import"
+    },
+    "exportSwissButton": {
+      "content": "Schweiz (Abacus, bexio)"
+    },
+    "infoBar2": {
+      "title": "Kein Export",
+      "actionText": "Erneut versuchen"
+    },
+    "textBlock3": {
+      "text": "Je Beleg über das Verrechnungskonto, Stornos als Gegenbuchung. DATEV, BMD und RZL enthalten die Kassen in Euro, der Schweizer Export die Kassen in CHF als CSV, deren Spalten man in Abacus oder bexio beim ersten Import einmal zuordnet."
+    },
+    "textBlock4": {
+      "text": "Keine Buchungen im Zeitraum."
+    },
+    "textBlock5": {
+      "text": "Datum"
+    },
+    "textBlock6": {
+      "text": "Beleg"
+    },
+    "textBlock7": {
+      "text": "Soll"
+    },
+    "textBlock8": {
+      "text": "Haben"
+    },
+    "textBlock9": {
+      "text": "Betrag"
+    },
+    "textBlock10": {
+      "text": "USt"
+    },
+    "textBlock11": {
+      "text": "Kostenstelle"
+    },
+    "textBlock12": {
+      "text": "Text"
+    },
+    "postingList": {
+      "automationName": "Buchungen"
+    },
+    "textBlock13": {
+      "text": "Erlöskonten"
+    },
+    "textBlock14": {
+      "text": "Eigene Erlöskonten trennen Geschäftsbereiche, z. B. Shop oder Hotelgäste; jeder Umsatz bleibt voll versteuert."
+    },
+    "formField3": {
+      "label": "Kontonummer",
+      "help": "Zum Beispiel 4000=3400."
+    },
+    "formField4": {
+      "label": "Bezeichnung"
+    },
+    "formField5": {
+      "label": "Kostenstelle"
+    },
+    "addAccountButton": {
+      "content": "Erlöskonto anlegen"
+    },
+    "infoBar3": {
+      "title": "Nicht angelegt"
+    },
+    "accountList": {
+      "automationName": "Erlöskonten"
+    },
+    "textBlock15": {
+      "text": "Kontenzuordnung"
+    },
+    "formField6": {
+      "label": "Gilt für"
+    },
+    "formField7": {
+      "label": "DATEV-Beraternummer"
+    },
+    "formField8": {
+      "label": "DATEV-Mandantennummer"
+    },
+    "formField9": {
+      "label": "Sachkontenlänge"
+    },
+    "formField10": {
+      "label": "Beginn Wirtschaftsjahr (Monat)"
+    },
+    "formField11": {
+      "label": "DATEV-BU-Schlüssel je Steuersatz"
+    },
+    "formField12": {
+      "label": "MWST-Codes Schweiz je Satz"
+    },
+    "formField13": {
+      "label": "Erlöskonten umschlüsseln"
+    },
+    "textBlock16": {
+      "text": "Ändern kann nur der Inhaber, weil die Zuordnung für alle Standorte eines Landes gilt."
+    },
+    "infoBar4": {
+      "title": "Nicht gespeichert"
+    },
+    "resetCountryButton": {
+      "content": "Auf Standard zurücksetzen"
+    },
+    "countryHint": "Der Standard gilt für alle Kassen, deren Land keine eigene Zuordnung hat.",
+    "countryHint2": "Dieses Land hat noch keine eigene Zuordnung, gezeigt wird der Standard. Speichern legt eine eigene an, z. B. für den Schweizer Kontenrahmen.",
+    "countryHint3": "Eigene Zuordnung für die Kassen dieses Landes.",
+    "loadError": "Die Buchhaltung konnte nicht geladen werden.",
+    "fromError": "Trage den Beginn ein.",
+    "untilError": "Trage das Ende ein.",
+    "untilError2": "Das Ende darf nicht vor dem Beginn liegen.",
+    "exportError": "Die Buchungen ließen sich nicht laden. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
+    "exportError2": "Der Export konnte nicht erstellt werden.",
+    "exportError3": "Die Datei konnte nicht gespeichert werden. Wählen Sie einen anderen Ort.",
+    "accountCodeError": "Trage die Kontonummer ein.",
+    "accountNameError": "Trage die Bezeichnung ein.",
+    "accountError": "Das Erlöskonto wurde nicht angelegt.",
+    "accountMessage": "Erlöskonto {{code}} angelegt.",
+    "error": "Die Kontenzuordnung wurde nicht geladen.",
+    "accountLengthError": "Die Sachkontenlänge liegt zwischen 4 und 8.",
+    "fiscalYearError": "Der Monat liegt zwischen 1 und 12.",
+    "error2": "Die Kontenzuordnung wurde nicht gespeichert.",
+    "text": "Auf Standard zurücksetzen?",
+    "text2": "Die eigene Zuordnung für {{name}} geht verloren. Danach gilt wieder der Standard.",
+    "text3": "Zurücksetzen",
+    "show": "Eigene Zuordnung entfernt, es gilt der Standard"
+  },
+  "posting": {
+    "spokenName": "{{date}}, Beleg {{document}}, Soll {{debit}}, Haben {{credit}}, {{amount}}, {{tax}}, {{costCenter}}, {{text}}"
+  },
+  "page": {
+    "title": "Buchhaltung",
+    "saved": "Gespeichert"
+  },
+  "country": {
+    "standard": "Standard (alle Länder)",
+    "at": "Österreich",
+    "de": "Deutschland",
+    "ch": "Schweiz"
+  },
+  "mapping": {
+    "transit": {
+      "label": "Verrechnungskonto Kassa",
+      "help": "Zwischenkonto für jeden Beleg."
+    },
+    "cash": {
+      "label": "Kassa bar",
+      "help": "Geldkonto für Barzahlungen."
+    },
+    "card": {
+      "label": "Karte",
+      "help": "Verrechnung des Kartenterminals."
+    },
+    "bank": {
+      "label": "Bank",
+      "help": "Geldkonto für Sofortüberweisungen."
+    },
+    "vouchers": {
+      "label": "Gutscheine",
+      "help": "Verbindlichkeit aus Gutscheinen."
+    },
+    "cashTransfer": {
+      "label": "Geldtransit",
+      "help": "Gegenkonto für Einlage und Entnahme."
+    },
+    "digitalEuro": {
+      "label": "Digitaler Euro",
+      "help": "Verrechnung für den digitalen Euro."
+    },
+    "treatwell": {
+      "label": "Treatwell",
+      "help": "Vorab bezahlte Forderung an Treatwell."
+    },
+    "shortage": {
+      "label": "Kassenfehlbetrag",
+      "help": "Fehlbetrag beim Tagesabschluss."
+    },
+    "surplus": {
+      "label": "Kassenüberschuss",
+      "help": "Überschuss beim Tagesabschluss."
+    },
+    "tips": {
+      "label": "Trinkgeld für das Team",
+      "help": "Verbindlichkeit gegenüber dem Team."
+    }
+  },
+  "datev": {
+    "ratesOfCountry": "{{rates}} (Kassen in {{country}})",
+    "and": " und ",
+    "missingKeys": "Für {{rates}} fehlt der DATEV-BU-Schlüssel. Unter „Kontenzuordnung“ das Land wählen und die Schlüssel der Steuerberatung eintragen, z. B. „20=…“, oder „20=“ ohne Schlüssel für ein Automatikkonto. Für Österreich passen meist BMD oder RZL."
+  },
+  "export": {
+    "csvFileType": "CSV-Datei",
+    "saved": "{{fileName}} gespeichert."
+  }
+}

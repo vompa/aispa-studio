@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -26,7 +27,10 @@ public sealed record UnbilledItem(string Time, string Customer, string Treatment
     /// <summary>Noch gebucht, nicht eingecheckt: Die Zeile sagt es, und ein Klick fragt „Einchecken und kassieren?“ (L1).</summary>
     public bool NeedsCheckIn => Appointment is { Status: AppointmentStatus.Booked };
 
-    private string? StatusText => NeedsCheckIn ? "noch nicht eingecheckt" : null;
+    /// <summary>Übersetzer der Kassa für die berechneten Texte der Zeile; ohne ihn gilt <see cref="Translations.German"/>.</summary>
+    public ITranslator? Translator { get; init; }
+
+    private string? StatusText => NeedsCheckIn ? (Translator ?? Translations.German).Translate(TextKeys.Keys.Pos.Cash.NotCheckedIn) : null;
 
     /// <summary>Zweite Zeile: Behandlung, Person und Raum („Hot-Stone-Massage · Lena · Lotus“), bei gebuchten Terminen mit „noch nicht eingecheckt“.</summary>
     public string SecondLine => string.Join(" · ", new[] { Treatment, Details, StatusText }.Where(t => !string.IsNullOrEmpty(t)));
@@ -47,11 +51,13 @@ public sealed record BillLineItem(string Description, string Quantity, string Am
 }
 
 /// <summary>Zahlungsart mit Eingabefeld; nur die an dieser Kasse erlaubten erscheinen.</summary>
-public sealed partial class PaymentEntry(PaymentMethod method, Action changed) : ObservableObject
+public sealed partial class PaymentEntry(PaymentMethod method, Action changed, ITranslator? translator = null) : ObservableObject
 {
+    private string T(string key, object? values = null) => (translator ?? Translations.German).Translate(key, values);
+
     public PaymentMethod Method { get; } = method;
 
-    public string Title => Method == PaymentMethod.Cash ? "Bar gegeben" : Money.MethodText(Method);
+    public string Title => Method == PaymentMethod.Cash ? T(TextKeys.Keys.Pos.Terminal.CashGiven) : Money.MethodText(Method, translator);
 
     public bool IsVoucher => Method == PaymentMethod.Voucher;
 
@@ -99,7 +105,7 @@ public sealed partial class PaymentEntry(PaymentMethod method, Action changed) :
     public string TransferPayload => Transfer?.Payload ?? "";
 
     public IReadOnlyList<string> TransferLines => Transfer is { } transfer
-        ? [$"Empfänger: {transfer.PayeeName}", $"IBAN: {transfer.Iban}", $"Betrag: {Money.Format(transfer.Amount, "EUR")}"]
+        ? [T(TextKeys.Keys.Pos.Terminal.Payee, new { name = transfer.PayeeName }), $"IBAN: {transfer.Iban}", T(TextKeys.Keys.Pos.Terminal.Amount, new { amount = Money.Format(transfer.Amount, "EUR") })]
         : [];
 
     public bool IsCard => Method == PaymentMethod.Card;
@@ -118,8 +124,8 @@ public sealed partial class PaymentEntry(PaymentMethod method, Action changed) :
     /// <summary>Tooltip am gesperrten Betragsfeld: warum es sich nicht ändern lässt und was dann geht; null, solange das Feld frei ist.</summary>
     public string? LockedHint => CardPayment?.Status switch
     {
-        CardPaymentStatus.Approved => "Am Terminal bezahlt. Zum Ändern die Kartenzahlung stornieren.",
-        CardPaymentStatus.Pending or CardPaymentStatus.ReversalPending => "Am Terminal läuft die Zahlung. Der Betrag steht fest.",
+        CardPaymentStatus.Approved => T(TextKeys.Keys.Pos.Terminal.LockedApproved),
+        CardPaymentStatus.Pending or CardPaymentStatus.ReversalPending => T(TextKeys.Keys.Pos.Terminal.LockedPending),
         _ => null,
     };
 
@@ -135,7 +141,7 @@ public sealed partial class PaymentEntry(PaymentMethod method, Action changed) :
     public bool CanCancelTerminal => CardPayment?.Status is CardPaymentStatus.Pending or CardPaymentStatus.Approved;
 
     /// <summary>Wartend: abbrechen. Genehmigt, aber noch nicht kassiert: am Terminal stornieren.</summary>
-    public string CancelTerminalText => IsApproved ? "Kartenzahlung stornieren" : "Abbrechen";
+    public string CancelTerminalText => IsApproved ? T(TextKeys.Keys.Pos.Terminal.CancelPayment) : T(TextKeys.Keys.Pos.Terminal.Abort);
 
     /// <summary>Ergebnis am Terminal mit Symbol: genehmigt oder gutgeschrieben als Erfolg, abgelehnt oder fehlgeschlagen als Fehler, sonst neutral.</summary>
     public InfoBarSeverity TerminalSeverity => CardPayment?.Status switch
@@ -151,16 +157,16 @@ public sealed partial class PaymentEntry(PaymentMethod method, Action changed) :
     public string TerminalText => CardPayment switch
     {
         null => "",
-        { Status: CardPaymentStatus.Pending } => "Bitte Karte am Terminal …",
+        { Status: CardPaymentStatus.Pending } => T(TextKeys.Keys.Pos.Terminal.PresentCard),
         // Geschützte Leerzeichen: der Umbruch fällt nie vor den Punkt und nie in die Kartennummer.
-        { Status: CardPaymentStatus.Approved } c => $"Genehmigt{(c.CardBrand is { } brand ? $"\u00A0· {brand}" : "")}{(c.MaskedPan is { } pan ? $"\u00A0{pan}" : "")}",
-        { Status: CardPaymentStatus.Declined } c => $"Nicht genehmigt{(c.Message is { } m ? $": {m}" : "")}",
-        { Status: CardPaymentStatus.Cancelled } => "Abgebrochen",
-        { Status: CardPaymentStatus.ReversalPending } => "Storno am Terminal läuft …",
-        { Status: CardPaymentStatus.RefundPending } => "Gutschrift am Terminal läuft …",
-        { Status: CardPaymentStatus.Refunded } => "Am Terminal gutgeschrieben",
-        { Status: CardPaymentStatus.RefundFailed } c => c.Message ?? "Gutschrift am Terminal fehlgeschlagen",
-        _ => "Am Terminal storniert",
+        { Status: CardPaymentStatus.Approved } c => T(TextKeys.Keys.Pos.Terminal.Approved) + (c.CardBrand is { } brand ? $"\u00A0· {brand}" : "") + (c.MaskedPan is { } pan ? $"\u00A0{pan}" : ""),
+        { Status: CardPaymentStatus.Declined } c => c.Message is { } m ? T(TextKeys.Keys.Pos.Terminal.DeclinedBecause, new { message = m }) : T(TextKeys.Keys.Pos.Terminal.Declined),
+        { Status: CardPaymentStatus.Cancelled } => T(TextKeys.Keys.Pos.Terminal.Aborted),
+        { Status: CardPaymentStatus.ReversalPending } => T(TextKeys.Keys.Pos.Terminal.ReversalPending),
+        { Status: CardPaymentStatus.RefundPending } => T(TextKeys.Keys.Pos.Terminal.RefundPending),
+        { Status: CardPaymentStatus.Refunded } => T(TextKeys.Keys.Pos.Terminal.Refunded),
+        { Status: CardPaymentStatus.RefundFailed } c => c.Message ?? T(TextKeys.Keys.Pos.Terminal.RefundFailed),
+        _ => T(TextKeys.Keys.Pos.Terminal.Reversed),
     };
 
     partial void OnAmountChanged(string value)
@@ -188,7 +194,7 @@ public sealed partial class PaymentEntry(PaymentMethod method, Action changed) :
 /// die App zeigt nur an, was er zurückgibt. Dazu Belege (drucken, stornieren), Einlage/Entnahme und Tagesabschluss;
 /// der DEP-Export bleibt im Web.
 /// </summary>
-public partial class PosViewModel : ViewModelBase, IFocusTarget
+public partial class PosViewModel : LocalizedViewModel, IFocusTarget
 {
     private readonly IWorkstationApi _api;
     private readonly TimeProvider _time;
@@ -202,14 +208,18 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
     private List<UnbilledItem> _dayRows = [];
 
     public PosViewModel(IWorkstationApi api, TimeProvider time, ISettingsStore? settings = null, Func<string, IReceiptPrinter>? printer = null,
-        TimeSpan? cardPoll = null, ToastState? toast = null)
+        TimeSpan? cardPoll = null, ToastState? toast = null, ITranslator? translator = null)
+        : base(translator, nameof(DoneTitle), nameof(DiscountPreview), nameof(ReportPayments), nameof(ReceiptsTitle), nameof(ReceiptsEmptyText), nameof(ReportTitle), nameof(MovementTitle), nameof(OnlineRefundProblem), nameof(SalesColumnTip), nameof(VatCheckText),
+            nameof(RememberRecipientText), nameof(PaidChangeText),
+            nameof(DiscountLimitHint), nameof(DiscountTitle), nameof(PlatformPrepaidText), nameof(CashDiscountText), nameof(ReportPeriod), nameof(ReportTaxes), nameof(ReportCash),
+            nameof(OnlineRefundTitle), nameof(OnlineRefundText), nameof(SubstitutesTitle), nameof(VoidDisabledHint))
     {
         _api = api;
         _time = time;
         Toast = toast ?? new ToastState(time);
         _settings = settings ?? new MemorySettingsStore();
         IsSalesColumnOpen = _settings.Load().PosSalesPanelOpen;
-        _printer = printer ?? (address => new NetworkReceiptPrinter(address));
+        _printer = printer ?? (address => ReceiptPrinters.Create(address, _settings.Load().PrinterConnection, translator));
         _cardPoll = cardPoll ?? TimeSpan.FromSeconds(1.5);
         var ui = SynchronizationContext.Current;
         if (api.Offline is { } offline)
@@ -259,7 +269,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
     [NotifyPropertyChangedFor(nameof(SalesColumnTip))]
     public partial bool IsSalesColumnOpen { get; set; }
 
-    public string SalesColumnTip => IsSalesColumnOpen ? "Artikel und Gutscheine einklappen" : "Artikel und Gutscheine aufklappen";
+    public string SalesColumnTip => IsSalesColumnOpen ? T(TextKeys.Keys.Pos.View.SalesColumnTip) : T(TextKeys.Keys.Pos.View.SalesColumnTip2);
 
     partial void OnIsSalesColumnOpenChanged(bool value)
     {
@@ -268,9 +278,6 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
             _settings.Save(_settings.Load() with { PosSalesPanelOpen = value });
         }
     }
-
-    /// <summary>Hinweis neben „Drucken“, solange unter „Geräte“ kein Bondrucker eingerichtet ist.</summary>
-    public const string NoPrinterHint = "Kein Bondrucker eingerichtet (unter „Geräte“).";
 
     public bool HasPrinter => !string.IsNullOrWhiteSpace(_settings.Load().PrinterAddress);
 
@@ -285,7 +292,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
     /// <summary>„Erledigt“: heute schon bezahlt, nur zum Ansehen.</summary>
     public ObservableCollection<UnbilledItem> Done { get; } = [];
 
-    public string DoneTitle => $"Erledigt ({Done.Count})";
+    public string DoneTitle => T(TextKeys.Keys.Pos.View.DoneTitle, new { number = Done.Count });
 
     public bool HasDone => Done.Count > 0;
 
@@ -353,7 +360,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
     public partial PosSettingsDto? Settings { get; private set; }
 
     public string DiscountLimitHint => Settings is { MayExceedLimit: false } s
-        ? $"Bis {s.DiscountLimitPercent.ToString("0.##", System.Globalization.CultureInfo.GetCultureInfo("de-AT"))} % möglich, darüber gibt die Standortleitung mit ihrer PIN frei."
+        ? T(TextKeys.Keys.Pos.Cash.DiscountLimit, new { percent = s.DiscountLimitPercent.ToString("0.##", System.Globalization.CultureInfo.GetCultureInfo("de-AT")) })
         : "";
 
     partial void OnSettingsChanged(PosSettingsDto? value)
@@ -497,10 +504,10 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
     public string VatCheckText => VatCheck switch
     {
         null => "",
-        { Status: VatIdCheckStatus.Pending } => "UID wird geprüft …",
-        { Status: VatIdCheckStatus.Valid } c => $"UID gültig{(c.Name is { } n ? $": {n}" : "")}{(c.ConsultationNumber is { } nr ? $" · Abfrage {nr}" : "")}",
-        { Status: VatIdCheckStatus.Invalid } => "UID ungültig laut VIES.",
-        _ => VatCheck.Message ?? "VIES hat nicht geantwortet; später nochmals prüfen.",
+        { Status: VatIdCheckStatus.Pending } => T(TextKeys.Keys.Pos.View.VatCheckText),
+        { Status: VatIdCheckStatus.Valid } c => T(TextKeys.Keys.Pos.Cash.VatIdValid) + (c.Name is { } n ? $": {n}" : "") + (c.ConsultationNumber is { } nr ? $" · {T(TextKeys.Keys.Pos.Cash.VatIdQuery, new { number = nr })}" : ""),
+        { Status: VatIdCheckStatus.Invalid } => T(TextKeys.Keys.Pos.View.VatCheckText2),
+        _ => VatCheck.Message ?? T(TextKeys.Keys.Pos.View.VatCheckText3),
     };
 
     /// <summary>Kundin des Belegs, deren gespeicherter Rechnungsempfänger vorbelegt wurde und den die Kassa nach dem Übernehmen nachführt.</summary>
@@ -510,12 +517,12 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
 
     public bool CanRememberRecipient => InvoiceCustomer is not null;
 
-    public string RememberRecipientText => InvoiceCustomer is { } c ? $"Bei {c.InHouseName} als Rechnungsempfänger merken" : "";
+    public string RememberRecipientText => InvoiceCustomer is { } c ? T(TextKeys.Keys.Pos.View.RememberRecipientText, new { inHouseName = c.InHouseName }) : "";
 
     [ObservableProperty]
     public partial bool RememberRecipient { get; set; }
 
-    public string DiscountTitle => DiscountLine is { } line ? $"Rabatt auf „{line.Description}“ in {(DiscountInPercent ? "%" : Currency)}" : "";
+    public string DiscountTitle => DiscountLine is { } line ? T(TextKeys.Keys.Pos.Cash.DiscountTitle, new { description = line.Description, unit = DiscountInPercent ? "%" : Currency }) : "";
 
     public ObservableCollection<BillDto> OpenBills { get; } = [];
 
@@ -538,13 +545,14 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
 
     /// <summary>Hinweis bei Terminen, die der Gast vorab über Treatwell bezahlt hat: der Betrag ist als Zahlungsart vorgeschlagen und wird nicht noch einmal verlangt.</summary>
     public string PlatformPrepaidText => Bill is { PlatformPrepaid: > 0 } bill
-        ? $"Vorab über Treatwell bezahlt: {Format(Math.Min(bill.PlatformPrepaid, bill.Open))}{(bill.PlatformReference is { } reference ? $" (Buchung {reference})" : "")}. "
-            + "Der Betrag wird nicht noch einmal vom Gast verlangt; der Umsatz läuft trotzdem über die Kassa."
+        ? bill.PlatformReference is { } reference
+            ? T(TextKeys.Keys.Pos.Cash.PlatformPrepaidBooking, new { amount = Format(Math.Min(bill.PlatformPrepaid, bill.Open)), reference })
+            : T(TextKeys.Keys.Pos.Cash.PlatformPrepaid, new { amount = Format(Math.Min(bill.PlatformPrepaid, bill.Open)) })
         : "";
 
     /// <summary>Hinweis auf den Barzahlungsrabatt des Spas: so viel günstiger, wenn der Gast alles bar bezahlt.</summary>
     public string CashDiscountText => Bill is { CashDiscount: > 0 } bill
-        ? $"Bar {Format(bill.CashDiscount)} günstiger ({bill.CashDiscountPercent.ToString("0.##", System.Globalization.CultureInfo.GetCultureInfo("de-AT"))} % Barzahlungsrabatt)"
+        ? T(TextKeys.Keys.Pos.Cash.CashDiscount, new { amount = Format(bill.CashDiscount), percent = bill.CashDiscountPercent.ToString("0.##", System.Globalization.CultureInfo.GetCultureInfo("de-AT")) })
         : "";
 
     [ObservableProperty]
@@ -568,7 +576,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
     [ObservableProperty]
     public partial bool IsWorking { get; private set; }
 
-    private const string NeedsConnection = "Kassieren braucht eine Verbindung. Verbindung prüfen und erneut versuchen.";
+    private string NeedsConnection => T(TextKeys.Keys.Pos.Cash.NeedsConnection);
 
     [ObservableProperty]
     public partial string CoverText { get; private set; } = "";
@@ -618,13 +626,13 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
     /// </summary>
     public bool ShowPayForm => !(HasReceipt && !HasBill);
 
-    public string PaidText => Receipt is { } receipt ? $"Bezahlt · {receipt.Title}" : "";
+    public string PaidText => Receipt is { } receipt ? T(TextKeys.Keys.Pos.View.Paid, new { title = receipt.Title }) : "";
 
     /// <summary>Zahlungsarten mit Beträgen im Stand „Bezahlt“: dieselben Zeilen wie auf dem Beleg links, so wie der Server sie liefert.</summary>
     public IReadOnlyList<ReceiptRow> PaidPayments => Receipt?.Payments ?? [];
 
     /// <summary>„Rückgeld: …“ im Stand „Bezahlt“, nur wenn der Beleg ein Rückgeld über 0 ausweist.</summary>
-    public string? PaidChangeText => Receipt?.Change is { } change ? $"Rückgeld: {change}" : null;
+    public string? PaidChangeText => Receipt?.Change is { } change ? T(TextKeys.Keys.Pos.View.PaidChangeText, new { change }) : null;
 
     /// <summary>Währung dieser Kasse (CHF in der Schweiz, sonst Euro); alle Beträge der Kassa werden damit angezeigt.</summary>
     public string Currency => Money.CurrencyOf(Register?.Country ?? FiscalCountry.AT);
@@ -642,7 +650,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
     public bool ShowOpenRemainder => Bill is { } bill && bill.Open != bill.Total;
 
     /// <summary>Name im Haus, groß; der gültige Name (für Belege) steht klein darunter, wenn er abweicht.</summary>
-    public string CustomerText => Bill?.CustomerName ?? "Laufkundschaft";
+    public string CustomerText => Bill?.CustomerName ?? T(TextKeys.Keys.Pos.View.WalkIn);
 
     public string? CustomerLegalText => Bill is { CustomerLegalName: { } legal, CustomerName: var name } && legal != name ? legal : null;
 
@@ -656,7 +664,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
 
     private Task? _initialization;
 
-    private const string NoRegisterMessage = "An diesem Standort ist noch keine Kassa eingerichtet. Kassen legt die Standortleitung unter „Verwaltung“ → „Kassen“ an.";
+    private string NoRegisterMessage => T(TextKeys.Keys.Pos.Cash.NoRegister);
 
     /// <summary>Lädt Kassen und Artikel einmal; weitere Aufrufe warten auf dasselbe Laden.</summary>
     public Task InitializeAsync(Guid? locationId = null) => _initialization ??= LoadAsync(locationId);
@@ -694,7 +702,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
 
         if (Registers.Count == 0 && registers.Value.Any(r => r.IsActive))
         {
-            Error = "Die Kassen dieses Spas sind an einer anderen Stelle eingerichtet. Unter „Verwaltung“ → „Kassen“ eine Kassa für diese Stelle anlegen.";
+            Error = T(TextKeys.Keys.Pos.View.Error13);
             return;
         }
 
@@ -782,7 +790,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         Payments.Clear();
         foreach (var method in newValue?.PaymentMethods ?? [])
         {
-            Payments.Add(new PaymentEntry(method, UpdateCover));
+            Payments.Add(new PaymentEntry(method, UpdateCover, Translator));
         }
 
         _ = LoadDayAsync();
@@ -833,7 +841,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
 
         if (amount <= 0)
         {
-            Error = "Kein offener Betrag für die Karte.";
+            Error = T(TextKeys.Keys.Pos.View.Error14);
             return;
         }
 
@@ -942,9 +950,10 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
 
     /// <summary>Zeile wie geliefert: Uhrzeit, Gast, Betrag, darunter Behandlung, Person und Raum; Wartende mit „fertig seit …“.</summary>
     private UnbilledItem Row(PosDayEntryDto entry, bool waiting) => new(
-        $"{DayLayout.Local(entry.Start, Zone):HH:mm}", entry.CustomerName, entry.What, entry.Price is { } price ? Format(price) : "kein Preis", waiting,
+        $"{DayLayout.Local(entry.Start, Zone):HH:mm}", entry.CustomerName, entry.What, entry.Price is { } price ? Format(price) : T(TextKeys.Keys.Pos.Cash.NoPrice), waiting,
         entry.Appointment, entry.Visit, string.Join(" · ", new[] { entry.EmployeeName, entry.RoomName }.Where(n => !string.IsNullOrEmpty(n))),
-        waiting ? entry.FinishedAt is { } finished ? $"fertig seit {DayLayout.Local(finished, Zone):HH:mm}" : "fertig" : null);
+        waiting ? entry.FinishedAt is { } finished ? T(TextKeys.Keys.Pos.Cash.FinishedSince, new { time = $"{DayLayout.Local(finished, Zone):HH:mm}" }) : T(TextKeys.Keys.Pos.Cash.Finished) : null)
+    { Translator = Translator };
 
     /// <summary>Zeigt die Zeilen und Artikel, die zur Suche passen; die erste Zeile jeder Gruppe trägt ihren Titel.</summary>
     private void ApplySearch()
@@ -955,7 +964,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         UnbilledItem? previous = null;
         foreach (var row in rows)
         {
-            Unbilled.Add(previous?.IsDone == row.IsDone ? row : row with { GroupTitle = row.IsDone ? "Wartet auf Abrechnung" : "Später heute" });
+            Unbilled.Add(previous?.IsDone == row.IsDone ? row : row with { GroupTitle = row.IsDone ? T(TextKeys.Keys.Pos.View.GroupTitle) : T(TextKeys.Keys.Pos.View.GroupTitle2) });
             previous = row;
         }
 
@@ -1079,8 +1088,8 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
             }
 
             // Die Antwort „Einchecken und kassieren“ hat drei Wörter (Ausnahme zu 5.27): sie nennt genau, was geschieht; „Einchecken“ allein verschwiege die Rechnung.
-            var answer = await AskAsync(new ConfirmRequest("Einchecken und kassieren?",
-                "Der Termin wird eingecheckt und auf die Rechnung gelegt.", "Einchecken und kassieren", IsDestructive: false)).ConfigureAwait(true);
+            var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Pos.View.Text8),
+                T(TextKeys.Keys.Pos.View.Text9), T(TextKeys.Keys.Pos.View.Text10), IsDestructive: false)).ConfigureAwait(true);
             if (!answer.IsConfirmed)
             {
                 return;
@@ -1144,11 +1153,11 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         }
         else if (result.Status == System.Net.HttpStatusCode.NotFound)
         {
-            Error = $"Der Code {code} gehört zu keinem Artikel der Kassa. Das Material und sein Verkaufsprodukt legt die Leitung im Lager an.";
+            Error = T(TextKeys.Keys.Pos.View.Error15, new { code });
         }
         else
         {
-            Error = result.Error ?? "Der Code wurde nicht gesucht.";
+            Error = result.Error ?? T(TextKeys.Keys.Pos.View.Error16);
         }
     }
 
@@ -1157,7 +1166,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
     private async Task SellVoucherAsync()
     {
         var value = Money.Parse(VoucherValue) ?? 0;
-        VoucherValueError = value > 0 ? null : "Bitte einen Betrag über 0 eintragen.";
+        VoucherValueError = value > 0 ? null : T(TextKeys.Keys.Pos.View.VoucherValueError);
         if (VoucherValueError is not null)
         {
             FocusTarget = VoucherValueField;
@@ -1182,7 +1191,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
     {
         if (VoucherTreatment is not { } treatment)
         {
-            VoucherTreatmentError = "Bitte eine Behandlung wählen.";
+            VoucherTreatmentError = T(TextKeys.Keys.Pos.View.VoucherTreatmentError2);
             FocusTarget = VoucherTreatmentField;
             return;
         }
@@ -1359,8 +1368,8 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         }
 
         var session = _invoiceSession;
-        var answer = await AskAsync(new ConfirmRequest("Eingaben verwerfen?", "Die Eingaben zum Rechnungsempfänger gehen beim Schließen verloren.",
-            "Verwerfen", CancelText: "Weiter bearbeiten")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Pos.View.Text11), T(TextKeys.Keys.Pos.View.Text12),
+            T(TextKeys.Keys.Common.Action.Discard), CancelText: T(TextKeys.Keys.Pos.View.Text13))).ConfigureAwait(true);
         return answer.IsConfirmed && IsCurrentInvoice(target, session);
     }
 
@@ -1393,7 +1402,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         }
 
         var session = _invoiceSession;
-        RecipientVatIdError = RecipientVatId.Trim().Length >= 4 ? null : "Bitte die UID-Nummer eintragen, mindestens 4 Zeichen.";
+        RecipientVatIdError = RecipientVatId.Trim().Length >= 4 ? null : T(TextKeys.Keys.Pos.View.RecipientVatIdError);
         if (RecipientVatIdError is not null)
         {
             FocusTarget = RecipientVatIdField;
@@ -1410,7 +1419,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         if (started.Value is null)
         {
             // Die Prüfung gehört zum UID-Feld; „Nicht übernommen“ in der Leiste gilt nur dem Übernehmen.
-            RecipientVatIdError = started.Error ?? "Die UID-Prüfung ist nicht gelungen.";
+            RecipientVatIdError = started.Error ?? T(TextKeys.Keys.Pos.View.RecipientVatIdError2);
             FocusTarget = RecipientVatIdField;
             return;
         }
@@ -1456,10 +1465,10 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         }
 
         var session = _invoiceSession;
-        RecipientNameError = RecipientName.Trim().Length == 0 ? "Bitte den Namen oder die Firma eintragen." : null;
-        RecipientStreetError = RecipientStreet.Trim().Length == 0 ? "Bitte Straße und Hausnummer eintragen." : null;
-        RecipientPostalCodeError = RecipientPostalCode.Trim().Length == 0 ? "Bitte die PLZ eintragen." : null;
-        RecipientCityError = RecipientCity.Trim().Length == 0 ? "Bitte den Ort eintragen." : null;
+        RecipientNameError = RecipientName.Trim().Length == 0 ? T(TextKeys.Keys.Pos.View.RecipientNameError) : null;
+        RecipientStreetError = RecipientStreet.Trim().Length == 0 ? T(TextKeys.Keys.Pos.View.RecipientStreetError) : null;
+        RecipientPostalCodeError = RecipientPostalCode.Trim().Length == 0 ? T(TextKeys.Keys.Pos.View.RecipientPostalCodeError) : null;
+        RecipientCityError = RecipientCity.Trim().Length == 0 ? T(TextKeys.Keys.Pos.View.RecipientCityError) : null;
         if (FirstInvalidRecipientField() is { } invalid)
         {
             FocusTarget = invalid;
@@ -1491,7 +1500,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
 
         Error = null;
         _invoiceIssuedId = result.Value.Id;
-        _invoiceIssuedText = $"{ReceiptViewModel.TitleOf(result.Value)} ausgestellt an {name}.";
+        _invoiceIssuedText = T(TextKeys.Keys.Pos.Paper.InvoiceIssued, new { title = ReceiptViewModel.TitleOf(result.Value, Translator), name });
         var stillHere = IsCurrentInvoice(target, session);
         if (stillHere)
         {
@@ -1512,7 +1521,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
                 new CustomerBilling(recipient.Name, recipient.Address, recipient.VatId)).ConfigureAwait(true);
             if (saved.Value is null)
             {
-                Error = $"Rechnung erstellt, aber der Empfänger wurde nicht bei der Kundin gespeichert: {saved.Error}";
+                Error = T(TextKeys.Keys.Pos.View.Error17, new { error = saved.Error });
             }
         }
 
@@ -1546,11 +1555,10 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
     {
         var notChecked = vatId.Length > 0 && ValidCheckFor(vatId) is null;
         var lines = new[] { name }.Concat(address.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
-            .Concat(vatId.Length == 0 ? [] : [$"UID {vatId}"]);
-        var answer = await AskAsync(new ConfirmRequest("Empfänger übernehmen?",
-            "Er steht danach auf der Rechnung und lässt sich nicht mehr ändern. Ändern geht nur mit Storno und neu kassieren."
-            + $"\n\n{string.Join('\n', lines)}" + (notChecked ? "\n\nDie UID ist nicht geprüft." : ""),
-            notChecked ? "Trotzdem übernehmen" : "Übernehmen", IsDestructive: false, CancelText: notChecked ? "Zurück und prüfen" : "Zurück")).ConfigureAwait(true);
+            .Concat(vatId.Length == 0 ? [] : [T(TextKeys.Keys.Customers.Billing.VatId, new { vat = vatId })]);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Pos.View.Text14),
+            T(notChecked ? TextKeys.Keys.Pos.Cash.RecipientConfirmUnchecked : TextKeys.Keys.Pos.Cash.RecipientConfirm, new { lines = string.Join('\n', lines) }),
+            notChecked ? T(TextKeys.Keys.Pos.View.Text15) : T(TextKeys.Keys.Pos.View.Text16), IsDestructive: false, CancelText: notChecked ? T(TextKeys.Keys.Pos.View.Text17) : T(TextKeys.Keys.Pos.View.Text18))).ConfigureAwait(true);
         if (!answer.IsConfirmed && notChecked)
         {
             FocusTarget = CheckVatIdField;
@@ -1581,9 +1589,9 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         }
 
         var needsApproval = NeedsApproval;
-        DiscountInputError = DiscountRequest() is null ? "Der Rabatt ist nicht lesbar. Bitte z. B. 10 oder 5,50 eintragen." : null;
-        ApproverError = needsApproval && Approver is null ? "Bitte die Person wählen, die den Rabatt freigibt." : null;
-        ApprovalPinError = needsApproval && ApprovalPin.Trim().Length < 4 ? "Bitte die PIN mit mindestens 4 Ziffern eintragen." : null;
+        DiscountInputError = DiscountRequest() is null ? T(TextKeys.Keys.Pos.View.DiscountInputError) : null;
+        ApproverError = needsApproval && Approver is null ? T(TextKeys.Keys.Pos.View.ApproverError) : null;
+        ApprovalPinError = needsApproval && ApprovalPin.Trim().Length < 4 ? T(TextKeys.Keys.Pos.View.ApprovalPinError) : null;
         if (DiscountInputError is not null || ApproverError is not null || ApprovalPinError is not null)
         {
             FocusTarget = DiscountInputError is not null ? (DiscountInPercent ? DiscountPercentField : DiscountAmountField)
@@ -1689,7 +1697,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
             var register = Registers.FirstOrDefault(item => item.Id == bill.RegisterId && item.IsActive && !item.OtherSite);
             if (register is null)
             {
-                Error = "Die Kassa dieser Rechnung ist an diesem Gerät nicht verfügbar.";
+                Error = T(TextKeys.Keys.Pos.View.Error18);
                 return;
             }
 
@@ -1714,8 +1722,8 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
             return;
         }
 
-        var answer = await AskAsync(new ConfirmRequest("Rechnung verwerfen?",
-            "Die Positionen dieser Rechnung sind danach weg; die Termine stehen wieder unter „Heute abzurechnen“.", "Verwerfen")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Pos.View.Text19),
+            T(TextKeys.Keys.Pos.View.Text20), T(TextKeys.Keys.Common.Action.Discard))).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
             await DiscardBillAsync().ConfigureAwait(true);
@@ -1760,7 +1768,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         // Eine Rechnung ohne Verbindung gibt es nur an diesem Gerät: geparkt wäre sie weg.
         if (IsSubstitute)
         {
-            Error = "Ohne Verbindung lässt sich die Rechnung nicht parken. Bezahlen oder verwerfen.";
+            Error = T(TextKeys.Keys.Pos.View.Error19);
             return;
         }
 
@@ -1774,7 +1782,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
     {
         if (Payments.Any(p => p.IsLocked))
         {
-            Error = "Am Terminal läuft eine Zahlung oder sie ist genehmigt: erst bezahlen oder am Terminal stornieren.";
+            Error = T(TextKeys.Keys.Pos.View.Error20);
             return true;
         }
 
@@ -1871,17 +1879,17 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
             return;
         }
 
-        PrintText = "Druckt …";
+        PrintText = T(TextKeys.Keys.Common.State.Printing);
         var data = await _api.GetBytesAsync($"api/pos/receipts/{receiptId}/print?format=EscPos&width={settings.PrinterWidth}").ConfigureAwait(true);
         if (data.Value is null)
         {
-            PrintText = $"Nicht gedruckt: {data.Error}";
+            PrintText = T(TextKeys.Keys.Pos.View.PrintText3, new { error = data.Error });
             return;
         }
 
         PrintText = await _printer(settings.PrinterAddress).PrintAsync(data.Value, CancellationToken.None).ConfigureAwait(true) is { } error
-            ? $"Nicht gedruckt: {error}"
-            : "Beleg gedruckt.";
+            ? T(TextKeys.Keys.Pos.View.PrintText4, new { error })
+            : T(TextKeys.Keys.Pos.View.PrintText5);
     }
 
     /// <summary>Für Wege von außen (Shell): wahr, wenn nichts zu verlieren ist oder der Nutzer „Verwerfen“ wählt; dann ist die Erfassung beendet.</summary>
@@ -1914,12 +1922,12 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
     }
 
     /// <summary>Beleg mit Knopfblock „Drucken · PDF speichern · Per Mail senden“ (ADR 0092); der Nachdruck aus der Belegliste trägt „Kopie“.</summary>
-    internal ReceiptViewModel ReceiptFor(ReceiptDto receipt, bool copy) => new(receipt, Zone, Register?.Country ?? FiscalCountry.AT, OwnerLevel)
+    internal ReceiptViewModel ReceiptFor(ReceiptDto receipt, bool copy) => new(receipt, Zone, Register?.Country ?? FiscalCountry.AT, OwnerLevel, Translator)
     {
         InvoiceNotice = receipt.Id == _invoiceIssuedId ? _invoiceIssuedText : null,
-        Document = new DocumentActionsViewModel(ReceiptDocumentSource(receipt, copy), _api, Dialogs) { ShowToast = ShowToast },
+        Document = new DocumentActionsViewModel(ReceiptDocumentSource(receipt, copy, Translator), _api, Dialogs, translator: Translator) { ShowToast = ShowToast },
         VoucherDocuments = [.. receipt.IssuedVouchers.Select(v => new VoucherDocumentItem(
-            $"Gutschein {v.Code} als Geschenk", new DocumentActionsViewModel(VoucherDocumentSource(v), _api, Dialogs) { ShowToast = ShowToast },
+            T(TextKeys.Keys.Pos.View.VoucherDocumentItemLabel, new { code = v.Code }), new DocumentActionsViewModel(VoucherDocumentSource(v, Translator), _api, Dialogs, translator: Translator) { ShowToast = ShowToast },
             new AsyncRelayCommand(() => HandOverVoucherAsync(v))))],
     };
 
@@ -1927,8 +1935,8 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
     /// Pfade des Geschenk-PDFs eines Gutscheins (PDF-Ausgaben E): Drucken, Speichern und Senden an den Käufer oder eine eingetippte Adresse. Ein geöffneter Druckdialog wird vermerkt (<c>…/printed</c>),
     /// damit die Gutscheinliste „Zum Drucken geöffnet am …“ zeigt (ADR 0101).
     /// </summary>
-    internal static DocumentSource VoucherDocumentSource(VoucherDto voucher) =>
-        new($"Gutschein {voucher.Code}", $"api/pos/vouchers/{voucher.Id}/pdf", $"api/pos/vouchers/{voucher.Id}/send", PrintedPath: $"api/pos/vouchers/{voucher.Id}/printed");
+    internal static DocumentSource VoucherDocumentSource(VoucherDto voucher, ITranslator? translator = null) =>
+        new((translator ?? Translations.German).Translate(TextKeys.Keys.Pos.Voucher.DocumentTitle, new { code = voucher.Code }), $"api/pos/vouchers/{voucher.Id}/pdf", $"api/pos/vouchers/{voucher.Id}/send", PrintedPath: $"api/pos/vouchers/{voucher.Id}/printed");
 
     /// <summary>„Übergeben“: vermerkt, dass der Gutschein persönlich ausgehändigt wurde (<c>…/handed-over</c>); die Gutscheinliste zeigt „Übergeben am …“.</summary>
     private async Task HandOverVoucherAsync(VoucherDto voucher)
@@ -1936,7 +1944,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         var result = await _api.PostAsync<object>($"api/pos/vouchers/{voucher.Id}/handed-over", null).ConfigureAwait(true);
         if (result.Ok)
         {
-            ShowToast($"Gutschein {voucher.Code} als übergeben vermerkt");
+            ShowToast(T(TextKeys.Keys.Pos.View.ShowToast, new { code = voucher.Code }));
         }
         else
         {
@@ -1945,11 +1953,11 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
     }
 
     /// <summary>Pfade des Beleg-PDFs: A4 als Standard („A4 drucken“, weil „Drucken“ der Bondrucker ist), Bon-Format im Menü, Versand an den Gast.</summary>
-    internal static DocumentSource ReceiptDocumentSource(ReceiptDto receipt, bool copy)
+    internal static DocumentSource ReceiptDocumentSource(ReceiptDto receipt, bool copy, ITranslator? translator = null)
     {
         var copyQuery = copy ? "copy=true" : null;
-        return new DocumentSource(ReceiptViewModel.TitleOf(receipt), WithQuery($"api/pos/receipts/{receipt.Id}/pdf", copyQuery), $"api/pos/receipts/{receipt.Id}/send",
-            AlternativePdfPath: WithQuery($"api/pos/receipts/{receipt.Id}/pdf", "format=Receipt", copyQuery), PrintLabel: "A4 drucken");
+        return new DocumentSource(ReceiptViewModel.TitleOf(receipt, translator), WithQuery($"api/pos/receipts/{receipt.Id}/pdf", copyQuery), $"api/pos/receipts/{receipt.Id}/send",
+            AlternativePdfPath: WithQuery($"api/pos/receipts/{receipt.Id}/pdf", "format=Receipt", copyQuery), PrintLabel: (translator ?? Translations.German).Translate(TextKeys.Keys.Pos.Paper.PrintA4));
 
         static string WithQuery(string path, params string?[] query) =>
             string.Join('&', query.Where(q => q is not null)) is { Length: > 0 } joined ? $"{path}?{joined}" : path;
@@ -1995,8 +2003,9 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         {
             var quantity = line.Quantity > 1 ? $"{line.Quantity} ×" : "";
             // Ohne Verbindung kennt das Gerät den Steuersatz nicht; ihn setzt die Kasse bei der Nacherfassung.
-            var tax = IsSubstitute ? "inkl. USt"
-                : line.Discount > 0 ? $"{line.TaxPercent:0.#} % USt · {line.DiscountNote ?? "Rabatt"} −{Format(line.Discount)}" : $"{line.TaxPercent:0.#} % USt";
+            var tax = IsSubstitute ? T(TextKeys.Keys.Pos.Paper.InclusiveTax)
+                : line.Discount > 0 ? T(TextKeys.Keys.Pos.Paper.TaxWithDiscount, new { percent = $"{line.TaxPercent:0.#}", discount = line.DiscountNote ?? T(TextKeys.Keys.Pos.Paper.Discount), amount = Format(line.Discount) })
+                : T(TextKeys.Keys.Pos.Bill.VatRate, new { percent = $"{line.TaxPercent:0.#}" });
             Lines.Add(new BillLineItem(line.Description, quantity, Format(line.Amount), tax, line));
         }
 
@@ -2028,7 +2037,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         var tip = string.IsNullOrWhiteSpace(TipText) ? 0 : Money.Parse(TipText);
         if (amounts.Any(a => a.Amount is null) || tip is null or < 0)
         {
-            CoverText = "Betrag nicht lesbar";
+            CoverText = T(TextKeys.Keys.Pos.View.CoverText);
             ChangeText = "";
             HasNonCashSurplus = false;
             CanPay = false;
@@ -2049,11 +2058,11 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         open += tip.Value;
         var rest = open - other - cash;
         var change = cash > 0 ? cash - Math.Max(0, open - other) : 0;
-        CoverText = rest > 0 ? $"Noch offen: {Format(rest)}"
-            : tip.Value > 0 ? $"Alles gedeckt, davon {Format(tip.Value)} Trinkgeld"
-            : HasNonCashSurplus ? $"Zu viel: {Format(other - open)} über dem offenen Betrag"
-            : "Alles gedeckt";
-        ChangeText = change > 0 ? $"Rückgeld: {Format(change)}" : "";
+        CoverText = rest > 0 ? T(TextKeys.Keys.Pos.Cash.StillOpen, new { amount = Format(rest) })
+            : tip.Value > 0 ? T(TextKeys.Keys.Pos.Cash.CoveredWithTip, new { amount = Format(tip.Value) })
+            : HasNonCashSurplus ? T(TextKeys.Keys.Pos.Cash.TooMuch, new { amount = Format(other - open) })
+            : T(TextKeys.Keys.Pos.View.CoverText2);
+        ChangeText = change > 0 ? T(TextKeys.Keys.Pos.Cash.Change, new { amount = Format(change) }) : "";
         var vouchersComplete = Payments.Where(p => p.IsVoucher && (Money.Parse(p.Amount) ?? 0) > 0).All(p => p.VoucherCode.Trim().Length > 0);
         var cardWaiting = Payments.Any(p => p.IsWaiting);
         CanPay = due > 0 && rest <= 0 && other <= open && vouchersComplete && !cardWaiting;
@@ -2069,9 +2078,12 @@ public sealed record VoucherDocumentItem(string Label, DocumentActionsViewModel 
 /// <summary>
 /// Signierter Beleg zum Anzeigen nach dem Bezahlen. <paramref name="ownerLevel"/>: Inhaber und Manager; nur sie stornieren einen Anzahlungsbeleg (ADR 0073, Ä51).
 /// </summary>
-public sealed class ReceiptViewModel(ReceiptDto receipt, TimeZoneInfo zone, FiscalCountry country, bool ownerLevel = false)
+public sealed class ReceiptViewModel(ReceiptDto receipt, TimeZoneInfo zone, FiscalCountry country, bool ownerLevel = false, ITranslator? translator = null)
 {
-    public const string PracticeLabel = "ÜBUNGSKASSA – kein gültiger Beleg";
+    private string T(string key, object? values = null) => (translator ?? Translations.German).Translate(key, values);
+
+    /// <summary>Überschrift auf Übungsbelegen; wie alles auf dem Beleg immer deutsch, nicht in der Oberflächensprache (ADR 0112, Punkt 9).</summary>
+    public static string PracticeLabel => Translations.German.Translate(TextKeys.Keys.Pos.Paper.PracticeLabel);
 
     public ReceiptDto Receipt { get; } = receipt;
 
@@ -2090,31 +2102,36 @@ public sealed class ReceiptViewModel(ReceiptDto receipt, TimeZoneInfo zone, Fisc
 
     /// <summary>Vermerke „Per Mail gesendet an … am … von …“, damit die Rezeption Doppelsendungen sieht.</summary>
     public IReadOnlyList<string> SentMailLines => Receipt.SentMails is { } sent
-        ? [.. sent.Select(m => $"Per Mail gesendet an {m.To} am {DayLayout.Local(m.SentAt, zone):dd.MM.yyyy HH:mm}{(m.SentBy is null ? "" : $" von {m.SentBy}")}")]
+        ? [.. sent.Select(m => T(m.SentBy is null ? TextKeys.Keys.Pos.Paper.SentByMail : TextKeys.Keys.Pos.Paper.SentByMailFrom,
+            new { to = m.To, at = $"{DayLayout.Local(m.SentAt, zone):dd.MM.yyyy HH:mm}", by = m.SentBy ?? "" }))]
         : [];
 
     public bool HasSentMails => SentMailLines.Count > 0;
 
     private string Format(decimal amount) => Money.Format(amount, Money.CurrencyOf(country));
 
-    public string Title => TitleOf(Receipt);
+    public string Title => TitleOf(Receipt, translator);
 
     /// <summary>Ersatzbeleg (ADR 0096): ohne Verbindung am Gerät ausgegeben, noch ohne Nummer der Kasse und ohne Signatur.</summary>
     public bool IsSubstitute => Receipt is { Number: 0, SubstituteNumber: not null };
 
     /// <summary>„Nacherfassung zu Ersatzbeleg E-… vom 16.11.2026 10:42“ auf dem nacherfassten Beleg, sonst null.</summary>
     public string? SubstituteNote => Receipt is { Number: > 0, SubstituteNumber: { } number, SubstituteIssuedAt: { } at }
-        ? $"Nacherfassung zu Ersatzbeleg {number} vom {DayLayout.Local(at, zone):dd.MM.yyyy HH:mm}"
+        ? T(TextKeys.Keys.Pos.Paper.RecordedLater, new { number, at = $"{DayLayout.Local(at, zone):dd.MM.yyyy HH:mm}" })
         : null;
 
-    public static string TitleOf(ReceiptDto receipt) => receipt.Kind switch
+    public static string TitleOf(ReceiptDto receipt, ITranslator? translator = null)
     {
-        ReceiptKind.Sale when receipt is { Number: 0, SubstituteNumber: { } substitute } => $"Ersatzbeleg {substitute}",
-        ReceiptKind.Void => $"Stornobeleg Nr. {receipt.Number}",
-        ReceiptKind.Sale when receipt.Recipient is not null => $"Rechnung Nr. {receipt.RegisterCode}-{receipt.Number}",
-        ReceiptKind.Sale => $"Beleg Nr. {receipt.Number}",
-        _ => $"Sonderbeleg Nr. {receipt.Number}",
-    };
+        var texts = translator ?? Translations.German;
+        return receipt.Kind switch
+        {
+            ReceiptKind.Sale when receipt is { Number: 0, SubstituteNumber: { } substitute } => texts.Translate(TextKeys.Keys.Pos.Paper.Title.Substitute, new { number = substitute }),
+            ReceiptKind.Void => texts.Translate(TextKeys.Keys.Pos.Paper.Title.Voided, new { number = receipt.Number }),
+            ReceiptKind.Sale when receipt.Recipient is not null => texts.Translate(TextKeys.Keys.Pos.Paper.Title.Invoice, new { register = receipt.RegisterCode, number = receipt.Number }),
+            ReceiptKind.Sale => texts.Translate(TextKeys.Keys.Pos.Paper.Title.Sale, new { number = receipt.Number }),
+            _ => texts.Translate(TextKeys.Keys.Pos.Paper.Title.Special, new { number = receipt.Number }),
+        };
+    }
 
     /// <summary>Rechnungsempfänger (Firmenkunden): einmal je Beleg, danach druckt der Beleg als Rechnung.</summary>
     public bool HasRecipient => Receipt.Recipient is not null;
@@ -2132,7 +2149,7 @@ public sealed class ReceiptViewModel(ReceiptDto receipt, TimeZoneInfo zone, Fisc
 
     /// <summary>Über der Kleinbetragsgrenze braucht eine Rechnung an ein Unternehmen den Empfänger (AT 400 €, DE 250 €, CH 400 CHF).</summary>
     public string? InvoiceHint => CanAddRecipient && Receipt.SmallInvoiceLimit is { } limit && Receipt.Total > limit
-        ? $"Über {Format(limit)}: Für ein Unternehmen braucht die Rechnung Name und Anschrift des Empfängers."
+        ? T(TextKeys.Keys.Pos.Paper.InvoiceHint, new { limit = Format(limit) })
         : null;
 
     /// <summary>Unternehmensangaben des Standorts, soweit sie nicht schon im Belegkopf stehen.</summary>
@@ -2140,7 +2157,7 @@ public sealed class ReceiptViewModel(ReceiptDto receipt, TimeZoneInfo zone, Fisc
         ? [.. new[]
             {
                 c.LegalName,
-                c.VatId is { } vat ? $"UID {vat}" : null,
+                c.VatId is { } vat ? Translations.German.Translate(TextKeys.Keys.Customers.Billing.VatId, new { vat }) : null,
                 c.CompanyRegisterNumber is { } fn ? string.Join(", ", new[] { fn, c.CompanyRegisterCourt }.Where(x => !string.IsNullOrWhiteSpace(x))) : null,
             }
             .Where(l => !string.IsNullOrWhiteSpace(l) && !Receipt.ReceiptHeader.Contains(l, StringComparison.OrdinalIgnoreCase))
@@ -2157,11 +2174,9 @@ public sealed class ReceiptViewModel(ReceiptDto receipt, TimeZoneInfo zone, Fisc
     /// <summary>Ein Anzahlungsbeleg lässt sich nur als Inhaber oder Manager stornieren; der Server lehnt es sonst mit 403 ab.</summary>
     public bool VoidBlockedByRole => Receipt.IsDepositReceipt && !ownerLevel;
 
-    public const string DepositVoidBlocked = "Anzahlungsbelege storniert nur die Leitung.";
-
     public string? VoidReason => Receipt.VoidReason is { } reason ? $"Storno: {reason}" : null;
 
-    public string Subtitle => $"Kassa {Receipt.RegisterCode} · {DayLayout.Local(Receipt.IssuedAt, zone):dd.MM.yyyy HH:mm}";
+    public string Subtitle => $"{T(TextKeys.Keys.Pos.Paper.Register, new { code = Receipt.RegisterCode })} · {DayLayout.Local(Receipt.IssuedAt, zone):dd.MM.yyyy HH:mm}";
 
     public IReadOnlyList<string> Header => Receipt.ReceiptHeader.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
 
@@ -2173,25 +2188,25 @@ public sealed class ReceiptViewModel(ReceiptDto receipt, TimeZoneInfo zone, Fisc
         .SelectMany(l =>
         {
             var row = new ReceiptRow(l.Quantity > 1 ? $"{l.Quantity} × {l.Description}" : l.Description, Format(l.Amount + l.Discount));
-            return l.Discount == 0 ? [row] : new[] { row, new ReceiptRow($"   {l.DiscountNote ?? "Rabatt"}", l.Discount > 0 ? $"−{Format(l.Discount)}" : Format(-l.Discount)) };
+            return l.Discount == 0 ? [row] : new[] { row, new ReceiptRow($"   {l.DiscountNote ?? T(TextKeys.Keys.Pos.Paper.Discount)}", l.Discount > 0 ? $"−{Format(l.Discount)}" : Format(-l.Discount)) };
         })
         .ToList();
 
     public IReadOnlyList<ReceiptRow> Taxes => Receipt.Taxes
-        .Select(t => new ReceiptRow($"{t.Percent:0.#} % USt von {Format(t.Net)}", Format(t.Tax)))
+        .Select(t => new ReceiptRow(T(TextKeys.Keys.Pos.Paper.TaxOf, new { percent = $"{t.Percent:0.#}", net = Format(t.Net) }), Format(t.Tax)))
         .ToList();
 
     /// <summary>Zahlungen des Belegs; Trinkgeld steht davor als eigene Zeile, weil es in den Zahlungen enthalten, aber kein Umsatz ist (ADR 0095).</summary>
-    public IReadOnlyList<ReceiptRow> Payments => (Receipt.Tip != 0 ? new[] { new ReceiptRow("Trinkgeld (kein Umsatz)", Format(Receipt.Tip)) } : [])
-        .Concat(Receipt.Payments.Select(p => new ReceiptRow(p.VoucherCode is { } code ? $"Gutschein {code}" : Money.MethodText(p.Method), Format(p.Amount))))
+    public IReadOnlyList<ReceiptRow> Payments => (Receipt.Tip != 0 ? new[] { new ReceiptRow(T(TextKeys.Keys.Pos.Paper.Tip), Format(Receipt.Tip)) } : [])
+        .Concat(Receipt.Payments.Select(p => new ReceiptRow(p.VoucherCode is { } code ? T(TextKeys.Keys.Pos.Paper.Voucher, new { code }) : Money.MethodText(p.Method), Format(p.Amount))))
         .ToList();
 
     /// <summary>Mit diesem Beleg ausgestellte Gutscheine: Code zum Mitgeben an den Gast, darunter das Ablaufdatum, falls gesetzt.</summary>
     public IReadOnlyList<ReceiptRow> Vouchers => Receipt.IssuedVouchers
         .SelectMany(v =>
         {
-            var row = new ReceiptRow(v.Kind == VoucherKind.SinglePurpose ? $"Gutschein {v.Code} (Behandlung)" : $"Gutschein {v.Code}", Format(v.InitialValue));
-            return v.ValidUntil is { } until ? new[] { row, new ReceiptRow($"   Einzulösen bis {DateInputParser.Format(until)}", "") } : [row];
+            var row = new ReceiptRow(v.Kind == VoucherKind.SinglePurpose ? T(TextKeys.Keys.Pos.Paper.VoucherTreatment, new { code = v.Code }) : T(TextKeys.Keys.Pos.Paper.Voucher, new { code = v.Code }), Format(v.InitialValue));
+            return v.ValidUntil is { } until ? new[] { row, new ReceiptRow($"   {T(TextKeys.Keys.Pos.Paper.RedeemUntil, new { until = DateInputParser.Format(until) })}", "") } : [row];
         })
         .ToList();
 
@@ -2206,12 +2221,12 @@ public sealed class ReceiptViewModel(ReceiptDto receipt, TimeZoneInfo zone, Fisc
     public bool HasPracticeSignature => IsPractice && !IsSubstitute && !SignatureFailed && Receipt.FiscalCode is not null;
 
     /// <summary>Ohne funktionierende Signatureinrichtung muss der Beleg den Hinweis tragen (RKSV, KassenSichV).</summary>
-    public string SignatureText => IsSubstitute ? "Ersatzbeleg, der signierte Beleg folgt"
+    public string SignatureText => IsSubstitute ? T(TextKeys.Keys.Pos.Paper.Signature.Substitute)
         : Receipt.SignatureDeviceFailed
-        ? "Sicherheitseinrichtung ausgefallen"
-        : Receipt.FiscalCode is null ? "Ohne Signaturpflicht"
-        : HasPracticeSignature ? "Test-Signatur"
-        : country == FiscalCountry.DE ? "Signiert (TSE)" : "Signiert nach RKSV";
+        ? T(TextKeys.Keys.Pos.Paper.Signature.DeviceFailed)
+        : Receipt.FiscalCode is null ? T(TextKeys.Keys.Pos.Paper.Signature.NotRequired)
+        : HasPracticeSignature ? T(TextKeys.Keys.Pos.Paper.Signature.Test)
+        : country == FiscalCountry.DE ? T(TextKeys.Keys.Pos.Paper.Signature.Tse) : T(TextKeys.Keys.Pos.Paper.Signature.Rksv);
 
     public bool SignatureFailed => Receipt.SignatureDeviceFailed;
 }

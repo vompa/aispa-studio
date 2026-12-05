@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -8,7 +9,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Kurze Bestätigung neben einem Kopier-Knopf (Kundenkarte T-024, Kundenübersicht T-031): „Kopiert.“ für <see cref="Duration"/>, „Nicht kopiert.“, wenn
 /// die Zwischenablage gerade belegt ist.
 /// </summary>
-public sealed partial class CopyFeedback(TimeProvider time) : ObservableObject
+public sealed partial class CopyFeedback(TimeProvider time, ITranslator? translator = null) : ObservableObject
 {
     private int _version;
 
@@ -35,11 +36,11 @@ public sealed partial class CopyFeedback(TimeProvider time) : ObservableObject
         try
         {
             await actions.CopyAsync(text.Trim()).ConfigureAwait(true);
-            Text = "Kopiert.";
+            Text = (translator ?? Translations.German).Translate(TextKeys.Keys.Common.Copy.Done);
         }
         catch (Exception ex) when (ex is ExternalException or InvalidOperationException or TimeoutException)
         {
-            Text = "Nicht kopiert.";
+            Text = (translator ?? Translations.German).Translate(TextKeys.Keys.Common.Copy.Failed);
         }
 
         _ = HideAsync(version);

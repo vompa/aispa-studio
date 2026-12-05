@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -23,7 +24,7 @@ public partial class AppointmentViewModel
 
     /// <summary>„30,00 € bezahlt (Karte), Beleg K1 Nr. 12, 08.03.2027.“ und wohin das Geld geht.</summary>
     public string DepositText => ReturnableDeposit is { } deposit
-        ? $"{Money.Format(deposit.Amount, deposit.Currency)} bezahlt ({deposit.Way}), Beleg {deposit.ReceiptText}. Beim Retournieren geht das Geld auf diesem Weg zurück: Storno-Beleg über die Kassa, der Grund steht darauf."
+        ? T(TextKeys.Keys.Appointment.Deposit.PaidText, new { amount = Money.Format(deposit.Amount, deposit.Currency), way = deposit.Way, receiptText = deposit.ReceiptText })
         : "";
 
     /// <summary>Stand der Anzahlung für alle, die den Kalender sehen; sie entsteht bei der Online-Buchung oder wenn die Rezeption sie per Link anfordert.</summary>
@@ -44,23 +45,30 @@ public partial class AppointmentViewModel
     /// über „Anzahlung retournieren“. Ohne bezahlte Anzahlung keine Zeile.
     /// </summary>
     public string? DepositKeptNotice => DepositState is { Voided: false, Status: OnlineDepositStatus.Paid or OnlineDepositStatus.Receipted } deposit
-        ? $"Die Anzahlung von {Money.Format(deposit.Amount, deposit.Currency)} bleibt bestehen; zurückgeben unter „Anzahlung retournieren“."
+        ? T(TextKeys.Keys.Appointment.Deposit.KeptNotice, new { amount = Money.Format(deposit.Amount, deposit.Currency) })
         : null;
 
     /// <summary>Anfordern, solange es keine Anzahlung gibt; erneut senden, solange sie nicht bezahlt ist.</summary>
     public bool CanRequestDeposit => MayBook && IsBooked
         && (DepositState is { } deposit ? deposit.Status is OnlineDepositStatus.Pending or OnlineDepositStatus.Failed : DepositOffer is not null);
 
-    public string RequestDepositText => DepositState is null ? "Anzahlung per Link" : "Link erneut senden";
+    public string RequestDepositText => DepositState is null ? T(TextKeys.Keys.Appointment.View.RequestDepositText) : T(TextKeys.Keys.Appointment.View.RequestDepositText2);
 
     public bool HasDepositState => DepositState is not null;
 
-    public string DepositTitle => DepositState is { Percent: >= 100 } ? "Vorauszahlung" : "Anzahlung";
+    public string DepositTitle => DepositState is { Percent: >= 100 } ? T(TextKeys.Keys.Appointment.Deposit.Prepayment) : T(TextKeys.Keys.Appointment.Deposit.DownPayment);
 
     /// <summary>„Bezahlt, Anzahlungsbeleg erstellt · 30,00 € (30 %) am 19.10.2026 09:00“.</summary>
-    public string DepositStateText => DepositState is { } deposit
-        ? $"{DepositStatusText(deposit)} · {Money.Format(deposit.Amount, deposit.Currency)} ({deposit.Percent} %){(deposit.PaidAt is { } paid ? $" am {Stamp(paid)}" : "")}"
-        : "";
+    public string DepositStateText => DepositState is { } deposit ? DepositStateLine(deposit) : "";
+
+    private string DepositStateLine(DepositStaffDto deposit)
+    {
+        var status = DepositStatusText(deposit);
+        var amount = Money.Format(deposit.Amount, deposit.Currency);
+        return deposit.PaidAt is { } paid
+            ? T(TextKeys.Keys.Appointment.Deposit.StateLinePaid, new { status, amount, percent = deposit.Percent, date = Stamp(paid) })
+            : T(TextKeys.Keys.Appointment.Deposit.StateLine, new { status, amount, percent = deposit.Percent });
+    }
 
     /// <summary>Erklärung des Servers, Frist und Fehler unter dem Stand.</summary>
     public IReadOnlyList<string> DepositLines
@@ -70,7 +78,7 @@ public partial class AppointmentViewModel
             if (DepositState is not { } deposit)
             {
                 return DepositOffer is { } offer
-                    ? [$"Der Standort verlangt {offer.Percent} % ({Money.Format(offer.Amount, offer.Currency)}). Der Gast bekommt einen Link (Mail, sonst SMS) und bezahlt dort; der Termin bleibt auch ohne Zahlung stehen."]
+                    ? [T(TextKeys.Keys.Appointment.Deposit.Offer, new { percent = offer.Percent, amount = Money.Format(offer.Amount, offer.Currency) })]
                     : [];
             }
 
@@ -78,7 +86,7 @@ public partial class AppointmentViewModel
             AddIfPresent(lines, deposit.Hint);
             if (deposit is { ReleaseAt: { } release, Status: OnlineDepositStatus.Pending or OnlineDepositStatus.Failed })
             {
-                lines.Add($"Freigabe ohne Zahlung am {Stamp(release)}");
+                lines.Add(T(TextKeys.Keys.Appointment.Deposit.ReleaseAt, new { date = Stamp(release) }));
             }
 
             AddIfPresent(lines, deposit.Error);
@@ -121,25 +129,25 @@ public partial class AppointmentViewModel
         var result = await Api.PostAsync<DepositStaffDto>($"api/appointments/{Appointment.Id}/deposit/request", null).ConfigureAwait(true);
         if (result.Value is not { } deposit)
         {
-            ShowFailure("Link nicht verschickt", result.Error);
+            ShowFailure(T(TextKeys.Keys.Appointment.Link.NotSent), result.Error);
             return;
         }
 
         DepositState = deposit;
         DepositOffer = null;
-        ShowToast?.Invoke("Link an den Gast verschickt");
+        ShowToast?.Invoke(T(TextKeys.Keys.Appointment.Link.Sent));
     }
 
-    private static string DepositStatusText(DepositStaffDto deposit) => deposit switch
+    private string DepositStatusText(DepositStaffDto deposit) => deposit switch
     {
-        { Voided: true } => "Anzahlungsbeleg storniert",
-        { Status: OnlineDepositStatus.Pending } => "Noch nicht bezahlt",
-        { Status: OnlineDepositStatus.Paid } => "Bezahlt, Beleg wird erstellt …",
-        { Status: OnlineDepositStatus.Receipted } => "Bezahlt, Anzahlungsbeleg erstellt",
-        { Status: OnlineDepositStatus.Failed } => "Zahlung abgebrochen",
-        { Status: OnlineDepositStatus.Cancelled } => "Termin storniert, nichts bezahlt",
-        { Status: OnlineDepositStatus.Refunded } => "Erstattet",
-        _ => "Termin freigegeben (nicht bezahlt)",
+        { Voided: true } => T(TextKeys.Keys.Appointment.Deposit.Status.Voided),
+        { Status: OnlineDepositStatus.Pending } => T(TextKeys.Keys.Appointment.Deposit.Status.Pending),
+        { Status: OnlineDepositStatus.Paid } => T(TextKeys.Keys.Appointment.Deposit.Status.Paid),
+        { Status: OnlineDepositStatus.Receipted } => T(TextKeys.Keys.Appointment.Deposit.Status.Receipted),
+        { Status: OnlineDepositStatus.Failed } => T(TextKeys.Keys.Appointment.Deposit.Status.Failed),
+        { Status: OnlineDepositStatus.Cancelled } => T(TextKeys.Keys.Appointment.Deposit.Status.Cancelled),
+        { Status: OnlineDepositStatus.Refunded } => T(TextKeys.Keys.Appointment.Deposit.Refunded),
+        _ => T(TextKeys.Keys.Appointment.Deposit.Status.Released),
     };
 
     /// <summary>
@@ -158,27 +166,27 @@ public partial class AppointmentViewModel
         var hint = "";
         while (reason.Length == 0)
         {
-            var answer = await AskAsync(new ConfirmRequest("Anzahlung retournieren?",
-                $"{hint}Die Anzahlung von {amount} geht auf dem Zahlungsweg der Einzahlung ({deposit.Way}) zurück. Dafür entsteht ein Storno-Beleg an der Kassa; der Grund steht darauf.",
-                "Retournieren", InputLabel: "Grund (Pflicht)")).ConfigureAwait(true);
+            var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Appointment.View.Text2),
+                T(TextKeys.Keys.Appointment.View.Text3, new { hint, amount, way = deposit.Way }),
+                T(TextKeys.Keys.Appointment.Deposit.ReturnAction), InputLabel: T(TextKeys.Keys.Appointment.View.Text4))).ConfigureAwait(true);
             if (!answer.IsConfirmed)
             {
                 return;
             }
 
             reason = answer.Input?.Trim() ?? "";
-            hint = "Bitte einen Grund angeben. ";
+            hint = T(TextKeys.Keys.Appointment.Deposit.ReasonMissing) + " ";
         }
 
         var result = await Api.PostAsync<ReceiptDto>($"api/appointments/{Appointment.Id}/deposit-return", new DepositReturnRequest(reason)).ConfigureAwait(true);
         if (result.Value is not { } receipt)
         {
-            ShowFailure("Anzahlung nicht retourniert", result.Error);
+            ShowFailure(T(TextKeys.Keys.Appointment.Deposit.NotReturned), result.Error);
             return;
         }
 
         ReturnableDeposit = null;
         await LoadDepositStateAsync().ConfigureAwait(true);
-        ShowToast?.Invoke($"Anzahlung retourniert (Storno-Beleg {receipt.RegisterCode} Nr. {receipt.Number})");
+        ShowToast?.Invoke(T(TextKeys.Keys.Appointment.Deposit.Returned, new { registerCode = receipt.RegisterCode, number = receipt.Number }));
     }
 }

@@ -1,0 +1,357 @@
+{
+  "view": {
+    "textBlock": {
+      "text": "Verlauf"
+    },
+    "textBlock2": {
+      "text": "Was im Betrieb passiert ist: Buchungen, Stornos, Zahlungen und mehr"
+    },
+    "locationBox": {
+      "automationName": "Standort",
+      "toolTip": "Zeigt den Verlauf dieses Standorts oder aller Standorte."
+    },
+    "outputButton": {
+      "automationName": "Ausgabe",
+      "toolTip": "Den Verlauf mit den gewählten Filtern als Excel oder CSV speichern"
+    },
+    "textBlock3": {
+      "text": "Ausgabe"
+    },
+    "exportExcelItem": {
+      "header": "Als Excel speichern",
+      "automationName": "Verlauf als Excel speichern"
+    },
+    "exportCsvItem": {
+      "header": "Als CSV speichern",
+      "automationName": "Verlauf als CSV speichern"
+    },
+    "searchBox": {
+      "placeholderText": "Gast, Behandlung, Person oder Grund",
+      "automationName": "Verlauf durchsuchen",
+      "toolTip": "Die Suche geht über Gast, Behandlung, Person und Grund (Strg+F)."
+    },
+    "periodBar": {
+      "automationName": "Zeitraum"
+    },
+    "periodToday": {
+      "content": "Heute",
+      "automationName": "Zeitraum Heute"
+    },
+    "periodYesterday": {
+      "content": "Gestern",
+      "automationName": "Zeitraum Gestern"
+    },
+    "periodWeek": {
+      "content": "7 Tage",
+      "automationName": "Zeitraum 7 Tage"
+    },
+    "periodMonth": {
+      "content": "30 Tage",
+      "automationName": "Zeitraum 30 Tage"
+    },
+    "periodCustom": {
+      "content": "Zeitraum",
+      "automationName": "Zeitraum frei wählen"
+    },
+    "timeButton": {
+      "toolTip": "Nur Einträge zwischen zwei Uhrzeiten, an jedem Tag des Zeitraums."
+    },
+    "textBlock4": {
+      "text": "Uhrzeit"
+    },
+    "timeFromField": {
+      "automationName": "Uhrzeit von"
+    },
+    "textBlock5": {
+      "text": "bis"
+    },
+    "timeUntilField": {
+      "automationName": "Uhrzeit bis"
+    },
+    "clearTimeButton": {
+      "content": "Ganzer Tag"
+    },
+    "fromField": {
+      "automationName": "Von"
+    },
+    "textBlock6": {
+      "text": "bis"
+    },
+    "untilField": {
+      "automationName": "Bis"
+    },
+    "allKindsButton": {
+      "toolTip": "Alle Arten von Einträgen wählen, auch die ohne eigenen Chip."
+    },
+    "kindGroupList": {
+      "automationName": "Alle Arten"
+    },
+    "personBox": {
+      "automationName": "Person",
+      "toolTip": "Zeigt nur, was diese Person gemacht hat."
+    },
+    "channelBox": {
+      "automationName": "Kanal",
+      "toolTip": "Zeigt nur Einträge, die über diesen Weg entstanden sind."
+    },
+    "resetChip": {
+      "automationName": "Filter zurücksetzen",
+      "toolTip": "Filter zurücksetzen: leert Suche und Filter, der Zeitraum bleibt."
+    },
+    "textBlock7": {
+      "text": "Filter zurücksetzen"
+    },
+    "textBlock8": {
+      "text": "Wird geladen …"
+    },
+    "emptyResetButton": {
+      "content": "Filter zurücksetzen"
+    },
+    "emptyWeekButton": {
+      "content": "Letzte 7 Tage anzeigen"
+    },
+    "list": {
+      "automationName": "Verlauf"
+    },
+    "moreTreatmentsLink": {
+      "toolTip": "Öffnet den Eintrag mit allen Angaben."
+    },
+    "originalReceiptLink": {
+      "toolTip": "Öffnet den Originalbeleg in der Kassa."
+    },
+    "changesLink": {
+      "toolTip": "Zeigt alle Änderungen dieses Eintrags oder nur die ersten."
+    },
+    "border": {
+      "toolTip": "Innerhalb der Stornofrist abgesagt"
+    },
+    "textBlock9": {
+      "text": "Kurzfristig"
+    },
+    "textBlock10": {
+      "text": "Online"
+    },
+    "textBlock11": {
+      "text": "Terminannahme"
+    },
+    "textBlock12": {
+      "text": "Automatisch"
+    },
+    "moreButton": {
+      "content": "Weitere laden"
+    },
+    "panelHeader": {
+      "closeTip": "Schließen (Esc)"
+    },
+    "grid": {
+      "toolTip": "Gast"
+    },
+    "grid2": {
+      "toolTip": "Behandlung und Zeit des Termins"
+    },
+    "stackPanel": {
+      "toolTip": "Telefon des Gastes"
+    },
+    "panelPhoneText": {
+      "automationName": "Telefon des Gastes"
+    },
+    "stackPanel2": {
+      "toolTip": "Person, die den Eintrag gemacht hat"
+    },
+    "stackPanel3": {
+      "toolTip": "Weg, über den der Eintrag entstanden ist"
+    },
+    "textBlock13": {
+      "text": "Werte"
+    },
+    "textBlock14": {
+      "text": "Feld"
+    },
+    "textBlock15": {
+      "text": "Vorher"
+    },
+    "textBlock16": {
+      "text": "Nachher"
+    },
+    "valuesList": {
+      "automationName": "Werte"
+    },
+    "restoreButton": {
+      "content": "Stornierung zurücknehmen",
+      "toolTip": "Bucht den Termin wieder, wenn Zeit, Person und Raum noch frei sind."
+    },
+    "receiptButton": {
+      "toolTip": "Zeigt den Beleg an der Kassa."
+    },
+    "originalReceiptButton": {
+      "content": "Originalbeleg öffnen",
+      "toolTip": "Zeigt den Beleg, den dieser Storno-Beleg aufhebt, an der Kassa."
+    },
+    "requestButton": {
+      "content": "Anfrage öffnen",
+      "toolTip": "Zeigt die Anfrage mit Text und Antwort."
+    },
+    "appointmentButton": {
+      "content": "Termin öffnen"
+    },
+    "customerButton": {
+      "content": "Kundenkarte öffnen",
+      "toolTip": "Öffnet die Kundenkarte des Gastes."
+    },
+    "treatmentButton": {
+      "content": "Behandlung öffnen",
+      "toolTip": "Zeigt die Behandlung in den Stammdaten."
+    },
+    "rosterButton": {
+      "content": "Dienstplan öffnen",
+      "toolTip": "Zeigt den Wochenplan der Woche des Eintrags."
+    },
+    "accessButton": {
+      "content": "Zugang öffnen",
+      "toolTip": "Zeigt den Zugang der Person im Team."
+    },
+    "appointmentEntriesLink": {
+      "toolTip": "Der Verlauf zeigt alle Einträge zu diesem Termin der letzten 30 Tage."
+    },
+    "textBlock17": {
+      "text": "Alles zu diesem Termin"
+    },
+    "error": "Das Enddatum liegt vor dem Startdatum.",
+    "error2": "Der Verlauf konnte nicht geladen werden.",
+    "error3": "Der Verlauf konnte nicht geladen werden.",
+    "receiptButtonText": "Stornobeleg öffnen",
+    "receiptButtonText2": "Beleg anzeigen",
+    "appointmentTip": "Öffnet den stornierten Termin im Kalender.",
+    "appointmentTip2": "Zeigt den Termin im Kalender.",
+    "treatmentHint": "Dafür braucht der Zugang das Recht, Behandlungen zu verwalten.",
+    "teamHint": "Dafür braucht der Zugang das Recht, das Team zu verwalten.",
+    "restoreHint": "Dafür braucht der Zugang das Recht, Termine zu buchen.",
+    "lateNotice": "Kurzfristig abgesagt: innerhalb der Stornofrist des Standorts.",
+    "panelError": "Der Termin konnte nicht geladen werden.",
+    "panelError2": "Der Termin konnte nicht geladen werden.",
+    "panelError3": "Die Stornierung ließ sich nicht zurücknehmen.",
+    "allKindsLabel": "Alle Arten · {{hiddenKindCount}} gewählt",
+    "allKindsLabel2": "Alle Arten",
+    "emptyText": "Nichts gefunden.",
+    "emptyText2": "Heute ist noch nichts passiert.",
+    "emptyText3": "Im gewählten Zeitraum ist nichts passiert.",
+    "kindTip": "Neue Termine, gebucht von der Rezeption oder online.",
+    "kindTip2": "Termine, die auf eine andere Zeit, Person oder einen anderen Raum gelegt wurden.",
+    "kindTip3": "Abgesagte Termine und Stornierungen, die zurückgenommen wurden.",
+    "kindTip4": "Einchecken, Erledigt, Nicht erschienen und andere Änderungen am Termin.",
+    "kindTip5": "Eingegangene Anfragen und was daraus wurde: gebucht, Zeiten vorgeschlagen, erledigt, Antwort freigegeben.",
+    "kindTip6": "Bezahlte Termine, Anzahlungen und stornierte Belege.",
+    "kindLabel": "Neue Kunden",
+    "kindTip7": "Gäste, die neu angelegt wurden.",
+    "kindTip8": "Änderungen an Kontakt, Notiz und Einstellungen eines Gastes.",
+    "kindTip9": "Änderungen an Behandlungen und ihren Preisen.",
+    "kindTip10": "Dienste, die eingetragen, geändert oder gelöscht wurden.",
+    "kindLabel2": "Benutzer-Zugänge",
+    "kindTip11": "Änderungen an Zugängen, Rollen und Firmendaten."
+  },
+  "kind": {
+    "status": "Terminstatus",
+    "booked": "Buchung",
+    "moved": "Verschoben",
+    "cancelled": "Storno",
+    "restored": "Storno zurückgenommen",
+    "appointmentChanged": "Termin geändert",
+    "paid": "Zahlung",
+    "deposit": "Anzahlung",
+    "receiptVoided": "Beleg storniert",
+    "customerCreated": "Neuer Kunde",
+    "customerChanged": "Kundendaten",
+    "treatmentChanged": "Behandlung",
+    "rosterChanged": "Dienstplan",
+    "accessChanged": "Zugang",
+    "request": "Anfrage",
+    "companyChanged": "Firmendaten",
+    "noShowFee": "Ausfallgebühr"
+  },
+  "row": {
+    "moreTreatments": "+ {{total}} weitere",
+    "showTreatments": "Alle {{total}} Behandlungen zeigen",
+    "originalLink": "Original Beleg Nr. {{number}} in der Kassa öffnen",
+    "showLess": "Weniger zeigen",
+    "moreChanges": "+ {{total}} weitere",
+    "showChanges": "Alle {{total}} Änderungen zeigen",
+    "originalReceipt": "zu Beleg Nr. {{number}}",
+    "withEmployee": "bei {{employee}}",
+    "receipt": "Beleg Nr. {{number}}",
+    "reason": "Grund: {{reason}}",
+    "feeCharged": "Ausfallgebühr {{amount}} von der Karte belastet",
+    "depositNotRefunded": "Anzahlung {{amount}} nicht erstattet",
+    "related": "{{text}}, gehört zum gewählten Termin"
+  },
+  "channel": {
+    "online": "Online",
+    "assistant": "Terminannahme",
+    "background": "Automatisch",
+    "reception": "Rezeption"
+  },
+  "filter": {
+    "allChannels": "Alle Kanäle",
+    "allPeople": "Alle Personen",
+    "me": "Ich ({{name}})",
+    "remove": "{{filter}} entfernen",
+    "appointmentDay": "Termine am {{day}}",
+    "allLocations": "Alle Standorte"
+  },
+  "chip": {
+    "bookings": "Buchungen",
+    "moved": "Verschoben",
+    "cancellations": "Stornos",
+    "requests": "Anfragen",
+    "payments": "Zahlungen",
+    "customerData": "Kundendaten",
+    "treatments": "Behandlungen",
+    "roster": "Dienstplan"
+  },
+  "group": {
+    "appointments": "Termine",
+    "money": "Geld",
+    "customers": "Kunden",
+    "operation": "Betrieb"
+  },
+  "lateNotice": {
+    "deadline_one": "Kurzfristig abgesagt: innerhalb der Stornofrist von {{count}} Stunde.",
+    "deadline_other": "Kurzfristig abgesagt: innerhalb der Stornofrist von {{count}} Stunden.",
+    "fee": "Laut Regel fallen {{percent}} % Ausfallgebühr an."
+  },
+  "restore": {
+    "done": "Termin wiederhergestellt: {{guest}}, {{when}}"
+  },
+  "dayHeader": {
+    "today": "Heute, {{date}}",
+    "yesterday": "Gestern, {{date}}"
+  },
+  "export": {
+    "list": "Verlauf"
+  },
+  "timeFilter": {
+    "from": "ab {{time}}",
+    "until": "bis {{time}}",
+    "none": "Uhrzeit"
+  },
+  "daySum": {
+    "payments": "Zahlungen {{amount}}",
+    "voids": "Stornos {{amount}}"
+  },
+  "kindChip": {
+    "hits": "{{label}}, {{count}} Treffer"
+  },
+  "appointmentFilter": {
+    "word": "Termin",
+    "label": "Termin: {{label}}"
+  },
+  "panelChannel": {
+    "assistant": "Terminannahme",
+    "background": "Automatisch",
+    "reception": "Rezeption"
+  },
+  "panel": {
+    "actor": "Person: {{value}}",
+    "channel": "Kanal: {{value}}",
+    "reason": "Grund: {{value}}"
+  }
+}

@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -11,18 +12,24 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Auswahl in einem Abschnitt: eine Behandlung, Zeit in Sauna oder Ruheraum (<c>AreaId</c>) oder „nichts“ für diesen Gast.</summary>
 public sealed record TreatmentChoice(Guid? Id, string Text, Guid? AreaId = null, int Minutes = 0)
 {
-    public static readonly TreatmentChoice None = new(null, "– nichts –");
+    public static TreatmentChoice None(ITranslator? translator = null) =>
+        new(null, (translator ?? Translations.German).Translate(TextKeys.Keys.Booking.Group.Choice.None));
 
-    public static TreatmentChoice Of(TreatmentDto t) => new(t.Id, $"{t.Name} · {t.DurationMinutes} Min.");
+    public static TreatmentChoice Of(TreatmentDto t, ITranslator? translator = null) =>
+        new(t.Id, WithMinutes(t.Name, t.DurationMinutes, translator ?? Translations.German));
 
-    public static TreatmentChoice Area(RoomDto area, int minutes) => new(null, $"{area.Name} · {minutes} Min.", area.Id, minutes);
+    public static TreatmentChoice Area(RoomDto area, int minutes, ITranslator? translator = null) =>
+        new(null, WithMinutes(area.Name, minutes, translator ?? Translations.German), area.Id, minutes);
+
+    private static string WithMinutes(string name, int minutes, ITranslator translator) =>
+        translator.Translate(TextKeys.Keys.Booking.Group.Choice.WithMinutes, new { name, minutes });
 
     public bool IsNone => Id is null && AreaId is null;
 }
 
 /// <summary>Ein Gast der gemeinsamen Buchung; bei Gruppen auch ohne Namen („Name folgt“).</summary>
-public partial class GroupGuestViewModel(CustomerSearchViewModel search, Action<GroupGuestViewModel> remove, Action? nameLaterChanged = null)
-    : ViewModelBase
+public partial class GroupGuestViewModel(CustomerSearchViewModel search, Action<GroupGuestViewModel> remove, Action? nameLaterChanged = null, ITranslator? translator = null)
+    : LocalizedViewModel(translator, nameof(GroupGuestViewModel.Label), nameof(GroupGuestViewModel.ShortName), nameof(GroupGuestViewModel.FullName))
 {
     public CustomerSearchViewModel Search { get; } = search;
 
@@ -30,7 +37,7 @@ public partial class GroupGuestViewModel(CustomerSearchViewModel search, Action<
     [NotifyPropertyChangedFor(nameof(Label))]
     public partial int Number { get; set; }
 
-    public string Label => $"Gast {Number}";
+    public string Label => T(TextKeys.Keys.Booking.Group.GuestLabel, new { number = Number });
 
     /// <summary>Fehler am Feld „Behandlung“ in der Karte des Gastes (masken.md, R8); verschwindet mit der nächsten Wahl.</summary>
     [ObservableProperty]
@@ -79,15 +86,32 @@ public partial class GroupEntryViewModel(GroupGuestViewModel guest, IReadOnlyLis
 {
     public GroupGuestViewModel Guest { get; } = guest;
 
-    public IReadOnlyList<TreatmentChoice> Choices { get; } = choices;
+    private TreatmentChoice _choice = choice;
 
-    [ObservableProperty]
-    public partial TreatmentChoice Choice { get; set; } = choice;
+    public IReadOnlyList<TreatmentChoice> Choices { get; private set; } = choices;
 
-    partial void OnChoiceChanged(TreatmentChoice value)
+    public TreatmentChoice Choice
     {
-        Guest.TreatmentError = null;
-        changed();
+        get => _choice;
+        set
+        {
+            // Beim Tausch der Liste schreibt die ComboBox kurz null; das ist keine Wahl.
+            if (value is not null && SetProperty(ref _choice, value))
+            {
+                Guest.TreatmentError = null;
+                changed();
+            }
+        }
+    }
+
+    /// <summary>Dieselbe Wahl aus der Liste in der neuen Sprache; sie gilt nicht als geändert, es wird nicht neu gesucht.</summary>
+    internal void Renew(IReadOnlyList<TreatmentChoice> renewed)
+    {
+        var chosen = renewed.First(c => (c.Id, c.AreaId, c.Minutes) == (_choice.Id, _choice.AreaId, _choice.Minutes));
+        Choices = renewed;
+        OnPropertyChanged(nameof(Choices));
+        _choice = chosen;
+        OnPropertyChanged(nameof(Choice));
     }
 }
 
@@ -97,7 +121,7 @@ public partial class GroupStepViewModel(Action<GroupStepViewModel> remove) : Vie
     public ObservableCollection<GroupEntryViewModel> Entries { get; } = [];
 
     [ObservableProperty]
-    public partial string Title { get; set; } = "Behandlungen";
+    public partial string Title { get; set; } = "";
 
     [ObservableProperty]
     public partial bool CanRemove { get; set; }
@@ -120,7 +144,7 @@ public sealed record GroupPreviewPart(DateTimeOffset Start, DateTimeOffset End, 
 /// Paar- oder Spa-Tag-Buchung an der Rezeption: Gäste wählen, je Abschnitt ihre Behandlungen. Der Server sucht Zeiten, zu denen
 /// alles zusammenpasst (Personen, Räume, Paarsuite), und bucht alles oder nichts (ADR 0005, Belegung nur im Backend).
 /// </summary>
-public partial class GroupBookingViewModel : ViewModelBase
+public partial class GroupBookingViewModel : LocalizedViewModel
 {
     public const int MaxGuests = 8;
     public const int MaxSteps = 4;
@@ -132,13 +156,14 @@ public partial class GroupBookingViewModel : ViewModelBase
     private readonly TimeZoneInfo _zone;
     private readonly Func<GroupBookingResult, bool, Task> _booked;
     private readonly Action _close;
-    private readonly IReadOnlyList<TreatmentChoice> _choices;
+    private IReadOnlyList<TreatmentChoice>? _choices;
     private int _searchVersion;
     private string? _searchedKey;
     private Task? _search;
 
     public GroupBookingViewModel(IWorkstationApi api, LocationResources resources, DateOnly date, TimeZoneInfo zone,
-        Func<GroupBookingResult, bool, Task> booked, Action close, TimeProvider? time = null)
+        Func<GroupBookingResult, bool, Task> booked, Action close, TimeProvider? time = null, ITranslator? translator = null)
+        : base(translator, nameof(Plan), nameof(BookText), nameof(NameLaterNote), nameof(BookBlocker), nameof(PanelTitle), nameof(PanelTabText), nameof(PanelCloseTip))
     {
         _api = api;
         _resources = resources;
@@ -148,8 +173,6 @@ public partial class GroupBookingViewModel : ViewModelBase
         DateText = DateInputParser.Format(date);
         _booked = booked;
         _close = close;
-        _choices = [TreatmentChoice.None, .. resources.Treatments.Select(TreatmentChoice.Of),
-            .. resources.Rooms.Where(r => r.IsArea).SelectMany(r => AreaMinutes.Select(m => TreatmentChoice.Area(r, m)))];
         Guests.CollectionChanged += (_, _) => OnPropertyChanged(nameof(CanAddGuest));
         Steps.CollectionChanged += (_, _) => OnPropertyChanged(nameof(CanAddStep));
         BookCommand.CanExecuteChanged += (_, _) => OnPropertyChanged(nameof(BookBlocker));
@@ -157,10 +180,24 @@ public partial class GroupBookingViewModel : ViewModelBase
         AddGuest();
         AddGuest();
         AddStep();
-        var first = _choices.Count > 1 ? _choices[1] : TreatmentChoice.None;
+        var first = Choices.Count > 1 ? Choices[1] : Choices[0];
         foreach (var entry in Steps[0].Entries)
         {
             entry.Choice = first;
+        }
+    }
+
+    /// <summary>Behandlungen und Bereiche zur Wahl, für alle Abschnitte dieselbe Liste.</summary>
+    private IReadOnlyList<TreatmentChoice> Choices => CachedChoices(ref _choices, texts =>
+        [TreatmentChoice.None(texts), .. _resources.Treatments.Select(t => TreatmentChoice.Of(t, texts)),
+            .. _resources.Rooms.Where(r => r.IsArea).SelectMany(r => AreaMinutes.Select(m => TreatmentChoice.Area(r, m, texts)))]);
+
+    protected override void RenewChoiceLists()
+    {
+        _choices = null;
+        foreach (var entry in Steps.SelectMany(s => s.Entries))
+        {
+            entry.Renew(Choices);
         }
     }
 
@@ -287,7 +324,7 @@ public partial class GroupBookingViewModel : ViewModelBase
 
             var entries = Entries();
             var treatments = Slot.Slot.Items.Zip(entries.Where(e => e.TreatmentId is not null), (p, e) => (p.Start,
-                Text: $"{DayLayout.TimeText(p.Start, p.End, _zone)}  {e.Guest.ShortName}: {TreatmentName(e.TreatmentId!.Value)} bei {EmployeeName(p.EmployeeId)}, {RoomName(p.RoomId)}"));
+                Text: $"{DayLayout.TimeText(p.Start, p.End, _zone)}  {e.Guest.ShortName}: {T(TextKeys.Keys.Booking.Group.SlotLine, new { treatment = TreatmentName(e.TreatmentId!.Value), employee = EmployeeName(p.EmployeeId), room = RoomName(p.RoomId) })}"));
             var areas = (Slot.Slot.Areas ?? []).Zip(entries.Where(e => e.AreaId is not null), (a, e) => (Start: a.From,
                 Text: $"{DayLayout.TimeText(a.From, a.Until, _zone)}  {e.Guest.ShortName}: {RoomName(a.RoomId)}"));
             return [.. treatments.Concat(areas).OrderBy(p => p.Start).Select(p => p.Text)];
@@ -318,7 +355,7 @@ public partial class GroupBookingViewModel : ViewModelBase
 
     public bool SharedRoom => Slot?.Slot.SharedRoom == true;
 
-    public string BookText => Slot is not null ? $"{Slot.Text} alles buchen" : IsOffline ? $"{OfflineStartText} vormerken" : "Alles buchen";
+    public string BookText => Slot is not null ? T(TextKeys.Keys.Group.Booking.BookText, new { text = Slot.Text }) : IsOffline ? $"{OfflineStartText} vormerken" : T(TextKeys.Keys.Group.Booking.BookText2);
 
     /// <summary>Server nicht erreichbar: freie Zeiten gibt es nicht, die Rezeption trägt den Beginn selbst ein.</summary>
     [ObservableProperty]
@@ -360,7 +397,7 @@ public partial class GroupBookingViewModel : ViewModelBase
             OnPropertyChanged(nameof(Plan));
             OnPropertyChanged(nameof(NameLaterNote));
             BookCommand.NotifyCanExecuteChanged();
-        });
+        }, Translator);
         search.Changed += () =>
         {
             guest.NameChanged();
@@ -371,7 +408,7 @@ public partial class GroupBookingViewModel : ViewModelBase
         Guests.Add(guest);
         foreach (var step in Steps)
         {
-            step.Entries.Add(new GroupEntryViewModel(guest, _choices, TreatmentChoice.None, ChoicesChanged));
+            step.Entries.Add(new GroupEntryViewModel(guest, Choices, Choices[0], ChoicesChanged));
         }
 
         Renumber();
@@ -405,7 +442,7 @@ public partial class GroupBookingViewModel : ViewModelBase
         var step = new GroupStepViewModel(RemoveStep);
         foreach (var guest in Guests)
         {
-            step.Entries.Add(new GroupEntryViewModel(guest, _choices, TreatmentChoice.None, ChoicesChanged));
+            step.Entries.Add(new GroupEntryViewModel(guest, Choices, Choices[0], ChoicesChanged));
         }
 
         Steps.Add(step);
@@ -438,7 +475,7 @@ public partial class GroupBookingViewModel : ViewModelBase
 
         for (var i = 0; i < Steps.Count; i++)
         {
-            Steps[i].Title = Steps.Count > 1 ? $"Abschnitt {i + 1}" : "Behandlungen";
+            Steps[i].Title = Steps.Count > 1 ? T(TextKeys.Keys.Booking.Group.Step, new { number = i + 1 }) : T(TextKeys.Keys.Booking.Group.Treatments);
             Steps[i].CanRemove = Steps.Count > 1;
             Steps[i].IsFirst = i == 0;
         }
@@ -477,9 +514,8 @@ public partial class GroupBookingViewModel : ViewModelBase
     /// <summary>Hinweis unter den Gästen, sobald jemand „Name folgt“ hat.</summary>
     public string? NameLaterNote => !Guests.Any(g => g.NameLater) ? null
         : Booker is { } booker
-            ? $"Gäste ohne Namen laufen auf {$"{booker.FirstName} {booker.LastName}".Trim()}. Die Namen lassen sich später im Termin nachtragen, "
-                + "auch für Sauna und Ruheraum."
-            : "Mindestens ein Gast braucht einen Namen: wer bucht.";
+            ? T(TextKeys.Keys.Group.Names.RunningOn, new { name = $"{booker.FirstName} {booker.LastName}".Trim() })
+            : T(TextKeys.Keys.Group.Booking.NameLaterNote);
 
     /// <summary>Für die Suche reicht es, die Gäste zu unterscheiden; Gewählte gehen mit ihrer Id mit.</summary>
     private List<GroupBookingItem> Items(bool placeholders) =>
@@ -519,19 +555,19 @@ public partial class GroupBookingViewModel : ViewModelBase
         Slot = null;
         if (GuestsWithoutChoice().Any())
         {
-            SlotsNote = "Bitte erst für jeden Gast eine Behandlung wählen.";
+            SlotsNote = T(TextKeys.Keys.Group.Booking.SlotsNote);
             return;
         }
 
         if (items.Count == 0 || items.Count + areas.Count < 2)
         {
             SlotsNote = items.Count == 0 && areas.Count > 0
-                ? "Mindestens eine Behandlung wählen; Sauna oder Ruheraum allein bucht „Sauna und Ruheraum“."
-                : "Mindestens zwei Teile wählen, davon eine Behandlung.";
+                ? T(TextKeys.Keys.Group.Booking.SlotsNote2)
+                : T(TextKeys.Keys.Group.Booking.SlotsNote3);
             return;
         }
 
-        SlotsNote = "Suche Zeiten, zu denen alles passt …";
+        SlotsNote = T(TextKeys.Keys.Group.Booking.SlotsNote4);
         var result = await _api.PostAsync<List<GroupSlot>>($"api/locations/{_resources.Location.Id}/appointment-groups/availability",
             new GroupAvailabilityRequest(_date, items, Gap, areas.Count == 0 ? null : areas, Flexible)).ConfigureAwait(true);
         if (version != _searchVersion)
@@ -544,7 +580,7 @@ public partial class GroupBookingViewModel : ViewModelBase
         {
             _searchedKey = null;
             SlotsNote = IsOffline
-                ? "Ohne Verbindung: Beginn selbst eintragen. Ob alles zusammenpasst und wer behandelt, prüft AISPA Studio beim Abgleich."
+                ? T(TextKeys.Keys.Group.Booking.SlotsNote5)
                 : result.Error;
             return;
         }
@@ -563,7 +599,7 @@ public partial class GroupBookingViewModel : ViewModelBase
         }
     }
 
-    private const string NoCommonTimeNote = "An diesem Tag ist keine gemeinsame Zeit frei. Anderen Tag wählen.";
+    private string NoCommonTimeNote => T(TextKeys.Keys.Group.Slots.NoCommonTime);
 
     private bool NoCommonTime => SlotsNote == NoCommonTimeNote;
 
@@ -574,8 +610,8 @@ public partial class GroupBookingViewModel : ViewModelBase
 
     /// <summary>Warum „Alles buchen“ gesperrt ist: die Buchung läuft oder an dem Tag ist keine gemeinsame Zeit frei; sonst <c>null</c>. Fehlende Angaben sperren nicht, die Prüfung beim Klick zeigt sie am Feld.</summary>
     public string? BookBlocker =>
-        Busy ? "Verfügbar, sobald die laufende Buchung fertig ist."
-        : NoCommonTime ? "Verfügbar, sobald eine gemeinsame Zeit frei ist; anderen Tag wählen."
+        Busy ? T(TextKeys.Keys.Group.Booking.BookBlocker)
+        : NoCommonTime ? T(TextKeys.Keys.Group.Booking.BookBlocker2)
         : null;
 
     /// <summary>Namen der Felder für <see cref="FocusRequested"/>: das erste ungültige Feld bekommt nach „Alles buchen“ den Fokus.</summary>
@@ -596,24 +632,24 @@ public partial class GroupBookingViewModel : ViewModelBase
     /// </summary>
     private bool Validate()
     {
-        var day = DateInputParser.Parse(DateText, _today);
-        DateError = day.Error ?? (day.Value is not { } date ? DateInputParser.MissingError
-            : date < _today ? "Der Tag liegt vor heute. Bitte heute oder einen späteren Tag wählen." : null);
+        var day = DateInputParser.Parse(DateText, _today, translator: Translator);
+        DateError = day.Error ?? (day.Value is not { } date ? T(DateInputParser.MissingErrorKey)
+            : date < _today ? T(TextKeys.Keys.Group.Booking.DateError) : null);
         foreach (var guest in Guests)
         {
-            guest.Search.Error = !guest.NameLater && !guest.Search.HasCustomer ? $"Bitte {guest.Label} wählen oder „Name folgt“ einschalten." : null;
+            guest.Search.Error = !guest.NameLater && !guest.Search.HasCustomer ? T(TextKeys.Keys.Group.Booking.Error, new { label = guest.Label }) : null;
             guest.TreatmentError = null;
         }
 
         var withoutChoice = GuestsWithoutChoice().ToList();
         foreach (var guest in withoutChoice)
         {
-            guest.TreatmentError = $"Bitte für {guest.FullName} eine Behandlung wählen.";
+            guest.TreatmentError = T(TextKeys.Keys.Group.Booking.TreatmentError, new { fullName = guest.FullName });
         }
 
         var entries = Entries();
-        var time = TimeInputParser.Parse(OfflineStartText);
-        OfflineStartError = IsOffline && Slot is null ? time.Error ?? (time.Value is null ? TimeInputParser.MissingError : null) : null;
+        var time = TimeInputParser.Parse(OfflineStartText, Translator);
+        OfflineStartError = IsOffline && Slot is null ? time.Error ?? (time.Value is null ? T(TimeInputParser.MissingErrorKey) : null) : null;
         string? message = null;
         string? field = null;
         if (DateError is not null)
@@ -626,7 +662,7 @@ public partial class GroupBookingViewModel : ViewModelBase
         }
         else if (Booker is null)
         {
-            message = "Mindestens ein Gast braucht einen Namen: wer bucht. Schalte bei einem Gast „Name folgt“ aus und wähle ihn.";
+            message = T(TextKeys.Keys.Group.Validation.BookerMissing);
             field = NameLaterField;
         }
         else if (withoutChoice.Count > 0)
@@ -635,7 +671,7 @@ public partial class GroupBookingViewModel : ViewModelBase
         }
         else if (entries.Count < 2 || entries.All(e => e.TreatmentId is null))
         {
-            message = "Es braucht mindestens zwei Teile, davon eine Behandlung. Füge einen Gast oder einen Abschnitt hinzu oder wähle eine Behandlung.";
+            message = T(TextKeys.Keys.Group.Validation.TwoPartsNeeded);
             field = GuestTreatmentField;
         }
         else if (OfflineStartError is not null)
@@ -644,7 +680,7 @@ public partial class GroupBookingViewModel : ViewModelBase
         }
         else if (Slot is null && !IsOffline)
         {
-            message = SlotsNote ?? "Bitte eine freie Zeit wählen.";
+            message = SlotsNote ?? T(TextKeys.Keys.Group.Validation.SlotMissing);
         }
 
         if (field is null && message is null)
@@ -652,7 +688,7 @@ public partial class GroupBookingViewModel : ViewModelBase
             return true;
         }
 
-        Error = message ?? "Es ist nichts gebucht. Bitte die markierten Felder prüfen.";
+        Error = message ?? T(TextKeys.Keys.Group.Booking.Error2);
         if (field is not null)
         {
             FocusRequested?.Invoke(field);
@@ -683,18 +719,24 @@ public partial class GroupBookingViewModel : ViewModelBase
         Conflict = null;
         Busy = true;
         var note = string.IsNullOrWhiteSpace(Note) ? null : Note.Trim();
-        var names = string.Join(" und ", Guests.Select(g => g.NameLater ? g.Label : g.Search.Name));
+        var names = string.Join(T(TextKeys.Keys.Booking.Group.NameJoiner), Guests.Select(g => g.NameLater ? g.Label : g.Search.Name));
         var areas = Areas(placeholders: false);
         var request = new GroupBookingRequest(_resources.Location.Id, start, Items(placeholders: false), Gap, note, Guid.CreateVersion7(),
             areas.Count == 0 ? null : areas, Flexible);
         var result = await _api.BookGroupAsync(request,
-            $"{names}, {DayLayout.DateText(_date)} ab {DayLayout.Local(start, _zone):HH:mm}: "
-            + $"{request.Items.Count} Behandlungen{(areas.Count > 0 ? $" und {areas.Count}× Sauna oder Ruheraum" : "")} gemeinsam buchen")
+            T(TextKeys.Keys.Booking.Group.UndoTitle, new
+            {
+                names,
+                date = DayLayout.DateText(_date),
+                time = $"{DayLayout.Local(start, _zone):HH:mm}",
+                what = T(TextKeys.Keys.Booking.Group.UndoTreatments, new { count = request.Items.Count })
+                    + (areas.Count > 0 ? $" {T(TextKeys.Keys.Booking.Group.UndoAreas, new { number = areas.Count })}" : ""),
+            }))
             .ConfigureAwait(true);
         Busy = false;
         if (result.Value is null)
         {
-            Conflict = ConflictNotice.From(result.Rejection, _zone, _date, Links ?? new ConflictLinks(null));
+            Conflict = ConflictNotice.From(result.Rejection, _zone, _date, Links ?? new ConflictLinks(null), translator: Translator);
             Error = Conflict is null ? result.Error : null;
             return;
         }

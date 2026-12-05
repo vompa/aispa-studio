@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.Input;
 
@@ -65,9 +66,9 @@ public sealed partial class CompanionViewModel
     // ISidePanel: „Neu beginnen“ steht im Kopf der Leiste neben dem Kreuz (Ä359, T-018), in der Shell und im Kalender-Reiter.
     public IRelayCommand PanelAction => ResetCommand;
 
-    public string PanelActionText => "Neu beginnen";
+    public string PanelActionText => T(TextKeys.Keys.Companion.View.PanelActionText);
 
-    public string PanelActionTip => "Frage und Antwort löschen, die Leiste bleibt offen";
+    public string PanelActionTip => T(TextKeys.Keys.Companion.View.PanelActionTip);
 
     public bool HasPanelAction => CanReset;
 

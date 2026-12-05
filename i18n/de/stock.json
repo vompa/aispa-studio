@@ -1,0 +1,1000 @@
+{
+  "batchTrace": {
+    "textBlock": {
+      "text": "Charge zurückverfolgen"
+    },
+    "textBlock2": {
+      "text": "Bei einem Rückruf zeigt die Liste über alle Standorte, wer Material dieser Charge in einer Behandlung oder beim Kauf bekommen hat. Verbrauch und Verkauf buchen zuerst die Charge, die zuerst abläuft."
+    },
+    "formField": {
+      "label": "Material der Charge"
+    },
+    "formField2": {
+      "label": "Chargennummer"
+    },
+    "traceBatchButton": {
+      "content": "Zurückverfolgen"
+    },
+    "infoBar": {
+      "title": "Nicht zurückverfolgt"
+    },
+    "textBlock3": {
+      "text": "Zu dieser Charge ist nichts gebucht."
+    },
+    "textBlock4": {
+      "text": "Zeit"
+    },
+    "textBlock5": {
+      "text": "Standort"
+    },
+    "textBlock6": {
+      "text": "Art"
+    },
+    "textBlock7": {
+      "text": "Menge"
+    },
+    "textBlock8": {
+      "text": "Kunde"
+    },
+    "textBlock9": {
+      "text": "Behandlung oder Beleg"
+    },
+    "batchUsageList": {
+      "automationName": "Buchungen zur Charge"
+    },
+    "itemError": "Bitte das Material der Charge wählen.",
+    "batchError": "Bitte die Chargennummer eintragen.",
+    "error": "Das Material wurde nicht gefunden.",
+    "oneCustomer": "1 Kundin oder Kunde",
+    "customers": "{{customers}} Kundinnen und Kunden",
+    "summary": "{{itemName}}, Charge {{batch}}: {{received}} {{unit}} erhalten, {{used}} {{unit}} verwendet oder verkauft, {{who}}."
+  },
+  "count": {
+    "textBlock": {
+      "text": "Inventur"
+    },
+    "textBlock2": {
+      "text": "Lagerort wählen und die Zählung starten. Gebucht wird der Unterschied zum bisherigen Bestand des Lagerorts."
+    },
+    "handySessionList": {
+      "automationName": "Zählungen vom Handy"
+    },
+    "button": {
+      "content": "Übernehmen"
+    },
+    "button2": {
+      "content": "Verwerfen"
+    },
+    "infoBar": {
+      "title": "Zählungen vom Handy nicht geladen"
+    },
+    "formField": {
+      "label": "Lagerort"
+    },
+    "infoBar2": {
+      "title": "Zählung nicht gestartet"
+    },
+    "startCountButton": {
+      "content": "Zählung starten"
+    },
+    "countDocumentButton": {
+      "toolTip": "Druckt oder speichert die Zählliste des Lagerorts als PDF."
+    },
+    "hideTargetBox": {
+      "content": "Soll ausblenden"
+    },
+    "leaveAdoptedButton": {
+      "content": "Zurück"
+    },
+    "bookCountButton": {
+      "content": "Inventur buchen",
+      "toolTip": "Bucht nur gezählte Zeilen mit Abweichung; nicht gezählte bleiben unverändert."
+    },
+    "countingDocumentButton": {
+      "toolTip": "Druckt oder speichert die Liste dieser Zählung als PDF."
+    },
+    "infoBar3": {
+      "title": "Nicht gebucht"
+    },
+    "textBlock3": {
+      "text": "Der gezählte Bestand darf nicht negativ sein."
+    },
+    "textBlock4": {
+      "text": "Noch kein Material angelegt."
+    },
+    "textBlock5": {
+      "text": "Material"
+    },
+    "textBlock6": {
+      "text": "Einheit"
+    },
+    "textBlock7": {
+      "text": "Soll"
+    },
+    "textBlock8": {
+      "text": "Gezählt"
+    },
+    "textBlock9": {
+      "text": "Differenz"
+    },
+    "textBlock10": {
+      "text": "Wert"
+    },
+    "countList": {
+      "automationName": "Zählliste"
+    },
+    "documentButtonText": "Inventurliste drucken …",
+    "documentButtonText2": "Zählliste drucken …",
+    "documentHint": "Druckt die Inventurliste dieser Zählung: Soll, Gezählt, Differenz, Wert und die Summe der Differenzen.",
+    "documentHint2": "Druckt alle Materialien des Lagerorts mit dem Soll und einer leeren Spalte „Gezählt“ zum Hinschreiben.",
+    "handyHeading": "Eine Zählung vom Handy wartet",
+    "handyError": "Die Zählungen vom Handy wurden nicht geladen.",
+    "error": "Die Zählung wartet nicht mehr auf die Leitung.",
+    "error2": "Den Lagerort „{{storagePlaceName}}“ gibt es nicht mehr.",
+    "error3": "Die Zählung wurde nicht abgeschlossen.",
+    "error4": "Der Bestand des Lagerorts konnte nicht geladen werden.",
+    "error5": "Die Inventur ist nicht gebucht. {{name}}: Bitte eine Zahl ab 0 eintragen, z. B. 12 oder 2,5.",
+    "text": "Zählung verwerfen?",
+    "text2": "Zählung verwerfen",
+    "reload": "Zählung verworfen.",
+    "text3": "Inventur buchen?",
+    "text4": "Die Zählung am Lagerort „{{name}}“ stimmt mit dem Bestand überein. Sie wird abgeschlossen, gebucht wird nichts.",
+    "text5": "Inventur buchen",
+    "handyHeadingMany": "{{count}} Zählungen vom Handy warten",
+    "sum_one": "Summe der Differenzen ({{count}} Position)",
+    "sum_other": "Summe der Differenzen ({{count}} Positionen)",
+    "heading": "Inventur: {{place}}",
+    "headingCountedBy": "Inventur: {{place}}, gezählt von {{by}}",
+    "unknownPerson": "Unbekannt",
+    "submitted": "gezählt von {{by}}, abgeschickt am {{date}} um {{time}} Uhr",
+    "adoptName": "Zählung {{place}} von {{by}} übernehmen",
+    "discardName": "Zählung {{place}} von {{by}} verwerfen",
+    "discardMessage": "Die Zählung „{{place}}“ von {{by}} wird verworfen. Es wird nichts gebucht, und die Zählung lässt sich nicht wiederherstellen.",
+    "notDiscarded": "Die Zählung wurde nicht verworfen: {{reason}}",
+    "unknownError": "unbekannter Fehler",
+    "booked_one": "Inventur gebucht: {{count}} Position.",
+    "booked_other": "Inventur gebucht: {{count}} Positionen.",
+    "bookMessage_one": "Eine Position wird am Lagerort „{{place}}“ auf den gezählten Bestand gebucht. Zurücknehmen lässt sich das nur mit einer Korrektur.",
+    "bookMessage_other": "{{count}} Positionen werden am Lagerort „{{place}}“ auf den gezählten Bestand gebucht. Zurücknehmen lässt sich das nur mit einer Korrektur.",
+    "bookMessageWorth_one": "Eine Position wird am Lagerort „{{place}}“ auf den gezählten Bestand gebucht (Wert der Differenzen {{worth}}). Zurücknehmen lässt sich das nur mit einer Korrektur.",
+    "bookMessageWorth_other": "{{count}} Positionen werden am Lagerort „{{place}}“ auf den gezählten Bestand gebucht (Wert der Differenzen {{worth}}). Zurücknehmen lässt sich das nur mit einer Korrektur.",
+    "notBooked": "nicht gebucht",
+    "countedName": "Gezählt {{value}}"
+  },
+  "demand": {
+    "textBlock": {
+      "text": "Bedarfsprüfung"
+    },
+    "formField": {
+      "label": "Zeitraum"
+    },
+    "infoBar": {
+      "title": "Bedarf nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock2": {
+      "text": "Material"
+    },
+    "textBlock3": {
+      "text": "Bestand"
+    },
+    "textBlock4": {
+      "text": "Bedarf"
+    },
+    "textBlock5": {
+      "text": "Fehlt"
+    },
+    "textBlock6": {
+      "text": "Termine"
+    },
+    "textBlock7": {
+      "text": "Danach noch für"
+    },
+    "demandList": {
+      "automationName": "Bedarf je Material"
+    },
+    "loadError": "Die Bedarfsprüfung wurde nicht geladen.",
+    "warningTitle": "1 Hinweis zur Bedarfsprüfung",
+    "summaryText": "Keine gebuchten offenen Termine mit Lagermaterial in diesem Zeitraum.",
+    "summaryText2": "Der Bestand reicht für den gebuchten Termin.",
+    "warningTitleMany": "{{count}} Hinweise zur Bedarfsprüfung",
+    "summaryMany": "Der Bestand reicht für die {{count}} gebuchten Termine.",
+    "summary": "{{material}}, Bestand {{onHand}}, Bedarf {{needed}}, {{appointments}}, danach noch für {{left}}",
+    "summaryShort": "{{material}}, Bestand {{onHand}}, Bedarf {{needed}}, es fehlen {{shortfall}}, {{appointments}}, danach noch für {{left}}",
+    "today": "Heute",
+    "nextDays_one": "Nächste {{count}} Tage",
+    "nextDays_other": "Nächste {{count}} Tage",
+    "appointments_one": "{{count}} Termin",
+    "appointments_other": "{{count}} Termine",
+    "treatmentsLeft_one": "{{count}} Behandlung",
+    "treatmentsLeft_other": "{{count}} Behandlungen"
+  },
+  "itemForm": {
+    "itemInactiveNote": {
+      "text": "Dieses Material wird nicht mehr verwendet: es erscheint nicht mehr in Auswahl und Rezeptur, der Bestand und alle Bewegungen bleiben. Über „⋯“ lässt es sich wieder verwenden."
+    },
+    "textBlock": {
+      "text": "Ist ein Verkaufsprodukt der Kassa verknüpft, bucht jeder Verkauf ab. In der Rezeptur einer Behandlung (Seite „Kosten“) gewählt, bucht jede abgeschlossene Behandlung ab."
+    },
+    "formField": {
+      "label": "Bezeichnung",
+      "help": "In Euro je Einheit, ohne Umsatzsteuer."
+    },
+    "formField2": {
+      "label": "Einheit",
+      "help": "z. B. Flasche"
+    },
+    "formField3": {
+      "label": "Einstandspreis netto",
+      "help": "In der Einheit, z. B. 500"
+    },
+    "formField4": {
+      "label": "Mindestbestand je Standort",
+      "help": "z. B. Karton"
+    },
+    "formField5": {
+      "label": "Verkaufsprodukt der Kassa",
+      "help": "Richtwert in der Einheit, z. B. 15."
+    },
+    "formField6": {
+      "label": "Lieferant",
+      "help": "Ab dann steht eine Charge in den Aufgaben."
+    },
+    "formField7": {
+      "label": "Artikelnummer Lieferant"
+    },
+    "formField8": {
+      "label": "Barcode"
+    },
+    "formField9": {
+      "label": "Packung"
+    },
+    "formField10": {
+      "label": "Menge je Packung"
+    },
+    "formField11": {
+      "label": "Gebinde"
+    },
+    "formField12": {
+      "label": "Packungen je Gebinde"
+    },
+    "formField13": {
+      "label": "Menge je Behandlung"
+    },
+    "formField14": {
+      "label": "Ablaufwarnung in Tagen"
+    },
+    "cancelItemEditButton": {
+      "content": "Abbrechen"
+    },
+    "headingText": "Material ändern",
+    "headingText2": "Material anlegen",
+    "buttonText": "Material anlegen",
+    "errorTitle": "Nicht gespeichert",
+    "errorTitle2": "Nicht angelegt",
+    "activeMenuText": "Wieder verwenden",
+    "activeMenuText2": "Nicht mehr verwenden",
+    "nameError": "Die Bezeichnung fehlt. Trage sie ein.",
+    "unitError": "Die Einheit fehlt. Trage sie ein, z. B. ml oder Stück.",
+    "unitCostError": "Der Preis ist keine Zahl ab 0. Gib ihn z. B. als 12,50 ein.",
+    "minimumError": "Der Mindestbestand ist keine Zahl ab 0. Gib ihn z. B. als 5 ein.",
+    "doseError": "Die Menge je Behandlung ist keine Zahl über 0. Gib sie z. B. als 15 ein.",
+    "warningError": "Die Ablaufwarnung ist keine ganze Zahl von 1 bis 365. Gib sie z. B. als 30 ein.",
+    "error": "Das Material wurde nicht angelegt.",
+    "error2": "Das Material wurde nicht gespeichert.",
+    "packUnitError": "Der Name der Packung fehlt. Trage ihn ein, z. B. Flasche.",
+    "packSizeError": "Die Menge je Packung ist keine Zahl über 0. Gib sie z. B. als 500 ein.",
+    "packSizeError2": "Die Menge je Packung fehlt. Trage sie ein, z. B. 500.",
+    "caseUnitError": "Der Name des Gebindes fehlt. Trage ihn ein, z. B. Karton.",
+    "packsPerCaseError": "Die Packungen je Gebinde sind keine ganze Zahl von 1 bis 10000. Gib sie z. B. als 4 ein.",
+    "packsPerCaseError2": "Die Packungen je Gebinde fehlen. Trage sie ein, z. B. 4.",
+    "error3": "Das Material wurde nicht geändert.",
+    "reload": "{{name}} wird wieder verwendet.",
+    "reload2": "{{name}} wird nicht mehr verwendet.",
+    "articleDisabled": "Verknüpftes Produkt (deaktiviert)"
+  },
+  "movements": {
+    "textBlock": {
+      "text": "Bewegungen"
+    },
+    "formField": {
+      "label": "Von"
+    },
+    "formField2": {
+      "label": "Bis"
+    },
+    "infoBar": {
+      "title": "Bewegungen nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock2": {
+      "text": "Wird geladen …"
+    },
+    "textBlock3": {
+      "text": "Noch keine Einträge."
+    },
+    "textBlock4": {
+      "text": "Datum"
+    },
+    "textBlock5": {
+      "text": "Art"
+    },
+    "textBlock6": {
+      "text": "Material"
+    },
+    "textBlock7": {
+      "text": "Lagerort"
+    },
+    "textBlock8": {
+      "text": "Menge"
+    },
+    "textBlock9": {
+      "text": "Preis"
+    },
+    "textBlock10": {
+      "text": "Grund und Bezug"
+    },
+    "movementList": {
+      "automationName": "Bewegungen"
+    },
+    "periodError": "Das Ende liegt vor dem Beginn. Wähle ein Ende am oder nach dem Beginn.",
+    "loadError": "Die Bewegungen konnten nicht geladen werden.",
+    "batch": "Charge {{batch}}",
+    "appointment": "Termin",
+    "receipt": "Beleg",
+    "order": "Bestellung"
+  },
+  "orders": {
+    "infoBar": {
+      "title": "Bestellungen nicht geladen"
+    },
+    "textBlock": {
+      "text": "Bestellvorschlag"
+    },
+    "createDraftsButton": {
+      "content": "Bestellung anlegen"
+    },
+    "textBlock2": {
+      "text": "Bedarf bis zur Lieferung aus dem Tagesverbrauch der letzten 90 Tage und den gebuchten Terminen. Aufgefüllt wird bis zur Höchstmenge, auf ganze Packungen aufgerundet. Je Lieferant entsteht ein Entwurf."
+    },
+    "textBlock3": {
+      "text": "Gerade ist nichts zu bestellen."
+    },
+    "reorderList": {
+      "automationName": "Bestellvorschlag"
+    },
+    "run": {
+      "text": "Bestand "
+    },
+    "run2": {
+      "text": ", Ziel "
+    },
+    "textBlock4": {
+      "text": "Noch keine Bestellungen."
+    },
+    "orderList": {
+      "automationName": "Bestellungen"
+    },
+    "formField": {
+      "label": "Geliefert"
+    },
+    "formField2": {
+      "label": "Charge"
+    },
+    "formField3": {
+      "label": "Ablaufdatum"
+    },
+    "textBlock5": {
+      "text": "Beim Lieferanten fehlt die Mailadresse. Im Reiter „Lieferanten“ eintragen, dann lässt sich die Bestellung senden."
+    },
+    "formField4": {
+      "label": "Lieferschein"
+    },
+    "button": {
+      "content": "Bestellen und senden",
+      "toolTip": "Zeigt den Text der Bestellung zum Kopieren, wenn man selbst beim Lieferanten bestellt."
+    },
+    "button2": {
+      "content": "Mengen speichern"
+    },
+    "button3": {
+      "content": "Als bestellt markieren"
+    },
+    "button4": {
+      "content": "Lieferung buchen"
+    },
+    "button5": {
+      "content": "Bestelltext"
+    },
+    "button6": {
+      "content": "Entwurf verwerfen"
+    },
+    "itemsControl": {
+      "automationName": "Gesendet"
+    },
+    "button7": {
+      "content": "Kopieren"
+    },
+    "loadError": "Die Bestellungen wurden nicht geladen. Lade das Lager neu.",
+    "showError": "Die Entwürfe wurden nicht angelegt.",
+    "showError2": "Die Bestellung wurde nicht gesendet.",
+    "quantityError": "Gib eine Zahl ab 0 ein, z. B. 500.",
+    "showError3": "Die Bestellung wurde nicht gespeichert.",
+    "showError4": "Der Entwurf wurde nicht verworfen.",
+    "showError5": "Die Bestellung wurde nicht als bestellt markiert.",
+    "showError6": "Der Bestelltext wurde nicht geladen.",
+    "deliveryError": "Gib eine Zahl ab 0 ein, z. B. 500.",
+    "showError7": "Die Lieferung wurde nicht gebucht.",
+    "showError8": "Die Bestellung wurde nicht geändert.",
+    "reload": "Es ist nichts zu bestellen, oder dem Material fehlt der Lieferant.",
+    "reload2": "1 Entwurf angelegt.",
+    "text": "Bestellung {{number}} senden?",
+    "text2": "{{warning}}Die Bestellung geht per Mail an {{supplierEmail}} und steht danach auf „bestellt“.",
+    "text3": "Bestellen und senden",
+    "reload3": "Bestellung {{number}} gespeichert, nicht gesendet.",
+    "reload4": "Bestellung {{number}} bestellt, Mail ist unterwegs.",
+    "reload5": "Bestellung {{number}} gespeichert.",
+    "text4": "Entwurf {{number}} verwerfen?",
+    "text5": "Der Entwurf wird storniert. An den Lieferanten geht nichts.",
+    "reload6": "Entwurf {{number}} verworfen.",
+    "reload7": "Bestellung {{number}} als bestellt markiert.",
+    "reload8": "Bestellung {{number}} gespeichert.",
+    "reload9": "Lieferung zu Bestellung {{number}} gebucht.",
+    "text6": "Bestellung {{number}} abschließen?",
+    "text7": "Der Rest kommt nicht mehr und zählt nicht mehr als bestellt.",
+    "text8": "Abschließen",
+    "text9": "Bestellung {{number}} stornieren?",
+    "text10": "Die Bestellung wird storniert. Das Programm sagt beim Lieferanten nicht ab; die Absage läuft von Hand.",
+    "reload10": "Bestellung {{number}} abgeschlossen.",
+    "reload11": "Bestellung {{number}} storniert.",
+    "noSupplier": "Ohne Lieferant",
+    "draftsCreated": "{{count}} Entwürfe angelegt.",
+    "closeComplete": "Abschließen",
+    "closeCancel": "Stornieren",
+    "closeCompleteName": "Bestellung {{number}} abschließen",
+    "closeCancelName": "Bestellung {{number}} stornieren",
+    "markOrderedName": "Bestellung {{number}} als bestellt markieren",
+    "showTextName": "Bestelltext der Bestellung {{number}}",
+    "orderTextName": "Bestelltext der Bestellung {{number}} zum Kopieren",
+    "copyTextName": "Bestelltext der Bestellung {{number}} kopieren",
+    "deliverName": "Lieferung zu Bestellung {{number}} buchen",
+    "deliveryNoteName": "Lieferschein der Bestellung {{number}}",
+    "mailText": "Geht per Mail an {{supplierEmail}}.",
+    "sendName": "Bestellung {{number}} bestellen und senden",
+    "saveName": "Mengen der Bestellung {{number}} speichern",
+    "saveTip": "Speichern (Strg+S)",
+    "saveTipDisabled": "Keine Menge geändert",
+    "discardName": "Entwurf verwerfen, Bestellung {{number}}",
+    "areaTitle": "Bestellungen",
+    "title": "Bestellung {{number}}, {{supplier}}"
+  },
+  "overview": {
+    "textBlock": {
+      "text": "Bestand"
+    },
+    "onlyBelowBox": {
+      "content": "Nur unter Minimum"
+    },
+    "newItemButton": {
+      "content": "Material anlegen"
+    },
+    "run": {
+      "text": "Lagerwert "
+    },
+    "textBlock2": {
+      "text": "Material"
+    },
+    "textBlock3": {
+      "text": "Bestand"
+    },
+    "textBlock4": {
+      "text": "Reicht für"
+    },
+    "textBlock5": {
+      "text": "Status"
+    },
+    "textBlock6": {
+      "text": "Noch kein Material angelegt."
+    },
+    "stockList": {
+      "automationName": "Bestand"
+    },
+    "closeRowDetailButton": {
+      "automationName": "Seitenpanel schließen"
+    },
+    "itemsControl": {
+      "automationName": "Werte des Materials"
+    },
+    "button": {
+      "content": "Buchen"
+    },
+    "button2": {
+      "content": "Nachfüllen"
+    },
+    "button3": {
+      "content": "Ändern"
+    },
+    "valueNote": "am gewählten Lagerort",
+    "valueNote2": "am Standort",
+    "showError": "Die Charge wurde nicht ausgebucht.",
+    "changeName": "{{name}} ändern",
+    "bookName": "{{name}} buchen",
+    "refillName": "{{name}} nachfüllen",
+    "detailUnit": "Einheit",
+    "detailMinimum": "Mindestbestand",
+    "detailPlanned": "Verbrauch geplant",
+    "detailOnOrder": "Bestellt",
+    "detailSuggested": "Bestellvorschlag",
+    "detailExpiry": "Läuft ab",
+    "detailValue": "Wert",
+    "detailPlaces": "Lagerorte",
+    "summaryReach": "reicht für {{reach}}",
+    "summaryBelow": "unter Minimum",
+    "summaryExpired": "abgelaufen",
+    "valueNoteSite": "am Standort"
+  },
+  "suppliers": {
+    "newSupplierButton": {
+      "content": "Neuer Lieferant"
+    },
+    "suppliersEmpty": {
+      "text": "Noch kein Lieferant angelegt."
+    },
+    "supplierList": {
+      "automationName": "Lieferanten"
+    },
+    "formField": {
+      "label": "Name",
+      "help": "In Euro, ohne Umsatzsteuer."
+    },
+    "formField2": {
+      "label": "Ansprechperson"
+    },
+    "formField3": {
+      "label": "Telefon"
+    },
+    "formField4": {
+      "label": "Mail für Bestellungen"
+    },
+    "formField5": {
+      "label": "Lieferzeit in Tagen"
+    },
+    "formField6": {
+      "label": "Mindestbestellwert netto"
+    },
+    "formField7": {
+      "label": "Bestellweg"
+    },
+    "supplierActiveBox": {
+      "content": "Aktiv"
+    },
+    "infoBar": {
+      "title": "Nicht gespeichert"
+    },
+    "headingText": "Neuer Lieferant",
+    "nameError": "Der Name fehlt. Trage ihn ein.",
+    "nameError2": "Diesen Lieferanten gibt es schon. Wähle ihn in der Liste.",
+    "emailError": "Die Mailadresse ist nicht gültig. Gib sie z. B. als bestellung@lieferant.example ein.",
+    "leadTimeError": "Die Lieferzeit ist keine ganze Zahl von 0 bis 365. Gib sie z. B. als 5 ein.",
+    "minimumOrderError": "Der Mindestbestellwert ist keine Zahl ab 0 mit höchstens zwei Nachkommastellen. Gib ihn z. B. als 150 ein.",
+    "error": "Der Lieferant wurde nicht gespeichert.",
+    "error2": "Der Lieferant wurde nicht gelöscht.",
+    "error3": "Der Lieferant wurde nicht aus der Verwendung genommen.",
+    "reload": "Lieferant gelöscht.",
+    "reload2": "Lieferant wird nicht mehr verwendet.",
+    "newRow": "Neuer Lieferant",
+    "leadTime": "1 Tag Lieferzeit",
+    "leadTimeMany": "{{days}} Tage Lieferzeit",
+    "areaTitle": "Lieferanten"
+  },
+  "tasks": {
+    "infoBar": {
+      "title": "Aufgaben nicht geladen"
+    },
+    "textBlock": {
+      "text": "Ablaufliste"
+    },
+    "expiringDocumentButton": {
+      "content": "Ablaufliste als PDF",
+      "toolTip": "Druckt oder speichert die Chargen, die in den nächsten Tagen ablaufen."
+    },
+    "formField": {
+      "label": "Zeitraum"
+    },
+    "expiringDays": {
+      "automationName": "Zeitraum der Ablaufliste"
+    },
+    "textBlock2": {
+      "text": "Druckt die Chargen, die in diesem Zeitraum ablaufen, zuerst ablaufend zuerst."
+    },
+    "textBlock3": {
+      "text": "Keine Aufgaben. Es läuft gerade keine Charge ab."
+    },
+    "textBlock4": {
+      "text": "Bald ablaufend"
+    },
+    "textBlock5": {
+      "text": "Chargen innerhalb der Ablaufwarnung ihres Materials, zuerst ablaufend zuerst."
+    },
+    "textBlock6": {
+      "text": "Material"
+    },
+    "textBlock7": {
+      "text": "Charge"
+    },
+    "textBlock8": {
+      "text": "Lagerort"
+    },
+    "textBlock9": {
+      "text": "Ablauf"
+    },
+    "textBlock10": {
+      "text": "Bestand"
+    },
+    "taskExpiringList": {
+      "automationName": "Bald ablaufend"
+    },
+    "textBlock11": {
+      "text": "Abverkaufsliste"
+    },
+    "textBlock12": {
+      "text": "Bald ablaufende Chargen, die an der Kassa verkauft werden können. Abgelaufenes steht nie auf dieser Liste."
+    },
+    "textBlock13": {
+      "text": "Artikel"
+    },
+    "textBlock14": {
+      "text": "Lagerort"
+    },
+    "textBlock15": {
+      "text": "Ablauf"
+    },
+    "textBlock16": {
+      "text": "Bestand"
+    },
+    "taskSellOffList": {
+      "automationName": "Abverkaufsliste"
+    },
+    "textBlock17": {
+      "text": "Abgelaufen"
+    },
+    "textBlock18": {
+      "text": "Diese Chargen nicht mehr verwenden. Nach der Entsorgung ausbuchen."
+    },
+    "textBlock19": {
+      "text": "Material"
+    },
+    "textBlock20": {
+      "text": "Charge"
+    },
+    "textBlock21": {
+      "text": "Lagerort"
+    },
+    "textBlock22": {
+      "text": "Ablauf"
+    },
+    "textBlock23": {
+      "text": "Bestand"
+    },
+    "taskExpiredList": {
+      "automationName": "Abgelaufen"
+    },
+    "button": {
+      "content": "Ausbuchen"
+    },
+    "loadError": "Die Aufgaben wurden nicht geladen. Lade das Lager neu.",
+    "dueToday": "läuft heute ab",
+    "dueOneDay": "noch 1 Tag",
+    "dueDays": "noch {{daysLeft}} Tage",
+    "overdueOneDay": "seit 1 Tag abgelaufen",
+    "overdueDays": "seit {{days}} Tagen abgelaufen",
+    "expiringDaysOption_one": "{{count}} Tag",
+    "expiringDaysOption_other": "{{count}} Tage"
+  },
+  "todo": {
+    "textBlock": {
+      "text": "Was ist zu tun"
+    },
+    "todoEmpty": {
+      "text": "Nichts zu tun. Bestand und Chargen sind in Ordnung."
+    },
+    "todoGaps": {
+      "text": "Chargen oder Bestellvorschlag sind nicht geladen. Lade das Lager neu."
+    },
+    "todoList": {
+      "automationName": "Was ist zu tun"
+    },
+    "statValue": "Lagerwert",
+    "statValueHint": "am Standort",
+    "statReorder": "Nachbestellen",
+    "statReorderHint": "im Bestellvorschlag",
+    "statBelowMinimum": "Unter Minimum",
+    "statExpiring": "Chargen laufen ab",
+    "statExcess": "Mehrverbrauch",
+    "reorderTitle": "1 Position nachbestellen",
+    "reorderTitleMany": "{{count}} Positionen nachbestellen",
+    "reorderLink": "Bestellen öffnen",
+    "belowTitle": "1 Material unter dem Mindestbestand",
+    "belowTitleMany": "{{count}} Materialien unter dem Mindestbestand",
+    "stockLink": "Im Bestand ansehen",
+    "fewTitle": "1 Material reicht nur noch für wenige Behandlungen",
+    "fewTitleMany": "{{count}} Materialien reichen nur noch für wenige Behandlungen",
+    "expiringTitle": "1 Charge läuft bald ab",
+    "expiringTitleMany": "{{count}} Chargen laufen bald ab",
+    "expiredTitle": "1 Charge ist abgelaufen",
+    "expiredTitleMany": "{{count}} Chargen laufen ab oder sind abgelaufen",
+    "batchesLink": "Chargen öffnen",
+    "itemBatch": "{{item}}, Charge {{batch}}",
+    "andMore": "{{text}} und {{rest}} weitere"
+  },
+  "usage": {
+    "textBlock": {
+      "text": "Verbrauch"
+    },
+    "textBlock2": {
+      "text": "Soll ist der Verbrauch laut Rezept der gebuchten Behandlungen. Ist ist das Soll plus die Abweichung, die die Inventuren gezeigt haben, in Menge und in Prozent vom Soll. Der Mehrverbrauch ist ihr Wert zum Einstandspreis."
+    },
+    "formField": {
+      "label": "Zeitraum"
+    },
+    "onlyDeviationsField": {
+      "content": "Nur Abweichungen"
+    },
+    "infoBar": {
+      "title": "Verbrauch nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock3": {
+      "text": "Im Zeitraum gibt es keinen Verbrauch zu zeigen."
+    },
+    "textBlock4": {
+      "text": "Im Zeitraum gibt es keine Abweichung."
+    },
+    "textBlock5": {
+      "text": "Den Wert in Euro zeigt der Bericht nur mit dem Recht „Berichte mit Beträgen“."
+    },
+    "textBlock6": {
+      "text": "Material"
+    },
+    "textBlock7": {
+      "text": "Soll"
+    },
+    "textBlock8": {
+      "text": "Ist"
+    },
+    "textBlock9": {
+      "text": "Abweichung"
+    },
+    "textBlock10": {
+      "text": "Mehrverbrauch"
+    },
+    "usageList": {
+      "automationName": "Verbrauch je Material"
+    },
+    "button": {
+      "content": "Alle zeigen",
+      "automationName": "Alle zeigen"
+    },
+    "hiddenText": "1 weiteres Material nach Rezept verbraucht",
+    "hiddenText2": "{{hiddenCount}} weitere Materialien nach Rezept verbraucht",
+    "loadError": "Der Verbrauch wurde nicht geladen.",
+    "toggleHide": "Behandlungen ausblenden",
+    "toggleShow": "Behandlungen zeigen",
+    "summary": "{{material}}, Soll {{planned}}, Ist {{actual}}, Abweichung {{deviation}}",
+    "summaryWithValue": "{{material}}, Soll {{planned}}, Ist {{actual}}, Abweichung {{deviation}}, Mehrverbrauch {{value}}",
+    "hideTreatments": "{{material}}, Behandlungen ausblenden",
+    "showTreatments": "{{material}}, Behandlungen zeigen",
+    "lastDays_one": "Letzte {{count}} Tage",
+    "lastDays_other": "Letzte {{count}} Tage",
+    "appointments_one": "{{count}} Termin",
+    "appointments_other": "{{count}} Termine",
+    "treatmentSummary": "{{name}}, Soll {{planned}}, {{appointments}}",
+    "treatmentsName": "Behandlungen mit {{value}}"
+  },
+  "view": {
+    "stockStats": {
+      "automationName": "Kennzahlen des Lagers"
+    },
+    "tabs": {
+      "automationName": "Reiter des Lagers"
+    },
+    "overviewTabButton": {
+      "content": "Zu tun",
+      "automationName": "Zu tun"
+    },
+    "stockTabButton": {
+      "content": "Bestand",
+      "automationName": "Bestand"
+    },
+    "ordersTabButton": {
+      "content": "Bestellen",
+      "automationName": "Bestellen"
+    },
+    "countTabButton": {
+      "content": "Inventur",
+      "automationName": "Inventur"
+    },
+    "setupBackButton": {
+      "automationName": "Zurück zum Lager"
+    },
+    "textBlock": {
+      "text": "Zurück"
+    },
+    "setupTitle": {
+      "text": "Einrichtung"
+    },
+    "setupTabs": {
+      "automationName": "Reiter der Einrichtung"
+    },
+    "placesTabButton": {
+      "content": "Lagerorte",
+      "automationName": "Lagerorte"
+    },
+    "suppliersTabButton": {
+      "content": "Lieferanten",
+      "automationName": "Lieferanten"
+    },
+    "formField": {
+      "label": "Material suchen oder scannen"
+    },
+    "scanField": {
+      "placeholderText": "Name oder Code",
+      "automationName": "Material suchen oder scannen"
+    },
+    "formField2": {
+      "label": "Standort"
+    },
+    "stockExportButton": {
+      "toolTip": "Eine Liste des Lagers als Datei speichern",
+      "automationName": "Exportieren"
+    },
+    "textBlock2": {
+      "text": "Exportieren"
+    },
+    "setupButton": {
+      "content": "Einrichtung",
+      "toolTip": "Lagerorte und Lieferanten einrichten"
+    },
+    "bookMovementButton": {
+      "automationName": "Bewegung buchen"
+    },
+    "textBlock3": {
+      "text": "Bewegung buchen"
+    },
+    "infoBar": {
+      "title": "Lager nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "infoBar2": {
+      "title": "Nicht gebucht"
+    },
+    "exportErrorBar": {
+      "title": "Export nicht erstellt",
+      "actionText": "Erneut versuchen"
+    },
+    "textBlock4": {
+      "text": "Wird geladen …"
+    },
+    "textBlock5": {
+      "text": "Noch kein Standort angelegt. Lege zuerst einen Standort an, dann führt das Lager seinen Bestand."
+    },
+    "stockViewLabel": {
+      "text": "Ansicht"
+    },
+    "stockViews": {
+      "automationName": "Ansicht des Bestands"
+    },
+    "itemsViewButton": {
+      "content": "Material"
+    },
+    "movementsViewButton": {
+      "content": "Bewegungen"
+    },
+    "formField3": {
+      "label": "Lagerort"
+    },
+    "showError": "Der Code wurde nicht gesucht.",
+    "message": "{{name}} gefunden. Trage den gezählten Bestand ein.",
+    "showError2": "{{name}} steht nicht in der Zählliste dieses Lagerorts.",
+    "showError3": "Starte zuerst die Inventur, dann scanne die Artikel.",
+    "message2": "{{name}} gefunden. Trage die gelieferte Menge ein.",
+    "showError4": "Der Code {{code}} gehört zu keinem Material. Material anlegen darf nur, wer den Katalog pflegt.",
+    "message3": "Wähle das Material, das den Code {{code}} bekommen soll: dann „Ändern“ im Seitenpanel.",
+    "loadError": "Das Lager wurde nicht geladen.",
+    "loadError2": "Das Material wurde nicht geladen.",
+    "error": "Die Lieferanten wurden nicht geladen.",
+    "loadError3": "Der Bestand konnte nicht geladen werden.",
+    "text": "Material anlegen oder zuordnen?",
+    "text2": "Der Code {{code}} gehört zu keinem Material.",
+    "text3": "Material anlegen",
+    "text4": "Einem Material zuordnen",
+    "allPlaces": "Alle Lagerorte"
+  },
+  "exportDialog": {
+    "title": "Lager exportieren",
+    "levelsTitle": "Bestand je Lagerort",
+    "levelsText": "Mengen und Mindestbestand von heute",
+    "movementsTitle": "Lagerbewegungen",
+    "movementsText": "Zugänge, Verbrauch und Korrekturen im Zeitraum",
+    "ordersTitle": "Bestellungen",
+    "ordersText": "Alle Bestellungen mit Status und Summe",
+    "expiryTitle": "Ablaufliste",
+    "expiryText": "Chargen nach Ablaufdatum",
+    "countTitle": "Inventur",
+    "countText": "Soll, gezählt und Differenz der letzten Zählung",
+    "message": "Eine Liste von {{location}} als Datei speichern.",
+    "confirm": "Exportieren",
+    "lockedName": "{{title}}, gesperrt: {{reason}}"
+  },
+  "kind": {
+    "goodsReceipt": "Wareneingang",
+    "consumption": "Verbrauch",
+    "sale": "Verkauf",
+    "count": "Inventur",
+    "correction": "Korrektur",
+    "transfer": "Umbuchung",
+    "refill": "Nachfüllen"
+  },
+  "placeKind": {
+    "main": "Hauptlager",
+    "room": "Raum",
+    "sales": "Verkauf",
+    "other": "Sonstiger Ort"
+  },
+  "orderStatus": {
+    "draft": "Entwurf",
+    "ordered": "bestellt",
+    "partiallyReceived": "teilweise geliefert",
+    "received": "geliefert",
+    "cancelled": "storniert"
+  },
+  "expiryList": {
+    "title_one": "Ablaufliste {{count}} Tage",
+    "title_other": "Ablaufliste {{count}} Tage",
+    "notAllowed": "Die Ablaufliste druckt nur die Standortleitung."
+  },
+  "orderText": {
+    "copied": "Kopiert.",
+    "clipboardMissing": "Die Zwischenablage ist nicht erreichbar. Den Text markieren und mit Strg+C kopieren."
+  },
+  "countDocument": {
+    "inventoryTitle": "Inventurliste {{place}}",
+    "countSheetTitle": "Zählliste {{place}}",
+    "notAllowed": "Die Inventur druckt nur die Standortleitung."
+  },
+  "orderRow": {
+    "summary": "{{material}}, {{supplier}}, Bestand {{onHand}}, {{use}}, Ziel {{target}}, Vorschlag {{suggested}}, {{cost}}",
+    "sentMail": "Gesendet am {{date}} an {{to}}",
+    "sentMailBy": "Gesendet am {{date}} an {{to}} von {{by}}",
+    "belowMinimum": "Unter dem Mindestbestellwert von {{minimum}}: es fehlen {{missing}}.",
+    "orderTitle": "Bestellung {{number}}",
+    "dailyUse_one": "{{use}} {{unit}} am Tag × {{count}} Tag, {{booked}}",
+    "dailyUse_other": "{{use}} {{unit}} am Tag × {{count}} Tage, {{booked}}",
+    "noLeadTime": "Keine Lieferzeit, {{booked}}",
+    "booked": "Termine {{quantity}} {{unit}}",
+    "bookedOrdered": "Termine {{quantity}} {{unit}}, bestellt {{ordered}} {{unit}}"
+  },
+  "export": {
+    "unavailable": "Der Export ist gerade nicht möglich. Versuchen Sie es noch einmal.",
+    "openFolder": "Ordner öffnen"
+  },
+  "batch": {
+    "treatment": "Behandlung"
+  },
+  "orderChannel": {
+    "portal": "Portal",
+    "representative": "Vertreter"
+  },
+  "orderLine": {
+    "received": "{{quantity}} {{unit}} geliefert",
+    "deliveryQuantityName": "Geliefert {{item}} ({{unit}})",
+    "batchName": "Charge {{item}}",
+    "expiresName": "Ablaufdatum {{item}}",
+    "quantityName": "Menge {{item}} ({{unit}})"
+  },
+  "taskRow": {
+    "summaryWithBatch": "{{material}} Charge {{batch}}, {{quantity}}, {{place}}, {{due}}",
+    "writeOffName": "{{material}} ausbuchen",
+    "writeOffNameWithBatch": "{{material}} Charge {{batch}} ausbuchen"
+  }
+}

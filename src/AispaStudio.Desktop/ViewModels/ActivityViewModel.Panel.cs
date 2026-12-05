@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -80,7 +81,7 @@ public sealed partial class ActivityViewModel
     public bool HasPanel => PanelEntry is not null;
 
     /// <summary>Die Art als Wort wie in der Zeile; der Beleg einer Ausfallgebühr heißt „Ausfallgebühr“.</summary>
-    public string PanelTitle => PanelEntry is { } entry ? ActivityRow.TitleOf(entry) : "";
+    public string PanelTitle => PanelEntry is { } entry ? ActivityRow.TitleOf(entry, Translator) : "";
 
     /// <summary>„Mo. 9.11., 10:30“ in der Ortszeit des Standorts.</summary>
     public string PanelSubtitle
@@ -113,7 +114,7 @@ public sealed partial class ActivityViewModel
                 return null;
             }
 
-            var start = entry.AppointmentStart is { } begin ? ActivityRow.StartText(DayLayout.Local(begin, Zone())) : null;
+            var start = entry.AppointmentStart is { } begin ? ActivityRow.StartText(DayLayout.Local(begin, Zone()), Translator) : null;
             var text = string.Join(", ", new[] { entry.TreatmentName, start }.Where(p => !string.IsNullOrWhiteSpace(p)));
             return text.Length > 0 ? text : null;
         }
@@ -130,10 +131,10 @@ public sealed partial class ActivityViewModel
 
     public string PanelChannel => PanelEntry?.Channel switch
     {
-        ActivityChannel.Online => "Online",
-        ActivityChannel.Assistant => "Terminannahme",
-        ActivityChannel.Background => "Automatisch",
-        _ => "Rezeption",
+        ActivityChannel.Online => T(TextKeys.Keys.Activity.Channel.Online),
+        ActivityChannel.Assistant => T(TextKeys.Keys.Activity.PanelChannel.Assistant),
+        ActivityChannel.Background => T(TextKeys.Keys.Activity.PanelChannel.Background),
+        _ => T(TextKeys.Keys.Activity.PanelChannel.Reception),
     };
 
     /// <summary>Der Grund einer Absage aus den Werten („Grund“); nur bei Stornos.</summary>
@@ -164,7 +165,7 @@ public sealed partial class ActivityViewModel
     public bool ShowReceipt => CanOpenReceipt && PanelEntry is { Kind: ActivityKind.Paid or ActivityKind.Deposit or ActivityKind.ReceiptVoided, ReceiptId: not null };
 
     /// <summary>„Stornobeleg öffnen“ beim stornierten Beleg (der Beleg der Zeile ist der Storno-Beleg), sonst „Beleg anzeigen“.</summary>
-    public string ReceiptButtonText => PanelEntry?.Kind == ActivityKind.ReceiptVoided ? "Stornobeleg öffnen" : "Beleg anzeigen";
+    public string ReceiptButtonText => PanelEntry?.Kind == ActivityKind.ReceiptVoided ? T(TextKeys.Keys.Activity.View.ReceiptButtonText) : T(TextKeys.Keys.Activity.View.ReceiptButtonText2);
 
     public bool ShowOriginalReceipt => CanOpenReceipt && PanelEntry is { Kind: ActivityKind.ReceiptVoided, OriginalReceiptId: not null };
 
@@ -201,8 +202,8 @@ public sealed partial class ActivityViewModel
     public bool IsAccessPrimary => !ShowRestore && !ShowReceipt && !ShowAppointment && !ShowCustomer && ShowAccess;
 
     public string AppointmentTip => PanelEntry?.Kind == ActivityKind.Cancelled
-        ? "Öffnet den stornierten Termin im Kalender."
-        : "Zeigt den Termin im Kalender.";
+        ? T(TextKeys.Keys.Activity.View.AppointmentTip)
+        : T(TextKeys.Keys.Activity.View.AppointmentTip2);
 
     public bool CanRestore => _user.Rights.Contains(AccessRight.Book);
 
@@ -211,13 +212,13 @@ public sealed partial class ActivityViewModel
     public bool CanOpenTeam => _user.Rights.Contains(AccessRight.ManageStaff);
 
     /// <summary>Warum „Behandlung öffnen“ gesperrt ist; leer, solange es geht.</summary>
-    public string TreatmentHint => CanOpenTreatment ? "" : "Dafür braucht der Zugang das Recht, Behandlungen zu verwalten.";
+    public string TreatmentHint => CanOpenTreatment ? "" : T(TextKeys.Keys.Activity.View.TreatmentHint);
 
     /// <summary>Warum „Dienstplan öffnen“ und „Zugang öffnen“ gesperrt sind; leer, solange es geht.</summary>
-    public string TeamHint => CanOpenTeam ? "" : "Dafür braucht der Zugang das Recht, das Team zu verwalten.";
+    public string TeamHint => CanOpenTeam ? "" : T(TextKeys.Keys.Activity.View.TeamHint);
 
     /// <summary>Warum „Stornierung zurücknehmen“ gesperrt ist; leer, solange es geht.</summary>
-    public string RestoreHint => CanRestore ? "" : "Dafür braucht der Zugang das Recht, Termine zu buchen.";
+    public string RestoreHint => CanRestore ? "" : T(TextKeys.Keys.Activity.View.RestoreHint);
 
     // ---------- Öffnen und Schließen ----------
 
@@ -228,7 +229,7 @@ public sealed partial class ActivityViewModel
         PanelEntry = entry;
         PanelPhone = null;
         PanelError = null;
-        LateNotice = entry.Kind == ActivityKind.Cancelled && entry.LateCancellation == true ? "Kurzfristig abgesagt: innerhalb der Stornofrist des Standorts." : null;
+        LateNotice = entry.Kind == ActivityKind.Cancelled && entry.LateCancellation == true ? T(TextKeys.Keys.Activity.View.LateNotice) : null;
         NotifyPanel();
         _ = LoadPanelDetailsAsync(entry, version);
     }
@@ -273,17 +274,17 @@ public sealed partial class ActivityViewModel
             var rules = await _api.GetAsync<LocationOnlineRules>($"api/locations/{location.Id}/online-rules").ConfigureAwait(true);
             if (version == _panelVersion && rules.Value is { } value)
             {
-                LateNotice = LateNoticeText(value);
+                LateNotice = LateNoticeText(value, Translator);
             }
         }
     }
 
     /// <summary>„Kurzfristig abgesagt: innerhalb der Stornofrist von 24 Stunden. Laut Regel fallen 50 % Ausfallgebühr an.“</summary>
-    internal static string LateNoticeText(LocationOnlineRules rules)
+    internal static string LateNoticeText(LocationOnlineRules rules, ITranslator? translator = null)
     {
-        var hours = rules.CancellationDeadlineHours == 1 ? "1 Stunde" : $"{rules.CancellationDeadlineHours} Stunden";
-        var text = $"Kurzfristig abgesagt: innerhalb der Stornofrist von {hours}.";
-        return rules.NoShowFeePercent > 0 ? $"{text} Laut Regel fallen {rules.NoShowFeePercent} % Ausfallgebühr an." : text;
+        var texts = translator ?? Translations.German;
+        var text = texts.Translate(TextKeys.Keys.Activity.LateNotice.Deadline, new { count = rules.CancellationDeadlineHours });
+        return rules.NoShowFeePercent > 0 ? $"{text} {texts.Translate(TextKeys.Keys.Activity.LateNotice.Fee, new { percent = rules.NoShowFeePercent })}" : text;
     }
 
     private void NotifyPanel()
@@ -313,7 +314,7 @@ public sealed partial class ActivityViewModel
         var appointment = await _api.GetAsync<AppointmentDto>($"api/appointments/{id}").ConfigureAwait(true);
         if (appointment.Value is not { } found)
         {
-            PanelError = appointment.Error ?? "Der Termin konnte nicht geladen werden.";
+            PanelError = appointment.Error ?? T(TextKeys.Keys.Activity.View.PanelError);
             return;
         }
 
@@ -380,11 +381,12 @@ public sealed partial class ActivityViewModel
             return;
         }
 
-        var start = entry.AppointmentStart is { } begin ? ActivityRow.StartText(DayLayout.Local(begin, Zone())) : null;
+        var start = entry.AppointmentStart is { } begin ? ActivityRow.StartText(DayLayout.Local(begin, Zone()), Translator) : null;
         var label = string.Join(" · ", new[] { start, entry.CustomerName }.Where(p => !string.IsNullOrWhiteSpace(p)));
         ClearFilters(resetPeriod: false);
         _suspended = true;
-        AppointmentFilter = new ActivityAppointmentFilter(id, label.Length > 0 ? $"Termin: {label}" : "Termin");
+        var word = T(TextKeys.Keys.Activity.AppointmentFilter.Word);
+        AppointmentFilter = new ActivityAppointmentFilter(id, label.Length > 0 ? T(TextKeys.Keys.Activity.AppointmentFilter.Label, new { label }) : word, label.Length > 0 ? label : word);
         Period = ActivityPeriod.Month;
         _suspended = false;
         RaiseFilterState();

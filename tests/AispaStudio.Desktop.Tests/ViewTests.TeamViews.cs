@@ -166,7 +166,7 @@ public sealed partial class ViewTests
             Assert.True(powers.IsEffectivelyVisible);
             Assert.True(duties.IsEffectivelyVisible);
             Assert.Equal(20, TopOf(window, duties) - (TopOf(window, powers) + powers.Bounds.Height), 1);
-            foreach (var (section, title, topic) in new[] { (powers, "Wer darf was, wer ist zuständig?", "regelungen-vollmachten"), (duties, "Zertifikate und Liste der Zuständigkeiten", "zustaendigkeiten-zertifikate") })
+            foreach (var (section, title, topic) in new[] { (powers, UiText.T("team.view.textBlock2.text"), "regelungen-vollmachten"), (duties, UiText.T("team.view.textBlock3.text"), "zustaendigkeiten-zertifikate") })
             {
                 var heading = section.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == title);
                 Assert.True(heading.Classes.Contains("h3"), $"{title}: keine Zwischenüberschrift");

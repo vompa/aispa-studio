@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -6,30 +7,35 @@ using CommunityToolkit.Mvvm.Input;
 namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>Raster der angebotenen Startzeiten in der Auswahl (<c>STEPS</c> in <c>OnlineRulesSection.tsx</c>).</summary>
-public sealed record SlotStepOption(int Minutes)
+public sealed record SlotStepOption(int Minutes, string Text)
 {
-    public override string ToString() => $"{Minutes} Minuten";
+    public override string ToString() => Text;
 }
 
 /// <summary>
 /// Abschnitt „Online-Buchung“ eines Standorts (Standorte &amp; Räume, R05 Slice 95) wie <c>OnlineRulesSection.tsx</c>: die Regeln der Online-Buchung je Standort mit eigenem
 /// Speichern („Regeln speichern“) und „Vorgaben wiederherstellen“. Prüfen macht die API. Ohne Recht (ManageLocation) sind die Felder gesperrt.
 /// </summary>
-public sealed partial class OnlineRulesViewModel : ViewModelBase
+public sealed partial class OnlineRulesViewModel : LocalizedViewModel
 {
+    private static readonly int[] StepMinutes = [5, 10, 15, 20, 30, 60];
+
     private readonly IWorkstationApi _api;
     private readonly Guid _locationId;
     private readonly ToastState _toast;
 
-    public OnlineRulesViewModel(IWorkstationApi api, Guid locationId, bool canEdit, ToastState toast)
+    public OnlineRulesViewModel(IWorkstationApi api, Guid locationId, bool canEdit, ToastState toast, ITranslator? translator = null)
+        : base(translator)
     {
         _api = api;
         _toast = toast;
         _locationId = locationId;
+        Steps = [.. StepMinutes.Select(StepOption)];
+        SlotStep = Steps[0];
         CanEdit = canEdit;
     }
 
-    public static IReadOnlyList<SlotStepOption> Steps { get; } = [.. new[] { 5, 10, 15, 20, 30, 60 }.Select(m => new SlotStepOption(m))];
+    public IReadOnlyList<SlotStepOption> Steps { get; }
 
     public bool CanEdit { get; }
 
@@ -75,7 +81,7 @@ public sealed partial class OnlineRulesViewModel : ViewModelBase
     public partial decimal? CardHoldHours { get; set; }
 
     [ObservableProperty]
-    public partial SlotStepOption SlotStep { get; set; } = Steps[0];
+    public partial SlotStepOption SlotStep { get; set; }
 
     [ObservableProperty]
     public partial bool NewCustomersOnly { get; set; }
@@ -86,12 +92,14 @@ public sealed partial class OnlineRulesViewModel : ViewModelBase
     [ObservableProperty]
     public partial string CancellationPolicy { get; set; } = "";
 
+    private SlotStepOption StepOption(int minutes) => new(minutes, T(TextKeys.Keys.Online.Rules.SlotStep, new { count = minutes }));
+
     public async Task LoadAsync()
     {
         var result = await _api.GetAsync<LocationOnlineRules>($"api/locations/{_locationId}/online-rules").ConfigureAwait(true);
         if (result.Value is not { } rules)
         {
-            Error = result.Error ?? "Die Regeln der Online-Buchung wurden nicht geladen.";
+            Error = result.Error ?? T(TextKeys.Keys.Online.Rules.Error.NotLoaded);
             return;
         }
 
@@ -105,13 +113,13 @@ public sealed partial class OnlineRulesViewModel : ViewModelBase
         var result = await _api.PutAsync<LocationOnlineRules>($"api/locations/{_locationId}/online-rules", Input()).ConfigureAwait(true);
         if (result.Value is not { } rules)
         {
-            Error = result.Error ?? "Die Regeln wurden nicht gespeichert.";
+            Error = result.Error ?? T(TextKeys.Keys.Online.Rules.Error.NotSaved);
             return;
         }
 
         Error = null;
         Apply(rules);
-        _toast.Show("Gespeichert");
+        _toast.Show(T(TextKeys.Keys.Common.State.Saved));
         Saved?.Invoke();
     }
 
@@ -121,13 +129,13 @@ public sealed partial class OnlineRulesViewModel : ViewModelBase
         var result = await _api.DeleteAsync<LocationOnlineRules>($"api/locations/{_locationId}/online-rules").ConfigureAwait(true);
         if (result.Value is not { } rules)
         {
-            Error = result.Error ?? "Die Vorgaben wurden nicht wiederhergestellt.";
+            Error = result.Error ?? T(TextKeys.Keys.Online.Rules.Error.NotRestored);
             return;
         }
 
         Error = null;
         Apply(rules);
-        _toast.Show("Vorgaben gelten wieder");
+        _toast.Show(T(TextKeys.Keys.Online.Rules.Toast.Restored));
         Saved?.Invoke();
     }
 
@@ -141,7 +149,7 @@ public sealed partial class OnlineRulesViewModel : ViewModelBase
         NoShowFeePercent = rules.NoShowFeePercent;
         DepositPercent = rules.DepositPercent;
         CardHoldHours = rules.CardHoldHours;
-        SlotStep = Steps.FirstOrDefault(s => s.Minutes == rules.SlotStepMinutes) ?? new SlotStepOption(rules.SlotStepMinutes);
+        SlotStep = Steps.FirstOrDefault(s => s.Minutes == rules.SlotStepMinutes) ?? StepOption(rules.SlotStepMinutes);
         NewCustomersOnly = rules.NoShowFeeNewCustomersOnly;
         GuestNote = rules.GuestNote ?? "";
         CancellationPolicy = rules.CancellationPolicy ?? "";

@@ -1,7 +1,9 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
+using System.Net;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -10,13 +12,17 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Art eines Mitarbeitergesprächs in der Auswahl.</summary>
 public sealed record HrConversationOption(HrConversationKind Kind, string Label)
 {
-    public static IReadOnlyList<HrConversationOption> All { get; } =
-    [
-        new(HrConversationKind.Annual, "Jahresgespräch"),
-        new(HrConversationKind.Feedback, "Feedback"),
-        new(HrConversationKind.Return, "Rückkehr"),
-        new(HrConversationKind.Occasion, "Anlass"),
-    ];
+    public static IReadOnlyList<HrConversationOption> All(ITranslator? translator = null)
+    {
+        var texts = translator ?? Translations.German;
+        return
+        [
+            new(HrConversationKind.Annual, texts.Translate(TextKeys.Keys.Person.HrConversation.Annual)),
+            new(HrConversationKind.Feedback, texts.Translate(TextKeys.Keys.Person.HrConversation.Feedback)),
+            new(HrConversationKind.Return, texts.Translate(TextKeys.Keys.Person.HrConversation.Return)),
+            new(HrConversationKind.Occasion, texts.Translate(TextKeys.Keys.Person.HrConversation.Occasion)),
+        ];
+    }
 
     public override string ToString() => Label;
 }
@@ -61,7 +67,7 @@ public sealed class HrEntryRow(HrEntryDto entry, string title, IReadOnlyList<str
 /// Ein offener Eintrag zählt zu den ungespeicherten Änderungen der Karte, hat aber seine eigene Leiste. Bei Ausgeschiedenen nur lesen und exportieren. Rechte, Pflichtfelder, die Vorgabe
 /// für das Ablaufdatum und die Verschlüsselung liegen in der API; die Felder hier sagen nur früher, was fehlt.
 /// </summary>
-public sealed partial class PersonHrFileViewModel : ViewModelBase, ISavesFiles
+public sealed partial class PersonHrFileViewModel : LocalizedViewModel, ISavesFiles
 {
     private static readonly HashSet<string> FormFields =
     [
@@ -76,12 +82,15 @@ public sealed partial class PersonHrFileViewModel : ViewModelBase, ISavesFiles
     private bool _applying;
 
     public PersonHrFileViewModel(TeamContext context, Guid employeeId, string personName, bool isReadOnly)
+        : base(context.Translator, nameof(FormTitle))
     {
         _context = context;
         Toast = context.Toast;
         _basePath = $"api/employees/{employeeId}/hr-file";
         _personName = personName;
         IsEditable = !isReadOnly;
+        ConversationKinds = HrConversationOption.All(context.Translator);
+        SelectedConversation = ConversationKinds[0];
     }
 
     public IFileSaver? Files { get; set; }
@@ -89,13 +98,18 @@ public sealed partial class PersonHrFileViewModel : ViewModelBase, ISavesFiles
     /// <summary>Ausgeschiedene: nur lesen und exportieren.</summary>
     public bool IsEditable { get; }
 
-    public IReadOnlyList<HrConversationOption> ConversationKinds { get; } = HrConversationOption.All;
+    public IReadOnlyList<HrConversationOption> ConversationKinds { get; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowsLoading))]
     public partial bool IsLoaded { get; private set; }
 
-    public bool ShowsLoading => !IsLoaded && !HasLoadError;
+    public bool ShowsLoading => !IsLoaded && !HasLoadError && !ShowsNoAccess;
+
+    /// <summary>Der Server gibt diesen Abschnitt für die Person nicht frei (403, anderer Standort): kein Fehler, nur der Hinweis <see cref="Controls.NoAccessHint"/>.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsLoading), nameof(ShowsAddButtons))]
+    public partial bool ShowsNoAccess { get; private set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasLoadError), nameof(ShowsLoading))]
@@ -130,7 +144,7 @@ public sealed partial class PersonHrFileViewModel : ViewModelBase, ISavesFiles
     [NotifyPropertyChangedFor(nameof(ShowsEmpty), nameof(HasUnsavedChanges), nameof(ShowsAddButtons), nameof(ShowsFormError), nameof(ShowsListError))]
     public partial bool IsEditing { get; private set; }
 
-    public bool ShowsAddButtons => IsEditable && !IsEditing;
+    public bool ShowsAddButtons => IsEditable && !IsEditing && !ShowsNoAccess;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsConversation), nameof(IsWarning), nameof(TextLabel))]
@@ -149,12 +163,12 @@ public sealed partial class PersonHrFileViewModel : ViewModelBase, ISavesFiles
 
     public string FormTitle => (EditKind, _editingId is null) switch
     {
-        (HrEntryKind.Conversation, true) => "Neues Gespräch",
-        (HrEntryKind.Conversation, false) => "Gespräch bearbeiten",
-        (HrEntryKind.Warning, true) => "Neue Verwarnung",
-        (HrEntryKind.Warning, false) => "Verwarnung bearbeiten",
-        (_, true) => "Neue Anmerkung",
-        _ => "Anmerkung bearbeiten",
+        (HrEntryKind.Conversation, true) => T(TextKeys.Keys.Person.HrFile.FormTitle),
+        (HrEntryKind.Conversation, false) => T(TextKeys.Keys.Person.HrFile.FormTitle2),
+        (HrEntryKind.Warning, true) => T(TextKeys.Keys.Person.HrFile.FormTitle3),
+        (HrEntryKind.Warning, false) => T(TextKeys.Keys.Person.HrFile.FormTitle4),
+        (_, true) => T(TextKeys.Keys.Person.HrFile.FormTitle5),
+        _ => T(TextKeys.Keys.Person.HrFile.FormTitle6),
     };
 
     [ObservableProperty]
@@ -164,7 +178,7 @@ public sealed partial class PersonHrFileViewModel : ViewModelBase, ISavesFiles
     public partial string Text { get; set; } = "";
 
     [ObservableProperty]
-    public partial HrConversationOption SelectedConversation { get; set; } = HrConversationOption.All[0];
+    public partial HrConversationOption SelectedConversation { get; set; }
 
     [ObservableProperty]
     public partial string Participants { get; set; } = "";
@@ -231,10 +245,17 @@ public sealed partial class PersonHrFileViewModel : ViewModelBase, ISavesFiles
     public async Task LoadAsync()
     {
         LoadError = null;
+        ShowsNoAccess = false;
         var result = await _context.Api.GetAsync<List<HrEntryDto>>(_basePath).ConfigureAwait(true);
         if (result.Value is not { } entries)
         {
-            LoadError = TeamContext.LoadFailure(result.Error, "Die Personalakte wurde nicht geladen");
+            if (result.Status == HttpStatusCode.Forbidden)
+            {
+                ShowsNoAccess = true;
+                return;
+            }
+
+            LoadError = TeamContext.LoadFailure(result.Error, T(TextKeys.Keys.Person.HrFile.LoadFailureFallback));
             return;
         }
 
@@ -299,7 +320,7 @@ public sealed partial class PersonHrFileViewModel : ViewModelBase, ISavesFiles
             var result = await _context.Api.GetBytesAsync($"{_basePath}/export").ConfigureAwait(true);
             if (result.Value is not { } content)
             {
-                Error = result.Error ?? "Das PDF konnte nicht erstellt werden.";
+                Error = result.Error ?? T(TextKeys.Keys.Person.HrFile.Error);
                 return;
             }
 
@@ -307,12 +328,12 @@ public sealed partial class PersonHrFileViewModel : ViewModelBase, ISavesFiles
             var fileName = $"personalakte-{string.Concat(_personName.Select(c => invalid.Contains(c) ? '-' : c))}.pdf";
             if (Files is not null && await Files.SaveAsync(fileName, "PDF-Datei", ["*.pdf"], content).ConfigureAwait(true))
             {
-                Toast.Show($"Gespeichert: {fileName}");
+                Toast.Show(T(TextKeys.Keys.Person.HrFile.SavedFile, new { fileName }));
             }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Error = "Die Datei konnte nicht gespeichert werden. Wähle einen anderen Ort.";
+            Error = T(TextKeys.Keys.Person.HrFile.Error2);
         }
         finally
         {
@@ -326,37 +347,37 @@ public sealed partial class PersonHrFileViewModel : ViewModelBase, ISavesFiles
 
     private static string DayKey(DateOnly? day) => day?.ToString("O", CultureInfo.InvariantCulture) ?? "";
 
-    private static string TitleOf(HrEntryDto entry) => entry.Kind switch
+    private string TitleOf(HrEntryDto entry) => entry.Kind switch
     {
-        HrEntryKind.Conversation => $"{HrConversationOption.All.FirstOrDefault(o => o.Kind == entry.ConversationKind)?.Label ?? "Gespräch"}, {Day(entry.Date)}",
-        HrEntryKind.Warning => $"Verwarnung, {Day(entry.Date)}",
-        _ => $"Anmerkung, {Day(entry.Date)}",
+        HrEntryKind.Conversation => $"{ConversationKinds.FirstOrDefault(o => o.Kind == entry.ConversationKind)?.Label ?? T(TextKeys.Keys.Person.HrFile.Conversation)}, {Day(entry.Date)}",
+        HrEntryKind.Warning => T(TextKeys.Keys.Person.HrFile.WarningTitle, new { day = Day(entry.Date) }),
+        _ => T(TextKeys.Keys.Person.HrFile.NoteTitle, new { day = Day(entry.Date) }),
     };
 
-    private static IEnumerable<string> LinesOf(HrEntryDto entry)
+    private IEnumerable<string> LinesOf(HrEntryDto entry)
     {
         if (entry.Participants is { } participants)
         {
-            yield return $"Teilnehmende: {participants}";
+            yield return T(TextKeys.Keys.Person.HrFile.Participants, new { participants });
         }
 
         foreach (var agreement in entry.Agreements)
         {
-            yield return $"{(agreement.IsDone ? "Erledigt" : "Offen")}: {agreement.Text}";
+            yield return T(agreement.IsDone ? TextKeys.Keys.Person.HrFile.AgreementDone : TextKeys.Keys.Person.HrFile.AgreementOpen, new { text = agreement.Text });
         }
 
         if (entry.FollowUpOn is { } followUp)
         {
-            yield return $"Folgetermin: {Day(followUp)}{(entry.FollowUpDone ? ", geführt" : "")}";
+            yield return T(entry.FollowUpDone ? TextKeys.Keys.Person.HrFile.FollowUpDone : TextKeys.Keys.Person.HrFile.FollowUp, new { day = Day(followUp) });
         }
 
         if (entry.Kind == HrEntryKind.Warning)
         {
-            yield return $"Ausgesprochen von: {entry.IssuedBy}";
-            yield return entry.HandedOverInWriting ? "Schriftlich übergeben" : "Nicht schriftlich übergeben";
+            yield return T(TextKeys.Keys.Person.HrFile.IssuedBy, new { issuedBy = entry.IssuedBy });
+            yield return T(entry.HandedOverInWriting ? TextKeys.Keys.Person.HrFile.HandedOver : TextKeys.Keys.Person.HrFile.NotHandedOver);
             if (entry.ExpiresOn is { } expires)
             {
-                yield return $"Gültig bis: {Day(expires)}";
+                yield return T(TextKeys.Keys.Person.HrFile.ValidUntil, new { day = Day(expires) });
             }
         }
     }
@@ -378,7 +399,7 @@ public sealed partial class PersonHrFileViewModel : ViewModelBase, ISavesFiles
             : await _context.Api.PostAsync<HrEntryDto>(_basePath, input).ConfigureAwait(true);
         if (result.Value is null)
         {
-            Error = result.Error ?? "Der Eintrag wurde nicht gespeichert.";
+            Error = result.Error ?? T(TextKeys.Keys.Person.HrFile.Error3);
             return false;
         }
 
@@ -395,7 +416,7 @@ public sealed partial class PersonHrFileViewModel : ViewModelBase, ISavesFiles
             return;
         }
 
-        var answer = await dialogs.AskAsync(new ConfirmRequest("Eintrag löschen?", $"„{TitleOf(entry)}“ wird gelöscht. Im Verlauf bleibt nur, dass gelöscht wurde.", "Löschen")).ConfigureAwait(true);
+        var answer = await dialogs.AskAsync(new ConfirmRequest(T(TextKeys.Keys.Person.HrFile.Text), T(TextKeys.Keys.Person.HrFile.DeleteMessage, new { title = TitleOf(entry) }), T(TextKeys.Keys.Person.HrFile.Text2))).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -410,7 +431,7 @@ public sealed partial class PersonHrFileViewModel : ViewModelBase, ISavesFiles
 
         Error = null;
         await LoadAsync().ConfigureAwait(true);
-        Toast.Show("Gelöscht");
+        Toast.Show(T(TextKeys.Keys.Person.HrFile.Show));
     }
 
     private void Open(HrEntryKind kind, HrEntryDto? entry)
@@ -420,7 +441,7 @@ public sealed partial class PersonHrFileViewModel : ViewModelBase, ISavesFiles
         EditKind = kind;
         Date = entry?.Date ?? _context.Today;
         Text = entry?.Text ?? "";
-        SelectedConversation = HrConversationOption.All.FirstOrDefault(o => o.Kind == entry?.ConversationKind) ?? HrConversationOption.All[0];
+        SelectedConversation = ConversationKinds.FirstOrDefault(o => o.Kind == entry?.ConversationKind) ?? ConversationKinds[0];
         Participants = entry?.Participants ?? "";
         Agreements.Clear();
         foreach (var agreement in entry?.Agreements ?? [])
@@ -467,10 +488,11 @@ public sealed partial class PersonHrFileViewModel : ViewModelBase, ISavesFiles
 
     private bool Check()
     {
-        DateError = Date is null ? "Trage das Datum ein, z. B. 21.10.2026." : null;
-        TextError = string.IsNullOrWhiteSpace(Text) ? $"Trage {(IsWarning ? "den Grund" : IsConversation ? "die Notizen" : "die Anmerkung")} ein." : null;
-        IssuedByError = IsWarning && string.IsNullOrWhiteSpace(IssuedBy) ? "Trage ein, wer die Verwarnung ausgesprochen hat." : null;
-        ExpiresError = IsWarning && ExpiresOn < Date ? "Wähle ein Ablaufdatum ab dem Datum der Verwarnung." : null;
+        DateError = Date is null ? T(TextKeys.Keys.Person.HrFile.DateError) : null;
+        TextError = !string.IsNullOrWhiteSpace(Text) ? null
+            : T(IsWarning ? TextKeys.Keys.Person.HrFile.EnterReason : IsConversation ? TextKeys.Keys.Person.HrFile.EnterNotes : TextKeys.Keys.Person.HrFile.EnterNote);
+        IssuedByError = IsWarning && string.IsNullOrWhiteSpace(IssuedBy) ? T(TextKeys.Keys.Person.HrFile.IssuedByError) : null;
+        ExpiresError = IsWarning && ExpiresOn < Date ? T(TextKeys.Keys.Person.HrFile.ExpiresError) : null;
         var first = DateError is not null ? "HrDateField"
             : TextError is not null ? "HrTextField"
             : IssuedByError is not null ? "HrIssuedByField"

@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.Input;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -11,9 +12,10 @@ public partial class AppointmentViewModel
     public bool IsPlaceholder => Appointment.PlaceholderGuest is not null;
 
     /// <summary>„Gast 3 · Name folgt“ statt des Namens der buchenden Person.</summary>
-    public static string GuestName(AppointmentDto a) => a.PlaceholderGuest is { } number ? $"Gast {number} · Name folgt" : a.CustomerName;
+    public static string GuestName(AppointmentDto a, ITranslator? translator = null) =>
+        a.PlaceholderGuest is { } number ? (translator ?? Translations.German).Translate(TextKeys.Keys.Appointment.Guest.Placeholder, new { number }) : a.CustomerName;
 
-    public string BookedBy => $"Gebucht von {Appointment.CustomerName}. Der Name gilt für alle Termine dieses Gastes in der Buchung.";
+    public string BookedBy => T(TextKeys.Keys.Appointment.View.BookedBy, new { customerName = Appointment.CustomerName });
 
     public CustomerSearchViewModel GuestSearch
     {
@@ -33,7 +35,7 @@ public partial class AppointmentViewModel
     {
         if (GuestSearch.Customer is not { } customer)
         {
-            GuestSearch.Error = "Bitte einen Gast wählen.";
+            GuestSearch.Error = T(TextKeys.Keys.Appointment.View.Error);
             FocusRequested?.Invoke(CustomerSearchViewModel.SearchBox);
             return;
         }

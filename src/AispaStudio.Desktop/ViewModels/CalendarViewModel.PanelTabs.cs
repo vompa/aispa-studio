@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using AispaStudio.Desktop.Localization;
 using Avalonia.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -7,9 +8,10 @@ using CommunityToolkit.Mvvm.Input;
 namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>Ein Reiter am unteren Rand der Seitenleiste: eine offene Seite mit Symbol und kurzem Text.</summary>
-public sealed partial class SidePanelTab : ViewModelBase
+public sealed partial class SidePanelTab : LocalizedViewModel
 {
-    public SidePanelTab(ISidePanel panel, object? owner)
+    public SidePanelTab(ISidePanel panel, object? owner, ITranslator? translator = null)
+        : base(translator, nameof(Name))
     {
         Kind = panel.PanelKind;
         Owner = owner;
@@ -45,7 +47,7 @@ public sealed partial class SidePanelTab : ViewModelBase
 
     private void OnPanelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(ISidePanel.PanelTabText) or nameof(ISidePanel.PanelInProgress))
+        if (e.PropertyName is nameof(ISidePanel.PanelTitle) or nameof(ISidePanel.PanelTabText) or nameof(ISidePanel.PanelInProgress))
         {
             OnPropertyChanged(nameof(Text));
             OnPropertyChanged(nameof(Tip));
@@ -65,7 +67,7 @@ public sealed partial class SidePanelTab : ViewModelBase
     public bool IsInProgress => Panel.PanelInProgress;
 
     /// <summary>Name für den Screenreader: der Text, in Bearbeitung mit dem Zusatz.</summary>
-    public string Name => IsInProgress ? $"{Text}, in Bearbeitung" : Text;
+    public string Name => IsInProgress ? T(TextKeys.Keys.Side.PanelTab.Name, new { text = Text }) : Text;
 
     /// <summary>Die Seite ist gerade offen.</summary>
     [ObservableProperty]
@@ -194,7 +196,7 @@ public partial class CalendarViewModel
         var tab = OpenPanels.FirstOrDefault(t => t.Kind == active.PanelKind);
         if (tab is null)
         {
-            tab = new SidePanelTab(active, OwnerOf(active.PanelKind));
+            tab = new SidePanelTab(active, OwnerOf(active.PanelKind), Translator);
             OpenPanels.Insert(0, tab);
             while (OpenPanels.Count > MaxPanelTabs)
             {
@@ -468,8 +470,8 @@ public partial class CalendarViewModel
         // Im Eingabefenster zählen auch die gemerkten Arten, die gerade nicht angezeigt werden (Ä153).
         if (ActivePanel is { HasUnsavedChanges: true } || (NewEntry is { HasUnsavedChanges: true } entry && ReferenceEquals(ActivePanel, entry.Content)))
         {
-            var answer = await AskAsync(new ConfirmRequest("Änderungen verwerfen?", "Die Eingaben gehen beim Schließen verloren.",
-                "Verwerfen", CancelText: "Weiter bearbeiten")).ConfigureAwait(true);
+            var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Calendar.View.Text10), T(TextKeys.Keys.Calendar.View.Text11),
+                T(TextKeys.Keys.Common.Action.Discard), CancelText: T(TextKeys.Keys.Calendar.View.Text12))).ConfigureAwait(true);
             if (!answer.IsConfirmed)
             {
                 return;

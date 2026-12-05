@@ -1,5 +1,6 @@
 using System.Windows.Input;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -66,7 +67,7 @@ public sealed record MessageSubject(MessageSubjectKind Kind, Guid Id, string Nam
 }
 
 /// <summary>
-/// Eine Meldung der Seitenleiste „Meldungen“ (docs/gestaltung/meldungen.md, Schritt 16): Titel, Kurztext, die eine passende Aktion und „Ausblenden“.
+/// Eine Meldung der Seitenleiste „Meldungen“ (docs/gestaltung/meldungen.md, Schritt 16): Titel, Kurztext, die eine passende Aktion (selten eine zweite) und „Ausblenden“.
 /// <see cref="Key"/> erkennt dieselbe Meldung wieder (Quelle plus Betroffener), <see cref="Trigger"/> den Auslöser: „Ausblenden“ blendet sie nur aus,
 /// bis sich der Auslöser ändert (z. B. Raumpflege von offen auf überfällig).
 /// </summary>
@@ -105,6 +106,11 @@ public sealed class MessageItem
 
     public ICommand? ActionCommand { get; init; }
 
+    /// <summary>Zweite, leisere Aktion, z. B. „Kein Ersatz gewünscht“ (T-180).</summary>
+    public string? SecondaryActionLabel { get; init; }
+
+    public ICommand? SecondaryActionCommand { get; init; }
+
     public ICommand? DismissCommand { get; init; }
 
     /// <summary>Klick auf die Karte: die Detailansicht.</summary>
@@ -116,6 +122,8 @@ public sealed class MessageItem
     public string? DoneText { get; init; }
 
     public bool HasAction => ActionLabel is not null && ActionCommand is not null;
+
+    public bool HasSecondaryAction => SecondaryActionLabel is not null && SecondaryActionCommand is not null;
 
     /// <summary>„Ausblenden“ steht nur, wenn sich die Meldung ausblenden lässt (nicht bei „Ersatztermin fehlt“).</summary>
     public bool CanDismiss => DismissCommand is not null;
@@ -141,26 +149,30 @@ public sealed class MessageItem
     /// <summary>Die Pille rechts oben steht nur da, wenn sie etwas anderes sagt als der Titel („Pause“ unter dem Titel „Pause“ nicht; Durchsicht, Befund 17a).</summary>
     public bool ShowKind => !string.Equals(KindText, Title, StringComparison.OrdinalIgnoreCase);
 
+    public ITranslator Texts { get; init; } = Translations.German;
+
     /// <summary>Text der Pille rechts oben.</summary>
-    public string KindText => IsDone ? "Erledigt" : Kind switch
+    public string KindText => Texts.Translate(IsDone ? TextKeys.Keys.Messages.Kind.Done : KindKey);
+
+    private string KindKey => Kind switch
     {
-        MessageKind.Error => "Fehler",
-        MessageKind.Break => "Pause",
-        MessageKind.Stock => "Lager",
-        MessageKind.RoomCare => "Raumpflege",
-        MessageKind.DayStart => "Tagesstart",
-        MessageKind.RoomsBelowMinimum => "Mindestbestand",
-        MessageKind.Reminder => "Handbuch",
-        MessageKind.Absence => "Ausfall",
-        MessageKind.Subscription => "Kalender-Abo",
-        MessageKind.Closure => "Schließzeit",
-        MessageKind.RoomClosure => "Raumsperre",
-        MessageKind.Hold => "Vormerkung",
-        MessageKind.HrFollowUp => "Personalakte",
-        MessageKind.Certificate => "Zertifikat",
-        MessageKind.StockDuty => "Lager",
-        MessageKind.FailedRestore => "Absage",
-        _ => "Hinweis",
+        MessageKind.Error => TextKeys.Keys.Messages.Kind.Error,
+        MessageKind.Break => TextKeys.Keys.Messages.Kind.Break,
+        MessageKind.Stock => TextKeys.Keys.Messages.Kind.Stock,
+        MessageKind.RoomCare => TextKeys.Keys.Messages.Kind.RoomCare,
+        MessageKind.DayStart => TextKeys.Keys.Messages.Kind.DayStart,
+        MessageKind.RoomsBelowMinimum => TextKeys.Keys.Messages.Kind.RoomsBelowMinimum,
+        MessageKind.Reminder => TextKeys.Keys.Messages.Kind.Reminder,
+        MessageKind.Absence => TextKeys.Keys.Messages.Kind.Absence,
+        MessageKind.Subscription => TextKeys.Keys.Messages.Kind.Subscription,
+        MessageKind.Closure => TextKeys.Keys.Messages.Kind.Closure,
+        MessageKind.RoomClosure => TextKeys.Keys.Messages.Kind.RoomClosure,
+        MessageKind.Hold => TextKeys.Keys.Messages.Kind.Hold,
+        MessageKind.HrFollowUp => TextKeys.Keys.Messages.Kind.HrFollowUp,
+        MessageKind.Certificate => TextKeys.Keys.Messages.Kind.Certificate,
+        MessageKind.StockDuty => TextKeys.Keys.Messages.Kind.StockDuty,
+        MessageKind.FailedRestore => TextKeys.Keys.Messages.Kind.FailedRestore,
+        _ => TextKeys.Keys.Messages.Kind.Notice,
     };
 
     /// <summary>Dieselbe Meldung als erledigt: ohne Aktion, blass, mit der Uhrzeit der Erledigung.</summary>

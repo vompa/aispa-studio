@@ -1,6 +1,7 @@
 using System.Globalization;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -12,7 +13,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// (ADR 0064). Die Kundenkarte und das Seitenpanel des Kalenders benutzen dasselbe Formular und dieselbe Prüfung. Aufbau nach
 /// docs/gestaltung/masken.md, Abschnitt 7: Gruppen Name, Kontakt, Anschrift, dazu eingeklappt „Weitere Angaben“.
 /// </summary>
-public sealed partial class CustomerContactFormViewModel : ViewModelBase
+public sealed partial class CustomerContactFormViewModel : LocalizedViewModel
 {
     /// <summary>Namen der Felder für <see cref="FocusRequested"/>: das erste ungültige Feld bekommt nach dem Speichern den Fokus.</summary>
     public const string NameField = "FirstName";
@@ -41,7 +42,8 @@ public sealed partial class CustomerContactFormViewModel : ViewModelBase
     /// <param name="countries">Länder der Standorte, für die Vorschau der Anrede.</param>
     /// <param name="saved">Der Gast wurde gespeichert; bekommt den neuen Stand.</param>
     /// <param name="cancel">Abbrechen.</param>
-    public CustomerContactFormViewModel(IWorkstationApi api, CustomerDto customer, IReadOnlyList<FiscalCountry> countries, Func<CustomerDto, Task> saved, Action cancel)
+    public CustomerContactFormViewModel(IWorkstationApi api, CustomerDto customer, IReadOnlyList<FiscalCountry> countries, Func<CustomerDto, Task> saved, Action cancel, ITranslator? translator = null)
+        : base(translator, nameof(GreetingPreview))
     {
         _api = api;
         Customer = customer;
@@ -54,13 +56,15 @@ public sealed partial class CustomerContactFormViewModel : ViewModelBase
         Email = customer.Email ?? "";
         BirthDate = customer.BirthDate?.ToString("dd.MM.yyyy", German) ?? "";
         Note = customer.Note ?? "";
+        AllLanguages = [new LanguageChoice(null, Translator.Translate(TextKeys.Keys.Choice.GuestLanguage.German)), .. GuestLanguages.All.Select(l => new LanguageChoice(l.Code, l.Name))];
         Language = AllLanguages.FirstOrDefault(l => l.Code == customer.Language) ?? AllLanguages[0];
-        Salutation = SalutationChoice.All.First(s => s.Value == customer.Salutation);
+        _salutation = Salutations.First(s => s.Value == customer.Salutation);
         PreferredName = customer.PreferredName ?? "";
         Pronouns = customer.Pronouns ?? "";
         TitlesBefore = customer.TitlesBefore ?? "";
         TitlesAfter = customer.TitlesAfter ?? "";
-        TitleInGreeting = GreetingTitleChoice.All.First(g => g.Value == customer.TitleInGreeting);
+        GreetingTitles = GreetingTitleChoice.For(Translator);
+        TitleInGreeting = GreetingTitles.First(g => g.Value == customer.TitleInGreeting);
         Street = customer.Address?.Street ?? "";
         PostalCode = customer.Address?.PostalCode ?? "";
         City = customer.Address?.City ?? "";
@@ -86,16 +90,30 @@ public sealed partial class CustomerContactFormViewModel : ViewModelBase
     public event Action<string>? FocusRequested;
 
     /// <summary>Sprache des Gastes; Deutsch steht zuerst und wird nicht gespeichert.</summary>
-    public static IReadOnlyList<LanguageChoice> AllLanguages { get; } =
-        [new LanguageChoice(null, "Deutsch"), .. GuestLanguages.All.Select(l => new LanguageChoice(l.Code, l.Name))];
+    public IReadOnlyList<LanguageChoice> AllLanguages { get; }
+
+    /// <summary>Anreden zur Auswahl.</summary>
+    public IReadOnlyList<SalutationChoice> Salutations => CachedChoices(ref _salutations, SalutationChoice.For);
+
+    private IReadOnlyList<SalutationChoice>? _salutations;
+
+    /// <summary>Beim Sprachwechsel entstehen die Anreden neu; die Wahl folgt dem Wert.</summary>
+    protected override void RenewChoiceLists()
+    {
+        var salutation = _salutation.Value;
+        _salutations = null;
+        OnPropertyChanged(nameof(Salutations));
+        _salutation = Salutations.First(s => s.Value == salutation);
+        OnPropertyChanged(nameof(Salutation));
+    }
+
+    /// <summary>Auswahl „Titel in der Anrede“.</summary>
+    public IReadOnlyList<GreetingTitleChoice> GreetingTitles { get; }
 
     /// <summary>Titel zur Auswahl; die Vorschlagsliste hängt den gewählten Titel an, frei Eingetipptes bleibt erlaubt.</summary>
     public static IReadOnlyList<string> TitlesBeforeChoices => PersonNames.TitlesBefore;
 
     public static IReadOnlyList<string> TitlesAfterChoices => PersonNames.TitlesAfter;
-
-    /// <summary>Überschrift des eingeklappten Bereichs: was darin steht.</summary>
-    public static string MoreSummary => "Rufname, Pronomen, Titel, Notiz";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AddressPreview), nameof(GreetingPreview), nameof(ShowPreview))]
@@ -121,9 +139,20 @@ public sealed partial class CustomerContactFormViewModel : ViewModelBase
     [ObservableProperty]
     public partial LanguageChoice Language { get; set; }
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(AddressPreview), nameof(GreetingPreview))]
-    public partial SalutationChoice Salutation { get; set; }
+    public SalutationChoice Salutation
+    {
+        get => _salutation;
+        set
+        {
+            if (SetChoice(ref _salutation, value))
+            {
+                OnPropertyChanged(nameof(AddressPreview));
+                OnPropertyChanged(nameof(GreetingPreview));
+            }
+        }
+    }
+
+    private SalutationChoice _salutation;
 
     [ObservableProperty]
     public partial string PreferredName { get; set; }
@@ -192,7 +221,7 @@ public sealed partial class CustomerContactFormViewModel : ViewModelBase
 
     public string AddressPreview => PersonNames.AddressLine(Salutation.Value, TitlesBefore, FirstName.Trim(), LastName.Trim(), TitlesAfter);
 
-    public string GreetingPreview => GreetingText(_countries, Salutation.Value, TitlesBefore, FirstName.Trim(), LastName.Trim(), TitleInGreeting.Value);
+    public string GreetingPreview => GreetingText(_countries, Salutation.Value, TitlesBefore, FirstName.Trim(), LastName.Trim(), TitleInGreeting.Value, Translator);
 
     partial void OnFirstNameChanged(string value) => NameError = null;
 
@@ -207,10 +236,15 @@ public sealed partial class CustomerContactFormViewModel : ViewModelBase
     partial void OnCountryChanged(string value) => PostalCodeError = CountryError = null;
 
     /// <summary>„Anrede: Guten Tag Frau Mag. Huber“; bei Standorten in mehreren Ländern je Land.</summary>
-    public static string GreetingText(IReadOnlyList<FiscalCountry> countries, CustomerSalutation salutation, string? titles, string first, string last, bool? titleInGreeting) =>
-        countries.Count == 1
-            ? $"Anrede: {PersonNames.Greeting(salutation, titles, first, last, countries[0], titleInGreeting)}"
-            : string.Join("\n", countries.Select(country => $"Anrede in {country}: {PersonNames.Greeting(salutation, titles, first, last, country, titleInGreeting)}"));
+    public static string GreetingText(IReadOnlyList<FiscalCountry> countries, CustomerSalutation salutation, string? titles, string first, string last, bool? titleInGreeting,
+        ITranslator? translator = null)
+    {
+        var texts = translator ?? Translations.German;
+        string Greeting(FiscalCountry country) => PersonNames.Greeting(salutation, titles, first, last, country, titleInGreeting);
+        return countries.Count == 1
+            ? texts.Translate(TextKeys.Keys.Customer.ContactForm.Greeting, new { greeting = Greeting(countries[0]) })
+            : string.Join("\n", countries.Select(country => texts.Translate(TextKeys.Keys.Customer.ContactForm.GreetingIn, new { country = country.ToString(), greeting = Greeting(country) })));
+    }
 
     [RelayCommand]
     private void AddTitleBefore(string title) => TitlesBefore = AppendTitle(TitlesBefore, title, after: false);
@@ -293,16 +327,16 @@ public sealed partial class CustomerContactFormViewModel : ViewModelBase
     private string? Validate(out DateOnly? birthDate)
     {
         birthDate = null;
-        NameError = FirstName.Trim().Length > 0 || LastName.Trim().Length > 0 ? null : "Bitte einen Vor- oder Nachnamen eintragen.";
-        EmailError = Email.Trim().Length > 0 && !Email.Contains('@', StringComparison.Ordinal) ? "Die E-Mail-Adresse braucht ein @, z. B. name@beispiel.at." : null;
+        NameError = FirstName.Trim().Length > 0 || LastName.Trim().Length > 0 ? null : T(TextKeys.Keys.Customer.ContactForm.NameError);
+        EmailError = Email.Trim().Length > 0 && !Email.Contains('@', StringComparison.Ordinal) ? T(TextKeys.Keys.Customer.ContactForm.EmailError) : null;
         BirthDateError = null;
-        var birthday = DateInputParser.Parse(BirthDate, DateOnly.FromDateTime(Time.GetLocalNow().DateTime), BirthDateRules);
+        var birthday = DateInputParser.Parse(BirthDate, DateOnly.FromDateTime(Time.GetLocalNow().DateTime), BirthDateRules, Translator);
         BirthDateError = birthday.Error;
         birthDate = birthday.Value;
 
-        PostalCodeError = PostalCodeProblem(PostalCode.Trim(), Country.Trim());
+        PostalCodeError = PostalCodeProblem(PostalCode.Trim(), Country.Trim(), Translator);
         CountryError = Country.Trim().Length > 0 && !(Country.Trim().Length == 2 && Country.Trim().All(char.IsAsciiLetter))
-            ? "Das Land als Kürzel mit zwei Buchstaben eingeben, z. B. AT."
+            ? T(TextKeys.Keys.Customer.ContactForm.CountryError)
             : null;
         Error = null;
         return NameError is not null ? NameField
@@ -314,7 +348,7 @@ public sealed partial class CustomerContactFormViewModel : ViewModelBase
     }
 
     /// <summary>Österreich und Schweiz haben vier, Deutschland fünf Ziffern; für andere Länder gilt nur die Höchstlänge des Servers.</summary>
-    private static string? PostalCodeProblem(string postalCode, string country)
+    private static string? PostalCodeProblem(string postalCode, string country, ITranslator translator)
     {
         if (postalCode.Length == 0)
         {
@@ -331,9 +365,9 @@ public sealed partial class CustomerContactFormViewModel : ViewModelBase
         {
             return postalCode.Length == digits && postalCode.All(char.IsAsciiDigit)
                 ? null
-                : $"Die PLZ hat {(digits == 4 ? "vier" : "fünf")} Ziffern, z. B. {(digits == 4 ? "1010" : "10115")}.";
+                : translator.Translate(digits == 4 ? TextKeys.Keys.Customer.ContactForm.PostalCodeFourDigits : TextKeys.Keys.Customer.ContactForm.PostalCodeFiveDigits);
         }
 
-        return postalCode.Length <= 16 ? null : "Die PLZ ist zu lang (höchstens 16 Zeichen).";
+        return postalCode.Length <= 16 ? null : translator.Translate(TextKeys.Keys.Customer.ContactForm.PostalCodeTooLong);
     }
 }

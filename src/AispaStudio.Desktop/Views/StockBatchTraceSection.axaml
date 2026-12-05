@@ -3,28 +3,29 @@
                         xmlns:vm="using:AispaStudio.Desktop.ViewModels"
                         xmlns:ui="using:AispaStudio.Desktop.Controls"
                         xmlns:views="using:AispaStudio.Desktop.Views"
+                        xmlns:loc="using:AispaStudio.Desktop.Localization"
                         x:Class="AispaStudio.Desktop.Views.StockBatchTraceSection"
                         x:DataType="vm:StockBatchTraceViewModel">
   <!-- Chargen-Rückverfolgung (R05 Slice 123, Ä223) nach web/src/stock/BatchTrace.tsx: wer hat Material dieser Charge bekommen, über alle Standorte? Zusammengestellt wird in der API. -->
   <Border Classes="card">
     <StackPanel Spacing="12" Grid.IsSharedSizeScope="True">
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-        <TextBlock Text="Charge zurückverfolgen" Classes="h2" VerticalAlignment="Center" />
+        <TextBlock Text="{loc:T stock.batchTrace.textBlock.text}" Classes="h2" VerticalAlignment="Center" />
         <ui:HelpButton Grid.Column="1" Topic="lager" Section="rueckverfolgung" />
       </Grid>
-      <TextBlock Text="Bei einem Rückruf zeigt die Liste über alle Standorte, wer Material dieser Charge in einer Behandlung oder beim Kauf bekommen hat. Verbrauch und Verkauf buchen zuerst die Charge, die zuerst abläuft." Classes="muted small" TextWrapping="Wrap" />
+      <TextBlock Text="{loc:T stock.batchTrace.textBlock2.text}" Classes="muted small" TextWrapping="Wrap" />
       <WrapPanel ItemSpacing="12" LineSpacing="8">
-        <ui:FormField Label="Material der Charge" Error="{Binding ItemError}">
+        <ui:FormField Label="{loc:T stock.batchTrace.formField.label}" Error="{Binding ItemError}">
           <ComboBox x:Name="TraceItemField" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}" MinWidth="200" />
         </ui:FormField>
-        <ui:FormField Label="Chargennummer" Error="{Binding BatchError}">
+        <ui:FormField Label="{loc:T stock.batchTrace.formField2.label}" Error="{Binding BatchError}">
           <TextBox x:Name="TraceBatchField" Text="{Binding Batch}" MaxLength="50" Width="160" />
         </ui:FormField>
-        <Button x:Name="TraceBatchButton" Content="Zurückverfolgen" Command="{Binding TraceCommand}" VerticalAlignment="Bottom" />
+        <Button x:Name="TraceBatchButton" Content="{loc:T stock.batchTrace.traceBatchButton.content}" Command="{Binding TraceCommand}" VerticalAlignment="Bottom" />
       </WrapPanel>
-      <ui:InfoBar Severity="Error" Title="Nicht zurückverfolgt" Message="{Binding Error}" IsVisible="{Binding HasError}" />
+      <ui:InfoBar Severity="Error" Title="{loc:T stock.batchTrace.infoBar.title}" Message="{Binding Error}" IsVisible="{Binding HasError}" />
       <TextBlock Text="{Binding ResultText}" TextWrapping="Wrap" IsVisible="{Binding HasResult}" />
-      <TextBlock Text="Zu dieser Charge ist nichts gebucht." Classes="muted" IsVisible="{Binding ShowNothingBooked}" />
+      <TextBlock Text="{loc:T stock.batchTrace.textBlock3.text}" Classes="muted" IsVisible="{Binding ShowNothingBooked}" />
 
       <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" IsVisible="{Binding HasRows}">
         <StackPanel Spacing="8">
@@ -37,14 +38,14 @@
               <ColumnDefinition Width="*" MinWidth="120" />
               <ColumnDefinition Width="*" MinWidth="120" />
             </Grid.ColumnDefinitions>
-            <TextBlock Text="Zeit" Classes="tablehead" MinWidth="104" />
-            <TextBlock Grid.Column="1" Text="Standort" Classes="tablehead" MinWidth="112" Margin="12,0,0,0" />
-            <TextBlock Grid.Column="2" Text="Art" Classes="tablehead" MinWidth="104" Margin="12,0,0,0" />
-            <TextBlock Grid.Column="3" Text="Menge" Classes="tablehead" MinWidth="72" Margin="12,0,0,0" TextAlignment="Right" />
-            <TextBlock Grid.Column="4" Text="Kunde" Classes="tablehead" Margin="12,0,0,0" />
-            <TextBlock Grid.Column="5" Text="Behandlung oder Beleg" Classes="tablehead" Margin="12,0,0,0" />
+            <TextBlock Text="{loc:T stock.batchTrace.textBlock4.text}" Classes="tablehead" MinWidth="104" />
+            <TextBlock Grid.Column="1" Text="{loc:T stock.batchTrace.textBlock5.text}" Classes="tablehead" MinWidth="112" Margin="12,0,0,0" />
+            <TextBlock Grid.Column="2" Text="{loc:T stock.batchTrace.textBlock6.text}" Classes="tablehead" MinWidth="104" Margin="12,0,0,0" />
+            <TextBlock Grid.Column="3" Text="{loc:T stock.batchTrace.textBlock7.text}" Classes="tablehead" MinWidth="72" Margin="12,0,0,0" TextAlignment="Right" />
+            <TextBlock Grid.Column="4" Text="{loc:T stock.batchTrace.textBlock8.text}" Classes="tablehead" Margin="12,0,0,0" />
+            <TextBlock Grid.Column="5" Text="{loc:T stock.batchTrace.textBlock9.text}" Classes="tablehead" Margin="12,0,0,0" />
           </Grid>
-          <ItemsControl x:Name="BatchUsageList" ItemsSource="{Binding Rows}" AutomationProperties.Name="Buchungen zur Charge">
+          <ItemsControl x:Name="BatchUsageList" ItemsSource="{Binding Rows}" AutomationProperties.Name="{loc:T stock.batchTrace.batchUsageList.automationName}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:BatchUsageRow">
                 <Border Classes="tablerow">

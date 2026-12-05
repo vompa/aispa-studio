@@ -4,10 +4,11 @@
              xmlns:c="using:AispaStudio.Contracts"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
              xmlns:views="using:AispaStudio.Desktop.Views"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.RegisterWizardView"
              x:DataType="vm:RegisterWizardViewModel"
              Background="{DynamicResource BgBrush}"
-             AutomationProperties.Name="Kassa einrichten">
+             AutomationProperties.Name="{loc:T register.wizard.userControl.automationName}">
   <Grid RowDefinitions="*,Auto" Margin="16,16,0,0">
     <ScrollViewer x:Name="RegisterWizardScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
       <Grid Margin="0,0,16,16">
@@ -16,24 +17,24 @@
         </Grid.ColumnDefinitions>
         <StackPanel Spacing="16">
           <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-            <TextBlock Text="Kassa einrichten" Classes="h2" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:T register.wizard.textBlock.text}" Classes="h2" VerticalAlignment="Center" />
             <TextBlock Grid.Column="1" Text="{Binding StepText}" Classes="muted" VerticalAlignment="Center"
                        AutomationProperties.LiveSetting="Polite" />
             <ui:HelpButton Grid.Column="2" Topic="kassa-einrichten" />
           </Grid>
 
-          <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" AutomationProperties.Name="Kasseneinrichtung läuft" />
+          <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" AutomationProperties.Name="{loc:T register.wizard.progressBar.automationName}" />
           <ui:InfoBar Severity="Error" Message="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
           <Border Classes="card" Padding="16" IsVisible="{Binding !ShowFinish}">
             <StackPanel Spacing="12" IsEnabled="{Binding !IsBusy}">
               <TextBlock Text="{Binding StepTitle}" Classes="h2" TextWrapping="Wrap" />
               <StackPanel Spacing="12" IsVisible="{Binding ShowPlace}">
-                <Button Content="Standorte laden" Command="{Binding LoadCommand}" HorizontalAlignment="Left"
+                <Button Content="{loc:T register.wizard.button.content}" Command="{Binding LoadCommand}" HorizontalAlignment="Left"
                         IsVisible="{Binding !LocationsLoaded}" />
-                <ui:InfoBar Severity="Info" Message="Zuerst unter „Verwaltung“ → „Standorte &amp; Räume“ einen Standort anlegen."
+                <ui:InfoBar Severity="Info" Message="{loc:T register.wizard.infoBar.message}"
                             IsVisible="{Binding ShowNoLocations}" />
-                <ui:FormField Label="Standort" IsRequired="True" IsVisible="{Binding LocationsLoaded}">
+                <ui:FormField Label="{loc:T register.wizard.formField.label}" IsRequired="True" IsVisible="{Binding LocationsLoaded}">
                   <ComboBox x:Name="RegisterLocationBox" ItemsSource="{Binding Locations}" SelectedItem="{Binding Location}"
                             HorizontalAlignment="Stretch">
                     <ComboBox.ItemTemplate>
@@ -43,15 +44,15 @@
                     </ComboBox.ItemTemplate>
                   </ComboBox>
                 </ui:FormField>
-                <ui:FormField Label="Land der Kassa" IsRequired="True" IsVisible="{Binding LocationsLoaded}">
-                  <ComboBox x:Name="RegisterCountryBox" ItemsSource="{x:Static vm:RegisterWizardViewModel.Countries}"
+                <ui:FormField Label="{loc:T register.wizard.formField2.label}" IsRequired="True" IsVisible="{Binding LocationsLoaded}">
+                  <ComboBox x:Name="RegisterCountryBox" ItemsSource="{Binding Countries}"
                             SelectedItem="{Binding Country}" HorizontalAlignment="Stretch" />
                 </ui:FormField>
               </StackPanel>
 
               <StackPanel Spacing="12" IsVisible="{Binding ShowProvider}">
-                <ui:InfoBar Severity="Info" Message="Für dieses Land steht derzeit kein Anbieter zur Verfügung." IsVisible="{Binding ShowNoProviders}" />
-                <ui:FormField Label="Signatureinrichtung" IsRequired="True" IsVisible="{Binding !ShowNoProviders}">
+                <ui:InfoBar Severity="Info" Message="{loc:T register.wizard.infoBar2.message}" IsVisible="{Binding ShowNoProviders}" />
+                <ui:FormField Label="{loc:T register.wizard.formField3.label}" IsRequired="True" IsVisible="{Binding !ShowNoProviders}">
                   <ComboBox x:Name="RegisterProviderBox" ItemsSource="{Binding Providers}" SelectedItem="{Binding Provider}"
                             HorizontalAlignment="Stretch">
                     <ComboBox.ItemTemplate>
@@ -61,25 +62,25 @@
                     </ComboBox.ItemTemplate>
                   </ComboBox>
                 </ui:FormField>
-                <CheckBox Content="Übungsbetrieb wählen" IsChecked="{Binding PracticeMode}" IsVisible="{Binding ShowPracticeChoice}" />
+                <CheckBox Content="{loc:T register.wizard.checkBox.content}" IsChecked="{Binding PracticeMode}" IsVisible="{Binding ShowPracticeChoice}" />
                 <StackPanel Spacing="8" IsVisible="{Binding HasCredentialFields}">
-                  <TextBlock Text="Zugangsdaten" FontWeight="SemiBold" />
-                  <TextBlock Text="Alle erforderlichen Angaben des Anbieters eingeben." TextWrapping="Wrap" />
+                  <TextBlock Text="{loc:T register.wizard.textBlock2.text}" FontWeight="SemiBold" />
+                  <TextBlock Text="{loc:T register.wizard.textBlock3.text}" TextWrapping="Wrap" />
                   <ItemsControl ItemsSource="{Binding CredentialFields}" />
                 </StackPanel>
                 <StackPanel Spacing="8" IsVisible="{Binding IsPractice}">
-                  <ui:InfoBar Severity="Warning" Title="Übungskassa"
-                              Message="Die Kassa erstellt nur Übungsbelege. Für den Echtbetrieb braucht es eine eigene Kassa mit neuer Kassen-ID." />
-                  <CheckBox x:Name="ConfirmPracticeBox" Content="Anlage als Übungskassa bestätigen" IsChecked="{Binding PracticeConfirmed}" />
+                  <ui:InfoBar Severity="Warning" Title="{loc:T register.wizard.infoBar.title}"
+                              Message="{loc:T register.wizard.infoBar3.message}" />
+                  <CheckBox x:Name="ConfirmPracticeBox" Content="{loc:T register.wizard.confirmPracticeBox.content}" IsChecked="{Binding PracticeConfirmed}" />
                 </StackPanel>
               </StackPanel>
 
               <StackPanel Spacing="12" IsVisible="{Binding ShowDetails}">
-                <ui:FormField Label="Kassen-ID" IsRequired="True" Error="{Binding CodeError}"
-                              Help="Eindeutige Kennung auf jedem Beleg.">
-                  <TextBox x:Name="RegisterCodeBox" Text="{Binding Code}" MaxLength="50" PlaceholderText="z. B. WIEN-1" />
+                <ui:FormField Label="{loc:T register.wizard.formField4.label}" IsRequired="True" Error="{Binding CodeError}"
+                              Help="{loc:T register.wizard.formField.help}">
+                  <TextBox x:Name="RegisterCodeBox" Text="{Binding Code}" MaxLength="50" PlaceholderText="{loc:T register.wizard.registerCodeBox.placeholderText}" />
                 </ui:FormField>
-                <ui:FormField Label="Belegkopf" IsRequired="True" Help="Firmenname und Anschrift, wie sie auf jedem Beleg stehen.">
+                <ui:FormField Label="{loc:T register.wizard.formField5.label}" IsRequired="True" Help="{loc:T register.wizard.formField2.help}">
                   <TextBox x:Name="RegisterHeaderBox" Text="{Binding ReceiptHeader}" MaxLength="1000" MinHeight="88"
                            AcceptsReturn="True" TextWrapping="Wrap" />
                 </ui:FormField>
@@ -91,8 +92,8 @@
                 <TextBlock Text="{Binding Country.Label}" TextWrapping="Wrap" />
                 <TextBlock Text="{Binding Provider?.Name}" TextWrapping="Wrap" />
                 <TextBlock Text="{Binding ReceiptHeader}" TextWrapping="Wrap" />
-                <TextBlock Text="Die App legt die Kassa an und erstellt den erforderlichen Startbeleg." TextWrapping="Wrap" />
-                <ui:InfoBar Severity="Warning" Title="Übungskassa" Message="Die Kassa bleibt dauerhaft im Übungsbetrieb."
+                <TextBlock Text="{loc:T register.wizard.textBlock4.text}" TextWrapping="Wrap" />
+                <ui:InfoBar Severity="Warning" Title="{loc:T register.wizard.infoBar2.title}" Message="{loc:T register.wizard.infoBar4.message}"
                             IsVisible="{Binding IsPractice}" />
               </StackPanel>
             </StackPanel>
@@ -102,7 +103,7 @@
             <StackPanel Spacing="8">
               <TextBlock Text="{Binding StepTitle}" Classes="h2" />
               <TextBlock Text="{Binding Created?.Code}" FontWeight="SemiBold" TextWrapping="Wrap" />
-              <ui:InfoBar Severity="Warning" Title="Übungskassa" Message="Diese Kassa erstellt nur Übungsbelege."
+              <ui:InfoBar Severity="Warning" Title="{loc:T register.wizard.infoBar3.title}" Message="{loc:T register.wizard.infoBar5.message}"
                           IsVisible="{Binding ShowPracticeFinish}" />
               <TextBlock Text="{Binding FinishText}" TextWrapping="Wrap" />
             </StackPanel>
@@ -116,13 +117,13 @@
 
     <Border Grid.Row="1" Classes="divider" VerticalAlignment="Top" />
     <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" Margin="0,12,16,12">
-        <Button x:Name="RegisterCloseButton" Content="Schließen" Command="{Binding CloseCommand}" IsVisible="{Binding !ShowFinish}" />
-        <Button Content="Zurück" Command="{Binding BackCommand}" IsVisible="{Binding ShowBack}" />
-        <Button x:Name="RegisterNextButton" Classes="primary" Content="Weiter" Command="{Binding NextCommand}"
+        <Button x:Name="RegisterCloseButton" Content="{loc:T register.wizard.registerCloseButton.content}" Command="{Binding CloseCommand}" IsVisible="{Binding !ShowFinish}" />
+        <Button Content="{loc:T register.wizard.button2.content}" Command="{Binding BackCommand}" IsVisible="{Binding ShowBack}" />
+        <Button x:Name="RegisterNextButton" Classes="primary" Content="{loc:T register.wizard.registerNextButton.content}" Command="{Binding NextCommand}"
                 IsVisible="{Binding ShowNext}" IsDefault="{Binding ShowNext}" />
-        <Button x:Name="RegisterSubmitButton" Classes="primary" Content="Kassa anlegen" Command="{Binding CreateCommand}"
+        <Button x:Name="RegisterSubmitButton" Classes="primary" Content="{loc:T register.wizard.registerSubmitButton.content}" Command="{Binding CreateCommand}"
                 IsVisible="{Binding ShowCreate}" IsDefault="{Binding ShowCreate}" />
-        <Button x:Name="RegisterFinishButton" Classes="primary" Content="Fertig" Command="{Binding CloseCommand}"
+        <Button x:Name="RegisterFinishButton" Classes="primary" Content="{loc:T register.wizard.registerFinishButton.content}" Command="{Binding CloseCommand}"
                 IsVisible="{Binding ShowFinish}" IsDefault="{Binding ShowFinish}" />
     </StackPanel>
   </Grid>

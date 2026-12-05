@@ -1,4 +1,5 @@
 using System.Globalization;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -19,8 +20,12 @@ public sealed partial class DayPlanPrintViewModel : ObservableObject
     private readonly Action<string> _showToast;
     private readonly Action _close;
 
-    public DayPlanPrintViewModel(Guid locationId, DateOnly date, bool byRooms, IAispaApi api, IConfirmDialogs? dialogs, Action<string> showToast, Action close)
+    private readonly ITranslator _translator;
+
+    public DayPlanPrintViewModel(Guid locationId, DateOnly date, bool byRooms, IAispaApi api, IConfirmDialogs? dialogs, Action<string> showToast, Action close,
+        ITranslator? translator = null)
     {
+        _translator = translator ?? Translations.German;
         _locationId = locationId;
         _date = date;
         _api = api;
@@ -31,7 +36,7 @@ public sealed partial class DayPlanPrintViewModel : ObservableObject
         Document = DocumentFor(byRooms);
     }
 
-    public string Title => $"Tagesplan {_date.ToString("dddd, dd.MM.yyyy", German)}";
+    public string Title => _translator.Translate(TextKeys.Keys.Documents.DayPlan.Title, new { date = _date.ToString("dddd, dd.MM.yyyy", German) });
 
     /// <summary>Eine Spalte je Raum statt je Person.</summary>
     [ObservableProperty]
@@ -52,6 +57,7 @@ public sealed partial class DayPlanPrintViewModel : ObservableObject
     private DocumentActionsViewModel DocumentFor(bool byRooms)
     {
         var path = $"api/locations/{_locationId}/day-plan/pdf?date={_date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}&by={(byRooms ? "rooms" : "team")}";
-        return new DocumentActionsViewModel(new DocumentSource($"Tagesplan {_date.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)}", path), _api, _dialogs) { ShowToast = _showToast };
+        var title = _translator.Translate(TextKeys.Keys.Documents.DayPlan.Title, new { date = _date.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture) });
+        return new DocumentActionsViewModel(new DocumentSource(title, path), _api, _dialogs, translator: _translator) { ShowToast = _showToast };
     }
 }

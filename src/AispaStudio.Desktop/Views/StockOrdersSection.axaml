@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.StockOrdersSection"
              x:DataType="vm:StockOrdersViewModel">
   <!--
@@ -9,18 +10,18 @@
     oder als bestellt markieren. Danach bucht die Karte Lieferungen, auch in Teilen.
   -->
   <StackPanel Spacing="16">
-    <ui:InfoBar Severity="Error" Title="Bestellungen nicht geladen" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}" />
+    <ui:InfoBar Severity="Error" Title="{loc:T stock.orders.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}" />
 
     <Border Classes="card">
       <StackPanel Spacing="12">
         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
-          <TextBlock Text="Bestellvorschlag" Classes="h2" VerticalAlignment="Center" />
+          <TextBlock Text="{loc:T stock.orders.textBlock.text}" Classes="h2" VerticalAlignment="Center" />
           <ui:HelpButton Grid.Column="1" Topic="lager-bestellen" />
-          <Button Grid.Column="2" x:Name="CreateDraftsButton" Classes="primary" Content="Bestellung anlegen" Command="{Binding CreateDraftsCommand}" IsVisible="{Binding HasSuggestions}" />
+          <Button Grid.Column="2" x:Name="CreateDraftsButton" Classes="primary" Content="{loc:T stock.orders.createDraftsButton.content}" Command="{Binding CreateDraftsCommand}" IsVisible="{Binding HasSuggestions}" />
         </Grid>
-        <TextBlock Text="Bedarf bis zur Lieferung aus dem Tagesverbrauch der letzten 90 Tage und den gebuchten Terminen. Aufgefüllt wird bis zur Höchstmenge, auf ganze Packungen aufgerundet. Je Lieferant entsteht ein Entwurf." Classes="muted small" TextWrapping="Wrap" />
-        <TextBlock Text="Gerade ist nichts zu bestellen." Classes="muted" IsVisible="{Binding ShowNoSuggestions}" />
-        <ItemsControl x:Name="ReorderList" ItemsSource="{Binding Suggestions}" IsVisible="{Binding HasSuggestions}" AutomationProperties.Name="Bestellvorschlag">
+        <TextBlock Text="{loc:T stock.orders.textBlock2.text}" Classes="muted small" TextWrapping="Wrap" />
+        <TextBlock Text="{loc:T stock.orders.textBlock3.text}" Classes="muted" IsVisible="{Binding ShowNoSuggestions}" />
+        <ItemsControl x:Name="ReorderList" ItemsSource="{Binding Suggestions}" IsVisible="{Binding HasSuggestions}" AutomationProperties.Name="{loc:T stock.orders.reorderList.automationName}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:ReorderRow">
               <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,4" AutomationProperties.Name="{Binding Summary}">
@@ -31,7 +32,7 @@
                 <StackPanel Grid.Column="1" Spacing="2" Margin="12,0,0,0">
                   <TextBlock Text="{Binding UseText}" Classes="small" />
                   <TextBlock Classes="muted small">
-                    <Run Text="Bestand " /><Run Text="{Binding OnHandText}" /><Run Text=", Ziel " /><Run Text="{Binding TargetText}" />
+                    <Run Text="{loc:T stock.orders.run.text}" /><Run Text="{Binding OnHandText}" /><Run Text="{loc:T stock.orders.run2.text}" /><Run Text="{Binding TargetText}" />
                   </TextBlock>
                 </StackPanel>
                 <TextBlock Grid.Column="2" Text="{Binding SuggestedText}" Classes="num" MinWidth="176" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
@@ -43,8 +44,8 @@
       </StackPanel>
     </Border>
 
-    <TextBlock Text="Noch keine Bestellungen." Classes="muted" IsVisible="{Binding ShowNoOrders}" />
-    <ItemsControl x:Name="OrderList" ItemsSource="{Binding Orders}" IsVisible="{Binding HasOrders}" AutomationProperties.Name="Bestellungen">
+    <TextBlock Text="{loc:T stock.orders.textBlock4.text}" Classes="muted" IsVisible="{Binding ShowNoOrders}" />
+    <ItemsControl x:Name="OrderList" ItemsSource="{Binding Orders}" IsVisible="{Binding HasOrders}" AutomationProperties.Name="{loc:T stock.orders.orderList.automationName}">
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="vm:PurchaseOrderCard">
           <Border Classes="card" Margin="0,0,0,16">
@@ -72,13 +73,13 @@
                         </StackPanel>
                       </Grid>
                       <WrapPanel ItemSpacing="12" LineSpacing="8" IsVisible="{Binding IsReceiving}">
-                        <ui:FormField Label="Geliefert" Error="{Binding DeliveryError}" Width="120">
+                        <ui:FormField Label="{loc:T stock.orders.formField.label}" Error="{Binding DeliveryError}" Width="120">
                           <TextBox Text="{Binding DeliveryQuantity}" Classes="num" AutomationProperties.Name="{Binding DeliveryQuantityName}" />
                         </ui:FormField>
-                        <ui:FormField Label="Charge" Width="160">
+                        <ui:FormField Label="{loc:T stock.orders.formField2.label}" Width="160">
                           <TextBox Text="{Binding Batch}" MaxLength="50" AutomationProperties.Name="{Binding BatchName}" />
                         </ui:FormField>
-                        <ui:FormField Label="Ablaufdatum">
+                        <ui:FormField Label="{loc:T stock.orders.formField3.label}">
                           <ui:DateField Value="{Binding ExpiresOn}" Width="160" PropertyChanged="OnExpiresFieldChanged" AutomationProperties.Name="{Binding ExpiresName}" />
                         </ui:FormField>
                       </WrapPanel>
@@ -88,29 +89,29 @@
               </ItemsControl>
               <StackPanel Spacing="8" IsVisible="{Binding IsDraft}">
                 <TextBlock Text="{Binding MailText}" Classes="muted small" IsVisible="{Binding HasMail}" TextWrapping="Wrap" />
-                <TextBlock Text="Beim Lieferanten fehlt die Mailadresse. Im Reiter „Lieferanten“ eintragen, dann lässt sich die Bestellung senden." Classes="warn small" IsVisible="{Binding ShowMissingMail}" TextWrapping="Wrap" />
+                <TextBlock Text="{loc:T stock.orders.textBlock5.text}" Classes="warn small" IsVisible="{Binding ShowMissingMail}" TextWrapping="Wrap" />
               </StackPanel>
-              <ui:FormField Label="Lieferschein" Width="240" HorizontalAlignment="Left" IsVisible="{Binding IsReceiving}">
+              <ui:FormField Label="{loc:T stock.orders.formField4.label}" Width="240" HorizontalAlignment="Left" IsVisible="{Binding IsReceiving}">
                 <TextBox Text="{Binding DeliveryNote}" MaxLength="100" AutomationProperties.Name="{Binding DeliveryNoteName}" />
               </ui:FormField>
               <!-- Knopfleiste (design.md 5.1): Hauptaktionen von links, der gefährliche Knopf steht rechts außen -->
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
                 <WrapPanel x:Name="OrderActions" ItemSpacing="8" LineSpacing="8">
-                  <Button Classes="primary" Content="Bestellen und senden" Command="{Binding SendCommand}" IsVisible="{Binding IsDraft}" AutomationProperties.Name="{Binding SendName}" />
-                  <Button Content="Mengen speichern" Command="{Binding SaveCommand}" IsVisible="{Binding IsDraft}" ui:SaveShortcut.IsSave="True" ToolTip.Tip="{Binding SaveTip}" AutomationProperties.Name="{Binding SaveName}" />
-                  <Button Content="Als bestellt markieren" Command="{Binding MarkOrderedCommand}" IsVisible="{Binding IsDraft}" AutomationProperties.Name="{Binding MarkOrderedName}" />
-                  <Button Classes="primary" Content="Lieferung buchen" Command="{Binding DeliverCommand}" IsVisible="{Binding IsReceiving}" AutomationProperties.Name="{Binding DeliverName}" />
-                  <Button Content="Bestelltext" Command="{Binding ShowTextCommand}" ToolTip.Tip="Zeigt den Text der Bestellung zum Kopieren, wenn man selbst beim Lieferanten bestellt." AutomationProperties.Name="{Binding ShowTextName}" />
+                  <Button Classes="primary" Content="{loc:T stock.orders.button.content}" Command="{Binding SendCommand}" IsVisible="{Binding IsDraft}" AutomationProperties.Name="{Binding SendName}" />
+                  <Button Content="{loc:T stock.orders.button2.content}" Command="{Binding SaveCommand}" IsVisible="{Binding IsDraft}" ui:SaveShortcut.IsSave="True" ToolTip.Tip="{Binding SaveTip}" AutomationProperties.Name="{Binding SaveName}" />
+                  <Button Content="{loc:T stock.orders.button3.content}" Command="{Binding MarkOrderedCommand}" IsVisible="{Binding IsDraft}" AutomationProperties.Name="{Binding MarkOrderedName}" />
+                  <Button Classes="primary" Content="{loc:T stock.orders.button4.content}" Command="{Binding DeliverCommand}" IsVisible="{Binding IsReceiving}" AutomationProperties.Name="{Binding DeliverName}" />
+                  <Button Content="{loc:T stock.orders.button5.content}" Command="{Binding ShowTextCommand}" ToolTip.Tip="{loc:T stock.orders.button.toolTip}" AutomationProperties.Name="{Binding ShowTextName}" />
                 </WrapPanel>
                 <StackPanel x:Name="OrderDangerActions" Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
-                  <Button Classes="danger" Content="Entwurf verwerfen" Command="{Binding DiscardCommand}" IsVisible="{Binding IsDraft}" AutomationProperties.Name="{Binding DiscardName}" />
+                  <Button Classes="danger" Content="{loc:T stock.orders.button6.content}" Command="{Binding DiscardCommand}" IsVisible="{Binding IsDraft}" AutomationProperties.Name="{Binding DiscardName}" />
                   <Button Classes="danger" Content="{Binding CloseText}" Command="{Binding CloseCommand}" IsVisible="{Binding IsReceiving}" AutomationProperties.Name="{Binding CloseName}" />
                 </StackPanel>
               </Grid>
               <!-- Bestellung als PDF (PDF-Ausgaben F): Drucken, Speichern und Per Mail senden an den Lieferanten; darunter die Vermerke „Gesendet am … an …“ -->
               <StackPanel x:Name="OrderDocument" Spacing="6">
                 <ui:DocumentActions DataContext="{Binding Document}" />
-                <ItemsControl ItemsSource="{Binding SentMailLines}" IsVisible="{Binding HasSentMails}" AutomationProperties.Name="Gesendet">
+                <ItemsControl ItemsSource="{Binding SentMailLines}" IsVisible="{Binding HasSentMails}" AutomationProperties.Name="{loc:T stock.orders.itemsControl.automationName}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="x:String">
                       <TextBlock Text="{Binding}" Classes="muted small" TextWrapping="Wrap" />
@@ -121,7 +122,7 @@
               <StackPanel Spacing="8" IsVisible="{Binding HasOrderText}">
                 <TextBox Text="{Binding OrderText, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="160" MaxHeight="320" AutomationProperties.Name="{Binding OrderTextName}" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                  <Button Content="Kopieren" Click="OnCopyTextClick" AutomationProperties.Name="{Binding CopyTextName}" />
+                  <Button Content="{loc:T stock.orders.button7.content}" Click="OnCopyTextClick" AutomationProperties.Name="{Binding CopyTextName}" />
                   <TextBlock Text="{Binding CopyHint}" Classes="muted small" VerticalAlignment="Center" TextWrapping="Wrap" />
                 </StackPanel>
               </StackPanel>

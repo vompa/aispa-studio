@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -12,7 +13,7 @@ public partial class CalendarViewModel
     private const int MaxFreeLookups = 20;
 
     private WaitlistRow WaitlistRowOf(WaitlistStaffEntry entry) =>
-        new(entry, new WaitlistActions(ShowWaitlistFreeAsync, BookWaitlistAsync, CustomerRequested, CloseWaitlistEntryAsync));
+        new(entry, new WaitlistActions(ShowWaitlistFreeAsync, BookWaitlistAsync, CustomerRequested, CloseWaitlistEntryAsync), Translator);
 
     /// <summary>Ab wann der Wunsch gilt: sein Beginn, frühestens heute (vergangene Tage haben keine freie Zeit).</summary>
     private DateOnly WishFrom(WaitlistRow row) =>
@@ -37,7 +38,7 @@ public partial class CalendarViewModel
         var customer = await _api.GetAsync<CustomerDto>($"api/customers/{row.Entry.CustomerId}").ConfigureAwait(true);
         if (customer.Value is not { } guest)
         {
-            ShowProblem("Gast nicht gefunden", customer.Error, action: () => _ = BookWaitlistAsync(row));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle25), customer.Error, action: () => _ = BookWaitlistAsync(row));
             return;
         }
 
@@ -52,14 +53,14 @@ public partial class CalendarViewModel
         var result = await _api.PostAsync<WaitlistEntryDto>($"api/waitlist/{row.Entry.Id}/close", new WaitlistCloseInput(reason)).ConfigureAwait(true);
         if (!result.Ok)
         {
-            ShowProblem("Nicht von der Warteliste genommen", result.Error, action: () => _ = CloseWaitlistEntryAsync(row, reason));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle26), result.Error, action: () => _ = CloseWaitlistEntryAsync(row, reason));
             return;
         }
 
         RemoveFromWaitlist(row);
         ShowToast(reason == WaitlistCloseReason.Arranged
-            ? $"{row.Name} von der Warteliste, Termin vereinbart"
-            : $"{row.Name} von der Warteliste genommen");
+            ? T(TextKeys.Keys.Calendar.View.ShowToast27, new { name = row.Name })
+            : T(TextKeys.Keys.Calendar.View.ShowToast28, new { name = row.Name }));
     }
 
     private void RemoveFromWaitlist(WaitlistRow row)
@@ -86,11 +87,12 @@ public partial class CalendarViewModel
             var span = Math.Clamp(row.Entry.Until.DayNumber - from.DayNumber + 1, 1, FreeTimeViewModel.SearchDays);
             var (slots, _) = await FreeTimeFinder.FindAsync(_api, location.Id, row.Entry.TreatmentId, from, span, $"&customerId={row.Entry.CustomerId}", 1,
                 s => s.Start >= now && DayPartChoice.Contains(row.Entry.DayPart, DayLayout.Local(s.Start, _zone).Hour),
-                start => DateOnly.FromDateTime(DayLayout.Local(start, _zone)), () => Location?.Id == location.Id).ConfigureAwait(true);
+                start => DateOnly.FromDateTime(DayLayout.Local(start, _zone)), () => Location?.Id == location.Id, Translator).ConfigureAwait(true);
             if (slots is [var first, ..])
             {
                 var who = _resources.Employees.FirstOrDefault(e => e.Id == first.EmployeeId)?.InHouseName();
-                row.FreeLabel = $"{DayLayout.ShortDayTime(first.Start, _zone)}{(who is null ? "" : $" bei {who}")}";
+                var when = DayLayout.ShortDayTime(first.Start, _zone);
+                row.FreeLabel = who is null ? when : T(TextKeys.Keys.Calendar.Waitlist.FreeWith, new { when, name = who });
                 row.FreeSlot = first;
             }
         })).ConfigureAwait(true);

@@ -1,0 +1,130 @@
+{
+  "view": {
+    "textBlock": {
+      "text": "Eigenes Postfach"
+    },
+    "textBlock2": {
+      "text": "Anfragen an dieses Postfach landen im Posteingang dieses Spas. Verarbeitete Mails bleiben im Postfach und werden nur markiert. Nach dem Speichern wird das Postfach beim nächsten Abruf gelesen."
+    },
+    "infoBar": {
+      "title": "Postfach nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock3": {
+      "text": "Lade Postfach …"
+    },
+    "enabledBox": {
+      "content": "Postfach abrufen"
+    },
+    "formField": {
+      "label": "Art"
+    },
+    "formField2": {
+      "label": "Adresse des Postfachs"
+    },
+    "formField3": {
+      "label": "Server"
+    },
+    "formField4": {
+      "label": "Port"
+    },
+    "formField5": {
+      "label": "Verschlüsselung"
+    },
+    "formField6": {
+      "label": "Benutzername"
+    },
+    "formField7": {
+      "label": "Ordner"
+    },
+    "folderField": {
+      "placeholderText": "Inbox"
+    },
+    "formField8": {
+      "label": "Verzeichnis-ID (Tenant)"
+    },
+    "formField9": {
+      "label": "Anwendungs-ID (Client)"
+    },
+    "textBlock4": {
+      "text": "Antworten und Erinnerungen"
+    },
+    "sendRepliesBox": {
+      "content": "Aus diesem Postfach senden"
+    },
+    "formField10": {
+      "label": "SMTP-Server"
+    },
+    "formField11": {
+      "label": "SMTP-Port"
+    },
+    "formField12": {
+      "label": "Verschlüsselung beim Senden"
+    },
+    "saveSentCopyBox": {
+      "content": "Kopie im Ordner „Gesendet“ ablegen"
+    },
+    "formField13": {
+      "label": "Ordner für gesendete Mails"
+    },
+    "sentFolderField": {
+      "placeholderText": "automatisch"
+    },
+    "textBlock5": {
+      "text": "Bei Gmail ausschalten: Gmail legt über SMTP gesendete Mails selbst unter „Gesendet“ ab."
+    },
+    "textBlock6": {
+      "text": "Nummern"
+    },
+    "textBlock7": {
+      "text": "Noch keine eigene Nummer. SMS, WhatsApp und Anrufe kommen über die gemeinsame Nummer."
+    },
+    "itemsControl": {
+      "automationName": "Nummern des Spas"
+    },
+    "textBlock8": {
+      "text": "Nummern richtet der Betreiber ein. Nachrichten an diese Nummern landen bei diesem Spa, Antworten gehen von dort."
+    },
+    "infoBar2": {
+      "title": "Nicht gespeichert",
+      "actionText": "Erneut versuchen"
+    },
+    "checkButton": {
+      "uiDisabledHintText": "Verfügbar, sobald ein eingeschaltetes Postfach gespeichert ist."
+    },
+    "removeButton": {
+      "content": "Postfach entfernen"
+    },
+    "title": "Postfach & Nummern",
+    "repliesHint": "Sonst gehen sie über den gemeinsamen Versand, mit dem Namen des Spas als Absender. Antworten der Gäste kommen trotzdem in dieses Postfach.",
+    "repliesHint2": "Gesendet wird über den SMTP-Server des Postfachs, mit demselben Benutzer und Passwort.",
+    "repliesHint3": "Die App in Microsoft 365 braucht dafür zusätzlich die Berechtigung Mail.Send. Gesendete Mails liegen dann unter „Gesendete Elemente“.",
+    "statusLine": "Letzter Abruf fehlgeschlagen: {{error}}",
+    "statusLine2": "Noch nicht abgerufen.",
+    "sendNotice": "Letzter Versand fehlgeschlagen: {{error}}",
+    "checkText": "Prüfe …",
+    "checkText2": "Jetzt prüfen",
+    "loadError": "Das Postfach wurde nicht geladen.",
+    "error": "Das Postfach wurde nicht gespeichert.",
+    "text": "Postfach entfernen?",
+    "text2": "Das Postfach wird nicht mehr abgerufen, das gespeicherte {{secretLabel}} wird gelöscht. Bereits eingegangene Nachrichten bleiben im Posteingang.",
+    "notifyText": "Prüfen geht nur mit einem eingeschalteten Postfach.",
+    "notifyText2": "Geprüft, siehe Fehler oben.",
+    "notifyText3": "Geprüft: das Postfach antwortet.",
+    "notifyText4": "Noch kein Ergebnis. Der Stand oben aktualisiert sich beim nächsten Öffnen.",
+    "notifyText5": "Das Postfach wurde nicht entfernt.",
+    "notifyText6": "Postfach entfernt.",
+    "secretKept": "Gespeichert. Leer lassen, um es zu behalten.",
+    "lastChecked": "Zuletzt abgerufen {{time}}."
+  },
+  "mailboxKind": {
+    "imap": "IMAP (z. B. beim Hoster)"
+  },
+  "security": {
+    "none": "Keine (nur Test)"
+  },
+  "secret": {
+    "password": "Passwort",
+    "clientSecret": "Client-Geheimnis"
+  }
+}

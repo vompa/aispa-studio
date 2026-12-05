@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -9,10 +10,12 @@ using CommunityToolkit.Mvvm.Input;
 namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>Eine Buchung der Vorschau, fertig für die Tabelle.</summary>
-public sealed record PostingRow(string Date, string Document, string DebitAccount, string CreditAccount, string Amount, string Tax, string CostCenter, string Text)
+public sealed record PostingRow(string Date, string Document, string DebitAccount, string CreditAccount, string Amount, string Tax, string CostCenter, string Text,
+    ITranslator? Translator = null)
 {
     /// <summary>Was der Screenreader für die Zeile liest.</summary>
-    public string SpokenName => $"{Date}, Beleg {Document}, Soll {DebitAccount}, Haben {CreditAccount}, {Amount}, {Tax}, {CostCenter}, {Text}";
+    public string SpokenName => (Translator ?? Translations.German).Translate(TextKeys.Keys.Accounting.Posting.SpokenName,
+        new { date = Date, document = Document, debit = DebitAccount, credit = CreditAccount, amount = Amount, tax = Tax, costCenter = CostCenter, text = Text });
 }
 
 /// <summary>Das Land, für das die Kontenzuordnung gilt; <c>null</c> ist der Standard für alle Kassen.</summary>
@@ -42,7 +45,8 @@ public sealed partial class AccountMappingField(string label, string help, Func<
 /// unverändert von der API und wird Byte für Byte gespeichert; Buchungen und Dateiformat rechnet nur der Server. Vor dem DATEV-Export prüft die Maske wie das Web, ob jeder Steuersatz einen
 /// BU-Schlüssel hat. Erlöskonten legt nur an, wer den Katalog pflegen darf (ManageCatalog), die Kontenzuordnung ändert nur, wer die Organisation verwaltet (ManageOrganization).
 /// </summary>
-public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ToastState? toast = null) : ViewModelBase, INativeArea, IFocusTarget, ISavesFiles
+public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ToastState? toast = null, ITranslator? translator = null)
+    : LocalizedViewModel(translator, nameof(CountryHint), nameof(Title)), INativeArea, IFocusTarget, ISavesFiles
 {
     public const string FromField = "AccountingFromField";
 
@@ -71,7 +75,7 @@ public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser
     private bool _applying;
     private bool _reverting;
 
-    public string Title => "Buchhaltung";
+    public string Title => T(TextKeys.Keys.Accounting.Page.Title);
 
     public IFileSaver? Files { get; set; }
 
@@ -85,28 +89,9 @@ public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser
 
     public ObservableCollection<RevenueAccountDto> Accounts { get; } = [];
 
-    public IReadOnlyList<AccountingCountryChoice> Countries { get; } =
-    [
-        new(null, "Standard (alle Länder)"),
-        new(FiscalCountry.AT, "Österreich"),
-        new(FiscalCountry.DE, "Deutschland"),
-        new(FiscalCountry.CH, "Schweiz"),
-    ];
+    public IReadOnlyList<AccountingCountryChoice> Countries { get; } = CountryChoices(translator ?? Translations.German);
 
-    public IReadOnlyList<AccountMappingField> MappingFields { get; } =
-    [
-        new("Verrechnungskonto Kassa", "Zwischenkonto für jeden Beleg.", s => s.TransitAccount, (s, v) => s with { TransitAccount = v }),
-        new("Kassa bar", "Geldkonto für Barzahlungen.", s => s.CashAccount, (s, v) => s with { CashAccount = v }),
-        new("Karte", "Verrechnung des Kartenterminals.", s => s.CardAccount, (s, v) => s with { CardAccount = v }),
-        new("Bank", "Geldkonto für Sofortüberweisungen.", s => s.InstantTransferAccount, (s, v) => s with { InstantTransferAccount = v }),
-        new("Gutscheine", "Verbindlichkeit aus Gutscheinen.", s => s.VoucherAccount, (s, v) => s with { VoucherAccount = v }),
-        new("Geldtransit", "Gegenkonto für Einlage und Entnahme.", s => s.CashTransferAccount, (s, v) => s with { CashTransferAccount = v }),
-        new("Digitaler Euro", "Verrechnung für den digitalen Euro.", s => s.DigitalEuroAccount, (s, v) => s with { DigitalEuroAccount = v }),
-        new("Treatwell", "Vorab bezahlte Forderung an Treatwell.", s => s.TreatwellAccount, (s, v) => s with { TreatwellAccount = v }),
-        new("Kassenfehlbetrag", "Fehlbetrag beim Tagesabschluss.", s => s.CashShortageAccount, (s, v) => s with { CashShortageAccount = v }),
-        new("Kassenüberschuss", "Überschuss beim Tagesabschluss.", s => s.CashSurplusAccount, (s, v) => s with { CashSurplusAccount = v }),
-        new("Trinkgeld für das Team", "Verbindlichkeit gegenüber dem Team.", s => s.TipsAccount, (s, v) => s with { TipsAccount = v }),
-    ];
+    public IReadOnlyList<AccountMappingField> MappingFields { get; } = AccountFields(translator ?? Translations.German);
 
     [ObservableProperty]
     public partial bool IsLoaded { get; private set; }
@@ -193,10 +178,10 @@ public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser
     public partial AccountingCountryChoice? SelectedCountry { get; set; }
 
     public string CountryHint => SelectedCountry?.Value is null
-        ? "Der Standard gilt für alle Kassen, deren Land keine eigene Zuordnung hat."
+        ? T(TextKeys.Keys.Accounting.View.CountryHint)
         : _settings?.Inherited == true
-            ? "Dieses Land hat noch keine eigene Zuordnung, gezeigt wird der Standard. Speichern legt eine eigene an, z. B. für den Schweizer Kontenrahmen."
-            : "Eigene Zuordnung für die Kassen dieses Landes.";
+            ? T(TextKeys.Keys.Accounting.View.CountryHint2)
+            : T(TextKeys.Keys.Accounting.View.CountryHint3);
 
     public bool CanResetCountry => CanEditSettings && SelectedCountry?.Value is not null && _settings is { Inherited: false };
 
@@ -263,7 +248,7 @@ public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser
             await Task.WhenAll(accounts, settings).ConfigureAwait(true);
             if (accounts.Result.Value is not { } list || settings.Result.Value is not { } loaded)
             {
-                LoadError = accounts.Result.Error ?? settings.Result.Error ?? "Die Buchhaltung konnte nicht geladen werden.";
+                LoadError = accounts.Result.Error ?? settings.Result.Error ?? T(TextKeys.Keys.Accounting.View.LoadError);
                 return;
             }
 
@@ -367,8 +352,8 @@ public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser
 
     private bool ValidateRange()
     {
-        FromError = From is null ? "Trage den Beginn ein." : null;
-        UntilError = Until is null ? "Trage das Ende ein." : From is { } from && Until < from ? "Das Ende darf nicht vor dem Beginn liegen." : null;
+        FromError = From is null ? T(TextKeys.Keys.Accounting.View.FromError) : null;
+        UntilError = Until is null ? T(TextKeys.Keys.Accounting.View.UntilError) : From is { } from && Until < from ? T(TextKeys.Keys.Accounting.View.UntilError2) : null;
         FocusTarget = FromError is not null ? FromField : UntilError is not null ? UntilField : null;
         return FromError is null && UntilError is null;
     }
@@ -384,51 +369,75 @@ public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser
             HasPreview = false;
             Postings.Clear();
             OnPropertyChanged(nameof(ShowPostings));
-            ExportError = result.Error ?? "Die Buchungen ließen sich nicht laden. Prüfen Sie die Verbindung und versuchen Sie es erneut.";
+            ExportError = result.Error ?? T(TextKeys.Keys.Accounting.View.ExportError);
             return null;
         }
 
         Postings.Clear();
         foreach (var posting in postings)
         {
-            Postings.Add(RowOf(posting));
+            Postings.Add(RowOf(posting, Translator));
         }
 
         HasPreview = true;
         OnPropertyChanged(nameof(ShowNoPostings));
         OnPropertyChanged(nameof(ShowPostings));
-        DatevHint = MissingDatevKeys(postings);
+        DatevHint = MissingDatevKeys(postings, Translator);
         return postings;
     }
 
-    private static PostingRow RowOf(AccountingPosting posting) => new(StockFormat.Date(posting.Date), posting.Document, posting.DebitAccount, posting.CreditAccount,
-        Money.Format(posting.Amount, posting.Currency), posting.TaxPercent == 0 ? "" : $"{posting.TaxPercent.ToString("0.##", German)} %", posting.CostCenter ?? "", posting.Text);
+    private static IReadOnlyList<AccountingCountryChoice> CountryChoices(ITranslator translator) =>
+    [
+        new(null, translator.Translate(TextKeys.Keys.Accounting.Country.Standard)),
+        new(FiscalCountry.AT, CountryName(FiscalCountry.AT, translator)),
+        new(FiscalCountry.DE, CountryName(FiscalCountry.DE, translator)),
+        new(FiscalCountry.CH, CountryName(FiscalCountry.CH, translator)),
+    ];
+
+    private static IReadOnlyList<AccountMappingField> AccountFields(ITranslator translator) =>
+    [
+        new(translator.Translate(TextKeys.Keys.Accounting.Mapping.Transit.Label), translator.Translate(TextKeys.Keys.Accounting.Mapping.Transit.Help), s => s.TransitAccount, (s, v) => s with { TransitAccount = v }),
+        new(translator.Translate(TextKeys.Keys.Accounting.Mapping.Cash.Label), translator.Translate(TextKeys.Keys.Accounting.Mapping.Cash.Help), s => s.CashAccount, (s, v) => s with { CashAccount = v }),
+        new(translator.Translate(TextKeys.Keys.Accounting.Mapping.Card.Label), translator.Translate(TextKeys.Keys.Accounting.Mapping.Card.Help), s => s.CardAccount, (s, v) => s with { CardAccount = v }),
+        new(translator.Translate(TextKeys.Keys.Accounting.Mapping.Bank.Label), translator.Translate(TextKeys.Keys.Accounting.Mapping.Bank.Help), s => s.InstantTransferAccount, (s, v) => s with { InstantTransferAccount = v }),
+        new(translator.Translate(TextKeys.Keys.Accounting.Mapping.Vouchers.Label), translator.Translate(TextKeys.Keys.Accounting.Mapping.Vouchers.Help), s => s.VoucherAccount, (s, v) => s with { VoucherAccount = v }),
+        new(translator.Translate(TextKeys.Keys.Accounting.Mapping.CashTransfer.Label), translator.Translate(TextKeys.Keys.Accounting.Mapping.CashTransfer.Help), s => s.CashTransferAccount, (s, v) => s with { CashTransferAccount = v }),
+        new(translator.Translate(TextKeys.Keys.Accounting.Mapping.DigitalEuro.Label), translator.Translate(TextKeys.Keys.Accounting.Mapping.DigitalEuro.Help), s => s.DigitalEuroAccount, (s, v) => s with { DigitalEuroAccount = v }),
+        new(translator.Translate(TextKeys.Keys.Accounting.Mapping.Treatwell.Label), translator.Translate(TextKeys.Keys.Accounting.Mapping.Treatwell.Help), s => s.TreatwellAccount, (s, v) => s with { TreatwellAccount = v }),
+        new(translator.Translate(TextKeys.Keys.Accounting.Mapping.Shortage.Label), translator.Translate(TextKeys.Keys.Accounting.Mapping.Shortage.Help), s => s.CashShortageAccount, (s, v) => s with { CashShortageAccount = v }),
+        new(translator.Translate(TextKeys.Keys.Accounting.Mapping.Surplus.Label), translator.Translate(TextKeys.Keys.Accounting.Mapping.Surplus.Help), s => s.CashSurplusAccount, (s, v) => s with { CashSurplusAccount = v }),
+        new(translator.Translate(TextKeys.Keys.Accounting.Mapping.Tips.Label), translator.Translate(TextKeys.Keys.Accounting.Mapping.Tips.Help), s => s.TipsAccount, (s, v) => s with { TipsAccount = v }),
+    ];
+
+    private static PostingRow RowOf(AccountingPosting posting, ITranslator translator) => new(StockFormat.Date(posting.Date), posting.Document, posting.DebitAccount, posting.CreditAccount,
+        Money.Format(posting.Amount, posting.Currency), posting.TaxPercent == 0 ? "" : $"{posting.TaxPercent.ToString("0.##", German)} %", posting.CostCenter ?? "", posting.Text, translator);
 
     /// <summary>
     /// Steuersätze der Euro-Kassen, für die das Land der Kasse keinen DATEV-BU-Schlüssel kennt. Der Server verweigert dann den DATEV-Export; hier steht vorher, was fehlt und wo man es einträgt.
     /// </summary>
-    public static string? MissingDatevKeys(IEnumerable<AccountingPosting> postings)
+    public static string? MissingDatevKeys(IEnumerable<AccountingPosting> postings, ITranslator? translator = null)
     {
+        var texts = translator ?? Translations.German;
         var missing = postings
             .Where(p => p is { Currency: "EUR", TaxKey: null } && p.TaxPercent != 0)
             .GroupBy(p => p.Country)
             .Select(g =>
             {
                 var rates = string.Join(", ", g.Select(p => p.TaxPercent).Distinct().Order().Select(r => $"{r.ToString("0.##", German)} %"));
-                return g.Key is { } country ? $"{rates} (Kassen in {CountryName(country)})" : rates;
+                return g.Key is { } country ? texts.Translate(TextKeys.Keys.Accounting.Datev.RatesOfCountry, new { rates, country = CountryName(country, texts) }) : rates;
             })
             .ToList();
         return missing.Count == 0
             ? null
-            : $"Für {string.Join(" und ", missing)} fehlt der DATEV-BU-Schlüssel. Unter „Kontenzuordnung“ das Land wählen und die Schlüssel der Steuerberatung eintragen, z. B. „20=…“, oder „20=“ ohne Schlüssel für ein Automatikkonto. Für Österreich passen meist BMD oder RZL.";
+            : texts.Translate(TextKeys.Keys.Accounting.Datev.MissingKeys, new { rates = string.Join(texts.Translate(TextKeys.Keys.Accounting.Datev.And), missing) });
     }
 
-    private static string CountryName(FiscalCountry country) => country switch
+    private static string CountryName(FiscalCountry country, ITranslator translator) => translator.Translate(country switch
     {
-        FiscalCountry.AT => "Österreich",
-        FiscalCountry.DE => "Deutschland",
-        _ => "Schweiz",
-    };
+        FiscalCountry.AT => TextKeys.Keys.Accounting.Country.At,
+        FiscalCountry.DE => TextKeys.Keys.Accounting.Country.De,
+        _ => TextKeys.Keys.Accounting.Country.Ch,
+    });
 
     [RelayCommand]
     private async Task ShowPostingsAsync()
@@ -450,7 +459,7 @@ public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser
             return;
         }
 
-        if (MissingDatevKeys(postings) is { } missing)
+        if (MissingDatevKeys(postings, Translator) is { } missing)
         {
             ExportError = missing;
             return;
@@ -483,20 +492,20 @@ public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser
         var result = await api.GetBytesAsync($"api/accounting/export?format={format}&{RangeQuery}").ConfigureAwait(true);
         if (result.Value is not { } content)
         {
-            ExportError = result.Error ?? "Der Export konnte nicht erstellt werden.";
+            ExportError = result.Error ?? T(TextKeys.Keys.Accounting.View.ExportError2);
             return;
         }
 
         try
         {
-            if (Files is not null && await Files.SaveAsync(fileName, "CSV-Datei", CsvPatterns, content).ConfigureAwait(true))
+            if (Files is not null && await Files.SaveAsync(fileName, T(TextKeys.Keys.Accounting.Export.CsvFileType), CsvPatterns, content).ConfigureAwait(true))
             {
-                ExportMessage = $"{fileName} gespeichert.";
+                ExportMessage = T(TextKeys.Keys.Accounting.Export.Saved, new { fileName });
             }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            ExportError = "Die Datei konnte nicht gespeichert werden. Wählen Sie einen anderen Ort.";
+            ExportError = T(TextKeys.Keys.Accounting.View.ExportError3);
         }
     }
 
@@ -506,8 +515,8 @@ public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser
     private async Task AddAccountAsync()
     {
         AccountError = AccountMessage = null;
-        AccountCodeError = AccountCode.Trim().Length == 0 ? "Trage die Kontonummer ein." : null;
-        AccountNameError = AccountName.Trim().Length == 0 ? "Trage die Bezeichnung ein." : null;
+        AccountCodeError = AccountCode.Trim().Length == 0 ? T(TextKeys.Keys.Accounting.View.AccountCodeError) : null;
+        AccountNameError = AccountName.Trim().Length == 0 ? T(TextKeys.Keys.Accounting.View.AccountNameError) : null;
         FocusTarget = AccountCodeError is not null ? AccountCodeField : AccountNameError is not null ? AccountNameField : null;
         if (FocusTarget is not null)
         {
@@ -518,13 +527,13 @@ public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser
         var result = await api.PostAsync<RevenueAccountDto>("api/pos/revenue-accounts", body).ConfigureAwait(true);
         if (result.Value is not { } created)
         {
-            AccountError = result.Error ?? "Das Erlöskonto wurde nicht angelegt.";
+            AccountError = result.Error ?? T(TextKeys.Keys.Accounting.View.AccountError);
             return;
         }
 
         Accounts.Add(created);
         AccountCode = AccountName = AccountCostCenter = "";
-        AccountMessage = $"Erlöskonto {created.Code} angelegt.";
+        AccountMessage = T(TextKeys.Keys.Accounting.View.AccountMessage, new { code = created.Code });
     }
 
     // ---------- Kontenzuordnung ----------
@@ -593,14 +602,14 @@ public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser
         }
         else
         {
-            Error = result.Error ?? "Die Kontenzuordnung wurde nicht geladen.";
+            Error = result.Error ?? T(TextKeys.Keys.Accounting.View.Error);
         }
     }
 
     private bool Validate()
     {
-        AccountLengthError = AccountLength is >= 4 and <= 8 ? null : "Die Sachkontenlänge liegt zwischen 4 und 8.";
-        FiscalYearError = FiscalYearStart is >= 1 and <= 12 ? null : "Der Monat liegt zwischen 1 und 12.";
+        AccountLengthError = AccountLength is >= 4 and <= 8 ? null : T(TextKeys.Keys.Accounting.View.AccountLengthError);
+        FiscalYearError = FiscalYearStart is >= 1 and <= 12 ? null : T(TextKeys.Keys.Accounting.View.FiscalYearError);
         FocusTarget = AccountLengthError is not null ? AccountLengthField : FiscalYearError is not null ? FiscalYearField : null;
         return FocusTarget is null;
     }
@@ -633,12 +642,12 @@ public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser
         IsSaving = false;
         if (result.Value is not { } saved)
         {
-            Error = result.Error ?? "Die Kontenzuordnung wurde nicht gespeichert.";
+            Error = result.Error ?? T(TextKeys.Keys.Accounting.View.Error2);
             return false;
         }
 
         Apply(saved);
-        Toast.Show("Gespeichert");
+        Toast.Show(T(TextKeys.Keys.Accounting.Page.Saved));
         return true;
     }
 
@@ -662,7 +671,7 @@ public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser
             return;
         }
 
-        var answer = await AskAsync(new ConfirmRequest("Auf Standard zurücksetzen?", $"Die eigene Zuordnung für {choice.Name} geht verloren. Danach gilt wieder der Standard.", "Zurücksetzen")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Accounting.View.Text), T(TextKeys.Keys.Accounting.View.Text2, new { name = choice.Name }), T(TextKeys.Keys.Accounting.View.Text3))).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -676,7 +685,7 @@ public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser
         }
 
         await LoadCountryAsync().ConfigureAwait(true);
-        Toast.Show("Eigene Zuordnung entfernt, es gilt der Standard");
+        Toast.Show(T(TextKeys.Keys.Accounting.View.Show));
     }
 
     [RelayCommand]

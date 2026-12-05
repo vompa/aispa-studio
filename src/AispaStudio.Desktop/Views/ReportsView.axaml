@@ -4,6 +4,7 @@
                         xmlns:contracts="using:AispaStudio.Contracts"
                         xmlns:ui="using:AispaStudio.Desktop.Controls"
                         xmlns:views="using:AispaStudio.Desktop.Views"
+                        xmlns:loc="using:AispaStudio.Desktop.Localization"
                         x:Class="AispaStudio.Desktop.Views.ReportsView"
                         x:DataType="vm:ReportsViewModel"
                         ui:SaveShortcut.IsScope="True">
@@ -15,26 +16,26 @@
   -->
   <Grid RowDefinitions="Auto,Auto,*" ColumnDefinitions="*,Auto">
     <StackPanel Spacing="12" Margin="0,0,16,12">
-      <ui:InfoBar Severity="Error" Title="Berichte nicht geladen" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
-                  ActionText="Erneut laden" ActionCommand="{Binding RetryCommand}" />
-      <TextBlock Text="Wird geladen …" Classes="muted" IsVisible="{Binding !IsLoaded}" />
+      <ui:InfoBar Severity="Error" Title="{loc:T reports.view.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                  ActionText="{loc:T reports.view.infoBar.actionText}" ActionCommand="{Binding RetryCommand}" />
+      <TextBlock Text="{loc:T reports.view.textBlock.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
     </StackPanel>
 
     <ui:ReflowRow x:Name="ReportHeader" Grid.Row="1" Spacing="16" LineSpacing="8" Margin="0,0,16,16" IsVisible="{Binding IsLoaded}">
-      <Border Classes="segmented" HorizontalAlignment="Left" VerticalAlignment="Bottom" ui:RegionNavigation.IsRegion="True" AutomationProperties.Name="Reiter von Zahlen">
+      <Border Classes="segmented" HorizontalAlignment="Left" VerticalAlignment="Bottom" ui:RegionNavigation.IsRegion="True" AutomationProperties.Name="{loc:T reports.view.border.automationName}">
         <StackPanel Orientation="Horizontal">
-          <ui:TabButton x:Name="ReportManagementTab" Content="Berichte" IsVisible="{Binding CanSeeManagement}" IsSelected="{Binding IsManagementTab}" Command="{Binding SelectTabCommand}" CommandParameter="management" />
-          <ui:TabButton x:Name="ReportBriefingTab" Content="Tagesstart" IsVisible="{Binding CanSeeBriefing}" IsSelected="{Binding IsBriefingTab}" Command="{Binding SelectTabCommand}" CommandParameter="briefing" />
-          <ui:TabButton x:Name="ReportDayTab" Content="Mein Tag" IsVisible="{Binding CanSeeDay}" IsSelected="{Binding IsDayTab}" Command="{Binding SelectTabCommand}" CommandParameter="day" />
-          <ui:TabButton x:Name="ReportHygieneTab" Content="Hygiene" IsVisible="{Binding CanSeeHygiene}" IsSelected="{Binding IsHygieneTab}" Command="{Binding SelectTabCommand}" CommandParameter="hygiene" />
-          <ui:TabButton x:Name="ReportBusinessInfoTab" Content="Betriebsinfo" IsVisible="{Binding CanSeeBusinessInfo}" IsSelected="{Binding IsBusinessInfoTab}" Command="{Binding SelectTabCommand}" CommandParameter="businessInfo" />
+          <ui:TabButton x:Name="ReportManagementTab" Content="{loc:T reports.view.reportManagementTab.content}" IsVisible="{Binding CanSeeManagement}" IsSelected="{Binding IsManagementTab}" Command="{Binding SelectTabCommand}" CommandParameter="management" />
+          <ui:TabButton x:Name="ReportBriefingTab" Content="{loc:T reports.view.reportBriefingTab.content}" IsVisible="{Binding CanSeeBriefing}" IsSelected="{Binding IsBriefingTab}" Command="{Binding SelectTabCommand}" CommandParameter="briefing" />
+          <ui:TabButton x:Name="ReportDayTab" Content="{loc:T reports.view.reportDayTab.content}" IsVisible="{Binding CanSeeDay}" IsSelected="{Binding IsDayTab}" Command="{Binding SelectTabCommand}" CommandParameter="day" />
+          <ui:TabButton x:Name="ReportHygieneTab" Content="{loc:T reports.view.reportHygieneTab.content}" IsVisible="{Binding CanSeeHygiene}" IsSelected="{Binding IsHygieneTab}" Command="{Binding SelectTabCommand}" CommandParameter="hygiene" />
+          <ui:TabButton x:Name="ReportBusinessInfoTab" Content="{loc:T reports.view.reportBusinessInfoTab.content}" IsVisible="{Binding CanSeeBusinessInfo}" IsSelected="{Binding IsBusinessInfoTab}" Command="{Binding SelectTabCommand}" CommandParameter="businessInfo" />
         </StackPanel>
       </Border>
       <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding ShowFilters}">
-        <ui:FormField Label="Standort">
+        <ui:FormField Label="{loc:T reports.view.formField.label}">
           <ComboBox x:Name="ReportLocationField" ItemsSource="{Binding Locations}" SelectedItem="{Binding SelectedLocation}" DisplayMemberBinding="{Binding Name, x:DataType=contracts:LocationDto}" Width="200" />
         </ui:FormField>
-        <ui:FormField Label="Datum" IsVisible="{Binding ShowDate}">
+        <ui:FormField Label="{loc:T reports.view.formField2.label}" IsVisible="{Binding ShowDate}">
           <ui:DateField x:Name="ReportDateField" Value="{Binding Date}" />
         </ui:FormField>
       </StackPanel>
@@ -52,8 +53,8 @@
           <Border x:Name="ReportComplianceSection" Classes="section" Padding="0,20,0,0" IsVisible="{Binding CanSeeCompliance}">
             <StackPanel Spacing="12">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="Pflichtberichte" Classes="h1" VerticalAlignment="Bottom" />
-                <ui:FormField Grid.Column="1" Label="Datum">
+                <TextBlock Text="{loc:T reports.view.textBlock2.text}" Classes="h1" VerticalAlignment="Bottom" />
+                <ui:FormField Grid.Column="1" Label="{loc:T reports.view.formField3.label}">
                   <ui:DateField x:Name="ReportComplianceDateField" Value="{Binding Date}" />
                 </ui:FormField>
               </Grid>
@@ -68,7 +69,7 @@
 
     <!-- „Grenzwerte“ von „Das fällt auf“ als Seitenleiste (T-147); nie zugleich mit „Mit KI auswerten“ offen -->
     <Panel Grid.Column="1" Grid.RowSpan="3" IsVisible="{Binding IsManagementTab}">
-      <ui:SidePanel x:Name="ManagementThresholdsPanel" Title="Grenzwerte" Subtitle="{Binding Subtitle}" DataContext="{Binding Management.Thresholds}"
+      <ui:SidePanel x:Name="ManagementThresholdsPanel" Title="{loc:T reports.view.managementThresholdsPanel.title}" Subtitle="{Binding Subtitle}" DataContext="{Binding Management.Thresholds}"
                     IsOpen="{Binding IsOpen, Mode=TwoWay}" x:DataType="vm:InsightThresholdsViewModel">
         <ui:SidePanel.HeaderAction>
           <ui:HelpButton Topic="berichte-kennzahlen-ansehen" Section="grenzwerte" Margin="0,0,4,0" VerticalAlignment="Center" />
@@ -81,7 +82,7 @@
 
     <!-- „Mit KI auswerten“ als Seitenleiste (ADR 0066, T-096 E2): neben dem Bericht, außerhalb der Bildlaufleiste; nur im Reiter „Berichte“ -->
     <Panel Grid.Column="1" Grid.RowSpan="3" IsVisible="{Binding IsManagementTab}">
-      <ui:SidePanel x:Name="ManagementAnalysisPanel" Title="Mit KI auswerten" Subtitle="{Binding Subtitle}" DataContext="{Binding Management.Analysis}"
+      <ui:SidePanel x:Name="ManagementAnalysisPanel" Title="{loc:T reports.view.managementAnalysisPanel.title}" Subtitle="{Binding Subtitle}" DataContext="{Binding Management.Analysis}"
                     IsOpen="{Binding IsOpen, Mode=TwoWay}" x:DataType="vm:ManagementAnalysisViewModel">
         <ui:SidePanel.HeaderAction>
           <ui:HelpButton Topic="berichte-mit-ki-auswerten" Margin="0,0,4,0" VerticalAlignment="Center" />

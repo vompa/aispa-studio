@@ -187,7 +187,7 @@ public sealed class CustomerCardLayoutTests
         var today = new DateOnly(2026, 11, 10);
 
         Assert.Equal(["19.10.", "21.9.2025"], [CustomersViewModel.ShortDate(new DateOnly(2026, 10, 19), today), CustomersViewModel.ShortDate(new DateOnly(2025, 9, 21), today)]);
-        Assert.Equal(["heute", "morgen", "in 3 Tagen", "in 13 Tagen", "in 2 Wochen", "in 5 Wochen"], RelativeSamples.Select(CustomersViewModel.RelativeDays));
+        Assert.Equal(["heute", "morgen", "in 3 Tagen", "in 13 Tagen", "in 2 Wochen", "in 5 Wochen"], RelativeSamples.Select(days => CustomersViewModel.RelativeDays(days)));
     }
 
     [Fact]

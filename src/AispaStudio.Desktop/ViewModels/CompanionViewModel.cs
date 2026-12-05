@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using AispaStudio.Help;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,7 +14,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// auf den übrigen Seiten, die keine Reiterschiene haben, die Leiste der Shell. Sie meldet sich nie von selbst; offen oder zu merkt sich die App.
 /// </summary>
 [AiOutput(AiFunctions.Assistant)]
-public sealed partial class CompanionViewModel : ViewModelBase, ISidePanel, IDisposable
+public sealed partial class CompanionViewModel : LocalizedViewModel, ISidePanel, IDisposable
 {
     private readonly IWorkstationApi _api;
     private readonly ISettingsStore _store;
@@ -25,7 +26,8 @@ public sealed partial class CompanionViewModel : ViewModelBase, ISidePanel, IDis
 
     /// <param name="questions">Ablage der Fragen ohne Treffer (Slice 56); ohne Angabe <see cref="UnansweredQuestionLog.Current"/>.</param>
     public CompanionViewModel(IWorkstationApi api, ISettingsStore store, bool canAsk, AssistantAudience audience, Func<Guid?>? location = null,
-        Func<string, HelpTopic?>? find = null, TimeProvider? time = null, IUnansweredQuestionStore? questions = null)
+        Func<string, HelpTopic?>? find = null, TimeProvider? time = null, IUnansweredQuestionStore? questions = null, ITranslator? translator = null)
+        : base(translator, nameof(SourceText), nameof(HelpTitle), nameof(HelpAction), nameof(PanelActionText), nameof(PanelActionTip), nameof(PanelTitle), nameof(PanelTabText), nameof(PanelCloseTip), nameof(ShowAllText), nameof(Suggestions), nameof(Gaps), nameof(WhyText), nameof(WhyTitle))
     {
         _api = api;
         _time = time ?? TimeProvider.System;
@@ -141,7 +143,7 @@ public sealed partial class CompanionViewModel : ViewModelBase, ISidePanel, IDis
     }
 
     // ISidePanel: der Assistent als Reiter der Seitenleiste im Kalender (Design-Brief 5.28).
-    public string PanelTitle => "KI und Hilfe";
+    public string PanelTitle => T(TextKeys.Keys.Companion.View.PanelTitle);
 
     public string? PanelSubtitle => null;
 
@@ -149,9 +151,9 @@ public sealed partial class CompanionViewModel : ViewModelBase, ISidePanel, IDis
 
     public string PanelIcon => AispaStudio.Desktop.Controls.Icons.Logo;
 
-    public string PanelTabText => "KI und Hilfe";
+    public string PanelTabText => T(TextKeys.Keys.Companion.View.PanelTabText);
 
-    public string PanelCloseTip => "Schließen (Esc oder Strg+Leertaste)";
+    public string PanelCloseTip => T(TextKeys.Keys.Companion.View.PanelCloseTip);
 
     /// <summary>Hilfethema der offenen Seite; ohne Thema bietet die Leiste alle Hilfethemen an.</summary>
     [ObservableProperty]
@@ -312,7 +314,7 @@ public sealed partial class CompanionViewModel : ViewModelBase, ISidePanel, IDis
             }
             else
             {
-                Error = result.Ok ? EmptyAnswer : result.Status == 0 ? "Der Assistent ist gerade nicht erreichbar." : "Der Assistent konnte die Frage gerade nicht beantworten.";
+                Error = result.Ok ? T(TextKeys.Keys.Companion.View.EmptyAnswer) : result.Status == 0 ? T(TextKeys.Keys.Companion.View.Error5) : T(TextKeys.Keys.Companion.View.Error6);
             }
         }
         finally
@@ -324,9 +326,6 @@ public sealed partial class CompanionViewModel : ViewModelBase, ISidePanel, IDis
             }
         }
     }
-
-    /// <summary>Meldung, wenn die Antwort nichts enthält, was die Leiste zeigen könnte.</summary>
-    public const string EmptyAnswer = "Der Assistent hat keine Antwort geliefert.";
 
     private static bool IsEmpty(AssistantAnswer answer) =>
         string.IsNullOrWhiteSpace(answer.Text) && answer.Block is null && answer.Help.Count == 0 && answer.Suggestions.Count == 0 && answer.Figures.Count == 0;

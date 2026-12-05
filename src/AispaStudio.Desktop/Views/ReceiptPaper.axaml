@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.ReceiptPaper"
              x:DataType="vm:ReceiptViewModel">
   <!-- Beleg wie gedruckt: Kopf, Positionen, Summe, Zahlungen, Steuern, Signatur; darunter, nicht auf dem Papier, der Hinweis zur UID-Prüfung -->
@@ -24,7 +25,7 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
         <StackPanel IsVisible="{Binding HasRecipient}" Margin="0,6,0,0">
-          <TextBlock Text="Rechnung an:" Classes="muted small" />
+          <TextBlock Text="{loc:T receipt.paper.textBlock.text}" Classes="muted small" />
           <ItemsControl ItemsSource="{Binding RecipientLines}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="x:String">
@@ -53,7 +54,7 @@
         </ItemsControl>
         <Border Classes="divider" Margin="0,4" />
         <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="Summe" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSubheading}" />
+          <TextBlock Text="{loc:T receipt.paper.textBlock2.text}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSubheading}" />
           <TextBlock Grid.Column="1" Text="{Binding Total}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSubheading}" Classes="num" />
         </Grid>
         <ItemsControl ItemsSource="{Binding Payments}">
@@ -67,11 +68,11 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
         <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasChange}">
-          <TextBlock Text="Rückgeld" FontWeight="SemiBold" />
+          <TextBlock Text="{loc:T receipt.paper.textBlock3.text}" FontWeight="SemiBold" />
           <TextBlock Grid.Column="1" Text="{Binding Change}" FontWeight="SemiBold" Classes="num" />
         </Grid>
         <StackPanel IsVisible="{Binding HasVouchers}" Margin="0,6,0,0" Spacing="2">
-          <TextBlock Text="Ausgestellte Gutscheine" Classes="label" />
+          <TextBlock Text="{loc:T receipt.paper.textBlock4.text}" Classes="label" />
           <ItemsControl ItemsSource="{Binding Vouchers}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:ReceiptRow">
@@ -101,7 +102,7 @@
         </Border>
       </StackPanel>
     </Border>
-    <TextBlock x:Name="VatIdUnverifiedNote" Text="UID nicht geprüft" Classes="small" Foreground="{DynamicResource Fg2Brush}"
+    <TextBlock x:Name="VatIdUnverifiedNote" Text="{loc:T receipt.paper.vatIdUnverifiedNote.text}" Classes="small" Foreground="{DynamicResource Fg2Brush}"
                IsVisible="{Binding VatIdUnverified}" />
   </StackPanel>
 </UserControl>

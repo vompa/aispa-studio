@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using AispaStudio.Help;
 using Avalonia;
@@ -75,7 +76,7 @@ public sealed class HelpTeaser : StackPanel
             Children.Add(new TextBlock { Text = Excerpt, Classes = { "secondary" }, TextWrapping = TextWrapping.Wrap });
         }
 
-        var open = new Button { Content = "In der Hilfe öffnen", HorizontalAlignment = HorizontalAlignment.Left };
+        var open = new Button { Content = Translations.Current.Translate(TextKeys.Keys.Controls.HelpTeaser.Open), HorizontalAlignment = HorizontalAlignment.Left };
         open.Click += (_, _) => HelpContent.Open(topic.Id, Section);
         Children.Add(open);
     }

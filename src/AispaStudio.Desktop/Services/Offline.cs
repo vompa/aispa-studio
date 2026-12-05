@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.Services;
 
@@ -215,8 +216,6 @@ public sealed partial class OfflineCache
     // mit Verbindung neu. Die Tagesliste der Kassa gehört nicht dazu: jede Zeile trägt Termin oder Besuch mit der Kunden-Id.
     private static readonly string[] NamedWithoutId = ["/appointment-holds", "/gap-suggestions", "/closure", "/room-closures", "/voucher-orders", "/failed-restores"];
 
-    private const string DeletedGuest = "Gelöschter Gast";
-
     // Nur Lesendes, das die Rezeption ohne Verbindung braucht. Anamnese, Gesundheit und Berichte bleiben ausgeschlossen.
     private static readonly string[] Cacheable =
     [
@@ -227,6 +226,7 @@ public sealed partial class OfflineCache
 
     private readonly IOfflineStore _store;
     private readonly TimeProvider _time;
+    private readonly ITranslator _translator;
     private readonly Lock _lock = new();
     internal Lock SyncRoot => _lock;
     private readonly HashSet<Guid> _decommissionedRegisters = [];
@@ -236,10 +236,11 @@ public sealed partial class OfflineCache
     private DateTimeOffset _lastSave = DateTimeOffset.MinValue;
     private bool _dirty;
 
-    public OfflineCache(IOfflineStore store, TimeProvider? time = null)
+    public OfflineCache(IOfflineStore store, TimeProvider? time = null, ITranslator? translator = null)
     {
         _store = store;
         _time = time ?? TimeProvider.System;
+        _translator = translator ?? Translations.German;
         ReadInitialState();
     }
 
@@ -782,6 +783,9 @@ public sealed partial class OfflineCache
             }
 
             // Vorgemerktes zu dem Gast bleibt (der Server entscheidet beim Abgleich), nennt ihn aber nicht mehr. Ein Ersatzbeleg bleibt, wie er ist.
+            // Der Platzhalter wird nur angezeigt und deshalb beim Ersetzen in der gewählten Sprache gespeichert.
+            var deletedGuest = _translator.Translate(TextKeys.Keys.App.Offline.DeletedGuest);
+            var deletedGuestChange = _translator.Translate(TextKeys.Keys.App.Offline.DeletedGuestChange);
             for (var i = 0; i < State.Pending.Count; i++)
             {
                 var p = State.Pending[i];
@@ -789,9 +793,9 @@ public sealed partial class OfflineCache
                 {
                     State.Pending[i] = p with
                     {
-                        Description = $"{DeletedGuest}: vorgemerkte Änderung",
-                        Preview = p.RawPreview is null ? null : p.RawPreview with { CustomerName = DeletedGuest },
-                        Visit = p.Visit is null ? null : p.Visit with { CustomerName = DeletedGuest },
+                        Description = deletedGuestChange,
+                        Preview = p.RawPreview is null ? null : p.RawPreview with { CustomerName = deletedGuest },
+                        Visit = p.Visit is null ? null : p.Visit with { CustomerName = deletedGuest },
                     };
                 }
             }

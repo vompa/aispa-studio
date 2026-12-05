@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -16,10 +17,10 @@ public sealed partial class ManagementReportViewModel
     /// </summary>
     public ExportViewModel Export => _export ??= new ExportViewModel(Api,
     [
-        ExportOption.For(ExportFormat.Xlsx, () => ExportPath("xlsx") + "&content=report" + AnalysisQuery(Analysis.AdoptedId), "Bericht (Excel)"),
-        ExportOption.For(ExportFormat.Docx, () => ExportPath("docx") + (HasAiSummary ? "&ai=true" : "") + AnalysisQuery(Analysis.AdoptedId), "Bericht (Word)"),
-        ExportOption.For(ExportFormat.Csv, () => ExportPath("csv"), "Kennzahlen (CSV)"),
-    ])
+        ExportOption.For(ExportFormat.Xlsx, () => ExportPath("xlsx") + "&content=report" + AnalysisQuery(Analysis.AdoptedId), T(TextKeys.Keys.Management.Report.ForLabel)),
+        ExportOption.For(ExportFormat.Docx, () => ExportPath("docx") + (HasAiSummary ? "&ai=true" : "") + AnalysisQuery(Analysis.AdoptedId), T(TextKeys.Keys.Management.Report.ForLabel2)),
+        ExportOption.For(ExportFormat.Csv, () => ExportPath("csv"), T(TextKeys.Keys.Management.Report.ForLabel3)),
+    ], translator: Translator)
     {
         Files = Files,
         Saved = text =>
@@ -48,8 +49,6 @@ public sealed partial class ManagementReportViewModel
 
     /// <summary>„Ordner öffnen“ gibt es, wenn der Speicherdialog den Ort der Datei genannt hat.</summary>
     public bool HasSavedPath => HasExportSaved && _savedPath is not null;
-
-    public const string OpenFolderText = "Ordner öffnen";
 
     [RelayCommand]
     private void OpenFolder()

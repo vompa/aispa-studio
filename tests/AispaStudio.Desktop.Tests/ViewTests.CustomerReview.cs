@@ -122,7 +122,7 @@ public sealed partial class ViewTests
         // 35a: „Anschrift“ ist die Überschrift der Adresse; die Vorschau des Namens heißt „Auf Belegen“.
         var form = window.GetVisualDescendants().OfType<CustomerContactForm>().Single(f => f.IsEffectivelyVisible);
         var runs = form.GetVisualDescendants().OfType<TextBlock>().SelectMany(t => t.Inlines ?? []).OfType<Avalonia.Controls.Documents.Run>().Select(r => r.Text).ToList();
-        Assert.Contains("Auf Belegen: ", runs);
+        Assert.Contains(UiText.T("customer.contactForm.run.text"), runs);
         Assert.DoesNotContain("Anschrift: ", runs);
         return calendar;
     });

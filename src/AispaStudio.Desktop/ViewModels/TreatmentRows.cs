@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -15,8 +16,16 @@ public sealed record Choice(Guid? Id, string Label)
 /// <summary>Zeitpunkt von „Zum Termin bereitstellen“ mit dem Text des Web (<c>ExtrasSection.tsx</c>).</summary>
 public sealed record TimingChoice(ExtraTiming Timing, string Label)
 {
-    public static IReadOnlyList<TimingChoice> All { get; } =
-        [new(ExtraTiming.OnArrival, "Bei Ankunft"), new(ExtraTiming.BeforeEnd, "Minuten vor Ende"), new(ExtraTiming.AfterTreatment, "Nach der Behandlung")];
+    public static IReadOnlyList<TimingChoice> For(ITranslator? translator = null)
+    {
+        var text = translator ?? Translations.German;
+        return
+        [
+            new(ExtraTiming.OnArrival, text.Translate(TextKeys.Keys.Treatment.ExtraTiming.OnArrival)),
+            new(ExtraTiming.BeforeEnd, text.Translate(TextKeys.Keys.Treatment.ExtraTiming.BeforeEnd)),
+            new(ExtraTiming.AfterTreatment, text.Translate(TextKeys.Keys.Treatment.ExtraTiming.AfterTreatment)),
+        ];
+    }
 
     public override string ToString() => Label;
 }
@@ -35,17 +44,14 @@ public sealed partial class CheckOption(Guid id, string label, bool isChecked, A
 }
 
 /// <summary>Wochentag einer Preisregel (Mo–So).</summary>
-public sealed partial class DayOption(DayOfWeek day, bool isChecked, Action changed) : ObservableObject
+public sealed partial class DayOption(DayOfWeek day, bool isChecked, Action changed, ITranslator? translator = null) : ObservableObject
 {
-    private static readonly string[] Short = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
-    private static readonly string[] Long = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
-
     public DayOfWeek Day => day;
 
-    public string Label => Short[(int)day];
+    public string Label => WeekdayNames.Short(day, translator ?? Translations.German);
 
     /// <summary>Für den Screenreader der ausgeschriebene Tag.</summary>
-    public string Name => Long[(int)day];
+    public string Name => WeekdayNames.Long(day, translator ?? Translations.German);
 
     [ObservableProperty]
     public partial bool IsChecked { get; set; } = isChecked;
@@ -75,10 +81,10 @@ public sealed partial class LocationPriceRow(Guid locationId, string name, decim
 }
 
 /// <summary>Person, die die Behandlung mit ihren Qualifikationen übernehmen kann („Wer kann das?“), mit Sprung in den Bereich Team.</summary>
-public sealed record PersonEntry(Guid Id, string Name, IRelayCommand Open)
+public sealed record PersonEntry(Guid Id, string Name, IRelayCommand Open, ITranslator? Translator = null)
 {
     /// <summary>Name für den Screenreader am Knopf.</summary>
-    public string OpenName => $"{Name} im Team öffnen";
+    public string OpenName => (Translator ?? Translations.German).Translate(TextKeys.Keys.Treatment.Person.OpenName, new { name = Name });
 }
 
 /// <summary>Zeile einer Teil-Liste der Behandlung; meldet jede Änderung der Maske und kann sich entfernen.</summary>
@@ -115,7 +121,7 @@ public sealed partial class PriceRuleRow : EditorRow
     private static readonly DayOfWeek[] Week =
         [DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday];
 
-    public PriceRuleRow(TreatmentPriceRuleDto rule, IReadOnlyList<Choice> locations, Action changed, Action<EditorRow> remove) : base(changed, remove)
+    public PriceRuleRow(TreatmentPriceRuleDto rule, IReadOnlyList<Choice> locations, Action changed, Action<EditorRow> remove, ITranslator? translator = null) : base(changed, remove)
     {
         Locations = locations;
         Name = rule.Name;
@@ -123,7 +129,7 @@ public sealed partial class PriceRuleRow : EditorRow
         Until = rule.Until;
         Price = rule.Price;
         Location = locations.FirstOrDefault(l => l.Id == rule.LocationId) ?? locations[0];
-        Days = [.. Week.Select(d => new DayOption(d, rule.Days.Contains(d), changed))];
+        Days = [.. Week.Select(d => new DayOption(d, rule.Days.Contains(d), changed, translator))];
         Building = false;
     }
 
@@ -159,14 +165,14 @@ public sealed partial class PriceRuleRow : EditorRow
 /// <summary>Vorbereitungsschritt (<c>PreparationSection.tsx</c>): Text, Minuten vorher und Material aus dem Lager.</summary>
 public sealed partial class PreparationStepRow : EditorRow
 {
-    public PreparationStepRow(PreparationStepDto step, IReadOnlyList<Choice> stock, Action changed, Action<EditorRow> remove) : base(changed, remove)
+    public PreparationStepRow(PreparationStepDto step, IReadOnlyList<Choice> stock, Action changed, Action<EditorRow> remove, ITranslator? translator = null) : base(changed, remove)
     {
         Stock = stock;
         Text = step.Text;
         MinutesBefore = step.MinutesBefore;
         StockItem = stock.FirstOrDefault(s => s.Id == step.StockItemId) ?? stock[0];
         QuantityText = step.StockItemId is not null && step.Quantity is { } quantity
-            ? $"{quantity.ToString("0.###", GermanNumbers.Format)} {step.Unit} je Termin laut Material"
+            ? (translator ?? Translations.German).Translate(TextKeys.Keys.Treatment.Preparation.Quantity, new { quantity = quantity.ToString("0.###", GermanNumbers.Format), unit = step.Unit ?? "" })
             : null;
         Building = false;
     }
@@ -266,11 +272,12 @@ public sealed partial class MaterialRow : EditorRow
 /// <summary>„Zum Termin bereitstellen“ (<c>ExtrasSection.tsx</c>): Bezeichnung, Zeitpunkt und optional ein Lagerartikel mit Menge je Termin.</summary>
 public sealed partial class ExtraRow : EditorRow
 {
-    public ExtraRow(TreatmentExtraDto extra, IReadOnlyList<Choice> stock, Action changed, Action<EditorRow> remove) : base(changed, remove)
+    public ExtraRow(TreatmentExtraDto extra, IReadOnlyList<Choice> stock, Action changed, Action<EditorRow> remove, ITranslator? translator = null) : base(changed, remove)
     {
+        Timings = TimingChoice.For(translator);
         Stock = stock;
         Name = extra.Name;
-        Timing = TimingChoice.All.First(t => t.Timing == extra.Timing);
+        Timing = Timings.First(t => t.Timing == extra.Timing);
         MinutesBeforeEnd = extra.MinutesBeforeEnd;
         StockItem = stock.FirstOrDefault(s => s.Id == extra.StockItemId) ?? stock[0];
         Quantity = extra.StockItemId is null ? null : extra.Quantity;
@@ -279,7 +286,7 @@ public sealed partial class ExtraRow : EditorRow
 
     public IReadOnlyList<Choice> Stock { get; }
 
-    public static IReadOnlyList<TimingChoice> Timings => TimingChoice.All;
+    public IReadOnlyList<TimingChoice> Timings { get; }
 
     [ObservableProperty]
     public partial string Name { get; set; }

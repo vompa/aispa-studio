@@ -47,7 +47,7 @@ public sealed partial class ViewTests
         var view = VisibleInbox(window);
         Assert.DoesNotContain("ghost", Named<Button>(view, "DismissButton").Classes);
         var toggle = view.GetVisualDescendants().OfType<ToggleSwitch>().Single();
-        Assert.Equal("Nur Nachrichten mit Status „Prüfen“ zeigen", AutomationProperties.GetName(toggle));
+        Assert.Equal(UiText.T("inbox.view.toggleSwitch.automationName"), AutomationProperties.GetName(toggle));
         Assert.NotNull(ToolTip.GetTip(toggle));
         var live = view.GetVisualDescendants().OfType<Border>().First(b => b.Classes.Contains("pill") && b.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text is "Live" or "Nicht live"));
         Assert.Contains("Live-Verbindung", ToolTip.GetTip(live)?.ToString() ?? "", StringComparison.Ordinal);

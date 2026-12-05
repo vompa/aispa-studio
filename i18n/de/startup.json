@@ -1,0 +1,130 @@
+{
+  "screenName": "AISPA Studio startet",
+  "slow": "Das dauert länger als üblich.",
+  "details": {
+    "toggle": "Technische Angaben",
+    "address": "Adresse",
+    "phase": "Phase"
+  },
+  "quit": "Beenden",
+  "device": {
+    "title": "Empfangsgerät bestätigen",
+    "signInOnline": "Online anmelden",
+    "onlineRequired": "Für die Neuanmeldung des Empfangsgeräts ist eine Verbindung zum Server nötig.",
+    "confirmRequired": "Der Stand des Empfangsgeräts muss bestätigt werden. Melden Sie sich online mit einem Konto an, das Zugänge verwalten darf.",
+    "confirmWithReason": "{{reason}} Melden Sie sich online mit einem Konto an, das Zugänge verwalten darf.",
+    "accountNotAllowed": "Dieses Konto darf keine Zugänge verwalten. Verwenden Sie ein entsprechend berechtigtes Konto.",
+    "locationsNotLoaded": "Die Standorte konnten nicht online geladen werden. Prüfen Sie die Verbindung und melden Sie sich erneut an."
+  },
+  "choice": {
+    "title": "Willkommen bei AISPA Studio",
+    "question": "Auf diesem PC ist noch kein Spa eingerichtet. Womit möchten Sie beginnen?",
+    "setUp": "Neues Spa auf diesem PC einrichten",
+    "demo": "Beispiel-Spa ansehen",
+    "restore": "Aus einer Sicherung wiederherstellen",
+    "connect": "Mit einem vorhandenen Spa verbinden"
+  },
+  "retry": "Erneut versuchen",
+  "blocked": "AISPA Studio kann auf diesem PC nicht starten",
+  "step": {
+    "connecting": "Verbinden",
+    "signIn": "Anmeldung",
+    "standalone": "Einzelplatz"
+  },
+  "status": {
+    "starting": "AISPA Studio wird gestartet …",
+    "notChecked": "Noch nicht geprüft.",
+    "connecting": "Verbinde …",
+    "serverUnreachable": "Adresse und Netzwerk prüfen, dann „Erneut versuchen“.",
+    "noAnswer": "AISPA Studio antwortet nicht.",
+    "noAnswerYet": "AISPA Studio antwortet noch nicht. Die App versucht es weiter.",
+    "preparingDatabase": "Datenbank wird vorbereitet …",
+    "emptyResponse": "Leere Antwort.",
+    "connected": "Verbunden · Version {{version}} · {{environment}}",
+    "offlineDeviceState": "Zum Bestätigen der Leerlaufzeit dieses PCs ist eine Verbindung zum Server nötig.",
+    "loadingSignIn": "Anmeldung wird geladen …",
+    "waitingSignIn": "Die Anmeldung wird geladen. AISPA Studio antwortet noch nicht, die App versucht es weiter.",
+    "deviceStateMissing": "Der Server hat die Gerätebestätigung nicht geliefert (HTTP {{status}}).",
+    "blocked": "AISPA Studio kann auf diesem PC nicht starten."
+  },
+  "session": {
+    "signingOut": "Sie werden abgemeldet.",
+    "idleCountdown_one": "Ohne Eingabe wird in {{count}} Sekunden abgemeldet.",
+    "idleCountdown_other": "Ohne Eingabe wird in {{count}} Sekunden abgemeldet.",
+    "keepWorking": "Weiter arbeiten",
+    "signOutFailed": {
+      "title": "Abmeldung konnte nicht gespeichert werden",
+      "text": "Die Arbeitsfläche ist geschlossen. Prüfen Sie den lokalen Speicher und die Zugriffsrechte, bevor Sie AISPA Studio erneut starten."
+    }
+  },
+  "connection": {
+    "none": "Keine Verbindung",
+    "starting": "AISPA Studio startet …",
+    "waiting": "Verbindung wird aufgebaut …",
+    "standaloneFailed": "Einzelplatz startet nicht"
+  },
+  "restore": {
+    "open": "Aus einer Sicherung wiederherstellen …",
+    "title": "Aus einer Sicherung wiederherstellen",
+    "intro": "Die Sicherung (aispa-….dump) und die Schlüsseldatei daneben aus dem Sicherungsordner, dazu der notierte Wiederherstellungsschlüssel. Bisherige Daten auf diesem PC werden beiseitegelegt, nicht gelöscht.",
+    "file": {
+      "label": "Sicherungsdatei",
+      "placeholder": "z. B. D:\\Sicherung\\aispa-20261019-080000.dump",
+      "choose": "Datei wählen",
+      "dialogTitle": "Sicherung wählen",
+      "dialogType": "Sicherung von AISPA Studio"
+    },
+    "key": {
+      "label": "Wiederherstellungsschlüssel",
+      "help": "24 Zeichen, beim Einrichten der Sicherung notiert.",
+      "placeholder": "z. B. K7QM-2XRT-…"
+    },
+    "submit": "Wiederherstellen",
+    "done": "Wiederhergestellt. Anmelden wie gewohnt."
+  },
+  "join": {
+    "open": "Mit einem bestehenden Spa verbinden …",
+    "title": "Mit einem bestehenden Spa verbinden",
+    "intro": "Für einen weiteren PC eines Spas, das schon mit einer zentralen Datenbank abgleicht: die Verbindung zur zentralen Datenbank und den Schlüsselcode des Spas eintragen. Beides zeigt die Leitung am ersten PC unter „Abgleich“. Danach meldet sich jede Person mit ihrem gewohnten Benutzernamen an.",
+    "connection": {
+      "label": "Verbindung zur zentralen Datenbank",
+      "help": "Steht am ersten PC unter „Abgleich“."
+    },
+    "code": {
+      "label": "Schlüsselcode",
+      "help": "24 Zeichen, steht ebenfalls unter „Abgleich“.",
+      "placeholder": "z. B. K7QM-2XRT-…"
+    },
+    "submit": "Verbinden"
+  },
+  "requirement": {
+    "noX64Title": "Kein 64-Bit-Windows",
+    "noX64Text": "AISPA Studio läuft nur unter 64-Bit-Windows. Dieser PC hat ein 32-Bit-Windows. Ein PC mit 64-Bit-Windows 10 22H2 oder Windows 11 ist nötig.",
+    "windowsTooOldTitle": "Windows ist zu alt",
+    "windowsTooOldText": "AISPA Studio braucht Windows 10 22H2 oder neuer. Dieser PC hat Windows Build {{build}}. Windows über Windows Update auf Version 22H2 oder auf Windows 11 aktualisieren.",
+    "diskTitle": "Zu wenig freier Speicherplatz",
+    "diskText": "Der Einzelplatz braucht mindestens 1 GB frei auf dem Laufwerk {{drive}}, dort liegen die Daten. Frei sind {{free}} GB. Platz schaffen und AISPA Studio neu starten.",
+    "memoryTitle": "Wenig Arbeitsspeicher",
+    "memoryText": "Dieser PC hat {{memory}} GB Arbeitsspeicher. AISPA Studio braucht mindestens 4 GB und läuft hier womöglich langsam.",
+    "webViewTitle": "Hilfe nicht verfügbar",
+    "webViewText": "Die Hilfe in der App lässt sich nicht öffnen, weil die WebView2-Runtime fehlt. Alles andere funktioniert. Die „WebView2 Runtime“ (Evergreen) bei Microsoft kostenlos laden und installieren.",
+    "windows10Text": "Für Windows 10 gibt es Sicherheitsupdates nur noch mit erweitertem Support. Für einen PC mit Kassa ist Windows 11 besser."
+  },
+  "advice": {
+    "docker": "Den Server im Ordner von AISPA Studio mit „docker compose up -d“ starten, oder die App mit „--standalone“ als Einzelplatz starten.",
+    "noDocker": "Auf diesem PC läuft kein Server von AISPA Studio. Zum Ausprobieren ohne Server die App mit „--standalone“ starten. Für einen eigenen Server Docker Desktop installieren; die Anleitung steht unter github.com/vompa/aispa-studio, docs/installation/server.md."
+  },
+  "localServer": {
+    "packageIncomplete": "Für den Einzelplatz-Betrieb fehlt {{file}}. Bitte das vollständige Windows-Paket entpacken.",
+    "startingApp": "Starte AISPA Studio auf diesem PC …",
+    "creatingDatabase": "Lege die lokale Datenbank an …",
+    "startingDatabase": "Starte die lokale Datenbank …",
+    "databaseNotStarting": "Die lokale Datenbank startet nicht: {{output}} {{tail}} Protokoll: {{log}}",
+    "noConnection": "Keine Verbindung zur lokalen Datenbank: {{output}}",
+    "apiNotStarting": "AISPA Studio startet auf diesem PC nicht. {{error}}Protokoll: {{log}}",
+    "clusterFailed": "Die lokale Datenbank ließ sich nicht anlegen: {{output}}",
+    "databaseNotCreated": "Die Datenbank {{name}} ließ sich nicht anlegen: {{output}}",
+    "secretsUnreadable": "Die Zugangsdaten der lokalen Datenbank lassen sich nicht lesen (anderes Windows-Konto oder anderer PC?). Bitte mit der Sicherung wiederherstellen.",
+    "noFreePort": "Kein freier Port für den Einzelplatz-Betrieb."
+  }
+}

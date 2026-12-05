@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -9,17 +10,15 @@ namespace AispaStudio.Desktop.ViewModels;
 /// </summary>
 public sealed partial class AppointmentListDialogViewModel : ConfirmDialogViewModel
 {
-    public const string DialogTitle = "Terminliste exportieren?";
-    public const string MissingRange = "Von und Bis angeben.";
-    public const string EndBeforeStart = "Bis liegt vor Von.";
-    public const string TooLong = "Höchstens ein Jahr auf einmal.";
-
     /// <summary>Längster Zeitraum, wie ihn auch der Server annimmt.</summary>
     private const int MaxDays = 366;
 
-    public AppointmentListDialogViewModel(string locationName, DateOnly from, DateOnly until, Action<ConfirmResult> answer)
-        : base(new ConfirmRequest(DialogTitle, $"Alle Termine von {locationName} im Zeitraum als Datei, z. B. für die Planung oder die Buchhaltung.", "Exportieren", IsDestructive: false), answer)
+    private readonly ITranslator _translator;
+
+    public AppointmentListDialogViewModel(string locationName, DateOnly from, DateOnly until, Action<ConfirmResult> answer, ITranslator? translator = null)
+        : base(Question(locationName, translator ?? Translations.German), answer)
     {
+        _translator = translator ?? Translations.German;
         From = from;
         Until = until;
     }
@@ -48,13 +47,22 @@ public sealed partial class AppointmentListDialogViewModel : ConfirmDialogViewMo
     public string Format => IsExcel ? "xlsx" : "csv";
 
     /// <summary>Hinweis zum Zeitraum oder null.</summary>
-    public static string? RangeError(DateOnly? from, DateOnly? until) => (from, until) switch
+    public static string? RangeError(DateOnly? from, DateOnly? until, ITranslator? translator = null)
     {
-        ({ } f, { } u) when u < f => EndBeforeStart,
-        ({ } f, { } u) when u.DayNumber - f.DayNumber >= MaxDays => TooLong,
-        ({ }, { }) => null,
-        _ => MissingRange,
-    };
+        var key = (from, until) switch
+        {
+            ({ } f, { } u) when u < f => TextKeys.Keys.Calendar.AppointmentList.EndBeforeStart,
+            ({ } f, { } u) when u.DayNumber - f.DayNumber >= MaxDays => TextKeys.Keys.Calendar.AppointmentList.TooLong,
+            ({ }, { }) => null,
+            _ => TextKeys.Keys.Calendar.AppointmentList.MissingRange,
+        };
+        return key is null ? null : (translator ?? Translations.German).Translate(key);
+    }
+
+    private static ConfirmRequest Question(string locationName, ITranslator translator) => new(
+        translator.Translate(TextKeys.Keys.Calendar.AppointmentList.Title),
+        translator.Translate(TextKeys.Keys.Calendar.AppointmentList.Message, new { location = locationName }),
+        translator.Translate(TextKeys.Keys.Calendar.AppointmentList.Confirm), IsDestructive: false);
 
     partial void OnFromChanged(DateOnly? value) => Error = null;
 
@@ -63,7 +71,7 @@ public sealed partial class AppointmentListDialogViewModel : ConfirmDialogViewMo
     [RelayCommand]
     private void Export()
     {
-        Error = RangeError(From, Until);
+        Error = RangeError(From, Until, _translator);
         if (Error is null)
         {
             Answer(new ConfirmResult(ConfirmChoice.Confirmed));

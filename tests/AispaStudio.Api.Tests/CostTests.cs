@@ -82,4 +82,40 @@ public sealed class CostTests(ApiFixture fixture)
         Assert.Equal(HttpStatusCode.BadRequest, badMaterial.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, badMonth.StatusCode);
     }
+
+    [Fact]
+    public async Task Stundensaetze_je_Person_sieht_die_Rezeption_auch_mit_Berichten_mit_Betraegen_nicht()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        using var reception = await TestUsers.ClientAsync(fixture, Ct, StaffRole.Reception, [spa.Location.Id]);
+        using var manager = await TestUsers.ClientAsync(fixture, Ct, StaffRole.Manager, [spa.Location.Id]);
+        using var backoffice = await TestUsers.ClientAsync(fixture, Ct, StaffRole.Backoffice, [spa.Location.Id]);
+        foreach (var (client, role) in new[] { (reception, StaffRole.Reception), (manager, StaffRole.Manager) })
+        {
+            var id = (await client.GetFromJsonAsync<CurrentUser>("/api/auth/me", TestSpa.Json, Ct))!.Id;
+            (await spa.Client.PutAsJsonAsync($"/api/staff/{id}",
+                new StaffAccessInput(role, false, [spa.Location.Id], null, true, AmountReports: true), TestSpa.Json, Ct)).EnsureSuccessStatusCode();
+        }
+
+        var path = $"/api/costs/locations/{spa.Location.Id}/employees";
+        var receptionReads = await reception.GetAsync(path, Ct);
+        var receptionSaves = await reception.PutAsJsonAsync($"/api/costs/employees/{spa.Ben.Id}", new EmployeeCostInput(31.5m), TestSpa.Json, Ct);
+        var receptionAnalysis = await reception.GetAsync($"/api/costs/locations/{spa.Location.Id}/analysis?month=2027-03", Ct);
+
+        Assert.Equal(HttpStatusCode.Forbidden, receptionReads.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, receptionSaves.StatusCode);
+        // Die Vollkosten-Auswertung bleibt der Rezeption mit „Berichte mit Beträgen“ erhalten, mit Minuten und Kosten, aber ohne den Stundensatz in der Herleitung.
+        Assert.Equal(HttpStatusCode.OK, receptionAnalysis.StatusCode);
+        var withoutRate = PersonalPart((await receptionAnalysis.Content.ReadFromJsonAsync<CostAnalysisDto>(TestSpa.Json, Ct))!);
+        Assert.Equal("65 min, 75 % produktiv", withoutRate.Basis);
+        foreach (var client in new[] { spa.Client, manager, backoffice })
+        {
+            Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(path, Ct)).StatusCode);
+            var withRate = PersonalPart((await client.GetFromJsonAsync<CostAnalysisDto>($"/api/costs/locations/{spa.Location.Id}/analysis?month=2027-03", TestSpa.Json, Ct))!);
+            Assert.Contains("€/h", withRate.Basis, StringComparison.Ordinal);
+            Assert.Equal(withRate.Amount, withoutRate.Amount);
+        }
+    }
+
+    private static CostPart PersonalPart(CostAnalysisDto analysis) => Assert.Single(analysis.Treatments).Parts.Single(p => p.Kind == "Personal");
 }

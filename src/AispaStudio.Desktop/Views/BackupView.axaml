@@ -2,20 +2,21 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.BackupView"
              x:DataType="vm:BackupViewModel">
   <ScrollViewer>
     <StackPanel Margin="16" Spacing="16" MaxWidth="720" HorizontalAlignment="Left">
       <StackPanel>
-        <TextBlock Text="Sicherung" Classes="h1" />
-        <TextBlock Text="Die Datenbank liegt auf diesem PC. Die App sichert sie einmal am Tag, unter Windows auch abends, wenn sie geschlossen ist, und behält die letzten 14 Sicherungen. Kassa-Daten müssen sieben Jahre (AT) bzw. zehn Jahre (DE) aufbewahrt werden."
+        <TextBlock Text="{loc:T backup.title}" Classes="h1" />
+        <TextBlock Text="{loc:T backup.intro}"
                    Classes="muted" TextWrapping="Wrap" />
       </StackPanel>
 
       <!-- Neuer Wiederherstellungsschlüssel: nur jetzt sichtbar -->
-      <ui:InfoBar Severity="Warning" IsVisible="{Binding HasNewCode}" Title="Wiederherstellungsschlüssel notieren"
-                  Message="Ohne diesen Schlüssel sind die Gesundheitsdaten einer Sicherung auf einem anderen PC nicht lesbar, und er setzt vergessene Passwörter zurück. Ausdrucken oder aufschreiben und bei der Leitung aufbewahren, getrennt vom PC. Die App zeigt ihn nur jetzt."
-                  ActionText="Verstanden" ActionCommand="{Binding CodeNotedCommand}">
+      <ui:InfoBar Severity="Warning" IsVisible="{Binding HasNewCode}" Title="{loc:T backup.key.noteTitle}"
+                  Message="{loc:T backup.key.noteText}"
+                  ActionText="{loc:T backup.key.noted}" ActionCommand="{Binding CodeNotedCommand}">
         <ui:InfoBar.Detail>
           <StackPanel Orientation="Horizontal" Spacing="8">
             <SelectableTextBlock Text="{Binding NewCode}" FontFamily="Consolas, Menlo, monospace" FontSize="{DynamicResource FontSizeTitle}" FontWeight="SemiBold" VerticalAlignment="Center" />
@@ -28,17 +29,17 @@
         <StackPanel Spacing="10">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <ui:Icon Data="{x:Static ui:Icons.Archive}" Width="18" Height="18" />
-            <TextBlock Text="Stand" Classes="h2" />
+            <TextBlock Text="{loc:T backup.status.title}" Classes="h2" />
             <ui:HelpButton Topic="sicherung" Section="stand" />
           </StackPanel>
-          <TextBlock Text="{x:Static vm:BackupViewModel.DemoText}" TextWrapping="Wrap" IsVisible="{Binding IsDemo}" />
+          <TextBlock Text="{loc:T backup.demo}" TextWrapping="Wrap" IsVisible="{Binding IsDemo}" />
           <TextBlock Text="{Binding FolderText}" TextWrapping="Wrap" IsVisible="{Binding !IsDemo}" />
           <TextBlock Text="{Binding LastBackupText}" TextWrapping="Wrap" IsVisible="{Binding !IsDemo}" />
           <TextBlock Text="{Binding ScheduleText}" Classes="muted small" TextWrapping="Wrap"
                      IsVisible="{Binding ScheduleText, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <ui:InfoBar Severity="Error" Message="{Binding ErrorText}" IsVisible="{Binding ErrorText, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-            <Button Content="Jetzt sichern" Command="{Binding BackupNowCommand}" ui:DisabledHint.Text="{Binding BackupNowHint}" />
+            <Button Content="{loc:T backup.now}" Command="{Binding BackupNowCommand}" ui:DisabledHint.Text="{Binding BackupNowHint}" />
             <TextBlock Grid.Column="1" Text="{Binding Message}" VerticalAlignment="Center" Classes="muted" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
           </Grid>
         </StackPanel>
@@ -47,19 +48,19 @@
       <Border Classes="card" IsVisible="{Binding ShowFolderSettings}">
         <StackPanel Spacing="10">
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <TextBlock Text="Ordner" Classes="h2" />
+            <TextBlock Text="{loc:T backup.folder.title}" Classes="h2" />
             <ui:HelpButton Topic="sicherung" Section="ordner" />
           </StackPanel>
-          <TextBlock Text="Am besten ein zweites Laufwerk, ein USB-Laufwerk, das angesteckt bleibt, oder ein Netzordner. Nicht dieselbe Festplatte wie Windows: fällt sie aus, ist sonst auch die Sicherung weg."
+          <TextBlock Text="{loc:T backup.folder.advice}"
                      Classes="muted small" TextWrapping="Wrap" />
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
             <ui:FormField Error="{Binding FolderError}">
-              <TextBox x:Name="FolderBox" Text="{Binding FolderInput}" AutomationProperties.Name="Sicherungsordner" PlaceholderText="z. B. D:\Sicherung oder \\server\freigabe\aispa" />
+              <TextBox x:Name="FolderBox" Text="{Binding FolderInput}" AutomationProperties.Name="{loc:T backup.folder.field}" PlaceholderText="{loc:T backup.folder.placeholder}" />
             </ui:FormField>
-            <Button Grid.Column="1" Classes="primary" Content="Speichern und sichern" Command="{Binding SaveFolderCommand}" VerticalAlignment="Top" />
+            <Button Grid.Column="1" Classes="primary" Content="{loc:T backup.folder.save}" Command="{Binding SaveFolderCommand}" VerticalAlignment="Top" />
           </Grid>
-          <Button Content="Neuen Wiederherstellungsschlüssel erzeugen" Command="{Binding NewRecoveryKeyCommand}" HorizontalAlignment="Left"
-                  ToolTip.Tip="Falls der alte verloren ist; ältere Sicherungen brauchen weiter den alten Schlüssel" />
+          <Button Content="{loc:T backup.key.create}" Command="{Binding NewRecoveryKeyCommand}" HorizontalAlignment="Left"
+                  ToolTip.Tip="{loc:T backup.key.createTip}" />
         </StackPanel>
       </Border>
     </StackPanel>

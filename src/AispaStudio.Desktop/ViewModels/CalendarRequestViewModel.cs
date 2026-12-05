@@ -1,6 +1,7 @@
 using System.Globalization;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -15,7 +16,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Die KI liest nur den Text; Zeiten, Reihenfolge und Preise rechnet der Server. Gebucht wird erst auf Klick.
 /// </summary>
 [AiOutput(AiFunctions.Request)]
-public partial class CalendarRequestViewModel : ViewModelBase
+public partial class CalendarRequestViewModel : LocalizedViewModel
 {
     private readonly IWorkstationApi _api;
     private readonly LocationResources _resources;
@@ -29,7 +30,8 @@ public partial class CalendarRequestViewModel : ViewModelBase
     private int _version;
 
     public CalendarRequestViewModel(IWorkstationApi api, LocationResources resources, DateOnly date, TimeZoneInfo zone,
-        Func<CalendarProposal, CustomerDto?, Task> book, Action close, Action? searchFreeTime = null)
+        Func<CalendarProposal, CustomerDto?, Task> book, Action close, Action? searchFreeTime = null, ITranslator? translator = null)
+        : base(translator, nameof(BookText), nameof(Hint), nameof(PanelSubtitle), nameof(PanelTitle), nameof(PanelTabText), nameof(PanelCloseTip))
     {
         _searchFreeTime = searchFreeTime;
         _api = api;
@@ -40,8 +42,9 @@ public partial class CalendarRequestViewModel : ViewModelBase
         _close = close;
         Guest = new CustomerSearchViewModel(api);
         Guest.Changed += () => GuestCustomer = Guest.Customer;
-        TreatmentGroups = [.. resources.Treatments.GroupBy(t => string.IsNullOrWhiteSpace(t.Category) ? "Weitere" : t.Category!)
-            .OrderBy(g => g.Key == "Weitere" ? 1 : 0).ThenBy(g => g.Key, StringComparer.CurrentCulture)
+        var other = T(TextKeys.Keys.Calendar.Request.OtherTreatments);
+        TreatmentGroups = [.. resources.Treatments.GroupBy(t => string.IsNullOrWhiteSpace(t.Category) ? other : t.Category!)
+            .OrderBy(g => g.All(t => string.IsNullOrWhiteSpace(t.Category)) ? 1 : 0).ThenBy(g => g.Key, StringComparer.CurrentCulture)
             .Select(g => new TreatmentGroup(g.Key, [.. g.OrderBy(t => t.Name, StringComparer.CurrentCulture).Select(CardOf)]))];
     }
 
@@ -57,7 +60,7 @@ public partial class CalendarRequestViewModel : ViewModelBase
     public partial CustomerDto? GuestCustomer { get; private set; }
 
     /// <summary>Hauptknopf: „Buchen (Enter)“ bzw. mit Gast „Für Brigitte Müller buchen (Enter)“.</summary>
-    public string BookText => GuestCustomer is { } guest ? $"Für {guest.InHouseName} buchen (Enter)" : "Buchen (Enter)";
+    public string BookText => GuestCustomer is { } guest ? T(TextKeys.Keys.Calendar.Request.BookText, new { inHouseName = guest.InHouseName }) : T(TextKeys.Keys.Calendar.Request.BookText2);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasChips))]
@@ -123,15 +126,16 @@ public partial class CalendarRequestViewModel : ViewModelBase
     [RelayCommand]
     private void SearchFreeTime() => _searchFreeTime?.Invoke();
 
-    public string Hint => Busy ? "Vorschläge werden gesucht …"
-        : HasProposals ? "Enter bucht den ersten, Strg+2 und Strg+3 die anderen. Ein Nachsatz wie „lieber Donnerstag“ ergänzt den Wunsch."
-        : "Zum Beispiel: „Massage morgen 17 Uhr, nicht bei Marco“. Enter sucht.";
+    public string Hint => Busy ? T(TextKeys.Keys.Calendar.Request.Hint)
+        : HasProposals ? T(TextKeys.Keys.Calendar.Request.Hint2)
+        : T(TextKeys.Keys.Calendar.Request.Hint3);
 
     private TreatmentCard CardOf(TreatmentDto treatment)
     {
         var rooms = _resources.Rooms.Where(r => !r.IsArea && treatment.RoomIds.Contains(r.Id)).ToList();
-        var kind = rooms.Any(r => r.Places >= 2) ? (rooms.Any(r => r.Places < 2) ? "Einzel- und Paarraum" : "Paarraum") : "Einzelraum";
-        return new TreatmentCard(treatment.Id, treatment.Name, $"{treatment.DurationMinutes} Min. · {Money.Format(treatment.Price, _resources.Location.Currency)}", kind);
+        var kind = T(!rooms.Any(r => r.Places >= 2) ? TextKeys.Keys.Calendar.Request.SingleRoom
+            : rooms.Any(r => r.Places < 2) ? TextKeys.Keys.Calendar.Request.SingleAndCoupleRoom : TextKeys.Keys.Calendar.Request.CoupleRoom);
+        return new TreatmentCard(treatment.Id, treatment.Name, T(TextKeys.Keys.Calendar.Request.DurationAndPrice, new { minutes = treatment.DurationMinutes, price = Money.Format(treatment.Price, _resources.Location.Currency) }), kind);
     }
 
     /// <summary>Enter im Eingabefeld: neuer Text wird gesendet, ohne Text wird der gewählte Vorschlag gebucht.</summary>
@@ -211,7 +215,7 @@ public partial class CalendarRequestViewModel : ViewModelBase
         Busy = false;
         if (result.Value is not { } answer)
         {
-            Error = _api.IsOffline ? "Ohne Verbindung gibt es keine Vorschläge." : result.Error;
+            Error = _api.IsOffline ? T(TextKeys.Keys.Calendar.Request.Error) : result.Error;
             return;
         }
 
@@ -247,7 +251,7 @@ public partial class CalendarRequestViewModel : ViewModelBase
         var extras = await _api.GetAsync<List<TreatmentExtraDto>>($"api/treatments/{id}/extras").ConfigureAwait(true);
         if (version == _version)
         {
-            ExtrasText = extras.Value is { Count: > 0 } list ? $"Bereitgestellt wird: {string.Join(", ", list.Select(e => e.Name))}" : null;
+            ExtrasText = extras.Value is { Count: > 0 } list ? T(TextKeys.Keys.Calendar.Request.Provided, new { names = string.Join(", ", list.Select(e => e.Name)) }) : null;
         }
     }
 

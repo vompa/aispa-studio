@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -22,8 +23,6 @@ public sealed partial class SetupQualificationChoice(Guid id, string name, bool 
 public sealed partial class SetupWizardViewModel
 {
     public const string PeopleKey = "people";
-    public const string PersonNameMissing = "Vorname und Nachname fehlen. Trage beide ein, damit die Person im Kalender erscheint.";
-    public const string NoStoredHours = "Der Standort hat noch keine gespeicherten Öffnungszeiten. Speichere sie im Schritt Öffnungszeiten.";
 
     /// <summary>Die Personen im Team (Anzeigename).</summary>
     public ObservableCollection<string> People { get; } = [];
@@ -64,13 +63,13 @@ public sealed partial class SetupWizardViewModel
         var last = LastName.Trim();
         if (first.Length == 0 || last.Length == 0)
         {
-            Error = PersonNameMissing;
+            Error = T(TextKeys.Keys.Setup.Team.NameMissing);
             return;
         }
 
         if (WorksAtOpeningHours && location.OpeningHours.Count == 0)
         {
-            Error = NoStoredHours;
+            Error = T(TextKeys.Keys.Setup.Team.NoStoredHours);
             return;
         }
 
@@ -84,7 +83,7 @@ public sealed partial class SetupWizardViewModel
             var result = await _api.PostAsync<EmployeeDto>("api/employees", new EmployeeInput(name, PersonDetailsViewModel.DefaultColor, qualifications, hours)).ConfigureAwait(true);
             if (result.Value is null)
             {
-                Error = result.Error ?? "Die Person wurde nicht gespeichert.";
+                Error = result.Error ?? T(TextKeys.Keys.Setup.Team.NotSaved);
                 return;
             }
 
@@ -96,10 +95,10 @@ public sealed partial class SetupWizardViewModel
                 choice.IsSelected = true;
             }
 
-            _toast.Show("Person hinzugefügt");
+            _toast.Show(T(TextKeys.Keys.Setup.Team.Added));
             if (!await RefreshAsync().ConfigureAwait(true))
             {
-                Error = NotLoaded;
+                Error = T(TextKeys.Keys.Setup.Load.NotLoaded);
             }
         }
         finally

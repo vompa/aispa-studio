@@ -64,7 +64,7 @@ Feste Grenzwerte, die jeder Fund im Text nennt, sind nachvollziehbar und brauche
 
 ## Offen
 
-Kassendifferenz und Umsatzsteuer je Satz, Lohnkosten und gestempelte Stunden, Liste einzelner Gutscheine mit Ablauf, Stornos unter 24 Stunden, Krankenstand. Die Rezeption bekommt die Berichte nicht (Auftraggeber, 02.12.2026). Einstellbare Grenzwerte sind gebaut, siehe Nachtrag T-147.
+Buchbare freie Zeitfenster: Sie hängen an Behandlung, Person, Raum und Gerät; welche Behandlung als Bezug gilt, ist nicht entschieden. Die Liste einzelner Gutscheine, die Stornos unter 24 Stunden und der Krankenstand sind gebaut, siehe Nachtrag T-149. Die Rezeption bekommt die Berichte nicht (Auftraggeber, 02.12.2026). Einstellbare Grenzwerte sind gebaut, siehe Nachtrag T-147. Kassendifferenz je Tag, Umsatzsteuer je Satz und Lohnkosten sind gebaut, siehe Nachtrag T-148. Gestempelte Stunden entfallen: Es gibt keine Stempeluhr, die Leitung trägt die Zeiten ein (T-015; Auftraggeber, 02.12.2026).
 
 ## Nachtrag 29.11.2026 (T-152): Gutscheine und Arbeitszeit als Karten, Achsen im Verlauf
 
@@ -82,3 +82,17 @@ Der Auftraggeber hat mit der Planfreigabe vom 28.11.2026 verlangt, die Grenzwert
 - Fest bleiben die Kassendifferenz (sie speist auch die Hinweise des Berichts per Mail), die Zahl der Funde (fünf, je zwei Personen und Behandlungen) und die eigenen Grenzen des Berichts per Mail.
 - Lesen und Ändern nur mit dem Recht, den Standort zu verwalten (`ManageLocation`): Inhaber, Manager, Standortleitung (eigene Standorte). Nicht über „Berichte mit Beträgen“, weil sich dieses Recht auch der Rezeption geben lässt.
 - Die Maske ist die Seitenleiste „Grenzwerte“ neben dem Bericht, erreichbar bei „Das fällt auf“, keine neue Verwaltungsseite.
+
+## Nachtrag 02.12.2026 (T-148): Kassendifferenz, Umsatzsteuer, Lohnkosten
+
+- **Kassendifferenz je Tag** (Reiter Umsatz) liest die festgeschriebenen Tagesabschlüsse; Überschuss und Fehlbetrag stehen getrennt.
+- **Umsatzsteuer je Satz** (Reiter Umsatz) rechnet je Beleg mit der Steuerlogik der Kassa und addiert je Satz. Verkaufte Wertgutscheine und die Rappenrundung sind nicht steuerbar und stehen getrennt.
+- **Lohnkosten** (Reiter Personal) sind die eingetragenen Zeiten mal die Arbeitgeberkosten je Stunde aus „Kosten“. Sie brauchen „Berichte mit Beträgen“ und zusätzlich `ManageLocation` oder `ViewStaffRecords`, weil sie den Satz je Person zeigen; die Rezeption sieht sie damit nie.
+- Alle drei stehen in der Maske und in PDF, Excel und Word, nicht im Bericht per Mail und nicht bei der KI.
+
+## Nachtrag 02.12.2026 (T-149): offene Gutscheine, Stornos unter 24 Stunden, Krankenstand
+
+- **Offene Gutscheine** (Reiter Umsatz): einzeln für den ganzen Betrieb, Stand heute, frühestes Ablaufdatum zuerst, höchstens 100 Zeilen. Vom Code nur die letzten vier Zeichen, keine Gästedaten. Nur mit „Berichte mit Beträgen“.
+- **Stornos unter 24 Stunden** (Reiter No-Shows und Stornos): nur Stornos durch Gäste; der Zeitpunkt kommt aus dem Verlauf (`sync.history`). Die Grenze ist fest und nicht die Stornofrist des Standorts. Keine Auffälligkeit und keine Kennzahl.
+- **Krankenstand** (Reiter Personal) ist ein Gesundheitsdatum: nur die Summe der Tage im Zeitraum und im Vergleichszeitraum, ohne Namen. Nur mit `ManageLocation` oder `ViewStaffRecords`. Nicht im PDF, das aus der Maske per Mail verschickt wird, nicht im Wochen- oder Monatsbericht, nicht bei KI und Assistent.
+- Alle drei stehen in der Maske und in PDF, Excel und Word.

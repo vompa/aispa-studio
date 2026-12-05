@@ -15,7 +15,7 @@ namespace AispaStudio.Desktop.Tests;
 public sealed partial class ViewTests
 {
     private static readonly TenantDto SpaTenant = new(Guid.Parse("0190f5a3-0000-7000-8000-000000000093"), "Day-Spa Wien", "AT",
-        CompanyProfile.Empty with { LegalName = "Day-Spa Wien GmbH", Street = "Ringstraße 1", PostalCode = "1010", City = "Wien", Email = "office@day-spa-wien.at" });
+        CompanyProfile.Empty with { LegalName = "Day-Spa Wien GmbH", Street = "Ringstraße 1", PostalCode = "1010", City = "Wien", Email = "office@day-spa-wien.at" }, "Art. 15 DSGVO");
 
     private static readonly List<HistoryEntry> CompanyHistory =
         [new(SpaSample.At(11, 39), "Geändert von Katrin Aigner: Name Day-Spa Wien → Day-Spa am Ring")];

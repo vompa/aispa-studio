@@ -371,7 +371,7 @@ public sealed class CalendarPanelTests
     }
 
     private static RoomInfoViewModel NewRoomInfo(IReadOnlyList<string> treatments, IReadOnlyList<RoomDayRow> day) =>
-        new(TestData.Room, new DayLayout.RoomFacts("Einzelraum", "Raumpflege 10 Min.", treatments), day, "Heute", null);
+        new(TestData.Room, new DayLayout.RoomFacts("Einzelraum", "Raumpflege 10 Min.", "Raumpflege 10 Min. nach jedem Termin", treatments), day, "Heute", null);
 
     [Fact]
     public async Task Panel_nennt_die_gebundene_Zeit_mit_Vor_und_Nachbereitung()

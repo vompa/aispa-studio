@@ -1,0 +1,72 @@
+{
+  "title": "Betrieb einrichten",
+  "intro": "Von den Öffnungszeiten bis zum ersten buchbaren Termin. Jeder Schritt lässt sich überspringen.",
+  "load": {
+    "errorTitle": "Einrichtung nicht geladen",
+    "busy": "Lade Einrichtung …",
+    "notLoaded": "Der Stand der Einrichtung wurde nicht geladen."
+  },
+  "reload": "Erneut laden",
+  "done": "Erledigt",
+  "hours": {
+    "closed": "geschlossen",
+    "copy": "Für alle Tage übernehmen",
+    "copyTip": "Überträgt die Zeiten des ersten geöffneten Tages auf alle geöffneten Tage",
+    "incomplete": "Trage für jeden geöffneten Tag Beginn und Ende ein, z. B. 09:00 und 18:00.",
+    "noOpenDay": "Wähle mindestens einen Tag, an dem geöffnet ist.",
+    "notSaved": "Die Öffnungszeiten wurden nicht gespeichert."
+  },
+  "rooms": {
+    "name": "Name des Raums",
+    "placeholder": "Neuer Raum",
+    "add": "Raum hinzufügen",
+    "addHint": "Verfügbar, sobald der Name des Raums eingetragen ist.",
+    "nameMissing": "Der Name des Raums fehlt. Trage ihn ein, damit Team und Gäste den Raum erkennen.",
+    "notSaved": "Der Raum wurde nicht gespeichert.",
+    "added": "Raum hinzugefügt"
+  },
+  "treatments": {
+    "rooms": "Räume für die gewählten Behandlungen",
+    "toRooms": "Zum Schritt Räume",
+    "apply": "Behandlungen anlegen",
+    "applyHint": "Verfügbar, sobald ein Paket und ein Raum gewählt sind.",
+    "noRoom": "Für Behandlungen braucht es einen Behandlungsraum. Lege ihn im Schritt Räume an.",
+    "line": "{{name}} · {{minutes}} Min.",
+    "lineExisting": "{{name}} · {{minutes}} Min. · vorhanden",
+    "notApplied": "Die Behandlungen wurden nicht angelegt.",
+    "applied_one": "{{count}} Behandlung angelegt, {{skipped}} übersprungen.",
+    "applied_other": "{{count}} Behandlungen angelegt, {{skipped}} übersprungen."
+  },
+  "team": {
+    "firstName": "Vorname",
+    "lastName": "Nachname",
+    "qualifications": "Qualifikationen",
+    "worksOpeningHours": "Arbeitet zu den Öffnungszeiten",
+    "add": "Person hinzufügen",
+    "addHint": "Verfügbar, sobald Vorname und Nachname eingetragen sind.",
+    "nameMissing": "Vorname und Nachname fehlen. Trage beide ein, damit die Person im Kalender erscheint.",
+    "noStoredHours": "Der Standort hat noch keine gespeicherten Öffnungszeiten. Speichere sie im Schritt Öffnungszeiten.",
+    "notSaved": "Die Person wurde nicht gespeichert.",
+    "added": "Person hinzugefügt"
+  },
+  "readiness": {
+    "errorTitle": "Bereitschaft nicht geladen",
+    "busy": "Prüfe die Bereitschaft …",
+    "ready": "Das Spa ist bereit für den ersten Termin",
+    "openCalendar": "Probetermin im Kalender",
+    "notReady": "Noch nicht buchbar",
+    "openSteps": "Noch zu tun",
+    "toStep": "Zum Schritt",
+    "jump": "Zum Schritt {{title}}",
+    "firstSlot": "{{date}} um {{time}} Uhr · {{location}}",
+    "notLoaded": "Die Bereitschaft wurde nicht geladen."
+  },
+  "back": "Zurück",
+  "save": "Speichern",
+  "openAdmin": "In der Verwaltung öffnen",
+  "next": "Weiter",
+  "skip": "Überspringen",
+  "close": "Schließen",
+  "stepOf": "Schritt {{step}} von {{total}}",
+  "saved": "Gespeichert"
+}

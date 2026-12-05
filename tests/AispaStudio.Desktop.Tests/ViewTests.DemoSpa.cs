@@ -72,7 +72,7 @@ public sealed partial class ViewTests
         Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Im Beispiel-Spa wird nicht gesichert." && t.IsEffectivelyVisible);
         var now = window.GetVisualDescendants().OfType<Button>().Single(b => b.Content as string == "Jetzt sichern");
         Assert.False(now.IsEffectivelyEnabled);
-        Assert.Equal(BackupViewModel.DemoText, Avalonia.Automation.AutomationProperties.GetHelpText(now));
+        Assert.Equal("Im Beispiel-Spa wird nicht gesichert.", Avalonia.Automation.AutomationProperties.GetHelpText(now));
         Assert.DoesNotContain(window.GetVisualDescendants().OfType<Button>(), b => b.Content as string == "Speichern und sichern" && b.IsEffectivelyVisible);
         return shell.Backup;
     }, DemoApi(), local: new SampleLocal());
@@ -87,7 +87,7 @@ public sealed partial class ViewTests
         await Pump();
 
         Assert.True(login.HasDemoHint);
-        var hint = window.GetVisualDescendants().OfType<InfoBar>().Single(b => b.Message == LoginViewModel.DemoHint);
+        var hint = window.GetVisualDescendants().OfType<InfoBar>().Single(b => b.Message == "Beispiel-Spa: Anmelden z. B. mit inhaberin@demo.aispa.test, Passwort demo");
         Assert.True(hint.IsEffectivelyVisible);
         Assert.Equal(InfoBarSeverity.Info, hint.Severity);
         return login;

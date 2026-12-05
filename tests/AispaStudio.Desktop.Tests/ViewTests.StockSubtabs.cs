@@ -56,7 +56,7 @@ public sealed partial class ViewTests
     {
         var (shell, stock) = await OpenStock(window, main);
 
-        Assert.True(Shows(window, "Reicht für"));
+        Assert.True(Shows(window, UiText.T("stock.overview.textBlock4.text")));
         Assert.True(Shows(window, "Status"));
         Assert.False(Shows(window, "Verbrauch geplant"));
         Assert.True(Shows(window, "nachbestellen"));
@@ -104,7 +104,7 @@ public sealed partial class ViewTests
 
         Assert.True(Shows(window, "Bedarfsprüfung"));
         Assert.False(Shows(window, "Bestellvorschlag"));
-        Assert.False(Shows(window, "Gerade ist nichts zu bestellen."));
+        Assert.False(Shows(window, UiText.T("stock.orders.textBlock3.text")));
         return shell.AdminPage;
     }, StockApi().On("GET /api/auth/me", Reception()));
 }

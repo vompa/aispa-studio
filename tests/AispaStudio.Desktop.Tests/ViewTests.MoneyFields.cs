@@ -47,13 +47,13 @@ public sealed partial class ViewTests
         window.KeyTextInput("12,505");
         await Blur(anchor);
 
-        Assert.Equal(MoneyInputParser.FractionError, field.Error);
+        Assert.Equal(UiText.T(MoneyInputParser.FractionErrorKey), field.Error);
         Assert.Equal("12,505", field.Text);
         Assert.Null(field.Value);
         // Nach außen geht der unlesbare Text; in der Kassa wird daraus nie ein gerundeter oder alter Betrag.
         Assert.Equal("12,505", field.CommittedText);
         Assert.Null(Money.Parse(field.CommittedText));
-        Assert.Equal(MoneyInputParser.FractionError, form.Message);
+        Assert.Equal(UiText.T(MoneyInputParser.FractionErrorKey), form.Message);
         SaveFieldShot(window, "betragsfeld-fehler");
         window.Close();
         return true;
@@ -77,7 +77,7 @@ public sealed partial class ViewTests
 
         required.Focus(NavigationMethod.Tab);
         await Blur(anchor);
-        Assert.Equal(MoneyInputParser.MissingError, required.Error);
+        Assert.Equal(UiText.T(MoneyInputParser.MissingErrorKey), required.Error);
 
         // 0 ist ein Betrag und etwas anderes als leer.
         required.Focus(NavigationMethod.Tab);

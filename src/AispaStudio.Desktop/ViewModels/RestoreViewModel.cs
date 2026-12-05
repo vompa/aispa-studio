@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -10,7 +11,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Wiederherstellungsschlüssel.
 /// </summary>
 /// <param name="restored">Danach neu verbinden; die Anmeldung gilt wie vor der Sicherung.</param>
-public partial class RestoreViewModel(ILocalServer local, Func<Task> restored) : ViewModelBase
+public partial class RestoreViewModel(ILocalServer local, Func<Task> restored, ITranslator? translator = null) : LocalizedViewModel(translator)
 {
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RestoreCommand))]
@@ -48,7 +49,7 @@ public partial class RestoreViewModel(ILocalServer local, Func<Task> restored) :
         {
             await local.RestoreAsync(DumpFile.Trim().Trim('"'), Code, new Progress<string>(step => Message = step)).ConfigureAwait(true);
             Code = "";
-            Message = "Wiederhergestellt. Anmelden wie gewohnt.";
+            Message = T(TextKeys.Keys.Startup.Restore.Done);
             await restored().ConfigureAwait(true);
         }
         catch (LocalServerException ex)

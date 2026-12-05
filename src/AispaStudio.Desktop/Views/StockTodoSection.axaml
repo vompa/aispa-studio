@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.StockTodoSection"
              x:DataType="vm:StockTodoViewModel">
   <!--
@@ -13,12 +14,12 @@
     <Border Classes="card">
       <StackPanel Spacing="0">
         <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
-          <TextBlock Text="Was ist zu tun" Classes="h2" VerticalAlignment="Center" />
+          <TextBlock Text="{loc:T stock.todo.textBlock.text}" Classes="h2" VerticalAlignment="Center" />
           <ui:HelpButton Grid.Column="1" Topic="lager" Section="uebersicht" />
         </Grid>
-        <TextBlock x:Name="TodoEmpty" Text="Nichts zu tun. Bestand und Chargen sind in Ordnung." Classes="muted" IsVisible="{Binding IsEmpty}" Margin="0,0,0,12" />
-        <TextBlock x:Name="TodoGaps" Text="Chargen oder Bestellvorschlag sind nicht geladen. Lade das Lager neu." Classes="warn" IsVisible="{Binding HasGaps}" TextWrapping="Wrap" Margin="0,0,0,12" />
-        <ItemsControl x:Name="TodoList" ItemsSource="{Binding Items}" AutomationProperties.Name="Was ist zu tun">
+        <TextBlock x:Name="TodoEmpty" Text="{loc:T stock.todo.todoEmpty.text}" Classes="muted" IsVisible="{Binding IsEmpty}" Margin="0,0,0,12" />
+        <TextBlock x:Name="TodoGaps" Text="{loc:T stock.todo.todoGaps.text}" Classes="warn" IsVisible="{Binding HasGaps}" TextWrapping="Wrap" Margin="0,0,0,12" />
+        <ItemsControl x:Name="TodoList" ItemsSource="{Binding Items}" AutomationProperties.Name="{loc:T stock.todo.todoList.automationName}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:StockTodoItem">
               <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="0,12">

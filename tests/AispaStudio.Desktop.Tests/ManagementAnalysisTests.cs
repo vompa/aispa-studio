@@ -49,7 +49,7 @@ public sealed class ManagementAnalysisTests
 
         // Then ist sie gescheitert: der Grund mit zwei Wegen, kein Text der KI, nichts zu übernehmen
         Assert.True(analysis.IsFailed);
-        Assert.Equal(ManagementAnalysisViewModel.FailedText, analysis.FailureText);
+        Assert.Equal(UiText.T("management.analysisState.failed"), analysis.FailureText);
         Assert.Empty(analysis.KeyFindings);
         Assert.False(analysis.CanAdopt);
 
@@ -76,7 +76,7 @@ public sealed class ManagementAnalysisTests
             [], []);
         var api = new StubApi()
             .On($"GET {Root}?from=2026-11-01&until=2026-11-26",
-                new ManagementReportDto(Location.Id, From, Until, [new Kpi("revenue", "Umsatz brutto", 900m, 1000m, "€", true)], [], [], [], [], [], false) { AiAnalysisAvailable = true })
+                new ManagementReportDto(Location.Id, From, Until, [new Kpi("revenue", UiText.T("management.report.textBlock47.text"), 900m, 1000m, "€", true)], [], [], [], [], [], false) { AiAnalysisAvailable = true })
             .On($"POST {Root}/analysis", Analysis(DoneId, ManagementAnalysisStatus.Done, result));
         var report = new ManagementReportViewModel(api.Client(), TimeProvider.System);
         report.SetRange(From, Until);
@@ -112,6 +112,6 @@ public sealed class ManagementAnalysisTests
         Assert.False(guests.HasTile);
         Assert.True(revenue.HasTile);
         revenue.Mark!.Execute(null);
-        Assert.Equal("Umsatz brutto", report.MarkedKpi);
+        Assert.Equal(UiText.T("management.report.textBlock47.text"), report.MarkedKpi);
     }
 }

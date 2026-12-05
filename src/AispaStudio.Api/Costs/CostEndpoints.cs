@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AispaStudio.Api.Costs;
 
-/// <summary>Kostensätze pflegen und Vollkosten je Behandlung auswerten. Nur Inhaber und Standortleitung (Stundensätze sind vertraulich).</summary>
+/// <summary>Kostensätze pflegen und Vollkosten je Behandlung auswerten, mit „Berichte mit Beträgen“; die Stundensätze je Person sind enger (<see cref="UserAccess.SeesHourlyRates"/>).</summary>
 internal static class CostEndpoints
 {
     public static IEndpointRouteBuilder MapCostEndpoints(this IEndpointRouteBuilder routes)
@@ -98,14 +98,23 @@ internal static class CostEndpoints
             .RequirePermission(AccessRight.ManageCatalog)
             .WithSummary("Miet- und Nebenkostenanteil des Raums pro Monat und Pflegematerial je Reinigung.");
 
-        group.MapGet("/locations/{locationId:guid}/employees", async (Guid locationId, AispaDbContext db, CancellationToken ct) =>
-                await (from e in db.Employees.AsNoTracking()
-                       where e.IsActive && e.WorkingHours.Any(w => w.LocationId == locationId)
-                       join c in db.EmployeeCosts on e.Id equals c.EmployeeId into costs
-                       from c in costs.DefaultIfEmpty()
-                       orderby e.DisplayName
-                       select new EmployeeCostDto(e.Id, e.DisplayName, c == null ? null : c.HourlyCost))
-                    .ToListAsync(ct))
+        group.MapGet("/locations/{locationId:guid}/employees", async Task<Results<Ok<List<EmployeeCostDto>>, ProblemHttpResult>> (
+                Guid locationId, AispaDbContext db, AccessService accessService, CancellationToken ct) =>
+            {
+                if (!(await accessService.CurrentAsync(ct))!.SeesHourlyRates)
+                {
+                    return TypedResults.Problem(statusCode: StatusCodes.Status403Forbidden, title: "Keine Berechtigung.",
+                        detail: "Stundensätze je Person sehen mit „Berichte mit Beträgen“ nur Inhaber, Manager, Standortleitung und Backoffice.");
+                }
+
+                return TypedResults.Ok(await (from e in db.Employees.AsNoTracking()
+                                              where e.IsActive && e.WorkingHours.Any(w => w.LocationId == locationId)
+                                              join c in db.EmployeeCosts on e.Id equals c.EmployeeId into costs
+                                              from c in costs.DefaultIfEmpty()
+                                              orderby e.DisplayName
+                                              select new EmployeeCostDto(e.Id, e.DisplayName, c == null ? null : c.HourlyCost))
+                    .ToListAsync(ct));
+            })
             .WithName("ListEmployeeCosts");
 
         group.MapPut("/employees/{employeeId:guid}", async Task<Results<Ok<EmployeeCostDto>, NotFound, ValidationProblem>> (
@@ -219,7 +228,7 @@ internal static class CostEndpoints
             .WithSummary("Verbrauchsmaterial je Behandlung, frei oder aus dem Lager; ersetzt die bisherige Liste.");
 
         group.MapGet("/locations/{locationId:guid}/analysis", async Task<Results<Ok<CostAnalysisDto>, NotFound, ValidationProblem>> (
-                Guid locationId, string? month, CostAnalysis analysis, TimeProvider clock, CancellationToken ct) =>
+                Guid locationId, string? month, CostAnalysis analysis, AccessService accessService, TimeProvider clock, CancellationToken ct) =>
             {
                 var date = clock.GetUtcNow().UtcDateTime;
                 if (month is not null && !DateTime.TryParseExact(month, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out date))
@@ -227,10 +236,11 @@ internal static class CostEndpoints
                     return TypedResults.ValidationProblem(new Dictionary<string, string[]> { [nameof(month)] = ["Monat im Format JJJJ-MM."] });
                 }
 
-                return await analysis.AnalyzeAsync(locationId, date.Year, date.Month, ct) is { } result ? TypedResults.Ok(result) : TypedResults.NotFound();
+                var withStaffRate = (await accessService.CurrentAsync(ct))!.SeesHourlyRates;
+                return await analysis.AnalyzeAsync(locationId, date.Year, date.Month, withStaffRate, ct) is { } result ? TypedResults.Ok(result) : TypedResults.NotFound();
             })
             .WithName("AnalyzeTreatmentCosts")
-            .WithSummary("Vollkosten und Deckungsbeitrag je Behandlung an einem Standort; ohne Monat der laufende Monat.");
+            .WithSummary("Vollkosten und Deckungsbeitrag je Behandlung an einem Standort; ohne Monat der laufende Monat. Die Herleitung zum Personal nennt den Stundensatz nur mit dem Recht auf die Stundensätze je Person.");
 
         return routes;
     }

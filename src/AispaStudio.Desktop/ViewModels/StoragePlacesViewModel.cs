@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows.Input;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -34,10 +35,12 @@ public sealed record StockRoomOption(Guid? Id, string Name)
 public sealed partial class MinimumRow : ObservableObject
 {
     private readonly Action _changed;
+    private readonly ITranslator _translator;
 
-    internal MinimumRow(StockItemChoice? item, string amount, string maximum, IReadOnlyList<StockItemChoice> choices, Action changed)
+    internal MinimumRow(StockItemChoice? item, string amount, string maximum, IReadOnlyList<StockItemChoice> choices, Action changed, ITranslator translator)
     {
         _changed = changed;
+        _translator = translator;
         Choices = choices;
         Item = item;
         Amount = amount;
@@ -60,11 +63,11 @@ public sealed partial class MinimumRow : ObservableObject
     /// <summary>Entfernt die Mindestmenge aus dem Formular; gesetzt vom Formular des Lagerorts.</summary>
     public ICommand? RemoveCommand { get; internal set; }
 
-    public string RemoveName => Item is null ? "Mindestmenge entfernen" : $"Mindestmenge {Item.Name} entfernen";
+    public string RemoveName => Item is null ? _translator.Translate(TextKeys.Keys.Storage.Places.RemoveMinimum) : _translator.Translate(TextKeys.Keys.Storage.Places.RemoveMinimumOf, new { item = Item.Name });
 
-    public string AmountName => Item is null ? "Mindestmenge" : $"Mindestmenge {Item.Name} ({Item.Unit})";
+    public string AmountName => Item is null ? _translator.Translate(TextKeys.Keys.Storage.Places.Minimum) : _translator.Translate(TextKeys.Keys.Storage.Places.MinimumOf, new { item = Item.Name, unit = Item.Unit });
 
-    public string MaximumName => Item is null ? "Höchstmenge" : $"Höchstmenge {Item.Name} ({Item.Unit})";
+    public string MaximumName => Item is null ? _translator.Translate(TextKeys.Keys.Storage.Places.Maximum) : _translator.Translate(TextKeys.Keys.Storage.Places.MaximumOf, new { item = Item.Name, unit = Item.Unit });
 
     partial void OnItemChanged(StockItemChoice? value)
     {
@@ -83,7 +86,7 @@ public sealed partial class MinimumRow : ObservableObject
 /// Lagerorte eines Standorts (R05 Slice 101, ADR 0068) nach <c>StoragePlacesAdmin.tsx</c>: links die Liste, rechts das Formular mit Name, Art, Raum, Beschreibung, Aktiv und den Mindestmengen
 /// je Material. Das Hauptlager gibt es immer; es lässt sich umbenennen, aber weder löschen noch deaktivieren. Wer einen anderen Lagerort wählt, wird bei Änderungen gefragt. Nur mit ManageLocation.
 /// </summary>
-public sealed partial class StoragePlacesViewModel : ViewModelBase, IFocusTarget
+public sealed partial class StoragePlacesViewModel : LocalizedViewModel, IFocusTarget
 {
     public const string NameField = "PlaceNameField";
 
@@ -97,7 +100,7 @@ public sealed partial class StoragePlacesViewModel : ViewModelBase, IFocusTarget
     private bool _switching;
     private bool _reverting;
 
-    internal StoragePlacesViewModel(StockViewModel owner) => _owner = owner;
+    internal StoragePlacesViewModel(StockViewModel owner) : base(owner.PartTranslator, nameof(KindHelp), nameof(HeadingText)) => _owner = owner;
 
     public ObservableCollection<StoragePlaceRow> Rows { get; } = [];
 
@@ -157,11 +160,11 @@ public sealed partial class StoragePlacesViewModel : ViewModelBase, IFocusTarget
     public bool CanEditKind => !IsMain;
 
     /// <summary>Warum „Art“ gesperrt ist; beim Hauptlager steht der Grund unter dem Feld und im Hinweis am gesperrten Feld.</summary>
-    public string? KindHelp => IsMain ? "Beim Hauptlager fest." : null;
+    public string? KindHelp => IsMain ? T(TextKeys.Keys.Storage.Places.KindHelp) : null;
 
     public bool ShowRoom => SelectedKind?.Kind == StoragePlaceKind.Room;
 
-    public string HeadingText => _current?.Name ?? "Neuer Lagerort";
+    public string HeadingText => _current?.Name ?? T(TextKeys.Keys.Storage.Places.HeadingText);
 
     public bool CanDelete => _current is not null && !IsMain;
 
@@ -189,10 +192,10 @@ public sealed partial class StoragePlacesViewModel : ViewModelBase, IFocusTarget
         Rows.Clear();
         foreach (var place in _owner.Places)
         {
-            Rows.Add(new StoragePlaceRow(place.Id, place.Name, place.IsActive ? StockFormat.PlaceKind(place.Kind) : $"{StockFormat.PlaceKind(place.Kind)}, deaktiviert"));
+            Rows.Add(new StoragePlaceRow(place.Id, place.Name, place.IsActive ? StockFormat.PlaceKind(place.Kind, Translator) : T(TextKeys.Keys.Storage.Places.Deactivated, new { kind = StockFormat.PlaceKind(place.Kind, Translator) })));
         }
 
-        Rows.Add(new StoragePlaceRow(null, "Neuer Lagerort", ""));
+        Rows.Add(new StoragePlaceRow(null, T(TextKeys.Keys.Storage.Places.NewPlace), ""));
         ItemChoices.Clear();
         foreach (var item in _owner.Items.Where(i => i.IsActive).OrderBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase))
         {
@@ -215,7 +218,7 @@ public sealed partial class StoragePlacesViewModel : ViewModelBase, IFocusTarget
         }
 
         RoomOptions.Clear();
-        RoomOptions.Add(new StockRoomOption(null, "kein Raum"));
+        RoomOptions.Add(new StockRoomOption(null, T(TextKeys.Keys.Storage.Places.NoRoom)));
         foreach (var room in _rooms)
         {
             RoomOptions.Add(new StockRoomOption(room.Id, room.Name));
@@ -234,7 +237,7 @@ public sealed partial class StoragePlacesViewModel : ViewModelBase, IFocusTarget
             return false;
         }
 
-        NameError = PlaceName.Trim().Length == 0 ? "Der Name fehlt. Trage ihn ein." : null;
+        NameError = PlaceName.Trim().Length == 0 ? T(TextKeys.Keys.Storage.Places.NameError) : null;
         if (NameError is not null)
         {
             FocusTarget = NameField;
@@ -247,14 +250,14 @@ public sealed partial class StoragePlacesViewModel : ViewModelBase, IFocusTarget
             var amount = StockFormat.ParseOrZero(row.Amount);
             if (amount is null or < 0 || minimums.Any(m => m.ItemId == row.Item!.Id))
             {
-                Error = $"Die Mindestmenge für {row.Item!.Name} ist keine Zahl ab 0 oder steht doppelt. Prüfe die Mindestmengen.";
+                Error = T(TextKeys.Keys.Storage.Places.MinimumInvalid, new { item = row.Item!.Name });
                 return false;
             }
 
             var maximum = StockFormat.Parse(row.Maximum);
             if (row.Maximum.Trim().Length > 0 && (maximum is null || maximum < amount))
             {
-                Error = $"Die Höchstmenge für {row.Item!.Name} ist keine Zahl oder liegt unter der Mindestmenge. Gib sie z. B. als 1000 ein.";
+                Error = T(TextKeys.Keys.Storage.Places.MaximumInvalid, new { item = row.Item!.Name });
                 return false;
             }
 
@@ -273,7 +276,7 @@ public sealed partial class StoragePlacesViewModel : ViewModelBase, IFocusTarget
         IsSaving = false;
         if (result.Value is not { } saved)
         {
-            Error = result.Error ?? "Der Lagerort wurde nicht gespeichert.";
+            Error = result.Error ?? T(TextKeys.Keys.Storage.Places.Error);
             return false;
         }
 
@@ -282,7 +285,7 @@ public sealed partial class StoragePlacesViewModel : ViewModelBase, IFocusTarget
         _savedSignature = Signature();
         NotifyStateChanged();
         _selectAfterLoad = saved.Id;
-        await _owner.ReloadAsync("Gespeichert.").ConfigureAwait(true);
+        await _owner.ReloadAsync(T(TextKeys.Keys.Storage.Places.Saved)).ConfigureAwait(true);
         return true;
     }
 
@@ -313,7 +316,7 @@ public sealed partial class StoragePlacesViewModel : ViewModelBase, IFocusTarget
 
     private void AddMinimumRow(StockItemChoice? item, string amount, string maximum)
     {
-        var row = new MinimumRow(item, amount, maximum, ItemChoices, Touch);
+        var row = new MinimumRow(item, amount, maximum, ItemChoices, Touch, Translator);
         row.RemoveCommand = new RelayCommand(() =>
         {
             Minimums.Remove(row);
@@ -334,14 +337,14 @@ public sealed partial class StoragePlacesViewModel : ViewModelBase, IFocusTarget
         var result = await _owner.Api.PostAsync<StoragePlaceDto>($"api/stock/locations/{location.Id}/storage-places/{place.Id}/minimums/copy-from/{source.Id}", null).ConfigureAwait(true);
         if (result.Value is null)
         {
-            Error = result.Error ?? "Die Mindestmengen wurden nicht übernommen.";
+            Error = result.Error ?? T(TextKeys.Keys.Storage.Places.Error2);
             return;
         }
 
         Error = null;
         _selectAfterLoad = place.Id;
         CopySource = null;
-        await _owner.ReloadAsync("Mindestmengen übernommen.").ConfigureAwait(true);
+        await _owner.ReloadAsync(T(TextKeys.Keys.Storage.Places.Reload)).ConfigureAwait(true);
     }
 
     /// <summary>„Löschen …“ im Menü: die API prüft, was am Lagerort hängt; frei ist er nach der Bestätigung weg, sonst bleibt „Nicht mehr verwenden“ (ADR 0099).</summary>
@@ -367,14 +370,14 @@ public sealed partial class StoragePlacesViewModel : ViewModelBase, IFocusTarget
                 var result = await _owner.Api.DeleteAsync<object>(path).ConfigureAwait(true);
                 if (!result.Ok)
                 {
-                    Error = result.Error ?? "Der Lagerort wurde nicht gelöscht.";
+                    Error = result.Error ?? T(TextKeys.Keys.Storage.Places.Error3);
                     return;
                 }
 
                 Error = null;
                 _selectAfterLoad = _owner.MainPlace?.Id;
                 _current = null;
-                await _owner.ReloadAsync("Lagerort gelöscht.").ConfigureAwait(true);
+                await _owner.ReloadAsync(T(TextKeys.Keys.Storage.Places.Reload2)).ConfigureAwait(true);
                 break;
             case DeletionChoice.Alternative:
                 await DeactivateAsync().ConfigureAwait(true);
@@ -395,13 +398,13 @@ public sealed partial class StoragePlacesViewModel : ViewModelBase, IFocusTarget
         var result = await _owner.Api.PutAsync<StoragePlaceDto>($"api/stock/locations/{location.Id}/storage-places/{place.Id}", body).ConfigureAwait(true);
         if (result.Value is null)
         {
-            Error = result.Error ?? "Der Lagerort wurde nicht aus der Verwendung genommen.";
+            Error = result.Error ?? T(TextKeys.Keys.Storage.Places.Error4);
             return;
         }
 
         Error = null;
         _selectAfterLoad = place.Id;
-        await _owner.ReloadAsync("Lagerort wird nicht mehr verwendet.").ConfigureAwait(true);
+        await _owner.ReloadAsync(T(TextKeys.Keys.Storage.Places.Reload3)).ConfigureAwait(true);
     }
 
     [RelayCommand]
@@ -476,7 +479,7 @@ public sealed partial class StoragePlacesViewModel : ViewModelBase, IFocusTarget
         KindOptions.Clear();
         foreach (var kind in place?.Kind == StoragePlaceKind.Main ? new[] { StoragePlaceKind.Main } : new[] { StoragePlaceKind.Room, StoragePlaceKind.Sales, StoragePlaceKind.Other })
         {
-            KindOptions.Add(new StoragePlaceKindOption(kind, StockFormat.PlaceKind(kind)));
+            KindOptions.Add(new StoragePlaceKindOption(kind, StockFormat.PlaceKind(kind, Translator)));
         }
 
         SelectedKind = KindOptions.FirstOrDefault(k => k.Kind == place?.Kind) ?? KindOptions.Last();

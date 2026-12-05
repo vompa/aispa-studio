@@ -3,6 +3,7 @@
                       xmlns:views="using:AispaStudio.Desktop.Views"
                       xmlns:vm="using:AispaStudio.Desktop.ViewModels"
                       xmlns:ui="using:AispaStudio.Desktop.Controls"
+                      xmlns:loc="using:AispaStudio.Desktop.Localization"
                       x:Class="AispaStudio.Desktop.Views.ClosuresView"
                       x:DataType="vm:ClosuresViewModel">
   <!--
@@ -15,7 +16,7 @@
 
     <StackPanel Spacing="8" IsVisible="{Binding HasOpenNotice}">
       <ui:InfoBar Severity="Warning" Message="{Binding OpenNotice}" />
-      <Button x:Name="CancelAppointmentsButton" Content="Termine absagen …" Command="{Binding CancelAppointmentsCommand}" IsVisible="{Binding CanCancelAppointments}"
+      <Button x:Name="CancelAppointmentsButton" Content="{loc:T closures.view.cancelAppointmentsButton.content}" Command="{Binding CancelAppointmentsCommand}" IsVisible="{Binding CanCancelAppointments}"
               HorizontalAlignment="Left" AutomationProperties.HelpText="{Binding OpenNotice}" />
       <TextBlock Text="{Binding CancelHint}" Classes="muted small" IsVisible="{Binding HasCancelHint}" TextWrapping="Wrap" />
     </StackPanel>
@@ -25,10 +26,10 @@
     <!-- Art -->
     <StackPanel Spacing="8">
       <Grid ColumnDefinitions="*,Auto">
-        <TextBlock Text="Art" Classes="h2" VerticalAlignment="Center" />
+        <TextBlock Text="{loc:T closures.view.textBlock.text}" Classes="h2" VerticalAlignment="Center" />
         <ui:HelpButton Grid.Column="1" Topic="schliesszeiten" Section="art" />
       </Grid>
-      <StackPanel Spacing="4" AutomationProperties.Name="Art der Schließzeit">
+      <StackPanel Spacing="4" AutomationProperties.Name="{loc:T closures.view.stackPanel.automationName}">
         <RadioButton x:Name="KindVacation" GroupName="ClosureKind" IsChecked="{Binding Kinds[0].IsSelected}" Content="{Binding Kinds[0].Label}" />
         <RadioButton x:Name="KindSpecial" GroupName="ClosureKind" IsChecked="{Binding Kinds[1].IsSelected}" Content="{Binding Kinds[1].Label}" />
         <RadioButton x:Name="KindOutage" GroupName="ClosureKind" IsChecked="{Binding Kinds[2].IsSelected}" Content="{Binding Kinds[2].Label}" />
@@ -38,14 +39,14 @@
     <!-- Texte -->
     <StackPanel Spacing="8">
       <Grid ColumnDefinitions="*,Auto">
-        <TextBlock Text="Texte" Classes="h2" VerticalAlignment="Center" />
+        <TextBlock Text="{loc:T closures.view.textBlock2.text}" Classes="h2" VerticalAlignment="Center" />
         <ui:HelpButton Grid.Column="1" Topic="schliesszeiten" Section="texte" />
       </Grid>
-      <ui:FormField Label="Grund für das Team" Error="{Binding InternalReasonError}"
-                    Help="Sehen nur Mitarbeitende, z. B. „Wasserschaden im Keller, Trocknung“.">
+      <ui:FormField Label="{loc:T closures.view.formField.label}" Error="{Binding InternalReasonError}"
+                    Help="{loc:T closures.view.formField.help}">
         <TextBox x:Name="InternalReasonField" Text="{Binding InternalReason}" MaxLength="200" />
       </ui:FormField>
-      <ui:FormField Label="Text für Gäste" Error="{Binding GuestTextError}" Help="{Binding GuestTextHint}">
+      <ui:FormField Label="{loc:T closures.view.formField2.label}" Error="{Binding GuestTextError}" Help="{Binding GuestTextHint}">
         <TextBox x:Name="GuestTextField" Text="{Binding GuestText}" MaxLength="200" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" />
       </ui:FormField>
     </StackPanel>
@@ -68,8 +69,8 @@
         </Grid>
         <StackPanel Spacing="8" Margin="16,0,16,12" IsVisible="{Binding IsProtocolOpen}">
           <Border Classes="divider" />
-          <TextBlock Text="Wird geladen …" Classes="muted small" IsVisible="{Binding IsProtocolLoading}" />
-          <ItemsControl x:Name="NoticeList" ItemsSource="{Binding Notices}" AutomationProperties.Name="Absagen wegen dieser Schließzeit">
+          <TextBlock Text="{loc:T closures.view.textBlock3.text}" Classes="muted small" IsVisible="{Binding IsProtocolLoading}" />
+          <ItemsControl x:Name="NoticeList" ItemsSource="{Binding Notices}" AutomationProperties.Name="{loc:T closures.view.noticeList.automationName}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
                 <StackPanel Spacing="12" />
@@ -84,8 +85,8 @@
                   <TextBlock Text="{Binding RefundText}" Classes="small" TextWrapping="Wrap" ToolTip.Tip="{Binding RefundTip}" IsVisible="{Binding HasRefund}" />
                   <TextBlock Text="{Binding StateText}" Classes="small" TextWrapping="Wrap" ToolTip.Tip="{Binding ErrorTip}" />
                   <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding CanAct}">
-                    <Button Classes="small" Content="Jetzt senden" Command="{Binding SendNowCommand}" AutomationProperties.Name="{Binding SendNowName}" />
-                    <Button Classes="small" Content="Nicht senden" Command="{Binding CancelCommand}" AutomationProperties.Name="{Binding CancelName}" />
+                    <Button Classes="small" Content="{loc:T closures.view.button.content}" Command="{Binding SendNowCommand}" AutomationProperties.Name="{Binding SendNowName}" />
+                    <Button Classes="small" Content="{loc:T closures.view.button2.content}" Command="{Binding CancelCommand}" AutomationProperties.Name="{Binding CancelName}" />
                   </StackPanel>
                   <TextBlock Text="{Binding ByText}" Classes="muted small" TextWrapping="Wrap" />
                 </StackPanel>

@@ -1,4 +1,5 @@
 using System.Globalization;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -11,8 +12,9 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Sicherung älter als sieben Tage ist. Den Ordner wählt, wer den Standort verwalten darf; dabei entsteht der Wiederherstellungsschlüssel.
 /// Mit <paramref name="scheduler"/> sichert Windows auch abends, wenn die App geschlossen ist (<see cref="ScheduledBackup"/>).
 /// </summary>
-public partial class BackupViewModel(ILocalServer local, ISettingsStore settings, TimeProvider time, IBackupScheduler? scheduler = null)
-    : ViewModelBase
+public partial class BackupViewModel(ILocalServer local, ISettingsStore settings, TimeProvider time, IBackupScheduler? scheduler = null,
+    ITranslator? translator = null)
+    : LocalizedViewModel(translator, nameof(FolderText), nameof(LastBackupText), nameof(ReminderText), nameof(BackupNowHint))
 {
     public static readonly TimeSpan Interval = TimeSpan.FromHours(24);
     public static readonly TimeSpan RemindAfter = TimeSpan.FromDays(7);
@@ -26,8 +28,6 @@ public partial class BackupViewModel(ILocalServer local, ISettingsStore settings
 
     /// <summary>Beispiel-Spa (ADR 0100): Die Daten liegen in einer eigenen Datenbank, die diese Seite nicht sichert.</summary>
     public bool IsDemo { get; init; }
-
-    public const string DemoText = "Im Beispiel-Spa wird nicht gesichert.";
 
     /// <summary>Ordner und Wiederherstellungsschlüssel einrichten: im Beispiel-Spa gibt es nichts zu sichern.</summary>
     public bool ShowFolderSettings => CanConfigure && !IsDemo;
@@ -77,22 +77,21 @@ public partial class BackupViewModel(ILocalServer local, ISettingsStore settings
     [NotifyCanExecuteChangedFor(nameof(BackupNowCommand), nameof(SaveFolderCommand))]
     public partial bool IsBusy { get; private set; }
 
-    public string FolderText => Folder is { } folder ? $"Sicherung täglich nach {folder}." : "Noch kein Ordner für die Sicherung gewählt.";
+    public string FolderText => Folder is { } folder ? T(TextKeys.Keys.Backup.Folder.Current, new { folder }) : T(TextKeys.Keys.Backup.Folder.None);
 
-    public string LastBackupText => LastBackupAt is { } at ? $"Letzte Sicherung: {Local(at)}." : "Noch keine Sicherung.";
+    public string LastBackupText => LastBackupAt is { } at ? T(TextKeys.Keys.Backup.Last.At, new { time = Local(at) }) : T(TextKeys.Keys.Backup.Last.None);
 
     /// <summary>Hinweis über allen Seiten, solange die letzte Sicherung fehlt oder älter als sieben Tage ist.</summary>
     public string? ReminderText => IsDemo ? null
-        : Folder is null
-        ? "Noch keine tägliche Sicherung eingerichtet. Die Daten liegen nur auf diesem PC; die Leitung wählt unter „Sicherung“ einen Ordner auf einem zweiten Laufwerk oder im Netz."
-        : LastBackupAt is not { } at ? "Noch keine Sicherung erstellt. Bitte unter „Sicherung“ prüfen, ob der Ordner erreichbar ist."
-        : time.GetUtcNow() - at > RemindAfter ? $"Die letzte Sicherung ist vom {Local(at)} und damit älter als sieben Tage. Bitte unter „Sicherung“ prüfen."
+        : Folder is null ? T(TextKeys.Keys.Backup.Reminder.NoFolder)
+        : LastBackupAt is not { } at ? T(TextKeys.Keys.Backup.Reminder.Never)
+        : time.GetUtcNow() - at > RemindAfter ? T(TextKeys.Keys.Backup.Reminder.Old, new { time = Local(at) })
         : null;
 
     public bool HasReminder => ReminderText is not null;
 
     /// <summary>Warum „Jetzt sichern“ gesperrt ist.</summary>
-    public string BackupNowHint => IsDemo ? DemoText : "Verfügbar, sobald ein Sicherungsordner gespeichert ist.";
+    public string BackupNowHint => IsDemo ? T(TextKeys.Keys.Backup.Demo) : T(TextKeys.Keys.Backup.NowHint);
 
     private bool CanSaveFolder => ShowFolderSettings && !IsBusy;
 
@@ -103,14 +102,14 @@ public partial class BackupViewModel(ILocalServer local, ISettingsStore settings
         var folder = FolderInput.Trim();
         if (folder.Length == 0)
         {
-            FolderError = "Bitte den Ordner für die Sicherung eintragen, z. B. D:\\Sicherung.";
+            FolderError = T(TextKeys.Keys.Backup.Folder.Missing);
             FocusRequested?.Invoke(FolderField);
             return;
         }
 
         if (!Path.IsPathFullyQualified(folder))
         {
-            ErrorText = "Bitte den vollständigen Pfad angeben, z. B. D:\\Sicherung oder \\\\server\\freigabe\\aispa.";
+            ErrorText = T(TextKeys.Keys.Backup.Folder.NotFullPath);
             return;
         }
 
@@ -136,8 +135,8 @@ public partial class BackupViewModel(ILocalServer local, ISettingsStore settings
 
         var error = await scheduler.RegisterAsync().ConfigureAwait(true);
         ScheduleText = error is null
-            ? $"Auch wenn die App geschlossen ist, sichert Windows jeden Abend um {WindowsBackupScheduler.At:HH:mm} Uhr; war der PC aus, beim nächsten Start."
-            : $"Die Windows-Aufgabe für die Sicherung ließ sich nicht anlegen ({error}). Die App sichert weiter, solange sie läuft.";
+            ? T(TextKeys.Keys.Backup.Schedule.Active, new { time = $"{WindowsBackupScheduler.At:HH:mm}" })
+            : T(TextKeys.Keys.Backup.Schedule.Failed, new { error });
     }
 
     /// <summary>Neuen Wiederherstellungsschlüssel erzeugen, z. B. wenn der alte verloren ist; ältere Sicherungen brauchen weiter den alten.</summary>
@@ -147,7 +146,7 @@ public partial class BackupViewModel(ILocalServer local, ISettingsStore settings
         if (CanConfigure)
         {
             NewCode = local.CreateRecoveryKey();
-            Message = "Neuer Wiederherstellungsschlüssel. Er gilt ab der nächsten Sicherung; ältere Sicherungen brauchen weiter den alten.";
+            Message = T(TextKeys.Keys.Backup.Key.New);
         }
     }
 
@@ -165,7 +164,7 @@ public partial class BackupViewModel(ILocalServer local, ISettingsStore settings
         }
 
         IsBusy = true;
-        Message = "Sichert …";
+        Message = T(TextKeys.Keys.Backup.Running);
         _lastAttempt = time.GetUtcNow();
         try
         {
@@ -174,7 +173,7 @@ public partial class BackupViewModel(ILocalServer local, ISettingsStore settings
             settings.Save(settings.Load() with { LastBackupAt = at });
             LastBackupAt = at;
             ErrorText = null;
-            Message = $"Gesichert: {Path.GetFileName(file)}";
+            Message = T(TextKeys.Keys.Backup.Saved, new { file = Path.GetFileName(file) });
         }
         catch (LocalServerException ex)
         {

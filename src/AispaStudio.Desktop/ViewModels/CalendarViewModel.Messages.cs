@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -49,7 +50,7 @@ public partial class CalendarViewModel
     public bool HasMessages => Messages.Count > 0;
 
     /// <summary>Beschriftung der Schaltfläche in der Kopfzeile: „Meldungen“ ohne, „Meldungen 2“ mit offenen Meldungen.</summary>
-    public string MessagesButtonText => Messages.Count == 0 ? "Meldungen" : $"Meldungen {Messages.Count}";
+    public string MessagesButtonText => Messages.Count == 0 ? T(TextKeys.Keys.Calendar.Messages.Button.Empty) : T(TextKeys.Keys.Calendar.Messages.Button.Counted, new { total = Messages.Count });
 
     /// <summary>Kompakte Kopfzeile: nur die Zahl, ohne Meldungen nur das Symbol.</summary>
     public string MessagesCompact => Messages.Count == 0 ? "" : Messages.Count.ToString(System.Globalization.CultureInfo.CurrentCulture);
@@ -59,9 +60,9 @@ public partial class CalendarViewModel
     /// <summary>Hinweis der Schaltfläche (Durchsicht, Befund 17c): sagt, was die Zahl und was das kleine Notizsymbol bedeuten; je Zeile ein Satz.</summary>
     public string MessagesTip => string.Join(Environment.NewLine, new[]
     {
-        ChipTip(MessagesButtonText, "Hinweise und Notizen des Tages (M)"),
-        Messages.Count > 0 ? "Die Zahl zählt die offenen Hinweise" : null,
-        HasDayNotes ? $"Das Notizsymbol steht für {DayNotesText}" : null,
+        ChipTip(MessagesButtonText, T(TextKeys.Keys.Calendar.View.ChipTipText2)),
+        Messages.Count > 0 ? T(TextKeys.Keys.Calendar.Messages.Tip.Count) : null,
+        HasDayNotes ? T(TextKeys.Keys.Calendar.Messages.Tip.Notes, new { notes = DayNotesText }) : null,
     }.Where(line => line is not null));
 
     /// <summary>Name der Schaltfläche für Screenreader: mit Zähler und, wenn es welche gibt, den Notizen des Tages (der Punkt allein sagt es nicht).</summary>
@@ -181,7 +182,7 @@ public partial class CalendarViewModel
 
     private void ShowMessagesPanel(MessageSubject? filter)
     {
-        var panel = _messages ??= new MessagesPanelViewModel(() => MessagesPanel = null, NoteActions, RequestPanelFocus);
+        var panel = _messages ??= new MessagesPanelViewModel(() => MessagesPanel = null, NoteActions, RequestPanelFocus, Translator);
         panel.ShowNotesOf(DayNotes);
         panel.Show(Messages, DoneMessages, OfflineView);
         panel.ApplyFilter(filter);
@@ -200,7 +201,7 @@ public partial class CalendarViewModel
 
         ClosePanels();
         Ghost = null;
-        var detail = new MessageDetailViewModel(item, _api, Location?.Id, CanAskAssistant, OpenSubject, ResolveSuggestion, Operations, () => MessageDetail = null);
+        var detail = new MessageDetailViewModel(item, _api, Location?.Id, CanAskAssistant, OpenSubject, ResolveSuggestion, Operations, () => MessageDetail = null, Translator);
         MessageDetail = detail;
         Rebuild();
         _ = detail.LoadHelpAsync();
@@ -235,17 +236,17 @@ public partial class CalendarViewModel
         return s.Kind switch
         {
             AssistantSuggestionKind.OpenCustomer when s.CustomerId is { } customer && CustomerRequested is { } open =>
-                new DetailSuggestion(s, "Kunde öffnen", () => open(customer)),
+                new DetailSuggestion(s, T(TextKeys.Keys.Calendar.Messages.Suggestion.OpenCustomer), () => open(customer)),
             AssistantSuggestionKind.OpenAppointment when s.AppointmentId is { } appointment =>
-                new DetailSuggestion(s, "Im Kalender zeigen", () =>
+                new DetailSuggestion(s, T(TextKeys.Keys.Calendar.Messages.Suggestion.ShowInCalendar), () =>
                 {
                     OpenSearchHit(new CalendarSearchHit("", "", day, appointment));
                     return Task.CompletedTask;
                 }),
             AssistantSuggestionKind.ShowCustomerAppointments when s.CustomerId is { } owner =>
-                new DetailSuggestion(s, "Alle Termine zeigen", () => FilterByCustomerAsync(owner)),
+                new DetailSuggestion(s, T(TextKeys.Keys.Calendar.Messages.Suggestion.ShowAll), () => FilterByCustomerAsync(owner)),
             AssistantSuggestionKind.SearchFreeTime when CanBook =>
-                new DetailSuggestion(s, "Suche öffnen", () => ShowFreeTimeAsync(new FreeTimePrefill(s.TreatmentId, s.EmployeeId, s.RoomId), s.Start is null ? null : day)),
+                new DetailSuggestion(s, T(TextKeys.Keys.Calendar.Messages.Suggestion.OpenSearch), () => ShowFreeTimeAsync(new FreeTimePrefill(s.TreatmentId, s.EmployeeId, s.RoomId), s.Start is null ? null : day)),
             _ => null,
         };
     }
@@ -288,7 +289,7 @@ public partial class CalendarViewModel
     /// seine Belegungsprüfung; sie verlangt für eine gewünschte Person einen Dienst.
     /// </summary>
     private void AskOffDuty(CalendarColumn column, Action proceed) =>
-        OffDuty = new OffDutyPrompt($"{column.Title} hat an diesem Tag keinen Dienst hier ({column.Subtitle}). Trotzdem einen Termin eintragen?", "Trotzdem buchen",
+        OffDuty = new OffDutyPrompt(T(TextKeys.Keys.Calendar.View.OffDutyPromptMessage, new { title = column.Title, subtitle = column.Subtitle }), T(TextKeys.Keys.Calendar.View.OffDutyPromptActionText),
             new RelayCommand(() =>
             {
                 OffDuty = null;
@@ -325,7 +326,8 @@ public partial class CalendarViewModel
         var now = _time.GetUtcNow();
         foreach (var gone in state.Last.Values.Where(m => !keys.Contains(m.Key) && IsTracked(m) && !state.Dismissed.ContainsKey(m.Key)))
         {
-            state.Done.Insert(0, gone.AsDone($"erledigt um {DayLayout.Local(now, _zone):HH:mm}"));
+            var time = $"{DayLayout.Local(now, _zone):HH:mm}";
+            state.Done.Insert(0, gone.AsDone(T(TextKeys.Keys.Calendar.Messages.DoneAt, new { time })));
         }
 
         if (state.Done.Count > MaxDoneMessages)
@@ -346,7 +348,7 @@ public partial class CalendarViewModel
 
     private MessageItem Message(MessageState state, string key, MessageKind kind, MessageSeverity severity, string title, string text, string shortText,
         string trigger = "", IReadOnlyList<MessageSubject>? subjects = null, DateTimeOffset? since = null, IReadOnlyList<string>? lines = null,
-        string? actionLabel = null, Action? action = null, bool needsConnection = true, bool dismissable = true)
+        string? actionLabel = null, Action? action = null, bool needsConnection = true, bool dismissable = true, (string Label, Action Run)? secondary = null)
     {
         // Ohne Auslöserzeit gilt, wann die Sitzung die Meldung zuerst sah.
         var seen = state.FirstSeen.TryGetValue(key, out var first) ? first : state.FirstSeen[key] = _time.GetUtcNow();
@@ -354,6 +356,7 @@ public partial class CalendarViewModel
         var offline = OfflineView;
         return new MessageItem
         {
+            Texts = Translator,
             Key = key,
             Trigger = trigger,
             Kind = kind,
@@ -364,10 +367,12 @@ public partial class CalendarViewModel
             Lines = lines ?? [],
             Subjects = subjects ?? [],
             Since = at,
-            SinceText = $"seit {DayLayout.Local(at, _zone):HH:mm}",
+            SinceText = T(TextKeys.Keys.Calendar.Messages.Since, new { time = $"{DayLayout.Local(at, _zone):HH:mm}" }),
             Help = MessageHelp(kind),
             ActionLabel = action is null ? null : actionLabel,
             ActionCommand = action is null ? null : new RelayCommand(action, () => !(needsConnection && offline)),
+            SecondaryActionLabel = secondary?.Label,
+            SecondaryActionCommand = secondary is { } second ? new RelayCommand(second.Run, () => !(needsConnection && offline)) : null,
             DismissCommand = dismissable ? new RelayCommand(() => DismissMessage(key, trigger)) : null,
             OpenCommand = new RelayCommand(() => OpenMessageDetail(key)),
         };
@@ -399,8 +404,8 @@ public partial class CalendarViewModel
         var all = new List<MessageItem>();
         if (Error is { Length: > 0 } error)
         {
-            all.Add(Message(state, "error", MessageKind.Error, MessageSeverity.Error, "Kalender nicht geladen", error, "Kalender nicht geladen", trigger: error,
-                actionLabel: "Erneut versuchen", action: () => _ = LoadAsync(), needsConnection: false));
+            all.Add(Message(state, "error", MessageKind.Error, MessageSeverity.Error, T(TextKeys.Keys.Calendar.View.Message17), error, T(TextKeys.Keys.Calendar.View.Message18), trigger: error,
+                actionLabel: T(TextKeys.Keys.Calendar.View.Message19), action: () => _ = LoadAsync(), needsConnection: false));
         }
 
         if (!IsFiltered && _messageDay is { } day && _resources is not null)
@@ -418,7 +423,7 @@ public partial class CalendarViewModel
             foreach (var reminder in operations.Reminders)
             {
                 all.Add(Message(state, $"reminder:{reminder.Title}", MessageKind.Reminder, MessageSeverity.Notice, reminder.Title, reminder.Text, reminder.Title,
-                    trigger: reminder.Text, lines: reminder.Area is null ? [] : [$"Bereich: {reminder.Area}"]));
+                    trigger: reminder.Text, lines: reminder.Area is null ? [] : [T(TextKeys.Keys.Calendar.Messages.ReminderArea, new { area = reminder.Area })]));
             }
         }
 
@@ -436,7 +441,7 @@ public partial class CalendarViewModel
         AddSubscriptionNotices(state, all);
         foreach (var (key, text) in _posted)
         {
-            all.Add(Message(state, key, MessageKind.Posted, MessageSeverity.Warning, "Hinweis", text, "Hinweis zur Buchung"));
+            all.Add(Message(state, key, MessageKind.Posted, MessageSeverity.Warning, T(TextKeys.Keys.Calendar.Messages.PostedTitle), text, T(TextKeys.Keys.Calendar.View.Message20)));
         }
 
         return all;
@@ -444,17 +449,17 @@ public partial class CalendarViewModel
 
     private static string Num(decimal value) => value.ToString("0.###", CultureInfo.GetCultureInfo("de-AT"));
 
-    private string NameOfEmployee(Guid id) => _resources!.Employees.FirstOrDefault(e => e.Id == id)?.InHouseName() ?? "Person";
+    private string NameOfEmployee(Guid id) => _resources!.Employees.FirstOrDefault(e => e.Id == id)?.InHouseName() ?? T(TextKeys.Keys.Calendar.Messages.UnknownPerson);
 
     private void AddBreaks(MessageState state, List<MessageItem> all, CalendarDay day)
     {
         foreach (var info in (day.Breaks ?? []).Where(b => b.Warning is not null && _resources!.Employees.Any(e => e.Id == b.EmployeeId)))
         {
             var name = NameOfEmployee(info.EmployeeId);
-            all.Add(Message(state, $"break:{info.EmployeeId}", MessageKind.Break, MessageSeverity.Warning, "Pause", $"{name}: {info.Warning}", "Pause fehlt",
+            all.Add(Message(state, $"break:{info.EmployeeId}", MessageKind.Break, MessageSeverity.Warning, T(TextKeys.Keys.Calendar.Messages.Break.Title), $"{name}: {info.Warning}", T(TextKeys.Keys.Calendar.View.Message21),
                 trigger: info.Warning!, subjects: [new(MessageSubjectKind.Person, info.EmployeeId, name)],
-                lines: [$"Verlangt: {info.RequiredMinutes} Min., eingeplant: {info.PlannedMinutes} Min."],
-                actionLabel: CanBook ? "Pause eintragen" : null, action: CanBook ? () => OpenBreakFor(info) : null));
+                lines: [T(TextKeys.Keys.Calendar.Messages.Break.Line, new { required = info.RequiredMinutes, planned = info.PlannedMinutes })],
+                actionLabel: CanBook ? T(TextKeys.Keys.Calendar.View.Message22) : null, action: CanBook ? () => OpenBreakFor(info) : null));
         }
     }
 
@@ -470,10 +475,9 @@ public partial class CalendarViewModel
             }
 
             var name = NameOfEmployee(absence.EmployeeId);
-            var termine = open == 1 ? "1 Termin" : $"{open} Termine";
-            all.Add(Message(state, $"absence:{absence.EmployeeId}", MessageKind.Absence, MessageSeverity.Warning, "Abwesenheit",
-                $"{name} ist {DayLayout.AbsenceText(absence, day.Date)}: {termine} umbuchen.", $"{termine} umbuchen", trigger: open.ToString(CultureInfo.InvariantCulture),
-                subjects: [new(MessageSubjectKind.Person, absence.EmployeeId, name)], actionLabel: CanBook ? "Ersatz suchen" : null,
+            all.Add(Message(state, $"absence:{absence.EmployeeId}", MessageKind.Absence, MessageSeverity.Warning, T(TextKeys.Keys.Calendar.Messages.Absence.Title),
+                T(TextKeys.Keys.Calendar.Messages.Absence.Text, new { name, absence = DayLayout.AbsenceText(absence, day.Date, Translator), count = open }), T(TextKeys.Keys.Calendar.Messages.Absence.Short, new { count = open }), trigger: open.ToString(CultureInfo.InvariantCulture),
+                subjects: [new(MessageSubjectKind.Person, absence.EmployeeId, name)], actionLabel: CanBook ? T(TextKeys.Keys.Calendar.View.Message23) : null,
                 action: CanBook ? () => OpenAbsenceOf(absence.EmployeeId) : null));
         }
     }
@@ -491,12 +495,12 @@ public partial class CalendarViewModel
             }
 
             var restock = task.Restock?.Count(l => l.State == RestockState.Open) ?? 0;
-            var title = overdue ? "Raumpflege überfällig" : "Raumpflege offen";
+            var title = overdue ? T(TextKeys.Keys.Calendar.Messages.Care.Overdue) : T(TextKeys.Keys.Calendar.Messages.Care.Open);
             all.Add(Message(state, $"care:{task.AppointmentId}", MessageKind.RoomCare, overdue ? MessageSeverity.Warning : MessageSeverity.Notice, title,
-                restock == 0 ? task.Text : $"{task.Text}; {(restock == 1 ? "1 Material" : $"{restock} Materialien")} nachfüllen", title,
+                restock == 0 ? task.Text : T(TextKeys.Keys.Calendar.Messages.Care.Restock, new { text = task.Text, count = restock }), title,
                 trigger: overdue ? "overdue" : "open", subjects: [new(MessageSubjectKind.Room, task.RoomId, task.RoomName)], since: overdue ? task.Until : task.From,
-                lines: [.. (task.Restock ?? []).Where(l => l.State == RestockState.Open).Select(l => $"{l.ItemName}: {Num(l.Quantity)} von {Num(l.Minimum)} {l.Unit}")],
-                actionLabel: CanCheckCare ? "Abhaken" : null, action: CanCheckCare ? () => _ = CheckCareAsync(task) : null));
+                lines: [.. (task.Restock ?? []).Where(l => l.State == RestockState.Open).Select(l => T(TextKeys.Keys.Calendar.Messages.Care.Line, new { item = l.ItemName, quantity = Num(l.Quantity), minimum = Num(l.Minimum), unit = l.Unit }))],
+                actionLabel: CanCheckCare ? T(TextKeys.Keys.Calendar.Messages.Care.Check) : null, action: CanCheckCare ? () => _ = CheckCareAsync(task) : null));
         }
     }
 
@@ -504,11 +508,11 @@ public partial class CalendarViewModel
     {
         foreach (var line in operations.StockWarnings)
         {
-            var text = line.Message ?? $"{line.ItemName}: Bestand knapp";
-            all.Add(Message(state, $"stock:{line.ItemId}", MessageKind.Stock, MessageSeverity.Warning, "Lager", text, $"{line.ItemName}: Lager", trigger: text,
+            var text = line.Message ?? T(TextKeys.Keys.Calendar.Messages.Stock.Low, new { item = line.ItemName });
+            all.Add(Message(state, $"stock:{line.ItemId}", MessageKind.Stock, MessageSeverity.Warning, T(TextKeys.Keys.Calendar.Messages.Stock.Title), text, T(TextKeys.Keys.Calendar.Messages.Stock.Short, new { item = line.ItemName }), trigger: text,
                 subjects: [new(MessageSubjectKind.Material, line.ItemId, line.ItemName)], since: line.ShortFrom,
-                lines: [$"Bestand {Num(line.OnHand)} {line.Unit}, Bedarf {Num(line.Needed)} {line.Unit} aus {line.Appointments} Terminen."],
-                actionLabel: AdminRequested is null ? null : "Anzeigen", action: AdminRequested is null ? null : () => AdminRequested("stock", null, line.ItemId)));
+                lines: [T(TextKeys.Keys.Calendar.Messages.Stock.Line, new { onHand = Num(line.OnHand), needed = Num(line.Needed), unit = line.Unit, count = line.Appointments })],
+                actionLabel: AdminRequested is null ? null : T(TextKeys.Keys.Calendar.Messages.Stock.Show), action: AdminRequested is null ? null : () => AdminRequested("stock", null, line.ItemId)));
         }
     }
 
@@ -523,11 +527,11 @@ public partial class CalendarViewModel
         foreach (var room in operations.Rooms.Where(r => !r.IsChecked))
         {
             var text = room.Room.State == RoomStartState.Partial
-                ? $"{room.Name}: {room.Room.Items.Count(i => i.Done)} von {room.Room.Items.Count} Punkten abgehakt."
-                : $"{room.Name}: noch nichts abgehakt.";
+                ? T(TextKeys.Keys.Calendar.Messages.DayStart.Partial, new { room = room.Name, done = room.Room.Items.Count(i => i.Done), total = room.Room.Items.Count })
+                : T(TextKeys.Keys.Calendar.Messages.DayStart.None, new { room = room.Name });
             var key = $"daystart:{room.Room.RoomId}";
-            all.Add(Message(state, key, MessageKind.DayStart, MessageSeverity.Warning, "Tagesstart offen", text, "Tagesstart offen", trigger: room.Room.State.ToString(),
-                subjects: [new(MessageSubjectKind.Room, room.Room.RoomId, room.Name)], actionLabel: "Tagesstart öffnen", action: () => OpenMessageDetail(key)));
+            all.Add(Message(state, key, MessageKind.DayStart, MessageSeverity.Warning, T(TextKeys.Keys.Calendar.View.Message24), text, T(TextKeys.Keys.Calendar.View.Message25), trigger: room.Room.State.ToString(),
+                subjects: [new(MessageSubjectKind.Room, room.Room.RoomId, room.Name)], actionLabel: T(TextKeys.Keys.Calendar.View.Message26), action: () => OpenMessageDetail(key)));
         }
     }
 
@@ -540,12 +544,12 @@ public partial class CalendarViewModel
             return;
         }
 
-        var title = count == 1 ? "1 Raum unter Mindestbestand" : $"{count} Räume unter Mindestbestand";
-        all.Add(Message(state, "belowminimum", MessageKind.RoomsBelowMinimum, MessageSeverity.Warning, "Räume unter Mindestbestand",
-            rooms.Count > 0 ? $"{string.Join(", ", rooms.Select(r => r.RoomName))}: Material im Raumschrank unter der Mindestmenge." : $"{title}.", title,
+        var title = T(TextKeys.Keys.Calendar.Messages.RoomsBelow.Title, new { count });
+        all.Add(Message(state, "belowminimum", MessageKind.RoomsBelowMinimum, MessageSeverity.Warning, T(TextKeys.Keys.Calendar.View.Message27),
+            rooms.Count > 0 ? T(TextKeys.Keys.Calendar.Messages.RoomsBelow.Text, new { rooms = string.Join(", ", rooms.Select(r => r.RoomName)) }) : $"{title}.", title,
             trigger: string.Join(",", rooms.Select(r => r.RoomId)), subjects: [.. rooms.Select(r => new MessageSubject(MessageSubjectKind.Room, r.RoomId, r.RoomName))],
-            lines: [.. rooms.SelectMany(r => (r.Equipment?.Below ?? []).Select(l => $"{r.RoomName}: {l.ItemName} {Num(l.Quantity)} von {Num(l.Minimum)} {l.Unit}"))],
-            actionLabel: "Raumansicht", action: () => ByRoom = true));
+            lines: [.. rooms.SelectMany(r => (r.Equipment?.Below ?? []).Select(l => T(TextKeys.Keys.Calendar.Messages.RoomsBelow.Line, new { room = r.RoomName, item = l.ItemName, quantity = Num(l.Quantity), minimum = Num(l.Minimum), unit = l.Unit })))],
+            actionLabel: T(TextKeys.Keys.Calendar.Messages.RoomsBelow.Action), action: () => ByRoom = true));
     }
 
     // ---------- Symbol im Spaltenkopf ----------

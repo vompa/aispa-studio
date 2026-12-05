@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Localization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -158,6 +159,6 @@ public sealed class StatTile : Button
         }
 
         var name = string.IsNullOrEmpty(Hint) ? $"{Label}: {Value}" : $"{Label}: {Value}, {Hint}";
-        AutomationProperties.SetName(this, State == StatTileState.Warn ? $"{name}, Warnung" : name);
+        AutomationProperties.SetName(this, State == StatTileState.Warn ? Translations.Current.Translate(TextKeys.Keys.Controls.StatTile.Warning, new { name }) : name);
     }
 }

@@ -1,0 +1,103 @@
+{
+  "brand": {
+    "tagline": "Rezeption, Kalender und Kassa für Ihr Day-Spa.",
+    "study": "Eine Konzeptstudie zur KI-nativen Softwareentwicklung.",
+    "calendar": "Team und Räume in einem Kalender",
+    "register": "Kassa mit RKSV-Signatur und Tagesabschluss",
+    "inquiries": "Anfragen aus allen Kanälen, von der KI vorbereitet"
+  },
+  "welcome": "Willkommen",
+  "reception": "Rezeption",
+  "signIn": "Anmelden",
+  "passwordLogin": {
+    "title": "Anmelden",
+    "signInHint": "Verfügbar, sobald Benutzername und Passwort eingetragen sind.",
+    "forgot": "Passwort vergessen?"
+  },
+  "userName": "Benutzername",
+  "password": "Passwort",
+  "passwordRepeat": "Passwort wiederholen",
+  "newPassword": "Neues Passwort",
+  "newPasswordRepeat": "Neues Passwort wiederholen",
+  "passwordHelp": "Mindestens 8 Zeichen.",
+  "device": "Empfangsgerät „{{name}}“ · {{location}}",
+  "quickSwitch": {
+    "title": "Wer meldet sich an?",
+    "noPin": "Noch niemand hat eine PIN. Nach der Anmeldung mit Code legt jede Person ihre PIN über ihr Profilbild in der Navigationsleiste fest.",
+    "pinTitle": "PIN für {{name}}",
+    "pinHelp": "4 bis 8 Ziffern.",
+    "signInHint": "Verfügbar, sobald die PIN mindestens 4 Ziffern hat.",
+    "otherAccountPassword": "Anderes Konto: mit Passwort anmelden",
+    "otherAccountCode": "Anderes Konto: mit Code anmelden"
+  },
+  "demoHint": "Beispiel-Spa: Anmelden z. B. mit inhaberin@demo.aispa.test, Passwort demo",
+  "recovery": {
+    "title": "Passwort vergessen",
+    "text": "Die Leitung kann unter „Zugänge“ ein neues Startpasswort vergeben. Ohne Leitung geht es am Haupt-PC mit dem Wiederherstellungsschlüssel, der beim Einrichten der Sicherung notiert wurde.",
+    "key": "Wiederherstellungsschlüssel",
+    "keyHelp": "24 Zeichen, beim Einrichten der Sicherung notiert.",
+    "keyPlaceholder": "z. B. K7QM-2XRT-…",
+    "submit": "Passwort setzen und anmelden",
+    "back": "Zurück zur Anmeldung"
+  },
+  "join": {
+    "title": "Mit dem Spa verbinden",
+    "text": "Die zentrale Datenbank ist eingetragen. Der erste Abgleich holt das Spa mit allen Zugängen; beim ersten Mal dauert das etwas. Danach erscheint hier die Anmeldung.",
+    "refresh": "Neu prüfen"
+  },
+  "setup": {
+    "title": "Spa einrichten",
+    "step": "Schritt {{step}} von {{total}}",
+    "hint": "Dieser PC betreibt AISPA Studio allein, ohne Server. Legen Sie einmal das Spa und Ihr Inhaber-Konto an; das Team bekommt danach unter „Zugänge“ Benutzername und Startpasswort.",
+    "hintSignInPage": "Die Anmeldung im Browser: {{url}}",
+    "spaName": "Name des Spas",
+    "country": "Land",
+    "countryAt": "Österreich",
+    "countryDe": "Deutschland",
+    "countryCh": "Schweiz",
+    "location": "Erster Standort",
+    "locationPlaceholder": "z. B. Ort oder Adresse",
+    "ownerName": "Ihr Name",
+    "continue": "Weiter",
+    "continueHint": "Verfügbar, sobald die Pflichtfelder dieses Schritts ausgefüllt sind.",
+    "back": "Zurück"
+  },
+  "changePassword": {
+    "title": "Eigenes Passwort wählen",
+    "text": "Sie haben ein Startpasswort bekommen. Wählen Sie jetzt ein eigenes mit mindestens 8 Zeichen, bevor es weitergeht.",
+    "submit": "Passwort ändern und anmelden"
+  },
+  "code": {
+    "title": "Diesen PC verbinden",
+    "stepOpenPage": "Im Browser die Seite „Anmelden“ des Spas öffnen und anmelden.",
+    "stepOpenUrl": "Im Browser {{url}} öffnen und anmelden.",
+    "stepChoose": "„Code für die Windows-App“ wählen.",
+    "stepType": "Den angezeigten Code hier eintippen.",
+    "label": "Code",
+    "signInHint": "Verfügbar, sobald der Code mit 8 Zeichen eingetragen ist.",
+    "staysSignedIn": "Die App bleibt danach auf diesem PC angemeldet.",
+    "newCodePage": "Einen neuen Code gibt es im Browser auf der Seite „Anmelden“ des Spas mit „Code für die Windows-App“.",
+    "newCodeUrl": "Einen neuen Code gibt es im Browser unter {{url}} mit „Code für die Windows-App“."
+  },
+  "startup": {
+    "notice": "Hinweis zum Start",
+    "demo": "Beispiel-Spa wird eingerichtet",
+    "development": "Entwicklung: API startet noch"
+  },
+  "dev": {
+    "title": "Entwicklung: Testkonto des Beispiel-Spas",
+    "asOwner": "Als Inhaberin",
+    "asOwnerTip": "Alle Seiten samt Stammdaten",
+    "asReception": "Als Rezeption",
+    "asReceptionTip": "So sieht es der Empfang",
+    "testAccount": "Testkonto",
+    "signInAsTestAccount": "Als Testkonto anmelden"
+  },
+  "error": {
+    "passwordsDiffer": "Die beiden Passwörter stimmen nicht überein.",
+    "newPasswordsDiffer": "Die beiden neuen Passwörter stimmen nicht überein.",
+    "passwordNotChanged": "Das Passwort konnte nicht geändert werden.",
+    "signInFailed": "Anmeldung fehlgeschlagen.",
+    "noAccess": "Für dieses Konto ist kein Zugang eingerichtet oder er wurde gesperrt."
+  }
+}

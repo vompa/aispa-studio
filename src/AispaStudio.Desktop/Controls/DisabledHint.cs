@@ -9,7 +9,7 @@ namespace AispaStudio.Desktop.Controls;
 /// Grund für einen deaktivierten Knopf (Design-Brief 5 und 5.22, Fluent 2 „Button“): ein deaktivierter Knopf, dessen Grund nicht selbstverständlich ist, nennt
 /// im Tooltip, wann er verfügbar wird („Verfügbar, sobald ein Name eingetragen ist.“). Solange der Knopf bedienbar ist, gilt sein eigener Tooltip (oder keiner).
 /// Gesetzt wird der Text einmal im XAML (<c>ui:DisabledHint.Text="…"</c>), auch als Bindung; der eigene Tooltip des Knopfes muss ein fester Text sein.
-/// Deaktivierte Steuerelemente zeigen Tooltips nur mit <see cref="ToolTip.ShowOnDisabledProperty"/>, deshalb schaltet dieser Baustein es mit ein.
+/// Dass der Tooltip auch am gesperrten Knopf erscheint, stellt <see cref="ToolTipBehavior"/> für alle Steuerelemente ein.
 /// Ein gesperrter Knopf nimmt keinen Tastaturfokus; damit der Grund auch ohne Maus lesbar ist, steht er solange zusätzlich im Hilfetext des Knopfes
 /// (<see cref="AutomationProperties.HelpTextProperty"/>), den der Screenreader in der Elementliste und im Lesemodus mit dem Namen vorliest (W-Muster 12);
 /// wie der Tooltip muss auch ein eigener Hilfetext des Knopfes ein fester Text sein.
@@ -51,7 +51,6 @@ public static class DisabledHint
                 control.SetValue(OwnTipProperty, control.GetValue(ToolTip.TipProperty));
                 control.SetValue(OwnHelpTextProperty, AutomationProperties.GetHelpText(control));
                 control.SetValue(ShowingProperty, true);
-                control.SetValue(ToolTip.ShowOnDisabledProperty, true);
             }
 
             control.SetValue(ToolTip.TipProperty, reason);
@@ -72,7 +71,6 @@ public static class DisabledHint
 
             control.ClearValue(OwnTipProperty);
             control.ClearValue(OwnHelpTextProperty);
-            control.ClearValue(ToolTip.ShowOnDisabledProperty);
         }
     }
 }

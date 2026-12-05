@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.TreatmentsView"
              x:DataType="vm:TreatmentsViewModel"
              ui:SaveShortcut.IsScope="True">
@@ -12,9 +13,9 @@
   -->
   <Grid RowDefinitions="Auto,*">
     <StackPanel Spacing="8" Margin="0,0,16,0">
-      <ui:InfoBar Severity="Error" Title="Behandlungen nicht geladen" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
-                  ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
-      <TextBlock Text="Lade Behandlungen …" Classes="muted" IsVisible="{Binding !IsLoaded}" />
+      <ui:InfoBar Severity="Error" Title="{loc:T treatments.view.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                  ActionText="{loc:T treatments.view.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
+      <TextBlock Text="{loc:T treatments.view.textBlock.text}" Classes="muted" IsVisible="{Binding !IsLoaded}" />
       <ui:InfoBar Severity="Warning" Message="{Binding Notice}" IsVisible="{Binding HasNotice}" CloseCommand="{Binding CloseNoticeCommand}" Margin="0,0,0,8" />
     </StackPanel>
 
@@ -22,16 +23,16 @@
       <Border Classes="card" Padding="8" Margin="0,0,16,0">
         <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="8">
           <Button x:Name="NewButton" Classes="primary" Command="{Binding NewCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                  AutomationProperties.Name="Neue Behandlung">
+                  AutomationProperties.Name="{loc:T treatments.view.newButton.automationName}">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <ui:Icon Data="{x:Static ui:Icons.Plus}" Width="16" Height="16" />
-              <TextBlock Text="Neue Behandlung" />
+              <TextBlock Text="{loc:T treatments.view.textBlock2.text}" />
             </StackPanel>
           </Button>
-          <ui:SearchField Grid.Row="1" x:Name="TreatmentSearch" Text="{Binding Search}" PlaceholderText="Behandlung suchen" ShowAdd="False"
-                          AutomationProperties.Name="Behandlungen durchsuchen" />
+          <ui:SearchField Grid.Row="1" x:Name="TreatmentSearch" Text="{Binding Search}" PlaceholderText="{loc:T treatments.view.treatmentSearch.placeholderText}" ShowAdd="False"
+                          AutomationProperties.Name="{loc:T treatments.view.treatmentSearch.automationName}" />
           <ListBox Grid.Row="2" x:Name="TreatmentList" Classes="plain" ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedEntry}"
-                   AutomationProperties.Name="Behandlungen">
+                   AutomationProperties.Name="{loc:T treatments.view.treatmentList.automationName}">
             <ListBox.Styles>
               <!-- Der Name der Zeile ist ihr Titel, Dauer und Preis bzw. der Zustand der Kategorie die Beschreibung. Eine Kategorie ist eine Überschrift: ein Klick klappt sie auf oder zu,
                    die Pfeiltasten überspringen sie (kein Fokus). -->
@@ -51,15 +52,15 @@
                                ToolTip.Tip="{Binding Title}" />
                     <!-- T-109: Dauer und Preis als Unterzeile, damit der Name die volle Breite hat und nicht mitten im Wort bricht. -->
                     <TextBlock Text="{Binding Meta}" Classes="muted small num" IsVisible="{Binding IsTreatment}" />
-                    <TextBlock Text="Nicht angeboten" Classes="muted small" IsVisible="{Binding IsNotOffered}" />
+                    <TextBlock Text="{loc:T treatments.view.textBlock3.text}" Classes="muted small" IsVisible="{Binding IsNotOffered}" />
                   </StackPanel>
                   <TextBlock Grid.Column="2" Text="{Binding Count}" Classes="muted small num" VerticalAlignment="Center" IsVisible="{Binding IsHeading}" />
                 </Grid>
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
-          <TextBlock Grid.Row="2" Text="Keine Behandlung gefunden." Classes="muted" Margin="8,4" IsVisible="{Binding HasNoMatches}" />
-          <CheckBox Grid.Row="3" x:Name="ShowInactiveBox" Content="Nicht mehr angebotene zeigen" IsChecked="{Binding ShowInactive}" />
+          <TextBlock Grid.Row="2" Text="{loc:T treatments.view.textBlock4.text}" Classes="muted" Margin="8,4" IsVisible="{Binding HasNoMatches}" />
+          <CheckBox Grid.Row="3" x:Name="ShowInactiveBox" Content="{loc:T treatments.view.showInactiveBox.content}" IsChecked="{Binding ShowInactive}" />
         </Grid>
       </Border>
 
@@ -68,9 +69,9 @@
       <!-- Leerzustand (ADR 0099): ohne Behandlung steht hier ein Satz mit dem Knopf zum Anlegen statt einer leeren Seite -->
       <Border Grid.Column="1" x:Name="EmptyState" Classes="card" Padding="24" VerticalAlignment="Top" HorizontalAlignment="Left" IsVisible="{Binding ShowEmpty}">
         <StackPanel Spacing="12">
-          <TextBlock Text="Noch keine Behandlung" Classes="h2" />
-          <TextBlock Text="Ohne Behandlung gibt es nichts zu buchen. Dauer, Preis und Räume lassen sich danach jederzeit ändern." Classes="muted" TextWrapping="Wrap" MaxWidth="480" />
-          <Button x:Name="EmptyNewButton" Classes="primary" Content="Behandlung anlegen" Command="{Binding NewCommand}" HorizontalAlignment="Left" />
+          <TextBlock Text="{loc:T treatments.view.textBlock5.text}" Classes="h2" />
+          <TextBlock Text="{loc:T treatments.view.textBlock6.text}" Classes="muted" TextWrapping="Wrap" MaxWidth="480" />
+          <Button x:Name="EmptyNewButton" Classes="primary" Content="{loc:T treatments.view.emptyNewButton.content}" Command="{Binding NewCommand}" HorizontalAlignment="Left" />
         </StackPanel>
       </Border>
     </Grid>

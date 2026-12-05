@@ -185,7 +185,7 @@ public sealed class DeviceTests
         await Assert.ThrowsAsync<TerminalUnreachableException>(() => new ZvtClient($"127.0.0.1:{port}").PayAsync(10m, CancellationToken.None));
     }
 
-    private sealed class FakeDriver(Func<CardTerminalResult> pay) : ICardTerminalDriver
+    private sealed class FakeDriver(Func<CardTerminalResult> pay, Func<CardTerminalResult>? takeBack = null) : ICardTerminalDriver
     {
         public List<string> Calls { get; } = [];
 
@@ -198,13 +198,13 @@ public sealed class DeviceTests
         public Task<CardTerminalResult> ReverseAsync(string? reference, CancellationToken ct)
         {
             Calls.Add($"reverse {reference}");
-            return Task.FromResult(new CardTerminalResult(true, "Am Terminal storniert.", null, null, null, reference));
+            return Task.FromResult(takeBack?.Invoke() ?? new CardTerminalResult(true, "Am Terminal storniert.", null, null, null, reference));
         }
 
         public Task<CardTerminalResult> RefundAsync(decimal amount, CancellationToken ct)
         {
             Calls.Add($"refund {amount}");
-            return Task.FromResult(new CardTerminalResult(true, "Am Terminal gutgeschrieben.", null, null, null, null));
+            return Task.FromResult(takeBack?.Invoke() ?? new CardTerminalResult(true, "Am Terminal gutgeschrieben.", null, null, null, null));
         }
     }
 
@@ -252,6 +252,30 @@ public sealed class DeviceTests
         Assert.DoesNotContain(stub.Calls, c => c.Route.EndsWith("/result", StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData(CardPaymentStatus.Pending, "Zahlung 89,00 € nicht genehmigt.",
+        "Verbindung zum Terminal während der Zahlung über 89,00 € abgebrochen. Bitte am Terminal den letzten Beleg prüfen und die Zahlung an der Kassa abbrechen oder stornieren.")]
+    [InlineData(CardPaymentStatus.ReversalPending, "Storno 89,00 € nicht storniert.",
+        "Verbindung zum Terminal während des Stornos über 89,00 € abgebrochen. Bitte am Terminal den letzten Beleg prüfen und die Zahlung an der Kassa abbrechen oder stornieren.")]
+    [InlineData(CardPaymentStatus.RefundPending, "Gutschrift 89,00 € nicht gutgeschrieben.",
+        "Verbindung zum Terminal während der Gutschrift über 89,00 € abgebrochen. Bitte am Terminal den letzten Beleg prüfen und die Gutschrift falls nötig direkt am Terminal ausführen.")]
+    public async Task Stand_bei_Ablehnung_und_Abbruch_behaelt_den_Wortlaut(CardPaymentStatus status, string rejected, string interrupted)
+    {
+        async Task<string> StatusAfter(Func<CardTerminalResult> answer)
+        {
+            var job = Job(status, "42");
+            var stub = new StubApi()
+                .On($"GET /api/pos/terminals/{TerminalId}/jobs", new List<CardPaymentDto> { job })
+                .On($"POST /api/pos/card-payments/{job.Id}/result", job);
+            await using var agent = new TerminalAgent(stub.Client(), TerminalId, new FakeDriver(answer, takeBack: answer));
+            await agent.PollOnceAsync(CancellationToken.None);
+            return agent.Status;
+        }
+
+        Assert.Equal(rejected, await StatusAfter(() => new(false, null, null, null, null, null)));
+        Assert.Equal(interrupted, await StatusAfter(() => throw new IOException("Verbindung weg")));
+    }
+
     [Fact]
     public async Task Terminal_nicht_erreichbar_wird_als_abgelehnt_gemeldet()
     {
@@ -296,7 +320,7 @@ public sealed class DeviceTests
         var body = stub.Calls.Single(c => c.Route == "POST /api/pos/terminals").Body!;
         var selected = devices.Terminal;
         var canRemove = devices.RemoveTerminalCommand.CanExecute(null);
-        await devices.SaveCommand.ExecuteAsync(null);
+        await devices.SaveTerminalCommand.ExecuteAsync(null);
         var agent = devices.HasAgent;
 
         var dialogs = new FakeDialogs().Answer(ConfirmChoice.Cancelled).Answer(ConfirmChoice.Confirmed);
@@ -383,5 +407,51 @@ public sealed class DeviceTests
         await devices.InitializeAsync();
         devices.NewTerminalAddress = "192.168.1.60";
         Assert.False(devices.AddTerminalCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task Der_Anschluss_Epson_ePOS_wird_fuer_diesen_PC_gespeichert_und_der_Drucker_dann_per_HTTPS_angesprochen()
+    {
+        var stub = new StubApi().On("GET /api/locations", new List<LocationDto> { TestData.Location });
+        var settings = new MemorySettingsStore();
+        await using (var devices = new DevicesViewModel(stub.Client(), settings))
+        {
+            await devices.InitializeAsync();
+            Assert.Equal(ReceiptPrinterConnection.Raw, devices.PrinterConnection);
+            devices.PrinterAddress = "192.168.192.168";
+            devices.PrinterConnection = ReceiptPrinterConnection.EposHttps;
+            devices.SavePrinterCommand.Execute(null);
+        }
+
+        await using var reloaded = new DevicesViewModel(stub.Client(), settings);
+        await reloaded.InitializeAsync();
+
+        Assert.Equal(ReceiptPrinterConnection.EposHttps, settings.Load().PrinterConnection);
+        Assert.Equal(ReceiptPrinterConnection.EposHttps, reloaded.PrinterConnection);
+        Assert.IsType<EposReceiptPrinter>(ReceiptPrinters.Create("192.168.192.168", reloaded.PrinterConnection));
+        Assert.IsType<NetworkReceiptPrinter>(ReceiptPrinters.Create("192.168.192.168", ReceiptPrinterConnection.Raw));
+    }
+
+    [Fact]
+    public async Task Speichern_im_Abschnitt_speichert_nur_diesen_Abschnitt()
+    {
+        var stub = new StubApi().On("GET /api/locations", new List<LocationDto> { TestData.Location });
+        var terminalId = Guid.NewGuid();
+        var settings = new MemorySettingsStore();
+        settings.Save(new DesktopSettings(PrinterAddress: "192.168.1.60", TerminalId: terminalId));
+        await using var devices = new DevicesViewModel(stub.Client(), settings);
+        await devices.InitializeAsync();
+
+        devices.PrinterAddress = "192.168.1.61";
+        devices.SavePrinterCommand.Execute(null);
+        var afterPrinter = settings.Load();
+        devices.PrinterAddress = "192.168.1.62";
+        await devices.SaveTerminalCommand.ExecuteAsync(null);
+        var afterTerminal = settings.Load();
+
+        Assert.Equal(("192.168.1.61", terminalId), (afterPrinter.PrinterAddress, afterPrinter.TerminalId));
+        Assert.Equal(("192.168.1.61", (Guid?)null), (afterTerminal.PrinterAddress, afterTerminal.TerminalId));
+        Assert.Equal("Gespeichert für diesen PC.", devices.PrinterSavedText);
+        Assert.Equal("Gespeichert für diesen PC.", devices.TerminalSavedText);
     }
 }

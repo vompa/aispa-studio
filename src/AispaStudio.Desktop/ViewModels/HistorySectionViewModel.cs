@@ -1,5 +1,7 @@
 using System.Globalization;
+using System.Net;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -23,8 +25,8 @@ public sealed record HistoryRow(string Text, string WhenText)
 /// <param name="tip">Der Tooltip des Kopfes.</param>
 /// <param name="title">Die Überschrift des Abschnitts; auf der Kundenkarte „Änderungen“, weil dort die rechte Spalte schon „Verlauf“ heißt (Ä369).</param>
 /// <param name="notLoadedMessage">Die Meldung, wenn das Laden scheitert; passt zur Überschrift.</param>
-public sealed partial class HistorySectionViewModel(IWorkstationApi api, string path, TimeZoneInfo zone, string tip, string title = "Verlauf",
-    string notLoadedMessage = "Der Verlauf wurde nicht geladen.") : ViewModelBase
+public sealed partial class HistorySectionViewModel(IWorkstationApi api, string path, TimeZoneInfo zone, string tip, string? title = null,
+    string? notLoadedMessage = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(Title), nameof(NotLoadedMessage))
 {
     private int _version;
 
@@ -32,10 +34,18 @@ public sealed partial class HistorySectionViewModel(IWorkstationApi api, string 
     public string Tip => tip;
 
     /// <summary>Die Überschrift des Abschnitts (Standard „Verlauf“).</summary>
-    public string Title => title;
+    public string Title => title ?? T(TextKeys.Keys.History.Section.Title);
 
     /// <summary>Die Meldung über dem Knopf „Erneut laden“, wenn das Laden scheitert.</summary>
-    public string NotLoadedMessage => notLoadedMessage;
+    public string NotLoadedMessage => notLoadedMessage ?? T(TextKeys.Keys.History.Section.NotLoaded);
+
+    /// <summary>Auf der Personenkarte: eine 403 (anderer Standort) wird zum grauen Hinweis statt zum Ladefehler (<see cref="ShowsNoAccess"/>).</summary>
+    public bool HintsNoAccess { get; init; }
+
+    /// <summary>Der Server gibt diesen Verlauf bei dieser Person nicht frei.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsEmpty))]
+    public partial bool ShowsNoAccess { get; private set; }
 
     [ObservableProperty]
     public partial bool IsOpen { get; set; }
@@ -57,7 +67,7 @@ public sealed partial class HistorySectionViewModel(IWorkstationApi api, string 
     public bool HasEntries => Entries.Count > 0;
 
     /// <summary>Geladen, aber noch nichts protokolliert (Termine von vor dem Verlauf).</summary>
-    public bool IsEmpty => !IsLoading && Error is null && Entries.Count == 0 && _version > 0;
+    public bool IsEmpty => !IsLoading && !ShowsNoAccess && Error is null && Entries.Count == 0 && _version > 0;
 
     partial void OnIsOpenChanged(bool value)
     {
@@ -74,15 +84,24 @@ public sealed partial class HistorySectionViewModel(IWorkstationApi api, string 
         var version = ++_version;
         IsLoading = true;
         Error = null;
+        ShowsNoAccess = false;
         var result = await api.GetAsync<List<HistoryEntry>>(path).ConfigureAwait(true);
         if (version != _version)
         {
             return;
         }
 
+        if (HintsNoAccess && result.Status == HttpStatusCode.Forbidden)
+        {
+            Entries = [];
+            ShowsNoAccess = true;
+            IsLoading = false;
+            return;
+        }
+
         if (result.Value is not { } entries)
         {
-            Error = result.Error ?? "Der Verlauf konnte nicht geladen werden.";
+            Error = result.Error ?? T(TextKeys.Keys.History.Section.Error);
             IsLoading = false;
             return;
         }

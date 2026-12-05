@@ -1,0 +1,37 @@
+{
+  "section": {
+    "textBlock": {
+      "text": "Zeitraum"
+    },
+    "formField": {
+      "label": "Von",
+      "help": "Am ersten Tag; leer: ab 0:00 Uhr."
+    },
+    "formField2": {
+      "label": "Bis",
+      "help": "Am letzten Tag; leer: bis zum Ende des Tages."
+    },
+    "partialBox": {
+      "content": "Nur ein Teil der Tage (mit Uhrzeit)"
+    },
+    "formField3": {
+      "label": "Ab Uhrzeit"
+    },
+    "formField4": {
+      "label": "Bis Uhrzeit"
+    }
+  },
+  "form": {
+    "endBeforeStart": "Das Ende darf nicht vor dem Beginn liegen.",
+    "timeOrder": "Die Uhrzeit des Endes muss nach der des Beginns liegen."
+  },
+  "label": {
+    "dayBetween": "{{date}}, {{from}} bis {{until}} Uhr",
+    "dayFrom": "{{date}} ab {{from}} Uhr",
+    "dayUntil": "{{date}} bis {{until}} Uhr",
+    "rangeBothTimes": "{{start}}, {{from}} Uhr bis {{end}}, {{until}} Uhr",
+    "rangeFromTime": "{{start}}, {{from}} Uhr bis {{end}}",
+    "rangeUntilTime": "{{start}} bis {{end}}, {{until}} Uhr",
+    "range": "{{start}} bis {{end}}"
+  }
+}

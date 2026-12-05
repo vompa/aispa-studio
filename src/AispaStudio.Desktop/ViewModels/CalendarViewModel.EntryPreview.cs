@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -111,7 +112,7 @@ public partial class CalendarViewModel
         var misfit = treatment is not null
             && TreatmentFits.Of(treatment, DayLayout.GapAt(_day!, ByRoom, booking.ColumnId, start), start).Misfit;
         var warning = misfit || IsOccupied(booking.ColumnId, start.AddMinutes(-before), end.AddMinutes(after));
-        return PreviewAt(column, start, end, treatment?.Name ?? "Termin", before, after, warning);
+        return PreviewAt(column, start, end, treatment?.Name ?? T(TextKeys.Keys.Calendar.Preview.Appointment), before, after, warning);
     }
 
     /// <summary>Paar oder Spa-Tag suchen ihre Zeit selbst: die Vorschau steht an der angeklickten Stelle, so lang wie die längste Behandlung des ersten Abschnitts.</summary>
@@ -172,9 +173,9 @@ public partial class CalendarViewModel
         var end = start.AddMinutes(minutes);
         var text = input.Kind switch
         {
-            CalendarEntryKind.Break => "Pause",
-            CalendarEntryKind.Block => input.Text.Trim() is { Length: > 0 } reason ? reason : "Sperrzeit",
-            _ => input.Text.Trim() is { Length: > 0 } note ? note : "Notiz",
+            CalendarEntryKind.Break => T(TextKeys.Keys.Calendar.Entry.Kind.Break),
+            CalendarEntryKind.Block => input.Text.Trim() is { Length: > 0 } reason ? reason : T(TextKeys.Keys.Calendar.Entry.Kind.Block),
+            _ => input.Text.Trim() is { Length: > 0 } note ? note : T(TextKeys.Keys.Calendar.Entry.Kind.Note),
         };
         // Eine Notiz belegt nichts; Pause und Sperrzeit lehnt der Server ab, wenn die Zeit schon belegt ist.
         return PreviewAt(column, start, end, text, 0, 0, input.Kind != CalendarEntryKind.Note && IsOccupied(input.ColumnId, start, end));

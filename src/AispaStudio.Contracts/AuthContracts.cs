@@ -90,7 +90,8 @@ public sealed record DevAccount(string Email, string DisplayName, StaffRole Role
 public sealed record TenantSignup(string SpaName, string Country, string OwnerEmail, string OwnerName);
 
 /// <summary><c>Company</c> ist immer gesetzt; ohne gepflegte Angaben sind die Felder leer.</summary>
-public sealed record TenantDto(Guid Id, string Name, string Country, CompanyProfile? Company = null);
+/// <param name="DisclosureBasis">Rechtsgrundlage der Datenschutz-Auskunft nach dem Sitz („Art. 15 DSGVO“, in der Schweiz „Art. 25 DSG“); nur in der Antwort der API.</param>
+public sealed record TenantDto(Guid Id, string Name, string Country, CompanyProfile? Company = null, string? DisclosureBasis = null);
 
 /// <summary><c>Name</c> ist der Name des Spas, wie Gäste und Team ihn sehen. <c>Company</c> weglassen lässt die Firmendaten unverändert.</summary>
 public sealed record TenantInput(string Name, string Country, CompanyProfile? Company = null);

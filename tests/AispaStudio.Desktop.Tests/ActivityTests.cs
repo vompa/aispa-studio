@@ -296,9 +296,9 @@ public sealed class ActivityTests
 
         // Die Liste und die Chips teilen den Stand; der Zähler nennt nur Arten, die kein Chip zeigt.
         await owner.RefreshAsync();
-        Assert.Equal("Alle Arten", owner.AllKindsLabel);
+        Assert.Equal(UiText.T("activity.view.kindGroupList.automationName"), owner.AllKindsLabel);
         owner.KindChips.Single(c => c.Label == "Stornos").IsOn = true;
-        Assert.Equal("Alle Arten", owner.AllKindsLabel);
+        Assert.Equal(UiText.T("activity.view.kindGroupList.automationName"), owner.AllKindsLabel);
         owner.KindChips.Single(c => c.Label == "Terminstatus").IsOn = true;
         owner.KindChips.Single(c => c.Label == "Dienstplan").IsOn = true;
         Assert.Equal(("Alle Arten · 2 gewählt", true), (owner.AllKindsLabel, owner.HasHiddenKinds));

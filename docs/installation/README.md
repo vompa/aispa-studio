@@ -99,7 +99,7 @@ Browser (Chrome, Edge, Firefox, Safari). Sie brauchen den Server bzw. den Haupt-
 
 ### Kassa-Geräte
 
-- **Bondrucker:** Thermodrucker mit ESC/POS über LAN, Papier 80 mm oder 58 mm.
+- **Bondrucker:** Thermodrucker mit ESC/POS über LAN, Papier 80 mm oder 58 mm. Neue Epson-Drucker mit „Secure Printing“ (in der EU ab Werk seit 2025) unter „Geräte“ mit dem Anschluss „Epson ePOS (verschlüsselt)“ eintragen ([ADR 0114](../entscheidungen/0114-bondrucker-ueber-epson-epos-https.md)).
 - **Kartenterminal:** mit ZVT oder OPI über LAN, vom Zahlungsanbieter des Spas.
 - Netzfähige Drucker und Terminals lassen sich auch direkt aus der Cloud ansprechen, wenn das Gerät es unterstützt.
 - **RKSV (Österreich) und TSE (Deutschland):** Im Prototyp läuft eine Test-Signatur; die echte Signatur ist offen.

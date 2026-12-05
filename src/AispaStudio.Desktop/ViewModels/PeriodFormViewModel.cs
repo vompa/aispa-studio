@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -12,12 +13,8 @@ public readonly record struct PeriodValue(DateOnly From, TimeOnly? FromTime, Dat
 /// Ab- und Bis-Uhrzeit. Die Texte stehen so im Feld, wie das Datums- und das Uhrzeitfeld sie bestätigen (<c>TT.MM.JJJJ</c>, <c>HH:mm</c>); <see cref="TryRead"/> prüft dieselben
 /// Regeln wie der Server (<c>validate</c> im Web), damit der Fehler am Feld steht, bevor etwas gesendet wird.
 /// </summary>
-public sealed partial class PeriodFormViewModel : ObservableObject
+public sealed partial class PeriodFormViewModel : LocalizedViewModel
 {
-    public const string EndBeforeStart = "Das Ende darf nicht vor dem Beginn liegen.";
-
-    public const string TimeOrder = "Die Uhrzeit des Endes muss nach der des Beginns liegen.";
-
     /// <summary>Feldkennungen für den Fokus nach einem Fehler.</summary>
     public const string FromDateField = "FromDateField";
 
@@ -32,7 +29,8 @@ public sealed partial class PeriodFormViewModel : ObservableObject
     private readonly Func<DateOnly> _today;
     private bool _applying;
 
-    public PeriodFormViewModel(string firstDayMissing, string lastDayMissing, Func<DateOnly> today)
+    public PeriodFormViewModel(string firstDayMissing, string lastDayMissing, Func<DateOnly> today, ITranslator? translator = null)
+        : base(translator)
     {
         _firstDayMissing = firstDayMissing;
         _lastDayMissing = lastDayMissing;
@@ -99,7 +97,7 @@ public sealed partial class PeriodFormViewModel : ObservableObject
         UntilDateError = untilError;
         if (from is { } start && until is { } end && end < start)
         {
-            UntilDateError = EndBeforeStart;
+            UntilDateError = T(TextKeys.Keys.Period.Form.EndBeforeStart);
         }
 
         TimeOnly? fromTime = null;
@@ -112,7 +110,7 @@ public sealed partial class PeriodFormViewModel : ObservableObject
             UntilTimeError = untilTimeError;
             if (from is not null && from == until && fromTime is { } begins && untilTime is { } ends && ends <= begins)
             {
-                UntilTimeError = TimeOrder;
+                UntilTimeError = T(TextKeys.Keys.Period.Form.TimeOrder);
             }
         }
 
@@ -126,22 +124,30 @@ public sealed partial class PeriodFormViewModel : ObservableObject
     }
 
     /// <summary>„24.12.2026 bis 26.12.2026“, ein Tag „24.12.2026“, ein halber Tag „24.12.2026 ab 13:00 Uhr“ (<c>periodLabel</c> im Web).</summary>
-    public static string Label(DateOnly from, TimeOnly? fromTime, DateOnly until, TimeOnly? untilTime)
+    public static string Label(DateOnly from, TimeOnly? fromTime, DateOnly until, TimeOnly? untilTime, ITranslator? translator = null)
     {
-        static string Clock(TimeOnly time) => $"{time.ToString("HH:mm", CultureInfo.InvariantCulture)} Uhr";
+        var texts = translator ?? Translations.German;
+        static string Time(TimeOnly time) => time.ToString("HH:mm", CultureInfo.InvariantCulture);
         var start = DateInputParser.Format(from);
+        var end = DateInputParser.Format(until);
         if (from == until)
         {
             return (fromTime, untilTime) switch
             {
-                ({ } f, { } u) => $"{start}, {f.ToString("HH:mm", CultureInfo.InvariantCulture)} bis {Clock(u)}",
-                ({ } f, null) => $"{start} ab {Clock(f)}",
-                (null, { } u) => $"{start} bis {Clock(u)}",
+                ({ } f, { } u) => texts.Translate(TextKeys.Keys.Period.Label.DayBetween, new { date = start, from = Time(f), until = Time(u) }),
+                ({ } f, null) => texts.Translate(TextKeys.Keys.Period.Label.DayFrom, new { date = start, from = Time(f) }),
+                (null, { } u) => texts.Translate(TextKeys.Keys.Period.Label.DayUntil, new { date = start, until = Time(u) }),
                 _ => start,
             };
         }
 
-        return $"{start}{(fromTime is { } a ? $", {Clock(a)}" : "")} bis {DateInputParser.Format(until)}{(untilTime is { } b ? $", {Clock(b)}" : "")}";
+        return (fromTime, untilTime) switch
+        {
+            ({ } f, { } u) => texts.Translate(TextKeys.Keys.Period.Label.RangeBothTimes, new { start, from = Time(f), end, until = Time(u) }),
+            ({ } f, null) => texts.Translate(TextKeys.Keys.Period.Label.RangeFromTime, new { start, from = Time(f), end }),
+            (null, { } u) => texts.Translate(TextKeys.Keys.Period.Label.RangeUntilTime, new { start, end, until = Time(u) }),
+            _ => texts.Translate(TextKeys.Keys.Period.Label.Range, new { start, end }),
+        };
     }
 
     partial void OnFromDateChanged(string value) => Edited(() => FromDateError = UntilDateError = null);
@@ -174,7 +180,7 @@ public sealed partial class PeriodFormViewModel : ObservableObject
             return null;
         }
 
-        var result = DateInputParser.Parse(text, _today());
+        var result = DateInputParser.Parse(text, _today(), translator: Translator);
         if (result.IsEmpty)
         {
             error = missing;
@@ -185,7 +191,7 @@ public sealed partial class PeriodFormViewModel : ObservableObject
         return result.Value;
     }
 
-    private static TimeOnly? ReadTime(string text, out string? error)
+    private TimeOnly? ReadTime(string text, out string? error)
     {
         error = null;
         if (text.Trim().Length == 0)
@@ -193,7 +199,7 @@ public sealed partial class PeriodFormViewModel : ObservableObject
             return null;
         }
 
-        var result = TimeInputParser.Parse(text);
+        var result = TimeInputParser.Parse(text, Translator);
         error = result.Error;
         return result.IsEmpty ? null : result.Value;
     }

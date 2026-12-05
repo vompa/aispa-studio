@@ -1654,7 +1654,7 @@ public sealed partial class ViewTests
         await Pump();
         await shell.Customers.TakeSuggestionCommand.ExecuteAsync(null);
         shell.Customers.BookingFixed = true;
-        shell.Customers.BookingGender = GenderChoice.All[1];
+        shell.Customers.BookingGender = GenderChoice.For()[1];
         await Pump();
         Assert.True(shell.Customers.IsEditingBooking);
         return calendar;

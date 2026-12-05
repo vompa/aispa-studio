@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -26,28 +27,33 @@ public sealed record DeletionOutcome(DeletionChoice Choice, string? Error = null
 public static class DeletionDialog
 {
     /// <summary>Der Dialog zu einer Prüfung der API.</summary>
-    public static ConfirmRequest RequestFor(string name, DeletionCheckDto check)
+    public static ConfirmRequest RequestFor(string name, DeletionCheckDto check, ITranslator? translator = null)
     {
+        var text = translator ?? Translations.German;
         if (check.CanDelete)
         {
-            return new ConfirmRequest($"„{name}“ löschen?", $"Danach ist „{name}“ gelöscht. Das lässt sich nicht rückgängig machen.", "Löschen");
+            return new ConfirmRequest(
+                text.Translate(TextKeys.Keys.Confirm.Deletion.ConfirmTitle, new { name }),
+                text.Translate(TextKeys.Keys.Confirm.Deletion.ConfirmMessage, new { name }),
+                text.Translate(TextKeys.Keys.Common.Action.Delete));
         }
 
         var message = check.Dependents.Count == 0
             ? check.Summary
             : $"{check.Summary}\n{string.Join('\n', check.Dependents.Select(d => $"• {d.Label}"))}";
+        var blockedTitle = text.Translate(TextKeys.Keys.Confirm.Deletion.BlockedTitle, new { name });
         return check.Alternative is { } alternative
-            ? new ConfirmRequest($"„{name}“ lässt sich nicht löschen", message, alternative.Label, IsDestructive: false)
-            : new ConfirmRequest($"„{name}“ lässt sich nicht löschen", message, "", IsDestructive: false, CancelText: "Schließen");
+            ? new ConfirmRequest(blockedTitle, message, alternative.Label, IsDestructive: false)
+            : new ConfirmRequest(blockedTitle, message, "", IsDestructive: false, CancelText: text.Translate(TextKeys.Keys.Common.Action.Close));
     }
 
     /// <summary>Fragt die API, zeigt den Dialog und gibt die Wahl zurück; ohne Dialogfenster (Tests ohne Fenster) gilt „Abbrechen“.</summary>
-    public static async Task<DeletionOutcome> AskAsync(IAispaApi api, IConfirmDialogs? dialogs, string checkPath, string name)
+    public static async Task<DeletionOutcome> AskAsync(IAispaApi api, IConfirmDialogs? dialogs, string checkPath, string name, ITranslator? translator = null)
     {
         var result = await api.GetAsync<DeletionCheckDto>(checkPath).ConfigureAwait(true);
         if (result.Value is not { } check)
         {
-            return new DeletionOutcome(DeletionChoice.Cancelled, result.Error ?? "Die Prüfung vor dem Löschen ist gescheitert.");
+            return new DeletionOutcome(DeletionChoice.Cancelled, result.Error ?? (translator ?? Translations.German).Translate(TextKeys.Keys.Confirm.Deletion.CheckFailed));
         }
 
         if (dialogs is null)
@@ -55,7 +61,7 @@ public static class DeletionDialog
             return new DeletionOutcome(DeletionChoice.Cancelled);
         }
 
-        var answer = await dialogs.AskAsync(RequestFor(name, check)).ConfigureAwait(true);
+        var answer = await dialogs.AskAsync(RequestFor(name, check, translator)).ConfigureAwait(true);
         return new DeletionOutcome(answer.Choice switch
         {
             ConfirmChoice.Confirmed when check.CanDelete => DeletionChoice.Delete,

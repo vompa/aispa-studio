@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -22,21 +23,24 @@ public sealed record RightsRow(
     bool FreesSomething,
     bool IsUnstaffed,
     IReadOnlyList<RightsHolder> Holders,
-    IReadOnlyList<RightsCandidate> Candidates)
+    IReadOnlyList<RightsCandidate> Candidates,
+    ITranslator? Translator = null)
 {
+    private ITranslator Texts => Translator ?? Translations.German;
+
     public bool HasHint => Hint is not null;
 
     public bool HasCandidates => Candidates.Count > 0;
 
-    public string AddName => $"Person für {Name} eintragen";
+    public string AddName => Texts.Translate(TextKeys.Keys.Rights.Row.AddName, new { name = Name });
 
     /// <summary>Was die Wirkung bedeutet (Tooltip an der Pille); leer bei einer Wirkung, die die API neu liefert und die hier noch keinen Text hat.</summary>
     public string? EffectTip => Effect switch
     {
-        "Schaltet frei" => "Die App prüft diese Vollmacht zusätzlich zur Rolle.",
-        "Nur Aushang" => "Der Eintrag zeigt nur, wer zuständig ist. Die App prüft nichts.",
-        "Warnt im Dienstplan" => "Beim Speichern eines Dienstplantags warnt die App, wenn zu wenige Ersthelfer im Dienst sind.",
-        "Erinnert an Bestellungen und Ablauf" => "Die App erinnert die Zuständigen an Bestellungen und ablaufende Ware.",
+        "Schaltet frei" => Texts.Translate(TextKeys.Keys.Rights.EffectTip.Frees),
+        "Nur Aushang" => Texts.Translate(TextKeys.Keys.Rights.EffectTip.NoticeOnly),
+        "Warnt im Dienstplan" => Texts.Translate(TextKeys.Keys.Rights.EffectTip.WarnsRoster),
+        "Erinnert an Bestellungen und Ablauf" => Texts.Translate(TextKeys.Keys.Rights.EffectTip.RemindsOrders),
         _ => null,
     };
 }
@@ -67,7 +71,7 @@ public sealed record RightsLocation(Guid? Id, string Name);
 /// die eingetragenen Personen als Kennzeichen, „+ Person“ und „✕“ in der Zeile. Pflegt dieselben Einträge wie die Personenkarte (<c>…/regulations/powers</c> und <c>…/duties</c>);
 /// Themen, Hinweise, Wirkung und „Unbesetzt“ liefert die API, die App zeigt an und filtert nur nach den gelieferten Kennzeichen. Nur mit dem Recht auf die Personalakte.
 /// </summary>
-public sealed partial class RightsTableViewModel : ViewModelBase
+public sealed partial class RightsTableViewModel : LocalizedViewModel
 {
     private const string AllId = "alle";
     private const string UnstaffedId = "unbesetzt";
@@ -79,11 +83,12 @@ public sealed partial class RightsTableViewModel : ViewModelBase
     private bool _syncing;
 
     public RightsTableViewModel(TeamContext context)
+        : base(context.Translator)
     {
         _context = context;
-        Locations = [new RightsLocation(null, "Alle Standorte")];
+        Locations = [new RightsLocation(null, T(TextKeys.Keys.Rights.Table.AllLocations))];
         SelectedLocation = Locations[0];
-        Filters = [new RightsFilter(AllId, "Alle", SelectFilter), new RightsFilter(UnstaffedId, "Unbesetzt", SelectFilter), new RightsFilter(FreesId, "Schaltet etwas frei", SelectFilter)];
+        Filters = [new RightsFilter(AllId, T(TextKeys.Keys.Rights.Filter.All), SelectFilter), new RightsFilter(UnstaffedId, T(TextKeys.Keys.Rights.Filter.Unstaffed), SelectFilter), new RightsFilter(FreesId, T(TextKeys.Keys.Rights.Table.RightsFilterTitle), SelectFilter)];
         Filters[0].IsOn = true;
     }
 
@@ -140,13 +145,13 @@ public sealed partial class RightsTableViewModel : ViewModelBase
         var duties = await _context.Api.GetAsync<List<DutyOverviewRowDto>>($"api/staff-duties/overview{query}").ConfigureAwait(true);
         if (powers.Value is null || duties.Value is null)
         {
-            LoadError = powers.Error ?? duties.Error ?? "Die Übersicht wurde nicht geladen.";
+            LoadError = powers.Error ?? duties.Error ?? T(TextKeys.Keys.Rights.Table.LoadError);
             return;
         }
 
         var people = Candidates();
-        var rows = powers.Value.Select(p => (Order: p.GroupOrder ?? 4, Group: p.Group ?? "Weiteres", Row: ToRow(p, people)))
-            .Concat(duties.Value.Select(d => (Order: d.GroupOrder ?? 4, Group: d.Group ?? "Weiteres", Row: ToRow(d, people))));
+        var rows = powers.Value.Select(p => (Order: p.GroupOrder ?? 4, Group: p.Group ?? T(TextKeys.Keys.Rights.Table.OtherGroup), Row: ToRow(p, people)))
+            .Concat(duties.Value.Select(d => (Order: d.GroupOrder ?? 4, Group: d.Group ?? T(TextKeys.Keys.Rights.Table.OtherGroup), Row: ToRow(d, people))));
         _all = [.. rows.GroupBy(r => (r.Order, r.Group)).OrderBy(g => g.Key.Order).Select(g => new RightsGroup(g.Key.Group, [.. g.Select(r => r.Row)]))];
         IsLoaded = true;
         ApplyFilter();
@@ -168,7 +173,7 @@ public sealed partial class RightsTableViewModel : ViewModelBase
     {
         var selected = SelectedLocation?.Id;
         var all = _context.Data.Locations;
-        Locations = [new RightsLocation(null, "Alle Standorte"), .. all.Select(l => new RightsLocation(l.Id, l.Name))];
+        Locations = [new RightsLocation(null, T(TextKeys.Keys.Rights.Table.AllLocations)), .. all.Select(l => new RightsLocation(l.Id, l.Name))];
         OnPropertyChanged(nameof(ShowsLocations));
         var keep = Locations.FirstOrDefault(l => l.Id == selected) ?? Locations[0];
         if (!ReferenceEquals(SelectedLocation, keep))
@@ -196,10 +201,11 @@ public sealed partial class RightsTableViewModel : ViewModelBase
             row.Effect ?? (row.IsChecked ? "Schaltet frei" : "Nur Aushang"),
             row.IsChecked,
             row.IsUnstaffed ?? row.Holders.All(h => h.IsExpired),
-            [.. row.Holders.Select(h => Holder(h.Name, Period(h.ValidFrom, h.ValidUntil, h.IsExpired), $"{Period(h.ValidFrom, h.ValidUntil, h.IsExpired)}, erteilt von {h.GrantedBy}", h.IsExpired,
+            [.. row.Holders.Select(h => Holder(h.Name, Period(h.ValidFrom, h.ValidUntil, h.IsExpired), T(TextKeys.Keys.Rights.Holder.GrantedBy, new { period = Period(h.ValidFrom, h.ValidUntil, h.IsExpired), by = h.GrantedBy }), h.IsExpired,
                 () => RemoveAsync(row.Label, h.Name, $"api/employees/{h.EmployeeId}/regulations/powers/{h.EntryId}", h.EntryId is not null)))],
             [.. people.Where(e => !holding.Contains(e.Id)).Select(e => new RightsCandidate(e.DisplayName,
-                new AsyncRelayCommand(() => AddAsync($"api/employees/{e.Id}/regulations/powers", new StaffPowerInput(row.Kind, Today)))))]);
+                new AsyncRelayCommand(() => AddAsync($"api/employees/{e.Id}/regulations/powers", new StaffPowerInput(row.Kind, Today)))))],
+            Translator);
     }
 
     private RightsRow ToRow(DutyOverviewRowDto row, List<EmployeeDto> people)
@@ -207,14 +213,15 @@ public sealed partial class RightsTableViewModel : ViewModelBase
         var holding = row.Holders.Where(h => !h.IsExpired).Select(h => h.EmployeeId).ToHashSet();
         return new RightsRow(
             row.Name,
-            row.Hint ?? (row.RequiredCertificate is { } required ? $"Verlangt: {required}" : null),
+            row.Hint ?? (row.RequiredCertificate is { } required ? T(TextKeys.Keys.Rights.Row.Requires, new { certificate = required }) : null),
             row.Effect ?? "Nur Aushang",
             false,
             row.IsUnstaffed ?? row.Holders.All(h => h.IsExpired),
-            [.. row.Holders.Select(h => Holder(h.Name, DutyPeriod(h), $"{DutyPeriod(h)}{(h.DeputyName is { } deputy ? $", Vertretung {deputy}" : "")}", h.IsExpired,
+            [.. row.Holders.Select(h => Holder(h.Name, DutyPeriod(h), h.DeputyName is { } deputy ? T(TextKeys.Keys.Rights.Holder.WithDeputy, new { period = DutyPeriod(h), deputy }) : DutyPeriod(h), h.IsExpired,
                 () => RemoveAsync(row.Name, h.Name, $"api/employees/{h.EmployeeId}/duties/{h.DutyId}", true)))],
             [.. people.Where(e => !holding.Contains(e.Id)).Select(e => new RightsCandidate(e.DisplayName,
-                new AsyncRelayCommand(() => AddAsync($"api/employees/{e.Id}/duties", new StaffDutyInput(row.DutyTypeId, Today)))))]);
+                new AsyncRelayCommand(() => AddAsync($"api/employees/{e.Id}/duties", new StaffDutyInput(row.DutyTypeId, Today)))))],
+            Translator);
     }
 
     private static RightsHolder Holder(string name, string period, string tip, bool expired, Func<Task> remove) =>
@@ -230,7 +237,7 @@ public sealed partial class RightsTableViewModel : ViewModelBase
             return;
         }
 
-        await AfterChangeAsync("Eingetragen").ConfigureAwait(true);
+        await AfterChangeAsync(T(TextKeys.Keys.Rights.Table.Entered)).ConfigureAwait(true);
     }
 
     private async Task RemoveAsync(string subject, string person, string path, bool canRemove)
@@ -241,7 +248,7 @@ public sealed partial class RightsTableViewModel : ViewModelBase
         }
 
         Error = null;
-        var answer = await dialogs.AskAsync(new ConfirmRequest($"{person} bei „{subject}“ entfernen?", "Der Eintrag verschwindet auch auf der Personenkarte. Im Verlauf bleibt nur, dass er entfernt wurde.", "Entfernen", IsDestructive: true))
+        var answer = await dialogs.AskAsync(new ConfirmRequest(T(TextKeys.Keys.Rights.Table.Text, new { person, subject }), T(TextKeys.Keys.Rights.Table.Text2), "Entfernen", IsDestructive: true))
             .ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
@@ -255,7 +262,7 @@ public sealed partial class RightsTableViewModel : ViewModelBase
             return;
         }
 
-        await AfterChangeAsync("Entfernt").ConfigureAwait(true);
+        await AfterChangeAsync(T(TextKeys.Keys.Rights.Table.Removed)).ConfigureAwait(true);
     }
 
     private async Task AfterChangeAsync(string status)
@@ -295,19 +302,19 @@ public sealed partial class RightsTableViewModel : ViewModelBase
     private void UpdateFilterLabels()
     {
         var rows = _all.SelectMany(g => g.Rows).ToList();
-        Filters[0].Label = $"Alle {rows.Count}";
-        Filters[1].Label = $"Unbesetzt {rows.Count(r => r.IsUnstaffed)}";
-        Filters[2].Label = $"Schaltet etwas frei {rows.Count(r => r.FreesSomething)}";
+        Filters[0].Label = T(TextKeys.Keys.Rights.Filter.AllCount, new { total = rows.Count });
+        Filters[1].Label = T(TextKeys.Keys.Rights.Filter.UnstaffedCount, new { total = rows.Count(r => r.IsUnstaffed) });
+        Filters[2].Label = T(TextKeys.Keys.Rights.Table.FreesCount, new { total = rows.Count(r => r.FreesSomething) });
     }
 
     private static string Day(DateOnly day) => day.ToString("d.M.yyyy", CultureInfo.InvariantCulture);
 
-    private static string Period(DateOnly from, DateOnly? until, bool expired) => (expired, until) switch
+    private string Period(DateOnly from, DateOnly? until, bool expired) => (expired, until) switch
     {
-        (true, { } end) => $"abgelaufen am {Day(end)}",
-        (false, { } end) => $"bis {Day(end)}",
-        _ => $"ab {Day(from)}",
+        (true, { } end) => T(TextKeys.Keys.Rights.Period.Expired, new { date = Day(end) }),
+        (false, { } end) => T(TextKeys.Keys.Rights.Period.Until, new { date = Day(end) }),
+        _ => T(TextKeys.Keys.Rights.Period.From, new { date = Day(from) }),
     };
 
-    private static string DutyPeriod(DutyHolderDto holder) => Period(holder.ValidFrom, holder.ValidUntil, holder.IsExpired);
+    private string DutyPeriod(DutyHolderDto holder) => Period(holder.ValidFrom, holder.ValidUntil, holder.IsExpired);
 }

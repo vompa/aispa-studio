@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Localization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -23,14 +24,16 @@ public sealed class TechnicalDetails : StackPanel
     {
         Spacing = 4;
         _header.Classes.Add("more");
-        AutomationProperties.SetName(_header, "Technische Angaben");
+        var title = new TextBlock { Classes = { "small" }, FontWeight = FontWeight.Medium };
+        title.Bind(TextBlock.TextProperty, new TExtension(TextKeys.Keys.Controls.TechnicalDetails.Title).ProvideValue());
+        _header.Bind(AutomationProperties.NameProperty, new TExtension(TextKeys.Keys.Controls.TechnicalDetails.Title).ProvideValue());
         _header.Content = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 6,
             Children =
             {
-                new TextBlock { Text = "Technische Angaben", Classes = { "small" }, FontWeight = FontWeight.Medium },
+                title,
                 new Icon { Data = Icons.ChevronDown, Width = 14, Height = 14, VerticalAlignment = VerticalAlignment.Center, Classes = { "chevron" } },
             },
         };

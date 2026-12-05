@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -7,8 +8,9 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Eine Zelle in den Zeiten: Soll und Ist eines Tages einer Person mit Hinweisen; ein Klick öffnet den Tag.</summary>
 public sealed partial class TimesheetCellViewModel : ObservableObject
 {
-    public TimesheetCellViewModel(TimesheetRowViewModel row, TimesheetDay day, Action<TimesheetRowViewModel, TimesheetCellViewModel> open)
+    public TimesheetCellViewModel(TimesheetRowViewModel row, TimesheetDay day, Action<TimesheetRowViewModel, TimesheetCellViewModel> open, ITranslator? translator = null)
     {
+        var texts = translator ?? Translations.German;
         Row = row;
         Day = day;
         Warnings = day.Warnings;
@@ -17,11 +19,19 @@ public sealed partial class TimesheetCellViewModel : ObservableObject
         HasHours = day.PlannedHours > 0 || HasRecords;
         HoursText = $"{TimeDayEditorViewModel.Hours(day.PlannedHours)} / {(HasRecords ? TimeDayEditorViewModel.Hours(day.ActualHours) : "–")}{(IsRunning ? " ▶" : "")}";
         OpenCommand = new RelayCommand(() => open(row, this));
-        AutomationName = $"{row.Name}, {DayLayout.ShortDay(day.Date)}: "
-            + (HasHours
-                ? $"Soll {TimeDayEditorViewModel.Hours(day.PlannedHours)} Stunden, Ist {(HasRecords ? TimeDayEditorViewModel.Hours(day.ActualHours) + " Stunden" : "keine Zeiten")}{(IsRunning ? ", läuft" : "")}"
-                : "keine Zeiten")
-            + string.Concat(Warnings.Select(w => $". Warnung: {w}"));
+        var values = new
+        {
+            name = row.Name,
+            day = DayLayout.ShortDay(day.Date),
+            planned = TimeDayEditorViewModel.Hours(day.PlannedHours),
+            actual = TimeDayEditorViewModel.Hours(day.ActualHours),
+        };
+        var key = !HasHours ? TextKeys.Keys.Timesheet.Cell.NoTimes
+            : !HasRecords ? TextKeys.Keys.Timesheet.Cell.PlannedOnly
+            : IsRunning ? TextKeys.Keys.Timesheet.Cell.Running
+            : TextKeys.Keys.Timesheet.Cell.Recorded;
+        AutomationName = texts.Translate(key, values)
+            + string.Concat(Warnings.Select(warning => texts.Translate(TextKeys.Keys.Timesheet.Cell.Warning, new { warning })));
     }
 
     public TimesheetRowViewModel Row { get; }
@@ -61,8 +71,9 @@ public sealed partial class TimesheetCellViewModel : ObservableObject
 /// <summary>Eine Zeile in den Zeiten: eine Person mit sieben Tagen und der Wochensumme „Soll / Ist“.</summary>
 public sealed class TimesheetRowViewModel
 {
-    public TimesheetRowViewModel(TimesheetRow row, bool showsName, bool canOpenPerson, Action<Guid> openPerson)
+    public TimesheetRowViewModel(TimesheetRow row, bool showsName, bool canOpenPerson, Action<Guid> openPerson, ITranslator? translator = null)
     {
+        OpenPersonName = (translator ?? Translations.German).Translate(TextKeys.Keys.Timesheet.View.OpenPersonName, new { name = row.DisplayName });
         ShowsName = showsName;
         Id = row.EmployeeId;
         Name = row.DisplayName;
@@ -94,7 +105,7 @@ public sealed class TimesheetRowViewModel
 
     public bool IsPlainName => !CanOpenPerson;
 
-    public string OpenPersonName => $"Karte von {Name} öffnen";
+    public string OpenPersonName { get; }
 
     public IRelayCommand OpenPersonCommand { get; }
 }
@@ -105,7 +116,7 @@ public sealed class TimesheetRowViewModel
 /// Woche beginnt am Montag in der Zeitzone des gewählten Standorts. Sehen darf, wer Standorte verwaltet oder Personalunterlagen liest; ändern nur mit ManageLocation. Die App zeichnet nur, Regeln und
 /// Hinweise kommen von der API. Vorbild: <c>web/src/time/TimesheetPage.tsx</c>.
 /// </summary>
-public sealed partial class TimesheetViewModel : ViewModelBase, IEditableArea
+public sealed partial class TimesheetViewModel : LocalizedViewModel, IEditableArea
 {
     private readonly TeamContext _context;
     private readonly Guid? _employeeId;
@@ -115,6 +126,7 @@ public sealed partial class TimesheetViewModel : ViewModelBase, IEditableArea
     private bool _reverting;
 
     public TimesheetViewModel(TeamContext context, Guid? employeeId, Guid? preferredLocation = null)
+        : base(context.Translator, nameof(EmptyText), nameof(WeekTitle))
     {
         _context = context;
         _employeeId = employeeId;
@@ -123,6 +135,7 @@ public sealed partial class TimesheetViewModel : ViewModelBase, IEditableArea
         SelectedLocation = Locations.FirstOrDefault(l => l.Id == preferredLocation) ?? (Locations.Count > 0 ? Locations[0] : null);
         _reverting = false;
         WeekStart = MondayOf(TodayAt(SelectedLocation?.Id));
+        Legend = T(TextKeys.Keys.Timesheet.View.Legend);
     }
 
     /// <summary>Name der Maske in der Rückfrage.</summary>
@@ -145,11 +158,11 @@ public sealed partial class TimesheetViewModel : ViewModelBase, IEditableArea
     [NotifyPropertyChangedFor(nameof(WeekTitle))]
     public partial DateOnly WeekStart { get; private set; }
 
-    public string WeekTitle => $"Zeiten ab {DayLayout.ShortDay(WeekStart)}";
+    public string WeekTitle => T(TextKeys.Keys.Timesheet.View.WeekTitle, new { day = DayLayout.ShortDay(WeekStart) });
 
     /// <summary>„Soll / Ist in Stunden · Hinweise nach Österreich (Arbeitszeitgesetz, Arbeitsruhegesetz)“; vor dem Laden ohne Land.</summary>
     [ObservableProperty]
-    public partial string Legend { get; private set; } = "Soll / Ist in Stunden";
+    public partial string Legend { get; private set; }
 
     [ObservableProperty]
     public partial IReadOnlyList<string> DayHeads { get; private set; } = [];
@@ -164,7 +177,7 @@ public sealed partial class TimesheetViewModel : ViewModelBase, IEditableArea
 
     public bool IsEmpty => IsLoaded && Rows.Count == 0 && !HasLoadError;
 
-    public string EmptyText => SelectedLocation is null ? "Es gibt noch keinen Standort." : "An diesem Standort ist niemand eingeteilt und niemand hat gestempelt.";
+    public string EmptyText => SelectedLocation is null ? T(TextKeys.Keys.Timesheet.View.EmptyText) : T(TextKeys.Keys.Timesheet.View.EmptyText2);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasLoadError), nameof(IsEmpty))]
@@ -225,7 +238,7 @@ public sealed partial class TimesheetViewModel : ViewModelBase, IEditableArea
 
         if (result.Value is not { } sheet)
         {
-            LoadError = result.Error ?? "Die Zeiten wurden nicht geladen.";
+            LoadError = result.Error ?? T(TextKeys.Keys.Timesheet.View.LoadError);
             Rows = [];
             IsLoaded = true;
             return;
@@ -238,14 +251,14 @@ public sealed partial class TimesheetViewModel : ViewModelBase, IEditableArea
     private void Build(Timesheet sheet)
     {
         DayHeads = [.. sheet.Dates.Select(DayLayout.ShortDay)];
-        Legend = $"Soll / Ist in Stunden · Hinweise nach {CountryText(sheet.Country)}" + (IsEditable ? " · Zelle anklicken zum Nachtragen" : "");
+        Legend = T(IsEditable ? TextKeys.Keys.Timesheet.View.LegendEditable : TextKeys.Keys.Timesheet.View.LegendReadOnly, new { country = CountryText(sheet.Country) });
         var canOpenPerson = !IsCard && _context.CanPeople;
         Rows =
         [
             .. sheet.Employees.Select(row =>
             {
-                var vm = new TimesheetRowViewModel(row, ShowsNames, canOpenPerson, id => PersonRequested?.Invoke(id));
-                vm.Cells = [.. row.Days.Select(day => new TimesheetCellViewModel(vm, day, OpenDay) { IsOpen = IsOpenDay(row.EmployeeId, day.Date) })];
+                var vm = new TimesheetRowViewModel(row, ShowsNames, canOpenPerson, id => PersonRequested?.Invoke(id), Translator);
+                vm.Cells = [.. row.Days.Select(day => new TimesheetCellViewModel(vm, day, OpenDay, Translator) { IsOpen = IsOpenDay(row.EmployeeId, day.Date) })];
                 return vm;
             }),
         ];
@@ -257,11 +270,11 @@ public sealed partial class TimesheetViewModel : ViewModelBase, IEditableArea
 
     private bool IsOpenDay(Guid employeeId, DateOnly date) => Day is { } day && day.EmployeeId == employeeId && day.Date == date;
 
-    private static string CountryText(string country) => country switch
+    private string CountryText(string country) => country switch
     {
-        "AT" => "Österreich (Arbeitszeitgesetz, Arbeitsruhegesetz)",
-        "DE" => "Deutschland (Arbeitszeitgesetz)",
-        "CH" => "Schweiz (Arbeitsgesetz)",
+        "AT" => T(TextKeys.Keys.Timesheet.Country.At),
+        "DE" => T(TextKeys.Keys.Timesheet.Country.De),
+        "CH" => T(TextKeys.Keys.Timesheet.Country.Ch),
         _ => country,
     };
 

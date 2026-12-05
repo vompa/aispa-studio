@@ -3,42 +3,53 @@
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
              xmlns:c="using:AispaStudio.Contracts"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.DevicesView"
              x:Name="Root"
              x:DataType="vm:DevicesViewModel">
   <ScrollViewer>
     <StackPanel Margin="16" Spacing="16" MaxWidth="720" HorizontalAlignment="Left">
       <StackPanel>
-        <TextBlock Text="Geräte" Classes="h1" />
-        <TextBlock Text="Bondrucker und Kartenterminal an diesem PC. Die Einstellungen gelten nur für diesen Arbeitsplatz." Classes="muted" TextWrapping="Wrap" />
+        <TextBlock Text="{loc:T devices.view.textBlock.text}" Classes="h1" />
+        <TextBlock Text="{loc:T devices.view.textBlock2.text}" Classes="muted" TextWrapping="Wrap" />
       </StackPanel>
 
       <Border Classes="card">
         <StackPanel Spacing="10">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <ui:Icon Data="{x:Static ui:Icons.Printer}" Width="18" Height="18" />
-            <TextBlock Text="Bondrucker" Classes="h2" />
+            <TextBlock Text="{loc:T devices.view.textBlock3.text}" Classes="h2" />
             <ui:HelpButton Topic="geraete" Section="bondrucker" />
           </StackPanel>
-          <TextBlock Text="Netzwerkdrucker im Spa (Epson, Star, Bixolon). Den Beleg samt QR-Code erzeugt AISPA Studio."
+          <TextBlock Text="{loc:T devices.view.textBlock4.text}"
                      Classes="muted small" TextWrapping="Wrap" />
-          <ui:TechnicalDetails Text="Der Drucker versteht ESC/POS und nimmt die Daten an Port 9100 an." />
-          <TextBlock Text="Adresse" Classes="label" />
-          <TextBox Text="{Binding PrinterAddress}" PlaceholderText="z. B. 192.168.1.60 oder 192.168.1.60:9100" AutomationProperties.Name="Adresse des Bondruckers" />
-          <TextBlock Text="Zeichen pro Zeile" Classes="label" />
-          <ComboBox ItemsSource="{Binding Widths}" SelectedItem="{Binding PrinterWidth}" MinWidth="160" AutomationProperties.Name="Zeichen pro Zeile">
+          <ui:TechnicalDetails Text="{loc:T devices.view.technicalDetails.text}" />
+          <TextBlock Text="{loc:T devices.view.textBlock5.text}" Classes="label" />
+          <TextBox Text="{Binding PrinterAddress}" PlaceholderText="{loc:T devices.view.textBox.placeholderText}" AutomationProperties.Name="{loc:T devices.view.textBox.automationName}" />
+          <TextBlock Text="{loc:T devices.view.connectionLabel.text}" Classes="label" />
+          <ComboBox SelectedIndex="{Binding PrinterConnectionIndex}" MinWidth="160" AutomationProperties.Name="{loc:T devices.view.connectionComboBox.automationName}">
+            <ComboBoxItem Content="{loc:T devices.view.connectionRaw.content}" />
+            <ComboBoxItem Content="{loc:T devices.view.connectionEpos.content}" />
+          </ComboBox>
+          <TextBlock Text="{loc:T devices.view.connectionHint.text}" Classes="muted small" TextWrapping="Wrap" />
+          <TextBlock Text="{loc:T devices.view.textBlock6.text}" Classes="label" />
+          <ComboBox ItemsSource="{Binding Widths}" SelectedItem="{Binding PrinterWidth}" MinWidth="160" AutomationProperties.Name="{loc:T devices.view.comboBox.automationName}">
             <ComboBox.ItemTemplate>
               <DataTemplate x:DataType="x:Int32">
-                <TextBlock Text="{Binding StringFormat='{}{0} Zeichen'}" />
+                <TextBlock Text="{Binding Converter={x:Static loc:CatalogText.Count}, ConverterParameter=devices.view.widthCharacters}" />
               </DataTemplate>
             </ComboBox.ItemTemplate>
           </ComboBox>
-          <TextBlock Text="80 mm Papier: 42 oder 48 Zeichen, 58 mm Papier: 32 Zeichen." Classes="muted small" />
-          <CheckBox IsChecked="{Binding PrintAutomatically}" Content="Nach dem Kassieren und Stornieren automatisch drucken" />
-          <StackPanel Orientation="Horizontal" Spacing="10">
-            <Button Content="Probedruck" Command="{Binding TestPrintCommand}" />
-            <TextBlock Text="{Binding PrinterText}" VerticalAlignment="Center" Classes="muted" AutomationProperties.LiveSetting="Polite" />
+          <TextBlock Text="{loc:T devices.view.textBlock7.text}" Classes="muted small" />
+          <CheckBox IsChecked="{Binding PrintAutomatically}" Content="{loc:T devices.view.checkBox.content}" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Name="SavePrinter" Classes="primary" Content="{loc:T devices.view.button3.content}" Command="{Binding SavePrinterCommand}" />
+            <Button Content="{loc:T devices.view.button.content}" Command="{Binding TestPrintCommand}" />
           </StackPanel>
+          <TextBlock Text="{Binding PrinterSavedText}" Classes="muted" AutomationProperties.LiveSetting="Polite"
+                     IsVisible="{Binding PrinterSavedText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <TextBlock Text="{Binding PrinterText}" Classes="muted" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
+                     IsVisible="{Binding PrinterText, Converter={x:Static ObjectConverters.IsNotNull}}" />
         </StackPanel>
       </Border>
 
@@ -46,13 +57,13 @@
         <StackPanel Spacing="10">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <ui:Icon Data="{x:Static ui:Icons.Card}" Width="18" Height="18" />
-            <TextBlock Text="Kartenterminal" Classes="h2" />
+            <TextBlock Text="{loc:T devices.view.textBlock8.text}" Classes="h2" />
             <ui:HelpButton Topic="geraete" Section="kartenterminal" />
           </StackPanel>
-          <TextBlock Text="Kartenterminals im Netz. Wählen Sie das Terminal nur an dem PC, neben dem es steht: nur dieser PC schickt Zahlungen an das Gerät."
+          <TextBlock Text="{loc:T devices.view.textBlock9.text}"
                      Classes="muted small" TextWrapping="Wrap" />
-          <ui:TechnicalDetails Text="Das Terminal spricht ZVT oder OPI." />
-          <ComboBox ItemsSource="{Binding Terminals}" SelectedItem="{Binding Terminal}" HorizontalAlignment="Stretch" AutomationProperties.Name="Kartenterminal">
+          <ui:TechnicalDetails Text="{loc:T devices.view.technicalDetails2.text}" />
+          <ComboBox ItemsSource="{Binding Terminals}" SelectedItem="{Binding Terminal}" HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:T devices.view.comboBox2.automationName}">
             <ComboBox.ItemTemplate>
               <DataTemplate x:DataType="vm:TerminalChoice">
                 <TextBlock Text="{Binding Title}" />
@@ -63,18 +74,22 @@
                       IsVisible="{Binding Agent?.NeedsAttention, TargetNullValue=False}" />
           <TextBlock Text="{Binding Agent?.Status, TargetNullValue=''}" Classes="muted" TextWrapping="Wrap"
                      IsVisible="{Binding Agent?.NeedsAttention, Converter={x:Static BoolConverters.Not}, TargetNullValue=False}" />
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button Name="SaveTerminal" Classes="primary" Content="{loc:T devices.view.saveTerminal.content}" Command="{Binding SaveTerminalCommand}" />
+            <TextBlock Text="{Binding TerminalSavedText}" VerticalAlignment="Center" Classes="muted" AutomationProperties.LiveSetting="Polite" />
+          </StackPanel>
           <StackPanel Spacing="8" IsVisible="{Binding CanManageTerminals}">
-            <Button x:Name="RemoveTerminalButton" Classes="danger" Content="Gewähltes Terminal entfernen" Command="{Binding AskRemoveTerminalCommand}" HorizontalAlignment="Left"
-                    ToolTip.Tip="Legt das Terminal still; es steht danach an keinem PC und in keiner Kassa mehr zur Wahl" ui:DisabledHint.Text="Verfügbar, sobald ein Terminal gewählt ist." />
+            <Button x:Name="RemoveTerminalButton" Classes="danger" Content="{loc:T devices.view.removeTerminalButton.content}" Command="{Binding AskRemoveTerminalCommand}" HorizontalAlignment="Left"
+                    ToolTip.Tip="{loc:T devices.view.removeTerminalButton.toolTip}" ui:DisabledHint.Text="{loc:T devices.view.removeTerminalButton.uiDisabledHintText}" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-              <TextBlock Text="Neues Terminal im Netz" Classes="label" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:T devices.view.textBlock10.text}" Classes="label" VerticalAlignment="Center" />
               <ui:HelpButton Topic="geraete" Section="neues-terminal" />
             </StackPanel>
             <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-              <ui:FormField Label="Name" IsRequired="True" Error="{Binding NewTerminalNameError}">
-                <TextBox Name="NewTerminalName" Text="{Binding NewTerminalName}" PlaceholderText="z. B. Empfang" />
+              <ui:FormField Label="{loc:T devices.view.formField.label}" IsRequired="True" Error="{Binding NewTerminalNameError}">
+                <TextBox Name="NewTerminalName" Text="{Binding NewTerminalName}" PlaceholderText="{loc:T devices.view.newTerminalName.placeholderText}" />
               </ui:FormField>
-              <ui:FormField Grid.Column="1" Label="Standort" IsRequired="True" Error="{Binding NewTerminalLocationError}">
+              <ui:FormField Grid.Column="1" Label="{loc:T devices.view.formField2.label}" IsRequired="True" Error="{Binding NewTerminalLocationError}">
                 <ComboBox Name="NewTerminalLocationBox" ItemsSource="{Binding Locations}" SelectedItem="{Binding NewTerminalLocation}" HorizontalAlignment="Stretch">
                   <ComboBox.ItemTemplate>
                     <DataTemplate x:DataType="c:LocationDto">
@@ -84,9 +99,9 @@
                 </ComboBox>
               </ui:FormField>
             </Grid>
-            <ui:FormField Label="Protokoll">
+            <ui:FormField Label="{loc:T devices.view.formField3.label}">
               <ComboBox Name="NewTerminalProtocol" ItemsSource="{Binding Protocols}" SelectedItem="{Binding NewTerminalProtocol}" HorizontalAlignment="Stretch"
-                        ToolTip.Tip="So spricht die Kassa mit dem Kartenterminal; das passende nennt der Zahlungsdienstleister">
+                        ToolTip.Tip="{loc:T devices.view.newTerminalProtocol.toolTip}">
                 <ComboBox.ItemTemplate>
                   <DataTemplate x:DataType="vm:ProtocolChoice">
                     <TextBlock Text="{Binding Title}" />
@@ -94,10 +109,10 @@
                 </ComboBox.ItemTemplate>
               </ComboBox>
             </ui:FormField>
-            <ui:FormField Label="Adresse" IsRequired="True" Error="{Binding NewTerminalAddressError}">
-              <TextBox Name="NewTerminalAddress" Text="{Binding NewTerminalAddress}" PlaceholderText="z. B. 192.168.1.50:20007" />
+            <ui:FormField Label="{loc:T devices.view.formField4.label}" IsRequired="True" Error="{Binding NewTerminalAddressError}">
+              <TextBox Name="NewTerminalAddress" Text="{Binding NewTerminalAddress}" PlaceholderText="{loc:T devices.view.terminalAddressExample}" />
             </ui:FormField>
-            <Button Name="AddTerminal" Content="Terminal anlegen" Command="{Binding AddTerminalCommand}" HorizontalAlignment="Left" />
+            <Button Name="AddTerminal" Content="{loc:T devices.view.addTerminal.content}" Command="{Binding AddTerminalCommand}" HorizontalAlignment="Left" />
             <TextBlock Text="{Binding TerminalText}" Classes="muted small" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
                        IsVisible="{Binding TerminalText, Converter={x:Static ObjectConverters.IsNotNull}}" />
           </StackPanel>
@@ -109,36 +124,36 @@
         <StackPanel Spacing="10">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <ui:Icon Data="{x:Static ui:Icons.Monitor}" Width="18" Height="18" />
-            <TextBlock Text="Anzeigen im Pausenraum" Classes="h2" />
+            <TextBlock Text="{loc:T devices.view.textBlock11.text}" Classes="h2" />
             <ui:HelpButton Topic="geraete" Section="anzeigen" />
           </StackPanel>
-          <TextBlock Text="Ein Bildschirm im Pausenraum zeigt den Tag mit Initialen statt Namen. Er liest nur und ändert nichts. Öffnen Sie dort die Anzeige, tippen Sie den angezeigten Code hier ein und koppeln Sie ihn."
+          <TextBlock Text="{loc:T devices.view.textBlock12.text}"
                      Classes="muted small" TextWrapping="Wrap" />
           <ItemsControl ItemsSource="{Binding Displays}" IsVisible="{Binding HasDisplays}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="c:DisplayDeviceDto">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="0,2">
                   <TextBlock VerticalAlignment="Center" Text="{Binding Name}" />
-                  <Button Grid.Column="1" Content="Kopplung aufheben"
+                  <Button Grid.Column="1" Content="{loc:T devices.view.button2.content}"
                           Command="{Binding #Root.((vm:DevicesViewModel)DataContext)?.AskRevokeDisplayCommand}"
-                          CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name, StringFormat='Kopplung der Anzeige {0} aufheben'}" />
+                          CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=devices.view.unpairDisplayName}" />
                 </Grid>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
           <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10" RowDefinitions="Auto,Auto" RowSpacing="4">
-            <TextBlock Text="Code vom Bildschirm" Classes="label" />
-            <TextBlock Grid.Column="1" Text="Name der Anzeige" Classes="label" />
-            <TextBlock Grid.Column="2" Text="Standort" Classes="label" />
+            <TextBlock Text="{loc:T devices.view.textBlock13.text}" Classes="label" />
+            <TextBlock Grid.Column="1" Text="{loc:T devices.view.textBlock14.text}" Classes="label" />
+            <TextBlock Grid.Column="2" Text="{loc:T devices.view.textBlock15.text}" Classes="label" />
             <ui:FormField Grid.Row="1" Error="{Binding DisplayCodeError}">
-              <TextBox Name="DisplayCode" Text="{Binding DisplayCode}" MaxLength="9" PlaceholderText="z. B. K7QM-2XRT" AutomationProperties.Name="Code vom Bildschirm" />
+              <TextBox Name="DisplayCode" Text="{Binding DisplayCode}" MaxLength="9" PlaceholderText="{loc:T devices.view.displayCode.placeholderText}" AutomationProperties.Name="{loc:T devices.view.displayCode.automationName}" />
             </ui:FormField>
             <ui:FormField Grid.Row="1" Grid.Column="1" Error="{Binding DisplayNameError}">
-              <TextBox Name="DisplayNameBox" Text="{Binding DisplayName}" MaxLength="100" AutomationProperties.Name="Name der Anzeige" />
+              <TextBox Name="DisplayNameBox" Text="{Binding DisplayName}" MaxLength="100" AutomationProperties.Name="{loc:T devices.view.displayNameBox.automationName}" />
             </ui:FormField>
             <ui:FormField Grid.Row="1" Grid.Column="2" Error="{Binding DisplayLocationError}">
               <ComboBox Name="DisplayLocationBox" ItemsSource="{Binding Locations}" SelectedItem="{Binding DisplayLocation}" HorizontalAlignment="Stretch"
-                        AutomationProperties.Name="Standort der Anzeige">
+                        AutomationProperties.Name="{loc:T devices.view.displayLocationBox.automationName}">
                 <ComboBox.ItemTemplate>
                   <DataTemplate x:DataType="c:LocationDto">
                     <TextBlock Text="{Binding Name}" />
@@ -147,17 +162,12 @@
               </ComboBox>
             </ui:FormField>
           </Grid>
-          <Button Name="PairDisplay" Content="Anzeige koppeln" Command="{Binding PairDisplayCommand}" HorizontalAlignment="Left" />
+          <Button Name="PairDisplay" Content="{loc:T devices.view.pairDisplay.content}" Command="{Binding PairDisplayCommand}" HorizontalAlignment="Left" />
           <TextBlock Text="{Binding DisplayText}" Classes="muted small" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
                      IsVisible="{Binding DisplayText, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <ui:InfoBar Severity="Error" Message="{Binding DisplayError}" IsVisible="{Binding DisplayError, Converter={x:Static ObjectConverters.IsNotNull}}" />
         </StackPanel>
       </Border>
-
-      <StackPanel Orientation="Horizontal" Spacing="10">
-        <Button Classes="primary" Content="Speichern" Command="{Binding SaveCommand}" />
-        <TextBlock Text="{Binding SavedText}" VerticalAlignment="Center" Classes="muted" AutomationProperties.LiveSetting="Polite" />
-      </StackPanel>
 
       <!-- Empfangsgerät: Schnellwechsel per PIN (ADR 0042) -->
       <Border Classes="card">
@@ -170,13 +180,13 @@
         <StackPanel Spacing="10">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <ui:Icon Data="{x:Static ui:Icons.Users}" Width="18" Height="18" />
-            <TextBlock Text="Empfangsgerät" Classes="h2" />
+            <TextBlock Text="{loc:T devices.view.textBlock16.text}" Classes="h2" />
             <ui:HelpButton Topic="geraete" Section="empfangsgeraet" />
           </StackPanel>
-          <TextBlock Text="Am Empfangsgerät wechselt das Team mit Name und PIN statt mit Code. Die PIN gilt nur auf angemeldeten Empfangsgeräten und nur für Personen mit Zugang an diesem Standort."
+          <TextBlock Text="{loc:T devices.view.textBlock17.text}"
                      Classes="muted small" TextWrapping="Wrap" />
           <TextBlock Text="{Binding SharedDeviceText}" TextWrapping="Wrap" IsVisible="{Binding IsSharedDevice}" />
-          <Button Content="Kein Empfangsgerät mehr" Command="{Binding RevokeDeviceCommand}" HorizontalAlignment="Left">
+          <Button Content="{loc:T devices.view.button4.content}" Command="{Binding RevokeDeviceCommand}" HorizontalAlignment="Left">
             <Button.IsVisible>
               <MultiBinding Converter="{x:Static BoolConverters.And}">
                 <Binding Path="CanManageDevice" />
@@ -191,15 +201,15 @@
                 <Binding Path="!IsSharedDevice" />
               </MultiBinding>
             </Grid.IsVisible>
-            <TextBlock Text="Name des Geräts" Classes="label" />
-            <TextBlock Grid.Column="1" Text="Standort" Classes="label" />
-            <TextBlock Grid.Column="2" Text="Abmelden ohne Eingabe nach" Classes="label" />
+            <TextBlock Text="{loc:T devices.view.textBlock18.text}" Classes="label" />
+            <TextBlock Grid.Column="1" Text="{loc:T devices.view.textBlock19.text}" Classes="label" />
+            <TextBlock Grid.Column="2" Text="{loc:T devices.view.textBlock20.text}" Classes="label" />
             <ui:FormField Grid.Row="1" Error="{Binding DeviceNameError}">
-              <TextBox Name="DeviceNameBox" Text="{Binding DeviceName}" MaxLength="100" AutomationProperties.Name="Name des Geräts" />
+              <TextBox Name="DeviceNameBox" Text="{Binding DeviceName}" MaxLength="100" AutomationProperties.Name="{loc:T devices.view.deviceNameBox.automationName}" />
             </ui:FormField>
             <ui:FormField Grid.Row="1" Grid.Column="1" Error="{Binding DeviceLocationError}">
               <ComboBox Name="DeviceLocationBox" ItemsSource="{Binding Locations}" SelectedItem="{Binding DeviceLocation}" HorizontalAlignment="Stretch"
-                        AutomationProperties.Name="Standort">
+                        AutomationProperties.Name="{loc:T devices.view.deviceLocationBox.automationName}">
                 <ComboBox.ItemTemplate>
                   <DataTemplate x:DataType="c:LocationDto">
                     <TextBlock Text="{Binding Name}" />
@@ -208,15 +218,15 @@
               </ComboBox>
             </ui:FormField>
             <ComboBox Grid.Row="1" Grid.Column="2" ItemsSource="{Binding IdleChoices}" SelectedItem="{Binding DeviceIdleMinutes}" MinWidth="140"
-                      AutomationProperties.Name="Abmelden ohne Eingabe nach">
+                      AutomationProperties.Name="{loc:T devices.view.comboBox3.automationName}">
               <ComboBox.ItemTemplate>
                 <DataTemplate x:DataType="x:Int32">
-                  <TextBlock Text="{Binding StringFormat='{}{0} Minuten'}" />
+                  <TextBlock Text="{Binding Converter={x:Static loc:CatalogText.Count}, ConverterParameter=devices.view.idleMinutes}" />
                 </DataTemplate>
               </ComboBox.ItemTemplate>
             </ComboBox>
           </Grid>
-          <Button Content="Diesen PC als Empfangsgerät anmelden" Command="{Binding RegisterDeviceCommand}" HorizontalAlignment="Left">
+          <Button Content="{loc:T devices.view.button5.content}" Command="{Binding RegisterDeviceCommand}" HorizontalAlignment="Left">
             <Button.IsVisible>
               <MultiBinding Converter="{x:Static BoolConverters.And}">
                 <Binding Path="CanManageDevice" />

@@ -101,7 +101,7 @@ public sealed class FreeTimeSearchTests
     {
         var api = Api().On(Route(), new List<AvailableSlot>());
 
-        var freeTime = await SearchAsync(await OpenAsync(api), f => f.Part = DayPartChoice.All.Single(p => p.Value == DayPart.Afternoon));
+        var freeTime = await SearchAsync(await OpenAsync(api), f => f.Part = DayPartChoice.For().Single(p => p.Value == DayPart.Afternoon));
 
         Assert.False(freeTime.HasSlots);
         Assert.True(freeTime.HasNoSlots);
@@ -115,7 +115,7 @@ public sealed class FreeTimeSearchTests
     public async Task Der_Weg_Tageszeit_egal_lockert_die_Suche_und_sucht_neu()
     {
         var api = Api().On(Route(), new List<AvailableSlot>());
-        var freeTime = await SearchAsync(await OpenAsync(api), f => f.Part = DayPartChoice.All.Single(p => p.Value == DayPart.Afternoon));
+        var freeTime = await SearchAsync(await OpenAsync(api), f => f.Part = DayPartChoice.For().Single(p => p.Value == DayPart.Afternoon));
         api.On(Route(), new List<AvailableSlot> { Slot(0, 11, TestData.Anna), Slot(0, 12, TestData.Anna), Slot(1, 9, TestData.Ben) });
 
         freeTime.RelaxCommand.Execute(null);
@@ -335,7 +335,7 @@ public sealed class FreeTimeSearchTests
                 new List<AvailableSlot> { Slot(1, 14, TestData.Anna), Slot(1, 15, TestData.Ben), Slot(1, 16, TestData.Anna) });
         var vm = await OpenAsync(api);
 
-        var freeTime = await SearchAsync(vm, f => f.Part = DayPartChoice.All.Single(p => p.Value == DayPart.Afternoon));
+        var freeTime = await SearchAsync(vm, f => f.Part = DayPartChoice.For().Single(p => p.Value == DayPart.Afternoon));
         await Until(() => freeTime.Slots.Count == 3);
 
         Assert.All(freeTime.Slots, s => Assert.Equal(TestData.Monday.AddDays(1), DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(s.Slot.Start, Vienna).DateTime)));

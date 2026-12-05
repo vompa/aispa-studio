@@ -54,7 +54,9 @@ public sealed partial class TypeScaleController(ISystemTextScale system) : Obser
 
     private void WriteResources()
     {
-        if (Application.Current is { } app)
+        // Ressourcen der Anwendung gehören ihrem Oberflächen-Thread. Die laufende App ruft nur von dort auf; in Tests läuft die Oberflächen-Sitzung
+        // auf einem eigenen Thread, und ein Schreiben von außen wirft oder verändert deren Schrift (T-202).
+        if (Application.Current is { } app && app.CheckAccess())
         {
             foreach (var (key, value) in TypeScale.For(Effective))
             {

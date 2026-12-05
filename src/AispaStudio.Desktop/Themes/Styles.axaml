@@ -1,7 +1,8 @@
 <!-- Grundbausteine: Flächen, Schrift, Schaltflächen, Pillen, Navigation. Farben nur über DynamicResource, damit Hell/Dunkel sofort wechselt. -->
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:c="using:AispaStudio.Desktop.Controls">
+        xmlns:c="using:AispaStudio.Desktop.Controls"
+        xmlns:loc="using:AispaStudio.Desktop.Localization">
 
   <!-- Kurven (Design-Brief 4.6, Fluent 2): Hover und Farbwechsel, Eintretendes, Austretendes -->
   <Styles.Resources>
@@ -1661,6 +1662,8 @@
   </Style>
   <Style Selector="c|SidePanelHeader">
     <Setter Property="MinHeight" Value="40" />
+    <!-- Kurzinfo am Kreuz aus dem Katalog, wo die Leiste keine eigene setzt; folgt dem Sprachwechsel (ADR 0112) -->
+    <Setter Property="CloseTip" Value="{loc:T shell.panel.closeTip}" />
   </Style>
 
   <!-- Karte in einer Seitenleiste (Design-Brief 5.12, Punkt 5): surface, Rahmen 1 px line, Radius 12, Innenabstand 12/16, kein Schatten -->

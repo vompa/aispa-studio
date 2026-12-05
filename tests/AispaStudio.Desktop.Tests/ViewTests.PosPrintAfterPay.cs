@@ -18,7 +18,7 @@ public sealed partial class ViewTests
             if (withPrinter)
             {
                 shell.Devices.PrinterAddress = "192.168.1.60";
-                await shell.Devices.SaveCommand.ExecuteAsync(null);
+                shell.Devices.SavePrinterCommand.Execute(null);
                 shell.Pos.DevicesChanged();
             }
 

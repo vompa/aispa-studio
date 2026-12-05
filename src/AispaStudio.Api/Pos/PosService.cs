@@ -157,7 +157,9 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
         {
             warnings.Add($"Die Kassa war länger als 48 Stunden nicht erreichbar: Ersatzbeleg vom {outageFrom.ToUniversalTime():yyyy-MM-dd HH:mm} UTC, " +
                 $"nacherfasst am {outageUntil.ToUniversalTime():yyyy-MM-dd HH:mm} UTC." +
-                (r.Country == FiscalCountry.AT ? " Beginn und Ende des Ausfalls über FinanzOnline melden." : " Den Ausfall dokumentieren."));
+                (r.Country == FiscalCountry.AT
+                    ? " Beginn und Ende des Ausfalls ohne unnötigen Aufschub über FinanzOnline melden, in der Regel binnen einer Woche."
+                    : " Den Ausfall dokumentieren."));
         }
 
         if (r.SignatureDeviceFailedSince is { } since)
@@ -166,7 +168,9 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
                 "Belege tragen den Hinweis „Sicherheitseinrichtung ausgefallen“.");
             if (time.GetUtcNow() - since > TimeSpan.FromHours(48))
             {
-                warnings.Add("Der Ausfall dauert länger als 48 Stunden: bitte unverzüglich über FinanzOnline melden.");
+                warnings.Add(r.Country == FiscalCountry.AT
+                    ? "Der Ausfall dauert länger als 48 Stunden: ohne unnötigen Aufschub über FinanzOnline melden, in der Regel binnen einer Woche."
+                    : "Der Ausfall dauert länger als 48 Stunden: bitte unverzüglich über FinanzOnline melden.");
             }
         }
 
@@ -1637,7 +1641,7 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
             {
                 ReceiptId = receiptId,
                 Position = ++position,
-                Description = "Rundungsdifferenz (5 Rappen)",
+                Description = PosModel.CashRoundingDescription,
                 Quantity = 1,
                 Amount = rounding,
                 TaxCategory = TaxCategory.Zero,

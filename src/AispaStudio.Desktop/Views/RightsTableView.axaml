@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.RightsTableView"
              x:DataType="vm:RightsTableViewModel">
   <!--
@@ -9,10 +10,10 @@
     mit „✕“ und „+ Person“. Überschrift, Fragezeichen und Standortwahl trägt der Abschnitt in TeamView. Pflegt dieselben Einträge wie die Personenkarte.
   -->
   <StackPanel x:Name="PowerOverview" Spacing="12" MaxWidth="980" HorizontalAlignment="Stretch">
-    <ui:InfoBar Severity="Error" Title="Nicht geladen" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}" ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
-    <ui:InfoBar Severity="Error" Title="Nicht gespeichert" Message="{Binding Error}" IsVisible="{Binding HasError}" CloseCommand="{Binding CloseErrorCommand}" />
+    <ui:InfoBar Severity="Error" Title="{loc:T rights.table.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}" ActionText="{loc:T rights.table.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
+    <ui:InfoBar Severity="Error" Title="{loc:T rights.table.infoBar2.title}" Message="{Binding Error}" IsVisible="{Binding HasError}" CloseCommand="{Binding CloseErrorCommand}" />
 
-    <ItemsControl x:Name="RightsFilters" ItemsSource="{Binding Filters}" AutomationProperties.Name="Filter der Tabelle">
+    <ItemsControl x:Name="RightsFilters" ItemsSource="{Binding Filters}" AutomationProperties.Name="{loc:T rights.table.rightsFilters.automationName}">
       <ItemsControl.ItemsPanel>
         <ItemsPanelTemplate>
           <WrapPanel ItemSpacing="6" LineSpacing="6" />
@@ -25,17 +26,17 @@
       </ItemsControl.ItemTemplate>
     </ItemsControl>
 
-    <TextBlock Text="Nichts passt zu diesem Filter." Classes="muted" IsVisible="{Binding HasNoGroups}" />
+    <TextBlock Text="{loc:T rights.table.textBlock.text}" Classes="muted" IsVisible="{Binding HasNoGroups}" />
 
     <Border Classes="card" Padding="0" IsVisible="{Binding !HasNoGroups}">
-      <ItemsControl x:Name="RightsGroups" ItemsSource="{Binding Groups}" AutomationProperties.Name="Vollmachten und Zuständigkeiten">
+      <ItemsControl x:Name="RightsGroups" ItemsSource="{Binding Groups}" AutomationProperties.Name="{loc:T rights.table.rightsGroups.automationName}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:RightsGroup">
             <StackPanel>
               <Grid ColumnDefinitions="220,140,*" ColumnSpacing="12" Margin="16,12,16,6">
                 <TextBlock Text="{Binding Title}" Classes="group" />
-                <TextBlock Grid.Column="1" Text="Wirkung" Classes="group" />
-                <TextBlock Grid.Column="2" Text="Personen" Classes="group" />
+                <TextBlock Grid.Column="1" Text="{loc:T rights.table.textBlock2.text}" Classes="group" />
+                <TextBlock Grid.Column="2" Text="{loc:T rights.table.textBlock3.text}" Classes="group" />
               </Grid>
               <ItemsControl ItemsSource="{Binding Rows}">
                 <ItemsControl.ItemTemplate>
@@ -63,7 +64,7 @@
                                         AutomationProperties.HelpText="{Binding Tip}">
                                   <StackPanel Orientation="Horizontal" Spacing="4">
                                     <TextBlock Text="{Binding Text}" Classes.muted="{Binding IsExpired}" VerticalAlignment="Center" />
-                                    <Button Classes="ghost chipx" VerticalAlignment="Center" Command="{Binding RemoveCommand}" ToolTip.Tip="Entfernen"
+                                    <Button Classes="ghost chipx" VerticalAlignment="Center" Command="{Binding RemoveCommand}" ToolTip.Tip="{loc:T rights.table.button.toolTip}"
                                             AutomationProperties.Name="{Binding RemoveName}">
                                       <ui:Icon Data="{x:Static ui:Icons.Close}" Width="12" Height="12" />
                                     </Button>
@@ -75,10 +76,10 @@
                           <Border Classes="pill warn" IsVisible="{Binding IsUnstaffed}" Margin="0,0,6,6" VerticalAlignment="Top">
                             <StackPanel Orientation="Horizontal" Spacing="4">
                               <ui:Icon Data="{x:Static ui:Icons.Warning}" Width="12" Height="12" Foreground="{DynamicResource WarnBrush}" VerticalAlignment="Center" />
-                              <TextBlock Text="Niemand eingetragen" />
+                              <TextBlock Text="{loc:T rights.table.textBlock4.text}" />
                             </StackPanel>
                           </Border>
-                          <Button Classes="small" Content="+ Person" IsVisible="{Binding HasCandidates}" AutomationProperties.Name="{Binding AddName}" VerticalAlignment="Center" Margin="0,0,0,6">
+                          <Button Classes="small" Content="{loc:T rights.table.button.content}" IsVisible="{Binding HasCandidates}" AutomationProperties.Name="{Binding AddName}" VerticalAlignment="Center" Margin="0,0,0,6">
                             <Button.Flyout>
                               <MenuFlyout Placement="BottomEdgeAlignedLeft" ItemsSource="{Binding Candidates}">
                                 <MenuFlyout.ItemContainerTheme>
@@ -102,6 +103,6 @@
       </ItemsControl>
     </Border>
 
-    <TextBlock Text="Dieselben Einträge stehen auf der Personenkarte: Zuständigkeiten im Bereich „Profil“, Vollmachten im Bereich „Lohn und Akte“ unter „Regelungen und Vollmachten“. Geändert wird an beiden Stellen dasselbe." Classes="muted small" TextWrapping="Wrap" />
+    <TextBlock Text="{loc:T rights.table.textBlock5.text}" Classes="muted small" TextWrapping="Wrap" />
   </StackPanel>
 </UserControl>

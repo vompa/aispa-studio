@@ -1,5 +1,6 @@
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -22,18 +23,18 @@ public partial class CalendarViewModel
         var bands = (_day?.RoomClosures ?? []).Concat(_day?.RoomClosuresDue ?? []).Where(b => b.OpenAppointments > 0).GroupBy(b => b.Id).Select(g => g.First()).OrderBy(b => b.From);
         foreach (var band in bands)
         {
-            var termine = band.OpenAppointments == 1 ? "1 Termin" : $"{band.OpenAppointments} Termine";
-            var period = DayLayout.ClosurePeriod(band.From, band.Until, _zone);
+            var termine = T(TextKeys.Keys.Closures.Cancelled.Appointments, new { count = band.OpenAppointments });
+            var period = DayLayout.ClosurePeriod(band.From, band.Until, _zone, Translator);
             var lines = new List<string> { $"{band.RoomName}: {band.Title}, {period}" };
             if (!string.IsNullOrWhiteSpace(band.Reason))
             {
-                lines.Add($"Grund: {band.Reason}");
+                lines.Add(T(TextKeys.Keys.Closures.Cancelled.Reason, new { reason = band.Reason }));
             }
 
-            all.Add(Message(state, $"roomclosure:{band.Id}", MessageKind.RoomClosure, band.Urgent ? MessageSeverity.Error : MessageSeverity.Warning, "Raumsperre",
-                $"{band.RoomName} ist gesperrt ({band.Title}, {period}): {termine} umbuchen.", $"{termine} im gesperrten Raum", trigger: band.OpenAppointments.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            all.Add(Message(state, $"roomclosure:{band.Id}", MessageKind.RoomClosure, band.Urgent ? MessageSeverity.Error : MessageSeverity.Warning, T(TextKeys.Keys.Room.Calendar.Title),
+                T(TextKeys.Keys.Calendar.View.Message28, new { roomName = band.RoomName, title = band.Title, period, termine }), T(TextKeys.Keys.Calendar.View.Message29, new { termine }), trigger: band.OpenAppointments.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 subjects: [new(MessageSubjectKind.Room, band.RoomId, band.RoomName)], lines: lines,
-                actionLabel: CanBook ? "Umbuchen …" : null, action: CanBook ? () => OpenRoomClosureRebooking(band) : null));
+                actionLabel: CanBook ? T(TextKeys.Keys.Room.Calendar.Rebook) : null, action: CanBook ? () => OpenRoomClosureRebooking(band) : null));
         }
     }
 
@@ -47,7 +48,8 @@ public partial class CalendarViewModel
 
         ClosePanels();
         Ghost = null;
-        var assistant = new AbsenceAssistantViewModel(_api, _resources.Location.Id, band.Id, band.RoomName, DayLayout.ClosurePeriod(band.From, band.Until, _zone), _zone,
+        var zone = _zone;
+        var assistant = new AbsenceAssistantViewModel(_api, _resources.Location.Id, band.Id, band.RoomName, texts => DayLayout.ClosurePeriod(band.From, band.Until, zone, texts), zone,
             async moved =>
             {
                 ApplyAll(moved);
@@ -57,7 +59,7 @@ public partial class CalendarViewModel
             {
                 Absence = null;
                 Rebuild();
-            });
+            }, translator: Translator);
         Absence = assistant;
         _ = assistant.LoadAsync();
         Rebuild();
@@ -79,12 +81,12 @@ public partial class CalendarViewModel
         var actions = new List<CalendarAction>();
         if (CanBook && column.RoomClosureId is not null)
         {
-            actions.Add(new("Termine in andere Räume umbuchen", null, () => OpenRoomClosureRebooking(column)));
+            actions.Add(new(T(TextKeys.Keys.Room.Calendar.RebookAll), null, () => OpenRoomClosureRebooking(column)));
         }
 
         if (CanCloseRooms)
         {
-            actions.Add(new("Raum sperren …", null, () => AdminRequested!("masterData", "roomClosures", column.Id), Icon: Icons.Lock));
+            actions.Add(new(T(TextKeys.Keys.Room.Calendar.Close), null, () => AdminRequested!("masterData", "roomClosures", column.Id), Icon: Icons.Lock));
         }
 
         return actions;

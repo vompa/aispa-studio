@@ -2,19 +2,20 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.StockDemandSection"
              x:DataType="vm:StockDemandViewModel">
   <!-- Bedarfsprüfung (R05 Slice 123, Ä223) nach web/src/stock/StockDemand.tsx: reicht der Bestand für die gebuchten, offenen Termine des Zeitraums? Alle Zahlen stammen aus der API. -->
   <Border Classes="card">
     <StackPanel Spacing="12" Grid.IsSharedSizeScope="True">
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-        <TextBlock Text="Bedarfsprüfung" Classes="h2" VerticalAlignment="Center" />
+        <TextBlock Text="{loc:T stock.demand.textBlock.text}" Classes="h2" VerticalAlignment="Center" />
         <ui:HelpButton Grid.Column="1" Topic="lager-bedarf-pruefen" />
       </Grid>
-      <ui:FormField Label="Zeitraum" HorizontalAlignment="Left">
+      <ui:FormField Label="{loc:T stock.demand.formField.label}" HorizontalAlignment="Left">
         <ComboBox x:Name="DemandPeriodField" ItemsSource="{Binding Periods}" SelectedItem="{Binding SelectedPeriod}" MinWidth="200" />
       </ui:FormField>
-      <ui:InfoBar Severity="Error" Title="Bedarf nicht geladen" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}" ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
+      <ui:InfoBar Severity="Error" Title="{loc:T stock.demand.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}" ActionText="{loc:T stock.demand.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
       <!-- Die Hinweise stehen hinter einer Zeile mit ihrer Zahl, nicht als gelbe Textwand (R07 Slice 143) -->
       <Expander x:Name="DemandWarnings" Header="{Binding WarningTitle}" IsVisible="{Binding HasWarnings}" HorizontalAlignment="Stretch">
         <TextBlock Text="{Binding WarningText}" Classes="warn small" TextWrapping="Wrap" />
@@ -32,14 +33,14 @@
               <ColumnDefinition Width="Auto" SharedSizeGroup="Appointments" />
               <ColumnDefinition Width="Auto" SharedSizeGroup="Left" />
             </Grid.ColumnDefinitions>
-            <TextBlock Text="Material" Classes="tablehead" />
-            <TextBlock Grid.Column="1" Text="Bestand" Classes="tablehead" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" />
-            <TextBlock Grid.Column="2" Text="Bedarf" Classes="tablehead" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" />
-            <TextBlock Grid.Column="3" Text="Fehlt" Classes="tablehead" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" />
-            <TextBlock Grid.Column="4" Text="Termine" Classes="tablehead" MinWidth="80" Margin="12,0,0,0" />
-            <TextBlock Grid.Column="5" Text="Danach noch für" Classes="tablehead" MinWidth="120" Margin="12,0,0,0" />
+            <TextBlock Text="{loc:T stock.demand.textBlock2.text}" Classes="tablehead" />
+            <TextBlock Grid.Column="1" Text="{loc:T stock.demand.textBlock3.text}" Classes="tablehead" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" />
+            <TextBlock Grid.Column="2" Text="{loc:T stock.demand.textBlock4.text}" Classes="tablehead" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" />
+            <TextBlock Grid.Column="3" Text="{loc:T stock.demand.textBlock5.text}" Classes="tablehead" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" />
+            <TextBlock Grid.Column="4" Text="{loc:T stock.demand.textBlock6.text}" Classes="tablehead" MinWidth="80" Margin="12,0,0,0" />
+            <TextBlock Grid.Column="5" Text="{loc:T stock.demand.textBlock7.text}" Classes="tablehead" MinWidth="120" Margin="12,0,0,0" />
           </Grid>
-          <ItemsControl x:Name="DemandList" ItemsSource="{Binding Rows}" AutomationProperties.Name="Bedarf je Material">
+          <ItemsControl x:Name="DemandList" ItemsSource="{Binding Rows}" AutomationProperties.Name="{loc:T stock.demand.demandList.automationName}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:DemandRow">
                 <Border Classes="tablerow">

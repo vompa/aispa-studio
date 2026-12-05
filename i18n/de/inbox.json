@@ -1,0 +1,242 @@
+{
+  "view": {
+    "textBlock": {
+      "text": "Posteingang"
+    },
+    "textBlock2": {
+      "text": "Anfragen per Mail, SMS, WhatsApp, Anruf und Treatwell, von der KI vorbereitet"
+    },
+    "toggleSwitch": {
+      "content": "Nur „Prüfen“",
+      "automationName": "Nur Nachrichten mit Status „Prüfen“ zeigen",
+      "toolTip": "Zeigt nur Nachrichten, die noch geprüft werden müssen."
+    },
+    "button": {
+      "toolTip": "Aktualisieren",
+      "automationName": "Schließen",
+      "content": "Bestätigen",
+      "uiDisabledHintText": "Verfügbar, sobald der Text des Entwurfs geändert ist."
+    },
+    "textBlock3": {
+      "text": "Lade …"
+    },
+    "textBlock4": {
+      "text": "Keine Nachrichten."
+    },
+    "textBlock5": {
+      "text": "Eine Nachricht aus der Liste wählen."
+    },
+    "senderAvatar": {
+      "toolTip": "Kundenübersicht",
+      "automationName": "Kundenübersicht"
+    },
+    "button2": {
+      "toolTip": "Schließen",
+      "content": "Freigeben",
+      "uiDisabledHintText": "Verfügbar, sobald der Entwurf gespeichert ist."
+    },
+    "button3": {
+      "toolTip": "Der Termin ist fest gebucht; die Bestätigung an den Gast wird entworfen.",
+      "content": "Zuordnen"
+    },
+    "button4": {
+      "toolTip": "Die Zeit ist wieder frei; der Gast bekommt keine Nachricht.",
+      "content": "Zuordnung lösen"
+    },
+    "textBlock6": {
+      "text": "In Treatwell noch annehmen"
+    },
+    "platformAcceptedButton": {
+      "content": "In Treatwell angenommen",
+      "toolTip": "Vermerkt, dass die Buchung in Treatwell angenommen ist; der Hinweis verschwindet."
+    },
+    "textBlock7": {
+      "text": "Wer ist das?"
+    },
+    "button5": {
+      "toolTip": "Kundenübersicht",
+      "content": "Termin stornieren"
+    },
+    "rememberContactBox": {
+      "content": "Beim Zuordnen Adresse/Nummer merken",
+      "toolTip": "Gilt für „Zuordnen“: merkt die Mailadresse bzw. Nummer des Absenders in der Kundenkarte; die nächste Nachricht von dort ist dann sicher zugeordnet."
+    },
+    "createCustomerButton": {
+      "toolTip": "Legt einen neuen Kunden aus Name, Telefon und Mailadresse der Nachricht an."
+    },
+    "button6": {
+      "toolTip": "Der Kunde war es doch nicht: er wird nicht mehr vorgeschlagen.",
+      "content": "Freundlicher formulieren"
+    },
+    "formField": {
+      "label": "Welcher Termin?"
+    },
+    "cancelOptionBox": {
+      "automationName": "Welcher Termin?"
+    },
+    "textBlock8": {
+      "text": "Storniert den Termin aus dem Hinweis, wie im Kalender."
+    },
+    "textBlock9": {
+      "text": "Freie Zeiten zum Verschieben"
+    },
+    "textBlock10": {
+      "text": "Verschiebt den Termin aus dem Hinweis, wie im Kalender; andere Zeiten im Kalender."
+    },
+    "formField2": {
+      "label": "Betreff"
+    },
+    "textBlock11": {
+      "text": "Auf Deutsch, zur Kontrolle"
+    },
+    "textBlock12": {
+      "text": "Mit KI überarbeiten"
+    },
+    "button7": {
+      "content": "Kürzer formulieren"
+    },
+    "button8": {
+      "content": "Siezen"
+    },
+    "button9": {
+      "content": "Duzen"
+    },
+    "button10": {
+      "content": "Entschuldigung ergänzen"
+    },
+    "undoRevisionButton": {
+      "content": "Rückgängig",
+      "toolTip": "Fassung vor der letzten Überarbeitung (Strg+Z)",
+      "uiDisabledHintText": "Verfügbar, sobald die KI den Entwurf überarbeitet hat."
+    },
+    "formField3": {
+      "label": "Eigener Hinweis"
+    },
+    "reviseInstructionBox": {
+      "placeholderText": "z. B. Parkplatz erwähnen"
+    },
+    "button11": {
+      "content": "Überarbeiten"
+    },
+    "textBlock13": {
+      "text": "Die KI überarbeitet den Entwurf …"
+    },
+    "button12": {
+      "content": "Entwurf speichern"
+    },
+    "textBlock14": {
+      "text": "Senden"
+    },
+    "button13": {
+      "content": "Erneut verarbeiten"
+    },
+    "dismissButton": {
+      "content": "Erledigt, ohne Termin und Antwort",
+      "toolTip": "Schließt die Nachricht ab, ohne Termin zu buchen und ohne zu antworten."
+    },
+    "inboxFreeTime": {
+      "automationName": "Freie Zeit"
+    },
+    "textBlock15": {
+      "text": "Freie Zeit"
+    },
+    "formField4": {
+      "label": "Standort"
+    },
+    "comboBox": {
+      "placeholderText": "Standort wählen"
+    },
+    "liveText": "Nicht live",
+    "liveTip": "Neue Nachrichten erscheinen sofort.",
+    "liveTip2": "Keine Live-Verbindung: die App fragt regelmäßig nach neuen Nachrichten. „Aktualisieren“ fragt sofort.",
+    "customerOverviewName": "Kundenübersicht {{value}}"
+  },
+  "detail": {
+    "senderTip": "Kundenübersicht",
+    "candidatesHint": "Der Termin steht schon im Kalender, der Gast ist vorläufig angelegt. Mit „Zuordnen“ wandert der Termin auf den Kunden; den vorläufigen Gast gibt es danach nicht mehr. Oder den Gast bewusst als neu bestätigen.",
+    "candidatesHint2": "Der Absender ist keinem Kunden sicher zuzuordnen. Einen Vorschlag zuordnen oder bewusst neu anlegen; gebucht wird erst danach, und erst dann nutzen Antwort und Buchung Daten aus der Kundenkarte.",
+    "createCustomerText": "Als neuen Kunden bestätigen",
+    "createCustomerText2": "Neu anlegen",
+    "acceptPendingText": "Die Buchung {{platformReference}} steht im Kalender, gilt bei Treatwell aber erst, wenn Sie sie dort annehmen. Danach hier „In Treatwell angenommen“.",
+    "assignedText": "Einem Kunden zugeordnet",
+    "languageButtonTip": "Original zeigen (O)",
+    "languageButtonTip2": "Auf Deutsch zeigen (O)",
+    "translationNote": "Übersetzung läuft …",
+    "translationNote2": "Achtung: eine Zahl weicht vom Original ab.",
+    "replyLabel": "Antwort an {{replyTo}}",
+    "replyState": "Wird gesendet …",
+    "draftHint": "Beim Senden angehängt: „{{aiDisclosure}}“",
+    "freeTimeError": "Ohne Verbindung lässt sich keine freie Zeit suchen.",
+    "freeTimeError2": "Die freie Zeit ließ sich nicht laden.",
+    "holdDetail": "Der Gast hat geantwortet. Passt es, bestätigen; sonst freigeben.",
+    "holdDetail2": "Die Zeit bleibt frei, bis Sie bestätigen oder freigeben.",
+    "replyBodyError": "Bitte den Text der Antwort eintragen.",
+    "reviseInstructionError": "Bitte einen Hinweis für die KI eintragen, z. B. Parkplatz erwähnen.",
+    "notice": "Der Entwurf ließ sich nicht speichern.",
+    "text": "Termin stornieren?",
+    "text2": "Termin verschieben?",
+    "text3": "Der Termin des Gastes liegt danach am {{when}}; die Antwort an den Gast wird neu entworfen.",
+    "notice2": "Ohne Verbindung nicht möglich. Zuordnen, Antworten und Buchen gehen nur mit Verbindung; bitte später noch einmal versuchen.",
+    "notice3": "Das hat nicht geklappt.",
+    "language": "Sprache {{language}}",
+    "holdLabel": "Vormerken und vorschlagen",
+    "moved": "Termin auf {{when}} verschoben. Die Antwort wird neu entworfen.",
+    "move": "Verschieben",
+    "cancelConfirm": "Stornieren",
+    "replySent": "Gesendet.",
+    "assigned": "Zugeordnet: {{name}}",
+    "assignedSentence": "Zugeordnet: {{name}}.",
+    "held": "Vorgemerkt: {{time}}",
+    "originalButton": "Original"
+  },
+  "done": {
+    "platformAccepted": "Als in Treatwell angenommen vermerkt.",
+    "customerCreated": "Kunde neu angelegt und zugeordnet.",
+    "customerReleased": "Zuordnung gelöst.",
+    "holdPlaced": "Vorgemerkt. Der Vorschlag steht im Entwurf: prüfen und senden.",
+    "holdConfirmed": "Fest gebucht. Die Bestätigung an den Gast wird entworfen.",
+    "holdReleased": "Freigegeben. Die Zeit ist wieder frei.",
+    "draftSaved": "Entwurf gespeichert.",
+    "replySending": "Antwort wird gesendet.",
+    "revising": "Die KI überarbeitet den Entwurf …",
+    "revisionUndone": "Vorige Fassung wiederhergestellt.",
+    "retrying": "Wird erneut verarbeitet.",
+    "appointmentCancelled": "Termin storniert. Die Antwort wird neu entworfen.",
+    "dismissed": "Als erledigt markiert."
+  },
+  "sender": {
+    "aiSuggestion": "KI-Vorschlag aus der Mail: {{parts}} (bitte in der Kundenkarte prüfen und eintragen)"
+  },
+  "reply": {
+    "shortLabel": "Antwort per {{channel}} an {{replyTo}}"
+  },
+  "cancel": {
+    "chosenMessage": "{{appointment}} ist danach storniert; die Antwort an den Gast wird neu entworfen.",
+    "foundMessage": "Der gefundene Termin ist danach storniert; die Antwort an den Gast wird neu entworfen."
+  },
+  "move": {
+    "option": "Auf {{time}} verschieben"
+  },
+  "status": {
+    "received": "In Arbeit",
+    "booked": "Eingetragen",
+    "proposed": "Vorschlag",
+    "cancelled": "Storniert",
+    "needsReview": "Prüfen",
+    "ignored": "Erledigt",
+    "failed": "Fehler"
+  },
+  "channel": {
+    "email": "Mail",
+    "call": "Anruf"
+  },
+  "candidate": {
+    "sharedContact": "Adresse oder Nummer gleich, aber mehrere Kunden teilen sie",
+    "numberMatches": "Nummer aus der Nachricht passt",
+    "nameAndMore": "Name und ein weiteres Merkmal passen",
+    "similarName": "Nur der Name ist ähnlich"
+  },
+  "cancelOption": {
+    "nextAppointment": "{{text}} (nächster Termin)"
+  }
+}

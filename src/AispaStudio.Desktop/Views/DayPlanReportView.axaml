@@ -3,21 +3,22 @@
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
              xmlns:views="using:AispaStudio.Desktop.Views"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.DayPlanReportView"
              x:DataType="vm:DayPlanReportViewModel">
   <!-- Reiter „Mein Tag“ nach web/src/reports/DayPlanView.tsx (R07 Slice 144): Status und Werte oben, dann ein Abschnitt je Termin auf einer Fläche statt gerahmter Karten. -->
   <StackPanel Spacing="16">
-    <ui:FormField Label="Person" IsVisible="{Binding CanChoosePerson}">
+    <ui:FormField Label="{loc:T day.planReport.formField.label}" IsVisible="{Binding CanChoosePerson}">
       <ComboBox x:Name="DayPlanPersonField" ItemsSource="{Binding People}" SelectedItem="{Binding SelectedPerson}" Width="240" />
     </ui:FormField>
-    <TextBlock Text="Dieses Konto ist mit keiner Person im Team verknüpft." Classes="muted" IsVisible="{Binding HasNoPerson}" />
-    <ui:InfoBar Severity="Error" Title="Tagesplan nicht geladen" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
-                ActionText="Erneut laden" ActionCommand="{Binding RetryCommand}" />
+    <TextBlock Text="{loc:T day.planReport.textBlock.text}" Classes="muted" IsVisible="{Binding HasNoPerson}" />
+    <ui:InfoBar Severity="Error" Title="{loc:T day.planReport.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                ActionText="{loc:T day.planReport.infoBar.actionText}" ActionCommand="{Binding RetryCommand}" />
     <StackPanel Spacing="12" IsVisible="{Binding IsLoaded}">
       <TextBlock Text="{Binding Heading}" Classes="h2" />
       <views:ReportOverviewView />
     </StackPanel>
-    <TextBlock Text="Keine Behandlungen." Classes="muted" IsVisible="{Binding NoCards}" />
+    <TextBlock Text="{loc:T day.planReport.textBlock2.text}" Classes="muted" IsVisible="{Binding NoCards}" />
     <ItemsControl ItemsSource="{Binding Cards}">
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="vm:TreatmentCardRow">
@@ -31,7 +32,7 @@
               </WrapPanel>
               <TextBlock Text="{Binding Guest}" TextWrapping="Wrap" />
               <StackPanel Spacing="4">
-                <TextBlock Text="Vorbereitung" Classes="group" />
+                <TextBlock Text="{loc:T day.planReport.textBlock3.text}" Classes="group" />
                 <ItemsControl ItemsSource="{Binding Todo}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:ReportCheckRow">
@@ -47,7 +48,7 @@
                 <StackPanel Spacing="8">
                   <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Text="{Binding WishesHeading}" Classes="group" VerticalAlignment="Center" />
-                    <Button Grid.Column="1" Content="Bearbeiten" Classes="small" Command="{Binding EditPreferencesCommand}" AutomationProperties.Name="Vorlieben bearbeiten" />
+                    <Button Grid.Column="1" Content="{loc:T day.planReport.button.content}" Classes="small" Command="{Binding EditPreferencesCommand}" AutomationProperties.Name="{loc:T day.planReport.button.automationName}" />
                   </Grid>
                   <ItemsControl ItemsSource="{Binding Wishes}" IsVisible="{Binding HasWishes}">
                     <ItemsControl.ItemsPanel>
@@ -61,28 +62,28 @@
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
-                  <TextBlock Text="Noch keine Vorlieben eingetragen." Classes="muted" IsVisible="{Binding HasNoWishes}" />
+                  <TextBlock Text="{loc:T day.planReport.textBlock4.text}" Classes="muted" IsVisible="{Binding HasNoWishes}" />
                 </StackPanel>
               </Border>
               <StackPanel Spacing="8" IsVisible="{Binding IsEditingPreferences}">
-                <TextBlock Text="Vorlieben" Classes="group" />
+                <TextBlock Text="{loc:T day.planReport.textBlock5.text}" Classes="group" />
                 <WrapPanel ItemSpacing="12" LineSpacing="8">
-                  <ui:FormField Label="Druck"><TextBox Text="{Binding Pressure}" Width="200" /></ui:FormField>
-                  <ui:FormField Label="Duft"><TextBox Text="{Binding Scent}" Width="200" /></ui:FormField>
-                  <ui:FormField Label="Raumtemperatur"><TextBox Text="{Binding RoomTemperature}" Width="200" /></ui:FormField>
-                  <ui:FormField Label="Musik"><TextBox Text="{Binding Music}" Width="200" /></ui:FormField>
-                  <ui:FormField Label="Fokus"><TextBox Text="{Binding FocusAreas}" Width="200" /></ui:FormField>
-                  <ui:FormField Label="Nicht behandeln"><TextBox Text="{Binding AvoidAreas}" Width="200" /></ui:FormField>
-                  <ui:FormField Label="Sonstiges"><TextBox Text="{Binding Other}" Width="200" /></ui:FormField>
+                  <ui:FormField Label="{loc:T day.planReport.formField2.label}"><TextBox Text="{Binding Pressure}" Width="200" /></ui:FormField>
+                  <ui:FormField Label="{loc:T day.planReport.formField3.label}"><TextBox Text="{Binding Scent}" Width="200" /></ui:FormField>
+                  <ui:FormField Label="{loc:T day.planReport.formField4.label}"><TextBox Text="{Binding RoomTemperature}" Width="200" /></ui:FormField>
+                  <ui:FormField Label="{loc:T day.planReport.formField5.label}"><TextBox Text="{Binding Music}" Width="200" /></ui:FormField>
+                  <ui:FormField Label="{loc:T day.planReport.formField6.label}"><TextBox Text="{Binding FocusAreas}" Width="200" /></ui:FormField>
+                  <ui:FormField Label="{loc:T day.planReport.formField7.label}"><TextBox Text="{Binding AvoidAreas}" Width="200" /></ui:FormField>
+                  <ui:FormField Label="{loc:T day.planReport.formField8.label}"><TextBox Text="{Binding Other}" Width="200" /></ui:FormField>
                 </WrapPanel>
-                <CheckBox Content="Wenig Gespräch" IsChecked="{Binding PrefersQuiet}" />
+                <CheckBox Content="{loc:T day.planReport.checkBox.content}" IsChecked="{Binding PrefersQuiet}" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                  <Button Content="Vorlieben speichern" Classes="primary" Command="{Binding SavePreferencesCommand}" />
-                  <Button Content="Abbrechen" Classes="ghost" Command="{Binding CancelPreferencesCommand}" />
+                  <Button Content="{loc:T day.planReport.button2.content}" Classes="primary" Command="{Binding SavePreferencesCommand}" />
+                  <Button Content="{loc:T day.planReport.button3.content}" Classes="ghost" Command="{Binding CancelPreferencesCommand}" />
                 </StackPanel>
               </StackPanel>
               <StackPanel Spacing="4">
-                <TextBlock Text="Hinweise" Classes="group" />
+                <TextBlock Text="{loc:T day.planReport.textBlock6.text}" Classes="group" />
                 <TextBlock Text="{Binding Anamnesis}" Classes="muted" Classes.error="{Binding IsAnamnesisWarning}" TextWrapping="Wrap" />
                 <TextBlock Text="{Binding BookingNote}" TextWrapping="Wrap" IsVisible="{Binding HasBookingNote}" />
                 <ItemsControl ItemsSource="{Binding TodoNotes}">
@@ -94,7 +95,7 @@
                 </ItemsControl>
               </StackPanel>
               <StackPanel Spacing="4" IsVisible="{Binding HasHistory}">
-                <TextBlock Text="Letzte Behandlungen" Classes="group" />
+                <TextBlock Text="{loc:T day.planReport.textBlock7.text}" Classes="group" />
                 <ItemsControl ItemsSource="{Binding History}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="x:String">
@@ -103,10 +104,10 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
               </StackPanel>
-              <ui:FormField Label="Nachbereitung (für die nächste Behandlung)">
+              <ui:FormField Label="{loc:T day.planReport.formField9.label}">
                 <TextBox Text="{Binding Note}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56" />
               </ui:FormField>
-              <Button Content="Notiz speichern" Classes="ghost" Command="{Binding SaveNoteCommand}" />
+              <Button Content="{loc:T day.planReport.button4.content}" Classes="ghost" Command="{Binding SaveNoteCommand}" />
               <TextBlock Text="{Binding Message}" Classes="muted small" IsVisible="{Binding HasMessage}" AutomationProperties.LiveSetting="Polite" />
               <ui:InfoBar Severity="Error" Message="{Binding Error}" IsVisible="{Binding HasError}" />
             </StackPanel>

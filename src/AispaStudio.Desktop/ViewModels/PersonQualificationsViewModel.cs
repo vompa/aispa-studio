@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -10,14 +11,15 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Reiter „Qualifikationen“ der Personenkarte (R05 Slice 98): oben die Kästchen, welche Qualifikationen die Person hat (gespeichert mit der Leiste der Karte,
 /// zusammen mit den Stammdaten), darunter „Qualifikationen verwalten“ mit Umbenennen und Hinzufügen, die wie <c>web/src/admin/QualificationsTab.tsx</c> sofort wirken.
 /// </summary>
-public sealed partial class PersonQualificationsViewModel : ViewModelBase
+public sealed partial class PersonQualificationsViewModel : LocalizedViewModel
 {
     private readonly IWorkstationApi _api;
     private readonly Action _changed;
     private IReadOnlyList<Guid> _saved;
     private bool _applying;
 
-    public PersonQualificationsViewModel(IWorkstationApi api, IReadOnlyList<QualificationDto> all, IReadOnlyList<Guid> selected, Action changed)
+    public PersonQualificationsViewModel(IWorkstationApi api, IReadOnlyList<QualificationDto> all, IReadOnlyList<Guid> selected, Action changed, ITranslator? translator = null)
+        : base(translator)
     {
         _api = api;
         _changed = changed;
@@ -84,8 +86,8 @@ public sealed partial class PersonQualificationsViewModel : ViewModelBase
     {
         if (NewName.Trim().Length == 0)
         {
-            NewNameError = "Bitte einen Namen für die Qualifikation eintragen.";
-            ManageError = "Die Qualifikation ist nicht hinzugefügt. Bitte den markierten Namen eintragen.";
+            NewNameError = T(TextKeys.Keys.Person.Qualifications.NewNameError);
+            ManageError = T(TextKeys.Keys.Person.Qualifications.ManageError);
             FocusRequested?.Invoke(NewNameField);
             return;
         }
@@ -101,8 +103,8 @@ public sealed partial class PersonQualificationsViewModel : ViewModelBase
     {
         if (row.Name.Trim().Length == 0)
         {
-            row.NameError = "Bitte einen Namen für die Qualifikation eintragen.";
-            ManageError = "Die Qualifikation ist nicht umbenannt. Bitte den markierten Namen eintragen.";
+            row.NameError = T(TextKeys.Keys.Person.Qualifications.NameError);
+            ManageError = T(TextKeys.Keys.Person.Qualifications.ManageError2);
             FocusRequested?.Invoke(RowNameField);
             return;
         }

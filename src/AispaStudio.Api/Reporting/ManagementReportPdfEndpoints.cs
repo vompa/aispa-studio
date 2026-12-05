@@ -90,7 +90,7 @@ internal static class ManagementReportPdfEndpoints
                     return TypedResults.ValidationProblem(errors);
                 }
 
-                if (await LoadAsync(locationId, from!.Value, until!.Value, compare, ai, reports, summaries, access, sources, user, ct, analyses, analysisId) is not { } loaded)
+                if (await LoadAsync(locationId, from!.Value, until!.Value, compare, ai, reports, summaries, access, sources, user, ct, analyses, analysisId, typedRecipient: true) is not { } loaded)
                 {
                     return TypedResults.NotFound();
                 }
@@ -110,7 +110,7 @@ internal static class ManagementReportPdfEndpoints
                 return TypedResults.Accepted($"/api/reports/locations/{locationId}/management");
             })
             .WithName("SendManagementReportPdf")
-            .WithSummary("Management-Bericht als PDF per Mail an die eingetippte Adresse (über die Queue); Inhalt wie GET …/management/pdf, auch mit analysisId. "
+            .WithSummary("Management-Bericht als PDF per Mail an die eingetippte Adresse (über die Queue); Inhalt wie GET …/management/pdf, auch mit analysisId, aber ohne die Liste der offenen Gutscheine und ohne Krankenstand. "
                 + "Vermerk im Export-Protokoll mit Empfänger.");
 
         return routes;
@@ -124,17 +124,20 @@ internal static class ManagementReportPdfEndpoints
         : !ManagementReports.CompareModes.IsKnown(compare) ? Problem("compare", "Vergleich: previous (Zeitraum davor), month (Vormonat) oder year (Vorjahr).")
         : null;
 
+    /// <param name="typedRecipient">Das PDF geht per Mail an eine eingetippte Adresse: ohne die Liste der offenen Gutscheine und ohne Krankenstand, auch mit dem Recht darauf.</param>
     /// <summary>
     /// Bericht nach den Rechten der Person, daraus der Berichtskern mit Kopf, Vergleich mit anderen Spas (wenn eingeschaltet), mit <paramref name="ai"/> dem gespeicherten
     /// KI-Kommentar und mit <paramref name="analysisId"/> der übernommenen KI-Auswertung (T-096 E2), wenn sie zu Standort, Zeitraum, Vergleich und Sicht passt.
     /// </summary>
     internal static async Task<Loaded?> LoadAsync(Guid locationId, DateOnly from, DateOnly until, string compare, bool ai, ManagementReports reports, ManagementSummaries summaries,
-        AccessService accessService, ManagementDocumentSources sources, ClaimsPrincipal user, CancellationToken ct, ManagementAnalyses? analyses = null, Guid? analysisId = null)
+        AccessService accessService, ManagementDocumentSources sources, ClaimsPrincipal user, CancellationToken ct, ManagementAnalyses? analyses = null, Guid? analysisId = null,
+        bool typedRecipient = false)
     {
         var access = (await accessService.CurrentAsync(ct))!;
         var amounts = access.Has(AccessRight.ViewAmountReports);
         var guests = access.Has(AccessRight.ViewCalendar);
-        if (await reports.ManagementAsync(locationId, from, until, amounts, ct, compare, guests) is not { } report)
+        if (await reports.ManagementAsync(locationId, from, until, amounts, ct, compare, guests, ManagementReports.MaySeeLaborCosts(access), vouchers: !typedRecipient,
+                sickLeave: !typedRecipient && ManagementReports.MaySeeSickLeave(access)) is not { } report)
         {
             return null;
         }

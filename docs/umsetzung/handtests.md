@@ -14,7 +14,64 @@ Beim Rundenabschluss wird geprüft, dass jede Aufgabe der Runde einen vollständ
 
 ## Eingang
 
-Ohne Block, weil die Aufgabe nichts Sichtbares ändert: Antwortvorschläge auf Fragen kennen Anreise, Schließtage, Hinweise der Behandlungen und den Gutscheinkauf (19.11.2026); Erinnerung vor Ablauf der Frist für Karte oder Anzahlung (Mail an den Gast nach Stunden Wartezeit; durch Tests gedeckt), Obergrenze von 2 Erinnerungen je Gast und Tag (greift nur bei nachgebuchten Terminen; durch Test gedeckt), Entscheidung zur Mindestlücke (nur Doku), Kopfzeile `List-Unsubscribe` in der Erinnerung an die nächste Behandlung, Lückenvorschläge mit Treatwell-Hinweis und Einwirkzeit (ein Treatwell-Termin lässt sich ohne echtes Postfach nicht von Hand erzeugen; durch Ansichtstest gedeckt), Erinnerung nach 48 Stunden mit Verbindung (derselbe Satz wie im Block „Hinweis nach 48 Stunden“, nur unter „Beim Abgleich nicht übernommen“), Kassa ohne Verbindung Schritt 1 (nur Schnittstelle; der Block kommt mit Schritt 2), T-013 (Entscheidung, nur Doku), T-014 (Entscheidung, keine Änderung), T-016 (Sichtung der zurückgestellten Kleinigkeiten), T-030 (CI-Zeitlimits), T-033 (Beispieldaten und Test), T-034 (Werkzeug knip, unbenutztes Paket entfernt), T-035 (Skill und Doku), T-040 (ADR und Konzept, nur Doku), Export/Import Aufgabe A (Export-Dienst, Knopf ohne Seite; der Knopf ist im Block „Export/Import B“ geprüft), Verwaltungsmasken Schritt 1 (T-060: Regeln und zwei Bausteine, noch in keiner Maske verwendet), T-085 (Bildskript der Handbuchbilder, nur Werkzeug), T-089 und T-090 (Beispieldaten nur für die Vorschau im Designer), T-134a (API der Ersteinrichtung: feinere Schritte und Bereitschaftsprüfung, die App zeigt sie erst mit T-135), T-134b (API des Startkatalogs, die App zeigt ihn erst mit T-135b), T-137 (Befund zum Kassa-Assistenten, nur ein Dokument), T-164 (Hilfe in Einfacher Sprache mit Bildern: nur Texte, Bilder und Bildtests der Hilfe), T-167 (Hilfebilder neu erzeugt, keine Änderung an der App), T-168 (nur Ansichtstest und ein Hilfebild), T-169 (CI: Linter und knip, kein sichtbarer Unterschied), T-170 (CI: ein veralteter Test, Entfernen-Knöpfe der Behandlung 2 px breiter), T-171 (Testregel und Ansichtstests: nur Tests und Doku), T-178 (Port-Suche für die Freigabe im Netz ohne Listener auf allen Netzwerkkarten, durch Test gedeckt), T-177 (API-Image und Healthcheck im Mehrinstanz-Compose; per Compose-Lauf geprüft), T-157 (Windows-Code gekennzeichnet, ADR 0111; nur Attribute, Analyzer-Regel und ein Quelltext-Test, unter Windows unverändert), T-175 (Images von API und Web in ghcr.io: Workflow, Compose-Datei und Doku; der echte Lauf entsteht erst beim ersten Versions-Tag nach Freigabe).
+Ohne Block, weil die Aufgabe nichts Sichtbares ändert: Antwortvorschläge auf Fragen kennen Anreise, Schließtage, Hinweise der Behandlungen und den Gutscheinkauf (19.11.2026); Erinnerung vor Ablauf der Frist für Karte oder Anzahlung (Mail an den Gast nach Stunden Wartezeit; durch Tests gedeckt), Obergrenze von 2 Erinnerungen je Gast und Tag (greift nur bei nachgebuchten Terminen; durch Test gedeckt), Entscheidung zur Mindestlücke (nur Doku), Kopfzeile `List-Unsubscribe` in der Erinnerung an die nächste Behandlung, Lückenvorschläge mit Treatwell-Hinweis und Einwirkzeit (ein Treatwell-Termin lässt sich ohne echtes Postfach nicht von Hand erzeugen; durch Ansichtstest gedeckt), Erinnerung nach 48 Stunden mit Verbindung (derselbe Satz wie im Block „Hinweis nach 48 Stunden“, nur unter „Beim Abgleich nicht übernommen“), Kassa ohne Verbindung Schritt 1 (nur Schnittstelle; der Block kommt mit Schritt 2), T-013 (Entscheidung, nur Doku), T-014 (Entscheidung, keine Änderung), T-016 (Sichtung der zurückgestellten Kleinigkeiten), T-030 (CI-Zeitlimits), T-033 (Beispieldaten und Test), T-034 (Werkzeug knip, unbenutztes Paket entfernt), T-035 (Skill und Doku), T-040 (ADR und Konzept, nur Doku), Export/Import Aufgabe A (Export-Dienst, Knopf ohne Seite; der Knopf ist im Block „Export/Import B“ geprüft), Verwaltungsmasken Schritt 1 (T-060: Regeln und zwei Bausteine, noch in keiner Maske verwendet), T-085 (Bildskript der Handbuchbilder, nur Werkzeug), T-089 und T-090 (Beispieldaten nur für die Vorschau im Designer), T-134a (API der Ersteinrichtung: feinere Schritte und Bereitschaftsprüfung, die App zeigt sie erst mit T-135), T-134b (API des Startkatalogs, die App zeigt ihn erst mit T-135b), T-137 (Befund zum Kassa-Assistenten, nur ein Dokument), T-164 (Hilfe in Einfacher Sprache mit Bildern: nur Texte, Bilder und Bildtests der Hilfe), T-167 (Hilfebilder neu erzeugt, keine Änderung an der App), T-168 (nur Ansichtstest und ein Hilfebild), T-169 (CI: Linter und knip, kein sichtbarer Unterschied), T-170 (CI: ein veralteter Test, Entfernen-Knöpfe der Behandlung 2 px breiter), T-171 (Testregel und Ansichtstests: nur Tests und Doku), T-178 (Port-Suche für die Freigabe im Netz ohne Listener auf allen Netzwerkkarten, durch Test gedeckt), T-177 (API-Image und Healthcheck im Mehrinstanz-Compose; per Compose-Lauf geprüft), T-157 (Windows-Code gekennzeichnet, ADR 0111; nur Attribute, Analyzer-Regel und ein Quelltext-Test, unter Windows unverändert), T-175 (Images von API und Web in ghcr.io: Workflow, Compose-Datei und Doku; der echte Lauf entsteht erst beim ersten Versions-Tag nach Freigabe), T-188 (Anonymisieren behält die Vermerke „Kein Ersatz gewünscht“; durch Test gedeckt), T-190 (keine Auskunft als PDF für anonymisierte Gäste; durch Test gedeckt), T-191 (Absagen zur Warteliste stehen in der Auskunft; durch Test gedeckt), T-195 (zwei gleichzeitige erste Registrierungen auf leerer Datenbank ergeben nur ein Spa; von Hand nicht treffsicher auszulösen, durch Test gedeckt), T-200 (Avalonia 12.2.1; keine gewollte sichtbare Änderung; Build und Desktop-Suite, Ergebnis im PR-Protokoll), T-199 (Sperre gegen neue feste Oberflächentexte; nur Tests und Doku), T-202 (Schriftwerte nur auf dem Oberflächen-Thread; unter Windows unverändert, durch Test gedeckt).
+
+### T-179 – Weitere Spas registrieren nur mit Schalter (Server-Betrieb)
+Start: Server aus dem Repository mit `docker compose up -d --build`, in `.env` die Zeile `AISPA_ALLOW_SIGNUP=false` (das Beispiel-Spa ist eingespielt); Browser, nicht angemeldet, Seite http://localhost:5173/anmelden/.
+1. **Neues Spa registrieren** klicken, Name des Spas, Land, eigenen Namen und eine neue E-Mail eintragen, **Spa registrieren und Passkey anlegen**.
+Expected: Unter dem Formular steht „Auf diesem Server lassen sich keine weiteren Spas registrieren. Bitte an den Betreiber wenden.“; es kommt keine Passkey-Abfrage, niemand ist angemeldet.
+2. Die Zeile aus `.env` entfernen, `docker compose up -d` wiederholen, Schritt 1 noch einmal.
+Expected: Das Spa wird angelegt, die Passkey-Abfrage erscheint, danach ist die Person angemeldet.
+3. Nur wenn die lokalen Daten weg dürfen: `docker compose down -v`, in `.env` `AISPA_ALLOW_SIGNUP=false` und `AISPA_DEMO=false`, `docker compose up -d`, zweimal hintereinander (dazwischen abmelden) ein Spa registrieren.
+Expected: Das erste Spa wird angelegt, beim zweiten steht die Absage aus Schritt 1.
+Closes: Auftrag T-179 (Befund aus T-174)
+Result: ☐
+
+### T-149 – Offene Gutscheine, Stornos unter 24 Stunden und Krankenstand in den Berichten
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet, Standort Graz Zentrum, **Verwaltung** › **Zahlen** › **Berichte**, Zeitraum **Letzter Monat**.
+1. Den Reiter **Umsatz** öffnen und zur Tabelle **Offene Gutscheine** rollen.
+Expected: Je Gutschein stehen vom Code nur „••••“ und vier Zeichen, die Art, Verkaufstag, Ablaufdatum oder „unbefristet“ und der Restwert; frühestes Ablaufdatum zuerst. Keine Namen. Die Summe darunter entspricht der Kennzahl **Offene Gutscheine (heute)**.
+2. Im **Kalender** einen heutigen Termin stornieren (nicht „durch Betrieb“), dann im Bericht **Dieser Monat** den Reiter **No-Shows und Stornos** öffnen.
+Expected: In **Stornos unter 24 Stunden** zählt der Termin unter „Unter 24 Stunden vor Beginn“, nach Beginn storniert unter „Erst nach Beginn eingetragen“. Automatisch freigegebene Termine (Anzahlung oder Karte fehlte) stehen als eigene Zeile „Nicht in der Summe“.
+3. Im **Dienstplan** für eine Person gestern **Krankenstand** eintragen, dann den Reiter **Personal** öffnen.
+Expected: Die Tabelle **Krankenstand** nennt die Tage im Zeitraum und im Vergleichszeitraum, ohne Namen.
+4. **Ausgabe** › **Als PDF speichern**, danach **Per Mail senden** an die eigene Adresse.
+Expected: Das gespeicherte PDF enthält die drei Tabellen. Das PDF aus der Mail enthält **Offene Gutscheine** und **Stornos unter 24 Stunden**, aber keinen **Krankenstand**.
+5. Der Rezeption „Berichte mit Beträgen“ geben und als Rezeption den Bericht öffnen.
+Expected: Kein **Krankenstand**. **Offene Gutscheine** mit gekürzten Codes.
+6. Als Standortleitung ohne „Berichte mit Beträgen“ den Bericht öffnen.
+Expected: Keine **Offene Gutscheine**; **Krankenstand** und **Stornos unter 24 Stunden** stehen da.
+Closes: – (T-149; ADR 0107 „Offen“)
+
+### T-182 – Stundensätze je Person nur für Leitung und Backoffice
+Start: Windows-App mit Demo-Daten. Als Inhaberin unter **Verwaltung** › **Team** der Rezeption und der Standortleitung den Schalter „Berichte mit Beträgen“ geben; Navigation **Verwaltung** › **Kassa & Geld** › **Kosten**.
+1. Als Rezeption mit „Berichte mit Beträgen“ anmelden, **Kosten** öffnen und zum Abschnitt **Personal** rollen.
+Expected: Die Seite lädt ohne roten Fehler; Vollkosten, Kostensätze und Räume stehen da. Unter **Personal** steht nur grau „Stundensätze je Person sind für dich nicht freigegeben.“, ohne Namen und Felder.
+2. Oben den **Standort** wechseln (falls der Zugang mehrere hat) oder den **Monat**.
+Expected: Weiter kein roter Fehler, der Hinweis bleibt.
+3. Als Standortleitung mit „Berichte mit Beträgen“ **Kosten** öffnen, bei einer Person einen Stundensatz ändern und speichern.
+Expected: Die Liste unter **Personal** steht da, der Satz ist gespeichert („Gespeichert“).
+4. Als Backoffice **Kosten** öffnen.
+Expected: Die Liste steht da, nur lesbar.
+Closes: – (T-182; Befund aus T-148 „Beim Schreiben festgestellt“)
+Result: ☐
+
+### T-148 – Kassendifferenz je Tag, Umsatzsteuer je Satz und Lohnkosten in den Berichten
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet, Standort Graz Zentrum, **Verwaltung** › **Zahlen** › **Berichte**, Zeitraum **Letzter Monat**.
+1. Den Reiter **Umsatz** öffnen und zur Tabelle **Umsatzsteuer je Satz** rollen.
+Expected: Je Steuersatz stehen Netto, Umsatzsteuer und Brutto, darunter **Summe**. Verkaufte Wertgutscheine stehen nicht als 0 % in der Tabelle, sondern im Satz darüber („nicht steuerbar“); Summe Brutto plus dieser Betrag ergibt **Umsatz brutto** oben.
+2. Darunter **Kassendifferenz je Tag** ansehen. Wenn dort „Kein Tagesabschluss im Zeitraum.“ steht, an der **Kassa** einen Tagesabschluss mit einem um 3 € zu niedrigen Bestand machen und den Zeitraum **Dieser Monat** wählen.
+Expected: Eine Zeile je Tag mit Zahl der Abschlüsse, Überschuss, Fehlbetrag (-3,00 €), Saldo und Summe.
+3. Unter **Verwaltung** › **Team** › **Zeiten** für eine Person gestern vier Stunden nachtragen, dann im Bericht **Dieser Monat** den Reiter **Personal** öffnen.
+Expected: Die Tabelle **Lohnkosten** zeigt die Person mit den Stunden, dem Satz aus „Kosten“ (ohne eigenen Satz mit „(Standard)“) und dem Produkt; darunter die Summe.
+4. **Ausgabe** › **Als PDF speichern**.
+Expected: Das PDF enthält die drei Tabellen mit denselben Zahlen.
+5. Als Standortleitung ohne „Berichte mit Beträgen“ den Bericht öffnen.
+Expected: Keine der drei Tabellen steht da.
+6. Als Backoffice den Bericht öffnen.
+Expected: Alle drei Tabellen stehen da.
+Closes: – (T-148; ADR 0107 „Offen“)
+Result: ☐
 
 ### T-147 – Grenzwerte von „Das fällt auf“ je Standort
 Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet, Standort Graz Zentrum, **Verwaltung** › **Zahlen** › **Berichte**.
@@ -246,4 +303,235 @@ Expected: Der Termin ist zur neuen Zeit wieder gebucht; erst jetzt kommt die Kor
 6. Schritte 1 und 2 mit einem anderen Gast wiederholen, dann für diesen Gast einen neuen Termin mit derselben Behandlung buchen und ihn danach stornieren.
 Expected: Die Warnung zu diesem Gast verschwindet mit der Buchung und kommt nach dem Stornieren nicht zurück.
 Closes: Auftrag T-156 (Handtest T-155, 30.11.2026)
+Result: ☐
+
+### T-180 – „Kein Ersatz gewünscht“ bei „Ersatztermin fehlt“
+Start: wie Block T-156 (Windows-App mit Demo-Daten, als Inhaberin angemeldet, Wartezeit vor der Nachricht an den Gast 0 Minuten); die Schritte 1 bis 3 von T-156 ausführen, bis in **Meldungen** „Ersatztermin fehlt“ steht.
+1. Die Karte ansehen.
+Expected: Unter dem Text stehen **Ersatztermin suchen** und **Kein Ersatz gewünscht**; **Ausblenden** fehlt. Nichts ist abgeschnitten.
+2. **Kein Ersatz gewünscht** klicken, in der Rückfrage **Abbrechen**.
+Expected: Die Rückfrage „Kein Ersatz gewünscht?“ nennt den Gast und sagt, dass es sich nicht zurücknehmen lässt; die Warnung bleibt.
+3. Noch einmal klicken und **Warnung schließen**.
+Expected: Unten steht „Warnung ohne Ersatztermin geschlossen“; die Warnung ist weg; an den Gast geht keine Mail.
+4. Auf einem zweiten Rechner (oder nach Neustart der App) den Kalender heute öffnen und **Meldungen** öffnen.
+Expected: Die Warnung fehlt auch dort.
+5. Den stornierten Termin an seinem Tag öffnen und **Verlauf** aufklappen.
+Expected: „Kein Ersatz gewünscht, vermerkt von …“ mit dem Namen der angemeldeten Person und der Uhrzeit.
+6. Im selben Termin **Stornierung zurücknehmen** klicken und die Rückfrage „Zu neuer Zeit zurücknehmen?“ mit **Abbrechen** schließen; auf **Heute** die Meldungen öffnen.
+Expected: „Ersatztermin fehlt“ steht wieder da; der Vermerk im Verlauf bleibt.
+Closes: Auftrag T-180 (offener Punkt 2 aus T-156)
+Result: ☐
+
+### T-183 – Stundensatz in der Rechnung der Vollkosten
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; einer Person mit der Rolle Rezeption „Berichte mit Beträgen“ geben; Navigation **Verwaltung** › **Kassa & Geld** › **Kosten**.
+1. Als Inhaberin auf den Namen einer Behandlung klicken.
+Expected: Die Zeile „Personal“ nennt „… min zu … €/h, … % produktiv“.
+2. Als diese Person an der Rezeption anmelden, dieselbe Behandlung aufklappen.
+Expected: Die Zeile „Personal“ nennt „… min, … % produktiv“ ohne Stundensatz. Betrag, Vollkosten und Marge sind dieselben wie bei der Inhaberin.
+Closes: Auftrag T-183 (offener Weg aus T-182)
+Result: ☐
+
+### T-184 – Offene Gutscheine nicht im PDF per Mail
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; Mailversand eingerichtet (Mailpit unter http://localhost:8025); Navigation **Verwaltung** › **Berichte**, Reiter **Management**.
+1. Im Reiter **Umsatz** die Tabelle **Offene Gutscheine** ansehen, dann **Ausgabe** › PDF speichern.
+Expected: Das gespeicherte PDF enthält die Tabelle „Offene Gutscheine“ mit gekürzten Codes.
+2. **Ausgabe** › Mail, an die eigene Adresse senden und den Anhang in Mailpit öffnen.
+Expected: Der Anhang enthält die Tabelle „Offene Gutscheine“ und die Tabelle „Krankenstand“ nicht. Die Kennzahl „Offene Gutscheine (heute)“ steht weiter darin.
+3. **Ausgabe** › Excel und Word speichern.
+Expected: Beide Dateien enthalten die Gutscheinliste wie bisher.
+Closes: Auftrag T-184 (offener Punkt aus dem Review zu T-149)
+Result: ☐
+
+### T-185 – Krankenstand in den Pflichtberichten nicht für die Rezeption
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; im **Dienstplan** einer Person im laufenden Monat einen Tag **Krank** eintragen; einer Person mit der Rolle Rezeption „Berichte mit Beträgen“ geben.
+1. Als Inhaberin **Verwaltung** › **Berichte** öffnen, im Reiter **Management** die Karte **Arbeitszeit laut Dienstplan** und den Abschnitt **Pflichtberichte** ansehen.
+Expected: Beide Tabellen haben die Spalte „Krank (Tage)“ mit dem eingetragenen Tag.
+2. Als diese Person an der Rezeption anmelden und beide Stellen ansehen.
+Expected: Die Spalte „Krank (Tage)“ fehlt; Stunden, Arbeitstage, Urlaub und Hinweise stehen da; nichts ist verschoben.
+3. Als diese Person **Dienstplan** und den Reiter **Tagesstart** am Krankheitstag ansehen.
+Expected: Der Krankenstand steht wie bisher da.
+Closes: Auftrag T-185 (offener Punkt aus T-149)
+Result: ☐
+
+### T-189 – Auskunft vollständig, Nachweis und Daten als Datei
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; Bereich **Kunden**, einen Gast mit Terminen an zwei Standorten öffnen.
+1. Im Kopf der Karte **…** öffnen.
+Expected: Unter „Auskunft als PDF“ steht „Daten als Datei (JSON)“; nichts ist abgeschnitten.
+2. **Auskunft als PDF** wählen, **PDF speichern** klicken und die Datei öffnen.
+Expected: Die Termine beider Standorte stehen darin; es gibt die Abschnitte „Nachsorge“, „Terminserien“, „Nachrichten an Sie“, „Frühere Auskünfte“ und „Angaben zur Verarbeitung“. Der Einleitungssatz nennt Art. 15 DSGVO, die Speicherdauer § 132 BAO, die Beschwerde die österreichische Datenschutzbehörde.
+3. Die Karte der Auskunft schließen, noch einmal **Auskunft als PDF** wählen, speichern und öffnen.
+Expected: Unter „Frühere Auskünfte“ steht mindestens eine Zeile mit Zeit und dem Namen der angemeldeten Person.
+4. In der Kundenkarte den **Verlauf** öffnen.
+Expected: „Datenschutz-Auskunft erstellt von …“ steht mit Zeit oben im Verlauf.
+5. **…** › **Daten als Datei (JSON)** wählen, speichern und die Datei in einem Texteditor öffnen.
+Expected: Unten steht „Gespeichert: Daten-….json“. Die Datei nennt Name, Kontakt, Wünsche und Termine mit Umlauten lesbar; ein Vermerk des Teams oder eine Zahlung steht nicht darin. Im Verlauf steht danach „Datenexport erstellt von …“.
+6. Mit einer Person anmelden, die nur einen Standort sieht, und Schritt 2 wiederholen.
+Expected: Die Auskunft nennt weiter die Termine beider Standorte.
+Closes: Auftrag T-189 (ADR 0113)
+Result: ☐
+
+### T-186 – Freigegebene Vormerkungen sind kein Storno durch Gäste
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; im Posteingang eine Anfrage mit vorgemerkter Zeit (Anfrage annehmen, **Vormerken und vorschlagen**).
+1. In der Anfrage **Freigeben** klicken. Danach **Verwaltung** › **Berichte**, Reiter **No-Shows und Stornos**, mit einem Zeitraum, der den Tag der Vormerkung enthält.
+Expected: In „Stornos unter 24 Stunden“ steht die Zeile „Nicht in der Summe: automatisch oder durch das Team freigegeben“ mit dem Termin; „Summe durch Gäste“ zählt ihn nicht. Die Beschriftung ist ganz lesbar.
+2. **Ausgabe** › PDF speichern.
+Expected: Die Zeile heißt „Automatisch oder durch das Team freigegeben (kein Storno durch den Gast)“.
+Closes: Auftrag T-186 (Grenze aus T-149)
+Result: ☐
+
+### T-187 – Personenkarte: Abschnitte bei Personen anderer Standorte
+Start: Windows-App mit Demo-Daten, als Standortleitung Wien angemeldet; Navigation **Team**, Bereich **Personen**.
+1. Eine Person aus Graz wählen und den Bereich **Arbeitszeit** öffnen.
+Expected: Beim Urlaubskonto steht grau „Dieser Abschnitt ist bei dieser Person für dich nicht freigegeben.“; kein roter Balken, kein „Lade Urlaubskonto …“, keine Pfeile zum Jahreswechsel.
+2. Eine Person aus Wien wählen.
+Expected: Das Urlaubskonto erscheint wie bisher mit Jahr, Pfeilen und Zahlen, ohne Hinweis.
+3. Als Inhaberin eine Geschäftsführung anlegen, die nur den Standort Wien hat, mit ihr anmelden, eine Person aus Graz wählen und die Bereiche **Profil** und **Lohn und Akte** öffnen.
+Expected: Bei „Zuständigkeiten und Zertifikate“, „Personalakte“ und „Regelungen und Vollmachten“ steht derselbe graue Hinweis; keine Knöpfe zum Anlegen, kein „Als PDF speichern“, keine Zeile „Keine …“, kein roter Balken.
+Closes: Auftrag T-187
+Result: ☐
+
+### T-192 – Karte der Auskunft nennt die Rechtsgrundlage nach dem Sitz
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet.
+1. Bereich **Kunden**, einen Gast öffnen, **…** › **Auskunft als PDF** wählen.
+Expected: Die Karte „Auskunft über gespeicherte Daten“ nennt „(Art. 15 DSGVO)“.
+2. In der Verwaltung bei den Firmendaten das Land auf Schweiz stellen und speichern. Schritt 1 wiederholen.
+Expected: Die Karte nennt „(Art. 25 DSG)“; der Satz ist ganz lesbar.
+3. Das Land wieder auf Österreich stellen und speichern.
+Expected: Die Karte nennt beim nächsten Öffnen wieder „(Art. 15 DSGVO)“.
+Closes: Auftrag T-192
+Result: ☐
+
+### T-196 – Personenkarte: Verlauf und Kalenderdatei bei Personen anderer Standorte
+Start: Windows-App mit Demo-Daten, als Inhaberin eine Geschäftsführung anlegen, die nur den Standort Wien hat, und mit ihr anmelden; Navigation **Team**, Bereich **Personen**.
+1. Eine Person aus Graz wählen, oben **Verlauf** öffnen und „Dienstplan und Abwesenheiten“, „Personalakte“, „Regelungen und Vollmachten“ und „Zuständigkeiten und Zertifikate“ aufklappen.
+Expected: In jedem der vier steht grau „Dieser Abschnitt ist bei dieser Person für dich nicht freigegeben.“; kein roter Balken, kein „Erneut laden“, keine Zeile „Noch keine Einträge.“.
+2. Als Standortleitung Wien anmelden, eine Person aus Graz wählen, Bereich **Arbeitszeit**, **Kalenderdatei …** klicken.
+Expected: Der Knopf verschwindet, an seiner Stelle steht grau „Die Kalenderdatei ist bei dieser Person für dich nicht freigegeben.“; kein roter Balken.
+3. Eine Person aus Wien wählen und **Kalenderdatei …** klicken.
+Expected: Der Speicherdialog erscheint wie bisher.
+Closes: Auftrag T-196
+Result: ☐
+
+### T-197 – Tooltips beim Öffnen per Tastatur und an gesperrten Knöpfen
+Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; Navigation **Verlauf**.
+1. Mit den Pfeiltasten eine Zeile **Buchung** wählen und **Enter** drücken, die Maus nicht bewegen.
+Expected: Das Panel öffnet, der erste Knopf hat den Fokusrahmen; auch nach 2 Sekunden steht kein Hinweis über dem zweiten Knopf.
+2. **Tab** drücken, dann **Umschalt+Tab**.
+Expected: Beim jeweils fokussierten Knopf erscheint sein Hinweis.
+3. In der **Kassa** ohne eingerichteten Bondrucker einen Beleg öffnen und den Zeiger auf den gesperrten Knopf **Drucken** unter dem Bon legen.
+Expected: Der Hinweis „Bondrucker unter „Geräte“ einrichten“ erscheint.
+4. Im Kalender **Neuer Termin** öffnen, einen Gast ohne Telefon und E-Mail wählen und den Zeiger auf die Pille **Keine Kontaktmöglichkeit** legen.
+Expected: Der Hinweis „Ohne Telefon oder E-Mail gehen keine Erinnerung und keine Zusage hinaus, …“ erscheint.
+Closes: Auftrag T-197
+Result: ☐
+
+### T-198 – Anmeldemaske aus dem Textkatalog
+Start: Windows-App im Einzelplatz mit leerer Datenbank (erster Start), echtes Fenster.
+1. Die Anmeldemaske ansehen.
+Expected: Links „Rezeption, Kalender und Kassa für Ihr Day-Spa.“ und die drei Zeilen mit Symbol, rechts „Willkommen“, „Rezeption“, „Spa einrichten“ und „Schritt 1 von 3“; kein Text fehlt, nirgends „⚠“ oder ein Schlüssel wie `login.welcome`.
+2. Name des Spas eintragen, **Weiter**, Standort eintragen, **Weiter**.
+Expected: „Schritt 2 von 3“, dann „Schritt 3 von 3“ mit den Feldern „Ihr Name“, „Benutzername“, „Passwort“, „Passwort wiederholen“; das Land zeigt „Österreich“.
+3. Zwei verschiedene Passwörter eingeben und **Spa einrichten** drücken.
+Expected: „Die beiden Passwörter stimmen nicht überein.“
+4. Mit Windows-Sprachausgabe (Strg+Win+Eingabe) durch die Felder tabben.
+Expected: Die Felder werden mit ihrer deutschen Beschriftung angesagt.
+Closes: Auftrag T-198
+Result: ☐
+
+### T-203 – Start und Einrichtung aus dem Textkatalog
+Start: Windows-App im Einzelplatz, echtes Fenster, als Inhaberin; für Schritt 1 ein PC ohne Einrichtung ohne erreichbaren Server.
+1. Die App ohne „--standalone“ auf dem PC ohne Einrichtung starten.
+Expected: „Willkommen bei AISPA Studio“ mit den vier Wegen; nirgends „⚠“ oder ein Schlüssel wie `startup.choice.title`.
+2. Im Einzelplatz anmelden und auf der Karte **Betrieb einrichten** den Assistenten öffnen, mit **Weiter** oder **Überspringen** durch alle Schritte gehen.
+Expected: „Schritt 1 von …“ zählt mit; alle Beschriftungen, Hinweise und Knöpfe sind deutsch wie bisher; im Schritt Behandlungen steht nach **Behandlungen anlegen** „… angelegt, … übersprungen.“ in richtiger Ein- oder Mehrzahl.
+3. **Sicherung** öffnen, einen Ordner eintragen, **Speichern und sichern**.
+Expected: „Sicherung täglich nach …“, „Letzte Sicherung: …“, „Gesichert: …“ mit Ordner, Zeitpunkt und Dateiname; unter Windows der Satz zur Abendsicherung mit Uhrzeit.
+4. **Im Netz** öffnen.
+Expected: „Nicht freigegeben. AISPA Studio läuft nur auf diesem PC.“ und die übrigen Texte vollständig.
+5. Auf dem PC ohne Einrichtung (Schritt 1) **Mit einem vorhandenen Spa verbinden** wählen, in der Karte **Mit Server verbinden** als Serveradresse „http://spa.example.at“ eintragen und **Server verbinden** drücken.
+Expected: Die Karten „Mit Haupt-PC im Netz verbinden“ und „Mit Server verbinden“ stehen vollständig deutsch da; es erscheint „http:// ist unverschlüsselt. Die Adresse beginnt mit https://, z. B. https://spa.example.at.“
+Closes: Auftrag T-203
+Result: ☐
+
+### T-204 – Rest des Startbildschirms aus dem Textkatalog
+Start: Windows-App im Einzelplatz, echtes Fenster; für die Schritte 1 und 2 ein PC mit leerer Datenbank.
+1. Die App starten und den Startbildschirm bis zur Anmeldemaske beobachten.
+Expected: Die Statuszeile ist durchgehend deutsch; nirgends „⚠“ oder ein Schlüssel wie `startup.status.connecting`.
+2. **Aus einer Sicherung wiederherstellen …** öffnen und **Datei wählen** drücken, danach **Mit einem bestehenden Spa verbinden …** öffnen.
+Expected: Beide Karten stehen vollständig deutsch da; der Datei-Dialog heißt „Sicherung wählen“ mit dem Dateityp „Sicherung von AISPA Studio“.
+3. Als Inhaberin **Standorte & Räume** öffnen und die Öffnungszeiten ansehen, mit der Windows-Sprachausgabe durch die Zeitfelder tabben.
+Expected: „Montag“ bis „Sonntag“; angesagt wird z. B. „Montag öffnet“ und „Montag schließt“.
+4. An einem Empfangsgerät bis kurz vor die Leerlaufzeit warten.
+Expected: „Ohne Eingabe wird in … Sekunden abgemeldet.“ mit **Weiter arbeiten**.
+Closes: Auftrag T-204
+Result: ☐
+
+### T-205 – Programmhülle aus dem Textkatalog
+Start: Windows-App im Einzelplatz mit Beispiel-Spa, echtes Fenster, als Inhaberin.
+1. Anmelden und die Navigation links ansehen, jede Seite einmal öffnen.
+Expected: „Kalender“, „Kunden“, „Verlauf“, „Anfragen“ (falls eingeschaltet), „Kassa“, „Geräte“, „Abgleich“, „Sicherung“, „Verwaltung“, „Hilfe“, „Im Netz“, darunter Farbschema, „Schrift“ und Konto; nirgends „⚠“ oder ein Schlüssel wie `shell.nav.pos`.
+2. **Kassa** öffnen und mit Strg+Leertaste „KI und Hilfe“ öffnen, danach dasselbe auf **Geräte**.
+Expected: Kopf „KI und Hilfe“; die Erklärung passt jeweils zur offenen Seite.
+3. Das Konto-Menü und das Menü **Schrift** öffnen.
+Expected: „PIN“ oder „Neue PIN“ mit „… bis 8 Ziffern.“, „Speichern“, die Erklärung zur PIN, „Abmelden“; im Menü „Wie Windows (derzeit …)“, „Normal“, „Groß“, „Sehr groß“.
+4. Die Seite **Hilfe** öffnen; danach abmelden und auf der Anmeldemaske ein Fragezeichen anklicken.
+Expected: Die Seite lädt; über ihr „Offene Fragen an die Hilfe (…)“; das eigene Fenster heißt „AISPA Studio · Hilfe“.
+5. Im Kalender „Freie Zeit suchen“, „Warteliste“ und die Meldungen öffnen.
+Expected: Köpfe und Reiter sind deutsch wie bisher.
+Closes: Auftrag T-205
+Result: ☐
+
+### T-206 – Lagermasken aus dem Textkatalog
+Start: Windows-App mit Beispiel-Spa, echtes Fenster, als Inhaberin; Seite **Verwaltung**, Lager.
+1. Die Reiter **Zu tun**, **Bestand**, **Bestellen** und **Inventur** öffnen, im Bestand die Ansichten Material, Chargen und Bewegungen.
+Expected: Alle Texte stehen deutsch wie bisher da; nirgends „⚠“, ein Schlüssel wie `stock.view.textBlock.text` oder „ReflectionBinding“.
+2. **Einrichtung** (Lagerorte, Lieferanten) und **Bewegung buchen** öffnen, über Symbole und Knöpfe die Tooltips ansehen.
+Expected: Beschriftungen, Platzhalter in Feldern und Tooltips sind deutsch und vollständig.
+Closes: Auftrag T-206
+Result: ☐
+
+### T-207 – Alle Masken aus dem Textkatalog
+Start: Windows-App mit Beispiel-Spa, echtes Fenster, als Inhaberin.
+1. Kalender mit Termin-Panel, Kassa mit einem Warenkorb und den Bereich Kunden mit einer Kundenkarte öffnen.
+Expected: Alle Texte, Tooltips und Platzhalter stehen deutsch wie bisher da; nirgends „⚠“, ein Schlüssel wie `calendar.view.textBlock.text` oder „ReflectionBinding“.
+2. Verwaltung, Team (Personenkarte), Kosten, Berichte (Überblick), Posteingang, Handbuch und Geräte öffnen; bei Feldern die Hilfe-Fragezeichen und bei ausgegrauten Knöpfen den Hinweis „Verfügbar …“ ansehen.
+Expected: Hilfetexte unter Feldern, Hinweise an ausgegrauten Knöpfen, Menüs („Weitere Aktionen“) und die Meldungsleisten sind deutsch und vollständig.
+Closes: Auftrag T-207
+Result: ☐
+
+### T-208 Block 1 – C#-Texte der gemeinsamen Dialoge und kleinerer Masken aus dem Textkatalog
+Start: Windows-App mit Beispiel-Spa, echtes Fenster, als Inhaberin.
+1. Verwaltung, Firmendaten: einen Namen leeren und speichern, dann den Namen wieder eintragen und ein Feld ändern, die Maske wechseln und in der Rückfrage „Änderungen speichern?“ **Speichern**, **Verwerfen** und **Abbrechen** ansehen. Danach Handbuch: einen Eintrag anlegen und löschen („Eintrag löschen?“).
+Expected: Fehler am Feld, Rückfrage, Knöpfe und Meldungen stehen deutsch wie bisher da; nirgends „⚠“ oder ein Schlüssel wie `company.error.nameMissing`.
+2. Einstellungen, Abgleich (Netz): Stand und Zeilen zu wartenden Änderungen ansehen; bei einem Lagerort oder Lieferanten **Löschen** wählen und den Dialog „… löschen?“ prüfen; in der Kundenkarte den Kopierknopf neben einer Mailadresse anklicken.
+Expected: Stand-Sätze, Löschdialog und „Kopiert.“ sind deutsch und vollständig.
+Closes: Auftrag T-208 Block 1
+Result: ☐
+
+### T-209 – Lager-ViewModels mit Texten aus dem Textkatalog (Probelauf des Werkzeugs)
+Start: Windows-App mit Beispiel-Spa, echtes Fenster, als Inhaberin.
+1. Verwaltung, Lager: in „Bestand“ ein Material öffnen, die Bezeichnung leeren und speichern; „Material anlegen“ öffnen; in „Einrichtung“ einen neuen Lieferanten ohne Namen speichern.
+Expected: Überschriften, Knöpfe und Fehlermeldungen stehen deutsch wie bisher da; nirgends „⚠“ oder ein Schlüssel wie `stock.itemForm.nameError`.
+2. Lager: eine Buchung ohne Material speichern, in „Bestellungen“ eine Bestellung öffnen, in „Inventur“ die Knöpfe zum Drucken ansehen.
+Expected: Die Meldung zur fehlenden Angabe, Hinweise und Knopftexte sind deutsch und vollständig, Platzhalter (Nummer, Name) mit Werten gefüllt.
+Closes: Auftrag T-209
+Result: ☐
+### T-210 – Bondrucker über Epson ePOS (verschlüsselt)
+Start: Windows-App mit Beispiel-Spa, echtes Fenster, als Inhaberin; Epson-Bondrucker mit „Secure Printing“ im Netz, vorher aus- und eingeschaltet, Startzettel gedruckt.
+1. Geräte › Bondrucker: Adresse des Druckers eintragen, bei „Anschluss“ „Epson ePOS (verschlüsselt)“ wählen, **Probedruck**.
+Expected: Der Zettel „AISPA Studio · Probedruck“ kommt aus dem Drucker, daneben steht „Probedruck geschickt.“
+2. Im Abschnitt „Bondrucker“ **Speichern**; im Abschnitt „Kartenterminal“ steht ein eigenes **Speichern**. Dann in der Kassa einen Beleg kassieren und drucken.
+Expected: Der Beleg kommt vollständig mit Umlauten, €-Zeichen, QR-Code und Schnitt.
+3. Den Deckel des Druckers öffnen und **Probedruck** klicken.
+Expected: Daneben steht „Der Bondrucker unter … antwortet nicht. …“ oder ein Code, die App hängt nicht.
+Closes: Auftrag T-210
+Result: ☐
+
+### T-213 – Kundenkarte „Termine am liebsten“ behält die feste Therapeut:in
+Start: Windows-App mit Beispieldaten, als Inhaberin; „Kunden“.
+1. Bei einer Kundin unter „Termine am liebsten“ eine Person wählen, **fest (nur diese Person)** ankreuzen, **Speichern**. Diese Person unter „Verwaltung“ › „Team“ auf nicht mehr aktiv setzen. In der Kundenkarte den Stift klicken, nur die Wunschzeit ändern, **Speichern**.
+Expected: Unter **Person** steht „Bisherige Person (nicht in der Auswahl)“; nach dem Speichern ist die Vorliebe samt „fest“ noch da.
+2. Die App mit Server betreiben, den Server stoppen, bevor eine Kundenkarte zum ersten Mal den Stift bekommt, dann den Stift klicken.
+Expected: Das Formular bleibt zu, die Karte zeigt eine Fehlermeldung. Nach dem Start des Servers öffnet der nächste Klick das Formular.
+Closes: Aufgabe T-213
 Result: ☐

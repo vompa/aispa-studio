@@ -238,7 +238,7 @@ public static class ReleaseUnsecuredBookingHandler
         }
 
         var booking = services.GetRequiredService<BookingService>();
-        if (await booking.CancelAsync(appointment.Id, "Freigegeben: keine Karte für die Ausfallgebühr hinterlegt", ct) is not BookingOutcome.Success)
+        if (await booking.CancelAsync(appointment.Id, SystemCancelReasons.CardMissing, ct) is not BookingOutcome.Success)
         {
             // Termin wurde gerade geändert: Hinterlegung zurücksetzen, der nächste Lauf versucht es erneut.
             await online.CardGuarantees.Where(g => g.Id == guarantee.Id && g.Status == CardGuaranteeStatus.Released)

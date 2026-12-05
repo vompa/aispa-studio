@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -7,7 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace AispaStudio.Desktop.ViewModels;
 
 public sealed partial class RegisterWizardViewModel(IWorkstationApi api, CurrentAccess access, Guid? preferredLocation,
-    ToastState? toast = null, TimeProvider? time = null) : ViewModelBase
+    ToastState? toast = null, TimeProvider? time = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(CodeError), nameof(StepText), nameof(StepTitle), nameof(FinishText))
 {
     private const int PlaceStep = 1;
     private const int ProviderStep = 2;
@@ -19,7 +20,22 @@ public sealed partial class RegisterWizardViewModel(IWorkstationApi api, Current
     public event Func<CashRegisterDto, Task>? RegisterCreated;
     public event Action<CashRegisterDto>? RegisterUpdated;
 
-    public static IReadOnlyList<CountryOption> Countries => CompanyViewModel.Countries;
+    private IReadOnlyList<CountryOption>? _countries;
+
+    public IReadOnlyList<CountryOption> Countries => CachedChoices(ref _countries, CountryOption.For);
+
+    /// <summary>
+    /// Beim Sprachwechsel entsteht die Länderliste neu; die Wahl folgt dem Ländercode. Sie wird am Setter vorbei gesetzt: Das Land ändert sich nicht,
+    /// Anbieter und getippte Zugangsdaten bleiben.
+    /// </summary>
+    protected override void RenewChoiceLists()
+    {
+        var code = _country.Code;
+        _countries = null;
+        OnPropertyChanged(nameof(Countries));
+        _country = Countries.First(option => option.Code == code);
+        OnPropertyChanged(nameof(Country));
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowNoLocations))]
@@ -35,9 +51,23 @@ public sealed partial class RegisterWizardViewModel(IWorkstationApi api, Current
     [NotifyCanExecuteChangedFor(nameof(NextCommand), nameof(CreateCommand))]
     public partial LocationDto? Location { get; set; }
 
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(NextCommand), nameof(CreateCommand))]
-    public partial CountryOption Country { get; set; } = Countries[0];
+    private CountryOption _country = CountryOption.For(translator)[0];
+
+    public CountryOption Country
+    {
+        get => _country;
+        set
+        {
+            if (SetChoice(ref _country, value))
+            {
+                Provider = null;
+                Providers = [];
+                Error = null;
+                NextCommand.NotifyCanExecuteChanged();
+                CreateCommand.NotifyCanExecuteChanged();
+            }
+        }
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowNoProviders))]
@@ -75,7 +105,7 @@ public sealed partial class RegisterWizardViewModel(IWorkstationApi api, Current
     public partial string Code { get; set; } = "";
 
     public string? CodeError => Code.Length != 0 && !RegisterCode().IsMatch(Code.Trim())
-        ? "Buchstaben, Ziffern und Bindestrich verwenden, höchstens 50 Zeichen."
+        ? T(TextKeys.Keys.Register.Wizard.CodeError)
         : null;
 
     [ObservableProperty]
@@ -87,15 +117,15 @@ public sealed partial class RegisterWizardViewModel(IWorkstationApi api, Current
     [NotifyCanExecuteChangedFor(nameof(NextCommand), nameof(BackCommand), nameof(CreateCommand))]
     public partial int Step { get; private set; } = PlaceStep;
 
-    public string StepText => $"Schritt {Step} von {FinishStep}";
+    public string StepText => T(TextKeys.Keys.Register.Wizard.StepText, new { step = Step, finishStep = FinishStep });
 
     public string StepTitle => Step switch
     {
-        PlaceStep => "Standort und Land",
-        ProviderStep => "Art der Kassa",
-        DetailsStep => "Kassen-ID und Belegkopf",
-        CreateStep => "Kassa und Startbeleg",
-        _ => "Kassa angelegt",
+        PlaceStep => T(TextKeys.Keys.Register.Wizard.StepTitle),
+        ProviderStep => T(TextKeys.Keys.Register.Wizard.StepTitle2),
+        DetailsStep => T(TextKeys.Keys.Register.Wizard.StepTitle3),
+        CreateStep => T(TextKeys.Keys.Register.Wizard.StepTitle4),
+        _ => T(TextKeys.Keys.Register.Wizard.StepTitle5),
     };
 
     public bool ShowPlace => Step == PlaceStep;
@@ -125,25 +155,18 @@ public sealed partial class RegisterWizardViewModel(IWorkstationApi api, Current
 
     public string FinishText => (Created?.Country, ShowPracticeFinish) switch
     {
-        (FiscalCountry.AT, true) => "Diese Übungskassa nicht in FinanzOnline registrieren. Für den Echtbetrieb eine eigene Kassa einrichten.",
-        (FiscalCountry.AT, false) => "Die Kassa in FinanzOnline registrieren und den Startbeleg prüfen.",
-        (FiscalCountry.DE, true) => "Diese Übungskassa nicht über ELSTER melden. Für den Echtbetrieb eine eigene Kassa einrichten.",
-        (FiscalCountry.DE, false) => "Die Kassa über ELSTER melden. Die Anleitung steht in der Hilfe zur Kasseneinrichtung.",
-        (_, true) => "Für den Echtbetrieb eine eigene Kassa einrichten.",
-        _ => "Die Kassa ist für den Echtbetrieb eingerichtet.",
+        (FiscalCountry.AT, true) => T(TextKeys.Keys.Register.Wizard.FinishText),
+        (FiscalCountry.AT, false) => T(TextKeys.Keys.Register.Wizard.FinishText2),
+        (FiscalCountry.DE, true) => T(TextKeys.Keys.Register.Wizard.FinishText3),
+        (FiscalCountry.DE, false) => T(TextKeys.Keys.Register.Wizard.FinishText4),
+        (_, true) => T(TextKeys.Keys.Register.Wizard.FinishText5),
+        _ => T(TextKeys.Keys.Register.Wizard.FinishText6),
     };
-
-    partial void OnCountryChanged(CountryOption value)
-    {
-        Provider = null;
-        Providers = [];
-        Error = null;
-    }
 
     partial void OnProviderChanged(FiscalProviderDto? value)
     {
         ClearCredentials();
-        CredentialFields = [.. (value?.Fields ?? []).Select(field => new FiscalCredentialEntry(field, NotifyCredentialChanged))];
+        CredentialFields = [.. (value?.Fields ?? []).Select(field => new FiscalCredentialEntry(field, NotifyCredentialChanged, Translator))];
         NotifyCredentialChanged();
         PracticeMode = false;
         PracticeConfirmed = false;
@@ -168,7 +191,7 @@ public sealed partial class RegisterWizardViewModel(IWorkstationApi api, Current
             var result = await api.GetAsync<List<LocationDto>>("api/locations").ConfigureAwait(true);
             if (result.Value is null)
             {
-                Error = result.Error ?? "Die Standorte wurden nicht geladen.";
+                Error = result.Error ?? T(TextKeys.Keys.Register.Wizard.Error);
                 return;
             }
 
@@ -219,7 +242,7 @@ public sealed partial class RegisterWizardViewModel(IWorkstationApi api, Current
                 var result = await api.GetAsync<List<FiscalProviderDto>>($"api/pos/fiscal/providers?country={Country.Code}").ConfigureAwait(true);
                 if (result.Value is null)
                 {
-                    Error = result.Error ?? "Die Anbieter wurden nicht geladen.";
+                    Error = result.Error ?? T(TextKeys.Keys.Register.Wizard.Error2);
                     return;
                 }
 
@@ -269,14 +292,14 @@ public sealed partial class RegisterWizardViewModel(IWorkstationApi api, Current
             var result = await api.PostAsync<CashRegisterDto>("api/pos/registers", input).ConfigureAwait(true);
             if (result.Value is not { } created)
             {
-                Error = result.Error ?? "Die Kassa wurde nicht angelegt.";
+                Error = result.Error ?? T(TextKeys.Keys.Register.Wizard.Error3);
                 return;
             }
 
             Created = created;
             ClearCredentials();
             var clock = time ?? TimeProvider.System;
-            Fiscal = new RegisterFiscalViewModel(api, created, toast ?? new ToastState(clock), clock.LocalTimeZone, showProvider: false)
+            Fiscal = new RegisterFiscalViewModel(api, created, toast ?? new ToastState(clock), clock.LocalTimeZone, showProvider: false, Translator)
             {
                 Dialogs = Dialogs,
             };

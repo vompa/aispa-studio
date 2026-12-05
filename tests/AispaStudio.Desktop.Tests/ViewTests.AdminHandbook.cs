@@ -36,7 +36,7 @@ public sealed partial class ViewTests
     private static async Task<ShellViewModel> OpenHandbook(Window window, MainViewModel main)
     {
         var shell = await OpenAdminPage(window, main);
-        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Handbuch");
+        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "handbook");
         await Pump(Settling);
         await Pump(Settling);
         Assert.Same(shell.AdminPage.Handbook, shell.AdminPage.Content);
@@ -119,7 +119,7 @@ public sealed partial class ViewTests
             var shell = await OpenAdminPage(window, main);
             await AssertNoBindingErrors(log, "Handbuch", () =>
             {
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Handbuch");
+                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "handbook");
                 return Task.CompletedTask;
             });
             var handbook = shell.AdminPage.Handbook!;
@@ -130,7 +130,7 @@ public sealed partial class ViewTests
             await AssertNoBindingErrors(log, "Fehler", async () => await handbook.SaveChangesAsync());
             await AssertNoBindingErrors(log, "Anderer Bereich", () =>
             {
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Behandlungen");
+                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "treatments");
                 return Task.CompletedTask;
             });
             log.AssertClean();

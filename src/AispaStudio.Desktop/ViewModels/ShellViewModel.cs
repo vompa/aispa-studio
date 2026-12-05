@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -8,9 +9,13 @@ using CommunityToolkit.Mvvm.Input;
 namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>Eintrag in der Navigation links; <c>Badge</c> zeigt eine Zahl am Symbol (z. B. offene Nachrichten).</summary>
-public sealed partial class NavItem(string title, string icon, ViewModelBase page) : ObservableObject
+public sealed partial class NavItem(string key, string titleKey, string icon, ViewModelBase page, ITranslator? translator = null)
+    : LocalizedViewModel(translator, nameof(Title), nameof(AccessibleName))
 {
-    public string Title { get; } = title;
+    /// <summary>Kennung der Seite für Hilfe und KI, z. B. „geraete“ oder „im-netz“; unabhängig von der Sprache.</summary>
+    public string Key { get; } = key;
+
+    public string Title => T(titleKey);
 
     public string Icon { get; } = icon;
 
@@ -24,14 +29,14 @@ public sealed partial class NavItem(string title, string icon, ViewModelBase pag
     public bool HasBadge => Badge is not null;
 
     /// <summary>Name der Zeile für den Screenreader: „Posteingang, 3 offen“; ohne Zahl nur die Seite.</summary>
-    public string AccessibleName => Badge is null ? Title : $"{Title}, {Badge} offen";
+    public string AccessibleName => Badge is null ? Title : T(TextKeys.Keys.Shell.Nav.Badge, new { title = Title, open = Badge });
 }
 
 /// <summary>
 /// Rahmen nach der Anmeldung: Navigation links (Kalender und weitere Bereiche), unten Farbschema, Verbindung und Abmelden.
 /// Die Bereiche bleiben beim Wechseln erhalten, damit Tag, Standort und Auswahl nicht verloren gehen.
 /// </summary>
-public partial class ShellViewModel : ViewModelBase, IDisposable
+public partial class ShellViewModel : LocalizedViewModel, IDisposable
 {
     private readonly ThemeController _theme;
     private readonly ITypeScaleController _typeScale;
@@ -52,7 +57,10 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
     public ShellViewModel(IWorkstationApi api, CurrentUser user, ILiveUpdates? live, TimeProvider time, ThemeController theme,
         string connection, Func<Task> signOut, TimeSpan? checkInterval = null, SystemModules? modules = null,
         SharedDeviceDto? device = null, Action<SharedDeviceDto?>? deviceChanged = null, ILocalServer? local = null, IConfirmDialogs? dialogs = null,
-        ServerLinkViewModel? serverLink = null, Action? closeApp = null, ITypeScaleController? typeScale = null)
+        ServerLinkViewModel? serverLink = null, Action? closeApp = null, ITypeScaleController? typeScale = null, ITranslator? translator = null)
+        : base(translator, nameof(ConnectionText), nameof(ConnectionTip), nameof(OfflineBanner), nameof(LongOutageHint), nameof(FailedMessage),
+            nameof(Banners), nameof(SignOutText), nameof(PinLabel), nameof(PinHelp), nameof(UserText), nameof(AccountName), nameof(ThemeText),
+            nameof(ThemeAccessibleName), nameof(ThemeTip), nameof(TextSizeOptions), nameof(TextSizeText), nameof(TextSizeAccessibleName))
     {
         _typeScale = typeScale ?? new TypeScaleController(SystemTextScale.Default);
         _demoDialogs = dialogs;
@@ -69,12 +77,12 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
         HasInbox = user.Rights.Contains(AccessRight.Book) && modules?.BookingIntake != false;
         Connection = connection;
         Confirmation = new ToastState(time);
-        Calendar = new CalendarViewModel(api, user, live, time, theme.Store, Confirmation, _typeScale) { CanAskAssistant = modules?.Assistant != false };
-        Customers = new CustomersViewModel(api, time, Confirmation) { User = user, BookRequested = BookForCustomer };
-        Activity = new ActivityViewModel(api, user, time, Confirmation) { LocationSource = () => Calendar.Location, LocationsSource = () => Calendar.Locations };
-        Pos = new PosViewModel(api, time, theme.Store, toast: Confirmation) { OwnerLevel = user.Access?.Role is StaffRole.Owner or StaffRole.GeneralManager, MaySuperviseCash = user.Rights.Contains(AccessRight.SuperviseCash), MaySeeAmountReports = user.Rights.Contains(AccessRight.ViewAmountReports) };
+        Calendar = new CalendarViewModel(api, user, live, time, theme.Store, Confirmation, _typeScale, Translator) { CanAskAssistant = modules?.Assistant != false };
+        Customers = new CustomersViewModel(api, time, Confirmation, Translator) { User = user, BookRequested = BookForCustomer };
+        Activity = new ActivityViewModel(api, user, time, Confirmation, Translator) { LocationSource = () => Calendar.Location, LocationsSource = () => Calendar.Locations };
+        Pos = new PosViewModel(api, time, theme.Store, toast: Confirmation, translator: Translator) { OwnerLevel = user.Access?.Role is StaffRole.Owner or StaffRole.GeneralManager, MaySuperviseCash = user.Rights.Contains(AccessRight.SuperviseCash), MaySeeAmountReports = user.Rights.Contains(AccessRight.ViewAmountReports) };
         HasPin = user.HasPin;
-        Devices = new DevicesViewModel(api, theme.Store)
+        Devices = new DevicesViewModel(api, theme.Store, translator: Translator)
         {
             CanManageDevice = user.Rights.Contains(AccessRight.ManageStaff),
             CanManageTerminals = user.Rights.Contains(AccessRight.ManageLocation),
@@ -86,15 +94,18 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
                 deviceChanged?.Invoke(d);
             },
         };
-        Inbox = new InboxViewModel(api, live, time);
+        Inbox = new InboxViewModel(api, live, time, translator: Translator);
         Calendar.Dialogs = Customers.Dialogs = Activity.Dialogs = Pos.Dialogs = Devices.Dialogs = Inbox.Dialogs = dialogs;
         // Das Backoffice (ADR 0070) hat weder Kalender noch Kunden; es arbeitet in der Verwaltung.
-        List<NavItem> pages = HasCalendar ? [new("Kalender", Icons.Calendar, Calendar), new("Kunden", Icons.Users, Customers), new("Verlauf", Icons.History, Activity)] : [];
+        List<NavItem> pages = HasCalendar
+            ? [Nav("kalender", TextKeys.Keys.Shell.Nav.Calendar, Icons.Calendar, Calendar), Nav("kunden", TextKeys.Keys.Shell.Nav.Customers, Icons.Users, Customers),
+                Nav("verlauf", TextKeys.Keys.Shell.Nav.Activity, Icons.History, Activity)]
+            : [];
         if (user.Rights.Contains(AccessRight.Book))
         {
             if (HasInbox)
             {
-                var inbox = new NavItem("Anfragen", Icons.Mail, Inbox);
+                var inbox = Nav("anfragen", TextKeys.Keys.Shell.Nav.Inbox, Icons.Mail, Inbox);
                 pages.Add(inbox);
                 Inbox.PropertyChanged += (_, e) =>
                 {
@@ -105,8 +116,8 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
                 };
             }
 
-            pages.Add(new("Kassa", Icons.Register, Pos));
-            pages.Add(new("Geräte", Icons.Printer, Devices));
+            pages.Add(Nav("kassa", TextKeys.Keys.Shell.Nav.Pos, Icons.Register, Pos));
+            pages.Add(Nav("geraete", TextKeys.Keys.Shell.Nav.Devices, Icons.Printer, Devices));
             Calendar.CheckoutRequested = CheckoutAsync;
             Customers.CheckoutRequested = CheckoutAsync;
             Calendar.CheckoutWithArticleRequested = CheckoutAsync;
@@ -118,15 +129,15 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
         if (local is not null)
         {
             NavItem? item = null;
-            Sync = new SyncViewModel(api, local, time)
+            Sync = new SyncViewModel(api, local, time, Translator)
             {
                 CanConfigure = user.Rights.Contains(AccessRight.ManageLocation),
                 CanResolve = user.Rights.Contains(AccessRight.Book),
                 ConflictsChanged = count => item!.Badge = count > 0 ? count.ToString(System.Globalization.CultureInfo.InvariantCulture) : null,
             };
-            item = new NavItem("Abgleich", Icons.Refresh, Sync);
+            item = Nav("abgleich", TextKeys.Keys.Shell.Nav.Sync, Icons.Refresh, Sync);
             pages.Add(item);
-            Backup = new BackupViewModel(local, theme.Store, time, WindowsBackupScheduler.ForThisPc())
+            Backup = new BackupViewModel(local, theme.Store, time, WindowsBackupScheduler.ForThisPc(), Translator)
             {
                 CanConfigure = user.Rights.Contains(AccessRight.ManageLocation),
                 IsDemo = IsDemo,
@@ -138,8 +149,8 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
                     RefreshBanners();
                 }
             };
-            pages.Add(new NavItem("Sicherung", Icons.Archive, Backup));
-            Network = new NetworkViewModel(local) { CanConfigure = user.Rights.Contains(AccessRight.ManageLocation) };
+            pages.Add(Nav("sicherung", TextKeys.Keys.Shell.Nav.Backup, Icons.Archive, Backup));
+            Network = new NetworkViewModel(local, Translator) { CanConfigure = user.Rights.Contains(AccessRight.ManageLocation) };
         }
         else if (serverLink is not null)
         {
@@ -148,21 +159,21 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
         }
 
         // Verwaltung (ADR 0084): alle Bereiche nativ in der App (seit Slice 103 ohne eingebettete Team-Oberfläche).
-        AdminPage = new AdminPageViewModel(api, user, time, live, modules, Confirmation) { Dialogs = dialogs };
-        pages.Add(new NavItem("Verwaltung", Icons.Sliders, AdminPage));
+        AdminPage = new AdminPageViewModel(api, user, time, live, modules, Confirmation, Translator) { Dialogs = dialogs };
+        pages.Add(Nav("verwaltung", TextKeys.Keys.Shell.Nav.Admin, Icons.Sliders, AdminPage));
         _web = new ServerWeb(api);
-        Help = new HelpViewModel(() => _web.Address, time: time, prepare: _web.LookUpAsync, typeScale: _typeScale, theme: theme);
+        Help = new HelpViewModel(() => _web.Address, time: time, prepare: _web.LookUpAsync, typeScale: _typeScale, theme: theme, translator: Translator);
         Help.FollowTypeScale();
         Help.FollowTheme();
-        pages.Add(new NavItem("Hilfe", Icons.Help, Help));
+        pages.Add(Nav("hilfe", TextKeys.Keys.Shell.Nav.Help, Icons.Help, Help));
         // Unten, direkt über dem Farbschema (T-106): Netz gehört zur Verbindung, nicht zu den Fachbereichen.
         if (Network is not null)
         {
-            pages.Add(new NavItem("Im Netz", Icons.Wifi, Network));
+            pages.Add(Nav("im-netz", TextKeys.Keys.Shell.Nav.Network, Icons.Wifi, Network));
         }
         else if (serverLink is not null)
         {
-            pages.Add(new NavItem("Netz", Icons.Wifi, serverLink));
+            pages.Add(Nav("netz", TextKeys.Keys.Shell.Nav.ServerLink, Icons.Wifi, serverLink));
         }
         Help.Role = user.Access?.Role;
         Help.Standalone = modules?.Standalone == true;
@@ -173,7 +184,7 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
         HelpContent.ShowInApp = ShowHelpInPanel;
         HelpContent.ShowManualInApp = ShowHelp;
         // Hilfe in der Leiste (ADR 0079, Nachtrag): dieselbe Hilfe-Seite im Modus „ansicht=leiste“, mit eigenem eingebetteten Browser.
-        var helpArea = new HelpViewModel(() => _web.Address, time: time, prepare: _web.LookUpAsync, typeScale: _typeScale, theme: theme) { Role = user.Access?.Role, Standalone = modules?.Standalone == true, InPanel = true };
+        var helpArea = new HelpViewModel(() => _web.Address, time: time, prepare: _web.LookUpAsync, typeScale: _typeScale, theme: theme, translator: Translator) { Role = user.Access?.Role, Standalone = modules?.Standalone == true, InPanel = true };
         helpArea.FollowTypeScale();
         helpArea.FollowTheme();
         Companion = new CompanionViewModel(api, theme.Store,
@@ -181,7 +192,7 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
             (user.Rights.Contains(AccessRight.ViewCalendar) || user.Rights.Contains(AccessRight.ViewFinance)) && modules?.Assistant != false,
             user.Rights.Contains(AccessRight.ViewFinance) ? AssistantAudience.Management
                 : user.Rights.Contains(AccessRight.Book) ? AssistantAudience.Reception : AssistantAudience.Therapist,
-            () => Calendar.Location?.Id, time: time)
+            () => Calendar.Location?.Id, time: time, translator: Translator)
         {
             ReportsOnly = !user.Rights.Contains(AccessRight.ViewCalendar),
             HistoryOwner = user.Id,
@@ -327,11 +338,15 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
         theme.PropertyChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(ThemeText));
+            OnPropertyChanged(nameof(ThemeAccessibleName));
+            OnPropertyChanged(nameof(ThemeTip));
             OnPropertyChanged(nameof(ThemeIsLight));
             OnPropertyChanged(nameof(ThemeIsDark));
             OnPropertyChanged(nameof(ThemeIsSystem));
         };
     }
+
+    private NavItem Nav(string key, string titleKey, string icon, ViewModelBase page) => new(key, titleKey, icon, page, Translator);
 
     public CurrentUser User { get; }
 
@@ -466,7 +481,7 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
     public partial bool ShowAllBanners { get; private set; }
 
     /// <summary>Welche Banner gerade stehen (höchstens zwei, Abgleichfehler zuerst).</summary>
-    public ShellBanners Banners => ShellBanners.For(HasFailed, IsOffline, ShowsBackupReminder, ShowAllBanners);
+    public ShellBanners Banners => ShellBanners.For(HasFailed, IsOffline, ShowsBackupReminder, ShowAllBanners, Translator);
 
     /// <summary>Das Sicherungs-Banner steht auf allen Seiten außer „Sicherung“: dort zeigt die Seite den Zustand selbst, und „Sicherung öffnen“ führte auf die eigene Seite.</summary>
     private bool ShowsBackupReminder => Backup?.HasReminder == true && SelectedPage?.Page != Backup;
@@ -498,25 +513,38 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
     /// </summary>
     public bool ShowConnection => !_runsLocally;
 
-    public string ConnectionText => IsOffline ? "Offline" : PendingCount > 0 ? "Gleicht ab" : "Online";
+    public string ConnectionText => T(IsOffline ? TextKeys.Keys.Shell.Connection.Offline : PendingCount > 0 ? TextKeys.Keys.Shell.Connection.Syncing : TextKeys.Keys.Shell.Connection.Online);
 
-    public string ConnectionTip => IsOffline
-        ? $"Keine Verbindung.{(PendingCount > 0 ? $" {PendingCount} Änderung(en) vorgemerkt." : "")}"
-        : PendingCount > 0 ? $"{PendingCount} vorgemerkte Änderung(en) werden gesendet." : Connection;
+    public string ConnectionTip => (IsOffline, PendingCount) switch
+    {
+        (true, > 0) => T(TextKeys.Keys.Shell.Connection.OfflinePendingTip, new { count = PendingCount }),
+        (true, _) => T(TextKeys.Keys.Shell.Connection.OfflineTip),
+        (false, > 0) => T(TextKeys.Keys.Shell.Connection.PendingTip, new { count = PendingCount }),
+        _ => Connection,
+    };
 
-    public string? OfflineBanner => IsOffline
-        ? "Keine Verbindung. Kalender und Kunden zeigen den zuletzt geladenen Stand; Buchungen, Verschieben und Status werden " +
-          "vorgemerkt und beim nächsten Kontakt gesendet. Die Kassa gibt Ersatzbelege aus. " +
-          $"Die App prüft alle {_checkInterval.TotalSeconds:0} Sekunden von selbst und lädt neu, sobald die Verbindung wieder steht." +
-          (PendingCount > 0 ? $" Vorgemerkt: {PendingCount}." : "") +
-          (LongOutageHint is { } outage ? $" {outage}" : "")
-        : null;
+    public string? OfflineBanner
+    {
+        get
+        {
+            if (!IsOffline)
+            {
+                return null;
+            }
+
+            var banner = T(PendingCount > 0 ? TextKeys.Keys.Shell.Offline.BannerPending : TextKeys.Keys.Shell.Offline.Banner,
+                new { seconds = $"{_checkInterval.TotalSeconds:0}", pending = PendingCount });
+            return LongOutageHint is { } outage ? $"{banner} {outage}" : banner;
+        }
+    }
 
     /// <summary>
     /// Text unter „Beim Abgleich nicht übernommen“: wartet ein abgelehnter Ersatzbeleg seit mehr als 48 Stunden, steht die Erinnerung an die
     /// Meldung auch hier, denn mit Verbindung gibt es den Hinweis „Keine Verbindung“ nicht.
     /// </summary>
-    public string FailedMessage => LongOutageHint is { } outage ? $"Bitte neu klären. {outage}" : "Bitte neu klären.";
+    public string FailedMessage => LongOutageHint is { } outage
+        ? T(TextKeys.Keys.Shell.Failed.MessageWithHint, new { hint = outage })
+        : T(TextKeys.Keys.Shell.Failed.Message);
 
     /// <summary>Ab dieser Dauer ohne Nacherfassung erinnert die App an die Meldung des Ausfalls (§ 17 RKSV, ADR 0096).</summary>
     public static readonly TimeSpan LongOutage = TimeSpan.FromHours(48);
@@ -532,8 +560,7 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
             var issued = (_api.Offline?.Pending.Select(p => p.Substitute) ?? []).Concat(_api.Offline?.Failed.Select(f => f.Substitute) ?? [])
                 .Select(s => s?.SubstituteIssuedAt).OfType<DateTimeOffset>().ToList();
             return issued.Count > 0 && issued.Min() is var oldest && _time.GetUtcNow() - oldest > LongOutage
-                ? $"Der älteste Ersatzbeleg ist vom {DayLayout.Local(oldest, _time.LocalTimeZone):dd.MM.yyyy HH:mm} und seit mehr als 48 Stunden nicht nacherfasst: " +
-                  "In Österreich den Ausfall der Kassa über FinanzOnline melden."
+                ? T(TextKeys.Keys.Shell.Offline.LongOutage, new { issued = $"{DayLayout.Local(oldest, _time.LocalTimeZone):dd.MM.yyyy HH:mm}" })
                 : null;
         }
     }
@@ -553,16 +580,16 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
         Devices.SharedDevice = device;
     }
 
-    public string SignOutText => Device is null ? "Abmelden" : "Person wechseln";
+    public string SignOutText => T(Device is null ? TextKeys.Keys.Shell.Account.SignOut : TextKeys.Keys.Shell.Account.SwitchPerson);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PinLabel))]
     [NotifyCanExecuteChangedFor(nameof(RemovePinCommand))]
     public partial bool HasPin { get; private set; }
 
-    public string PinLabel => HasPin ? "Neue PIN" : "PIN";
+    public string PinLabel => T(HasPin ? TextKeys.Keys.Shell.Pin.LabelNew : TextKeys.Keys.Shell.Pin.Label);
 
-    public string PinHelp => $"{PinMinimum} bis 8 Ziffern.";
+    public string PinHelp => T(TextKeys.Keys.Shell.Pin.Help, new { min = PinMinimum });
 
     private int PinMinimum => User.Access?.Role is StaffRole.Owner or StaffRole.GeneralManager ? 6 : 4;
 
@@ -598,7 +625,7 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
     {
         if (PinInput.Length < PinMinimum)
         {
-            PinError = $"Bitte eine PIN mit mindestens {PinMinimum} Ziffern eintragen.";
+            PinError = T(TextKeys.Keys.Shell.Pin.TooShort, new { min = PinMinimum });
             FocusRequested?.Invoke(PinField);
             return;
         }
@@ -611,7 +638,7 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        PinText = HasPin ? "PIN geändert." : "PIN festgelegt. Am Empfangsgerät reichen ab jetzt Name und PIN.";
+        PinText = T(HasPin ? TextKeys.Keys.Shell.Pin.Changed : TextKeys.Keys.Shell.Pin.Set);
         HasPin = true;
     }
 
@@ -627,21 +654,26 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        PinText = "PIN entfernt. Am Empfangsgerät melden Sie sich wieder voll an.";
+        PinText = T(TextKeys.Keys.Shell.Pin.Removed);
         HasPin = false;
     }
 
-    public string UserText => User.Access is { } access ? $"{User.DisplayName}\n{RoleText(access.Role)} · {access.TenantName}" : User.DisplayName;
+    public string UserText => User.Access is { } access ? $"{User.DisplayName}\n{RoleText(access.Role, Translator)} · {access.TenantName}" : User.DisplayName;
 
     /// <summary>Name des Konto-Knopfs für den Screenreader: „Konto Eva Muster, Inhaberin · …“ statt der Initialen.</summary>
-    public string AccountName => $"Konto {UserText.Replace("\n", ", ", StringComparison.Ordinal)}";
+    public string AccountName => T(TextKeys.Keys.Shell.Account.Name, new { user = UserText.Replace("\n", ", ", StringComparison.Ordinal) });
 
-    public string ThemeText => _theme.Choice switch
+    public string ThemeText => T(_theme.Choice switch
     {
-        ThemeChoice.Light => "Hell",
-        ThemeChoice.Dark => "Dunkel",
-        _ => "System",
-    };
+        ThemeChoice.Light => TextKeys.Keys.Shell.Theme.Light,
+        ThemeChoice.Dark => TextKeys.Keys.Shell.Theme.Dark,
+        _ => TextKeys.Keys.Shell.Theme.System,
+    });
+
+    /// <summary>Name des Farbschema-Knopfs für den Screenreader: „Farbschema: Hell“.</summary>
+    public string ThemeAccessibleName => T(TextKeys.Keys.Shell.Theme.Name, new { theme = ThemeText });
+
+    public string ThemeTip => T(TextKeys.Keys.Shell.Theme.Tip, new { theme = ThemeText });
 
     public bool ThemeIsLight => _theme.Choice == ThemeChoice.Light;
 
@@ -652,19 +684,24 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
     /// <summary>Die vier Möglichkeiten im Menü „Schriftgröße“: „Wie Windows“ (mit der wirksamen Stufe dahinter) und die drei Stufen; die gewählte ist markiert.</summary>
     public IReadOnlyList<TextSizeOption> TextSizeOptions =>
     [
-        new(null, $"Wie Windows (derzeit {TextSizeName(_typeScale.SystemSize)})", _typeScale.Choice is null),
+        new(null, T(TextKeys.Keys.Shell.TextSize.LikeWindows, new { size = TextSizeName(_typeScale.SystemSize) }), _typeScale.Choice is null),
         .. Enum.GetValues<TextSize>().Select(size => new TextSizeOption(size, TextSizeName(size), _typeScale.Choice == size)),
     ];
 
     /// <summary>Name des Knopfs in der Navigation für den Screenreader und die Kurzinfo: „Schriftgröße: Wie Windows (derzeit Groß)“.</summary>
-    public string TextSizeText => _typeScale.Choice is null ? $"Wie Windows (derzeit {TextSizeName(_typeScale.Effective)})" : TextSizeName(_typeScale.Effective);
+    public string TextSizeText => _typeScale.Choice is null
+        ? T(TextKeys.Keys.Shell.TextSize.LikeWindows, new { size = TextSizeName(_typeScale.Effective) })
+        : TextSizeName(_typeScale.Effective);
 
-    private static string TextSizeName(TextSize size) => size switch
+    /// <summary>Name und Kurzinfo des Knopfs „Schrift“: „Schriftgröße: Groß“.</summary>
+    public string TextSizeAccessibleName => T(TextKeys.Keys.Shell.TextSize.Name, new { size = TextSizeText });
+
+    private string TextSizeName(TextSize size) => T(size switch
     {
-        TextSize.Large => "Groß",
-        TextSize.ExtraLarge => "Sehr groß",
-        _ => "Normal",
-    };
+        TextSize.Large => TextKeys.Keys.Shell.TextSize.Large,
+        TextSize.ExtraLarge => TextKeys.Keys.Shell.TextSize.ExtraLarge,
+        _ => TextKeys.Keys.Shell.TextSize.Normal,
+    });
 
     /// <summary>Kalender laden; mit Buchungsrecht auch die Geräte, damit ein hier gewähltes Kartenterminal sofort angesteuert wird.</summary>
     public async Task InitializeAsync()
@@ -711,7 +748,7 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
         catch (Exception ex)
         {
             LogDeviceLoadFailure?.Invoke(ex);
-            Toast = "Die Geräte konnten nicht geladen werden.";
+            Toast = T(TextKeys.Keys.Shell.Toast.DevicesNotLoaded);
         }
     }
 
@@ -966,7 +1003,7 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
         RegisterWizard?.Close();
 
         Companion.InCalendar = value.Page == Calendar;
-        Companion.ShowPage(PageKey(value.Title));
+        Companion.ShowPage(value.Key);
         if (Companion.InCalendar)
         {
             SyncAssistantTab();
@@ -1169,11 +1206,6 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
         await Calendar.OpenAssistantOrderAsync(order).ConfigureAwait(true);
     }
 
-    /// <summary>Kennung der Seite für Hilfe und KI, z. B. „Geräte“ → „geraete“, „Im Netz“ → „im-netz“.</summary>
-    internal static string PageKey(string title) =>
-        title.ToLowerInvariant().Replace("ä", "ae", StringComparison.Ordinal).Replace("ö", "oe", StringComparison.Ordinal)
-            .Replace("ü", "ue", StringComparison.Ordinal).Replace(' ', '-');
-
     /// <summary>
     /// Kassa mit einer Rechnung von außen öffnen (Kalender, Kundenkarte, Gruppe, Eintritt, Assistent): immer auf dem Reiter „Kassieren“, sonst läge die
     /// Rechnung unsichtbar hinter „Belege“ oder „Kassenlade &amp; Abschluss“ (T-032). Die Navigation über die Seitenleiste behält den Reiter.
@@ -1311,7 +1343,7 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
         }
 
         registers.Fiscal?.HideSecrets();
-        var wizard = new RegisterWizardViewModel(_api, access, Calendar.Location?.Id, Confirmation, _time) { Dialogs = Pos.Dialogs };
+        var wizard = new RegisterWizardViewModel(_api, access, Calendar.Location?.Id, Confirmation, _time, Translator) { Dialogs = Pos.Dialogs };
         wizard.CloseRequested += () => RegisterWizard = null;
         wizard.RegisterCreated += register => Task.WhenAll(registers.RefreshAfterCreationAsync(register, wizard.Location?.Name),
             Pos.ApplyRegisterChangeAsync(register), AdminPage.Company?.LoadRegisterSetupAsync() ?? Task.CompletedTask);
@@ -1328,7 +1360,7 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        var wizard = new SetupWizardViewModel(_api, Confirmation, _time);
+        var wizard = new SetupWizardViewModel(_api, Confirmation, _time, Translator);
         wizard.CloseRequested += CloseSetupWizard;
         wizard.AdminRequested += step =>
         {
@@ -1378,14 +1410,12 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
     /// </summary>
     public ToastState Confirmation { get; }
 
-    /// <summary>Text der Meldung nach einem unerwarteten Fehler in der Oberfläche (T-055); der Fehler selbst steht in protokolle\app.log.</summary>
-    internal const string UnexpectedErrorText = "Unerwarteter Fehler protokolliert. Bitte erneut versuchen";
-
     /// <summary>
     /// Ein Fehler im UI-Thread wurde protokolliert und die App läuft weiter (T-052). Ohne Meldung täte ein Klick still nichts;
     /// deshalb dieselbe Warnung unten, die bis „Schließen“ stehen bleibt (meldungen.md M1).
     /// </summary>
-    internal void ReportUnexpectedError() => Toast = UnexpectedErrorText;
+    /// <remarks>Der Fehler selbst steht in protokolle\app.log (T-055).</remarks>
+    internal void ReportUnexpectedError() => Toast = T(TextKeys.Keys.Shell.Toast.UnexpectedError);
 
     /// <summary>
     /// Eine Antwort des Assistenten verweist auf eine Einstellung oder einen Bericht („Im Bericht öffnen“): die Verwaltung öffnet bei dieser Seite und diesem Reiter,
@@ -1397,8 +1427,6 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void NextTheme() => _theme.Next();
 
-    internal const string TextSizeNotSavedText = "Schriftgröße nicht gespeichert: gilt bis zum Abmelden";
-
     /// <summary>
     /// Wählt die Schriftgröße (null = „Wie Windows“); sie wirkt sofort, ohne Neustart, und wird je Person auf dem Server gespeichert.
     /// Scheitert das Speichern, bleibt die Größe für die Sitzung, und die Meldung nennt die Folge.
@@ -1409,10 +1437,11 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
         _typeScale.Choose(option.Size);
         OnPropertyChanged(nameof(TextSizeOptions));
         OnPropertyChanged(nameof(TextSizeText));
+        OnPropertyChanged(nameof(TextSizeAccessibleName));
         var result = await _api.PutAsync<object>("api/auth/me/text-size", new TextSizeChoice(option.Size)).ConfigureAwait(true);
         if (!result.Ok)
         {
-            Toast = TextSizeNotSavedText;
+            Toast = T(TextKeys.Keys.Shell.TextSize.NotSaved);
             return;
         }
 
@@ -1477,13 +1506,13 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
         }
     }
 
-    internal static string RoleText(StaffRole role) => role switch
+    internal static string RoleText(StaffRole role, ITranslator? translator = null) => (translator ?? Translations.German).Translate(role switch
     {
-        StaffRole.Reception => "Rezeption",
-        StaffRole.Therapist => "Therapie",
-        StaffRole.Manager => "Standortleitung",
-        StaffRole.GeneralManager => "Manager",
-        StaffRole.Backoffice => "Backoffice",
-        _ => "Inhaberin / Geschäftsführung",
-    };
+        StaffRole.Reception => TextKeys.Keys.Common.Role.Reception,
+        StaffRole.Therapist => TextKeys.Keys.Common.Role.Therapist,
+        StaffRole.Manager => TextKeys.Keys.Common.Role.Manager,
+        StaffRole.GeneralManager => TextKeys.Keys.Common.Role.GeneralManager,
+        StaffRole.Backoffice => TextKeys.Keys.Common.Role.Backoffice,
+        _ => TextKeys.Keys.Common.Role.Owner,
+    });
 }

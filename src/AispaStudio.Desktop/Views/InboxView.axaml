@@ -4,7 +4,7 @@
              xmlns:ui="using:AispaStudio.Desktop.Controls"
              xmlns:c="using:AispaStudio.Contracts"
              xmlns:views="using:AispaStudio.Desktop.Views"
-             xmlns:svc="using:AispaStudio.Desktop.Services"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.InboxView"
              x:DataType="vm:InboxViewModel">
   <UserControl.Styles>
@@ -17,17 +17,17 @@
     <!-- Kopfzeile -->
     <Grid Grid.ColumnSpan="2" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
       <StackPanel>
-        <TextBlock Text="Posteingang" Classes="h1" />
-        <TextBlock Text="Anfragen per Mail, SMS, WhatsApp, Anruf und Treatwell, von der KI vorbereitet" Classes="muted" />
+        <TextBlock Text="{loc:T inbox.view.textBlock.text}" Classes="h1" />
+        <TextBlock Text="{loc:T inbox.view.textBlock2.text}" Classes="muted" />
       </StackPanel>
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
         <!-- Filter, der sofort wirkt: ein Schalter (Design-Brief 5.23), kein Kontrollkästchen -->
-        <ToggleSwitch Content="Nur „Prüfen“" IsChecked="{Binding OnlyOpen}" VerticalAlignment="Center"
-                      AutomationProperties.Name="Nur Nachrichten mit Status „Prüfen“ zeigen" ToolTip.Tip="Zeigt nur Nachrichten, die noch geprüft werden müssen." />
+        <ToggleSwitch Content="{loc:T inbox.view.toggleSwitch.content}" IsChecked="{Binding OnlyOpen}" VerticalAlignment="Center"
+                      AutomationProperties.Name="{loc:T inbox.view.toggleSwitch.automationName}" ToolTip.Tip="{loc:T inbox.view.toggleSwitch.toolTip}" />
         <Border Classes="pill" Classes.ok="{Binding IsLive}" ToolTip.Tip="{Binding LiveTip}" AutomationProperties.Name="{Binding LiveTip}">
           <TextBlock Text="{Binding LiveText}" />
         </Border>
-        <Button Classes="icon" Command="{Binding RefreshCommand}" ToolTip.Tip="Aktualisieren">
+        <Button Classes="icon" Command="{Binding RefreshCommand}" ToolTip.Tip="{loc:T inbox.view.button.toolTip}">
           <ui:Icon Data="{x:Static ui:Icons.Refresh}" />
         </Button>
       </StackPanel>
@@ -37,8 +37,8 @@
     <Border Grid.Row="1" Classes="card" Padding="8" Margin="0,0,16,0">
       <Grid RowDefinitions="Auto,*">
         <StackPanel Margin="8">
-          <TextBlock Text="Lade …" Classes="muted" IsVisible="{Binding !Loaded}" />
-          <TextBlock Text="Keine Nachrichten." Classes="muted" IsVisible="{Binding IsEmpty}" />
+          <TextBlock Text="{loc:T inbox.view.textBlock3.text}" Classes="muted" IsVisible="{Binding !Loaded}" />
+          <TextBlock Text="{loc:T inbox.view.textBlock4.text}" Classes="muted" IsVisible="{Binding IsEmpty}" />
           <ui:InfoBar Severity="Error" Message="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
         </StackPanel>
         <ListBox Grid.Row="1" Classes="plain" ItemsSource="{Binding Mails}" SelectedItem="{Binding SelectedRow}">
@@ -81,7 +81,7 @@
       <Panel>
         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" IsVisible="{Binding !HasDetail}">
           <ui:Icon Data="{x:Static ui:Icons.Mail}" Foreground="{DynamicResource Fg3Brush}" Width="32" Height="32" HorizontalAlignment="Center" />
-          <TextBlock Text="Eine Nachricht aus der Liste wählen." Classes="muted" />
+          <TextBlock Text="{loc:T inbox.view.textBlock5.text}" Classes="muted" />
         </StackPanel>
         <!-- Unten 72 px Innenabstand: mit dem Seitenrand 16 endet die letzte Zeile über dem Knopf „KI und Hilfe“ (48 hoch, Rand 20) -->
         <ScrollViewer Padding="20,20,20,72" IsVisible="{Binding HasDetail}">
@@ -94,7 +94,7 @@
                     <!-- Kopf wie im Terminkopf des Kalenders: ist der Absender erkannt, zeigen Initialen und Name die Kundenübersicht -->
                     <Grid x:Name="InboxHeader" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
                       <Button x:Name="SenderAvatar" Classes="ghost" Padding="0" MinHeight="0" MinWidth="0" CornerRadius="22" VerticalAlignment="Top"
-                              Click="OnSenderOverviewClick" IsVisible="{Binding HasAssigned}" ToolTip.Tip="Kundenübersicht" AutomationProperties.Name="Kundenübersicht">
+                              Click="OnSenderOverviewClick" IsVisible="{Binding HasAssigned}" ToolTip.Tip="{loc:T inbox.view.senderAvatar.toolTip}" AutomationProperties.Name="{loc:T inbox.view.senderAvatar.automationName}">
                         <Border Classes="avatar" Width="44" Height="44" CornerRadius="22" Background="{DynamicResource AccentSoftBrush}">
                           <TextBlock Text="{Binding AssignedInitials}" FontSize="{DynamicResource FontSizeSubheading}" Foreground="{DynamicResource AccentBrush}" />
                         </Border>
@@ -134,7 +134,7 @@
                           <TextBlock Text="{Binding Details}" Classes="muted small" VerticalAlignment="Center" />
                         </StackPanel>
                       </StackPanel>
-                      <Button Grid.Column="2" Classes="ghost icon" Command="{Binding CloseCommand}" ToolTip.Tip="Schließen" AutomationProperties.Name="Schließen"
+                      <Button Grid.Column="2" Classes="ghost icon" Command="{Binding CloseCommand}" ToolTip.Tip="{loc:T inbox.view.button2.toolTip}" AutomationProperties.Name="{loc:T inbox.view.button.automationName}"
                               VerticalAlignment="Top">
                         <ui:Icon Data="{x:Static ui:Icons.Close}" />
                       </Button>
@@ -160,7 +160,7 @@
                       <views:AiPill VerticalAlignment="Top" Margin="0,1,0,0" />
                       <StackPanel Grid.Column="1" Spacing="2">
                         <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" />
-                        <views:AiFooter Why="{x:Static svc:AiLabels.WhyInboxRead}" />
+                        <views:AiFooter Why="{loc:T ai.label.whyInboxRead}" />
                       </StackPanel>
                     </Grid>
                     <Border Classes="card" Background="{DynamicResource WarnSoftBrush}" BorderBrush="{DynamicResource WarnBrush}" Padding="10,8"
@@ -180,9 +180,9 @@
                           <TextBlock Text="{Binding HoldDetail}" Classes="secondary small" TextWrapping="Wrap" />
                         </StackPanel>
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                          <Button Classes="primary" Content="Bestätigen" Command="{Binding ConfirmHoldCommand}"
-                                  ToolTip.Tip="Der Termin ist fest gebucht; die Bestätigung an den Gast wird entworfen." />
-                          <Button Content="Freigeben" Command="{Binding ReleaseHoldCommand}" ToolTip.Tip="Die Zeit ist wieder frei; der Gast bekommt keine Nachricht." />
+                          <Button Classes="primary" Content="{loc:T inbox.view.button.content}" Command="{Binding ConfirmHoldCommand}"
+                                  ToolTip.Tip="{loc:T inbox.view.button3.toolTip}" />
+                          <Button Content="{loc:T inbox.view.button2.content}" Command="{Binding ReleaseHoldCommand}" ToolTip.Tip="{loc:T inbox.view.button4.toolTip}" />
                         </StackPanel>
                       </Grid>
                     </Border>
@@ -193,10 +193,10 @@
                     <Border Classes="card" Background="{DynamicResource WarnSoftBrush}" BorderBrush="{DynamicResource WarnBrush}" Padding="12"
                             IsVisible="{Binding ShowAcceptPending}">
                       <StackPanel Spacing="6">
-                        <TextBlock Text="In Treatwell noch annehmen" Classes="group" />
+                        <TextBlock Text="{loc:T inbox.view.textBlock6.text}" Classes="group" />
                         <TextBlock Text="{Binding AcceptPendingText}" TextWrapping="Wrap" />
-                        <Button x:Name="PlatformAcceptedButton" Content="In Treatwell angenommen" Command="{Binding PlatformAcceptedCommand}" HorizontalAlignment="Left"
-                                ToolTip.Tip="Vermerkt, dass die Buchung in Treatwell angenommen ist; der Hinweis verschwindet." />
+                        <Button x:Name="PlatformAcceptedButton" Content="{loc:T inbox.view.platformAcceptedButton.content}" Command="{Binding PlatformAcceptedCommand}" HorizontalAlignment="Left"
+                                ToolTip.Tip="{loc:T inbox.view.platformAcceptedButton.toolTip}" />
                       </StackPanel>
                     </Border>
 
@@ -204,7 +204,7 @@
                       <StackPanel Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                           <views:AiPill />
-                          <TextBlock Text="Wer ist das?" Classes="group" VerticalAlignment="Center" />
+                          <TextBlock Text="{loc:T inbox.view.textBlock7.text}" Classes="group" VerticalAlignment="Center" />
                         </StackPanel>
                         <TextBlock Text="{Binding CandidatesHint}" Classes="muted small" TextWrapping="Wrap" />
                         <ItemsControl ItemsSource="{Binding Candidates}">
@@ -215,7 +215,7 @@
                                   <StackPanel Spacing="2">
                                     <!-- Der Name zeigt die Kundenübersicht wie im Kalender: wer ist das, wie oft war er da -->
                                     <Button Classes="link" HorizontalAlignment="Left" Click="OnCandidateOverviewClick"
-                                            ToolTip.Tip="Kundenübersicht" AutomationProperties.Name="{Binding Name, StringFormat='Kundenübersicht {0}'}">
+                                            ToolTip.Tip="{loc:T inbox.view.button5.toolTip}" AutomationProperties.Name="{Binding Name, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=inbox.view.customerOverviewName}">
                                       <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
                                       <Button.Flyout>
                                         <Flyout Placement="BottomEdgeAlignedLeft">
@@ -232,25 +232,25 @@
                                     <TextBlock Text="{Binding Reason}" Classes="secondary" TextWrapping="Wrap" />
                                     <TextBlock Text="{Binding StageText}" Classes="muted small" TextWrapping="Wrap" />
                                   </StackPanel>
-                                  <Button Grid.Column="1" Content="Zuordnen" Command="{Binding AssignCommand}" VerticalAlignment="Center" />
+                                  <Button Grid.Column="1" Content="{loc:T inbox.view.button3.content}" Command="{Binding AssignCommand}" VerticalAlignment="Center" />
                                 </Grid>
                               </Border>
                             </DataTemplate>
                           </ItemsControl.ItemTemplate>
                         </ItemsControl>
                         <!-- Der Haken gilt nur für „Zuordnen“ (der Server wertet ihn nur dort aus) und steht deshalb unter den Vorschlägen, getrennt von „Neu anlegen“ -->
-                        <CheckBox x:Name="RememberContactBox" Content="Beim Zuordnen Adresse/Nummer merken" IsChecked="{Binding RememberContact}"
-                                  ToolTip.Tip="Gilt für „Zuordnen“: merkt die Mailadresse bzw. Nummer des Absenders in der Kundenkarte; die nächste Nachricht von dort ist dann sicher zugeordnet." />
+                        <CheckBox x:Name="RememberContactBox" Content="{loc:T inbox.view.rememberContactBox.content}" IsChecked="{Binding RememberContact}"
+                                  ToolTip.Tip="{loc:T inbox.view.rememberContactBox.toolTip}" />
                         <Button x:Name="CreateCustomerButton" Content="{Binding CreateCustomerText}" Command="{Binding CreateCustomerCommand}" HorizontalAlignment="Left"
-                                ToolTip.Tip="Legt einen neuen Kunden aus Name, Telefon und Mailadresse der Nachricht an." />
+                                ToolTip.Tip="{loc:T inbox.view.createCustomerButton.toolTip}" />
                       </StackPanel>
                     </Border>
                     <Border Classes="card" Padding="10,8" Background="{DynamicResource AccentSoftBrush}" BorderThickness="0" IsVisible="{Binding HasAssigned}">
                       <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
                         <ui:Icon Data="{x:Static ui:Icons.User}" Foreground="{DynamicResource AccentBrush}" Width="16" Height="16" />
                         <TextBlock Grid.Column="1" Text="{Binding AssignedText}" FontWeight="Medium" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                        <Button Grid.Column="2" Classes="ghost" Content="Zuordnung lösen" Command="{Binding ReleaseCustomerCommand}" IsVisible="{Binding CanReleaseCustomer}"
-                                ToolTip.Tip="Der Kunde war es doch nicht: er wird nicht mehr vorgeschlagen." />
+                        <Button Grid.Column="2" Classes="ghost" Content="{loc:T inbox.view.button4.content}" Command="{Binding ReleaseCustomerCommand}" IsVisible="{Binding CanReleaseCustomer}"
+                                ToolTip.Tip="{loc:T inbox.view.button6.toolTip}" />
                       </Grid>
                     </Border>
                     <Border Classes="card" Padding="10,6" BorderThickness="0" Background="{DynamicResource Surface3Brush}"
@@ -263,17 +263,17 @@
 
                     <StackPanel Spacing="6" IsVisible="{Binding CanCancelAppointment}">
                       <!-- Hat der Gast mehrere bevorstehende Termine, wählt die Rezeption, welchen er meint; vorgewählt ist der nächste. -->
-                      <ui:FormField Label="Welcher Termin?" IsVisible="{Binding HasCancelChoice}">
+                      <ui:FormField Label="{loc:T inbox.view.formField.label}" IsVisible="{Binding HasCancelChoice}">
                         <ComboBox x:Name="CancelOptionBox" ItemsSource="{Binding CancelOptions}" SelectedItem="{Binding SelectedCancelOption}" MinWidth="320" HorizontalAlignment="Left"
-                                  AutomationProperties.Name="Welcher Termin?" />
+                                  AutomationProperties.Name="{loc:T inbox.view.cancelOptionBox.automationName}" />
                       </ui:FormField>
-                      <Button Content="Termin stornieren" Command="{Binding AskCancelAppointmentCommand}" />
-                      <TextBlock Text="Storniert den Termin aus dem Hinweis, wie im Kalender." Classes="muted small" />
+                      <Button Content="{loc:T inbox.view.button5.content}" Command="{Binding AskCancelAppointmentCommand}" />
+                      <TextBlock Text="{loc:T inbox.view.textBlock8.text}" Classes="muted small" />
                     </StackPanel>
 
                     <!-- Verschiebungswunsch: freie Zeiten der Terminannahme; verschoben wird erst nach der Rückfrage, über den Kalender -->
                     <StackPanel x:Name="MoveOptionsPanel" Spacing="6" IsVisible="{Binding CanMoveAppointment}">
-                      <TextBlock Text="Freie Zeiten zum Verschieben" Classes="group" />
+                      <TextBlock Text="{loc:T inbox.view.textBlock9.text}" Classes="group" />
                       <ItemsControl ItemsSource="{Binding MoveOptions}">
                         <ItemsControl.ItemsPanel>
                           <ItemsPanelTemplate>
@@ -287,16 +287,16 @@
                           </DataTemplate>
                         </ItemsControl.ItemTemplate>
                       </ItemsControl>
-                      <TextBlock Text="Verschiebt den Termin aus dem Hinweis, wie im Kalender; andere Zeiten im Kalender." Classes="muted small" TextWrapping="Wrap" />
+                      <TextBlock Text="{loc:T inbox.view.textBlock10.text}" Classes="muted small" TextWrapping="Wrap" />
                     </StackPanel>
 
                     <Border Classes="card" Padding="16,12" IsVisible="{Binding ShowReply}">
                       <StackPanel Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                           <views:AiPill />
-                          <TextBlock Text="{x:Static svc:AiLabels.DraftNotice}" Classes="label" VerticalAlignment="Center" Margin="0" IsVisible="{Binding IsDraft}" />
+                          <TextBlock Text="{loc:T ai.label.draftNotice}" Classes="label" VerticalAlignment="Center" Margin="0" IsVisible="{Binding IsDraft}" />
                         </StackPanel>
-                        <ui:FormField Label="Betreff" IsVisible="{Binding !IsShortMessage}">
+                        <ui:FormField Label="{loc:T inbox.view.formField2.label}" IsVisible="{Binding !IsShortMessage}">
                           <TextBox Text="{Binding ReplySubject}" IsEnabled="{Binding IsDraft}" />
                         </ui:FormField>
                         <ui:FormField Label="{Binding ReplyLabel}" Error="{Binding ReplyBodyError}">
@@ -305,38 +305,38 @@
                         </ui:FormField>
                         <Border Classes="card" Padding="10" Background="{DynamicResource Surface2Brush}" IsVisible="{Binding HasReplyTranslation}">
                           <StackPanel Spacing="4">
-                            <TextBlock Text="Auf Deutsch, zur Kontrolle" Classes="group" />
+                            <TextBlock Text="{loc:T inbox.view.textBlock11.text}" Classes="group" />
                             <TextBlock Text="{Binding ReplyTranslation}" TextWrapping="Wrap" Classes="secondary" />
                           </StackPanel>
                         </Border>
                         <StackPanel Spacing="6" IsVisible="{Binding CanRevise}">
-                          <TextBlock Text="Mit KI überarbeiten" Classes="label" />
+                          <TextBlock Text="{loc:T inbox.view.textBlock12.text}" Classes="label" />
                           <WrapPanel ItemSpacing="6" LineSpacing="6">
-                            <Button Content="Freundlicher formulieren" Command="{Binding ReviseCommand}" CommandParameter="{x:Static c:ReplyRevisionKind.Friendlier}" />
-                            <Button Content="Kürzer formulieren" Command="{Binding ReviseCommand}" CommandParameter="{x:Static c:ReplyRevisionKind.Shorter}" />
-                            <Button Content="Siezen" Command="{Binding ReviseCommand}" CommandParameter="{x:Static c:ReplyRevisionKind.Formal}" />
-                            <Button Content="Duzen" Command="{Binding ReviseCommand}" CommandParameter="{x:Static c:ReplyRevisionKind.Informal}" />
-                            <Button Content="Entschuldigung ergänzen" Command="{Binding ReviseCommand}" CommandParameter="{x:Static c:ReplyRevisionKind.Apology}" />
-                            <Button x:Name="UndoRevisionButton" Content="Rückgängig" Command="{Binding UndoRevisionCommand}" ToolTip.Tip="Fassung vor der letzten Überarbeitung (Strg+Z)"
-                                    ui:DisabledHint.Text="Verfügbar, sobald die KI den Entwurf überarbeitet hat." />
+                            <Button Content="{loc:T inbox.view.button6.content}" Command="{Binding ReviseCommand}" CommandParameter="{x:Static c:ReplyRevisionKind.Friendlier}" />
+                            <Button Content="{loc:T inbox.view.button7.content}" Command="{Binding ReviseCommand}" CommandParameter="{x:Static c:ReplyRevisionKind.Shorter}" />
+                            <Button Content="{loc:T inbox.view.button8.content}" Command="{Binding ReviseCommand}" CommandParameter="{x:Static c:ReplyRevisionKind.Formal}" />
+                            <Button Content="{loc:T inbox.view.button9.content}" Command="{Binding ReviseCommand}" CommandParameter="{x:Static c:ReplyRevisionKind.Informal}" />
+                            <Button Content="{loc:T inbox.view.button10.content}" Command="{Binding ReviseCommand}" CommandParameter="{x:Static c:ReplyRevisionKind.Apology}" />
+                            <Button x:Name="UndoRevisionButton" Content="{loc:T inbox.view.undoRevisionButton.content}" Command="{Binding UndoRevisionCommand}" ToolTip.Tip="{loc:T inbox.view.undoRevisionButton.toolTip}"
+                                    ui:DisabledHint.Text="{loc:T inbox.view.undoRevisionButton.uiDisabledHintText}" />
                           </WrapPanel>
                           <Grid ColumnDefinitions="*,8,Auto">
-                            <ui:FormField Label="Eigener Hinweis" Error="{Binding ReviseInstructionError}">
-                              <TextBox x:Name="ReviseInstructionBox" Text="{Binding ReviseInstruction}" PlaceholderText="z. B. Parkplatz erwähnen" MaxLength="300" />
+                            <ui:FormField Label="{loc:T inbox.view.formField3.label}" Error="{Binding ReviseInstructionError}">
+                              <TextBox x:Name="ReviseInstructionBox" Text="{Binding ReviseInstruction}" PlaceholderText="{loc:T inbox.view.reviseInstructionBox.placeholderText}" MaxLength="300" />
                             </ui:FormField>
-                            <Button Grid.Column="2" Content="Überarbeiten" Command="{Binding ReviseCustomCommand}" VerticalAlignment="Bottom" />
+                            <Button Grid.Column="2" Content="{loc:T inbox.view.button11.content}" Command="{Binding ReviseCustomCommand}" VerticalAlignment="Bottom" />
                           </Grid>
-                          <TextBlock Text="Die KI überarbeitet den Entwurf …" Classes="muted small" IsVisible="{Binding IsRevising}" />
+                          <TextBlock Text="{loc:T inbox.view.textBlock13.text}" Classes="muted small" IsVisible="{Binding IsRevising}" />
                         </StackPanel>
                         <ui:InfoBar Severity="Warning" Message="{Binding ReplyNotice}" IsVisible="{Binding HasReplyNotice}" Stacked="True" />
                         <!-- Eine Zeile: was beim Senden angehängt wird (ADR 0008), dahinter „Warum?“ -->
-                        <views:AiFooter Why="{x:Static svc:AiLabels.WhyInboxDraft}" Disclaimer="{Binding DraftHint}" />
+                        <views:AiFooter Why="{loc:T ai.label.whyInboxDraft}" Disclaimer="{Binding DraftHint}" />
                         <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsDraft}">
-                          <Button Content="Entwurf speichern" Command="{Binding SaveDraftCommand}" ui:DisabledHint.Text="Verfügbar, sobald der Text des Entwurfs geändert ist." />
-                          <Button Classes="primary" Command="{Binding SendCommand}" ui:DisabledHint.Text="Verfügbar, sobald der Entwurf gespeichert ist.">
+                          <Button Content="{loc:T inbox.view.button12.content}" Command="{Binding SaveDraftCommand}" ui:DisabledHint.Text="{loc:T inbox.view.button.uiDisabledHintText}" />
+                          <Button Classes="primary" Command="{Binding SendCommand}" ui:DisabledHint.Text="{loc:T inbox.view.button2.uiDisabledHintText}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                               <ui:Icon Data="{x:Static ui:Icons.Mail}" Width="16" Height="16" />
-                              <TextBlock Text="Senden" />
+                              <TextBlock Text="{loc:T inbox.view.textBlock14.text}" />
                             </StackPanel>
                           </Button>
                         </StackPanel>
@@ -345,9 +345,9 @@
                     </Border>
 
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                      <Button Content="Erneut verarbeiten" Command="{Binding RetryCommand}" IsVisible="{Binding CanRetry}" />
-                      <Button x:Name="DismissButton" Content="Erledigt, ohne Termin und Antwort" Command="{Binding DismissCommand}" IsVisible="{Binding CanDismiss}"
-                              ToolTip.Tip="Schließt die Nachricht ab, ohne Termin zu buchen und ohne zu antworten." />
+                      <Button Content="{loc:T inbox.view.button13.content}" Command="{Binding RetryCommand}" IsVisible="{Binding CanRetry}" />
+                      <Button x:Name="DismissButton" Content="{loc:T inbox.view.dismissButton.content}" Command="{Binding DismissCommand}" IsVisible="{Binding CanDismiss}"
+                              ToolTip.Tip="{loc:T inbox.view.dismissButton.toolTip}" />
                     </StackPanel>
 
                     <ui:InfoBar Severity="{Binding NoticeSeverity}" Message="{Binding Notice}" IsVisible="{Binding HasNotice}" />
@@ -355,11 +355,11 @@
 
                   <!-- Rechts: freie Zeit für diese Anfrage; ein Klick merkt die Zeit vor und schreibt den Vorschlag in den Entwurf (ADR 0083) -->
                   <StackPanel x:Name="InboxFreeTime" Grid.Column="1" Width="340" Spacing="12" IsVisible="{Binding ShowFreeTime}"
-                              ui:RegionNavigation.IsRegion="True" AutomationProperties.Name="Freie Zeit">
-                    <TextBlock Text="Freie Zeit" Classes="h3" />
-                    <ui:FormField Label="Standort" IsVisible="{Binding HasLocationChoice}">
+                              ui:RegionNavigation.IsRegion="True" AutomationProperties.Name="{loc:T inbox.view.inboxFreeTime.automationName}">
+                    <TextBlock Text="{loc:T inbox.view.textBlock15.text}" Classes="h3" />
+                    <ui:FormField Label="{loc:T inbox.view.formField4.label}" IsVisible="{Binding HasLocationChoice}">
                       <ComboBox ItemsSource="{Binding FreeTimeLocations}" SelectedItem="{Binding FreeTimeLocation}" HorizontalAlignment="Stretch"
-                                PlaceholderText="Standort wählen">
+                                PlaceholderText="{loc:T inbox.view.comboBox.placeholderText}">
                         <ComboBox.ItemTemplate>
                           <DataTemplate x:DataType="c:LocationDto">
                             <TextBlock Text="{Binding Name}" />

@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -28,12 +29,12 @@ public partial class CalendarViewModel
 
     public bool CanManageSubscriptions => _user.Rights.Contains(AccessRight.ManageLocation);
 
-    public string SubscriptionsTip => ChipTip("Kalender-Abos", HasHiddenSubscriptions
-        ? "Feiertage, Ferien und Hinweise; einige sind ausgeblendet"
-        : "Feiertage, Ferien und Hinweise ein- oder ausblenden");
+    public string SubscriptionsTip => ChipTip(T(TextKeys.Keys.Calendar.DayFacts.Chip), HasHiddenSubscriptions
+        ? T(TextKeys.Keys.Calendar.View.ChipTipText5)
+        : T(TextKeys.Keys.Calendar.View.ChipTipText6));
 
     /// <summary>Name für Screenreader: der Punkt allein sagt nicht, dass etwas ausgeblendet ist.</summary>
-    public string SubscriptionsName => HasHiddenSubscriptions ? "Kalender-Abos, einige ausgeblendet" : "Kalender-Abos";
+    public string SubscriptionsName => HasHiddenSubscriptions ? T(TextKeys.Keys.Calendar.View.SubscriptionsName) : T(TextKeys.Keys.Calendar.DayFacts.Chip);
 
     // ---------- Tagesfakten ----------
 
@@ -53,23 +54,40 @@ public partial class CalendarViewModel
     {
         get
         {
-            var lines = DayFacts.Select(f => $"{SubscriptionTexts.WithUntil(f, Date)} · {f.Source}{(f.AsOf is { } at ? $", {SubscriptionTexts.Stand(at, _time.GetUtcNow(), _zone)}" : "")}").ToList();
-            lines.Add("Datum wählen (G)");
+            var lines = DayFacts.Select(FactLine).ToList();
+            lines.Add(T(TextKeys.Keys.Calendar.DayFacts.PickDate));
             return string.Join(Environment.NewLine, lines);
         }
     }
 
+    private string FactLine(CalendarDayFact fact)
+    {
+        var line = $"{SubscriptionTexts.WithUntil(fact, Date, Translator)} · {fact.Source}";
+        return fact.AsOf is { } at ? $"{line}, {SubscriptionTexts.Stand(at, _time.GetUtcNow(), _zone, Translator)}" : line;
+    }
+
     /// <summary>Erste Zeile im Tagesüberblick: „Heute: Nationalfeiertag · Herbstferien bis 2.11.“; leer ohne Tagesfakten.</summary>
-    public string OverviewDayLine => DayFacts.Count == 0
-        ? ""
-        : $"{(IsToday ? "Heute" : Date.ToString("d.M.", System.Globalization.CultureInfo.GetCultureInfo("de-AT")))}: {string.Join(" · ", DayFacts.Select(f => SubscriptionTexts.WithUntil(f, Date)))}";
+    public string OverviewDayLine
+    {
+        get
+        {
+            if (DayFacts.Count == 0)
+            {
+                return "";
+            }
+
+            var day = IsToday ? T(TextKeys.Keys.Calendar.DayFacts.Today) : Date.ToString("d.M.", System.Globalization.CultureInfo.GetCultureInfo("de-AT"));
+            var facts = string.Join(" · ", DayFacts.Select(f => SubscriptionTexts.WithUntil(f, Date, Translator)));
+            return $"{day}: {facts}";
+        }
+    }
 
     public bool HasOverviewDayLine => DayFacts.Count > 0;
 
     private IEnumerable<string> TitleFacts()
     {
         var holidays = DayFacts.Where(f => f.Kind == SubscriptionKind.PublicHoliday).Select(f => f.Title).Distinct(StringComparer.Ordinal);
-        return ClosureChip is not null && _day?.Closures?.OrderBy(b => b.From).FirstOrDefault() is { } band ? holidays.Append($"Geschlossen: {band.Title}") : holidays;
+        return ClosureChip is not null && _day?.Closures?.OrderBy(b => b.From).FirstOrDefault() is { } band ? holidays.Append(T(TextKeys.Keys.Calendar.DayFacts.Closed, new { title = band.Title })) : holidays;
     }
 
     private void NotifyDayFacts()
@@ -108,7 +126,7 @@ public partial class CalendarViewModel
     }
 
     private SubscriptionRowViewModel NewRow(CalendarSubscriptionDto dto) =>
-        new(dto, SubscriptionTexts.Status(dto, _time.GetUtcNow(), _zone), CanManage(dto), SetShowAsync, SetActiveAsync, ReportSubscriptionAsync);
+        new(dto, SubscriptionTexts.Status(dto, _time.GetUtcNow(), _zone, Translator), CanManage(dto), SetShowAsync, SetActiveAsync, ReportSubscriptionAsync, Translator);
 
     /// <summary>Nur die Leitung schaltet um; ein Abo für alle Standorte schaltet nur, wer alle Standorte sieht (der Server prüft es ebenso).</summary>
     private bool CanManage(CalendarSubscriptionDto dto) => CanManageSubscriptions && (dto.LocationId is not null || _user.Access?.AllLocations == true);
@@ -128,11 +146,11 @@ public partial class CalendarViewModel
         var result = await _api.PutAsync<CalendarSubscriptionDto>($"api/calendar-subscriptions/{row.Id}/show", new SubscriptionShowInput(show)).ConfigureAwait(true);
         if (result.Value is not { } dto)
         {
-            ShowProblem("Abo nicht umgestellt", result.Error);
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle19), result.Error);
             return false;
         }
 
-        row.Apply(dto, SubscriptionTexts.Status(dto, _time.GetUtcNow(), _zone));
+        row.Apply(dto, SubscriptionTexts.Status(dto, _time.GetUtcNow(), _zone, Translator));
         RefreshSubscriptionState();
         await LoadAsync().ConfigureAwait(true);
         return true;
@@ -144,13 +162,13 @@ public partial class CalendarViewModel
         var result = await _api.PostAsync<CalendarSubscriptionDto>($"api/calendar-subscriptions/{row.Id}/active", new SubscriptionActiveInput(active)).ConfigureAwait(true);
         if (result.Value is not { } dto)
         {
-            ShowProblem("Abo nicht umgestellt", result.Error);
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle20), result.Error);
             return false;
         }
 
-        row.Apply(dto, SubscriptionTexts.Status(dto, _time.GetUtcNow(), _zone));
+        row.Apply(dto, SubscriptionTexts.Status(dto, _time.GetUtcNow(), _zone, Translator));
         RefreshSubscriptionState();
-        ShowToast(active ? $"{dto.Name}: eingeschaltet" : $"{dto.Name}: ausgeschaltet");
+        ShowToast(T(active ? TextKeys.Keys.Calendar.DayFacts.SwitchedOn : TextKeys.Keys.Calendar.DayFacts.SwitchedOff, new { name = dto.Name }));
         await LoadAsync().ConfigureAwait(true);
         return true;
     }
@@ -164,9 +182,9 @@ public partial class CalendarViewModel
     private async Task ReportSubscriptionAsync(SubscriptionRowViewModel row)
     {
         var date = Date;
-        var answer = await AskAsync(new ConfirmRequest("Falsch melden?",
-            $"Die Leitung bekommt eine Meldung zu Abo ‚{row.Name}‘ für den {date:dd.MM.yyyy}, dem angezeigten Tag. Das Abo selbst ändert sich nicht.",
-            "Melden", IsDestructive: false, InputLabel: "Grund")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Calendar.View.Text13),
+            T(TextKeys.Keys.Calendar.DayFacts.ReportText, new { name = row.Name, date = $"{date:dd.MM.yyyy}" }),
+            T(TextKeys.Keys.Calendar.DayFacts.ReportConfirm), IsDestructive: false, InputLabel: T(TextKeys.Keys.Calendar.DayFacts.ReportReason))).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -175,18 +193,18 @@ public partial class CalendarViewModel
         var reason = (answer.Input ?? "").Trim();
         if (reason.Length is < 3 or > 300)
         {
-            ShowProblem("Meldung nicht gesendet", "Bitte einen Grund angeben, 3 bis 300 Zeichen.", isError: false, actionText: "Grund eintragen", action: () => _ = ReportSubscriptionAsync(row));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle21), T(TextKeys.Keys.Calendar.View.ShowProblemMessage4), isError: false, actionText: T(TextKeys.Keys.Calendar.View.ShowProblemActionText), action: () => _ = ReportSubscriptionAsync(row));
             return;
         }
 
         var result = await _api.PostAsync<object>($"api/calendar-subscriptions/{row.Id}/report", new SubscriptionReportInput(date, reason, Location?.Id)).ConfigureAwait(true);
         if (!result.Ok)
         {
-            ShowProblem("Meldung nicht gesendet", result.Error, action: () => _ = ReportSubscriptionAsync(row));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle22), result.Error, action: () => _ = ReportSubscriptionAsync(row));
             return;
         }
 
-        ShowToast("Gemeldet, die Leitung sieht Tag und Grund");
+        ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast25));
     }
 
     // ---------- Meldungen zu Abos ----------
@@ -203,7 +221,7 @@ public partial class CalendarViewModel
             var retry = failed && notice.CanRetry && notice.SubscriptionId is not null && CanManageSubscriptions;
             all.Add(Message(state, $"subscription:{notice.Id}", MessageKind.Subscription, failed ? MessageSeverity.Warning : MessageSeverity.Notice, notice.Title, notice.Text,
                 notice.Title, trigger: notice.CreatedAt.ToString("O", System.Globalization.CultureInfo.InvariantCulture), since: notice.CreatedAt,
-                actionLabel: retry ? "Erneut versuchen" : failed ? null : "Erledigt",
+                actionLabel: retry ? T(TextKeys.Keys.Calendar.View.Message30) : failed ? null : T(TextKeys.Keys.Calendar.DayFacts.Resolve),
                 action: retry ? () => _ = RetrySubscriptionAsync(notice) : failed ? null : () => _ = ResolveSubscriptionNoticeAsync(notice)));
         }
     }
@@ -213,11 +231,11 @@ public partial class CalendarViewModel
         var result = await _api.PostAsync<object>($"api/calendar-subscriptions/{notice.SubscriptionId}/fetch", null).ConfigureAwait(true);
         if (!result.Ok)
         {
-            ShowProblem("Abruf nicht angestoßen", result.Error);
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle23), result.Error);
             return;
         }
 
-        ShowToast("Der Abruf läuft im Hintergrund");
+        ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast26));
     }
 
     private async Task ResolveSubscriptionNoticeAsync(SubscriptionNoticeDto notice)
@@ -225,7 +243,7 @@ public partial class CalendarViewModel
         var result = await _api.PostAsync<object>($"api/calendar-subscriptions/notices/{notice.Id}/resolve", null).ConfigureAwait(true);
         if (!result.Ok)
         {
-            ShowProblem("Meldung nicht erledigt", result.Error);
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle24), result.Error);
             return;
         }
 

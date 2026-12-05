@@ -82,6 +82,15 @@ describe('Spa registrieren', () => {
     expect(calls).toEqual([])
   })
 
+  it('Given eine geschlossene Registrierung When abgeschickt wird Then steht die Erklärung des Servers da', async () => {
+    mockSignup(403, { title: 'Registrierung geschlossen.', detail: 'Bitte an den Betreiber wenden.' })
+    render(<SignupForm onSignedUp={vi.fn()} />)
+
+    fill()
+
+    expect((await screen.findByRole('alert')).textContent).toBe('Bitte an den Betreiber wenden.')
+  })
+
   it('zeigt die Begründung des Servers', async () => {
     mockSignup(400, { errors: { OwnerEmail: ['Für diese E-Mail gibt es schon ein Konto.'] } })
     render(<SignupForm onSignedUp={vi.fn()} />)

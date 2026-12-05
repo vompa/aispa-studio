@@ -174,7 +174,7 @@ public sealed partial class ViewTests
         areas.Search.Customer = areas.Search.Results[0];
         await Pump();
         var panel = SidePanelOf(window);
-        var book = ButtonWithText(panel, "Eintritt buchen");
+        var book = ButtonWithText(panel, UiText.T("calendar.view.button37.content"));
         Assert.True(book.IsEffectivelyEnabled);
 
         // Given ein ungültiger Wert in „Personen“, When das Feld verlassen wird, Then Fehler am Feld und „Eintritt buchen“ gesperrt.

@@ -1,0 +1,195 @@
+{
+  "fiscal": {
+    "progressBar": {
+      "automationName": "Kassenstatus wird geprüft"
+    },
+    "textBlock": {
+      "text": "Signatureinrichtung"
+    },
+    "textBlock2": {
+      "text": "Für neue Zugangsdaten alle Felder ausfüllen."
+    },
+    "saveFiscalCredentialsButton": {
+      "content": "Zugangsdaten speichern"
+    },
+    "button": {
+      "content": "Zugangsdaten löschen"
+    },
+    "fiscalCheckButton": {
+      "content": "Verbindung prüfen"
+    },
+    "textBlock3": {
+      "text": "Für FinanzOnline"
+    },
+    "infoBar": {
+      "title": "Übungskassa",
+      "message": "Diese Kassa nicht in FinanzOnline registrieren."
+    },
+    "loadFiscalRegistrationButton": {
+      "content": "Registrierungsdaten laden"
+    },
+    "copyFiscalValue": {
+      "content": "Kopieren"
+    },
+    "textBlock4": {
+      "text": "Meldung über ELSTER"
+    },
+    "textBlock5": {
+      "text": "Die Übungskassa nicht über ELSTER melden."
+    },
+    "textBlock6": {
+      "text": "Die Kassa über ELSTER melden und die Meldung bestätigen."
+    },
+    "textBlock7": {
+      "text": "Bestätigungen"
+    },
+    "button2": {
+      "content": "Beleg anzeigen"
+    },
+    "createYearlyReceiptButton": {
+      "content": "Jahresbeleg erstellen",
+      "uiDisabledHintText": "Verfügbar, sobald für das aktuelle Jahr ein Abschlussbeleg erstellt werden kann."
+    },
+    "providerName": "Standard des Landes",
+    "show": "Zwischenablage nicht verfügbar. Wert wurde nicht kopiert",
+    "error": "Die Signatureinrichtung wurde nicht geladen.",
+    "error2": "Diese Signatureinrichtung ist im Anbieterkatalog nicht verfügbar.",
+    "error3": "Die Registrierungsdaten wurden nicht geladen.",
+    "error4": "Der Jahresbeleg wurde nicht erstellt.",
+    "error5": "Der Jahresbeleg wurde nicht geladen.",
+    "text": "Zugangsdaten löschen?",
+    "text2": "Die Signatureinrichtung verwendet danach keine gespeicherten Zugangsdaten mehr.",
+    "text3": "Löschen",
+    "itemLabel": "Registrierung in FinanzOnline",
+    "itemLabel2": "Prüfung des Startbelegs",
+    "itemLabel3": "Prüfung des Jahresbelegs {{year}}",
+    "itemLabel4": "Meldung über ELSTER",
+    "saved": "Gespeichert",
+    "copy": "{{label}} kopieren",
+    "withdraw": "Zurücknehmen",
+    "confirm": "Bestätigen",
+    "withdrawName": "{{label}} – Bestätigung zurücknehmen",
+    "setName": "{{label}} – Bestätigung setzen",
+    "field": {
+      "registerId": "Kassen-ID",
+      "turnoverKey": "Umsatzzählerschlüssel",
+      "checksum": "Prüfwert",
+      "provider": "Anbieterkennung",
+      "certificateSerial": "Zertifikatsseriennummer"
+    },
+    "statusOffline": "Der aktuelle Kassenstatus ist ohne Verbindung nicht verfügbar.",
+    "confirmedAt": "Bestätigt am {{date}} von {{name}}",
+    "yearlyReceiptMissing": "Gültiger signierter Jahresbeleg fehlt.",
+    "confirmationOpen": "Bestätigung offen"
+  },
+  "wizard": {
+    "userControl": {
+      "automationName": "Kassa einrichten"
+    },
+    "textBlock": {
+      "text": "Kassa einrichten"
+    },
+    "progressBar": {
+      "automationName": "Kasseneinrichtung läuft"
+    },
+    "button": {
+      "content": "Standorte laden"
+    },
+    "infoBar": {
+      "message": "Zuerst unter „Verwaltung“ → „Standorte & Räume“ einen Standort anlegen.",
+      "title": "Übungskassa"
+    },
+    "formField": {
+      "label": "Standort",
+      "help": "Eindeutige Kennung auf jedem Beleg."
+    },
+    "formField2": {
+      "label": "Land der Kassa",
+      "help": "Firmenname und Anschrift, wie sie auf jedem Beleg stehen."
+    },
+    "infoBar2": {
+      "message": "Für dieses Land steht derzeit kein Anbieter zur Verfügung.",
+      "title": "Übungskassa"
+    },
+    "formField3": {
+      "label": "Signatureinrichtung"
+    },
+    "checkBox": {
+      "content": "Übungsbetrieb wählen"
+    },
+    "textBlock2": {
+      "text": "Zugangsdaten"
+    },
+    "textBlock3": {
+      "text": "Alle erforderlichen Angaben des Anbieters eingeben."
+    },
+    "infoBar3": {
+      "message": "Die Kassa erstellt nur Übungsbelege. Für den Echtbetrieb braucht es eine eigene Kassa mit neuer Kassen-ID.",
+      "title": "Übungskassa"
+    },
+    "confirmPracticeBox": {
+      "content": "Anlage als Übungskassa bestätigen"
+    },
+    "formField4": {
+      "label": "Kassen-ID"
+    },
+    "registerCodeBox": {
+      "placeholderText": "z. B. WIEN-1"
+    },
+    "formField5": {
+      "label": "Belegkopf"
+    },
+    "textBlock4": {
+      "text": "Die App legt die Kassa an und erstellt den erforderlichen Startbeleg."
+    },
+    "infoBar4": {
+      "message": "Die Kassa bleibt dauerhaft im Übungsbetrieb."
+    },
+    "infoBar5": {
+      "message": "Diese Kassa erstellt nur Übungsbelege."
+    },
+    "registerCloseButton": {
+      "content": "Schließen"
+    },
+    "button2": {
+      "content": "Zurück"
+    },
+    "registerNextButton": {
+      "content": "Weiter"
+    },
+    "registerSubmitButton": {
+      "content": "Kassa anlegen"
+    },
+    "registerFinishButton": {
+      "content": "Fertig"
+    },
+    "codeError": "Buchstaben, Ziffern und Bindestrich verwenden, höchstens 50 Zeichen.",
+    "stepText": "Schritt {{step}} von {{finishStep}}",
+    "stepTitle": "Standort und Land",
+    "stepTitle2": "Art der Kassa",
+    "stepTitle3": "Kassen-ID und Belegkopf",
+    "stepTitle4": "Kassa und Startbeleg",
+    "stepTitle5": "Kassa angelegt",
+    "finishText": "Diese Übungskassa nicht in FinanzOnline registrieren. Für den Echtbetrieb eine eigene Kassa einrichten.",
+    "finishText2": "Die Kassa in FinanzOnline registrieren und den Startbeleg prüfen.",
+    "finishText3": "Diese Übungskassa nicht über ELSTER melden. Für den Echtbetrieb eine eigene Kassa einrichten.",
+    "finishText4": "Die Kassa über ELSTER melden. Die Anleitung steht in der Hilfe zur Kasseneinrichtung.",
+    "finishText5": "Für den Echtbetrieb eine eigene Kassa einrichten.",
+    "finishText6": "Die Kassa ist für den Echtbetrieb eingerichtet.",
+    "error": "Die Standorte wurden nicht geladen.",
+    "error2": "Die Anbieter wurden nicht geladen.",
+    "error3": "Die Kassa wurde nicht angelegt."
+  },
+  "complianceRow": {
+    "exportText": "DSFinV-K seit Jahresbeginn herunterladen",
+    "exportText2": "Datenerfassungsprotokoll (DEP) herunterladen"
+  },
+  "paymentMethod": {
+    "cash": "Bar",
+    "card": "Karte",
+    "voucher": "Gutschein",
+    "instantTransfer": "Sofortüberweisung",
+    "treatwell": "Über Treatwell bezahlt",
+    "digitalEuro": "Digitaler Euro"
+  }
+}

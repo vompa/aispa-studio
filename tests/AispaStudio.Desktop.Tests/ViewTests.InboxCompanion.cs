@@ -73,8 +73,8 @@ public sealed partial class ViewTests
         var (companion, panel) = await CompanionBooking(window, main);
         var guest = panel.GetVisualDescendants().OfType<TextBox>().Single(t => t.Name == "CompanionGuest");
         var question = panel.GetVisualDescendants().OfType<TextBox>().Single(t => t.Name == "CompanionQuestion");
-        Assert.Equal("Für wen?", PeerName(guest));
-        Assert.Equal("Frage an den Assistenten", PeerName(question));
+        Assert.Equal(UiText.T("companion.content.formField.label"), PeerName(guest));
+        Assert.Equal(UiText.T("companion.content.companionQuestion.automationName"), PeerName(question));
 
         await companion.Guest!.SearchAsync("br");
         companion.Guest.Customer = companion.Guest.Results[0];
@@ -117,12 +117,12 @@ public sealed partial class ViewTests
         var labels = view.GetVisualDescendants().OfType<Button>()
             .Where(b => b.IsEffectivelyVisible && b.Command == detail.ReviseCommand)
             .Select(b => b.Content as string).ToList();
-        Assert.Equal(["Freundlicher formulieren", "Kürzer formulieren", "Siezen", "Duzen", "Entschuldigung ergänzen"], labels);
+        Assert.Equal([UiText.T("inbox.view.button6.content"), UiText.T("inbox.view.button7.content"), "Siezen", "Duzen", UiText.T("inbox.view.button10.content")], labels);
         // „Rückgängig“ ist ein Knopf wie die übrigen und nennt gesperrt seinen Grund.
         var undo = Named<Button>(view, "UndoRevisionButton");
         Assert.DoesNotContain("ghost", undo.Classes);
         Assert.False(undo.IsEffectivelyEnabled);
-        Assert.Equal("Verfügbar, sobald die KI den Entwurf überarbeitet hat.", ToolTip.GetTip(undo));
+        Assert.Equal(UiText.T("inbox.view.undoRevisionButton.uiDisabledHintText"), ToolTip.GetTip(undo));
         return detail;
     }, Api().On($"GET /api/inbox/{SpaSample.InboxMailId}", SpaSample.InboxMail() with { CanRevise = true, CanUndoReply = false }));
 

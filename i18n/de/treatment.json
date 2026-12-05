@@ -1,0 +1,412 @@
+{
+  "editor": {
+    "notOfferedLabel": {
+      "text": "Nicht angeboten"
+    },
+    "reactivateButton": {
+      "content": "Wieder anbieten",
+      "toolTip": "Neue Buchungen sind danach wieder möglich."
+    },
+    "historyButton": {
+      "toolTip": "Wer die Behandlung und ihre Preise wann geändert hat",
+      "automationName": "Verlauf"
+    },
+    "textBlock": {
+      "text": "Verlauf"
+    },
+    "moreButton": {
+      "deactivateText": "Nicht mehr anbieten …"
+    },
+    "validityHint": {
+      "text": "Änderungen gelten für neue Buchungen."
+    },
+    "infoBar": {
+      "title": "Nicht gespeichert",
+      "actionText": "Erneut versuchen",
+      "message": "Die Kassa-Artikel wurden nicht geladen. „Passt dazu“ lässt sich gerade nicht ändern."
+    },
+    "overviewTiles": {
+      "automationName": "Kennzahlen"
+    },
+    "sectionTabs": {
+      "automationName": "Bereiche der Behandlung"
+    },
+    "infoBar2": {
+      "title": "Behandlung nicht vollständig geladen",
+      "actionText": "Erneut laden"
+    },
+    "formField": {
+      "label": "Name",
+      "help": "Die Person arbeitet am Gast, z. B. auftragen."
+    },
+    "formField2": {
+      "label": "Kategorie",
+      "help": "Der Gast liegt allein, die Person ist frei."
+    },
+    "categoryField": {
+      "placeholderText": "z. B. Massagen"
+    },
+    "formField3": {
+      "label": "Dauer (min)"
+    },
+    "formField4": {
+      "label": "Preis (€)"
+    },
+    "textBlock2": {
+      "text": "Hinweis für Gäste"
+    },
+    "textBox": {
+      "placeholderText": "z. B. Bitte 15 Minuten früher kommen, Badekleidung mitbringen",
+      "automationName": "Hinweis für Gäste"
+    },
+    "checkBox": {
+      "content": "Anamnese prüfen"
+    },
+    "anamnesisHelp": {
+      "text": "Beim Buchen erscheint ein Hinweis, wenn der Gast Angaben im Bogen hat."
+    },
+    "textBlock3": {
+      "text": "Passt dazu"
+    },
+    "textBlock4": {
+      "text": "Die Kassa und das Termin-Panel schlagen diese Artikel vor, wenn sie am Verkaufsregal liegen."
+    },
+    "infoBar3": {
+      "actionText": "Erneut laden"
+    },
+    "button": {
+      "toolTip": "Artikel entfernen",
+      "content": "Artikel hinzufügen",
+      "uiDisabledHintText": "Verfügbar, solange weniger als fünf Artikel in der Liste stehen.",
+      "automationName": "Preisregel entfernen"
+    },
+    "recommendedArticlePicker": {
+      "placeholderText": "Artikel wählen",
+      "automationName": "Artikel für „Passt dazu“"
+    },
+    "moreToggle": {
+      "automationName": "Weitere Angaben"
+    },
+    "textBlock5": {
+      "text": "Weitere Angaben"
+    },
+    "textBlock6": {
+      "text": "Standortpreise, Preise nach Zeit, Ausfallgebühr, Anzahlung"
+    },
+    "textBlock7": {
+      "text": "Preis je Standort"
+    },
+    "textBlock8": {
+      "text": "Leer lassen, wenn der Grundpreis gilt. Gebuchte Termine behalten ihren Preis."
+    },
+    "moneyField": {
+      "placeholderText": "Grundpreis"
+    },
+    "textBlock9": {
+      "text": "Preise nach Wochentag und Uhrzeit"
+    },
+    "textBlock10": {
+      "text": "Zum Beispiel günstiger am Vormittag oder teurer am Wochenende. Maßgeblich ist der Beginn des Termins; gebuchte Termine behalten ihren Preis, auch wenn sie verschoben werden. Ohne passende Regel gilt der Preis von oben."
+    },
+    "formField5": {
+      "label": "Bezeichnung"
+    },
+    "textBox2": {
+      "placeholderText": "z. B. Vormittag",
+      "automationName": "Schritt"
+    },
+    "formField6": {
+      "label": "Von"
+    },
+    "formField7": {
+      "label": "Bis"
+    },
+    "formField8": {
+      "label": "Preis (€)"
+    },
+    "formField9": {
+      "label": "Standort"
+    },
+    "button2": {
+      "toolTip": "Preisregel entfernen",
+      "content": "Preisregel hinzufügen",
+      "automationName": "Schritt entfernen"
+    },
+    "formField10": {
+      "label": "Ausfallgebühr (% des Preises)"
+    },
+    "numberField": {
+      "placeholderText": "Regel des Standorts",
+      "automationName": "Minuten vorher"
+    },
+    "formField11": {
+      "label": "Anzahlung (% des Preises)"
+    },
+    "numberField2": {
+      "placeholderText": "Regel des Standorts",
+      "automationName": "Preis je Einheit"
+    },
+    "textBlock11": {
+      "text": "Vor- und Nachbereitung"
+    },
+    "textBlock12": {
+      "text": "Person und Raum sind in dieser Zeit schon bzw. noch gebunden."
+    },
+    "formField12": {
+      "label": "Vorbereitung (min)"
+    },
+    "formField13": {
+      "label": "Nachbereitung (min)"
+    },
+    "formField14": {
+      "label": "Arbeit vor der Einwirkzeit (min)"
+    },
+    "formField15": {
+      "label": "Einwirkzeit (min)"
+    },
+    "textBlock13": {
+      "text": "Vorbereitungsschritte"
+    },
+    "textBlock14": {
+      "text": "Schritt"
+    },
+    "textBlock15": {
+      "text": "Min. vorher"
+    },
+    "textBlock16": {
+      "text": "Material aus dem Lager"
+    },
+    "textBox3": {
+      "placeholderText": "z. B. Steine auf 55 °C aufheizen",
+      "automationName": "Bezeichnung"
+    },
+    "numberField3": {
+      "placeholderText": "Min. vorher",
+      "automationName": "Menge"
+    },
+    "comboBox": {
+      "automationName": "Material aus dem Lager"
+    },
+    "button3": {
+      "toolTip": "Schritt entfernen",
+      "automationName": "Material entfernen",
+      "content": "Material hinzufügen"
+    },
+    "addStepButton": {
+      "content": "Schritt hinzufügen"
+    },
+    "textBlock17": {
+      "text": "Material je Termin"
+    },
+    "textBlock18": {
+      "text": "Aus dem Lager"
+    },
+    "textBlock19": {
+      "text": "Bezeichnung"
+    },
+    "textBlock20": {
+      "text": "Einheit"
+    },
+    "textBlock21": {
+      "text": "Je Einheit (€)"
+    },
+    "textBlock22": {
+      "text": "Menge"
+    },
+    "comboBox2": {
+      "automationName": "Aus dem Lager"
+    },
+    "textBox4": {
+      "placeholderText": "z. B. Massageöl",
+      "automationName": "Einheit"
+    },
+    "numberField4": {
+      "placeholderText": "€ je Einheit",
+      "automationName": "Minuten vor Ende"
+    },
+    "numberField5": {
+      "placeholderText": "Menge",
+      "automationName": "Menge je Termin"
+    },
+    "button4": {
+      "toolTip": "Material entfernen",
+      "automationName": "Eintrag entfernen",
+      "content": "Eintrag hinzufügen"
+    },
+    "textBlock23": {
+      "text": "Zum Termin bereitstellen"
+    },
+    "textBlock24": {
+      "text": "Bezeichnung"
+    },
+    "textBlock25": {
+      "text": "Zeitpunkt"
+    },
+    "textBlock26": {
+      "text": "Minuten"
+    },
+    "textBlock27": {
+      "text": "Lagerartikel"
+    },
+    "textBlock28": {
+      "text": "Menge"
+    },
+    "textBox5": {
+      "placeholderText": "z. B. Früchteteller",
+      "automationName": "Bezeichnung"
+    },
+    "comboBox3": {
+      "automationName": "Zeitpunkt"
+    },
+    "numberField6": {
+      "placeholderText": "Min."
+    },
+    "comboBox4": {
+      "automationName": "Lagerartikel"
+    },
+    "numberField7": {
+      "placeholderText": "Menge"
+    },
+    "button5": {
+      "toolTip": "Eintrag entfernen"
+    },
+    "qualificationBar": {
+      "actionText": "Trotzdem speichern"
+    },
+    "textBlock29": {
+      "text": "Nötige Qualifikationen"
+    },
+    "textBlock30": {
+      "text": "Nur wer alle gewählten hat, kann die Behandlung übernehmen."
+    },
+    "qualificationsField": {
+      "automationName": "Nötige Qualifikationen"
+    },
+    "textBlock31": {
+      "text": "Wer kann das?"
+    },
+    "textBlock32": {
+      "text": "Personen mit allen gewählten Qualifikationen. Qualifikationen einer Person ändert der Bereich „Team“."
+    },
+    "textBlock33": {
+      "text": "Niemand im Team hat alle gewählten Qualifikationen."
+    },
+    "button6": {
+      "toolTip": "Im Bereich „Team“ öffnen"
+    },
+    "textBlock34": {
+      "text": "Geeignete Räume"
+    },
+    "textBlock35": {
+      "text": "Noch kein Raum an diesem Standort."
+    },
+    "textBlock36": {
+      "text": "Braucht eines dieser Geräte"
+    },
+    "textBlock37": {
+      "text": "Angeboten wird die Behandlung an allen Standorten, an denen ein geeigneter Raum gewählt ist."
+    },
+    "title": "Neue Behandlung",
+    "articleToAddError": "Bitte einen Artikel wählen.",
+    "loadError": "Die Behandlung wurde nicht vollständig geladen.",
+    "error": "Die Behandlung wurde nicht gespeichert.",
+    "nameError": "Der Name der Behandlung fehlt. Trage ihn ein, wie Gäste ihn bei der Buchung sehen.",
+    "priceError": "Der Preis fehlt. Trage ihn ein, z. B. 89,00.",
+    "qualificationNotice": "Keine Qualifikation gewählt: Jede Person im Team kann diese Behandlung übernehmen.",
+    "error2": "Jede Preisregel braucht Beginn, Ende und Preis.",
+    "choiceLabel": "Ohne Material",
+    "choiceLabel2": "Alle Standorte",
+    "failedFallback": "Die Preisregeln wurden nicht gespeichert.",
+    "failedFallback2": "Die Vorbereitung wurde nicht gespeichert.",
+    "failedFallback3": "Das Material wurde nicht gespeichert.",
+    "failedFallback4": "„Zum Termin bereitstellen“ wurde nicht gespeichert.",
+    "failedFallback5": "„Passt dazu“ wurde nicht gespeichert.",
+    "historySectionViewModelTip": "Wer die Behandlung und ihre Preise wann geändert hat",
+    "historySectionViewModelTitle": "Änderungen",
+    "historySectionViewModelNotLoadedMessage": "Die Änderungen wurden nicht geladen.",
+    "overviewTileLabel": "Dürfen behandeln",
+    "overviewTileHint": "Keine Qualifikation nötig",
+    "overviewTileLabel2": "Räume",
+    "overviewTileHint2": "Ohne Raum nicht buchbar",
+    "overviewTileHint3": "An 1 Standort",
+    "overviewTileHint4": "An {{locationsWithRoom}} Standorten",
+    "choiceLabel3": "frei erfasst",
+    "choiceLabel4": "Ohne Lager",
+    "differentPrices_one": "Abweichend an {{count}} Standort",
+    "differentPrices_other": "Abweichend an {{count}} Standorten",
+    "priceRules_one": "{{count}} Preisregel nach Zeit",
+    "priceRules_other": "{{count}} Preisregeln nach Zeit",
+    "priceTile": "Preis",
+    "basePrice": "Grundpreis",
+    "durationTile": "Dauer",
+    "beforeAfter": "Davor {{before}}, danach {{after}} Min.",
+    "nobody": "Niemand",
+    "persons_one": "{{count}} Person",
+    "persons_other": "{{count}} Personen",
+    "rooms_one": "{{count}} Raum",
+    "rooms_other": "{{count}} Räume",
+    "articleGone": "Artikel nicht mehr an der Kassa",
+    "durationValue": "{{minutes}} Min.",
+    "removeName": "{{value}} entfernen"
+  },
+  "cardRow": {
+    "bookingNote": "Notiz zur Buchung: {{note}}",
+    "message": "Notiz gespeichert.",
+    "error": "Die Vorlieben konnten nicht gespeichert werden.",
+    "message2": "Vorlieben gespeichert.",
+    "dueFrom": "ab {{time}}",
+    "ready": "Bereit"
+  },
+  "dayPlan": {
+    "openPreparations_one": "{{count}} Vorbereitung offen",
+    "openPreparations_other": "{{count}} Vorbereitungen offen",
+    "hints_one": "{{count}} Hinweis zum Tag",
+    "hints_other": "{{count}} Hinweise zum Tag",
+    "noTreatments": "Keine Behandlungen heute",
+    "nothingUrgent": "Nichts Dringendes offen",
+    "openTile_one": "Vorbereitung offen",
+    "openTile_other": "Vorbereitungen offen",
+    "noShift": "kein Dienst",
+    "historyWithNote": "{{day}} {{treatment}} bei {{employee}}: {{note}}",
+    "history": "{{day}} {{treatment}} bei {{employee}}",
+    "wishesHeading": "Das wünscht sich {{name}}",
+    "firstDue": "erste bis {{time}}",
+    "treatments": "Behandlungen",
+    "shift": "Dienst"
+  },
+  "wishLine": {
+    "pressure": "Druck: {{value}}",
+    "scent": "Duft: {{value}}",
+    "roomTemperature": "Raumtemperatur: {{value}}",
+    "music": "Musik: {{value}}",
+    "focus": "Fokus: {{value}}",
+    "avoid": "Nicht behandeln: {{value}}",
+    "other": "Sonstiges: {{value}}",
+    "quiet": "Wenig Gespräch"
+  },
+  "section": {
+    "basics": "Grunddaten und Preis",
+    "execution": "Durchführung",
+    "resources": "Qualifikationen und Räume"
+  },
+  "person": {
+    "openName": "{{name}} im Team öffnen"
+  },
+  "preparation": {
+    "quantity": "{{quantity}} {{unit}} je Termin laut Material"
+  },
+  "extraTiming": {
+    "onArrival": "Bei Ankunft",
+    "beforeEnd": "Minuten vor Ende",
+    "afterTreatment": "Nach der Behandlung"
+  },
+  "visit": {
+    "duration": "{{minutes}} Min.",
+    "first": "Erstbesuch",
+    "number": "{{number}}. Besuch",
+    "lastOn": ", zuletzt {{date}}"
+  },
+  "listRow": {
+    "meta": "{{minutes}} Min. · {{price}}"
+  }
+}

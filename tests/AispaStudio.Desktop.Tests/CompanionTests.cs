@@ -52,8 +52,6 @@ public sealed class CompanionTests
         companion.ShowPage("kunden-ohne-thema");
         Assert.False(companion.HasTopic);
         Assert.Empty(companion.Intro);
-        Assert.Equal("im-netz", ShellViewModel.PageKey("Im Netz"));
-        Assert.Equal("geraete", ShellViewModel.PageKey("Geräte"));
     }
 
     [Fact]

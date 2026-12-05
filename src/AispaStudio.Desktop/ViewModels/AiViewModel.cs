@@ -1,5 +1,6 @@
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -12,7 +13,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Ist er in der Konfiguration des Servers gesetzt, gilt er, und das Feld ist gesperrt. Der Schlüssel kommt nie zurück, nur seine Maske. Solange das Modell lädt,
 /// fragt die Maske alle zwei Sekunden nach (ihr Abstand ist ein Parameter, damit Tests ihn kurz halten); <see cref="Dispose"/> beendet die Nachfrage.
 /// </summary>
-public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposable
+public sealed partial class AiViewModel : LocalizedViewModel, INativeArea, IDisposable
 {
     private readonly IWorkstationApi _api;
     private readonly TimeSpan _pollInterval;
@@ -21,13 +22,14 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
     private ClaudeKeyStatus? _key;
     private bool _polling;
 
-    public AiViewModel(IWorkstationApi api, TimeSpan? pollInterval = null)
+    public AiViewModel(IWorkstationApi api, TimeSpan? pollInterval = null, ITranslator? translator = null)
+        : base(translator, nameof(Title), nameof(ClaudeText), nameof(ClaudeModelsText), nameof(KeyDisabledHint), nameof(KeyStatusText), nameof(LocalText), nameof(ModelText))
     {
         _api = api;
         _pollInterval = pollInterval ?? TimeSpan.FromSeconds(2);
     }
 
-    public string Title => "KI";
+    public string Title => T(TextKeys.Keys.Admin.Area.Ai);
 
     [ObservableProperty]
     public partial bool IsLoaded { get; private set; }
@@ -38,11 +40,11 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
 
     public bool HasLoadError => LoadError is not null;
 
-    public string ClaudeText => _status is { Claude: true } ? "Eingeschaltet." : "Aus: es ist kein API-Schlüssel gesetzt.";
+    public string ClaudeText => _status is { Claude: true } ? T(TextKeys.Keys.Ai.View.ClaudeOn) : T(TextKeys.Keys.Ai.View.ClaudeText);
 
     /// <summary>Beide Claude-Modelle nur zur Ansicht (T-112b); ändern lassen sie sich in der Konfiguration des Servers.</summary>
     public string? ClaudeModelsText => _status is { ClaudeModel: { Length: > 0 } model, ClaudeModelExtract: { Length: > 0 } extract }
-        ? $"Modelle: {model} für Texte, {extract} zum Auslesen von Mails, Lieferscheinen und Bögen."
+        ? T(TextKeys.Keys.Ai.View.ClaudeModelsText, new { model, extract })
         : null;
 
     public bool HasClaudeModelsText => ClaudeModelsText is not null;
@@ -63,14 +65,14 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
     public bool CanEditKey => _key is not null && !KeyFromConfig && !IsKeyBusy;
 
     public string? KeyDisabledHint => KeyFromConfig
-        ? "Der Schlüssel ist in der Konfiguration des Servers gesetzt und gilt vor einem Eintrag hier. Ändern lässt er sich nur dort."
+        ? T(TextKeys.Keys.Ai.View.KeyDisabledHint)
         : null;
 
     public string KeyStatusText => _key switch
     {
-        { Source: ClaudeKeySource.Config } key => $"Aus der Konfiguration gesetzt: {key.Mask}",
-        { Source: ClaudeKeySource.App } key => $"Eingetragen: {key.Mask}",
-        _ => "Kein Schlüssel eingetragen.",
+        { Source: ClaudeKeySource.Config } key => T(TextKeys.Keys.Ai.View.KeyStatusText, new { mask = key.Mask }),
+        { Source: ClaudeKeySource.App } key => T(TextKeys.Keys.Ai.View.KeyEntered, new { mask = key.Mask }),
+        _ => T(TextKeys.Keys.Ai.View.KeyStatusText2),
     };
 
     public bool CanRemoveKey => _key?.Source == ClaudeKeySource.App && !IsKeyBusy;
@@ -86,16 +88,18 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
 
     public string LocalText => _status?.Local switch
     {
-        LocalAiState.Unreachable => "Eingerichtet, aber der Dienst für das lokale Modell antwortet nicht.",
-        LocalAiState.Missing => "Der Dienst läuft, das Modell ist noch nicht geladen.",
-        LocalAiState.Downloading => "Das Modell wird heruntergeladen.",
-        LocalAiState.Ready => "Bereit. Ohne Internet liest das lokale Modell Terminwünsche und Fragen ans Team.",
-        _ => "Nicht eingerichtet. Ohne Internet arbeitet die Terminannahme dann nach festen Regeln.",
+        LocalAiState.Unreachable => T(TextKeys.Keys.Ai.View.LocalText),
+        LocalAiState.Missing => T(TextKeys.Keys.Ai.View.LocalText2),
+        LocalAiState.Downloading => T(TextKeys.Keys.Ai.View.LocalText3),
+        LocalAiState.Ready => T(TextKeys.Keys.Ai.View.LocalText4),
+        _ => T(TextKeys.Keys.Ai.View.LocalText5),
     };
 
     /// <summary>„Modell: gemma3:4b · 40 %“, wenn ein Modell eingerichtet ist; die Prozent nur während des Downloads.</summary>
     public string? ModelText => _status is { LocalModel: { Length: > 0 } model }
-        ? $"Modell: {model}{(IsDownloading && _status.DownloadPercent is { } percent ? $" · {percent} %" : "")}"
+        ? IsDownloading && _status.DownloadPercent is { } percent
+            ? T(TextKeys.Keys.Ai.Usage.ModelDownloading, new { model, percent })
+            : T(TextKeys.Keys.Ai.Usage.Model, new { model })
         : null;
 
     public bool HasModelText => ModelText is not null;
@@ -155,7 +159,7 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
         var result = await _api.GetAsync<AiStatus>("api/system/ai").ConfigureAwait(true);
         if (result.Value is not { } status)
         {
-            LoadError = result.Error ?? "Der Stand der KI wurde nicht geladen.";
+            LoadError = result.Error ?? T(TextKeys.Keys.Ai.View.LoadError);
             return;
         }
 
@@ -170,7 +174,7 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
         }
         else
         {
-            ShowKeyMessage(key.Error ?? "Der Stand des Claude-Schlüssels wurde nicht geladen.", InfoBarSeverity.Error);
+            ShowKeyMessage(key.Error ?? T(TextKeys.Keys.Ai.View.ShowKeyMessage), InfoBarSeverity.Error);
         }
 
         await LoadUsageAsync().ConfigureAwait(true);
@@ -190,12 +194,12 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
         var result = await _api.PostAsync<object>("api/system/ai/local/download", null).ConfigureAwait(true);
         if (result.Ok)
         {
-            Message = "Download gestartet. Er läuft im Hintergrund weiter, auch beim Verlassen der Seite.";
+            Message = T(TextKeys.Keys.Ai.View.Message);
             MessageSeverity = InfoBarSeverity.Success;
         }
         else
         {
-            Message = result.Error ?? "Der Download wurde nicht gestartet.";
+            Message = result.Error ?? T(TextKeys.Keys.Ai.View.Message2);
             MessageSeverity = InfoBarSeverity.Error;
         }
 
@@ -227,13 +231,13 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
         IsKeyBusy = false;
         if (result.Value is not { } key)
         {
-            ShowKeyMessage(result.Error ?? "Der Schlüssel wurde nicht gespeichert.", InfoBarSeverity.Error);
+            ShowKeyMessage(result.Error ?? T(TextKeys.Keys.Ai.View.ShowKeyMessage2), InfoBarSeverity.Error);
             return;
         }
 
         ApiKeyInput = "";
         ApplyKey(key);
-        ShowKeyMessage("Schlüssel gespeichert. Claude ist ab sofort eingeschaltet; „Prüfen“ zeigt, ob er funktioniert.", InfoBarSeverity.Success);
+        ShowKeyMessage(T(TextKeys.Keys.Ai.View.ShowKeyMessage3), InfoBarSeverity.Success);
         await RefreshClaudeAsync().ConfigureAwait(true);
     }
 
@@ -247,7 +251,7 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
         IsKeyBusy = false;
         if (result.Value is not { } check)
         {
-            ShowKeyMessage(result.Error ?? "Der Schlüssel wurde nicht geprüft.", InfoBarSeverity.Error);
+            ShowKeyMessage(result.Error ?? T(TextKeys.Keys.Ai.View.ShowKeyMessage4), InfoBarSeverity.Error);
             return;
         }
 
@@ -262,9 +266,9 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
     [RelayCommand(CanExecute = nameof(CanRemoveKey))]
     private async Task RemoveKeyAsync()
     {
-        var answer = await AskAsync(new ConfirmRequest("Claude-Schlüssel entfernen?",
-            "Claude ist danach für diesen Betrieb aus: keine Antworten an Gäste, Übersetzungen und Zusammenfassungen durch die KI mehr, bis wieder ein Schlüssel eingetragen ist.",
-            "Entfernen")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Ai.View.Text),
+            T(TextKeys.Keys.Ai.View.Text2),
+            T(TextKeys.Keys.Common.Action.Remove))).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -275,12 +279,12 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
         IsKeyBusy = false;
         if (result.Value is not { } key)
         {
-            ShowKeyMessage(result.Error ?? "Der Schlüssel wurde nicht entfernt.", InfoBarSeverity.Error);
+            ShowKeyMessage(result.Error ?? T(TextKeys.Keys.Ai.View.ShowKeyMessage5), InfoBarSeverity.Error);
             return;
         }
 
         ApplyKey(key);
-        ShowKeyMessage("Schlüssel entfernt. Claude ist aus.", InfoBarSeverity.Success);
+        ShowKeyMessage(T(TextKeys.Keys.Ai.View.ShowKeyMessage6), InfoBarSeverity.Success);
         await RefreshClaudeAsync().ConfigureAwait(true);
     }
 
@@ -288,8 +292,8 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
     private async Task LoadUsageAsync()
     {
         var usage = await _api.GetAsync<AiUsageReport>("api/system/ai/usage?days=30").ConfigureAwait(true);
-        UsageError = usage.Value is null ? usage.Error ?? "Der Verbrauch wurde nicht geladen." : null;
-        UsageLines = usage.Value is { } report ? [.. report.Rows.Select(AiUsageLine.From)] : [];
+        UsageError = usage.Value is null ? usage.Error ?? T(TextKeys.Keys.Ai.View.UsageError) : null;
+        UsageLines = usage.Value is { } report ? [.. report.Rows.Select(row => AiUsageLine.From(row, Translator))] : [];
     }
 
     private void ShowKeyMessage(string message, InfoBarSeverity severity)
@@ -372,29 +376,36 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
 /// <summary>Eine Zeile der Tabelle „Verbrauch“: Aufgabe in Worten, Zahlen mit Tausenderpunkt.</summary>
 public sealed record AiUsageLine(string Task, string Model, string Calls, string InputTokens, string OutputTokens, string CacheReadTokens)
 {
-    public string SpokenName => $"{Task}, {Model}: {Calls} Aufrufe, {InputTokens} Tokens Eingang, {OutputTokens} Tokens Ausgang, {CacheReadTokens} aus dem Cache gelesen";
+    public string SpokenName { get; init; } = Describe(Task, Model, Calls, InputTokens, OutputTokens, CacheReadTokens, Translations.German);
 
-    public static AiUsageLine From(AiUsageRow row) =>
-        new(TaskName(row.Task), row.Model, Number(row.Calls), Number(row.InputTokens), Number(row.OutputTokens), Number(row.CacheReadTokens));
+    public static AiUsageLine From(AiUsageRow row, ITranslator? translator = null)
+    {
+        var texts = translator ?? Translations.German;
+        var (task, calls, input, output, cache) = (TaskName(row.Task, texts), Number(row.Calls), Number(row.InputTokens), Number(row.OutputTokens), Number(row.CacheReadTokens));
+        return new(task, row.Model, calls, input, output, cache) { SpokenName = Describe(task, row.Model, calls, input, output, cache, texts) };
+    }
+
+    private static string Describe(string task, string model, string calls, string input, string output, string cache, ITranslator texts) =>
+        texts.Translate(TextKeys.Keys.Ai.Usage.Line, new { task, model, calls, input, output, cache });
 
     private static string Number(long value) => value.ToString("#,##0", GermanNumbers.Format);
 
-    private static string TaskName(AiUsageTask task) => task switch
+    private static string TaskName(AiUsageTask task, ITranslator texts) => task switch
     {
-        AiUsageTask.BookingRequest => "Terminwunsch lesen",
-        AiUsageTask.ReplyDraft => "Antwortentwurf",
-        AiUsageTask.ReplyRevision => "Antwort überarbeiten",
-        AiUsageTask.Translation => "Übersetzung",
-        AiUsageTask.GuestQuestion => "Frage eines Gastes",
-        AiUsageTask.Treatwell => "Treatwell-Mail lesen",
-        AiUsageTask.DeliveryNote => "Lieferschein lesen",
-        AiUsageTask.Anamnesis => "Anamnesebogen lesen",
-        AiUsageTask.AssistantIntent => "Assistent: Frage verstehen",
-        AiUsageTask.AssistantAnswer => "Assistent: Antwort formulieren",
-        AiUsageTask.BriefingSummary => "Tagesbriefing",
-        AiUsageTask.ManagementSummary => "Management-Bericht",
-        AiUsageTask.ManagementAnalysis => "Management-Auswertung",
-        AiUsageTask.RebookText => "Wiederbuchen",
+        AiUsageTask.BookingRequest => texts.Translate(TextKeys.Keys.Ai.Task.BookingRequest),
+        AiUsageTask.ReplyDraft => texts.Translate(TextKeys.Keys.Ai.Task.ReplyDraft),
+        AiUsageTask.ReplyRevision => texts.Translate(TextKeys.Keys.Ai.Task.ReplyRevision),
+        AiUsageTask.Translation => texts.Translate(TextKeys.Keys.Ai.Task.Translation),
+        AiUsageTask.GuestQuestion => texts.Translate(TextKeys.Keys.Ai.Task.GuestQuestion),
+        AiUsageTask.Treatwell => texts.Translate(TextKeys.Keys.Ai.Task.Treatwell),
+        AiUsageTask.DeliveryNote => texts.Translate(TextKeys.Keys.Ai.Task.DeliveryNote),
+        AiUsageTask.Anamnesis => texts.Translate(TextKeys.Keys.Ai.Task.Anamnesis),
+        AiUsageTask.AssistantIntent => texts.Translate(TextKeys.Keys.Ai.Task.AssistantIntent),
+        AiUsageTask.AssistantAnswer => texts.Translate(TextKeys.Keys.Ai.Task.AssistantAnswer),
+        AiUsageTask.BriefingSummary => texts.Translate(TextKeys.Keys.Ai.Task.BriefingSummary),
+        AiUsageTask.ManagementSummary => texts.Translate(TextKeys.Keys.Ai.Task.ManagementSummary),
+        AiUsageTask.ManagementAnalysis => texts.Translate(TextKeys.Keys.Ai.Task.ManagementAnalysis),
+        AiUsageTask.RebookText => texts.Translate(TextKeys.Keys.Ai.Task.RebookText),
         _ => task.ToString(),
     };
 }

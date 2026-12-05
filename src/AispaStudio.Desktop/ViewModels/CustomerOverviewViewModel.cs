@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -12,7 +13,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// was kommt als Nächstes, was ist zu beachten. Alles aus vorhandenen Endpunkten (Kunde, Kennzahlen, Kennzeichen, Wünsche, Termine); die Kundenkarte
 /// und „Bearbeiten“ sind eine Handbreit entfernt. Gesundheitsdaten stehen hier nie.
 /// </summary>
-public sealed partial class CustomerOverviewViewModel : ViewModelBase
+public sealed partial class CustomerOverviewViewModel : LocalizedViewModel
 {
     private readonly IWorkstationApi _api;
     private readonly Guid _customerId;
@@ -21,7 +22,8 @@ public sealed partial class CustomerOverviewViewModel : ViewModelBase
     private readonly Action? _edit;
     private int _version;
 
-    public CustomerOverviewViewModel(IWorkstationApi api, Guid customerId, TimeProvider time, Func<Task>? openCard, Action? edit)
+    public CustomerOverviewViewModel(IWorkstationApi api, Guid customerId, TimeProvider time, Func<Task>? openCard, Action? edit, ITranslator? translator = null)
+        : base(translator)
     {
         _api = api;
         _customerId = customerId;
@@ -136,7 +138,7 @@ public sealed partial class CustomerOverviewViewModel : ViewModelBase
 
         if (customer.Result.Value is not { } c)
         {
-            Error = customer.Result.Error ?? "Der Gast konnte nicht geladen werden.";
+            Error = customer.Result.Error ?? T(TextKeys.Keys.Customer.Overview.Error);
             IsLoading = false;
             return;
         }
@@ -152,7 +154,7 @@ public sealed partial class CustomerOverviewViewModel : ViewModelBase
         SymbolIcon = Controls.Icons.Salutation(PersonNames.Symbol(customer.Salutation));
         Pronouns = string.IsNullOrWhiteSpace(customer.Pronouns) ? null : $"({customer.Pronouns.Trim()})";
         AddressLine = PersonNames.AddressLine(customer.Salutation, customer.TitlesBefore, customer.FirstName, customer.LastName, customer.TitlesAfter);
-        PreferredNameText = string.IsNullOrWhiteSpace(customer.PreferredName) ? null : $"Rufname {customer.PreferredName.Trim()}";
+        PreferredNameText = string.IsNullOrWhiteSpace(customer.PreferredName) ? null : T(TextKeys.Keys.Customer.Overview.PreferredName, new { name = customer.PreferredName.Trim() });
         PostalAddress = customer.Address is { } address ? CustomersViewModel.PostalText(address) : null;
         Phone = customer.Phone;
         Email = customer.Email;
@@ -160,10 +162,10 @@ public sealed partial class CustomerOverviewViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasPhone));
         OnPropertyChanged(nameof(HasEmail));
 
-        VisitsText = insights is null ? null : insights.VisitsLastYear == 1 ? "1 Besuch in zwölf Monaten" : $"{insights.VisitsLastYear} Besuche in zwölf Monaten";
+        VisitsText = insights is null ? null : insights.VisitsLastYear == 1 ? T(TextKeys.Keys.Customer.Overview.VisitsText) : T(TextKeys.Keys.Customer.Overview.VisitsText2, new { visitsLastYear = insights.VisitsLastYear });
         LastVisitText = insights is null ? null
-            : insights.LastVisit is { } last ? $"Letzter Besuch {last.ToString("d.M.yyyy", CultureInfo.InvariantCulture)}" : "Noch kein Besuch";
-        WishesText = wishes is null ? null : WishLine(wishes);
+            : insights.LastVisit is { } last ? T(TextKeys.Keys.Customer.Overview.LastVisitDate, new { date = last.ToString("d.M.yyyy", CultureInfo.InvariantCulture) }) : T(TextKeys.Keys.Customer.Overview.LastVisitText);
+        WishesText = wishes is null ? null : WishLine(wishes, Translator);
 
         var zone = _time.LocalTimeZone;
         var now = _time.GetUtcNow();
@@ -171,9 +173,10 @@ public sealed partial class CustomerOverviewViewModel : ViewModelBase
             .Where(a => a.Start > now && a.Status is AppointmentStatus.Booked or AppointmentStatus.CheckedIn)
             .OrderBy(a => a.Start).Take(3)
             .Select(a => $"{DayLayout.ShortDayTime(a.Start, zone)} · {a.TreatmentName}"));
-        Replace(Flags, flags.Select(CustomersViewModel.Title));
-        Replace(Packages, (insights?.Packages ?? []).Where(p => p.UnitsLeft > 0).Select(p =>
-            $"{p.TreatmentName}: {p.UnitsLeft} von {p.Units} offen" + (p.ValidUntil is { } until ? $", gültig bis {until.ToString("d.M.yyyy", CultureInfo.InvariantCulture)}" : "")));
+        Replace(Flags, flags.Select(f => CustomersViewModel.Title(f, Translator)));
+        Replace(Packages, (insights?.Packages ?? []).Where(p => p.UnitsLeft > 0).Select(p => p.ValidUntil is { } until
+            ? T(TextKeys.Keys.Customer.Overview.PackageLineValid, new { treatment = p.TreatmentName, left = p.UnitsLeft, total = p.Units, date = until.ToString("d.M.yyyy", CultureInfo.InvariantCulture) })
+            : T(TextKeys.Keys.Customer.Overview.PackageLine, new { treatment = p.TreatmentName, left = p.UnitsLeft, total = p.Units })));
         OnPropertyChanged(nameof(HasNext));
         OnPropertyChanged(nameof(HasFlags));
         OnPropertyChanged(nameof(HasPackages));
@@ -188,17 +191,19 @@ public sealed partial class CustomerOverviewViewModel : ViewModelBase
         }
     }
 
-    internal static string? WishLine(CustomerPreferences p)
+    internal static string? WishLine(CustomerPreferences p, ITranslator? translator = null)
     {
+        var texts = translator ?? Translations.German;
+        string Line(string key, string value) => texts.Translate(key, new { value });
         var parts = new[]
         {
-            p.Pressure is { } pressure ? $"Druck: {pressure}" : null,
-            p.Scent is { } scent ? $"Duft: {scent}" : null,
-            p.RoomTemperature is { } temperature ? $"Raum: {temperature}" : null,
-            p.Music is { } music ? $"Musik: {music}" : null,
-            p.PrefersQuiet == true ? "Gespräch: wenig" : null,
-            p.FocusAreas is { } focus ? $"Fokus: {focus}" : null,
-            p.AvoidAreas is { } avoid ? $"nicht behandeln: {avoid}" : null,
+            p.Pressure is { } pressure ? Line(TextKeys.Keys.Treatment.WishLine.Pressure, pressure) : null,
+            p.Scent is { } scent ? Line(TextKeys.Keys.Treatment.WishLine.Scent, scent) : null,
+            p.RoomTemperature is { } temperature ? Line(TextKeys.Keys.Customer.Overview.WishRoom, temperature) : null,
+            p.Music is { } music ? Line(TextKeys.Keys.Treatment.WishLine.Music, music) : null,
+            p.PrefersQuiet == true ? texts.Translate(TextKeys.Keys.Customer.Overview.WishQuiet) : null,
+            p.FocusAreas is { } focus ? Line(TextKeys.Keys.Treatment.WishLine.Focus, focus) : null,
+            p.AvoidAreas is { } avoid ? Line(TextKeys.Keys.Customer.Overview.WishAvoid, avoid) : null,
             p.Other,
         }.Where(t => !string.IsNullOrWhiteSpace(t)).ToList();
         return parts.Count == 0 ? null : string.Join(" · ", parts);

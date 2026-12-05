@@ -17,7 +17,8 @@ public sealed partial class MessageBarTests
     [InlineData("SyncView.axaml", "Message")]
     [InlineData("DevicesView.axaml", "PrinterText")]
     [InlineData("DevicesView.axaml", "TerminalText")]
-    [InlineData("DevicesView.axaml", "SavedText")]
+    [InlineData("DevicesView.axaml", "PrinterSavedText")]
+    [InlineData("DevicesView.axaml", "TerminalSavedText")]
     public void Statuszeilen_von_Sicherung_Abgleich_und_Geraeten_sind_hoeflich_angesagt(string file, string property)
     {
         var line = Regex.Match(File.ReadAllText(Path.Combine(ViewsDir, file)), $@"<TextBlock[^>]*Text=""\{{Binding {property}\}}""[^>]*>");
@@ -30,7 +31,7 @@ public sealed partial class MessageBarTests
     [InlineData("SyncView.axaml")]
     public void Warnungen_mit_Code_bestaetigt_man_mit_Verstanden_nicht_Notiert(string file)
     {
-        var text = File.ReadAllText(Path.Combine(ViewsDir, file));
+        var text = UiText.Axaml(Path.Combine(ViewsDir, file));
         Assert.Contains("ActionText=\"Verstanden\"", text, StringComparison.Ordinal);
         Assert.DoesNotContain("Content=\"Notiert\"", text, StringComparison.Ordinal);
     }

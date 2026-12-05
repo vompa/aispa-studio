@@ -28,7 +28,7 @@ public sealed partial class ViewTests
     public void Jeder_Speichern_Knopf_der_Seitenleiste_ist_fuer_Strg_S_markiert_und_nennt_das_Kuerzel()
     {
         var views = Path.Combine(MessageBarTests.FindRepoRoot(), "src", "AispaStudio.Desktop", "Views");
-        var calendar = XDocument.Load(Path.Combine(views, "CalendarView.axaml"));
+        var calendar = XDocument.Parse(UiText.Axaml(Path.Combine(views, "CalendarView.axaml")));
         var primaries = calendar.Descendants().Where(e => e.Name.LocalName == "DataTemplate" && e.Attribute("DataType") is not null)
             .SelectMany(t => t.Descendants().Where(e => e.Name.LocalName == "Button" && (e.Attribute("Classes")?.Value.Split(' ').Contains("primary") ?? false))
                 .Select(b => (Template: t.Attribute("DataType")!.Value.Replace("vm:", "", StringComparison.Ordinal).Replace("ViewModel", "", StringComparison.Ordinal), Button: b)))
@@ -47,7 +47,7 @@ public sealed partial class ViewTests
         }
 
         Assert.Contains(calendar.Descendants(), e => e.Attribute("Classes")?.Value == "sidepanel" && e.Attribute(UiNamespace + "SaveShortcut.IsScope")?.Value == "True");
-        var form = XDocument.Load(Path.Combine(views, "CustomerContactForm.axaml"));
+        var form = XDocument.Parse(UiText.Axaml(Path.Combine(views, "CustomerContactForm.axaml")));
         Assert.Equal("True", form.Root!.Attribute(UiNamespace + "SaveShortcut.IsScope")?.Value);
         Assert.Contains(form.Descendants(), e => e.Attribute(UiNamespace + "SaveShortcut.IsSave")?.Value == "True" && e.Attribute("ToolTip.Tip")?.Value == "Speichern (Strg+S)");
     }

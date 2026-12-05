@@ -2,10 +2,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
-             xmlns:svc="using:AispaStudio.Desktop.Services"
              xmlns:contracts="using:AispaStudio.Contracts"
              xmlns:help="using:AispaStudio.Help"
              xmlns:views="using:AispaStudio.Desktop.Views"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.CompanionContent"
              x:DataType="vm:CompanionViewModel">
   <!-- Inhalt von „KI und Hilfe“: oben die Hilfe zu einem Fragezeichen, darunter Erklärung zur Seite und KI-Assistent. Er steht im Kalender als Reiter der Seitenleiste,
@@ -20,13 +20,13 @@
           <TextBlock x:Name="HelpSubtitle" Text="{Binding HelpSubtitle}" Classes="muted small" TextWrapping="Wrap"
                      IsVisible="{Binding HelpSubtitle, Converter={x:Static ObjectConverters.IsNotNull}}" />
         </StackPanel>
-        <Button Grid.Column="1" x:Name="HelpClose" Classes="ghost icon" Command="{Binding CloseHelpCommand}" ToolTip.Tip="Hilfe schließen (Esc)"
-                AutomationProperties.Name="Hilfe schließen">
+        <Button Grid.Column="1" x:Name="HelpClose" Classes="ghost icon" Command="{Binding CloseHelpCommand}" ToolTip.Tip="{loc:T companion.content.helpClose.toolTip}"
+                AutomationProperties.Name="{loc:T companion.content.helpClose.automationName}">
           <ui:Icon Data="{x:Static ui:Icons.Close}" Width="16" Height="16" />
         </Button>
       </Grid>
-      <Button DockPanel.Dock="Bottom" x:Name="OpenManualButton" Classes="link" Content="Im Handbuch öffnen" Command="{Binding OpenManualCommand}"
-              Margin="16,8,16,12" HorizontalAlignment="Left" ToolTip.Tip="Die Seite „Hilfe“ an dieser Stelle" />
+      <Button DockPanel.Dock="Bottom" x:Name="OpenManualButton" Classes="link" Content="{loc:T companion.content.openManualButton.content}" Command="{Binding OpenManualCommand}"
+              Margin="16,8,16,12" HorizontalAlignment="Left" ToolTip.Tip="{loc:T companion.content.openManualButton.toolTip}" />
       <Panel>
         <!-- Bis die Seite geladen ist (und in Tests ohne Browser): der erste Absatz des Abschnitts -->
         <ItemsControl x:Name="HelpLead" ItemsSource="{Binding HelpLead}" Margin="16,0,16,0"
@@ -37,7 +37,7 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <ui:InfoBar Severity="Error" Title="Hilfe nicht erreichbar" Message="{Binding HelpArea.Error, FallbackValue=''}" Stacked="True" Margin="16,0" VerticalAlignment="Top"
+        <ui:InfoBar Severity="Error" Title="{loc:T companion.content.infoBar.title}" Message="{Binding HelpArea.Error, FallbackValue=''}" Stacked="True" Margin="16,0" VerticalAlignment="Top"
                     IsVisible="{Binding HelpArea.Error, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
         <views:HelpBrowser x:Name="HelpBrowser" Model="{Binding HelpArea}" />
       </Panel>
@@ -62,37 +62,37 @@
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
-      <Button x:Name="OpenWholeTopic" Content="Ganze Beschreibung öffnen" Command="{Binding OpenHelpCommand}" HorizontalAlignment="Left" />
+      <Button x:Name="OpenWholeTopic" Content="{loc:T companion.content.openWholeTopic.content}" Command="{Binding OpenHelpCommand}" HorizontalAlignment="Left" />
     </StackPanel>
     <StackPanel Spacing="6" IsVisible="{Binding !HasTopic}">
-      <TextBlock Text="Zu jeder Einstellung öffnet das Fragezeichen daneben die Beschreibung." Classes="muted" TextWrapping="Wrap" />
-      <Button Content="Alle Hilfethemen" Command="{Binding OpenHelpCommand}" HorizontalAlignment="Left" />
+      <TextBlock Text="{loc:T companion.content.textBlock.text}" Classes="muted" TextWrapping="Wrap" />
+      <Button Content="{loc:T companion.content.button.content}" Command="{Binding OpenHelpCommand}" HorizontalAlignment="Left" />
     </StackPanel>
     <Border Classes="divider" />
     </StackPanel>
 
     <!-- KI-Assistent -->
-    <TextBlock Text="Der KI-Assistent ist für dieses Spa oder diesen Zugang nicht eingeschaltet." Classes="muted" TextWrapping="Wrap"
+    <TextBlock Text="{loc:T companion.content.textBlock2.text}" Classes="muted" TextWrapping="Wrap"
                IsVisible="{Binding !CanAsk}" />
     <StackPanel Spacing="10" IsVisible="{Binding CanAsk}">
       <!-- „Neu beginnen“ steht im Kopf der Leiste neben dem Kreuz (Ä359) -->
       <StackPanel Orientation="Horizontal" Spacing="8">
         <views:AiPill />
-        <TextBlock Text="Assistent" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSubheading}" VerticalAlignment="Center" />
+        <TextBlock Text="{loc:T companion.content.textBlock3.text}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSubheading}" VerticalAlignment="Center" />
       </StackPanel>
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
         <!-- Pfeil nach oben im leeren Feld holt die letzte Frage zurück (Ä316, Code-Behind) -->
-        <TextBox x:Name="CompanionQuestion" Text="{Binding Question}" PlaceholderText="{x:Static svc:AiLabels.QuestionPlaceholder}" TextWrapping="Wrap" AcceptsReturn="False"
-                 AutomationProperties.Name="Frage an den Assistenten">
+        <TextBox x:Name="CompanionQuestion" Text="{Binding Question}" PlaceholderText="{loc:T ai.label.questionPlaceholder}" TextWrapping="Wrap" AcceptsReturn="False"
+                 AutomationProperties.Name="{loc:T companion.content.companionQuestion.automationName}">
           <TextBox.KeyBindings>
             <KeyBinding Gesture="Enter" Command="{Binding AskCommand}" />
           </TextBox.KeyBindings>
         </TextBox>
-        <Button Grid.Column="1" Classes="primary" Content="Fragen" Command="{Binding AskCommand}" VerticalAlignment="Top" />
+        <Button Grid.Column="1" Classes="primary" Content="{loc:T companion.content.button2.content}" Command="{Binding AskCommand}" VerticalAlignment="Top" />
       </Grid>
       <!-- Die letzten Fragen von heute (nur dieses Gerät, nur diese Person, nur die Fragen): ein Klick stellt sie neu und holt eine frische Antwort (Ä347) -->
       <StackPanel x:Name="RecentQuestionsList" Spacing="2" IsVisible="{Binding HasVisibleRecentQuestions}">
-        <TextBlock Text="Zuletzt gefragt" Classes="muted small" />
+        <TextBlock Text="{loc:T companion.content.textBlock4.text}" Classes="muted small" />
         <ItemsControl ItemsSource="{Binding VisibleRecentQuestions}" Margin="-8,0">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="x:String">
@@ -112,24 +112,24 @@
             <views:AiPill VerticalAlignment="Top" />
             <TextBlock Grid.Column="1" Text="{Binding Pending}" Classes="muted small" TextWrapping="Wrap" VerticalAlignment="Center" />
           </Grid>
-          <ProgressBar IsIndeterminate="True" AutomationProperties.Name="Der Assistent denkt nach" />
-          <TextBlock Text="Der Assistent denkt nach …" Classes="muted small" />
+          <ProgressBar IsIndeterminate="True" AutomationProperties.Name="{loc:T companion.content.progressBar.automationName}" />
+          <TextBlock Text="{loc:T companion.content.textBlock5.text}" Classes="muted small" />
         </StackPanel>
       </Border>
       <!-- Fehler oder leere Antwort: was nicht ging, „Erneut fragen“ stellt die Frage im Feld noch einmal; ein Weg ohne KI darunter (Design-Brief 5.28, meldungen.md) -->
       <StackPanel x:Name="ErrorBar" Spacing="4" IsVisible="{Binding HasError}" AutomationProperties.LiveSetting="Assertive">
-        <ui:InfoBar Severity="Error" Message="{Binding Error}" ActionText="Erneut fragen" ActionCommand="{Binding AskCommand}" Stacked="True">
+        <ui:InfoBar Severity="Error" Message="{Binding Error}" ActionText="{loc:T companion.content.infoBar.actionText}" ActionCommand="{Binding AskCommand}" Stacked="True">
           <ui:InfoBar.Detail>
             <StackPanel Spacing="4">
-              <TextBlock Text="{x:Static svc:AiLabels.WayOutHelp}" TextWrapping="Wrap" />
-              <Button Classes="ghost" Content="Handbuch öffnen" Command="{Binding OpenHelpCommand}" HorizontalAlignment="Left" />
+              <TextBlock Text="{loc:T ai.label.wayOutHelp}" TextWrapping="Wrap" />
+              <Button Classes="ghost" Content="{loc:T companion.content.button3.content}" Command="{Binding OpenHelpCommand}" HorizontalAlignment="Left" />
             </StackPanel>
           </ui:InfoBar.Detail>
         </ui:InfoBar>
       </StackPanel>
       <StackPanel Spacing="4" IsVisible="{Binding !HasAnswer}">
-        <TextBlock Text="{x:Static svc:AiLabels.AssistantScope}" Classes="muted small" TextWrapping="Wrap" />
-        <TextBlock Text="Zum Beispiel:" Classes="muted small" />
+        <TextBlock Text="{loc:T ai.label.assistantScope}" Classes="muted small" TextWrapping="Wrap" />
+        <TextBlock Text="{loc:T companion.content.textBlock6.text}" Classes="muted small" />
         <ItemsControl ItemsSource="{Binding Examples}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
@@ -160,7 +160,7 @@
                   <TextBlock Text="{Binding Label}" Classes="secondary" TextWrapping="Wrap" />
                   <StackPanel Grid.Column="1" HorizontalAlignment="Right">
                     <TextBlock Text="{Binding Value}" FontWeight="SemiBold" HorizontalAlignment="Right" />
-                    <TextBlock Text="{Binding Previous, StringFormat='vorher {0}'}" Classes="muted small" HorizontalAlignment="Right"
+                    <TextBlock Text="{Binding Previous, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=help.companion.previousValue}" Classes="muted small" HorizontalAlignment="Right"
                                IsVisible="{Binding Previous, Converter={x:Static ObjectConverters.IsNotNull}}" />
                   </StackPanel>
                 </Grid>
@@ -206,20 +206,20 @@
                     </Grid>
                     <Button Content="{Binding ActionText}" HorizontalAlignment="Left" IsVisible="{Binding HasAction}"
                             Command="{Binding $parent[ItemsControl].((vm:CompanionViewModel)DataContext).OpenGapCommand}" CommandParameter="{Binding Link}"
-                            ToolTip.Tip="Öffnet die Verwaltung an dieser Stelle" />
+                            ToolTip.Tip="{loc:T companion.content.button.toolTip}" />
                   </StackPanel>
                 </Border>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <ui:InfoBar Severity="Info" Message="{Binding SavedNotice}" ActionText="Frage wiederholen" ActionCommand="{Binding RepeatQuestionCommand}"
+          <ui:InfoBar Severity="Info" Message="{Binding SavedNotice}" ActionText="{loc:T companion.content.infoBar2.actionText}" ActionCommand="{Binding RepeatQuestionCommand}"
                       CloseCommand="{Binding DismissSavedCommand}" IsVisible="{Binding SavedNotice, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <!-- Link und Kopieren umbrechen in der schmalen Leiste, wenn beide da sind (z. B. „Betriebsinformationen öffnen“) -->
           <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding HasBlockActions}">
             <Button Content="{Binding LinkLabel}" Command="{Binding OpenBlockLinkCommand}" IsVisible="{Binding HasBlockLink}"
-                    ToolTip.Tip="Öffnet die Verwaltung an dieser Stelle" />
-            <Button Content="Kopieren" Click="OnCopyAnswerClick" Tag="{Binding CopyText}" IsVisible="{Binding HasCopy}"
-                    ToolTip.Tip="Legt den Text in die Zwischenablage" />
+                    ToolTip.Tip="{loc:T companion.content.button2.toolTip}" />
+            <Button Content="{loc:T companion.content.button4.content}" Click="OnCopyAnswerClick" Tag="{Binding CopyText}" IsVisible="{Binding HasCopy}"
+                    ToolTip.Tip="{loc:T companion.content.button3.toolTip}" />
           </WrapPanel>
           <TextBlock Text="{Binding CopiedText}" Classes="muted small" AutomationProperties.LiveSetting="Polite"
                      IsVisible="{Binding CopiedText, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -266,13 +266,13 @@
               <TextBlock Text="{Binding Pick?.Label, TargetNullValue=''}" FontWeight="SemiBold" TextWrapping="Wrap" />
               <StackPanel Spacing="6" DataContext="{Binding Guest}" x:DataType="vm:CustomerSearchViewModel">
                 <!-- Die Beschriftung bleibt stehen, wenn der Gast gewählt ist; Name und „Ändern“ stehen dann darunter -->
-                <ui:FormField Label="Für wen?" Error="{Binding Error}">
-                  <TextBox x:Name="CompanionGuest" Text="{Binding Query}" PlaceholderText="z. B. Name, Telefon oder E-Mail"
+                <ui:FormField Label="{loc:T companion.content.formField.label}" Error="{Binding Error}">
+                  <TextBox x:Name="CompanionGuest" Text="{Binding Query}" PlaceholderText="{loc:T companion.content.companionGuest.placeholderText}"
                            IsVisible="{Binding !HasCustomer}" />
                 </ui:FormField>
                 <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasCustomer}">
                   <TextBlock Text="{Binding Name}" FontWeight="Medium" VerticalAlignment="Center" />
-                  <Button Grid.Column="1" Classes="ghost" Content="Ändern" Command="{Binding ChangeCommand}" />
+                  <Button Grid.Column="1" Classes="ghost" Content="{loc:T companion.content.button5.content}" Command="{Binding ChangeCommand}" />
                 </Grid>
                 <ListBox Classes="plain" ItemsSource="{Binding Results}" SelectedItem="{Binding Customer}" MaxHeight="160"
                          IsVisible="{Binding IsPicking}">
@@ -297,29 +297,29 @@
                 </ListBox>
               </StackPanel>
               <!-- Neuer Gast direkt hier, statt über „Kunden“: kurze Neuanlage mit „Gibt es schon?“ wie beim Buchen im Kalender -->
-              <Button x:Name="CompanionNewGuestButton" Classes="ghost" Content="Neuer Gast …" Command="{Binding StartNewGuestCommand}"
+              <Button x:Name="CompanionNewGuestButton" Classes="ghost" Content="{loc:T companion.content.companionNewGuestButton.content}" Command="{Binding StartNewGuestCommand}"
                       IsVisible="{Binding !IsCreatingGuest}" HorizontalAlignment="Left"
-                      ToolTip.Tip="Neuen Gast anlegen; was oben getippt ist, steht als Name darin" />
+                      ToolTip.Tip="{loc:T companion.content.companionNewGuestButton.toolTip}" />
               <Border x:Name="CompanionNewGuestCard" Classes="panelcard" IsVisible="{Binding IsCreatingGuest}">
                 <StackPanel Spacing="8" DataContext="{Binding NewGuest}" x:DataType="vm:NewGuestFormViewModel">
-                  <TextBlock Text="Neuer Gast" Classes="group" />
+                  <TextBlock Text="{loc:T companion.content.textBlock7.text}" Classes="group" />
                   <UniformGrid Columns="2" ColumnSpacing="8">
-                    <ui:FormField Label="Vorname" Error="{Binding NameError}">
+                    <ui:FormField Label="{loc:T companion.content.formField2.label}" Error="{Binding NameError}">
                       <TextBox x:Name="NewGuestFirstNameBox" Text="{Binding FirstName}" />
                     </ui:FormField>
-                    <ui:FormField Label="Nachname">
+                    <ui:FormField Label="{loc:T companion.content.formField3.label}">
                       <TextBox Text="{Binding LastName}" />
                     </ui:FormField>
                   </UniformGrid>
-                  <ui:FormField Label="Telefon">
+                  <ui:FormField Label="{loc:T companion.content.formField4.label}">
                     <TextBox Text="{Binding Phone}" />
                   </ui:FormField>
-                  <ui:FormField Label="E-Mail">
+                  <ui:FormField Label="{loc:T companion.content.formField5.label}">
                     <TextBox Text="{Binding Email}" />
                   </ui:FormField>
                   <Border Classes="hint warn" IsVisible="{Binding Duplicates.HasOptions}">
                     <StackPanel Spacing="6">
-                      <TextBlock Text="Gibt es schon?" FontWeight="SemiBold" />
+                      <TextBlock Text="{loc:T companion.content.textBlock8.text}" FontWeight="SemiBold" />
                       <ItemsControl ItemsSource="{Binding Duplicates.Options}">
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:DuplicateOption">
@@ -328,7 +328,7 @@
                                 <TextBlock Text="{Binding Name}" FontWeight="Medium" />
                                 <TextBlock Text="{Binding Reason}" Classes="muted small" TextWrapping="Wrap" />
                               </StackPanel>
-                              <Button Grid.Column="1" Content="Übernehmen" Command="{Binding AdoptCommand}" VerticalAlignment="Center" />
+                              <Button Grid.Column="1" Content="{loc:T companion.content.button6.content}" Command="{Binding AdoptCommand}" VerticalAlignment="Center" />
                             </Grid>
                           </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -337,15 +337,15 @@
                   </Border>
                   <ui:InfoBar Severity="Error" Message="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
                   <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Button x:Name="CompanionCreateGuestButton" Content="Anlegen" Command="{Binding CreateCommand}" />
-                    <Button Classes="ghost" Content="Abbrechen" Command="{Binding CancelCommand}" />
+                    <Button x:Name="CompanionCreateGuestButton" Content="{loc:T companion.content.companionCreateGuestButton.content}" Command="{Binding CreateCommand}" />
+                    <Button Classes="ghost" Content="{loc:T companion.content.button7.content}" Command="{Binding CancelCommand}" />
                   </StackPanel>
                 </StackPanel>
               </Border>
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <!-- Sekundär: in der Leiste ist „Fragen“ der einzige Primärknopf (Brief 5.12 Punkt 6) -->
-                <Button Content="Termin buchen" Command="{Binding BookCommand}" />
-                <Button Classes="ghost" Content="Abbrechen" Command="{Binding CancelBookingCommand}" />
+                <Button Content="{loc:T companion.content.button8.content}" Command="{Binding BookCommand}" />
+                <Button Classes="ghost" Content="{loc:T companion.content.button9.content}" Command="{Binding CancelBookingCommand}" />
               </StackPanel>
             </StackPanel>
           </Border>

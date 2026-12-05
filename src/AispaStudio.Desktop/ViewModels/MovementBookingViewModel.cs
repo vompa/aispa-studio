@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -38,7 +39,7 @@ public sealed record MovementPreset(StockMovementKind? Kind = null, Guid? ItemId
 /// Seitenleiste „Bewegung buchen“ (R05 Slice 101) nach <c>MovementPanel.tsx</c> und Design-Brief 5.12: Art als Reiter (Wareneingang, Nachfüllen, Umbuchen, Korrektur), Material,
 /// Lagerort vorbelegt, Menge und je Art die weiteren Angaben. Die Inventur hat einen eigenen Reiter, Verbrauch und Verkauf bucht das System. Bei nur einem Lagerort entfällt die Wahl.
 /// </summary>
-public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarget
+public sealed partial class MovementBookingViewModel : LocalizedViewModel, IFocusTarget
 {
     public const string ItemField = "MovementItemField";
 
@@ -57,7 +58,7 @@ public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarg
     private readonly IWorkstationApi _api;
     private bool _applying;
 
-    internal MovementBookingViewModel(StockViewModel owner, IWorkstationApi api)
+    internal MovementBookingViewModel(StockViewModel owner, IWorkstationApi api) : base(owner.PartTranslator, nameof(UnitCostLabel), nameof(PlaceLabel), nameof(TargetLabel), nameof(AmountLabel), nameof(AmountHelp), nameof(ReasonLabel))
     {
         _owner = owner;
         _api = api;
@@ -160,7 +161,7 @@ public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarg
     /// <summary>Die Wahl der Ebene gibt es nur beim Wareneingang und nur, wenn das Material Packungen kennt.</summary>
     public bool ShowPackages => IsReceipt && PackageOptions.Count > 1;
 
-    public string UnitCostLabel => SelectedPackage is { Package.Level: not StockPackageLevel.Unit } choice ? $"Preis netto je {choice.Package.Name}" : "Preis netto je Einheit";
+    public string UnitCostLabel => SelectedPackage is { Package.Level: not StockPackageLevel.Unit } choice ? T(TextKeys.Keys.Movement.Booking.UnitCostLabel, new { name = choice.Package.Name }) : T(TextKeys.Keys.Movement.Booking.UnitCostLabel2);
 
     /// <summary>Was die Eingabe in der Einheit des Materials ergibt, z. B. „= 2.000 ml“.</summary>
     public string? PackagePreview => ShowPackages && SelectedPackage is { Package.Level: not StockPackageLevel.Unit } choice && SelectedItem is { } item && StockFormat.Parse(Amount) is > 0 and var amount
@@ -169,15 +170,15 @@ public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarg
 
     public string LocationName => _owner.Location?.Name ?? "";
 
-    public string PlaceLabel => Kind is StockMovementKind.GoodsReceipt or StockMovementKind.Correction ? "Lagerort" : "Von Lagerort";
+    public string PlaceLabel => Kind is StockMovementKind.GoodsReceipt or StockMovementKind.Correction ? "Lagerort" : T(TextKeys.Keys.Movement.Booking.PlaceLabel);
 
-    public string TargetLabel => Kind == StockMovementKind.Refill ? "Nach Lagerort" : "Ziel";
+    public string TargetLabel => Kind == StockMovementKind.Refill ? T(TextKeys.Keys.Movement.Booking.TargetLabel) : "Ziel";
 
-    public string AmountLabel => IsCorrection ? "Menge mit Vorzeichen" : "Menge";
+    public string AmountLabel => IsCorrection ? T(TextKeys.Keys.Movement.Booking.AmountLabel) : "Menge";
 
-    public string? AmountHelp => IsCorrection ? "z. B. −2 für Bruch" : null;
+    public string? AmountHelp => IsCorrection ? T(TextKeys.Keys.Movement.Booking.AmountHelp) : null;
 
-    public string ReasonLabel => IsCorrection ? "Grund" : "Grund (freiwillig)";
+    public string ReasonLabel => IsCorrection ? "Grund" : T(TextKeys.Keys.Movement.Booking.ReasonLabel);
 
     public string HelpTopic => Kind switch
     {
@@ -266,11 +267,11 @@ public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarg
 
         if (MissingInput() is { } missing)
         {
-            Error = $"Es fehlt: {missing}.";
-            ItemError = SelectedItem is null ? "Bitte ein Material wählen." : null;
-            TargetError = ShowTarget && SelectedTarget is null ? "Bitte ein Ziel wählen." : null;
+            Error = T(TextKeys.Keys.Movement.Booking.Error, new { missing });
+            ItemError = SelectedItem is null ? T(TextKeys.Keys.Movement.Booking.ItemError) : null;
+            TargetError = ShowTarget && SelectedTarget is null ? T(TextKeys.Keys.Movement.Booking.TargetError) : null;
             AmountError = AmountProblem(required: true);
-            ReasonError = ReasonMissing() ? "Bitte einen Grund eintragen." : null;
+            ReasonError = ReasonMissing() ? T(TextKeys.Keys.Movement.Booking.ReasonError) : null;
             FocusTarget = ItemError is not null ? ItemField : TargetError is not null ? TargetField : AmountError is not null ? AmountField : ReasonField;
             return false;
         }
@@ -282,7 +283,7 @@ public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarg
             unitCost = StockFormat.Parse(UnitCost);
             if (unitCost is null or < 0)
             {
-                UnitCostError = "Der Preis ist keine Zahl ab 0. Gib ihn z. B. als 12,50 ein.";
+                UnitCostError = T(TextKeys.Keys.Movement.Booking.UnitCostError);
                 return false;
             }
         }
@@ -308,7 +309,7 @@ public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarg
         IsBusy = false;
         if (result.Value is not { } booked)
         {
-            Error = result.Error ?? "Die Bewegung wurde nicht gebucht.";
+            Error = result.Error ?? T(TextKeys.Keys.Movement.Booking.Error2);
             return false;
         }
 
@@ -401,7 +402,7 @@ public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarg
             {
                 foreach (var location in OtherLocations)
                 {
-                    Targets.Add(new MovementTarget($"location:{location.Id}", $"{location.Name} (ins Hauptlager)"));
+                    Targets.Add(new MovementTarget($"location:{location.Id}", T(TextKeys.Keys.Movement.Booking.MovementTargetLabel, new { name = location.Name })));
                 }
             }
         }
@@ -419,21 +420,21 @@ public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarg
     {
         if (SelectedItem is null)
         {
-            return "das Material";
+            return T(TextKeys.Keys.Movement.Booking.MissingInput);
         }
 
         var quantity = StockFormat.Parse(Amount);
         if (quantity is null || (IsCorrection ? quantity == 0 : quantity <= 0))
         {
-            return "die Menge";
+            return T(TextKeys.Keys.Movement.Booking.MissingInput2);
         }
 
         if (ShowTarget && SelectedTarget is null)
         {
-            return "das Ziel";
+            return T(TextKeys.Keys.Movement.Booking.MissingInput3);
         }
 
-        return ReasonMissing() ? "der Grund" : null;
+        return ReasonMissing() ? T(TextKeys.Keys.Movement.Booking.MissingInput4) : null;
     }
 
     /// <summary>Warum die Menge nicht gilt (Zahl, bei der Korrektur ungleich 0, sonst größer als 0); eine leere Menge nur, wenn sie <paramref name="required"/> ist.</summary>
@@ -441,13 +442,13 @@ public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarg
     {
         if (Amount.Trim().Length == 0)
         {
-            return required ? "Bitte eine Menge eintragen." : null;
+            return required ? T(TextKeys.Keys.Movement.Booking.AmountProblem) : null;
         }
 
         var quantity = StockFormat.Parse(Amount);
-        return quantity is null ? "Die Menge ist keine Zahl. Gib sie z. B. als 2,5 ein."
-            : IsCorrection ? (quantity == 0 ? "Die Menge darf nicht 0 sein. Gib z. B. −2 für Bruch ein." : null)
-            : quantity <= 0 ? "Die Menge muss größer als 0 sein." : null;
+        return quantity is null ? T(TextKeys.Keys.Movement.Booking.AmountProblem2)
+            : IsCorrection ? (quantity == 0 ? T(TextKeys.Keys.Movement.Booking.AmountProblem3) : null)
+            : quantity <= 0 ? T(TextKeys.Keys.Movement.Booking.AmountProblem4) : null;
     }
 
     private void Refresh()

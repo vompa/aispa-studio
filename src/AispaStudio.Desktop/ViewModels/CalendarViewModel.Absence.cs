@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -53,7 +54,7 @@ public partial class CalendarViewModel
             {
                 Absence = null;
                 Rebuild();
-            });
+            }, translator: Translator);
         // „Ohne Ersatz: informieren“ fragt nach, bevor Nachrichten hinausgehen.
         assistant.Dialogs = Dialogs;
         Absence = assistant;
@@ -72,9 +73,9 @@ public partial class CalendarViewModel
             return;
         }
 
-        var answer = await AskAsync(new ConfirmRequest($"{column.Title} krank melden?",
-            $"Der Dienstplan bekommt für den {Date:dd.MM.} einen Krankenstand. Danach schlägt der Ausfall-Assistent für die offenen Termine Ersatz vor.",
-            "Krank melden")).ConfigureAwait(true);
+        var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Calendar.View.Text, new { title = column.Title }),
+            T(TextKeys.Keys.Calendar.Sick.Message, new { date = $"{Date:dd.MM.}" }),
+            T(TextKeys.Keys.Calendar.View.Text2))).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
             await ReportSickAsync(column).ConfigureAwait(true);
@@ -96,13 +97,13 @@ public partial class CalendarViewModel
             new RosterDayInput([new RosterEntry(RosterKind.Sick, null, null, null)], null)).ConfigureAwait(true);
         if (result.Value is null)
         {
-            ShowProblem("Krankmeldung nicht gespeichert", result.Error, action: () => _ = ReportSickAsync(column));
+            ShowProblem(T(TextKeys.Keys.Calendar.View.ShowProblemTitle), result.Error, action: () => _ = ReportSickAsync(column));
             return;
         }
 
         await LoadAsync().ConfigureAwait(true);
         var open = result.Value.AppointmentsOutsideShift.Count(a => a.Status is AppointmentStatus.Booked or AppointmentStatus.CheckedIn);
-        ShowToast($"{column.Title} krank gemeldet");
+        ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast, new { title = column.Title }));
         if (open > 0 && Columns.FirstOrDefault(c => c.Id == column.Id) is { } current)
         {
             OpenAbsence(current);
@@ -130,12 +131,12 @@ public partial class CalendarViewModel
         var actions = new List<CalendarAction>();
         if (column.Items.Any(i => i.Appointment is { Status: AppointmentStatus.Booked or AppointmentStatus.CheckedIn }))
         {
-            actions.Add(new("Ersatz für die Termine suchen", null, () => OpenAbsence(column)));
+            actions.Add(new(T(TextKeys.Keys.Calendar.Sick.FindCover), null, () => OpenAbsence(column)));
         }
 
         if (CanReportSick && !column.IsSick)
         {
-            actions.Add(new($"{column.Title} krank melden", null, () => _ = AskReportSickAsync(column), IsDanger: true));
+            actions.Add(new(T(TextKeys.Keys.Calendar.Sick.Report, new { title = column.Title }), null, () => _ = AskReportSickAsync(column), IsDanger: true));
         }
 
         return actions;

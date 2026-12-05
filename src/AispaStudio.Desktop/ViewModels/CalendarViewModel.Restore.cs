@@ -26,7 +26,7 @@ public partial class CalendarViewModel
         var searchFrom = appointmentDay > today ? appointmentDay : today;
         var guest = (await _api.GetAsync<CustomerDto>($"api/customers/{cancelled.CustomerId}").ConfigureAwait(true)).Value;
         var search = new FreeTimeViewModel(_api, _resources, searchFrom, _zone, now, _ => Task.CompletedTask, () => { }, null,
-            new FreeTimePrefill(cancelled.TreatmentId, cancelled.EmployeeId, cancelled.RoomId, guest));
+            new FreeTimePrefill(cancelled.TreatmentId, cancelled.EmployeeId, cancelled.RoomId, guest), translator: Translator);
         await search.Loading.ConfigureAwait(true);
 
         var proposals = search.Top(RestoreProposals);

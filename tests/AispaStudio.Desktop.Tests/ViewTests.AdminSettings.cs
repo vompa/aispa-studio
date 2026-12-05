@@ -169,7 +169,7 @@ public sealed partial class ViewTests
                 // Die Vorlage für WhatsApp erscheint nur beim Kanal WhatsApp.
                 await AssertNoBindingErrors(log, "Erinnerungen: WhatsApp", async () =>
                 {
-                    shell!.AdminPage.Reminders!.Channel = RemindersViewModel.Channels.Single(c => c.Value == ReminderChannel.WhatsApp);
+                    shell!.AdminPage.Reminders!.Channel = ReminderChannelOption.For().Single(c => c.Value == ReminderChannel.WhatsApp);
                     await Pump(Settling);
                 });
                 Assert.True(Named<TextBox>(window, "TemplateField").IsEffectivelyVisible);

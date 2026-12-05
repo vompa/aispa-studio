@@ -37,7 +37,7 @@ public sealed partial class ViewTests
     private static async Task<ShellViewModel> OpenIntake(Window window, MainViewModel main)
     {
         var shell = await OpenAdminPage(window, main);
-        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Postfach & Nummern");
+        shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "intake");
         await Pump(Settling);
         await Pump(Settling);
         Assert.Same(shell.AdminPage.Intake, shell.AdminPage.Content);
@@ -138,18 +138,18 @@ public sealed partial class ViewTests
             var shell = await OpenAdminPage(window, main);
             await AssertNoBindingErrors(log, "Postfach", () =>
             {
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Postfach & Nummern");
+                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "intake");
                 return Task.CompletedTask;
             });
             var intake = shell.AdminPage.Intake!;
             await AssertNoBindingErrors(log, "Eingabe", () => { intake.Address = "x@y.example"; intake.Secret = "x"; intake.SendReplies = true; return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Ohne Kopie", () => { intake.SaveSentCopy = false; return Task.CompletedTask; });
-            await AssertNoBindingErrors(log, "Microsoft 365", () => { intake.Kind = IntakeViewModel.MailboxKinds[1]; return Task.CompletedTask; });
+            await AssertNoBindingErrors(log, "Microsoft 365", () => { intake.Kind = MailboxKindOption.For()[1]; return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Verworfen", () => { intake.Discard(); return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Regel", () => { intake.SenderRules.NewPattern = "x.example"; intake.SenderRules.Rules[0].Active = false; return Task.CompletedTask; });
             await AssertNoBindingErrors(log, "Anderer Bereich", () =>
             {
-                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Title == "Behandlungen");
+                shell.AdminPage.SelectedArea = shell.AdminPage.Areas.Single(a => a.Key == "treatments");
                 return Task.CompletedTask;
             });
             log.AssertClean();
@@ -173,7 +173,7 @@ public sealed partial class ViewTests
         intake.SendReplies = true;
         await Pump(Settling);
         Scan("Antworten aus dem Postfach");
-        intake.Kind = IntakeViewModel.MailboxKinds[1];
+        intake.Kind = MailboxKindOption.For()[1];
         await Pump(Settling);
         Scan("Microsoft 365");
 

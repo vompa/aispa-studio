@@ -1,5 +1,6 @@
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -27,15 +28,15 @@ public partial class CalendarViewModel
     /// <summary>Den Umschalter gibt es nur, wenn er etwas ändert.</summary>
     public bool CanToggleRooms => UnavailableRoomCount > 0;
 
-    public string RoomFilterText => OnlyAvailableRooms ? "Alle Räume" : "Nur verfügbare Räume";
+    public string RoomFilterText => OnlyAvailableRooms ? T(TextKeys.Keys.Calendar.View.RoomFilterText) : T(TextKeys.Keys.Calendar.View.RoomFilterText2);
 
     public string RoomFilterCompact => OnlyAvailableRooms ? "" : UnavailableRoomCount.ToString(System.Globalization.CultureInfo.CurrentCulture);
 
     public string RoomFilterLabel => IsCompactHeader ? RoomFilterCompact : RoomFilterText;
 
     public string RoomFilterTip => ChipTip(RoomFilterText, OnlyAvailableRooms
-        ? "Auch Räume, die den ganzen Tag gesperrt sind"
-        : $"{UnavailableRoomCount} den ganzen Tag gesperrte Räume ausblenden");
+        ? T(TextKeys.Keys.Calendar.View.ChipTipText3)
+        : T(TextKeys.Keys.Calendar.View.ChipTipText4, new { unavailableRoomCount = UnavailableRoomCount }));
 
     partial void OnOnlyAvailableRoomsChanged(bool value) => Rebuild();
 
@@ -45,7 +46,7 @@ public partial class CalendarViewModel
     /// <summary>Der Stand der Bereiche (Kopfzeile und Spalten) nach dem Laden oder nach einem Eintritt.</summary>
     private void ShowAreas(IReadOnlyList<AreaDay> areas)
     {
-        AreaGlances = [.. areas.Select(a => AreaGlance.Of(a, _time.GetUtcNow(), IsToday))];
+        AreaGlances = [.. areas.Select(a => AreaGlance.Of(a, _time.GetUtcNow(), IsToday, Translator))];
         _areaVisits = [.. areas.SelectMany(a => a.Visits)];
         if (ByRoom)
         {
@@ -88,7 +89,7 @@ public partial class CalendarViewModel
             return null;
         }
 
-        return PreviewAt(column, DayLayout.LocalToUtc(Date, from, _zone), DayLayout.LocalToUtc(Date, until, _zone), "Eintritt", 0, 0, warning: false);
+        return PreviewAt(column, DayLayout.LocalToUtc(Date, from, _zone), DayLayout.LocalToUtc(Date, until, _zone), T(TextKeys.Keys.Calendar.Preview.Admission), 0, 0, warning: false);
     }
 
     private void RevealPreviewColumn()

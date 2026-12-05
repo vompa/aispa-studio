@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Controls.WorkingTimeTable"
              x:Name="Root"
              x:DataType="ui:WorkingTimeTable">
@@ -14,7 +15,7 @@
     </Style>
   </UserControl.Styles>
   <StackPanel Grid.IsSharedSizeScope="True">
-    <TextBlock Text="Keine Dienste im Zeitraum." Classes="muted" IsVisible="{Binding !#Root.Rows.Count}" />
+    <TextBlock Text="{loc:T working.timeTable.textBlock.text}" Classes="muted" IsVisible="{Binding !#Root.Rows.Count}" />
     <Border BorderBrush="{DynamicResource LineStrongBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,8" IsVisible="{Binding #Root.Rows.Count}">
       <Grid ColumnSpacing="24" AutomationProperties.AccessibilityView="Raw">
         <Grid.ColumnDefinitions>
@@ -24,11 +25,11 @@
           <ColumnDefinition Width="Auto" SharedSizeGroup="Vacation" />
           <ColumnDefinition Width="Auto" SharedSizeGroup="Sick" />
         </Grid.ColumnDefinitions>
-        <TextBlock Text="Person" Classes="tablehead" />
-        <TextBlock Grid.Column="1" Text="Stunden (h)" Classes="tablehead" HorizontalAlignment="Right" />
-        <TextBlock Grid.Column="2" Text="Arbeitstage" Classes="tablehead" HorizontalAlignment="Right" />
-        <TextBlock Grid.Column="3" Text="Urlaub (Tage)" Classes="tablehead" HorizontalAlignment="Right" />
-        <TextBlock Grid.Column="4" Text="Krank (Tage)" Classes="tablehead" HorizontalAlignment="Right" />
+        <TextBlock Text="{loc:T working.timeTable.textBlock2.text}" Classes="tablehead" />
+        <TextBlock Grid.Column="1" Text="{loc:T working.timeTable.textBlock3.text}" Classes="tablehead" HorizontalAlignment="Right" />
+        <TextBlock Grid.Column="2" Text="{loc:T working.timeTable.textBlock4.text}" Classes="tablehead" HorizontalAlignment="Right" />
+        <TextBlock Grid.Column="3" Text="{loc:T working.timeTable.textBlock5.text}" Classes="tablehead" HorizontalAlignment="Right" />
+        <TextBlock Grid.Column="4" Text="{loc:T working.timeTable.textBlock6.text}" Classes="tablehead" HorizontalAlignment="Right" IsVisible="{Binding #Root.ShowsSickDays}" />
       </Grid>
     </Border>
     <ItemsControl ItemsSource="{Binding #Root.Rows}">
@@ -47,7 +48,7 @@
               <TextBlock Grid.Column="1" Text="{Binding Hours}" Classes="num" HorizontalAlignment="Right" VerticalAlignment="Center" />
               <TextBlock Grid.Column="2" Text="{Binding WorkDays}" Classes="num" HorizontalAlignment="Right" VerticalAlignment="Center" />
               <TextBlock Grid.Column="3" Text="{Binding VacationDays}" Classes="num" HorizontalAlignment="Right" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="4" Text="{Binding SickDays}" Classes="num" HorizontalAlignment="Right" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="4" Text="{Binding SickDays}" Classes="num" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding #Root.ShowsSickDays}" />
               <!-- Hinweise nach dem Arbeitszeitrecht stehen unter der Zeile über die ganze Breite, in Stufe Text mit Warnsymbol (Farbe nie allein, Brief 5.9) -->
               <Grid Grid.Row="1" Grid.ColumnSpan="5" ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="0,4,0,0"
                           IsVisible="{Binding Warnings, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">

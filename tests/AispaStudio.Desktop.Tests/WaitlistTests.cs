@@ -183,8 +183,8 @@ public sealed class WaitlistTests
 
         row.AskCloseCommand.Execute(null);
         Assert.True(row.IsClosing);
-        Assert.Equal(["Gebucht", "Abgesagt", "Nicht erreichbar"], WaitlistRow.Reasons.Select(r => r.Label));
-        row.Reason = WaitlistRow.Reasons[0];
+        Assert.Equal(["Gebucht", "Abgesagt", "Nicht erreichbar"], row.Reasons.Select(r => r.Label));
+        row.Reason = row.Reasons[0];
         await row.CloseCommand.ExecuteAsync(null);
 
         var call = Assert.Single(api.Calls, c => c.Route.EndsWith("/close", StringComparison.Ordinal));
@@ -221,8 +221,8 @@ public sealed class WaitlistTests
         row.AskCloseCommand.Execute(null);
 
         Assert.True(row.IsClosing);
-        Assert.Equal(["Gebucht", "Abgesagt", "Nicht erreichbar"], WaitlistRow.Reasons.Select(r => r.Label));
-        Assert.Equal("Anfrage abschließen …", WaitlistRow.CloseLabel);
+        Assert.Equal(["Gebucht", "Abgesagt", "Nicht erreichbar"], row.Reasons.Select(r => r.Label));
+        Assert.Equal("Anfrage abschließen …", UiText.T("waitlist.row.closeAction"));
     }
 
     [Theory]
@@ -239,7 +239,7 @@ public sealed class WaitlistTests
         var row = vm.WaitlistPanel!.Rows[0];
 
         row.AskCloseCommand.Execute(null);
-        row.Reason = WaitlistRow.Reasons[reasonIndex];
+        row.Reason = row.Reasons[reasonIndex];
         await row.CloseCommand.ExecuteAsync(null);
 
         var call = Assert.Single(api.Calls, c => c.Route.EndsWith("/close", StringComparison.Ordinal));

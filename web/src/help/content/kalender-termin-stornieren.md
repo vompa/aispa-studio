@@ -96,6 +96,16 @@ Manchmal hat der Gast die Absage wegen einer Schließzeit schon bekommen. Geht d
 - AISPA Studio nimmt die Stornierung zu dieser Zeit zurück. Erst danach geht die Korrektur an den Gast.
 - Die Warnung lässt sich nicht ausblenden. Sie endet, sobald der Termin wieder gebucht ist. Sie endet auch, wenn für den Gast ein neuer Termin mit derselben Behandlung gebucht wird. Ein neuer Termin gilt dabei für genau eine Absage.
 
+Will der Gast keinen Ersatztermin, wird die Warnung geschlossen:
+
+1. Bei „Ersatztermin fehlt“ auf **Kein Ersatz gewünscht** klicken.
+2. Die Rückfrage „Kein Ersatz gewünscht?“ mit **Warnung schließen** bestätigen. **Abbrechen** lässt alles, wie es ist.
+
+- Die Warnung verschwindet auf allen Rechnern, dort spätestens nach 5 Minuten. Das lässt sich nicht zurücknehmen.
+- Im Verlauf des Termins steht, wer die Warnung wann geschlossen hat.
+- An den Gast geht dabei keine Nachricht.
+- Die Warnung kann wiederkommen. Das geschieht, wenn ein späteres Zurücknehmen zur alten Zeit nicht geht. Dafür reicht schon die Rückfrage, die die belegte oder vergangene Zeit meldet.
+
 ## Nicht erschienen {#nicht-erschienen}
 
 1. Den Termin anklicken.

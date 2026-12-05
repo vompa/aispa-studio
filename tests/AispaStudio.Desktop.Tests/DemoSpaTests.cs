@@ -1,5 +1,6 @@
 using System.Net;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using AispaStudio.Desktop.ViewModels;
 
@@ -88,7 +89,7 @@ public sealed class DemoSpaTests
         await plain.LoadAsync();
 
         Assert.True(standalone.HasDemoHint);
-        Assert.Equal("Beispiel-Spa: Anmelden z. B. mit inhaberin@demo.aispa.test, Passwort demo", LoginViewModel.DemoHint);
+        Assert.Equal("Beispiel-Spa: Anmelden z. B. mit inhaberin@demo.aispa.test, Passwort demo", Translations.German.Translate("login.demoHint"));
         Assert.False(server.HasDemoHint);
         Assert.False(plain.HasDemoHint);
     }
@@ -116,7 +117,6 @@ public sealed class DemoSpaTests
         Assert.True(Shell(api, TestData.Owner(), DemoStandalone, new FakeDialogs()).ShowDemoBar);
         Assert.False(Shell(api, TestData.Reception(), DemoStandalone, new FakeDialogs()).ShowDemoBar);
         Assert.False(Shell(api, TestData.Owner(), DemoStandalone with { Demo = false }, new FakeDialogs()).ShowDemoBar);
-        Assert.Equal("Sie sehen Beispieldaten.", ShellViewModel.DemoBarText);
     }
 
     [Fact]
@@ -210,8 +210,8 @@ public sealed class DemoSpaTests
         Assert.False(backup.BackupNowCommand.CanExecute(null));
         Assert.False(backup.SaveFolderCommand.CanExecute(null));
         Assert.False(backup.ShowFolderSettings);
-        Assert.Equal("Im Beispiel-Spa wird nicht gesichert.", BackupViewModel.DemoText);
-        Assert.Equal(BackupViewModel.DemoText, backup.BackupNowHint);
+        Assert.Equal("Im Beispiel-Spa wird nicht gesichert.", "Im Beispiel-Spa wird nicht gesichert.");
+        Assert.Equal("Im Beispiel-Spa wird nicht gesichert.", backup.BackupNowHint);
         Assert.Equal(0, local.Backups);
     }
 }

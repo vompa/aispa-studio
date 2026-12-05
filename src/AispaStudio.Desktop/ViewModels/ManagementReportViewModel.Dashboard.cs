@@ -1,5 +1,6 @@
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -43,7 +44,7 @@ public sealed record LocationRow(string Name, string StaffUtilization, string Lo
 // ---------- Dashboard: Reiter, Auffälligkeiten, Leitkennzahlen, Balken, Standorte (ADR 0107) ----------
 public sealed partial class ManagementReportViewModel
 {
-    private const string VoucherNote = "ganzer Betrieb, Stand heute";
+    private string VoucherNote => T(TextKeys.Keys.Management.Dash.VoucherNote);
 
     private const string ComparisonAlertStart = "Vergleich reicht vor den Beginn";
 
@@ -52,15 +53,15 @@ public sealed partial class ManagementReportViewModel
     private Dictionary<string, KpiRow> _tilesByKey = [];
     private Dictionary<string, ReportArea> _areaByLabel = [];
 
-    public static IReadOnlyList<SectionTab> Sections { get; } =
+    private IReadOnlyList<SectionTab> Sections =>
     [
-        new(ReportArea.Overview, "Überblick"),
-        new(ReportArea.Revenue, "Umsatz"),
-        new(ReportArea.Utilization, "Auslastung"),
-        new(ReportArea.Staff, "Personal"),
-        new(ReportArea.Guests, "Gäste"),
-        new(ReportArea.Losses, "No-Shows und Stornos"),
-        new(ReportArea.Benchmark, "Vergleich mit anderen Spas"),
+        new(ReportArea.Overview, T(TextKeys.Keys.Management.Dash.Section.Overview)),
+        new(ReportArea.Revenue, T(TextKeys.Keys.Management.Dash.Section.Revenue)),
+        new(ReportArea.Utilization, T(TextKeys.Keys.Management.Dash.Section.Utilization)),
+        new(ReportArea.Staff, T(TextKeys.Keys.Management.Dash.Section.Staff)),
+        new(ReportArea.Guests, T(TextKeys.Keys.Management.Dash.Section.Guests)),
+        new(ReportArea.Losses, T(TextKeys.Keys.Management.Dash.Section.Losses)),
+        new(ReportArea.Benchmark, T(TextKeys.Keys.Management.Dash.Section.Benchmark)),
     ];
 
     [ObservableProperty]
@@ -75,6 +76,14 @@ public sealed partial class ManagementReportViewModel
     [
         .. Sections.Where(s => s.Area != ReportArea.Benchmark || CanCompare).Select(s => new SectionTabItem(s.Area, s.Title) { IsSelected = s.Area == SelectedSection }),
     ];
+
+    /// <summary>Die Reiter tragen ihren Text fest; beim Sprachwechsel entstehen sie neu, die Wahl kommt aus <see cref="SelectedSection"/>.</summary>
+    protected override void RenewChoiceLists()
+    {
+        _sectionTabs = null;
+        OnPropertyChanged(nameof(SectionTabs));
+        RenewRangeChoices();
+    }
 
     partial void OnSelectedSectionChanged(ReportArea value)
     {
@@ -184,6 +193,30 @@ public sealed partial class ManagementReportViewModel
     [ObservableProperty]
     public partial string? LapsingGuestsInfo { get; private set; }
 
+    /// <summary>„Lohnkosten“ (Reiter Personal); null ohne das Recht darauf.</summary>
+    [ObservableProperty]
+    public partial FigureTable? LaborCostTable { get; private set; }
+
+    /// <summary>„Umsatzsteuer je Satz“ (Reiter Umsatz); null ohne das Recht auf Beträge.</summary>
+    [ObservableProperty]
+    public partial FigureTable? TaxTable { get; private set; }
+
+    /// <summary>„Kassendifferenz je Tag“ (Reiter Umsatz); null ohne das Recht auf Beträge.</summary>
+    [ObservableProperty]
+    public partial FigureTable? CashDifferenceTable { get; private set; }
+
+    /// <summary>„Offene Gutscheine“ (Reiter Umsatz); null ohne das Recht auf Beträge.</summary>
+    [ObservableProperty]
+    public partial FigureTable? VoucherTable { get; private set; }
+
+    /// <summary>„Stornos unter 24 Stunden“ (Reiter No-Shows und Stornos).</summary>
+    [ObservableProperty]
+    public partial FigureTable? LateCancellationTable { get; private set; }
+
+    /// <summary>„Krankenstand“ (Reiter Personal); null ohne das Recht darauf.</summary>
+    [ObservableProperty]
+    public partial FigureTable? SickLeaveTable { get; private set; }
+
     public bool HasLossesByEmployee => LossesByEmployee.Count > 0;
 
     public bool HasLossesByTreatment => LossesByTreatment.Count > 0;
@@ -205,10 +238,12 @@ public sealed partial class ManagementReportViewModel
                 return "";
             }
 
-            var unit = Trend.Any(p => p.Until > p.From) ? "höchste Woche" : "höchster Tag";
+            var weekly = Trend.Any(p => p.Until > p.From);
             return HasTrendRevenue
-                ? $"netto, ohne Gutscheinverkauf · {unit} {Money.Format(Trend.Max(p => p.RevenueNet ?? 0))} · Summe {Money.Format(Trend.Sum(p => p.RevenueNet ?? 0))}"
-                : $"Behandlungen · {unit} {Number(Trend.Max(p => p.Appointments))} · Summe {Number(Trend.Sum(p => p.Appointments))}";
+                ? T(weekly ? TextKeys.Keys.Management.Dash.Trend.RevenueWeek : TextKeys.Keys.Management.Dash.Trend.RevenueDay,
+                    new { max = Money.Format(Trend.Max(p => p.RevenueNet ?? 0)), total = Money.Format(Trend.Sum(p => p.RevenueNet ?? 0)) })
+                : T(weekly ? TextKeys.Keys.Management.Dash.Trend.TreatmentsWeek : TextKeys.Keys.Management.Dash.Trend.TreatmentsDay,
+                    new { max = Number(Trend.Max(p => p.Appointments)), total = Number(Trend.Sum(p => p.Appointments)) });
         }
     }
 
@@ -301,7 +336,7 @@ public sealed partial class ManagementReportViewModel
         _ => null,
     };
 
-    private static string TitleOf(ReportArea area) => Sections.First(s => s.Area == area).Title;
+    private string TitleOf(ReportArea area) => Sections.First(s => s.Area == area).Title;
 
     private void ShowSectionOf(string label)
     {
@@ -338,6 +373,12 @@ public sealed partial class ManagementReportViewModel
         CompareRangeText = null;
         ComparisonIncompleteText = null;
         LocationRows = [];
+        CashDifferenceTable = null;
+        TaxTable = null;
+        LaborCostTable = null;
+        VoucherTable = null;
+        LateCancellationTable = null;
+        SickLeaveTable = null;
         NotifyKpiGroups();
     }
 
@@ -363,7 +404,7 @@ public sealed partial class ManagementReportViewModel
         NotifyKpiGroups();
         OnPropertyChanged(nameof(HasTrendAppointmentsOnly));
         OnPropertyChanged(nameof(TrendSummary));
-        LoadLegend = report.WeakLoadBelow is { } weakBelow ? $"– kein Dienst in dieser Tageszeit · schwach = unter {Number(weakBelow)} %" : "– kein Dienst in dieser Tageszeit";
+        LoadLegend = report.WeakLoadBelow is { } weakBelow ? T(TextKeys.Keys.Management.Dash.LoadLegendWeak, new { percent = Number(weakBelow) }) : T(TextKeys.Keys.Management.Report.LoadLegend);
         var insights = report.Insights ?? [];
         Insights = [.. insights.Where(i => AreaOf(i.Section) is not null).Select(i => new InsightRow(i.Key, i.Text, i.Section, TitleOf(AreaOf(i.Section)!.Value)))];
         LeadTiles = LeadTilesOf(report);
@@ -371,14 +412,13 @@ public sealed partial class ManagementReportViewModel
         ApplyLists(report);
         CompareRangeText = report.CompareFrom is { } from && report.CompareUntil is { } until ? CompareRange(from, until) : null;
         ComparisonIncompleteText = report.ComparisonIncomplete
-            ? report.Alerts.FirstOrDefault(a => a.StartsWith(ComparisonAlertStart, StringComparison.Ordinal)) ?? "Der Vergleich reicht vor den Beginn der Aufzeichnung: Die Vorperiode ist unvollständig."
+            ? report.Alerts.FirstOrDefault(a => a.StartsWith(ComparisonAlertStart, StringComparison.Ordinal)) ?? T(TextKeys.Keys.Management.Report.ComparisonIncompleteText)
             : null;
     }
 
     /// <summary>„1.10. bis 19.10.2026“; über einen Jahreswechsel hinweg mit beiden Jahren.</summary>
-    private static string CompareRange(DateOnly from, DateOnly until) => from.Year == until.Year
-        ? $"{from.Day}.{from.Month}. bis {until.Day}.{until.Month}.{until.Year}"
-        : $"{from.Day}.{from.Month}.{from.Year} bis {until.Day}.{until.Month}.{until.Year}";
+    private string CompareRange(DateOnly from, DateOnly until) => T(TextKeys.Keys.Management.Dash.CompareRange,
+        new { from = from.Year == until.Year ? $"{from.Day}.{from.Month}." : $"{from.Day}.{from.Month}.{from.Year}", until = $"{until.Day}.{until.Month}.{until.Year}" });
 
     private List<KpiRow> LeadTilesOf(ManagementReportDto report)
     {
@@ -391,8 +431,8 @@ public sealed partial class ManagementReportViewModel
             var tile = key switch
             {
                 "losses" => LossesTile(report),
-                "serviceRevenueNet" => OneLineTitle(WithNote(Tile(key), GrossNetNote(report))),
-                "openRequests" => WithNote(Tile(key), OpenRequestNote(report.OldestOpenRequestDays)),
+                "serviceRevenueNet" => OneLineTitle(WithNote(Tile(key), GrossNetNote(report, Translator))),
+                "openRequests" => WithNote(Tile(key), OpenRequestNote(report.OldestOpenRequestDays, Translator)),
                 "voucherLiabilities" => VoucherTile(Tile(key)),
                 _ => Tile(key),
             };
@@ -406,7 +446,7 @@ public sealed partial class ManagementReportViewModel
     }
 
     /// <summary>Offene Gutscheine gelten für den ganzen Betrieb und stehen „heute“: keine Veränderung, kein Vergleichswert, immer dieser Hinweis (ADR 0107).</summary>
-    private static KpiRow? VoucherTile(KpiRow? tile) =>
+    private KpiRow? VoucherTile(KpiRow? tile) =>
         tile is null ? null : new KpiRow(tile.Label, tile.Value, null, Note: VoucherNote, Spoken: $"{tile.Label}: {tile.Value}, {VoucherNote}");
 
     /// <summary>Geschütztes Leerzeichen vor „€“ und „%“, damit das Zeichen nie allein in der nächsten Zeile steht.</summary>
@@ -437,19 +477,18 @@ public sealed partial class ManagementReportViewModel
         return tile with { Note = note, Spoken = tile.Spoken is { } spoken ? $"{spoken}, {extra}" : null };
     }
 
-    private static string? GrossNetNote(ManagementReportDto report)
+    private static string? GrossNetNote(ManagementReportDto report, ITranslator translator)
     {
         var gross = report.Kpis.FirstOrDefault(k => k.Key == "revenue");
         var net = report.Kpis.FirstOrDefault(k => k.Key == "revenueNet");
-        return gross is null || net is null ? null : $"brutto gesamt {KpiValue(gross.Value, gross.Unit)}{Environment.NewLine}netto gesamt {KpiValue(net.Value, net.Unit)}";
+        return gross is null || net is null ? null : $"{translator.Translate(TextKeys.Keys.Management.Dash.GrossTotal, new { value = KpiValue(gross.Value, gross.Unit) })}{Environment.NewLine}{translator.Translate(TextKeys.Keys.Management.Dash.NetTotal, new { value = KpiValue(net.Value, net.Unit) })}";
     }
 
-    private static string? OpenRequestNote(int? days) => days switch
+    private static string? OpenRequestNote(int? days, ITranslator translator) => days switch
     {
         null => null,
-        0 => "älteste heute eingegangen",
-        1 => "älteste seit 1 Tag",
-        var n => $"älteste seit {n} Tagen",
+        0 => translator.Translate(TextKeys.Keys.Management.Dash.OldestToday),
+        var n => translator.Translate(TextKeys.Keys.Management.Dash.OldestDays, new { count = n }),
     };
 
     /// <summary>Leitkachel „No-Shows und Stornos“: die Quote mit ihrer Veränderung, darunter die Anzahlen, Absagen des Betriebs getrennt von den Stornos der Gäste.</summary>
@@ -461,16 +500,17 @@ public sealed partial class ManagementReportViewModel
         }
 
         var guest = GuestCancellations(report);
-        var basis = BookedAppointments(report) is { } booked ? $"{report.NoShows} von {Number(booked)} Terminen" : Plural(report.NoShows, "No-Show", "No-Shows");
+        var basis = BookedAppointments(report) is { } booked ? T(TextKeys.Keys.Management.Dash.NoShowsOfBooked, new { noShows = report.NoShows, booked = Number(booked) }) : T(TextKeys.Keys.Management.Dash.NoShows, new { count = report.NoShows });
         // Umbruch nur an „·“: innerhalb eines Teils stehen geschützte Leerzeichen
-        var note = string.Join(" · ", new[] { basis, Plural(guest, "Storno", "Stornos").Replace(' ', ' '), Plural(report.CancelledByBusiness, "Absage", "Absagen").Replace(' ', ' ') });
-        var spoken = $"{Plural(report.NoShows, "No-Show", "No-Shows")}, {Plural(guest, "Storno", "Stornos")} durch Gäste, {Plural(report.CancelledByBusiness, "Absage", "Absagen")} durch den Betrieb";
+        var note = string.Join(" · ", new[] { basis, T(TextKeys.Keys.Management.Dash.Cancellations, new { count = guest }).Replace(' ', ' '), T(TextKeys.Keys.Management.Dash.Refusals, new { count = report.CancelledByBusiness }).Replace(' ', ' ') });
+        var spoken = string.Join(", ", T(TextKeys.Keys.Management.Dash.NoShows, new { count = report.NoShows }), T(TextKeys.Keys.Management.Dash.CancellationsByGuests, new { count = guest }),
+            T(TextKeys.Keys.Management.Dash.RefusalsByBusiness, new { count = report.CancelledByBusiness }));
         return rate with
         {
-            Label = "No-Shows und Stornos",
-            Previous = rate.Previous is { } previous ? $"No-Show-Quote {previous}" : null,
+            Label = T(TextKeys.Keys.Management.Report.Label),
+            Previous = rate.Previous is { } previous ? T(TextKeys.Keys.Management.Dash.NoShowRate, new { value = previous }) : null,
             Note = note,
-            Spoken = $"No-Shows und Stornos, No-Show-Quote {rate.Spoken ?? rate.Value}; {spoken}",
+            Spoken = T(TextKeys.Keys.Management.Dash.LossesTileSpoken, new { rate = rate.Spoken ?? rate.Value, counts = spoken }),
         };
     }
 
@@ -489,7 +529,7 @@ public sealed partial class ManagementReportViewModel
     /// <summary>Die Stornos in <c>Cancellations</c> schließen die Absagen des Betriebs ein.</summary>
     private static int GuestCancellations(ManagementReportDto report) => Math.Max(0, report.Cancellations - report.CancelledByBusiness);
 
-    private static EmployeeKpiRow? EmployeesTotalOf(ManagementReportDto report)
+    private EmployeeKpiRow? EmployeesTotalOf(ManagementReportDto report)
     {
         if (report.Employees.Count == 0)
         {
@@ -502,13 +542,13 @@ public sealed partial class ManagementReportViewModel
         var perHour = report.AmountsHidden || treatment <= 0 || report.Employees.Any(e => e.RevenuePerHour is null)
             ? "–"
             : Money.Format(Math.Round(report.Employees.Sum(e => e.RevenuePerHour!.Value * e.TreatmentHours) / treatment, 2));
-        return new EmployeeKpiRow("Summe", Number(shift, 1), Number(treatment, 1), $"{Number(utilization, 1)} %", perHour);
+        return new EmployeeKpiRow(T(TextKeys.Keys.Management.Figures.Total), Number(shift, 1), Number(treatment, 1), $"{Number(utilization, 1)} %", perHour);
     }
 
-    private static List<KpiRow> LossCountsOf(ManagementReportDto report)
+    private List<KpiRow> LossCountsOf(ManagementReportDto report)
     {
         KpiRow Count(string label, int value) => new(label, Number(value), null, Spoken: $"{label}: {value}");
-        return [Count("No-Shows", report.NoShows), Count("Stornos durch Gäste", GuestCancellations(report)), Count("Absagen durch den Betrieb", report.CancelledByBusiness)];
+        return [Count(T(TextKeys.Keys.Management.Dash.NoShowsLabel), report.NoShows), Count(T(TextKeys.Keys.Management.Dash.GuestCancellations), GuestCancellations(report)), Count(T(TextKeys.Keys.Management.Dash.BusinessCancellations), report.CancelledByBusiness)];
     }
 
     private void ApplyBars(ManagementReportDto report, IReadOnlyList<ReportInsight> insights)
@@ -516,39 +556,157 @@ public sealed partial class ManagementReportViewModel
         var flagged = insights.Select(i => i.Key).ToHashSet(StringComparer.Ordinal);
         var people = report.Employees.OrderByDescending(e => e.Utilization).ThenBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
         EmployeeBars = [.. people.Take(RankBars.MaxRows).Select(e =>
-            new RankBar(e.Name, e.Utilization, $"{e.Utilization} %", flagged.Contains($"employeeUtilization:{e.EmployeeId}"), $"{e.Name}: {e.Utilization} % Auslastung"))];
-        EmployeeBarsMore = people.Count > RankBars.MaxRows ? "Alle Personen im Reiter Personal" : null;
+            new RankBar(e.Name, e.Utilization, $"{e.Utilization} %", flagged.Contains($"employeeUtilization:{e.EmployeeId}"), T(TextKeys.Keys.Management.Dash.EmployeeUtilization, new { name = e.Name, percent = e.Utilization })))];
+        EmployeeBarsMore = people.Count > RankBars.MaxRows ? T(TextKeys.Keys.Management.Report.EmployeeBarsMore) : null;
 
         var treatments = report.AmountsHidden
             ? report.Treatments.OrderByDescending(t => t.Appointments).ToList()
             : [.. report.Treatments.OrderByDescending(t => t.NetRevenue ?? 0)];
         TreatmentBars = [.. treatments.Take(RankBars.MaxRows).Select(t =>
         {
-            var text = report.AmountsHidden ? Plural(t.Appointments, "Termin", "Termine") : Money.Format(t.NetRevenue ?? 0);
+            var text = report.AmountsHidden ? T(TextKeys.Keys.Management.Dash.Appointments, new { count = t.Appointments }) : Money.Format(t.NetRevenue ?? 0);
             var value = report.AmountsHidden ? t.Appointments : (double)(t.NetRevenue ?? 0);
             return new RankBar(t.Name, value, text, flagged.Contains($"treatmentMargin:{t.TreatmentId}"), $"{t.Name}: {text}");
         })];
-        TreatmentBarsMore = treatments.Count > RankBars.MaxRows ? "Alle Behandlungen im Reiter Umsatz" : null;
+        TreatmentBarsMore = treatments.Count > RankBars.MaxRows ? T(TextKeys.Keys.Management.Report.TreatmentBarsMore) : null;
     }
 
     private void ApplyLists(ManagementReportDto report)
     {
+        LaborCostTable = LaborCostTableOf(report, Translator);
+        TaxTable = TaxTableOf(report, Translator);
+        CashDifferenceTable = CashDifferenceTableOf(report, Translator);
+        VoucherTable = VoucherTableOf(report, Translator);
+        LateCancellationTable = LateCancellationTableOf(report, Translator);
+        SickLeaveTable = SickLeaveTableOf(report, Translator);
         LossCountTiles = LossCountsOf(report);
-        LossBasisNote = BookedAppointments(report) is { } booked ? $"Quoten bezogen auf {Number(booked)} gebuchte Termine im Zeitraum: Behandlungen, No-Shows und Stornos. Die Storno-Quote zählt Absagen durch den Betrieb mit; die Auffälligkeit rechnet ohne sie." : null;
+        LossBasisNote = BookedAppointments(report) is { } booked ? T(TextKeys.Keys.Management.Dash.LossBasis, new { booked = Number(booked) }) : null;
         EmployeesTotal = EmployeesTotalOf(report);
         var lapsingCount = (int)(report.Kpis.FirstOrDefault(k => k.Key == "lapsingRegulars")?.Value ?? 0);
-        LapsingGuestsInfo = lapsingCount > (report.LapsingGuests?.Count ?? 0) ? $"Liste zeigt {report.LapsingGuests?.Count ?? 0} von {lapsingCount}" : null;
-        RevenueByAccountTotal = report.RevenueByAccount.Count == 0 ? null : new RevenueRow("Summe", Money.Format(report.RevenueByAccount.Sum(r => r.Gross)), $"netto {Money.Format(report.RevenueByAccount.Sum(r => r.Net))}");
-        RevenueByPaymentTotal = report.RevenueByPayment.Count == 0 ? null : new RevenueRow("Summe", Money.Format(report.RevenueByPayment.Sum(r => r.Gross)), "");
+        LapsingGuestsInfo = lapsingCount > (report.LapsingGuests?.Count ?? 0) ? T(TextKeys.Keys.Management.Dash.ListShows, new { shown = report.LapsingGuests?.Count ?? 0, total = lapsingCount }) : null;
+        RevenueByAccountTotal = report.RevenueByAccount.Count == 0 ? null : new RevenueRow(T(TextKeys.Keys.Management.Figures.Total), Money.Format(report.RevenueByAccount.Sum(r => r.Gross)), $"netto {Money.Format(report.RevenueByAccount.Sum(r => r.Net))}");
+        RevenueByPaymentTotal = report.RevenueByPayment.Count == 0 ? null : new RevenueRow(T(TextKeys.Keys.Management.Figures.Total), Money.Format(report.RevenueByPayment.Sum(r => r.Gross)), "");
         LossesByEmployee = [.. (report.LossesByEmployee ?? []).Select(LossRowOf)];
         LossesByTreatment = [.. (report.LossesByTreatment ?? []).Select(LossRowOf)];
-        LostGuests = [.. (report.LostGuests ?? []).Select(g => new ReportRow(g.Name, StockFormat.Date(g.Date), g.Treatment, g.NoShow ? "No-Show" : "Storno"))];
+        LostGuests = [.. (report.LostGuests ?? []).Select(g => new ReportRow(g.Name, StockFormat.Date(g.Date), g.Treatment, g.NoShow ? T(TextKeys.Keys.Management.Dash.NoShow) : T(TextKeys.Keys.Management.Dash.Cancellation)))];
         var open = report.GuestsWithoutFollowUp ?? [];
         GuestsWithoutFollowUp = [.. open.Select(g => new ReportRow(g.Name, StockFormat.Date(g.LastVisit), g.Treatment))];
-        GuestsWithoutFollowUpInfo = report.GuestsWithoutFollowUpCount > open.Count ? $"Liste zeigt {open.Count} von {report.GuestsWithoutFollowUpCount}" : null;
+        GuestsWithoutFollowUpInfo = report.GuestsWithoutFollowUpCount > open.Count ? T(TextKeys.Keys.Management.Dash.ListShows, new { shown = open.Count, total = report.GuestsWithoutFollowUpCount }) : null;
         RoomLoadAhead = [.. (report.RoomLoadAhead ?? []).Select(d =>
             new TrendBar($"{German.DateTimeFormat.GetAbbreviatedDayName(d.Date.DayOfWeek)[..2]} {d.Date:dd.MM.}", d.Utilization, $"{d.Utilization} %", d.Date))];
     }
+
+    private static FigureTable? LaborCostTableOf(ManagementReportDto report, ITranslator translator)
+    {
+        if (report.LaborCosts is not { } rows)
+        {
+            return null;
+        }
+
+        var withoutRate = rows.Count(r => r.Cost is null);
+        var total = rows.Count == 0
+            ? null
+            : new ReportRow(withoutRate == 0 ? translator.Translate(TextKeys.Keys.Management.Figures.Total) : translator.Translate(TextKeys.Keys.Management.Figures.TotalWithoutRate, new { count = withoutRate }), Number(rows.Sum(r => r.Hours), 2), "",
+                Money.Format(rows.Sum(r => r.Cost ?? 0)));
+        return new FigureTable(translator.Translate(TextKeys.Keys.Management.Figures.Labor.Title), translator.Translate(TextKeys.Keys.Management.Figures.Labor.Note),
+            translator.Translate(TextKeys.Keys.Management.Figures.Labor.Empty), new ReportRow(translator.Translate(TextKeys.Keys.Management.Figures.Labor.Person), translator.Translate(TextKeys.Keys.Management.Figures.Labor.Hours), translator.Translate(TextKeys.Keys.Management.Figures.Labor.HourlyRate), translator.Translate(TextKeys.Keys.Management.Figures.Labor.Title)),
+            [.. rows.Select(r => new ReportRow(r.Name, Number(r.Hours, 2),
+                r.HourlyCost is not { } rate ? translator.Translate(TextKeys.Keys.Management.Figures.Labor.NoRate) : r.DefaultRate ? translator.Translate(TextKeys.Keys.Management.Dash.DefaultRate, new { amount = Money.Format(rate) }) : Money.Format(rate),
+                r.Cost is { } cost ? Money.Format(cost) : "–"))],
+            total);
+    }
+
+    private static FigureTable? TaxTableOf(ManagementReportDto report, ITranslator translator)
+    {
+        if (report.TaxByRate is not { } taxes)
+        {
+            return null;
+        }
+
+        ReportRow Row(string name, decimal net, decimal tax, decimal gross) => new(name, Money.Format(net), Money.Format(tax), Money.Format(gross));
+        var note = translator.Translate(TextKeys.Keys.Management.Figures.Tax.Note);
+        if (report.NotTaxable is { Count: > 0 } notTaxable)
+        {
+            var items = string.Join(", ", notTaxable.Select(n => $"{n.Label.Replace(" (nicht steuerbar)", "", StringComparison.Ordinal)} {Money.Format(n.Amount)}"));
+            note += $" {translator.Translate(TextKeys.Keys.Management.Figures.Tax.NotTaxable, new { items })}";
+        }
+
+        return new FigureTable(translator.Translate(TextKeys.Keys.Management.Figures.Tax.Title), note, translator.Translate(TextKeys.Keys.Management.Figures.Tax.Empty),
+            new ReportRow(translator.Translate(TextKeys.Keys.Management.Figures.Tax.Rate), translator.Translate(TextKeys.Keys.Management.Figures.Tax.Net), translator.Translate(TextKeys.Keys.Management.Figures.Tax.Amount), translator.Translate(TextKeys.Keys.Management.Figures.Tax.Gross)),
+            [.. taxes.Select(t => Row($"{t.Percent.ToString("0.##", German)} %", t.Net, t.Tax, t.Gross))],
+            taxes.Count == 0 ? null : Row(translator.Translate(TextKeys.Keys.Management.Figures.Total), taxes.Sum(t => t.Net), taxes.Sum(t => t.Tax), taxes.Sum(t => t.Gross)));
+    }
+
+    private static FigureTable? CashDifferenceTableOf(ManagementReportDto report, ITranslator translator)
+    {
+        if (report.CashDifferences is not { } days)
+        {
+            return null;
+        }
+
+        ReportRow Row(string name, decimal surplus, decimal shortfall, decimal balance) => new(name, Money.Format(surplus), Money.Format(shortfall), Money.Format(balance));
+        return new FigureTable(translator.Translate(TextKeys.Keys.Management.Figures.Cash.Title), translator.Translate(TextKeys.Keys.Management.Figures.Cash.Note), translator.Translate(TextKeys.Keys.Management.Figures.Cash.Empty),
+            new ReportRow(translator.Translate(TextKeys.Keys.Management.Figures.Cash.Day), translator.Translate(TextKeys.Keys.Management.Figures.Cash.Surplus), translator.Translate(TextKeys.Keys.Management.Figures.Cash.Shortfall), translator.Translate(TextKeys.Keys.Management.Figures.Cash.Balance)),
+            [.. days.Select(d => Row($"{StockFormat.Date(d.Date)} · {translator.Translate(TextKeys.Keys.Management.Figures.Cash.Closings, new { count = d.Closings })}", d.Surplus, d.Shortfall, d.Balance))],
+            days.Count == 0 ? null : Row(translator.Translate(TextKeys.Keys.Management.Figures.Total), days.Sum(d => d.Surplus), days.Sum(d => d.Shortfall), days.Sum(d => d.Balance)));
+    }
+
+    private static FigureTable? VoucherTableOf(ManagementReportDto report, ITranslator translator)
+    {
+        if (report.OpenVouchers is not { } open)
+        {
+            return null;
+        }
+
+        var note = translator.Translate(TextKeys.Keys.Management.Figures.Vouchers.Note);
+        if (open.Count > open.Rows.Count)
+        {
+            note += $" {translator.Translate(TextKeys.Keys.Management.Figures.Vouchers.Shown, new { shown = Number(open.Rows.Count), total = Number(open.Count) })}";
+        }
+
+        return new FigureTable(translator.Translate(TextKeys.Keys.Management.Figures.Vouchers.Title), note, translator.Translate(TextKeys.Keys.Management.Figures.Vouchers.Empty),
+            new ReportRow(translator.Translate(TextKeys.Keys.Management.Figures.Vouchers.Voucher), translator.Translate(TextKeys.Keys.Management.Figures.Vouchers.Sold), translator.Translate(TextKeys.Keys.Management.Figures.Vouchers.ValidUntil), translator.Translate(TextKeys.Keys.Management.Figures.Vouchers.Balance)),
+            [.. open.Rows.Select(v => new ReportRow(
+                v.UnitsLeft is { } units ? translator.Translate(TextKeys.Keys.Management.Dash.VoucherUnits, new { voucher = $"{v.MaskedCode} · {v.Kind}", units }) : $"{v.MaskedCode} · {v.Kind}",
+                StockFormat.Date(v.SoldOn),
+                v.ValidUntil is not { } until ? translator.Translate(TextKeys.Keys.Management.Dash.Unlimited) : v.Expired ? translator.Translate(TextKeys.Keys.Management.Dash.Expired, new { date = StockFormat.Date(until) }) : StockFormat.Date(until),
+                Money.Format(v.Balance)))],
+            open.Count == 0 ? null : new ReportRow(translator.Translate(TextKeys.Keys.Management.Figures.Vouchers.TotalOfAll, new { total = Number(open.Count) }), "", "", Money.Format(open.Balance)));
+    }
+
+    private static FigureTable? LateCancellationTableOf(ManagementReportDto report, ITranslator translator)
+    {
+        if (report.LateCancellations is not { } notice)
+        {
+            return null;
+        }
+
+        var total = notice.Late + notice.Earlier + notice.AfterStart + notice.Unknown;
+        ReportRow Row(string name, int count) => new(name, Number(count), total == 0 ? "–" : $"{Number(Math.Round(count * 100m / total))} %");
+        List<ReportRow> rows = total + notice.Automatic == 0
+            ? []
+            : [Row(translator.Translate(TextKeys.Keys.Management.Figures.Late.Under24), notice.Late), Row(translator.Translate(TextKeys.Keys.Management.Figures.Late.Earlier), notice.Earlier),
+                Row(translator.Translate(TextKeys.Keys.Management.Figures.Late.AfterStart), notice.AfterStart)];
+        if (notice.Unknown > 0)
+        {
+            rows.Add(Row(translator.Translate(TextKeys.Keys.Management.Figures.Late.Unknown), notice.Unknown));
+        }
+
+        if (notice.Automatic > 0)
+        {
+            rows.Add(new ReportRow(translator.Translate(TextKeys.Keys.Management.Figures.Late.Automatic), Number(notice.Automatic), "–"));
+        }
+
+        return new FigureTable(translator.Translate(TextKeys.Keys.Management.Figures.Late.Title), translator.Translate(TextKeys.Keys.Management.Figures.Late.Note),
+            translator.Translate(TextKeys.Keys.Management.Figures.Late.Empty), new ReportRow(translator.Translate(TextKeys.Keys.Management.Figures.Late.Cancellation), translator.Translate(TextKeys.Keys.Management.Figures.Late.Count), translator.Translate(TextKeys.Keys.Management.Figures.Late.Share)), rows,
+            total == 0 ? null : Row(translator.Translate(TextKeys.Keys.Management.Figures.Late.Total), total));
+    }
+
+    private static FigureTable? SickLeaveTableOf(ManagementReportDto report, ITranslator translator) => report.SickLeave is not { } sick
+        ? null
+        : new FigureTable(translator.Translate(TextKeys.Keys.Management.Figures.Sick.Title), translator.Translate(TextKeys.Keys.Management.Figures.Sick.Note), "",
+            new ReportRow(translator.Translate(TextKeys.Keys.Management.Figures.Sick.Period), translator.Translate(TextKeys.Keys.Management.Figures.Sick.Days)),
+            [new ReportRow(translator.Translate(TextKeys.Keys.Management.Figures.Sick.Current), Number(sick.Days)), new ReportRow(translator.Translate(TextKeys.Keys.Management.Figures.Sick.Previous), Number(sick.PreviousDays))], null);
 
     private static LossRow LossRowOf(LossBreakdown loss) =>
         new(loss.Name, Number(loss.NoShows), Number(loss.Cancellations), Number(loss.CancelledByBusiness), loss.LostRevenue is { } lost ? Money.Format(lost) : "–");

@@ -35,7 +35,7 @@ public partial class ViewTests
             var info = window.GetVisualDescendants().OfType<InfoBar>().Single(b => b.Name == "SubstituteInfo");
             Assert.True(info.IsEffectivelyVisible);
             Assert.Equal("Ersatzbeleg", info.Title);
-            Assert.Equal(PosViewModel.SubstituteHint, info.Message);
+            Assert.Equal(UiText.T("pos.offline.substituteHint"), info.Message);
             pos.FillRestCommand.Execute(pos.Payments.First(p => p.Method == PaymentMethod.Cash));
             await Pump();
             Assert.True(pos.CanPay);
@@ -70,12 +70,12 @@ public partial class ViewTests
             Assert.True(list.IsEffectivelyVisible);
             var texts = () => window.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text).ToList();
             Assert.Contains("Ersatzbelege, noch nicht nacherfasst (1)", texts());
-            Assert.Contains(PosViewModel.SubstituteWaiting, texts());
+            Assert.Contains(UiText.T("pos.offline.waiting"), texts());
 
             // When er gewählt wird, Then steht er rechts mit „Drucken“, ohne Storno
             pos.SelectedSubstitute = pos.Substitutes[0];
             await Pump(Settling);
             Assert.Contains("Ersatzbeleg, der signierte Beleg folgt", texts());
-            Assert.DoesNotContain("Beleg stornieren", texts());
+            Assert.DoesNotContain(UiText.T("pos.view.textBlock38.text"), texts());
         });
 }

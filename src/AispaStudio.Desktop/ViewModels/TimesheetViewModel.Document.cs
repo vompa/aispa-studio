@@ -1,4 +1,5 @@
 using System.Globalization;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -35,7 +36,7 @@ public sealed partial class TimesheetViewModel
             return;
         }
 
-        var document = new DocumentActionsViewModel(DocumentSourceFor(employeeId, WeekStart, _context.CanViewTimes), _context.Api, Dialogs) { ShowToast = text => _context.Toast.Show(text) };
+        var document = new DocumentActionsViewModel(DocumentSourceFor(employeeId, WeekStart, _context.CanViewTimes, _context.Translator), _context.Api, Dialogs, translator: _context.Translator) { ShowToast = text => _context.Toast.Show(text) };
         document.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(DocumentActionsViewModel.Error) && document.Error is { } problem)
@@ -52,7 +53,11 @@ public sealed partial class TimesheetViewModel
     }
 
     /// <summary>Pfad der Stundenliste (PDF-Ausgaben F) für den Monat, in dem die Woche beginnt; die Leitung und das Backoffice drucken sie (wie die Zeiten).</summary>
-    internal static DocumentSource DocumentSourceFor(Guid employeeId, DateOnly weekStart, bool isAllowed) =>
-        new($"Stundenliste {weekStart.ToString("MMMM yyyy", German)}", $"api/employees/{employeeId}/timesheet/pdf?month={weekStart.ToString("yyyy-MM", CultureInfo.InvariantCulture)}",
-            IsAllowed: isAllowed, DisabledHint: "Die Stundenliste druckt nur, wer die Zeiten lesen darf.");
+    internal static DocumentSource DocumentSourceFor(Guid employeeId, DateOnly weekStart, bool isAllowed, ITranslator? translator = null)
+    {
+        var texts = translator ?? Translations.German;
+        return new(texts.Translate(TextKeys.Keys.Timesheet.HoursList.Title, new { month = weekStart.ToString("MMMM yyyy", German) }),
+            $"api/employees/{employeeId}/timesheet/pdf?month={weekStart.ToString("yyyy-MM", CultureInfo.InvariantCulture)}",
+            IsAllowed: isAllowed, DisabledHint: texts.Translate(TextKeys.Keys.Timesheet.HoursList.NotAllowed));
+    }
 }

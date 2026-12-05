@@ -1,0 +1,70 @@
+{
+  "table": {
+    "infoBar": {
+      "title": "Nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "infoBar2": {
+      "title": "Nicht gespeichert"
+    },
+    "rightsFilters": {
+      "automationName": "Filter der Tabelle"
+    },
+    "textBlock": {
+      "text": "Nichts passt zu diesem Filter."
+    },
+    "rightsGroups": {
+      "automationName": "Vollmachten und Zuständigkeiten"
+    },
+    "textBlock2": {
+      "text": "Wirkung"
+    },
+    "textBlock3": {
+      "text": "Personen"
+    },
+    "button": {
+      "toolTip": "Entfernen",
+      "content": "+ Person"
+    },
+    "textBlock4": {
+      "text": "Niemand eingetragen"
+    },
+    "textBlock5": {
+      "text": "Dieselben Einträge stehen auf der Personenkarte: Zuständigkeiten im Bereich „Profil“, Vollmachten im Bereich „Lohn und Akte“ unter „Regelungen und Vollmachten“. Geändert wird an beiden Stellen dasselbe."
+    },
+    "loadError": "Die Übersicht wurde nicht geladen.",
+    "text": "{{person}} bei „{{subject}}“ entfernen?",
+    "text2": "Der Eintrag verschwindet auch auf der Personenkarte. Im Verlauf bleibt nur, dass er entfernt wurde.",
+    "rightsFilterTitle": "Schaltet etwas frei",
+    "allLocations": "Alle Standorte",
+    "freesCount": "Schaltet etwas frei {{total}}",
+    "entered": "Eingetragen",
+    "removed": "Entfernt",
+    "otherGroup": "Weiteres"
+  },
+  "row": {
+    "addName": "Person für {{name}} eintragen",
+    "requires": "Verlangt: {{certificate}}"
+  },
+  "effectTip": {
+    "frees": "Die App prüft diese Vollmacht zusätzlich zur Rolle.",
+    "noticeOnly": "Der Eintrag zeigt nur, wer zuständig ist. Die App prüft nichts.",
+    "warnsRoster": "Beim Speichern eines Dienstplantags warnt die App, wenn zu wenige Ersthelfer im Dienst sind.",
+    "remindsOrders": "Die App erinnert die Zuständigen an Bestellungen und ablaufende Ware."
+  },
+  "holder": {
+    "grantedBy": "{{period}}, erteilt von {{by}}",
+    "withDeputy": "{{period}}, Vertretung {{deputy}}"
+  },
+  "period": {
+    "expired": "abgelaufen am {{date}}",
+    "until": "bis {{date}}",
+    "from": "ab {{date}}"
+  },
+  "filter": {
+    "all": "Alle",
+    "unstaffed": "Unbesetzt",
+    "allCount": "Alle {{total}}",
+    "unstaffedCount": "Unbesetzt {{total}}"
+  }
+}

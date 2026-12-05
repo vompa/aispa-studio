@@ -12,6 +12,7 @@
 # - AISPA_ACME_EMAIL (Pflicht bei "acme"): Adresse für Let's Encrypt (Ablaufwarnungen), hier keine echte Adresse eintragen, sondern in .env.
 # - AISPA_HTTP_PORT, AISPA_HTTPS_PORT: Ports auf dem Host, Standard 80 und 443 (Let's Encrypt erreicht den Server nur auf diesen).
 # - AISPA_PUBLIC_URL: nur bei einem anderen Port als 443, z. B. https://spa.example.org:8443 (Links in Mails).
+# - AISPA_ALLOW_SIGNUP: "true" erlaubt, neben dem vorhandenen Spa weitere zu registrieren; Standard "false".
 # Die Datei ist in sich vollständig (auch die Konfiguration von Caddy steht darin), es braucht keine weitere Datei und keinen Quellcode.
 # docker compose down braucht AISPA_DOMAIN ebenfalls: am besten in .env eintragen.
 # Gilt für compose.yaml, nicht für compose.scale.yaml (dort legt der Dienst web seinen Startbefehl und das Netz selbst fest).
@@ -48,6 +49,8 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       Demo__Enabled: ${AISPA_DEMO:-false}
+      # Hebt das "true" aus compose.yaml auf: Im Netz entsteht ohne den Schalter nur das erste Spa.
+      Tenancy__AllowSignup: ${AISPA_ALLOW_SIGNUP:-false}
       # Production migriert nicht von selbst; eine einzige Instanz bringt die Datenbank beim Start auf den neuesten Stand.
       Database__MigrateOnStartup: "true"
       OnlineBooking__PublicUrl: ${AISPA_PUBLIC_URL:-https://${AISPA_DOMAIN}}

@@ -1,0 +1,158 @@
+{
+  "content": {
+    "helpClose": {
+      "toolTip": "Hilfe schließen (Esc)",
+      "automationName": "Hilfe schließen"
+    },
+    "openManualButton": {
+      "content": "Im Handbuch öffnen",
+      "toolTip": "Die Seite „Hilfe“ an dieser Stelle"
+    },
+    "infoBar": {
+      "title": "Hilfe nicht erreichbar",
+      "actionText": "Erneut fragen"
+    },
+    "openWholeTopic": {
+      "content": "Ganze Beschreibung öffnen"
+    },
+    "textBlock": {
+      "text": "Zu jeder Einstellung öffnet das Fragezeichen daneben die Beschreibung."
+    },
+    "button": {
+      "content": "Alle Hilfethemen",
+      "toolTip": "Öffnet die Verwaltung an dieser Stelle"
+    },
+    "textBlock2": {
+      "text": "Der KI-Assistent ist für dieses Spa oder diesen Zugang nicht eingeschaltet."
+    },
+    "textBlock3": {
+      "text": "Assistent"
+    },
+    "companionQuestion": {
+      "automationName": "Frage an den Assistenten"
+    },
+    "button2": {
+      "content": "Fragen",
+      "toolTip": "Öffnet die Verwaltung an dieser Stelle"
+    },
+    "textBlock4": {
+      "text": "Zuletzt gefragt"
+    },
+    "progressBar": {
+      "automationName": "Der Assistent denkt nach"
+    },
+    "textBlock5": {
+      "text": "Der Assistent denkt nach …"
+    },
+    "button3": {
+      "content": "Handbuch öffnen",
+      "toolTip": "Legt den Text in die Zwischenablage"
+    },
+    "textBlock6": {
+      "text": "Zum Beispiel:"
+    },
+    "infoBar2": {
+      "actionText": "Frage wiederholen"
+    },
+    "button4": {
+      "content": "Kopieren"
+    },
+    "formField": {
+      "label": "Für wen?"
+    },
+    "companionGuest": {
+      "placeholderText": "z. B. Name, Telefon oder E-Mail"
+    },
+    "button5": {
+      "content": "Ändern"
+    },
+    "companionNewGuestButton": {
+      "content": "Neuer Gast …",
+      "toolTip": "Neuen Gast anlegen; was oben getippt ist, steht als Name darin"
+    },
+    "textBlock7": {
+      "text": "Neuer Gast"
+    },
+    "formField2": {
+      "label": "Vorname"
+    },
+    "formField3": {
+      "label": "Nachname"
+    },
+    "formField4": {
+      "label": "Telefon"
+    },
+    "formField5": {
+      "label": "E-Mail"
+    },
+    "textBlock8": {
+      "text": "Gibt es schon?"
+    },
+    "button6": {
+      "content": "Übernehmen"
+    },
+    "companionCreateGuestButton": {
+      "content": "Anlegen"
+    },
+    "button7": {
+      "content": "Abbrechen"
+    },
+    "button8": {
+      "content": "Termin buchen"
+    },
+    "button9": {
+      "content": "Abbrechen"
+    }
+  },
+  "view": {
+    "savedNotice": "Daten gespeichert. Frage wiederholen?",
+    "panelActionText": "Neu beginnen",
+    "panelActionTip": "Frage und Antwort löschen, die Leiste bleibt offen",
+    "error": "Bitte einen Gast wählen.",
+    "error2": "Ohne Verbindung wird nicht gebucht. Bitte im Kalender buchen oder später noch einmal fragen.",
+    "error3": "{{message}} Trotzdem buchen geht im Kalender.",
+    "error4": "Diese Zeit ist inzwischen vergeben. Bitte die Frage noch einmal stellen.",
+    "panelTitle": "KI und Hilfe",
+    "panelTabText": "KI und Hilfe",
+    "panelCloseTip": "Schließen (Esc oder Strg+Leertaste)",
+    "error5": "Der Assistent ist gerade nicht erreichbar.",
+    "error6": "Der Assistent konnte die Frage gerade nicht beantworten.",
+    "companionActionLabel": "Jetzt suchen",
+    "companionActionTip": "Öffnet „Freie Zeit suchen“ im Kalender",
+    "companionActionLabel2": "Wunsch eintippen",
+    "companionActionTip2": "Öffnet „Wunsch eintippen“ im Kalender",
+    "companionActionLabel3": "Warteliste öffnen",
+    "companionActionTip3": "Öffnet die Warteliste im Kalender",
+    "emptyAnswer": "Der Assistent hat keine Antwort geliefert."
+  },
+  "list": {
+    "showAll": "Alle zeigen ({{total}})"
+  },
+  "order": {
+    "newAppointment": "Öffnet „Neuer Termin“ vorausgefüllt; gebucht wird erst mit „Termin buchen“",
+    "moveAppointment": "Öffnet „Verschieben“ im Termin; verschoben wird erst mit „Verschieben“",
+    "cancelAppointment": "Öffnet die Rückfrage zum Stornieren; storniert wird erst mit „Stornieren“",
+    "sendQuestionnaire": "Öffnet den Termin mit dem Abschnitt „Anamnese“",
+    "offerWaitlist": "Zeigt die freien Zeiten zum Wunsch auf der Warteliste",
+    "openBill": "Öffnet die Rechnung in der Kassa"
+  },
+  "suggestion": {
+    "openCustomer": "Kunde öffnen",
+    "showInCalendar": "Im Kalender zeigen",
+    "showAllAppointments": "Alle Termine zeigen",
+    "openSearch": "Suche öffnen",
+    "booked": "Gebucht: {{slot}} für {{name}}.",
+    "book": "Buchen …"
+  },
+  "gap": {
+    "message": "{{text}} Zu ergänzen unter {{where}}.",
+    "messageWithHint": "{{text}} Zu ergänzen unter {{where}}. {{hint}}."
+  },
+  "block": {
+    "source": "Quelle: {{source}}"
+  },
+  "help": {
+    "titleFor": "Hilfe: {{subject}}",
+    "title": "Hilfe"
+  }
+}

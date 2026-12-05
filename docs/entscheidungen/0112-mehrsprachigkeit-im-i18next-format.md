@@ -51,6 +51,86 @@ Gegen ICU spricht nur die Schreibweise: Wer die Texte pflegt oder prüft, liest 
 - **Risiko bei `I18Next.Net`:** ein Maintainer, 58 Sterne, von 2020 bis 2026 keine Veröffentlichung, Fassung 2.0.0 vom 04.10.2026 mit eigenem `net10.0`-Ziel und ohne Fremdabhängigkeit außer den eigenen Abstraktionen. Entschärft durch Apache-2.0 (Fork erlaubt), austauschbare Schnittstellen (`ITranslationBackend`, `IInterpolator`, `IFormatter`) und dadurch, dass die Texte gewöhnliches JSON im Repository bleiben. Fällt die Pflege aus, kostet ein Wechsel den Übersetzer, nicht die Texte.
 - **Nicht Teil:** die Hilfe selbst (189 Themen, rund 99.000 Wörter) und die Handbuchbilder; die Nachrichten an Gäste in der API, die weiter `Customer.Language` folgen; der Kundenbereich, der sein geprüftes Verfahren behält, bis der Katalog steht.
 
+## Nachtrag 02.12.2026: kein Spiegel, erste Umsetzungs-Slice (T-198)
+
+- **Kein Spiegel.** `I18Next.Net` wird nicht als Fork unter `vompa` gespiegelt; die Bibliothek ist nach dem Vergleich bestätigt (der Auftraggeber, 02.12.2026). Damit ist Punkt 10 entschieden. Das Risiko unter „Folgen“ bleibt: Fällt die Pflege aus, ist ein Fork nach Apache-2.0 weiter möglich.
+- **Gebaut ist der Kern der Windows-App.** Katalog `i18n/de.json`, erzeugte Datei `i18n/de/login.json` (committet, eingebettet, Eingabe der Analyzer), Erzeugung mit `scripts/i18n-generate.py` (kein Schritt im Build), `ITranslator` mit `I18NextTranslator` (verkettetes Backend, heute nur das eingebettete Deutsch), Markup-Erweiterung `{loc:T …}` mit Sprachwechsel zur Laufzeit und Schlüsselkonstanten aus `I18Next.Net.Generators` (`TextKeys.Keys`). Umgestellt sind `LoginView` und `LoginViewModel`; die deutschen Texte sind zeichengleich. Anleitung: [i18n/README.md](../../i18n/README.md).
+- **Nicht gebaut:** HTTP-Backend, Route `/api/v1/i18n/…`, Web, weitere Masken, Sprachauswahl in der Oberfläche.
+- **Abweichung von Punkt 8:** I18N010 (unbekannter Schlüssel) greift nur bei direkten Aufrufen von `II18Next.T` mit einem Schlüssel ohne Namensraum. Die App ruft über `ITranslator`; dort sichern die Konstanten aus `TextKeys.Keys` den Schlüssel beim Bauen, Schlüssel in AXAML prüft ein Test. I18N001 (ungültiges JSON) bricht den Bau ab.
+- **Ausnahme von „kein statischer Zustand“:** `Translations.Current` hält den Übersetzer der laufenden App, weil Markup-Erweiterungen nichts über den Konstruktor bekommen. ViewModels bekommen den Übersetzer über den Konstruktor.
+
+## Nachtrag 03.12.2026: Sperre gegen neue feste Texte (T-199)
+
+- **Neue Oberflächentexte der Windows-App nur als Katalogschlüssel.** `FixedUiTextTests` vergleicht die festen Texte je Datei mit der committeten Ausgangsliste `tests/AispaStudio.Desktop.Tests/fixed-ui-texts.json`. Stand: 2946 Treffer in 100 AXAML-Dateien, 3308 Treffer in 246 C#-Dateien unter `ViewModels` und `Views`. Die Zahlen darf nur senken, wer Texte umstellt oder entfernt.
+- **Grenzen der Erkennung** stehen in [i18n/README.md](../../i18n/README.md). Der Scan liest Text, nicht den Syntaxbaum: Die Zahlen sind ein Maß für den Riegel, keine exakte Zählung der zu übersetzenden Texte.
+- **Tooltips aus dem Katalog** prüft `TermsAndTooltipTests` wieder nach T22, soweit AXAML sie mit `{loc:T …}` setzt.
+
+## Nachtrag 03.12.2026: Start und Einrichtung umgestellt (T-203)
+
+- **Umgestellt** sind in der Windows-App zusätzlich die Texte der Ansichten Startbildschirm, Assistent „Betrieb einrichten“, Sicherung und Netz samt ihren ViewModels (Namensräume `startup`, `setup`, `backup`, `network`). ViewModels mit berechneten Texten erben von `LocalizedViewModel`. Mit T-204 sind auch die Meldungen aus `MainViewModel`, die Karten zum Wiederherstellen und Verbinden und die Wochentage umgestellt (Namensräume `startup` und `common`). Mit T-205 ist die Programmhülle umgestellt (Namensräume `shell` und `help`): Die Navigation trennt eine feste Kennung der Seite vom übersetzten Titel. Texte unter `Services` folgen noch.
+- **Regeln für Schlüssel und Sätze** nach den [i18next Best Practices](https://www.i18next.com/principles/best-practices) stehen in [i18n/README.md](../../i18n/README.md).
+- **Offen zu Punkt 9:** Datum und Uhrzeit dieser Masken formatiert weiter der Code; sie folgen noch nicht der Sprache.
+
+## Nachtrag 03.12.2026: Masken per Skript, Probebereich Lager (T-206)
+
+- **Werkzeug:** `scripts/i18n-migrate-axaml.py` stellt die Texte in AXAML auf Position auf Katalogschlüssel um ([i18n/README.md](../../i18n/README.md)). Die Lagermasken sind damit umgestellt (222 Texte; Stand der Sperre danach: 2581 Treffer in 76 AXAML-Dateien, 3150 in 226 C#-Dateien); ihre Ansichtsbilder sind vor und nach dem Lauf bis auf eine Schwankung des Renderns pixelgleich, die Handbuchbilder deshalb nicht neu erzeugt. Die Texte der Lager-ViewModels folgen noch, ebenso Attribute, die die Sperre nicht kennt (`ActionText`, `Help` und weitere).
+- **Tests:** Texte kommen in Tests über den Schlüssel, Quelltextprüfungen lesen AXAML mit eingesetztem deutschem Text (`UiText`).
+- **Nicht bindbare Ziele:** Eine `string`-Eigenschaft ohne AvaloniaProperty bricht mit `{loc:T …}` den Bau; eine `object`-Eigenschaft baut durch und zeigt zur Laufzeit den Typnamen der Bindung. Die eigenen Steuerelemente haben heute kein solches Ziel unter den sichtbaren Attributen.
+
+## Nachtrag 03.12.2026: alle Masken umgestellt (T-207)
+
+- **Stand:** Alle AXAML-Masken der Windows-App tragen ihre Texte als Katalogschlüssel (2740 Texte in 82 Dateien, Katalog 3416 Schlüssel in 71 Namensräumen). Die Sperre kennt jetzt auch `ActionText`, `Help`, `DisabledHint.Text`, `DeactivateText`, `DeleteText`, `CloseTip`, `AddText` und `OverflowStrip.Header`; Ausgangsliste danach: 1 Treffer in AXAML (ein Satz mit den Platzhaltern `{{1}}` bis `{{5}}` der Nachrichtenvorlage), 3150 in C#.
+- **Offen:** Die festen Texte in C# (ViewModels, Code-behind, eigene Steuerelemente) und `Services`; 36 Masken folgen dem Sprachwechsel deshalb erst zum Teil (Liste `MasksWithTextsInCode` in `LocalizationTests`). Pflichttexte (`mandatory`) nach grober Dateiliste; Lockern später.
+- **Tests:** Jede Maske mit Katalogtexten wird geladen und in Deutsch und Pseudosprache auf „⚠“ und auf Bindungen in nicht bindbaren Eigenschaften geprüft.
+- **Teilstand Block 1 der C#-Umstellung (T-208):** Lösch-Dialog, Rückfrage bei ungespeicherten Änderungen, Kopier-Bestätigung und neun kleinere ViewModels tragen ihre Texte aus dem Katalog (Katalog 3505 Schlüssel, Ausgangsliste C# von 3150 auf 3066). Der Übersetzer ist überall ein optionaler letzter Konstruktorparameter; Erzeuger ohne Übersetzer zeigen bis zu ihrem Block Deutsch. 254 Fundstellen aus Block 1 sind offen (siehe PR-Protokoll).
+- **Werkzeug für C# (T-209):** `tools/I18nMigrateCs` ersetzt die einfachen C#-Texte auf Position (Roslyn, nicht ausgeliefert). Trockenlauf über alle C#-Dateien: 3017 Fundstellen, davon 1 sofort und 843 nach Wechsel der Basisklasse auf `LocalizedViewModel` ersetzbar, 2173 nicht (Gründe im PR-Protokoll). Probelauf Lager: 101 Stellen ersetzt, Katalog 3606 Schlüssel, Ausgangsliste C# 2965.
+
+## Nachtrag 05.12.2026: Regel für Pflichttexte und feste Texte (T-208)
+
+Der Auftraggeber hat am 05.12.2026 entschieden:
+
+- **Regel für `mandatory`** (zu Punkt 9). Ein Text ist Pflichttext, wenn mindestens eines zutrifft:
+  - Er steht auf einem Dokument, das das Haus verlässt oder aufbewahrt wird (Beleg, Bon, PDF, Export, Mail).
+  - Er hält eine Erklärung fest oder fragt sie ab (Einwilligung, Anamnese, Bestätigung vor Storno oder Abschluss).
+  - Er behauptet eine Rechtslage oder sichert sie zu (zum Beispiel „braucht keine Einwilligung“ oder „AISPA hält nie Geld“).
+- **Grenzfälle.** `payments.view.textBlock3.text` ist Pflichttext. `customers.view.textBlock30.text` und `rooms.section.textBlock4.toolTip` sind es nicht.
+- **Umsortieren später.** Die vorhandenen Pflichtschlüssel werden erst vor der ersten zweiten Sprache nach der Regel umsortiert.
+- **Gespeicherte und gesendete Texte bleiben deutsch:** Stornogründe, „Folgetermin“, der Buchungsgrund im Lager und die Ergebnistexte von `Opi` und `Zvt`. Der Umbau auf Kennungen ist eine spätere Aufgabe. Nur die Frage an den Assistenten zu einer Meldung („Was tun bei: …“) geht in der Oberflächensprache.
+- **Beleg.** „ÜBUNGSKASSA – kein gültiger Beleg“ und die Zeile mit der UID kommen als Pflichttexte aus dem Katalog und bleiben deutsch.
+- **Fest bleiben** der Ersatzname `Export{ext}` und das Kennzeichen „DE“ im Posteingang.
+- **Kurze Kennzeichen am Termin** behalten ihr Layout. Die Höchstlänge steht in `note`.
+
+Umsetzung und offen (Stand der Sitzung, [ADR 0019](0019-autonomes-arbeiten-bis-zum-prototyp.md)):
+
+- Bis zum Umsortieren gilt die Regel für neue und angefasste Schlüssel.
+- Immer deutsch sind die Überschrift in der Belegansicht und auf dem breiten Ersatzbeleg und die UID-Zeile des Unternehmens in der Belegansicht.
+- Offen: Der schmale Bon des Ersatzbelegs und weitere Texte der Belegansicht folgen noch der Oberflächensprache.
+- „STOP“ und „FEST“ haben in jeder Sprache höchstens 4 Zeichen, „L“ genau 1; ein Test prüft das.
+
+## Nachtrag 05.12.2026: zwei Klassen von Pflichttexten (T-208)
+
+Der Auftraggeber hat am 05.12.2026 entschieden, die Regel für Pflichttexte zu schärfen. Vorausgegangen sind zwei Durchsichten mit vier Prüfrollen (Recht, Übersetzung, Rezeption, Gegenposition). Das war keine Rechtsberatung.
+
+- **Klasse 1, wird nicht mit der Oberflächensprache übersetzt:** Belegtexte, ob am Bondrucker, am PC (Ersatzbeleg, Belegansicht), als PDF oder per Mail, und gesetzlich vorgegebener Wortlaut. Die Sprache richtet sich nach dem Standort, nicht nach der Sprache der Benutzerin.
+- **Klasse 2, Pflichtübersetzung mit namentlicher Freigabe:** Einwilligungen, Erklärungen, Rechtsaussagen, die KI-Kennzeichnung und die Warnliste. Eine Sprache erscheint erst, wenn alle Texte der Klasse 2 freigegeben sind.
+- **Warnliste, eng und geschlossen:** Warnungen zu Gesundheit, Geld, endgültigem Löschen und zum Wiederherstellungsschlüssel. Sie sind Pflichttexte; andere Warnungen nicht.
+- **Storno von Termin und Eintritt:** Pflichttext nur, wenn das Storno Geld oder Belege betrifft. Dann gilt das für den ganzen Dialog samt Titel und Knopf. Für diese Dialoge ersetzt das „Bestätigung vor Storno oder Abschluss“ aus der Regel oben.
+- **Anzeige von Dokumenten:** Zeigt die App ein Dokument des Servers nur an, zählt das nicht zu Klasse 1.
+- **Eingesetzte Texte:** Ein Text, der in einen Pflichttext eingesetzt wird, hat in dieser Verwendung dessen Klasse. Dafür entsteht jetzt kein Werkzeug.
+- **Zweisprachig** wird nicht zur Regel.
+
+Nicht einstimmig waren zwei Punkte (drei zu eins): Die Gegenposition wollte nur den Hinweis an Gäste als KI-Kennzeichnung in Klasse 2 und beim Storno nur den Satz zur Folge statt des ganzen Dialogs.
+
+Der Auftraggeber hat am 05.12.2026 außerdem der Empfehlung der Zweitprüfung zugestimmt: Ein Beleg bleibt Klasse 1, auch als PDF oder per Mail. Jeder andere Pflichttext außerhalb von Klasse 1 (zum Beispiel in einer Mail oder einem Export) gehört in Klasse 2. Die Klasse regelt nur die Übersetzung; die Sprache eines Dokuments richtet sich nach dem Standort.
+
+Vor der ersten zweiten Sprache offen:
+
+- die Pflichtschlüssel und die strittigen Fälle auf die beiden Klassen verteilen (die Markierungen im Katalog bleiben bis dahin),
+- Länderfassungen für Steuerbegriffe („UID“, „USt“, in der Schweiz „MWST“),
+- ein Glossar (zum Beispiel für „Anzahlung“, das nicht als Angeld übersetzt werden darf),
+- den schmalen Bon des Ersatzbelegs und die Texte der Belegansicht von der Oberflächensprache lösen (Klasse 1),
+- die Dokumentsprache je Standort und die Freigabe je Sprache.
+
 ## Quellen
 
 - [Mehrsprachigkeit: Entscheidungsvorlage mit Aufwand](../konzepte/mehrsprachigkeit.md), besonders die Festlegungen vom 31.10.2026 und 02.12.2026

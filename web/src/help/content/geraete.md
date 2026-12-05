@@ -15,7 +15,7 @@ Außerdem koppelt die Leitung hier die Anzeigen im Pausenraum. Die Seite sehen a
 
 Das Einrichten macht die Leitung oder die IT-Betreuung. Die Rezeption sieht hier den Stand der Geräte.
 
-Der Bondrucker ist ein Drucker im Netzwerk, der ESC/POS versteht. ESC/POS ist die übliche Befehlssprache für Bondrucker. Übliche Geräte sind von Epson, Star oder Bixolon. Die App schickt die Daten direkt über Port 9100 an den Drucker. Ein Port ist ein Anschluss im Netzwerk. Einen Windows-Druckertreiber braucht es nicht.
+Der Bondrucker ist ein Drucker im Netzwerk, der ESC/POS versteht. ESC/POS ist die übliche Befehlssprache für Bondrucker. Übliche Geräte sind von Epson, Star oder Bixolon. Die App schickt die Daten direkt an den Drucker. Der Weg dorthin steht unter „Anschluss“. Ein Port ist ein Anschluss im Netzwerk. Einen Windows-Druckertreiber braucht es nicht.
 
 AISPA Studio erzeugt den Beleg samt QR-Code und Papierschnitt. Die App reicht ihn nur weiter.
 
@@ -28,6 +28,18 @@ Hier steht die IP-Adresse (die Adresse eines Geräts im Netz) oder der Name des 
 - Leer ist der Standard und bedeutet: Kein Bondrucker an diesem PC. Dann druckt die Kassa nichts. Beim Beleg steht „Kein Bondrucker eingerichtet (unter „Geräte“).“ Außerdem ist „Drucken“ ausgegraut.
 - Die Adresse steht meist auf dem Selbsttest-Ausdruck des Druckers. Empfohlen: Dem Drucker im Router eine feste Adresse geben, damit die Adresse sich nicht ändert.
 - Antwortet der Drucker nicht innerhalb von 10 Sekunden, meldet die App „Bondrucker unter … nicht erreichbar.“
+
+### Anschluss {#drucker-anschluss}
+
+Das Feld bestimmt, wie dieser PC den Drucker anspricht. Port und Protokoll stehen unter „Technische Angaben“.
+
+- **Netzwerk (Standard):** Für Star, Bixolon und ältere Epson-Drucker. Die App schickt den Beleg direkt an Port 9100.
+- **Epson ePOS (verschlüsselt):** Für Epson-Drucker mit „Secure Printing“. In der EU liefert Epson neue Drucker seit 2025 so aus. Über Port 9100 drucken sie nichts. Die App schickt denselben Beleg verschlüsselt an den Drucker. Der Drucker meldet zurück, ob er gedruckt hat.
+
+Der Drucker hat ein eigenes Zertifikat, das kein Browser kennt. Die App nimmt es nur für die eingetragene Adresse an. Meldungen bei „Epson ePOS (verschlüsselt)“:
+
+- „Der Bondrucker unter … antwortet nicht.“: Der Drucker ist erreichbar, das Druckwerk antwortet aber nicht. Papier und Deckel prüfen. Den Drucker aus- und wieder einschalten.
+- „Der Bondrucker hat nicht gedruckt (Code …)“: Der Drucker meldet einen anderen Fehler. Den Code an die IT-Betreuung geben.
 
 ### Zeichen pro Zeile {#zeichen-pro-zeile}
 
@@ -111,9 +123,9 @@ Der Knopf nimmt einer Anzeige den Zugang, nach einer Rückfrage. Die Anzeige mel
 
 ## Speichern {#speichern}
 
-Der Knopf übernimmt für diesen PC: Bondrucker, „Zeichen pro Zeile“, den Haken für automatisches Drucken und die Wahl des Terminals. Die Werte stehen in den Einstellungen dieses Windows-Kontos auf diesem PC, nicht bei der Person. Die Datei heißt `einstellungen.json` und liegt im Ordner `%LOCALAPPDATA%\AispaStudio`. Wer sich an diesem PC anmeldet, druckt also auf denselben Drucker. Danach steht „Gespeichert für diesen PC.“
+Die Abschnitte „Bondrucker“ und „Kartenterminal“ haben je einen eigenen Knopf **Speichern**. Er übernimmt nur die Werte seines Abschnitts. „Speichern“ beim Bondrucker übernimmt Adresse, Anschluss, „Zeichen pro Zeile“ und den Haken für automatisches Drucken. „Speichern“ beim Kartenterminal übernimmt die Wahl des Terminals. Die Werte stehen in den Einstellungen dieses Windows-Kontos auf diesem PC, nicht bei der Person. Die Datei heißt `einstellungen.json` und liegt im Ordner `%LOCALAPPDATA%\AispaStudio`. Wer sich an diesem PC anmeldet, druckt also auf denselben Drucker. Danach steht „Gespeichert für diesen PC.“
 
-Das Empfangsgerät weiter unten braucht kein „Speichern“. Es hat einen eigenen Knopf.
+Anzeigen und Empfangsgerät brauchen kein „Speichern“. Sie haben eigene Knöpfe.
 
 ## Empfangsgerät {#empfangsgeraet}
 

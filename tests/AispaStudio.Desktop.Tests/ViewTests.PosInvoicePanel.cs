@@ -12,7 +12,7 @@ namespace AispaStudio.Desktop.Tests;
 /// <summary>Rechnung mit Empfänger als Seitenleiste der Kassa (T-153): Knöpfe fest im Fuß, ein Formular für „Kassieren“ und „Belege“, Esc bricht ab.</summary>
 public sealed partial class ViewTests
 {
-    private static readonly string[] FooterButtons = ["Empfänger übernehmen", "Abbrechen"];
+    private static readonly string[] FooterButtons = [UiText.T("pos.view.addRecipientButton.content"), "Abbrechen"];
 
     private static readonly (int Width, int Height)[] WindowSizes = [(1100, 680), (1440, 900)];
 
@@ -77,7 +77,7 @@ public sealed partial class ViewTests
         Assert.True(RecipientPanel(window).IsOpen && RecipientPanel(window).IsEffectivelyVisible);
         Assert.True(Named<TextBox>(window, "RecipientNameBox").IsEffectivelyVisible);
         var client = ClientRect(window);
-        var rect = InWindow(window, RecipientButton(window, "Empfänger übernehmen"));
+        var rect = InWindow(window, RecipientButton(window, UiText.T("pos.view.addRecipientButton.content")));
         Assert.True(client.Contains(rect.TopLeft) && client.Contains(rect.BottomRight), $"Knopf {rect}, Fenster {client}");
         return pos;
     }, PaidStub());

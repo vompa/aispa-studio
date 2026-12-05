@@ -28,6 +28,7 @@ public enum ThemeChoice
 /// <param name="AssistantHistory">„Zuletzt gefragt“ im Assistenten: die Fragen der angemeldeten Person von heute, nur auf diesem Gerät; nie Antworten.</param>
 /// <param name="StockExportFormat">Lager › Exportieren: zuletzt gewähltes Format, „xlsx“ oder „csv“; leer heißt Excel.</param>
 /// <param name="StartChoiceMade">Auf diesem PC wurde die Betriebsart schon gewählt (Startauswahl, <c>--standalone</c> oder <c>--server</c>); ohne diesen Stand erscheint die Startauswahl (ADR 0104). <c>--demo</c> setzt ihn nicht.</param>
+/// <param name="PrinterConnection">Weg zum Bondrucker: Port 9100 roh oder Epson ePOS per HTTPS (T-210, ADR 0114).</param>
 /// <param name="CompanionPages">„KI und Hilfe“ offen oder zu je Seite (Seitenkennung wie „kalender“); ohne Eintrag gilt der letzte Stand in <c>CompanionOpen</c>.</param>
 public sealed record DesktopSettings(
     ThemeChoice Theme = ThemeChoice.System,
@@ -47,7 +48,8 @@ public sealed record DesktopSettings(
     bool PosSalesPanelOpen = false,
     AssistantHistory? AssistantHistory = null,
     string? StockExportFormat = null,
-    bool StartChoiceMade = false);
+    bool StartChoiceMade = false,
+    ReceiptPrinterConnection PrinterConnection = ReceiptPrinterConnection.Raw);
 
 /// <summary>Die Fragen von heute für „Zuletzt gefragt“, neueste zuerst; gilt nur für <paramref name="UserId"/> und den Kalendertag <paramref name="Day"/>.</summary>
 public sealed record AssistantHistory(string UserId, DateOnly Day, IReadOnlyList<string> Questions);

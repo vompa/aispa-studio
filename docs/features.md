@@ -364,7 +364,7 @@ zieht die Kassa selbst ab. Ist dort ein Barzahlungsrabatt eingestellt (Standard 
 reiner Barzahlung steht der Nachlass als eigene Zeile je Steuersatz auf dem Beleg. Eine Schweizer Kasse zeigt CHF. „Empfänger erfassen“ am Beleg macht
 ihn zur Rechnung für Firmenkunden, „UID prüfen“ fragt VIES ab. Unter „Belege“ lassen sich Belege nachdrucken und stornieren, unter „Kassenlade & Abschluss“
 Einlagen, Entnahmen und der Tagesabschluss buchen; der DEP-Export bleibt im Browser. Meldet die Leitung den PC unter „Geräte“ als Empfangsgerät an, wechselt das Team dort mit Name und PIN („Person wechseln“); die eigene PIN legt jede Person über ihr Profilbild fest, und nach der eingestellten Zeit ohne Eingabe meldet die App ab. Unter „Geräte“ trägt man außerdem je PC den
-Bondrucker (Netzwerk, ESC/POS, Port 9100) und das Kartenterminal (ZVT, Port 20007) ein; ein Terminal steuert immer nur der
+Bondrucker (Netzwerk, ESC/POS, Port 9100 oder Epson ePOS per HTTPS für Epson-Drucker mit „Secure Printing“) und das Kartenterminal (ZVT, Port 20007) ein; ein Terminal steuert immer nur der
 PC an, an dem es gewählt ist. „Paar / Spa-Tag“ bucht mehrere Gäste und Abschnitte gemeinsam zu einer vom Server
 vorgeschlagenen Zeit; im Termin lässt sich die ganze Buchung verschieben oder stornieren. Hat der Standort Bereiche, zeigt
 die Seitenleiste „Sauna und Ruheraum“ mit Belegung, Eintritten und „Neuer Eintritt“; das Kassa-Symbol bei einem Eintritt rechnet ihn an der Kassa ab, die Eintritte des Tages stehen dort auch unter „Heute abzurechnen“. Die Karte „Warteliste“ zeigt die Wünsche der Gäste und springt
@@ -602,7 +602,7 @@ Jedes Spa-Unternehmen ist ein Mandant (`Tenancy/`). Alle Spas liegen in derselbe
 - Der Kundenbereich (`/api/online`) erkennt das Spa am Link der Buchungsseite (`/buchen/?spa=<Id>`, an die API als Kopfzeile `X-Aispa-Spa`), am Standort, am Link aus einer Mail oder am angemeldeten Kundenkonto (`Tenancy/OnlineTenant.cs`). Gibt es nur ein Spa, gilt dieses.
 - Hintergrundaufträge setzen den Mandanten aus ihren Daten (Terminannahme: Mandant der Mail; Abruf des Postfachs: `MailIntake:TenantId`, sonst das einzige Spa). Der iCalendar-Feed ermittelt ihn aus dem Feed.
 - Webhooks für SMS, WhatsApp und Anrufe (`/api/hooks`) tragen das Spa in der eingetragenen Adresse (`?spa=<Id>`); ohne Angabe gilt `MailIntake:TenantId` bzw. das einzige Spa.
-- Ein neues Spa registriert sich auf der Startseite („Neues Spa registrieren“) und wird Inhaber:in. Lokal legt „Testkonto anlegen“ das Konto im Beispiel-Spa an.
+- Ein neues Spa registriert sich im Server-Betrieb auf der Seite „Anmelden“ („Neues Spa registrieren“) und wird Inhaber:in. Auf einer leeren Datenbank geht das immer, neben einem vorhandenen Spa nur mit dem Schalter `Tenancy:AllowSignup` des Betreibers (Standard aus). Lokal legt „Testkonto anlegen“ das Konto im Beispiel-Spa an.
 
 ## KI-Assistent je Rolle
 

@@ -1,0 +1,57 @@
+{
+  "view": {
+    "textBlock": {
+      "text": "Vorschläge werden gesucht …"
+    },
+    "textBlock2": {
+      "text": "Andere Standorte"
+    },
+    "textBlock3": {
+      "text": "Hier ist niemand frei. Nur nach Rücksprache mit dem Gast anhaken; der Termin wird dann dorthin verlegt, der Preis bleibt."
+    },
+    "textBlock4": {
+      "text": "Andere Tage"
+    },
+    "textBlock5": {
+      "text": "An diesem Tag ist nirgends jemand frei. Nur nach Rücksprache mit dem Gast anhaken; der Termin wird dann auf diesen Tag verschoben."
+    },
+    "checkBox": {
+      "content": "Gäste per Mail über die Änderung informieren"
+    },
+    "button": {
+      "content": "Gewählte übernehmen"
+    },
+    "notifyWithoutCoverButton": {
+      "content": "Ohne Ersatz: informieren",
+      "toolTip": "Gäste ohne Ersatz per Mail oder SMS benachrichtigen; der Termin bleibt stehen"
+    }
+  },
+  "change": {
+    "newValue": "Neu: {{value}}"
+  },
+  "session": {
+    "signInChanged": "Die Anmeldung hat gewechselt.",
+    "signInOrBusinessChanged": "Die Anmeldung oder der Betrieb hat gewechselt.",
+    "localSignOutIncomplete": "{{error}} Die lokale Abmeldung konnte nicht vollständig gespeichert werden."
+  },
+  "offline": {
+    "customerCreated": "Neu angelegt: {{firstName}} {{lastName}}",
+    "deletedGuest": "Gelöschter Gast",
+    "deletedGuestChange": "Gelöschter Gast: vorgemerkte Änderung"
+  },
+  "client": {
+    "unreachable": "Keine Verbindung. Verbindung prüfen und erneut versuchen.",
+    "unconfirmedSignIn": "Der Server hat die Anmeldung nicht bestätigt.",
+    "signInCodeRejected": "Der Code stimmt nicht, ist abgelaufen oder wurde schon verwendet.",
+    "passwordRejected": "Benutzername oder Passwort stimmt nicht.",
+    "pinRejected": "PIN falsch. Nach fünf Fehlversuchen ist sie 15 Minuten gesperrt.",
+    "signInEnded": "Die Anmeldung wurde beendet.",
+    "serverContextClosed": "Die Serververbindung wurde beendet.",
+    "unconfirmedDevice": "Der Server hat die Änderung des Empfangsgeräts nicht eindeutig bestätigt.",
+    "notSignedIn": "Nicht mehr angemeldet.",
+    "forbidden": "Dafür fehlt die Berechtigung.",
+    "notFound": "Nicht gefunden.",
+    "unnamedError": "Fehler",
+    "statusError": "Fehler {{status}}."
+  }
+}

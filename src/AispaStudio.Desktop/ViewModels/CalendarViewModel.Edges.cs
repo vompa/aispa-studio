@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -51,12 +52,12 @@ public partial class CalendarViewModel
             }
         }
 
-        LeftEdge = Edge(before, "Zurück");
-        RightEdge = Edge(after, "Weiter");
+        LeftEdge = Edge(before, TextKeys.Keys.Calendar.Edges.Back);
+        RightEdge = Edge(after, TextKeys.Keys.Calendar.Edges.Forward);
     }
 
-    private static ColumnEdge? Edge(List<string> names, string verb) =>
+    private ColumnEdge? Edge(List<string> names, string tipKey) =>
         names.Count == 0
             ? null
-            : new ColumnEdge(names.Count, $"+{names.Count}", $"{verb} zu {names.Count} {(names.Count == 1 ? "Spalte" : "Spalten")}: {string.Join(", ", names)}");
+            : new ColumnEdge(names.Count, $"+{names.Count}", T(tipKey, new { count = names.Count, names = string.Join(", ", names) }));
 }

@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.ViewModels;
 
 namespace AispaStudio.Desktop.Tests;
@@ -145,11 +146,43 @@ public sealed class AppointmentPanelFlowTests
         await shown.HistorySection.LoadAsync();
         shown.HistorySection.IsOpen = true;
         var loads = api.Calls.Count(c => c.Route == $"GET /api/appointments/{id}/history");
-        shown.ConfirmationDocument.ShowToast!("Gesendet an eva@example.at");
+        shown.ConfirmationDocument.Sent!();
         await Task.Delay(100, TestContext.Current.CancellationToken);
         Assert.Equal(loads + 1, api.Calls.Count(c => c.Route == $"GET /api/appointments/{id}/history"));
 
         shown.ToggleConfirmationCommand.Execute(null);
         Assert.False(shown.IsConfirmationOpen);
+    }
+
+    [Fact]
+    public async Task Given_eine_andere_Sprache_When_die_Bestaetigung_gesendet_ist_Then_laedt_der_offene_Verlauf_neu()
+    {
+        var panel = await PanelOfAsync(AppointmentStatus.Booked);
+        var id = panel.Appointment.Id;
+        var send = $"/api/appointments/{id}/confirmation/send";
+        var api = new StubApi()
+            .On($"GET {send}", new DocumentMailDraft("eva@example.at", "Betreff", "Text"))
+            .On($"POST {send}", null, System.Net.HttpStatusCode.Accepted)
+            .On($"GET /api/appointments/{id}/history", new List<HistoryEntry>());
+        var translator = new I18NextTranslator();
+        translator.ChangeLanguage(I18NextTranslator.PseudoLanguage);
+        var dialogs = new FakeDialogs();
+        var shown = new AppointmentViewModel(api.Client(), panel.Appointment, "Anna", "Raum Zeder", Vienna, true, true, _ => Task.CompletedTask, () => { }, translator: translator) { Dialogs = dialogs };
+        await shown.HistorySection.LoadAsync();
+        shown.HistorySection.IsOpen = true;
+        var loads = api.Calls.Count(c => c.Route == $"GET /api/appointments/{id}/history");
+        shown.ToggleConfirmationCommand.Execute(null);
+
+        var sending = shown.ConfirmationDocument!.SendCommand.ExecuteAsync(null);
+        for (var i = 0; i < 200 && dialogs.Open is null; i++)
+        {
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
+
+        Assert.IsType<SendDocumentDialogViewModel>(dialogs.Open).SendCommand.Execute(null);
+        await sending;
+        await Task.Delay(100, TestContext.Current.CancellationToken);
+
+        Assert.Equal(loads + 1, api.Calls.Count(c => c.Route == $"GET /api/appointments/{id}/history"));
     }
 }

@@ -1,5 +1,6 @@
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -15,7 +16,8 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <param name="close">Schließt die Seite.</param>
 /// <param name="noteActions">Anlegen, Ändern, Abhaken und Löschen von Tagesnotizen; ohne sie (kein Buchungsrecht) sind die Notizen nur zu lesen.</param>
 /// <param name="focus">Bittet die Ansicht, ein Element der Seite zu fokussieren (Name der Konstanten <see cref="NoteBox"/> und <see cref="AddNoteButton"/>).</param>
-public sealed partial class MessagesPanelViewModel(Action close, DayNoteActions? noteActions = null, Action<string>? focus = null) : ViewModelBase, ISidePanel
+public sealed partial class MessagesPanelViewModel(Action close, DayNoteActions? noteActions = null, Action<string>? focus = null, ITranslator? translator = null)
+    : LocalizedViewModel(translator, nameof(PanelTitle), nameof(PanelTabText), nameof(EmptyText), nameof(FilterText), nameof(NoteSaveText), nameof(PanelCloseTip)), ISidePanel
 {
     /// <summary>Name des Notizfelds in der Ansicht.</summary>
     public const string NoteBox = "DayNoteBox";
@@ -31,7 +33,7 @@ public sealed partial class MessagesPanelViewModel(Action close, DayNoteActions?
     private CalendarNoteDto? _editing;
     private string _noteAtOpen = "";
 
-    public string PanelTitle => "Meldungen";
+    public string PanelTitle => T(TextKeys.Keys.Shell.Messages.Title);
 
     [ObservableProperty]
     public partial string? PanelSubtitle { get; set; }
@@ -40,7 +42,9 @@ public sealed partial class MessagesPanelViewModel(Action close, DayNoteActions?
 
     public string PanelIcon => Icons.Bell;
 
-    public string PanelTabText => "Meldungen";
+    public string PanelTabText => T(TextKeys.Keys.Shell.Messages.Tab);
+
+    public string PanelCloseTip => T(TextKeys.Keys.Shell.Panel.CloseTip);
 
     /// <summary>Beim Schließen geht ein angefangener Notiztext verloren; dann fragt der Kalender „Änderungen verwerfen?“.</summary>
     public bool HasUnsavedChanges => IsEditingNote && NoteText != _noteAtOpen;
@@ -52,7 +56,7 @@ public sealed partial class MessagesPanelViewModel(Action close, DayNoteActions?
 
     public bool IsEmpty => Groups.Count == 0;
 
-    public string EmptyText => Filter is null ? "Keine Meldungen." : $"Keine Meldungen zu {Filter.Name}.";
+    public string EmptyText => Filter is null ? T(TextKeys.Keys.Shell.Messages.Empty) : T(TextKeys.Keys.Shell.Messages.EmptyFiltered, new { name = Filter.Name });
 
     /// <summary>Nur Meldungen zu dieser Person, diesem Raum oder Material (Klick auf das Symbol im Spaltenkopf).</summary>
     [ObservableProperty]
@@ -61,13 +65,11 @@ public sealed partial class MessagesPanelViewModel(Action close, DayNoteActions?
 
     public bool HasFilter => Filter is not null;
 
-    public string FilterText => Filter is null ? "" : $"Gefiltert: {Filter.Name}";
+    public string FilterText => Filter is null ? "" : T(TextKeys.Keys.Shell.Messages.Filtered, new { name = Filter.Name });
 
     /// <summary>Ohne Verbindung: letzter Stand, Aktionen gehen nur mit Verbindung (Design-Brief 5.12, Punkt 8).</summary>
     [ObservableProperty]
     public partial bool IsOffline { get; private set; }
-
-    public static string OfflineText => "Ohne Verbindung: letzter Stand. Aktionen gehen nur mit Verbindung.";
 
     // ---------- Notizen heute ----------
 
@@ -106,12 +108,11 @@ public sealed partial class MessagesPanelViewModel(Action close, DayNoteActions?
     public partial bool IsSavingNote { get; private set; }
 
     /// <summary>„Notiz speichern“ beim Anlegen, „Änderung speichern“ beim Ändern.</summary>
-    [ObservableProperty]
-    public partial string NoteSaveText { get; private set; } = "Notiz speichern";
+    public string NoteSaveText => T(_editing is null ? TextKeys.Keys.Shell.Messages.Note.Save : TextKeys.Keys.Shell.Messages.Note.SaveChange);
 
     /// <summary>Übernimmt die Tagesnotizen des Kalenders.</summary>
     public void ShowNotesOf(IReadOnlyList<CalendarNoteDto> notes) =>
-        Notes = [.. notes.Select(n => new DayNoteRow(n)
+        Notes = [.. notes.Select(n => new DayNoteRow(n, Translator)
         {
             ToggleCommand = noteActions is null ? null : new AsyncRelayCommand(() => noteActions.Toggle(n)),
             EditCommand = noteActions is null ? null : new RelayCommand(() => BeginEditNote(n)),
@@ -152,7 +153,7 @@ public sealed partial class MessagesPanelViewModel(Action close, DayNoteActions?
         _noteAtOpen = text;
         NoteText = text;
         NoteError = null;
-        NoteSaveText = note is null ? "Notiz speichern" : "Änderung speichern";
+        OnPropertyChanged(nameof(NoteSaveText));
         IsEditingNote = true;
     }
 
@@ -168,13 +169,13 @@ public sealed partial class MessagesPanelViewModel(Action close, DayNoteActions?
         var text = NoteText.Trim();
         if (text.Length == 0)
         {
-            NoteError = "Bitte einen Text eingeben.";
+            NoteError = T(TextKeys.Keys.Shell.Messages.Note.Empty);
             return;
         }
 
         if (text.Length > MaxNoteLength)
         {
-            NoteError = $"Höchstens {MaxNoteLength} Zeichen.";
+            NoteError = T(TextKeys.Keys.Shell.Messages.Note.TooLong, new { max = MaxNoteLength });
             return;
         }
 
@@ -232,10 +233,10 @@ public sealed partial class MessagesPanelViewModel(Action close, DayNoteActions?
     {
         var groups = new List<MessageGroup>
         {
-            new("Fehler", Filtered(_active.Where(m => m.Severity == MessageSeverity.Error))),
-            new("Warnungen", Filtered(_active.Where(m => m.Severity == MessageSeverity.Warning))),
-            new("Hinweise", Filtered(_active.Where(m => m.Severity == MessageSeverity.Notice))),
-            new("Erledigt", Filtered(_done)),
+            new(T(TextKeys.Keys.Shell.Messages.Group.Errors), Filtered(_active.Where(m => m.Severity == MessageSeverity.Error))),
+            new(T(TextKeys.Keys.Shell.Messages.Group.Warnings), Filtered(_active.Where(m => m.Severity == MessageSeverity.Warning))),
+            new(T(TextKeys.Keys.Shell.Messages.Group.Notices), Filtered(_active.Where(m => m.Severity == MessageSeverity.Notice))),
+            new(T(TextKeys.Keys.Shell.Messages.Group.Done), Filtered(_done)),
         };
         Groups = [.. groups.Where(g => g.Count > 0)];
     }

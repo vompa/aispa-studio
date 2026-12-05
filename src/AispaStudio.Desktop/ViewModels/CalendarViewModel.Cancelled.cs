@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.Input;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -17,12 +18,12 @@ public partial class CalendarViewModel
     public bool HasCancelled => CancelledCount > 0;
 
     /// <summary>Text des Chips: „Storniert 2“, kompakt nur die Zahl.</summary>
-    public string CancelledLabel => IsCompactHeader ? CancelledCount.ToString(System.Globalization.CultureInfo.CurrentCulture) : $"Storniert {CancelledCount}";
+    public string CancelledLabel => IsCompactHeader ? CancelledCount.ToString(System.Globalization.CultureInfo.CurrentCulture) : CancelledName;
 
     /// <summary>Name des Chips für Screenreader: immer „Storniert 2“, auch wenn der Chip kompakt nur die Zahl zeigt.</summary>
-    public string CancelledName => $"Storniert {CancelledCount}";
+    public string CancelledName => T(TextKeys.Keys.Calendar.Cancelled.Chip, new { total = CancelledCount });
 
-    public string CancelledTip => ChipTip(CancelledName, "Stornierte Termine dieses Tags im Verlauf ansehen.");
+    public string CancelledTip => ChipTip(CancelledName, T(TextKeys.Keys.Calendar.View.ChipTipText));
 
     private void NotifyCancelled()
     {

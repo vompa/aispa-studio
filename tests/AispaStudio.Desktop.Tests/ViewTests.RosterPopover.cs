@@ -1,4 +1,3 @@
-using AispaStudio.Desktop.ViewModels;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
@@ -81,7 +80,7 @@ public sealed partial class ViewTests
             PressSave(window);
             await Pump(Settling);
 
-            Assert.Equal(RosterDayEditorViewModel.DraftSaved, team.Toast.Text);
+            Assert.Equal(UiText.T("roster.dayEditor.draftSaved"), team.Toast.Text);
             var editor = VisibleNamed<Control>(window, "DayEditor");
             Assert.True(editor.Bounds.Width <= 560.5, $"Popover {editor.Bounds.Width} breit");
             // Texte und Knöpfe; Symbole (Viewbox, Path) messen ihre ungeschnittene Geometrie und zählen nicht.

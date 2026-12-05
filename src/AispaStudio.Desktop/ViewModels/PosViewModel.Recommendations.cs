@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.Input;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -41,8 +42,8 @@ public partial class PosViewModel
     }
 
     private RecommendationHint Hint(RecommendedArticleDto article) =>
-        new(article, $"Passt dazu: {article.Name}",
-            $"{Format(article.Price)} · {article.ShelfQuantity.ToString("0.###", CultureInfo.GetCultureInfo("de-AT"))} {article.Unit} am Regal");
+        new(article, T(TextKeys.Keys.Pos.Offer.GoesWith, new { name = article.Name }),
+            T(TextKeys.Keys.Pos.Offer.OnShelf, new { price = Format(article.Price), quantity = article.ShelfQuantity.ToString("0.###", CultureInfo.GetCultureInfo("de-AT")), unit = article.Unit }));
 
     private void ShowRecommendations(List<RecommendationHint> hints)
     {

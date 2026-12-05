@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.RegularExpressions;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.ViewModels;
@@ -42,12 +43,12 @@ public sealed partial class TermsAndTooltipTests
         var problems = new List<string>();
         foreach (var file in DesktopFiles("*.axaml"))
         {
-            var xaml = File.ReadAllText(file);
+            var xaml = UiText.Axaml(file);
             foreach (Match m in FixedTip().Matches(xaml))
             {
                 var tag = TagAround(xaml, m.Index);
-                var label = TagLabel().Match(tag) is { Success: true } l ? l.Groups["text"].Value : null;
-                problems.AddRange(TipProblems(m.Groups["text"].Value, label).Select(p => $"{Path.GetFileName(file)}: {p}"));
+                var label = TagLabel().Match(tag) is { Success: true } l ? WebUtility.HtmlDecode(l.Groups["text"].Value) : null;
+                problems.AddRange(TipProblems(WebUtility.HtmlDecode(m.Groups["text"].Value), label).Select(p => $"{Path.GetFileName(file)}: {p}"));
             }
         }
 
@@ -144,8 +145,9 @@ public sealed partial class TermsAndTooltipTests
     /// <summary>Sichtbare Texte: bei AXAML die festen Attributwerte, bei C# die Zeichenketten außerhalb von Kommentaren.</summary>
     private static IEnumerable<string> ShownTexts(string file)
     {
-        var text = File.ReadAllText(file);
-        if (file.EndsWith(".axaml", StringComparison.Ordinal))
+        var isAxaml = file.EndsWith(".axaml", StringComparison.Ordinal);
+        var text = isAxaml ? UiText.Axaml(file) : File.ReadAllText(file);
+        if (isAxaml)
         {
             return AttributeValue().Matches(text).Select(m => m.Groups["text"].Value);
         }

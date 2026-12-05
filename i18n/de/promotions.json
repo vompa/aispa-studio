@@ -1,0 +1,216 @@
+{
+  "view": {
+    "newPromotionButton": {
+      "automationName": "Neue Aktion"
+    },
+    "textBlock": {
+      "text": "Neue Aktion"
+    },
+    "infoBar": {
+      "title": "Aktionen nicht geladen",
+      "actionText": "Erneut laden"
+    },
+    "textBlock2": {
+      "text": "Wird geladen …"
+    },
+    "textBlock3": {
+      "text": "Noch keine Aktion angelegt."
+    },
+    "promotionList": {
+      "automationName": "Aktionen"
+    },
+    "showArchivedBox": {
+      "content": "Archivierte anzeigen"
+    },
+    "unarchiveButton": {
+      "content": "Zurückholen",
+      "toolTip": "Die Aktion steht wieder in der Liste und lässt sich bearbeiten."
+    },
+    "textBlock4": {
+      "text": "Die Kassa schlägt eine passende Aktion vor; den Rabatt setzt sie erst auf Klick."
+    },
+    "textBlock5": {
+      "text": "Diese Aktion ist archiviert und läuft nicht mehr. Mit „Zurückholen“ lässt sie sich wieder bearbeiten."
+    },
+    "textBlock6": {
+      "text": "Aktion"
+    },
+    "formField": {
+      "label": "Name",
+      "help": "Steht auf dem Beleg, z. B. „Herbst“."
+    },
+    "formField2": {
+      "label": "Gästetext",
+      "help": "Kurz, für Gäste und den Assistenten, z. B. „10 % auf alle Massagen im Oktober“."
+    },
+    "textBlock7": {
+      "text": "Art"
+    },
+    "stackPanel": {
+      "automationName": "Art der Aktion"
+    },
+    "limitedOption": {
+      "content": "Befristet"
+    },
+    "lastMinuteOption": {
+      "content": "Kurzfristig frei"
+    },
+    "offPeakOption": {
+      "content": "Schwache Zeiten"
+    },
+    "formField3": {
+      "label": "Vorlauf (Stunden)",
+      "help": "Höchstens so viele Stunden zwischen Buchung und Beginn, z. B. 24."
+    },
+    "offPeakGridField": {
+      "automationName": "Wochenraster schwacher Zeiten"
+    },
+    "textBlock8": {
+      "text": "Rabatt"
+    },
+    "stackPanel2": {
+      "automationName": "Art des Rabatts"
+    },
+    "percentOption": {
+      "content": "Prozent"
+    },
+    "amountOption": {
+      "content": "Betrag"
+    },
+    "textBlock9": {
+      "text": "Zeitraum"
+    },
+    "formField4": {
+      "label": "Von"
+    },
+    "formField5": {
+      "label": "Bis"
+    },
+    "activeBox": {
+      "content": "Aktiv"
+    },
+    "textBlock10": {
+      "text": "Eine pausierte Aktion wird an der Kassa nicht vorgeschlagen."
+    },
+    "textBlock11": {
+      "text": "Gilt für"
+    },
+    "stackPanel3": {
+      "automationName": "Wofür die Aktion gilt"
+    },
+    "scopeAllOption": {
+      "content": "Alle Behandlungen"
+    },
+    "scopeTreatmentsOption": {
+      "content": "Ausgewählte Behandlungen"
+    },
+    "scopePackagesOption": {
+      "content": "Pakete ausgewählter Behandlungen"
+    },
+    "formField6": {
+      "label": "Behandlung hinzufügen"
+    },
+    "chosenList": {
+      "automationName": "Gewählte Behandlungen"
+    },
+    "button": {
+      "content": "Entfernen"
+    },
+    "textBlock12": {
+      "text": "Standorte"
+    },
+    "stackPanel4": {
+      "automationName": "Wo die Aktion gilt"
+    },
+    "allLocationsOption": {
+      "content": "Alle Standorte"
+    },
+    "someLocationsOption": {
+      "content": "Ausgewählte Standorte"
+    },
+    "locationList": {
+      "automationName": "Standorte"
+    },
+    "textBlock13": {
+      "text": "So sieht es der Gast"
+    },
+    "previewList": {
+      "automationName": "Gästepreise"
+    },
+    "infoBar2": {
+      "title": "Nicht gespeichert",
+      "actionText": "Erneut versuchen"
+    },
+    "headingText": "Neue Aktion",
+    "valueHint": "Prozent vom Preis der Position.",
+    "valueHint2": "Fester Betrag je Position.",
+    "kindHint": "Für Termine, die kurz vor Beginn noch frei sind und kurzfristig gebucht werden.",
+    "kindHint2": "Für Termine in ruhigen Zeiten: die Felder im Wochenraster abhaken.",
+    "kindHint3": "Gilt an jedem Tag des Zeitraums.",
+    "periodHint": "Erster und letzter Tag der Aktion.",
+    "periodHint2": "In diesem Zeitraum gilt die Regel; danach läuft sie ab.",
+    "treatmentHint": "Betroffen sind die Pakete (Mehrfachkarten) dieser Behandlungen.",
+    "treatmentHint2": "Aus der Liste eine Behandlung wählen.",
+    "loadError": "Die Aktionen konnten nicht geladen werden.",
+    "error": "Die Aktionen wurden nicht geladen.",
+    "placesLabel": "alle Standorte",
+    "nameError": "Name mit höchstens {{maxName}} Zeichen angeben.",
+    "guestTextError": "Gästetext mit höchstens {{maxGuestText}} Zeichen angeben.",
+    "valueError": "Rabatt in Prozent zwischen 0,01 und 99,99.",
+    "valueError2": "Rabatt als Betrag größer als 0 mit höchstens zwei Nachkommastellen.",
+    "fromError": "Trage den Beginn ein.",
+    "untilError": "Trage das Ende ein.",
+    "untilError2": "Das Ende darf nicht vor dem Beginn liegen.",
+    "locationsError": "Mindestens einen Standort wählen.",
+    "treatmentsError": "Mindestens eine Behandlung wählen.",
+    "leadHoursError": "Vorlauf in Stunden zwischen 1 und {{maxLeadHours}} angeben.",
+    "slotsError": "Mindestens ein Feld im Wochenraster wählen.",
+    "error2": "Die Aktion wurde nicht gespeichert.",
+    "error3": "Die Aktion wurde nicht geändert.",
+    "previewLine": "{{name}}: statt {{price}} nur {{guestPrice}}",
+    "leadHours": "bis {{hours}} Std. vor Beginn gebucht",
+    "gridFields_one": "{{count}} Feld im Wochenraster",
+    "gridFields_other": "{{count}} Felder im Wochenraster",
+    "dateRange": "{{from}} bis {{until}}",
+    "treatmentGone": "Behandlung (nicht mehr im Angebot)",
+    "restored": "Zurückgeholt.",
+    "leadHoursExample": "z. B. 24"
+  },
+  "dayPart": {
+    "morning": "Vormittag",
+    "afternoon": "Nachmittag",
+    "evening": "Abend"
+  },
+  "dayPartHours": {
+    "morning": "bis 12 Uhr",
+    "afternoon": "12 bis 17 Uhr",
+    "evening": "ab 17 Uhr"
+  },
+  "kind": {
+    "lastMinute": "Kurzfristig frei",
+    "offPeak": "Schwache Zeiten",
+    "limited": "Befristet"
+  },
+  "phase": {
+    "archived": "Archiviert",
+    "running": "Läuft",
+    "planned": "Geplant",
+    "paused": "Pausiert",
+    "expired": "Abgelaufen"
+  },
+  "area": {
+    "title": "Aktionen"
+  },
+  "action": {
+    "resume": "Fortsetzen",
+    "pause": "Pausieren"
+  },
+  "value": {
+    "percent": "Rabatt (%)",
+    "amount": "Rabatt ({{currency}})"
+  },
+  "state": {
+    "resumed": "Fortgesetzt.",
+    "paused": "Pausiert."
+  }
+}

@@ -55,7 +55,9 @@ internal static class ReportExports
                 var amounts = access.Has(AccessRight.ViewAmountReports);
                 // Gästenamen nur im ganzen Bericht und nur mit dem Recht der Kundenliste, wie auf der Seite.
                 var guests = content == Contents.Report && access.Has(AccessRight.ViewCalendar);
-                if (await reports.ManagementAsync(locationId, from!.Value, until!.Value, amounts, ct, compare, guests) is not { } report)
+                var wages = content == Contents.Report && ManagementReports.MaySeeLaborCosts(access);
+                if (await reports.ManagementAsync(locationId, from!.Value, until!.Value, amounts, ct, compare, guests, wages, vouchers: content == Contents.Report,
+                        sickLeave: content == Contents.Report && ManagementReports.MaySeeSickLeave(access)) is not { } report)
                 {
                     return TypedResults.NotFound();
                 }

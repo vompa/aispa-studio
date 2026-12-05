@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AispaStudio.Desktop.ViewModels"
              xmlns:ui="using:AispaStudio.Desktop.Controls"
+             xmlns:loc="using:AispaStudio.Desktop.Localization"
              x:Class="AispaStudio.Desktop.Views.PersonOverviewView"
              x:DataType="vm:PersonOverviewViewModel">
   <!--
@@ -9,11 +10,11 @@
     jede Kachel springt in ihren Abschnitt. Laden und Fehler nach Abschnitt 6 Punkt 6.
   -->
   <StackPanel x:Name="OverviewSection" Spacing="12">
-    <TextBlock Text="Wird geladen …" Classes="muted" IsVisible="{Binding ShowsLoading}" />
-    <TextBlock Text="Kennzahlen zu dieser Person sind für dich nicht freigegeben." Classes="muted" IsVisible="{Binding ShowsNoAccess}" />
-    <ui:InfoBar Severity="Error" Title="Kennzahlen nicht geladen" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
-                ActionText="Erneut laden" ActionCommand="{Binding LoadCommand}" />
-    <ItemsControl x:Name="OverviewTiles" ItemsSource="{Binding Tiles}" AutomationProperties.Name="Kennzahlen">
+    <TextBlock Text="{loc:T person.overview.textBlock.text}" Classes="muted" IsVisible="{Binding ShowsLoading}" />
+    <TextBlock Text="{loc:T person.overview.textBlock2.text}" Classes="muted" IsVisible="{Binding ShowsNoAccess}" />
+    <ui:InfoBar Severity="Error" Title="{loc:T person.overview.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}"
+                ActionText="{loc:T person.overview.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
+    <ItemsControl x:Name="OverviewTiles" ItemsSource="{Binding Tiles}" AutomationProperties.Name="{loc:T person.overview.overviewTiles.automationName}">
       <ItemsControl.ItemsPanel>
         <ItemsPanelTemplate>
           <!-- WrapPanel statt TileGrid: „Di. 20.10., 09:00–17:00“ braucht mehr als eine Spalte von 160; jede Kachel behält ihre Breite und rückt erst bei Platzmangel in die nächste Zeile -->

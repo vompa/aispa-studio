@@ -1,5 +1,7 @@
 using System.Globalization;
+using System.Net;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -9,7 +11,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Urlaubskonto einer Person auf ihrer Karte (ADR 0097): Anspruch und Übertrag eines Kalenderjahres trägt die Leitung ein,
 /// genommene und geplante Tage zählt der Server aus dem veröffentlichten Dienstplan. Ohne Anspruch nennt das Konto keinen Rest.
 /// </summary>
-public sealed partial class LeaveAccountViewModel : ViewModelBase, IEditableArea
+public sealed partial class LeaveAccountViewModel : LocalizedViewModel, IEditableArea
 {
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-AT");
     private readonly TeamContext _context;
@@ -18,14 +20,15 @@ public sealed partial class LeaveAccountViewModel : ViewModelBase, IEditableArea
     private bool _loaded;
     private int _version;
 
-    public LeaveAccountViewModel(TeamContext context, Guid employeeId)
+    public LeaveAccountViewModel(TeamContext context, Guid employeeId, ITranslator? translator = null)
+        : base(translator, nameof(Heading), nameof(Title))
     {
         _context = context;
         _employeeId = employeeId;
         Year = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(context.Time.GetUtcNow(), context.Zone).DateTime).Year;
     }
 
-    public string Title => "Urlaubskonto";
+    public string Title => T(TextKeys.Keys.Leave.Account.AreaTitle);
 
     /// <summary>Anspruch und Übertrag ändert, wer Standorte verwaltet; wer nur Personalunterlagen liest, sieht das Konto.</summary>
     public bool IsEditable => _context.CanPlan;
@@ -36,7 +39,7 @@ public sealed partial class LeaveAccountViewModel : ViewModelBase, IEditableArea
     [NotifyPropertyChangedFor(nameof(Heading))]
     public partial int Year { get; private set; }
 
-    public string Heading => $"Urlaubskonto {Year}";
+    public string Heading => T(TextKeys.Keys.Leave.Account.Heading, new { year = Year });
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasUnsavedChanges))]
@@ -72,7 +75,15 @@ public sealed partial class LeaveAccountViewModel : ViewModelBase, IEditableArea
     public bool HasError => Error is not null;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsLoading))]
     public partial bool IsLoaded { get; private set; }
+
+    /// <summary>Der Server gibt diesen Abschnitt für die Person nicht frei (403, anderer Standort): kein Fehler, nur der Hinweis <see cref="Controls.NoAccessHint"/>.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsLoading))]
+    public partial bool ShowsNoAccess { get; private set; }
+
+    public bool ShowsLoading => !IsLoaded && !ShowsNoAccess;
 
     /// <summary>Der Toast der Shell: „Gespeichert“ nach dem Speichern des Urlaubskontos.</summary>
     public ToastState Toast => _context.Toast;
@@ -114,15 +125,25 @@ public sealed partial class LeaveAccountViewModel : ViewModelBase, IEditableArea
     {
         _loaded = true;
         var version = ++_version;
+        ShowsNoAccess = false;
         var result = await _context.Api.GetAsync<LeaveAccountDto>($"api/employees/{_employeeId}/leave-account/{Year}").ConfigureAwait(true);
         if (version != _version)
         {
             return;
         }
 
+        if (result.Status == HttpStatusCode.Forbidden)
+        {
+            _account = null;
+            Error = null;
+            IsLoaded = false;
+            ShowsNoAccess = true;
+            return;
+        }
+
         if (!result.Ok || result.Value is null)
         {
-            Error = result.Error ?? "Das Urlaubskonto ließ sich nicht laden.";
+            Error = result.Error ?? T(TextKeys.Keys.Leave.Account.Error.NotLoaded);
             IsLoaded = _account is not null;
             return;
         }
@@ -149,7 +170,7 @@ public sealed partial class LeaveAccountViewModel : ViewModelBase, IEditableArea
         {
             if (!TryParse(entitlementText, out var parsed))
             {
-                Error = "Bitte den Anspruch als Zahl eintragen, zum Beispiel 25 oder 12,5.";
+                Error = T(TextKeys.Keys.Leave.Account.Error.EntitlementInvalid);
                 return false;
             }
 
@@ -159,20 +180,20 @@ public sealed partial class LeaveAccountViewModel : ViewModelBase, IEditableArea
         var carried = 0m;
         if (CarriedOverText.Trim().Length > 0 && !TryParse(CarriedOverText.Trim(), out carried))
         {
-            Error = "Bitte den Übertrag als Zahl eintragen, zum Beispiel 3 oder 2,5.";
+            Error = T(TextKeys.Keys.Leave.Account.Error.CarriedInvalid);
             return false;
         }
 
         var result = await _context.Api.PutAsync<LeaveAccountDto>($"api/employees/{_employeeId}/leave-account/{Year}", new LeaveEntitlementInput(entitlement, carried)).ConfigureAwait(true);
         if (!result.Ok || result.Value is null)
         {
-            Error = result.Error ?? "Das Urlaubskonto ließ sich nicht speichern.";
+            Error = result.Error ?? T(TextKeys.Keys.Leave.Account.Error.NotSaved);
             return false;
         }
 
         Error = null;
         Show(result.Value, keepInput: false);
-        Toast.Show("Gespeichert");
+        Toast.Show(T(TextKeys.Keys.Leave.Account.Saved));
         Saved?.Invoke();
         return true;
     }
@@ -196,34 +217,44 @@ public sealed partial class LeaveAccountViewModel : ViewModelBase, IEditableArea
             CarriedOverText = FormatCarried(account.CarriedOver);
         }
 
-        TakenText = Days(account.Taken);
-        PlannedText = Days(account.Planned);
-        RemainingText = account.Remaining is { } rest ? Days(rest) : "–";
+        TakenText = Days(account.Taken, Translator);
+        PlannedText = Days(account.Planned, Translator);
+        RemainingText = account.Remaining is { } rest ? Days(rest, Translator) : "–";
         IsOverdrawn = account.Remaining < 0;
-        Hint = HintFor(account);
+        Hint = HintFor(account, Translator);
         IsLoaded = true;
         OnPropertyChanged(nameof(HasUnsavedChanges));
         SaveCommand.NotifyCanExecuteChanged();
     }
 
-    internal static string HintFor(LeaveAccountDto account)
+    internal static string HintFor(LeaveAccountDto account, ITranslator? translator = null)
     {
+        var text = translator ?? Translations.German;
         var days = string.Join(", ", account.Workdays.Select(d => German.DateTimeFormat.GetAbbreviatedDayName(d).TrimEnd('.')));
-        var counted = account.WorkdaysAssumed
-            ? "Keine Arbeitszeiten hinterlegt: gezählt wird Urlaub von Montag bis Freitag."
-            : $"Gezählt wird Urlaub an den Arbeitstagen laut Stammdaten ({days}).";
-        var none = account.Entitlement is null ? $" Für {account.Year} ist kein Anspruch eingetragen, darum steht kein Rest da." : "";
-        var uncounted = account.UncountedDays switch
+        List<string> sentences =
+        [
+            account.WorkdaysAssumed
+                ? text.Translate(TextKeys.Keys.Leave.Account.CountedAssumed)
+                : text.Translate(TextKeys.Keys.Leave.Account.CountedWorkdays, new { days }),
+            text.Translate(TextKeys.Keys.Leave.Account.HalfDay),
+        ];
+        if (account.UncountedDays != 0)
         {
-            0 => "",
-            1 => " 1 Urlaubseintrag an einem anderen Wochentag zählt nicht.",
-            var n => $" {n} Urlaubseinträge an anderen Wochentagen zählen nicht.",
-        };
-        return $"{counted} Ein Urlaubstag mit Dienst zählt halb. Es zählt der veröffentlichte Dienstplan.{uncounted}{none}";
+            sentences.Add(text.Translate(TextKeys.Keys.Leave.Account.Uncounted, new { count = account.UncountedDays }));
+        }
+
+        if (account.Entitlement is null)
+        {
+            sentences.Add(text.Translate(TextKeys.Keys.Leave.Account.NoEntitlement, new { year = account.Year }));
+        }
+
+        return string.Join(' ', sentences);
     }
 
     /// <summary>„1 Tag“, „24,5 Tage“; auch für die Übersicht der Personenkarte.</summary>
-    internal static string Days(decimal value) => value == 1 ? "1 Tag" : $"{value.ToString("0.#", German)} Tage";
+    internal static string Days(decimal value, ITranslator? translator = null) => value == 1
+        ? (translator ?? Translations.German).Translate(TextKeys.Keys.Leave.Account.OneDay)
+        : (translator ?? Translations.German).Translate(TextKeys.Keys.Leave.Account.Days, new { days = value.ToString("0.#", German) });
 
     private static string Format(decimal? value) => value?.ToString("0.#", German) ?? "";
 

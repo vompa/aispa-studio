@@ -1,0 +1,1755 @@
+{
+  "view": {
+    "formField": {
+      "label": "Vorbereitung (min)",
+      "help": "Nur für diesen Termin."
+    },
+    "preparationBox": {
+      "automationName": "Vorbereitung in Minuten"
+    },
+    "formField2": {
+      "label": "Nachbereitung (min)",
+      "help": "Für alle am Standort sichtbar."
+    },
+    "followUpBox": {
+      "automationName": "Nachbereitung in Minuten"
+    },
+    "textBlock": {
+      "text": "Gilt nur für diesen Termin; der Planer prüft Person, Raum und Gerät zur selben Startzeit."
+    },
+    "button": {
+      "content": "Übernehmen",
+      "toolTip": "Übernehmen (Strg+S)",
+      "uiDisabledHintText": "Verfügbar für heute oder einen späteren Tag.",
+      "automationHelpText": "Details und „Was tun?“ zeigen",
+      "automationName": "Behandlung übernehmen"
+    },
+    "button2": {
+      "content": "Abbrechen",
+      "toolTip": "Raum-Infos",
+      "automationName": "Freie Zeit für die zuletzt gebuchte Behandlung suchen"
+    },
+    "addNoteLink": {
+      "toolTip": "Notiz nur zu diesem Termin schreiben"
+    },
+    "textBlock2": {
+      "text": "Notiz hinzufügen"
+    },
+    "appointmentNoteHint": {
+      "toolTip": "Notiz zum Termin"
+    },
+    "appointmentNoteLabel": {
+      "text": "Notiz zum Termin"
+    },
+    "editNoteButton": {
+      "toolTip": "Notiz ändern",
+      "automationName": "Notiz ändern"
+    },
+    "formField3": {
+      "label": "Notiz zum Termin"
+    },
+    "appointmentNoteBox": {
+      "automationName": "Notiz zum Termin",
+      "placeholderText": "z. B. Lavendelöl, wenig Gespräch"
+    },
+    "button3": {
+      "content": "Abbrechen",
+      "toolTip": "Abbrechen (Esc)",
+      "automationName": "Wunsch in die Notiz übernehmen"
+    },
+    "button4": {
+      "content": "Notiz speichern",
+      "toolTip": "Speichern (Strg+S oder Strg+Enter)",
+      "automationName": "Tagesplan schließen"
+    },
+    "button5": {
+      "toolTip": "Der Termin ist danach wieder gebucht, wenn Zeit, Person und Raum frei sind",
+      "content": "Mit kassieren",
+      "automationName": "Meldungen zu dieser Spalte"
+    },
+    "textBlock3": {
+      "text": "Stornierung zurücknehmen"
+    },
+    "button6": {
+      "toolTip": "Einchecken (E)",
+      "content": "Verschieben …",
+      "automationName": "Tastenhilfe schließen"
+    },
+    "textBlock4": {
+      "text": "Einchecken"
+    },
+    "button7": {
+      "toolTip": "Kassieren (K)",
+      "content": "+1 Tag",
+      "automationName": "Kundenübersicht"
+    },
+    "textBlock5": {
+      "text": "Kassieren"
+    },
+    "textBlock6": {
+      "text": "Passt dazu"
+    },
+    "button8": {
+      "toolTip": "Kassa mit diesem Termin öffnen und den Artikel auf die Rechnung legen",
+      "content": "+1 Woche",
+      "automationName": "Kundendaten ergänzen"
+    },
+    "button9": {
+      "toolTip": "Termin auf einen anderen Tag oder eine andere Uhrzeit verschieben",
+      "content": "−1 Tag",
+      "automationName": "Schließen"
+    },
+    "textBlock7": {
+      "text": "Verschieben"
+    },
+    "formField4": {
+      "label": "Tag"
+    },
+    "formField5": {
+      "label": "Beginn"
+    },
+    "textBlock8": {
+      "text": "Person und Raum bleiben, wenn sie frei sind; sonst wählt das Programm passende."
+    },
+    "button10": {
+      "content": "Verschieben",
+      "toolTip": "Verschieben (Strg+S)"
+    },
+    "button11": {
+      "content": "Abbrechen",
+      "toolTip": "Der Termin steht wieder auf Gebucht, solange noch nicht kassiert ist"
+    },
+    "textBlock9": {
+      "text": "Freie Zeiten"
+    },
+    "button12": {
+      "content": "Einchecken zurücknehmen",
+      "toolTip": "Serie ab diesem Termin"
+    },
+    "moreToggle": {
+      "toolTip": "Weitere Status, Zeiten, Kalenderdatei und Stornieren"
+    },
+    "textBlock10": {
+      "text": "Mehr"
+    },
+    "textBlock11": {
+      "text": "Erledigt"
+    },
+    "textBlock12": {
+      "text": "Nicht erschienen"
+    },
+    "textBlock13": {
+      "text": "Wiederholen …"
+    },
+    "button13": {
+      "toolTip": "Vor- und Nachbereitung nur dieses Termins ändern",
+      "content": "Alle kassieren"
+    },
+    "textBlock14": {
+      "text": "Zeiten dieses Termins ändern …"
+    },
+    "confirmationButton": {
+      "toolTip": "Terminbestätigung als PDF drucken, speichern oder dem Gast per Mail schicken"
+    },
+    "textBlock15": {
+      "text": "Bestätigung …"
+    },
+    "textBlock16": {
+      "text": "Terminbestätigung"
+    },
+    "textBlock17": {
+      "text": "Für den Gast: Termin mit Zeit, Ort, Preis und Stornofrist."
+    },
+    "calendarFileButton": {
+      "toolTip": "Den Termin als Datei für Outlook, Apple oder Google speichern, z. B. zum Mitschicken an den Gast"
+    },
+    "textBlock18": {
+      "text": "Kalenderdatei …"
+    },
+    "cancelButton": {
+      "toolTip": "Stornieren (Entf)"
+    },
+    "textBlock19": {
+      "text": "Termin stornieren …"
+    },
+    "button14": {
+      "toolTip": "Diesen Teil öffnen",
+      "content": "Ganze Buchung verschieben"
+    },
+    "button15": {
+      "toolTip": "Alle Teile der Buchung einchecken, die noch gebucht sind",
+      "content": "Ganze Buchung stornieren"
+    },
+    "button16": {
+      "toolTip": "Alle eingecheckten Teile auf eine Rechnung",
+      "content": "In Treatwell angenommen"
+    },
+    "formField6": {
+      "label": "Neuer Beginn der ganzen Buchung"
+    },
+    "returnDepositButton": {
+      "content": "Anzahlung retournieren …"
+    },
+    "textBlock20": {
+      "text": "Ausfallgebühr"
+    },
+    "chargeFeeButton": {
+      "content": "Ausfallgebühr belasten …"
+    },
+    "textBlock21": {
+      "text": "Terminerinnerungen"
+    },
+    "textBlock22": {
+      "text": "Wiederbuchungs-Hinweis"
+    },
+    "textBlock23": {
+      "text": "Werbe-Mail einige Wochen nach der letzten Behandlung. Braucht die Einwilligung des Gastes."
+    },
+    "formField7": {
+      "label": "Sprache der Mail"
+    },
+    "requestConsentButton": {
+      "content": "Einwilligung anfragen"
+    },
+    "withdrawConsentButton": {
+      "content": "Widerrufen"
+    },
+    "textBlock24": {
+      "text": "Anamnese"
+    },
+    "textBlock25": {
+      "text": "Noch kein Abruf protokolliert."
+    },
+    "reviewScanButton": {
+      "content": "Prüfen"
+    },
+    "formField8": {
+      "label": "Sprache des Bogens"
+    },
+    "tabletLinkButton": {
+      "content": "Am Tablet ausfüllen"
+    },
+    "paperSheetButton": {
+      "content": "Papierbogen drucken"
+    },
+    "uploadPhotoButton": {
+      "content": "Foto hochladen"
+    },
+    "tabletQr": {
+      "automationName": "QR-Code für das Tablet"
+    },
+    "textBlock26": {
+      "text": "Mit dem Tablet scannen oder im Browser öffnen."
+    },
+    "openTabletLinkButton": {
+      "content": "Im Browser öffnen"
+    },
+    "closeTabletLinkButton": {
+      "content": "Schließen"
+    },
+    "textBlock27": {
+      "text": "Bereitstellen"
+    },
+    "textBlock28": {
+      "text": "Anamnese beachten"
+    },
+    "textBlock29": {
+      "text": "In Treatwell noch annehmen"
+    },
+    "textBlock30": {
+      "text": "Die Buchung steht im Kalender, gilt bei Treatwell aber erst, wenn Sie sie dort annehmen. Danach hier bestätigen."
+    },
+    "button17": {
+      "toolTip": "Ich habe die Buchung in Treatwell angenommen",
+      "content": "Gast eintragen"
+    },
+    "textBlock31": {
+      "text": "Zuordnung offen: Der Gast ist vorläufig angelegt. Unter „Anfragen“ klären, wer das ist."
+    },
+    "textBlock32": {
+      "text": "Name nachtragen"
+    },
+    "textBlock33": {
+      "text": "Serie"
+    },
+    "seriesTitle": {
+      "text": "Wiederholen"
+    },
+    "checkBox": {
+      "content": "erst nach dem letzten Besuch",
+      "toolTip": "Abhaken"
+    },
+    "radioButton": {
+      "content": "Anzahl"
+    },
+    "numberField": {
+      "toolTip": "Weitere Termine nach diesem",
+      "automationName": "Anzahl weiterer Termine"
+    },
+    "radioButton2": {
+      "content": "bis"
+    },
+    "dateField": {
+      "automationName": "Enddatum der Serie"
+    },
+    "previewSeriesButton": {
+      "content": "Termine prüfen"
+    },
+    "button18": {
+      "toolTip": "Serie anlegen (Strg+S)",
+      "content": "Abbrechen"
+    },
+    "textBlock34": {
+      "text": "Notizen heute"
+    },
+    "addNoteButton": {
+      "content": "+ Notiz",
+      "toolTip": "Neue Tagesnotiz (.)",
+      "automationName": "Tagesnotiz hinzufügen"
+    },
+    "formField9": {
+      "label": "Notiz"
+    },
+    "dayNoteBox": {
+      "automationName": "Tagesnotiz",
+      "placeholderText": "z. B. Lieferung Öle um 11, Wartung Sauna"
+    },
+    "button19": {
+      "content": "Abbrechen",
+      "toolTip": "Abbrechen (Esc)"
+    },
+    "button20": {
+      "toolTip": "Speichern (Strg+S oder Strg+Enter)",
+      "content": "Filter aufheben"
+    },
+    "button21": {
+      "toolTip": "Notiz ändern",
+      "content": "Ausblenden"
+    },
+    "button22": {
+      "toolTip": "Notiz löschen",
+      "content": "Abnehmen"
+    },
+    "button23": {
+      "toolTip": "Details und „Was tun?“ zeigen",
+      "content": "Abnehmen"
+    },
+    "button24": {
+      "toolTip": "Blendet die Meldung aus, bis sich ihr Auslöser ändert",
+      "content": "Abbrechen"
+    },
+    "textBlock35": {
+      "text": "Betrifft"
+    },
+    "button25": {
+      "toolTip": "Im Kalender zeigen",
+      "content": "In der Verwaltung bearbeiten"
+    },
+    "textBlock36": {
+      "text": "Diese Meldung ist erledigt oder ausgeblendet."
+    },
+    "button26": {
+      "toolTip": "Die Standortleitung nimmt den Tagesstart des Raums ab",
+      "content": "Andere Zeiten"
+    },
+    "formField10": {
+      "label": "Leitung"
+    },
+    "dayApprovalPinBox": {
+      "placeholderText": "PIN",
+      "automationName": "PIN der Leitung"
+    },
+    "textBlock37": {
+      "text": "Was tun?"
+    },
+    "textBlock38": {
+      "text": "Wird geladen …"
+    },
+    "textBlock39": {
+      "text": "Der Assistent hat gerade nicht geantwortet."
+    },
+    "customerHeader": {
+      "automationName": "Kunde",
+      "toolTip": "Besuche, Notiz, Kontakt und letzte Behandlungen des Gastes"
+    },
+    "textBlock40": {
+      "text": "Kunde"
+    },
+    "textBlock41": {
+      "text": "Wird geladen …"
+    },
+    "stackPanel": {
+      "toolTip": "Erledigte Besuche insgesamt"
+    },
+    "textBlock42": {
+      "text": "Besuche gesamt"
+    },
+    "textBlock43": {
+      "text": "Letzter Besuch"
+    },
+    "stackPanel2": {
+      "toolTip": "Termine, zu denen der Gast nicht erschienen ist"
+    },
+    "textBlock44": {
+      "text": "Nicht erschienen"
+    },
+    "textBlock45": {
+      "text": "Nächster Termin"
+    },
+    "infoBar": {
+      "message": "Der Überblick wurde nicht geladen.",
+      "actionText": "Erneut laden",
+      "title": "Kein Dienst"
+    },
+    "textBlock46": {
+      "text": "Kundennotiz"
+    },
+    "textBlock47": {
+      "text": "Zuletzt"
+    },
+    "textBlock48": {
+      "text": "Noch keine Behandlung."
+    },
+    "button27": {
+      "toolTip": "Termin öffnen",
+      "content": "Ändern"
+    },
+    "textBlock49": {
+      "text": "Kontakt"
+    },
+    "phoneLink": {
+      "toolTip": "Anrufen"
+    },
+    "copyPhoneButton": {
+      "toolTip": "Telefonnummer kopieren",
+      "automationName": "Telefonnummer kopieren"
+    },
+    "whatsAppLink": {
+      "toolTip": "WhatsApp-Chat öffnen"
+    },
+    "textBlock50": {
+      "text": "Per WhatsApp schreiben"
+    },
+    "mailLink": {
+      "toolTip": "E-Mail schreiben"
+    },
+    "copyEmailButton": {
+      "toolTip": "E-Mail-Adresse kopieren",
+      "automationName": "E-Mail-Adresse kopieren"
+    },
+    "textBlock51": {
+      "text": "Keine Telefonnummer und keine E-Mail-Adresse hinterlegt."
+    },
+    "openCardLink": {
+      "toolTip": "Kundenkarte öffnen (Strg+Enter)"
+    },
+    "textBlock52": {
+      "text": "Kundenkarte öffnen"
+    },
+    "requestBox": {
+      "placeholderText": "z. B. Massage morgen 17 Uhr, nicht bei Marco",
+      "automationName": "Wunsch"
+    },
+    "button28": {
+      "toolTip": "Baustein entfernen",
+      "content": "Übernehmen"
+    },
+    "infoBar2": {
+      "actionText": "Freie Zeit suchen",
+      "message": "Vorschläge konnten nicht geladen werden."
+    },
+    "textBlock53": {
+      "text": "Alle Behandlungen"
+    },
+    "textBlock54": {
+      "text": "Gast (optional)"
+    },
+    "button29": {
+      "toolTip": "Diese drei nicht mehr vorschlagen",
+      "content": "Freie Zeit suchen"
+    },
+    "formField11": {
+      "label": "Beginn"
+    },
+    "formField12": {
+      "label": "Ende"
+    },
+    "checkBox2": {
+      "content": "Erledigt",
+      "toolTip": "Der Planer stellt die Abschnitte so um, dass am wenigsten gewartet wird, höchstens 30 Minuten je Abschnitt."
+    },
+    "textBlock55": {
+      "text": "Eine Notiz belegt nichts und lässt sich im Kalender abhaken."
+    },
+    "button30": {
+      "toolTip": "Speichern (Strg+S)",
+      "content": "Übernehmen"
+    },
+    "textBlock56": {
+      "text": "Kundin oder Kunde"
+    },
+    "bookingCustomerSearch": {
+      "placeholderText": "Name, Telefon oder E-Mail suchen",
+      "automationName": "Kundin oder Kunde suchen",
+      "addText": "Neue Kundin oder neuen Kunden anlegen"
+    },
+    "border": {
+      "toolTip": "Der Bogen des Gastes enthält Angaben, die vor dieser Behandlung zu lesen sind",
+      "uiOverflowStripHeader": "Team",
+      "automationName": "Kalenderfläche"
+    },
+    "textBlock57": {
+      "text": "Anamnese prüfen"
+    },
+    "border2": {
+      "toolTip": "Ohne Telefon oder E-Mail gehen keine Erinnerung und keine Zusage hinaus, bis der Kontakt in der Kundenkarte ergänzt ist",
+      "uiOverflowStripHeader": "Räume"
+    },
+    "textBlock58": {
+      "text": "Keine Kontaktmöglichkeit"
+    },
+    "textBlock59": {
+      "text": "Vorschläge"
+    },
+    "formField13": {
+      "label": "Vorname"
+    },
+    "formField14": {
+      "label": "Nachname"
+    },
+    "formField15": {
+      "label": "Telefon"
+    },
+    "formField16": {
+      "label": "E-Mail"
+    },
+    "textBlock60": {
+      "text": "Gibt es schon?"
+    },
+    "button31": {
+      "content": "Übernehmen",
+      "toolTip": "Gast entfernen"
+    },
+    "button32": {
+      "content": "Anlegen",
+      "toolTip": "Abschnitt entfernen"
+    },
+    "button33": {
+      "content": "Abbrechen",
+      "toolTip": "Buchen (Strg+S)"
+    },
+    "formField17": {
+      "label": "Behandlung"
+    },
+    "bookingFreeTimeButton": {
+      "content": "Freie Zeit suchen"
+    },
+    "formField18": {
+      "label": "Datum"
+    },
+    "formField19": {
+      "label": "Beginn"
+    },
+    "formField20": {
+      "label": "Notiz"
+    },
+    "bookingNoteBox": {
+      "placeholderText": "optional, z. B. Wunsch oder Hinweis"
+    },
+    "button34": {
+      "content": "Ändern",
+      "toolTip": "Eintritt an der Kassa abrechnen"
+    },
+    "customerSearchBox": {
+      "placeholderText": "Name, Telefon oder E-Mail suchen",
+      "automationName": "Gast suchen"
+    },
+    "textBlock61": {
+      "text": "Alles wird gemeinsam gebucht oder nichts."
+    },
+    "formField21": {
+      "label": "Wann"
+    },
+    "groupNameLaterSwitch": {
+      "content": "Name folgt",
+      "toolTip": "Gruppe oder Firmen-Event: den Gast ohne Namen buchen und den Namen später im Termin nachtragen"
+    },
+    "formField22": {
+      "label": "Behandlung"
+    },
+    "textBlock62": {
+      "text": "Weiterer Gast"
+    },
+    "addStepButton": {
+      "toolTip": "Ein weiterer Abschnitt folgt nach einer Pause, z. B. erst die Massage, danach die Sauna."
+    },
+    "textBlock63": {
+      "text": "Abschnitt danach anfügen"
+    },
+    "groupGapLabel": {
+      "text": "Pause zwischen den Abschnitten"
+    },
+    "textBlock64": {
+      "text": "Reihenfolge vom Planer (wenigste Wartezeit)"
+    },
+    "textBlock65": {
+      "text": "Freie Zeiten"
+    },
+    "formField23": {
+      "label": "Beginn"
+    },
+    "textBlock66": {
+      "text": "Ablauf"
+    },
+    "textBlock67": {
+      "text": "Gemeinsam in einem Raum."
+    },
+    "formField24": {
+      "label": "Notiz"
+    },
+    "groupNoteBox": {
+      "placeholderText": "optional, z. B. Jahrestag, Sekt auf dem Zimmer"
+    },
+    "textBlock68": {
+      "text": "Lade Bereiche …"
+    },
+    "textBlock69": {
+      "text": "Dieser Standort hat keine Bereiche. Räume lassen sich unter „Verwaltung“ → „Stammdaten“ als Bereich markieren."
+    },
+    "textBlock70": {
+      "text": "Noch keine Eintritte."
+    },
+    "button35": {
+      "content": "Namen nachtragen",
+      "toolTip": "Eintritt buchen (Strg+S)"
+    },
+    "visitMoreMenu": {
+      "deleteText": "Stornieren …"
+    },
+    "textBlock71": {
+      "text": "Der Gast gilt für alle seine Eintritte und Termine dieser Buchung."
+    },
+    "areaAssignGuestButton": {
+      "content": "Gast eintragen"
+    },
+    "button36": {
+      "content": "Abbrechen",
+      "toolTip": "Kundenkarte öffnen"
+    },
+    "textBlock72": {
+      "text": "Neuer Eintritt"
+    },
+    "formField25": {
+      "label": "Bereich"
+    },
+    "formField26": {
+      "label": "Von"
+    },
+    "formField27": {
+      "label": "Bis"
+    },
+    "formField28": {
+      "label": "Personen"
+    },
+    "formField29": {
+      "label": "Notiz"
+    },
+    "areaNoteBox": {
+      "placeholderText": "optional, z. B. mit Begleitung"
+    },
+    "button37": {
+      "content": "Eintritt buchen",
+      "toolTip": "Öffnet Freie Zeit suchen mit Behandlung, Gast, Zeitraum und Tageszeit dieses Wunsches"
+    },
+    "textBlock73": {
+      "text": "Suche Lücken …"
+    },
+    "textBlock74": {
+      "text": "Keine Lücke, die sich mit wenigen Minuten Verschieben schließen lässt."
+    },
+    "selectGapButton": {
+      "automationHelpText": "Zeigt den Termin und das Ziel im Kalender",
+      "toolTip": "Zeigt den Termin und das Ziel im Kalender"
+    },
+    "waitlistIntro": {
+      "text": "Wird etwas frei, schreibt AISPA Studio den Wartenden selbst."
+    },
+    "textBlock75": {
+      "text": "Niemand wartet auf einen Termin."
+    },
+    "menuItem": {
+      "header": "Freie Zeiten zeigen",
+      "automationName": "Termin"
+    },
+    "menuItem2": {
+      "header": "Buchen",
+      "automationName": "Freie Zeit suchen"
+    },
+    "menuItem3": {
+      "header": "Kundenkarte öffnen",
+      "automationName": "Wunsch eintippen (KI)"
+    },
+    "button38": {
+      "content": "Freie Zeiten zeigen",
+      "toolTip": "Bucht die freie Zeit gleich für diesen Gast; er steht danach nicht mehr auf der Warteliste"
+    },
+    "button39": {
+      "content": "Buchen",
+      "toolTip": "Die Anfrage beenden: Termin gebucht, Gast hat abgesagt oder war nicht erreichbar"
+    },
+    "formField30": {
+      "label": "Grund"
+    },
+    "button40": {
+      "content": "Abschließen",
+      "toolTip": "Heute (Pos1)"
+    },
+    "button41": {
+      "content": "Abbrechen",
+      "toolTip": "Vortag (←)"
+    },
+    "textBlock76": {
+      "text": "Nach der Behandlung ist im Raumschrank Material unter der Mindestmenge. Auffüllen bucht vom Hauptlager in den Raum; „Reicht noch“ bucht nichts."
+    },
+    "textBlock77": {
+      "text": "aufgefüllt"
+    },
+    "textBlock78": {
+      "text": "reicht"
+    },
+    "formField31": {
+      "label": "Menge"
+    },
+    "refillButton": {
+      "content": "Aufgefüllt"
+    },
+    "button42": {
+      "content": "Reicht noch",
+      "toolTip": "Nächster Tag (→)"
+    },
+    "finishRoomCareButton": {
+      "content": "Raumpflege erledigt"
+    },
+    "textBlock79": {
+      "text": "Kennzeichen"
+    },
+    "textBlock80": {
+      "text": "Gast"
+    },
+    "textBlock81": {
+      "text": "Ablauf"
+    },
+    "textBlock82": {
+      "text": "Bereitstellen"
+    },
+    "run": {
+      "text": "Notiz: "
+    },
+    "calendarHeader": {
+      "automationName": "Kopfzeile"
+    },
+    "button43": {
+      "content": "Heute",
+      "toolTip": "Aktualisieren (F5)"
+    },
+    "locationLabel": {
+      "text": "Standort"
+    },
+    "pickToday": {
+      "content": "Heute"
+    },
+    "searchBox": {
+      "automationName": "Im Kalender suchen",
+      "toolTip": "Gast, Telefon oder Behandlung suchen (Strg+F); Enter springt zum ersten Treffer"
+    },
+    "appointmentSplit": {
+      "toolTip": "Neuer Termin (N)",
+      "automationName": "Termin"
+    },
+    "textBlock83": {
+      "text": "Termin"
+    },
+    "textBlock84": {
+      "text": "Freie Zeit suchen"
+    },
+    "textBlock85": {
+      "text": "Strg+N"
+    },
+    "textBlock86": {
+      "text": "Wunsch eintippen (KI)"
+    },
+    "textBlock87": {
+      "text": "Strg+K"
+    },
+    "menuItem4": {
+      "automationName": "Paar oder Spa-Tag",
+      "header": "Warteliste ansehen"
+    },
+    "textBlock88": {
+      "text": "Paar oder Spa-Tag"
+    },
+    "menuItem5": {
+      "automationName": "Sauna-Eintritt",
+      "header": "Tagesplan drucken …"
+    },
+    "textBlock89": {
+      "text": "Sauna-Eintritt"
+    },
+    "menuItem6": {
+      "header": "Lücken schließen",
+      "automationName": "Tagesnotiz"
+    },
+    "textBlock90": {
+      "text": "Tagesnotiz"
+    },
+    "exportAppointmentsItem": {
+      "header": "Terminliste exportieren …"
+    },
+    "textBlock91": {
+      "text": "Termin"
+    },
+    "freeTimeButton": {
+      "toolTip": "Freie Zeit suchen (Strg+N)",
+      "automationName": "Freie Zeit suchen"
+    },
+    "textBlock92": {
+      "text": "Tagesplan drucken"
+    },
+    "button44": {
+      "toolTip": "Schließen",
+      "content": "Termin buchen"
+    },
+    "planByTeam": {
+      "content": "Team"
+    },
+    "planByRooms": {
+      "content": "Räume"
+    },
+    "textBlock93": {
+      "text": "A4 quer: eine Spalte je Person oder je Raum, mit Zeit, Gast, Behandlung und Status."
+    },
+    "headTeam": {
+      "toolTip": "Eine Spalte je Mitarbeitenden",
+      "automationName": "Team"
+    },
+    "textBlock94": {
+      "text": "Team"
+    },
+    "headRooms": {
+      "toolTip": "Eine Spalte je Raum",
+      "automationName": "Räume"
+    },
+    "textBlock95": {
+      "text": "Räume"
+    },
+    "border3": {
+      "uiOverflowStripHeader": "Kalender"
+    },
+    "textBlock96": {
+      "text": "Kalender-Abos"
+    },
+    "textBlock97": {
+      "text": "Feiertage, Ferien und Hinweise im Kalender. „Zeigen“ gilt nur für Sie."
+    },
+    "subscriptionList": {
+      "automationName": "Kalender-Abos"
+    },
+    "showSwitch": {
+      "content": "Zeigen"
+    },
+    "activeSwitch": {
+      "content": "Aktiv (für alle)"
+    },
+    "reportButton": {
+      "content": "Falsch melden",
+      "toolTip": "Der Leitung einen Tag melden, der nicht stimmt"
+    },
+    "textBlock98": {
+      "text": "Kalender"
+    },
+    "headFilter": {
+      "toolTip": "Zurück zum Tag mit allen Spalten (Esc)"
+    },
+    "textBlock99": {
+      "text": "· Filter aufheben"
+    },
+    "border4": {
+      "uiOverflowStripHeader": "Tag einpassen"
+    },
+    "headFit": {
+      "content": "Tag einpassen",
+      "toolTip": "Ganzen Tag ohne Scrollen zeigen (Strg 0)"
+    },
+    "textBlock100": {
+      "text": "Tagesüberblick"
+    },
+    "button45": {
+      "toolTip": "Im Kalender hervorheben"
+    },
+    "textBlock101": {
+      "text": "Termine"
+    },
+    "button46": {
+      "toolTip": "Im Kalender hervorheben"
+    },
+    "textBlock102": {
+      "text": "Eingecheckt"
+    },
+    "button47": {
+      "toolTip": "Im Kalender hervorheben"
+    },
+    "textBlock103": {
+      "text": "Noch erwartet"
+    },
+    "button48": {
+      "toolTip": "Freie Zeit suchen: wo ist noch Platz?"
+    },
+    "textBlock104": {
+      "text": "Auslastung Team"
+    },
+    "button49": {
+      "toolTip": "Noch nicht über den Link in der Erinnerung zugesagt: im Kalender hervorheben, z. B. zum Anrufen"
+    },
+    "textBlock105": {
+      "text": "Noch nicht zugesagt"
+    },
+    "button50": {
+      "toolTip": "Begonnen, aber noch nicht eingecheckt: im Kalender hervorheben"
+    },
+    "textBlock106": {
+      "text": "Überfällig"
+    },
+    "overdueItems": {
+      "automationName": "Überfällig"
+    },
+    "textBlock107": {
+      "text": "Umsatz laut Kalender"
+    },
+    "textBlock108": {
+      "text": "Als Nächstes"
+    },
+    "textBlock109": {
+      "text": "Keine weiteren Termine."
+    },
+    "upcomingList": {
+      "automationName": "Als Nächstes"
+    },
+    "headFocus": {
+      "toolTip": "Wieder alle Termine zeigen (Esc)"
+    },
+    "button51": {
+      "toolTip": "Ausfall-Assistent: Ersatz für die Termine vorschlagen"
+    },
+    "icon": {
+      "toolTip": "Geburtstag heute",
+      "automationName": "Geburtstag heute"
+    },
+    "icon2": {
+      "toolTip": "Geburtstag heute",
+      "automationName": "Geburtstag heute"
+    },
+    "textBlock110": {
+      "text": "Tasten im Kalender"
+    },
+    "button52": {
+      "toolTip": "Schließen (Esc)"
+    },
+    "textBlock111": {
+      "text": "Buchstaben-Tasten wirken nur, wenn kein Eingabefeld den Fokus hat."
+    },
+    "keyManualLink": {
+      "content": "Alle Tasten im Handbuch"
+    },
+    "button53": {
+      "toolTip": "Kundenübersicht"
+    },
+    "guestName": {
+      "toolTip": "Kundenübersicht"
+    },
+    "icon3": {
+      "toolTip": "Anrede des Gastes"
+    },
+    "button54": {
+      "toolTip": "Anrede, Rufname, Telefon und weitere Angaben eintragen"
+    },
+    "button55": {
+      "toolTip": "Schließen (Esc)"
+    },
+    "anamnesisChip": {
+      "toolTip": "Stand der Anamnese; Einzelheiten unten in der Karte Anamnese"
+    },
+    "infoBar3": {
+      "actionText": "Trotzdem buchen"
+    },
+    "button56": {
+      "toolTip": "Termin buchen (Strg+S)"
+    },
+    "panelRail": {
+      "automationName": "Offene Seiten"
+    },
+    "panelMore": {
+      "toolTip": "Alle offenen Seiten",
+      "automationName": "Alle offenen Seiten"
+    },
+    "panelPrevious": {
+      "toolTip": "Vorige Seite (Strg+Umschalt+Tab)",
+      "automationName": "Vorige Seite"
+    },
+    "panelNext": {
+      "toolTip": "Nächste Seite (Strg+Tab)",
+      "automationName": "Nächste Seite"
+    },
+    "text": "{{title}} krank melden?",
+    "text2": "Krank melden",
+    "showToast": "{{title}} krank gemeldet",
+    "showToast2": "Diesen Termin zeigt der Kalender am gewählten Standort nicht.",
+    "message": "Schließzeit",
+    "message2": "{{what}} in der Schließzeit ({{title}}, {{period}}).",
+    "message3": "{{what}} in der Schließzeit",
+    "message4": "Termine absagen …",
+    "message5": "Zum Lager",
+    "message6": "Zur Personenkarte",
+    "showToast3": "Notiz geändert",
+    "showToast4": "Pause geändert",
+    "message7": "Ersatztermin fehlt",
+    "message8": "{{customerName}} hat die Absage für {{treatmentName}}, {{when}} bekommen. Der Termin ließ sich nicht wiederherstellen. Ersatztermin buchen.",
+    "message9": "{{customerName}}: Ersatztermin fehlt",
+    "message10": "Ersatztermin suchen",
+    "text3": "Die Warnung „Ersatztermin fehlt“ für {{customerName}} wird geschlossen. Das lässt sich nicht zurücknehmen. Name und Zeit stehen im Verlauf des Termins.",
+    "text4": "Warnung schließen",
+    "showToast5": "Warnung ohne Ersatztermin geschlossen",
+    "focusText": "Nur Termine: {{focusCount}}",
+    "focusText2": "Nur eingecheckt: {{focusCount}}",
+    "focusText3": "Nur noch erwartet: {{focusCount}}",
+    "focusText4": "Nur unbestätigt: {{focusCount}}",
+    "focusText5": "Nur überfällig: {{focusCount}}",
+    "message11": "Termin nicht mehr im Kalender.",
+    "showToast6": "{{customerName}} auf {{newTime}} verschoben",
+    "message12": "Gast hat sich nicht gemeldet",
+    "message13": "{{customerName}}: {{treatmentName}}, {{when}} ist vorgemerkt. Bestätigen oder freigeben.",
+    "message14": "{{customerName}} hat sich nicht gemeldet",
+    "message15": "Zur Anfrage",
+    "message16": "Zur Personalakte",
+    "showToast7": "Verschieben: ziehen oder Alt + Pfeiltasten, zurück mit Strg+Z",
+    "showToast8": "Termin ziehen oder mit Alt + Pfeiltasten verschieben. Strg+Z nimmt die Verschiebung zurück.",
+    "showToast9": "{{customerName}} kommt doch pünktlich.",
+    "showToast10": "{{customerName}} kommt {{minutes}} Min. später ({{arrival}})",
+    "message17": "Kalender nicht geladen",
+    "message18": "Kalender nicht geladen",
+    "message19": "Erneut versuchen",
+    "message20": "Hinweis zur Buchung",
+    "message21": "Pause fehlt",
+    "message22": "Pause eintragen",
+    "message23": "Ersatz suchen",
+    "message24": "Tagesstart offen",
+    "message25": "Tagesstart offen",
+    "message26": "Tagesstart öffnen",
+    "message27": "Räume unter Mindestbestand",
+    "showToast11": "Termine lassen sich nicht in der Vergangenheit eintragen.",
+    "showToast12": "Ohne Verbindung vorgemerkt, Abgleich folgt",
+    "showToast13": "Gemeinsam gebucht.",
+    "showToast14": "Sperrzeit eingetragen.",
+    "showToast15": "Pause eingetragen.",
+    "showToast16": "Notiz gespeichert.",
+    "showToast17": "Notiz geändert.",
+    "dayNotesText": "1 Notiz heute",
+    "dayNotesText2": "{{n}} Notizen heute",
+    "addDayNote": "Kein Standort gewählt.",
+    "addDayNote2": "Die Notiz konnte nicht gespeichert werden.",
+    "showToast18": "Notiz gespeichert",
+    "changeNoteText": "Die Notiz konnte nicht geändert werden.",
+    "showToast19": "Notiz geändert",
+    "showToast20": "Pause gelöscht.",
+    "showToast21": "Sperrzeit gelöscht.",
+    "text5": "Notiz löschen?",
+    "text6": "Die Notiz „{{text}}“ ist danach weg.",
+    "text7": "Löschen",
+    "text9": "Löschen",
+    "text10": "Änderungen verwerfen?",
+    "text11": "Die Eingaben gehen beim Schließen verloren.",
+    "text12": "Weiter bearbeiten",
+    "message28": "{{roomName}} ist gesperrt ({{title}}, {{period}}): {{termine}} umbuchen.",
+    "message29": "{{termine}} im gesperrten Raum",
+    "roomFilterText": "Alle Räume",
+    "roomFilterText2": "Nur verfügbare Räume",
+    "showToast22": "Serie angelegt, 1 weiterer Termin gebucht",
+    "showToast23": "Serie angelegt, {{others}} weitere Termine gebucht",
+    "showToast24": "1 Termin storniert, Serie beendet",
+    "subscriptionsName": "Kalender-Abos, einige ausgeblendet",
+    "text13": "Falsch melden?",
+    "showToast25": "Gemeldet, die Leitung sieht Tag und Grund",
+    "message30": "Erneut versuchen",
+    "showToast26": "Der Abruf läuft im Hintergrund",
+    "showToast27": "{{name}} von der Warteliste, Termin vereinbart",
+    "showToast28": "{{name}} von der Warteliste genommen",
+    "error": "Noch kein Standort angelegt. Standorte, Räume und Team pflegst du unter „Verwaltung“ → „Stammdaten“.",
+    "allStaffText": "Nur mit Dienst",
+    "allStaffText2": "Alle zeigen ({{hiddenStaffCount}})",
+    "searchPlaceholder": "Suchen (Strg+F)",
+    "overdueMoreText": "und {{more}} weitere",
+    "showToast29": "Ohne Verbindung vorgemerkt, wird beim Abgleich geprüft",
+    "showToast30": "Ohne Verbindung vorgemerkt, wird beim Abgleich geprüft",
+    "showToast31": "Einchecken zurückgenommen: {{customerName}}",
+    "showToast32": "Termin storniert",
+    "showToast33": "Stornierung zurückgenommen",
+    "show": "Rückgängig",
+    "showProblemTitle": "Krankmeldung nicht gespeichert",
+    "chipTipText": "Stornierte Termine dieses Tags im Verlauf ansehen.",
+    "showProblemTitle2": "Termine nicht geladen",
+    "showProblemTitle3": "Termine nicht abgesagt",
+    "showProblemTitle4": "Nicht alle Termine abgesagt",
+    "showProblemMessage": "{{failed}} Termine ließen sich nicht absagen, weil sie sich inzwischen geändert haben. Sie stehen weiter in der Meldung.",
+    "showProblemTitle5": "Anzahlung nicht retourniert",
+    "showProblemTitle6": "Nicht geändert",
+    "showProblemTitle7": "Nicht geändert",
+    "showProblemTitle8": "Warnung nicht geschlossen",
+    "showProblemTitle9": "Termin nicht geladen",
+    "showProblemMessage2": "Der Termin ließ sich nicht laden.",
+    "showProblemTitle10": "Gast nicht gefunden",
+    "keyHintText": "Rückgängig",
+    "keyHintText2": "Ansicht zurücksetzen",
+    "showProblemTitle11": "Status nicht geändert",
+    "showProblemTitle12": "Folgetermin nicht möglich",
+    "showProblemTitle13": "Verspätung nicht gespeichert",
+    "chipTipText2": "Hinweise und Notizen des Tages (M)",
+    "offDutyPromptMessage": "{{title}} hat an diesem Tag keinen Dienst hier ({{subtitle}}). Trotzdem einen Termin eintragen?",
+    "offDutyPromptActionText": "Trotzdem buchen",
+    "showProblemTitle14": "Nicht gelöscht",
+    "showProblemTitle15": "Notiz nicht geändert",
+    "showProblemTitle16": "Notiz nicht gelöscht",
+    "showProblemTitle17": "Raumpflege nicht abgehakt",
+    "calendarProblemMessage": "Bitte noch einmal versuchen.",
+    "calendarProblemActionText": "Erneut versuchen",
+    "chipTipText3": "Auch Räume, die den ganzen Tag gesperrt sind",
+    "chipTipText4": "{{unavailableRoomCount}} den ganzen Tag gesperrte Räume ausblenden",
+    "showProblemTitle18": "Nicht alle Termine frei",
+    "showProblemMessage3": "Nicht frei: {{days}}",
+    "chipTipText5": "Feiertage, Ferien und Hinweise; einige sind ausgeblendet",
+    "chipTipText6": "Feiertage, Ferien und Hinweise ein- oder ausblenden",
+    "showProblemTitle19": "Abo nicht umgestellt",
+    "showProblemTitle20": "Abo nicht umgestellt",
+    "showProblemTitle21": "Meldung nicht gesendet",
+    "showProblemMessage4": "Bitte einen Grund angeben, 3 bis 300 Zeichen.",
+    "showProblemActionText": "Grund eintragen",
+    "showProblemTitle22": "Meldung nicht gesendet",
+    "showProblemTitle23": "Abruf nicht angestoßen",
+    "showProblemTitle24": "Meldung nicht erledigt",
+    "showProblemTitle25": "Gast nicht gefunden",
+    "showProblemTitle26": "Nicht von der Warteliste genommen",
+    "chipTipText7": "Tagesüberblick und als Nächstes",
+    "chipTipText8": "Belegung und Eintritte von Sauna und Ruheraum",
+    "chipTipText10": "Nur Mitarbeitende mit Dienst an diesem Standort",
+    "chipTipText11": "Auch Mitarbeitende ohne Dienst an diesem Standort, mit Grund",
+    "showProblemTitle27": "Nicht geändert",
+    "showProblemTitle28": "Nicht verschoben",
+    "showProblemTitle29": "Nicht verschoben",
+    "showProblemTitle30": "Feste Therapeut:in",
+    "showProblemMessage5": "Die feste Therapeut:in des Gastes ist {{fixedTo}}; der Termin liegt jetzt bei einer anderen Person.",
+    "showProblemActionText2": "Rückgängig",
+    "showProblemTitle31": "Nicht zurückgenommen",
+    "showProblemTitle32": "Nicht zurückgenommen",
+    "waitlistMore": "und {{more}} weitere",
+    "overviewChip": "{{appointments}} Termine · {{checkedIn}} da · {{open}} offen",
+    "overviewUnconfirmed": "{{unconfirmed}} unbestätigt",
+    "overviewOverdue": "{{overdue}} überfällig",
+    "waitlistWishes_one": "{{count}} offener Wunsch",
+    "waitlistWishes_other": "{{count}} offene Wünsche",
+    "offlineNote": "Ohne Verbindung · Stand {{savedAt}}",
+    "queuedMove": "{{customer}}, {{date}}: verschieben auf {{target}}",
+    "otherPerson": "eine andere Person",
+    "movedTo": "Verschoben auf {{when}}",
+    "bookedAgain": "Wieder gebucht: {{customer}}, {{when}}",
+    "backTo": "Zurück auf {{when}}",
+    "seriesUntilExample": "z. B. 30.04.2027",
+    "roomInfoName": "Raum-Infos {{value}}",
+    "appointmentNoteName": "Notiz zum Termin: {{value}}",
+    "visitsName": "Besuche gesamt {{value}}",
+    "lastVisitName": "Letzter Besuch {{value}}",
+    "noShowsName": "Nicht erschienen {{value}}",
+    "nextVisitName": "Nächster Termin {{value}}",
+    "removeBlockName": "Baustein „{{value}}“ entfernen",
+    "treatmentMinutes": "{{value}} Min.",
+    "nameLaterName": "{{value}}: Name folgt",
+    "removeGuestName": "{{value}} entfernen",
+    "guestTreatmentName": "Behandlung für {{value}}",
+    "removeStepName": "{{value}} entfernen",
+    "stepTreatmentName": "Behandlung für {{value}}",
+    "gapMinutes": "{{value}} Min.",
+    "checkoutEntryName": "Eintritt an der Kassa abrechnen: {{value}}",
+    "refillQuantityName": "Menge {{value}} nachfüllen",
+    "clearFilterHeader": "{{value}} · Filter aufheben",
+    "stat": {
+      "appointmentsName": "Termine, {{value}}",
+      "checkedInName": "Eingecheckt, {{value}}",
+      "expectedName": "Noch erwartet, {{value}}",
+      "utilizationName": "Auslastung Team, {{value}}",
+      "unconfirmedName": "Noch nicht zugesagt, {{value}}",
+      "overdueName": "Überfällig, {{value}}"
+    },
+    "waitlistHeader": "Warteliste {{value}}",
+    "cancelledHeader": "Storniert {{value}}",
+    "columnNoteName": "Hinweis: {{value}}",
+    "sidePanelName": "Seitenleiste"
+  },
+  "entry": {
+    "title": "Notiz bearbeiten",
+    "textHint": "z. B. Arzt, Besprechung, Wartung",
+    "textHint2": "z. B. Herr Lang ruft zurück",
+    "saveText": "Pause eintragen",
+    "saveText2": "Notiz speichern",
+    "textError": "Der Grund fehlt.",
+    "error": "Bitte einen Text eingeben.",
+    "error2": "Beginn bitte als Uhrzeit, z. B. 10:00.",
+    "error3": "Ende bitte als Uhrzeit nach dem Beginn, z. B. 12:00.",
+    "error4": "Das Ende muss nach dem Beginn liegen.",
+    "kind": {
+      "block": "Sperrzeit",
+      "break": "Pause",
+      "note": "Notiz"
+    },
+    "reasonLabel": "Grund",
+    "saveBlock": "Sperren"
+  },
+  "request": {
+    "bookText": "Für {{inHouseName}} buchen (Enter)",
+    "bookText2": "Buchen (Enter)",
+    "hint": "Vorschläge werden gesucht …",
+    "hint2": "Enter bucht den ersten, Strg+2 und Strg+3 die anderen. Ein Nachsatz wie „lieber Donnerstag“ ergänzt den Wunsch.",
+    "hint3": "Zum Beispiel: „Massage morgen 17 Uhr, nicht bei Marco“. Enter sucht.",
+    "error": "Ohne Verbindung gibt es keine Vorschläge.",
+    "singleRoom": "Einzelraum",
+    "singleAndCoupleRoom": "Einzel- und Paarraum",
+    "coupleRoom": "Paarraum",
+    "provided": "Bereitgestellt wird: {{names}}",
+    "otherTreatments": "Weitere",
+    "durationAndPrice": "{{minutes}} Min. · {{price}}"
+  },
+  "dayLayout": {
+    "treatmentRoomsCategory": "Behandlungsräume",
+    "offDuty": "ohne Dienst",
+    "free": "frei",
+    "unnamedGuest": "Gast {{number}} · Name folgt",
+    "processingFree": "Einwirkzeit {{processing}} Min. · frei",
+    "pause": "Pause",
+    "blocked": "Gesperrt",
+    "legalBreak": "Pause, gesetzlich",
+    "legalBreakRequired": "Gesetzlich verlangt: {{minutes}} Min.",
+    "roomClosureTip": "{{room}} gesperrt ({{title}}): {{period}}",
+    "reason": "Grund: {{reason}}",
+    "openAppointments_one": "1 Termin noch offen",
+    "openAppointments_other": "{{count}} Termine noch offen",
+    "roomClosureHead": {
+      "range": "gesperrt: {{title}} {{from}}–{{until}}",
+      "from": "gesperrt: {{title}} ab {{from}}",
+      "until": "gesperrt: {{title}} bis {{until}}",
+      "allDay": "gesperrt: {{title}}"
+    },
+    "places": "{{places}} Plätze",
+    "areasCategory": "Sauna und Ruhe",
+    "persons_one": "1 Person",
+    "persons_other": "{{count}} Personen",
+    "treatmentCount_one": "1 Behandlung",
+    "treatmentCount_other": "{{count}} Behandlungen",
+    "shortCare": "Pflege {{minutes}} Min.",
+    "dutyAt": "Dienst in {{place}}",
+    "care": {
+      "overdue": "{{task}}: überfällig",
+      "open": "{{task}}: offen",
+      "doneByAt": "{{task}}: erledigt von {{name}} um {{time}}",
+      "doneBy": "{{task}}: erledigt von {{name}}",
+      "doneAt": "{{task}}: erledigt um {{time}}",
+      "done": "{{task}}: erledigt",
+      "restock_one": "1 Material nachfüllen",
+      "restock_other": "{{count}} Materialien nachfüllen"
+    },
+    "singleRoom": "Einzelraum",
+    "coupleRoom": "Paarraum · 2 Plätze",
+    "groupRoom": "Gruppenraum · {{places}} Plätze",
+    "roomCare": "Raumpflege {{minutes}} Min.",
+    "roomCareAfterEach": "Raumpflege {{minutes}} Min. nach jedem Termin",
+    "noRoomCare": "Keine Raumpflege nach dem Termin",
+    "coupleWith": "Paar mit {{name}}",
+    "coupleWithStep": "Paar mit {{name}} · {{step}}",
+    "groupGuests": "Gruppe · {{guests}} Gäste",
+    "noShows_one": "1× nicht erschienen",
+    "noShows_other": "{{count}}× nicht erschienen",
+    "flag": {
+      "doNotBook": "Nicht mehr buchen: Online und KI buchen nicht, Grund in der Kundenkarte",
+      "informManagement": "Leitung informieren, wenn der Gast kommt",
+      "moreTime": "Braucht mehr Zeit: 10 Minuten Puffer nach der Behandlung",
+      "otherPerson": "eine andere Person",
+      "fixedElsewhere": "Feste Therapeut:in ist {{name}}, dieser Termin liegt bei jemand anderem",
+      "wishFemale": "Wünscht eine Therapeutin",
+      "wishMale": "Wünscht einen Therapeuten",
+      "wishFemaleMismatch": "Wünscht eine Therapeutin; {{name}} ist als Therapeut eingetragen",
+      "wishMaleMismatch": "Wünscht einen Therapeuten; {{name}} ist als Therapeutin eingetragen",
+      "speaks": "Spricht {{language}}",
+      "speaksToo": "Spricht {{language}}, {{name}} auch",
+      "speaksNotEntered": "Spricht {{language}}; {{name}} hat {{language}} nicht als Sprache eingetragen",
+      "firstVisit": "Erstbesuch: begrüßen und Anamnese prüfen",
+      "regular": "Stammgast: {{visits}} Besuche in zwölf Monaten",
+      "note": "Hinweis: {{reasons}}"
+    },
+    "fixedTherapist": "Feste Therapeut:in: {{name}}",
+    "package": {
+      "open": "Paket {{treatment}}: {{left}} von {{units}} offen",
+      "openUntil": "Paket {{treatment}}: {{left}} von {{units}} offen, gültig bis {{date}}",
+      "last": "Paket {{treatment}}: das ist die letzte Behandlung, Verlängerung anbieten",
+      "expiring": "Paket {{treatment}} läuft am {{date}} ab, noch {{left}} offen"
+    },
+    "hover": {
+      "unnamedGuest": "Gast {{number}}, Name folgt (gebucht von {{name}})",
+      "overdue": "{{minutes}} Min. überfällig, noch nicht eingecheckt",
+      "thePerson": "Die Person",
+      "roomClosed": "{{room}} ist gesperrt ({{label}}): bitte umbuchen",
+      "confirmedByLink": "Zugesagt über den Link am {{date}} um {{time}}",
+      "wishes": "Wünsche",
+      "flowChanged": "{{flow}} Min. (geändert)",
+      "flowRoomCare": "Raumpflege {{minutes}}"
+    },
+    "visits": {
+      "lastYear": "{{visits}} in 12 Monaten",
+      "total": "{{visits}} insgesamt",
+      "withLast": "{{visits}} · zuletzt {{date}}"
+    },
+    "flow": {
+      "handsOn": "Hände {{minutes}}",
+      "processing": "Einwirken {{minutes}}",
+      "finishing": "Ausarbeiten {{minutes}}",
+      "preparation": "Vorb. {{minutes}}",
+      "followUp": "Nachb. {{minutes}}",
+      "buffer": "Puffer {{minutes}}"
+    },
+    "source": {
+      "email": "per Mail",
+      "sms": "per SMS",
+      "whatsApp": "per WhatsApp",
+      "phone": "per Anruf",
+      "online": "Online"
+    },
+    "series": {
+      "weekly_one": "↻ jede Woche",
+      "weekly_other": "↻ alle {{count}} Wochen",
+      "afterLastVisit_one": "↻ {{count}} Woche nach dem letzten Besuch",
+      "afterLastVisit_other": "↻ {{count}} Wochen nach dem letzten Besuch",
+      "positionOf": "Termin {{position}} von {{total}}",
+      "position": "Termin {{position}}",
+      "next": "nächster {{date}}",
+      "ended": "Serie beendet"
+    },
+    "preference": {
+      "preferred": "Bevorzugt: {{name}}",
+      "unknown": "unbekannt",
+      "wantsFemale": "wünscht eine Therapeutin",
+      "wantsMale": "wünscht einen Therapeuten",
+      "rather": "lieber {{times}}",
+      "from": "ab {{time}}",
+      "until": "bis {{time}}"
+    },
+    "stripe": {
+      "preparationShort": "Vorb. {{minutes}} Min.",
+      "preparation": "Vorbereitung {{minutes}} Min.",
+      "preparationWithText": "Vorbereitung {{minutes}} Min.: {{preparation}}",
+      "followUp": "Nachbereitung {{minutes}} Min.",
+      "buffer": "Puffer {{minutes}} Min.",
+      "clickUndo": "Klick: Raumpflege zurücknehmen",
+      "clickDone": "Klick: Raumpflege abhaken",
+      "careShort": "Pflege {{minutes}}",
+      "shortWithUnit": "{{parts}} Min.",
+      "preparationLong": "Vorb. {{minutes}} · {{preparation}}"
+    },
+    "absentAlert": {
+      "sick": "{{name}} ist krank gemeldet: bitte umbuchen",
+      "vacation": "{{name}} ist im Urlaub: bitte umbuchen",
+      "training": "{{name}} ist auf Schulung: bitte umbuchen",
+      "free": "{{name}} ist frei: bitte umbuchen"
+    },
+    "absence": {
+      "sick": "krank gemeldet",
+      "vacation": "Urlaub",
+      "training": "Schulung",
+      "sickUntil": "krank gemeldet bis {{date}}",
+      "vacationUntil": "Urlaub bis {{date}}",
+      "trainingUntil": "Schulung bis {{date}}",
+      "freeUntil": "frei bis {{date}}"
+    },
+    "birthdayToday": "Geburtstag heute: {{names}}",
+    "closurePeriod": {
+      "dayFrom": "{{day}} ab {{from}} Uhr",
+      "dayUntil": "{{day}} bis {{until}} Uhr",
+      "dayRange": "{{day}} von {{from}} bis {{until}} Uhr",
+      "days": "{{first}} bis {{last}}",
+      "daysFrom": "{{first}} {{from}} Uhr bis {{last}}",
+      "daysUntil": "{{first}} bis {{last}} {{until}} Uhr",
+      "daysRange": "{{first}} {{from}} Uhr bis {{last}} {{until}} Uhr"
+    },
+    "closure": {
+      "guestText": "Text für Gäste: {{text}}",
+      "chipTip": "Geschlossen: {{title}}, {{period}} {{text}}",
+      "openSentence_one": "1 Termin noch offen.",
+      "openSentence_other": "{{count}} Termine noch offen.",
+      "chip": "Geschlossen · {{title}}",
+      "chipShort": "Geschlossen"
+    },
+    "languages": "Sprachen: {{languages}}",
+    "alsoBooked": "Dazu: {{areas}}",
+    "confirmed": "✓ zugesagt",
+    "treatmentCountShort": "{{count}} Beh.",
+    "group": {
+      "together": "gemeinsam",
+      "spaDayStep": "Spa-Tag {{step}}"
+    },
+    "minutes": "{{minutes}} Min.",
+    "symbol": {
+      "doNotBook": "STOP",
+      "informManagement": "L",
+      "fixed": "FEST"
+    }
+  },
+  "keyboard": {
+    "keyboardOnly": "Nur mit der Tastatur",
+    "switchKind": "Art wechseln",
+    "nextField": "Nächstes Feld",
+    "close": "Schließen",
+    "allKeys": "Alle Tasten",
+    "bookFirst": "Ersten buchen",
+    "bookOther": "Andere buchen",
+    "switchProposal": "Vorschlag wechseln",
+    "switchFreeTime": "Freie Zeit wechseln",
+    "book": "Buchen",
+    "closeSearch": "Suche schließen",
+    "newAppointment": "Neuer Termin",
+    "freeTime": "Freie Zeit",
+    "search": "Suchen",
+    "day": "Tag",
+    "dayByArrows": "Mit den Pfeilen oben wechselst du den Tag",
+    "browseAppointments": "Termine durchgehen",
+    "noAppointmentsToday": "Heute gibt es keine Termine",
+    "details": "Details",
+    "checkIn": "Einchecken",
+    "checkInOnlyOnDay": "Einchecken: nur am Tag des Termins",
+    "checkout": "Kassieren",
+    "move": "Verschieben",
+    "moveByMouseOrKeys": "Ziehen mit der Maus oder Alt + Pfeiltasten",
+    "cancel": "Stornieren",
+    "unmark": "Markierung aufheben",
+    "openDetails": "Details öffnen",
+    "addName": "Namen nachtragen",
+    "customerCard": "Kundenkarte",
+    "followUp": "Folgetermin",
+    "completed": "Erledigt",
+    "noShow": "Nicht erschienen",
+    "repeat": "Wiederholen …",
+    "wholeBooking": "Ganze Buchung verschieben oder stornieren",
+    "cancelEllipsis": "Stornieren …",
+    "coupleOrSpaDay": "Paar oder Spa-Tag",
+    "findFreeTime": "Freie Zeit suchen",
+    "typeRequest": "Wunsch eintippen (KI)",
+    "noteHere": "Notiz hier",
+    "blockHere": "Sperrzeit hier",
+    "saunaVisit": "Sauna-Eintritt",
+    "dayNote": "Tagesnotiz",
+    "checkedIn": "{{name}} eingecheckt.",
+    "completedToast": "{{name}}: erledigt.",
+    "noShowToast": "{{name}}: nicht erschienen.",
+    "appointmentHere": "Termin hier ({{when}}, {{column}})",
+    "breakHere": "Pause hier ({{minutes}} Min.)",
+    "onTimeAfterAll": "Doch pünktlich",
+    "arrivesLate": "Kommt {{late}}",
+    "minutesLater": "{{minutes}} Min. später"
+  },
+  "messages": {
+    "button": {
+      "empty": "Meldungen",
+      "counted": "Meldungen {{total}}"
+    },
+    "tip": {
+      "count": "Die Zahl zählt die offenen Hinweise",
+      "notes": "Das Notizsymbol steht für {{notes}}"
+    },
+    "suggestion": {
+      "openCustomer": "Kunde öffnen",
+      "showInCalendar": "Im Kalender zeigen",
+      "showAll": "Alle Termine zeigen",
+      "openSearch": "Suche öffnen"
+    },
+    "doneAt": "erledigt um {{time}}",
+    "since": "seit {{time}}",
+    "reminderArea": "Bereich: {{area}}",
+    "postedTitle": "Hinweis",
+    "unknownPerson": "Person",
+    "break": {
+      "title": "Pause",
+      "line": "Verlangt: {{required}} Min., eingeplant: {{planned}} Min."
+    },
+    "absence": {
+      "text_one": "{{name}} ist {{absence}}: {{count}} Termin umbuchen.",
+      "text_other": "{{name}} ist {{absence}}: {{count}} Termine umbuchen.",
+      "short_one": "{{count}} Termin umbuchen",
+      "short_other": "{{count}} Termine umbuchen",
+      "title": "Abwesenheit"
+    },
+    "care": {
+      "overdue": "Raumpflege überfällig",
+      "open": "Raumpflege offen",
+      "restock_one": "{{text}}; {{count}} Material nachfüllen",
+      "restock_other": "{{text}}; {{count}} Materialien nachfüllen",
+      "line": "{{item}}: {{quantity}} von {{minimum}} {{unit}}",
+      "check": "Abhaken"
+    },
+    "stock": {
+      "low": "{{item}}: Bestand knapp",
+      "title": "Lager",
+      "short": "{{item}}: Lager",
+      "line_one": "Bestand {{onHand}} {{unit}}, Bedarf {{needed}} {{unit}} aus {{count}} Terminen.",
+      "line_other": "Bestand {{onHand}} {{unit}}, Bedarf {{needed}} {{unit}} aus {{count}} Terminen.",
+      "show": "Anzeigen"
+    },
+    "dayStart": {
+      "partial": "{{room}}: {{done}} von {{total}} Punkten abgehakt.",
+      "none": "{{room}}: noch nichts abgehakt."
+    },
+    "roomsBelow": {
+      "title_one": "{{count}} Raum unter Mindestbestand",
+      "title_other": "{{count}} Räume unter Mindestbestand",
+      "text": "{{rooms}}: Material im Raumschrank unter der Mindestmenge.",
+      "line": "{{room}}: {{item}} {{quantity}} von {{minimum}} {{unit}}",
+      "action": "Raumansicht"
+    }
+  },
+  "dayFacts": {
+    "chip": "Kalender-Abos",
+    "pickDate": "Datum wählen (G)",
+    "today": "Heute",
+    "closed": "Geschlossen: {{title}}",
+    "switchedOn": "{{name}}: eingeschaltet",
+    "switchedOff": "{{name}}: ausgeschaltet",
+    "reportText": "Die Leitung bekommt eine Meldung zu Abo ‚{{name}}‘ für den {{date}}, dem angezeigten Tag. Das Abo selbst ändert sich nicht.",
+    "reportConfirm": "Melden",
+    "reportReason": "Grund",
+    "resolve": "Erledigt"
+  },
+  "column": {
+    "openDayTip": "Klick: zu diesem Tag",
+    "filterTip": "Klick: alle Termine von {{title}} der nächsten {{days}} Tage",
+    "noAppointmentsToday": "Keine Termine heute",
+    "appointmentsToday_one": "{{count}} Termin heute",
+    "appointmentsToday_other": "{{count}} Termine heute",
+    "rebook_one": "{{count}} Termin umbuchen",
+    "rebook_other": "{{count}} Termine umbuchen"
+  },
+  "card": {
+    "overdue": "überfällig {{minutes}} Min.",
+    "rebook": "umbuchen",
+    "pending": "vorgemerkt",
+    "together": "gemeinsam",
+    "noteName": "Zettel {{tip}}",
+    "noteNameDone": "Zettel {{tip}}, erledigt"
+  },
+  "status": {
+    "held": "Vorgemerkt",
+    "running": "Läuft",
+    "checkedIn": "Eingecheckt",
+    "completed": "Erledigt",
+    "noShow": "Nicht erschienen",
+    "cancelled": "Storniert",
+    "booked": "Gebucht"
+  },
+  "platform": {
+    "prepaidAmount": "Vorab über Treatwell bezahlt: {{amount}}",
+    "prepaid": "Vorab über Treatwell bezahlt",
+    "onSite": "Zahlt vor Ort",
+    "accept": "In Treatwell noch annehmen",
+    "acceptHint": "Die Buchung steht im Kalender, gilt bei Treatwell aber erst, wenn Sie sie dort annehmen.",
+    "move": "Buchung über Treatwell: nach dem Verschieben auch dort umbuchen.",
+    "assignmentOpen": "Zuordnung offen: Der Gast ist vorläufig angelegt. Unter „Anfragen“ klären, wer das ist."
+  },
+  "block": {
+    "deleteBreakTitle": "Pause löschen?",
+    "deleteBlockTitle": "Sperrzeit löschen?",
+    "freeAgain": "Die Zeit {{time}} ist danach wieder frei.",
+    "deleteBreak": "Pause löschen",
+    "deleteBlock": "Sperrzeit löschen"
+  },
+  "noteAction": {
+    "open": "Details öffnen",
+    "reopen": "Wieder offen",
+    "done": "Erledigt",
+    "delete": "Notiz löschen"
+  },
+  "appointmentList": {
+    "title": "Terminliste exportieren?",
+    "message": "Alle Termine von {{location}} im Zeitraum als Datei, z. B. für die Planung oder die Buchhaltung.",
+    "confirm": "Exportieren",
+    "missingRange": "Von und Bis angeben.",
+    "endBeforeStart": "Bis liegt vor Von.",
+    "tooLong": "Höchstens ein Jahr auf einmal.",
+    "notSaved": "Terminliste nicht exportiert"
+  },
+  "stripe": {
+    "careUndo": "Raumpflege zurücknehmen",
+    "careDone": "Raumpflege erledigt",
+    "appointmentTimes": "Zeiten dieses Termins ändern …",
+    "treatmentTimes": "Behandlungszeiten bearbeiten …"
+  },
+  "sick": {
+    "message": "Der Dienstplan bekommt für den {{date}} einen Krankenstand. Danach schlägt der Ausfall-Assistent für die offenen Termine Ersatz vor.",
+    "findCover": "Ersatz für die Termine suchen",
+    "report": "{{title}} krank melden"
+  },
+  "dayNote": {
+    "toggleName": "Notiz abhaken: {{text}}",
+    "editName": "Notiz ändern: {{text}}",
+    "deleteName": "Notiz löschen: {{text}}"
+  },
+  "keyHelp": {
+    "day": {
+      "title": "Tag",
+      "previousNext": "Tag zurück / vor (ohne Markierung)",
+      "today": "Heute",
+      "pickDate": "Datum wählen",
+      "refresh": "Aktualisieren",
+      "zoom": "Zoom, auch Strg + Mausrad",
+      "fitDay": "Tag einpassen",
+      "resetView": "Ansicht zurücksetzen (Filter, Team oder Räume, Tag)"
+    },
+    "booking": {
+      "title": "Buchen",
+      "newAppointment": "Neuer Termin (an der Stelle unter der Maus oder ab jetzt)",
+      "freeTime": "Freie Zeit suchen: ↑ ↓ wechseln, Enter bucht",
+      "aiWish": "Wunsch eintippen (KI): Enter bucht Vorschlag 1, Strg+2/3 die anderen",
+      "group": "Paar oder Spa-Tag",
+      "sauna": "Sauna-Eintritt",
+      "block": "Sperrzeit (z. B. Arzt 10 bis 12)",
+      "pause": "Pause der Person",
+      "timeNote": "Notiz an einer Uhrzeit",
+      "dayNote": "Tagesnotiz für den Standort",
+      "switchKind": "Art im Eingabefenster wechseln (Termin, Paar/Spa, Pause …)",
+      "search": "Suchen: Gast, Telefon oder Behandlung"
+    },
+    "marked": {
+      "title": "Markierter Termin",
+      "upDown": "Voriger / nächster Termin der Spalte",
+      "leftRight": "Termin in der Nachbarspalte",
+      "details": "Details, auch Doppelklick oder Alt+Enter",
+      "customerCard": "Kundenkarte",
+      "checkIn": "Einchecken",
+      "pay": "Kassieren",
+      "followUp": "Folgetermin in vier Wochen",
+      "moveQuarter": "Um eine Viertelstunde verschieben",
+      "moveColumn": "Zur Nachbarspalte verschieben",
+      "moveCard": "Verschieben-Karte: anderer Tag oder Beginn",
+      "cancel": "Stornieren (mit Rückfrage und Grund)",
+      "undo": "Verschieben, Stornieren, Einchecken zurücknehmen"
+    },
+    "panels": {
+      "title": "Seitenleiste und Reiter",
+      "close": "Gewählte Seite schließen, sonst Markierung aufheben",
+      "save": "Speichern wie der Knopf der Maske",
+      "nextTab": "Nächster Reiter (mit Umschalt der vorige)",
+      "closePage": "Gewählte Seite schließen (fragt bei Eingaben)",
+      "pickTab": "Reiter 1 bis 8 wählen, Strg+9 den letzten",
+      "switchRegion": "Bereich wechseln (mit Umschalt rückwärts)"
+    },
+    "general": {
+      "title": "Allgemein",
+      "rightClick": "Passende Schritte für Termin oder freie Stelle",
+      "rightClickHeader": "Ersatz für die Termine einer Person, krank melden",
+      "rightClickHeaderKey": "Rechtsklick Kopf",
+      "messages": "Meldungen öffnen oder schließen",
+      "help": "Diese Hilfe",
+      "helpKey": "? oder F1"
+    }
+  },
+  "filter": {
+    "noAppointment": "kein Termin",
+    "appointmentCount_one": "1 Termin",
+    "appointmentCount_other": "{{count}} Termine",
+    "closed": "geschlossen",
+    "noShift": "ohne Dienst",
+    "label": "{{title}} · {{days}} Tage"
+  },
+  "assistant": {
+    "bookingNote": "Vorschlag des KI-Assistenten, bitte prüfen. Gebucht wird erst mit „Termin buchen“.",
+    "appointmentNote": "Vom KI-Assistenten geöffnet, bitte prüfen. Geändert wird erst mit dem Knopf im Termin."
+  },
+  "edges": {
+    "back_one": "Zurück zu {{count}} Spalte: {{names}}",
+    "back_other": "Zurück zu {{count}} Spalten: {{names}}",
+    "forward_one": "Weiter zu {{count}} Spalte: {{names}}",
+    "forward_other": "Weiter zu {{count}} Spalten: {{names}}"
+  },
+  "gaps": {
+    "scope_one": "{{count}} Tage ab {{day}}",
+    "scope_other": "{{count}} Tage ab {{day}}",
+    "scopePerson_one": "{{count}} Tage ab {{day}}, nur {{name}}",
+    "scopePerson_other": "{{count}} Tage ab {{day}}, nur {{name}}",
+    "moved_one": "{{count}} Termine bei {{name}} verschoben",
+    "moved_other": "{{count}} Termine bei {{name}} verschoben"
+  },
+  "hrFollowUp": {
+    "due": "Fällig am {{date}}."
+  },
+  "groupBooking": {
+    "booked_one": "Gemeinsam gebucht: {{count}} Termine ab {{time}}.",
+    "booked_other": "Gemeinsam gebucht: {{count}} Termine ab {{time}}."
+  },
+  "series": {
+    "cancelled_one": "{{count}} Termine storniert, Serie beendet",
+    "cancelled_other": "{{count}} Termine storniert, Serie beendet"
+  },
+  "waitlist": {
+    "freeWith": "{{when}} bei {{name}}"
+  },
+  "failedRestore": {
+    "noReplacement": "Kein Ersatz gewünscht",
+    "noReplacementTitle": "Kein Ersatz gewünscht?"
+  },
+  "head": {
+    "today": "Heute"
+  },
+  "roomInfo": {
+    "onDay": "Am {{date}}"
+  },
+  "cancelled": {
+    "chip": "Storniert {{total}}"
+  },
+  "hoverCard": {
+    "firstVisit": "Erstbesuch",
+    "regular": "Stammgast",
+    "duration": "{{minutes}} Min.",
+    "guestLate": "Gast {{late}}",
+    "arrives": "kommt {{time}}",
+    "booking": "Buchung",
+    "areas": "Bereiche",
+    "series": "Serie",
+    "source": "Quelle",
+    "package": "Paket",
+    "payment": "Zahlung",
+    "visits": "Besuche",
+    "likes": "Vorlieben",
+    "flow": "{{flow}} Min."
+  },
+  "preview": {
+    "appointment": "Termin",
+    "admission": "Eintritt"
+  },
+  "freeTime": {
+    "booked": "Gebucht: {{guest}}, {{when}}"
+  },
+  "waitlistChip": {
+    "title": "WARTELISTE · {{number}}",
+    "label": "Warteliste {{number}}",
+    "name": "Warteliste",
+    "document": "Warteliste {{date}}"
+  },
+  "header": {
+    "searchShort": "Suchen"
+  },
+  "hoverText": {
+    "flow": "Ablauf: {{text}}",
+    "preparation": "Vorbereitung: {{text}}",
+    "serving": "Bereitstellen: {{text}}",
+    "note": "Notiz: {{text}}"
+  }
+}

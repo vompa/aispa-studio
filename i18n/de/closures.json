@@ -1,0 +1,284 @@
+{
+  "page": {
+    "pageTitle": {
+      "text": "Schließzeiten und Raumsperren"
+    },
+    "formField": {
+      "label": "Standort"
+    },
+    "setupButton": {
+      "content": "Einrichtung"
+    },
+    "newButton": {
+      "automationName": "Neue Schließzeit"
+    },
+    "textBlock": {
+      "text": "Neue Schließzeit"
+    },
+    "infoBar": {
+      "title": "Die Schließzeiten konnten nicht geladen werden",
+      "actionText": "Erneut laden"
+    },
+    "textBlock2": {
+      "text": "Wird geladen …"
+    },
+    "textBlock3": {
+      "text": "Es gibt noch keinen Standort."
+    },
+    "emptyNewClosureButton": {
+      "content": "Schließzeit anlegen"
+    },
+    "emptyNewRoomButton": {
+      "content": "Raum sperren"
+    },
+    "filterBar": {
+      "automationName": "Art der Einträge"
+    },
+    "textBlock4": {
+      "text": "Es gibt keine kommende Schließzeit und keine kommende Raumsperre."
+    },
+    "textBlock5": {
+      "text": "Für diese Auswahl gibt es keine Einträge."
+    },
+    "upcomingList": {
+      "automationName": "Kommende Schließzeiten und Raumsperren"
+    },
+    "pastList": {
+      "automationName": "Vergangene Schließzeiten und Raumsperren"
+    },
+    "newKindChoice": {
+      "automationName": "Gilt für"
+    },
+    "textBlock6": {
+      "text": "Gilt für"
+    },
+    "newKindLocation": {
+      "content": "Ganzer Standort"
+    },
+    "newKindRoom": {
+      "content": "Einzelner Raum"
+    },
+    "infoBar2": {
+      "title": "Nicht gespeichert",
+      "actionText": "Erneut versuchen"
+    },
+    "deleteButton": {
+      "content": "Löschen"
+    },
+    "setupPanel": {
+      "title": "Einrichtung",
+      "subtitle": "Schließzeiten"
+    },
+    "textBlock7": {
+      "text": "Nachricht an den Gast bei einer Absage"
+    },
+    "textBlock8": {
+      "text": "Nicht eingerichtet: Die Wartezeit des Standorts ließ sich nicht laden."
+    },
+    "textBlock9": {
+      "text": "Senden nach (Minuten)"
+    },
+    "guestDelayField": {
+      "automationName": "Wartezeit vor der Nachricht an den Gast in Minuten"
+    },
+    "guestDelayButton": {
+      "content": "Wartezeit speichern"
+    },
+    "title": "Schließzeiten",
+    "closureFilterOptionLabel": "Standort geschlossen",
+    "closureFilterOptionLabel2": "Raum gesperrt",
+    "emptyHint": "Betriebsurlaub, Feiertag oder eine Raumsperre eintragen.",
+    "effectHint": "In dieser Zeit gibt es keine freien Zeiten. Bestehende Termine bleiben, bis man sie absagt oder umbucht."
+  },
+  "view": {
+    "cancelAppointmentsButton": {
+      "content": "Termine absagen …"
+    },
+    "textBlock": {
+      "text": "Art"
+    },
+    "stackPanel": {
+      "automationName": "Art der Schließzeit"
+    },
+    "textBlock2": {
+      "text": "Texte"
+    },
+    "formField": {
+      "label": "Grund für das Team",
+      "help": "Sehen nur Mitarbeitende, z. B. „Wasserschaden im Keller, Trocknung“."
+    },
+    "formField2": {
+      "label": "Text für Gäste"
+    },
+    "textBlock3": {
+      "text": "Wird geladen …"
+    },
+    "noticeList": {
+      "automationName": "Absagen wegen dieser Schließzeit"
+    },
+    "button": {
+      "content": "Jetzt senden"
+    },
+    "button2": {
+      "content": "Nicht senden"
+    },
+    "newText": "Neue Schließzeit",
+    "saveFailedText": "Die Schließzeit konnte nicht gespeichert werden. Bitte die markierten Felder prüfen.",
+    "savedToast": "Schließzeit gespeichert",
+    "deletedToast": "Schließzeit gelöscht",
+    "noDeleteHint": "Wurden wegen dieser Schließzeit Termine abgesagt, bleibt sie als Verlauf stehen und lässt sich nicht löschen.",
+    "cancelHint": "Absagen darf, wer buchen darf.",
+    "fetch": "Die Schließzeit konnte nicht geladen werden.",
+    "internalReasonError": "Höchstens {{maxText}} Zeichen.",
+    "guestTextError": "Höchstens {{maxText}} Zeichen.",
+    "deleteItem": "Die Schließzeit wurde nicht gelöscht.",
+    "notifyText": "Die Nachricht ist schon gesendet oder zurückgenommen.",
+    "notifyText2": "Die Nachricht ließ sich nicht ändern."
+  },
+  "notice": {
+    "channelAi": "{{channel}} · KI",
+    "refunded": "{{amount}} retourniert",
+    "refundedVia": "{{amount}} retourniert ({{way}})",
+    "notRefunded": "nicht retourniert",
+    "sendingAt": "Nachricht an den Gast geht um {{time}} raus.",
+    "sendNowName": "Nachricht an {{guest}} jetzt senden",
+    "cancelName": "Nachricht an {{guest}} nicht senden",
+    "wishDay": "Warteliste, Wunsch {{from}}, {{treatment}}",
+    "wishRange": "Warteliste, Wunsch {{from}} bis {{until}}, {{treatment}}",
+    "waitlist": "Warteliste, {{treatment}}",
+    "state": {
+      "queued": "wird gesendet",
+      "sent": "gesendet",
+      "skipped": "nicht gesendet",
+      "failed": "fehlgeschlagen",
+      "withdrawn": "nicht gesendet (zurückgenommen)"
+    }
+  },
+  "kind": {
+    "vacation": "Betriebsurlaub",
+    "specialClosure": {
+      "label": "Feiertag oder Sonderschließung",
+      "short": "Sonderschließung"
+    },
+    "outage": {
+      "label": "Ausfall (Schaden, Krankheit, Behörde)",
+      "short": "Ausfall"
+    }
+  },
+  "form": {
+    "title": "Schließzeiten",
+    "firstDayMissing": "Bitte den ersten geschlossenen Tag wählen.",
+    "lastDayMissing": "Bitte den letzten geschlossenen Tag wählen.",
+    "protocolHeader": "Protokoll der Absagen ({{total}})",
+    "guestTextHint": "Kurz; steht im Kundenbereich, beim Assistenten und in der Absage. Leer: „{{kind}}“ in einem Standardsatz.",
+    "createdBy": "Angelegt von {{by}} am {{at}}.",
+    "deleteTitle": "Schließzeit löschen?",
+    "deleteText": "Die Schließzeit „{{name}}“ ist danach weg. Termine werden nicht angefasst; ab dann gibt es in der Zeit wieder freie Zeiten.",
+    "deleteConfirm": "Löschen",
+    "openAppointments_one": "{{count}} Termin liegt in der Schließzeit und bleibt gebucht, bis er abgesagt wird.",
+    "openAppointments_other": "{{count}} Termine liegen in der Schließzeit und bleiben gebucht, bis sie abgesagt werden.",
+    "openWaitlist_one": "{{count}} Eintrag der Warteliste hat den Wunsch in der Schließzeit und wartet auf eine Nachricht.",
+    "openWaitlist_other": "{{count}} Einträge der Warteliste haben den Wunsch in der Schließzeit und warten auf eine Nachricht.",
+    "notLoaded": "Die Termine wurden nicht geladen. {{error}}",
+    "notCancelled": "Die Termine wurden nicht abgesagt. {{error}}",
+    "failed": "{{failed}} nicht möglich",
+    "refundsFailed_one": "{{count}} Anzahlung nicht retourniert (an der Kassa erstatten)",
+    "refundsFailed_other": "{{count}} Anzahlungen nicht retourniert (an der Kassa erstatten)"
+  },
+  "language": {
+    "german": "Deutsch"
+  },
+  "cancel": {
+    "depositRefunded": "Anzahlung {{amount}} wird retourniert",
+    "depositToRefund": "Anzahlung zu erstatten",
+    "depositAndTreatwell": "{{deposit}} · bei Treatwell bezahlt",
+    "paidAtTreatwell": "bei Treatwell bezahlt",
+    "channel": {
+      "mail": "Mail",
+      "none": "kein Kontakt"
+    },
+    "wishDay": "Wunsch {{from}} · {{treatment}}",
+    "wishRange": "Wunsch {{from}} bis {{until}} · {{treatment}}",
+    "title": "Termine absagen?",
+    "message": "Die gewählten Termine sind danach abgesagt („storniert durch Betrieb“), ohne Ausfallgebühr; eine geleistete Anzahlung geht über die Kassa zurück. Die Gäste bekommen die Nachricht unten in ihrer Sprache; vorher geht nichts hinaus.",
+    "confirm": "Termine absagen",
+    "empty": "In der Schließzeit gibt es keinen offenen Termin und keinen Eintrag der Warteliste mehr.",
+    "listLabel_one": "Termine in der Schließzeit ({{count}} Termin)",
+    "listLabel_other": "Termine in der Schließzeit ({{count}} Termine)",
+    "waitlistLabel": "Warteliste ({{total}})",
+    "waitlistHint": "Der Wunsch fällt in die Schließzeit. Die Gäste bekommen eine kurze Nachricht in ihrer Sprache und bleiben auf der Liste, sofern sie nicht abspringen.",
+    "textHint": "Je Gast ersetzt AISPA Studio {Anrede}, {Behandlung} und {Zeit}. Der Text ist die deutsche Vorlage zur Art der Schließzeit und frei bearbeitbar; Gäste mit einer anderen Sprache (Englisch, Französisch, Italienisch) bekommen die Standardvorlage ihrer Sprache. Eine Rückzahlung der Anzahlung ergänzt AISPA Studio dort, wo es eine gibt.",
+    "noneChosen": "Kein Termin gewählt.",
+    "notifyEntries_one": "{{count}} Eintrag benachrichtigen",
+    "notifyEntries_other": "{{count}} Einträge benachrichtigen",
+    "cancelAndNotify_one": "{{count}} Termin absagen, {{waiting}} benachrichtigen",
+    "cancelAndNotify_other": "{{count}} Termine absagen, {{waiting}} benachrichtigen",
+    "cancelAppointments_one": "{{count}} Termin absagen",
+    "cancelAppointments_other": "{{count}} Termine absagen",
+    "summary": {
+      "mail": "{{mail}} Mail",
+      "sms": "{{sms}} SMS",
+      "noMessage": "Es wird keine Nachricht gesendet.",
+      "messages_one": "{{count}} Nachricht wird gesendet ({{ways}}).",
+      "messages_other": "{{count}} Nachrichten werden gesendet ({{ways}}).",
+      "noContact_one": "{{count}} Gast hat keinen Kontakt und wird nicht benachrichtigt.",
+      "noContact_other": "{{count}} Gäste haben keinen Kontakt und werden nicht benachrichtigt.",
+      "languages": "Nachrichten nach Sprache: {{languages}}.",
+      "refunds_one": "Eine Anzahlung ({{amount}}) geht über die Kassa zurück (Storno-Beleg, auf dem Zahlungsweg der Einzahlung).",
+      "refunds_other": "{{count}} Anzahlungen ({{amount}}) gehen über die Kassa zurück (je ein Storno-Beleg, auf dem Zahlungsweg der Einzahlung)."
+    },
+    "subjectMissing": "Bitte einen Betreff eintragen.",
+    "subjectTooLong": "Der Betreff darf höchstens {{max}} Zeichen haben.",
+    "textMissing": "Bitte den Text der Nachricht eintragen.",
+    "textTooLong": "Der Text darf höchstens {{max}} Zeichen haben.",
+    "reviseFailed": "Die KI konnte den Text nicht umformulieren."
+  },
+  "cancelled": {
+    "reason": "Grund: {{reason}}",
+    "appointments_one": "{{count}} Termin",
+    "appointments_other": "{{count}} Termine",
+    "waitlistEntries_one": "{{count}} Eintrag der Warteliste",
+    "waitlistEntries_other": "{{count}} Einträge der Warteliste",
+    "both": "{{appointments}} und {{entries}}",
+    "refundsFailed_one": "Bei {{count}} Termin ließ sich die Anzahlung nicht über die Kassa retournieren (z. B. Kassa außer Betrieb). Die Nachricht nennt keine Rückzahlung. Bitte an der Kassa erstatten.",
+    "refundsFailed_other": "Bei {{count}} Terminen ließ sich die Anzahlung nicht über die Kassa retournieren (z. B. Kassa außer Betrieb). Die Nachricht nennt keine Rückzahlung. Bitte an der Kassa erstatten.",
+    "appointmentsCancelled_one": "{{count}} Termin abgesagt",
+    "appointmentsCancelled_other": "{{count}} Termine abgesagt",
+    "messages_one": "{{count}} Nachricht",
+    "messages_other": "{{count}} Nachrichten",
+    "notified_one": "{{count}} Wartelisten-Eintrag benachrichtigt",
+    "notified_other": "{{count}} Wartelisten-Einträge benachrichtigt",
+    "refunded_one": "{{count}} Anzahlung retourniert",
+    "refunded_other": "{{count}} Anzahlungen retourniert",
+    "withoutContact_one": "{{count}} ohne Kontakt",
+    "withoutContact_other": "{{count}} ohne Kontakt"
+  },
+  "phase": {
+    "planned": "Geplant",
+    "active": "Läuft",
+    "ended": "Beendet"
+  },
+  "setup": {
+    "delayError": "Bitte eine ganze Zahl von 0 bis 60 eingeben.",
+    "notSaved": "Die Wartezeit wurde nicht gespeichert. Bitte noch einmal versuchen.",
+    "saved": "Wartezeit gespeichert",
+    "guestDelayHint": "Sagt das Team ab, geht die Nachricht erst danach raus. Beginnt der Termin in weniger als 2 Stunden, geht sie sofort. 0 sendet immer sofort."
+  },
+  "list": {
+    "type": {
+      "room": "Raum",
+      "location": "Standort"
+    },
+    "loadFailed": "Die Schließzeiten konnten nicht geladen werden.",
+    "filter": {
+      "all": "Alle",
+      "allCounted": "Alle {{total}}",
+      "location": "Standort geschlossen {{total}}",
+      "room": "Raum gesperrt {{total}}"
+    },
+    "emptyTitle": "{{location}} ist durchgehend offen",
+    "past": "Vergangene ({{total}})",
+    "open": "{{what}} offen",
+    "noneOpen": "keine offenen Termine"
+  }
+}

@@ -5680,7 +5680,7 @@
         "tags": [
           "Berichte"
         ],
-        "summary": "Management-Bericht als PDF per Mail an die eingetippte Adresse (über die Queue); Inhalt wie GET …/management/pdf, auch mit analysisId. Vermerk im Export-Protokoll mit Empfänger.",
+        "summary": "Management-Bericht als PDF per Mail an die eingetippte Adresse (über die Queue); Inhalt wie GET …/management/pdf, auch mit analysisId, aber ohne die Liste der offenen Gutscheine und ohne Krankenstand. Vermerk im Export-Protokoll mit Empfänger.",
         "operationId": "SendManagementReportPdf",
         "parameters": [
           {
@@ -7161,12 +7161,50 @@
         }
       }
     },
+    "/api/v1/appointments/{appointmentId}/restoration/dismissal": {
+      "post": {
+        "tags": [
+          "Kalender"
+        ],
+        "summary": "„Kein Ersatz gewünscht“ (T-180): schließt den offenen Fall aus „failed-restores“ mit angemeldeter Person und Zeit; beides steht im Verlauf des Termins. Ist nichts mehr offen, ändert sich nichts (204); 404, wenn es zu dem Termin keinen Fall gibt. Scheitert das Zurücknehmen später erneut, ist wieder ein Fall offen.",
+        "operationId": "DismissFailedRestore",
+        "parameters": [
+          {
+            "name": "appointmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/v1/locations/{locationId}/failed-restores": {
       "get": {
         "tags": [
           "Kalender"
         ],
-        "summary": "Offene Fälle des Standorts (T-156): der Gast hat die Absage des Betriebs bekommen, das Zurücknehmen ist gescheitert, und es steht noch kein Ersatztermin (Zurücknehmen zu neuer Zeit oder ein neuer Termin für den Gast seit dem Scheitern).",
+        "summary": "Offene Fälle des Standorts (T-156): der Gast hat die Absage des Betriebs bekommen, das Zurücknehmen ist gescheitert, und es steht noch kein Ersatztermin (Zurücknehmen zu neuer Zeit oder ein neuer Termin für den Gast seit dem Scheitern) und niemand „Kein Ersatz gewünscht“ gemeldet hat (T-180).",
         "operationId": "ListFailedRestores",
         "parameters": [
           {
@@ -8688,8 +8726,43 @@
         "tags": [
           "Kunden"
         ],
-        "summary": "Datenschutz-Auskunft nach Art. 15 DSGVO als PDF: Stammdaten, Kontakt, Wünsche, Termine, Eintritte, Warteliste, Zahlungen, Gutscheine, Einwilligung in Werbung, Nachrichten, Online-Konto, Verlauf der Änderungen; die Anamnese nur mit dem Recht „Anamnese lesen“, sonst ein fester Satz.",
+        "summary": "Datenschutz-Auskunft nach Art. 15 DSGVO als PDF: Stammdaten, Kontakt, Wünsche, Termine mit Notiz und Stornogrund, Nachsorge, Terminserien, Eintritte, Warteliste, Zahlungen, Gutscheine, Einwilligung in Werbung, Nachrichten, Nachrichten an den Gast, Online-Konto, Verlauf der Änderungen, immer alle Standorte; die Anamnese nur mit dem Recht „Anamnese lesen“, sonst ein fester Satz. Jedes Erzeugen wird vermerkt und steht in der nächsten Auskunft unter „Frühere Auskünfte“. Anonymisierte Gäste sind nicht gefunden, dann entsteht auch kein Vermerk.",
         "operationId": "CustomerDisclosurePdf",
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/v1/customers/{customerId}/export": {
+      "get": {
+        "tags": [
+          "Kunden"
+        ],
+        "summary": "Export nach Art. 20 DSGVO als JSON-Datei: die Daten, die der Gast selbst bereitgestellt hat (Stammdaten, Kontakt, Wünsche, Termine, Eintritte, Warteliste, Einwilligung in Werbung), immer alle Standorte; ohne interne Notizen, Vermerke, Kennzeichen, Stornogründe, Nachsorge, Zahlungen und Verlauf. Die Anamnese nur mit dem Recht „Anamnese lesen“, sonst „healthWithheld“. Anonymisierte Gäste sind nicht gefunden.",
+        "operationId": "CustomerDataExport",
         "parameters": [
           {
             "name": "customerId",
@@ -21475,7 +21548,7 @@
         "tags": [
           "Unternehmen"
         ],
-        "summary": "Registriert ein neues Spa-Unternehmen mit Inhaber-Konto und meldet an. Danach einen Passkey hinzufügen.",
+        "summary": "Registriert ein neues Spa-Unternehmen mit Inhaber-Konto und meldet an; neben einem vorhandenen Spa nur, wenn der Betreiber das einschaltet (sonst 403). Danach einen Passkey hinzufügen.",
         "operationId": "SignUpTenant",
         "requestBody": {
           "content": {
@@ -21516,7 +21589,7 @@
         "tags": [
           "Unternehmen"
         ],
-        "summary": "Name, Land und Firmendaten des Spas.",
+        "summary": "Name, Land und Firmendaten des Spas, dazu die Rechtsgrundlage der Datenschutz-Auskunft nach dem Land.",
         "operationId": "GetTenant",
         "responses": {
           "200": {
@@ -24610,7 +24683,7 @@
         "tags": [
           "Kosten"
         ],
-        "summary": "Vollkosten und Deckungsbeitrag je Behandlung an einem Standort; ohne Monat der laufende Monat.",
+        "summary": "Vollkosten und Deckungsbeitrag je Behandlung an einem Standort; ohne Monat der laufende Monat. Die Herleitung zum Personal nennt den Stundensatz nur mit dem Recht auf die Stundensätze je Person.",
         "operationId": "AnalyzeTreatmentCosts",
         "parameters": [
           {
@@ -28611,7 +28684,7 @@
         "tags": [
           "Berichte"
         ],
-        "summary": "Pflichtberichte: Kassen je Land, Gutscheinbestand (Summe nur mit dem Recht „Berichte mit Beträgen“), Pakete, Arbeitszeitaufzeichnungen des Monats.",
+        "summary": "Pflichtberichte: Kassen je Land, Gutscheinbestand (Summe nur mit dem Recht „Berichte mit Beträgen“), Pakete, Arbeitszeitaufzeichnungen des Monats (Krankenstand je Person nur mit dem Recht, den Standort zu verwalten oder Personalunterlagen zu lesen).",
         "operationId": "GetComplianceReport",
         "parameters": [
           {
@@ -39240,6 +39313,38 @@
           }
         }
       },
+      "CashDifferenceDay": {
+        "required": [
+          "date",
+          "closings",
+          "surplus",
+          "shortfall",
+          "balance"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "closings": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "surplus": {
+            "type": "number",
+            "format": "double"
+          },
+          "shortfall": {
+            "type": "number",
+            "format": "double"
+          },
+          "balance": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "CashMovementDto": {
         "required": [
           "id",
@@ -40515,6 +40620,10 @@
             "default": 0
           },
           "amountsHidden": {
+            "type": "boolean",
+            "default": false
+          },
+          "sickLeaveHidden": {
             "type": "boolean",
             "default": false
           }
@@ -46209,6 +46318,47 @@
           }
         }
       },
+      "LaborCostRow": {
+        "required": [
+          "employeeId",
+          "name",
+          "hours",
+          "hourlyCost",
+          "defaultRate",
+          "cost"
+        ],
+        "type": "object",
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "hours": {
+            "type": "number",
+            "format": "double"
+          },
+          "hourlyCost": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "defaultRate": {
+            "type": "boolean"
+          },
+          "cost": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
       "LapsingGuest": {
         "required": [
           "customerId",
@@ -46232,6 +46382,38 @@
           "visits": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "LateCancellationSummary": {
+        "required": [
+          "late",
+          "earlier",
+          "afterStart",
+          "unknown"
+        ],
+        "type": "object",
+        "properties": {
+          "late": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "earlier": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "afterStart": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unknown": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "automatic": {
+            "type": "integer",
+            "format": "int32",
+            "default": 0
           }
         }
       },
@@ -47086,6 +47268,72 @@
               "$ref": "#/components/schemas/TrendPoint"
             }
           },
+          "cashDifferences": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CashDifferenceDay"
+            }
+          },
+          "taxByRate": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/TaxLineDto"
+            }
+          },
+          "notTaxable": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/NonTaxableAmount"
+            }
+          },
+          "laborCosts": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/LaborCostRow"
+            }
+          },
+          "openVouchers": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OpenVoucherList"
+              }
+            ]
+          },
+          "lateCancellations": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LateCancellationSummary"
+              }
+            ]
+          },
+          "sickLeave": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SickLeaveSummary"
+              }
+            ]
+          },
           "loadByWeekday": {
             "type": [
               "null",
@@ -47543,6 +47791,22 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "NonTaxableAmount": {
+        "required": [
+          "label",
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
           }
         }
       },
@@ -48664,6 +48928,75 @@
           "closes": {
             "type": "string",
             "format": "time"
+          }
+        }
+      },
+      "OpenVoucherList": {
+        "required": [
+          "count",
+          "balance",
+          "rows"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "balance": {
+            "type": "number",
+            "format": "double"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpenVoucherRow"
+            }
+          }
+        }
+      },
+      "OpenVoucherRow": {
+        "required": [
+          "maskedCode",
+          "kind",
+          "soldOn",
+          "validUntil",
+          "balance",
+          "unitsLeft",
+          "expired"
+        ],
+        "type": "object",
+        "properties": {
+          "maskedCode": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "soldOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "validUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "balance": {
+            "type": "number",
+            "format": "double"
+          },
+          "unitsLeft": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "expired": {
+            "type": "boolean"
           }
         }
       },
@@ -53591,6 +53924,23 @@
           }
         }
       },
+      "SickLeaveSummary": {
+        "required": [
+          "days",
+          "previousDays"
+        ],
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "previousDays": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "SignInCodeRequest": {
         "required": [
           "email",
@@ -56964,6 +57314,12 @@
               {
                 "$ref": "#/components/schemas/CompanyProfile"
               }
+            ]
+          },
+          "disclosureBasis": {
+            "type": [
+              "null",
+              "string"
             ]
           }
         }
