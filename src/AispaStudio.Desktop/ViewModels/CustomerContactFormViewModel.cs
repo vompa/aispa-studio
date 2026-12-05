@@ -57,9 +57,8 @@ public sealed partial class CustomerContactFormViewModel : LocalizedViewModel
         BirthDate = customer.BirthDate?.ToString("dd.MM.yyyy", German) ?? "";
         Note = customer.Note ?? "";
         AllLanguages = [new LanguageChoice(null, Translator.Translate(TextKeys.Keys.Choice.GuestLanguage.German)), .. GuestLanguages.All.Select(l => new LanguageChoice(l.Code, l.Name))];
-        Salutations = SalutationChoice.For(Translator);
         Language = AllLanguages.FirstOrDefault(l => l.Code == customer.Language) ?? AllLanguages[0];
-        Salutation = Salutations.First(s => s.Value == customer.Salutation);
+        _salutation = Salutations.First(s => s.Value == customer.Salutation);
         PreferredName = customer.PreferredName ?? "";
         Pronouns = customer.Pronouns ?? "";
         TitlesBefore = customer.TitlesBefore ?? "";
@@ -94,7 +93,19 @@ public sealed partial class CustomerContactFormViewModel : LocalizedViewModel
     public IReadOnlyList<LanguageChoice> AllLanguages { get; }
 
     /// <summary>Anreden zur Auswahl.</summary>
-    public IReadOnlyList<SalutationChoice> Salutations { get; }
+    public IReadOnlyList<SalutationChoice> Salutations => CachedChoices(ref _salutations, SalutationChoice.For);
+
+    private IReadOnlyList<SalutationChoice>? _salutations;
+
+    /// <summary>Beim Sprachwechsel entstehen die Anreden neu; die Wahl folgt dem Wert.</summary>
+    protected override void RenewChoiceLists()
+    {
+        var salutation = _salutation.Value;
+        _salutations = null;
+        OnPropertyChanged(nameof(Salutations));
+        _salutation = Salutations.First(s => s.Value == salutation);
+        OnPropertyChanged(nameof(Salutation));
+    }
 
     /// <summary>Auswahl „Titel in der Anrede“.</summary>
     public IReadOnlyList<GreetingTitleChoice> GreetingTitles { get; }
@@ -128,9 +139,20 @@ public sealed partial class CustomerContactFormViewModel : LocalizedViewModel
     [ObservableProperty]
     public partial LanguageChoice Language { get; set; }
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(AddressPreview), nameof(GreetingPreview))]
-    public partial SalutationChoice Salutation { get; set; }
+    public SalutationChoice Salutation
+    {
+        get => _salutation;
+        set
+        {
+            if (SetChoice(ref _salutation, value))
+            {
+                OnPropertyChanged(nameof(AddressPreview));
+                OnPropertyChanged(nameof(GreetingPreview));
+            }
+        }
+    }
+
+    private SalutationChoice _salutation;
 
     [ObservableProperty]
     public partial string PreferredName { get; set; }

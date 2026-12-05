@@ -86,15 +86,32 @@ public partial class GroupEntryViewModel(GroupGuestViewModel guest, IReadOnlyLis
 {
     public GroupGuestViewModel Guest { get; } = guest;
 
-    public IReadOnlyList<TreatmentChoice> Choices { get; } = choices;
+    private TreatmentChoice _choice = choice;
 
-    [ObservableProperty]
-    public partial TreatmentChoice Choice { get; set; } = choice;
+    public IReadOnlyList<TreatmentChoice> Choices { get; private set; } = choices;
 
-    partial void OnChoiceChanged(TreatmentChoice value)
+    public TreatmentChoice Choice
     {
-        Guest.TreatmentError = null;
-        changed();
+        get => _choice;
+        set
+        {
+            // Beim Tausch der Liste schreibt die ComboBox kurz null; das ist keine Wahl.
+            if (value is not null && SetProperty(ref _choice, value))
+            {
+                Guest.TreatmentError = null;
+                changed();
+            }
+        }
+    }
+
+    /// <summary>Dieselbe Wahl aus der Liste in der neuen Sprache; sie gilt nicht als geändert, es wird nicht neu gesucht.</summary>
+    internal void Renew(IReadOnlyList<TreatmentChoice> renewed)
+    {
+        var chosen = renewed.First(c => (c.Id, c.AreaId, c.Minutes) == (_choice.Id, _choice.AreaId, _choice.Minutes));
+        Choices = renewed;
+        OnPropertyChanged(nameof(Choices));
+        _choice = chosen;
+        OnPropertyChanged(nameof(Choice));
     }
 }
 
@@ -139,7 +156,7 @@ public partial class GroupBookingViewModel : LocalizedViewModel
     private readonly TimeZoneInfo _zone;
     private readonly Func<GroupBookingResult, bool, Task> _booked;
     private readonly Action _close;
-    private readonly IReadOnlyList<TreatmentChoice> _choices;
+    private IReadOnlyList<TreatmentChoice>? _choices;
     private int _searchVersion;
     private string? _searchedKey;
     private Task? _search;
@@ -156,8 +173,6 @@ public partial class GroupBookingViewModel : LocalizedViewModel
         DateText = DateInputParser.Format(date);
         _booked = booked;
         _close = close;
-        _choices = [TreatmentChoice.None(Translator), .. resources.Treatments.Select(t => TreatmentChoice.Of(t, Translator)),
-            .. resources.Rooms.Where(r => r.IsArea).SelectMany(r => AreaMinutes.Select(m => TreatmentChoice.Area(r, m, Translator)))];
         Guests.CollectionChanged += (_, _) => OnPropertyChanged(nameof(CanAddGuest));
         Steps.CollectionChanged += (_, _) => OnPropertyChanged(nameof(CanAddStep));
         BookCommand.CanExecuteChanged += (_, _) => OnPropertyChanged(nameof(BookBlocker));
@@ -165,10 +180,24 @@ public partial class GroupBookingViewModel : LocalizedViewModel
         AddGuest();
         AddGuest();
         AddStep();
-        var first = _choices.Count > 1 ? _choices[1] : _choices[0];
+        var first = Choices.Count > 1 ? Choices[1] : Choices[0];
         foreach (var entry in Steps[0].Entries)
         {
             entry.Choice = first;
+        }
+    }
+
+    /// <summary>Behandlungen und Bereiche zur Wahl, für alle Abschnitte dieselbe Liste.</summary>
+    private IReadOnlyList<TreatmentChoice> Choices => CachedChoices(ref _choices, texts =>
+        [TreatmentChoice.None(texts), .. _resources.Treatments.Select(t => TreatmentChoice.Of(t, texts)),
+            .. _resources.Rooms.Where(r => r.IsArea).SelectMany(r => AreaMinutes.Select(m => TreatmentChoice.Area(r, m, texts)))]);
+
+    protected override void RenewChoiceLists()
+    {
+        _choices = null;
+        foreach (var entry in Steps.SelectMany(s => s.Entries))
+        {
+            entry.Renew(Choices);
         }
     }
 
@@ -379,7 +408,7 @@ public partial class GroupBookingViewModel : LocalizedViewModel
         Guests.Add(guest);
         foreach (var step in Steps)
         {
-            step.Entries.Add(new GroupEntryViewModel(guest, _choices, _choices[0], ChoicesChanged));
+            step.Entries.Add(new GroupEntryViewModel(guest, Choices, Choices[0], ChoicesChanged));
         }
 
         Renumber();
@@ -413,7 +442,7 @@ public partial class GroupBookingViewModel : LocalizedViewModel
         var step = new GroupStepViewModel(RemoveStep);
         foreach (var guest in Guests)
         {
-            step.Entries.Add(new GroupEntryViewModel(guest, _choices, _choices[0], ChoicesChanged));
+            step.Entries.Add(new GroupEntryViewModel(guest, Choices, Choices[0], ChoicesChanged));
         }
 
         Steps.Add(step);

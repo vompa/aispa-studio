@@ -82,6 +82,7 @@ public sealed partial class ManagementReportViewModel
     {
         _sectionTabs = null;
         OnPropertyChanged(nameof(SectionTabs));
+        RenewRangeChoices();
     }
 
     partial void OnSelectedSectionChanged(ReportArea value)

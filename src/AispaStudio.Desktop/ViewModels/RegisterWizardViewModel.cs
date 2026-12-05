@@ -20,7 +20,22 @@ public sealed partial class RegisterWizardViewModel(IWorkstationApi api, Current
     public event Func<CashRegisterDto, Task>? RegisterCreated;
     public event Action<CashRegisterDto>? RegisterUpdated;
 
-    public IReadOnlyList<CountryOption> Countries => field ??= CountryOption.For(Translator);
+    private IReadOnlyList<CountryOption>? _countries;
+
+    public IReadOnlyList<CountryOption> Countries => CachedChoices(ref _countries, CountryOption.For);
+
+    /// <summary>
+    /// Beim Sprachwechsel entsteht die Länderliste neu; die Wahl folgt dem Ländercode. Sie wird am Setter vorbei gesetzt: Das Land ändert sich nicht,
+    /// Anbieter und getippte Zugangsdaten bleiben.
+    /// </summary>
+    protected override void RenewChoiceLists()
+    {
+        var code = _country.Code;
+        _countries = null;
+        OnPropertyChanged(nameof(Countries));
+        _country = Countries.First(option => option.Code == code);
+        OnPropertyChanged(nameof(Country));
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowNoLocations))]
@@ -36,9 +51,23 @@ public sealed partial class RegisterWizardViewModel(IWorkstationApi api, Current
     [NotifyCanExecuteChangedFor(nameof(NextCommand), nameof(CreateCommand))]
     public partial LocationDto? Location { get; set; }
 
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(NextCommand), nameof(CreateCommand))]
-    public partial CountryOption Country { get; set; } = CountryOption.For(translator)[0];
+    private CountryOption _country = CountryOption.For(translator)[0];
+
+    public CountryOption Country
+    {
+        get => _country;
+        set
+        {
+            if (SetChoice(ref _country, value))
+            {
+                Provider = null;
+                Providers = [];
+                Error = null;
+                NextCommand.NotifyCanExecuteChanged();
+                CreateCommand.NotifyCanExecuteChanged();
+            }
+        }
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowNoProviders))]
@@ -133,13 +162,6 @@ public sealed partial class RegisterWizardViewModel(IWorkstationApi api, Current
         (_, true) => T(TextKeys.Keys.Register.Wizard.FinishText5),
         _ => T(TextKeys.Keys.Register.Wizard.FinishText6),
     };
-
-    partial void OnCountryChanged(CountryOption value)
-    {
-        Provider = null;
-        Providers = [];
-        Error = null;
-    }
 
     partial void OnProviderChanged(FiscalProviderDto? value)
     {

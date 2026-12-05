@@ -76,14 +76,14 @@ public partial class AbsenceAssistantViewModel : LocalizedViewModel
     private readonly Guid _employeeId;
     private readonly DateOnly _date;
     private readonly Guid? _roomClosureId;
-    private readonly string _where = "";
+    private readonly Func<ITranslator, string>? _closurePeriod;
     private readonly TimeZoneInfo _zone;
     private readonly Func<IReadOnlyList<AppointmentDto>, Task> _moved;
     private readonly Action _close;
 
     public AbsenceAssistantViewModel(IWorkstationApi api, Guid locationId, Guid employeeId, string name, DateOnly date, TimeZoneInfo zone,
         Func<IReadOnlyList<AppointmentDto>, Task> moved, Action close, ITranslator? translator = null)
-        : base(translator, nameof(PanelTitle), nameof(Title), nameof(EmptyText), nameof(PanelTabText), nameof(PanelCloseTip))
+        : base(translator, nameof(PanelTitle), nameof(Title), nameof(Where), nameof(ISidePanel.PanelSubtitle), nameof(EmptyText), nameof(PanelTabText), nameof(PanelCloseTip))
     {
         _api = api;
         _locationId = locationId;
@@ -95,13 +95,13 @@ public partial class AbsenceAssistantViewModel : LocalizedViewModel
         Name = name;
     }
 
-    /// <summary>Umbuchungshilfe für eine Raumsperre: <paramref name="name"/> ist der Raum, <paramref name="period"/> der Zeitraum der Sperre in Worten.</summary>
-    public AbsenceAssistantViewModel(IWorkstationApi api, Guid locationId, Guid roomClosureId, string name, string period, TimeZoneInfo zone,
+    /// <summary>Umbuchungshilfe für eine Raumsperre: <paramref name="name"/> ist der Raum, <paramref name="period"/> liefert den Zeitraum der Sperre in Worten der gewählten Sprache.</summary>
+    public AbsenceAssistantViewModel(IWorkstationApi api, Guid locationId, Guid roomClosureId, string name, Func<ITranslator, string> period, TimeZoneInfo zone,
         Func<IReadOnlyList<AppointmentDto>, Task> moved, Action close, ITranslator? translator = null)
         : this(api, locationId, Guid.Empty, name, default(DateOnly), zone, moved, close, translator)
     {
         _roomClosureId = roomClosureId;
-        _where = period;
+        _closurePeriod = period;
     }
 
     public string Name { get; }
@@ -110,7 +110,7 @@ public partial class AbsenceAssistantViewModel : LocalizedViewModel
 
     public string Title => IsRoomClosure ? T(TextKeys.Keys.Absence.Assistant.Title, new { name = Name }) : T(TextKeys.Keys.Absence.Assistant.Title2, new { name = Name });
 
-    public string Where => IsRoomClosure ? _where : DayLayout.DateText(_date);
+    public string Where => _closurePeriod?.Invoke(Translator) ?? DayLayout.DateText(_date);
 
     /// <summary>Text, wenn nichts umzubuchen ist.</summary>
     public string EmptyText => IsRoomClosure ? T(TextKeys.Keys.Absence.Assistant.EmptyText) : T(TextKeys.Keys.Absence.Assistant.EmptyText2);

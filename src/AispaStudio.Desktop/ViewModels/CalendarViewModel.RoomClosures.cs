@@ -48,7 +48,8 @@ public partial class CalendarViewModel
 
         ClosePanels();
         Ghost = null;
-        var assistant = new AbsenceAssistantViewModel(_api, _resources.Location.Id, band.Id, band.RoomName, DayLayout.ClosurePeriod(band.From, band.Until, _zone, Translator), _zone,
+        var zone = _zone;
+        var assistant = new AbsenceAssistantViewModel(_api, _resources.Location.Id, band.Id, band.RoomName, texts => DayLayout.ClosurePeriod(band.From, band.Until, zone, texts), zone,
             async moved =>
             {
                 ApplyAll(moved);

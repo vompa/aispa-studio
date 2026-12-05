@@ -43,7 +43,25 @@ public sealed class SidePanelLanguageTests
             page.Tab.PropertyChanged += (_, e) => page.TabChanged.Add(e.PropertyName);
         }
 
+        var room = new AbsenceAssistantViewModel(api.Client(), TestData.LocationId, Guid.NewGuid(), "Raum Zeder",
+            texts => DayLayout.ClosurePeriod(TestData.At(10), TestData.At(12), Vienna, texts), Vienna, _ => Task.CompletedTask, () => { }, translator);
+        var roomBefore = (room.PanelTitle, room.PanelSubtitle);
+        var roomChanged = new List<string?>();
+        room.PropertyChanged += (_, e) => roomChanged.Add(e.PropertyName);
+        var waitlist = pages.Select(p => p.Panel).OfType<WaitlistViewModel>().Single();
+        var print = (Hint: waitlist.PrintHint, Button: waitlist.Document!.PrintLabel);
+        var printChanged = new List<string?>();
+        waitlist.PropertyChanged += (_, e) => printChanged.Add(e.PropertyName);
+        waitlist.Document.PropertyChanged += (_, e) => printChanged.Add(e.PropertyName);
+
         translator.ChangeLanguage(I18NextTranslator.PseudoLanguage);
+
+        Assert.Contains(nameof(room.PanelSubtitle), roomChanged);
+        Assert.NotEqual(roomBefore.PanelSubtitle, room.PanelSubtitle);
+        Assert.Contains(nameof(waitlist.PrintHint), printChanged);
+        Assert.NotEqual(print.Hint, waitlist.PrintHint);
+        Assert.Contains(nameof(DocumentActionsViewModel.PrintLabel), printChanged);
+        Assert.NotEqual(print.Button, waitlist.Document.PrintLabel);
 
         foreach (var (tab, panel, before, changed, tabChanged) in pages)
         {
@@ -64,6 +82,7 @@ public sealed class SidePanelLanguageTests
         }
 
         GC.KeepAlive(vm);
+        GC.KeepAlive(room);
     }
 
     private static (string Title, string Tab, string CloseTip) Texts(ISidePanel panel) => (panel.PanelTitle, panel.PanelTabText, panel.PanelCloseTip);

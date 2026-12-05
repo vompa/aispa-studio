@@ -36,7 +36,7 @@ public abstract class LocalizedViewModel(ITranslator? translator, params string[
     /// damit niemand eine leere Wahl liest. Liefert, ob sich die Wahl geändert hat.
     /// </summary>
     protected bool SetChoice<TChoice>(ref TChoice field, TChoice value, [CallerMemberName] string? name = null)
-        where TChoice : class => value is not null && SetProperty(ref field, value, name);
+        where TChoice : class? => value is not null && SetProperty(ref field, value, name);
 
     private void FollowLanguage()
     {

@@ -65,18 +65,15 @@ public partial class FreeTimeViewModel : LocalizedViewModel
         _bookLabel = prefill?.BookLabel;
         _note = prefill?.Note;
         Treatments = [.. resources.Treatments.OrderBy(t => t.Category).ThenBy(t => t.Name)];
-        People = [new PersonChoice(null, T(TextKeys.Keys.Free.Time.All)), .. resources.Employees.Select(e => new PersonChoice(e.Id, e.InHouseName()))];
-        Person = People[0];
+        _person = People[0];
         Rooms = RoomsFor(null);
         Room = Rooms[0];
         var spoken = resources.Employees.SelectMany(e => e.Languages ?? []).ToHashSet();
         Languages = [new LanguageChoice(null, "egal"), .. GuestLanguages.All.Where(l => spoken.Contains(l.Code)).Select(l => new LanguageChoice(l.Code, l.Name))];
         Language = Languages[0];
         HasGenders = resources.Employees.Any(e => e.Gender is not null);
-        Genders = GenderChoice.For(Translator);
-        Parts = DayPartChoice.For(Translator);
-        Gender = Genders[0];
-        Part = Parts[0];
+        _gender = Genders[0];
+        _part = Parts[0];
         Guest = new CustomerSearchViewModel(api);
         Guest.Changed += OnGuestChanged;
 
@@ -112,7 +109,33 @@ public partial class FreeTimeViewModel : LocalizedViewModel
 
     public IReadOnlyList<TreatmentDto> Treatments { get; }
 
-    public IReadOnlyList<PersonChoice> People { get; }
+    public IReadOnlyList<PersonChoice> People => CachedChoices(ref _people,
+        texts => [new PersonChoice(null, texts.Translate(TextKeys.Keys.Free.Time.All)), .. _resources.Employees.Select(e => new PersonChoice(e.Id, e.InHouseName()))]);
+
+    private IReadOnlyList<PersonChoice>? _people;
+    private IReadOnlyList<GenderChoice>? _genders;
+    private IReadOnlyList<DayPartChoice>? _parts;
+
+    /// <summary>
+    /// Beim Sprachwechsel entstehen Personen, Wunsch Therapeutin/Therapeut und Tageszeit neu; die Wahl folgt dem Wert. Sie wird am Setter vorbei gesetzt,
+    /// damit nicht neu gesucht wird.
+    /// </summary>
+    protected override void RenewChoiceLists()
+    {
+        var (person, gender, part) = (_person.Id, _gender.Value, _part.Value);
+        _people = null;
+        _genders = null;
+        _parts = null;
+        OnPropertyChanged(nameof(People));
+        OnPropertyChanged(nameof(Genders));
+        OnPropertyChanged(nameof(Parts));
+        _person = People.First(p => p.Id == person);
+        _gender = Genders.First(g => g.Value == gender);
+        _part = Parts.First(p => p.Value == part);
+        OnPropertyChanged(nameof(Person));
+        OnPropertyChanged(nameof(Gender));
+        OnPropertyChanged(nameof(Part));
+    }
 
     public string DateText => DayLayout.DateText(_date);
 
@@ -131,8 +154,19 @@ public partial class FreeTimeViewModel : LocalizedViewModel
     [ObservableProperty]
     public partial TreatmentDto? Treatment { get; set; }
 
-    [ObservableProperty]
-    public partial PersonChoice Person { get; set; }
+    public PersonChoice Person
+    {
+        get => _person;
+        set
+        {
+            if (SetChoice(ref _person, value))
+            {
+                RefreshLimits();
+            }
+        }
+    }
+
+    private PersonChoice _person;
 
     /// <summary>Räume der gewählten Behandlung (ohne Behandlung alle Behandlungsräume); „Alle“ lässt den Server frei wählen.</summary>
     [ObservableProperty]
@@ -156,17 +190,39 @@ public partial class FreeTimeViewModel : LocalizedViewModel
     /// <summary>„Therapeutin“ oder „Therapeut“ zur Auswahl, sobald im Team jemand eine Angabe hat.</summary>
     public bool HasGenders { get; }
 
-    public IReadOnlyList<GenderChoice> Genders { get; }
+    public IReadOnlyList<GenderChoice> Genders => CachedChoices(ref _genders, GenderChoice.For);
 
-    public IReadOnlyList<DayPartChoice> Parts { get; }
+    public IReadOnlyList<DayPartChoice> Parts => CachedChoices(ref _parts, DayPartChoice.For);
 
     /// <summary>Wunsch des Gastes: Zeiten bei Personen mit anderer Angabe fallen weg, Personen ohne Angabe bleiben.</summary>
-    [ObservableProperty]
-    public partial GenderChoice Gender { get; set; }
+    public GenderChoice Gender
+    {
+        get => _gender;
+        set
+        {
+            if (SetChoice(ref _gender, value))
+            {
+                Reload();
+            }
+        }
+    }
+
+    private GenderChoice _gender;
 
     /// <summary>Tageszeit des Wunsches (vormittags bis 12 Uhr, nachmittags 12 bis 17 Uhr, abends ab 17 Uhr).</summary>
-    [ObservableProperty]
-    public partial DayPartChoice Part { get; set; }
+    public DayPartChoice Part
+    {
+        get => _part;
+        set
+        {
+            if (SetChoice(ref _part, value))
+            {
+                RefreshLimits();
+            }
+        }
+    }
+
+    private DayPartChoice _part;
 
     /// <summary>Freie Zeiten ab jetzt (heute) bzw. ab Tagesbeginn, bei wenig Platz auch an den Folgetagen; zuerst die, die zum Gast passen und lückenlos anschließen.</summary>
     [ObservableProperty]
@@ -268,7 +324,8 @@ public partial class FreeTimeViewModel : LocalizedViewModel
         Reload();
     }
 
-    partial void OnPersonChanged(PersonChoice value)
+    /// <summary>Eine geänderte Einschränkung (Person, Tageszeit): Meldung ohne Treffer nachziehen und neu suchen.</summary>
+    private void RefreshLimits()
     {
         OnPropertyChanged(nameof(NoSlotsMessage));
         OnPropertyChanged(nameof(RelaxText));
@@ -283,15 +340,6 @@ public partial class FreeTimeViewModel : LocalizedViewModel
     }
 
     partial void OnLanguageChanged(LanguageChoice value) => Reload();
-
-    partial void OnGenderChanged(GenderChoice value) => Reload();
-
-    partial void OnPartChanged(DayPartChoice value)
-    {
-        OnPropertyChanged(nameof(NoSlotsMessage));
-        OnPropertyChanged(nameof(RelaxText));
-        Reload();
-    }
 
     private void Reload()
     {

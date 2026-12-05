@@ -232,26 +232,71 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
         }
     }
 
-    public IReadOnlyList<CompareChoice> CompareChoices => field ??= CompareChoice.For(Translator);
+    private IReadOnlyList<CompareChoice>? _compareChoices;
+    private IReadOnlyList<QuickRange>? _quickRanges;
 
-    public IReadOnlyList<QuickRange> QuickRanges => field ??= QuickRange.For(Translator);
+    public IReadOnlyList<CompareChoice> CompareChoices => CachedChoices(ref _compareChoices, CompareChoice.For);
+
+    public IReadOnlyList<QuickRange> QuickRanges => CachedChoices(ref _quickRanges, QuickRange.For);
 
     /// <summary>Steht in der Schnellwahl, wenn Von und Bis zu keiner anderen Wahl passen; die Schnellwahl zeigt so immer einen Wert.</summary>
     public QuickRange CustomRange => QuickRanges[^1];
 
     /// <summary>Womit der Zeitraum verglichen wird; wirkt auf alle Kacheln. Die Maske beginnt mit dem Vormonat im selben Abschnitt (ADR 0107) und sendet <c>compare</c> immer.</summary>
-    [ObservableProperty]
-    public partial CompareChoice? SelectedComparison { get; set; } = CompareChoice.For(translator)[1];
+    public CompareChoice? SelectedComparison
+    {
+        get => _selectedComparison;
+        set
+        {
+            if (SetChoice(ref _selectedComparison, value))
+            {
+                ReloadAfterRangeChange();
+            }
+        }
+    }
+
+    private CompareChoice? _selectedComparison = CompareChoice.For(translator)[1];
 
     private CompareChoice DefaultComparison => CompareChoices[1];
 
     private CompareChoice Comparison => SelectedComparison ?? DefaultComparison;
 
     /// <summary>Schnellwahl für Von und Bis; sie bleibt stehen, solange die Daten ihrem Zeitraum entsprechen.</summary>
-    [ObservableProperty]
-    public partial QuickRange? SelectedQuickRange { get; set; }
+    public QuickRange? SelectedQuickRange
+    {
+        get => _selectedQuickRange;
+        set
+        {
+            if (SetChoice(ref _selectedQuickRange, value))
+            {
+                ApplyQuickRange();
+            }
+        }
+    }
 
+    private QuickRange? _selectedQuickRange;
     private bool _applyingQuickRange;
+
+    /// <summary>
+    /// Beim Sprachwechsel entstehen Vergleich und Schnellwahl neu; der Vergleich folgt seinem Schlüssel, die Schnellwahl ihrer Stelle. Beide werden am Setter
+    /// vorbei gesetzt: Die Wahl ändert sich nicht, es wird nichts neu geladen und kein Zeitraum neu gerechnet.
+    /// </summary>
+    private void RenewRangeChoices()
+    {
+        var comparison = Comparison.Key;
+        var quickRange = _selectedQuickRange is { } selected ? PositionOf(_quickRanges, selected) : (int?)null;
+        _compareChoices = null;
+        _quickRanges = null;
+        OnPropertyChanged(nameof(CompareChoices));
+        OnPropertyChanged(nameof(QuickRanges));
+        _selectedComparison = CompareChoices.First(c => c.Key == comparison);
+        OnPropertyChanged(nameof(SelectedComparison));
+        if (quickRange is { } position)
+        {
+            _selectedQuickRange = QuickRanges[position];
+            OnPropertyChanged(nameof(SelectedQuickRange));
+        }
+    }
 
     /// <summary>Reicht „Bis“ bis heute oder darüber, fehlt dem heutigen Tag noch der Rest: Umsatz und Termine können noch wachsen.</summary>
     public bool IsTodayOpen => Until is { } until && until >= Today();
@@ -555,18 +600,16 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
 
     partial void OnUntilChanged(DateOnly? value) => RangeEdited();
 
-    partial void OnSelectedComparisonChanged(CompareChoice? value) => ReloadAfterRangeChange();
-
-    partial void OnSelectedQuickRangeChanged(QuickRange? value)
+    private void ApplyQuickRange()
     {
-        if (_applyingQuickRange || value?.Range is null)
+        if (_applyingQuickRange || SelectedQuickRange?.Range is not { } range)
         {
             return;
         }
 
         _applyingQuickRange = true;
         _rangeIsSet = true;
-        (From, Until) = value.Range(Today());
+        (From, Until) = range(Today());
         _applyingQuickRange = false;
         ReloadAfterRangeChange();
     }

@@ -107,6 +107,9 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
     private bool _switching;
     private bool _reverting;
     private IReadOnlyList<BusinessCategoryChoice>? _categoryFilters;
+    private IReadOnlyList<BusinessCategoryChoice>? _categoryChoices;
+    private BusinessCategoryChoice? _categoryFilter;
+    private BusinessCategoryChoice? _category;
 
     public string Title => T(TextKeys.Keys.Business.Info.AreaTitle);
 
@@ -117,7 +120,29 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
 
     public IReadOnlyList<BusinessCategoryChoice> CategoryFilters => _categoryFilters ??= [new(null, T(TextKeys.Keys.Business.Category.All)), .. CategoryChoices];
 
-    public IReadOnlyList<BusinessCategoryChoice> CategoryChoices { get; } = Categories(translator ?? Translations.German);
+    public IReadOnlyList<BusinessCategoryChoice> CategoryChoices => CachedChoices(ref _categoryChoices, Categories);
+
+    /// <summary>
+    /// Beim Sprachwechsel entstehen beide Kategorielisten neu; die Wahl folgt dem Wert. Sie wird am Setter vorbei gesetzt, damit nichts als Eingabe gilt.
+    /// Gruppenköpfe, Suche und die Zeilen zum Nachschlagen tragen ihren Text fest und werden neu gefüllt.
+    /// </summary>
+    protected override void RenewChoiceLists()
+    {
+        var (filter, category) = (CategoryFilter, Category);
+        _categoryChoices = _categoryFilters = null;
+        OnPropertyChanged(nameof(CategoryChoices));
+        OnPropertyChanged(nameof(CategoryFilters));
+        _categoryFilter = filter is null ? null : CategoryFilters.First(c => c.Value == filter.Value);
+        _category = category is null ? null : CategoryChoices.First(c => c.Value == category.Value);
+        OnPropertyChanged(nameof(CategoryFilter));
+        OnPropertyChanged(nameof(Category));
+        if (IsLoaded)
+        {
+            Rebuild();
+            FillReach(_current);
+            FillDetails(_current);
+        }
+    }
 
     public ObservableCollection<BusinessContactRow> Rows { get; } = [];
 
@@ -139,8 +164,17 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
     [ObservableProperty]
     public partial string Query { get; set; } = "";
 
-    [ObservableProperty]
-    public partial BusinessCategoryChoice? CategoryFilter { get; set; }
+    public BusinessCategoryChoice? CategoryFilter
+    {
+        get => _categoryFilter;
+        set
+        {
+            if (SetChoice(ref _categoryFilter, value) && IsLoaded && !_switching)
+            {
+                Rebuild();
+            }
+        }
+    }
 
     [ObservableProperty]
     public partial bool ShowArchived { get; set; }
@@ -189,8 +223,11 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
 
     // ---------- Formular ----------
 
-    [ObservableProperty]
-    public partial BusinessCategoryChoice? Category { get; set; }
+    public BusinessCategoryChoice? Category
+    {
+        get => _category;
+        set => SetChoice(ref _category, value);
+    }
 
     public bool IsInsurance => Category?.Value == BusinessContactCategory.Insurance;
 
@@ -440,14 +477,6 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
     partial void OnQueryChanged(string value)
     {
         if (IsLoaded)
-        {
-            Rebuild();
-        }
-    }
-
-    partial void OnCategoryFilterChanged(BusinessCategoryChoice? value)
-    {
-        if (IsLoaded && !_switching)
         {
             Rebuild();
         }
