@@ -28,11 +28,14 @@ Einen Bondrucker im Netz (ESC/POS, zum Beispiel Epson, Star, Bixolon) an jedem P
 - Ein Epson-Drucker druckt über „Netzwerk (Standard)“ gar nichts und reagiert danach nicht mehr: Den Drucker aus- und wieder einschalten. Dann „Epson ePOS (verschlüsselt)“ wählen.
 - „Der Bondrucker unter … antwortet nicht.“: Papier und Deckel prüfen. Den Drucker aus- und wieder einschalten. Warten, bis der Startzettel gedruckt ist.
 - „Der Bondrucker hat nicht gedruckt (Code …)“: Den Code an die IT-Betreuung geben.
+- „Der Bondrucker unter … hat nicht rechtzeitig geantwortet.“: Vor dem erneuten Drucken am Drucker nachsehen, ob der Bon gedruckt ist.
+- „Die Adresse „…“ des Bondruckers ist ungültig.“: Nur die IP-Adresse oder den Namen eintragen, ohne „https://“.
 - Der Beleg bricht mitten in der Zeile um: 42 statt 48 Zeichen wählen.
 - In der Kassa steht „Kein Bondrucker eingerichtet (unter „Geräte“).“: Die Adresse eintragen. Dann im Abschnitt „Bondrucker“ auf **Speichern** klicken.
 
 ## Gut zu wissen {#hinweise}
 
 - Die Einstellung gilt für diesen PC und jede Person, die sich hier anmeldet.
+- Den Drucker nur in einem eigenen Netz für die Kassa betreiben, nicht im Gäste-WLAN.
 - Einzelheiten zu allen Feldern: [Bondrucker](hilfe:geraete#bondrucker).
 - Belege nachträglich drucken: [Belege ansehen und drucken](hilfe:kassa-beleg-drucken).

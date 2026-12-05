@@ -194,6 +194,8 @@
     "unreachable": "Bondrucker unter {{address}} nicht erreichbar.",
     "noResponse": "Der Bondrucker unter {{address}} antwortet nicht. Papier und Deckel prüfen, den Drucker aus- und wieder einschalten.",
     "failed": "Der Bondrucker hat nicht gedruckt (Code {{code}}).",
+    "timeout": "Der Bondrucker unter {{address}} hat nicht rechtzeitig geantwortet. Vor dem erneuten Drucken am Drucker nachsehen, ob der Bon gedruckt ist.",
+    "invalidAddress": "Die Adresse „{{address}}“ des Bondruckers ist ungültig. Nur die IP-Adresse oder den Namen eintragen, ohne „https://“.",
     "testPrint": "Probedruck"
   },
   "recovery": {

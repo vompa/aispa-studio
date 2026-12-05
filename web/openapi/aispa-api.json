@@ -11382,7 +11382,7 @@
         "tags": [
           "Kassa"
         ],
-        "summary": "Kassa außer Betrieb nehmen (Schlussbeleg). Danach in FinanzOnline abmelden.",
+        "summary": "Kassa außer Betrieb nehmen (Schlussbeleg). Danach bei der Finanzverwaltung abmelden (AT: FinanzOnline, DE: ELSTER).",
         "operationId": "DecommissionCashRegister",
         "parameters": [
           {

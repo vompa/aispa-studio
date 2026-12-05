@@ -271,7 +271,7 @@ jobs:
 
   windows-download:
     name: Windows-App zum Herunterladen
-    needs: [backend, desktop, desktop-views]
+    needs: [backend, web, avalonia-lint, desktop, desktop-views, docker]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10

@@ -57,6 +57,29 @@ public sealed class EposReceiptPrinterTests
     }
 
     [Fact]
+    public async Task Laeuft_die_Zeit_ab_soll_vor_erneutem_Drucken_am_Drucker_nachgesehen_werden()
+    {
+        var error = await new EposReceiptPrinter("192.168.192.168", new Stub(_ => throw new TaskCanceledException()))
+            .PrintAsync([0x1B, 0x40], TestContext.Current.CancellationToken);
+
+        Assert.NotNull(error);
+        Assert.Contains("nicht rechtzeitig geantwortet", error);
+        Assert.Contains("am Drucker nachsehen", error);
+    }
+
+    [Fact]
+    public async Task Eine_falsch_eingegebene_Adresse_wird_verstaendlich_gemeldet()
+    {
+        var stub = new Stub(_ => Reply(Success));
+
+        var error = await new EposReceiptPrinter("https://192.168.192.168", stub).PrintAsync([0x1B, 0x40], TestContext.Current.CancellationToken);
+
+        Assert.NotNull(error);
+        Assert.Contains("ist ungültig", error);
+        Assert.Empty(stub.Requests);
+    }
+
+    [Fact]
     public void Die_Zertifikatsausnahme_gilt_nur_fuer_die_eingetragene_Druckeradresse()
     {
         Assert.True(EposReceiptPrinter.TrustsHost("192.168.192.168", new Uri("https://192.168.192.168/cgi-bin/epos/service.cgi")));

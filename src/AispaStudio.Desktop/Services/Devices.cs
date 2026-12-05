@@ -125,6 +125,15 @@ public sealed class EposReceiptPrinter(string address, HttpMessageHandler? handl
                 : code == "EX_TIMEOUT" ? _translator.Translate(TextKeys.Keys.Devices.Printer.NoResponse, new { address = host })
                 : _translator.Translate(TextKeys.Keys.Devices.Printer.Failed, new { code });
         }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            // Die Zeit der App ist um; der Auftrag kann trotzdem schon beim Drucker liegen.
+            return _translator.Translate(TextKeys.Keys.Devices.Printer.Timeout, new { address = host });
+        }
+        catch (UriFormatException)
+        {
+            return _translator.Translate(TextKeys.Keys.Devices.Printer.InvalidAddress, new { address = address.Trim() });
+        }
         catch (Exception ex) when (ex is HttpRequestException or IOException or OperationCanceledException or XmlException)
         {
             return _translator.Translate(TextKeys.Keys.Devices.Printer.Unreachable, new { address = host });

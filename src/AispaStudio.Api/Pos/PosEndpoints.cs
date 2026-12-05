@@ -233,7 +233,7 @@ internal static class PosEndpoints
                 Guid registerId, PosService pos, CancellationToken ct) => Respond(await pos.DecommissionAsync(registerId, ct)))
             .WithName("DecommissionCashRegister")
             .RequirePermission(AccessRight.ManageLocation)
-            .WithSummary("Kassa außer Betrieb nehmen (Schlussbeleg). Danach in FinanzOnline abmelden.");
+            .WithSummary("Kassa außer Betrieb nehmen (Schlussbeleg). Danach bei der Finanzverwaltung abmelden (AT: FinanzOnline, DE: ELSTER).");
 
         group.MapGet("/registers/{registerId:guid}/receipts", async Task<Results<Ok<List<ReceiptDto>>, NotFound>> (
                 Guid registerId, DateOnly date, AispaDbContext db, PosService pos, CancellationToken ct) =>

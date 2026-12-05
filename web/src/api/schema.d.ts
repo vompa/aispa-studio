@@ -3157,7 +3157,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Kassa außer Betrieb nehmen (Schlussbeleg). Danach in FinanzOnline abmelden. */
+        /** Kassa außer Betrieb nehmen (Schlussbeleg). Danach bei der Finanzverwaltung abmelden (AT: FinanzOnline, DE: ELSTER). */
         post: operations["DecommissionCashRegister"];
         delete?: never;
         options?: never;

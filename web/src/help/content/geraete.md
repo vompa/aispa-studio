@@ -27,7 +27,7 @@ Hier steht die IP-Adresse (die Adresse eines Geräts im Netz) oder der Name des 
 
 - Leer ist der Standard und bedeutet: Kein Bondrucker an diesem PC. Dann druckt die Kassa nichts. Beim Beleg steht „Kein Bondrucker eingerichtet (unter „Geräte“).“ Außerdem ist „Drucken“ ausgegraut.
 - Die Adresse steht meist auf dem Selbsttest-Ausdruck des Druckers. Empfohlen: Dem Drucker im Router eine feste Adresse geben, damit die Adresse sich nicht ändert.
-- Antwortet der Drucker nicht innerhalb von 10 Sekunden, meldet die App „Bondrucker unter … nicht erreichbar.“
+- Bei „Netzwerk (Standard)“ wartet die App 10 Sekunden. Dann meldet sie „Bondrucker unter … nicht erreichbar.“
 
 ### Anschluss {#drucker-anschluss}
 
@@ -40,6 +40,8 @@ Der Drucker hat ein eigenes Zertifikat, das kein Browser kennt. Die App nimmt es
 
 - „Der Bondrucker unter … antwortet nicht.“: Der Drucker ist erreichbar, das Druckwerk antwortet aber nicht. Papier und Deckel prüfen. Den Drucker aus- und wieder einschalten.
 - „Der Bondrucker hat nicht gedruckt (Code …)“: Der Drucker meldet einen anderen Fehler. Den Code an die IT-Betreuung geben.
+- „Der Bondrucker unter … hat nicht rechtzeitig geantwortet.“: Der Bon ist vielleicht schon gedruckt. Vor dem erneuten Drucken am Drucker nachsehen. Auch ein ausgeschalteter Drucker kann diese Meldung auslösen.
+- „Die Adresse „…“ des Bondruckers ist ungültig.“: Nur die IP-Adresse oder den Namen eintragen, ohne „https://“.
 
 ### Zeichen pro Zeile {#zeichen-pro-zeile}
 

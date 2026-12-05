@@ -10288,3 +10288,17 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Geprüft:** Release-Build ohne Warnungen, `dotnet format --verify-no-changes`, Web-Hilfetests, API-Tests `SubstituteReceiptTests` und `ReportTests`.
 - **Nicht geprüft:** volle Suite; kein neuer Test und kein eigener Handtestblock für den geänderten Wortlaut.
 - **Beim Schreiben festgestellt:** Die Warnung zum Signaturausfall über 48 Stunden verweist auch bei Kassen außerhalb Österreichs auf FinanzOnline (Altbestand, eigene Aufgabe).
+
+## Ausfallwarnungen je Land, Epson-Meldungen und Veröffentlichung nach allen Jobs (Aufgabe T-218, 05.12.2026)
+
+- **Auftrag:** Der Auftraggeber hat am 05.12.2026 die Empfehlungen der Prüfung angenommen („Ja, alle“).
+- **Ausfallwarnung je Land:** Dauert der Signaturausfall über 48 Stunden, nennt die Kassa für Deutschland TSE, Ausfallzeit und Ausfallgrund, für die Schweiz die Dokumentation. FinanzOnline steht dort nicht mehr.
+- **Österreich:** Kassenwarnungen, Pflichtbericht, Hinweis ohne Verbindung (`shell.offline.longOutage`) und zwei Hilfeartikel sagen „ohne unnötigen Aufschub über FinanzOnline melden, im Allgemeinen längstens binnen einer Woche“ und nennen das Ende des Ausfalls.
+- **Epson:** Läuft die Zeit der App ab, sagt die Meldung, vor dem erneuten Drucken am Drucker nachzusehen. Eine unbrauchbare Adresse (etwa mit „https://“) meldet die App als ungültig. Die Hilfe nennt beide Meldungen und rät zu einem eigenen Netz für Drucker und Kassa statt Gäste-WLAN.
+- **CI:** `windows-download` wartet zusätzlich auf `web`, `avalonia-lint` und `docker`. Bei Pull Requests ändert sich nichts: Die drei Jobs haben keine eigene Bedingung, die Bedingung von `windows-download` (nur Push auf `main`) bleibt.
+- **Detailentscheidungen:** Der OpenAPI-Text zur Außerbetriebnahme nennt „Finanzverwaltung (AT: FinanzOnline, DE: ELSTER)“; der Beispielsatz im Vertragskommentar ist neutral. Die 48-Stunden-Schwelle bleibt für alle Länder. Die Zeitüberschreitung ist von einem Abbruch durch den Aufrufer getrennt. Der Text behauptet nicht, der Drucker sei erreichbar, weil auch ein ausgeschalteter Drucker in die Grenze läuft. Die Adresse prüft erst der Druckversuch, nicht das Speichern. Keine weiteren Rechtsaussagen, keine Rechtsberatung.
+- **Geprüft:** Release-Build ohne Warnungen; `dotnet format --verify-no-changes`; Desktop-Tests ohne Ansichtstests 3095 grün, 1 übersprungen; `PosTests`, `SubstituteReceiptTests`, `ReportTests` 103 grün; Web-Hilfetests 79 grün; `npm run gen:api` und `format:check`. Die zwei Epson-Tests waren vor der Änderung rot.
+- **Nicht geprüft:** volle Suite, Ansichtstests, CI-Lauf mit dem neuen `needs`, echter Drucker, Handtest. Der Test zur Länderwarnung lief nicht vor der Änderung.
+- **Beim Schreiben festgestellt:** Der Bondrucker über „Netzwerk (Standard)“ meldet eine Zeitüberschreitung weiter als „nicht erreichbar“. Der Pflichtbericht nennt für die Schweiz die GeBüV; diese Fundstelle hat die Prüfung nicht gelesen. Für Deutschland erfasst die Kassa keinen Ausfallgrund.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Texte durchgesehen (Anrede, aktiv, ein Gedanke je Satz, Beschriftungen wie in der App, keine Richtungswörter, einheitliche Begriffe), Web-Hilfetests grün.
+- **Testaufwand:** 3 neue Testmethoden (Länderwarnung als Theorie mit 3 Fällen, 2 Epson); Läufe: Epson rot 1, Desktop ohne Ansichtstests 1, API-Klassen 1, Web-Hilfe 1.

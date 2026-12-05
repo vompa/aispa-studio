@@ -135,7 +135,7 @@ public sealed record FiscalCredentialsDto(IReadOnlyList<string> ConfiguredFields
 public sealed record FiscalCheckDto(bool Available, string Message);
 
 /// <summary>
-/// Kasse mit Zustand. <c>Warnings</c> nennt, was die Rezeption oder Leitung tun muss, z. B. einen Ausfall an FinanzOnline melden.
+/// Kasse mit Zustand. <c>Warnings</c> nennt, was die Rezeption oder Leitung tun muss, z. B. einen Ausfall melden oder dokumentieren.
 /// <c>PaymentMethods</c>: an dieser Kasse wählbare Zahlungsarten (hängt vom Land und von der Konfiguration ab).
 /// <c>OtherSite</c>: die Kasse gehört zu einer anderen Stelle (Einzelplatz oder Server) und kassiert nur dort (ADR 0041); hier nur lesen.
 /// </summary>

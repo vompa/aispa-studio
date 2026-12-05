@@ -158,7 +158,7 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
             warnings.Add($"Die Kassa war länger als 48 Stunden nicht erreichbar: Ersatzbeleg vom {outageFrom.ToUniversalTime():yyyy-MM-dd HH:mm} UTC, " +
                 $"nacherfasst am {outageUntil.ToUniversalTime():yyyy-MM-dd HH:mm} UTC." +
                 (r.Country == FiscalCountry.AT
-                    ? " Beginn und Ende des Ausfalls ohne unnötigen Aufschub über FinanzOnline melden, in der Regel binnen einer Woche."
+                    ? " Beginn und Ende des Ausfalls ohne unnötigen Aufschub über FinanzOnline melden, im Allgemeinen längstens binnen einer Woche."
                     : " Den Ausfall dokumentieren."));
         }
 
@@ -168,9 +168,14 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
                 "Belege tragen den Hinweis „Sicherheitseinrichtung ausgefallen“.");
             if (time.GetUtcNow() - since > TimeSpan.FromHours(48))
             {
-                warnings.Add(r.Country == FiscalCountry.AT
-                    ? "Der Ausfall dauert länger als 48 Stunden: ohne unnötigen Aufschub über FinanzOnline melden, in der Regel binnen einer Woche."
-                    : "Der Ausfall dauert länger als 48 Stunden: bitte unverzüglich über FinanzOnline melden.");
+                warnings.Add(r.Country switch
+                {
+                    FiscalCountry.AT => "Der Ausfall dauert länger als 48 Stunden: ohne unnötigen Aufschub über FinanzOnline melden, " +
+                        "im Allgemeinen längstens binnen einer Woche. Auch das Ende des Ausfalls melden.",
+                    FiscalCountry.DE => "Der Ausfall der TSE dauert länger als 48 Stunden: Ursache unverzüglich beheben lassen. " +
+                        "Ausfallzeit und Ausfallgrund dokumentieren.",
+                    _ => "Der Ausfall dauert länger als 48 Stunden: Ursache beheben lassen und den Ausfall dokumentieren.",
+                });
             }
         }
 
