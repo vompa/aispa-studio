@@ -574,33 +574,51 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
                 throw PosFailure.Invalid("billId", "Auf diese Rechnung ist noch etwas bezahlt.");
             }
 
-            db.BillLines.RemoveRange(bill.Lines);
-            bill.Lines.Clear();
-            bill.Status = BillStatus.Settled;
+            CloseWithoutLines(bill);
             return bill.Id;
         }, ct, loadAfter: false);
         return result.Error;
     }
 
-    /// <summary>Offene Rechnung ohne Zahlungen verwerfen. Das ist kein Umsatz und braucht keinen Beleg.</summary>
+    private void CloseWithoutLines(Bill bill)
+    {
+        db.BillLines.RemoveRange(bill.Lines);
+        bill.Lines.Clear();
+        bill.Status = BillStatus.Settled;
+    }
+
+    /// <summary>
+    /// Offene Rechnung ohne bezahlte Position verwerfen. Das ist kein Umsatz und braucht keinen Beleg. Gibt es nach einem Storno schon
+    /// Belege zur Rechnung, bleibt sie mit ihnen bestehen: die Positionen fallen weg, die Rechnung ist abgeschlossen.
+    /// </summary>
     public async Task<PosError?> DeleteBillAsync(Guid billId, CancellationToken ct)
     {
         var result = await BillTransactionAsync(await RegisterOfBillAsync(billId, ct), async register =>
         {
             var bill = await LoadOpenBillAsync(register, billId, ct);
-            if (bill.Lines.Any(l => l.PaidAmount != 0) || await db.Receipts.AnyAsync(r => r.BillId == billId, ct))
+            if (bill.Lines.Any(l => l.PaidAmount != 0))
             {
                 throw PosFailure.Invalid("billId", "Auf diese Rechnung wurde schon bezahlt; zuerst die Belege stornieren.");
             }
 
             var cards = await db.CardPayments.Where(c => c.BillId == billId).ToListAsync(ct);
-            if (cards.Any(c => c.Status is CardPaymentStatus.Pending or CardPaymentStatus.Approved or CardPaymentStatus.ReversalPending))
+            // Auf einem Beleg verbuchte Kartenzahlungen sind mit dessen Storno erledigt; nur offene sperren.
+            if (cards.Any(c => c.ReceiptId is null
+                    && c.Status is CardPaymentStatus.Pending or CardPaymentStatus.Approved or CardPaymentStatus.ReversalPending))
             {
                 throw PosFailure.Invalid("billId", "Am Terminal läuft oder liegt eine Kartenzahlung für diese Rechnung; zuerst kassieren oder stornieren.");
             }
 
-            db.CardPayments.RemoveRange(cards);
-            db.Bills.Remove(bill);
+            if (await db.Receipts.AnyAsync(r => r.BillId == billId, ct))
+            {
+                CloseWithoutLines(bill);
+            }
+            else
+            {
+                db.CardPayments.RemoveRange(cards);
+                db.Bills.Remove(bill);
+            }
+
             return bill.Id;
         }, ct, loadAfter: false);
         return result.Error;
@@ -681,7 +699,8 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
         return (usable.Sum(p => Math.Min(p.Amount, open[p.Id])), references.Count == 0 ? null : string.Join(", ", references));
     }
 
-    private async Task<BillLine> AddLineAsync(CashRegister register, Bill bill, BillLineInput input, CancellationToken ct)
+    private async Task<BillLine> AddLineAsync(CashRegister register, Bill bill, BillLineInput input, CancellationToken ct,
+        bool withCustomerDiscount = true)
     {
         var hadCustomer = bill.CustomerId is not null;
         var quantity = input.Quantity <= 0 ? 1 : input.Quantity;
@@ -893,7 +912,11 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
         db.BillLines.Add(line);
 
         // Kundenrabatt: auf die neue Position; kam die Kundin erst mit dieser Position (Termin, Eintritt), auch auf die schon offenen.
-        await ApplyCustomerDiscountAsync(bill, hadCustomer ? [line] : bill.Lines, ct);
+        if (withCustomerDiscount)
+        {
+            await ApplyCustomerDiscountAsync(bill, hadCustomer ? [line] : bill.Lines, ct);
+        }
+
         return line;
     }
 
@@ -1129,7 +1152,8 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
         }, ct);
 
     /// <summary>
-    /// Nacherfassung eines Ersatzbelegs (ADR 0096): Rechnung und Beleg entstehen in einem Schritt aus dem, was auf dem Ersatzbeleg steht.
+    /// Nacherfassung eines Ersatzbelegs (ADR 0096): Rechnung und Beleg entstehen in einem Schritt aus dem, was auf dem Ersatzbeleg steht,
+    /// daher ohne Kunden- und Barzahlungsrabatt.
     /// Dieselbe Id liefert denselben Beleg. Stimmen Positionen oder Summe nicht mit dem Stand am Server überein, wird nichts gebucht.
     /// </summary>
     public async Task<PosResult<ReceiptDto>> ReenterSubstituteAsync(Guid registerId, SubstituteReceiptInput input, string? userId, CancellationToken ct)
@@ -1168,17 +1192,17 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
             db.Bills.Add(bill);
             foreach (var appointmentId in input.AppointmentIds ?? [])
             {
-                await AddLineAsync(register, bill, new BillLineInput(BillLineKind.Appointment, appointmentId, null, 1, null, 0, null, null, null, null, null), ct);
+                await AddLineAsync(register, bill, new BillLineInput(BillLineKind.Appointment, appointmentId, null, 1, null, 0, null, null, null, null, null), ct, withCustomerDiscount: false);
             }
 
             foreach (var visitId in input.AreaVisitIds ?? [])
             {
-                await AddLineAsync(register, bill, new BillLineInput(BillLineKind.AreaVisit, null, null, 1, null, 0, null, null, null, null, null, visitId), ct);
+                await AddLineAsync(register, bill, new BillLineInput(BillLineKind.AreaVisit, null, null, 1, null, 0, null, null, null, null, null, visitId), ct, withCustomerDiscount: false);
             }
 
             foreach (var article in input.Articles ?? [])
             {
-                await AddLineAsync(register, bill, new BillLineInput(BillLineKind.Article, null, article.ArticleId, article.Quantity, null, 0, null, null, null, null, null), ct);
+                await AddLineAsync(register, bill, new BillLineInput(BillLineKind.Article, null, article.ArticleId, article.Quantity, null, 0, null, null, null, null, null), ct, withCustomerDiscount: false);
             }
 
             // Das Geld ist schon kassiert: gebucht wird nur, was genau dem Ersatzbeleg entspricht; alles andere klärt ein Mensch.
@@ -1547,6 +1571,8 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
             }
         }
 
+        EnsureRedemptionLeavesDeposit(lines);
+
         // Barzahlungsrabatt: nur wenn der ganze Beleg bar bezahlt wird; eigene Zeile je Steuersatz und Erlöskonto.
         if (request.Payments is { Count: > 0 } paying && paying.All(p => p.Method == PaymentMethod.Cash)
             && await lookups.CashDiscountPercentAsync(register.Id, ct) is var cashPercent and > 0)
@@ -1676,6 +1702,27 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
         return new CheckoutDraft(receiptId, lines, payments, total, cashGiven - cashDue, newVouchers, newDeposits, tip);
     }
 
+
+    /// <summary>
+    /// Einzweckgutschein und Paket mindern den Termin, ohne eine verrechnete Anzahlung zu berücksichtigen. Würde der Beleg dadurch
+    /// negativ, muss die Anzahlung zuerst zurück.
+    /// </summary>
+    private static void EnsureRedemptionLeavesDeposit(List<ReceiptLine> lines)
+    {
+        if (lines.Sum(l => l.Amount) >= 0)
+        {
+            return;
+        }
+
+        var redeemed = lines.Where(l => l.VoucherId is not null && l.Amount < 0).Select(l => l.BillLineId).ToHashSet();
+        var deposit = -lines.Where(l => l.DepositId is not null && redeemed.Contains(l.BillLineId)).Sum(l => l.Amount);
+        if (deposit > 0)
+        {
+            throw PosFailure.Invalid("payments",
+                $"Auf dem Termin liegt eine Anzahlung von {Money(deposit)}; zuerst retournieren („Anzahlung retournieren …“ im Termin). "
+                + "Das dürfen nur Inhaber und Manager.");
+        }
+    }
 
     /// <summary>Differenz zum nächsten Vielfachen von 5 Rappen, z. B. 12,47 → 12,45 (−0,02) und 12,48 → 12,50 (+0,02).</summary>
     internal static decimal CashRounding(decimal cashDue) =>

@@ -108,6 +108,26 @@ public sealed class SubstituteReceiptTests(ApiFixture fixture)
         Assert.Equal(HttpStatusCode.BadRequest, empty.StatusCode);
     }
 
+    [Fact]
+    public async Task Die_Nacherfassung_zieht_den_Kundenrabatt_nicht_ab_weil_der_Ersatzbeleg_ihn_nicht_gewaehrt_hat()
+    {
+        // Given eine Kundin mit 10 % Rabatt, ihr Termin ohne Verbindung zum vollen Preis kassiert
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await CreateRegisterAsync(spa);
+        await spa.PutAsync<CustomerDto>($"/api/customers/{spa.Customer.Id}/discount", new CustomerDiscount(10m), Ct);
+        var appointment = await spa.BookOkAsync(TestSpa.At(10), Ct);
+        await spa.SetStatusAsync(appointment.Id, AppointmentStatus.CheckedIn, Ct);
+        var input = new SubstituteReceiptInput(Guid.CreateVersion7(), "E-R1", DateTimeOffset.UtcNow.AddMinutes(-10), spa.Customer.Id, [appointment.Id],
+            null, [new PaymentInput(PaymentMethod.Cash, 79m, null, null)], 79m);
+
+        // When er nacherfasst wird
+        var receipt = await ReenterAsync(spa, register, input);
+
+        // Then steht auf dem Beleg, was auf dem Ersatzbeleg steht
+        var line = Assert.Single(receipt.Lines);
+        Assert.Equal((79m, 0m), (line.Amount, line.Discount));
+    }
+
     [Theory]
     [InlineData(FiscalCountry.AT, 50, "FinanzOnline")]
     [InlineData(FiscalCountry.DE, 50, "dokumentieren")]

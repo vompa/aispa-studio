@@ -40,7 +40,7 @@ Die Kassa zeigt den Ersatzbeleg mit eigener Nummer, zum Beispiel „Ersatzbeleg 
 - Gutscheine verkaufen oder einlösen, Pakete, Rabatte und Anzahlungen.
 - Das angebundene Kartenterminal und die Sofortüberweisung.
 - Rechnung parken, Beleg stornieren, Rechnung mit Empfänger, Tagesabschluss.
-- Der Barzahlungsrabatt gilt ohne Verbindung nicht.
+- Der Barzahlungsrabatt und der Rabatt aus der Kundenkartei gelten ohne Verbindung nicht. Auch die Nacherfassung zieht sie nicht ab.
 
 ## Offene Ersatzbelege ansehen und noch einmal drucken {#liste}
 

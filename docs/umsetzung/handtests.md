@@ -535,3 +535,12 @@ Expected: Unter **Person** steht „Bisherige Person (nicht in der Auswahl)“; 
 Expected: Das Formular bleibt zu, die Karte zeigt eine Fehlermeldung. Nach dem Start des Servers öffnet der nächste Klick das Formular.
 Closes: Aufgabe T-213
 Result: ☐
+
+### T-219 – Kassa: Verwerfen nach Storno, Anzahlung mit Gutschein
+Start: Windows-App mit Beispiel-Spa, echtes Fenster, als Inhaberin; „Kassa“.
+1. Einen Termin kassieren, den Beleg unter **Belege** stornieren, die Rechnung unter „Geparkte Rechnungen“ öffnen, **Verwerfen** und bestätigen.
+Expected: Die Rechnung verschwindet aus „Geparkte Rechnungen“, der Termin steht wieder unter „Heute abzurechnen“, Beleg und Stornobeleg bleiben unter **Belege**.
+2. Am Standort Graz den kommenden Termin öffnen, dessen Terminfenster den Abschnitt **Anzahlung** zeigt (Beispieldaten: bar an der Rezeption angezahlt). Für seine Behandlung an der Kassa Graz einen Behandlungsgutschein zum vollen Preis verkaufen. Dann den Gast einchecken, den Termin kassieren, den Gutschein-Code eintragen, den vorbelegten offenen Betrag lassen, **Bezahlen und Beleg erstellen**.
+Expected: Die Kassa lehnt mit „Auf dem Termin liegt eine Anzahlung von …; zuerst retournieren …“ ab, kein Beleg entsteht, der Restwert des Gutscheins bleibt.
+Closes: Aufgabe T-219
+Result: ☐

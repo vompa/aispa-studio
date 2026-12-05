@@ -34,6 +34,7 @@ Ein Behandlungsgutschein gilt nur, wenn genau seine Behandlung als Termin auf de
 - „… · nicht mehr gültig“ unter dem Feld oder „Gutschein … ist nicht mehr gültig (Restwert …)“ beim Bezahlen: Der Gutschein ist aufgebraucht oder storniert.
 - „Gutschein … ist am … abgelaufen.“: Das Datum „Einzulösen bis“ auf Beleg und Gutschein ist vorbei. Woher das Datum kommt, steht unter [Ablaufdatum](hilfe:kassa-gutschein-verkaufen#ablaufdatum).
 - „Gutschein …: höchstens … einlösbar.“: Der eingetragene Betrag ist höher als der Restwert. Den Restwert eintragen und den Rest anders bezahlen.
+- „Auf dem Termin liegt eine Anzahlung von …; zuerst retournieren …“: Anzahlung und Behandlungsgutschein oder Paket ziehen zusammen zu viel ab. Inhaber oder Manager retournieren zuerst die [Anzahlung](hilfe:kassa-anzahlung-retournieren). Danach neu kassieren.
 - „Gutschein … gilt nur für eine bestimmte Behandlung, die nicht auf diesem Beleg steht.“: Den Termin mit dieser Behandlung auf die Rechnung setzen, siehe [Behandlungsgutschein](hilfe:kassa-gutschein-einloesen#behandlung).
 
 ## Gut zu wissen {#hinweise}

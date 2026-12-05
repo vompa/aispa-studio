@@ -25,7 +25,7 @@ Die Kassa legt eine offene Rechnung beiseite. Ein Beispiel: Der Gast ist noch in
 
 ## Rechnung verwerfen {#verwerfen}
 
-**Verwerfen** löscht die offene Rechnung. Der Knopf ist rot und steht neben **Parken**. Termine und Eintritte der Rechnung stehen danach wieder unter „Heute abzurechnen“. Verwerfen geht nur, solange auf die Rechnung nichts bezahlt ist.
+**Verwerfen** löscht die offene Rechnung. Der Knopf ist rot und steht neben **Parken**. Termine und Eintritte der Rechnung stehen danach wieder unter „Heute abzurechnen“. Verwerfen geht nur, solange auf keine Position etwas bezahlt ist. Nach einem [Storno](hilfe:kassa-beleg-stornieren) bleiben die Belege erhalten.
 
 ## Gut zu wissen {#hinweise}
 

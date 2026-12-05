@@ -57,7 +57,7 @@ Auf **Stornieren** klicken.
 - Mit der offenen Rechnung gibt es drei Möglichkeiten:
   - Die Rechnung neu bezahlen.
   - Jede Position (eine Zeile der Rechnung) ändern oder entfernen.
-  - Mit **Verwerfen** die ganze Rechnung entfernen.
+  - Mit **Verwerfen** die Rechnung abschließen: Die offenen Positionen fallen weg. Beleg und Stornobeleg bleiben erhalten. Das geht nur, wenn auf keine Position noch etwas bezahlt ist.
 - Eingelöste Gutscheine bekommen ihren Wert zurück. Mit dem Beleg verkaufte Gutscheine sind danach ungültig.
 - Bei Zahlung am angebundenen Kartenterminal schickt die Kassa die Gutschrift von selbst an das Terminal.
 - Bar Bezahltes aus der Lade zurückgeben.
