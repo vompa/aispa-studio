@@ -19,8 +19,8 @@ Zum Ändern den Stift anklicken. Ohne Eintrag unter „Noch nicht erfasst“ auf
 2. Wunschtage anklicken und unter **Frühester Beginn** und **Spätestes Ende** die Wunschzeit eintragen.
 3. Auf **Speichern** klicken.
 
-- Steht die gespeicherte Person nicht zur Auswahl, zum Beispiel weil sie nicht mehr im Team ist, zeigt **Person** den Eintrag **Bisherige Person (nicht in der Auswahl)**. **Speichern** behält sie.
-- Lässt sich die Liste der Personen nicht laden, öffnet das Formular nicht, und die Karte zeigt eine Meldung. Dann später noch einmal klicken.
+- Manchmal steht die gespeicherte Person nicht zur Auswahl, etwa nach dem Austritt. Dann zeigt **Person** den Eintrag **Bisherige Person (nicht in der Auswahl)**. **Speichern** behält die Person.
+- Lässt sich die Personenliste nicht laden, bleibt das Formular zu. Die Karte zeigt eine Meldung. Dann später noch einmal klicken.
 
 ![Termine am liebsten bearbeiten](images/app/kunden-vorlieben.png)
 
