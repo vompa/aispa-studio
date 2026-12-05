@@ -7452,5 +7452,21 @@
   "app.session.signInChanged": { "text": "Die Anmeldung hat gewechselt.", "note": "Services/ApiClient.cs: Antwort verworfen, inzwischen andere Anmeldung", "area": "app", "mandatory": false },
   "app.session.signInOrBusinessChanged": { "text": "Die Anmeldung oder der Betrieb hat gewechselt.", "note": "Services/ApiClient.cs: vorgemerkte Änderung, inzwischen andere Anmeldung oder anderer Betrieb", "area": "app", "mandatory": false },
   "app.session.localSignOutIncomplete": { "text": "{{error}} Die lokale Abmeldung konnte nicht vollständig gespeichert werden.", "note": "Services/ApiClient.cs: Meldung des Servers, danach der lokale Fehler", "area": "app", "mandatory": false },
-  "app.offline.customerCreated": { "text": "Neu angelegt: {{firstName}} {{lastName}}", "note": "Services/ApiClient.cs: Beschreibung der vorgemerkten Anlage eines Gastes", "area": "app", "mandatory": false }
+  "app.offline.customerCreated": { "text": "Neu angelegt: {{firstName}} {{lastName}}", "note": "Services/ApiClient.cs: Beschreibung der vorgemerkten Anlage eines Gastes", "area": "app", "mandatory": false },
+  "devices.terminal.waiting": { "text": "Wartet auf Zahlungen.", "note": "Services/TerminalAgent.cs: Stand, solange noch kein Auftrag kam", "area": "app", "mandatory": false },
+  "devices.terminal.payment.running": { "text": "Zahlung {{amount}} läuft am Terminal …", "note": "Services/TerminalAgent.cs: Zahlung läuft", "area": "app", "mandatory": true },
+  "devices.terminal.payment.done": { "text": "Zahlung {{amount}} genehmigt.", "note": "Services/TerminalAgent.cs: Ergebnis der Zahlung", "area": "app", "mandatory": true },
+  "devices.terminal.payment.notDone": { "text": "Zahlung {{amount}} nicht genehmigt.", "note": "Services/TerminalAgent.cs: Ergebnis der Zahlung", "area": "app", "mandatory": true },
+  "devices.terminal.payment.interrupted": { "text": "Verbindung zum Terminal während der Zahlung über {{amount}} abgebrochen. Bitte am Terminal den letzten Beleg prüfen und die Zahlung an der Kassa abbrechen oder stornieren.", "note": "Services/TerminalAgent.cs: Ausgang der Zahlung ungewiss", "area": "app", "mandatory": true },
+  "devices.terminal.reversal.running": { "text": "Storno {{amount}} läuft am Terminal …", "note": "Services/TerminalAgent.cs: Storno läuft", "area": "app", "mandatory": true },
+  "devices.terminal.reversal.done": { "text": "Storno {{amount}} storniert.", "note": "Services/TerminalAgent.cs: Ergebnis des Stornos", "area": "app", "mandatory": true },
+  "devices.terminal.reversal.notDone": { "text": "Storno {{amount}} nicht storniert.", "note": "Services/TerminalAgent.cs: Ergebnis des Stornos", "area": "app", "mandatory": true },
+  "devices.terminal.reversal.interrupted": { "text": "Verbindung zum Terminal während des Stornos über {{amount}} abgebrochen. Bitte am Terminal den letzten Beleg prüfen und die Zahlung an der Kassa abbrechen oder stornieren.", "note": "Services/TerminalAgent.cs: Ausgang des Stornos ungewiss", "area": "app", "mandatory": true },
+  "devices.terminal.refund.running": { "text": "Gutschrift {{amount}} läuft am Terminal: bitte die Karte des Gastes vorlegen …", "note": "Services/TerminalAgent.cs: Gutschrift läuft", "area": "app", "mandatory": true },
+  "devices.terminal.refund.done": { "text": "Gutschrift {{amount}} gutgeschrieben.", "note": "Services/TerminalAgent.cs: Ergebnis der Gutschrift", "area": "app", "mandatory": true },
+  "devices.terminal.refund.notDone": { "text": "Gutschrift {{amount}} nicht gutgeschrieben.", "note": "Services/TerminalAgent.cs: Ergebnis der Gutschrift", "area": "app", "mandatory": true },
+  "devices.terminal.refund.interrupted": { "text": "Verbindung zum Terminal während der Gutschrift über {{amount}} abgebrochen. Bitte am Terminal den letzten Beleg prüfen und die Gutschrift falls nötig direkt am Terminal ausführen.", "note": "Services/TerminalAgent.cs: Ausgang der Gutschrift ungewiss", "area": "app", "mandatory": true },
+  "devices.terminal.reportFailed": { "text": "Ergebnis konnte nicht gemeldet werden: {{error}}", "note": "Services/TerminalAgent.cs: Ergebnis vom Gerät kam beim Server nicht an", "area": "app", "mandatory": true },
+  "app.offline.deletedGuest": { "text": "Gelöschter Gast", "note": "Services/Offline.cs: Name eines anonymisierten Gastes in Vorgemerktem", "area": "app", "mandatory": true },
+  "app.offline.deletedGuestChange": { "text": "Gelöschter Gast: vorgemerkte Änderung", "note": "Services/Offline.cs: Beschreibung einer vorgemerkten Änderung zu einem anonymisierten Gast", "area": "app", "mandatory": true }
 }

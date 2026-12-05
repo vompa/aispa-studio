@@ -207,6 +207,26 @@
   },
   "terminal": {
     "protocolZvt": "ZVT (Deutschland, Österreich; meist Port 20007)",
-    "protocolOpi": "OPI (z. B. Worldline, Schweiz; meist Port 20002)"
+    "protocolOpi": "OPI (z. B. Worldline, Schweiz; meist Port 20002)",
+    "waiting": "Wartet auf Zahlungen.",
+    "payment": {
+      "running": "Zahlung {{amount}} läuft am Terminal …",
+      "done": "Zahlung {{amount}} genehmigt.",
+      "notDone": "Zahlung {{amount}} nicht genehmigt.",
+      "interrupted": "Verbindung zum Terminal während der Zahlung über {{amount}} abgebrochen. Bitte am Terminal den letzten Beleg prüfen und die Zahlung an der Kassa abbrechen oder stornieren."
+    },
+    "reversal": {
+      "running": "Storno {{amount}} läuft am Terminal …",
+      "done": "Storno {{amount}} storniert.",
+      "notDone": "Storno {{amount}} nicht storniert.",
+      "interrupted": "Verbindung zum Terminal während des Stornos über {{amount}} abgebrochen. Bitte am Terminal den letzten Beleg prüfen und die Zahlung an der Kassa abbrechen oder stornieren."
+    },
+    "refund": {
+      "running": "Gutschrift {{amount}} läuft am Terminal: bitte die Karte des Gastes vorlegen …",
+      "done": "Gutschrift {{amount}} gutgeschrieben.",
+      "notDone": "Gutschrift {{amount}} nicht gutgeschrieben.",
+      "interrupted": "Verbindung zum Terminal während der Gutschrift über {{amount}} abgebrochen. Bitte am Terminal den letzten Beleg prüfen und die Gutschrift falls nötig direkt am Terminal ausführen."
+    },
+    "reportFailed": "Ergebnis konnte nicht gemeldet werden: {{error}}"
   }
 }

@@ -50,8 +50,8 @@ public partial class App : Application
             var server = ServerChoice.Resolve(FileSettingsStore.Default.Load(), apiUrl);
             // Im Einzelplatz bleiben Personendaten in der lokalen Datenbank. Nur die Gerätebindung braucht den geschützten Bestand.
             var api = local is null
-                ? new ApiClient(server.Address, store, offline: new OfflineCache(offline), deviceStore: device, certificateCode: server.Code, translator: Translations.Current)
-                : new ApiClient(local.ApiAddress, store, deviceStore: device, deviceMetadata: new OfflineCache(offline),
+                ? new ApiClient(server.Address, store, offline: new OfflineCache(offline, translator: Translations.Current), deviceStore: device, certificateCode: server.Code, translator: Translations.Current)
+                : new ApiClient(local.ApiAddress, store, deviceStore: device, deviceMetadata: new OfflineCache(offline, translator: Translations.Current),
                     translator: Translations.Current);
             // Die Oberfläche nennt nur Problem und Weg; der Systemtext mit Host und Port steht im Protokoll der App.
             api.TransportFailed += error => CrashLog.Default.Write("Server nicht erreichbar", error);

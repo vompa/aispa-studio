@@ -521,7 +521,7 @@ public partial class DevicesViewModel(
             var driver = _driver?.Invoke(terminal)
                 ?? CardTerminalDrivers.Create(terminal, Locations.FirstOrDefault(l => l.Id == terminal.LocationId)?.Currency ?? "EUR");
             ct.ThrowIfCancellationRequested();
-            var agent = new TerminalAgent(api, terminal.Id, driver);
+            var agent = new TerminalAgent(api, terminal.Id, driver, translator: Translator);
             agent.Start();
             Agent = agent;
         }

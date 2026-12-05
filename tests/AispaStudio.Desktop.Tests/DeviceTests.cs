@@ -185,7 +185,7 @@ public sealed class DeviceTests
         await Assert.ThrowsAsync<TerminalUnreachableException>(() => new ZvtClient($"127.0.0.1:{port}").PayAsync(10m, CancellationToken.None));
     }
 
-    private sealed class FakeDriver(Func<CardTerminalResult> pay) : ICardTerminalDriver
+    private sealed class FakeDriver(Func<CardTerminalResult> pay, Func<CardTerminalResult>? takeBack = null) : ICardTerminalDriver
     {
         public List<string> Calls { get; } = [];
 
@@ -198,13 +198,13 @@ public sealed class DeviceTests
         public Task<CardTerminalResult> ReverseAsync(string? reference, CancellationToken ct)
         {
             Calls.Add($"reverse {reference}");
-            return Task.FromResult(new CardTerminalResult(true, "Am Terminal storniert.", null, null, null, reference));
+            return Task.FromResult(takeBack?.Invoke() ?? new CardTerminalResult(true, "Am Terminal storniert.", null, null, null, reference));
         }
 
         public Task<CardTerminalResult> RefundAsync(decimal amount, CancellationToken ct)
         {
             Calls.Add($"refund {amount}");
-            return Task.FromResult(new CardTerminalResult(true, "Am Terminal gutgeschrieben.", null, null, null, null));
+            return Task.FromResult(takeBack?.Invoke() ?? new CardTerminalResult(true, "Am Terminal gutgeschrieben.", null, null, null, null));
         }
     }
 
@@ -250,6 +250,30 @@ public sealed class DeviceTests
         Assert.True(agent.NeedsAttention);
         Assert.Contains("letzten Beleg prüfen", agent.Status, StringComparison.Ordinal);
         Assert.DoesNotContain(stub.Calls, c => c.Route.EndsWith("/result", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(CardPaymentStatus.Pending, "Zahlung 89,00 € nicht genehmigt.",
+        "Verbindung zum Terminal während der Zahlung über 89,00 € abgebrochen. Bitte am Terminal den letzten Beleg prüfen und die Zahlung an der Kassa abbrechen oder stornieren.")]
+    [InlineData(CardPaymentStatus.ReversalPending, "Storno 89,00 € nicht storniert.",
+        "Verbindung zum Terminal während des Stornos über 89,00 € abgebrochen. Bitte am Terminal den letzten Beleg prüfen und die Zahlung an der Kassa abbrechen oder stornieren.")]
+    [InlineData(CardPaymentStatus.RefundPending, "Gutschrift 89,00 € nicht gutgeschrieben.",
+        "Verbindung zum Terminal während der Gutschrift über 89,00 € abgebrochen. Bitte am Terminal den letzten Beleg prüfen und die Gutschrift falls nötig direkt am Terminal ausführen.")]
+    public async Task Stand_bei_Ablehnung_und_Abbruch_behaelt_den_Wortlaut(CardPaymentStatus status, string rejected, string interrupted)
+    {
+        async Task<string> StatusAfter(Func<CardTerminalResult> answer)
+        {
+            var job = Job(status, "42");
+            var stub = new StubApi()
+                .On($"GET /api/pos/terminals/{TerminalId}/jobs", new List<CardPaymentDto> { job })
+                .On($"POST /api/pos/card-payments/{job.Id}/result", job);
+            await using var agent = new TerminalAgent(stub.Client(), TerminalId, new FakeDriver(answer, takeBack: answer));
+            await agent.PollOnceAsync(CancellationToken.None);
+            return agent.Status;
+        }
+
+        Assert.Equal(rejected, await StatusAfter(() => new(false, null, null, null, null, null)));
+        Assert.Equal(interrupted, await StatusAfter(() => throw new IOException("Verbindung weg")));
     }
 
     [Fact]
