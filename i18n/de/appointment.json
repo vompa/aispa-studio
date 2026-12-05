@@ -57,7 +57,12 @@
     "accessesNotLoaded": "Abrufe nicht geladen",
     "photoPickerTitle": "Foto des ausgefüllten Bogens",
     "scanApplied": "Anamnese vom Papierbogen übernommen",
-    "scanDiscarded": "Foto verworfen"
+    "scanDiscarded": "Foto verworfen",
+    "hideRecord": "Ausblenden",
+    "showRecord": "Ansehen",
+    "purposeCard": "Behandlungskarte",
+    "purposeDisclosure": "Datenschutz-Auskunft",
+    "photoType": "Foto"
   },
   "card": {
     "offer": "Der Standort verlangt {{feePercent}} % ({{amount}}). Der Gast bekommt einen Link (Mail, sonst SMS), stimmt zu und hinterlegt eine Karte.",
@@ -76,7 +81,9 @@
       "refunded": "Gebühr erstattet",
       "awaitingConsent": "Link verschickt, Zustimmung offen",
       "released": "Termin freigegeben (keine Karte)"
-    }
+    },
+    "chargeAction": "Belasten",
+    "since": "seit {{date}}"
   },
   "link": {
     "notSent": "Link nicht verschickt",
@@ -106,7 +113,12 @@
     "notReturned": "Anzahlung nicht retourniert",
     "returned": "Anzahlung retourniert (Storno-Beleg {{registerCode}} Nr. {{number}})",
     "stateLine": "{{status}} · {{amount}} ({{percent}} %)",
-    "stateLinePaid": "{{status}} · {{amount}} ({{percent}} %) am {{date}}"
+    "stateLinePaid": "{{status}} · {{amount}} ({{percent}} %) am {{date}}",
+    "prepayment": "Vorauszahlung",
+    "deposit": "Anzahlung",
+    "refunded": "Erstattet",
+    "returnAction": "Retournieren",
+    "downPayment": "Anzahlung"
   },
   "consent": {
     "confirmed": "Eingewilligt am {{date}} ({{email}})",
@@ -130,14 +142,23 @@
     "checkoutName": "{{name}} mit kassieren"
   },
   "timeBar": {
-    "handsOn": "Hände"
+    "handsOn": "Hände",
+    "preparation": "Vorbereitung",
+    "processing": "Einwirken",
+    "finishing": "Ausarbeiten",
+    "treatment": "Behandlung",
+    "followUp": "Nachbereitung",
+    "buffer": "Puffer",
+    "roomCare": "Raumpflege",
+    "tip": "{{label}} {{minutes}} Min."
   },
   "series": {
     "state": {
       "otherTime": "andere Uhrzeit",
       "otherEmployee": "andere Person",
       "otherTimeAndEmployee": "andere Uhrzeit und Person",
-      "nothingFree": "nichts frei"
+      "nothingFree": "nichts frei",
+      "free": "frei"
     },
     "nextOnly_one": "Gebucht ist immer nur der nächste Termin; ist er erledigt, bucht der Kalender den folgenden {{count}} Woche danach.",
     "nextOnly_other": "Gebucht ist immer nur der nächste Termin; ist er erledigt, bucht der Kalender den folgenden {{count}} Wochen danach.",
@@ -166,14 +187,18 @@
     "withinDeadline": "Absage innerhalb der Stornofrist (bis {{date}}).",
     "feeChargeable": "{{until}} Laut Regel fallen {{lateCancelFeePercent}} % Ausfallgebühr an. Belasten unter „Ausfallgebühr belasten …“ nach dem Stornieren.",
     "feeByLead": "{{until}} Laut Regel fallen {{lateCancelFeePercent}} % Ausfallgebühr an; belasten kann die Standortleitung.",
-    "message": "Der Termin von {{title}} am {{date}}, {{time}}, ist danach storniert und blockiert keine Zeit mehr."
+    "message": "Der Termin von {{title}} am {{date}}, {{time}}, ist danach storniert und blockiert keine Zeit mehr.",
+    "reasonLabel": "Grund",
+    "historyLabel": "{{appointment}}: stornieren"
   },
   "times": {
     "notChanged": "Zeiten nicht geändert"
   },
   "group": {
     "checkInAll": "Alle einchecken ({{open}})",
-    "cancelMessage": "Alle {{total}} Termine dieser Buchung sind danach storniert und blockieren keine Zeit mehr."
+    "cancelMessage": "Alle {{total}} Termine dieser Buchung sind danach storniert und blockieren keine Zeit mehr.",
+    "spaDay": "Spa-Tag",
+    "couple": "Paar"
   },
   "roomInfo": {
     "moreDayRows": "und {{rest}} weitere",
@@ -211,5 +236,21 @@
   },
   "head": {
     "duration": "{{minutes}} Min."
+  },
+  "export": {
+    "calendarFile": "Kalenderdatei …"
+  },
+  "anamnesisQuestion": {
+    "allergies": "Allergien",
+    "skin": "Haut",
+    "circulation": "Herz/Kreislauf",
+    "pregnancy": "Schwanger/stillend",
+    "medication": "Medikamente",
+    "surgery": "OP/Verletzung",
+    "other": "Sonstiges"
+  },
+  "anamnesisAnswer": {
+    "yes": "Ja",
+    "no": "Nein"
   }
 }

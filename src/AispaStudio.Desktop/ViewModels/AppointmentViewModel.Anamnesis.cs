@@ -35,13 +35,13 @@ public partial class AppointmentViewModel
     /// <summary>Kurztitel für die Übersicht im Termin; der volle Fragetext steht im Bogen.</summary>
     private static readonly Dictionary<string, string> AnamnesisQuestions = new()
     {
-        ["allergies"] = "Allergien",
-        ["skin"] = "Haut",
-        ["circulation"] = "Herz/Kreislauf",
-        ["pregnancy"] = "Schwanger/stillend",
-        ["medication"] = "Medikamente",
-        ["surgery"] = "OP/Verletzung",
-        ["other"] = "Sonstiges",
+        ["allergies"] = TextKeys.Keys.Appointment.AnamnesisQuestion.Allergies,
+        ["skin"] = TextKeys.Keys.Appointment.AnamnesisQuestion.Skin,
+        ["circulation"] = TextKeys.Keys.Appointment.AnamnesisQuestion.Circulation,
+        ["pregnancy"] = TextKeys.Keys.Appointment.AnamnesisQuestion.Pregnancy,
+        ["medication"] = TextKeys.Keys.Appointment.AnamnesisQuestion.Medication,
+        ["surgery"] = TextKeys.Keys.Appointment.AnamnesisQuestion.Surgery,
+        ["other"] = TextKeys.Keys.Appointment.AnamnesisQuestion.Other,
     };
 
     private string AnamnesisPath => $"api/customers/{Appointment.CustomerId}/anamnesis";
@@ -104,7 +104,7 @@ public partial class AppointmentViewModel
     /// <summary>Tablet, Papier und Foto brauchen das Recht zum Buchen; der Server prüft es ebenso.</summary>
     public bool CanRunAnamnesisFlows => MayBook;
 
-    public string ShowRecordText => ShowAnamnesisRecord ? "Ausblenden" : "Ansehen";
+    public string ShowRecordText => ShowAnamnesisRecord ? T(TextKeys.Keys.Appointment.Anamnesis.HideRecord) : T(TextKeys.Keys.Appointment.Anamnesis.ShowRecord);
 
     public string ShowRecordName => ShowAnamnesisRecord ? T(TextKeys.Keys.Appointment.View.ShowRecordName) : T(TextKeys.Keys.Appointment.View.ShowRecordName2);
 
@@ -207,7 +207,7 @@ public partial class AppointmentViewModel
         }
 
         AnamnesisAnswers = [.. record.Answers.Select(a => new AnamnesisAnswerRow(
-            AnamnesisQuestions.GetValueOrDefault(a.Key, a.Key), AnswerText(a), a.Yes == true))];
+            AnamnesisQuestions.TryGetValue(a.Key, out var question) ? T(question) : a.Key, AnswerText(a, Translator), a.Yes == true))];
         ShowAnamnesisRecord = true;
     }
 
@@ -235,16 +235,16 @@ public partial class AppointmentViewModel
 
     private string PurposeText(HealthAccessPurpose purpose) => purpose switch
     {
-        HealthAccessPurpose.TreatmentCard => "Behandlungskarte",
+        HealthAccessPurpose.TreatmentCard => T(TextKeys.Keys.Appointment.Anamnesis.PurposeCard),
         HealthAccessPurpose.Anamnesis => T(TextKeys.Keys.Appointment.Anamnesis.PurposeAppointment),
         HealthAccessPurpose.Scan => T(TextKeys.Keys.Appointment.Anamnesis.PurposeScan),
-        HealthAccessPurpose.Disclosure => "Datenschutz-Auskunft",
+        HealthAccessPurpose.Disclosure => T(TextKeys.Keys.Appointment.Anamnesis.PurposeDisclosure),
         _ => purpose.ToString(),
     };
 
-    private static string AnswerText(AnamnesisAnswer answer)
+    private static string AnswerText(AnamnesisAnswer answer, ITranslator translator)
     {
-        var yesNo = answer.Yes switch { true => "Ja", false => "Nein", null => "" };
+        var yesNo = answer.Yes switch { true => translator.Translate(TextKeys.Keys.Appointment.AnamnesisAnswer.Yes), false => translator.Translate(TextKeys.Keys.Appointment.AnamnesisAnswer.No), null => "" };
         return (yesNo, answer.Details) switch
         {
             ("", null or "") => "–",
@@ -320,7 +320,7 @@ public partial class AppointmentViewModel
 
         try
         {
-            if (await Files.PickBytesAsync(T(TextKeys.Keys.Appointment.Anamnesis.PhotoPickerTitle), "Foto", PhotoPatterns, MaxPhotoBytes).ConfigureAwait(true) is not { } photo)
+            if (await Files.PickBytesAsync(T(TextKeys.Keys.Appointment.Anamnesis.PhotoPickerTitle), T(TextKeys.Keys.Appointment.Anamnesis.PhotoType), PhotoPatterns, MaxPhotoBytes).ConfigureAwait(true) is not { } photo)
             {
                 return;
             }

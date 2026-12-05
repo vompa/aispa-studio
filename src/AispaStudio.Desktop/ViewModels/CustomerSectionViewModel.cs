@@ -22,7 +22,9 @@ public sealed class RecentVisitRow
 
     public required ICommand OpenCommand { get; init; }
 
-    public string Name => $"{DateText}, {Treatment} bei {Person}";
+    public string Name => (Texts ?? Translations.German).Translate(TextKeys.Keys.Customer.Section.VisitName, new { date = DateText, treatment = Treatment, person = Person });
+
+    public ITranslator? Texts { get; init; }
 }
 
 /// <summary>
@@ -204,6 +206,7 @@ public sealed partial class CustomerSectionViewModel : LocalizedViewModel
             DateText = DayLayout.Local(r.Start, _zone).ToString("d.M.yyyy", CultureInfo.InvariantCulture),
             Treatment = r.TreatmentName,
             Person = r.EmployeeName,
+            Texts = Translator,
             OpenCommand = new RelayCommand(() => _openAppointment?.Invoke(r.AppointmentId, r.Start)),
         })];
         Phone = s.Phone;
@@ -249,6 +252,6 @@ public sealed partial class CustomerSectionViewModel : LocalizedViewModel
         }
 
         await actions.CopyAsync(text.Trim()).ConfigureAwait(true);
-        _toast?.Invoke("Kopiert");
+        _toast?.Invoke(T(TextKeys.Keys.Common.Copy.Copied));
     }
 }

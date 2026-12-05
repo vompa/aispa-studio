@@ -324,5 +324,29 @@
   "dayHeader": {
     "today": "Heute, {{date}}",
     "yesterday": "Gestern, {{date}}"
+  },
+  "export": {
+    "list": "Verlauf"
+  },
+  "timeFilter": {
+    "from": "ab {{time}}",
+    "until": "bis {{time}}",
+    "none": "Uhrzeit"
+  },
+  "daySum": {
+    "payments": "Zahlungen {{amount}}",
+    "voids": "Stornos {{amount}}"
+  },
+  "kindChip": {
+    "hits": "{{label}}, {{count}} Treffer"
+  },
+  "appointmentFilter": {
+    "word": "Termin",
+    "label": "Termin: {{label}}"
+  },
+  "panelChannel": {
+    "assistant": "Terminannahme",
+    "background": "Automatisch",
+    "reception": "Rezeption"
   }
 }

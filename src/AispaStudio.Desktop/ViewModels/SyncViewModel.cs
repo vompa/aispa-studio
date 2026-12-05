@@ -9,14 +9,14 @@ using CommunityToolkit.Mvvm.Input;
 namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>Eine Zeile, die eine Seite beim Abgleich abgelehnt hat, mit Zeitpunkt in Ortszeit.</summary>
-public sealed record SyncConflictItem(SyncConflict Conflict, string When)
+public sealed record SyncConflictItem(SyncConflict Conflict, string When, ITranslator? Texts = null)
 {
     public string Area => Conflict.Area;
 
     public string Reason => Conflict.Reason;
 
     /// <summary>Name des Knopfs „Erledigt“ für den Screenreader: „Erledigt: Termine 19.10.2026 10:12“, damit jede Zeile ihren eigenen Namen hat.</summary>
-    public string ResolveName => $"Erledigt: {Area} {When}";
+    public string ResolveName => (Texts ?? Translations.German).Translate(TextKeys.Keys.Sync.Conflict.ResolveName, new { area = Area, when = When });
 }
 
 /// <summary>
@@ -110,7 +110,7 @@ public partial class SyncViewModel(IWorkstationApi api, ILocalServer local, Time
         Conflicts.Clear();
         foreach (var conflict in status.Conflicts)
         {
-            Conflicts.Add(new SyncConflictItem(conflict, Local(conflict.DetectedAt)));
+            Conflicts.Add(new SyncConflictItem(conflict, Local(conflict.DetectedAt), Translator));
         }
 
         HasConflicts = Conflicts.Count > 0;

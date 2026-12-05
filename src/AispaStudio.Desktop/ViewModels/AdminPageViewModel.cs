@@ -2,6 +2,7 @@ using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
 using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
+using Avalonia.Utilities;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -10,6 +11,9 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Gruppe im Balken der Verwaltung (R05 Slice 125, Brief 6): die erlaubten Masken, von denen <see cref="LastArea"/> beim Zurückkehren wieder gewählt wird.</summary>
 public sealed record AdminGroup(string Key, string Title, string Icon, IReadOnlyList<AdminArea> Areas)
 {
+    /// <summary>Titel in der gewählten Sprache; wechselt mit ihr.</summary>
+    public string Title { get; set; } = Title;
+
     public AdminArea LastArea { get; set; } = Areas[0];
 
     /// <summary>Die Reiterzeile steht nur bei mehreren Masken.</summary>
@@ -22,6 +26,14 @@ public sealed record AdminGroup(string Key, string Title, string Icon, IReadOnly
 /// </summary>
 public sealed record AdminArea(string Title, string Page, string? Tab)
 {
+    /// <summary>Titel in der gewählten Sprache; wechselt mit ihr.</summary>
+    public string Title { get; set; } = Title;
+
+    /// <summary>Gleich ist ein Bereich über Seite und Reiter: der Titel wechselt mit der Sprache und darf kein Nachschlagen brechen.</summary>
+    public bool Equals(AdminArea? other) => other is not null && Page == other.Page && Tab == other.Tab;
+
+    public override int GetHashCode() => HashCode.Combine(Page, Tab);
+
     /// <summary>Sprachunabhängige Kennung: der Reiter, sonst die Seite.</summary>
     public string Key => Tab ?? Page;
 
@@ -33,7 +45,7 @@ public sealed record AdminArea(string Title, string Page, string? Tab)
 /// Firmendaten, Standorte, Schließzeiten, Raumsperren, Kalender-Abos, Behandlungen; jede setzt <see cref="INativeArea"/> um) zeigt die App selbst. Seit Slice 103 gibt es keine
 /// eingebettete Verwaltung mehr: ein Sprung ohne Recht oder ohne Ziel öffnet die erste erlaubte Maske mit einem Hinweis (<see cref="Notice"/>). Wer eine Maske mit ungespeicherten Änderungen verlässt, wird gefragt (<see cref="UnsavedChanges"/>). Der Balken blendet nur aus; die Rechte prüft die API.
 /// </summary>
-public sealed partial class AdminPageViewModel : ViewModelBase
+public sealed partial class AdminPageViewModel : ViewModelBase, IWeakEventSubscriber<EventArgs>
 {
     /// <summary>
     /// Alle Bereiche (<c>Title</c> ist hier der Katalogschlüssel des Titels) in der Reihenfolge des Inventars, mit den Rechten, von denen eines reicht, damit der Balken den Bereich zeigt, und dem Webmodul, das dafür eingeschaltet sein muss
@@ -142,6 +154,23 @@ public sealed partial class AdminPageViewModel : ViewModelBase
         }
 
         SelectedArea = Areas.Count > 0 ? Areas[0] : null;
+        Translations.LanguageChanged.Subscribe(_texts, this);
+    }
+
+    void IWeakEventSubscriber<EventArgs>.OnEvent(object? sender, WeakEvent ev, EventArgs e)
+    {
+        foreach (var area in Areas)
+        {
+            area.Title = _texts.Translate(All.Single(a => a.Area.Equals(area)).Area.Title);
+        }
+
+        foreach (var group in Groups)
+        {
+            group.Title = _texts.Translate(GroupLayout.Single(g => g.Key == group.Key).TitleKey);
+        }
+
+        OnPropertyChanged(nameof(Groups));
+        OnPropertyChanged(nameof(AreaName));
     }
 
     public IReadOnlyList<AdminArea> Areas { get; }

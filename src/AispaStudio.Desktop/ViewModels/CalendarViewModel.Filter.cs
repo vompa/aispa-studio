@@ -45,7 +45,7 @@ public partial class CalendarViewModel
             return;
         }
 
-        Filter = new CalendarFilter(column.IsRoom ? CalendarFilterKind.Room : CalendarFilterKind.Employee, column.Id, column.Title, column.Color);
+        Filter = new CalendarFilter(column.IsRoom ? CalendarFilterKind.Room : CalendarFilterKind.Employee, column.Id, column.Title, column.Color) { Texts = Translator };
     }
 
     /// <summary>Klick auf den Kopf eines Tages der 7-Tage-Ansicht: zurück zur normalen Ansicht, an diesem Tag.</summary>
@@ -92,7 +92,7 @@ public partial class CalendarViewModel
         Ghost = null;
         ByRoom = false;
         Date = start;
-        Filter = new CalendarFilter(CalendarFilterKind.Customer, customerId, guest.InHouseName, "#0d5c63");
+        Filter = new CalendarFilter(CalendarFilterKind.Customer, customerId, guest.InHouseName, "#0d5c63") { Texts = Translator };
     }
 
     /// <summary>„Filter aufheben“: zurück zum Tag mit allen Spalten.</summary>

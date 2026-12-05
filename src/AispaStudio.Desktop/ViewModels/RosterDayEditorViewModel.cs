@@ -128,8 +128,8 @@ public sealed partial class RosterDayEditorViewModel : LocalizedViewModel, IEdit
         Cell = cell;
         Kinds =
         [
-            new(RosterKind.Work, "Dienst", Choose), new(RosterKind.Vacation, "Urlaub", Choose), new(RosterKind.Sick, "Krank", Choose),
-            new(RosterKind.DayOff, "Frei", Choose), new(RosterKind.Training, "Schulung", Choose),
+            new(RosterKind.Work, T(TextKeys.Keys.Roster.Kind.Work), Choose), new(RosterKind.Vacation, T(TextKeys.Keys.Roster.Kind.Vacation), Choose), new(RosterKind.Sick, T(TextKeys.Keys.Roster.Kind.Sick), Choose),
+            new(RosterKind.DayOff, T(TextKeys.Keys.Roster.Kind.DayOff), Choose), new(RosterKind.Training, T(TextKeys.Keys.Roster.Kind.Training), Choose),
         ];
         Seed(cell);
         _savedState = State();

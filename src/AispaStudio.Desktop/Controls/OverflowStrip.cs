@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Localization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -49,8 +50,8 @@ public sealed class OverflowStrip : Panel
         _more = new MoreButton(() => FillMenu(menu)) { Name = "HeadOverflow" };
         _more.Classes.Add("headchip");
         _more.Content = new TextBlock { Text = "⋯", FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center };
-        ToolTip.SetTip(_more, "Weitere Filter und Anzeigen");
-        AutomationProperties.SetName(_more, "Weitere Filter und Anzeigen");
+        _more.Bind(ToolTip.TipProperty, new TExtension(TextKeys.Keys.Controls.OverflowStrip.More).ProvideValue());
+        _more.Bind(AutomationProperties.NameProperty, new TExtension(TextKeys.Keys.Controls.OverflowStrip.More).ProvideValue());
         _more.Flyout = menu;
         Children.Add(_more);
     }

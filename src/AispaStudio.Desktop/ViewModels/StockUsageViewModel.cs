@@ -200,7 +200,7 @@ public sealed partial class StockUsageViewModel : LocalizedViewModel
     private UsageRow Row(StockUsageLineDto line) =>
         new(line.Name, Amount(line.Planned, line.Unit), Amount(line.Actual, line.Unit), Deviation(line), line.Excess > 0, line.Excess != 0,
             line.ExcessValue is { } value ? Money.Format(value) : "",
-            [.. line.Treatments.Select(t => new UsageTreatmentRow(t.Name, Amount(t.Planned, line.Unit), t.Appointments == 1 ? "1 Termin" : $"{t.Appointments} Termine"))])
+            [.. line.Treatments.Select(t => new UsageTreatmentRow(t.Name, Amount(t.Planned, line.Unit), T(TextKeys.Keys.Stock.Usage.Appointments, new { count = t.Appointments })))])
         {
             ValueIsNegative = line.ExcessValue < 0,
             Translator = Translator,

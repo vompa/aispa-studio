@@ -471,7 +471,7 @@ public partial class CalendarViewModel
         if (ActivePanel is { HasUnsavedChanges: true } || (NewEntry is { HasUnsavedChanges: true } entry && ReferenceEquals(ActivePanel, entry.Content)))
         {
             var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Calendar.View.Text10), T(TextKeys.Keys.Calendar.View.Text11),
-                "Verwerfen", CancelText: T(TextKeys.Keys.Calendar.View.Text12))).ConfigureAwait(true);
+                T(TextKeys.Keys.Common.Action.Discard), CancelText: T(TextKeys.Keys.Calendar.View.Text12))).ConfigureAwait(true);
             if (!answer.IsConfirmed)
             {
                 return;

@@ -46,9 +46,9 @@ public sealed partial class RosterPlanViewModel
 
     private List<ExportOption> ExportOptions() =>
     [
-        .. ListExportOptions.Pair(T(TextKeys.Keys.Roster.Plan.PairLabel), format => $"{StaffExportPath}?list=roster&from={ListExportOptions.Day(WeekStart)}&format={format}"),
-        .. ListExportOptions.Pair("Abwesenheiten",
-            format => $"{StaffExportPath}?list=absences&from={ListExportOptions.Day(WeekStart)}&until={ListExportOptions.Day(WeekStart.AddDays(6))}&format={format}"),
+        .. ListExportOptions.Pair(T(TextKeys.Keys.Roster.Plan.PairLabel), format => $"{StaffExportPath}?list=roster&from={ListExportOptions.Day(WeekStart)}&format={format}", Translator),
+        .. ListExportOptions.Pair(T(TextKeys.Keys.Roster.Export.Absences),
+            format => $"{StaffExportPath}?list=absences&from={ListExportOptions.Day(WeekStart)}&until={ListExportOptions.Day(WeekStart.AddDays(6))}&format={format}", Translator),
     ];
 
     private string StaffExportPath => $"api/locations/{SelectedLocation?.Id}/staff/export";

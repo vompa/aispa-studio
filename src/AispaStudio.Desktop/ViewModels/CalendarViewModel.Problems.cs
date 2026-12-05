@@ -54,9 +54,9 @@ public partial class CalendarViewModel
         var filter = conflict.Kind switch
         {
             ResourceKind.Employee when _resources?.Employees.FirstOrDefault(e => e.Id == conflict.ResourceId) is { } person =>
-                new CalendarFilter(CalendarFilterKind.Employee, person.Id, person.InHouseName(), person.Color),
+                new CalendarFilter(CalendarFilterKind.Employee, person.Id, person.InHouseName(), person.Color) { Texts = Translator },
             ResourceKind.Room when _resources?.Rooms.FirstOrDefault(r => r.Id == conflict.ResourceId) is { } room =>
-                new CalendarFilter(CalendarFilterKind.Room, room.Id, room.Name, DayLayout.RoomColor),
+                new CalendarFilter(CalendarFilterKind.Room, room.Id, room.Name, DayLayout.RoomColor) { Texts = Translator },
             _ => null,
         };
         if (filter is null)

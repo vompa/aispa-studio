@@ -44,17 +44,14 @@ public sealed partial class CheckOption(Guid id, string label, bool isChecked, A
 }
 
 /// <summary>Wochentag einer Preisregel (Mo–So).</summary>
-public sealed partial class DayOption(DayOfWeek day, bool isChecked, Action changed) : ObservableObject
+public sealed partial class DayOption(DayOfWeek day, bool isChecked, Action changed, ITranslator? translator = null) : ObservableObject
 {
-    private static readonly string[] Short = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
-    private static readonly string[] Long = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
-
     public DayOfWeek Day => day;
 
-    public string Label => Short[(int)day];
+    public string Label => WeekdayNames.Short(day, translator ?? Translations.German);
 
     /// <summary>Für den Screenreader der ausgeschriebene Tag.</summary>
-    public string Name => Long[(int)day];
+    public string Name => WeekdayNames.Long(day, translator ?? Translations.German);
 
     [ObservableProperty]
     public partial bool IsChecked { get; set; } = isChecked;
@@ -124,7 +121,7 @@ public sealed partial class PriceRuleRow : EditorRow
     private static readonly DayOfWeek[] Week =
         [DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday];
 
-    public PriceRuleRow(TreatmentPriceRuleDto rule, IReadOnlyList<Choice> locations, Action changed, Action<EditorRow> remove) : base(changed, remove)
+    public PriceRuleRow(TreatmentPriceRuleDto rule, IReadOnlyList<Choice> locations, Action changed, Action<EditorRow> remove, ITranslator? translator = null) : base(changed, remove)
     {
         Locations = locations;
         Name = rule.Name;
@@ -132,7 +129,7 @@ public sealed partial class PriceRuleRow : EditorRow
         Until = rule.Until;
         Price = rule.Price;
         Location = locations.FirstOrDefault(l => l.Id == rule.LocationId) ?? locations[0];
-        Days = [.. Week.Select(d => new DayOption(d, rule.Days.Contains(d), changed))];
+        Days = [.. Week.Select(d => new DayOption(d, rule.Days.Contains(d), changed, translator))];
         Building = false;
     }
 

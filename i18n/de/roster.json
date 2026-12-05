@@ -225,5 +225,18 @@
   },
   "head": {
     "today": "Heute · {{date}}"
+  },
+  "area": {
+    "title": "Dienstplan"
+  },
+  "kind": {
+    "work": "Dienst",
+    "vacation": "Urlaub",
+    "sick": "Krank",
+    "dayOff": "Frei",
+    "training": "Schulung"
+  },
+  "export": {
+    "absences": "Abwesenheiten"
   }
 }

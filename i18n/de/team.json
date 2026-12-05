@@ -122,5 +122,12 @@
   },
   "locationFilter": {
     "all": "Alle"
+  },
+  "area": {
+    "title": "Team"
+  },
+  "badge": {
+    "invited": "Eingeladen",
+    "former": "Ausgeschieden"
   }
 }

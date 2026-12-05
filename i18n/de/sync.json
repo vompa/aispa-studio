@@ -75,5 +75,8 @@
     "connectedLater": "Gespeichert. Der Abgleich startet mit dem nächsten Start der App.",
     "disconnected": "Abgleich ausgeschaltet. Die Daten bleiben auf diesem PC, die zentrale Datenbank behält ihren Stand.",
     "restarting": "Speichert und startet AISPA Studio auf diesem PC neu …"
+  },
+  "conflict": {
+    "resolveName": "Erledigt: {{area}} {{when}}"
   }
 }

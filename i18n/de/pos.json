@@ -32,7 +32,8 @@
     },
     "loadError": "Die Kassa-Einstellungen wurden nicht geladen.",
     "limitError": "Die Rabattgrenze fehlt. Trage einen Wert von 0 bis 100 ein, 0 heißt: jeder Rabatt braucht die Freigabe.",
-    "error": "Die Kassa-Einstellungen wurden nicht gespeichert."
+    "error": "Die Kassa-Einstellungen wurden nicht gespeichert.",
+    "areaTitle": "Kassa"
   },
   "view": {
     "textBlock": {
@@ -624,7 +625,13 @@
     "text19": "Rechnung verwerfen?",
     "text20": "Die Positionen dieser Rechnung sind danach weg; die Termine stehen wieder unter „Heute abzurechnen“.",
     "voucherDocumentItemLabel": "Gutschein {{code}} als Geschenk",
-    "noPrinterHint": "Kein Bondrucker eingerichtet (unter „Geräte“)."
+    "noPrinterHint": "Kein Bondrucker eingerichtet (unter „Geräte“).",
+    "doneTitle": "Erledigt ({{number}})",
+    "paid": "Bezahlt · {{title}}",
+    "walkIn": "Laufkundschaft",
+    "discountPercent": "in %",
+    "amountExample": "z. B. 50,00",
+    "voucherCodeExample": "z. B. K7M3-Q9XA-B2CD"
   },
   "cash": {
     "notCheckedIn": "noch nicht eingecheckt",
@@ -645,7 +652,8 @@
     "stillOpen": "Noch offen: {{amount}}",
     "coveredWithTip": "Alles gedeckt, davon {{amount}} Trinkgeld",
     "tooMuch": "Zu viel: {{amount}} über dem offenen Betrag",
-    "change": "Rückgeld: {{amount}}"
+    "change": "Rückgeld: {{amount}}",
+    "deposit": "Einlage"
   },
   "terminal": {
     "cashGiven": "Bar gegeben",
@@ -769,5 +777,37 @@
     "redeemed": "aufgebraucht",
     "expired": "abgelaufen",
     "voided": "storniert"
+  },
+  "export": {
+    "receiptList": "Belegliste",
+    "voucherStock": "Gutscheinbestand"
+  },
+  "voucher": {
+    "documentTitle": "Gutschein {{code}}"
+  },
+  "bill": {
+    "vatRate": "{{percent}} % USt"
+  },
+  "receipts": {
+    "titleDay": "Belege {{date}}",
+    "voidReceipt": "Stornobeleg",
+    "voided": "storniert",
+    "number": "Nr. {{number}}"
+  },
+  "day": {
+    "difference": "Differenz {{amount}}"
+  },
+  "packages": {
+    "treatment": "Behandlung"
+  },
+  "promotion": {
+    "positions_one": "{{count}} Position",
+    "positions_other": "{{count}} Positionen",
+    "title": "Aktion „{{name}}“ {{discount}}",
+    "detail": "{{positions}}, zusammen −{{amount}}"
+  },
+  "substitute": {
+    "checkedIn": "Eingecheckt: {{name}}",
+    "receipt": "Ersatzbeleg {{number}}: {{total}}"
   }
 }

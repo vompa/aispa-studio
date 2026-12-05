@@ -78,7 +78,7 @@ public sealed partial class TreatmentsViewModel : LocalizedViewModel, INativeAre
     }
 
     /// <summary>Name der Maske in der Rückfrage: die offene Behandlung.</summary>
-    public string Title => Editor?.Title ?? "Behandlungen";
+    public string Title => Editor?.Title ?? T(TextKeys.Keys.Treatments.Area.Title);
 
     [ObservableProperty]
     public partial IReadOnlyList<TreatmentEntry> Entries { get; private set; } = [];

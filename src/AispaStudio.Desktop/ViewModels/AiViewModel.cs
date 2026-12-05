@@ -40,7 +40,7 @@ public sealed partial class AiViewModel : LocalizedViewModel, INativeArea, IDisp
 
     public bool HasLoadError => LoadError is not null;
 
-    public string ClaudeText => _status is { Claude: true } ? "Eingeschaltet." : T(TextKeys.Keys.Ai.View.ClaudeText);
+    public string ClaudeText => _status is { Claude: true } ? T(TextKeys.Keys.Ai.View.ClaudeOn) : T(TextKeys.Keys.Ai.View.ClaudeText);
 
     /// <summary>Beide Claude-Modelle nur zur Ansicht (T-112b); ändern lassen sie sich in der Konfiguration des Servers.</summary>
     public string? ClaudeModelsText => _status is { ClaudeModel: { Length: > 0 } model, ClaudeModelExtract: { Length: > 0 } extract }
@@ -71,7 +71,7 @@ public sealed partial class AiViewModel : LocalizedViewModel, INativeArea, IDisp
     public string KeyStatusText => _key switch
     {
         { Source: ClaudeKeySource.Config } key => T(TextKeys.Keys.Ai.View.KeyStatusText, new { mask = key.Mask }),
-        { Source: ClaudeKeySource.App } key => $"Eingetragen: {key.Mask}",
+        { Source: ClaudeKeySource.App } key => T(TextKeys.Keys.Ai.View.KeyEntered, new { mask = key.Mask }),
         _ => T(TextKeys.Keys.Ai.View.KeyStatusText2),
     };
 
@@ -268,7 +268,7 @@ public sealed partial class AiViewModel : LocalizedViewModel, INativeArea, IDisp
     {
         var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Ai.View.Text),
             T(TextKeys.Keys.Ai.View.Text2),
-            "Entfernen")).ConfigureAwait(true);
+            T(TextKeys.Keys.Common.Action.Remove))).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;

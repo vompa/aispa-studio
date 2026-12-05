@@ -161,7 +161,7 @@ public sealed partial class BriefingReportViewModel(IWorkstationApi api, TimePro
         if (starts.Count == 0 || ends.Count == 0 || starts.Min() >= ends.Max())
         {
             OpensText = ClosesText = "";
-            StaffBars = [.. staff.Select(p => new StaffBarRow(p.Name, p.State, p.Times, !IsOnDuty(p), IsOnDuty(p) ? null : p.State, []))];
+            StaffBars = [.. staff.Select(p => new StaffBarRow(p.Name, p.State, p.Times, !IsOnDuty(p), IsOnDuty(p) ? null : p.State, []) { Texts = Translator })];
             return;
         }
 
@@ -172,7 +172,7 @@ public sealed partial class BriefingReportViewModel(IWorkstationApi api, TimePro
         StaffBars =
         [
             .. staff.Select(p => new StaffBarRow(p.Name, p.State, p.Times, !IsOnDuty(p), IsOnDuty(p) ? null : p.State,
-                [.. shifts[p.EmployeeId].Select(s => new StaffSpan((s.From - from) / length, (s.To - from) / length))])),
+                [.. shifts[p.EmployeeId].Select(s => new StaffSpan((s.From - from) / length, (s.To - from) / length))]) { Texts = Translator }),
         ];
     }
 
@@ -196,7 +196,7 @@ public sealed partial class BriefingReportViewModel(IWorkstationApi api, TimePro
         }
 
         RegisterValues = [.. registers.Select(r => new ReportValue(T(TextKeys.Keys.Briefing.Report.ReportValueLabel, new { code = r.Code }), r.OpeningCash is { } cash ? Money.Format(cash, r.Currency) : T(TextKeys.Keys.Briefing.Report.ReportValueText)))];
-        RegisterWarnings = [.. registers.SelectMany(r => r.Warnings.Select(w => $"Kassa {r.Code}: {w}"))];
+        RegisterWarnings = [.. registers.SelectMany(r => r.Warnings.Select(w => T(TextKeys.Keys.Briefing.Report.RegisterWarning, new { code = r.Code, warning = w })))];
     }
 
     private async Task LoadServingsAsync(int version)
@@ -249,5 +249,7 @@ public sealed record StaffBarRow(string Name, string State, string? Times, bool 
 {
     public bool HasTimes => Times is not null;
 
-    public string SpokenName => IsAbsent ? $"{Name}: {State}" : $"{Name}, Dienst {Times}";
+    public string SpokenName => IsAbsent ? $"{Name}: {State}" : (Texts ?? Translations.German).Translate(TextKeys.Keys.Briefing.StaffBar.SpokenName, new { name = Name, times = Times });
+
+    public ITranslator? Texts { get; init; }
 }

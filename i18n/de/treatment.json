@@ -352,7 +352,9 @@
     "bookingNote": "Notiz zur Buchung: {{note}}",
     "message": "Notiz gespeichert.",
     "error": "Die Vorlieben konnten nicht gespeichert werden.",
-    "message2": "Vorlieben gespeichert."
+    "message2": "Vorlieben gespeichert.",
+    "dueFrom": "ab {{time}}",
+    "ready": "Bereit"
   },
   "dayPlan": {
     "openPreparations_one": "{{count}} Vorbereitung offen",
@@ -367,7 +369,9 @@
     "historyWithNote": "{{day}} {{treatment}} bei {{employee}}: {{note}}",
     "history": "{{day}} {{treatment}} bei {{employee}}",
     "wishesHeading": "Das wünscht sich {{name}}",
-    "firstDue": "erste bis {{time}}"
+    "firstDue": "erste bis {{time}}",
+    "treatments": "Behandlungen",
+    "shift": "Dienst"
   },
   "wishLine": {
     "pressure": "Druck: {{value}}",

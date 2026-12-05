@@ -53,6 +53,7 @@
     "oneDay": "1 Tag",
     "days": "{{days}} Tage",
     "saved": "Gespeichert",
-    "areaTitle": "Urlaubskonto"
+    "areaTitle": "Urlaubskonto",
+    "heading": "Urlaubskonto {{year}}"
   }
 }

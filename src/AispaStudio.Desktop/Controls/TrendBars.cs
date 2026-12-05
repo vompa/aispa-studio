@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Localization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -27,8 +28,6 @@ public sealed class TrendBars : StackPanel
     /// <summary>Breiteste Säule: bei wenigen Werten bleiben es Säulen statt einer Fläche.</summary>
     private const double MaxBarWidth = 32;
 
-    private static readonly string[] Weekdays = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
-
     public static readonly StyledProperty<string?> TitleProperty = AvaloniaProperty.Register<TrendBars, string?>(nameof(Title));
 
     /// <summary>Einheit der Werteskala: „€“, „%“ oder leer für Anzahlen.</summary>
@@ -42,7 +41,7 @@ public sealed class TrendBars : StackPanel
     private readonly Grid _scale = new() { Name = "TrendScale", Height = ChartHeight };
     private readonly DateAxis _axis = new() { Name = "TrendAxis" };
     private readonly Grid _table = new() { Name = "TrendTable", ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 12, RowSpacing = 4 };
-    private readonly Expander _tableToggle = new() { Name = "TrendTableToggle", Header = "Werte als Tabelle", HorizontalAlignment = HorizontalAlignment.Stretch };
+    private readonly Expander _tableToggle = new() { Name = "TrendTableToggle", Header = Translations.Current.Translate(TextKeys.Keys.Controls.TrendBars.Table), HorizontalAlignment = HorizontalAlignment.Stretch };
 
     static TrendBars()
     {
@@ -99,7 +98,7 @@ public sealed class TrendBars : StackPanel
     ];
 
     /// <summary>„Mo 19.10.“ aus dem Tag des Balkens, sonst seine Beschriftung.</summary>
-    public static string MarkerText(TrendBar bar) => bar.Date is { } date ? $"{Weekdays[(int)date.DayOfWeek]} {date:dd.MM.}" : bar.Label;
+    public static string MarkerText(TrendBar bar) => bar.Date is { } date ? $"{AispaStudio.Desktop.ViewModels.WeekdayNames.Short(date.DayOfWeek, Translations.Current)} {date:dd.MM.}" : bar.Label;
 
     /// <summary>Werte der Skala von oben nach unten (Höchstwert, Mitte, 0) mit Einheit: Tausenderpunkt, Dezimalkomma, ab 10 ganze Zahlen, darunter eine Nachkommastelle nur wenn nötig.</summary>
     public static IReadOnlyList<string> ScaleTexts(double max, string? unit)
@@ -129,7 +128,7 @@ public sealed class TrendBars : StackPanel
         var bars = Bars ?? [];
         _title.Text = Title;
         // Sichtbar steht nur „Werte als Tabelle“ (der Titel steht schon darüber); der Screenreader hört, zu welcher Reihe die Tabelle gehört.
-        AutomationProperties.SetName(_tableToggle, $"{Title}: Werte als Tabelle");
+        AutomationProperties.SetName(_tableToggle, Translations.Current.Translate(TextKeys.Keys.Controls.TrendBars.TableName, new { title = Title }));
         var max = bars.Count == 0 ? 0 : bars.Max(b => b.Value);
         RebuildScale(max);
         _axis.Set([.. MarkerIndexes(bars).Select(i => (i, MarkerText(bars[i])))], bars.Count);

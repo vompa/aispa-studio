@@ -409,9 +409,8 @@ public sealed partial class ManagementReportViewModel
     }
 
     /// <summary>„1.10. bis 19.10.2026“; über einen Jahreswechsel hinweg mit beiden Jahren.</summary>
-    private static string CompareRange(DateOnly from, DateOnly until) => from.Year == until.Year
-        ? $"{from.Day}.{from.Month}. bis {until.Day}.{until.Month}.{until.Year}"
-        : $"{from.Day}.{from.Month}.{from.Year} bis {until.Day}.{until.Month}.{until.Year}";
+    private string CompareRange(DateOnly from, DateOnly until) => T(TextKeys.Keys.Management.Dash.CompareRange,
+        new { from = from.Year == until.Year ? $"{from.Day}.{from.Month}." : $"{from.Day}.{from.Month}.{from.Year}", until = $"{until.Day}.{until.Month}.{until.Year}" });
 
     private List<KpiRow> LeadTilesOf(ManagementReportDto report)
     {
@@ -501,7 +500,7 @@ public sealed partial class ManagementReportViewModel
         return rate with
         {
             Label = T(TextKeys.Keys.Management.Report.Label),
-            Previous = rate.Previous is { } previous ? $"No-Show-Quote {previous}" : null,
+            Previous = rate.Previous is { } previous ? T(TextKeys.Keys.Management.Dash.NoShowRate, new { value = previous }) : null,
             Note = note,
             Spoken = T(TextKeys.Keys.Management.Dash.LossesTileSpoken, new { rate = rate.Spoken ?? rate.Value, counts = spoken }),
         };
@@ -549,7 +548,7 @@ public sealed partial class ManagementReportViewModel
         var flagged = insights.Select(i => i.Key).ToHashSet(StringComparer.Ordinal);
         var people = report.Employees.OrderByDescending(e => e.Utilization).ThenBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
         EmployeeBars = [.. people.Take(RankBars.MaxRows).Select(e =>
-            new RankBar(e.Name, e.Utilization, $"{e.Utilization} %", flagged.Contains($"employeeUtilization:{e.EmployeeId}"), $"{e.Name}: {e.Utilization} % Auslastung"))];
+            new RankBar(e.Name, e.Utilization, $"{e.Utilization} %", flagged.Contains($"employeeUtilization:{e.EmployeeId}"), T(TextKeys.Keys.Management.Dash.EmployeeUtilization, new { name = e.Name, percent = e.Utilization })))];
         EmployeeBarsMore = people.Count > RankBars.MaxRows ? T(TextKeys.Keys.Management.Report.EmployeeBarsMore) : null;
 
         var treatments = report.AmountsHidden
@@ -581,7 +580,7 @@ public sealed partial class ManagementReportViewModel
         RevenueByPaymentTotal = report.RevenueByPayment.Count == 0 ? null : new RevenueRow(T(TextKeys.Keys.Management.Figures.Total), Money.Format(report.RevenueByPayment.Sum(r => r.Gross)), "");
         LossesByEmployee = [.. (report.LossesByEmployee ?? []).Select(LossRowOf)];
         LossesByTreatment = [.. (report.LossesByTreatment ?? []).Select(LossRowOf)];
-        LostGuests = [.. (report.LostGuests ?? []).Select(g => new ReportRow(g.Name, StockFormat.Date(g.Date), g.Treatment, g.NoShow ? "No-Show" : "Storno"))];
+        LostGuests = [.. (report.LostGuests ?? []).Select(g => new ReportRow(g.Name, StockFormat.Date(g.Date), g.Treatment, g.NoShow ? T(TextKeys.Keys.Management.Dash.NoShow) : T(TextKeys.Keys.Management.Dash.Cancellation)))];
         var open = report.GuestsWithoutFollowUp ?? [];
         GuestsWithoutFollowUp = [.. open.Select(g => new ReportRow(g.Name, StockFormat.Date(g.LastVisit), g.Treatment))];
         GuestsWithoutFollowUpInfo = report.GuestsWithoutFollowUpCount > open.Count ? T(TextKeys.Keys.Management.Dash.ListShows, new { shown = open.Count, total = report.GuestsWithoutFollowUpCount }) : null;
@@ -604,7 +603,7 @@ public sealed partial class ManagementReportViewModel
         return new FigureTable(translator.Translate(TextKeys.Keys.Management.Figures.Labor.Title), translator.Translate(TextKeys.Keys.Management.Figures.Labor.Note),
             translator.Translate(TextKeys.Keys.Management.Figures.Labor.Empty), new ReportRow(translator.Translate(TextKeys.Keys.Management.Figures.Labor.Person), translator.Translate(TextKeys.Keys.Management.Figures.Labor.Hours), translator.Translate(TextKeys.Keys.Management.Figures.Labor.HourlyRate), translator.Translate(TextKeys.Keys.Management.Figures.Labor.Title)),
             [.. rows.Select(r => new ReportRow(r.Name, Number(r.Hours, 2),
-                r.HourlyCost is not { } rate ? translator.Translate(TextKeys.Keys.Management.Figures.Labor.NoRate) : r.DefaultRate ? $"{Money.Format(rate)} (Standard)" : Money.Format(rate),
+                r.HourlyCost is not { } rate ? translator.Translate(TextKeys.Keys.Management.Figures.Labor.NoRate) : r.DefaultRate ? translator.Translate(TextKeys.Keys.Management.Dash.DefaultRate, new { amount = Money.Format(rate) }) : Money.Format(rate),
                 r.Cost is { } cost ? Money.Format(cost) : "–"))],
             total);
     }
@@ -660,9 +659,9 @@ public sealed partial class ManagementReportViewModel
         return new FigureTable(translator.Translate(TextKeys.Keys.Management.Figures.Vouchers.Title), note, translator.Translate(TextKeys.Keys.Management.Figures.Vouchers.Empty),
             new ReportRow(translator.Translate(TextKeys.Keys.Management.Figures.Vouchers.Voucher), translator.Translate(TextKeys.Keys.Management.Figures.Vouchers.Sold), translator.Translate(TextKeys.Keys.Management.Figures.Vouchers.ValidUntil), translator.Translate(TextKeys.Keys.Management.Figures.Vouchers.Balance)),
             [.. open.Rows.Select(v => new ReportRow(
-                v.UnitsLeft is { } units ? $"{v.MaskedCode} · {v.Kind}, {units} offen" : $"{v.MaskedCode} · {v.Kind}",
+                v.UnitsLeft is { } units ? translator.Translate(TextKeys.Keys.Management.Dash.VoucherUnits, new { voucher = $"{v.MaskedCode} · {v.Kind}", units }) : $"{v.MaskedCode} · {v.Kind}",
                 StockFormat.Date(v.SoldOn),
-                v.ValidUntil is not { } until ? "unbefristet" : v.Expired ? $"abgelaufen {StockFormat.Date(until)}" : StockFormat.Date(until),
+                v.ValidUntil is not { } until ? translator.Translate(TextKeys.Keys.Management.Dash.Unlimited) : v.Expired ? translator.Translate(TextKeys.Keys.Management.Dash.Expired, new { date = StockFormat.Date(until) }) : StockFormat.Date(until),
                 Money.Format(v.Balance)))],
             open.Count == 0 ? null : new ReportRow(translator.Translate(TextKeys.Keys.Management.Figures.Vouchers.TotalOfAll, new { total = Number(open.Count) }), "", "", Money.Format(open.Balance)));
     }

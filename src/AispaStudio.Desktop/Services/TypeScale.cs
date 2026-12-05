@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 
 namespace AispaStudio.Desktop.Services;
 
@@ -58,5 +59,5 @@ public static class TypeScale
 public sealed record TextSizeOption(TextSize? Size, string Text, bool Selected)
 {
     /// <summary>Name für den Screenreader: „Groß, gewählt“.</summary>
-    public string AccessibleName => Selected ? $"{Text}, gewählt" : Text;
+    public string AccessibleName => Selected ? Translations.Current.Translate(TextKeys.Keys.Controls.TextSize.Selected, new { text = Text }) : Text;
 }

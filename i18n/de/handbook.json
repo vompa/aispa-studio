@@ -70,5 +70,8 @@
   },
   "message": {
     "deleted": "Gelöscht."
+  },
+  "area": {
+    "title": "Handbuch"
   }
 }

@@ -225,7 +225,7 @@ public partial class DevicesViewModel(
         }
 
         var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Devices.View.Text),
-            T(TextKeys.Keys.Devices.View.Text2, new { name = terminal.Name }), "Entfernen")).ConfigureAwait(true);
+            T(TextKeys.Keys.Devices.View.Text2, new { name = terminal.Name }), T(TextKeys.Keys.Common.Action.Remove))).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
             await RemoveTerminalAsync().ConfigureAwait(true);
@@ -250,7 +250,7 @@ public partial class DevicesViewModel(
 
         Terminal = Terminals[0];
         Terminals.Remove(choice);
-        TerminalText = $"„{terminal.Name}“ entfernt.";
+        TerminalText = T(TextKeys.Keys.Devices.View.TerminalRemoved, new { name = terminal.Name });
         await SaveTerminalAsync().ConfigureAwait(true);
     }
 
@@ -496,7 +496,7 @@ public partial class DevicesViewModel(
             return;
         }
 
-        PrinterText = "Druckt …";
+        PrinterText = T(TextKeys.Keys.Common.State.Printing);
         PrinterText = await (_printer?.Invoke(address) ?? ReceiptPrinters.Create(address, PrinterConnection, Translator)).PrintAsync(TestPage(Translator), CancellationToken.None)
             .ConfigureAwait(true) ?? T(TextKeys.Keys.Devices.View.PrinterText2);
     }

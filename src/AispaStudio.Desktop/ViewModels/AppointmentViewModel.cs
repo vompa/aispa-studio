@@ -167,7 +167,7 @@ public partial class AppointmentViewModel(
     /// <summary>„Mehr“ › „Kalenderdatei …“ (Export/Import, Aufgabe C): der Termin als iCal für den Gast, bei einer Buchung mit mehreren Teilen alle Teile; nicht bei Stornierten.</summary>
     public bool CanSaveCalendarFile => Appointment.Status != AppointmentStatus.Cancelled;
 
-    public ExportOption CalendarFileOption => ExportOption.For(ExportFormat.Ics, () => $"api/appointments/{Appointment.Id}/ics", "Kalenderdatei …");
+    public ExportOption CalendarFileOption => ExportOption.For(ExportFormat.Ics, () => $"api/appointments/{Appointment.Id}/ics", T(TextKeys.Keys.Appointment.Export.CalendarFile));
 
     /// <summary>Holt die Kalenderdatei und speichert sie über den Dialog des Fensters (<see cref="FileSaver"/>); danach „Gespeichert: …“ unten.</summary>
     public ExportViewModel CalendarFile => _calendarFile ??= new ExportViewModel(api, [CalendarFileOption], translator: Translator)
@@ -312,7 +312,7 @@ public partial class AppointmentViewModel(
         var reason = lateNotice is not null && CancelReason == DefaultCancelReason ? LateCancelReason : CancelReason;
         var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Appointment.View.Text5),
             $"{T(TextKeys.Keys.Appointment.Cancel.Message, new { title = Title, date = ShortDateText, time = TimeText })}{(fee is null ? "" : $" {fee}")}", CancelOneText,
-            AlternativeText: CanCancelFollowing ? T(TextKeys.Keys.Appointment.View.Text6) : null, InputLabel: "Grund", InputText: reason, Notice: notice)).ConfigureAwait(true);
+            AlternativeText: CanCancelFollowing ? T(TextKeys.Keys.Appointment.View.Text6) : null, InputLabel: T(TextKeys.Keys.Appointment.Cancel.ReasonLabel), InputText: reason, Notice: notice)).ConfigureAwait(true);
         if (answer.Choice == ConfirmChoice.Cancelled)
         {
             return;
@@ -327,7 +327,7 @@ public partial class AppointmentViewModel(
     {
         var reason = string.IsNullOrWhiteSpace(CancelReason) ? "An der Rezeption storniert" : CancelReason.Trim();
         var result = await api.PostOrQueueAsync($"api/appointments/{Appointment.Id}/cancel",
-            new CancelAppointmentRequest(reason, Appointment.Version), $"{Describe()}: stornieren",
+            new CancelAppointmentRequest(reason, Appointment.Version), T(TextKeys.Keys.Appointment.Cancel.HistoryLabel, new { appointment = Describe() }),
             Appointment with { Status = AppointmentStatus.Cancelled }).ConfigureAwait(true);
         await DoneAsync(result).ConfigureAwait(true);
     }
@@ -582,8 +582,8 @@ public partial class AppointmentViewModel(
     /// <summary>„Paar“, „Spa-Tag“ oder „Gruppe · 3 Gäste“ über der Liste der Teile.</summary>
     public string GroupTitle => GroupParts.Where(p => !p.IsCancelled).Select(p => p.Appointment.CustomerId).Distinct().Count() switch
     {
-        <= 1 => "Spa-Tag",
-        2 => "Paar",
+        <= 1 => T(TextKeys.Keys.Appointment.Group.SpaDay),
+        2 => T(TextKeys.Keys.Appointment.Group.Couple),
         var guests => T(TextKeys.Keys.Appointment.View.GroupTitle, new { guests }),
     };
 
@@ -666,7 +666,7 @@ public partial class AppointmentViewModel(
     {
         var count = GroupAppointments.Count();
         var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Appointment.View.Text7),
-            T(TextKeys.Keys.Appointment.Group.CancelMessage, new { total = count }), "Stornieren")).ConfigureAwait(true);
+            T(TextKeys.Keys.Appointment.Group.CancelMessage, new { total = count }), T(TextKeys.Keys.Common.Action.CancelBooking))).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
             await CancelGroupAsync().ConfigureAwait(true);

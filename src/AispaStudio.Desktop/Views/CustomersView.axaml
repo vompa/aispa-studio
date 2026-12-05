@@ -99,7 +99,7 @@
         </Grid>
         <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
           <ui:FormField Label="{loc:T customers.view.formField3.label}">
-            <TextBox Text="{Binding NewPhone}" PlaceholderText="z. B. 0664 1234567" MaxLength="40" AutomationProperties.Name="{loc:T customers.view.textBox.automationName}"
+            <TextBox Text="{Binding NewPhone}" PlaceholderText="{loc:T customers.view.phoneExample}" MaxLength="40" AutomationProperties.Name="{loc:T customers.view.textBox.automationName}"
                      LostFocus="OnNewPhoneLostFocus" />
           </ui:FormField>
           <ui:FormField Grid.Column="1" Label="{loc:T customers.view.formField4.label}" Error="{Binding NewEmailError}">
@@ -556,10 +556,10 @@
                     </ItemsControl>
                     <StackPanel Orientation="Horizontal" Spacing="12">
                       <ui:FormField Label="{loc:T customers.view.formField20.label}" Error="{Binding BookingFromError}">
-                        <ui:TimeField x:Name="BookingFromBox" CommittedText="{Binding BookingFrom}" PlaceholderText="z. B. 14:00" />
+                        <ui:TimeField x:Name="BookingFromBox" CommittedText="{Binding BookingFrom}" PlaceholderText="{loc:T customers.view.fromExample}" />
                       </ui:FormField>
                       <ui:FormField Label="{loc:T customers.view.formField21.label}" Error="{Binding BookingUntilError}">
-                        <ui:TimeField x:Name="BookingUntilBox" CommittedText="{Binding BookingUntil}" NotBefore="{Binding #BookingFromBox.Value}" PlaceholderText="z. B. 18:00" />
+                        <ui:TimeField x:Name="BookingUntilBox" CommittedText="{Binding BookingUntil}" NotBefore="{Binding #BookingFromBox.Value}" PlaceholderText="{loc:T customers.view.untilExample}" />
                       </ui:FormField>
                     </StackPanel>
                     <TextBlock Text="{loc:T customers.view.textBlock23.text}"
@@ -671,7 +671,7 @@
                   <StackPanel Spacing="6" IsVisible="{Binding IsEditingDiscount}" MaxWidth="480" HorizontalAlignment="Left">
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                       <ui:FormField Label="{loc:T customers.view.formField26.label}" Error="{Binding DiscountPercentError}">
-                        <ui:NumberField x:Name="DiscountPercentBox" CommittedText="{Binding DiscountPercent}" Minimum="0.01" Maximum="99.99" DecimalPlaces="2" PlaceholderText="z. B. 10" />
+                        <ui:NumberField x:Name="DiscountPercentBox" CommittedText="{Binding DiscountPercent}" Minimum="0.01" Maximum="99.99" DecimalPlaces="2" PlaceholderText="{loc:T customers.view.discountExample}" />
                       </ui:FormField>
                       <ui:FormField Grid.Column="1" Label="{loc:T customers.view.formField27.label}">
                         <ComboBox ItemsSource="{Binding DiscountScopes}" SelectedItem="{Binding DiscountScope}" HorizontalAlignment="Stretch" />

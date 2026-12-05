@@ -75,7 +75,9 @@
   "info": {
     "treatmentsTitle": "Keine Behandlung zugeordnet",
     "toggleTreatmentsText": "Weniger anzeigen",
-    "toggleTreatmentsText2": "Alle anzeigen"
+    "toggleTreatmentsText2": "Alle anzeigen",
+    "treatmentCount_one": "{{count}} Behandlung",
+    "treatmentCount_other": "{{count}} Behandlungen"
   },
   "startRow": {
     "stateText": "geprüft",
@@ -96,5 +98,9 @@
     "partial": "{{done}} von {{total}}",
     "approved": "abgenommen",
     "approvedAt": "um {{time}}"
+  },
+  "care": {
+    "panelTitle": "Raumpflege {{room}}",
+    "panelTab": "Raumpflege"
   }
 }

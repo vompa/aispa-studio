@@ -51,7 +51,7 @@ public sealed partial class PayrollViewModel : LocalizedViewModel, IEditableArea
     }
 
     /// <summary>Name der Maske in der Rückfrage.</summary>
-    public string Title => "Lohn";
+    public string Title => T(TextKeys.Keys.Payroll.Area.Title);
 
     public IFileSaver? Files { get; set; }
 
@@ -420,7 +420,7 @@ public sealed partial class PayrollViewModel : LocalizedViewModel, IEditableArea
         var fileName = $"lohn-{format}-{month.Key}.csv";
         try
         {
-            if (Files is not null && await Files.SaveAsync(fileName, "CSV-Datei", ["*.csv"], content).ConfigureAwait(true))
+            if (Files is not null && await Files.SaveAsync(fileName, T(TextKeys.Keys.Common.File.Csv), ["*.csv"], content).ConfigureAwait(true))
             {
                 Message = $"{fileName} gespeichert.";
                 _savedPath = (Files as IReportsSavedPath)?.LastSavedPath;

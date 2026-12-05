@@ -141,10 +141,18 @@
     "showInCalendar": "Im Kalender zeigen",
     "showAllAppointments": "Alle Termine zeigen",
     "openSearch": "Suche öffnen",
-    "booked": "Gebucht: {{slot}} für {{name}}."
+    "booked": "Gebucht: {{slot}} für {{name}}.",
+    "book": "Buchen …"
   },
   "gap": {
     "message": "{{text}} Zu ergänzen unter {{where}}.",
     "messageWithHint": "{{text}} Zu ergänzen unter {{where}}. {{hint}}."
+  },
+  "block": {
+    "source": "Quelle: {{source}}"
+  },
+  "help": {
+    "titleFor": "Hilfe: {{subject}}",
+    "title": "Hilfe"
   }
 }

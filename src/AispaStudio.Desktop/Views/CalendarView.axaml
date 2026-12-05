@@ -648,7 +648,7 @@
               </ui:FormField>
               <RadioButton Grid.Row="1" GroupName="SeriesEnd" Content="{loc:T calendar.view.radioButton2.content}" IsChecked="{Binding EndByDate}" VerticalAlignment="Center" />
               <ui:FormField Grid.Row="1" Grid.Column="1">
-                <ui:DateField CommittedText="{Binding SeriesUntil}" IsEnabled="{Binding EndByDate}" PlaceholderText="z. B. 30.04.2027"
+                <ui:DateField CommittedText="{Binding SeriesUntil}" IsEnabled="{Binding EndByDate}" PlaceholderText="{loc:T calendar.view.seriesUntilExample}"
                               AutomationProperties.Name="{loc:T calendar.view.dateField.automationName}" />
               </ui:FormField>
             </Grid>

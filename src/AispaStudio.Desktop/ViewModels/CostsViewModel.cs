@@ -90,15 +90,15 @@ public sealed partial class CostRow : LocalizedViewModel
 }
 
 /// <summary>Miete und Pflegematerial eines Raums.</summary>
-public sealed partial class RoomCostRow(RoomCostDto room) : ObservableObject
+public sealed partial class RoomCostRow(RoomCostDto room, ITranslator? translator = null) : ObservableObject
 {
     public Guid RoomId { get; } = room.RoomId;
 
     public string Name { get; } = room.RoomName;
 
-    public string MonthlyName => $"Miete {Name}";
+    public string MonthlyName => (translator ?? Translations.German).Translate(TextKeys.Keys.Costs.Row.RentName, new { name = Name });
 
-    public string MaterialName => $"Pflegematerial {Name}";
+    public string MaterialName => (translator ?? Translations.German).Translate(TextKeys.Keys.Costs.Row.MaterialName, new { name = Name });
 
     [ObservableProperty]
     public partial decimal? MonthlyCost { get; set; } = room.MonthlyCost;
@@ -110,13 +110,13 @@ public sealed partial class RoomCostRow(RoomCostDto room) : ObservableObject
 }
 
 /// <summary>Stundensatz einer Person; leer heißt Standardsatz des Standorts.</summary>
-public sealed partial class EmployeeCostRow(EmployeeCostDto employee) : ObservableObject
+public sealed partial class EmployeeCostRow(EmployeeCostDto employee, ITranslator? translator = null) : ObservableObject
 {
     public Guid EmployeeId { get; } = employee.EmployeeId;
 
     public string Name { get; } = employee.EmployeeName;
 
-    public string HourlyName => $"Stundensatz {Name}";
+    public string HourlyName => (translator ?? Translations.German).Translate(TextKeys.Keys.Costs.Row.HourlyName, new { name = Name });
 
     [ObservableProperty]
     public partial decimal? HourlyCost { get; set; } = employee.HourlyCost;
@@ -128,7 +128,7 @@ public sealed partial class EmployeeCostRow(EmployeeCostDto employee) : Observab
 /// Kosten (R05 Slice 102), native Maske nach <c>CostsPage.tsx</c>: Vollkosten je Behandlung für Standort und Monat, darunter die Kostensätze, Räume und Stundensätze des Standorts. Alle Beträge
 /// rechnet die API. Das Web speichert jeden Raum und jede Person einzeln; hier gilt eine Leiste „Speichern“ für alle Änderungen (Brief 5.27). Ändern darf nur, wer den Katalog pflegt (ManageCatalog).
 /// </summary>
-public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ToastState? toast = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(MissingNotice)), INativeArea, IFocusTarget
+public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user, TimeProvider time, ToastState? toast = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(Title), nameof(MissingNotice)), INativeArea, IFocusTarget
 {
     public const string UtilizationField = "PlannedUtilizationField";
 
@@ -152,7 +152,7 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
     /// <summary>„Material pflegen“: die Seite springt zur Behandlung.</summary>
     public event Action<Guid>? TreatmentRequested;
 
-    public string Title => "Kosten";
+    public string Title => T(TextKeys.Keys.Costs.Area.Title);
 
     public bool CanEdit => user.Rights.Contains(AccessRight.ManageCatalog);
 
@@ -387,7 +387,7 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
         Rooms.Clear();
         foreach (var room in rooms)
         {
-            var row = new RoomCostRow(room);
+            var row = new RoomCostRow(room, Translator);
             row.PropertyChanged += OnRowChanged;
             Rooms.Add(row);
         }
@@ -395,7 +395,7 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
         Employees.Clear();
         foreach (var employee in staff)
         {
-            var row = new EmployeeCostRow(employee);
+            var row = new EmployeeCostRow(employee, Translator);
             row.PropertyChanged += OnRowChanged;
             Employees.Add(row);
         }
@@ -560,7 +560,7 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
         }
 
         await LoadLocationAsync().ConfigureAwait(true);
-        Toast.Show("Gespeichert");
+        Toast.Show(T(TextKeys.Keys.Common.State.Saved));
         return true;
     }
 

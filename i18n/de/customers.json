@@ -487,7 +487,13 @@
     "historySectionViewModelTip": "Wer die Kundendaten wann geändert hat",
     "historySectionViewModelTitle": "Änderungen",
     "historySectionViewModelNotLoadedMessage": "Die Änderungen wurden nicht geladen.",
-    "removeConfirm": "Entfernen"
+    "removeConfirm": "Entfernen",
+    "speaks": "Spricht {{name}}",
+    "salutation": "Anrede: {{salutation}}",
+    "phoneExample": "z. B. 0664 1234567",
+    "fromExample": "z. B. 14:00",
+    "untilExample": "z. B. 18:00",
+    "discountExample": "z. B. 10"
   },
   "import": {
     "field": {
@@ -611,7 +617,8 @@
     "notWithUnnamed": "Nicht bei einer Person",
     "noBooking": "Nicht mehr buchen",
     "reasonSince": "Grund: {{reason}} · seit {{date}}",
-    "since": "seit {{date}}"
+    "since": "seit {{date}}",
+    "suggestionHeading": "Vorschlag: {{title}}"
   },
   "flagEffect": {
     "moreTime": "Jeder neue Termin bekommt 10 Minuten Puffer danach.",
@@ -665,7 +672,9 @@
     "message": "Name, Kontaktdaten, Notizen, Anamnese und Online-Zugang von {{name}} werden endgültig gelöscht. Termine und Belege bleiben als „Gelöschter Gast“ erhalten. Das lässt sich nicht rückgängig machen."
   },
   "contactForm": {
-    "moreSummary": "Rufname, Pronomen, Titel, Notiz"
+    "moreSummary": "Rufname, Pronomen, Titel, Notiz",
+    "phoneExample": "z. B. +43 664 1234567",
+    "birthDateExample": "z. B. 14.03.1985"
   },
   "discountScope": {
     "all": "Auf alles außer Gutscheine",
@@ -679,7 +688,8 @@
   },
   "dataAccess": {
     "notice": "Alle gespeicherten Daten dieser Person als PDF, ohne Versand: Speichern oder Drucken und persönlich übergeben.",
-    "noticeWithBasis": "Alle gespeicherten Daten dieser Person ({{basis}}) als PDF, ohne Versand: Speichern oder Drucken und persönlich übergeben."
+    "noticeWithBasis": "Alle gespeicherten Daten dieser Person ({{basis}}) als PDF, ohne Versand: Speichern oder Drucken und persönlich übergeben.",
+    "jsonType": "JSON-Datei"
   },
   "emails": {
     "createdFrom": "Aus {{channel}} angelegt, bitte Angaben prüfen",

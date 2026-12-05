@@ -173,7 +173,8 @@
     "gridFields_other": "{{count}} Felder im Wochenraster",
     "dateRange": "{{from}} bis {{until}}",
     "treatmentGone": "Behandlung (nicht mehr im Angebot)",
-    "restored": "Zurückgeholt."
+    "restored": "Zurückgeholt.",
+    "leadHoursExample": "z. B. 24"
   },
   "dayPart": {
     "morning": "Vormittag",
@@ -196,5 +197,20 @@
     "planned": "Geplant",
     "paused": "Pausiert",
     "expired": "Abgelaufen"
+  },
+  "area": {
+    "title": "Aktionen"
+  },
+  "action": {
+    "resume": "Fortsetzen",
+    "pause": "Pausieren"
+  },
+  "value": {
+    "percent": "Rabatt (%)",
+    "amount": "Rabatt ({{currency}})"
+  },
+  "state": {
+    "resumed": "Fortgesetzt.",
+    "paused": "Pausiert."
   }
 }

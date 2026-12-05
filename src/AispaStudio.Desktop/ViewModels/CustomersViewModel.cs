@@ -91,7 +91,7 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
         : null;
 
     /// <summary>„Spricht Italienisch“; bei Deutsch nichts.</summary>
-    public string? SelectedLanguage => GuestLanguages.Name(Selected?.Language) is { } name ? $"Spricht {name}" : null;
+    public string? SelectedLanguage => GuestLanguages.Name(Selected?.Language) is { } name ? T(TextKeys.Keys.Customers.View.Speaks, new { name }) : null;
 
     private Task? _initialization;
 

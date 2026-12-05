@@ -259,7 +259,7 @@ public sealed partial class StockOrdersViewModel : LocalizedViewModel, IEditable
     /// <summary>Text aus dem Katalog für die Karten der Bestellungen, die kein eigenes ViewModel mit Übersetzer sind.</summary>
     internal string Translate(string key, object? values = null) => T(key, values);
 
-    public string Title => "Bestellungen";
+    public string Title => T(TextKeys.Keys.Stock.Orders.AreaTitle);
 
     internal IWorkstationApi Api => _owner.Api;
 
@@ -563,7 +563,7 @@ public sealed partial class StockOrdersViewModel : LocalizedViewModel, IEditable
         var number = card.Order.Number;
         var answer = await _owner.Ask(card.IsPartial
             ? new ConfirmRequest(T(TextKeys.Keys.Stock.Orders.Text6, new { number }), T(TextKeys.Keys.Stock.Orders.Text7), T(TextKeys.Keys.Stock.Orders.Text8))
-            : new ConfirmRequest(T(TextKeys.Keys.Stock.Orders.Text9, new { number }), T(TextKeys.Keys.Stock.Orders.Text10), "Stornieren")).ConfigureAwait(true);
+            : new ConfirmRequest(T(TextKeys.Keys.Stock.Orders.Text9, new { number }), T(TextKeys.Keys.Stock.Orders.Text10), T(TextKeys.Keys.Common.Action.CancelBooking))).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -604,7 +604,7 @@ public sealed partial class StockOrdersViewModel : LocalizedViewModel, IEditable
             }
         }
 
-        await _owner.ReloadAsync("Gespeichert.").ConfigureAwait(true);
+        await _owner.ReloadAsync(T(TextKeys.Keys.Common.State.SavedSentence)).ConfigureAwait(true);
         return true;
     }
 

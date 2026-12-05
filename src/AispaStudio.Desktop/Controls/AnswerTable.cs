@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -24,7 +25,7 @@ public sealed class AnswerTable : ContentControl
 
     public AnswerTable()
     {
-        AutomationProperties.SetName(this, "Tabelle zur Antwort");
+        this.Bind(AutomationProperties.NameProperty, new TExtension(TextKeys.Keys.Controls.AnswerTable.Name).ProvideValue());
     }
 
     public AssistantTable? Table

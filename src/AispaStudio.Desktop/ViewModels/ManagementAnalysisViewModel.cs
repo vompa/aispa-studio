@@ -62,7 +62,7 @@ public enum AnalysisState
 /// Ausgabe trägt Pille und Hinweis. „In den Bericht übernehmen“ merkt sich die Auswertung, der Bericht hängt sie dann an PDF, Word und Excel. Wechselt der Zeitraum,
 /// der Vergleich oder der Standort, gilt die Auswertung nicht mehr und die Leiste beginnt neu.
 /// </summary>
-public sealed partial class ManagementAnalysisViewModel(IWorkstationApi api, TimeProvider time, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(RunLabel), nameof(QuestionCount))
+public sealed partial class ManagementAnalysisViewModel(IWorkstationApi api, TimeProvider time, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(CopyText), nameof(RunLabel), nameof(QuestionCount))
 {
     public const int MaxQuestionLength = 300;
 
@@ -129,7 +129,7 @@ public sealed partial class ManagementAnalysisViewModel(IWorkstationApi api, Tim
     public bool CanAnalyze => State != AnalysisState.Running && _scope is not null;
 
     /// <summary>Der Knopf im Fuß: „Auswerten“, nach einer fertigen Auswertung „Neu auswerten“.</summary>
-    public string RunLabel => IsDone ? T(TextKeys.Keys.Management.Analysis.RunLabel) : "Auswerten";
+    public string RunLabel => IsDone ? T(TextKeys.Keys.Management.Analysis.RunLabel) : T(TextKeys.Keys.Management.Analysis.Run);
 
     [ObservableProperty]
     public partial string? FailureText { get; private set; }
@@ -288,7 +288,7 @@ public sealed partial class ManagementAnalysisViewModel(IWorkstationApi api, Tim
         {
             var text = new StringBuilder();
             text.AppendLine(T(TextKeys.Keys.Management.AnalysisCopy.Heading, new { title = ResultTitle }));
-            Part(text, "Kernaussagen", KeyFindings.Select(k => $"- {k}"));
+            Part(text, T(TextKeys.Keys.Management.Analysis.KeyFindings), KeyFindings.Select(k => $"- {k}"));
             Part(text, T(TextKeys.Keys.Management.Analysis.PartTitle), Findings.Select(f =>
                 T(TextKeys.Keys.Management.AnalysisCopy.Finding, new { observation = f.Observation, newline = Environment.NewLine, cause = f.Cause, kpi = f.Kpi })));
             Part(text, T(TextKeys.Keys.Management.Analysis.PartTitle2), Measures.Select((m, i) => $"{i + 1}. {m.Action}{Environment.NewLine}   {m.SuccessSign}"));
@@ -300,7 +300,7 @@ public sealed partial class ManagementAnalysisViewModel(IWorkstationApi api, Tim
     }
 
     /// <summary>Die Ansicht hat <see cref="CopyText"/> in die Zwischenablage gelegt (oder es ging nicht).</summary>
-    public void MarkCopied(bool ok) => CopyStatus = ok ? "Kopiert." : T(TextKeys.Keys.Management.Analysis.CopyStatus);
+    public void MarkCopied(bool ok) => CopyStatus = ok ? T(TextKeys.Keys.Common.Copy.Done) : T(TextKeys.Keys.Management.Analysis.CopyStatus);
 
     private static void Part(StringBuilder text, string title, IEnumerable<string> lines)
     {

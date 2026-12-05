@@ -23,8 +23,7 @@ public partial class AdminPageView : UserControl
     public AdminPageView()
     {
         InitializeComponent();
-        DressOverflow(GroupStrip, BarContent(Icons.ChevronDown, MoreTitle), "adminbaritem");
-        DressOverflow(AreaStrip, MoreTitle, null);
+        DressOverflows();
         GroupStrip.LayoutUpdated += (_, _) => MarkOverflow(GroupStrip);
         AreaStrip.LayoutUpdated += (_, _) => MarkOverflow(AreaStrip);
     }
@@ -45,8 +44,21 @@ public partial class AdminPageView : UserControl
         }
 
         _page.PropertyChanged += OnPagePropertyChanged;
-        Refill(GroupStrip, _page.Groups.Select(GroupEntry));
+        FillStrips();
+    }
+
+    /// <summary>Legt Balken und Reiter neu an: beim ersten Zeigen und nach einem Sprachwechsel.</summary>
+    private void FillStrips()
+    {
+        _shownGroup = null;
+        Refill(GroupStrip, _page!.Groups.Select(GroupEntry));
         ShowSelection();
+    }
+
+    private void DressOverflows()
+    {
+        DressOverflow(GroupStrip, BarContent(Icons.ChevronDown, MoreTitle), "adminbaritem");
+        DressOverflow(AreaStrip, MoreTitle, null);
     }
 
     private void OnPagePropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -54,6 +66,11 @@ public partial class AdminPageView : UserControl
         if (e.PropertyName == nameof(AdminPageViewModel.SelectedGroup))
         {
             ShowSelection();
+        }
+        else if (e.PropertyName == nameof(AdminPageViewModel.Groups))
+        {
+            DressOverflows();
+            FillStrips();
         }
     }
 

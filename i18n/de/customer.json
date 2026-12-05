@@ -158,6 +158,7 @@
     "anamnesisText2": "Anamnese fehlt",
     "lastVisitOn": "Letzter Besuch: {{date}}",
     "openAmount": "Offen {{amount}}",
-    "packageLeft": "Paket {{treatment}}: {{left}} von {{units}} offen"
+    "packageLeft": "Paket {{treatment}}: {{left}} von {{units}} offen",
+    "visitName": "{{date}}, {{treatment}} bei {{person}}"
   }
 }

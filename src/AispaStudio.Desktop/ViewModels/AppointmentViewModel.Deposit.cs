@@ -56,7 +56,7 @@ public partial class AppointmentViewModel
 
     public bool HasDepositState => DepositState is not null;
 
-    public string DepositTitle => DepositState is { Percent: >= 100 } ? "Vorauszahlung" : "Anzahlung";
+    public string DepositTitle => DepositState is { Percent: >= 100 } ? T(TextKeys.Keys.Appointment.Deposit.Prepayment) : T(TextKeys.Keys.Appointment.Deposit.DownPayment);
 
     /// <summary>„Bezahlt, Anzahlungsbeleg erstellt · 30,00 € (30 %) am 19.10.2026 09:00“.</summary>
     public string DepositStateText => DepositState is { } deposit ? DepositStateLine(deposit) : "";
@@ -146,7 +146,7 @@ public partial class AppointmentViewModel
         { Status: OnlineDepositStatus.Receipted } => T(TextKeys.Keys.Appointment.Deposit.Status.Receipted),
         { Status: OnlineDepositStatus.Failed } => T(TextKeys.Keys.Appointment.Deposit.Status.Failed),
         { Status: OnlineDepositStatus.Cancelled } => T(TextKeys.Keys.Appointment.Deposit.Status.Cancelled),
-        { Status: OnlineDepositStatus.Refunded } => "Erstattet",
+        { Status: OnlineDepositStatus.Refunded } => T(TextKeys.Keys.Appointment.Deposit.Refunded),
         _ => T(TextKeys.Keys.Appointment.Deposit.Status.Released),
     };
 
@@ -168,7 +168,7 @@ public partial class AppointmentViewModel
         {
             var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Appointment.View.Text2),
                 T(TextKeys.Keys.Appointment.View.Text3, new { hint, amount, way = deposit.Way }),
-                "Retournieren", InputLabel: T(TextKeys.Keys.Appointment.View.Text4))).ConfigureAwait(true);
+                T(TextKeys.Keys.Appointment.Deposit.ReturnAction), InputLabel: T(TextKeys.Keys.Appointment.View.Text4))).ConfigureAwait(true);
             if (!answer.IsConfirmed)
             {
                 return;

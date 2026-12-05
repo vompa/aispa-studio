@@ -114,7 +114,7 @@
               </ui:FormField>
               <ui:FormField Label="{loc:T subscriptions.view.formField6.label}" Error="{Binding RegionError}" Help="{loc:T subscriptions.view.formField4.help}" HorizontalAlignment="Left">
                 <AutoCompleteBox x:Name="RegionField" Text="{Binding Region, Mode=TwoWay}" ItemsSource="{Binding RegionSuggestions}" ValueMemberBinding="{Binding Code, DataType=vm:RegionSuggestion}"
-                                 MinimumPrefixLength="0" MaxLength="10" PlaceholderText="z. B. AT-5" Width="160" HorizontalAlignment="Left">
+                                 MinimumPrefixLength="0" MaxLength="10" PlaceholderText="{loc:T subscriptions.view.prefixExample}" Width="160" HorizontalAlignment="Left">
                   <AutoCompleteBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:RegionSuggestion">
                       <TextBlock Text="{Binding}" />

@@ -39,7 +39,7 @@ public partial class CalendarEntryViewModel : LocalizedViewModel
 
     public CalendarEntryViewModel(IWorkstationApi api, Guid locationId, DateOnly date, TimeZoneInfo zone, CalendarEntryKind kind, CalendarColumn column,
         DateTimeOffset start, Func<Task> saved, Action close, int minutes = 60, CalendarNoteDto? existing = null, ITranslator? translator = null)
-        : base(translator, nameof(Title), nameof(TextHint), nameof(SaveText))
+        : base(translator, nameof(Title), nameof(TextLabel), nameof(TextHint), nameof(SaveText))
     {
         _api = api;
         _locationId = locationId;
@@ -102,14 +102,14 @@ public partial class CalendarEntryViewModel : LocalizedViewModel
 
     public string Title => Kind switch
     {
-        CalendarEntryKind.Block => "Sperrzeit",
-        CalendarEntryKind.Break => "Pause",
-        _ => IsEditing ? T(TextKeys.Keys.Calendar.Entry.Title) : "Notiz",
+        CalendarEntryKind.Block => T(TextKeys.Keys.Calendar.Entry.Kind.Block),
+        CalendarEntryKind.Break => T(TextKeys.Keys.Calendar.Entry.Kind.Break),
+        _ => IsEditing ? T(TextKeys.Keys.Calendar.Entry.Title) : T(TextKeys.Keys.Calendar.Entry.Kind.Note),
     };
 
     public string Where => $"{_column.Title} · {DayLayout.DateText(_date)}";
 
-    public string TextLabel => IsBlock ? "Grund" : "Notiz";
+    public string TextLabel => IsBlock ? T(TextKeys.Keys.Calendar.Entry.ReasonLabel) : T(TextKeys.Keys.Calendar.Entry.Kind.Note);
 
     public string TextHint => Kind switch
     {
@@ -119,9 +119,9 @@ public partial class CalendarEntryViewModel : LocalizedViewModel
 
     public string SaveText => Kind switch
     {
-        CalendarEntryKind.Block => "Sperren",
+        CalendarEntryKind.Block => T(TextKeys.Keys.Calendar.Entry.SaveBlock),
         CalendarEntryKind.Break => T(TextKeys.Keys.Calendar.Entry.SaveText),
-        _ => IsEditing ? "Speichern" : T(TextKeys.Keys.Calendar.Entry.SaveText2),
+        _ => IsEditing ? T(TextKeys.Keys.Common.Action.Save) : T(TextKeys.Keys.Calendar.Entry.SaveText2),
     };
 
     [ObservableProperty]

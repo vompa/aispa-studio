@@ -15,7 +15,7 @@ public sealed class AbsenceRequestRow
     {
         Request = request;
         Name = request.EmployeeName;
-        KindText = RosterPlanViewModel.KindLabel(request.Kind);
+        KindText = RosterPlanViewModel.KindLabel(request.Kind, context.Translator);
         PeriodText = request.From == request.Until ? Day(request.From) : context.Translator.Translate(TextKeys.Keys.Absence.Requests.Period, new { from = Day(request.From), until = Day(request.Until) });
         Note = request.Note;
         HasNote = !string.IsNullOrWhiteSpace(request.Note);

@@ -52,8 +52,6 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
 
     private const string Separator = " · ";
 
-    private static readonly string[] Weekdays = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
-
     private readonly ITranslator _translator = translator ?? Translations.German;
 
     private readonly RowText _text = RowText.Of(entry, start, currency, translator ?? Translations.German);
@@ -208,7 +206,7 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
         : TitleOf(entry.Kind, translator);
 
     /// <summary>Tag und Uhrzeit des Terminbeginns in Ortszeit, „Mo 30.11., 15:00“.</summary>
-    public static string StartText(DateTime local) => $"{Weekdays[(int)local.DayOfWeek]} {local:dd.MM.}, {local:HH:mm}";
+    public static string StartText(DateTime local, ITranslator? translator = null) => $"{WeekdayNames.Short(local.DayOfWeek, translator ?? Translations.German)} {local:dd.MM.}, {local:HH:mm}";
 
     /// <summary>Der Name des Kanals, wie ihn der Filter „Kanal“ und die zweite Zeile zeigen.</summary>
     public static string ChannelName(ActivityChannel channel, ITranslator? translator = null) => (translator ?? Translations.German).Translate(channel switch
@@ -269,7 +267,7 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
 
         public static RowText Of(ActivityEntry entry, string? start, string? currency, ITranslator translator)
         {
-            var moved = entry.Kind == ActivityKind.Moved ? MovedStart(entry) : null;
+            var moved = entry.Kind == ActivityKind.Moved ? MovedStart(entry, translator) : null;
             var (before, more, originalNumber, after, fromText) = CoreOf(entry, moved ?? start, translator);
             var original = originalNumber is null ? "" : translator.Translate(TextKeys.Keys.Activity.Row.OriginalReceipt, new { number = originalNumber });
             var core = string.Join(Separator, before.Concat(original.Length > 0 ? [original] : []).Concat(after));
@@ -357,7 +355,7 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
         }
 
         /// <summary>Alt → neu des Termins aus dem Wert „Beginn“, „Di 14:00 → Mi 10:30“; am selben Tag steht der Tag nur vorn. <c>null</c>, wenn der Wert fehlt.</summary>
-        private static string? MovedStart(ActivityEntry entry)
+        private static string? MovedStart(ActivityEntry entry, ITranslator translator)
         {
             if (entry.Values.FirstOrDefault(v => v.Label == StartLabel) is not { } value || (string.IsNullOrWhiteSpace(value.Old) && string.IsNullOrWhiteSpace(value.New)))
             {
@@ -371,14 +369,14 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
 
             if (from.Date == to.Date)
             {
-                return $"{DayTime(from)} → {to:HH:mm}";
+                return $"{DayTime(from, translator)} → {to:HH:mm}";
             }
 
             // Liegen die Tage eine Woche und mehr auseinander, sagt „Di → Di“ nichts; dann stehen die Daten da.
-            return Math.Abs((to.Date - from.Date).Days) >= 7 ? $"{StartText(from)} → {StartText(to)}" : $"{DayTime(from)} → {DayTime(to)}";
+            return Math.Abs((to.Date - from.Date).Days) >= 7 ? $"{StartText(from, translator)} → {StartText(to, translator)}" : $"{DayTime(from, translator)} → {DayTime(to, translator)}";
         }
 
-        private static string DayTime(DateTime value) => $"{Weekdays[(int)value.DayOfWeek]} {value:HH:mm}";
+        private static string DayTime(DateTime value, ITranslator translator) => $"{WeekdayNames.Short(value.DayOfWeek, translator)} {value:HH:mm}";
 
         /// <summary>Der Server schreibt den Beginn in Ortszeit als „19.10.2026 14:00“.</summary>
         private static bool TryParse(string? text, out DateTime value) =>
@@ -449,7 +447,7 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
 }
 
 /// <summary>Art der Seite: eine Gruppe von Arten, die zusammen an- und abgewählt werden. Schnell-Arten stehen als Chip in der Leiste, alle in der Liste „Alle Arten“.</summary>
-public sealed partial class ActivityKindChip(string label, string tip, IReadOnlyList<ActivityKind> kinds, Action changed, bool quick = false) : ObservableObject
+public sealed partial class ActivityKindChip(string label, string tip, IReadOnlyList<ActivityKind> kinds, Action changed, bool quick = false, ITranslator? translator = null) : ObservableObject
 {
     public string Label { get; } = label;
 
@@ -478,7 +476,7 @@ public sealed partial class ActivityKindChip(string label, string tip, IReadOnly
     /// <summary>Keine Treffer: die Zahl steht gedämpft da, der Chip bleibt sichtbar.</summary>
     public bool IsEmpty => Count == 0;
 
-    public string AccessibleLabel => Count is { } count ? $"{Label}, {count} Treffer" : Label;
+    public string AccessibleLabel => Count is { } count ? (translator ?? Translations.German).Translate(TextKeys.Keys.Activity.KindChip.Hits, new { label = Label, count }) : Label;
 
     partial void OnIsOnChanged(bool value) => changed();
 
@@ -490,13 +488,10 @@ public sealed partial class ActivityKindChip(string label, string tip, IReadOnly
 public sealed record ActivityKindGroup(string Title, IReadOnlyList<ActivityKindChip> Kinds);
 
 /// <summary>Der Filter „Termin“: nur Einträge zu diesem Termin; <c>Label</c> steht im Chip, das Datum vorn, damit ein gekürzter Name es nicht verdeckt („Termin: Mo 19.10., 09:00 · Brigitte Müller“).</summary>
-public sealed record ActivityAppointmentFilter(Guid Id, string Label)
-{
-    private const string Prefix = "Termin: ";
-
-    /// <summary>Was der Chip zeigt: ohne das Wort „Termin“ (das Kalendersymbol steht davor), damit das Datum bei 1100 Breite sichtbar bleibt; Name und Tooltip nennen <see cref="Label"/> ganz.</summary>
-    public string Text => Label.StartsWith(Prefix, StringComparison.Ordinal) ? Label[Prefix.Length..] : Label;
-}
+/// <param name="Id">Der Termin.</param>
+/// <param name="Label">Name und Tooltip des Chips.</param>
+/// <param name="Text">Was der Chip zeigt: ohne das Wort „Termin“ (das Kalendersymbol steht davor), damit das Datum bei 1100 Breite sichtbar bleibt.</param>
+public sealed record ActivityAppointmentFilter(Guid Id, string Label, string Text);
 
 /// <summary>Zeitraum-Chip „Heute“ bis „Zeitraum“.</summary>
 public enum ActivityPeriod
@@ -791,7 +786,7 @@ public sealed partial class ActivityViewModel : LocalizedViewModel
 
     private IReadOnlyList<ActivityKindGroup> BuildGroups()
     {
-        ActivityKindChip Kind(string label, string tip, bool quick, params ActivityKind[] kinds) => new(label, tip, kinds, OnKindChipChanged, quick);
+        ActivityKindChip Kind(string label, string tip, bool quick, params ActivityKind[] kinds) => new(label, tip, kinds, OnKindChipChanged, quick, Translator);
         var book = _user.Rights.Contains(AccessRight.Book);
         var lead = _user.Access?.Role is StaffRole.Owner or StaffRole.GeneralManager;
         List<ActivityKindChip> appointments =

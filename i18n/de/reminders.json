@@ -174,5 +174,11 @@
   },
   "template": {
     "placeholders": "Platzhalter der Vorlage: {{first}} Vorname, {{second}} Behandlung, {{third}} Datum und Uhrzeit, {{fourth}} Standort, {{fifth}} Link zum Termin."
+  },
+  "area": {
+    "title": "Erinnerungen"
+  },
+  "export": {
+    "dispatchLog": "Versandprotokoll"
   }
 }

@@ -571,7 +571,7 @@ public sealed partial class LocationsViewModel : LocalizedViewModel, IEditableAr
             OnPropertyChanged(nameof(HeadingText));
         }
 
-        Toast.Show("Gespeichert");
+        Toast.Show(T(TextKeys.Keys.Common.State.Saved));
         Saved?.Invoke();
         return true;
     }

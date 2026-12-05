@@ -197,7 +197,7 @@ public sealed partial class DutyOverviewViewModel(IWorkstationApi api, Action<Gu
         }
 
         await LoadAsync().ConfigureAwait(true);
-        Toast.Show("Gespeichert");
+        Toast.Show(T(TextKeys.Keys.Common.State.Saved));
         return true;
     }
 

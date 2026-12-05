@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -200,7 +201,7 @@ public partial class CalendarViewModel
     /// <summary>Erfolgsmeldung nach dem Buchen (meldungen.md M1), gleich für die Freie-Zeit-Suche und den Buchungsbereich (L11): „Gebucht: Gast, Do 09:05“ (am heutigen Tag nur die Uhrzeit).</summary>
     private void ShowBookedToast(string guest, DateTimeOffset start)
     {
-        ShowToast($"Gebucht: {guest}, {WhenOf(start)}");
+        ShowToast(T(TextKeys.Keys.Calendar.FreeTime.Booked, new { guest, when = WhenOf(start) }));
     }
 }
 

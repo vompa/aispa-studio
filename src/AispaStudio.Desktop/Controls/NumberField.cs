@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Localization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Automation.Peers;
@@ -34,8 +35,8 @@ public sealed class NumberField : ParsedField
 
     public static readonly StyledProperty<bool> ShowSpinnerProperty = AvaloniaProperty.Register<NumberField, bool>(nameof(ShowSpinner));
 
-    private readonly RepeatButton _up = SpinButton("Erhöhen", Icons.ChevronUp);
-    private readonly RepeatButton _down = SpinButton("Verringern", Icons.ChevronDown);
+    private readonly RepeatButton _up = SpinButton(Translations.Current.Translate(TextKeys.Keys.Controls.NumberField.Up), Icons.ChevronUp);
+    private readonly RepeatButton _down = SpinButton(Translations.Current.Translate(TextKeys.Keys.Controls.NumberField.Down), Icons.ChevronDown);
     private bool _readingValue;
     private int _repeats;
 

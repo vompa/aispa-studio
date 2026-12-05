@@ -113,7 +113,7 @@ public sealed partial class OnlineRulesViewModel : LocalizedViewModel
 
         Error = null;
         Apply(rules);
-        _toast.Show("Gespeichert");
+        _toast.Show(T(TextKeys.Keys.Common.State.Saved));
         Saved?.Invoke();
     }
 

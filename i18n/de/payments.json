@@ -97,5 +97,13 @@
     "notSaved": "Nicht gespeichert",
     "accountLine": "Konto: {{name}} ({{id}})",
     "accountWithoutName": "ohne Namen"
+  },
+  "area": {
+    "title": "Zahlungen"
+  },
+  "keys": {
+    "storedMasked": "Hinterlegt: {{masked}}",
+    "stored": "Hinterlegt",
+    "stripeAccount": "Stripe-Konto: {{name}}"
   }
 }

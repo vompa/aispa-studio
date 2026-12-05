@@ -12,7 +12,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Barzahlungsrabatt (<c>api/pos/settings</c>). An der Kassa-Logik, an RKSV und TSE ändert die Maske nichts (ADR 0010); was gilt, rechnet die API. Ohne Änderung
 /// schickt „Speichern“ nichts.
 /// </summary>
-public sealed partial class PosSettingsViewModel(IWorkstationApi api, ToastState? toast = null, ITranslator? translator = null) : LocalizedViewModel(translator), INativeArea
+public sealed partial class PosSettingsViewModel(IWorkstationApi api, ToastState? toast = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(Title)), INativeArea
 {
     /// <summary>Feldkennung der Rabattgrenze, für den Fokus nach einem Fehler.</summary>
     public const string LimitField = "limit";
@@ -20,7 +20,7 @@ public sealed partial class PosSettingsViewModel(IWorkstationApi api, ToastState
     private PosSettingsDto? _saved;
     private bool _applying;
 
-    public string Title => "Kassa";
+    public string Title => T(TextKeys.Keys.Pos.Settings.AreaTitle);
 
     /// <summary>Die Einstellungen wurden gespeichert; die Leiste „KI und Hilfe“ bietet dann an, eine Frage zu wiederholen.</summary>
     public event Action? Saved;
@@ -98,7 +98,7 @@ public sealed partial class PosSettingsViewModel(IWorkstationApi api, ToastState
 
         if (!HasUnsavedChanges)
         {
-            Toast.Show("Gespeichert");
+            Toast.Show(T(TextKeys.Keys.Common.State.Saved));
             return true;
         }
 
@@ -120,7 +120,7 @@ public sealed partial class PosSettingsViewModel(IWorkstationApi api, ToastState
         }
 
         Apply(settings);
-        Toast.Show("Gespeichert");
+        Toast.Show(T(TextKeys.Keys.Common.State.Saved));
         Saved?.Invoke();
         return true;
     }

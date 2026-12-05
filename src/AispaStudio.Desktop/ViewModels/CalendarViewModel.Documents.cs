@@ -26,7 +26,7 @@ public partial class CalendarViewModel
     {
         var date = Date.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
         var path = Location is { } location ? $"api/locations/{location.Id}/waitlist/pdf?date={Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}" : null;
-        var document = path is null ? null : new DocumentActionsViewModel(new DocumentSource($"Warteliste {date}", path), _api, Dialogs, translator: Translator) { ShowToast = text => ShowToast(text) };
+        var document = path is null ? null : new DocumentActionsViewModel(new DocumentSource(T(TextKeys.Keys.Calendar.WaitlistChip.Document, new { date }), path), _api, Dialogs, translator: Translator) { ShowToast = text => ShowToast(text) };
         return new WaitlistViewModel(LocationName, Waitlist, () => WaitlistPanel = null, document, T(TextKeys.Keys.Waitlist.Panel.PrintHint, new { date }));
     }
 }

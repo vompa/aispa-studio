@@ -133,6 +133,12 @@
   },
   "row": {
     "toggleName": "Herleitung {{name}}",
-    "spokenName": "{{name}}, Preis netto {{price}}, Vollkosten {{total}}, Marge {{margin}}, {{appointments}} Termine, Deckungsbeitrag {{contribution}}"
+    "spokenName": "{{name}}, Preis netto {{price}}, Vollkosten {{total}}, Marge {{margin}}, {{appointments}} Termine, Deckungsbeitrag {{contribution}}",
+    "rentName": "Miete {{name}}",
+    "materialName": "Pflegematerial {{name}}",
+    "hourlyName": "Stundensatz {{name}}"
+  },
+  "area": {
+    "title": "Kosten"
   }
 }

@@ -100,7 +100,7 @@ public partial class PosViewModel
                 continue;
             }
 
-            var name = Treatments.FirstOrDefault(t => t.Id == package.TreatmentId)?.Name ?? "Behandlung";
+            var name = Treatments.FirstOrDefault(t => t.Id == package.TreatmentId)?.Name ?? T(TextKeys.Keys.Pos.Packages.Treatment);
             hints.Add(new PackageHint(package,
                 T(package.ValidUntil is null ? TextKeys.Keys.Pos.Offer.PackageOpen : TextKeys.Keys.Pos.Offer.PackageOpenUntil,
                     new { name, left = package.UnitsLeft, units = package.Units, until = $"{package.ValidUntil:dd.MM.yyyy}" }),

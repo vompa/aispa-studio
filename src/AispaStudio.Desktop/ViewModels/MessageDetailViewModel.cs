@@ -1,6 +1,7 @@
 using System.Windows.Input;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Controls;
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -35,10 +36,12 @@ public sealed partial class MessageDetailViewModel : ViewModelBase, ISidePanel
     private readonly Func<AssistantSuggestion, DetailSuggestion?> _resolve;
     private readonly Func<RoomStartRow?>? _startRoom;
     private readonly Action _close;
+    private readonly ITranslator _texts;
 
     public MessageDetailViewModel(MessageItem item, IWorkstationApi api, Guid? locationId, bool canAsk, Action<MessageSubject> openSubject,
-        Func<AssistantSuggestion, DetailSuggestion?> resolve, DayOperationsViewModel? operations, Action close)
+        Func<AssistantSuggestion, DetailSuggestion?> resolve, DayOperationsViewModel? operations, Action close, ITranslator? translator = null)
     {
+        _texts = translator ?? Translations.German;
         _api = api;
         _locationId = locationId;
         _canAsk = canAsk;
@@ -57,7 +60,7 @@ public sealed partial class MessageDetailViewModel : ViewModelBase, ISidePanel
     /// <summary>Der Titel der Meldung steht als Titel der Leiste (Durchsicht, Befund 18b); darunter, dass es eine Meldung ist.</summary>
     public string PanelTitle => Item.Title;
 
-    public string? PanelSubtitle => "Meldung";
+    public string? PanelSubtitle => _texts.Translate(TextKeys.Keys.Messages.Detail.Subtitle);
 
     public PanelKind PanelKind => PanelKind.MessageDetail;
 

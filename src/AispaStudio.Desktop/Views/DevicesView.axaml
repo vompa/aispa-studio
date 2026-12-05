@@ -110,7 +110,7 @@
               </ComboBox>
             </ui:FormField>
             <ui:FormField Label="{loc:T devices.view.formField4.label}" IsRequired="True" Error="{Binding NewTerminalAddressError}">
-              <TextBox Name="NewTerminalAddress" Text="{Binding NewTerminalAddress}" PlaceholderText="z. B. 192.168.1.50:20007" />
+              <TextBox Name="NewTerminalAddress" Text="{Binding NewTerminalAddress}" PlaceholderText="{loc:T devices.view.terminalAddressExample}" />
             </ui:FormField>
             <Button Name="AddTerminal" Content="{loc:T devices.view.addTerminal.content}" Command="{Binding AddTerminalCommand}" HorizontalAlignment="Left" />
             <TextBlock Text="{Binding TerminalText}" Classes="muted small" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"

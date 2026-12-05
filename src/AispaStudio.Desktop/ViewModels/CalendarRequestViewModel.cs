@@ -42,8 +42,9 @@ public partial class CalendarRequestViewModel : LocalizedViewModel
         _close = close;
         Guest = new CustomerSearchViewModel(api);
         Guest.Changed += () => GuestCustomer = Guest.Customer;
-        TreatmentGroups = [.. resources.Treatments.GroupBy(t => string.IsNullOrWhiteSpace(t.Category) ? "Weitere" : t.Category!)
-            .OrderBy(g => g.Key == "Weitere" ? 1 : 0).ThenBy(g => g.Key, StringComparer.CurrentCulture)
+        var other = T(TextKeys.Keys.Calendar.Request.OtherTreatments);
+        TreatmentGroups = [.. resources.Treatments.GroupBy(t => string.IsNullOrWhiteSpace(t.Category) ? other : t.Category!)
+            .OrderBy(g => g.All(t => string.IsNullOrWhiteSpace(t.Category)) ? 1 : 0).ThenBy(g => g.Key, StringComparer.CurrentCulture)
             .Select(g => new TreatmentGroup(g.Key, [.. g.OrderBy(t => t.Name, StringComparer.CurrentCulture).Select(CardOf)]))];
     }
 
@@ -134,7 +135,7 @@ public partial class CalendarRequestViewModel : LocalizedViewModel
         var rooms = _resources.Rooms.Where(r => !r.IsArea && treatment.RoomIds.Contains(r.Id)).ToList();
         var kind = T(!rooms.Any(r => r.Places >= 2) ? TextKeys.Keys.Calendar.Request.SingleRoom
             : rooms.Any(r => r.Places < 2) ? TextKeys.Keys.Calendar.Request.SingleAndCoupleRoom : TextKeys.Keys.Calendar.Request.CoupleRoom);
-        return new TreatmentCard(treatment.Id, treatment.Name, $"{treatment.DurationMinutes} Min. · {Money.Format(treatment.Price, _resources.Location.Currency)}", kind);
+        return new TreatmentCard(treatment.Id, treatment.Name, T(TextKeys.Keys.Calendar.Request.DurationAndPrice, new { minutes = treatment.DurationMinutes, price = Money.Format(treatment.Price, _resources.Location.Currency) }), kind);
     }
 
     /// <summary>Enter im Eingabefeld: neuer Text wird gesendet, ohne Text wird der gewählte Vorschlag gebucht.</summary>

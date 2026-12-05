@@ -10,7 +10,8 @@
     "booked": "{{name}}: {{when}} gebucht.",
     "guestAssigned": "{{name}}: jetzt {{guest}}.",
     "cancelMessage": "Der Eintritt von {{name}} ({{time}}) ist danach storniert.",
-    "cancelConfirm": "Stornieren"
+    "cancelConfirm": "Stornieren",
+    "undoAdmission": "{{name}}, {{date}}: Eintritt {{when}}"
   },
   "card": {
     "summaryFree_one": "{{count}} Plätze, noch frei",
@@ -20,5 +21,14 @@
     "summaryPeak_one": "höchstens {{peak}} von {{count}} Plätzen belegt",
     "summaryPeak_other": "höchstens {{peak}} von {{count}} Plätzen belegt",
     "loadTip": "{{time}}: {{occupied}} von {{places}} belegt"
+  },
+  "visit": {
+    "pending": "vorgemerkt",
+    "persons_one": "{{count}} Person",
+    "persons_other": "{{count}} Personen",
+    "cancelled": "storniert"
+  },
+  "glance": {
+    "upTo": "bis {{occupied}} / {{places}}"
   }
 }

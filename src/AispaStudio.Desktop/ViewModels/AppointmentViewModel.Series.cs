@@ -41,7 +41,7 @@ public sealed partial class SeriesRowViewModel(SeriesOccurrence occurrence, Time
     {
         Occurrence.State switch
         {
-            SeriesOccurrenceState.Free => "frei",
+            SeriesOccurrenceState.Free => T(TextKeys.Keys.Appointment.Series.State.Free),
             SeriesOccurrenceState.OtherTime => T(TextKeys.Keys.Appointment.Series.State.OtherTime),
             SeriesOccurrenceState.OtherEmployee => T(TextKeys.Keys.Appointment.Series.State.OtherEmployee),
             SeriesOccurrenceState.OtherTimeAndEmployee => T(TextKeys.Keys.Appointment.Series.State.OtherTimeAndEmployee),
@@ -68,7 +68,7 @@ public partial class AppointmentViewModel
 
     public bool CanCancelFollowing => IsSeries && CanCancel && SeriesChanged is not null;
 
-    public string CancelOneText => IsSeries ? T(TextKeys.Keys.Appointment.View.CancelOneText) : "Stornieren";
+    public string CancelOneText => IsSeries ? T(TextKeys.Keys.Appointment.View.CancelOneText) : T(TextKeys.Keys.Common.Action.CancelBooking);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowRepeat), nameof(IsEditingCard))]

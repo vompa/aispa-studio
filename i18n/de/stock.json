@@ -337,7 +337,11 @@
       "automationName": "Bewegungen"
     },
     "periodError": "Das Ende liegt vor dem Beginn. Wähle ein Ende am oder nach dem Beginn.",
-    "loadError": "Die Bewegungen konnten nicht geladen werden."
+    "loadError": "Die Bewegungen konnten nicht geladen werden.",
+    "batch": "Charge {{batch}}",
+    "appointment": "Termin",
+    "receipt": "Beleg",
+    "order": "Bestellung"
   },
   "orders": {
     "infoBar": {
@@ -459,7 +463,8 @@
     "saveName": "Mengen der Bestellung {{number}} speichern",
     "saveTip": "Speichern (Strg+S)",
     "saveTipDisabled": "Keine Menge geändert",
-    "discardName": "Entwurf verwerfen, Bestellung {{number}}"
+    "discardName": "Entwurf verwerfen, Bestellung {{number}}",
+    "areaTitle": "Bestellungen"
   },
   "overview": {
     "textBlock": {
@@ -577,7 +582,8 @@
     "reload2": "Lieferant wird nicht mehr verwendet.",
     "newRow": "Neuer Lieferant",
     "leadTime": "1 Tag Lieferzeit",
-    "leadTimeMany": "{{days}} Tage Lieferzeit"
+    "leadTimeMany": "{{days}} Tage Lieferzeit",
+    "areaTitle": "Lieferanten"
   },
   "tasks": {
     "infoBar": {
@@ -775,7 +781,9 @@
     "hideTreatments": "{{material}}, Behandlungen ausblenden",
     "showTreatments": "{{material}}, Behandlungen zeigen",
     "lastDays_one": "Letzte {{count}} Tage",
-    "lastDays_other": "Letzte {{count}} Tage"
+    "lastDays_other": "Letzte {{count}} Tage",
+    "appointments_one": "{{count}} Termin",
+    "appointments_other": "{{count}} Termine"
   },
   "view": {
     "stockStats": {
@@ -963,5 +971,12 @@
   "export": {
     "unavailable": "Der Export ist gerade nicht möglich. Versuchen Sie es noch einmal.",
     "openFolder": "Ordner öffnen"
+  },
+  "batch": {
+    "treatment": "Behandlung"
+  },
+  "orderChannel": {
+    "portal": "Portal",
+    "representative": "Vertreter"
   }
 }

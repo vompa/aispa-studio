@@ -31,7 +31,7 @@ public sealed partial class ScanQuestionRow : ObservableObject
 
     public string Label => _question.Label;
 
-    public string DetailsLabel => _question.DetailsLabel ?? "Antwort";
+    public string DetailsLabel => _question.DetailsLabel ?? _translator.Translate(TextKeys.Keys.Anamnesis.ScanReview.Answer);
 
     public bool IsYesNo => _question.Kind == AnamnesisQuestionKind.YesNo;
 

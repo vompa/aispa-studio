@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.Input;
 
 namespace AispaStudio.Desktop.ViewModels;
@@ -41,8 +42,8 @@ public partial class PosViewModel
 
     private PromotionHint Hint(PromotionOfferDto offer)
     {
-        var positions = offer.Lines.Count == 1 ? "1 Position" : $"{offer.Lines.Count} Positionen";
-        return new PromotionHint(offer, $"Aktion „{offer.Name}“ {offer.DiscountText}", $"{positions}, zusammen −{Format(offer.TotalDiscount)}");
+        var positions = T(TextKeys.Keys.Pos.Promotion.Positions, new { count = offer.Lines.Count });
+        return new PromotionHint(offer, T(TextKeys.Keys.Pos.Promotion.Title, new { name = offer.Name, discount = offer.DiscountText }), T(TextKeys.Keys.Pos.Promotion.Detail, new { positions, amount = Format(offer.TotalDiscount) }));
     }
 
     private void ShowPromotions(List<PromotionHint> hints)

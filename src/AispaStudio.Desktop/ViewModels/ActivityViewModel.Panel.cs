@@ -114,7 +114,7 @@ public sealed partial class ActivityViewModel
                 return null;
             }
 
-            var start = entry.AppointmentStart is { } begin ? ActivityRow.StartText(DayLayout.Local(begin, Zone())) : null;
+            var start = entry.AppointmentStart is { } begin ? ActivityRow.StartText(DayLayout.Local(begin, Zone()), Translator) : null;
             var text = string.Join(", ", new[] { entry.TreatmentName, start }.Where(p => !string.IsNullOrWhiteSpace(p)));
             return text.Length > 0 ? text : null;
         }
@@ -131,10 +131,10 @@ public sealed partial class ActivityViewModel
 
     public string PanelChannel => PanelEntry?.Channel switch
     {
-        ActivityChannel.Online => "Online",
-        ActivityChannel.Assistant => "Terminannahme",
-        ActivityChannel.Background => "Automatisch",
-        _ => "Rezeption",
+        ActivityChannel.Online => T(TextKeys.Keys.Activity.Channel.Online),
+        ActivityChannel.Assistant => T(TextKeys.Keys.Activity.PanelChannel.Assistant),
+        ActivityChannel.Background => T(TextKeys.Keys.Activity.PanelChannel.Background),
+        _ => T(TextKeys.Keys.Activity.PanelChannel.Reception),
     };
 
     /// <summary>Der Grund einer Absage aus den Werten („Grund“); nur bei Stornos.</summary>
@@ -381,11 +381,12 @@ public sealed partial class ActivityViewModel
             return;
         }
 
-        var start = entry.AppointmentStart is { } begin ? ActivityRow.StartText(DayLayout.Local(begin, Zone())) : null;
+        var start = entry.AppointmentStart is { } begin ? ActivityRow.StartText(DayLayout.Local(begin, Zone()), Translator) : null;
         var label = string.Join(" · ", new[] { start, entry.CustomerName }.Where(p => !string.IsNullOrWhiteSpace(p)));
         ClearFilters(resetPeriod: false);
         _suspended = true;
-        AppointmentFilter = new ActivityAppointmentFilter(id, label.Length > 0 ? $"Termin: {label}" : "Termin");
+        var word = T(TextKeys.Keys.Activity.AppointmentFilter.Word);
+        AppointmentFilter = new ActivityAppointmentFilter(id, label.Length > 0 ? T(TextKeys.Keys.Activity.AppointmentFilter.Label, new { label }) : word, label.Length > 0 ? label : word);
         Period = ActivityPeriod.Month;
         _suspended = false;
         RaiseFilterState();

@@ -114,7 +114,7 @@
           <ui:FormField Label="{loc:T person.access.formField8.label}" IsVisible="{Binding ShowsUntil}"
                         Help="{loc:T person.access.formField2.help}">
             <StackPanel Orientation="Horizontal" Spacing="8">
-              <ui:DateField x:Name="UntilField" Value="{Binding Until}" Width="160" PlaceholderText="z. B. 30.04.2027" AutomationProperties.Name="{loc:T person.access.untilField.automationName}" />
+              <ui:DateField x:Name="UntilField" Value="{Binding Until}" Width="160" PlaceholderText="{loc:T person.access.untilExample}" AutomationProperties.Name="{loc:T person.access.untilField.automationName}" />
               <Button x:Name="ExtendButton" Content="{loc:T person.access.extendButton.content}" Command="{Binding ExtendCommand}" IsVisible="{Binding CanExtend}"
                       ToolTip.Tip="{loc:T person.access.extendButton.toolTip}" />
             </StackPanel>

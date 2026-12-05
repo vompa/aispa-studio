@@ -113,7 +113,7 @@
               <TextBlock x:Name="KindHintText" Classes="muted small" TextWrapping="Wrap" Text="{Binding KindHint}" />
               <ui:FormField Label="{loc:T promotions.view.formField3.label}" IsRequired="True" Error="{Binding LeadHoursError}" IsVisible="{Binding IsLastMinute}" HorizontalAlignment="Left"
                             Help="{loc:T promotions.view.formField3.help}">
-                <TextBox x:Name="PromotionLeadHoursField" Text="{Binding LeadHours}" Classes="num" Width="120" MaxLength="3" PlaceholderText="z. B. 24" HorizontalAlignment="Left" />
+                <TextBox x:Name="PromotionLeadHoursField" Text="{Binding LeadHours}" Classes="num" Width="120" MaxLength="3" PlaceholderText="{loc:T promotions.view.leadHoursExample}" HorizontalAlignment="Left" />
               </ui:FormField>
               <StackPanel x:Name="OffPeakPanel" Spacing="4" IsVisible="{Binding IsOffPeak}">
                 <Grid ColumnDefinitions="110,*">

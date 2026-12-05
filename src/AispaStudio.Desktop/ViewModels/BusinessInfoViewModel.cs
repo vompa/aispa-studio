@@ -71,7 +71,7 @@ public sealed partial class BusinessLocationChoice(Guid id, string name) : Obser
 /// schreiben, kopieren), wer ihn ändern darf (<c>CanEdit</c> der API) sieht das Formular. Die Maske prüft vorab dieselben Regeln wie der Server, damit der Fehler am Feld steht.
 /// Einträge der Stufe „Leitung“ schickt der Server nur an die Leitung.
 /// </summary>
-public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUser user, ToastState? toast = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(EmptyText), nameof(PlaceholderText), nameof(HeadingText), nameof(VisibilityHint)), INativeArea, IFocusTarget
+public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUser user, ToastState? toast = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(Title), nameof(EmptyText), nameof(PlaceholderText), nameof(HeadingText), nameof(VisibilityHint)), INativeArea, IFocusTarget
 {
     public const string NewEntryField = "NewBusinessContactButton";
 
@@ -108,7 +108,7 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
     private bool _reverting;
     private IReadOnlyList<BusinessCategoryChoice>? _categoryFilters;
 
-    public string Title => "Betriebsinfo";
+    public string Title => T(TextKeys.Keys.Business.Info.AreaTitle);
 
     /// <summary>Öffnet Links und kopiert über das Fenster; die Ansicht setzt es.</summary>
     public IContactActions? ContactActions { get; set; }
@@ -640,14 +640,14 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
             }
         }
 
-        Add("Telefon", contact.Phone, PhoneLinks.Tel(contact.Phone));
-        Add("Mobil", contact.Mobile, PhoneLinks.Tel(contact.Mobile));
+        Add(T(TextKeys.Keys.Business.Reach.Phone), contact.Phone, PhoneLinks.Tel(contact.Phone));
+        Add(T(TextKeys.Keys.Business.Reach.Mobile), contact.Mobile, PhoneLinks.Tel(contact.Mobile));
         if (contact.Category == BusinessContactCategory.Insurance)
         {
-            Add("Schadenshotline", contact.ClaimsHotline, PhoneLinks.Tel(contact.ClaimsHotline));
+            Add(T(TextKeys.Keys.Business.Reach.ClaimsHotline), contact.ClaimsHotline, PhoneLinks.Tel(contact.ClaimsHotline));
         }
 
-        Add("E-Mail", contact.Email, string.IsNullOrEmpty(contact.Email) ? null : new Uri($"mailto:{contact.Email}"));
+        Add(T(TextKeys.Keys.Business.Reach.Email), contact.Email, string.IsNullOrEmpty(contact.Email) ? null : new Uri($"mailto:{contact.Email}"));
     }
 
     private void FillDetails(BusinessContactDto? contact)
@@ -690,7 +690,7 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
         }
 
         var names = contact.LocationIds.Select(id => _places.FirstOrDefault(l => l.Id == id)?.Name ?? "?").ToList();
-        return names.Count <= 2 ? string.Join(", ", names) : $"{names.Count} Standorte";
+        return names.Count <= 2 ? string.Join(", ", names) : T(TextKeys.Keys.Common.Count.Locations, new { count = names.Count });
     }
 
     private Task LaunchAsync(Uri uri) => ContactActions?.LaunchAsync(uri) ?? Task.CompletedTask;
@@ -899,7 +899,7 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
             Error = reloadError;
         }
 
-        Toast.Show("Gespeichert");
+        Toast.Show(T(TextKeys.Keys.Common.State.Saved));
         return true;
     }
 
@@ -927,10 +927,10 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
         }
 
         var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Business.Info.Text),
-            T(TextKeys.Keys.Business.Info.Text2, new { designation = contact.Designation }), "Archivieren", IsDestructive: false)).ConfigureAwait(true);
+            T(TextKeys.Keys.Business.Info.Text2, new { designation = contact.Designation }), T(TextKeys.Keys.Common.Action.Archive), IsDestructive: false)).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
-            await ChangeAsync(api.PostAsync<BusinessContactDto>($"api/business-contacts/{contact.Id}/archive", null), "Archiviert.").ConfigureAwait(true);
+            await ChangeAsync(api.PostAsync<BusinessContactDto>($"api/business-contacts/{contact.Id}/archive", null), T(TextKeys.Keys.Common.State.Archived)).ConfigureAwait(true);
         }
     }
 

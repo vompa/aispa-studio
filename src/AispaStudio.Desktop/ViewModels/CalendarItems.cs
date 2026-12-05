@@ -296,9 +296,12 @@ public sealed record CalendarStripe(double Top, double Height, string Text, Stri
     /// <summary>Voller Text als Hover-Karte, auch wenn der Streifen ihn nicht zeigen kann oder kürzen muss.</summary>
     public string? Tip { get; init; }
 
+    /// <summary>Letzte Zeile von <see cref="Tip"/> an der Raumpflege: was ein Klick tut.</summary>
+    public string? ClickHint { get; init; }
+
     /// <summary>Name für Screenreader: der Hinweis in einer Zeile, ohne die Klick-Anleitung der Raumpflege.</summary>
     public string? AccessibleName => Tip is null ? null
-        : string.Join(", ", Tip.Split('\n').Where(line => !line.StartsWith("Klick:", StringComparison.Ordinal)));
+        : string.Join(", ", Tip.Split('\n').Where(line => line != ClickHint));
 
     public AppointmentDto? Appointment { get; init; }
 
@@ -748,6 +751,10 @@ public sealed record HoverCard(string Title, string When, string? Treatment, str
 
     public bool HasNote => !string.IsNullOrEmpty(Note);
 
+    public ITranslator? Texts { get; init; }
+
+    private string Say(string key, string? text) => (Texts ?? Translations.German).Translate(key, new { text });
+
     public string ToText() => string.Join("\n", new[] { Headline, Treatment, When }
         .Concat(Alerts)
         .Concat(Infos)
@@ -755,10 +762,10 @@ public sealed record HoverCard(string Title, string When, string? Treatment, str
         .Concat(Appointment.Select(f => $"{f.Label}: {f.Value}"))
         .Concat(Flags.Select(f => f.Tip))
         .Concat(Guest.Select(f => $"{f.Label}: {f.Value}"))
-        .Append(HasFlow ? $"Ablauf: {Flow}" : null)
-        .Append(Preparation is null ? null : $"Vorbereitung: {Preparation}")
-        .Append(Serving is null ? null : $"Bereitstellen: {Serving}")
-        .Append(Note is null ? null : $"Notiz: {Note}")
+        .Append(HasFlow ? Say(TextKeys.Keys.Calendar.HoverText.Flow, Flow) : null)
+        .Append(Preparation is null ? null : Say(TextKeys.Keys.Calendar.HoverText.Preparation, Preparation))
+        .Append(Serving is null ? null : Say(TextKeys.Keys.Calendar.HoverText.Serving, Serving))
+        .Append(Note is null ? null : Say(TextKeys.Keys.Calendar.HoverText.Note, Note))
         .Where(l => !string.IsNullOrEmpty(l)));
 }
 

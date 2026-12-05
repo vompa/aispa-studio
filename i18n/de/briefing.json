@@ -36,6 +36,10 @@
       "absent": "Abwesend"
     },
     "wish": "Wunsch: {{wishes}}",
-    "anamnesis": "Anamnese beachten"
+    "anamnesis": "Anamnese beachten",
+    "registerWarning": "Kassa {{code}}: {{warning}}"
+  },
+  "staffBar": {
+    "spokenName": "{{name}}, Dienst {{times}}"
   }
 }

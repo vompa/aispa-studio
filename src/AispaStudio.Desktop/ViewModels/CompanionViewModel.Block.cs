@@ -20,7 +20,7 @@ public sealed partial class CompanionViewModel
     public AssistantTable? BlockTable => Block?.Table is { Rows.Count: > 0 } table ? table : null;
 
     /// <summary>„Quelle: Öffnungszeiten des Standorts Wien“; ohne Quelle (nichts gefunden, keine Berechtigung) leer.</summary>
-    public string? SourceText => Block is { Source: { Length: > 0 } source } ? $"Quelle: {source}" : null;
+    public string? SourceText => Block is { Source: { Length: > 0 } source } ? T(TextKeys.Keys.Companion.Block.Source, new { source }) : null;
 
     public string? LinkLabel => Block?.Link?.Label;
 
@@ -48,7 +48,7 @@ public sealed partial class CompanionViewModel
     [ObservableProperty]
     public partial string? CopiedText { get; private set; }
 
-    public void MarkCopied() => CopiedText = "Kopiert.";
+    public void MarkCopied() => CopiedText = T(TextKeys.Keys.Common.Copy.Done);
 
     /// <summary>Angaben, die dem Spa fehlen, obwohl die Antwort möglich war („Unvollständig“, mit Verweis auf das Feld oder dem Hinweis „Nur Leitung“).</summary>
     public IReadOnlyList<CompanionGap> Gaps => Block?.Incomplete?.Select(gap => CompanionGap.Of(gap, Translator)).ToList() ?? [];

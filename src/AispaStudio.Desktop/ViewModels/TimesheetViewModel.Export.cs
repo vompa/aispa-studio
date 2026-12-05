@@ -1,3 +1,5 @@
+using AispaStudio.Desktop.Localization;
+
 namespace AispaStudio.Desktop.ViewModels;
 
 // ---------- Export der Stundenliste und der Abwesenheiten für die Leitung (Export/Import, Aufgabe D) ----------
@@ -44,8 +46,8 @@ public sealed partial class TimesheetViewModel
 
     private List<ExportOption> ExportOptions() =>
     [
-        .. ListExportOptions.Pair("Stundenliste", HoursPath),
-        .. ListExportOptions.Pair("Abwesenheiten", AbsencesPath),
+        .. ListExportOptions.Pair(T(TextKeys.Keys.Timesheet.Export.Hours), HoursPath, Translator),
+        .. ListExportOptions.Pair(T(TextKeys.Keys.Timesheet.Export.Absences), AbsencesPath, Translator),
     ];
 
     private string HoursPath(string format) =>

@@ -39,7 +39,7 @@ public sealed partial class LeaveAccountViewModel : LocalizedViewModel, IEditabl
     [NotifyPropertyChangedFor(nameof(Heading))]
     public partial int Year { get; private set; }
 
-    public string Heading => $"Urlaubskonto {Year}";
+    public string Heading => T(TextKeys.Keys.Leave.Account.Heading, new { year = Year });
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasUnsavedChanges))]

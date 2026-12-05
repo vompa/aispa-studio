@@ -150,5 +150,8 @@
     "missingNumber": "Es fehlt die Personalnummer von {{names}}. Sie steht auf der Karte der Person im Reiter „Lohn“.",
     "missingWageTypes": "Es fehlen Lohnarten. Sie stehen in den Einstellungen der Lohnverrechnung.",
     "blocked": "Der Export wurde nicht erstellt, weil keine Zeile übergeben werden könnte. {{reasons}} Danach den Export erneut starten."
+  },
+  "area": {
+    "title": "Lohn"
   }
 }

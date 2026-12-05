@@ -155,7 +155,7 @@ public sealed partial class HygieneReportViewModel(IWorkstationApi api, TimeProv
         }
 
         var approval = SelectedApprover is { } approver && NeedsPin ? new SupervisorApproval(approver.UserId, Pin) : null;
-        await RunAsync(Api.PostAsync<RoomApprovalDto>($"api/rooms/{roomId}/approvals", new RoomApprovalInput(Date, kind, approval)), "Abgenommen.").ConfigureAwait(true);
+        await RunAsync(Api.PostAsync<RoomApprovalDto>($"api/rooms/{roomId}/approvals", new RoomApprovalInput(Date, kind, approval)), T(TextKeys.Keys.Hygiene.Report.Approved)).ConfigureAwait(true);
         Pin = "";
     }
 
@@ -178,7 +178,7 @@ public sealed partial class HygieneReportViewModel(IWorkstationApi api, TimeProv
 
     [RelayCommand]
     private Task SaveLogAsync() => SaveFileAsync(
-        $"api/locations/{Location!.Id}/hygiene-log.csv?from={Iso(Date.AddDays(-30))}&until={Iso(Date)}", "hygieneprotokoll.csv", "CSV-Datei", "*.csv");
+        $"api/locations/{Location!.Id}/hygiene-log.csv?from={Iso(Date.AddDays(-30))}&until={Iso(Date)}", "hygieneprotokoll.csv", T(TextKeys.Keys.Common.File.Csv), "*.csv");
 }
 
 /// <summary>Ein Raum im Tagesstart: Checkliste, Ausstattung und Abnahme.</summary>

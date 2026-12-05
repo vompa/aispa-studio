@@ -9,7 +9,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>Ein Schritt der Karte „Betrieb einrichten“: Titel, Hinweis, ob erledigt, und das Sprungziel in der Verwaltung.</summary>
-public sealed record SetupStepItem(SetupStepDto Step)
+public sealed record SetupStepItem(SetupStepDto Step, ITranslator? Texts = null)
 {
     public string Title => Step.Title;
 
@@ -20,7 +20,7 @@ public sealed record SetupStepItem(SetupStepDto Step)
     public bool IsOpen => !Step.Done;
 
     /// <summary>Name für den Screenreader: „Standort anlegen, erledigt“ bzw. „… , noch offen“.</summary>
-    public string AccessibleName => $"{Step.Title}, {(Step.Done ? "erledigt" : "noch offen")}";
+    public string AccessibleName => $"{Step.Title}, {(Texts ?? Translations.German).Translate(Step.Done ? TextKeys.Keys.Company.SetupStep.Done : TextKeys.Keys.Company.SetupStep.Open)}";
 }
 
 /// <summary>Land des Unternehmenssitzes in der Auswahl: Kürzel für die API, Name für die Oberfläche.</summary>
@@ -199,7 +199,7 @@ public sealed partial class CompanyViewModel : LocalizedViewModel, INativeArea
         SetupSteps.Clear();
         foreach (var step in progress.Value?.Steps ?? [])
         {
-            SetupSteps.Add(new SetupStepItem(step));
+            SetupSteps.Add(new SetupStepItem(step, Translator));
         }
 
         var done = SetupSteps.Count(s => s.IsDone);
@@ -392,7 +392,7 @@ public sealed partial class CompanyViewModel : LocalizedViewModel, INativeArea
             ApplyEmbed(settings);
         }
 
-        Toast.Show("Gespeichert");
+        Toast.Show(T(TextKeys.Keys.Common.State.Saved));
         Saved?.Invoke();
         if (IsHistoryOpen && History.IsOpen)
         {

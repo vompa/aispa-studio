@@ -117,7 +117,7 @@ public sealed partial class TeamViewModel : LocalizedViewModel, ITargetedArea
     private bool CanDuties => _user.Rights.Contains(AccessRight.ManageHrFile);
 
     /// <summary>Name der Maske in der Rückfrage: die offene Person, im Wochenplan „Dienstplan“.</summary>
-    public string Title => ShowsPeople ? Card?.Title ?? "Team" : ActiveArea?.Title ?? "Team";
+    public string Title => ShowsPeople ? Card?.Title ?? T(TextKeys.Keys.Team.Area.Title) : ActiveArea?.Title ?? T(TextKeys.Keys.Team.Area.Title);
 
     /// <summary>„Ausgeschiedene zeigen“ gibt es nur mit dem Recht auf die Stammdaten (wie <c>GET api/employees/former</c>).</summary>
     public bool CanShowFormer => _user.Rights.Contains(AccessRight.ManageCatalog);
@@ -876,7 +876,7 @@ public sealed partial class TeamViewModel : LocalizedViewModel, ITargetedArea
             var member = data.Members.FirstOrDefault(m => m.EmployeeId == employee.Id);
             var invitation = member is null ? data.Invitations.FirstOrDefault(i => i.EmployeeId == employee.Id) : null;
             var (role, badge, kind) = member is not null ? MemberLabels(member, now)
-                : invitation is not null ? (RoleChoice.LabelOf(invitation.Role, Translator), "Eingeladen", EntryBadgeKind.Neutral)
+                : invitation is not null ? (RoleChoice.LabelOf(invitation.Role, Translator), T(TextKeys.Keys.Team.Badge.Invited), EntryBadgeKind.Neutral)
                 : ("", null, EntryBadgeKind.Neutral);
             rows.Add((0, new TeamEntry(TeamEntryKind.Person, employee.DisplayName, role, employee.Id, member?.UserId, invitation?.Id,
                 member?.Email ?? invitation?.Email, Badge: badge, BadgeKind: kind, HasNoAccess: CanStaff && member is null && invitation is null)));
@@ -892,10 +892,10 @@ public sealed partial class TeamViewModel : LocalizedViewModel, ITargetedArea
         foreach (var invitation in data.Invitations.Where(i => i.EmployeeId is not { } id || !team.Contains(id)))
         {
             rows.Add((1, new TeamEntry(TeamEntryKind.Invitation, invitation.DisplayName, RoleChoice.LabelOf(invitation.Role, Translator),
-                InvitationId: invitation.Id, Email: invitation.Email, Badge: "Eingeladen")));
+                InvitationId: invitation.Id, Email: invitation.Email, Badge: T(TextKeys.Keys.Team.Badge.Invited))));
         }
 
-        rows.AddRange(data.Former.Select(e => (2, new TeamEntry(TeamEntryKind.Former, e.DisplayName, "", e.Id, Badge: "Ausgeschieden"))));
+        rows.AddRange(data.Former.Select(e => (2, new TeamEntry(TeamEntryKind.Former, e.DisplayName, "", e.Id, Badge: T(TextKeys.Keys.Team.Badge.Former)))));
         _newPerson = CanShowFormer ? new TeamEntry(TeamEntryKind.NewPerson, T(TextKeys.Keys.Team.View.TeamEntryTitle), "") : null;
         _newAccess = CanStaff ? new TeamEntry(TeamEntryKind.NewAccess, _context.Standalone ? T(TextKeys.Keys.Team.View.TeamEntryTitle2) : T(TextKeys.Keys.Team.View.TeamEntryTitle3), "") : null;
         return [.. rows.OrderBy(r => r.Group).ThenBy(r => r.Entry.Title, StringComparer.CurrentCulture).ThenBy(r => r.Entry.Kind).Select(r => r.Entry)];

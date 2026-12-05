@@ -3,37 +3,44 @@
     "monday": {
       "name": "Montag",
       "opens": "Montag öffnet",
-      "closes": "Montag schließt"
+      "closes": "Montag schließt",
+      "short": "Mo"
     },
     "tuesday": {
       "name": "Dienstag",
       "opens": "Dienstag öffnet",
-      "closes": "Dienstag schließt"
+      "closes": "Dienstag schließt",
+      "short": "Di"
     },
     "wednesday": {
       "name": "Mittwoch",
       "opens": "Mittwoch öffnet",
-      "closes": "Mittwoch schließt"
+      "closes": "Mittwoch schließt",
+      "short": "Mi"
     },
     "thursday": {
       "name": "Donnerstag",
       "opens": "Donnerstag öffnet",
-      "closes": "Donnerstag schließt"
+      "closes": "Donnerstag schließt",
+      "short": "Do"
     },
     "friday": {
       "name": "Freitag",
       "opens": "Freitag öffnet",
-      "closes": "Freitag schließt"
+      "closes": "Freitag schließt",
+      "short": "Fr"
     },
     "saturday": {
       "name": "Samstag",
       "opens": "Samstag öffnet",
-      "closes": "Samstag schließt"
+      "closes": "Samstag schließt",
+      "short": "Sa"
     },
     "sunday": {
       "name": "Sonntag",
       "opens": "Sonntag öffnet",
-      "closes": "Sonntag schließt"
+      "closes": "Sonntag schließt",
+      "short": "So"
     }
   },
   "role": {
@@ -50,10 +57,32 @@
     "save": "Speichern",
     "discard": "Verwerfen",
     "apply": "Übernehmen",
-    "reset": "Zurücksetzen"
+    "reset": "Zurücksetzen",
+    "remove": "Entfernen",
+    "archive": "Archivieren",
+    "cancelBooking": "Stornieren"
   },
   "copy": {
     "done": "Kopiert.",
-    "failed": "Nicht kopiert."
+    "failed": "Nicht kopiert.",
+    "copied": "Kopiert"
+  },
+  "state": {
+    "saved": "Gespeichert",
+    "archived": "Archiviert.",
+    "savedSentence": "Gespeichert.",
+    "savedFile": "Gespeichert: {{name}}",
+    "printing": "Druckt …"
+  },
+  "count": {
+    "locations_one": "{{count}} Standort",
+    "locations_other": "{{count}} Standorte"
+  },
+  "file": {
+    "csv": "CSV-Datei"
+  },
+  "channel": {
+    "mail": "Mail",
+    "phone": "Telefon"
   }
 }

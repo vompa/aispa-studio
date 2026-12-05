@@ -61,20 +61,23 @@ public sealed partial class HandbookViewModel : LocalizedViewModel, INativeArea
     {
         _api = api;
         Toast = toast ?? new ToastState(TimeProvider.System);
+        Days = CreateDays();
         foreach (var day in Days)
         {
             day.PropertyChanged += (_, _) => Touch();
         }
     }
 
-    public string Title => "Handbuch";
+    public string Title => T(TextKeys.Keys.Handbook.Area.Title);
 
     public ObservableCollection<HandbookRow> Entries { get; } = [];
 
-    public IReadOnlyList<DayChoice> Days { get; } =
+    public IReadOnlyList<DayChoice> Days { get; }
+
+    private IReadOnlyList<DayChoice> CreateDays() =>
     [
-        new(DayOfWeek.Monday, "Montag"), new(DayOfWeek.Tuesday, "Dienstag"), new(DayOfWeek.Wednesday, "Mittwoch"), new(DayOfWeek.Thursday, "Donnerstag"),
-        new(DayOfWeek.Friday, "Freitag"), new(DayOfWeek.Saturday, "Samstag"), new(DayOfWeek.Sunday, "Sonntag"),
+        new(DayOfWeek.Monday, Translator.Translate(TextKeys.Keys.Common.Weekday.Monday.Name)), new(DayOfWeek.Tuesday, Translator.Translate(TextKeys.Keys.Common.Weekday.Tuesday.Name)), new(DayOfWeek.Wednesday, Translator.Translate(TextKeys.Keys.Common.Weekday.Wednesday.Name)), new(DayOfWeek.Thursday, Translator.Translate(TextKeys.Keys.Common.Weekday.Thursday.Name)),
+        new(DayOfWeek.Friday, Translator.Translate(TextKeys.Keys.Common.Weekday.Friday.Name)), new(DayOfWeek.Saturday, Translator.Translate(TextKeys.Keys.Common.Weekday.Saturday.Name)), new(DayOfWeek.Sunday, Translator.Translate(TextKeys.Keys.Common.Weekday.Sunday.Name)),
     ];
 
     [ObservableProperty]
@@ -196,7 +199,7 @@ public sealed partial class HandbookViewModel : LocalizedViewModel, INativeArea
 
         Message = null;
         await ReloadAsync(saved.Id).ConfigureAwait(true);
-        Toast.Show("Gespeichert");
+        Toast.Show(T(TextKeys.Keys.Common.State.Saved));
         return true;
     }
 

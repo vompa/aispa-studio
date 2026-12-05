@@ -174,7 +174,8 @@
     "visibleTeam": "Team",
     "visibleManagement": "Leitung",
     "copyWhatAll": "Angaben",
-    "restored": "Zurückgeholt."
+    "restored": "Zurückgeholt.",
+    "areaTitle": "Betriebsinfo"
   },
   "category": {
     "insurance": "Versicherung",
@@ -207,5 +208,11 @@
     "mobile": "Mobil",
     "email": "E-Mail",
     "claimsHotline": "Schadenshotline"
+  },
+  "reach": {
+    "phone": "Telefon",
+    "mobile": "Mobil",
+    "claimsHotline": "Schadenshotline",
+    "email": "E-Mail"
   }
 }

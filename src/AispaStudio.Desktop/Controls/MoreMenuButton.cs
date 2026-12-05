@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using AispaStudio.Desktop.Localization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -12,9 +13,9 @@ namespace AispaStudio.Desktop.Controls;
 /// </summary>
 public sealed class MoreMenuButton : Button
 {
-    public const string Hint = "Weitere Aktionen";
-    public const string DeactivateLabel = "Nicht mehr verwenden";
-    public const string DeleteLabel = "Löschen …";
+    public static string Hint => Translations.Current.Translate(TextKeys.Keys.Controls.MoreMenu.Hint);
+    public static string DeactivateLabel => Translations.Current.Translate(TextKeys.Keys.Controls.MoreMenu.Deactivate);
+    public static string DeleteLabel => Translations.Current.Translate(TextKeys.Keys.Controls.MoreMenu.Delete);
 
     /// <summary>Drei Punkte auf der Mittellinie (Linien-Symbol wie die übrigen, auf dem 24×24-Raster).</summary>
     private const string Dots = "M5 12h.01M12 12h.01M19 12h.01";
@@ -108,7 +109,7 @@ public sealed class MoreMenuButton : Button
         set => SetValue(SubjectProperty, value);
     }
 
-    private void UpdateName() => AutomationProperties.SetName(this, string.IsNullOrWhiteSpace(Subject) ? Hint : $"{Hint} zu {Subject}");
+    private void UpdateName() => AutomationProperties.SetName(this, string.IsNullOrWhiteSpace(Subject) ? Hint : Translations.Current.Translate(TextKeys.Keys.Controls.MoreMenu.HintFor, new { subject = Subject }));
 
     private void Rebuild()
     {

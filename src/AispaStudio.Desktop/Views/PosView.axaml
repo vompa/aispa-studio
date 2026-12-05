@@ -653,7 +653,7 @@
               <StackPanel Spacing="6">
                 <TextBlock Text="{Binding DiscountTitle}" Classes="label" />
                 <StackPanel Orientation="Horizontal" Spacing="12">
-                  <RadioButton GroupName="DiscountKind" Content="in %" IsChecked="{Binding DiscountInPercent}" />
+                  <RadioButton GroupName="DiscountKind" Content="{loc:T pos.view.discountPercent}" IsChecked="{Binding DiscountInPercent}" />
                   <RadioButton GroupName="DiscountKind" Content="{loc:T pos.view.radioButton.content}" IsChecked="{Binding DiscountInAmount}" />
                 </StackPanel>
                 <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
@@ -785,7 +785,7 @@
                 <!-- Knöpfe unter dem Feld: neben „… verkaufen“ bliebe dem Feld in der schmalen Spalte zu wenig Platz. -->
                 <StackPanel Spacing="8">
                   <ui:FormField Label="{Binding CurrencyUnit, StringFormat='Wert ({0})'}" Error="{Binding VoucherValueError}">
-                    <ui:MoneyField x:Name="VoucherValueBox" CommittedText="{Binding VoucherValue}" PlaceholderText="z. B. 50,00" Width="NaN" HorizontalAlignment="Stretch"
+                    <ui:MoneyField x:Name="VoucherValueBox" CommittedText="{Binding VoucherValue}" PlaceholderText="{loc:T pos.view.amountExample}" Width="NaN" HorizontalAlignment="Stretch"
                                    ToolTip.Tip="{loc:T pos.view.voucherValueBox.toolTip}" />
                   </ui:FormField>
                   <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding SellVoucherCommand}" ToolTip.Tip="{loc:T pos.view.button10.toolTip}">
@@ -932,7 +932,7 @@
                   </StackPanel>
                 </Border>
                 <ui:FormField Label="{loc:T pos.view.formField10.label}" IsRequired="{Binding IsVoucherCodeRequired}" IsVisible="{Binding IsVoucher}" Help="{Binding VoucherHelp}" Error="{Binding VoucherError}">
-                  <TextBox Text="{Binding VoucherCode}" PlaceholderText="z. B. K7M3-Q9XA-B2CD" LostFocus="OnVoucherCodeLostFocus" />
+                  <TextBox Text="{Binding VoucherCode}" PlaceholderText="{loc:T pos.view.voucherCodeExample}" LostFocus="OnVoucherCodeLostFocus" />
                 </ui:FormField>
               </StackPanel>
             </DataTemplate>
@@ -1231,7 +1231,7 @@
               </StackPanel>
             </Border>
             <ui:FormField Label="{Binding CurrencyUnit, StringFormat='Betrag ({0})'}" IsRequired="True" Error="{Binding MovementAmountError}">
-              <ui:MoneyField x:Name="MovementAmountBox" CommittedText="{Binding MovementAmount}" PlaceholderText="z. B. 50,00" />
+              <ui:MoneyField x:Name="MovementAmountBox" CommittedText="{Binding MovementAmount}" PlaceholderText="{loc:T pos.view.amountExample}" />
             </ui:FormField>
             <ui:FormField Label="{loc:T pos.view.formField13.label}" IsRequired="True" Error="{Binding MovementReasonError}">
               <TextBox x:Name="MovementReasonBox" Text="{Binding MovementReason}" PlaceholderText="{loc:T pos.view.movementReasonBox.placeholderText}" />

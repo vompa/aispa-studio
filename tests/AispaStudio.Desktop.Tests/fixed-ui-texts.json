@@ -16,7 +16,6 @@
   "ViewModels/DeletionDialog.cs": 1,
   "ViewModels/DevicesViewModel.cs": 1,
   "ViewModels/DispatchLogViewModel.cs": 1,
-  "ViewModels/GroupBookingViewModel.cs": 1,
   "ViewModels/HygieneReportViewModel.cs": 1,
   "ViewModels/InboxViewModel.cs": 2,
   "ViewModels/IntakeViewModel.cs": 1,

@@ -261,7 +261,7 @@ public partial class BookingViewModel : LocalizedViewModel
         }
     }
 
-    public string ColumnText => ColumnIsRoom ? $"Raum {ColumnTitle}" : $"bei {ColumnTitle}";
+    public string ColumnText => ColumnIsRoom ? T(TextKeys.Keys.Booking.Column.Room, new { name = ColumnTitle }) : T(TextKeys.Keys.Booking.Column.With, new { name = ColumnTitle });
 
     public ObservableCollection<CustomerDto> Customers { get; } = [];
 
@@ -458,7 +458,7 @@ public partial class BookingViewModel : LocalizedViewModel
             : _resources.Treatments.FirstOrDefault(t => string.Equals(t.Name, recent[0].TreatmentName, StringComparison.OrdinalIgnoreCase));
         if (recent.GroupBy(v => v.EmployeeName).OrderByDescending(g => g.Count()).FirstOrDefault() is { } habitual)
         {
-            HabitualPersonText = $"{(habitual.Count() >= 2 ? "Meist" : "Zuletzt")} bei {habitual.Key}";
+            HabitualPersonText = T(habitual.Count() >= 2 ? TextKeys.Keys.Booking.Suggestion.MostlyWith : TextKeys.Keys.Booking.Suggestion.LastWith, new { name = habitual.Key });
         }
 
         SuggestedWish = wishes.Result.Value is { } preferences ? CustomerOverviewViewModel.WishLine(preferences) : null;
@@ -671,7 +671,7 @@ public partial class BookingViewModel : LocalizedViewModel
         var request = new AppointmentRequest(_resources.Location.Id, Treatment!.Id, Customer!.Id, start, employee, room, null, note,
             ClientId: Guid.CreateVersion7(), OutsideHoursConfirmed: confirmed, RulesConfirmed: rulesConfirmed);
         var result = await _api.PostOrQueueAsync("api/appointments", request,
-            $"{Customer.InHouseName}, {DayLayout.DateText(Date)} {DayLayout.Local(start, _zone):HH:mm}: {Treatment.Name} buchen",
+            $"{Customer.InHouseName}, {DayLayout.DateText(Date)} {DayLayout.Local(start, _zone):HH:mm}: {T(TextKeys.Keys.Booking.Undo.Book, new { treatment = Treatment.Name })}",
             Preview(request, Treatment, Customer),
             // Beim Abgleich fragt niemand mehr nach: Eine Sonderregelung darf den vorgemerkten Termin nicht sperren (E10, Ä256).
             queuedBody: request with { RulesConfirmed = true }).ConfigureAwait(true);

@@ -70,7 +70,7 @@ public sealed partial class RoomCarePanelViewModel : LocalizedViewModel, ISidePa
     public Action<string>? FocusRequested { get; init; }
 
     public RoomCarePanelViewModel(IWorkstationApi api, RoomCareTaskDto task, bool canCheck, Func<Task> changed, Action<string> warn, Action close, ITranslator? translator = null)
-        : base(translator, nameof(FinishHint))
+        : base(translator, nameof(FinishHint), nameof(PanelTitle), nameof(PanelTabText))
     {
         _api = api;
         _task = task;
@@ -81,7 +81,7 @@ public sealed partial class RoomCarePanelViewModel : LocalizedViewModel, ISidePa
         Rows = RowsOf(task);
     }
 
-    public string PanelTitle => $"Raumpflege {_task.RoomName}";
+    public string PanelTitle => T(TextKeys.Keys.Room.Care.PanelTitle, new { room = _task.RoomName });
 
     public string? PanelSubtitle => _task.Text;
 
@@ -89,7 +89,7 @@ public sealed partial class RoomCarePanelViewModel : LocalizedViewModel, ISidePa
 
     public string PanelIcon => Controls.Icons.Door;
 
-    public string PanelTabText => "Raumpflege";
+    public string PanelTabText => T(TextKeys.Keys.Room.Care.PanelTab);
 
     public IReadOnlyList<RestockRow> Rows { get; private set; }
 

@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using AispaStudio.Desktop.Localization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Automation.Peers;
@@ -22,7 +23,7 @@ public sealed record InsightRow(string Key, string Text, string Section, string 
 public sealed class InsightList : StackPanel
 {
     /// <summary>Vorgabe für den Leerzustand.</summary>
-    public const string DefaultEmptyText = "Keine Auffälligkeiten im Zeitraum.";
+    public static string DefaultEmptyText => Translations.Current.Translate(TextKeys.Keys.Controls.InsightList.Empty);
 
     private const double RowMinHeight = 36;
 
@@ -30,7 +31,7 @@ public sealed class InsightList : StackPanel
 
     public static readonly StyledProperty<ICommand?> OpenCommandProperty = AvaloniaProperty.Register<InsightList, ICommand?>(nameof(OpenCommand));
 
-    public static readonly StyledProperty<string?> EmptyTextProperty = AvaloniaProperty.Register<InsightList, string?>(nameof(EmptyText), DefaultEmptyText);
+    public static readonly StyledProperty<string?> EmptyTextProperty = AvaloniaProperty.Register<InsightList, string?>(nameof(EmptyText));
 
     static InsightList()
     {
@@ -68,7 +69,7 @@ public sealed class InsightList : StackPanel
     {
         Children.Clear();
         var items = Items ?? [];
-        AutomationProperties.SetName(this, $"Das fällt auf, {(items.Count == 1 ? "1 Eintrag" : $"{items.Count} Einträge")}");
+        AutomationProperties.SetName(this, Translations.Current.Translate(TextKeys.Keys.Controls.InsightList.Name, new { count = items.Count }));
         if (items.Count == 0)
         {
             Children.Add(BuildEmpty());
@@ -86,7 +87,7 @@ public sealed class InsightList : StackPanel
         var empty = new Grid { Name = "InsightEmpty", ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 8, MinHeight = RowMinHeight };
         var check = new Icon { Data = Icons.Check, Width = 16, Height = 16, VerticalAlignment = VerticalAlignment.Center };
         check.Classes.Add("ok");
-        var text = new TextBlock { Text = EmptyText, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap };
+        var text = new TextBlock { Text = EmptyText ?? DefaultEmptyText, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap };
         text.Classes.Add("muted");
         Grid.SetColumn(text, 1);
         empty.Children.AddRange([check, text]);
@@ -108,7 +109,7 @@ public sealed class InsightList : StackPanel
             VerticalAlignment = VerticalAlignment.Center,
         };
         link.Classes.Add("link");
-        AutomationProperties.SetName(link, $"{item.Text.TrimEnd('.')}, {item.LinkLabel} öffnen");
+        AutomationProperties.SetName(link, Translations.Current.Translate(TextKeys.Keys.Controls.InsightList.Open, new { text = item.Text.TrimEnd('.'), link = item.LinkLabel }));
         Grid.SetColumn(text, 1);
         Grid.SetColumn(link, 2);
         line.Children.AddRange([warning, text, link]);

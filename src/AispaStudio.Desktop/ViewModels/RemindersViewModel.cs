@@ -106,7 +106,7 @@ public sealed partial class RemindersViewModel : LocalizedViewModel, INativeArea
         Log = new DispatchLogViewModel(api, zone, time, translator);
     }
 
-    public string Title => "Erinnerungen";
+    public string Title => T(TextKeys.Keys.Reminders.Area.Title);
 
     /// <summary>Der Abschnitt „Terminerinnerungen“ mit Versandprotokoll gehört zur Maske.</summary>
     public bool RemindersOn { get; }

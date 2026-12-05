@@ -35,7 +35,9 @@ public sealed record FlagRow(CustomerFlagDto Flag, string Title, string Effect, 
 /// <summary>Vorschlag des Servers für ein Kennzeichen, z. B. „Vorschlag: Leitung informieren“ mit Begründung aus dem Verlauf.</summary>
 public sealed record FlagSuggestionRow(CustomerFlagSuggestion Suggestion, string Title, string Evidence)
 {
-    public string Heading => $"Vorschlag: {Title}";
+    public string Heading => (Texts ?? Translations.German).Translate(TextKeys.Keys.Customers.Flag.SuggestionHeading, new { title = Title });
+
+    public ITranslator? Texts { get; init; }
 }
 
 // ---------- Kennzeichen mit Wirkung: mehr Zeit, Leitung informieren, Nicht bei mir, Nicht mehr buchen ----------
@@ -157,7 +159,7 @@ public partial class CustomersViewModel
         FlagSuggestions.Clear();
         foreach (var s in suggestions)
         {
-            FlagSuggestions.Add(new FlagSuggestionRow(s, Title(new CustomerFlagDto(Guid.Empty, s.Kind, null, null, null, default, false)), s.Evidence));
+            FlagSuggestions.Add(new FlagSuggestionRow(s, Title(new CustomerFlagDto(Guid.Empty, s.Kind, null, null, null, default, false)), s.Evidence) { Texts = Translator });
         }
     }
 

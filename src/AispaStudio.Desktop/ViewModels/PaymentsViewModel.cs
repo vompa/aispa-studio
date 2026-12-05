@@ -12,7 +12,7 @@ namespace AispaStudio.Desktop.ViewModels;
 /// Stripe Connect richtet die API über die Queue ein; die Maske fragt den Stand ab, bis er da ist. Schlüssel gehen nur hin: ein hinterlegter Schlüssel steht nur als
 /// „••••“ mit seinen letzten vier Zeichen da, die Felder bleiben leer, und ein leeres Feld behält den gespeicherten.
 /// </summary>
-public sealed partial class PaymentsViewModel(IWorkstationApi api, ToastState? toast = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(ConnectDescription), nameof(NoneDescription), nameof(ConnectButtonText)), INativeArea
+public sealed partial class PaymentsViewModel(IWorkstationApi api, ToastState? toast = null, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(Title), nameof(ConnectDescription), nameof(NoneDescription), nameof(ConnectButtonText)), INativeArea
 {
     /// <summary>Ereignisse, die Stripe an den Webhook schicken muss (wie im Web).</summary>
     public const string CheckoutEvents =
@@ -31,7 +31,7 @@ public sealed partial class PaymentsViewModel(IWorkstationApi api, ToastState? t
 
     private bool _applying;
 
-    public string Title => "Zahlungen";
+    public string Title => T(TextKeys.Keys.Payments.Area.Title);
 
     /// <summary>Abstand zwischen zwei Abfragen des Stands (wie im Web 1,5 s); Tests setzen 0.</summary>
     public TimeSpan PollDelay { get; set; } = TimeSpan.FromMilliseconds(1500);
@@ -145,9 +145,9 @@ public sealed partial class PaymentsViewModel(IWorkstationApi api, ToastState? t
     public bool ShowCheck => Account is { Mode: PaymentAccountMode.Connect, ConnectAccountId: not null };
 
     /// <summary>Der hinterlegte Schlüssel nur als Punkte mit den letzten vier Zeichen, nie im Klartext.</summary>
-    public string SecretKeyPlaceholder => Mask(Account?.SecretKeyHint) is { } masked ? $"Hinterlegt: {masked}" : "sk_live_…";
+    public string SecretKeyPlaceholder => Mask(Account?.SecretKeyHint) is { } masked ? T(TextKeys.Keys.Payments.Keys.StoredMasked, new { masked }) : "sk_live_…";
 
-    public string WebhookSecretPlaceholder => Account?.HasWebhookSecret == true ? "Hinterlegt" : "whsec_…";
+    public string WebhookSecretPlaceholder => Account?.HasWebhookSecret == true ? T(TextKeys.Keys.Payments.Keys.Stored) : "whsec_…";
 
     public bool ShowTestKeyWarning => Account is { SecretKeyHint: not null, LiveMode: false };
 
@@ -155,7 +155,7 @@ public sealed partial class PaymentsViewModel(IWorkstationApi api, ToastState? t
 
     public bool HasWebhookUrl => WebhookUrl is not null;
 
-    public string OwnKeysAccountLine => Account?.AccountName is { } name ? $"Stripe-Konto: {name}" : "";
+    public string OwnKeysAccountLine => Account?.AccountName is { } name ? T(TextKeys.Keys.Payments.Keys.StripeAccount, new { name }) : "";
 
     public bool HasOwnKeysAccount => Account?.AccountName is not null;
 
@@ -218,7 +218,7 @@ public sealed partial class PaymentsViewModel(IWorkstationApi api, ToastState? t
         }
 
         Show(account);
-        Toast.Show("Gespeichert");
+        Toast.Show(T(TextKeys.Keys.Common.State.Saved));
         Saved?.Invoke();
         if (account.Mode == PaymentAccountMode.OwnKeys)
         {

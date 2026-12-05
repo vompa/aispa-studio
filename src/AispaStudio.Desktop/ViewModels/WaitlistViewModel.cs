@@ -16,7 +16,7 @@ public sealed record WaitlistActions(
 /// Ein Wunsch auf der Warteliste: Name (öffnet die Kundenkarte), Behandlung, Zeitraum, Stand als Pille, Telefonnummer zum Nachfragen und,
 /// sobald etwas frei ist, „Frei: Do. 23.10. 17:00“. Aktionen: Freie Zeiten zeigen, Buchen, Anfrage abschließen mit Grund (gebucht, abgesagt, nicht erreichbar).
 /// </summary>
-public sealed partial class WaitlistRow(WaitlistStaffEntry entry, WaitlistActions actions, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(State), nameof(Period))
+public sealed partial class WaitlistRow(WaitlistStaffEntry entry, WaitlistActions actions, ITranslator? translator = null) : LocalizedViewModel(translator, nameof(State), nameof(Period), nameof(FreeText))
 {
     /// <summary>Gründe zum Schließen; die Wahl bestimmt, ob der Eintrag als gebucht oder als ausgetragen gilt.</summary>
     public IReadOnlyList<WaitlistReason> Reasons => field ??= WaitlistReason.For(Translator);
@@ -52,7 +52,7 @@ public sealed partial class WaitlistRow(WaitlistStaffEntry entry, WaitlistAction
 
     public bool HasFree => FreeSlot is not null;
 
-    public string? FreeText => FreeSlot is null ? null : $"Frei: {FreeLabel}";
+    public string? FreeText => FreeSlot is null ? null : T(TextKeys.Keys.Waitlist.Row.Free, new { label = FreeLabel });
 
     /// <summary>Das Schließen fragt nach dem Grund; solange es offen ist, stehen Auswahl und „Abschließen“ im Eintrag.</summary>
     [ObservableProperty]

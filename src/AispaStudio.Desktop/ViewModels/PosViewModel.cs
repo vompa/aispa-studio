@@ -292,7 +292,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
     /// <summary>„Erledigt“: heute schon bezahlt, nur zum Ansehen.</summary>
     public ObservableCollection<UnbilledItem> Done { get; } = [];
 
-    public string DoneTitle => $"Erledigt ({Done.Count})";
+    public string DoneTitle => T(TextKeys.Keys.Pos.View.DoneTitle, new { number = Done.Count });
 
     public bool HasDone => Done.Count > 0;
 
@@ -626,7 +626,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
     /// </summary>
     public bool ShowPayForm => !(HasReceipt && !HasBill);
 
-    public string PaidText => Receipt is { } receipt ? $"Bezahlt · {receipt.Title}" : "";
+    public string PaidText => Receipt is { } receipt ? T(TextKeys.Keys.Pos.View.Paid, new { title = receipt.Title }) : "";
 
     /// <summary>Zahlungsarten mit Beträgen im Stand „Bezahlt“: dieselben Zeilen wie auf dem Beleg links, so wie der Server sie liefert.</summary>
     public IReadOnlyList<ReceiptRow> PaidPayments => Receipt?.Payments ?? [];
@@ -650,7 +650,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
     public bool ShowOpenRemainder => Bill is { } bill && bill.Open != bill.Total;
 
     /// <summary>Name im Haus, groß; der gültige Name (für Belege) steht klein darunter, wenn er abweicht.</summary>
-    public string CustomerText => Bill?.CustomerName ?? "Laufkundschaft";
+    public string CustomerText => Bill?.CustomerName ?? T(TextKeys.Keys.Pos.View.WalkIn);
 
     public string? CustomerLegalText => Bill is { CustomerLegalName: { } legal, CustomerName: var name } && legal != name ? legal : null;
 
@@ -1369,7 +1369,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
 
         var session = _invoiceSession;
         var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Pos.View.Text11), T(TextKeys.Keys.Pos.View.Text12),
-            "Verwerfen", CancelText: T(TextKeys.Keys.Pos.View.Text13))).ConfigureAwait(true);
+            T(TextKeys.Keys.Common.Action.Discard), CancelText: T(TextKeys.Keys.Pos.View.Text13))).ConfigureAwait(true);
         return answer.IsConfirmed && IsCurrentInvoice(target, session);
     }
 
@@ -1723,7 +1723,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
         }
 
         var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Pos.View.Text19),
-            T(TextKeys.Keys.Pos.View.Text20), "Verwerfen")).ConfigureAwait(true);
+            T(TextKeys.Keys.Pos.View.Text20), T(TextKeys.Keys.Common.Action.Discard))).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
             await DiscardBillAsync().ConfigureAwait(true);
@@ -1879,7 +1879,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
             return;
         }
 
-        PrintText = "Druckt …";
+        PrintText = T(TextKeys.Keys.Common.State.Printing);
         var data = await _api.GetBytesAsync($"api/pos/receipts/{receiptId}/print?format=EscPos&width={settings.PrinterWidth}").ConfigureAwait(true);
         if (data.Value is null)
         {
@@ -1927,7 +1927,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
         InvoiceNotice = receipt.Id == _invoiceIssuedId ? _invoiceIssuedText : null,
         Document = new DocumentActionsViewModel(ReceiptDocumentSource(receipt, copy, Translator), _api, Dialogs, translator: Translator) { ShowToast = ShowToast },
         VoucherDocuments = [.. receipt.IssuedVouchers.Select(v => new VoucherDocumentItem(
-            T(TextKeys.Keys.Pos.View.VoucherDocumentItemLabel, new { code = v.Code }), new DocumentActionsViewModel(VoucherDocumentSource(v), _api, Dialogs, translator: Translator) { ShowToast = ShowToast },
+            T(TextKeys.Keys.Pos.View.VoucherDocumentItemLabel, new { code = v.Code }), new DocumentActionsViewModel(VoucherDocumentSource(v, Translator), _api, Dialogs, translator: Translator) { ShowToast = ShowToast },
             new AsyncRelayCommand(() => HandOverVoucherAsync(v))))],
     };
 
@@ -1935,8 +1935,8 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
     /// Pfade des Geschenk-PDFs eines Gutscheins (PDF-Ausgaben E): Drucken, Speichern und Senden an den Käufer oder eine eingetippte Adresse. Ein geöffneter Druckdialog wird vermerkt (<c>…/printed</c>),
     /// damit die Gutscheinliste „Zum Drucken geöffnet am …“ zeigt (ADR 0101).
     /// </summary>
-    internal static DocumentSource VoucherDocumentSource(VoucherDto voucher) =>
-        new($"Gutschein {voucher.Code}", $"api/pos/vouchers/{voucher.Id}/pdf", $"api/pos/vouchers/{voucher.Id}/send", PrintedPath: $"api/pos/vouchers/{voucher.Id}/printed");
+    internal static DocumentSource VoucherDocumentSource(VoucherDto voucher, ITranslator? translator = null) =>
+        new((translator ?? Translations.German).Translate(TextKeys.Keys.Pos.Voucher.DocumentTitle, new { code = voucher.Code }), $"api/pos/vouchers/{voucher.Id}/pdf", $"api/pos/vouchers/{voucher.Id}/send", PrintedPath: $"api/pos/vouchers/{voucher.Id}/printed");
 
     /// <summary>„Übergeben“: vermerkt, dass der Gutschein persönlich ausgehändigt wurde (<c>…/handed-over</c>); die Gutscheinliste zeigt „Übergeben am …“.</summary>
     private async Task HandOverVoucherAsync(VoucherDto voucher)
@@ -2005,7 +2005,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
             // Ohne Verbindung kennt das Gerät den Steuersatz nicht; ihn setzt die Kasse bei der Nacherfassung.
             var tax = IsSubstitute ? T(TextKeys.Keys.Pos.Paper.InclusiveTax)
                 : line.Discount > 0 ? T(TextKeys.Keys.Pos.Paper.TaxWithDiscount, new { percent = $"{line.TaxPercent:0.#}", discount = line.DiscountNote ?? T(TextKeys.Keys.Pos.Paper.Discount), amount = Format(line.Discount) })
-                : $"{line.TaxPercent:0.#} % USt";
+                : T(TextKeys.Keys.Pos.Bill.VatRate, new { percent = $"{line.TaxPercent:0.#}" });
             Lines.Add(new BillLineItem(line.Description, quantity, Format(line.Amount), tax, line));
         }
 

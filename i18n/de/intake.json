@@ -122,5 +122,9 @@
   },
   "security": {
     "none": "Keine (nur Test)"
+  },
+  "secret": {
+    "password": "Passwort",
+    "clientSecret": "Client-Geheimnis"
   }
 }

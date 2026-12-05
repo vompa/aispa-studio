@@ -14,7 +14,9 @@
   },
   "suggestion": {
     "notInRoom": "Zuletzt gebucht: {{name}}. Im Raum {{column}} nicht möglich.",
-    "notWithPerson": "Zuletzt gebucht: {{name}}. Bei {{column}} nicht möglich."
+    "notWithPerson": "Zuletzt gebucht: {{name}}. Bei {{column}} nicht möglich.",
+    "mostlyWith": "Meist bei {{name}}",
+    "lastWith": "Zuletzt bei {{name}}"
   },
   "fit": {
     "exactly": "passt genau",
@@ -25,5 +27,21 @@
   "form": {
     "endText": "bis {{time}}",
     "freeTimeLabel": "Freie Zeit suchen"
+  },
+  "column": {
+    "room": "Raum {{name}}",
+    "with": "bei {{name}}"
+  },
+  "undo": {
+    "book": "{{treatment}} buchen"
+  },
+  "group": {
+    "slotLine": "{{treatment}} bei {{employee}}, {{room}}",
+    "step": "Abschnitt {{number}}",
+    "treatments": "Behandlungen",
+    "undoTitle": "{{names}}, {{date}} ab {{time}}: {{what}} gemeinsam buchen",
+    "undoTreatments_one": "{{count}} Behandlung",
+    "undoTreatments_other": "{{count}} Behandlungen",
+    "undoAreas": "und {{number}}× Sauna oder Ruheraum"
   }
 }

@@ -17,7 +17,7 @@ public partial class PosViewModel
     public partial bool MaySuperviseCash { get; set; }
 
     /// <summary>Überschrift des Kastens in der Kassenlade: ohne Kassenaufsicht gibt es nur die Einlage.</summary>
-    public string MovementTitle => MaySuperviseCash ? T(TextKeys.Keys.Pos.View.MovementTitle) : "Einlage";
+    public string MovementTitle => MaySuperviseCash ? T(TextKeys.Keys.Pos.View.MovementTitle) : T(TextKeys.Keys.Pos.Cash.Deposit);
 
     partial void OnMaySuperviseCashChanged(bool value)
     {

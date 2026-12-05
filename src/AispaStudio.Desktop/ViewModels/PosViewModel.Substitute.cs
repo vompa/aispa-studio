@@ -214,7 +214,7 @@ public partial class PosViewModel
 
         var preview = appointment with { Status = AppointmentStatus.CheckedIn };
         var checkedIn = await _api.PostOrQueueAsync($"api/appointments/{appointment.Id}/status",
-            new AppointmentStatusChange(AppointmentStatus.CheckedIn, appointment.Version), $"Eingecheckt: {appointment.CustomerName}", preview).ConfigureAwait(true);
+            new AppointmentStatusChange(AppointmentStatus.CheckedIn, appointment.Version), T(TextKeys.Keys.Pos.Substitute.CheckedIn, new { name = appointment.CustomerName }), preview).ConfigureAwait(true);
         if (checkedIn.Value is null)
         {
             Error = checkedIn.Error;
@@ -284,7 +284,7 @@ public partial class PosViewModel
             [.. payments.Select(p => new PaymentDto(p.Method, p.Amount, null, null))], total, cashGiven - cashDue, null, null, null, null, false, [],
             Tip: tip, SubstituteNumber: number, SubstituteIssuedAt: now, IsPractice: register.IsPractice);
         offline.Enqueue(new PendingChange(id, $"api/pos/registers/{register.Id}/substitute-receipts", JsonSerializer.Serialize(input, ApiClient.Json),
-            $"Ersatzbeleg {number}: {Format(total)}", now, null, Substitute: receipt));
+            T(TextKeys.Keys.Pos.Substitute.Receipt, new { number, total = Format(total) }), now, null, Substitute: receipt));
         offline.Flush();
 
         Error = null;
@@ -306,7 +306,7 @@ public partial class PosViewModel
             return;
         }
 
-        PrintText = "Druckt …";
+        PrintText = T(TextKeys.Keys.Common.State.Printing);
         var bytes = new List<byte> { 0x1B, 0x40, 0x1B, 0x74, 16 };
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
         bytes.AddRange(Encoding.GetEncoding(1252).GetBytes(SubstituteText(receipt, Zone, Currency, settings.PrinterWidth, Translator)));

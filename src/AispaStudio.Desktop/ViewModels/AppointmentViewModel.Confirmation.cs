@@ -20,17 +20,16 @@ public partial class AppointmentViewModel
     [RelayCommand]
     private void ToggleConfirmation()
     {
-        ConfirmationDocument = ConfirmationDocument is null ? new DocumentActionsViewModel(ConfirmationSource(), Api, Dialogs, translator: Translator) { ShowToast = ConfirmationToast } : null;
+        ConfirmationDocument = ConfirmationDocument is null ? new DocumentActionsViewModel(ConfirmationSource(), Api, Dialogs, translator: Translator) { ShowToast = ShowToast, Sent = ReloadHistoryAfterSending } : null;
     }
 
     internal DocumentSource ConfirmationSource() =>
         new(T(TextKeys.Keys.Appointment.Confirmation.DocumentTitle, new { date = ShortDateText }), $"api/appointments/{Appointment.Id}/confirmation/pdf", $"api/appointments/{Appointment.Id}/confirmation/send");
 
-    /// <summary>Meldung im Kalender; nach dem Senden steht der Vermerk gleich im Verlauf des Termins.</summary>
-    private void ConfirmationToast(string text)
+    /// <summary>Nach dem Senden steht der Vermerk gleich im Verlauf des Termins.</summary>
+    private void ReloadHistoryAfterSending()
     {
-        ShowToast?.Invoke(text);
-        if (_historySection is { IsOpen: true } history && text.StartsWith("Gesendet", StringComparison.Ordinal))
+        if (_historySection is { IsOpen: true } history)
         {
             _ = history.LoadAsync();
         }

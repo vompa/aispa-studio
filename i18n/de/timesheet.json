@@ -90,5 +90,9 @@
   "hoursList": {
     "title": "Stundenliste {{month}}",
     "notAllowed": "Die Stundenliste druckt nur, wer die Zeiten lesen darf."
+  },
+  "export": {
+    "hours": "Stundenliste",
+    "absences": "Abwesenheiten"
   }
 }

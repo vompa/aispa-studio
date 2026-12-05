@@ -201,7 +201,7 @@ public partial class CalendarViewModel
 
         ClosePanels();
         Ghost = null;
-        var detail = new MessageDetailViewModel(item, _api, Location?.Id, CanAskAssistant, OpenSubject, ResolveSuggestion, Operations, () => MessageDetail = null);
+        var detail = new MessageDetailViewModel(item, _api, Location?.Id, CanAskAssistant, OpenSubject, ResolveSuggestion, Operations, () => MessageDetail = null, Translator);
         MessageDetail = detail;
         Rebuild();
         _ = detail.LoadHelpAsync();

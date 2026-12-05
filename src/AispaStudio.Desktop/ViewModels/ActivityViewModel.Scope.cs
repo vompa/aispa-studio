@@ -95,9 +95,9 @@ public sealed partial class ActivityViewModel
     public string TimeFilterText => (TimeFrom, TimeUntil) switch
     {
         ({ } from, { } until) => $"{Hhmm(from)}–{Hhmm(until)}",
-        ({ } from, null) => $"ab {Hhmm(from)}",
-        (null, { } until) => $"bis {Hhmm(until)}",
-        _ => "Uhrzeit",
+        ({ } from, null) => T(TextKeys.Keys.Activity.TimeFilter.From, new { time = Hhmm(from) }),
+        (null, { } until) => T(TextKeys.Keys.Activity.TimeFilter.Until, new { time = Hhmm(until) }),
+        _ => T(TextKeys.Keys.Activity.TimeFilter.None),
     };
 
     private static string Hhmm(TimeOnly time) => time.ToString("HH:mm", CultureInfo.InvariantCulture);
@@ -159,7 +159,7 @@ public sealed partial class ActivityViewModel
             return null;
         }
 
-        var text = $"Zahlungen {ActivityRow.Eur(sum.Payments, currency)}" + (sum.Voids != 0 ? $" · Stornos {ActivityRow.Eur(sum.Voids, currency)}" : "");
+        var text = T(TextKeys.Keys.Activity.DaySum.Payments, new { amount = ActivityRow.Eur(sum.Payments, currency) }) + (sum.Voids != 0 ? $" · {T(TextKeys.Keys.Activity.DaySum.Voids, new { amount = ActivityRow.Eur(sum.Voids, currency) })}" : "");
         return _sumsFiltered ? text + " (gefiltert)" : text;
     }
 
@@ -184,7 +184,7 @@ public sealed partial class ActivityViewModel
 
     /// <summary>Die Ausgabe des Verlaufs mit den Filtern der Liste; fehlt für alle anderen Rollen.</summary>
     public ExportViewModel? Export => CanExport
-        ? _export ??= new ExportViewModel(_api, [.. ListExportOptions.Pair("Verlauf", ExportPath)], translator: Translator)
+        ? _export ??= new ExportViewModel(_api, [.. ListExportOptions.Pair(T(TextKeys.Keys.Activity.Export.List), ExportPath, Translator)], translator: Translator)
         {
             Saved = text => Toast.Show(text),
             Failed = text => Error = text,

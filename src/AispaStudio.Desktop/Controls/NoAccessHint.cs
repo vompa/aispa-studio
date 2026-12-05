@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Localization;
 using Avalonia.Controls;
 using Avalonia.Media;
 
@@ -8,7 +9,7 @@ public sealed class NoAccessHint : TextBlock
 {
     public NoAccessHint()
     {
-        Text = "Dieser Abschnitt ist bei dieser Person für dich nicht freigegeben.";
+        this.Bind(TextProperty, new TExtension(TextKeys.Keys.Controls.NoAccessHint.Text).ProvideValue());
         TextWrapping = TextWrapping.Wrap;
         Classes.Add("muted");
     }

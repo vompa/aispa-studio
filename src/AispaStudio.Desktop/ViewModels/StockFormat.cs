@@ -45,13 +45,13 @@ public static class StockFormat
         _ => TextKeys.Keys.Stock.PlaceKind.Other,
     });
 
-    public static string OrderChannel(SupplierOrderChannel channel) => channel switch
+    public static string OrderChannel(SupplierOrderChannel channel, ITranslator? translator = null) => (translator ?? Translations.German).Translate(channel switch
     {
-        SupplierOrderChannel.Email => "Mail",
-        SupplierOrderChannel.Phone => "Telefon",
-        SupplierOrderChannel.Portal => "Portal",
-        _ => "Vertreter",
-    };
+        SupplierOrderChannel.Email => TextKeys.Keys.Common.Channel.Mail,
+        SupplierOrderChannel.Phone => TextKeys.Keys.Common.Channel.Phone,
+        SupplierOrderChannel.Portal => TextKeys.Keys.Stock.OrderChannel.Portal,
+        _ => TextKeys.Keys.Stock.OrderChannel.Representative,
+    });
 
     public static string OrderStatus(PurchaseOrderStatus status, ITranslator? translator = null) => (translator ?? Translations.German).Translate(status switch
     {

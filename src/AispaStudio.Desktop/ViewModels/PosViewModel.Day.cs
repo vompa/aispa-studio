@@ -11,8 +11,10 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Beleg in der Tagesliste.</summary>
 public sealed record ReceiptListItem(string Number, string Time, string Total, string Payments, bool IsVoid, bool IsVoided, ReceiptDto Receipt, string? Relation = null)
 {
+    public ITranslator? Texts { get; init; }
+
     /// <summary>Name für Screenreader wie angezeigt: Uhrzeit, Nummer, „Stornobeleg“ bzw. „storniert“, Zahlungsart, Betrag („10:15, Nr. 42, Karte, € 89,00“).</summary>
-    public string AccessibleName => AccessibleNames.Join(Time, Number, IsVoid ? "Stornobeleg" : null, IsVoided ? "storniert" : null, Payments, Total);
+    public string AccessibleName => AccessibleNames.Join(Time, Number, IsVoid ? (Texts ?? Translations.German).Translate(TextKeys.Keys.Pos.Receipts.VoidReceipt) : null, IsVoided ? (Texts ?? Translations.German).Translate(TextKeys.Keys.Pos.Receipts.Voided) : null, Payments, Total);
 }
 
 /// <summary>Bereich der Kassa: kassieren, Belege des Tages, Kassenlade und Tagesabschluss.</summary>
@@ -43,7 +45,7 @@ public partial class PosViewModel
     {
         0 => T(TextKeys.Keys.Pos.View.ReceiptsTitle),
         1 => T(TextKeys.Keys.Pos.View.ReceiptsTitle2),
-        _ => $"Belege {DayLayout.DateText(ReceiptDay)}",
+        _ => T(TextKeys.Keys.Pos.Receipts.TitleDay, new { date = DayLayout.DateText(ReceiptDay) }),
     };
 
     public string ReceiptsEmptyText => ReceiptDaysBack == 0
@@ -204,11 +206,11 @@ public partial class PosViewModel
 
             if (IsClosed)
             {
-                return r.Difference == 0 ? T(TextKeys.Keys.Pos.View.DifferenceText) : $"Differenz {Signed(r.Difference)}";
+                return r.Difference == 0 ? T(TextKeys.Keys.Pos.View.DifferenceText) : T(TextKeys.Keys.Pos.Day.Difference, new { amount = Signed(r.Difference) });
             }
 
             return Money.Parse(CountedCash) is { } counted && CountedCash.Trim().Length > 0
-                ? counted == r.ExpectedCash ? T(TextKeys.Keys.Pos.View.DifferenceText2) : $"Differenz {Signed(counted - r.ExpectedCash)}"
+                ? counted == r.ExpectedCash ? T(TextKeys.Keys.Pos.View.DifferenceText2) : T(TextKeys.Keys.Pos.Day.Difference, new { amount = Signed(counted - r.ExpectedCash) })
                 : "";
         }
     }
@@ -343,8 +345,9 @@ public partial class PosViewModel
             var relation = r.Kind == ReceiptKind.Void && r.VoidsReceiptId is { } voided && numbers.TryGetValue(voided, out var voidedNumber) ? T(TextKeys.Keys.Pos.Daily.VoidsReceipt, new { number = voidedNumber })
                 : r.VoidedByReceiptId is { } voiding && numbers.TryGetValue(voiding, out var voidingNumber) ? T(TextKeys.Keys.Pos.Daily.VoidedBy, new { number = voidingNumber })
                 : null;
-            Receipts.Add(new ReceiptListItem($"Nr. {r.Number}", $"{DayLayout.Local(r.IssuedAt, Zone):HH:mm}", Format(r.Total),
-                string.Join(", ", r.Payments.Select(p => Money.MethodText(p.Method, Translator)).Distinct()), r.Kind == ReceiptKind.Void, r.VoidedByReceiptId is not null, r, relation));
+            Receipts.Add(new ReceiptListItem(T(TextKeys.Keys.Pos.Receipts.Number, new { number = r.Number }), $"{DayLayout.Local(r.IssuedAt, Zone):HH:mm}", Format(r.Total),
+                string.Join(", ", r.Payments.Select(p => Money.MethodText(p.Method, Translator)).Distinct()), r.Kind == ReceiptKind.Void, r.VoidedByReceiptId is not null, r, relation)
+            { Texts = Translator });
         }
 
         SelectedReceiptItem = Receipts.FirstOrDefault(i => i.Receipt.Id == select) ?? Receipts.FirstOrDefault();
@@ -374,7 +377,7 @@ public partial class PosViewModel
         }
 
         var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Pos.View.Text),
-            T(TextKeys.Keys.Pos.View.Text2, new { number = item.Receipt.Number }), "Stornieren")).ConfigureAwait(true);
+            T(TextKeys.Keys.Pos.View.Text2, new { number = item.Receipt.Number }), T(TextKeys.Keys.Common.Action.CancelBooking))).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
             await VoidReceiptAsync().ConfigureAwait(true);

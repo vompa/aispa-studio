@@ -53,7 +53,8 @@
     "taskDone": "erledigt",
     "taskDoneByAt": "erledigt ({{name}}, {{time}})",
     "taskDoneAt": "erledigt ({{time}})",
-    "taskOpen": "offen"
+    "taskOpen": "offen",
+    "approved": "Abgenommen."
   },
   "roomRow": {
     "equipment": "Ausstattung vollständig",

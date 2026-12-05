@@ -27,7 +27,9 @@ public sealed record CalendarFilter(CalendarFilterKind Kind, Guid Id, string Tit
     public bool ByRoom => Kind == CalendarFilterKind.Room;
 
     /// <summary>Etikett in der Kopfzeile: „Lena Huber · 7 Tage“.</summary>
-    public string Label => $"{Title} · {Days} Tage";
+    public string Label => (Texts ?? Translations.German).Translate(TextKeys.Keys.Calendar.Filter.Label, new { title = Title, days = Days });
+
+    public ITranslator? Texts { get; init; }
 
     /// <summary>Gehört der Termin zum Filter?</summary>
     public bool Matches(AppointmentDto appointment) => Kind switch

@@ -18,20 +18,20 @@ public sealed record AreaGlance(string Name, string Text, double Share, bool IsH
     /// <summary>Breite des Füllbalkens bei 220 Pixeln Gesamtbreite.</summary>
     public double BarWidth => Math.Max(Share > 0 ? 3 : 0, 220 * Share);
 
-    public static AreaGlance Of(AreaDay day, DateTimeOffset now, bool isToday)
+    public static AreaGlance Of(AreaDay day, DateTimeOffset now, bool isToday, ITranslator? translator = null)
     {
         var occupied = isToday
             ? day.Load.LastOrDefault(l => l.Start <= now)?.Occupied ?? 0
             : day.Load.Select(l => l.Occupied).DefaultIfEmpty().Max();
         var share = Math.Min(1, occupied / (double)Math.Max(1, day.Places));
-        var text = isToday ? $"{occupied} / {day.Places}" : $"bis {occupied} / {day.Places}";
+        var text = isToday ? $"{occupied} / {day.Places}" : (translator ?? Translations.German).Translate(TextKeys.Keys.Areas.Glance.UpTo, new { occupied, places = day.Places });
         return new AreaGlance(day.Name, text, share, share >= 0.8, occupied >= day.Places);
     }
 }
 
 /// <summary>Ein Eintritt in der Liste eines Bereichs.</summary>
 public sealed partial class AreaVisitRow(AreaVisitDto visit, TimeZoneInfo zone, bool canCancel, Func<AreaVisitDto, Task> cancel,
-    Func<AreaVisitDto, Task>? checkout = null, bool isPending = false, Action<AreaVisitRow>? name = null)
+    Func<AreaVisitDto, Task>? checkout = null, bool isPending = false, Action<AreaVisitRow>? name = null, ITranslator? translator = null)
 {
     /// <summary>„Namen nachtragen“: ein Gast ohne Namen aus einer Gruppe (Auftraggeber, 18.11.2026), mit dem Recht zu buchen.</summary>
     public bool CanName { get; } = canCancel && name is not null && visit.PlaceholderGuest is not null && !visit.IsCancelled && !isPending;
@@ -50,9 +50,9 @@ public sealed partial class AreaVisitRow(AreaVisitDto visit, TimeZoneInfo zone, 
 
     public string Detail => string.Join(" · ", new[]
     {
-        IsPending ? "vorgemerkt" : null,
-        Visit.Persons > 1 ? $"{Visit.Persons} Personen" : null,
-        Visit.IsCancelled ? "storniert" : null,
+        IsPending ? (translator ?? Translations.German).Translate(TextKeys.Keys.Areas.Visit.Pending) : null,
+        Visit.Persons > 1 ? (translator ?? Translations.German).Translate(TextKeys.Keys.Areas.Visit.Persons, new { count = Visit.Persons }) : null,
+        Visit.IsCancelled ? (translator ?? Translations.German).Translate(TextKeys.Keys.Areas.Visit.Cancelled) : null,
         Visit.Note,
     }.Where(s => !string.IsNullOrEmpty(s)));
 
@@ -341,7 +341,7 @@ public partial class AreasViewModel : LocalizedViewModel
         }
 
         var visits = day.Visits.OrderBy(v => v.IsCancelled).ThenBy(v => v.From)
-            .Select(v => new AreaVisitRow(v, _zone, CanBook, AskCancelAsync, _checkout, pending.Contains(v.Id), StartNaming)).ToList();
+            .Select(v => new AreaVisitRow(v, _zone, CanBook, AskCancelAsync, _checkout, pending.Contains(v.Id), StartNaming, Translator)).ToList();
         return new AreaCard(day, summary, bars, visits, $"{DayLayout.Local(open, _zone):HH:mm}", $"{DayLayout.Local(close, _zone):HH:mm}");
     }
 
@@ -389,7 +389,7 @@ public partial class AreasViewModel : LocalizedViewModel
         var note = string.IsNullOrWhiteSpace(Note) ? null : Note.Trim();
         var when = $"{Area!.Name} {DayLayout.TimeText(from, until, _zone)}";
         var result = await _api.BookAreaVisitAsync(new AreaVisitRequest(_locationId, Area.RoomId, Search.Customer!.Id, from, until, persons, note),
-            name, $"{name}, {DayLayout.DateText(_date)}: Eintritt {when}").ConfigureAwait(true);
+            name, T(TextKeys.Keys.Areas.View.UndoAdmission, new { name, date = DayLayout.DateText(_date), when })).ConfigureAwait(true);
         Busy = false;
         if (result.Value is null)
         {

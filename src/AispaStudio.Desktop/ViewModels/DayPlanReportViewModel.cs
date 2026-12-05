@@ -121,9 +121,9 @@ public sealed partial class DayPlanReportViewModel(IWorkstationApi api, TimeProv
             ok,
             points,
             [
-                new("Behandlungen", Cards.Count.ToString(CultureInfo.InvariantCulture)),
+                new(T(TextKeys.Keys.Treatment.DayPlan.Treatments), Cards.Count.ToString(CultureInfo.InvariantCulture)),
                 new(T(TextKeys.Keys.Treatment.DayPlan.OpenTile, new { count = open }), open.ToString(CultureInfo.InvariantCulture)),
-                new("Dienst", plan.Shifts.Count == 0 ? T(TextKeys.Keys.Treatment.DayPlan.NoShift) : string.Join(", ", plan.Shifts.Select(s => $"{Clock(s.Start)}–{Clock(s.End)}"))),
+                new(T(TextKeys.Keys.Treatment.DayPlan.Shift), plan.Shifts.Count == 0 ? T(TextKeys.Keys.Treatment.DayPlan.NoShift) : string.Join(", ", plan.Shifts.Select(s => $"{Clock(s.Start)}–{Clock(s.End)}"))),
             ]);
     }
 
@@ -171,7 +171,7 @@ public sealed partial class TreatmentCardRow : LocalizedViewModel
         {
             Text = t.Text,
             Done = t.Done,
-            Detail = t.DueAt is { } due ? $"ab {clock(due)}" : null,
+            Detail = t.DueAt is { } due ? T(TextKeys.Keys.Treatment.CardRow.DueFrom, new { time = clock(due) }) : null,
         })];
         _dueTimes = [.. card.Todo.Where(t => t.StepId is not null || t.IsEquipment == true).Select(t => t.DueAt)];
         foreach (var row in Todo)
@@ -224,7 +224,7 @@ public sealed partial class TreatmentCardRow : LocalizedViewModel
         OnPropertyChanged(nameof(OpenCount));
         if (IsReady)
         {
-            StatusText = "Bereit";
+            StatusText = T(TextKeys.Keys.Treatment.CardRow.Ready);
             return;
         }
 

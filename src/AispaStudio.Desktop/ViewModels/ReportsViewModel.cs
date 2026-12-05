@@ -79,7 +79,7 @@ public sealed partial class ReportsViewModel : LocalizedViewModel, ITargetedArea
         Tab = FirstAllowedTab();
     }
 
-    public string Title => BusinessInfo is { HasUnsavedChanges: true } ? BusinessInfo.Title : "Zahlen";
+    public string Title => BusinessInfo is { HasUnsavedChanges: true } ? BusinessInfo.Title : T(TextKeys.Keys.Report.Area.Figures);
 
     /// <summary>Die Titel der Reiter, die die Person sieht, in der Reihenfolge der Leiste.</summary>
     public IReadOnlyList<string> TabTitles { get; }

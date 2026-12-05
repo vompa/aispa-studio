@@ -1159,7 +1159,8 @@
     "otherPerson": "eine andere Person",
     "movedTo": "Verschoben auf {{when}}",
     "bookedAgain": "Wieder gebucht: {{customer}}, {{when}}",
-    "backTo": "Zurück auf {{when}}"
+    "backTo": "Zurück auf {{when}}",
+    "seriesUntilExample": "z. B. 30.04.2027"
   },
   "entry": {
     "title": "Notiz bearbeiten",
@@ -1171,7 +1172,14 @@
     "error": "Bitte einen Text eingeben.",
     "error2": "Beginn bitte als Uhrzeit, z. B. 10:00.",
     "error3": "Ende bitte als Uhrzeit nach dem Beginn, z. B. 12:00.",
-    "error4": "Das Ende muss nach dem Beginn liegen."
+    "error4": "Das Ende muss nach dem Beginn liegen.",
+    "kind": {
+      "block": "Sperrzeit",
+      "break": "Pause",
+      "note": "Notiz"
+    },
+    "reasonLabel": "Grund",
+    "saveBlock": "Sperren"
   },
   "request": {
     "bookText": "Für {{inHouseName}} buchen (Enter)",
@@ -1183,7 +1191,9 @@
     "singleRoom": "Einzelraum",
     "singleAndCoupleRoom": "Einzel- und Paarraum",
     "coupleRoom": "Paarraum",
-    "provided": "Bereitgestellt wird: {{names}}"
+    "provided": "Bereitgestellt wird: {{names}}",
+    "otherTreatments": "Weitere",
+    "durationAndPrice": "{{minutes}} Min. · {{price}}"
   },
   "dayLayout": {
     "treatmentRoomsCategory": "Behandlungsräume",
@@ -1315,7 +1325,8 @@
       "clickUndo": "Klick: Raumpflege zurücknehmen",
       "clickDone": "Klick: Raumpflege abhaken",
       "careShort": "Pflege {{minutes}}",
-      "shortWithUnit": "{{parts}} Min."
+      "shortWithUnit": "{{parts}} Min.",
+      "preparationLong": "Vorb. {{minutes}} · {{preparation}}"
     },
     "absentAlert": {
       "sick": "{{name}} ist krank gemeldet: bitte umbuchen",
@@ -1351,7 +1362,14 @@
       "chipShort": "Geschlossen"
     },
     "languages": "Sprachen: {{languages}}",
-    "alsoBooked": "Dazu: {{areas}}"
+    "alsoBooked": "Dazu: {{areas}}",
+    "confirmed": "✓ zugesagt",
+    "treatmentCountShort": "{{count}} Beh.",
+    "group": {
+      "together": "gemeinsam",
+      "spaDayStep": "Spa-Tag {{step}}"
+    },
+    "minutes": "{{minutes}} Min."
   },
   "keyboard": {
     "keyboardOnly": "Nur mit der Tastatur",
@@ -1613,7 +1631,8 @@
     "appointmentCount_one": "1 Termin",
     "appointmentCount_other": "{{count}} Termine",
     "closed": "geschlossen",
-    "noShift": "ohne Dienst"
+    "noShift": "ohne Dienst",
+    "label": "{{title}} · {{days}} Tage"
   },
   "assistant": {
     "bookingNote": "Vorschlag des KI-Assistenten, bitte prüfen. Gebucht wird erst mit „Termin buchen“.",
@@ -1675,5 +1694,27 @@
     "visits": "Besuche",
     "likes": "Vorlieben",
     "flow": "{{flow}} Min."
+  },
+  "preview": {
+    "appointment": "Termin",
+    "admission": "Eintritt"
+  },
+  "freeTime": {
+    "booked": "Gebucht: {{guest}}, {{when}}"
+  },
+  "waitlistChip": {
+    "title": "WARTELISTE · {{number}}",
+    "label": "Warteliste {{number}}",
+    "name": "Warteliste",
+    "document": "Warteliste {{date}}"
+  },
+  "header": {
+    "searchShort": "Suchen"
+  },
+  "hoverText": {
+    "flow": "Ablauf: {{text}}",
+    "preparation": "Vorbereitung: {{text}}",
+    "serving": "Bereitstellen: {{text}}",
+    "note": "Notiz: {{text}}"
   }
 }

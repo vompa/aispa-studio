@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using AispaStudio.Desktop.Localization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -18,8 +19,8 @@ public sealed class SaveBar : StackPanel
 
     public static readonly StyledProperty<bool> CanDiscardProperty = AvaloniaProperty.Register<SaveBar, bool>(nameof(CanDiscard));
 
-    private readonly Button _save = new() { Name = "SaveButton", Content = "Speichern" };
-    private readonly Button _discard = new() { Name = "DiscardButton", Content = "Verwerfen" };
+    private readonly Button _save = new() { Name = "SaveButton", };
+    private readonly Button _discard = new() { Name = "DiscardButton", };
 
     static SaveBar()
     {
@@ -32,13 +33,15 @@ public sealed class SaveBar : StackPanel
     {
         Orientation = Orientation.Horizontal;
         Spacing = 8;
+        _save.Bind(Button.ContentProperty, new TExtension(TextKeys.Keys.Controls.SaveBar.Save).ProvideValue());
+        _discard.Bind(Button.ContentProperty, new TExtension(TextKeys.Keys.Controls.SaveBar.Discard).ProvideValue());
         _save.Classes.Add("primary");
         SaveShortcut.SetIsSave(_save, true);
-        ToolTip.SetTip(_save, "Speichern (Strg+S)");
+        _save.Bind(ToolTip.TipProperty, new TExtension(TextKeys.Keys.Controls.SaveBar.SaveTip).ProvideValue());
         _discard.Classes.Add("ghost");
         _discard.IsEnabled = false;
-        ToolTip.SetTip(_discard, "Zurück zum gespeicherten Stand");
-        DisabledHint.SetText(_discard, "Verfügbar, sobald etwas geändert ist.");
+        _discard.Bind(ToolTip.TipProperty, new TExtension(TextKeys.Keys.Controls.SaveBar.DiscardTip).ProvideValue());
+        _discard.Bind(DisabledHint.TextProperty, new TExtension(TextKeys.Keys.Controls.SaveBar.DiscardDisabled).ProvideValue());
         Children.Add(_save);
         Children.Add(_discard);
     }

@@ -418,7 +418,11 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
     /// <summary>Das Kästchen „Mit anderen Spas vergleichen“; ohne das Modul Vergleich (z. B. im Einzelplatz, ADR 0041) fehlt es, der Server antwortete dort mit 404.</summary>
     public bool CanCompare { get; init; } = true;
 
-    public IReadOnlyList<BenchmarkPeriod> BenchmarkPeriods { get; } = [new(30, "30 Tage"), new(90, "90 Tage"), new(365, "12 Monate")];
+    public IReadOnlyList<BenchmarkPeriod> BenchmarkPeriods { get; } = [
+        new(30, (translator ?? Translations.German).Translate(TextKeys.Keys.Management.Benchmark.Days, new { count = 30 })),
+        new(90, (translator ?? Translations.German).Translate(TextKeys.Keys.Management.Benchmark.Days, new { count = 90 })),
+        new(365, (translator ?? Translations.German).Translate(TextKeys.Keys.Management.Benchmark.Months, new { count = 12 })),
+    ];
 
     [ObservableProperty]
     public partial BenchmarkPeriod? SelectedPeriod { get; set; }
@@ -632,7 +636,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
         AiAnalysisAvailable = report.AiAnalysisAvailable;
         MarkedKpi = null;
         Kpis = [.. report.Kpis.Select(k => KpiTile(k, comparison, Translator))];
-        KpiGroups = [.. report.Kpis.Select((k, i) => (Kpi: k, Tile: Kpis[i])).GroupBy(k => k.Kpi.Group ?? "Kennzahlen")
+        KpiGroups = [.. report.Kpis.Select((k, i) => (Kpi: k, Tile: Kpis[i])).GroupBy(k => k.Kpi.Group ?? T(TextKeys.Keys.Management.Report.Figures))
             .Select(g => new KpiGroupRow(g.Key, [.. g.Select(k => k.Tile)]))];
         Trend = report.Trend ?? [];
         RevenueByAccount = [.. report.RevenueByAccount.Select(r => new RevenueRow(r.CostCenter is { } center ? $"{r.Label} ({center})" : r.Label, Money.Format(r.Gross), $"netto {Money.Format(r.Net)}"))];
@@ -647,8 +651,8 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
         LoadByWeekday = [.. (report.LoadByWeekday ?? []).Select(d =>
         {
             var day = German.DateTimeFormat.GetDayName(d.Day);
-            return new WeekdayLoadRow(day, Cell(day, "Vormittag", d.Morning, weakBelow, Translator), Cell(day, "Mittag", d.Midday, weakBelow, Translator),
-                Cell(day, "Nachmittag", d.Afternoon, weakBelow, Translator), Cell(day, "Abend", d.Evening, weakBelow, Translator));
+            return new WeekdayLoadRow(day, Cell(day, T(TextKeys.Keys.Management.DayPart.Morning), d.Morning, weakBelow, Translator), Cell(day, T(TextKeys.Keys.Management.DayPart.Midday), d.Midday, weakBelow, Translator),
+                Cell(day, T(TextKeys.Keys.Management.DayPart.Afternoon), d.Afternoon, weakBelow, Translator), Cell(day, T(TextKeys.Keys.Management.DayPart.Evening), d.Evening, weakBelow, Translator));
         })];
         WeakLoadInfo = weakBelow is { } below ? T(TextKeys.Keys.Management.Compare.WeakLoad, new { percent = Number(below) }) : null;
         Rooms = [.. (report.Rooms ?? []).Select(r => new ReportRow(r.Name, $"{r.Utilization} %", Number(r.Appointments)))];

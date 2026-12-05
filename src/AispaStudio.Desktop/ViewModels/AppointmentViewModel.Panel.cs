@@ -68,8 +68,7 @@ public sealed partial class RoomInfoViewModel(RoomDto room, DayLayout.RoomFacts 
     public string TreatmentsTitle => TreatmentRows.Count switch
     {
         0 => T(TextKeys.Keys.Room.Info.TreatmentsTitle),
-        1 => "1 Behandlung",
-        var n => $"{n} Behandlungen",
+        var n => T(TextKeys.Keys.Room.Info.TreatmentCount, new { count = n }),
     };
 
     public bool HasTreatments => TreatmentRows.Count > 0;

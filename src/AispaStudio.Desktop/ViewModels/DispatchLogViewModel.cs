@@ -140,7 +140,7 @@ public sealed partial class DispatchLogViewModel : LocalizedViewModel
         Filters = DispatchFilterOption.For(Translator);
         SelectedFilter = Filters[0];
         Period = Periods[0];
-        Export = new ExportViewModel(api, ListExportOptions.Pair("Versandprotokoll", ExportPath).ToList(), translator: Translator)
+        Export = new ExportViewModel(api, ListExportOptions.Pair((translator ?? Translations.German).Translate(TextKeys.Keys.Reminders.Export.DispatchLog), ExportPath, translator).ToList(), translator: Translator)
         {
             Saved = text => ExportStatus = text,
             Failed = text =>

@@ -446,7 +446,7 @@ public partial class InboxDetailViewModel : LocalizedViewModel
     [NotifyPropertyChangedFor(nameof(AssignedText), nameof(HeaderName), nameof(AssignedInitials))]
     public partial string? AssignedName { get; private set; }
 
-    public string AssignedText => AssignedName is { } name ? $"Zugeordnet: {name}" : T(TextKeys.Keys.Inbox.Detail.AssignedText);
+    public string AssignedText => AssignedName is { } name ? T(TextKeys.Keys.Inbox.Detail.Assigned, new { name }) : T(TextKeys.Keys.Inbox.Detail.AssignedText);
 
     public bool CanReleaseCustomer => HasAssigned && CanDecideCustomer && !Busy;
 
@@ -469,7 +469,7 @@ public partial class InboxDetailViewModel : LocalizedViewModel
 
     private Task AssignAsync(CustomerCandidateDto candidate) => ActAsync(
         () => _api.PostAsync<InboundMailDto>($"api/inbox/{Id}/customer/assign", new AssignCustomerInput(candidate.CustomerId, RememberContact)),
-        $"Zugeordnet: {candidate.Name}.");
+        T(TextKeys.Keys.Inbox.Detail.AssignedSentence, new { name = candidate.Name }));
 
     private bool CanCreateCustomer => HasCandidates && !Busy;
 
@@ -805,7 +805,7 @@ public partial class InboxDetailViewModel : LocalizedViewModel
     /// <summary>Die Zeit ist für den Gast vorgemerkt, bis die Rezeption bestätigt oder freigibt.</summary>
     public bool HasHold => Mail is { HeldStart: not null, AppointmentId: not null };
 
-    public string? HoldText => Mail.HeldStart is { } start ? $"Vorgemerkt: {DayLayout.ShortDayTime(start, _zone)}" : null;
+    public string? HoldText => Mail.HeldStart is { } start ? T(TextKeys.Keys.Inbox.Detail.Held, new { time = DayLayout.ShortDayTime(start, _zone) }) : null;
 
     /// <summary>Was zu tun ist: auf die Antwort des Gastes warten oder, wenn sie da ist, entscheiden.</summary>
     public string HoldDetail => Mail.PreviousMailId is not null

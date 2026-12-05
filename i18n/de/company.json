@@ -198,5 +198,9 @@
   },
   "embed": {
     "copied": "Code kopiert."
+  },
+  "setupStep": {
+    "done": "erledigt",
+    "open": "noch offen"
   }
 }

@@ -62,7 +62,7 @@ public partial class CustomersViewModel
     public string SelectedPronouns => Selected?.Pronouns is { Length: > 0 } p ? $"({p})" : "";
 
     /// <summary>„Anrede: Frau“ für Tooltip und Namen des Symbols neben dem Namen im Kopf.</summary>
-    public string SelectedSymbolText => Selected is { } c ? $"Anrede: {PersonNames.Label(c.Salutation)}" : "";
+    public string SelectedSymbolText => Selected is { } c ? T(TextKeys.Keys.Customers.View.Salutation, new { salutation = PersonNames.Label(c.Salutation) }) : "";
 
     public string? SelectedSymbolIcon => Controls.Icons.Salutation(SelectedSymbol);
 

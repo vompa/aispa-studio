@@ -1,3 +1,4 @@
+using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.ViewModels;
 using AispaStudio.Desktop.Views;
 using Avalonia;
@@ -14,9 +15,9 @@ namespace AispaStudio.Desktop.Controls;
 /// </summary>
 public sealed class ExportButton : Button
 {
-    public const string Label = "Exportieren";
-    public const string BusyLabel = "Wird erstellt …";
-    public const string Hint = "Die Liste als Datei speichern";
+    public static string Label => Translations.Current.Translate(TextKeys.Keys.Controls.ExportButton.Label);
+    public static string BusyLabel => Translations.Current.Translate(TextKeys.Keys.Controls.ExportButton.Busy);
+    public static string Hint => Translations.Current.Translate(TextKeys.Keys.Controls.ExportButton.Hint);
 
     private readonly TextBlock _text = new() { Text = Label, VerticalAlignment = VerticalAlignment.Center };
     private readonly MenuFlyout _menu = new() { Placement = PlacementMode.BottomEdgeAlignedRight };

@@ -503,14 +503,17 @@
     "analysisUnavailableHint": "Verfügbar, sobald auf dem Server ein Claude-Schlüssel eingetragen ist.",
     "todayOpenHint": "Heute läuft noch, die Zahlen können sich ändern.",
     "amountsPermissionHint": "Beträge nur mit Berechtigung: Umsätze, Kosten und Margen sieht, wer das Recht „Berichte mit Beträgen“ hat. Das vergibt der Inhaber oder ein Manager unter „Zugänge“.",
-    "openFolderLink": "Ordner öffnen"
+    "openFolderLink": "Ordner öffnen",
+    "figures": "Kennzahlen"
   },
   "analysis": {
     "runLabel": "Neu auswerten",
     "copyStatus": "Kopieren nicht möglich.",
     "partTitle": "Auffälligkeiten",
     "partTitle2": "Maßnahmen",
-    "partTitle3": "Was die Zahlen nicht zeigen"
+    "partTitle3": "Was die Zahlen nicht zeigen",
+    "run": "Auswerten",
+    "keyFindings": "Kernaussagen"
   },
   "dash": {
     "voucherNote": "ganzer Betrieb, Stand heute",
@@ -553,7 +556,16 @@
     "refusalsByBusiness_other": "{{count}} Absagen durch den Betrieb",
     "noShowsLabel": "No-Shows",
     "appointments_one": "{{count}} Termin",
-    "appointments_other": "{{count}} Termine"
+    "appointments_other": "{{count}} Termine",
+    "compareRange": "{{from}} bis {{until}}",
+    "noShowRate": "No-Show-Quote {{value}}",
+    "employeeUtilization": "{{name}}: {{percent}} % Auslastung",
+    "noShow": "No-Show",
+    "cancellation": "Storno",
+    "defaultRate": "{{amount}} (Standard)",
+    "voucherUnits": "{{voucher}}, {{units}} offen",
+    "unlimited": "unbefristet",
+    "expired": "abgelaufen {{date}}"
   },
   "figures": {
     "totalWithoutRate_one": "Summe ohne {{count}} Person ohne Satz",
@@ -709,5 +721,17 @@
       "above": "{{amount}} über dem Vorjahr",
       "below": "{{amount}} unter dem Vorjahr"
     }
+  },
+  "dayPart": {
+    "morning": "Vormittag",
+    "midday": "Mittag",
+    "afternoon": "Nachmittag",
+    "evening": "Abend"
+  },
+  "benchmark": {
+    "days_one": "{{count}} Tag",
+    "days_other": "{{count}} Tage",
+    "months_one": "{{count}} Monat",
+    "months_other": "{{count}} Monate"
   }
 }

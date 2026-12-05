@@ -150,8 +150,8 @@ public sealed partial class RightsTableViewModel : LocalizedViewModel
         }
 
         var people = Candidates();
-        var rows = powers.Value.Select(p => (Order: p.GroupOrder ?? 4, Group: p.Group ?? "Weiteres", Row: ToRow(p, people)))
-            .Concat(duties.Value.Select(d => (Order: d.GroupOrder ?? 4, Group: d.Group ?? "Weiteres", Row: ToRow(d, people))));
+        var rows = powers.Value.Select(p => (Order: p.GroupOrder ?? 4, Group: p.Group ?? T(TextKeys.Keys.Rights.Table.OtherGroup), Row: ToRow(p, people)))
+            .Concat(duties.Value.Select(d => (Order: d.GroupOrder ?? 4, Group: d.Group ?? T(TextKeys.Keys.Rights.Table.OtherGroup), Row: ToRow(d, people))));
         _all = [.. rows.GroupBy(r => (r.Order, r.Group)).OrderBy(g => g.Key.Order).Select(g => new RightsGroup(g.Key.Group, [.. g.Select(r => r.Row)]))];
         IsLoaded = true;
         ApplyFilter();
@@ -237,7 +237,7 @@ public sealed partial class RightsTableViewModel : LocalizedViewModel
             return;
         }
 
-        await AfterChangeAsync("Eingetragen").ConfigureAwait(true);
+        await AfterChangeAsync(T(TextKeys.Keys.Rights.Table.Entered)).ConfigureAwait(true);
     }
 
     private async Task RemoveAsync(string subject, string person, string path, bool canRemove)
@@ -262,7 +262,7 @@ public sealed partial class RightsTableViewModel : LocalizedViewModel
             return;
         }
 
-        await AfterChangeAsync("Entfernt").ConfigureAwait(true);
+        await AfterChangeAsync(T(TextKeys.Keys.Rights.Table.Removed)).ConfigureAwait(true);
     }
 
     private async Task AfterChangeAsync(string status)

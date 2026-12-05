@@ -172,7 +172,7 @@ public sealed partial class IntakeViewModel : LocalizedViewModel, INativeArea
 
     public bool IsGraph => !IsImap;
 
-    public string SecretLabel => IsImap ? "Passwort" : "Client-Geheimnis";
+    public string SecretLabel => IsImap ? T(TextKeys.Keys.Intake.Secret.Password) : T(TextKeys.Keys.Intake.Secret.ClientSecret);
 
     /// <summary>Hilfetext unter dem Feld (kein Platzhalter, design.md 5.2): ein gespeichertes Geheimnis gilt nur für dieselbe Art.</summary>
     public string SecretHelp => _box is { HasSecret: true } box && box.Kind == Kind.Value ? T(TextKeys.Keys.Intake.View.SecretKept) : "";
@@ -287,7 +287,7 @@ public sealed partial class IntakeViewModel : LocalizedViewModel, INativeArea
         }
 
         ApplyBox(saved);
-        Toast.Show("Gespeichert");
+        Toast.Show(T(TextKeys.Keys.Common.State.Saved));
         return true;
     }
 
@@ -336,7 +336,7 @@ public sealed partial class IntakeViewModel : LocalizedViewModel, INativeArea
     private async Task RemoveAsync()
     {
         var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Intake.View.Text),
-            T(TextKeys.Keys.Intake.View.Text2, new { secretLabel = SecretLabel }), "Entfernen")).ConfigureAwait(true);
+            T(TextKeys.Keys.Intake.View.Text2, new { secretLabel = SecretLabel }), T(TextKeys.Keys.Common.Action.Remove))).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -456,12 +456,12 @@ public sealed partial class IntakeViewModel : LocalizedViewModel, INativeArea
 
     private static int Whole(decimal? value) => (int)(value ?? 0);
 
-    private static string ChannelLabel(BookingChannel channel) => channel switch
+    private string ChannelLabel(BookingChannel channel) => channel switch
     {
-        BookingChannel.Email => "Mail",
+        BookingChannel.Email => T(TextKeys.Keys.Common.Channel.Mail),
         BookingChannel.Sms => "SMS",
         BookingChannel.WhatsApp => "WhatsApp",
-        BookingChannel.Phone => "Telefon",
+        BookingChannel.Phone => T(TextKeys.Keys.Common.Channel.Phone),
         _ => channel.ToString(),
     };
 }

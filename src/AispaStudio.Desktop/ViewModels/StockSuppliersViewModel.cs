@@ -51,12 +51,12 @@ public sealed partial class StockSuppliersViewModel : LocalizedViewModel, IFocus
     internal StockSuppliersViewModel(StockViewModel owner) : base(owner.PartTranslator, nameof(HeadingText))
     {
         _owner = owner;
-        ChannelOptions = [.. Enum.GetValues<SupplierOrderChannel>().Select(c => new SupplierChannelOption(c, StockFormat.OrderChannel(c)))];
+        ChannelOptions = [.. Enum.GetValues<SupplierOrderChannel>().Select(c => new SupplierChannelOption(c, StockFormat.OrderChannel(c, Translator)))];
         SelectedChannel = ChannelOptions[0];
         Rows.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasNone));
     }
 
-    public string Title => "Lieferanten";
+    public string Title => T(TextKeys.Keys.Stock.Suppliers.AreaTitle);
 
     public ObservableCollection<StockSupplierRow> Rows { get; } = [];
 
@@ -161,7 +161,7 @@ public sealed partial class StockSuppliersViewModel : LocalizedViewModel, IFocus
             parts.Add(days == 1 ? T(TextKeys.Keys.Stock.Suppliers.LeadTime) : T(TextKeys.Keys.Stock.Suppliers.LeadTimeMany, new { days }));
         }
 
-        parts.Add(StockFormat.OrderChannel(supplier.OrderChannel));
+        parts.Add(StockFormat.OrderChannel(supplier.OrderChannel, Translator));
         if (!supplier.IsActive)
         {
             parts.Add("deaktiviert");
@@ -220,7 +220,7 @@ public sealed partial class StockSuppliersViewModel : LocalizedViewModel, IFocus
         _savedSignature = Signature();
         NotifyStateChanged();
         _selectAfterLoad = saved.Id;
-        await _owner.ReloadAsync("Gespeichert.").ConfigureAwait(true);
+        await _owner.ReloadAsync(T(TextKeys.Keys.Common.State.SavedSentence)).ConfigureAwait(true);
         return true;
     }
 

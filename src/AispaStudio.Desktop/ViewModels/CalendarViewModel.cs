@@ -217,7 +217,7 @@ public partial class CalendarViewModel : LocalizedViewModel
 
     public IReadOnlyList<WaitlistRow> WaitlistPreview => [.. Waitlist.Take(3)];
 
-    public string WaitlistTitle => $"WARTELISTE · {Waitlist.Count}";
+    public string WaitlistTitle => T(TextKeys.Keys.Calendar.WaitlistChip.Title, new { number = Waitlist.Count });
 
     public string WaitlistMore => T(TextKeys.Keys.Calendar.View.WaitlistMore, new { more = Waitlist.Count - 3 });
 
@@ -314,12 +314,12 @@ public partial class CalendarViewModel : LocalizedViewModel
     public string AreaTip => ChipTip(AreaChip, T(TextKeys.Keys.Calendar.View.ChipTipText8));
 
     /// <summary>Text des Chips in der Kopfzeile: „Warteliste 3“, kompakt nur die Zahl.</summary>
-    public string WaitlistLabel => IsCompactHeader ? Waitlist.Count.ToString(System.Globalization.CultureInfo.CurrentCulture) : $"Warteliste {Waitlist.Count}";
+    public string WaitlistLabel => IsCompactHeader ? Waitlist.Count.ToString(System.Globalization.CultureInfo.CurrentCulture) : T(TextKeys.Keys.Calendar.WaitlistChip.Label, new { number = Waitlist.Count });
 
     /// <summary>Name des Chips für Screenreader: immer der volle Text, auch wenn der Chip kompakt nur die Zahl zeigt.</summary>
-    public string WaitlistName => $"Warteliste {Waitlist.Count}";
+    public string WaitlistName => T(TextKeys.Keys.Calendar.WaitlistChip.Label, new { number = Waitlist.Count });
 
-    public string WaitlistTip => ChipTip("Warteliste", T(TextKeys.Keys.Calendar.View.WaitlistWishes, new { count = Waitlist.Count }));
+    public string WaitlistTip => ChipTip(T(TextKeys.Keys.Calendar.WaitlistChip.Name), T(TextKeys.Keys.Calendar.View.WaitlistWishes, new { count = Waitlist.Count }));
 
     /// <summary>Standortwahl nur, wenn es mehr als einen Standort gibt.</summary>
     public bool HasLocationChoice => Locations.Count > 1;
@@ -563,7 +563,7 @@ public partial class CalendarViewModel : LocalizedViewModel
     public double SearchWidth => IsCompactHeader ? 130 : 200;
 
     /// <summary>Platzhalter des Suchfelds: kompakt ohne den Hinweis auf die Taste (er steht im Tooltip), damit nichts abgeschnitten wird.</summary>
-    public string SearchPlaceholder => IsCompactHeader ? "Suchen" : T(TextKeys.Keys.Calendar.View.SearchPlaceholder);
+    public string SearchPlaceholder => IsCompactHeader ? T(TextKeys.Keys.Calendar.Header.SearchShort) : T(TextKeys.Keys.Calendar.View.SearchPlaceholder);
 
     /// <summary>Sichtbare Fläche der Spalten; die Ansicht meldet sie bei jeder Größenänderung.</summary>
     public void SetViewport(double width, double height)

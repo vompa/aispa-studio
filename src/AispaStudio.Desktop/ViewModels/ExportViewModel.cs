@@ -15,12 +15,12 @@ public sealed record ExportOption(string Label, Func<string> Path, string TypeNa
     /// </summary>
     public static ExportOption For(ExportFormat format, Func<string> path, string? label = null, ITranslator? translator = null) => format switch
     {
-        ExportFormat.Xlsx => new(label ?? "Excel", path, "Excel-Arbeitsmappe", ["*.xlsx"]),
-        ExportFormat.Docx => new(label ?? "Word", path, "Word-Dokument", ["*.docx"]),
-        ExportFormat.Portal => new(label ?? "Portal-CSV", path, "CSV-Datei", ["*.csv"]),
+        ExportFormat.Xlsx => new(label ?? "Excel", path, (translator ?? Translations.German).Translate(TextKeys.Keys.Export.File.ExcelType), ["*.xlsx"]),
+        ExportFormat.Docx => new(label ?? "Word", path, (translator ?? Translations.German).Translate(TextKeys.Keys.Export.File.WordType), ["*.docx"]),
+        ExportFormat.Portal => new(label ?? "Portal-CSV", path, (translator ?? Translations.German).Translate(TextKeys.Keys.Common.File.Csv), ["*.csv"]),
         ExportFormat.Vcf => new(label ?? "vCard", path, "vCard-Datei", ["*.vcf"]),
-        ExportFormat.Ics => new(label ?? (translator ?? Translations.German).Translate(TextKeys.Keys.Export.File.CalendarLabel), path, "Kalenderdatei", ["*.ics"]),
-        _ => new(label ?? "CSV", path, "CSV-Datei", ["*.csv"]),
+        ExportFormat.Ics => new(label ?? (translator ?? Translations.German).Translate(TextKeys.Keys.Export.File.CalendarLabel), path, (translator ?? Translations.German).Translate(TextKeys.Keys.Export.File.CalendarType), ["*.ics"]),
+        _ => new(label ?? "CSV", path, (translator ?? Translations.German).Translate(TextKeys.Keys.Common.File.Csv), ["*.csv"]),
     };
 
     public override string ToString() => Label;
@@ -83,7 +83,7 @@ public sealed partial class ExportViewModel(IAispaApi api, IReadOnlyList<ExportO
             if (await Files.SaveAsync(name, option.TypeName, option.Patterns, file.Content).ConfigureAwait(true))
             {
                 SavedPath = (Files as IReportsSavedPath)?.LastSavedPath;
-                Saved?.Invoke($"Gespeichert: {name}");
+                Saved?.Invoke(T(TextKeys.Keys.Common.State.SavedFile, new { name }));
             }
         }
         catch (IOException)

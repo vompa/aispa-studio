@@ -152,6 +152,22 @@ public sealed class AdminPageTests
         static IEnumerable<string> Layout(AdminPageViewModel page) => page.Groups.Select(g => $"{g.Key}: {string.Join(", ", g.Areas.Select(a => a.Key))}");
     }
 
+    [Fact]
+    public void Given_die_Verwaltung_ist_offen_When_die_Sprache_wechselt_Then_folgen_die_Titel_und_die_Auswahl_bleibt()
+    {
+        var translator = new I18NextTranslator();
+        var page = new AdminPageViewModel(new StubApi().Client(), TestData.Owner(), TimeProvider.System, translator: translator);
+        page.SelectedArea = page.Areas.Single(a => a.Key == "handbook");
+        var (area, content, title, group) = (page.SelectedArea, page.Content, page.SelectedArea.Title, page.SelectedGroup!.Title);
+
+        translator.ChangeLanguage(I18NextTranslator.PseudoLanguage);
+
+        Assert.Same(area, page.SelectedArea);
+        Assert.Same(content, page.Content);
+        Assert.NotEqual(title, page.SelectedArea!.Title);
+        Assert.NotEqual(group, page.SelectedGroup!.Title);
+    }
+
     private static AdminGroup Group(AdminPageViewModel page, string title) => page.Groups.Single(g => g.Title == title);
 
     [Fact]

@@ -136,7 +136,8 @@
     "passkeyLine_one": "{{email}} · {{count}} Passkey",
     "passkeyLine_other": "{{email}} · {{count}} Passkeys",
     "roleHintOwnerOnly": "{{hint}} Vergeben kann das nur der Inhaber.",
-    "invitationLine": "{{email}} · {{role}} · gültig bis {{date}}"
+    "invitationLine": "{{email}} · {{role}} · gültig bis {{date}}",
+    "untilExample": "z. B. 30.04.2027"
   },
   "card": {
     "historyButton": {

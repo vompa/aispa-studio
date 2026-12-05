@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using AispaStudio.Desktop.Localization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -84,8 +85,8 @@ public sealed class InfoBar : Border
         _close.Classes.Add("icon");
         _close.Classes.Add("infobar-close");
         _close.Content = new Icon { Data = Icons.Close, Width = 14, Height = 14 };
-        ToolTip.SetTip(_close, "Schließen");
-        AutomationProperties.SetName(_close, "Meldung schließen");
+        _close.Bind(ToolTip.TipProperty, new TExtension(TextKeys.Keys.Controls.InfoBar.Close).ProvideValue());
+        _close.Bind(AutomationProperties.NameProperty, new TExtension(TextKeys.Keys.Controls.InfoBar.CloseName).ProvideValue());
         Refresh();
     }
 

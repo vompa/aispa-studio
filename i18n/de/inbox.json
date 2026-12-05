@@ -182,7 +182,10 @@
     "moved": "Termin auf {{when}} verschoben. Die Antwort wird neu entworfen.",
     "move": "Verschieben",
     "cancelConfirm": "Stornieren",
-    "replySent": "Gesendet."
+    "replySent": "Gesendet.",
+    "assigned": "Zugeordnet: {{name}}",
+    "assignedSentence": "Zugeordnet: {{name}}.",
+    "held": "Vorgemerkt: {{time}}"
   },
   "done": {
     "platformAccepted": "Als in Treatwell angenommen vermerkt.",

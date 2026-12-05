@@ -68,7 +68,7 @@ public sealed partial class CompanionViewModel
         .Select(s => s.Kind switch
         {
             AssistantSuggestionKind.BookSlot when CanBook && s is { LocationId: not null, TreatmentId: not null, Start: not null } =>
-                new CompanionSuggestion(s, "Buchen …"),
+                new CompanionSuggestion(s, T(TextKeys.Keys.Companion.Suggestion.Book)),
             AssistantSuggestionKind.OpenCustomer when s.CustomerId is not null && CustomerRequested is not null =>
                 new CompanionSuggestion(s, T(TextKeys.Keys.Companion.Suggestion.OpenCustomer)),
             AssistantSuggestionKind.OpenAppointment when s.AppointmentId is not null && AppointmentRequested is not null =>

@@ -234,7 +234,7 @@ public sealed partial class RosterPlanViewModel : LocalizedViewModel, IEditableA
     }
 
     /// <summary>Name der Maske in der Rückfrage.</summary>
-    public string Title => "Dienstplan";
+    public string Title => T(TextKeys.Keys.Roster.Area.Title);
 
     /// <summary>Planen (und Entwürfe veröffentlichen) darf nur, wer Standorte verwaltet; alle anderen sehen den Plan.</summary>
     public bool IsEditable => _context.CanPlan;
@@ -490,7 +490,7 @@ public sealed partial class RosterPlanViewModel : LocalizedViewModel, IEditableA
                     IsOpen = open is not null && open.EmployeeId == row.EmployeeId && open.Date == cell.Date,
                     IsToday = cell.Date == today,
                 })];
-                vm.Bars = BarsOf(vm.Cells);
+                vm.Bars = BarsOf(vm.Cells, Translator);
                 return vm;
             }),
         ];
@@ -505,7 +505,7 @@ public sealed partial class RosterPlanViewModel : LocalizedViewModel, IEditableA
             : null;
 
     /// <summary>Aufeinanderfolgende Abwesenheitstage derselben Art werden ein Balken: „Urlaub Di–Fr“, ein einzelner Tag nur „Krank“.</summary>
-    private static List<RosterBarViewModel> BarsOf(IReadOnlyList<RosterCellViewModel> cells)
+    private static List<RosterBarViewModel> BarsOf(IReadOnlyList<RosterCellViewModel> cells, ITranslator translator)
     {
         var bars = new List<RosterBarViewModel>();
         for (var start = 0; start < cells.Count; start++)
@@ -522,7 +522,7 @@ public sealed partial class RosterPlanViewModel : LocalizedViewModel, IEditableA
                 end++;
             }
 
-            var label = KindLabel(kind);
+            var label = KindLabel(kind, translator);
             var text = end == start ? label : $"{label} {WeekdayOf(cells[start].Cell.Date)}–{WeekdayOf(cells[end].Cell.Date)}";
             bars.Add(new RosterBarViewModel(start, end - start + 1, text, kind));
             start = end;
@@ -540,7 +540,7 @@ public sealed partial class RosterPlanViewModel : LocalizedViewModel, IEditableA
     {
         if (entry.Kind != RosterKind.Work)
         {
-            return new RosterChipViewModel(KindLabel(entry.Kind), string.Empty, isPlanned);
+            return new RosterChipViewModel(KindLabel(entry.Kind, Translator), string.Empty, isPlanned);
         }
 
         var times = $"{entry.Start:HH:mm}–{entry.End:HH:mm}";
@@ -549,14 +549,14 @@ public sealed partial class RosterPlanViewModel : LocalizedViewModel, IEditableA
             : new RosterChipViewModel(times, Locations.FirstOrDefault(l => l.Id == entry.LocationId)?.Label ?? T(TextKeys.Keys.Roster.Week.OtherLocation), isPlanned);
     }
 
-    public static string KindLabel(RosterKind kind) => kind switch
+    public static string KindLabel(RosterKind kind, ITranslator? translator = null) => (translator ?? Translations.German).Translate(kind switch
     {
-        RosterKind.Work => "Dienst",
-        RosterKind.Vacation => "Urlaub",
-        RosterKind.Sick => "Krank",
-        RosterKind.DayOff => "Frei",
-        _ => "Schulung",
-    };
+        RosterKind.Work => TextKeys.Keys.Roster.Kind.Work,
+        RosterKind.Vacation => TextKeys.Keys.Roster.Kind.Vacation,
+        RosterKind.Sick => TextKeys.Keys.Roster.Kind.Sick,
+        RosterKind.DayOff => TextKeys.Keys.Roster.Kind.DayOff,
+        _ => TextKeys.Keys.Roster.Kind.Training,
+    });
 
     private static DateOnly MondayOf(DateOnly date) => date.AddDays(-(((int)date.DayOfWeek + 6) % 7));
 

@@ -539,7 +539,7 @@ public sealed partial class TreatmentEditorViewModel : LocalizedViewModel, IEdit
                 await after(this).ConfigureAwait(true);
             }
 
-            Toast.Show("Gespeichert");
+            Toast.Show(T(TextKeys.Keys.Common.State.Saved));
             if (IsHistoryOpen && History is not null)
             {
                 await History.LoadAsync().ConfigureAwait(true);
@@ -576,7 +576,7 @@ public sealed partial class TreatmentEditorViewModel : LocalizedViewModel, IEdit
     {
         var rule = new TreatmentPriceRuleDto("", [DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday],
             new TimeOnly(9, 0), new TimeOnly(12, 0), Price ?? 0);
-        PriceRules.Add(new PriceRuleRow(rule, _ruleLocations, Changed, Remove));
+        PriceRules.Add(new PriceRuleRow(rule, _ruleLocations, Changed, Remove, Translator));
         Changed();
     }
 
@@ -894,7 +894,7 @@ public sealed partial class TreatmentEditorViewModel : LocalizedViewModel, IEdit
         if (rules is not null)
         {
             _savedRules = rules;
-            Fill(PriceRules, rules.Select(r => new PriceRuleRow(r, _ruleLocations, Changed, Remove)));
+            Fill(PriceRules, rules.Select(r => new PriceRuleRow(r, _ruleLocations, Changed, Remove, Translator)));
             _rulesState = RulesState();
         }
 

@@ -56,5 +56,8 @@
     "withoutCategory": "Ohne Kategorie",
     "notOffered": "Diese Behandlung wird nicht mehr angeboten und steht deshalb nicht in der Liste.",
     "newTreatment": "Neue Behandlung"
+  },
+  "area": {
+    "title": "Behandlungen"
   }
 }

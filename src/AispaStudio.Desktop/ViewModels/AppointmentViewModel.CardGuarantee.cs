@@ -120,7 +120,7 @@ public partial class AppointmentViewModel
         }
 
         var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Appointment.View.Text),
-            T(TextKeys.Keys.Appointment.Card.ChargeMessage, new { amount = Money.Format(card.FeeAmount, card.Currency) }), "Belasten")).ConfigureAwait(true);
+            T(TextKeys.Keys.Appointment.Card.ChargeMessage, new { amount = Money.Format(card.FeeAmount, card.Currency) }), T(TextKeys.Keys.Appointment.Card.ChargeAction))).ConfigureAwait(true);
         if (!answer.IsConfirmed)
         {
             return;
@@ -169,7 +169,7 @@ public partial class AppointmentViewModel
     private string CardSinceText(CardGuaranteeStaffDto card) => card switch
     {
         { CardRemovedAt: { } removed } => $" am {Stamp(removed)}",
-        { SavedAt: { } saved } => $" seit {Stamp(saved)}",
+        { SavedAt: { } saved } => $" {T(TextKeys.Keys.Appointment.Card.Since, new { date = Stamp(saved) })}",
         _ => "",
     };
 
@@ -193,7 +193,7 @@ public partial class AppointmentViewModel
     {
         var channel = reminder.Channel switch
         {
-            ReminderChannel.Email => "Mail",
+            ReminderChannel.Email => T(TextKeys.Keys.Common.Channel.Mail),
             ReminderChannel.Sms => "SMS",
             _ => "WhatsApp",
         };

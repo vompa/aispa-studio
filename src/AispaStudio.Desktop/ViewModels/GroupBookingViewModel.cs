@@ -289,7 +289,7 @@ public partial class GroupBookingViewModel : LocalizedViewModel
 
             var entries = Entries();
             var treatments = Slot.Slot.Items.Zip(entries.Where(e => e.TreatmentId is not null), (p, e) => (p.Start,
-                Text: $"{DayLayout.TimeText(p.Start, p.End, _zone)}  {e.Guest.ShortName}: {TreatmentName(e.TreatmentId!.Value)} bei {EmployeeName(p.EmployeeId)}, {RoomName(p.RoomId)}"));
+                Text: $"{DayLayout.TimeText(p.Start, p.End, _zone)}  {e.Guest.ShortName}: {T(TextKeys.Keys.Booking.Group.SlotLine, new { treatment = TreatmentName(e.TreatmentId!.Value), employee = EmployeeName(p.EmployeeId), room = RoomName(p.RoomId) })}"));
             var areas = (Slot.Slot.Areas ?? []).Zip(entries.Where(e => e.AreaId is not null), (a, e) => (Start: a.From,
                 Text: $"{DayLayout.TimeText(a.From, a.Until, _zone)}  {e.Guest.ShortName}: {RoomName(a.RoomId)}"));
             return [.. treatments.Concat(areas).OrderBy(p => p.Start).Select(p => p.Text)];
@@ -440,7 +440,7 @@ public partial class GroupBookingViewModel : LocalizedViewModel
 
         for (var i = 0; i < Steps.Count; i++)
         {
-            Steps[i].Title = Steps.Count > 1 ? $"Abschnitt {i + 1}" : "Behandlungen";
+            Steps[i].Title = Steps.Count > 1 ? T(TextKeys.Keys.Booking.Group.Step, new { number = i + 1 }) : T(TextKeys.Keys.Booking.Group.Treatments);
             Steps[i].CanRemove = Steps.Count > 1;
             Steps[i].IsFirst = i == 0;
         }
@@ -689,8 +689,14 @@ public partial class GroupBookingViewModel : LocalizedViewModel
         var request = new GroupBookingRequest(_resources.Location.Id, start, Items(placeholders: false), Gap, note, Guid.CreateVersion7(),
             areas.Count == 0 ? null : areas, Flexible);
         var result = await _api.BookGroupAsync(request,
-            $"{names}, {DayLayout.DateText(_date)} ab {DayLayout.Local(start, _zone):HH:mm}: "
-            + $"{request.Items.Count} Behandlungen{(areas.Count > 0 ? $" und {areas.Count}× Sauna oder Ruheraum" : "")} gemeinsam buchen")
+            T(TextKeys.Keys.Booking.Group.UndoTitle, new
+            {
+                names,
+                date = DayLayout.DateText(_date),
+                time = $"{DayLayout.Local(start, _zone):HH:mm}",
+                what = T(TextKeys.Keys.Booking.Group.UndoTreatments, new { count = request.Items.Count })
+                    + (areas.Count > 0 ? $" {T(TextKeys.Keys.Booking.Group.UndoAreas, new { number = areas.Count })}" : ""),
+            }))
             .ConfigureAwait(true);
         Busy = false;
         if (result.Value is null)

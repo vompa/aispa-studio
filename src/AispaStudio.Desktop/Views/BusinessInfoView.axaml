@@ -132,7 +132,7 @@
               </Grid>
               <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                 <ui:FormField Label="{loc:T business.info.formField8.label}" Error="{Binding PhoneError}">
-                  <TextBox x:Name="BusinessPhoneField" Text="{Binding Phone}" MaxLength="40" PlaceholderText="z. B. +43 1 234 56 78" />
+                  <TextBox x:Name="BusinessPhoneField" Text="{Binding Phone}" MaxLength="40" PlaceholderText="{loc:T businessInfo.view.phoneExample}" />
                 </ui:FormField>
                 <ui:FormField Grid.Column="1" Label="{loc:T business.info.formField9.label}" Error="{Binding MobileError}">
                   <TextBox x:Name="BusinessMobileField" Text="{Binding Mobile}" MaxLength="40" />
