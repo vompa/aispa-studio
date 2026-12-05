@@ -100,6 +100,29 @@ Der Auftraggeber hat am 05.12.2026 entschieden:
 - **Fest bleiben** der Ersatzname `Export{ext}` und das Kennzeichen „DE“ im Posteingang.
 - **Kurze Kennzeichen am Termin** behalten ihr Layout. „STOP“ und „FEST“ haben in jeder Sprache höchstens 4 Zeichen, „L“ genau 1; ein Test prüft das.
 
+## Nachtrag 05.12.2026: zwei Klassen von Pflichttexten (T-208)
+
+Der Auftraggeber hat am 05.12.2026 entschieden, die Regel für Pflichttexte zu schärfen. Vorausgegangen sind zwei Durchsichten mit vier Prüfrollen (Recht, Übersetzung, Rezeption, Gegenposition). Das war keine Rechtsberatung.
+
+- **Klasse 1, bleibt deutsch:** gedruckte Belegtexte, auch am PC gedruckte wie Ersatzbeleg und Belegansicht, und gesetzlich vorgegebener Wortlaut. Die Sprache richtet sich nach dem Standort, nicht nach der Sprache der Benutzerin.
+- **Klasse 2, Pflichtübersetzung mit namentlicher Freigabe:** Einwilligungen, Erklärungen, Rechtsaussagen, die KI-Kennzeichnung und die Warnliste. Eine Sprache erscheint erst, wenn alle Texte der Klasse 2 freigegeben sind.
+- **Warnliste, eng und geschlossen:** Warnungen zu Gesundheit, Geld, endgültigem Löschen und zum Wiederherstellungsschlüssel. Sie sind Pflichttexte; andere Warnungen nicht.
+- **Storno von Termin und Eintritt:** Pflichttext nur, wenn das Storno Geld oder Belege betrifft. Dann gilt das für den ganzen Dialog samt Titel und Knopf. Für diese Dialoge ersetzt das „Bestätigung vor Storno oder Abschluss“ aus der Regel oben.
+- **Anzeige von Dokumenten:** Zeigt die App ein Dokument des Servers nur an, zählt das nicht zu Klasse 1.
+- **Eingesetzte Texte:** Ein Text, der in einen Pflichttext eingesetzt wird, hat in dieser Verwendung dessen Klasse. Dafür entsteht jetzt kein Werkzeug.
+- **Zweisprachig** wird nicht zur Regel.
+
+Nicht einstimmig waren zwei Punkte (drei zu eins): Die Gegenposition wollte nur den Hinweis an Gäste als KI-Kennzeichnung in Klasse 2 und beim Storno nur den Satz zur Folge statt des ganzen Dialogs.
+
+Beim Eintragen ausgelegt, weil die Durchsichten es nicht ausdrücklich regeln: Ein Pflichttext, der nicht in Klasse 1 fällt (zum Beispiel in einer Mail oder einem Export), gehört in Klasse 2.
+
+Vor der ersten zweiten Sprache offen:
+
+- die Pflichtschlüssel und die strittigen Fälle auf die beiden Klassen verteilen (die Markierungen im Katalog bleiben bis dahin),
+- Länderfassungen für Steuerbegriffe („UID“, „USt“, in der Schweiz „MWST“),
+- ein Glossar (zum Beispiel für „Anzahlung“, das nicht als Angeld übersetzt werden darf),
+- die Dokumentsprache je Standort und die Freigabe je Sprache.
+
 ## Quellen
 
 - [Mehrsprachigkeit: Entscheidungsvorlage mit Aufwand](../konzepte/mehrsprachigkeit.md), besonders die Festlegungen vom 31.10.2026 und 02.12.2026
