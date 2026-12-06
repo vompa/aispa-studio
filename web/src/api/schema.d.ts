@@ -72,23 +72,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/system/ping": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Stellt einen Ping in die Queue; das Ergebnis kommt per SignalR (Pong) nur an die Verbindungen des Aufrufers. */
-        post: operations["RequestPing"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/system/ai": {
         parameters: {
             query?: never;
@@ -438,23 +421,6 @@ export interface paths {
         };
         /** Bundesländer und Kantone, deren Feiertage die Software kennt. */
         get: operations["ListHolidayRegions"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/locations/{locationId}/holidays": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Gesetzliche Feiertage am Standort für ein Jahr: die Regeln nach Bundesland oder Kanton, ergänzt um die Tage aktiver Kalender-Abos. */
-        get: operations["ListLocationHolidays"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3290,8 +3256,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Die letzten 60 Tagesabschlüsse einer Kassa mit allen Zahlen; nur mit dem Recht „Berichte mit Beträgen“. */
-        get: operations["ListDayClosings"];
+        get?: never;
         put?: never;
         /** Tagesabschluss (Z-Bericht) mit gezähltem Kassenbestand; wird unveränderlich gespeichert. */
         post: operations["CloseDay"];
@@ -3310,40 +3275,6 @@ export interface paths {
         };
         /** Ein gespeicherter Tagesabschluss als PDF (A4) mit Summen, Differenz, Einlagen und Entnahmen und Unterschriftenzeilen; nur mit dem Recht „Berichte mit Beträgen“. */
         get: operations["DayClosingPdf"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pos/locations/{locationId}/unbilled-appointments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Termine eines Tages, die noch auf keiner Rechnung stehen. */
-        get: operations["ListUnbilledAppointments"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pos/locations/{locationId}/unbilled-visits": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Eintritte in Bereiche eines Tages, die noch auf keiner Rechnung stehen. */
-        get: operations["ListUnbilledVisits"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3663,8 +3594,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Die letzten 20 Abfragen zu einer UID-Nummer, neueste zuerst. */
-        get: operations["ListVatIdChecks"];
+        get?: never;
         put?: never;
         /** UID-Nummer über VIES prüfen (über die Queue); das Ergebnis mit GET /vat-checks/{id} abfragen. */
         post: operations["StartVatIdCheck"];
@@ -3827,23 +3757,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/promotions/active": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Aktionen, die an einem Standort an einem Tag laufen (ohne Angabe heute am Standort), mit Gästetext, Rabatt und Gültigkeit. */
-        get: operations["ListActivePromotions"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/promotions": {
         parameters: {
             query?: never;
@@ -3862,23 +3775,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/promotions/{promotionId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["GetPromotion"];
-        /** Ändert eine Aktion, auch Pausieren und Fortsetzen. Bereits gegebene Rabatte auf Belegen bleiben unverändert. */
-        put: operations["UpdatePromotion"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/promotions/preview": {
         parameters: {
             query?: never;
@@ -3890,6 +3786,23 @@ export interface paths {
         put?: never;
         /** Vorschau des Gästepreises für eine Aktion, auch ungespeichert: ein Beispieltermin und die ersten betroffenen Behandlungen mit Preis und Preis mit Rabatt, gerechnet wie an der Kassa. */
         post: operations["PreviewPromotion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/promotions/{promotionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Ändert eine Aktion, auch Pausieren und Fortsetzen. Bereits gegebene Rabatte auf Belegen bleiben unverändert. */
+        put: operations["UpdatePromotion"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4205,24 +4118,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/locations/{locationId}/closures": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Alle Schließzeiten des Standorts mit Zustand (geplant, aktiv, beendet), neueste zuerst, und der Zahl der noch offenen Termine darin. */
-        get: operations["ListClosures"];
-        put?: never;
-        /** Legt eine Schließzeit an: Zeitraum (mit Uhrzeit für halbe Tage), Art, interner Grund und Text für Gäste. Danach gibt es in der Zeit keine freien Zeiten mehr; bestehende Termine bleiben, bis sie abgesagt werden. */
-        post: operations["CreateClosure"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/locations/{locationId}/closures/{closureId}": {
         parameters: {
             query?: never;
@@ -4235,6 +4130,23 @@ export interface paths {
         post?: never;
         /** Löscht eine Schließzeit. Wurden wegen ihr schon Termine abgesagt, bleibt sie als Verlauf stehen (409). */
         delete: operations["DeleteClosure"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{locationId}/closures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Legt eine Schließzeit an: Zeitraum (mit Uhrzeit für halbe Tage), Art, interner Grund und Text für Gäste. Danach gibt es in der Zeit keine freien Zeiten mehr; bestehende Termine bleiben, bis sie abgesagt werden. */
+        post: operations["CreateClosure"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -4344,24 +4256,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/locations/{locationId}/room-closures": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Alle Raumsperren des Standorts mit Zustand (geplant, aktiv, beendet), neueste zuerst, und der Zahl der noch offenen Termine im gesperrten Raum. */
-        get: operations["ListRoomClosures"];
-        put?: never;
-        /** Sperrt einen Raum für einen Zeitraum (ganze Tage oder mit Uhrzeit für halbe Tage) mit Art und Grund. Danach bucht der Planer den Raum in der Zeit nicht mehr; bestehende Termine im Raum bleiben, bis sie umgebucht werden. */
-        post: operations["CreateRoomClosure"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/locations/{locationId}/room-closures/{closureId}": {
         parameters: {
             query?: never;
@@ -4374,6 +4268,23 @@ export interface paths {
         post?: never;
         /** Hebt eine Raumsperre auf; der Raum ist sofort wieder buchbar. */
         delete: operations["DeleteRoomClosure"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{locationId}/room-closures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sperrt einen Raum für einen Zeitraum (ganze Tage oder mit Uhrzeit für halbe Tage) mit Art und Grund. Danach bucht der Planer den Raum in der Zeit nicht mehr; bestehende Termine im Raum bleiben, bis sie umgebucht werden. */
+        post: operations["CreateRoomClosure"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -4679,57 +4590,6 @@ export interface paths {
         /** Setzt Urlaubsanspruch und Übertrag einer Person für ein Kalenderjahr (Arbeitstage, ganze oder halbe); ohne Anspruch bleibt der Rest leer. */
         put: operations["SetLeaveEntitlement"];
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/time/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Eigener Stand der Zeiterfassung heute: läuft gerade ein Abschnitt, Stunden und Pausen. */
-        get: operations["GetMyTime"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/time/me/clock-in": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Kommen oder nach der Pause weiter: beginnt einen Abschnitt am Standort. */
-        post: operations["ClockIn"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/time/me/clock-out": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Pause oder Gehen: beendet den laufenden Abschnitt. Die Lücke bis zum nächsten Kommen zählt als Pause. */
-        post: operations["ClockOut"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6372,23 +6232,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/inbox/{mailId}/repropose": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Rechnet neue Vorschläge: die bisherigen gelten als abgelehnt, ein Hinweis („lieber am Abend“) ergänzt den Wunsch. Läuft über die Queue und entwirft die Antwort neu. */
-        post: operations["ReproposeInboundMail"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/inbox/{mailId}/send": {
         parameters: {
             query?: never;
@@ -7140,23 +6983,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/stock/locations/{locationId}/demand/booking": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Buchungsvorschau: Material, das mit einem neuen Termin dieser Behandlung zu dieser Zeit knapp wird (nur Hinweis, die Buchung bleibt erlaubt). Leer jenseits von 14 Tagen. */
-        get: operations["PreviewBookingStockDemand"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/stock/locations/{locationId}/batches": {
         parameters: {
             query?: never;
@@ -7473,7 +7299,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["GetPurchaseOrder"];
+        get?: never;
         /** Entwurf ändern: Lieferant, Positionen, Anmerkung. */
         put: operations["UpdatePurchaseOrder"];
         post?: never;
@@ -7820,22 +7646,6 @@ export interface paths {
         };
         /** Tagesplan mit Behandlungskarten; ohne Person der eigene. Im eigenen Plan sagt AllergyFlag nur ja oder nein, ohne Inhalt. */
         get: operations["GetDayPlan"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/reports/appointments/{appointmentId}/card": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["GetTreatmentCard"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8994,23 +8804,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/retention/reminders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Die letzten 100 Wiederbuchungs-Hinweise: an wen, mit welchem Text, mit welchem Ergebnis. */
-        get: operations["ListRebookReminders"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/customers/{customerId}/marketing-consent": {
         parameters: {
             query?: never;
@@ -9271,23 +9064,6 @@ export interface components {
             gross: number;
             /** Format: double */
             net: number;
-        };
-        ActivePromotionDto: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            guestText: string;
-            /** Format: date */
-            validFrom: string;
-            /** Format: date */
-            validUntil: string;
-            /** Format: double */
-            discountPercent: null | number;
-            /** Format: double */
-            discountAmount: null | number;
-            discountText: string;
-            scope: components["schemas"]["PromotionScope"];
-            treatments: components["schemas"]["PromotionTreatmentDto"][];
         };
         ActivityActor: {
             id: string;
@@ -10708,10 +10484,6 @@ export interface components {
             source: components["schemas"]["ClaudeKeySource"];
             mask: null | string;
             available: boolean;
-        };
-        ClockInput: {
-            /** Format: uuid */
-            locationId: string;
         };
         ClosureAppointmentDto: {
             /** Format: uuid */
@@ -12785,16 +12557,6 @@ export interface components {
             /** Format: date-time */
             decidedAt: null | string;
         };
-        MyTimeStatus: {
-            /** Format: uuid */
-            employeeId: null | string;
-            running: null | components["schemas"]["TimeRecordDto"];
-            today: components["schemas"]["TimeRecordDto"][];
-            /** Format: double */
-            hoursToday: number;
-            /** Format: int32 */
-            breakMinutesToday: number;
-        };
         NewCustomerFromMailInput: {
             firstName?: null | string;
             lastName?: null | string;
@@ -13351,13 +13113,6 @@ export interface components {
         PersonnelNumberInput: {
             personnelNumber: null | string;
         };
-        PingAccepted: {
-            /** Format: uuid */
-            pingId: string;
-        };
-        PingRequest: {
-            message: string;
-        };
         /**
          * @default None
          * @enum {unknown}
@@ -13559,16 +13314,6 @@ export interface components {
             day: components["schemas"]["DayOfWeek"];
             part: components["schemas"]["DayPart"];
         };
-        PromotionTreatmentDto: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-        };
-        PublicHolidayDto: {
-            /** Format: date */
-            date: string;
-            name: string;
-        };
         PurchaseOrderDeliveryInput: {
             lines: components["schemas"]["PurchaseOrderDeliveryLineInput"][];
             deliveryNote?: null | string;
@@ -13678,22 +13423,6 @@ export interface components {
             treatmentId: string;
             /** Format: int32 */
             days: number;
-        };
-        RebookReminderDto: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            customerId: string;
-            customerName: string;
-            treatmentName: string;
-            state: string;
-            aiWritten: boolean;
-            text: null | string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            sentAt: null | string;
-            error: null | string;
         };
         RebookSettingsDto: {
             enabled: boolean;
@@ -13888,9 +13617,6 @@ export interface components {
         };
         ReportMailSubscriptionInput: {
             enabled: boolean;
-        };
-        ReproposeInput: {
-            hint?: null | string;
         };
         /** @enum {unknown} */
         ResourceKind: "Employee" | "Room" | "Equipment";
@@ -16149,31 +15875,6 @@ export interface operations {
             };
         };
     };
-    RequestPing: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PingRequest"];
-            };
-        };
-        responses: {
-            /** @description Accepted */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PingAccepted"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-        };
-    };
     GetAiStatus: {
         parameters: {
             query?: never;
@@ -16992,58 +16693,6 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             /** @description Forbidden */
             403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    ListLocationHolidays: {
-        parameters: {
-            query: {
-                year: number;
-            };
-            header?: never;
-            path: {
-                locationId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PublicHolidayDto"][];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Found */
-            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -25633,38 +25282,6 @@ export interface operations {
             };
         };
     };
-    ListDayClosings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                registerId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DayClosingDto"][];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
     CloseDay: {
         parameters: {
             query?: never;
@@ -25743,74 +25360,6 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    ListUnbilledAppointments: {
-        parameters: {
-            query: {
-                date: string;
-            };
-            header?: never;
-            path: {
-                locationId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppointmentDto"][];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    ListUnbilledVisits: {
-        parameters: {
-            query: {
-                date: string;
-            };
-            header?: never;
-            path: {
-                locationId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AreaVisitDto"][];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            /** @description Forbidden */
-            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -26716,38 +26265,6 @@ export interface operations {
             };
         };
     };
-    ListVatIdChecks: {
-        parameters: {
-            query: {
-                vatId: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VatIdCheckDto"][];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
     StartVatIdCheck: {
         parameters: {
             query?: never;
@@ -27218,48 +26735,6 @@ export interface operations {
             };
         };
     };
-    ListActivePromotions: {
-        parameters: {
-            query: {
-                locationId: string;
-                date?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ActivePromotionDto"][];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
     ListPromotions: {
         parameters: {
             query?: {
@@ -27335,16 +26810,18 @@ export interface operations {
             };
         };
     };
-    GetPromotion: {
+    PreviewPromotion: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                promotionId: string;
-            };
+            path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PromotionInput"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
@@ -27352,21 +26829,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PromotionDto"];
+                    "application/json": components["schemas"]["PromotionPreviewDto"];
                 };
             };
             401: components["responses"]["Unauthorized"];
             /** @description Forbidden */
             403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Found */
-            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -27421,40 +26889,6 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    PreviewPromotion: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PromotionInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PromotionPreviewDto"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            /** @description Forbidden */
-            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -28364,101 +27798,6 @@ export interface operations {
             };
         };
     };
-    ListClosures: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                locationId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ClosureDto"][];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    CreateClosure: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                locationId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ClosureInput"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ClosureDto"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
     GetClosure: {
         parameters: {
             query?: never;
@@ -28601,6 +27940,60 @@ export interface operations {
                 };
                 content: {
                     "application/json": string;
+                };
+            };
+        };
+    };
+    CreateClosure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClosureInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosureDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -28998,101 +28391,6 @@ export interface operations {
             };
         };
     };
-    ListRoomClosures: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                locationId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RoomClosureDto"][];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    CreateRoomClosure: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                locationId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RoomClosureInput"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RoomClosureDto"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
     GetRoomClosure: {
         parameters: {
             query?: never;
@@ -29208,6 +28506,60 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CreateRoomClosure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoomClosureInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomClosureDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
             };
             401: components["responses"]["Unauthorized"];
             /** @description Forbidden */
@@ -30179,109 +29531,6 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    GetMyTime: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MyTimeStatus"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    ClockIn: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ClockInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MyTimeStatus"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    ClockOut: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MyTimeStatus"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            /** @description Forbidden */
-            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -34406,60 +33655,6 @@ export interface operations {
             };
         };
     };
-    ReproposeInboundMail: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                mailId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReproposeInput"];
-            };
-        };
-        responses: {
-            /** @description Accepted */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InboundMailDto"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
     SendInboundMailReply: {
         parameters: {
             query?: never;
@@ -36825,50 +36020,6 @@ export interface operations {
             };
         };
     };
-    PreviewBookingStockDemand: {
-        parameters: {
-            query: {
-                treatmentId: string;
-                start: string;
-            };
-            header?: never;
-            path: {
-                locationId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StockDemandLine"][];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
     ListStockBatches: {
         parameters: {
             query?: never;
@@ -37875,47 +37026,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PurchaseOrderDto"][];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    GetPurchaseOrder: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                purchaseOrderId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PurchaseOrderDto"];
                 };
             };
             401: components["responses"]["Unauthorized"];
@@ -39116,47 +38226,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DayPlanDto"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    GetTreatmentCard: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                appointmentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TreatmentCard"];
                 };
             };
             401: components["responses"]["Unauthorized"];
@@ -43296,36 +42365,6 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    ListRebookReminders: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RebookReminderDto"][];
                 };
             };
             401: components["responses"]["Unauthorized"];

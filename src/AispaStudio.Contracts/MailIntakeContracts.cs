@@ -190,9 +190,6 @@ public sealed record CustomerEmailDto(Guid Id, string Address);
 
 public sealed record CustomerEmailInput(string Address);
 
-/// <summary>„Neu vorschlagen“: optional ein Hinweis der Rezeption, der den Wunsch ergänzt („lieber am Abend“).</summary>
-public sealed record ReproposeInput(string? Hint = null);
-
 /// <summary>
 /// Übersetzung einer Nachricht in die Sprache des Spas (Deutsch). Ohne KI gibt es keine; weichen Zahlen (Datum, Uhrzeit, Preis)
 /// zwischen Original und Übersetzung ab, zeigt der Posteingang das Original.

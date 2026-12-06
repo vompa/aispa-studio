@@ -110,10 +110,10 @@ public sealed class InboundMail
     /// <summary>Wievielter Vorschlag für diesen Wunsch (1 = erster); zählt über verknüpfte Antworten weiter.</summary>
     public int ProposalRound { get; set; }
 
-    /// <summary>Hinweise der Rezeption aus „Neu vorschlagen“, die den Wunsch ergänzen.</summary>
+    /// <summary>Hinweise der Rezeption aus „Neu vorschlagen“, die den Wunsch ergänzen (nur noch alte Zeilen: der Endpunkt ist seit 06.12.2026 entfernt).</summary>
     public string? WishNote { get; set; }
 
-    /// <summary>„Neu vorschlagen“ läuft gerade (Queue).</summary>
+    /// <summary>„Neu vorschlagen“ lief gerade (Queue). Seit 06.12.2026 ohne Endpunkt und nie mehr gesetzt; Spalte und DTO-Feld bleiben, die App liest sie.</summary>
     public bool Reproposing { get; set; }
 
     /// <summary>Buchungsnummer der Plattform (Treatwell), aus der Mail gelesen.</summary>

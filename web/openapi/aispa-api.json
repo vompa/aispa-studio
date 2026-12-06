@@ -95,40 +95,6 @@
         }
       }
     },
-    "/api/v1/system/ping": {
-      "post": {
-        "tags": [
-          "System"
-        ],
-        "summary": "Stellt einen Ping in die Queue; das Ergebnis kommt per SignalR (Pong) nur an die Verbindungen des Aufrufers.",
-        "operationId": "RequestPing",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PingRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "202": {
-            "description": "Accepted",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PingAccepted"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          }
-        }
-      }
-    },
     "/api/v1/system/ai": {
       "get": {
         "tags": [
@@ -1094,83 +1060,6 @@
                   "items": {
                     "$ref": "#/components/schemas/HolidayRegionDto"
                   }
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          }
-        }
-      }
-    },
-    "/api/v1/locations/{locationId}/holidays": {
-      "get": {
-        "tags": [
-          "Stammdaten"
-        ],
-        "summary": "Gesetzliche Feiertage am Standort für ein Jahr: die Regeln nach Bundesland oder Kanton, ergänzt um die Tage aktiver Kalender-Abos.",
-        "operationId": "ListLocationHolidays",
-        "parameters": [
-          {
-            "name": "locationId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "year",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/PublicHolidayDto"
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
                 }
               }
             }
@@ -13533,52 +13422,6 @@
             "$ref": "#/components/responses/Unauthorized"
           }
         }
-      },
-      "get": {
-        "tags": [
-          "Kassa"
-        ],
-        "summary": "Die letzten 60 Tagesabschlüsse einer Kassa mit allen Zahlen; nur mit dem Recht „Berichte mit Beträgen“.",
-        "operationId": "ListDayClosings",
-        "parameters": [
-          {
-            "name": "registerId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/DayClosingDto"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          }
-        }
       }
     },
     "/api/v1/pos/registers/{registerId}/day-closings/{closingId}/pdf": {
@@ -13636,120 +13479,6 @@
                 "schema": {
                   "type": "string",
                   "format": "binary"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          }
-        }
-      }
-    },
-    "/api/v1/pos/locations/{locationId}/unbilled-appointments": {
-      "get": {
-        "tags": [
-          "Kassa"
-        ],
-        "summary": "Termine eines Tages, die noch auf keiner Rechnung stehen.",
-        "operationId": "ListUnbilledAppointments",
-        "parameters": [
-          {
-            "name": "locationId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "date",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "date"
-            }
-          }
-        ],
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/AppointmentDto"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          }
-        }
-      }
-    },
-    "/api/v1/pos/locations/{locationId}/unbilled-visits": {
-      "get": {
-        "tags": [
-          "Kassa"
-        ],
-        "summary": "Eintritte in Bereiche eines Tages, die noch auf keiner Rechnung stehen.",
-        "operationId": "ListUnbilledVisits",
-        "parameters": [
-          {
-            "name": "locationId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "date",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "date"
-            }
-          }
-        ],
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/AreaVisitDto"
-                  }
                 }
               }
             }
@@ -15069,51 +14798,6 @@
             "$ref": "#/components/responses/Unauthorized"
           }
         }
-      },
-      "get": {
-        "tags": [
-          "Kassa"
-        ],
-        "summary": "Die letzten 20 Abfragen zu einer UID-Nummer, neueste zuerst.",
-        "operationId": "ListVatIdChecks",
-        "parameters": [
-          {
-            "name": "vatId",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/VatIdCheckDto"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          }
-        }
       }
     },
     "/api/v1/pos/vat-checks/{vatIdCheckId}": {
@@ -15711,72 +15395,6 @@
         }
       }
     },
-    "/api/v1/promotions/active": {
-      "get": {
-        "tags": [
-          "Aktionen"
-        ],
-        "summary": "Aktionen, die an einem Standort an einem Tag laufen (ohne Angabe heute am Standort), mit Gästetext, Rabatt und Gültigkeit.",
-        "operationId": "ListActivePromotions",
-        "parameters": [
-          {
-            "name": "locationId",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "date",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "date"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ActivePromotionDto"
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          }
-        }
-      }
-    },
     "/api/v1/promotions": {
       "get": {
         "tags": [
@@ -15875,40 +15493,30 @@
         }
       }
     },
-    "/api/v1/promotions/{promotionId}": {
-      "get": {
+    "/api/v1/promotions/preview": {
+      "post": {
         "tags": [
           "Aktionen"
         ],
-        "operationId": "GetPromotion",
-        "parameters": [
-          {
-            "name": "promotionId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
+        "summary": "Vorschau des Gästepreises für eine Aktion, auch ungespeichert: ein Beispieltermin und die ersten betroffenen Behandlungen mit Preis und Preis mit Rabatt, gerechnet wie an der Kassa.",
+        "operationId": "PreviewPromotion",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PromotionInput"
+              }
             }
-          }
-        ],
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PromotionDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
+                  "$ref": "#/components/schemas/PromotionPreviewDto"
                 }
               }
             }
@@ -15927,7 +15535,9 @@
             "$ref": "#/components/responses/Unauthorized"
           }
         }
-      },
+      }
+    },
+    "/api/v1/promotions/{promotionId}": {
       "put": {
         "tags": [
           "Aktionen"
@@ -15982,50 +15592,6 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          }
-        }
-      }
-    },
-    "/api/v1/promotions/preview": {
-      "post": {
-        "tags": [
-          "Aktionen"
-        ],
-        "summary": "Vorschau des Gästepreises für eine Aktion, auch ungespeichert: ein Beispieltermin und die ersten betroffenen Behandlungen mit Preis und Preis mit Rabatt, gerechnet wie an der Kassa.",
-        "operationId": "PreviewPromotion",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PromotionInput"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PromotionPreviewDto"
                 }
               }
             }
@@ -17256,137 +16822,6 @@
         }
       }
     },
-    "/api/v1/locations/{locationId}/closures": {
-      "get": {
-        "tags": [
-          "Schließzeiten"
-        ],
-        "summary": "Alle Schließzeiten des Standorts mit Zustand (geplant, aktiv, beendet), neueste zuerst, und der Zahl der noch offenen Termine darin.",
-        "operationId": "ListClosures",
-        "parameters": [
-          {
-            "name": "locationId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ClosureDto"
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "Schließzeiten"
-        ],
-        "summary": "Legt eine Schließzeit an: Zeitraum (mit Uhrzeit für halbe Tage), Art, interner Grund und Text für Gäste. Danach gibt es in der Zeit keine freien Zeiten mehr; bestehende Termine bleiben, bis sie abgesagt werden.",
-        "operationId": "CreateClosure",
-        "parameters": [
-          {
-            "name": "locationId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ClosureInput"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ClosureDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          }
-        }
-      }
-    },
     "/api/v1/locations/{locationId}/closures/{closureId}": {
       "get": {
         "tags": [
@@ -17576,6 +17011,81 @@
               "application/json": {
                 "schema": {
                   "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/v1/locations/{locationId}/closures": {
+      "post": {
+        "tags": [
+          "Schließzeiten"
+        ],
+        "summary": "Legt eine Schließzeit an: Zeitraum (mit Uhrzeit für halbe Tage), Art, interner Grund und Text für Gäste. Danach gibt es in der Zeit keine freien Zeiten mehr; bestehende Termine bleiben, bis sie abgesagt werden.",
+        "operationId": "CreateClosure",
+        "parameters": [
+          {
+            "name": "locationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClosureInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClosureDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
                 }
               }
             }
@@ -18187,137 +17697,6 @@
         }
       }
     },
-    "/api/v1/locations/{locationId}/room-closures": {
-      "get": {
-        "tags": [
-          "Raumsperren"
-        ],
-        "summary": "Alle Raumsperren des Standorts mit Zustand (geplant, aktiv, beendet), neueste zuerst, und der Zahl der noch offenen Termine im gesperrten Raum.",
-        "operationId": "ListRoomClosures",
-        "parameters": [
-          {
-            "name": "locationId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/RoomClosureDto"
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "Raumsperren"
-        ],
-        "summary": "Sperrt einen Raum für einen Zeitraum (ganze Tage oder mit Uhrzeit für halbe Tage) mit Art und Grund. Danach bucht der Planer den Raum in der Zeit nicht mehr; bestehende Termine im Raum bleiben, bis sie umgebucht werden.",
-        "operationId": "CreateRoomClosure",
-        "parameters": [
-          {
-            "name": "locationId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RoomClosureInput"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RoomClosureDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          }
-        }
-      }
-    },
     "/api/v1/locations/{locationId}/room-closures/{closureId}": {
       "get": {
         "tags": [
@@ -18497,6 +17876,81 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/v1/locations/{locationId}/room-closures": {
+      "post": {
+        "tags": [
+          "Raumsperren"
+        ],
+        "summary": "Sperrt einen Raum für einen Zeitraum (ganze Tage oder mit Uhrzeit für halbe Tage) mit Art und Grund. Danach bucht der Planer den Raum in der Zeit nicht mehr; bestehende Termine im Raum bleiben, bis sie umgebucht werden.",
+        "operationId": "CreateRoomClosure",
+        "parameters": [
+          {
+            "name": "locationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoomClosureInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomClosureDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
                 }
               }
             }
@@ -19850,128 +19304,6 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          }
-        }
-      }
-    },
-    "/api/v1/time/me": {
-      "get": {
-        "tags": [
-          "Zeiterfassung"
-        ],
-        "summary": "Eigener Stand der Zeiterfassung heute: läuft gerade ein Abschnitt, Stunden und Pausen.",
-        "operationId": "GetMyTime",
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MyTimeStatus"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          }
-        }
-      }
-    },
-    "/api/v1/time/me/clock-in": {
-      "post": {
-        "tags": [
-          "Zeiterfassung"
-        ],
-        "summary": "Kommen oder nach der Pause weiter: beginnt einen Abschnitt am Standort.",
-        "operationId": "ClockIn",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ClockInput"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MyTimeStatus"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          }
-        }
-      }
-    },
-    "/api/v1/time/me/clock-out": {
-      "post": {
-        "tags": [
-          "Zeiterfassung"
-        ],
-        "summary": "Pause oder Gehen: beendet den laufenden Abschnitt. Die Lücke bis zum nächsten Kommen zählt als Pause.",
-        "operationId": "ClockOut",
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MyTimeStatus"
                 }
               }
             }
@@ -25548,81 +24880,6 @@
         }
       }
     },
-    "/api/v1/inbox/{mailId}/repropose": {
-      "post": {
-        "tags": [
-          "Terminannahme"
-        ],
-        "summary": "Rechnet neue Vorschläge: die bisherigen gelten als abgelehnt, ein Hinweis („lieber am Abend“) ergänzt den Wunsch. Läuft über die Queue und entwirft die Antwort neu.",
-        "operationId": "ReproposeInboundMail",
-        "parameters": [
-          {
-            "name": "mailId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ReproposeInput"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "202": {
-            "description": "Accepted",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InboundMailDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          }
-        }
-      }
-    },
     "/api/v1/inbox/{mailId}/send": {
       "post": {
         "tags": [
@@ -28782,82 +28039,6 @@
         }
       }
     },
-    "/api/v1/stock/locations/{locationId}/demand/booking": {
-      "get": {
-        "tags": [
-          "Lager"
-        ],
-        "summary": "Buchungsvorschau: Material, das mit einem neuen Termin dieser Behandlung zu dieser Zeit knapp wird (nur Hinweis, die Buchung bleibt erlaubt). Leer jenseits von 14 Tagen.",
-        "operationId": "PreviewBookingStockDemand",
-        "parameters": [
-          {
-            "name": "locationId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "treatmentId",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "start",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/StockDemandLine"
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          }
-        }
-      }
-    },
     "/api/v1/stock/locations/{locationId}/batches": {
       "get": {
         "tags": [
@@ -30371,58 +29552,6 @@
       }
     },
     "/api/v1/stock/orders/{purchaseOrderId}": {
-      "get": {
-        "tags": [
-          "Lager"
-        ],
-        "operationId": "GetPurchaseOrder",
-        "parameters": [
-          {
-            "name": "purchaseOrderId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PurchaseOrderDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          }
-        }
-      },
       "put": {
         "tags": [
           "Lager"
@@ -32052,60 +31181,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DayPlanDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          }
-        }
-      }
-    },
-    "/api/v1/reports/appointments/{appointmentId}/card": {
-      "get": {
-        "tags": [
-          "Berichte"
-        ],
-        "operationId": "GetTreatmentCard",
-        "parameters": [
-          {
-            "name": "appointmentId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TreatmentCard"
                 }
               }
             }
@@ -37901,43 +36976,6 @@
         }
       }
     },
-    "/api/v1/retention/reminders": {
-      "get": {
-        "tags": [
-          "Wiederbuchungs-Hinweis"
-        ],
-        "summary": "Die letzten 100 Wiederbuchungs-Hinweise: an wen, mit welchem Text, mit welchem Ergebnis.",
-        "operationId": "ListRebookReminders",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/RebookReminderDto"
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          }
-        }
-      }
-    },
     "/api/v1/customers/{customerId}/marketing-consent": {
       "get": {
         "tags": [
@@ -38983,67 +38021,6 @@
           "net": {
             "type": "number",
             "format": "double"
-          }
-        }
-      },
-      "ActivePromotionDto": {
-        "required": [
-          "id",
-          "name",
-          "guestText",
-          "validFrom",
-          "validUntil",
-          "discountPercent",
-          "discountAmount",
-          "discountText",
-          "scope",
-          "treatments"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string"
-          },
-          "guestText": {
-            "type": "string"
-          },
-          "validFrom": {
-            "type": "string",
-            "format": "date"
-          },
-          "validUntil": {
-            "type": "string",
-            "format": "date"
-          },
-          "discountPercent": {
-            "type": [
-              "null",
-              "number"
-            ],
-            "format": "double"
-          },
-          "discountAmount": {
-            "type": [
-              "null",
-              "number"
-            ],
-            "format": "double"
-          },
-          "discountText": {
-            "type": "string"
-          },
-          "scope": {
-            "$ref": "#/components/schemas/PromotionScope"
-          },
-          "treatments": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PromotionTreatmentDto"
-            }
           }
         }
       },
@@ -44563,18 +43540,6 @@
           },
           "available": {
             "type": "boolean"
-          }
-        }
-      },
-      "ClockInput": {
-        "required": [
-          "locationId"
-        ],
-        "type": "object",
-        "properties": {
-          "locationId": {
-            "type": "string",
-            "format": "uuid"
           }
         }
       },
@@ -52380,49 +51345,6 @@
           }
         }
       },
-      "MyTimeStatus": {
-        "required": [
-          "employeeId",
-          "running",
-          "today",
-          "hoursToday",
-          "breakMinutesToday"
-        ],
-        "type": "object",
-        "properties": {
-          "employeeId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "running": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/TimeRecordDto"
-              }
-            ]
-          },
-          "today": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TimeRecordDto"
-            }
-          },
-          "hoursToday": {
-            "type": "number",
-            "format": "double"
-          },
-          "breakMinutesToday": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
       "NewCustomerFromMailInput": {
         "type": "object",
         "properties": {
@@ -54550,29 +53472,6 @@
           }
         }
       },
-      "PingAccepted": {
-        "required": [
-          "pingId"
-        ],
-        "type": "object",
-        "properties": {
-          "pingId": {
-            "type": "string",
-            "format": "uuid"
-          }
-        }
-      },
-      "PingRequest": {
-        "required": [
-          "message"
-        ],
-        "type": "object",
-        "properties": {
-          "message": {
-            "type": "string"
-          }
-        }
-      },
       "PlatformPayment": {
         "enum": [
           "None",
@@ -55355,38 +54254,6 @@
           }
         }
       },
-      "PromotionTreatmentDto": {
-        "required": [
-          "id",
-          "name"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string"
-          }
-        }
-      },
-      "PublicHolidayDto": {
-        "required": [
-          "date",
-          "name"
-        ],
-        "type": "object",
-        "properties": {
-          "date": {
-            "type": "string",
-            "format": "date"
-          },
-          "name": {
-            "type": "string"
-          }
-        }
-      },
       "PurchaseOrderDeliveryInput": {
         "required": [
           "lines"
@@ -55781,66 +54648,6 @@
           "days": {
             "type": "integer",
             "format": "int32"
-          }
-        }
-      },
-      "RebookReminderDto": {
-        "required": [
-          "id",
-          "customerId",
-          "customerName",
-          "treatmentName",
-          "state",
-          "aiWritten",
-          "text",
-          "createdAt",
-          "sentAt",
-          "error"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "customerId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "customerName": {
-            "type": "string"
-          },
-          "treatmentName": {
-            "type": "string"
-          },
-          "state": {
-            "type": "string"
-          },
-          "aiWritten": {
-            "type": "boolean"
-          },
-          "text": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "sentAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "error": {
-            "type": [
-              "null",
-              "string"
-            ]
           }
         }
       },
@@ -56573,17 +55380,6 @@
         "properties": {
           "enabled": {
             "type": "boolean"
-          }
-        }
-      },
-      "ReproposeInput": {
-        "type": "object",
-        "properties": {
-          "hint": {
-            "type": [
-              "null",
-              "string"
-            ]
           }
         }
       },

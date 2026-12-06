@@ -23,7 +23,7 @@ internal static class MailIntakeSetup
     public static readonly IReadOnlySet<Type> QueuedMessageTypes = new HashSet<Type>
     {
         typeof(InboundMailReceived), typeof(ReplyDraftRequested), typeof(ReplySendRequested), typeof(MailTranslationRequested),
-        typeof(ReplyRevisionRequested), typeof(ReproposeRequested), typeof(TwilioRecordingReceived),
+        typeof(ReplyRevisionRequested), typeof(TwilioRecordingReceived),
     };
 
     /// <summary>
