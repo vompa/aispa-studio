@@ -53,6 +53,7 @@ Zum Ansehen in der Startauswahl **Beispiel-Spa ansehen** wählen. Für Skripte u
 - Die Seite „Anmelden“ (`/anmelden/`) und „Mein Tag“ (`/mein-tag/`) gibt es auch im Browser auf diesem PC. Die Adresse zeigt die App beim Einrichten an (`http://127.0.0.1:…`).
 - Die Verwaltung läuft nur in der Windows-App.
 - Startet der Einzelplatz nicht, zeigt die App „Einzelplatz startet nicht“. Dort stehen der Grund und der Pfad zum Protokoll. Von dort geht auch „Aus einer Sicherung wiederherstellen“.
+- Die Datenbank läuft nur mit der PostgreSQL-Version, die sie angelegt hat. Bringt ein Update eine andere Version mit, startet die App die Datenbank nicht. Die App nennt beide Versionen. Die Daten gehen dabei nicht verloren. Ein Wechsel der Version braucht einen eigenen Umzug der Daten. Dafür den Support rufen.
 
 Ohne Abgleich ist der PC die einzige Kopie aller Daten. Deshalb gehört zum Einzelplatz immer die tägliche Sicherung. Mehr dazu steht unter „Sicherung“.
 

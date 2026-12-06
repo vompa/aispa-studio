@@ -256,6 +256,8 @@ public sealed class LocalServer : ILocalServer
             await InitClusterAsync(secrets, ct).ConfigureAwait(false);
         }
 
+        await EnsureClusterMatchesServerAsync(ct).ConfigureAwait(false);
+
         var status = await _runner.RunAsync(_paths.Tool("pg_ctl"), ["status", "-D", _paths.Cluster], ct: ct).ConfigureAwait(false);
         if (status.ExitCode != 0)
         {
@@ -274,6 +276,30 @@ public sealed class LocalServer : ILocalServer
         }
 
         await EnsureDatabaseAsync(secrets, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Ein Cluster startet nur mit der PostgreSQL-Hauptversion, die ihn angelegt hat. Weicht die mitgelieferte Version ab
+    /// (z. B. nach einem Wechsel im Paketbau), bricht der Start mit einer Erklärung ab, statt pg_ctl scheitern zu lassen.
+    /// Ist eine der beiden Versionen nicht lesbar, startet die Datenbank wie bisher.
+    /// </summary>
+    private async Task EnsureClusterMatchesServerAsync(CancellationToken ct)
+    {
+        var versionFile = Path.Combine(_paths.Cluster, "PG_VERSION");
+        var found = File.Exists(versionFile) ? MajorVersion(await File.ReadAllTextAsync(versionFile, ct).ConfigureAwait(false)) : null;
+        var version = await _runner.RunAsync(_paths.Tool("postgres"), ["--version"], ct: ct).ConfigureAwait(false);
+        var bundled = version.ExitCode == 0 ? MajorVersion(version.Output.Split("(PostgreSQL)").Last()) : null;
+        if (found is not null && bundled is not null && found != bundled)
+        {
+            throw new LocalServerException(
+                _translator.Translate(TextKeys.Keys.Startup.LocalServer.DatabaseVersionMismatch, new { found, bundled }));
+        }
+    }
+
+    private static string? MajorVersion(string text)
+    {
+        var match = System.Text.RegularExpressions.Regex.Match(text, @"^\s*(\d+)");
+        return match.Success ? match.Groups[1].Value : null;
     }
 
     public string? CentralDescription => _secrets?.CentralConnectionString is { } central ? CentralConnection.Describe(central, _translator) : null;

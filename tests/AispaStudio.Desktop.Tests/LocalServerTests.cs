@@ -86,6 +86,36 @@ public sealed class LocalServerTests : IDisposable
     }
 
     [Fact]
+    public async Task Abweichende_PostgreSQL_Hauptversion_startet_die_Datenbank_nicht_und_erklaert_warum()
+    {
+        InstallPackage();
+        var runner = new FakeRunner(Paths) { BundledVersion = "18.1" };
+        Directory.CreateDirectory(Paths.Cluster);
+        File.WriteAllText(Path.Combine(Paths.Cluster, "PG_VERSION"), "17\n");
+        var server = new LocalServer(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(true));
+
+        var error = await Assert.ThrowsAsync<LocalServerException>(() => server.StartAsync(ct: Ct));
+
+        Assert.Contains("PostgreSQL 17", error.Message, StringComparison.Ordinal);
+        Assert.Contains("PostgreSQL 18", error.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("pg_ctl start", runner.Calls);
+    }
+
+    [Fact]
+    public async Task Laesst_sich_die_Version_des_Servers_nicht_lesen_startet_die_Datenbank_wie_bisher()
+    {
+        InstallPackage();
+        var runner = new FakeRunner(Paths) { BundledVersion = "" };
+        Directory.CreateDirectory(Paths.Cluster);
+        File.WriteAllText(Path.Combine(Paths.Cluster, "PG_VERSION"), "17");
+        var server = new LocalServer(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(true));
+
+        await server.StartAsync(ct: Ct);
+
+        Assert.Contains("pg_ctl start", runner.Calls);
+    }
+
+    [Fact]
     public async Task Fehlt_das_Paket_erklaert_die_App_was_fehlt()
     {
         var server = new LocalServer(Paths, new FakeRunner(Paths), new PlainProtector(), (_, _) => Task.FromResult(false));
@@ -595,6 +625,9 @@ public sealed class LocalServerTests : IDisposable
 
         public bool DatabaseExists { get; set; }
 
+        /// <summary>Ausgabe von <c>postgres --version</c> hinter „(PostgreSQL) “; leer, wenn sich die Version nicht lesen lässt.</summary>
+        public string BundledVersion { get; set; } = "17.2";
+
         public bool ApiExitsImmediately { get; set; }
 
         public bool ApiStarted { get; set; }
@@ -640,6 +673,11 @@ public sealed class LocalServerTests : IDisposable
             CancellationToken ct = default)
         {
             var tool = Path.GetFileNameWithoutExtension(file);
+            if (tool == "postgres")
+            {
+                return Done(BundledVersion.Length == 0 ? 1 : 0, BundledVersion.Length == 0 ? "" : $"postgres (PostgreSQL) {BundledVersion}\n");
+            }
+
             var call = tool == "pg_ctl" ? $"pg_ctl {args[0]}" : tool;
             Calls.Add(call);
             LastArgs = args;

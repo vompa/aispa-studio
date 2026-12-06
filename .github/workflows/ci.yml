@@ -182,6 +182,13 @@ jobs:
           # StackBuilder (Installer für Zusatzpakete) braucht als Einziges wxWidgets; der Einzelplatz nutzt beides nicht.
           Remove-Item publish/desktop/postgres/bin/stackbuilder.exe, publish/desktop/postgres/bin/wx*.dll
           & publish/desktop/postgres/bin/postgres.exe --version
+          # Vorhandene Einzelplätze starten nur mit der Hauptversion, die ihren Datenordner angelegt hat (LocalServer.cs).
+          # Hebt das Runner-Image die Version an, bricht der Paketbau ab; ein Wechsel braucht einen eigenen Umzug der Daten.
+          $expectedPostgresMajor = 17
+          $postgresVersion = (& publish/desktop/postgres/bin/postgres.exe --version) -join ' '
+          if ($postgresVersion -notmatch '\(PostgreSQL\) (?<major>\d+)\.' -or [int]$Matches.major -ne $expectedPostgresMajor) {
+            throw "Das Paket braucht PostgreSQL $expectedPostgresMajor, der Runner liefert '$postgresVersion'. Ein Wechsel der Hauptversion braucht einen eigenen Umzug der Daten."
+          }
 
       # Lizenzhinweise (ADR 0088): aus den echten Abhängigkeiten dieses Stands erzeugt, nicht aus der Datei im Repository,
       # damit ein Paket-Update (Dependabot) die CI nicht rot macht.

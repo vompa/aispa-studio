@@ -10502,3 +10502,13 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Nicht geprüft:** volle Suite, die Ansichtstests (`ViewTests`) und Handbuchbilder, Sicht im echten Fenster, Mindestfenster, Dunkelmodus, Screenreader.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): zwei neue Katalogtexte, der Spaltenkopf „Code“ und „Code {{code}}“ für den Namen der Zeile; Sperrliste unverändert.
 - **Testaufwand:** 4 neue Testmethoden; langsame Läufe: rot 1, grün 1.
+
+## PostgreSQL-Hauptversion des Einzelplatz-Pakets wird geprüft (Aufgabe T-229, 06.12.2026)
+
+- **Auftrag:** Befund B1 der Betriebsprüfung: Das Einzelplatz-Paket kopiert PostgreSQL vom CI-Läufer (`PGROOT`). Hebt GitHub dort die Hauptversion an, startet der vorhandene Datenordner auf jedem Einzelplatz nicht mehr (`pg_ctl start` meldet „database files are incompatible with server“), und der alte Stand ist nicht mehr einzuspielen. Der Auftraggeber hat die Umsetzung freigegeben.
+- **Fix:** (1) `ci.yml` liest nach dem Kopieren die Hauptversion aus `postgres.exe --version` und bricht den Paketbau mit klarer Meldung ab, wenn sie nicht der festen Zahl `$expectedPostgresMajor` (17) im Workflow entspricht. (2) `LocalServer.StartDatabaseAsync` vergleicht vor `pg_ctl status` und `pg_ctl start` die Hauptversion in `PG_VERSION` des Datenordners mit der des mitgelieferten Servers (`postgres --version`). Bei Abweichung bricht der Start mit dem neuen Text `startup.localServer.databaseVersionMismatch` ab, der beide Versionen nennt und auf den Support verweist.
+- **Detailentscheidungen:** Lässt sich eine der beiden Versionen nicht lesen (Prozess scheitert, unbekanntes Format), startet die Datenbank wie bisher; die Prüfung soll nur einen sicheren Fehler früher melden, nie einen Start verhindern, der gehen würde. Ein frischer Datenordner wird nicht geprüft, er entsteht mit dem mitgelieferten Server. Ein gewollter Wechsel der Hauptversion braucht einen eigenen Umzug (Sicherung, neuer Datenordner, Einspielen) und ist nicht Teil dieser Aufgabe; Meldung und Hilfe (`einzelplatz.md`) sagen das. Befund B2 (Wiederherstellen bei nicht startender Datenbank) bleibt eigene Aufgabe.
+- **Geprüft:** 2 neue Tests in `LocalServerTests` (abweichende Hauptversion: klare Meldung, kein `pg_ctl start`; Version nicht lesbar: Start wie bisher), der erste vor der Änderung rot, dann grün; die ganze Klasse `LocalServerTests` grün. Die Regex im Workflow in PowerShell an „17.2“ und „18.1“ geprüft.
+- **Nicht geprüft:** der echte CI-Lauf des Workflows, `LocalServerPackageTests` mit echtem PostgreSQL, volle Suite.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): eine neue Meldung und vier Hilfesätze, kurz; Sperrliste unverändert.
+- **Testaufwand:** 2 neue Testmethoden; langsame Läufe: rot 1, grün 1.
