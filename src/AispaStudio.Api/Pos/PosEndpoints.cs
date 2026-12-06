@@ -392,6 +392,7 @@ internal static class PosEndpoints
                 var pdf = DayClosingDocument.Build(closing, code, numbers, movements, await headers.ForAsync(location.Id, user, ct), zone, location.Currency);
                 return DocumentFiles.Pdf(pdf, DayClosingDocument.FileName(code, closing, zone));
             })
+            .ProducesFile(DocumentFiles.PdfContentType)
             .WithName("DayClosingPdf")
             .RequirePermission(AccessRight.ViewAmountReports)
             .AlsoAllow(AccessRight.ViewAmountReports, insteadOf: AccessRight.Book)
@@ -638,6 +639,7 @@ internal static class PosEndpoints
                 var pdf = ReceiptDocument.Build(receipt, header, LocalTime.Zone(location.TimeZone), location.Currency, format ?? DocumentPageFormat.A4, copy == true);
                 return DocumentFiles.Pdf(pdf, ReceiptDocument.FileName(receipt));
             })
+            .ProducesFile(DocumentFiles.PdfContentType)
             .WithName("ReceiptPdf")
             .AlsoAllow(AccessRight.ViewReceipts, insteadOf: AccessRight.Book)
             .WithSummary("Beleg oder Rechnung als PDF: A4 (Standard) oder Bon-Format 80 mm (format=Receipt); copy=true kennzeichnet den Nachdruck als Kopie.");

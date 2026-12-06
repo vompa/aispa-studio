@@ -199,7 +199,7 @@ public sealed partial class RightsTableViewModel : ViewModelBase
             [.. row.Holders.Select(h => Holder(h.Name, Period(h.ValidFrom, h.ValidUntil, h.IsExpired), $"{Period(h.ValidFrom, h.ValidUntil, h.IsExpired)}, erteilt von {h.GrantedBy}", h.IsExpired,
                 () => RemoveAsync(row.Label, h.Name, $"api/employees/{h.EmployeeId}/regulations/powers/{h.EntryId}", h.EntryId is not null)))],
             [.. people.Where(e => !holding.Contains(e.Id)).Select(e => new RightsCandidate(e.DisplayName,
-                new AsyncRelayCommand(() => AddAsync($"api/employees/{e.Id}/regulations/powers", new StaffPowerInput(row.Kind, Today)))))]);
+                new AsyncRelayCommand(() => AddAsync<StaffPowerDto>($"api/employees/{e.Id}/regulations/powers", new StaffPowerInput(row.Kind, Today)))))]);
     }
 
     private RightsRow ToRow(DutyOverviewRowDto row, List<EmployeeDto> people)
@@ -214,16 +214,17 @@ public sealed partial class RightsTableViewModel : ViewModelBase
             [.. row.Holders.Select(h => Holder(h.Name, DutyPeriod(h), $"{DutyPeriod(h)}{(h.DeputyName is { } deputy ? $", Vertretung {deputy}" : "")}", h.IsExpired,
                 () => RemoveAsync(row.Name, h.Name, $"api/employees/{h.EmployeeId}/duties/{h.DutyId}", true)))],
             [.. people.Where(e => !holding.Contains(e.Id)).Select(e => new RightsCandidate(e.DisplayName,
-                new AsyncRelayCommand(() => AddAsync($"api/employees/{e.Id}/duties", new StaffDutyInput(row.DutyTypeId, Today)))))]);
+                new AsyncRelayCommand(() => AddAsync<StaffDutyDto>($"api/employees/{e.Id}/duties", new StaffDutyInput(row.DutyTypeId, Today)))))]);
     }
 
     private static RightsHolder Holder(string name, string period, string tip, bool expired, Func<Task> remove) =>
         new(expired ? $"{name} ({period})" : name, tip, expired, new AsyncRelayCommand(remove));
 
-    private async Task AddAsync(string path, object input)
+    /// <summary>Trägt ein; <typeparamref name="TDto"/> ist die Antwort des Endpunkts (der Pfad-Test prüft sie gegen das OpenAPI-Dokument).</summary>
+    private async Task AddAsync<TDto>(string path, object input)
     {
         Error = null;
-        var result = await _context.Api.PostAsync<object>(path, input).ConfigureAwait(true);
+        var result = await _context.Api.PostAsync<TDto>(path, input).ConfigureAwait(true);
         if (result.Error is { } error)
         {
             Error = error;

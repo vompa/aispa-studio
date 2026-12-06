@@ -8,6 +8,7 @@ using AispaStudio.Api.Roster;
 using AispaStudio.Api.Scheduling;
 using AispaStudio.Api.Stock;
 using AispaStudio.Api.Sync;
+using AispaStudio.Api.System;
 using AispaStudio.Contracts;
 using Microsoft.EntityFrameworkCore;
 
@@ -339,7 +340,7 @@ internal static class StaffDutyEndpoints
             })
             .WithName("GetStaffCertificateScan")
             .WithSummary("Scan eines Zertifikats als Datei.")
-            .Produces(StatusCodes.Status200OK, contentType: "application/octet-stream").ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesFile("application/octet-stream").ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
         group.MapDelete(Route, async Task<IResult> (Guid employeeId, Guid certificateId, AispaDbContext db, CancellationToken ct) =>

@@ -179,6 +179,7 @@ internal static class RetentionEndpoints
             .WithSummary("Abmelden mit einem Klick aus dem Mailprogramm (RFC 8058): widerruft die Einwilligung ohne Rückfrage.");
 
         open.MapGet("/{token}/unsubscribe", (string token, OnlinePortal portal) => TypedResults.Redirect(portal.Url($"einwilligung/{token}")))
+            .Produces(StatusCodes.Status302Found)
             .WithName("UnsubscribeOneClickPage")
             .WithSummary("Der Abmeldelink im Browser: führt ohne Änderung auf die Seite der Einwilligung im Kundenbereich.");
 

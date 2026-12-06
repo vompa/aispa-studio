@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { api } from '../api/client'
+import { problemOf } from '../api/problem'
 import { FormField } from '../components/FormField'
 import { useFormErrors, type FieldErrors } from '../components/useFormErrors'
 import { addPasskey } from '../auth/passkeys'
@@ -35,7 +36,7 @@ export function SignupForm({ onSignedUp }: { onSignedUp: (message: string | null
     const { response, error: problem } = await api.POST('/api/v1/tenant/signup', { body: { spaName, country, ownerName, ownerEmail } })
     if (!response.ok) {
       setBusy(false)
-      const errors = (problem as { errors?: Record<string, string[]> } | undefined)?.errors
+      const errors = problemOf(problem)?.errors
       return setError(errors ? Object.values(errors).flat().join(' ') : 'Das Spa konnte nicht registriert werden.')
     }
 

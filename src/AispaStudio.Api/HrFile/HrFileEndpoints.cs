@@ -6,6 +6,7 @@ using AispaStudio.Api.Documents;
 using AispaStudio.Api.Online;
 using AispaStudio.Api.Scheduling;
 using AispaStudio.Api.Sync;
+using AispaStudio.Api.System;
 using AispaStudio.Contracts;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -119,7 +120,7 @@ internal static class HrFileEndpoints
             })
             .WithName("ExportHrFile")
             .WithSummary("Alle Einträge einer Person als PDF für die Auskunft nach Art. 15 DSGVO.")
-            .Produces(StatusCodes.Status200OK, contentType: "application/pdf").ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+            .ProducesFile(DocumentFiles.PdfContentType).ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
         group.MapGet("/employees/{employeeId:guid}/hr-file/history", async Task<IResult> (Guid employeeId, AispaDbContext db, EntityHistory history, CancellationToken ct) =>
                 await db.Employees.AsNoTracking().AnyAsync(e => e.Id == employeeId, ct)

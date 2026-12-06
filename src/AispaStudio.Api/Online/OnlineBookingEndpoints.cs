@@ -3,6 +3,7 @@ using AispaStudio.Api.Data;
 using AispaStudio.Api.Pos;
 using AispaStudio.Api.Retention;
 using AispaStudio.Api.Scheduling;
+using AispaStudio.Api.System;
 using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -144,6 +145,7 @@ internal static class OnlineBookingEndpoints
                 var link = await links.FindAsync(token, AccessLinkPurpose.ManageAppointment, ct);
                 return link?.AppointmentId is { } id ? await portal.CalendarFileAsync(id, link.CustomerId, time.GetUtcNow(), ct) : TypedResults.NotFound();
             })
+            .ProducesFile("text/calendar")
             .WithName("GetOnlineBookingCalendarFile")
             .WithSummary("Termin als .ics für den eigenen Kalender, über den Link aus der Bestätigungsmail.");
 

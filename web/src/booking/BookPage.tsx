@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { fieldErrors } from '../api/problem'
 import {
   api,
-  fieldErrors,
   type OnlineAvailability,
   type OnlineBookingConfirmation,
   type OnlineAssistantAnswer,

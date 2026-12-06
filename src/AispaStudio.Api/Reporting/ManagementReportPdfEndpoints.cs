@@ -3,6 +3,7 @@ using AispaStudio.Api.Access;
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Documents;
 using AispaStudio.Api.Exports;
+using AispaStudio.Api.System;
 using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -50,6 +51,7 @@ internal static class ManagementReportPdfEndpoints
                 await log.RecordAsync(Kind, ExportFormat.Pdf, RowCount(loaded.Document), loaded.Document.Period, ct);
                 return DocumentFiles.Pdf(pdf, ManagementReportPdf.FileName(loaded.Document, loaded.Report));
             })
+            .ProducesFile(DocumentFiles.PdfContentType)
             .WithName("ManagementReportPdf")
             .WithSummary("Management-Bericht für from bis until (höchstens ein Jahr) als PDF (A4 hoch): Kennzahlen je Gruppe mit Vergleich (compare wie beim Bericht) und Veränderung, "
                 + "Verlauf als Balken, danach die Tabellen des Berichts. Ohne das Recht „Berichte mit Beträgen“ ohne Geldbeträge, Gäste nur mit dem Recht der Kundenliste; "

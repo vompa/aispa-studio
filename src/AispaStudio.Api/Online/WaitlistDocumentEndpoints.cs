@@ -2,6 +2,7 @@ using System.Security.Claims;
 using AispaStudio.Api.Access;
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Documents;
+using AispaStudio.Api.System;
 using AispaStudio.Contracts;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -29,6 +30,7 @@ internal static class WaitlistDocumentEndpoints
                 var day = date ?? DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(time.GetUtcNow(), header.Zone).DateTime);
                 return DocumentFiles.Pdf(WaitlistDocument.Build(WaitlistDocument.ValidOn(entries, day), day, header), WaitlistDocument.FileName(locationName, day));
             })
+            .ProducesFile(DocumentFiles.PdfContentType)
             .WithName("WaitlistPdf")
             .WithSummary("Warteliste eines Tages als PDF (A4): die offenen Wünsche, die am Tag (date, Standard heute) gelten, mit Gast, Telefon, Wunsch, Zeitraum und Stand.");
         return routes;

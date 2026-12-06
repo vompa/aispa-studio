@@ -1,6 +1,8 @@
 // Datum und Uhrzeit für „Mein Tag“, immer in der Zeitzone des Standorts. Eigene kleine Helfer, damit nichts aus dem
 // Kalender der Team-Oberfläche ins Bundle kommt.
 
+import { problemText as apiProblemText } from '../api/problem'
+
 /** Kalenderdatum (YYYY-MM-DD) eines Zeitpunkts in der Zeitzone des Standorts. */
 export function dateIn(timeZone: string, instant: Date = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(instant)
@@ -62,7 +64,5 @@ export function problemText(
   error: unknown,
   fallback = 'Das hat nicht geklappt. Prüfen Sie die Verbindung oder versuchen Sie es erneut.',
 ): string {
-  const e = error as { errors?: Record<string, string[]>; detail?: string; title?: string } | undefined
-  if (e?.errors) return Object.values(e.errors).flat().join(' ')
-  return e?.detail ?? e?.title ?? fallback
+  return apiProblemText(error, fallback)
 }

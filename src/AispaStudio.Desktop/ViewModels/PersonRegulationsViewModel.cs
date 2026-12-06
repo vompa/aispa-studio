@@ -438,6 +438,11 @@ public sealed partial class PersonRegulationsViewModel : ViewModelBase
         _ => "RuleKindField",
     };
 
+    /// <summary>Legt an oder ändert (beim Bearbeiten); liefert den Fehlertext oder <c>null</c>. <typeparamref name="TDto"/> ist die Antwort des Endpunkts.</summary>
+    private async Task<string?> SaveAsync<TDto>(string segment, object input) => (_editingId is { } id
+        ? await _context.Api.PutAsync<TDto>($"{_basePath}/{segment}/{id}", input).ConfigureAwait(true)
+        : await _context.Api.PostAsync<TDto>($"{_basePath}/{segment}", input).ConfigureAwait(true)).Error;
+
     private async Task<bool> SaveFormAsync()
     {
         if (!Check())
@@ -446,17 +451,15 @@ public sealed partial class PersonRegulationsViewModel : ViewModelBase
         }
 
         Error = null;
-        var (segment, input) = _form switch
+        var failed = _form switch
         {
-            FormKind.Note => ("notes", (object)new StaffNoteInput(NoteText.Trim(), SelectedVisibility!.Value, ShowAsSymbol, ValidFrom, ValidUntil)),
-            FormKind.Rule => ("rules", new StaffRuleInput(SelectedRuleKind!.Value, ValidFrom!.Value, ValidUntil, ShowsLatestEnd ? LatestEnd : null, ShowsMaxHours ? MaxHours : null,
-                ShowsDaysOff ? [.. Days.Where(d => d.IsChecked).Select(d => d.Day)] : null, string.IsNullOrWhiteSpace(Reason) ? null : Reason.Trim())),
-            _ => ("powers", new StaffPowerInput(SelectedPowerKind!.Value, ValidFrom!.Value, ValidUntil)),
+            FormKind.Note => await SaveAsync<StaffNoteDto>("notes", new StaffNoteInput(NoteText.Trim(), SelectedVisibility!.Value, ShowAsSymbol, ValidFrom, ValidUntil)).ConfigureAwait(true),
+            FormKind.Rule => await SaveAsync<StaffRuleDto>("rules", new StaffRuleInput(SelectedRuleKind!.Value, ValidFrom!.Value, ValidUntil, ShowsLatestEnd ? LatestEnd : null,
+                ShowsMaxHours ? MaxHours : null, ShowsDaysOff ? [.. Days.Where(d => d.IsChecked).Select(d => d.Day)] : null, string.IsNullOrWhiteSpace(Reason) ? null : Reason.Trim()))
+                .ConfigureAwait(true),
+            _ => await SaveAsync<StaffPowerDto>("powers", new StaffPowerInput(SelectedPowerKind!.Value, ValidFrom!.Value, ValidUntil)).ConfigureAwait(true),
         };
-        var result = _editingId is { } id
-            ? await _context.Api.PutAsync<object>($"{_basePath}/{segment}/{id}", input).ConfigureAwait(true)
-            : await _context.Api.PostAsync<object>($"{_basePath}/{segment}", input).ConfigureAwait(true);
-        if (result.Error is { } error)
+        if (failed is { } error)
         {
             Error = error;
             return false;

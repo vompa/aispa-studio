@@ -1,13 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import {
-  api,
-  fieldErrors,
-  type DayPart,
-  type OnlineLocation,
-  type OnlineTreatment,
-  type WaitlistConfirmation,
-  type WaitlistEntryDto,
-} from './api'
+import { fieldErrors } from '../api/problem'
+import { api, type DayPart, type OnlineLocation, type OnlineTreatment, type WaitlistConfirmation, type WaitlistEntryDto } from './api'
 import { Alert, Field, Heading, Status } from './components'
 import { useNotice } from './notice'
 import { addDays, formatDateTime, formatDay, useT } from './i18n'

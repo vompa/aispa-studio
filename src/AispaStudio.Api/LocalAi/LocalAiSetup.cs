@@ -1,6 +1,7 @@
 using AispaStudio.Api.Access;
 using AispaStudio.Api.MailIntake.Assistant;
 using AispaStudio.Contracts;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.Options;
 using Wolverine;
 
@@ -51,11 +52,11 @@ internal static class LocalAiSetup
             .WithName("GetAiStatus")
             .WithSummary("Zeigt, ob Claude eingeschaltet ist, welche Claude-Modelle gelten und wie es um das optionale lokale KI-Modell steht (ADR 0057).");
 
-        group.MapPost("/local/download", async (IOptions<LocalModelOptions> options, LocalModelStatus status, IMessageBus bus) =>
+        group.MapPost("/local/download", async Task<Results<Accepted, ProblemHttpResult>> (IOptions<LocalModelOptions> options, LocalModelStatus status, IMessageBus bus) =>
             {
                 if (!options.Value.Enabled)
                 {
-                    return Results.Problem("Das lokale KI-Modell ist nicht eingerichtet.", statusCode: StatusCodes.Status409Conflict);
+                    return TypedResults.Problem("Das lokale KI-Modell ist nicht eingerichtet.", statusCode: StatusCodes.Status409Conflict);
                 }
 
                 if (!status.Downloading)
@@ -63,8 +64,9 @@ internal static class LocalAiSetup
                     await bus.PublishAsync(new LocalModelPullRequested(Guid.CreateVersion7()));
                 }
 
-                return Results.Accepted();
+                return TypedResults.Accepted((string?)null);
             })
+            .ProducesProblem(StatusCodes.Status409Conflict)
             .RequirePermission(AccessRight.ManageOrganization)
             .WithName("DownloadLocalAiModel")
             .WithSummary("Lädt das lokale KI-Modell im Hintergrund herunter; den Fortschritt zeigt GET /api/system/ai.");

@@ -4,6 +4,7 @@ using AispaStudio.Api.Data;
 using AispaStudio.Api.Documents;
 using AispaStudio.Api.Online;
 using AispaStudio.Api.Scheduling;
+using AispaStudio.Api.System;
 using AispaStudio.Contracts;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -41,6 +42,7 @@ internal static class VoucherListEndpoints
                 var data = new VoucherListDocument.Data(location.Name, location.Currency, filter, entries);
                 return DocumentFiles.Pdf(VoucherListDocument.Build(data, header), VoucherListDocument.FileName(location.Name, today));
             })
+            .ProducesFile(DocumentFiles.PdfContentType)
             .WithName("VoucherListPdf")
             .AlsoAllow(AccessRight.ViewAmountReports, insteadOf: AccessRight.SuperviseCash)
             .WithSummary(

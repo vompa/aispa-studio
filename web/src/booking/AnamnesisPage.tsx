@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { api, fieldErrors, type AnamnesisFormDefinition, type AnamnesisLinkInfo } from './api'
+import { fieldErrors } from '../api/problem'
+import { api, type AnamnesisFormDefinition, type AnamnesisLinkInfo } from './api'
 import { Alert, Field, Heading, Status } from './components'
 import { formatDateTime, useT } from './i18n'
 import { href } from './router'

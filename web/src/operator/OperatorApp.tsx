@@ -1,5 +1,6 @@
 import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from 'react'
 import { api, type BookingChannel, type IntakeRouteDto, type OperatorSpaDto, type SubscriptionPlan } from '../api/client'
+import { problemText } from '../api/problem'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { FormField } from '../components/FormField'
 import { useFormErrors } from '../components/useFormErrors'
@@ -38,12 +39,6 @@ function storeKey(key: string | null) {
   } catch {
     // Privater Modus: dann bei jedem Neuladen neu eingeben.
   }
-}
-
-function problemText(error: unknown, fallback: string): string {
-  const e = error as { errors?: Record<string, string[]>; detail?: string; title?: string } | undefined
-  if (e?.errors) return Object.values(e.errors).flat().join(' ')
-  return e?.detail ?? e?.title ?? fallback
 }
 
 /** Spas laden; ein falscher oder abgeschalteter Schlüssel wird aus dem Tab entfernt. */
