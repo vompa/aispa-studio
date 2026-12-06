@@ -179,6 +179,8 @@ builder.Services.AddOpenApi(options => options.AddDocumentTransformer((document,
 }));
 // ADR 0085: /api/v1/… auf die Endpunkte unter /api/… umschreiben, bevor das Routing und jede Pfadprüfung laufen.
 builder.Services.AddApiVersion();
+// ADR 0113: JSON der Team-API mit Brotli oder gzip; Anmeldung, Kundenbereich und Antworten mit Geheimnis bleiben unkomprimiert.
+builder.Services.AddApiCompression();
 var signalR = builder.Services.AddSignalR()
     .AddJsonProtocol(o => o.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddSingleton(TimeProvider.System);
@@ -328,6 +330,8 @@ app.LogLiveBackplane(liveBackplane);
 await app.PrepareKeyStoreAsync(keyStore);
 
 app.UseConfiguredForwardedHeaders(forwardedHeaders);
+// Vor dem Fehlerbehandler, damit auch ProblemDetails komprimiert werden; welche Antworten, entscheidet ApiCompression.
+app.UseResponseCompression();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseClientAbort();

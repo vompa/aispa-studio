@@ -10,6 +10,7 @@ using AispaStudio.Api.Pos.VatIds;
 using AispaStudio.Api.Scheduling;
 using AispaStudio.Api.Staff;
 using AispaStudio.Api.Stock;
+using AispaStudio.Api.System;
 using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -155,6 +156,8 @@ internal static class PosEndpoints
                 return Respond(await pos.FiscalRegistrationAsync(registerId, ct));
             })
             .WithName("GetFiscalRegistration").RequirePermission(AccessRight.ManageLocation)
+            // Trägt den Umsatzzählerschlüssel (AES) im Rumpf (ADR 0113).
+            .WithoutCompression()
             .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
 
         group.MapGet("/registers/{registerId:guid}/fiscal-credentials", async (Guid registerId, PosService pos, CancellationToken ct) =>

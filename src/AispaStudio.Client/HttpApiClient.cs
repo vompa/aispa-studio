@@ -149,6 +149,8 @@ public partial class HttpApiClient : IAispaApi
             CookieContainer = cookies,
             UseCookies = true,
             AllowAutoRedirect = allowRedirects,
+            // Die API komprimiert JSON mit Brotli oder gzip (ADR 0113); der Handler fragt danach und entpackt selbst.
+            AutomaticDecompression = DecompressionMethods.Brotli | DecompressionMethods.GZip,
             ServerCertificateCustomValidationCallback = _serverCertificate is null ? null : (_, certificate, _, _) => _serverCertificate(certificate),
         };
         return new(cookies, new HttpClient(new CancellationTrackingHandler(handler, disposeHandler: _handler is null))

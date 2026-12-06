@@ -168,6 +168,8 @@ internal static class StaffEndpoints
                 return TypedResults.Created($"/api/staff/invitations/{invitation.Id}", new InvitationCreated(ToDto(invitation), token, link));
             })
             .WithName("CreateInvitation")
+            // Der Einladungs-Token steht im Rumpf (ADR 0113).
+            .WithoutCompression()
             .WithSummary("Erstellt einen Einladungslink (7 Tage gültig, einmal verwendbar) und schickt die Einladung per Mail. Der Token steht nur in dieser Antwort.");
 
         invitations.MapDelete("/invitations/{invitationId:guid}", async Task<Results<NoContent, NotFound>> (

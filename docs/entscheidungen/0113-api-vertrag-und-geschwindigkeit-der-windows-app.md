@@ -1,8 +1,8 @@
 # 0113. API-Vertrag und Geschwindigkeit der Windows-App: Pfade prüfen, komprimieren, zwischenspeichern; kein Rust
 
-- **Status:** vorgeschlagen
+- **Status:** angenommen
 - **Datum:** 06.12.2026
-- **Entschieden von:** Auftraggeber (Auftrag „Alle empfohlenen Punkte in ein ADR“, 06.12.2026), Ausarbeitung Claude
+- **Entschieden von:** Auftraggeber (Auftrag „Alle empfohlenen Punkte in ein ADR“ und „Angenommen, setz Punkt 2 und 3 um“, 06.12.2026), Ausarbeitung Claude
 
 ## Kontext
 
@@ -45,11 +45,13 @@ Der Auftraggeber hat gefragt, ob ein Backend in Rust mit OpenAPI und einem .NET-
    - Damit gilt für Web und Windows-App dasselbe: Das OpenAPI-Dokument ist der Vertrag, und die CI prüft beide dagegen.
 
 3. **Antworten komprimieren, in der API selbst.**
-   - `AddResponseCompression` mit Brotli und gzip, Stufe `Fastest`, `EnableForHttps = true`, für `application/json` und `application/problem+json`. Die Komprimierung liegt in der API und nicht im Proxy, damit sie auch im Einzelplatz und auf Azure wirkt.
-   - Ausgenommen sind Antworten, die ein Geheimnis im Rumpf tragen und Eingaben der Anfrage spiegeln können (Schutz vor BREACH): Anmeldung, Einmal-Codes, Gerätebindung, Wiederherstellungscodes, Zugangsdaten. Diese Endpunkte bekommen eine Kennzeichnung, und die Komprimierung lässt sie aus.
-   - Kein Komprimieren für `/hubs/` (SignalR), Webhooks, Dateien, die schon komprimiert sind (PDF, XLSX, DOCX, ZIP, Bilder), und Antworten unter 1 KB.
+   - `AddResponseCompression` mit Brotli und gzip, Stufe `Fastest`, `EnableForHttps = true`, für `application/json` und `application/problem+json` (`src/AispaStudio.Api/System/ApiCompression.cs`). Die Komprimierung liegt in der API und nicht im Proxy, damit sie auch im Einzelplatz und auf Azure wirkt.
+   - **Nur die Team-API.** Ihr Anmelde-Cookie ist `SameSite=Strict`, eine fremde Seite kann die Anfragen also nicht mit dem Cookie auslösen. Das ist die Voraussetzung, unter der eine komprimierte Antwort mit Geheimnis über ihre Länge etwas verraten könnte (BREACH).
+   - **Nie komprimiert:** Anmeldung (`/api/auth`), Kopplung und Sitzung der Anzeigen (`/api/display`), der ganze Kundenbereich (`/api/online`, Cookie nur `Lax`, Tokens in vielen Antworten), Webhooks (`/api/hooks`), Betreiber (`/api/operator`), jeder Endpunkt mit dem Rate-Limit `online-sensitive` und jeder Endpunkt mit der Kennzeichnung `.WithoutCompression()`. Gekennzeichnet sind heute `CreateInvitation` (Einladungs-Token) und `GetFiscalRegistration` (Umsatzzählerschlüssel).
+   - Nicht betroffen sind `/hubs/` (SignalR), Seiten und Dateien der Oberfläche und alles, was nicht JSON ist (PDF, XLSX, DOCX, ZIP, Bilder, ESC/POS).
+   - Antworten mit bekannter Länge unter 1 KB bleiben unkomprimiert. JSON der Endpunkte wird ohne Längenangabe gestreamt und daher immer komprimiert, wenn der Client es anbietet.
    - Die Windows-App setzt im `HttpClientHandler` `AutomaticDecompression = DecompressionMethods.Brotli | DecompressionMethods.GZip`.
-   - Ein API-Test prüft beides: komprimiert bei einer großen Liste mit `Accept-Encoding: br`, nicht komprimiert bei einem ausgenommenen Endpunkt.
+   - `ApiCompressionTests` prüfen: Liste der Team-API mit `br` und mit `gzip` komprimiert und lesbar, `/api/v1/auth/me` und eine Anfrage ohne `Accept-Encoding` unkomprimiert, und ein Scan über alle Endpunkte, der jeden Endpunkt mit einem bekannten Geheimnis-Typ im Rumpf als ausgenommen nachweist.
 
 4. **ETags für Stammdaten.**
    - Lesende Endpunkte für Daten, die sich selten ändern (Behandlungen, Räume, Geräte, Preisregeln, Einstellungen, Öffnungszeiten), liefern ein schwaches ETag. `If-None-Match` beantworten sie mit `304 Not Modified`.
@@ -82,10 +84,10 @@ Mit der Ausnahme für Geheimnisse bleibt die Komprimierung unter HTTPS vertretba
 
 ## Folgen und Stand
 
-- **Gebaut ist nichts.** Das ADR ist vorgeschlagen. Mit der Annahme durch den Auftraggeber werden die Punkte 2 und 3 die erste Umsetzung. Sie sind unabhängig voneinander und je ein eigener PR.
-- **Betroffen:** `src/AispaStudio.Api/Program.cs` (Komprimierung, Kennzeichnung der Ausnahmen), `src/AispaStudio.Client/HttpApiClient.cs` (`CreateTransport`, später ETag), `src/AispaStudio.Client/ApiJson.cs` (Source-Generation), `tests/AispaStudio.Api.Tests` (Pfad-Test, Komprimierungstest).
-- **Neue Pakete:** keine. `Microsoft.AspNetCore.ResponseCompression` gehört zum Framework, die Source-Generation zu `System.Text.Json`.
-- **Offen:** die Liste der Endpunkte mit Geheimnis im Rumpf (vor der Umsetzung von Punkt 3 vollständig aus den Endpunkten mit `RequireRateLimiting(OnlineSetup.SensitiveRateLimit)` und den Anmeldepfaden ableiten) und die Masken für Punkt 7.2, sobald Traces aus einem Spa mit echten Daten vorliegen.
+- **Umgesetzt (06.12.2026):** Punkt 2 (`tests/AispaStudio.Api.Tests/DesktopApiPathTests.cs`) und Punkt 3 (`src/AispaStudio.Api/System/ApiCompression.cs`, `Program.cs`, `HttpApiClient.CreateTransport`, Tests in `ApiCompressionTests`). Der Pfad-Test fand beim ersten Lauf keine Abweichung: 632 der 637 Pfad-Literale sind geprüft. Die übrigen fünf Fundstellen deckt die Ausnahmeliste mit Grund ab: drei Präfixe des Offline-Stands und der Endpunkt `api/auth/dev/accounts`, der nur in Development besteht und nicht im Dokument steht.
+- **Grenzen des Pfad-Tests:** Ein interpolierter Teil passt auf jedes Segment, also auch auf eine Aktion wie `{decision}`. Ob deren Werte (`approve`, `decline`) existieren, prüft er nicht. Pfade, die erst zur Laufzeit zusammengesetzt werden, sieht er nicht.
+- **Offen:** Punkt 4 (ETags), Punkt 5 (Source-Generation) und Punkt 7.2 bis 7.3, sobald Traces aus einem Spa mit echten Daten vorliegen. Neue Endpunkte mit Geheimnis im Rumpf brauchen `.WithoutCompression()` und einen Eintrag in `ApiCompressionTests.SecretResponses` oder `SecretEndpointNames`.
+- **Neue Pakete:** keine. `Microsoft.AspNetCore.ResponseCompression` gehört zum Framework.
 - **Unberührt:** [ADR 0085](0085-api-version-in-den-pfaden.md) (Version im Pfad, Offline-Stand behält `api/…`), [ADR 0005](0005-offline-windows-app-am-empfang.md) (Offline-Betrieb), [ADR 0016](0016-hosting-azure-portabel.md) (Hosting).
 
 ## Quellen

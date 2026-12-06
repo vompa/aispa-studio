@@ -9701,3 +9701,14 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): kurze Sätze, keine Sie-Form, „der Auftraggeber“, englische Namen nur dort, wo sie im Code so heißen.
 - **Bewusst offen:** ob `I18Next.Net` als Fork unter `vompa` gespiegelt wird (ein Maintainer, lange Pause vor 2.0.0); die Sprachenliste, Hilfe und Handbuchbilder, die Freigabe der Pflichttexte und die Sprache je Benutzerin; ob der Kundenbereich mit seinem Budget von 100 kB gzip nachzieht; die Slice-Schätzung ist nach [ADR 0084](../entscheidungen/0084-alle-masken-nativ-web-fuer-dashboard-und-handy.md) und nach dieser Entscheidung nicht neu gerechnet.
 - **Testaufwand:** keine Tests (reine Dokumentation).
+
+## API-Vertrag und Komprimierung (ADR 0113, Punkte 2 und 3, 06.12.2026)
+
+- **Auftrag:** Der Auftraggeber hat ADR 0113 angenommen: „Angenommen, setz Punkt 2 und 3 um“.
+- **Was:** `DesktopApiPathTests` prüft jedes Pfad-Literal `"api/…"` der Windows-App gegen `web/openapi/aispa-api.json`, bei erkennbarem HTTP-Aufruf auch die Methode. `ApiCompression` komprimiert JSON der Team-API mit Brotli oder gzip; die Windows-App entpackt über `AutomaticDecompression`.
+- **Detailentscheidungen:**
+  - **Pfad-Test ohne Server:** Er liest Quelltext und Dokument, liegt deshalb in `AispaStudio.Api.Tests` (die Desktop-Tests laufen nur unter Windows). Ein interpolierter Teil passt auf jedes Segment. Vier Ausnahmen mit Grund; ein Eintrag ohne Fundstelle lässt den Test scheitern.
+  - **Komprimierung nur für die Team-API:** Deren Cookie ist `SameSite=Strict`. Anmeldung, Anzeigen, Kundenbereich, Webhooks, Betreiber, Endpunkte mit `online-sensitive` und Endpunkte mit `.WithoutCompression()` (`CreateInvitation`, `GetFiscalRegistration`) bleiben unkomprimiert (BREACH).
+  - **Vor dem Fehlerbehandler eingehängt,** damit auch ProblemDetails komprimiert werden.
+- **Geprüft:** `DesktopApiPathTests` und `ApiCompressionTests` 29 von 29 grün. Gegenprobe: Ohne `.WithoutCompression()` an `CreateInvitation` und mit einem falschen Pfad in `AbsenceRequestsViewModel` schlugen beide Tests mit der erwarteten Meldung fehl. `web/openapi` unverändert. Der Release-Build der ganzen Lösung, `dotnet format` und die volle API-Testsuite liefen beim Commit noch.
+- **Testaufwand:** 2 neue Testklassen (1 ohne Server, 1 mit API); drei Läufe der beiden Klassen (Docker fehlte, grün, Gegenprobe rot).
