@@ -729,12 +729,9 @@ public sealed partial class ViewTests
             await Pump(Settling);
 
             Assert.True(Shows(window, "1 Hinweis zur Bedarfsprüfung"));
-            Assert.False(Shows(window, "Massageöl: Bestand 10 Flasche reicht nicht für alle gebuchten Termine (Bedarf 12 Flasche)."));
-            Named<Expander>(window, "DemandWarnings").IsExpanded = true;
-            await Pump(Settling);
-            Assert.True(Shows(window, "Massageöl: Bestand 10 Flasche reicht nicht für alle gebuchten Termine (Bedarf 12 Flasche)."));
+            Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), t => t.Text?.StartsWith("Fehlt ab ", StringComparison.Ordinal) == true);
             var row = window.GetVisualDescendants().OfType<Grid>().First(g => AutomationProperties.GetName(g)?.StartsWith("Massageöl, Bestand", StringComparison.Ordinal) == true);
-            Assert.Equal("Massageöl, Bestand 10 Flasche, Bedarf 12 Flasche, es fehlen 2 Flasche, 4 Termine, danach noch für 0 Behandlungen", AutomationProperties.GetName(row));
+            Assert.StartsWith("Massageöl, Bestand 10 Flasche, Bedarf 12 Flasche, es fehlen 2 Flasche, 4 Termine, danach noch für 0 Behandlungen", AutomationProperties.GetName(row), StringComparison.Ordinal);
             Assert.Contains(row.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "2 Flasche");
             Assert.Equal(1, CallsTo(api, $"GET {Route("/demand?from=2026-10-19&until=2026-10-25")}"));
 

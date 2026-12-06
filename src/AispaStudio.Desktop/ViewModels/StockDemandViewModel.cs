@@ -14,13 +14,19 @@ public sealed record DemandPeriod(int Days, string Label)
 }
 
 /// <summary>Bedarf eines Materials im Zeitraum; alle Zahlen stammen aus der API.</summary>
-public sealed record DemandRow(string Material, string OnHandText, string NeededText, string ShortfallText, bool IsShort, string AppointmentsText, string LeftText)
+public sealed record DemandRow(string Material, string OnHandText, string NeededText, string ShortfallText, bool IsShort, string AppointmentsText, string LeftText, string Hint = "")
 {
+    public bool HasHint => Hint.Length > 0;
+
     /// <summary>Der Übersetzer für den Namen, den die Zeile selbst zusammensetzt.</summary>
     internal ITranslator Translator { get; init; } = Translations.German;
 
+    /// <summary>Der volle Satz der API zum Hinweis; er hängt am Namen der Zeile für Screenreader.</summary>
+    internal string? Message { get; init; }
+
     public string Summary => Translator.Translate(IsShort ? TextKeys.Keys.Stock.Demand.SummaryShort : TextKeys.Keys.Stock.Demand.Summary,
-        new { material = Material, onHand = OnHandText, needed = NeededText, shortfall = ShortfallText, appointments = AppointmentsText, left = LeftText });
+        new { material = Material, onHand = OnHandText, needed = NeededText, shortfall = ShortfallText, appointments = AppointmentsText, left = LeftText })
+        + (string.IsNullOrEmpty(Message) ? "" : $". {Message}");
 
     public override string ToString() => Summary;
 }
@@ -57,15 +63,12 @@ public sealed partial class StockDemandViewModel : LocalizedViewModel
 
     public bool HasLoadError => LoadError is not null;
 
+    /// <summary>Die eine Zeile über der Tabelle („2 Hinweise zur Bedarfsprüfung“); die Hinweise selbst stehen als Spalte „Hinweis“ in den Zeilen.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasWarnings))]
-    public partial string? WarningText { get; private set; }
-
-    public bool HasWarnings => WarningText is not null;
-
-    /// <summary>Die eine Zeile über den Hinweisen („2 Hinweise zur Bedarfsprüfung“); die Hinweise selbst stehen aufgeklappt darunter, nicht als Textwand.</summary>
-    [ObservableProperty]
     public partial string? WarningTitle { get; private set; }
+
+    public bool HasWarnings => WarningTitle is not null;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSummary))]
@@ -110,11 +113,10 @@ public sealed partial class StockDemandViewModel : LocalizedViewModel
         foreach (var line in demand?.Lines ?? [])
         {
             Rows.Add(new DemandRow(line.ItemName, Amount(line.OnHand, line), Amount(line.Needed, line), line.Shortfall > 0 ? Amount(line.Shortfall, line) : "", line.Shortfall > 0,
-                T(TextKeys.Keys.Stock.Demand.Appointments, new { count = line.Appointments }), T(TextKeys.Keys.Stock.Demand.TreatmentsLeft, new { count = line.TreatmentsLeft }))
-            { Translator = Translator });
+                T(TextKeys.Keys.Stock.Demand.Appointments, new { count = line.Appointments }), T(TextKeys.Keys.Stock.Demand.TreatmentsLeft, new { count = line.TreatmentsLeft }), Hint(line))
+            { Translator = Translator, Message = line.Message });
         }
 
-        WarningText = demand is { Warnings.Count: > 0 } ? string.Join(Environment.NewLine, demand.Warnings.Select(w => w.Message)) : null;
         WarningTitle = demand is { Warnings.Count: > 0 } ? (demand.Warnings.Count == 1 ? T(TextKeys.Keys.Stock.Demand.WarningTitle) : T(TextKeys.Keys.Stock.Demand.WarningTitleMany, new { count = demand.Warnings.Count })) : null;
         SummaryText = demand is null or { Warnings.Count: > 0 } ? null : demand.Appointments switch
         {
@@ -124,6 +126,17 @@ public sealed partial class StockDemandViewModel : LocalizedViewModel
         };
         OnPropertyChanged(nameof(HasRows));
     }
+
+    /// <summary>Kurzer Text für die Spalte „Hinweis“; der volle Satz der API steht als Name der Zeile.</summary>
+    private string Hint(StockDemandLine line) => line.Warning switch
+    {
+        StockWarningKind.Insufficient => line.ShortFrom is { } from
+            ? T(TextKeys.Keys.Stock.Demand.HintShortFrom, new { from = TimeZoneInfo.ConvertTime(from, _time.LocalTimeZone).ToString("dd.MM. HH:mm", CultureInfo.InvariantCulture) })
+            : T(TextKeys.Keys.Stock.Demand.HintShort),
+        StockWarningKind.BelowMinimum => T(TextKeys.Keys.Stock.Demand.HintBelowMinimum, new { minimum = Amount(line.MinimumQuantity, line) }),
+        StockWarningKind.LowCoverage => T(TextKeys.Keys.Stock.Demand.HintLowCoverage),
+        _ => "",
+    };
 
     private static string Amount(decimal value, StockDemandLine line) => $"{StockFormat.Quantity(value)} {line.Unit}";
 

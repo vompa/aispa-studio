@@ -190,6 +190,9 @@
     "textBlock7": {
       "text": "Danach noch für"
     },
+    "textBlock8": {
+      "text": "Hinweis"
+    },
     "demandList": {
       "automationName": "Bedarf je Material"
     },
@@ -207,7 +210,11 @@
     "appointments_one": "{{count}} Termin",
     "appointments_other": "{{count}} Termine",
     "treatmentsLeft_one": "{{count}} Behandlung",
-    "treatmentsLeft_other": "{{count}} Behandlungen"
+    "treatmentsLeft_other": "{{count}} Behandlungen",
+    "hintShortFrom": "Fehlt ab {{from}}",
+    "hintShort": "Bestand reicht nicht",
+    "hintBelowMinimum": "Unter Mindestmenge ({{minimum}})",
+    "hintLowCoverage": "Reicht nur für wenige Behandlungen"
   },
   "itemForm": {
     "itemInactiveNote": {

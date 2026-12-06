@@ -573,6 +573,15 @@ Expected: Der Vorschlag nennt diese Person nicht mehr; Wochentag und Tageszeit b
 Closes: Aufgabe T-208
 Result: ☐
 
+### T-240 – Bedarfsprüfung: Hinweis als Spalte
+Start: Windows-App mit Beispieldaten, als Inhaberin; „Lager“ › Reiter **Bestellen**.
+1. Bei **Zeitraum** „Nächste 14 Tage“ wählen und die Tabelle der Bedarfsprüfung ansehen.
+Expected: Über der Tabelle steht nur die Zeile mit der Zahl der Hinweise, kein Aufklappbereich. Die Spalte **Hinweis** steht rechts in Schrift und Zeilenhöhe der übrigen Spalten (nicht kleiner), in der Farbe wie „Fehlt“. Zeilen ohne Hinweis lassen sie leer.
+2. Eine Zeile mit fehlendem Material, eine unter der Mindestmenge und eine mit knappem Rest vergleichen; das Fenster auf die Mindestgröße (1100 × 680) verkleinern.
+Expected: Die Texte lauten „Fehlt ab TT.MM. hh:mm“, „Unter Mindestmenge (… )“ und „Reicht nur für wenige Behandlungen“. Im Mindestfenster rollt die Tabelle seitwärts, nichts wird abgeschnitten.
+Closes: Aufgabe T-240
+Result: ☐
+
 ### T-239 – Lager „Zu tun“: ablaufende Chargen einzeln, Kachel klickbar
 Start: Windows-App mit Beispieldaten, echtes Fenster; „Lager“, Reiter „Zu tun“; Material mit mehreren Chargen, die in den nächsten Tagen ablaufen (Wareneingang mit Ablaufdatum).
 1. Als Inhaberin zwei bald ablaufende Chargen anlegen und „Was ist zu tun“ ansehen.

@@ -16,10 +16,8 @@
         <ComboBox x:Name="DemandPeriodField" ItemsSource="{Binding Periods}" SelectedItem="{Binding SelectedPeriod}" MinWidth="200" />
       </ui:FormField>
       <ui:InfoBar Severity="Error" Title="{loc:T stock.demand.infoBar.title}" Message="{Binding LoadError}" IsVisible="{Binding HasLoadError}" ActionText="{loc:T stock.demand.infoBar.actionText}" ActionCommand="{Binding LoadCommand}" />
-      <!-- Die Hinweise stehen hinter einer Zeile mit ihrer Zahl, nicht als gelbe Textwand (R07 Slice 143) -->
-      <Expander x:Name="DemandWarnings" Header="{Binding WarningTitle}" IsVisible="{Binding HasWarnings}" HorizontalAlignment="Stretch">
-        <TextBlock Text="{Binding WarningText}" Classes="warn small" TextWrapping="Wrap" />
-      </Expander>
+      <!-- Eine Zeile mit der Zahl der Hinweise; die Hinweise selbst stehen als Spalte „Hinweis“ in der Tabelle (T-240) -->
+      <TextBlock x:Name="DemandWarnings" Text="{Binding WarningTitle}" Classes="warn" TextWrapping="Wrap" IsVisible="{Binding HasWarnings}" />
       <TextBlock Text="{Binding SummaryText}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding HasSummary}" />
 
       <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" IsVisible="{Binding HasRows}">
@@ -32,6 +30,7 @@
               <ColumnDefinition Width="Auto" SharedSizeGroup="Shortfall" />
               <ColumnDefinition Width="Auto" SharedSizeGroup="Appointments" />
               <ColumnDefinition Width="Auto" SharedSizeGroup="Left" />
+              <ColumnDefinition Width="Auto" SharedSizeGroup="Hint" />
             </Grid.ColumnDefinitions>
             <TextBlock Text="{loc:T stock.demand.textBlock2.text}" Classes="tablehead" />
             <TextBlock Grid.Column="1" Text="{loc:T stock.demand.textBlock3.text}" Classes="tablehead" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" />
@@ -39,6 +38,7 @@
             <TextBlock Grid.Column="3" Text="{loc:T stock.demand.textBlock5.text}" Classes="tablehead" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" />
             <TextBlock Grid.Column="4" Text="{loc:T stock.demand.textBlock6.text}" Classes="tablehead" MinWidth="80" Margin="12,0,0,0" />
             <TextBlock Grid.Column="5" Text="{loc:T stock.demand.textBlock7.text}" Classes="tablehead" MinWidth="120" Margin="12,0,0,0" />
+            <TextBlock Grid.Column="6" Text="{loc:T stock.demand.textBlock8.text}" Classes="tablehead" MinWidth="200" Margin="12,0,0,0" />
           </Grid>
           <ItemsControl x:Name="DemandList" ItemsSource="{Binding Rows}" AutomationProperties.Name="{loc:T stock.demand.demandList.automationName}">
             <ItemsControl.ItemTemplate>
@@ -52,6 +52,7 @@
                       <ColumnDefinition Width="Auto" SharedSizeGroup="Shortfall" />
                       <ColumnDefinition Width="Auto" SharedSizeGroup="Appointments" />
                       <ColumnDefinition Width="Auto" SharedSizeGroup="Left" />
+                      <ColumnDefinition Width="Auto" SharedSizeGroup="Hint" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{Binding Material}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="1" Text="{Binding OnHandText}" Classes="num" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
@@ -59,6 +60,7 @@
                     <TextBlock Grid.Column="3" Text="{Binding ShortfallText}" Classes="num warn" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="4" Text="{Binding AppointmentsText}" MinWidth="80" Margin="12,0,0,0" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="5" Text="{Binding LeftText}" MinWidth="120" Margin="12,0,0,0" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="6" Text="{Binding Hint}" Classes="warn" MinWidth="200" Margin="12,0,0,0" VerticalAlignment="Center" />
                   </Grid>
                 </Border>
               </DataTemplate>

@@ -10394,6 +10394,15 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine Oberflächentexte geändert.
 - **Testaufwand:** 3 neue Testmethoden; Läufe: rot 1, grün 1.
 
+## Bedarfsprüfung: Hinweis als Spalte statt Textwand (Aufgabe T-240, 06.12.2026)
+
+- **Auftrag:** Der Auftraggeber fand den aufklappbaren Bereich „N Hinweise zur Bedarfsprüfung“ im Lager unübersichtlich: lange Sätze mit denselben Zahlen wie die Tabelle, in kleiner gelber Schrift. Entscheidung: der Hinweis wird eine Spalte der Tabelle.
+- **Was:** Der Aufklappbereich entfällt. Über der Tabelle steht nur noch die Zeile mit der Zahl der Hinweise. Die Tabelle hat die neue Spalte „Hinweis“ in Schrift und Zeilenhöhe der übrigen Spalten (Zustandsfarbe wie „Fehlt“): „Fehlt ab 02.03. 16:00“, „Bestand reicht nicht“ (ohne Zeitpunkt), „Unter Mindestmenge (10 Stk)“, „Reicht nur für wenige Behandlungen“. `DemandRow` trägt `Hint` und `HasHint`, das ViewModel baut sie aus `Warning`, `ShortFrom` und `MinimumQuantity` der Zeile; keine Änderung an der API. Der volle Satz der API hängt am Namen der Zeile für Screenreader (`DemandRow.Summary`). Hilfe `lager-bedarf-pruefen` und `lager` beschreiben die Spalte.
+- **Detailentscheidungen:** Die Zeit steht in der Zeitzone des Geräts wie in den übrigen Lager-Listen („dd.MM. HH:mm“). Das Web (`StockDemand.tsx`) bleibt unverändert. Der Name der Zeile besteht nun aus dem bisherigen Satz und angehängt dem Satz der API; die Beschreibung des Auftrags („der volle Satz bleibt als Name“) galt vorher nicht, der Name war der zusammengesetzte Satz.
+- **Veraltete Handbuchbilder (nicht neu erzeugt):** `verwaltung-lager-bedarf` (zeigt noch den Aufklappbereich und die Tabelle ohne Spalte „Hinweis“); wird mit dem nächsten Bildlauf erneuert.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): kurze Sätze, aktiv, Rolle statt Name; neue Texte im Katalog, Sperrliste unverändert.
+- **Testaufwand:** 2 neue Testmethoden, 1 angepasste; ViewModel-Ebene.
+
 ## Lager „Zu tun“: ablaufende Chargen einzeln, Kachel immer klickbar (Aufgabe T-239, 06.12.2026)
 
 - **Auftrag:** Im Reiter „Zu tun“ des Lagers zeigte „Was ist zu tun“ von mehreren ablaufenden Chargen nur die erste („… und 1 weitere“), und die Kachel „Chargen laufen ab“ war ohne Verwaltungsrecht nicht klickbar. Der Auftraggeber hat entschieden: jede Charge als eigene Zeile, die Kachel immer klickbar.

@@ -147,11 +147,11 @@ Scannen an der Kassa: [Artikel verkaufen](hilfe:kassa-artikel-verkaufen#scannen)
 
 Die Bedarfsprüfung rechnet zwei Dinge gegeneinander. Das eine ist der Verbrauch der gebuchten, noch offenen Termine eines Zeitraums. Das andere ist der Bestand am gewählten Standort. Die Bedarfsprüfung zählt das Material im Rezept der Behandlungen (Kosten). Dazu zählt sie die Mengen bei „Zum Termin bereitstellen“. Die Prüfung bucht nichts. AISPA Studio bucht weiter erst ab, wenn eine Behandlung abgeschlossen ist. Sehen dürfen die Prüfung alle, die buchen dürfen.
 
-Die Bedarfsprüfung steht im Reiter **Bestellen**. Bei **Zeitraum** stehen heute, die nächsten 7 Tage und die nächsten 14 Tage zur Wahl. Darunter steht die aufklappbare Zeile **Hinweise zur Bedarfsprüfung**. Dort steht auch eine Tabelle mit Bestand, Bedarf, „Fehlt“, Terminen und „Danach noch für“. „Danach noch für“ zeigt, für wie viele weitere Behandlungen der Rest reicht. Die Hinweise sind:
+Die Bedarfsprüfung steht im Reiter **Bestellen**. Bei **Zeitraum** stehen heute, die nächsten 7 Tage und die nächsten 14 Tage zur Wahl. Darunter steht, wie viele Hinweise es gibt. Die Tabelle zeigt Bestand, Bedarf, „Fehlt“, Termine, „Danach noch für“ und die Spalte **Hinweis**. „Danach noch für“ zeigt, für wie viele weitere Behandlungen der Rest reicht. Die Spalte „Hinweis“ nennt kurz, was bei dem Material los ist:
 
-- „Bestand … reicht nicht für alle gebuchten Termine“, mit der Zeit, ab der es fehlt.
-- „Nach den gebuchten Terminen bleiben … unter der Mindestmenge“.
-- „Reicht … noch für N Behandlungen“, ab höchstens drei weiteren Behandlungen.
+- „Fehlt ab …“: Der Bestand reicht nicht für alle gebuchten Termine, mit der Zeit, ab der es fehlt.
+- „Unter Mindestmenge (…)“: Nach den gebuchten Terminen bleibt weniger als die Mindestmenge.
+- „Reicht nur für wenige Behandlungen“: Der Rest reicht nur noch für höchstens drei weitere Behandlungen.
 
 Dieselbe Warnung erscheint beim Buchen eines Termins, wenn der Termin eine dieser Grenzen nicht einhält. Es ist nur ein Hinweis. Die Buchung bleibt gültig. Dabei prüft AISPA Studio die nächsten 14 Tage. Was weiter entfernt liegt, meldet AISPA Studio nicht, weil bis dahin eine Nachbestellung möglich ist. Bestellte, noch nicht gelieferte Ware zählt nicht mit.
 

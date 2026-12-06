@@ -337,12 +337,34 @@ public sealed class StockSubtabsTests
     }
 
     [Fact]
-    public async Task Given_die_Bedarfspruefung_meldet_Hinweise_When_Bestellen_offen_ist_Then_zeigt_sie_eine_Zeile_mit_der_Zahl_statt_der_Textwand()
+    public async Task Given_die_Bedarfspruefung_meldet_einen_Mangel_When_Bestellen_offen_ist_Then_traegt_die_Zeile_einen_kurzen_Hinweis_mit_Datum_und_den_vollen_Satz_als_Name()
     {
         var stock = await Open(Api());
 
         Assert.Equal("1 Hinweis zur Bedarfsprüfung", stock.Demand.WarningTitle);
-        Assert.Contains("Massageöl: Bestand 10 Flasche reicht nicht", stock.Demand.WarningText, StringComparison.Ordinal);
+        var oil = Assert.Single(stock.Demand.Rows, r => r.Material == "Massageöl");
+        Assert.StartsWith("Fehlt ab 02.03.", oil.Hint, StringComparison.Ordinal);
+        Assert.True(oil.HasHint);
+        Assert.Contains("Massageöl: Bestand 10 Flasche reicht nicht", oil.Summary, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Given_ein_Material_faellt_unter_die_Mindestmenge_When_Bestellen_offen_ist_Then_nennt_der_Hinweis_die_Mindestmenge()
+    {
+        var below = new StockDemandLine(OilId, "Massageöl", "Stk", 30m, 20m, 10m, 2, 3, StockWarningKind.BelowMinimum, null, "Massageöl: nach den gebuchten Terminen bleiben 10 Stk, unter der Mindestmenge.");
+        var stock = await Open(Api().On($"GET {Route("/demand?from=2027-03-01&until=2027-03-07")}", Demand with { Lines = [below], Warnings = [below] }));
+
+        Assert.Equal("Unter Mindestmenge (10 Stk)", Assert.Single(stock.Demand.Rows).Hint);
+    }
+
+    [Fact]
+    public async Task Given_ein_Material_ohne_Hinweis_When_Bestellen_offen_ist_Then_bleibt_der_Hinweis_der_Zeile_leer()
+    {
+        var stock = await Open(Api());
+
+        var towel = Assert.Single(stock.Demand.Rows, r => r.Material == "Handtuch");
+        Assert.Equal("", towel.Hint);
+        Assert.False(towel.HasHint);
     }
 
     [Fact]
