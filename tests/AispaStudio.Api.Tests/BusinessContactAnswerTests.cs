@@ -245,4 +245,60 @@ public sealed class BusinessContactAnswerTests(ApiFixture fixture)
         Assert.StartsWith("Lohnverrechnung: Lohn & Gehalt Muster OG", payroll.Text, StringComparison.Ordinal);
         Assert.Equal(AssistantBlockKind.Denied, denied.Kind);
     }
+
+    [Fact]
+    public async Task Ein_freies_Wort_wie_Einbruch_findet_den_Eintrag_in_den_Betriebsinfos()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        await SeedAsync(spa);
+
+        var answer = await AnswerKit.AskAsync(spa.Client, "Einbruch", spa.Location.Id);
+
+        Assert.NotNull(answer.Block);
+        Assert.Equal(AssistantBlockKind.Answer, answer.Block.Kind);
+        Assert.Equal("Betriebsinformationen", answer.Block.Source);
+        Assert.StartsWith("Inventarversicherung: Sicher & Sound Versicherungen.", answer.Block.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Die_freie_Suche_verraet_Eintraege_der_Stufe_Leitung_nicht_und_meldet_keine_fehlende_Berechtigung()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        await SeedAsync(spa);
+        using var reception = await _kit.JoinAsync(spa, StaffRole.Reception);
+
+        var owner = await AnswerKit.AskAsync(spa.Client, "Lohnzettel", spa.Location.Id);
+        var denied = await AnswerKit.AskAsync(reception, "Lohnzettel", spa.Location.Id);
+
+        Assert.StartsWith("Lohnverrechnung: Lohn & Gehalt Muster OG", owner.Block!.Text, StringComparison.Ordinal);
+        Assert.NotEqual(AssistantBlockKind.Denied, denied.Block?.Kind);
+        Assert.NotEqual("Betriebsinformationen", denied.Block?.Source);
+        Assert.DoesNotContain("Lohn", denied.Text + denied.Block?.Text + denied.Block?.Copy, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Die_freie_Suche_findet_auch_ueber_Deckung_und_Notizen()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var plain = BusinessContactTests.Input("Gebäudeversicherung", BusinessContactCategory.Insurance, "Dach Versicherung AG", null, "+43 1 999 88 77", null);
+        var input = plain with { Coverage = "Hagelschaden bis 50.000 EUR", Notes = "Rückruf vereinbart zum Quartalsende" };
+        await spa.PostAsync<BusinessContactDto>("/api/business-contacts", input, Ct);
+
+        var coverage = await AnswerKit.AskAsync(spa.Client, "Hagelschaden", spa.Location.Id);
+        var notes = await AnswerKit.AskAsync(spa.Client, "Quartalsende", spa.Location.Id);
+
+        Assert.StartsWith("Gebäudeversicherung: Dach Versicherung AG.", coverage.Block!.Text, StringComparison.Ordinal);
+        Assert.StartsWith("Gebäudeversicherung: Dach Versicherung AG.", notes.Block!.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Eine_Frage_zu_Team_und_Kalender_bleibt_von_der_freien_Suche_unberuehrt()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        await SeedAsync(spa);
+
+        var answer = await AnswerKit.AskAsync(spa.Client, "Wer arbeitet morgen?", spa.Location.Id);
+
+        Assert.NotEqual("Betriebsinformationen", answer.Block?.Source);
+    }
 }

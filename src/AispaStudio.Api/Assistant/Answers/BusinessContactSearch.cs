@@ -6,7 +6,7 @@ namespace AispaStudio.Api.Assistant.Answers;
 
 /// <summary>
 /// Findet Einträge der Betriebsinformationen zu den Wörtern einer Frage (ADR 0074): die Wörter ohne Füllwörter („wer“, „zuständig“, „Nummer“) müssen in Bezeichnung,
-/// Firma, Ansprechperson, Zuständigkeit oder Kategorie vorkommen, als Wort, als Wortanfang („Heizung“ in „Heizungsnotdienst“) oder mit gleichem langem Anfang
+/// Firma, Ansprechperson, Zuständigkeit, Deckung, Versicherer, Notizen oder Kategorie vorkommen, als Wort, als Wortanfang („Heizung“ in „Heizungsnotdienst“) oder mit gleichem langem Anfang
 /// („Steuerberater“ zu „Steuerberatung“). Steht eine Kategorie fest, sucht es nur dort.
 /// </summary>
 internal static partial class BusinessContactSearch
@@ -54,13 +54,13 @@ internal static partial class BusinessContactSearch
 
     private static int Score(BusinessContact c, IReadOnlyList<(string Key, string Display)> words)
     {
-        var haystack = NameMatch.KeyWords(string.Join(' ', new[] { c.Designation, c.Company, c.ContactPerson, c.Responsibility, BusinessContactLabels.Keywords(c.Category) }
+        var haystack = NameMatch.KeyWords(string.Join(' ', new[] { c.Designation, c.Company, c.ContactPerson, c.Responsibility, c.Coverage, c.Insurer, c.Notes, BusinessContactLabels.Keywords(c.Category) }
             .Where(v => !string.IsNullOrWhiteSpace(v))));
         return words.Count(w => haystack.Any(h => Matches(w.Key, h)));
     }
 
     /// <summary>Gleiches Wort, ein Wort als Anfang des anderen oder ein gemeinsamer Anfang von mindestens fünf Zeichen und drei Vierteln des kürzeren Wortes.</summary>
-    private static bool Matches(string word, string other)
+    internal static bool Matches(string word, string other)
     {
         if (word == other)
         {

@@ -105,6 +105,13 @@ internal sealed class RoleAssistant(
             return Answer(denied.Text, block: denied);
         }
 
+        // Ein freies Wort („Einbruch“) kann in den Betriebsinformationen stehen; nur lesbare Treffer, sonst weiter wie bisher.
+        if (intent.Task == AssistantTask.Unknown
+            && await answers.TryFreeSearchAsync(question.Question, new AnswerContext(access, location, zone, now, today, question.GuestId, null, null), ct) is { } free)
+        {
+            return Answer(free.Text, block: free);
+        }
+
         if (intent.Task == AssistantTask.Help || intent.Task == AssistantTask.Unknown)
         {
             // Ohne erkannte Absicht nur bei einem klaren Treffer, sonst geht es wie bisher mit freien Zeiten weiter.

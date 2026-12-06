@@ -44,6 +44,23 @@ internal sealed class BusinessContactAnswers(BusinessContactService contacts) : 
         return Blocks.NotStored(topic, what, Source, manage) with { Link = manage ?? readLink };
     }
 
+    /// <summary>
+    /// Freie Suche für Fragen ohne erkannte Absicht („Einbruch“): lesbare Treffer in den Betriebsinformationen des Standorts als Antwort, sonst null. Nicht lesbare Treffer
+    /// bleiben unerwähnt, damit Einträge der Stufe „Leitung“ nicht verraten werden.
+    /// </summary>
+    public async Task<AssistantBlock?> TryFreeSearchAsync(string text, AnswerContext context, CancellationToken ct)
+    {
+        var words = BusinessContactSearch.Words(text);
+        if (words.Count == 0)
+        {
+            return null;
+        }
+
+        var found = BusinessContactSearch.Find(await contacts.ForLocationAsync(context.Location.Id, ct), null, words);
+        var readable = found.Where(c => BusinessContactRules.CanRead(context.Access, c)).ToList();
+        return readable.Count == 0 ? null : Answer(BusinessTopic.BusinessContacts, readable, FieldMasks.View(context, FieldIds.BusinessContacts));
+    }
+
     private static AssistantBlock Answer(BusinessTopic topic, List<BusinessContact> found, AssistantLink link)
     {
         if (found.Count == 1)

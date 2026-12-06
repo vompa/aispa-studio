@@ -153,6 +153,8 @@ Der Assistent beantwortet auch Fragen nach Kontakten des Betriebs. Die Antworten
 - Passt ein Eintrag, steht er mit allen Angaben da. Passen mehrere Einträge, bis zu zehn, zeigt eine Tabelle Bezeichnung, Firma, Ansprechperson und Telefon.
 - **Kopieren** legt die Angaben in die Zwischenablage. **Betriebsinformationen öffnen** führt zur Seite mit allen Einträgen.
 - Der Assistent nennt Einträge der Stufe **Leitung** nur diesen Rollen: Inhaber, Manager, Standortleitung und Backoffice. Wer diese Einträge nicht lesen darf und sonst nichts findet, bekommt „Dafür fehlt die Berechtigung“.
+- Auch ein einzelnes Wort wie „Einbruch“ genügt, wenn es in den Betriebsinformationen steht: in Bezeichnung, Firma, Ansprechperson, Zuständigkeit, Deckung, Versicherer oder Notizen. Steht dort nichts Lesbares, sucht er wie bisher im Handbuch.
+- Ein einzelnes Wort findet auch Material des Standorts, nach Bezeichnung, Lieferantennummer oder Code. Die Antwort nennt den Bestand. Das sehen alle mit dem Recht „Kalender ansehen“.
 - Ist nichts Passendes eingetragen, steht „Dazu ist nichts hinterlegt“. Wer die Einträge verwalten darf, kommt mit dem Knopf direkt zur Seite.
 - Diese Antworten formuliert die KI nie um. Nummern und Namen stehen genau so da, wie sie eingetragen sind. Nummern und Namen gehen nicht an ein Sprachmodell.
 

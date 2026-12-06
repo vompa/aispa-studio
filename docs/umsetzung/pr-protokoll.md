@@ -10394,6 +10394,28 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine Oberflächentexte geändert.
 - **Testaufwand:** 3 neue Testmethoden; Läufe: rot 1, grün 1.
 
+## Assistent findet freie Wörter in den Betriebsinformationen (T-238, 06.12.2026)
+
+- **Auftrag:** Der Auftraggeber fragte den Assistenten nach „Einbruch“ und bekam „Dazu habe ich nichts gefunden“, obwohl die „Inventar- und Einbruchversicherung“ in den Betriebsinformationen steht.
+- **Ursache:** `BusinessIntents` erkennt ein einzelnes Wort ohne Kategoriewort nicht als Kontaktfrage. Die Frage wurde `Unknown` und ging in den Handbuchzweig. Zusätzlich durchsuchte `BusinessContactSearch.Score` nur Bezeichnung, Firma, Ansprechperson, Zuständigkeit und Kategorie.
+- **Änderung:** `RoleAssistant` sucht bei `Unknown` vor dem Handbuchzweig frei in den Betriebsinformationen des Standorts (`BusinessAnswers.TryFreeSearchAsync` an `BusinessContactAnswers.TryFreeSearchAsync`). `Score` durchsucht zusätzlich Deckung, Versicherer und Notizen. Hilfetext zu den Kontakten ergänzt.
+- **Detailentscheidungen:** Nur lesbare Treffer ergeben eine Antwort (Quelle „Betriebsinformationen“, nie von der KI umformuliert). Gibt es nur Einträge der Stufe „Leitung“, die die Person nicht lesen darf, geht es wie bisher weiter und es erscheint keine Meldung „Berechtigung fehlt“, damit diese Einträge nicht verraten werden. Rechte und Standortbindung unverändert; keine Suche in anderen Verwaltungsbereichen (eigene Aufgabe, falls gewünscht).
+- **Geprüft:** 4 neue Tests in `BusinessContactAnswerTests`, vor der Änderung 3 rot, danach alle 36 der Klasse grün; Release-Build ohne Warnungen; `dotnet format --verify-no-changes`; Hilfetests (`src/help`).
+- **Nicht geprüft:** volle Suite, Desktop; Fragen aus anderen Bereichen als Betriebsinformationen.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): ein Aufzählungspunkt im Hilfetext, Sätze bis 15 Wörter.
+- **Testaufwand:** 4 neue Testmethoden; Läufe: rot 1, grün 1.
+
+## Freie Suche findet auch Material (T-243, 06.12.2026)
+
+- **Auftrag:** Der Auftraggeber gibt in der KI-Suche „Kosmetik“ ein, sieht kurz eine Suche, dann bricht sie ab, und nichts steht unter „Zuletzt gefragt“. Auch Material soll gesucht werden können.
+- **Änderung:** Die freie Suche aus T-238 (`BusinessAnswers.TryFreeSearchAsync`) sucht nach den Betriebsinformationen zusätzlich Material (`StockAnswers.TryFreeSearchAsync`): nach Bezeichnung, Lieferantennummer und Code. Die Antwort ist die vorhandene Bestandsantwort (Quelle „Lagerbestand des Standorts …“). Hilfetext ergänzt.
+- **Detailentscheidungen:** Es zählt nur Material mit Bewegungen am gefragten Standort, sonst träfe jedes Wort das Material aller Standorte. Das Recht ist wie bei den Lager-Antworten „Kalender ansehen“; ohne Recht oder ohne Treffer gibt es keine Meldung, die Frage geht weiter wie bisher. Material hat keine Kategorie; eine Suche danach entfällt.
+- **Zum Abbruch:** Die Oberfläche merkt sich die Frage vor dem Aufruf und zeigt bei einem Fehler des Aufrufs oder einer leeren Antwort nur die Meldung mit „Erneut fragen“. Der Server liefert für unbekannte Wörter eine Antwort ohne Fehler; einen Fehler im Server konnte ich im Test nicht nachstellen. Der Abbruch ist deshalb nicht belegt behoben (vermutlich fehlte dem Spa kein Treffer, sondern der Aufruf des Sprachmodells schlug fehl); er bleibt im Handtest zu beobachten.
+- **Geprüft:** 3 neue Tests in `StockAnswerTests` (Treffer nach Bezeichnung und Code, ohne Recht nichts, anderer Standort nichts), vorher rot, danach grün; Build ohne Warnungen; `dotnet format`; Hilfetests.
+- **Nicht geprüft:** volle Suite, Desktop, der Abbruch im laufenden Programm.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): ein Aufzählungspunkt im Hilfetext, Sätze bis 15 Wörter.
+- **Testaufwand:** 3 neue Testmethoden; Läufe: rot 1, grün 1.
+
 ## Kunde im Terminpanel als eigener Reiter (Aufgabe T-237, 06.12.2026)
 
 - **Auftrag:** Der Auftraggeber: „Besser wäre es, die Bearbeitung des Kunden als eigenen Tab zu öffnen.“ Bisher ersetzte das Kundenformular die Terminansicht im Panel.
