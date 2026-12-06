@@ -52,7 +52,7 @@ jobs:
         if: matrix.group == 0
         run: |
           git diff --exit-code -- web/openapi/ || {
-            echo "::error::web/openapi/aispa-api.json ist veraltet. Lokal 'dotnet build' ausführen und die Datei committen."
+            echo "::error::web/openapi/aispa-api.json ist veraltet. Lokal 'dotnet build' ausführen und die Datei committen. Danach src/AispaStudio.Client/ApiRoutes.g.cs neu erzeugen (docs/development.md, Konventionen) und mitcommitten; ApiRoutesTests prüft sie."
             exit 1
           }
 
