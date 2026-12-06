@@ -813,17 +813,15 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
             await _api.GetAsync<LocationResources>($"api/locations/{location.Id}/resources", ct).ConfigureAwait(true);
             var zone = TimeZoneInfo.FindSystemTimeZoneById(location.TimeZone);
             var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(_time.GetUtcNow(), zone).DateTime);
-            for (var i = 0; i < 7; i++)
+            // Sieben Tage in einem Aufruf; der lokale Stand legt sie je Tag ab, wie der Kalender sie ohne Verbindung sucht (ADR 0113, Punkt 7.2).
+            var days = await _api.GetAsync<List<CalendarDay>>($"api/locations/{location.Id}/calendar/days?date={today:yyyy-MM-dd}&days=7", ct)
+                .ConfigureAwait(true);
+            if (days.Status == 0)
             {
-                var day = await _api.GetAsync<CalendarDay>($"api/locations/{location.Id}/calendar?date={today.AddDays(i):yyyy-MM-dd}", ct)
-                    .ConfigureAwait(true);
-                if (day.Status == 0)
-                {
-                    return;
-                }
-
-                customers.UnionWith(day.Value?.Appointments.Select(a => a.CustomerId) ?? []);
+                return;
             }
+
+            customers.UnionWith(days.Value?.SelectMany(d => d.Appointments).Select(a => a.CustomerId) ?? []);
         }
 
         foreach (var id in customers.Take(300))

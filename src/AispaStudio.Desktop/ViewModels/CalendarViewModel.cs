@@ -674,24 +674,33 @@ public partial class CalendarViewModel : ViewModelBase
         AfterDayLoaded();
         RefreshSettledPanel();
         NotifyDayFacts();
-        await LoadOperationsAsync(location, date).ConfigureAwait(true);
-        await LoadSubscriptionsAsync(location).ConfigureAwait(true);
-        await LoadHoldsAsync(location).ConfigureAwait(true);
-        await LoadFailedRestoresAsync(location).ConfigureAwait(true);
-        await LoadHrFollowUpsAsync().ConfigureAwait(true);
-        await LoadDutyRemindersAsync(location.Id).ConfigureAwait(true);
-        await LoadNoteSymbolsAsync().ConfigureAwait(true);
-        await LoadWaitlistAsync(location.Id).ConfigureAwait(true);
-        await LoadGapsAsync().ConfigureAwait(true);
+        // Was nach dem Tag kommt, lädt gleichzeitig (ADR 0113, Punkt 7.2): jeder Teil schreibt nur seine eigenen Felder, läuft nach dem Warten auf dem
+        // Oberflächen-Thread weiter und verwirft eine Antwort für einen inzwischen anderen Tag oder Standort selbst. Die Spalten nehmen die Hinweise zu Personen
+        // auch dann, wenn die Betriebsdaten erst danach neu aufbauen (Rebuild). Die Teile für den ganzen Standort laden bei jedem Aufruf mit, weil LoadAsync
+        // nach Aktionen (Warteliste, Abos, Vormerkungen) genau diese Auffrischung erwartet.
+        List<Task> loads =
+        [
+            LoadOperationsAsync(location, date),
+            LoadSubscriptionsAsync(location),
+            LoadHoldsAsync(location),
+            LoadFailedRestoresAsync(location),
+            LoadHrFollowUpsAsync(),
+            LoadDutyRemindersAsync(location.Id),
+            LoadNoteSymbolsAsync(),
+            LoadWaitlistAsync(location.Id),
+            LoadGapsAsync(),
+        ];
+        if (Areas is null && HasAreas)
+        {
+            loads.Add(LoadAreaGlancesAsync(location.Id, date));
+        }
+
+        await Task.WhenAll(loads).ConfigureAwait(true);
         if (Areas is not null)
         {
             OpenNewEntry(NewEntryKind.Area, AnchorHere());
         }
-        else if (HasAreas)
-        {
-            await LoadAreaGlancesAsync(location.Id, date).ConfigureAwait(true);
-        }
-        else
+        else if (!HasAreas)
         {
             AreaGlances = [];
             _areaVisits = [];

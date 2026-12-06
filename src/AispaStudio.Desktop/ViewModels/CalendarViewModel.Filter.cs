@@ -162,6 +162,11 @@ public partial class CalendarViewModel
     /// <summary>Lädt einen oder mehrere aufeinanderfolgende Tage; der erste Fehler zählt, bei Offline-Daten der älteste Stand.</summary>
     private async Task<(IReadOnlyList<CalendarDay>? Days, string? Error, DateTimeOffset? CachedAt)> LoadDaysAsync(LocationDto location, DateOnly start, int count)
     {
+        if (count > 1)
+        {
+            return await LoadRangeAsync(location, start, count).ConfigureAwait(true);
+        }
+
         var results = await Task.WhenAll(Enumerable.Range(0, count)
             .Select(i => _api.GetAsync<CalendarDay>($"api/locations/{location.Id}/calendar?date={start.AddDays(i):yyyy-MM-dd}"))).ConfigureAwait(true);
         if (results.FirstOrDefault(r => r.Value is null) is { } failed)
@@ -170,6 +175,32 @@ public partial class CalendarViewModel
         }
 
         return ([.. results.Select(r => r.Value!)], null, results.Select(r => r.CachedAt).Where(c => c is not null).Min());
+    }
+
+    /// <summary>
+    /// Mehrere Tage in einem Aufruf (ADR 0113, Punkt 7.2). Der lokale Stand hält jeden Tag unter seinem eigenen Pfad (<see cref="Services.OfflineCache.Put(string, string)"/>);
+    /// ohne Verbindung setzt sich die Spanne daraus zusammen, mit dem ältesten Stand als „Stand …“. Fehlt dann ein Tag, zählt der Fehler des Aufrufs.
+    /// </summary>
+    private async Task<(IReadOnlyList<CalendarDay>? Days, string? Error, DateTimeOffset? CachedAt)> LoadRangeAsync(LocationDto location, DateOnly start, int count)
+    {
+        var result = await _api.GetAsync<List<CalendarDay>>($"api/locations/{location.Id}/calendar/days?date={start:yyyy-MM-dd}&days={count}").ConfigureAwait(true);
+        if (result.Value is { } days)
+        {
+            return (days, null, result.CachedAt);
+        }
+
+        if (result.Status == 0 && _api.Offline is { } offline)
+        {
+            var cached = Enumerable.Range(0, count)
+                .Select(i => offline.Read<CalendarDay>($"api/locations/{location.Id}/calendar?date={start.AddDays(i):yyyy-MM-dd}"))
+                .ToList();
+            if (cached.All(c => c?.Value is not null))
+            {
+                return ([.. cached.Select(c => c!.Value!)], null, cached.Select(c => c!.CachedAt).Where(c => c is not null).Min());
+            }
+        }
+
+        return (null, result.Error, null);
     }
 
     /// <summary>Alle sieben Tage in einem Tag zusammengefasst, damit Suche in Gästen, Gruppen und Serien über die ganze Spanne funktioniert.</summary>
