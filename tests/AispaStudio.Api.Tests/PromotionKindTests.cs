@@ -157,7 +157,7 @@ public sealed class PromotionKindTests(ApiFixture fixture)
         var offPeak = await CreateAsync(spa, Input("Raster", PromotionKind.OffPeak,
             slots: [new(DayOfWeek.Sunday, DayPart.Evening), new(DayOfWeek.Monday, DayPart.Afternoon), new(DayOfWeek.Monday, DayPart.Morning), new(DayOfWeek.Monday, DayPart.Morning)]));
         Assert.Equal([new(DayOfWeek.Monday, DayPart.Morning), new(DayOfWeek.Monday, DayPart.Afternoon), new PromotionSlot(DayOfWeek.Sunday, DayPart.Evening)], offPeak.Slots);
-        Assert.Equal(offPeak.Slots, (await spa.GetAsync<PromotionDto>($"/api/promotions/{offPeak.Id}", Ct)).Slots);
+        Assert.Equal(offPeak.Slots, (await spa.GetAsync<List<PromotionDto>>("/api/promotions", Ct)).Single(p => p.Id == offPeak.Id).Slots);
 
         // Art wechseln: das Raster fällt weg.
         var changed = await spa.PutAsync<PromotionDto>($"/api/promotions/{offPeak.Id}", Input("Raster", PromotionKind.LastMinute, leadHours: 12), Ct);

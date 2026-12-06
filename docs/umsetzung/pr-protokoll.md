@@ -9778,4 +9778,6 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
   - **Listen der Schließzeiten, Tagesabschlüsse und UID-Verlauf entfernt:** selbst geprüft, kein Client liest sie; die Seite „Schließzeiten“ nutzt `closure-overview`, Tagesabschlüsse kommen als Export.
   - **`Location`-Kopf:** `POST promotions` und das Senden einer Bestellung antworten ohne `Location`. `POST stock/locations/{id}/orders` stand auf „Nicht anfassen“ und nennt weiter `/api/stock/orders/{id}`; dort gibt es `PUT` und Unterpfade, kein Client liest den Kopf.
   - **Spalten `Reproposing`, `WishNote` und das DTO-Feld `CanRepropose` bleiben:** Die App liest `CanRepropose`, ein Entfernen bräuchte eine Migration.
-- **Geprüft:** siehe Abschluss unten.
+- **Geprüft:** Release-Build der Lösung ohne Warnung, `dotnet format --verify-no-changes`, `npm run gen:api`, Web `tsc -b`, `lint`, `format:check`, `knip:check` (Basis 241 → 239), Vitest 432 von 432. Volle API-Suite: Gruppe 0 1392 grün, 1 übersprungen; Gruppe 1 1294 von 1295, der eine Fehler (`PromotionKindTests` las `GET promotions/{id}`) ist behoben und die Klasse 5 von 5 grün. `DesktopApiPathTests` und `OpenApiContractTests` grün.
+- **Zahlen:** `git diff --stat` gegen den Ausgangsstand: Server −416 Zeilen, Tests −70, erzeugter Vertrag und Web-Typen −2169.
+- **Testaufwand:** keine neue Testklasse; `MailIntakeReproposeTests` heißt `MailIntakeGuestAnswerTests` (nur noch die Antwort des Gastes), 4 Tests entfallen mit ihren Endpunkten, Hilfen `TestSpa.CardAsync` und `TestSpa.HolidaysAsync`.
