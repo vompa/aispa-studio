@@ -97,6 +97,7 @@ internal static class StaffEndpoints
                     target.LocationIds, input.EmployeeId, target.IsActive, passkeys, target.ExpiresAt, user.UserName, user.MustChangePassword,
                     target.AmountReports, target.PlainReports));
             })
+            .DenyInQuickSwitchSession()
             .WithName("UpdateStaffAccess")
             .WithSummary("Ändert Rolle, Standorte, Teamzuordnung, Befristung und das Recht „Berichte mit Beträgen“ (nur Inhaber und Manager) sowie bei Therapeut:innen „Auswertungen ohne Beträge“ "
                 + "oder sperrt den Zugang (wirkt sofort).");
@@ -167,6 +168,7 @@ internal static class StaffEndpoints
                 await SendInvitationMailAsync(bus, db, tenants, invitation, link, ct);
                 return TypedResults.Created($"/api/staff/invitations/{invitation.Id}", new InvitationCreated(ToDto(invitation), token, link));
             })
+            .DenyInQuickSwitchSession()
             .WithName("CreateInvitation")
             .WithSummary("Erstellt einen Einladungslink (7 Tage gültig, einmal verwendbar) und schickt die Einladung per Mail. Der Token steht nur in dieser Antwort.");
 
@@ -184,6 +186,7 @@ internal static class StaffEndpoints
                 await db.SaveChangesAsync(ct);
                 return TypedResults.NoContent();
             })
+            .DenyInQuickSwitchSession()
             .WithName("RevokeInvitation");
 
         MapAcceptance(routes);
@@ -283,6 +286,7 @@ internal static class StaffEndpoints
                     input.AllLocations ? [] : [.. input.LocationIds.Distinct()], input.EmployeeId, true, 0,
                     input.Role == StaffRole.Owner ? null : input.ExpiresAt, user.UserName, true, amountReports, plainReports));
             })
+            .DenyInQuickSwitchSession()
             .WithName("CreateStaffAccount")
             .WithSummary("Einzelplatz-Betrieb: legt einen Zugang mit Benutzername und Startpasswort an. Die Person ändert das Passwort bei der ersten Anmeldung.");
 
@@ -324,6 +328,7 @@ internal static class StaffEndpoints
                 await db.Set<StaffPin>().Where(p => p.UserId == userId).ExecuteDeleteAsync(ct);
                 return TypedResults.NoContent();
             })
+            .DenyInQuickSwitchSession()
             .WithName("ResetStaffPassword")
             .WithSummary("Einzelplatz-Betrieb: neues Startpasswort für eine Person, die ihres vergessen hat; sie ändert es bei der nächsten Anmeldung.");
     }

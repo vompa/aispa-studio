@@ -114,16 +114,16 @@ public sealed class QuickSwitchTests(ApiFixture fixture)
     }
 
     /// <summary>Gerät anmelden, PIN setzen, per PIN wechseln: liefert die normale Sitzung der Person und deren PIN-Sitzung am Empfangsgerät.</summary>
-    private async Task<(HttpClient Normal, HttpClient PinSession, string PinCookie)> PinSessionAsync()
+    private async Task<(HttpClient Normal, HttpClient PinSession, string PinCookie)> PinSessionAsync(StaffRole role = StaffRole.Reception, string pin = "2580")
     {
         var spa = await TestSpa.CreateAsync(fixture, Ct);
-        var normal = await TestUsers.ClientAsync(fixture, Ct, StaffRole.Reception, [spa.Location.Id]);
+        var normal = await TestUsers.ClientAsync(fixture, Ct, role, [spa.Location.Id]);
         var me = (await normal.GetFromJsonAsync<CurrentUser>("/api/auth/me", TestSpa.Json, Ct))!;
-        (await normal.PutAsJsonAsync("/api/auth/pin", new QuickSwitchPin("2580"), TestSpa.Json, Ct)).EnsureSuccessStatusCode();
+        (await normal.PutAsJsonAsync("/api/auth/pin", new QuickSwitchPin(pin), TestSpa.Json, Ct)).EnsureSuccessStatusCode();
         var registered = await spa.Client.PostAsJsonAsync("/api/auth/shared-device", new SharedDeviceInput("Empfang", spa.Location.Id), TestSpa.Json, Ct);
         registered.EnsureSuccessStatusCode();
         using var device = fixture.CreateClient(registered.Headers.GetValues("Set-Cookie").Select(c => c.Split(';')[0]).Single(c => c.StartsWith("aispa.device=", StringComparison.Ordinal)));
-        var switched = await device.PostAsJsonAsync("/api/auth/quick-switch", new QuickSwitchRequest(me.Id, "2580"), TestSpa.Json, Ct);
+        var switched = await device.PostAsJsonAsync("/api/auth/quick-switch", new QuickSwitchRequest(me.Id, pin), TestSpa.Json, Ct);
         switched.EnsureSuccessStatusCode();
         var cookie = switched.Headers.GetValues("Set-Cookie").Select(c => c.Split(';')[0]).Single(c => c.StartsWith("aispa.auth=", StringComparison.Ordinal));
         return (normal, fixture.CreateClient(cookie), cookie);
@@ -167,6 +167,35 @@ public sealed class QuickSwitchTests(ApiFixture fixture)
         var cookie = switched.Headers.GetValues("Set-Cookie").Select(c => c.Split(';')[0]).Single(c => c.StartsWith("aispa.auth=", StringComparison.Ordinal));
         using var app = fixture.CreateClient(cookie);
         Assert.Equal(HttpStatusCode.Forbidden, (await app.PostAsync("/api/auth/passkey/creation-options", null, Ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task PIN_Sitzung_legt_keine_Zugaenge_an_und_aendert_keine()
+    {
+        var (normal, pinSession, _) = await PinSessionAsync(StaffRole.Manager, "258036");
+        using var normalSession = normal;
+        using var pinOnly = pinSession;
+        var me = (await normal.GetFromJsonAsync<CurrentUser>("/api/auth/me", TestSpa.Json, Ct))!;
+        var invitation = new InvitationInput($"neu-{Guid.NewGuid():N}@aispa.test", "Nora Neu", StaffRole.Reception, false, me.Access!.LocationIds, null);
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await pinSession.PostAsJsonAsync("/api/staff/invitations", invitation, TestSpa.Json, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await pinSession.PutAsJsonAsync($"/api/staff/{me.Id}", new { }, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await pinSession.GetAsync("/api/staff", Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Created, (await normal.PostAsJsonAsync("/api/staff/invitations", invitation, TestSpa.Json, Ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task PIN_Sitzung_meldet_das_Empfangsgeraet_weder_neu_an_noch_ab()
+    {
+        var (normal, pinSession, _) = await PinSessionAsync(StaffRole.Manager, "258036");
+        using var normalSession = normal;
+        using var pinOnly = pinSession;
+
+        var locationId = (await normal.GetFromJsonAsync<CurrentUser>("/api/auth/me", TestSpa.Json, Ct))!.Access!.LocationIds[0];
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await pinSession.PostAsJsonAsync("/api/auth/shared-device", new SharedDeviceInput("Zweites Gerät", locationId), TestSpa.Json, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await pinSession.DeleteAsync("/api/auth/shared-device", Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await normal.PostAsJsonAsync("/api/auth/shared-device", new SharedDeviceInput("Zweites Gerät", locationId), TestSpa.Json, Ct)).StatusCode);
     }
 
     [Fact]

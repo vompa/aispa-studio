@@ -32,6 +32,7 @@ Im selben Fenster auf **PIN entfernen** klicken. Danach meldet sich die Person a
 - Eine vergessene PIN einfach neu festlegen. Dafür ist die alte PIN nicht nötig.
 - Nach der PIN-Anmeldung am Empfangsgerät ist die PIN dort nicht änderbar.
 - Dort geht auch kein Code für die Windows-App und kein neuer Passkey. Die Meldung lautet „Am Empfangsgerät nicht möglich. Bitte mit Passkey oder Passwort anmelden.“ Dafür normal anmelden.
+- Ebenso gesperrt: neue Zugänge anlegen, Einladungen versenden, Passwörter und Zugänge ändern und das Empfangsgerät neu anmelden. Das geht nur mit normaler Anmeldung.
 - Setzt die Leitung ein neues Startpasswort, ist die bisherige PIN gelöscht. Die Person legt sie danach neu fest.
 - Die PIN gilt nur auf Empfangsgeräten und für Rabatt-Freigaben, nicht für die normale Anmeldung.
 - Siehe auch [Schnellwechsel](hilfe:anmeldung-schnellwechsel) und [Rabatt mit Freigabe](hilfe:kassa-rabatt-geben#freigabe).

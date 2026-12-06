@@ -10405,3 +10405,14 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Nicht geprüft:** volle Suite, Desktop, echtes Gerät; die API-Klassen wurden nach der letzten Änderung an `Channels.cs` nicht erneut gesamt gefahren (Claim-Erhalt bei Cookie-Erneuerung und Mitarbeiter-App-Test sind per Unit-Test rot und grün belegt).
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): neue Meldung und Hilfesatz kurz, ohne Fachwörter außer Passkey.
 - **Testaufwand:** 5 neue Testmethoden (davon eine Prüfung von `KeepChannelOnRefresh` ohne Warten auf das Stempel-Intervall); Läufe: rot 2, grün 2.
+
+## Personalverwaltung und Empfangsgerät sind in der PIN-Sitzung gesperrt (Aufgabe T-246, 06.12.2026)
+
+- **Auftrag:** Folge von T-226: In der PIN-Sitzung am Empfangsgerät konnte eine Person mit Verwaltungsrecht noch dauerhafte Zugänge anlegen (neuer Zugang mit Startpasswort, Passwort einer anderen Person setzen, Einladung versenden) und das Empfangsgerät neu anmelden.
+- **Fix:** `DenyInQuickSwitchSession()` auf die schreibenden Routen von `/api/staff` (Zugang ändern, Einladung anlegen und zurückziehen, Zugang mit Startpasswort anlegen, Passwort zurücksetzen) sowie auf `POST` und `DELETE` `/api/auth/shared-device`. Antwort 403 mit „Am Empfangsgerät nicht möglich. Bitte mit Passkey oder Passwort anmelden.“ Die Einladung annehmen (`/api/auth/invitations/{token}/accept`) bleibt unverändert.
+- **Ausbau (vom Auftraggeber ausdrücklich freigegeben):** In der PIN-Sitzung entfallen neue Zugänge mit Startpasswort, das Passwort einer anderen Person setzen, Einladungen versenden und das Empfangsgerät neu anmelden. Mit Passkey oder Passwort angemeldet bleibt alles wie bisher.
+- **Detailentscheidungen:** Gesperrt sind nur schreibende Routen. Die Listen (`GET /api/staff`, `GET /api/staff/invitations`) bleiben lesbar, weil die Desktop-App die Seite „Team“ nur ganz oder gar nicht lädt und bei 403 einen Ladefehler zeigte. Die Desktop-App zeigt bei den gesperrten Knöpfen die Servermeldung (wie bei T-226) und wurde nicht geändert. Die Änderung eines bestehenden Zugangs (`PUT /api/staff/{userId}`) ist mit gesperrt, weil sie Rolle und Standorte erweitert.
+- **Geprüft:** 2 neue Tests in `QuickSwitchTests` (Einladung und Zugang ändern gesperrt, Liste lesbar, normale Sitzung darf; Empfangsgerät anmelden und abmelden gesperrt, normale Sitzung darf), vorher rot; Klassen QuickSwitchTests und AccessTests grün; Release-Build ohne Warnungen; `dotnet format --verify-no-changes`; Hilfetests.
+- **Nicht geprüft:** volle Suite, Desktop, echtes Gerät; `POST /api/staff/accounts` und `POST /api/staff/{userId}/password` gibt es nur im Einzelplatz-Betrieb, den die Testumgebung (Server-Betrieb) nicht abdeckt; dort wirkt derselbe Filter, ohne eigenen Test.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): ein neuer Hilfesatz, kurz, ohne neue Fachwörter.
+- **Testaufwand:** 2 neue Testmethoden; langsame Läufe: rot 1, grün 3.

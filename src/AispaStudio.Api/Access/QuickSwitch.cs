@@ -50,7 +50,7 @@ public sealed class SharedDevice
 /// Die Anmeldung per PIN ist nicht dauerhaft: sie endet mit dem Browser und nach der am Gerät eingestellten Zeit ohne Eingabe
 /// (Cookie mit gleitendem Ablauf, die Oberfläche warnt vorher). Rolle, Standorte, Sperren und Befristung gelten wie sonst.
 /// Damit daraus keine dauerhafte Anmeldung wird, trägt das Cookie den Claim <see cref="SessionClaimType"/>; in dieser Sitzung sind
-/// Einmal-Code für die Windows-App, Passkey hinzufügen und PIN ändern oder entfernen gesperrt (<see cref="DenyInQuickSwitchSession"/>).
+/// Einmal-Code für die Windows-App, Passkey hinzufügen, PIN ändern oder entfernen, das Ändern der Zugänge (<c>/api/staff</c>, Lesen bleibt) und das Neuanmelden des Empfangsgeräts gesperrt (<see cref="DenyInQuickSwitchSession"/>).
 /// </summary>
 internal static class QuickSwitch
 {
@@ -268,6 +268,7 @@ internal static class QuickSwitch
                 return TypedResults.Ok(await ToDtoAsync(device, db, ct));
             })
             .RequirePermission(AccessRight.ManageStaff)
+            .DenyInQuickSwitchSession()
             .WithName("RegisterSharedDevice")
             .WithSummary("Diesen Browser als Empfangsgerät eines Standorts anmelden (Cookie, ein Jahr). Danach wechselt das Team dort per PIN; nach IdleMinutes ohne Eingabe wird abgemeldet.");
 
@@ -283,6 +284,7 @@ internal static class QuickSwitch
                 return TypedResults.NoContent();
             })
             .RequirePermission(AccessRight.ManageStaff)
+            .DenyInQuickSwitchSession()
             .WithName("RevokeSharedDevice")
             .WithSummary("Dieses Gerät ist kein Empfangsgerät mehr; der Schnellwechsel per PIN geht dort nicht mehr.");
 
