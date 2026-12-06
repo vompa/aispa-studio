@@ -130,10 +130,11 @@ Der Schlüsselcode ist ein Code aus 24 Zeichen. Die Leitung sieht ihn am ersten 
 
 ## Aus einer Sicherung wiederherstellen {#wiederherstellen}
 
-Das Wiederherstellen ist für zwei Fälle gedacht:
+Das Wiederherstellen ist für drei Fälle gedacht:
 
 - ein neuer PC, nachdem der alte PC ausgefallen ist,
-- die Zugangsdaten auf diesem PC sind nicht mehr lesbar, zum Beispiel nach einem neuen Windows-Konto.
+- die Zugangsdaten auf diesem PC sind nicht mehr lesbar, zum Beispiel nach einem neuen Windows-Konto,
+- die Datenbank auf diesem PC startet nicht mehr, die Zugangsdaten sind aber lesbar.
 
 Der Link „Aus einer Sicherung wiederherstellen …“ steht unter „Spa einrichten“ und auf der Seite „Einzelplatz startet nicht“.
 

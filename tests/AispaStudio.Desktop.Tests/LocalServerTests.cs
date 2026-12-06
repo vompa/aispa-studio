@@ -545,6 +545,24 @@ public sealed class LocalServerTests : IDisposable
     }
 
     [Fact]
+    public async Task Startet_die_vorhandene_Datenbank_nicht_wird_beiseitegelegt_und_die_Sicherung_eingespielt()
+    {
+        var (code, dump, _) = await BackedUpAsync();
+        var runner = new FakeRunner(NewPc) { TenantCount = 1 };
+        var server = new LocalServer(NewPc, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted));
+        await server.StartAsync(ct: Ct);
+        File.WriteAllText(Path.Combine(NewPc.Cluster, "PG_VERSION"), "16");
+        runner.TenantCount = 0;
+
+        await server.RestoreAsync(dump, code, ct: Ct);
+
+        Assert.NotEqual("", runner.RestoreArgs);
+        Assert.Single(Directory.GetDirectories(NewPc.DataDirectory, "pg-vor-wiederherstellung-*"));
+        Assert.Equal("17", File.ReadAllText(Path.Combine(NewPc.Cluster, "PG_VERSION")));
+        Assert.True(runner.ApiStarted);
+    }
+
+    [Fact]
     public async Task Falscher_Code_oder_kaputte_Sicherung_aendern_nichts_Bleibendes()
     {
         var (_, dump, _) = await BackedUpAsync();

@@ -10512,3 +10512,13 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Nicht geprüft:** der echte CI-Lauf des Workflows, `LocalServerPackageTests` mit echtem PostgreSQL, volle Suite.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): eine neue Meldung und vier Hilfesätze, kurz; Sperrliste unverändert.
 - **Testaufwand:** 2 neue Testmethoden; langsame Läufe: rot 1, grün 1.
+
+## Wiederherstellen bei nicht startender Datenbank (Aufgabe T-230, 06.12.2026)
+
+- **Problem:** `LocalServer.RestoreAsync` startete zuerst die vorhandene Datenbank, um ein Spa zu erkennen. Startete der Datenordner nicht (beschädigt oder andere PostgreSQL-Hauptversion, seit T-229 mit klarer Meldung), brach das Wiederherstellen mit diesem Fehler ab. Die Sicherung wurde nie eingespielt, genau im Schadensfall (Befund B2).
+- **Änderung:** Die neue Methode `HasReadableSpaAsync` fängt eine `LocalServerException` beim Starten oder Prüfen ab und wertet sie als „kein Spa prüfbar“. Dann gilt der bestehende Weg: Daten beiseitelegen (nie löschen), neuen Datenordner anlegen, Sicherung einspielen. Ein lesbar laufendes Spa mit Daten wird weiter nie überschrieben. Kommentar der Schnittstelle und Hilfe (`einzelplatz.md`, „Aus einer Sicherung wiederherstellen“) nennen den dritten Fall.
+- **Detailentscheidungen:** Abgefangen wird nur `LocalServerException`, andere Fehler (Abbruch, Dateisystem) bleiben sichtbar. Der Auftraggeber hat die Umsetzung freigegeben.
+- **Geprüft:** 1 neuer Test in `LocalServerTests` (Datenordner mit abweichender Version: wird beiseitegelegt, neuer Ordner angelegt, Sicherung eingespielt, API gestartet), vor der Änderung rot, danach grün; der Fall „Spa vorhanden wird nicht überschrieben“ bleibt durch den bestehenden Test gedeckt.
+- **Nicht geprüft:** echter beschädigter Datenordner mit echtem PostgreSQL, volle Suite.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): ein neuer Hilfesatz, kurz, ohne Konjunktiv; kein neuer Oberflächentext.
+- **Testaufwand:** 1 neue Testmethode; langsame Läufe: rot 1, grün 1.

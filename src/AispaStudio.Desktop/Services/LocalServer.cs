@@ -61,7 +61,7 @@ public interface ILocalServer
 
     /// <summary>
     /// Spielt eine Sicherung samt Schlüssel (mit dem Wiederherstellungsschlüssel) in eine neue lokale Datenbank ein und startet die API.
-    /// Nur, wenn hier noch kein Spa eingerichtet ist oder die Zugangsdaten unlesbar sind; bisherige Daten werden beiseitegelegt, nie gelöscht.
+    /// Nur, wenn hier noch kein Spa eingerichtet ist, die Zugangsdaten unlesbar sind oder die Datenbank nicht startet; bisherige Daten werden beiseitegelegt, nie gelöscht.
     /// </summary>
     Task RestoreAsync(string dumpFile, string recoveryCode, IProgress<string>? progress = null, CancellationToken ct = default);
 
@@ -493,8 +493,7 @@ public sealed class LocalServer : ILocalServer
         var (keyId, healthKey) = RecoveryKey.Open(sealedKey, recoveryCode, _translator);
         if (File.Exists(Path.Combine(_paths.Cluster, "PG_VERSION")) && TryLoadSecrets() is { } current)
         {
-            await StartDatabaseAsync(current, null, ct).ConfigureAwait(false);
-            if (await HasSpaAsync(current, ct).ConfigureAwait(false))
+            if (await HasReadableSpaAsync(current, ct).ConfigureAwait(false))
             {
                 throw new LocalServerException(
                     _translator.Translate(TextKeys.Keys.Backup.Restore.SpaExists));
@@ -536,6 +535,23 @@ public sealed class LocalServer : ILocalServer
         }
 
         await StartAsync(progress, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Läuft die vorhandene Datenbank lesbar und hat ein Spa? Startet sie nicht (beschädigt oder andere PostgreSQL-Hauptversion),
+    /// gilt kein Spa als prüfbar: Das Wiederherstellen legt die Daten dann beiseite, statt an dem Startfehler zu scheitern.
+    /// </summary>
+    private async Task<bool> HasReadableSpaAsync(LocalSecrets secrets, CancellationToken ct)
+    {
+        try
+        {
+            await StartDatabaseAsync(secrets, null, ct).ConfigureAwait(false);
+            return await HasSpaAsync(secrets, ct).ConfigureAwait(false);
+        }
+        catch (LocalServerException)
+        {
+            return false;
+        }
     }
 
     /// <summary>Gibt es in der lokalen Datenbank schon ein Spa (Zeile in <c>Tenants</c>)?</summary>
