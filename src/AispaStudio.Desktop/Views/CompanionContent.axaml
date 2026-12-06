@@ -49,8 +49,24 @@
     <!-- Diese Seite; auf der Seite „Hilfe“ entfällt der Teil, dort bleibt nur der Assistent (Ä347) -->
     <StackPanel Spacing="12" IsVisible="{Binding ShowsPageSection}">
     <StackPanel Spacing="6" IsVisible="{Binding HasTopic}">
-      <TextBlock Text="{Binding Topic.Title, FallbackValue=''}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSubheading}" TextWrapping="Wrap" />
-      <ItemsControl ItemsSource="{Binding Intro}">
+      <!-- Eingeklappt steht nur die Überschrift mit Pfeil; der Zustand gilt für die Sitzung (CompanionViewModel.TopicOpen) -->
+      <ui:AccordionHeader x:Name="TopicToggle" Classes="more" IsChecked="{Binding TopicOpen, Mode=TwoWay}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                          Padding="0,4" AutomationProperties.Name="{Binding Topic.Title, FallbackValue=''}">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBlock Text="{Binding Topic.Title, FallbackValue=''}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSubheading}" TextWrapping="Wrap" VerticalAlignment="Center" />
+          <ui:Icon Grid.Column="1" Classes="chevron" Data="{x:Static ui:Icons.ChevronRight}" Width="14" Height="14" Foreground="{DynamicResource Fg3Brush}" VerticalAlignment="Center" />
+        </Grid>
+        <ui:AccordionHeader.Styles>
+          <!-- nach unten: es gibt mehr; nach oben, wenn aufgeklappt -->
+          <Style Selector="ui|Icon.chevron">
+            <Setter Property="RenderTransform" Value="rotate(90deg)" />
+          </Style>
+          <Style Selector="ToggleButton:checked ui|Icon.chevron">
+            <Setter Property="RenderTransform" Value="rotate(-90deg)" />
+          </Style>
+        </ui:AccordionHeader.Styles>
+      </ui:AccordionHeader>
+      <ItemsControl ItemsSource="{Binding Intro}" IsVisible="{Binding #TopicToggle.IsChecked}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
             <StackPanel Spacing="6" />
@@ -62,7 +78,8 @@
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
-      <Button x:Name="OpenWholeTopic" Content="{loc:T companion.content.openWholeTopic.content}" Command="{Binding OpenHelpCommand}" HorizontalAlignment="Left" />
+      <Button x:Name="OpenWholeTopic" Content="{loc:T companion.content.openWholeTopic.content}" Command="{Binding OpenHelpCommand}" HorizontalAlignment="Left"
+              IsVisible="{Binding #TopicToggle.IsChecked}" />
     </StackPanel>
     <StackPanel Spacing="6" IsVisible="{Binding !HasTopic}">
       <TextBlock Text="{loc:T companion.content.textBlock.text}" Classes="muted" TextWrapping="Wrap" />
@@ -152,14 +169,14 @@
             <TextBlock Grid.Column="1" Text="{Binding Asked}" Classes="muted small" TextWrapping="Wrap" VerticalAlignment="Center" />
           </Grid>
           <!-- Avalonia sagt eine Live-Region an, wenn sich der Name ändert; der Name des Texts ist die Antwort, der Rahmen der Karte hätte keinen -->
-          <TextBlock Text="{Binding Answer?.Text, TargetNullValue=''}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+          <SelectableTextBlock Text="{Binding Answer?.Text, TargetNullValue=''}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
           <ItemsControl ItemsSource="{Binding Answer?.Figures}" IsVisible="{Binding HasFigures}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="contracts:AssistantFigure">
                 <Grid ColumnDefinitions="*,Auto" Margin="0,2">
                   <TextBlock Text="{Binding Label}" Classes="secondary" TextWrapping="Wrap" />
                   <StackPanel Grid.Column="1" HorizontalAlignment="Right">
-                    <TextBlock Text="{Binding Value}" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                    <TextBlock Text="{Binding Value}" Classes="num" FontWeight="SemiBold" HorizontalAlignment="Right" TextAlignment="Right" />
                     <TextBlock Text="{Binding Previous, Converter={x:Static loc:CatalogText.Sentence}, ConverterParameter=help.companion.previousValue}" Classes="muted small" HorizontalAlignment="Right"
                                IsVisible="{Binding Previous, Converter={x:Static ObjectConverters.IsNotNull}}" />
                   </StackPanel>

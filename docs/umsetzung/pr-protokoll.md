@@ -10394,6 +10394,18 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine Oberflächentexte geändert.
 - **Testaufwand:** 3 neue Testmethoden; Läufe: rot 1, grün 1.
 
+## KI-Suche: Kopf aufklappbar, Antwort auswählbar (Aufgabe T-245, 06.12.2026)
+
+- **Auftrag:** Der Auftraggeber wollte in der Leiste „KI und Hilfe“ mehr Platz für die Suche und eine Antwort, die sich lesen und weiterverwenden lässt. Dieser Teil betrifft nur die Oberfläche.
+- **Kopf:** Die Erklärung zur Seite (Überschrift, erster Text, „Ganze Beschreibung öffnen“) ist standardmäßig eingeklappt; es bleibt die Überschrift mit Pfeil. Der Kopf ist ein `AccordionHeader` wie die Bereiche „Weitere Angaben“ (Enter und Leertaste schalten, Screenreader hören „zugeklappt“ oder „aufgeklappt“, Fokusrahmen aus dem gemeinsamen Stil). Der Zustand steht in `CompanionViewModel.TopicOpen`, gilt für die Sitzung und bleibt beim Wechsel der Seite erhalten; gespeichert wird er nicht. Der Name für Screenreader ist die Überschrift des Themas, dafür kein neuer Text.
+- **Antwort:** Der Antworttext ist ein `SelectableTextBlock` (mit der Maus auswählen, Strg+C kopiert); Name und Live-Ansage bleiben der Antworttext. Kennzahlen stehen mit Klasse `num` (Ziffern gleich breit) rechtsbündig. Die Tabelle mit zwei Spalten bekommt eine Kopfzeile aus den Spaltennamen (13 px, halbfett, ruhig), Werte rechtsbündig mit `num`; der Name der Tabelle für Screenreader nennt jetzt Zeilen- und Spaltenzahl und die Spalten (`controls.answerTable.summary`).
+- **Detailentscheidungen:** Markdown wurde nach Diskussion dreier Reviewer nicht gebaut. Begründung: Der Text hat keine Herkunft (er könnte vom Modell oder aus Daten stammen), Tabellen und Verweise sind dagegen typisiert; ein Markdown-Parser öffnete den Weg für Verweise und Bilder ohne Prüfung. Keine Vertragsänderung.
+- **Bewusst gelassen:** Mehrspaltige Tabellen bleiben Blöcke je Zeile (die schmale Leiste hat keinen Platz für Spalten, daher auch keine Kopfzeile dort); die Zeilen der Listen-Antwort sind Knöpfe und nicht auswählbar; Quelle und Hinweis bleiben `TextBlock`; kein Merken des Zustands über den Neustart; kein Hilfetext geändert, weil der Handbuchtext den Kopf nicht beschreibt.
+- **Geprüft:** 3 Testmethoden zum Zustand (`CompanionTests`) und eine Erweiterung des Ansichtstests zur Antwort-Ansage (auswählbar, eingeklappt, Öffnen per Kopf); `CompanionTests`, die vier Ansichtstests zu Antwort und Tabelle (Hinweis, Ansage, Kontakt, Auswertung), `FixedUiTextTests`, `CatalogTextTests` grün; Release-Build ohne Warnungen. Die Tests liefen erst nach der Umsetzung (nicht rot vorher).
+- **Nicht geprüft:** volle Suite und die ganze `ViewTests`-Klasse, Handbuchbilder (die Leiste zeigt den Kopf nun eingeklappt; Bilder mit aufgeklapptem Kopf wurden nicht neu erzeugt), Sicht im echten Fenster, Screenreader.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): ein neuer Text im Katalog (Zusammenfassung der Tabelle), keine Ausnahmeliste erweitert.
+- **Testaufwand:** 3 neue Testmethoden plus eine erweiterte; langsame Läufe 4 grün, 0 rot.
+
 ## Lagerdetail wie das Seitenpanel eines Termins (Aufgabe T-241, 06.12.2026)
 
 - **Auftrag:** Der Auftraggeber fand das Detail eines Materials im Lager (Reiter „Bestand“) nicht passend zum Design: Lagerorte als lose Textzeilen in zu großer Schrift. Es soll aussehen und lesbar sein wie das Seitenpanel eines Termins.

@@ -42,17 +42,29 @@ public sealed class AnswerTable : ContentControl
             return;
         }
 
+        AutomationProperties.SetName(this, Translations.Current.Translate(TextKeys.Keys.Controls.AnswerTable.Summary,
+            new { rows = table.Rows.Count, columns = string.Join(", ", table.Columns) }));
         Content = table.Columns.Count == 2 ? Pairs(table) : Stacked(table);
     }
 
     private static Grid Pairs(AssistantTable table)
     {
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 12 };
-        for (var i = 0; i < table.Rows.Count; i++)
+        var header = table.Columns.Any(c => c.Length > 0);
+        if (header)
         {
             grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-            grid.Children.Add(Cell(table.Rows[i][0], i, 0, secondary: true));
-            var value = Cell(table.Rows[i][1], i, 1, secondary: false);
+            grid.Children.Add(HeaderCell(table.Columns[0], 0, HorizontalAlignment.Left));
+            grid.Children.Add(HeaderCell(table.Columns[1], 1, HorizontalAlignment.Right));
+        }
+
+        for (var i = 0; i < table.Rows.Count; i++)
+        {
+            var row = i + (header ? 1 : 0);
+            grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            grid.Children.Add(Cell(table.Rows[i][0], row, 0, secondary: true));
+            var value = Cell(table.Rows[i][1], row, 1, secondary: false);
+            value.Classes.Add("num");
             value.FontWeight = FontWeight.SemiBold;
             value.HorizontalAlignment = HorizontalAlignment.Right;
             value.TextAlignment = TextAlignment.Right;
@@ -60,6 +72,25 @@ public sealed class AnswerTable : ContentControl
         }
 
         return grid;
+    }
+
+    /// <summary>Kopfzelle der Tabelle: ruhig, halbfett, in der Ausrichtung ihrer Spalte (Zahlen rechts).</summary>
+    private static TextBlock HeaderCell(string text, int column, HorizontalAlignment alignment)
+    {
+        var cell = new TextBlock
+        {
+            Text = text,
+            FontWeight = FontWeight.SemiBold,
+            TextWrapping = TextWrapping.Wrap,
+            HorizontalAlignment = alignment,
+            TextAlignment = alignment == HorizontalAlignment.Right ? TextAlignment.Right : TextAlignment.Left,
+            Margin = new Thickness(0, 2),
+        };
+        cell.Classes.Add("muted");
+        cell.Classes.Add("small");
+        Grid.SetRow(cell, 0);
+        Grid.SetColumn(cell, column);
+        return cell;
     }
 
     private static StackPanel Stacked(AssistantTable table)

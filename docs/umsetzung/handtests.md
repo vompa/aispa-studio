@@ -586,6 +586,19 @@ Expected: Der Vorschlag nennt diese Person nicht mehr; Wochentag und Tageszeit b
 Closes: Aufgabe T-208
 Result: ☐
 
+### T-245 – KI und Hilfe: Kopf aufklappbar, Antwort auswählbar
+Start: Windows-App mit Beispieldaten, echtes Fenster, als Inhaberin; Seite „Kalender“, „KI und Hilfe“ öffnen.
+1. Oben im Panel die Überschrift der Seite ansehen, dann mit Tab auf sie gehen und Enter und danach Leertaste drücken.
+Expected: Anfangs steht nur die Überschrift mit Pfeil nach unten, kein Text und kein Knopf „Ganze Beschreibung öffnen“. Enter öffnet (Pfeil nach oben, Text und Knopf erscheinen), Leertaste schließt wieder; der Fokusrahmen ist sichtbar.
+2. Den Kopf aufklappen, zur Seite „Kassa“ wechseln.
+Expected: Der Kopf bleibt aufgeklappt und zeigt die Erklärung der Kassa; nach dem Zuklappen bleibt er auch auf den weiteren Seiten zu. Nach einem Neustart der App steht er wieder zu.
+3. Fragen „Unsere Kontaktdaten“ und in der Antwort einen Satz mit der Maus markieren, Strg+C, in ein anderes Programm einfügen.
+Expected: Der markierte Text lässt sich kopieren; „Kopieren“ der Tabelle kopiert weiter die ganze Tabelle.
+4. In der Antwort mit Tabelle die Kopfzeile und die Werte ansehen; Frage mit Kennzahlen („Wie viele Termine heute?“).
+Expected: Über den Zeilen steht eine ruhige Kopfzeile mit den Spaltennamen; Zahlen stehen rechts untereinander, Ziffern gleich breit; nichts unter 13 px. Mit Screenreader nennt die Tabelle Zeilen und Spalten.
+Closes: Aufgabe T-245
+Result: ☐
+
 ### T-240 – Bedarfsprüfung: Hinweis als Spalte
 Start: Windows-App mit Beispieldaten, als Inhaberin; „Lager“ › Reiter **Bestellen**.
 1. Bei **Zeitraum** „Nächste 14 Tage“ wählen und die Tabelle der Bedarfsprüfung ansehen.

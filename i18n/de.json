@@ -7280,6 +7280,7 @@
   "controls.trendBars.table": { "text": "Werte als Tabelle", "note": "Controls/TrendBars.cs: T-208 Handarbeit 12", "area": "app", "mandatory": false },
   "controls.trendBars.tableName": { "text": "{{title}}: Werte als Tabelle", "note": "Controls/TrendBars.cs: T-208 Handarbeit 12", "area": "app", "mandatory": false },
   "controls.answerTable.name": { "text": "Tabelle zur Antwort", "note": "Controls/AnswerTable.cs: T-208 Handarbeit 12", "area": "app", "mandatory": false },
+  "controls.answerTable.summary": { "text": "Tabelle zur Antwort mit {{rows}} Zeilen, Spalten: {{columns}}", "note": "Controls/AnswerTable.cs: Zusammenfassung für Screenreader (T-245)", "area": "app", "mandatory": false },
   "controls.textSize.selected": { "text": "{{text}}, gewählt", "note": "Services/TypeScale.cs: T-208 Handarbeit 12", "area": "app", "mandatory": false },
   "appointment.anamnesisQuestion.allergies": { "text": "Allergien", "note": "ViewModels/AppointmentViewModel.Anamnesis.cs: T-208 Handarbeit 12", "area": "app", "mandatory": true },
   "appointment.anamnesisQuestion.skin": { "text": "Haut", "note": "ViewModels/AppointmentViewModel.Anamnesis.cs: T-208 Handarbeit 12", "area": "app", "mandatory": true },

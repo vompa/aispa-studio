@@ -65,7 +65,8 @@
     "tableName": "{{title}}: Werte als Tabelle"
   },
   "answerTable": {
-    "name": "Tabelle zur Antwort"
+    "name": "Tabelle zur Antwort",
+    "summary": "Tabelle zur Antwort mit {{rows}} Zeilen, Spalten: {{columns}}"
   },
   "textSize": {
     "selected": "{{text}}, gewählt"

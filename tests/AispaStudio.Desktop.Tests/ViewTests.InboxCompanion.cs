@@ -64,6 +64,15 @@ public sealed partial class ViewTests
         Assert.Contains(answer.GetVisualAncestors().OfType<Border>(), b => b.Classes.Contains("card"));
         Assert.Equal(AutomationLiveSetting.Polite, AutomationProperties.GetLiveSetting(answer));
         Assert.Equal(AssistantSample.Text, PeerName(answer));
+
+        // T-245: Die Antwort ist mit der Maus auswählbar; die Erklärung zur Seite steht eingeklappt, bis der Kopf sie öffnet.
+        Assert.IsType<SelectableTextBlock>(answer);
+        var toggle = Named<AccordionHeader>(panel, "TopicToggle");
+        Assert.False(Named<Button>(panel, "OpenWholeTopic").IsEffectivelyVisible);
+        Assert.Equal(companion.Topic!.Title, AutomationProperties.GetName(toggle));
+        toggle.IsChecked = true;
+        await Pump(Settling);
+        Assert.True(Named<Button>(panel, "OpenWholeTopic").IsEffectivelyVisible);
         return companion;
     }, Api().On("POST /api/assistant", AssistantSample));
 

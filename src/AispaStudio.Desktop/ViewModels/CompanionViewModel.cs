@@ -161,6 +161,10 @@ public sealed partial class CompanionViewModel : LocalizedViewModel, ISidePanel,
 
     public bool HasTopic => Topic is not null;
 
+    /// <summary>Die Erklärung zur Seite ist aufgeklappt. Standard: eingeklappt, damit die Suche Platz hat; der Zustand gilt für die Sitzung und bleibt beim Seitenwechsel.</summary>
+    [ObservableProperty]
+    public partial bool TopicOpen { get; set; }
+
     /// <summary>Absätze vor dem ersten Abschnitt: was die Seite tut.</summary>
     public ObservableCollection<HelpParagraph> Intro { get; } = [];
 
