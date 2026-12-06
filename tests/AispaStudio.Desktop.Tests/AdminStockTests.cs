@@ -555,6 +555,46 @@ public sealed class AdminStockTests
         Assert.Equal("3 Flasche Massageöl ausgebucht", stock.Toast.Text);
     }
 
+    private static StockBatchDto SoonBatch(int day, string? batch) =>
+        new(OilId, "Massageöl", "Flasche", batch, new DateOnly(2027, 3, day), 3, new DateTimeOffset(2026, 10, 1, 0, 0, 0, TimeSpan.Zero), false, true, MainId, "Hauptlager");
+
+    [Fact]
+    public async Task Given_zwei_ablaufende_Chargen_When_Zu_tun_aufgebaut_Then_steht_jede_Charge_in_einer_eigenen_Zeile()
+    {
+        var api = Api().On($"GET {Route("/batches")}", new StockBatchesDto(Vienna.Id, new DateOnly(2027, 3, 1), 14, [SoonBatch(10, "L-1"), SoonBatch(5, "L-2")]));
+
+        var stock = await Open(api);
+
+        var item = Assert.Single(stock.Todo.Items, i => i.Title == "2 Chargen laufen bald ab");
+        Assert.Equal(["Massageöl, Charge L-2, 5.3.2027, Hauptlager", "Massageöl, Charge L-1, 10.3.2027, Hauptlager"], item.Lines);
+    }
+
+    [Fact]
+    public async Task Given_sechs_ablaufende_Chargen_When_Zu_tun_aufgebaut_Then_fuenf_Zeilen_und_und_1_weitere()
+    {
+        var batches = Enumerable.Range(1, 6).Select(d => SoonBatch(d, $"L-{d}")).ToList();
+        var api = Api().On($"GET {Route("/batches")}", new StockBatchesDto(Vienna.Id, new DateOnly(2027, 2, 28), 14, batches));
+
+        var stock = await Open(api);
+
+        var item = Assert.Single(stock.Todo.Items, i => i.Title == "6 Chargen laufen bald ab");
+        Assert.Equal(6, item.Lines.Count);
+        Assert.Equal("Massageöl, Charge L-5, 5.3.2027, Hauptlager", item.Lines[4]);
+        Assert.Equal("und 1 weitere", item.Lines[5]);
+    }
+
+    [Fact]
+    public async Task Given_ohne_Verwaltungsrecht_When_die_Kachel_Chargen_laufen_ab_gebaut_wird_Then_hat_sie_einen_Befehl()
+    {
+        var api = Api().On($"GET {Route("/batches")}", new StockBatchesDto(Vienna.Id, new DateOnly(2027, 3, 1), 14, [SoonBatch(10, "L-1")]));
+
+        var stock = await Open(api, user: WithRights(AccessRight.Book));
+
+        var tile = Assert.Single(stock.Todo.Stats, s => s.Label == "Chargen laufen ab");
+        Assert.True(tile.HasCommand);
+        Assert.False(stock.CanManage);
+    }
+
     // ── Bewegungen ──
 
     [Fact]

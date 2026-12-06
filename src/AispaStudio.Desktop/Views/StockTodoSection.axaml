@@ -27,6 +27,13 @@
                   <StackPanel Spacing="2">
                     <TextBlock Text="{Binding Title}" FontWeight="Medium" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding Detail}" Classes="muted small" TextWrapping="Wrap" IsVisible="{Binding HasDetail}" />
+                    <ItemsControl ItemsSource="{Binding Lines}" IsVisible="{Binding HasLines}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                          <TextBlock Text="{Binding}" Classes="muted small" TextWrapping="Wrap" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                   </StackPanel>
                   <Button Grid.Column="1" Classes="small" Content="{Binding LinkText}" Command="{Binding LinkCommand}" IsVisible="{Binding HasLink}" VerticalAlignment="Center" />
                 </Grid>

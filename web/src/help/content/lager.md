@@ -22,7 +22,7 @@ Die Kacheln oben:
 - **Lagerwert:** der Wert des Bestands am Standort. Diese Kachel ist nur eine Anzeige.
 - **Nachbestellen:** so viele Positionen stehen im Bestellvorschlag. Ein Klick führt in den Reiter **Bestellen**. Die Kachel sehen nur Personen mit dem Recht für den Standort.
 - **Unter Minimum:** ein Klick öffnet den **Bestand** mit **Nur unter Minimum**.
-- **Chargen laufen ab:** ein Klick öffnet im Reiter **Bestand** die Ansicht **Chargen**.
+- **Chargen laufen ab:** mit dem Recht für den Standort öffnet ein Klick im Reiter **Bestand** die Ansicht **Chargen**. Ohne dieses Recht holt der Klick den Punkt „Chargen laufen bald ab“ im Reiter **Zu tun** ins Bild.
 - **Mehrverbrauch:** der Betrag im gewählten Zeitraum. Ein Klick springt im Reiter **Zu tun** zum Abschnitt **Verbrauch**. Die Kachel erscheint nur mit zwei Rechten. Das eine Recht ist, Kennzahlen des Betriebs zu sehen. Das andere Recht ist „Berichte mit Beträgen“.
 
 Ein Klick auf eine Kachel mit Zahl führt dorthin, wo die Zahl zu bearbeiten ist.
@@ -31,7 +31,7 @@ Im Reiter **Zu tun** steht „Was ist zu tun“:
 
 - **Positionen nachbestellen:** so viele Positionen stehen im Bestellvorschlag. Der Link **Bestellen öffnen** führt in den Reiter **Bestellen**.
 - Zwei Punkte führen in den **Bestand**: **Material unter dem Mindestbestand** und **Material, das nur noch für wenige Behandlungen reicht** (höchstens 5).
-- **Chargen, die bald ablaufen** oder abgelaufen sind: Der Link **Chargen öffnen** führt im Reiter **Bestand** zur Ansicht **Chargen**.
+- **Chargen, die bald ablaufen** oder abgelaufen sind: Jede Charge steht in einer eigenen Zeile mit Material, Chargennummer, Ablaufdatum und Lagerort (höchstens 5, danach „und n weitere“). Der Link **Chargen öffnen** führt im Reiter **Bestand** zur Ansicht **Chargen**.
 
 Zwei Dinge sehen nur Personen mit dem Recht für den Standort: den Punkt „nachbestellen“ und die Links zu **Bestellen** und **Chargen**. Die Rezeption sieht diese Teile des Lagers:
 

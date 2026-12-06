@@ -8,14 +8,19 @@ using CommunityToolkit.Mvvm.Input;
 namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>Ein Punkt in „Was ist zu tun“; der Link führt in den Reiter, in dem man ihn erledigt (ohne das Recht dafür gibt es keinen Link).</summary>
-public sealed record StockTodoItem(string Title, string Detail, string? LinkText, ICommand? LinkCommand)
+public sealed record StockTodoItem(string Title, string Detail, string? LinkText, ICommand? LinkCommand, IReadOnlyList<string>? ItemLines = null)
 {
+    /// <summary>Eine Zeile je Eintrag unter dem Titel (zum Beispiel je ablaufende Charge); leer, wenn der Punkt nur eine Einzelheit hat.</summary>
+    public IReadOnlyList<string> Lines { get; } = ItemLines ?? [];
+
+    public bool HasLines => Lines.Count > 0;
+
     public bool HasLink => LinkCommand is not null;
 
     public bool HasDetail => Detail.Length > 0;
 
     /// <summary>Der Name für Screenreader: Punkt mit Einzelheiten.</summary>
-    public string Summary => HasDetail ? $"{Title}: {Detail}" : Title;
+    public string Summary => string.Join(": ", new[] { Title, Detail, string.Join("; ", Lines) }.Where(t => t.Length > 0));
 
     public override string ToString() => Summary;
 }
@@ -34,8 +39,10 @@ public sealed record StockStat(string Label, string Value, string? Hint, StatTil
 public sealed partial class StockTodoViewModel : LocalizedViewModel
 {
     private const int NamesShown = 3;
+    private const int BatchesShown = 5;
 
     private readonly StockViewModel _owner;
+    private bool _expiringRequested;
 
     internal StockTodoViewModel(StockViewModel owner) : base(owner.PartTranslator) => _owner = owner;
 
@@ -86,7 +93,7 @@ public sealed partial class StockTodoViewModel : LocalizedViewModel
 
         if (_owner.BatchData is { } batches)
         {
-            Stats.Add(Count(T(TextKeys.Keys.Stock.Todo.StatExpiring), batches.Batches.Count(b => b.ExpiresSoon), null, _owner.CanManage ? new RelayCommand(() => _owner.SetTab(StockTab.Tasks)) : null));
+            Stats.Add(Count(T(TextKeys.Keys.Stock.Todo.StatExpiring), batches.Batches.Count(b => b.ExpiresSoon), null, new RelayCommand(OpenExpiring)));
         }
 
         if (_owner.CanViewUsage && _owner.Usage.ExcessValueText is { } excess)
@@ -104,6 +111,31 @@ public sealed partial class StockTodoViewModel : LocalizedViewModel
     {
         _owner.ScanText = "";
         _owner.SelectedPlace = _owner.PlaceFilter[0];
+    }
+
+    /// <summary>Mit dem Recht für den Standort der Reiter „Chargen“; ohne das Recht gibt es ihn nicht, dann holt die Ansicht den Punkt „Chargen laufen bald ab“ in den Blick.</summary>
+    private void OpenExpiring()
+    {
+        if (_owner.CanManage)
+        {
+            _owner.SetTab(StockTab.Tasks);
+            return;
+        }
+
+        _owner.SetTab(StockTab.Overview);
+        _expiringRequested = true;
+        ExpiringRequested?.Invoke();
+    }
+
+    /// <summary>Die Ansicht soll den Punkt mit den ablaufenden Chargen ins Bild holen.</summary>
+    public event Action? ExpiringRequested;
+
+    /// <summary>Nimmt den offenen Wunsch, die ablaufenden Chargen zu zeigen; eine Ansicht, die erst nach dem Sprung ein Layout hat, fragt hier nach.</summary>
+    internal bool TakeExpiringRequest()
+    {
+        var requested = _expiringRequested;
+        _expiringRequested = false;
+        return requested;
     }
 
     private void ShowBelowMinimum()
@@ -165,12 +197,22 @@ public sealed partial class StockTodoViewModel : LocalizedViewModel
         var title = expired == 0
             ? (batches.Count == 1 ? T(TextKeys.Keys.Stock.Todo.ExpiringTitle) : T(TextKeys.Keys.Stock.Todo.ExpiringTitleMany, new { count = batches.Count }))
             : (batches.Count == 1 ? T(TextKeys.Keys.Stock.Todo.ExpiredTitle) : T(TextKeys.Keys.Stock.Todo.ExpiredTitleMany, new { count = batches.Count }));
-        var first = batches[0];
-        var item = first.Batch is null ? first.ItemName : T(TextKeys.Keys.Stock.Todo.ItemBatch, new { item = first.ItemName, batch = first.Batch });
-        var dated = $"{item}, {StockFormat.Date(first.ExpiresOn)}";
-        var detail = batches.Count > 1 ? T(TextKeys.Keys.Stock.Todo.AndMore, new { text = dated, rest = batches.Count - 1 }) : dated;
+        var lines = batches.Take(BatchesShown).Select(BatchLine).ToList();
+        if (batches.Count > BatchesShown)
+        {
+            lines.Add(T(TextKeys.Keys.Stock.Todo.MoreBatches, new { rest = batches.Count - BatchesShown }));
+        }
+
         ICommand? link = _owner.CanManage ? new RelayCommand(() => _owner.SetTab(StockTab.Tasks)) : null;
-        Items.Add(new StockTodoItem(title, detail, link is null ? null : T(TextKeys.Keys.Stock.Todo.BatchesLink), link));
+        Items.Add(new StockTodoItem(title, "", link is null ? null : T(TextKeys.Keys.Stock.Todo.BatchesLink), link, lines));
+    }
+
+    /// <summary>Material, Charge, Ablaufdatum und, wenn vorhanden, der Lagerort.</summary>
+    private string BatchLine(StockBatchDto batch)
+    {
+        var item = batch.Batch is null ? batch.ItemName : T(TextKeys.Keys.Stock.Todo.ItemBatch, new { item = batch.ItemName, batch = batch.Batch });
+        var line = $"{item}, {StockFormat.Date(batch.ExpiresOn)}";
+        return string.IsNullOrEmpty(batch.StoragePlaceName) ? line : $"{line}, {batch.StoragePlaceName}";
     }
 
     private string Names(List<string> names) =>

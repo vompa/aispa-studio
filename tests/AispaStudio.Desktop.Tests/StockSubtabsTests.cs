@@ -52,8 +52,8 @@ public sealed class StockSubtabsTests
         var reorder = Assert.Single(stock.Todo.Items, i => i.Title == "4 Positionen nachbestellen");
         Assert.Equal("Bestellen öffnen", reorder.LinkText);
         var expiring = Assert.Single(stock.Todo.Items, i => i.Title == "1 Charge läuft bald ab");
-        Assert.Contains("Massageöl", expiring.Detail, StringComparison.Ordinal);
-        Assert.Contains("10.3.2027", expiring.Detail, StringComparison.Ordinal);
+        Assert.Contains("Massageöl", expiring.Lines[0], StringComparison.Ordinal);
+        Assert.Contains("10.3.2027", expiring.Lines[0], StringComparison.Ordinal);
         Assert.Equal("Chargen öffnen", expiring.LinkText);
 
         reorder.LinkCommand!.Execute(null);

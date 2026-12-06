@@ -113,7 +113,7 @@
       <!-- Je Reiter ein Block, immer nur einer sichtbar. Ein Panel, damit die Einrichtung die Resthöhe bekommt -->
       <Panel Grid.Row="1" IsVisible="{Binding ShowContent}">
         <StackPanel Spacing="16" IsVisible="{Binding IsOverviewTab}">
-          <views:StockTodoSection DataContext="{Binding Todo}" />
+          <views:StockTodoSection x:Name="TodoArea" DataContext="{Binding Todo}" />
           <StackPanel x:Name="UsageArea" IsVisible="{Binding CanViewUsage}">
             <views:StockUsageSection DataContext="{Binding Usage}" />
           </StackPanel>

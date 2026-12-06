@@ -58,11 +58,13 @@ public partial class StockView : UserControl
             _model.Files ??= new StorageFileSaver(this);
             _model.PropertyChanged += OnModelChanged;
             _model.UsageRequested += ShowUsage;
+            _model.Todo.ExpiringRequested += ShowExpiring;
             _model.Overview.DetailRequested += FocusDetail;
             _model.Overview.DetailClosed += OverviewSection.FocusSelectedRow;
             _model.Overview.RowReturnRequested += ReturnToRow;
             FitSetup();
             ShowUsage();
+            ShowExpiring();
         }
     }
 
@@ -72,6 +74,7 @@ public partial class StockView : UserControl
         {
             _model.PropertyChanged -= OnModelChanged;
             _model.UsageRequested -= ShowUsage;
+            _model.Todo.ExpiringRequested -= ShowExpiring;
             _model.Overview.DetailRequested -= FocusDetail;
             _model.Overview.DetailClosed -= OverviewSection.FocusSelectedRow;
             _model.Overview.RowReturnRequested -= ReturnToRow;
@@ -122,6 +125,15 @@ public partial class StockView : UserControl
         if (_model?.TakeUsageRequest() == true)
         {
             Dispatcher.UIThread.Post(() => UsageArea.BringIntoView(), DispatcherPriority.Loaded);
+        }
+    }
+
+    /// <summary>Ohne das Recht für den Reiter „Chargen“ holt kein Sprung die Liste herbei: der Punkt in „Was ist zu tun“ kommt ins Bild, sobald der Reiter sichtbar ist.</summary>
+    private void ShowExpiring()
+    {
+        if (_model?.Todo.TakeExpiringRequest() == true)
+        {
+            Dispatcher.UIThread.Post(() => TodoArea.BringIntoView(), DispatcherPriority.Loaded);
         }
     }
 }

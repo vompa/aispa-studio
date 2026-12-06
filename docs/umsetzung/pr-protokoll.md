@@ -10394,6 +10394,16 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine Oberflächentexte geändert.
 - **Testaufwand:** 3 neue Testmethoden; Läufe: rot 1, grün 1.
 
+## Lager „Zu tun“: ablaufende Chargen einzeln, Kachel immer klickbar (Aufgabe T-239, 06.12.2026)
+
+- **Auftrag:** Im Reiter „Zu tun“ des Lagers zeigte „Was ist zu tun“ von mehreren ablaufenden Chargen nur die erste („… und 1 weitere“), und die Kachel „Chargen laufen ab“ war ohne Verwaltungsrecht nicht klickbar. Der Auftraggeber hat entschieden: jede Charge als eigene Zeile, die Kachel immer klickbar.
+- **Umsetzung:** `StockTodoItem` hat eine Zeilenliste (`Lines`); `AddExpiring` baut je Charge eine Zeile aus Material, Charge, Ablaufdatum und, wenn vorhanden, Lagerort, höchstens 5, danach „und n weitere“ (neuer Schlüssel `stock.todo.moreBatches`). Die Kachel springt mit Verwaltungsrecht weiter auf den Reiter „Chargen“; ohne Recht wechselt sie auf „Zu tun“ und holt den Abschnitt „Was ist zu tun“ mit der Liste ins Bild (`ExpiringRequested`, Muster wie beim Verbrauch).
+- **Detailentscheidungen:** Der Reiter „Chargen“ bleibt ohne Recht gesperrt (Test der Rezeption prüft das jetzt mit Klick). Ins Bild kommt der ganze Abschnitt „Was ist zu tun“, nicht die einzelne Zeile; der Link „Chargen öffnen“ bleibt nur mit dem Recht. Hilfetext Lager angepasst.
+- **Geprüft:** 3 neue Tests in `AdminStockTests`, 2 bestehende Erwartungen (`StockSubtabsTests`, `StockLayoutTests`) an die neue Darstellung angepasst; Release-Build ohne Warnungen; `dotnet format --verify-no-changes`; `AdminStockTests`, `FixedUiTextTests`, `StockLayoutTests`, `StockSubtabsTests` grün.
+- **Nicht geprüft:** Aussehen und Scrollen im echten Fenster (Handtest T-239), Bildlauf der Handbuchbilder, Hilfetests, volle Suite.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): ein neuer Katalogtext „und {{rest}} weitere“; Sperrliste unverändert.
+- **Testaufwand:** 3 neue Testmethoden.
+
 ## Assistent findet freie Wörter in den Betriebsinformationen (T-238, 06.12.2026)
 
 - **Auftrag:** Der Auftraggeber fragte den Assistenten nach „Einbruch“ und bekam „Dazu habe ich nichts gefunden“, obwohl die „Inventar- und Einbruchversicherung“ in den Betriebsinformationen steht.

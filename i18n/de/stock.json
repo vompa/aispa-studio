@@ -731,7 +731,8 @@
     "expiredTitleMany": "{{count}} Chargen laufen ab oder sind abgelaufen",
     "batchesLink": "Chargen öffnen",
     "itemBatch": "{{item}}, Charge {{batch}}",
-    "andMore": "{{text}} und {{rest}} weitere"
+    "andMore": "{{text}} und {{rest}} weitere",
+    "moreBatches": "und {{rest}} weitere"
   },
   "usage": {
     "textBlock": {

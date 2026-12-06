@@ -573,6 +573,17 @@ Expected: Der Vorschlag nennt diese Person nicht mehr; Wochentag und Tageszeit b
 Closes: Aufgabe T-208
 Result: ☐
 
+### T-239 – Lager „Zu tun“: ablaufende Chargen einzeln, Kachel klickbar
+Start: Windows-App mit Beispieldaten, echtes Fenster; „Lager“, Reiter „Zu tun“; Material mit mehreren Chargen, die in den nächsten Tagen ablaufen (Wareneingang mit Ablaufdatum).
+1. Als Inhaberin zwei bald ablaufende Chargen anlegen und „Was ist zu tun“ ansehen.
+Expected: Der Punkt „2 Chargen laufen bald ab“ zeigt jede Charge in einer eigenen Zeile mit Material, Charge, Ablaufdatum und Lagerort. Bei mehr als fünf Chargen stehen fünf Zeilen und „und n weitere“.
+2. Die Kachel **Chargen laufen ab** anklicken.
+Expected: Mit Verwaltungsrecht öffnet sich im Bestand die Ansicht **Chargen**.
+3. Als Rezeption anmelden, Lager öffnen, die Kachel **Chargen laufen ab** anklicken.
+Expected: Die Kachel ist klickbar, der Reiter **Zu tun** zeigt „Was ist zu tun“ im Bild, der Reiter **Chargen** bleibt gesperrt, der Link „Chargen öffnen“ fehlt.
+Closes: Aufgabe T-239
+Result: ☐
+
 ### T-237 – Kunde im Terminpanel als Reiter
 Start: Windows-App mit Beispieldaten, echtes Fenster, als Inhaberin; Kalender.
 1. Einen Termin mit Gast anklicken und den **Stift** neben dem Namen wählen.

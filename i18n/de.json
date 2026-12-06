@@ -6902,6 +6902,7 @@
   "stock.expiryList.notAllowed": { "text": "Die Ablaufliste druckt nur die Standortleitung.", "note": "ViewModels/StockTasksViewModel.Document.cs: T-208 Handarbeit 10", "area": "app", "mandatory": false },
   "stock.todo.itemBatch": { "text": "{{item}}, Charge {{batch}}", "note": "ViewModels/StockTodoViewModel.cs: T-208 Handarbeit 10", "area": "app", "mandatory": false },
   "stock.todo.andMore": { "text": "{{text}} und {{rest}} weitere", "note": "ViewModels/StockTodoViewModel.cs: T-208 Handarbeit 10", "area": "app", "mandatory": false },
+  "stock.todo.moreBatches": { "text": "und {{rest}} weitere", "note": "ViewModels/StockTodoViewModel.cs: T-239, weitere ablaufende Chargen unter dem Punkt", "area": "app", "mandatory": false },
   "team.context.loadFailure": { "text": "{{reason}}. Verbindung prüfen und „Erneut laden“ wählen.", "note": "ViewModels/TeamContext.cs: T-208 Handarbeit 10", "area": "app", "mandatory": false },
   "team.locationFilter.all": { "text": "Alle", "note": "ViewModels/TeamViewModel.cs: T-208 Handarbeit 11, bisher nicht gezählter Text", "area": "app", "mandatory": false },
   "timesheet.hoursList.title": { "text": "Stundenliste {{month}}", "note": "ViewModels/TimesheetViewModel.Document.cs: T-208 Handarbeit 10", "area": "app", "mandatory": false },
