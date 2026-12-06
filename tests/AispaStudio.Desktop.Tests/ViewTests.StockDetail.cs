@@ -483,7 +483,8 @@ public sealed partial class ViewTests
                 var row = stock.Overview.SelectedRow!;
                 var line = Named<Grid>(window, "DetailStockLine");
                 var texts = line.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text).ToList();
-                Assert.Equal([$"Gesamtbestand {row.QuantityText} {row.Unit}", row.StatusText], texts);
+                Assert.Equal(["Gesamtbestand", row.StatusText], texts);
+                Assert.Equal($"{row.QuantityText} {row.Unit}", Named<TextBlock>(window, "DetailStockValue").Text);
                 Assert.NotEmpty(row.StatusText);
                 SaveShot(window, "verwaltung-lager-detail-kopf-1100", "hell");
                 window.Width = 1440;

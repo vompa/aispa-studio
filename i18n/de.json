@@ -3837,6 +3837,8 @@
   "stock.overview.detailPlaces": { "text": "Lagerorte", "note": "ViewModels/StockOverviewViewModel.cs: Zeile der Einzelheiten eines Materials", "area": "app", "mandatory": false },
   "stock.overview.detailTotal": { "text": "Gesamtbestand {{quantity}} {{unit}}", "note": "ViewModels/StockOverviewViewModel.cs: erste Zeile der Einzelheiten eines Materials, Summe des Standorts", "area": "app", "mandatory": false },
   "stock.overview.detailAtPlace": { "text": "Bestand am Lagerort {{quantity}} {{unit}}", "note": "ViewModels/StockOverviewViewModel.cs: erste Zeile der Einzelheiten eines Materials bei gewähltem Lagerort", "area": "app", "mandatory": false },
+  "stock.overview.detailTotalLabel": { "text": "Gesamtbestand", "note": "ViewModels/StockOverviewViewModel.cs: Beschriftung des großen Bestandswerts in den Einzelheiten eines Materials, Summe des Standorts", "area": "app", "mandatory": false },
+  "stock.overview.detailAtPlaceLabel": { "text": "Bestand am Lagerort", "note": "ViewModels/StockOverviewViewModel.cs: Beschriftung des großen Bestandswerts in den Einzelheiten eines Materials bei gewähltem Lagerort", "area": "app", "mandatory": false },
   "stock.orders.closeComplete": { "text": "Abschließen", "note": "ViewModels/StockOrdersViewModel.cs: Knopf einer teilweise gelieferten Bestellung", "area": "app", "mandatory": false },
   "stock.orders.closeCancel": { "text": "Stornieren", "note": "ViewModels/StockOrdersViewModel.cs: Knopf einer Bestellung", "area": "app", "mandatory": false },
   "stock.orders.closeCompleteName": { "text": "Bestellung {{number}} abschließen", "note": "ViewModels/StockOrdersViewModel.cs: Name eines Knopfs oder Felds der Bestellung für Screenreader", "area": "app", "mandatory": false },

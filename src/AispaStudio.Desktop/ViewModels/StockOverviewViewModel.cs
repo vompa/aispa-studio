@@ -16,6 +16,11 @@ public sealed record StockRow(Guid ItemId, string Name, string Unit, decimal Qua
 
     public bool HasPlaces => PlacesText.Length > 0;
 
+    /// <summary>Die Mengen je Lagerort für die Detailleiste, ein Eintrag je Ort; leer bei nur einem Lagerort.</summary>
+    public IReadOnlyList<StockPlaceLine> PlaceLines { get; init; } = [];
+
+    public bool HasPlaceLines => PlaceLines.Count > 0;
+
     /// <summary>Verbrauch geplant, Bestellt und Bestellvorschlag gelten nur für den Standort, nicht für einen einzelnen Lagerort.</summary>
     public bool SiteColumns { get; init; }
 
@@ -38,6 +43,12 @@ public sealed record StockRow(Guid ItemId, string Name, string Unit, decimal Qua
 
     /// <summary>Die erste Zeile der Detailleiste: der Gesamtbestand des Standorts, bei gewähltem Lagerort dessen Bestand, mit Einheit.</summary>
     public string StockLine => Translator.Translate(SiteColumns ? TextKeys.Keys.Stock.Overview.DetailTotal : TextKeys.Keys.Stock.Overview.DetailAtPlace, new { quantity = QuantityText, unit = Unit });
+
+    /// <summary>Die Beschriftung des Gesamtbestands in der Detailleiste: „Gesamtbestand“ für den Standort, „Bestand am Lagerort“ bei gewähltem Lagerort.</summary>
+    public string StockLabel => Translator.Translate(SiteColumns ? TextKeys.Keys.Stock.Overview.DetailTotalLabel : TextKeys.Keys.Stock.Overview.DetailAtPlaceLabel);
+
+    /// <summary>Der Bestand mit Einheit als großer Wert der Detailleiste, z. B. „2.500 ml“.</summary>
+    public string StockValue => $"{QuantityText} {Unit}";
 
     /// <summary>Der Balken gegen den Mindestbestand: voll bei dem Doppelten des Mindestbestands; ohne Mindestbestand gibt es keinen Balken.</summary>
     public double Fill { get; init; }
@@ -72,7 +83,7 @@ public sealed record StockRow(Guid ItemId, string Name, string Unit, decimal Qua
             new(Label(TextKeys.Keys.Stock.Overview.DetailUnit), Unit), new(Label(TextKeys.Keys.Stock.Overview.DetailMinimum), MinimumText),
             new(Label(TextKeys.Keys.Stock.Overview.DetailPlanned), PlannedText), new(Label(TextKeys.Keys.Stock.Overview.DetailOnOrder), OnOrderText),
             new(Label(TextKeys.Keys.Stock.Overview.DetailSuggested), SuggestedText), new(Label(TextKeys.Keys.Stock.Overview.DetailExpiry), ExpiryText),
-            new(Label(TextKeys.Keys.Stock.Overview.DetailValue), ValueText), new(Label(TextKeys.Keys.Stock.Overview.DetailPlaces), PlacesText.Replace(PlaceSeparator, "\n", StringComparison.Ordinal), IsStacked: true),
+            new(Label(TextKeys.Keys.Stock.Overview.DetailValue), ValueText),
         ];
         return this with
         {
@@ -98,11 +109,20 @@ public sealed record StockRow(Guid ItemId, string Name, string Unit, decimal Qua
     public override string ToString() => Summary;
 }
 
-/// <summary>Ein Wert in der Detailleiste einer Bestandszeile; mit <paramref name="IsStacked"/> steht ein langer Wert unter seiner Beschriftung, je Zeile ein Eintrag.</summary>
-public sealed record StockDetailLine(string Label, string Value, bool IsStacked = false)
+/// <summary>Die Menge eines Materials an einem Lagerort, eine Zeile der Liste „Lagerorte“ in der Detailleiste.</summary>
+public sealed record StockPlaceLine(string Name, string Quantity)
+{
+    /// <summary>Der Name für Screenreader: „Hauptlager 2.437 ml“.</summary>
+    public string Summary => $"{Name} {Quantity}";
+
+    public override string ToString() => Summary;
+}
+
+/// <summary>Ein Wert in der Detailleiste einer Bestandszeile: Beschriftung links, Wert rechts.</summary>
+public sealed record StockDetailLine(string Label, string Value)
 {
     /// <summary>Der Name für Screenreader: „Mindestbestand 2“.</summary>
-    public string Summary => $"{Label} {Value.Replace("\n", ", ", StringComparison.Ordinal)}";
+    public string Summary => $"{Label} {Value}";
 
     public override string ToString() => Summary;
 }
@@ -222,7 +242,8 @@ public sealed partial class StockOverviewViewModel : LocalizedViewModel
                 StockFormat.Quantity(i.PlannedUse), i.OnOrder != 0 ? StockFormat.Quantity(i.OnOrder) : "", i.Suggested > 0 ? StockFormat.Quantity(i.Suggested) : "",
                 i.NextExpiry is { } next ? StockFormat.Date(next) : "", Money.Format(i.Value), i.BelowMinimum, ExpiredIn(i.ItemId),
                 several ? string.Join(StockRow.PlaceSeparator, (i.Places ?? []).Select(p => $"{names.GetValueOrDefault(p.StoragePlaceId, "")}: {StockFormat.Quantity(p.Quantity)}")) : "")
-                { BookCommand = BookCommandFor(i.ItemId), RefillCommand = RefillCommandFor(i.ItemId), SiteColumns = true, CanBook = _owner.CanBook, CanChange = _owner.CanCatalog,
+                { PlaceLines = several ? [.. (i.Places ?? []).Select(p => new StockPlaceLine(names.GetValueOrDefault(p.StoragePlaceId, ""), $"{StockFormat.Quantity(p.Quantity)} {i.Unit}"))] : [],
+                    BookCommand = BookCommandFor(i.ItemId), RefillCommand = RefillCommandFor(i.ItemId), SiteColumns = true, CanBook = _owner.CanBook, CanChange = _owner.CanCatalog,
                     ChangeCommand = ChangeCommandFor(i.ItemId) }.WithDisplay(i.MinimumQuantity, i.TreatmentsCovered, Translator))];
             ValueText = Money.Format(overview.TotalValue);
             ValueNote = T(TextKeys.Keys.Stock.Overview.ValueNote2);

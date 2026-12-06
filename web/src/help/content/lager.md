@@ -58,7 +58,7 @@ Unter der Überschrift steht klein der Lagerwert.
 ![Der Bestand mit vier Spalten und der Seitenleiste eines Materials](images/app/verwaltung-lager-bestand.png)
 
 - Ein Klick wählt eine Zeile. Doppelklick oder **Enter** öffnet die Seitenleiste des Materials. Offen folgt die Seitenleiste der Auswahl. **Esc** oder das Kreuz schließt die Seitenleiste.
-- Die Seitenleiste nennt zuerst Bestand und Status. Darunter stehen Einheit, Mindestbestand, Verbrauch geplant und Bestellt. Es folgen Bestellvorschlag, „Läuft ab“, Wert und die Mengen je Lagerort. Leere Werte fehlen.
+- Die Seitenleiste nennt zuerst Bestand und Status. Darunter stehen Einheit, Mindestbestand, Verbrauch geplant und Bestellt. Es folgen Bestellvorschlag, „Läuft ab“ und Wert. Die Mengen je Lagerort stehen in einer eigenen Karte „Lagerorte“. Leere Werte fehlen.
 - Die Seitenleiste hat die Knöpfe **Buchen**, **Nachfüllen** und **Ändern**. **Nachfüllen** gibt es nur bei einem gewählten Lagerort außer dem Hauptlager.
 - Bei **Alle Lagerorte** ist der Bestand die Summe des Standorts. Mit einem gewählten **Lagerort** zeigt der Bestand nur dessen Bestand, Mindestmenge und Wert. „Verbrauch geplant“, „Bestellt“ und „Bestellvorschlag“ gelten nur für den ganzen Standort und entfallen dort.
 - Der Chip **nachbestellen** steht bei zwei Bedingungen: Der Bestand liegt unter der Mindestmenge, oder er reicht nur noch für wenige Behandlungen. Der Chip **abgelaufen** steht, wenn eine Charge abgelaufen ist. **Nur unter Minimum** zeigt nur Zeilen unter der Mindestmenge.

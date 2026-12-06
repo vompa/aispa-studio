@@ -538,6 +538,8 @@
     "detailPlaces": "Lagerorte",
     "detailTotal": "Gesamtbestand {{quantity}} {{unit}}",
     "detailAtPlace": "Bestand am Lagerort {{quantity}} {{unit}}",
+    "detailTotalLabel": "Gesamtbestand",
+    "detailAtPlaceLabel": "Bestand am Lagerort",
     "summaryReach": "reicht für {{reach}}",
     "summaryBelow": "unter Minimum",
     "summaryExpired": "abgelaufen",

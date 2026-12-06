@@ -176,34 +176,52 @@
             <DataTemplate x:DataType="vm:StockRow">
               <Grid RowDefinitions="*,Auto">
                 <ScrollViewer Classes="panelbody" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                  <Border Classes="card" Padding="16" Margin="16,12" VerticalAlignment="Top">
-                    <StackPanel Spacing="8">
-                    <!-- Zuerst der Bestand mit Einheit und die Status-Pille wie in der Liste (Brief 5.12 Punkt 5) -->
-                    <Grid x:Name="DetailStockLine" ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                      <TextBlock Text="{Binding StockLine}" Classes="num" FontWeight="Medium" TextWrapping="Wrap" VerticalAlignment="Center" />
-                      <Border Grid.Column="1" Classes="pill" Classes.crit="{Binding Expired}" Classes.warn="{Binding !Expired}" IsVisible="{Binding HasStatus}" VerticalAlignment="Top">
-                        <TextBlock Text="{Binding StatusText}" />
-                      </Border>
-                    </Grid>
-                    <ItemsControl ItemsSource="{Binding Details}" AutomationProperties.Name="{loc:T stock.overview.itemsControl.automationName}">
-                      <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:StockDetailLine">
-                          <!-- Kurze Werte stehen rechts neben der Beschriftung, lange (Lagerorte) darunter links, je Ort eine Zeile -->
-                          <Panel Margin="0,4" AutomationProperties.Name="{Binding Summary}">
-                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" IsVisible="{Binding !IsStacked}">
-                              <TextBlock Text="{Binding Label}" Classes="muted small" VerticalAlignment="Center" />
-                              <TextBlock Grid.Column="1" Text="{Binding Value}" Classes="num" TextWrapping="Wrap" TextAlignment="Right" />
-                            </Grid>
-                            <StackPanel Spacing="2" IsVisible="{Binding IsStacked}">
-                              <TextBlock Text="{Binding Label}" Classes="muted small" />
-                              <TextBlock Text="{Binding Value}" Classes="num" TextWrapping="Wrap" />
-                            </StackPanel>
-                          </Panel>
-                        </DataTemplate>
-                      </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    </StackPanel>
-                  </Border>
+                  <!-- Wie das Seitenpanel eines Termins (5.12 Punkt 5): gestapelte Karten, Abstand 12, Seitenrand 16 -->
+                  <StackPanel Spacing="12" Margin="16,12" VerticalAlignment="Top">
+                    <!-- Karte „Bestand“: Beschriftung und Status-Pille in der ersten Zeile, der Bestand groß darunter, dann die Kennzahlen als Beschriftung-Wert-Zeilen -->
+                    <Border Classes="panelcard">
+                      <StackPanel Spacing="4">
+                        <Grid x:Name="DetailStockLine" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                          <TextBlock Text="{Binding StockLabel}" Classes="group" VerticalAlignment="Center" TextWrapping="Wrap" />
+                          <Border Grid.Column="1" Classes="pill" Classes.crit="{Binding Expired}" Classes.warn="{Binding !Expired}" IsVisible="{Binding HasStatus}" VerticalAlignment="Top">
+                            <TextBlock Text="{Binding StatusText}" />
+                          </Border>
+                        </Grid>
+                        <TextBlock x:Name="DetailStockValue" Text="{Binding StockValue}" Classes="num" FontSize="{DynamicResource FontSizeHeading}" FontWeight="SemiBold" TextWrapping="Wrap"
+                                   AutomationProperties.Name="{Binding StockLine}" />
+                        <ItemsControl ItemsSource="{Binding Details}" Margin="0,8,0,0" AutomationProperties.Name="{loc:T stock.overview.itemsControl.automationName}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:StockDetailLine">
+                              <Border Classes="tablerow" AutomationProperties.Name="{Binding Summary}">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                  <TextBlock Text="{Binding Label}" Classes="group" VerticalAlignment="Center" />
+                                  <TextBlock Grid.Column="1" Text="{Binding Value}" Classes="num" TextWrapping="Wrap" TextAlignment="Right" VerticalAlignment="Center" />
+                                </Grid>
+                              </Border>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </Border>
+                    <!-- Karte „Lagerorte“: Lagerort links, Menge rechts; nur bei mehreren Lagerorten -->
+                    <Border x:Name="DetailPlacesCard" Classes="panelcard" IsVisible="{Binding HasPlaceLines}">
+                      <StackPanel Spacing="4">
+                        <TextBlock Text="{loc:T stock.overview.detailPlaces}" Classes="group" />
+                        <ItemsControl ItemsSource="{Binding PlaceLines}" AutomationProperties.Name="{loc:T stock.overview.detailPlaces}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:StockPlaceLine">
+                              <Border Classes="tablerow" AutomationProperties.Name="{Binding Summary}">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                  <TextBlock Text="{Binding Name}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                  <TextBlock Grid.Column="1" Text="{Binding Quantity}" Classes="num" TextAlignment="Right" VerticalAlignment="Center" />
+                                </Grid>
+                              </Border>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </Border>
+                  </StackPanel>
                 </ScrollViewer>
                 <!-- Aktionsblock (Brief 5.12.6). 60 unten: dort liegt die runde KI-Schaltfläche der Shell -->
                 <StackPanel Grid.Row="1" Spacing="8" Margin="16,4,16,60">

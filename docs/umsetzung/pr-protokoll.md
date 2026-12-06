@@ -10394,6 +10394,17 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine Oberflächentexte geändert.
 - **Testaufwand:** 3 neue Testmethoden; Läufe: rot 1, grün 1.
 
+## Lagerdetail wie das Seitenpanel eines Termins (Aufgabe T-241, 06.12.2026)
+
+- **Auftrag:** Der Auftraggeber fand das Detail eines Materials im Lager (Reiter „Bestand“) nicht passend zum Design: Lagerorte als lose Textzeilen in zu großer Schrift. Es soll aussehen und lesbar sein wie das Seitenpanel eines Termins.
+- **Was:** Zwei Karten (`panelcard`, Abstand 12, Rand 16) in `StockView.axaml`. Karte „Bestand“: Beschriftung („Gesamtbestand“ bzw. „Bestand am Lagerort“) mit der Status-Pille rechts, darunter der Bestand mit Einheit groß (Stufe Überschrift 18/600), dann Einheit, Mindestbestand, Verbrauch geplant und die übrigen Werte als Zeilen `tablerow` mit Beschriftung links (`group`, 14 halbfett) und Wert rechts (`num`). Karte „Lagerorte“ nur bei mehreren Lagerorten: Lagerort links, Menge mit Einheit rechtsbündig (`num`), gleiche Zeilenhöhe und Trennlinien. Die Pille steht wie bisher nur bei „nachbestellen“ oder „abgelaufen“. Fuß mit **Buchen**, **Nachfüllen**, **Ändern** unverändert. Ein Lagerort ist ein eigenes Ding (`StockPlaceLine`) statt eines Textblocks mit Zeilenumbrüchen; `StockDetailLine.IsStacked` entfällt, weil es nur dafür da war.
+- **Detailentscheidungen:** Die Pille bleibt im Inhalt der Karte (die Seitenleiste des Lagers hat keinen Platz im Kopf dafür), nicht im Kopf. Der Text der Pille bleibt „nachbestellen“, weil sie auch bei wenigen Behandlungen und nicht nur unter dem Mindestbestand steht; ein neuer Wortlaut wäre eine Funktionsänderung. Keine Änderung an Daten, Schnittstelle oder Rechten. Zwei neue Katalogtexte (`stock.overview.detailTotalLabel`, `stock.overview.detailAtPlaceLabel`), die Sperrliste wächst nicht.
+- **Hilfe:** `lager.md` nennt die Karte „Lagerorte“. Das Handbuchbild `verwaltung-lager-bestand.png` (und die Bilder `verwaltung-lager-detail-*`, soweit vorhanden) zeigt noch die alte Darstellung und ist nicht neu erzeugt.
+- **Geprüft:** siehe Bericht der Aufgabe (Build, gezielte Tests, Format).
+- **Nicht geprüft:** volle Suite, echtes Fenster, Dunkelmodus, Sehr-groß-Schrift im Mindestfenster.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): neue Texte sind Substantive als Beschriftung, Wortlaut sonst unverändert.
+- **Testaufwand:** 2 neue Testmethoden (Lagerortzeilen, Beschriftung am Lagerort); ein Ansichtstest angepasst; Läufe: siehe Bericht.
+
 ## Bedarfsprüfung: Hinweis als Spalte statt Textwand (Aufgabe T-240, 06.12.2026)
 
 - **Auftrag:** Der Auftraggeber fand den aufklappbaren Bereich „N Hinweise zur Bedarfsprüfung“ im Lager unübersichtlich: lange Sätze mit denselben Zahlen wie die Tabelle, in kleiner gelber Schrift. Entscheidung: der Hinweis wird eine Spalte der Tabelle.

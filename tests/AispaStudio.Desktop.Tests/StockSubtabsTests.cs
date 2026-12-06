@@ -146,6 +146,36 @@ public sealed class StockSubtabsTests
     }
 
     [Fact]
+    public async Task Given_ein_Material_mit_Bestand_an_zwei_Lagerorten_When_das_Seitenpanel_zeigt_Then_stehen_die_Lagerorte_als_Zeilen_mit_Name_und_Menge_bereit()
+    {
+        var stock = await Open(Api());
+
+        stock.Overview.Select(OilId);
+
+        var row = stock.Overview.SelectedRow!;
+        Assert.Equal([("Hauptlager", "9 Flasche"), ("Verkaufsregal", "1 Flasche")], row.PlaceLines.Select(l => (l.Name, l.Quantity)));
+        Assert.True(row.HasPlaceLines);
+        Assert.DoesNotContain(row.Details, d => d.Label == "Lagerorte");
+        Assert.Equal("Gesamtbestand", row.StockLabel);
+        Assert.Equal("10 Flasche", row.StockValue);
+    }
+
+    [Fact]
+    public async Task Given_ein_Lagerort_ist_gewaehlt_When_das_Seitenpanel_zeigt_Then_gibt_es_keine_Lagerortzeilen_und_die_Beschriftung_nennt_den_Lagerort()
+    {
+        var stock = await Open(Api());
+        stock.SetTab(StockTab.Stock);
+        stock.SelectedPlace = stock.PlaceFilter.Single(p => p.Id == ShopId);
+        await Task.Delay(50, TestContext.Current.CancellationToken);
+
+        stock.Overview.Select(OilId);
+
+        var row = stock.Overview.SelectedRow!;
+        Assert.False(row.HasPlaceLines);
+        Assert.Equal("Bestand am Lagerort", row.StockLabel);
+    }
+
+    [Fact]
     public async Task Given_die_Detailleiste_ist_offen_When_Buchung_Ansicht_oder_Standort_wechseln_Then_schliesst_sie_und_rechts_steht_hoechstens_eine_Leiste()
     {
         var stock = await Open(Api(two: true));
