@@ -14,7 +14,7 @@ Weitere PCs im Spa verbinden sich bei Bedarf mit diesem PC. Mehr dazu steht unte
 
 ## Einzelplatz einschalten {#einschalten}
 
-Das Setup `AispaStudioApp-win-Setup.exe` installiert AISPA Studio. Das Setup braucht keine Administratorrechte. Es holt fehlende Voraussetzungen nach. Updates kommen von selbst: Die App lädt einen neuen Stand im Hintergrund. Beim nächsten Start spielt die App den neuen Stand ein. Läuft die App dabei schon an diesem PC, wartet das Update bis zum nächsten Start. Dasselbe gilt, wenn die App gerade sichert.
+Das Setup `AispaStudioApp-win-Setup.exe` installiert AISPA Studio. Das Setup braucht keine Administratorrechte. Es holt fehlende Voraussetzungen nach. Updates kommen von selbst: Die App lädt einen neuen Stand im Hintergrund. Beim nächsten Start spielt die App den neuen Stand ein. Läuft die App dabei schon an diesem PC, wartet das Update bis zum nächsten Start. Dasselbe gilt, wenn die App gerade sichert. Vor jedem Update legt der Einzelplatz selbst einen Stand ab. Die letzten zwei bleiben liegen.
 
 Ist auf einem PC noch nichts eingerichtet, zeigt der erste Start die Startauswahl. **Neues Spa auf diesem PC einrichten** schaltet den Einzelplatz ein. Die App startet dann neu und zeigt „Spa einrichten“. Die App merkt sich die Wahl. Jeder weitere Start läuft als Einzelplatz. Darunter stehen:
 

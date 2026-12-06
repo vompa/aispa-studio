@@ -71,6 +71,72 @@ public sealed class LocalServerTests : IDisposable
         Assert.Equal(first.ApiEnvironment[$"HealthData__Keys__{keyId}"], again.ApiEnvironment[$"HealthData__Keys__{keyId}"]);
     }
 
+    private async Task<FakeRunner> StartWithVersionAsync(string version, bool dumpFails = false)
+    {
+        InstallPackage();
+        var runner = new FakeRunner(Paths) { DatabaseRunning = true, DatabaseExists = true, DumpFails = dumpFails };
+        Directory.CreateDirectory(Paths.Cluster);
+        File.WriteAllText(Path.Combine(Paths.Cluster, "PG_VERSION"), "17");
+        var server = new LocalServer(Paths, runner, new PlainProtector(), (_, _) => Task.FromResult(runner.ApiStarted), appVersion: version);
+        await server.StartAsync(ct: Ct);
+        return runner;
+    }
+
+    private string Marker => Path.Combine(Paths.DataDirectory, "app-version.txt");
+
+    [Fact]
+    public async Task Neue_Fassung_legt_vor_der_API_einen_Stand_ab_gleiche_Fassung_nicht()
+    {
+        // Ohne Marke und ohne Spa: nichts zu sichern, nur die Marke.
+        var first = await StartWithVersionAsync("1.0.1");
+        Assert.Equal(["pg_ctl status", "psql", "psql", "api"], first.Calls);
+        Assert.Equal("1.0.1", File.ReadAllText(Marker));
+
+        var update = await StartWithVersionAsync("1.0.2");
+        Assert.Equal(["pg_ctl status", "psql", "pg_dump", "api"], update.Calls);
+        Assert.Equal("PGDMP", File.ReadAllText(Path.Combine(Paths.DataDirectory, "vor-update-1.0.1.dump")));
+        Assert.Equal("1.0.2", File.ReadAllText(Marker));
+
+        var same = await StartWithVersionAsync("1.0.2");
+        Assert.DoesNotContain("pg_dump", same.Calls);
+    }
+
+    [Fact]
+    public async Task Scheitert_der_Stand_vor_dem_Update_laeuft_der_Start_trotzdem_weiter()
+    {
+        Directory.CreateDirectory(Paths.DataDirectory);
+        File.WriteAllText(Marker, "1.0.1");
+
+        var runner = await StartWithVersionAsync("1.0.2", dumpFails: true);
+
+        Assert.Contains("api", runner.Calls);
+        Assert.Empty(Directory.GetFiles(Paths.DataDirectory, "vor-update-*"));
+        Assert.Contains("Platte voll", File.ReadAllText(Path.Combine(Paths.Logs, "vor-update.log")), StringComparison.Ordinal);
+        Assert.Equal("1.0.2", File.ReadAllText(Marker));
+    }
+
+    [Fact]
+    public async Task Vom_Stand_vor_dem_Update_bleiben_die_letzten_zwei_fremde_Dateien_bleiben_unberuehrt()
+    {
+        Directory.CreateDirectory(Paths.DataDirectory);
+        File.WriteAllText(Marker, "1.0.3");
+        var oldest = Path.Combine(Paths.DataDirectory, "vor-update-1.0.1.dump");
+        var middle = Path.Combine(Paths.DataDirectory, "vor-update-1.0.2.dump");
+        var other = Path.Combine(Paths.DataDirectory, "aispa-20261201-080000.dump");
+        File.WriteAllText(oldest, "a");
+        File.WriteAllText(middle, "b");
+        File.WriteAllText(other, "c");
+        File.SetLastWriteTimeUtc(oldest, DateTime.UtcNow.AddDays(-20));
+        File.SetLastWriteTimeUtc(middle, DateTime.UtcNow.AddDays(-10));
+
+        await StartWithVersionAsync("1.0.4");
+
+        Assert.False(File.Exists(oldest));
+        Assert.True(File.Exists(middle));
+        Assert.True(File.Exists(Path.Combine(Paths.DataDirectory, "vor-update-1.0.3.dump")));
+        Assert.True(File.Exists(other));
+    }
+
     [Fact]
     public async Task Laeuft_die_API_schon_wird_sie_nicht_doppelt_gestartet()
     {

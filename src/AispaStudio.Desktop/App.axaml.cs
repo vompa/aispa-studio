@@ -44,7 +44,7 @@ public partial class App : Application
             var local = StandaloneMode.Resolve(args, FileSettingsStore.Default)
                 ? new LocalServer(LocalServerPaths.Default, new SystemProcessRunner(),
                     OperatingSystem.IsWindows() ? new DpapiProtector() : new PlainProtector(), demo: StandaloneMode.IsDemo(args),
-                    translator: Translations.Current)
+                    translator: Translations.Current, appVersion: LocalServer.CurrentAppVersion)
                 : null;
             // Adresse der API im Server-Betrieb: Umgebungsvariable AISPA_API_URL, sonst der eingetragene Server oder Haupt-PC, sonst localhost.
             var server = ServerChoice.Resolve(FileSettingsStore.Default.Load(), apiUrl);

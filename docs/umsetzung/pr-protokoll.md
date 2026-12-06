@@ -10501,7 +10501,7 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Geprüft:** vier neue Testmethoden in `StockSubtabsTests` (je Liste eine), zuerst rot (4 von 4), dann grün; die ganze Klasse `StockSubtabsTests`, `FixedUiTextTests` und `LocalizationTests` grün; Build mit 0 Warnungen; `dotnet format --verify-no-changes`.
 - **Nicht geprüft:** volle Suite, die Ansichtstests (`ViewTests`) und Handbuchbilder, Sicht im echten Fenster, Mindestfenster, Dunkelmodus, Screenreader.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): zwei neue Katalogtexte, der Spaltenkopf „Code“ und „Code {{code}}“ für den Namen der Zeile; Sperrliste unverändert.
-- **Testaufwand:** 4 neue Testmethoden; langsame Läufe: rot 1, grün 1.
+- **Testaufwand:** 4 neue Testmethoden; langsame Läufe: rot 1, grün 2 (der erste scheiterte an einer falschen Erwartung im neuen Test).
 
 ## PostgreSQL-Hauptversion des Einzelplatz-Pakets wird geprüft (Aufgabe T-229, 06.12.2026)
 
@@ -10511,7 +10511,7 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Geprüft:** 2 neue Tests in `LocalServerTests` (abweichende Hauptversion: klare Meldung, kein `pg_ctl start`; Version nicht lesbar: Start wie bisher), der erste vor der Änderung rot, dann grün; die ganze Klasse `LocalServerTests` grün. Die Regex im Workflow in PowerShell an „17.2“ und „18.1“ geprüft.
 - **Nicht geprüft:** der echte CI-Lauf des Workflows, `LocalServerPackageTests` mit echtem PostgreSQL, volle Suite.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): eine neue Meldung und vier Hilfesätze, kurz; Sperrliste unverändert.
-- **Testaufwand:** 2 neue Testmethoden; langsame Läufe: rot 1, grün 1.
+- **Testaufwand:** 2 neue Testmethoden; langsame Läufe: rot 1, grün 2 (der erste scheiterte an einer falschen Erwartung im neuen Test).
 
 ## Wiederherstellen bei nicht startender Datenbank (Aufgabe T-230, 06.12.2026)
 
@@ -10521,4 +10521,19 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Geprüft:** 1 neuer Test in `LocalServerTests` (Datenordner mit abweichender Version: wird beiseitegelegt, neuer Ordner angelegt, Sicherung eingespielt, API gestartet), vor der Änderung rot, danach grün; der Fall „Spa vorhanden wird nicht überschrieben“ bleibt durch den bestehenden Test gedeckt.
 - **Nicht geprüft:** echter beschädigter Datenordner mit echtem PostgreSQL, volle Suite.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): ein neuer Hilfesatz, kurz, ohne Konjunktiv; kein neuer Oberflächentext.
-- **Testaufwand:** 1 neue Testmethode; langsame Läufe: rot 1, grün 1.
+- **Testaufwand:** 1 neue Testmethode; langsame Läufe: rot 1, grün 2 (der erste scheiterte an einer falschen Erwartung im neuen Test).
+
+## Stand vor dem Update im Einzelplatz (Aufgabe T-231, 06.12.2026)
+
+- **Problem:** Nach einem Update startet der Einzelplatz und migriert die Datenbank sofort (`Database__MigrateOnStartup`). Das gilt auch, wenn nie eine Sicherung eingerichtet wurde. Es gab keinen Stand von vor dem Update und keinen Rückweg (Befund B3).
+- **Änderung:** `LocalServer` führt im Datenordner die Marke `app-version.txt` mit der zuletzt gestarteten App-Fassung. Weicht die Fassung der App ab, legt der Start vor dem Start der API (die Datenbank läuft schon) mit `pg_dump` den Stand `vor-update-<alte Fassung>.dump` im Datenordner ab. Die letzten zwei dieser Dateien bleiben, ältere löscht die App. Die Fassung kommt aus der Assembly (CI setzt sie mit `-p:Version`, ohne Zusatz nach `+`). Der Pfad zu `pg_dump` und der Aufruf sind dieselben wie bei der Sicherung (die Hilfsmethode `DumpAsync` dient beiden).
+- **Detailentscheidungen:**
+  - Marke statt „letzte Sicherung jünger als 24 Stunden“: Die Marke fragt genau nach dem Update und hängt nicht davon ab, ob ein Sicherungsordner eingerichtet ist oder das USB-Laufwerk steckt.
+  - Ohne Marke (erster Start mit dieser Funktion oder neuer Datenordner) sichert der Start nur, wenn schon ein Spa existiert. Ein frisch angelegter Einzelplatz hat nichts zu sichern. Die Datei heißt dann `vor-update-unbekannt.dump`.
+  - Ein Fehler beim Sichern (Platte voll, Ordner gesperrt) bricht den Start nicht ab. Ein Sicherungsfehler dürfte den Betrieb nicht sperren. Der Grund steht in `protokolleor-update.log`. Die Marke wird trotzdem gesetzt, weil die API gleich migriert. Der Stand ersetzt nicht die Sicherung im Sicherungsordner.
+  - Speicherplatz: Je Update liegt höchstens eine Datei mehr im Datenordner, nie mehr als zwei insgesamt (Größe wie eine Sicherung). Aufgeräumt werden nur Dateien nach dem Muster `vor-update-*.dump`; sie liegen im Datenordner, nicht im Sicherungsordner, und zählen nicht zu den 14 Sicherungen.
+  - Im Beispiel-Spa und bei einer laufenden API (zweite Instanz) legt der Start keinen Stand ab. Kein neues Einstellungsfeld, keine neue Oberfläche.
+- **Geprüft:** 3 neue Tests in `LocalServerTests`: neue Fassung legt vor der API den Stand ab und setzt die Marke, gleiche Fassung und fehlende Marke ohne Spa legen keinen ab; ein Sicherungsfehler lässt den Start weiterlaufen; nur die letzten zwei Stände bleiben, fremde Dateien bleiben unberührt. Vor der Änderung rot (3 Fehler), danach grün.
+- **Nicht geprüft:** echter Update-Lauf über Velopack mit echtem PostgreSQL, volle Suite.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): zwei neue Hilfesätze (Einzelplatz, Sicherung), kurz, ohne Konjunktiv; kein neuer Oberflächentext.
+- **Testaufwand:** 3 neue Testmethoden; langsame Läufe: rot 1, grün 2 (der erste scheiterte an einer falschen Erwartung im neuen Test).

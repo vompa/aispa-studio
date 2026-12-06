@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
+using System.Reflection;
 using System.Runtime.Versioning;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
@@ -189,6 +190,13 @@ public sealed class LocalServer : ILocalServer
     /// <summary>So viele Sicherungen bleiben im Ordner, ältere löscht die App (bei täglicher Sicherung gut zwei Wochen).</summary>
     public const int BackupsKept = 14;
 
+    /// <summary>So viele Stände von vor einem Update (<c>vor-update-…dump</c>) bleiben im Datenordner.</summary>
+    public const int PreUpdateKept = 2;
+
+    /// <summary>Fassung der laufenden App ohne Build-Zusatz (<c>1.0.5+abc</c> → <c>1.0.5</c>); Velopack liefert sie als Paketfassung.</summary>
+    public static string CurrentAppVersion { get; } =
+        typeof(LocalServer).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "0.0.0";
+
     private readonly LocalServerPaths _paths;
     private readonly IProcessRunner _runner;
     private readonly ISecretProtector _protector;
@@ -201,12 +209,15 @@ public sealed class LocalServer : ILocalServer
     private LocalSecrets? _secrets;
     private readonly bool _demo;
     private readonly ITranslator _translator;
+    private readonly string? _appVersion;
 
+    /// <param name="appVersion">Fassung der App; weicht sie von der zuletzt gestarteten ab, legt der Start vor der API einen Stand ab (<see cref="SaveBeforeUpdateAsync"/>). <c>null</c>: kein Stand.</param>
     /// <param name="demo">Beispiel-Spa (<c>--demo</c>, ADR 0100): die API arbeitet in der Datenbank <c>aispademo</c>; Sicherung und Wiederherstellung bleiben bei <c>aispadb</c>.</param>
     public LocalServer(LocalServerPaths paths, IProcessRunner runner, ISecretProtector protector,
         Func<Uri, CancellationToken, Task<bool>>? isApiReady = null, TimeSpan? apiTimeout = null, TimeProvider? time = null,
-        TimeSpan? stopTimeout = null, bool demo = false, ITranslator? translator = null)
+        TimeSpan? stopTimeout = null, bool demo = false, ITranslator? translator = null, string? appVersion = null)
     {
+        _appVersion = appVersion;
         _translator = translator ?? Translations.German;
         _demo = demo;
         _time = time ?? TimeProvider.System;
@@ -243,8 +254,93 @@ public sealed class LocalServer : ILocalServer
             return;
         }
 
+        await SaveBeforeUpdateAsync(secrets, ct).ConfigureAwait(false);
         progress?.Report(_translator.Translate(TextKeys.Keys.Startup.LocalServer.StartingApp));
         await StartApiAsync(secrets, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Nach einem Update migriert die API die Datenbank sofort. Weicht die App-Fassung von der Marke im Datenordner ab, legt der Start
+    /// deshalb vorher (Datenbank läuft, API noch nicht) einen Stand als <c>vor-update-&lt;alte Fassung&gt;.dump</c> ab; die letzten
+    /// <see cref="PreUpdateKept"/> bleiben. Ohne Marke (erster Start mit dieser Funktion) nur, wenn schon ein Spa existiert. Ein Fehler
+    /// bricht den Start nicht ab (er steht in <c>vor-update.log</c>); der Stand ersetzt nicht die Sicherung im Sicherungsordner.
+    /// </summary>
+    private async Task SaveBeforeUpdateAsync(LocalSecrets secrets, CancellationToken ct)
+    {
+        if (_appVersion is null || _demo)
+        {
+            return;
+        }
+
+        var marker = Path.Combine(_paths.DataDirectory, "app-version.txt");
+        var old = File.Exists(marker) ? (await File.ReadAllTextAsync(marker, ct).ConfigureAwait(false)).Trim() : "";
+        if (old == _appVersion)
+        {
+            return;
+        }
+
+        var dump = Path.Combine(_paths.DataDirectory, $"vor-update-{(old.Length == 0 ? "unbekannt" : SafeFileName(old))}.dump");
+        var partial = dump + ".teil";
+        try
+        {
+            if (old.Length > 0 || await HasSpaAsync(secrets, ct).ConfigureAwait(false))
+            {
+                var result = await DumpAsync(secrets, partial, ct).ConfigureAwait(false);
+                if (result.ExitCode != 0)
+                {
+                    throw new LocalServerException(result.Output.Trim());
+                }
+
+                File.Move(partial, dump, overwrite: true);
+                PruneBeforeUpdate();
+            }
+
+            await File.WriteAllTextAsync(marker, _appVersion, ct).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is LocalServerException or IOException or UnauthorizedAccessException)
+        {
+            // Der Start läuft weiter: ein Sicherungsfehler sperrt sonst den Betrieb. Die Marke wird trotzdem gesetzt, weil die API gleich migriert.
+            TryDelete(partial);
+            File.AppendAllText(Path.Combine(_paths.Logs, "vor-update.log"),
+                $"{_time.GetUtcNow():u} Stand vor dem Update nicht abgelegt: {ex.Message}{Environment.NewLine}");
+            TryWriteMarker(marker);
+        }
+    }
+
+    private void TryWriteMarker(string marker)
+    {
+        try
+        {
+            File.WriteAllText(marker, _appVersion);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Ohne Marke versucht der nächste Start es noch einmal.
+        }
+    }
+
+    private static void TryDelete(string file)
+    {
+        try
+        {
+            File.Delete(file);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Eine liegen gebliebene .teil-Datei stört nicht.
+        }
+    }
+
+    private static string SafeFileName(string version) => System.Text.RegularExpressions.Regex.Replace(version, @"[^0-9A-Za-z._-]", "_");
+
+    /// <summary>Nur eigene Dateien (vor-update-….dump), die zuletzt geschriebenen bleiben.</summary>
+    private void PruneBeforeUpdate()
+    {
+        var old = Directory.GetFiles(_paths.DataDirectory, "vor-update-*.dump").OrderByDescending(File.GetLastWriteTimeUtc).Skip(PreUpdateKept);
+        foreach (var file in old)
+        {
+            File.Delete(file);
+        }
     }
 
     /// <summary>Cluster anlegen, falls es ihn nicht gibt, PostgreSQL starten und die Datenbank anlegen.</summary>
@@ -424,11 +520,7 @@ public sealed class LocalServer : ILocalServer
         try
         {
             Directory.CreateDirectory(folder);
-            var result = await _runner.RunAsync(_paths.Tool("pg_dump"),
-            [
-                "-h", "127.0.0.1", "-p", _config.DatabasePort.ToString(System.Globalization.CultureInfo.InvariantCulture), "-U", DatabaseUser,
-                "-d", DatabaseName, "-Fc", "-f", partial,
-            ], new Dictionary<string, string> { ["PGPASSWORD"] = secrets.DatabasePassword }, ct).ConfigureAwait(false);
+            var result = await DumpAsync(secrets, partial, ct).ConfigureAwait(false);
             if (result.ExitCode != 0)
             {
                 File.Delete(partial);
@@ -446,6 +538,13 @@ public sealed class LocalServer : ILocalServer
             throw new LocalServerException(_translator.Translate(TextKeys.Keys.Backup.LocalServer.FolderUnreachable, new { folder, detail = ex.Message }));
         }
     }
+
+    private Task<ProcessResult> DumpAsync(LocalSecrets secrets, string file, CancellationToken ct) =>
+        _runner.RunAsync(_paths.Tool("pg_dump"),
+        [
+            "-h", "127.0.0.1", "-p", _config.DatabasePort.ToString(System.Globalization.CultureInfo.InvariantCulture), "-U", DatabaseUser,
+            "-d", DatabaseName, "-Fc", "-f", file,
+        ], new Dictionary<string, string> { ["PGPASSWORD"] = secrets.DatabasePassword }, ct);
 
     /// <summary>
     /// Sicherung ohne laufende App (Windows-Aufgabe, <see cref="ScheduledBackup"/>): startet die Datenbank nur, wenn sie nicht läuft,
