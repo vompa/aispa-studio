@@ -22,7 +22,7 @@ public partial class CalendarViewModel
     /// <summary>Meldet die Verspätung an den Server (0 nimmt sie zurück); der Termin bleibt stehen.</summary>
     public async Task ReportLateAsync(AppointmentDto appointment, int minutes)
     {
-        var result = await _api.PutAsync<AppointmentDto>($"api/appointments/{appointment.Id}/late", new ReportLateRequest(minutes)).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Appointments.ReportLateArrival(appointment.Id), new ReportLateRequest(minutes)).ConfigureAwait(true);
         if (result.Value is not { } late)
         {
             ShowProblem("Verspätung nicht gespeichert", ConflictNotice.ToastText(result, _zone, Date), action: () => _ = ReportLateAsync(appointment, minutes));

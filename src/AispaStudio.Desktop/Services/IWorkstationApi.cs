@@ -35,6 +35,15 @@ public interface IWorkstationApi : IAispaApi
     Task<ApiResult<AppointmentDto>> PostOrQueueAsync(string path, object body, string description, AppointmentDto preview,
         object? queuedBody = null, CancellationToken ct = default);
 
+    /// <summary>
+    /// Wie <see cref="PostOrQueueAsync(string, object, string, AppointmentDto, object?, CancellationToken)"/> über eine Route aus <see cref="ApiRoutes"/> (ADR 0114);
+    /// nur POST, nur mit dem Antworttyp <see cref="AppointmentDto"/>. <paramref name="queuedBody"/> hat den Typ des Rumpfs. Pfadtext, vorgemerkter Rumpf und
+    /// Schlüssel im Offline-Stand sind dieselben wie beim Aufruf mit Text.
+    /// </summary>
+    Task<ApiResult<AppointmentDto>> PostOrQueueAsync<TBody>(ApiRoute<TBody, AppointmentDto> route, TBody body, string description, AppointmentDto preview,
+        TBody? queuedBody = null, CancellationToken ct = default)
+        where TBody : class;
+
     /// <summary>Kundin oder Kunde anlegen; ohne Verbindung vorgemerkt und gleich lokal auffindbar.</summary>
     Task<ApiResult<CustomerDto>> CreateCustomerAsync(CustomerInput input, CancellationToken ct = default);
 

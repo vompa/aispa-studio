@@ -85,7 +85,7 @@ public partial class AppointmentViewModel
         IsSavingNote = true;
         try
         {
-            var result = await Api.PutAsync<AppointmentDto>($"api/appointments/{Appointment.Id}/note", new AppointmentNoteRequest(text.Length == 0 ? null : text, Appointment.Version))
+            var result = await Api.SendAsync(ApiRoutes.Appointments.ChangeAppointmentNote(Appointment.Id), new AppointmentNoteRequest(text.Length == 0 ? null : text, Appointment.Version))
                 .ConfigureAwait(true);
             if (result.Value is not { } saved)
             {

@@ -54,6 +54,18 @@ public interface IAispaApi
     /// <summary>Löschen mit Rumpf (z. B. der Grund beim Entfernen eines Zeitabschnitts).</summary>
     Task<ApiResult<T>> DeleteAsync<T>(string path, object body, CancellationToken ct = default);
 
+    /// <summary>
+    /// Schreibender Aufruf über eine Route aus <see cref="ApiRoutes"/> (ADR 0114): Methode und Pfad stehen in der Route, der Rumpf hat den Typ der Operation.
+    /// Sendet dasselbe wie <see cref="PostAsync{T}"/>, <see cref="PutAsync{T}"/>, <see cref="PatchAsync{T}"/> und <see cref="DeleteAsync{T}(string, object, CancellationToken)"/> mit dem Pfadtext der Route.
+    /// </summary>
+    Task<ApiResult<TResult>> SendAsync<TBody, TResult>(ApiRoute<TBody, TResult> route, TBody body, CancellationToken ct = default);
+
+    /// <summary>Wie <see cref="SendAsync{TBody, TResult}"/> für eine Route ohne Rumpf (kein <see cref="NoBody"/>-Wert, es wird nichts gesendet).</summary>
+    Task<ApiResult<TResult>> SendAsync<TResult>(ApiRoute<NoBody, TResult> route, CancellationToken ct = default);
+
+    /// <summary>Wie <see cref="PostFileAsync"/> über eine Route (<c>multipart/form-data</c> mit einer Datei als Antwort).</summary>
+    Task<ApiResult<ApiFile>> SendFileAsync(ApiRoute<HttpContent, ApiFile> route, HttpContent body, CancellationToken ct = default);
+
     /// <summary>Rohdaten, z. B. ESC/POS-Befehle für den Bondrucker.</summary>
     Task<ApiResult<byte[]>> GetBytesAsync(string path, CancellationToken ct = default);
 

@@ -16,7 +16,7 @@ public sealed partial class DesktopApiPathTests
     /// auflösen kann. <see cref="Composed"/>: das erste Argument ist kein Pfad-Literal, sondern eine Variable, ein Feld, ein Parameter oder ein Ausdruck daraus.
     /// </summary>
     private sealed record ApiCall(string File, int Line, string Name, string? TypeArgument, string Argument, IReadOnlyList<string>? Paths, bool Composed,
-        IReadOnlySet<string> TypeParameters)
+        IReadOnlySet<string> TypeParameters, bool IsRoute)
     {
         public string Key => $"{Path.GetFileName(File)}: {Name}({Argument})";
     }
@@ -94,6 +94,12 @@ public sealed partial class DesktopApiPathTests
                 }
 
                 var argument = invocation.ArgumentList.Arguments[0].Expression;
+                if (IsRoute(argument))
+                {
+                    yield return new(File(invocation), Line(invocation), name, TypeArgument(invocation), argument.ToString(), null, false, TypeParameters(invocation), true);
+                    continue;
+                }
+
                 var paths = Eval(argument, Scope.Empty, 0);
                 var resolved = paths is { Count: > 0 } && paths.All(p => Normalized(p) is not null)
                     ? paths.Select(p => Normalized(p)!).Distinct(StringComparer.Ordinal).ToList()
@@ -106,7 +112,7 @@ public sealed partial class DesktopApiPathTests
                 };
                 var composed = literal is null || Normalized(literal) is null;
                 yield return new(File(invocation), Line(invocation), name, TypeArgument(invocation), argument.ToString(), resolved, composed,
-                    TypeParameters(invocation));
+                    TypeParameters(invocation), false);
             }
         }
 
@@ -119,6 +125,18 @@ public sealed partial class DesktopApiPathTests
                 TypeDeclarationSyntax type => type.TypeParameterList?.Parameters ?? [],
                 _ => [],
             }).Select(p => p.Identifier.ValueText)];
+
+        /// <summary>Das Argument ist ein Aufruf einer Route: <c>ApiRoutes.Gruppe.Name(…)</c>.</summary>
+        private static bool IsRoute(ExpressionSyntax argument)
+        {
+            ExpressionSyntax current = argument is InvocationExpressionSyntax invocation ? invocation.Expression : argument;
+            while (current is MemberAccessExpressionSyntax member)
+            {
+                current = member.Expression;
+            }
+
+            return !ReferenceEquals(current, argument) && current is IdentifierNameSyntax { Identifier.ValueText: "ApiRoutes" };
+        }
 
         private string File(SyntaxNode node) => _trees.First(t => t.Tree == node.SyntaxTree).File;
 
@@ -133,7 +151,7 @@ public sealed partial class DesktopApiPathTests
 
         /// <summary>
         /// Name der HTTP-Methode, wenn der Aufruf an die API geht: über einen Empfänger, der <c>api</c> heißt (<c>_api</c>, <c>Api</c>, <c>_context.Api</c>),
-        /// oder ohne Empfänger in einer Klasse, die die Methode erbt statt selbst zu deklarieren (<c>ApiClient</c>). Eigene Hilfsmethoden gleichen Namens zählen nicht.
+        /// oder ohne Empfänger in einer Klasse, die die Methode erbt statt selbst zu deklarieren (<c>ApiClient</c>; nicht <c>SendAsync</c>, das dort die geschützte Fassung mit <c>HttpMethod</c> ist). Eigene Hilfsmethoden gleichen Namens zählen nicht.
         /// </summary>
         private string? ApiMethod(InvocationExpressionSyntax invocation)
         {
@@ -147,7 +165,7 @@ public sealed partial class DesktopApiPathTests
                         _ => null,
                     };
                     return receiver is not null && string.Equals(receiver.TrimStart('_'), "api", StringComparison.OrdinalIgnoreCase) ? member.Name.Identifier.ValueText : null;
-                case SimpleNameSyntax simple when Methods.ContainsKey(simple.Identifier.ValueText):
+                case SimpleNameSyntax simple when Methods.ContainsKey(simple.Identifier.ValueText) && simple.Identifier.ValueText is not ("SendAsync" or "SendFileAsync"):
                     var type = invocation.FirstAncestorOrSelf<TypeDeclarationSyntax>();
                     return type is not null && !Parts(type).SelectMany(t => t.Members).OfType<MethodDeclarationSyntax>().Any(m => m.Identifier.ValueText == simple.Identifier.ValueText)
                         ? simple.Identifier.ValueText
@@ -633,6 +651,11 @@ public sealed partial class DesktopApiPathTests
                 foreach (var arguments in sites)
                 {
                     var argument = Argument(arguments, parameters, index) ?? parameter.Default?.Value;
+                    if (argument is not null && ForwardsRoute(argument))
+                    {
+                        continue;
+                    }
+
                     values = argument is null ? null : Union(values, Eval(argument, Scope.Empty, depth));
                     if (values is null)
                     {
@@ -647,6 +670,12 @@ public sealed partial class DesktopApiPathTests
                 _resolving.Remove(key);
             }
         }
+
+        /// <summary><c>route.Path</c> in einer Methode, die eine <c>ApiRoute</c> als Parameter nimmt: sie reicht den Pfad einer erzeugten Route weiter und nennt keinen eigenen.</summary>
+        private static bool ForwardsRoute(ExpressionSyntax argument) =>
+            argument is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Path", Expression: IdentifierNameSyntax route }
+            && argument.Ancestors().OfType<BaseMethodDeclarationSyntax>().FirstOrDefault() is { } method
+            && method.ParameterList.Parameters.Any(p => p.Identifier.ValueText == route.Identifier.ValueText && p.Type is GenericNameSyntax { Identifier.ValueText: "ApiRoute" });
 
         private IEnumerable<SeparatedSyntaxList<ArgumentSyntax>> CallSites(SyntaxNode owner)
         {

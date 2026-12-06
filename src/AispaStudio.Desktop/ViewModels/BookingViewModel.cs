@@ -670,7 +670,7 @@ public partial class BookingViewModel : ViewModelBase
         var note = string.IsNullOrWhiteSpace(Note) ? null : Note.Trim();
         var request = new AppointmentRequest(_resources.Location.Id, Treatment!.Id, Customer!.Id, start, employee, room, null, note,
             ClientId: Guid.CreateVersion7(), OutsideHoursConfirmed: confirmed, RulesConfirmed: rulesConfirmed);
-        var result = await _api.PostOrQueueAsync("api/appointments", request,
+        var result = await _api.PostOrQueueAsync(ApiRoutes.Appointments.BookAppointment(), request,
             $"{Customer.InHouseName}, {DayLayout.DateText(Date)} {DayLayout.Local(start, _zone):HH:mm}: {Treatment.Name} buchen",
             Preview(request, Treatment, Customer),
             // Beim Abgleich fragt niemand mehr nach: Eine Sonderregelung darf den vorgemerkten Termin nicht sperren (E10, Ä256).

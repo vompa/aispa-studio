@@ -56,7 +56,7 @@ public partial class CalendarViewModel
             return "Kein Standort gewählt.";
         }
 
-        var result = await _api.PostAsync<CalendarNoteDto>($"api/locations/{Location.Id}/calendar-notes", new CalendarNoteInput(Date, text)).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Locations.CreateCalendarNote(Location.Id), new CalendarNoteInput(Date, text)).ConfigureAwait(true);
         if (result.Value is not { } note)
         {
             return result.Error ?? "Die Notiz konnte nicht gespeichert werden.";
@@ -69,7 +69,7 @@ public partial class CalendarViewModel
 
     private async Task<string?> ChangeNoteTextAsync(CalendarNoteDto note, string text)
     {
-        var result = await _api.PatchAsync<CalendarNoteDto>($"api/calendar-notes/{note.Id}", new CalendarNoteChange(Text: text)).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.CalendarNotes.ChangeCalendarNote(note.Id), new CalendarNoteChange(Text: text)).ConfigureAwait(true);
         if (result.Value is not { } changed)
         {
             return result.Error ?? "Die Notiz konnte nicht geändert werden.";
@@ -83,7 +83,7 @@ public partial class CalendarViewModel
     /// <summary>Sperrzeit oder Pause wieder freigeben.</summary>
     public async Task DeleteBlockAsync(BlockDto block)
     {
-        var result = await _api.DeleteAsync<object>($"api/blocks/{block.Id}").ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Blocks.DeleteBlock(block.Id)).ConfigureAwait(true);
         if (!result.Ok)
         {
             ShowProblem("Nicht gelöscht", result.Error, action: () => _ = DeleteBlockAsync(block));
@@ -102,7 +102,7 @@ public partial class CalendarViewModel
             return;
         }
 
-        var result = await _api.PatchAsync<CalendarNoteDto>($"api/calendar-notes/{note.Id}", new CalendarNoteChange(Done: !note.Done))
+        var result = await _api.SendAsync(ApiRoutes.CalendarNotes.ChangeCalendarNote(note.Id), new CalendarNoteChange(Done: !note.Done))
             .ConfigureAwait(true);
         if (result.Value is not { } changed)
         {
@@ -115,7 +115,7 @@ public partial class CalendarViewModel
 
     public async Task DeleteNoteAsync(CalendarNoteDto note)
     {
-        var result = await _api.DeleteAsync<object>($"api/calendar-notes/{note.Id}").ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.CalendarNotes.DeleteCalendarNote(note.Id)).ConfigureAwait(true);
         if (!result.Ok)
         {
             ShowProblem("Notiz nicht gelöscht", result.Error, action: () => _ = DeleteNoteAsync(note));

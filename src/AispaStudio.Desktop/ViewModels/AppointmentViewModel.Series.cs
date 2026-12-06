@@ -173,7 +173,7 @@ public partial class AppointmentViewModel
             return;
         }
 
-        var result = await Api.PostAsync<List<SeriesOccurrence>>($"api/appointments/{Appointment.Id}/series/preview", rule).ConfigureAwait(true);
+        var result = await Api.SendAsync(ApiRoutes.Appointments.PreviewAppointmentSeries(Appointment.Id), rule).ConfigureAwait(true);
         if (result.Value is null)
         {
             Error = result.Error;
@@ -225,7 +225,7 @@ public partial class AppointmentViewModel
         }
 
         var picks = SeriesRows.Where(r => r.Take && r.CanTake).Select(r => new SeriesPick(r.Occurrence.Start, r.Occurrence.EmployeeId)).ToList();
-        var result = await Api.PostAsync<SeriesResult>($"api/appointments/{Appointment.Id}/series", new SeriesCreate(rule, picks)).ConfigureAwait(true);
+        var result = await Api.SendAsync(ApiRoutes.Appointments.CreateAppointmentSeries(Appointment.Id), new SeriesCreate(rule, picks)).ConfigureAwait(true);
         await SeriesDoneAsync(result).ConfigureAwait(true);
     }
 
@@ -233,7 +233,7 @@ public partial class AppointmentViewModel
     private async Task CancelFollowingAsync()
     {
         var reason = string.IsNullOrWhiteSpace(CancelReason) ? "An der Rezeption storniert" : CancelReason.Trim();
-        var result = await Api.PostAsync<SeriesResult>($"api/appointments/{Appointment.Id}/series/cancel-following",
+        var result = await Api.SendAsync(ApiRoutes.Appointments.CancelAppointmentSeriesFrom(Appointment.Id),
             new CancelAppointmentRequest(reason)).ConfigureAwait(true);
         await SeriesDoneAsync(result).ConfigureAwait(true);
     }

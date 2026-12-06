@@ -132,7 +132,7 @@ public partial class CalendarViewModel
             return;
         }
 
-        var result = await _api.PostAsync<AppointmentDto>($"api/appointments/{before.Id}/move",
+        var result = await _api.SendAsync(ApiRoutes.Appointments.MoveAppointment(before.Id),
             new MoveAppointmentRequest(suggestion.SuggestedStart, suggestion.EmployeeId, null, null)).ConfigureAwait(true);
         if (result.Value is not { } moved)
         {
@@ -150,7 +150,7 @@ public partial class CalendarViewModel
     {
         var suggestion = row.Suggestion;
         List<GapChainStep> steps = [new(suggestion.AppointmentId, suggestion.SuggestedStart), .. suggestion.Chain!.Select(c => new GapChainStep(c.AppointmentId, c.SuggestedStart))];
-        var result = await _api.PostAsync<List<AppointmentDto>>("api/gap-chains", new GapChainRequest(steps)).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.GapChains.MoveGapChain(), new GapChainRequest(steps)).ConfigureAwait(true);
         if (result.Value is not { } moved)
         {
             panel.Message = ConflictNotice.ToastText(result, _zone, Date);

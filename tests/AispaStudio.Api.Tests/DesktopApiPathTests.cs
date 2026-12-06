@@ -39,6 +39,7 @@ public sealed partial class DesktopApiPathTests
         ["DocumentActionsViewModel.cs: GetFileAsync(path)"] = new("Pfad aus DocumentSource.PdfPath über LoadAsync; jede Maske mit Dokument setzt ihn selbst"),
         ["ExportViewModel.cs: GetFileAsync(option.Path())"] = new("Pfad aus einem Delegaten je Exportart (ExportOption.Path)"),
         ["ReportTabViewModel.cs: GetBytesAsync(path)"] = new("Pfad aus den Unterklassen der Berichte über SaveFileAsync, mit Zeitraum und Standort"),
+        ["ApiClient.cs: PostAsync(path)"] = new("Pfad der Weiterreichung beim Vormerken (StartPost, PostOrQueueAsync): er kommt jetzt nur noch aus Routen (route.Path) und aus Aufrufen mit Text, die der Test an deren Stelle prüft"),
         ["LoginViewModel.cs: GetAsync(\"api/auth/dev/accounts\")"] = new("Testkonten nur in Development, mit ExcludeFromDescription nicht im Dokument"),
         ["ClosuresViewModel.cs: PostAsync($\"api/locations/{locationId}/closures/{closure.Id}/notices/{row.Notice.Id}/{change}\")"] =
             new("change kommt über einen Delegaten der Zeile (ChangeNoticeAsync)", "send-now", "cancel"),
@@ -58,7 +59,12 @@ public sealed partial class DesktopApiPathTests
         ["PutAsync"] = "put",
         ["PatchAsync"] = "patch",
         ["DeleteAsync"] = "delete",
+        ["SendAsync"] = "route",
+        ["SendFileAsync"] = "route",
     };
+
+    /// <summary>Aufrufe, die einen Pfad als Text senden und schreiben; ein Aufruf mit Route aus <c>ApiRoutes</c> zählt nicht (ADR 0114, Punkt 4).</summary>
+    private static readonly string[] TextWriteCalls = ["PostAsync", "PutAsync", "PatchAsync", "DeleteAsync", "PostFileAsync", "PostOrQueueAsync"];
 
     // Wie HttpApiClient.Versioned (ADR 0085): diese Bereiche haben keine Version oder sind schon versioniert.
     private static readonly string[] UnversionedPrefixes = ["api/v1/", "api/online/", "api/hooks/", "api/operator/"];
@@ -139,6 +145,7 @@ public sealed partial class DesktopApiPathTests
         var report = CheckCalls(sources, operations, CallExceptions);
 
         Assert.True(report.CheckedCalls > 500, $"Nur {report.CheckedCalls} Aufrufe geprüft; liest der Test die richtigen Dateien?");
+        Assert.True(report.RouteCalls >= MinimumRouteCalls, $"Nur {report.RouteCalls} Aufrufe mit Route gefunden; erwartet mindestens {MinimumRouteCalls}");
         Assert.True(report.ResolvedComposed >= 95, $"Nur {report.ResolvedComposed} zusammengesetzte Pfade aufgelöst; erwartet mindestens 95");
         Assert.True(report.Problems.Count == 0, string.Join(Environment.NewLine, report.Problems));
         var unused = CallExceptions.Keys.Where(k => !report.UsedExceptions.Contains(k)).ToList();
@@ -149,11 +156,76 @@ public sealed partial class DesktopApiPathTests
             + $"{(report.OpaqueRequired > OpaqueRequiredCalls ? "den Query-Teil nennen" : $"{nameof(OpaqueRequiredCalls)} senken")}");
     }
 
+    /// <summary>
+    /// Sperrklinke (ADR 0114, Punkt 4): die Zahl der schreibenden Aufrufe mit Pfad als Text (<c>PostAsync</c>, <c>PutAsync</c>, <c>PatchAsync</c>,
+    /// <c>DeleteAsync</c>, <c>PostFileAsync</c>, <c>PostOrQueueAsync</c>) in <c>src/AispaStudio.Desktop</c> und <c>src/AispaStudio.Client</c> darf nur sinken.
+    /// Neue schreibende Aufrufe nutzen eine Route aus <c>ApiRoutes</c>; lesende Aufrufe bleiben Text.
+    /// </summary>
+    [Fact]
+    public void Schreibende_Aufrufe_mit_Pfad_als_Text_werden_nicht_mehr()
+    {
+        var count = TextWrites(App.Value.Sources);
+
+        Assert.True(
+            count <= WritingTextCalls,
+            $"{count} schreibende Aufrufe mit Pfad als Text, erlaubt sind {WritingTextCalls}: neue schreibende Aufrufe nutzen eine Route aus ApiRoutes "
+            + "(src/AispaStudio.Client/ApiRoutes.g.cs), siehe ADR 0114 und docs/development.md");
+        Assert.True(
+            count >= WritingTextCalls,
+            $"Nur noch {count} schreibende Aufrufe mit Pfad als Text, erlaubt sind {WritingTextCalls}: {nameof(WritingTextCalls)} auf {count} senken");
+    }
+
+    /// <summary>Startwert der Sperrklinke nach dem Pilot Termine (ADR 0114): Stand vor dem Pilot 299 in der Windows-App ohne Client, jetzt gezählt in App und Client.</summary>
+    private const int WritingTextCalls = 262;
+
+    private static int TextWrites(Sources sources) => sources.Calls().Count(c => !c.IsRoute && TextWriteCalls.Contains(c.Name));
+
+    [Theory]
+    [InlineData("_api.PostAsync<object>(\"api/items\", null)", 1)]
+    [InlineData("_api.PostAsync<object>(\"api/items\", null); _api.DeleteAsync<object>($\"api/items/{id}\"); _api.PutAsync<X>(p, b)", 3)]
+    [InlineData("_api.GetAsync<X>(\"api/items\")", 0)]
+    [InlineData("_api.PostOrQueueAsync($\"api/appointments/{id}/move\", b, \"d\", p)", 1)]
+    [InlineData("_api.SendAsync(ApiRoutes.Items.Create(), body)", 0)]
+    [InlineData("_api.PostOrQueueAsync(ApiRoutes.Appointments.Move(id), b, \"d\", p)", 0)]
+    [InlineData("_api.SendAsync(AispaStudio.Client.ApiRoutes.Items.Delete(id))", 0)]
+    public void Zaehlt_schreibende_Aufrufe_mit_Pfad_als_Text(string calls, int expected)
+    {
+        Assert.Equal(expected, TextWrites(new Sources([("A.cs", $"class A {{ async Task M() {{ await {calls.Replace("; ", "; await ", StringComparison.Ordinal)}; }} }}")])));
+    }
+
+    [Theory]
+    [InlineData("_api.SendAsync(ApiRoutes.Items.Create(), body)")]
+    [InlineData("_api.SendAsync(ApiRoutes.Items.Delete(id))")]
+    [InlineData("_api.SendFileAsync(ApiRoutes.Items.Import(), content)")]
+    [InlineData("_api.PostOrQueueAsync(ApiRoutes.Appointments.Move(id), body, \"x\", preview)")]
+    public void Nimmt_Aufrufe_mit_Route_als_geprueft_und_zaehlt_sie(string call)
+    {
+        var report = CheckSmall($"class A {{ async Task M() {{ await {call}; }} }}");
+
+        Assert.Empty(report.Problems);
+        Assert.Equal(1, report.RouteCalls);
+        Assert.Equal(0, report.CheckedCalls);
+    }
+
+    [Theory]
+    [InlineData("_api.SendAsync(route, body)", "ohne Route")]
+    [InlineData("_api.SendAsync(Routes.Items.Create(), body)", "ohne Route")]
+    [InlineData("_api.SendFileAsync(import, content)", "ohne Route")]
+    public void Meldet_SendAsync_ohne_Route(string call, string problem)
+    {
+        var report = CheckSmall($"class A {{ async Task M() {{ await {call}; }} }}");
+
+        Assert.Contains(problem, Assert.Single(report.Problems), StringComparison.Ordinal);
+    }
+
     /// <summary>Aufrufvarianten, deren Query einen unbekannten Teil hat (<c>?{query}</c>) und deren Operation einen Pflichtparameter kennt; der Test kann ihn nicht sehen. Nur sinkend.</summary>
     private const int OpaqueRequiredCalls = 0;
 
+    /// <summary>Aufrufe mit Route, die der Pilot Termine hinterlassen hat; ein Wert darunter heißt, dass die Erkennung nicht mehr greift.</summary>
+    private const int MinimumRouteCalls = 39;
+
     private sealed record CallReport(
-        List<string> Problems, HashSet<string> UsedExceptions, int CheckedCalls, int ResolvedComposed, int OpaqueRequired);
+        List<string> Problems, HashSet<string> UsedExceptions, int CheckedCalls, int ResolvedComposed, int OpaqueRequired, int RouteCalls);
 
     private static CallReport CheckCalls(Sources sources, List<Operation> operations, IReadOnlyDictionary<string, CallException> exceptions)
     {
@@ -162,10 +234,24 @@ public sealed partial class DesktopApiPathTests
         var resolvedComposed = 0;
         var checkedCalls = 0;
         var opaqueRequired = 0;
+        var routeCalls = 0;
 
         foreach (var call in sources.Calls())
         {
             var where = $"{call.File}:{call.Line}";
+            if (call.IsRoute)
+            {
+                // Route und ihre Typen sind erzeugt und von ApiRoutesTests gegen das Dokument geprüft; Pfad, Typ und Query gibt es hier nicht mehr zu prüfen.
+                routeCalls++;
+                continue;
+            }
+
+            if (call.Name is "SendAsync" or "SendFileAsync")
+            {
+                problems.Add($"{where}: {call.Name}({call.Argument}) ohne Route; eine Route aus ApiRoutes nennen (src/AispaStudio.Client/ApiRoutes.g.cs)");
+                continue;
+            }
+
             var paths = call.Paths;
             if (exceptions.TryGetValue(call.Key, out var exception))
             {
@@ -233,7 +319,7 @@ public sealed partial class DesktopApiPathTests
             }
         }
 
-        return new(problems, usedExceptions, checkedCalls, resolvedComposed, opaqueRequired);
+        return new(problems, usedExceptions, checkedCalls, resolvedComposed, opaqueRequired, routeCalls);
     }
 
     private static string Listed(IEnumerable<string> names) => names.Any() ? string.Join(", ", names.Order()) : "keine";
@@ -332,6 +418,14 @@ public sealed partial class DesktopApiPathTests
         }
 
         return new(names, opaque);
+    }
+
+    [Fact]
+    public void Ein_Parameter_ueberspringt_Aufrufstellen_die_den_Pfad_einer_Route_weiterreichen()
+    {
+        var call = Assert.Single(new Sources([("A.cs", "class A { Task<R> Post(string path) => _api.PostAsync<R>(path, b); Task<R> Post<B>(ApiRoute<B, R> route) => Post(route.Path); void N() { Post(\"api/items\"); } }")]).Calls());
+
+        Assert.Equal(["api/items"], call.Paths!);
     }
 
     [Theory]

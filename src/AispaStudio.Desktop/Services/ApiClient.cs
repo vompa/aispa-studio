@@ -182,6 +182,17 @@ public sealed partial class ApiClient : HttpApiClient, IWorkstationApi
     }
 
     /// <summary>
+    /// Termin ändern oder buchen über eine Route (ADR 0114): reicht an <see cref="PostOrQueueAsync(string, object, string, AppointmentDto, object?, CancellationToken)"/> durch,
+    /// mit dem Pfadtext der Route. Vormerken, Schlüssel im Offline-Stand und Serialisierung des Rumpfs sind damit dieselben wie beim Text.
+    /// </summary>
+    public Task<ApiResult<AppointmentDto>> PostOrQueueAsync<TBody>(ApiRoute<TBody, AppointmentDto> route, TBody body, string description, AppointmentDto preview,
+        TBody? queuedBody = null, CancellationToken ct = default)
+        where TBody : class =>
+        route.Method == HttpMethod.Post
+            ? PostOrQueueAsync(route.Path, body, description, preview, queuedBody, ct)
+            : throw new ArgumentException($"{route.Method} {route.Path}: vorgemerkt wird nur ein POST", nameof(route));
+
+    /// <summary>
     /// Kundin oder Kunde anlegen. Die Id vergibt der Arbeitsplatz, damit ohne Verbindung vorgemerkte Termine schon auf die neue
     /// Kundin verweisen können und ein wiederholtes Senden nichts doppelt anlegt. Ohne Verbindung wird die Anlage vorgemerkt und
     /// die Kundin sofort in der lokalen Suche gefunden.

@@ -92,7 +92,7 @@ public partial class CalendarViewModel
             return;
         }
 
-        var result = await _api.PutAsync<RosterDayResult>($"api/locations/{_resources.Location.Id}/roster/{column.Id}/{Date:yyyy-MM-dd}",
+        var result = await _api.SendAsync(ApiRoutes.Locations.PlanRosterDay(_resources.Location.Id, column.Id, Date),
             new RosterDayInput([new RosterEntry(RosterKind.Sick, null, null, null)], null)).ConfigureAwait(true);
         if (result.Value is null)
         {

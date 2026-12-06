@@ -184,7 +184,7 @@ public partial class AppointmentViewModel(
     [RelayCommand]
     private async Task PlatformAcceptedAsync()
     {
-        var result = await api.PostAsync<AppointmentDto>($"api/appointments/{Appointment.Id}/platform-accepted", null).ConfigureAwait(true);
+        var result = await api.SendAsync(ApiRoutes.Appointments.ConfirmAppointmentPlatformAccepted(Appointment.Id)).ConfigureAwait(true);
         await DoneAsync(result).ConfigureAwait(true);
     }
 
@@ -308,7 +308,7 @@ public partial class AppointmentViewModel(
     private async Task CancelAppointmentAsync()
     {
         var reason = string.IsNullOrWhiteSpace(CancelReason) ? "An der Rezeption storniert" : CancelReason.Trim();
-        var result = await api.PostOrQueueAsync($"api/appointments/{Appointment.Id}/cancel",
+        var result = await api.PostOrQueueAsync(ApiRoutes.Appointments.CancelAppointment(Appointment.Id),
             new CancelAppointmentRequest(reason, Appointment.Version), $"{Describe()}: stornieren",
             Appointment with { Status = AppointmentStatus.Cancelled }).ConfigureAwait(true);
         await DoneAsync(result).ConfigureAwait(true);
@@ -425,7 +425,7 @@ public partial class AppointmentViewModel(
     private async Task ApplyTimesAsync()
     {
         Conflict = null;
-        var result = await api.PutAsync<AppointmentDto>($"api/appointments/{Appointment.Id}/times",
+        var result = await api.SendAsync(ApiRoutes.Appointments.ChangeAppointmentTimes(Appointment.Id),
             new AppointmentTimesRequest(TimesPreparation, TimesFollowUp, Appointment.Version)).ConfigureAwait(true);
         if (result.Value is null)
         {
@@ -599,7 +599,7 @@ public partial class AppointmentViewModel(
         var done = new List<AppointmentDto>();
         foreach (var part in GroupAppointments.Where(a => a.Status == AppointmentStatus.Booked).ToList())
         {
-            var result = await api.PostOrQueueAsync($"api/appointments/{part.Id}/status", new AppointmentStatusChange(AppointmentStatus.CheckedIn, part.Version),
+            var result = await api.PostOrQueueAsync(ApiRoutes.Appointments.ChangeAppointmentStatus(part.Id), new AppointmentStatusChange(AppointmentStatus.CheckedIn, part.Version),
                 $"{part.CustomerName}, {DateText} {DayLayout.TimeText(part.Start, part.End, zone)}: {CalendarItem.StatusName(AppointmentStatus.CheckedIn)}",
                 part with { Status = AppointmentStatus.CheckedIn }).ConfigureAwait(true);
             if (result.Value is null)
@@ -658,7 +658,7 @@ public partial class AppointmentViewModel(
     [RelayCommand]
     private async Task CancelGroupAsync()
     {
-        var result = await api.PostAsync<GroupBookingResult>($"api/locations/{Appointment.LocationId}/appointment-groups/{Appointment.GroupId}/cancel",
+        var result = await api.SendAsync(ApiRoutes.Locations.CancelAppointmentGroup(Appointment.LocationId, Appointment.GroupId!.Value),
             new CancelAppointmentRequest("An der Rezeption storniert (ganze Buchung)")).ConfigureAwait(true);
         await GroupDoneAsync(result).ConfigureAwait(true);
     }
@@ -674,7 +674,7 @@ public partial class AppointmentViewModel(
         }
 
         var date = DateOnly.FromDateTime(DayLayout.Local(Appointment.Start, zone));
-        var result = await api.PostAsync<GroupBookingResult>($"api/locations/{Appointment.LocationId}/appointment-groups/{Appointment.GroupId}/move",
+        var result = await api.SendAsync(ApiRoutes.Locations.MoveAppointmentGroup(Appointment.LocationId, Appointment.GroupId!.Value),
             new MoveGroupRequest(DayLayout.LocalToUtc(date, time, zone))).ConfigureAwait(true);
         await GroupDoneAsync(result).ConfigureAwait(true);
     }
@@ -693,7 +693,7 @@ public partial class AppointmentViewModel(
 
     private async Task SetStatusAsync(AppointmentStatus status)
     {
-        var result = await api.PostOrQueueAsync($"api/appointments/{Appointment.Id}/status", new AppointmentStatusChange(status, Appointment.Version),
+        var result = await api.PostOrQueueAsync(ApiRoutes.Appointments.ChangeAppointmentStatus(Appointment.Id), new AppointmentStatusChange(status, Appointment.Version),
             $"{Describe()}: {CalendarItem.StatusName(status)}", Appointment with { Status = status }).ConfigureAwait(true);
         await DoneAsync(result).ConfigureAwait(true);
     }

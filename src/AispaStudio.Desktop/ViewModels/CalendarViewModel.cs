@@ -1407,7 +1407,7 @@ public partial class CalendarViewModel : ViewModelBase
         };
         Apply(moved);
 
-        var result = await _api.PostOrQueueAsync($"api/appointments/{before.Id}/move",
+        var result = await _api.PostOrQueueAsync(ApiRoutes.Appointments.MoveAppointment(before.Id),
             new MoveAppointmentRequest(start, ByRoom ? null : employeeId, ByRoom ? roomId : null, null, before.Version),
             $"{before.CustomerName}, {DayLayout.DateText(LocalDateOf(before.Start))}: verschieben auf {DescribeMoved(before, moved)}", moved).ConfigureAwait(true);
         if (result.Value is null)
@@ -1477,7 +1477,7 @@ public partial class CalendarViewModel : ViewModelBase
             BlockedUntil = before.BlockedUntil + shift,
         };
         var target = DateOnly.FromDateTime(DayLayout.Local(start, _zone));
-        var result = await _api.PostOrQueueAsync($"api/appointments/{before.Id}/move", new MoveAppointmentRequest(start, null, null, null, before.Version),
+        var result = await _api.PostOrQueueAsync(ApiRoutes.Appointments.MoveAppointment(before.Id), new MoveAppointmentRequest(start, null, null, null, before.Version),
             $"{before.CustomerName}, {DayLayout.DateText(Date)}: verschieben auf {DescribeDay(preview)}", preview).ConfigureAwait(true);
         if (result.Rejection is { Current: { } current } stale)
         {
@@ -1539,11 +1539,11 @@ public partial class CalendarViewModel : ViewModelBase
         var before = undo.Before;
         var result = undo.Kind switch
         {
-            UndoKind.Cancel => await _api.PostAsync<AppointmentDto>($"api/appointments/{before.Id}/restore",
+            UndoKind.Cancel => await _api.SendAsync(ApiRoutes.Appointments.RestoreAppointment(before.Id),
                 new RestoreAppointmentRequest(ExpectedVersion: undo.After)).ConfigureAwait(true),
-            UndoKind.CheckIn => await _api.PostAsync<AppointmentDto>($"api/appointments/{before.Id}/status",
+            UndoKind.CheckIn => await _api.SendAsync(ApiRoutes.Appointments.ChangeAppointmentStatus(before.Id),
                 new AppointmentStatusChange(AppointmentStatus.Booked, undo.After)).ConfigureAwait(true),
-            _ => await _api.PostAsync<AppointmentDto>($"api/appointments/{before.Id}/move",
+            _ => await _api.SendAsync(ApiRoutes.Appointments.MoveAppointment(before.Id),
                 new MoveAppointmentRequest(before.Start, before.EmployeeId, before.RoomId, before.EquipmentId, undo.After)).ConfigureAwait(true),
         };
         if (undo.Kind == UndoKind.Cancel)

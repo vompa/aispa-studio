@@ -491,6 +491,16 @@ public partial class HttpApiClient : IAispaApi
 
     public Task<ApiResult<T>> DeleteAsync<T>(string path, CancellationToken ct = default) => SendAsync<T>(HttpMethod.Delete, path, null, ct);
 
+    /// <summary>Route aus <see cref="ApiRoutes"/> mit Rumpf: derselbe Weg wie die Aufrufe mit Pfadtext, der Rumpf wird nach seinem tatsächlichen Typ serialisiert.</summary>
+    public Task<ApiResult<TResult>> SendAsync<TBody, TResult>(ApiRoute<TBody, TResult> route, TBody body, CancellationToken ct = default) =>
+        SendAsync<TResult>(route.Method, route.Path, body, ct);
+
+    public Task<ApiResult<TResult>> SendAsync<TResult>(ApiRoute<NoBody, TResult> route, CancellationToken ct = default) =>
+        SendAsync<TResult>(route.Method, route.Path, null, ct);
+
+    public Task<ApiResult<ApiFile>> SendFileAsync(ApiRoute<HttpContent, ApiFile> route, HttpContent body, CancellationToken ct = default) =>
+        route.Method == HttpMethod.Post ? PostFileAsync(route.Path, body, ct) : throw new ArgumentException($"{route.Method} {route.Path}: eine Datei als Antwort gibt es nur über POST", nameof(route));
+
     /// <summary>Löschen mit Rumpf (z. B. der Grund beim Entfernen eines Zeitabschnitts).</summary>
     public Task<ApiResult<T>> DeleteAsync<T>(string path, object body, CancellationToken ct = default) => SendAsync<T>(HttpMethod.Delete, path, body, ct);
 

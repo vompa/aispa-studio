@@ -106,7 +106,7 @@ public partial class CalendarViewModel
             return;
         }
 
-        var result = await _api.PutAsync<object>($"api/appointments/{task.AppointmentId}/room-care", new RoomCareCheckInput(task.State != RoomCareState.Done))
+        var result = await _api.SendAsync(ApiRoutes.Appointments.CheckRoomCare(task.AppointmentId), new RoomCareCheckInput(task.State != RoomCareState.Done))
             .ConfigureAwait(true);
         if (!result.Ok)
         {
