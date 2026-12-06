@@ -56,7 +56,7 @@ public interface ILocalServer
 
     /// <summary>
     /// Sichert die lokale Datenbank mit <c>pg_dump</c> in <paramref name="folder"/>, legt den verschlüsselten Schlüssel daneben und
-    /// behält die letzten <see cref="LocalServer.BackupsKept"/> Sicherungen. Gibt den Pfad der Sicherung zurück.
+    /// dünnt die Sicherungen aus (<see cref="LocalServer.BackupsKept"/> Tage plus die erste Sicherung jedes Monats). Gibt den Pfad der Sicherung zurück.
     /// </summary>
     Task<string> BackupAsync(string folder, CancellationToken ct = default);
 
@@ -187,8 +187,14 @@ public sealed class LocalServer : ILocalServer
     // Migrationstabelle beim zweiten Start dort statt in public und spielt alle Migrationen noch einmal ein.
     public const string DatabaseUser = "aispa_app";
 
-    /// <summary>So viele Sicherungen bleiben im Ordner, ältere löscht die App (bei täglicher Sicherung gut zwei Wochen).</summary>
+    /// <summary>
+    /// So viele Tagesstände bleiben im Ordner (je Kalendertag zählt die jüngste Sicherung), dazu die erste Sicherung jedes der
+    /// letzten <see cref="MonthsKept"/> Monate. Alles andere löscht die App.
+    /// </summary>
     public const int BackupsKept = 14;
+
+    /// <summary>So viele Monate (bis zum Monat der neuesten Sicherung) behalten ihre erste Sicherung.</summary>
+    public const int MonthsKept = 12;
 
     /// <summary>So viele Stände von vor einem Update (<c>vor-update-…dump</c>) bleiben im Datenordner.</summary>
     public const int PreUpdateKept = 2;
@@ -678,17 +684,55 @@ public sealed class LocalServer : ILocalServer
     private string[] Connection() =>
         ["-h", "127.0.0.1", "-p", _config.DatabasePort.ToString(System.Globalization.CultureInfo.InvariantCulture), "-U", DatabaseUser];
 
-    /// <summary>Nur eigene Dateien (aispa-JJJJMMTT-…), die neuesten bleiben.</summary>
+    private static readonly System.Text.RegularExpressions.Regex BackupNamePattern =
+        new(@"^aispa-(?<day>\d{8})-\d{6}\.dump$", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+    /// <summary>Nur eigene Dateien (aispa-JJJJMMTT-…), die <see cref="SelectBackupsToDelete"/> auswählt.</summary>
     private static void PruneBackups(string folder)
     {
-        var old = Directory.GetFiles(folder, "aispa-*.dump").Select(Path.GetFileName).OfType<string>()
-            .Where(n => System.Text.RegularExpressions.Regex.IsMatch(n, @"^aispa-\d{8}-\d{6}\.dump$"))
-            .OrderDescending(StringComparer.Ordinal).Skip(BackupsKept);
-        foreach (var file in old)
+        var names = Directory.GetFiles(folder, "aispa-*.dump").Select(Path.GetFileName).OfType<string>();
+        foreach (var file in SelectBackupsToDelete(names))
         {
             File.Delete(Path.Combine(folder, file));
             File.Delete(Path.Combine(folder, Path.ChangeExtension(file, ".schluessel.json")));
         }
+    }
+
+    /// <summary>
+    /// Wählt aus den Dateinamen (<c>aispa-JJJJMMTT-HHMMSS.dump</c>) die zu löschenden aus. Es bleiben die jüngste Sicherung der letzten
+    /// <see cref="BackupsKept"/> Tage mit Sicherung und die erste Sicherung jedes der letzten <see cref="MonthsKept"/> Monate bis zum
+    /// Monat der neuesten. Namen außerhalb des Musters bleiben unberührt (kommen nicht in die Rückgabe).
+    /// </summary>
+    public static IReadOnlyList<string> SelectBackupsToDelete(IEnumerable<string> names)
+    {
+        var backups = names
+            .Select(name => (Name: name, Match: BackupNamePattern.Match(name)))
+            .Where(item => item.Match.Success)
+            .Select(item => (item.Name, Day: item.Match.Groups["day"].Value))
+            .OrderBy(item => item.Name, StringComparer.Ordinal)
+            .ToList();
+        if (backups.Count == 0)
+        {
+            return [];
+        }
+
+        var keep = backups.GroupBy(item => item.Day).OrderByDescending(group => group.Key, StringComparer.Ordinal)
+            .Take(BackupsKept).Select(group => group.Last().Name).ToHashSet(StringComparer.Ordinal);
+        var newestMonth = backups[^1].Day[..6];
+        var oldestMonthKept = AddMonths(newestMonth, 1 - MonthsKept);
+        foreach (var month in backups.GroupBy(item => item.Day[..6]).Where(group => string.CompareOrdinal(group.Key, oldestMonthKept) >= 0))
+        {
+            keep.Add(month.First().Name);
+        }
+
+        return backups.Select(item => item.Name).Where(name => !keep.Contains(name)).ToList();
+    }
+
+    private static string AddMonths(string yearMonth, int months)
+    {
+        var index = (int.Parse(yearMonth[..4], System.Globalization.CultureInfo.InvariantCulture) * 12) +
+            int.Parse(yearMonth[4..], System.Globalization.CultureInfo.InvariantCulture) - 1 + months;
+        return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{index / 12:0000}{(index % 12) + 1:00}");
     }
 
     private async Task StartApiAsync(LocalSecrets secrets, CancellationToken ct)

@@ -10550,3 +10550,20 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Nicht geprüft:** echter Lauf der Desktop-App mit zwei Fassungen, Anzeige der Meldung auf der Seite „Einzelplatz startet nicht“, volle Suite.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): ein neuer Hilfeabsatz mit kurzen Sätzen, ohne Konjunktiv und ohne „bitte“; kein neuer Oberflächentext, die Meldung steht im Protokoll.
 - **Testaufwand:** 2 neue Testmethoden; langsame Läufe: rot 1, grün 1.
+
+## Sicherungen länger aufbewahren (Aufgabe T-234, 06.12.2026)
+
+- **Problem:** Die App behielt nur die letzten 14 Sicherungsdateien. „Jetzt sichern“ kann jeder, der die Seite sieht. 14-mal drücken oder ein Schaden, den jemand nach mehr als zwei Wochen bemerkt, löschte jeden Stand vor dem Schaden.
+- **Änderung:** `LocalServer.SelectBackupsToDelete` ist eine reine Methode über die Dateinamen (`aispa-JJJJMMTT-hhmmss.dump`). Je Kalendertag zählt nur die jüngste Sicherung; die letzten 14 Tage mit Sicherung bleiben. Dazu bleibt die erste Sicherung jedes der letzten 12 Monate (bis zum Monat der neuesten Sicherung). Alles andere löscht `PruneBackups` samt `.schluessel.json`. Das Datum kommt aus dem Namen, nicht aus dem Dateisystem. Dateien außerhalb des Musters bleiben unberührt.
+- **Detailentscheidungen:**
+  - 14 Tage und 12 Monatserste; kein neues Einstellungsfeld, keine neue Oberfläche.
+  - Speicherplatz: bis zu 26 Dateien (je Datei ein Schlüsseldatei daneben) statt 14, also knapp das Doppelte.
+  - Auslegung „erste Sicherung des Monats“: die älteste noch vorhandene Datei des Monats nach dem Namen. Sie bleibt, sobald sie einmal die älteste ist, bei jedem weiteren Aufräumen erhalten.
+  - Mehrere Sicherungen am selben Tag: nur die jüngste zählt zu den 14 Tagen; die anderen fallen weg, außer sie sind die erste des Monats.
+  - Die Monatsgrenze richtet sich nach dem Monat der neuesten Sicherung, nicht nach der Uhr. Die Methode braucht keine Zeit und ist testbar.
+  - Der bestehende Test „Sicherung“ erwartete 14 Dateien nach 16 Tagen; er erwartet jetzt 15 (14 Tage plus der Oktober-Erste). Das ist die gewollte Folge.
+  - Hilfe `sicherung.md`, `seite-sicherung.md` und die Installationsdoku nennen die neue Aufbewahrung.
+- **Geprüft:** 3 neue Tests in `LocalServerTests` (zwei Sicherungen am selben Tag; 14 Tage plus Monatserste; Monatserste älter als 12 Monate fallen weg, fremde Dateien bleiben).
+- **Nicht geprüft:** Aufräumen mit echten Dateien über mehrere Monate im laufenden Programm, volle Suite.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Hilfesätze kurz, ohne Konjunktiv, ohne Sie-Form, ohne „bitte“.
+- **Testaufwand:** 3 neue Testmethoden; langsame Läufe: rot 1 (Übersetzungsfehler), grün 1.

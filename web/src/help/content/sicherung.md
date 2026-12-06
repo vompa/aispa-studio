@@ -20,7 +20,7 @@ Den Stand sehen alle, die angemeldet sind. Den Ordner wählt nur, wer den Stando
 - Solange die App offen ist, prüft sie laufend das Alter der letzten Sicherung. Ist die letzte Sicherung 24 Stunden oder älter, sichert die App selbst. Schlägt eine Sicherung fehl, versucht die App es frühestens nach 30 Minuten wieder.
 - Unter Windows legt die App zusätzlich eine Windows-Aufgabe „AISPA Studio Sicherung“ an. Die Aufgabe startet jeden Abend um 23:00 Uhr, auch bei geschlossener App. Die Aufgabe sichert, wenn die letzte Sicherung mindestens 12 Stunden zurückliegt.
 - War der PC um 23:00 Uhr aus, holt Windows die Sicherung beim nächsten Start nach. Die Windows-Aufgabe läuft im angemeldeten Windows-Konto. Nur dieses Konto kann die geschützten Zugangsdaten der Datenbank lesen.
-- Im Ordner bleiben die letzten 14 Sicherungen. Ältere Sicherungen löscht die App. Andere Dateien im Ordner fasst die App nicht an.
+- Im Ordner bleibt je Tag die jüngste Sicherung der letzten 14 Tage. Dazu bleibt die erste Sicherung jedes Monats, ein Jahr lang. Mehrmaliges „Jetzt sichern“ am selben Tag verdrängt keinen älteren Tag. Alles andere löscht die App. Andere Dateien im Ordner fasst die App nicht an.
 - Vor jedem Update legt der Einzelplatz selbst einen Stand ab. Die letzten zwei bleiben liegen. Sie ersetzen die Sicherung im Ordner nicht.
 - Die App sichert erst mit einem gewählten Ordner und einem erzeugten Wiederherstellungsschlüssel. Beides passiert zusammen mit „Speichern und sichern“.
 

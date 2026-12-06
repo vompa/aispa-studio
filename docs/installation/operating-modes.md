@@ -71,8 +71,8 @@ fragt beim ersten Freigeben nach der Firewall: für private Netzwerke erlauben.
 **Tägliche Sicherung im Einzelplatz.** Unter „Sicherung“ wählt, wer den Standort verwalten darf, einen Ordner auf einem zweiten
 Laufwerk oder im Netz. Dabei zeigt die App einmal einen Wiederherstellungsschlüssel (sechs Vierergruppen), der getrennt vom PC
 aufzubewahren ist. Danach sichert die App einmal am Tag, solange sie läuft, mit `pg_dump` (`aispa-JJJJMMTT-hhmmss.dump`) und legt
-den mit dem Wiederherstellungsschlüssel verschlüsselten Schlüssel für Gesundheitsdaten daneben (`….schluessel.json`). Die letzten 14
-Sicherungen bleiben. Fehlt eine Sicherung oder ist die letzte älter als sieben Tage, steht ein Hinweis über allen Seiten.
+den mit dem Wiederherstellungsschlüssel verschlüsselten Schlüssel für Gesundheitsdaten daneben (`….schluessel.json`). Es bleiben die
+letzten 14 Tage (je Tag die jüngste Sicherung) und die erste Sicherung jedes Monats (zwölf Monate). Fehlt eine Sicherung oder ist die letzte älter als sieben Tage, steht ein Hinweis über allen Seiten.
 Unter Windows legt die App dazu die Aufgabe „AISPA Studio Sicherung“ an: Sie startet die App jeden Abend um 23 Uhr mit `--sichern`
 ohne Fenster, sichert, wenn die letzte Sicherung mindestens zwölf Stunden alt ist, und beendet die Datenbank wieder, wenn sie sie
 dafür gestartet hat. War der PC aus, holt Windows sie beim nächsten Start nach. Sie läuft im angemeldeten Windows-Konto, weil nur

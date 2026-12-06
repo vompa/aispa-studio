@@ -387,6 +387,44 @@ public sealed class LocalServerTests : IDisposable
         Assert.Single(runner.Calls, c => c == "api");
     }
 
+    private static string[] BackupNames(params string[] days) => [.. days.Select(day => $"aispa-{day}-080000.dump")];
+
+    [Fact]
+    public void Sicherungen_zwei_am_selben_Tag_zaehlen_als_ein_Tagesstand()
+    {
+        // 14 Tage 23.10. bis 05.11. (der 05.11. doppelt), dazu der 22.10. und die erste Sicherung des Oktobers (01.10.).
+        var days = Enumerable.Range(23, 9).Select(d => $"202610{d}").Concat(Enumerable.Range(1, 5).Select(d => $"2026110{d}"));
+        var names = BackupNames(["20261001", "20261022", .. days]).Append("aispa-20261105-230000.dump");
+
+        var delete = LocalServer.SelectBackupsToDelete(names);
+
+        Assert.Equal(["aispa-20261022-080000.dump", "aispa-20261105-080000.dump"], delete.Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void Sicherungen_behalten_14_Tage_und_den_ersten_jedes_Monats()
+    {
+        var november = Enumerable.Range(1, 20).Select(d => $"202611{d:00}");
+        var names = BackupNames(["20260901", "20260915", "20261003", "20261020", .. november]);
+
+        var delete = LocalServer.SelectBackupsToDelete(names);
+
+        Assert.Equal(
+            ["aispa-20260915-080000.dump", "aispa-20261020-080000.dump", .. Enumerable.Range(2, 5).Select(d => $"aispa-202611{d:00}-080000.dump")],
+            delete.Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void Sicherungen_Monatserste_aelter_als_12_Monate_fallen_weg_und_fremde_Dateien_bleiben()
+    {
+        var names = BackupNames(["20251201", "20260101", "20260115", .. Enumerable.Range(23, 8).Select(d => $"202611{d}"), .. Enumerable.Range(1, 6).Select(d => $"2026120{d}")])
+            .Concat(["notiz.txt", "aispa-20200101-000000.dump.teil", "aispa-abc.dump", "aispa-20200101.dump"]);
+
+        var delete = LocalServer.SelectBackupsToDelete(names);
+
+        Assert.Equal(["aispa-20251201-080000.dump", "aispa-20260115-080000.dump"], delete.Order(StringComparer.Ordinal));
+    }
+
     [Fact]
     public async Task Sicherung_mit_Schluessel_daneben_und_nur_die_letzten_14()
     {
@@ -417,9 +455,11 @@ public sealed class LocalServerTests : IDisposable
         }
 
         var dumps = Directory.GetFiles(folder, "*.dump").Select(Path.GetFileName).Order(StringComparer.Ordinal).ToList();
-        Assert.Equal(LocalServer.BackupsKept, dumps.Count);
-        Assert.Equal("aispa-20261021-080000.dump", dumps[0]);
-        Assert.Equal(LocalServer.BackupsKept, Directory.GetFiles(folder, "*.schluessel.json").Length);
+        // 14 Tage (21.10. bis 03.11.) plus die erste Sicherung des Oktobers (19.10.).
+        Assert.Equal(LocalServer.BackupsKept + 1, dumps.Count);
+        Assert.Equal("aispa-20261019-080000.dump", dumps[0]);
+        Assert.Equal("aispa-20261021-080000.dump", dumps[1]);
+        Assert.Equal(LocalServer.BackupsKept + 1, Directory.GetFiles(folder, "*.schluessel.json").Length);
         Assert.Contains("-Fc", runner.DumpArgs, StringComparison.Ordinal);
         Assert.Equal(runner.InitPassword, runner.DumpPassword);
 

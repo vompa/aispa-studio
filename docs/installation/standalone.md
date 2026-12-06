@@ -69,7 +69,7 @@ Im Einzelplatz ist der PC die einzige Kopie aller Daten. Deshalb gleich nach dem
    ihn nur einmal. Ohne ihn lassen sich Gesundheitsdaten aus einer Sicherung nicht zurückholen.
 
 Die App sichert danach einmal am Tag und legt dafür in Windows die Aufgabe „AISPA Studio Sicherung“ an (jeden Abend
-um 23 Uhr, wird nachgeholt, wenn der PC aus war). Die letzten 14 Sicherungen bleiben. Ist die letzte Sicherung älter als
+um 23 Uhr, wird nachgeholt, wenn der PC aus war). Es bleiben die letzten 14 Tage und die erste Sicherung jedes Monats (zwölf Monate). Ist die letzte Sicherung älter als
 sieben Tage, steht ein Hinweis über allen Seiten.
 
 Wiederherstellen auf einem neuen PC: in der Startauswahl **Aus einer Sicherung wiederherstellen** wählen (oder die App mit `--standalone` starten) und vor „Spa einrichten“ „Aus einer Sicherung
