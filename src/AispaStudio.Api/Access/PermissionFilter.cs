@@ -10,7 +10,8 @@ internal static class PermissionExtensions
     /// <summary>
     /// Verlangt eine Berechtigung und Zugang zum betroffenen Standort. Der Standort ergibt sich aus der Route
     /// (locationId, appointmentId, roomId, equipmentId, employeeId, blockId, registerId, billId, receiptId, terminalId, cardPaymentId, mailId, feedId, purchaseOrderId, displayId) oder aus dem
-    /// Anfragekörper (Sperrzeit, oder eine Eigenschaft LocationId bzw. RegisterId).
+    /// Anfragekörper (Sperrzeit, oder eine Eigenschaft LocationId bzw. RegisterId). Nur wenn beides nichts liefert, gilt
+    /// ?locationId= aus der Abfrage (Listen ohne Id in der Route); die Abfrage ersetzt nie den Standort einer Id in Route oder Körper.
     /// </summary>
     public static TBuilder RequirePermission<TBuilder>(this TBuilder builder, AccessRight permission)
         where TBuilder : IEndpointConventionBuilder
@@ -78,93 +79,10 @@ internal sealed class PermissionFilter(AccessRight permission) : IEndpointFilter
     {
         var request = context.HttpContext.Request;
 
-        // Aus der Route, sonst aus der Abfrage (z. B. ?locationId=… beim Auflisten der Kassen).
-        Guid? Id(string name) =>
-            (request.RouteValues.TryGetValue(name, out var v) ? v?.ToString() : request.Query[name].FirstOrDefault()) is { } text
-            && Guid.TryParse(text, out var id) ? id : null;
-
-        if (Id("locationId") is { } locationId)
+        // Reihenfolge: Route, dann Anfragekörper, erst zuletzt die Abfrage (z. B. ?locationId=… beim Auflisten der Kassen).
+        if (await ResolveByIdsAsync(db, name => RouteId(request, name), ct) is { } fromRoute)
         {
-            return new([locationId]);
-        }
-
-        if (Id("appointmentId") is { } appointmentId)
-        {
-            var a = await db.Appointments.Where(x => x.Id == appointmentId)
-                .Select(x => new { x.LocationId, x.EmployeeId }).FirstOrDefaultAsync(ct);
-            return a is null ? new([]) : new([a.LocationId], a.EmployeeId);
-        }
-
-        if (Id("roomId") is { } roomId)
-        {
-            return new(await db.Rooms.Where(r => r.Id == roomId).Select(r => r.LocationId).ToListAsync(ct));
-        }
-
-        if (Id("equipmentId") is { } equipmentId)
-        {
-            return new(await db.Equipment.Where(e => e.Id == equipmentId).Select(e => e.LocationId).ToListAsync(ct));
-        }
-
-        if (Id("employeeId") is { } employeeId)
-        {
-            return new(await EmployeeLocations(db, employeeId, ct));
-        }
-
-        if (Id("blockId") is { } blockId)
-        {
-            var block = await db.ResourceBookings.Where(b => b.Id == blockId).Select(b => new { b.Kind, b.ResourceId }).FirstOrDefaultAsync(ct);
-            return block is null ? new([]) : new(await ResourceLocations(db, block.Kind, block.ResourceId, ct));
-        }
-
-        if (Id("registerId") is { } registerId)
-        {
-            return new(await RegisterLocations(db, registerId, ct));
-        }
-
-        if (Id("billId") is { } billId)
-        {
-            var register = await db.Bills.Where(b => b.Id == billId).Select(b => b.RegisterId).FirstOrDefaultAsync(ct);
-            return new(await RegisterLocations(db, register, ct));
-        }
-
-        if (Id("receiptId") is { } receiptId)
-        {
-            var register = await db.Receipts.Where(r => r.Id == receiptId).Select(r => r.RegisterId).FirstOrDefaultAsync(ct);
-            return new(await RegisterLocations(db, register, ct));
-        }
-
-        if (Id("terminalId") is { } terminalId)
-        {
-            return new(await db.PaymentTerminals.Where(t => t.Id == terminalId).Select(t => t.LocationId).ToListAsync(ct));
-        }
-
-        if (Id("cardPaymentId") is { } cardPaymentId)
-        {
-            return new(await db.CardPayments.Where(c => c.Id == cardPaymentId)
-                .Join(db.Bills, c => c.BillId, b => b.Id, (_, b) => b.RegisterId)
-                .Join(db.CashRegisters, r => r, c => c.Id, (_, c) => c.LocationId).ToListAsync(ct));
-        }
-
-        if (Id("mailId") is { } mailId)
-        {
-            // Mail ohne erkannten Standort: für alle mit dem Recht bearbeitbar.
-            var location = await db.InboundMails.Where(m => m.Id == mailId).Select(m => m.LocationId).FirstOrDefaultAsync(ct);
-            return new(location is { } l ? [l] : []);
-        }
-
-        if (Id("purchaseOrderId") is { } purchaseOrderId)
-        {
-            return new(await db.PurchaseOrders.Where(o => o.Id == purchaseOrderId).Select(o => o.LocationId).ToListAsync(ct));
-        }
-
-        if (Id("displayId") is { } displayId)
-        {
-            return new(await db.Set<DisplayDevice>().Where(d => d.Id == displayId).Select(d => d.LocationId).ToListAsync(ct));
-        }
-
-        if (Id("feedId") is { } feedId)
-        {
-            return new(await db.CalendarFeeds.Where(f => f.Id == feedId).Select(f => f.LocationId).ToListAsync(ct));
+            return fromRoute;
         }
 
         foreach (var argument in context.Arguments)
@@ -181,7 +99,103 @@ internal sealed class PermissionFilter(AccessRight permission) : IEndpointFilter
             }
         }
 
-        return new([]);
+        return await ResolveByIdsAsync(db, name => QueryId(request, name), ct) ?? new([]);
+    }
+
+    private static Guid? RouteId(HttpRequest request, string name) =>
+        request.RouteValues.TryGetValue(name, out var v) && Guid.TryParse(v?.ToString(), out var id) ? id : null;
+
+    private static Guid? QueryId(HttpRequest request, string name) =>
+        Guid.TryParse(request.Query[name].FirstOrDefault(), out var id) ? id : null;
+
+    /// <summary>Standort zur ersten gefundenen Id; <c>null</c>, wenn die Quelle keine der bekannten Ids enthält.</summary>
+    private static async Task<Target?> ResolveByIdsAsync(AispaDbContext db, Func<string, Guid?> idOf, CancellationToken ct)
+    {
+        if (idOf("locationId") is { } locationId)
+        {
+            return new([locationId]);
+        }
+
+        if (idOf("appointmentId") is { } appointmentId)
+        {
+            var a = await db.Appointments.Where(x => x.Id == appointmentId)
+                .Select(x => new { x.LocationId, x.EmployeeId }).FirstOrDefaultAsync(ct);
+            return a is null ? new([]) : new([a.LocationId], a.EmployeeId);
+        }
+
+        if (idOf("roomId") is { } roomId)
+        {
+            return new(await db.Rooms.Where(r => r.Id == roomId).Select(r => r.LocationId).ToListAsync(ct));
+        }
+
+        if (idOf("equipmentId") is { } equipmentId)
+        {
+            return new(await db.Equipment.Where(e => e.Id == equipmentId).Select(e => e.LocationId).ToListAsync(ct));
+        }
+
+        if (idOf("employeeId") is { } employeeId)
+        {
+            return new(await EmployeeLocations(db, employeeId, ct));
+        }
+
+        if (idOf("blockId") is { } blockId)
+        {
+            var block = await db.ResourceBookings.Where(b => b.Id == blockId).Select(b => new { b.Kind, b.ResourceId }).FirstOrDefaultAsync(ct);
+            return block is null ? new([]) : new(await ResourceLocations(db, block.Kind, block.ResourceId, ct));
+        }
+
+        if (idOf("registerId") is { } registerId)
+        {
+            return new(await RegisterLocations(db, registerId, ct));
+        }
+
+        if (idOf("billId") is { } billId)
+        {
+            var register = await db.Bills.Where(b => b.Id == billId).Select(b => b.RegisterId).FirstOrDefaultAsync(ct);
+            return new(await RegisterLocations(db, register, ct));
+        }
+
+        if (idOf("receiptId") is { } receiptId)
+        {
+            var register = await db.Receipts.Where(r => r.Id == receiptId).Select(r => r.RegisterId).FirstOrDefaultAsync(ct);
+            return new(await RegisterLocations(db, register, ct));
+        }
+
+        if (idOf("terminalId") is { } terminalId)
+        {
+            return new(await db.PaymentTerminals.Where(t => t.Id == terminalId).Select(t => t.LocationId).ToListAsync(ct));
+        }
+
+        if (idOf("cardPaymentId") is { } cardPaymentId)
+        {
+            return new(await db.CardPayments.Where(c => c.Id == cardPaymentId)
+                .Join(db.Bills, c => c.BillId, b => b.Id, (_, b) => b.RegisterId)
+                .Join(db.CashRegisters, r => r, c => c.Id, (_, c) => c.LocationId).ToListAsync(ct));
+        }
+
+        if (idOf("mailId") is { } mailId)
+        {
+            // Mail ohne erkannten Standort: für alle mit dem Recht bearbeitbar.
+            var location = await db.InboundMails.Where(m => m.Id == mailId).Select(m => m.LocationId).FirstOrDefaultAsync(ct);
+            return new(location is { } l ? [l] : []);
+        }
+
+        if (idOf("purchaseOrderId") is { } purchaseOrderId)
+        {
+            return new(await db.PurchaseOrders.Where(o => o.Id == purchaseOrderId).Select(o => o.LocationId).ToListAsync(ct));
+        }
+
+        if (idOf("displayId") is { } displayId)
+        {
+            return new(await db.Set<DisplayDevice>().Where(d => d.Id == displayId).Select(d => d.LocationId).ToListAsync(ct));
+        }
+
+        if (idOf("feedId") is { } feedId)
+        {
+            return new(await db.CalendarFeeds.Where(f => f.Id == feedId).Select(f => f.LocationId).ToListAsync(ct));
+        }
+
+        return null;
     }
 
     private static async Task<IReadOnlyList<Guid>> ResourceLocations(AispaDbContext db, ResourceKind kind, Guid id, CancellationToken ct) =>

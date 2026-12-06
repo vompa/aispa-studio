@@ -10382,3 +10382,14 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Nicht geprüft:** volle Suite, übrige Ansichtstests, API-Tests, Web, echtes Fenster, Sprachwechsel der neuen ViewModel-Texte.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Wortlaut der Oberfläche unverändert.
 - **Testaufwand:** keine neuen Tests; Läufe: Sperre 1, Maskentest als Probe 1, Desktop ohne Ansichtstests 1, Ansichtstests 1.
+
+## Abfrage `?locationId=` umgeht keine Standortbindung mehr (T-225, 06.12.2026)
+
+- **Auftrag:** Fund 1 der Prüfung vom 05.12.2026 beheben: `?locationId=` ersetzte den Standort einer Id in Route oder Körper und die Prüfung „Nur eigene Termine“.
+- **Ursache:** `PermissionFilter.ResolveAsync` las `locationId` aus Route oder Abfrage zuerst und beendete damit die Auflösung. Bei `POST /api/appointments/{id}/status?locationId=<eigener Standort>` galt der fremde Termin als eigener, und `EmployeeId` blieb leer.
+- **Fix:** Reihenfolge Route, dann Anfragekörper, erst zuletzt die Abfrage (Rückfall für Listen ohne Id wie `/api/pos/registers?locationId=…`). Kommentar im Kopf von `RequirePermission` angepasst. Keine Änderung an Schnittstelle oder Rechten.
+- **Detailentscheidungen:** Die Kassen-Routen unter `/api/pos` prüfen den Standort zusätzlich in `CheckRegisterLocationAsync`; deshalb war `PosTests` (decommission mit `?locationId=`) schon vorher 403 und bleibt es. Die Lücke bestand an den Routen ohne diese zweite Prüfung (Termine und Körper mit Standort). Kein Aufruf in Desktop oder Web sendet Route-Id und `?locationId=` zugleich (Abgleich mit `web/openapi/aispa-api.json` und Suche in `src/AispaStudio.Desktop`, `web/src`).
+- **Geprüft:** 3 neue Tests in `AccessTests` vor dem Fix rot (Termin per Route, „Nur eigene Termine“, Körper mit Standort), danach grün; Release-Build ohne Warnungen; `dotnet format --verify-no-changes`; API-Klassen AccessTests, PosTests, RolesTests, StaffDutyTests, StaffRightsTableTests, PromotionTests, BusinessContactTests, CalendarSubscriptionTests, CardTerminalTests, FiscalCredentialsTests, ChannelTests, SubstituteReceiptTests grün.
+- **Nicht geprüft:** volle Suite, Desktop, Web, Belege und Kassen über Routen ohne zweite Prüfung (nur Termine und Körper per Test belegt).
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine Oberflächentexte geändert.
+- **Testaufwand:** 3 neue Testmethoden; Läufe: rot 1, grün 1.

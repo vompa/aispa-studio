@@ -112,6 +112,49 @@ public sealed class AccessTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task Abfrage_mit_eigenem_Standort_ersetzt_nicht_den_Standort_des_Termins_in_der_Route()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var salzburg = await spa.CreateLocationAsync("Salzburg", [DayOfWeek.Monday], Ct);
+        var viennaAppointment = await spa.BookOkAsync(TodayAt(10), Ct, employee: spa.Anna.Id);
+        using var manager = await TestUsers.ClientAsync(fixture, Ct, StaffRole.Manager, [salzburg.Id]);
+
+        var viaQuery = await manager.PostAsJsonAsync($"/api/appointments/{viennaAppointment.Id}/status?locationId={salzburg.Id}",
+            new AppointmentStatusChange(AppointmentStatus.CheckedIn), TestSpa.Json, Ct);
+        var direct = await manager.PostAsJsonAsync($"/api/appointments/{viennaAppointment.Id}/status",
+            new AppointmentStatusChange(AppointmentStatus.CheckedIn), TestSpa.Json, Ct);
+
+        Assert.Equal(HttpStatusCode.Forbidden, direct.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, viaQuery.StatusCode);
+    }
+
+    [Fact]
+    public async Task Abfrage_mit_eigenem_Standort_umgeht_nicht_Nur_eigene_Termine()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var other = await spa.BookOkAsync(TodayAt(10), Ct, employee: spa.Ben.Id);
+        using var anna = await TestUsers.ClientAsync(fixture, Ct, StaffRole.Therapist, [spa.Location.Id], spa.Anna.Id);
+
+        var viaQuery = await anna.PostAsJsonAsync($"/api/appointments/{other.Id}/status?locationId={spa.Location.Id}",
+            new AppointmentStatusChange(AppointmentStatus.CheckedIn), TestSpa.Json, Ct);
+
+        Assert.Equal(HttpStatusCode.Forbidden, viaQuery.StatusCode);
+    }
+
+    [Fact]
+    public async Task Abfrage_mit_eigenem_Standort_ersetzt_nicht_den_Standort_im_Anfragekoerper()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var salzburg = await spa.CreateLocationAsync("Salzburg", [DayOfWeek.Monday], Ct);
+        using var reception = await TestUsers.ClientAsync(fixture, Ct, StaffRole.Reception, [salzburg.Id]);
+
+        var viaQuery = await reception.PostAsJsonAsync($"/api/appointments?locationId={salzburg.Id}", new AppointmentRequest(
+            spa.Location.Id, spa.MassageTreatment.Id, spa.Customer.Id, TestSpa.At(10), null, null, null, null), TestSpa.Json, Ct);
+
+        Assert.Equal(HttpStatusCode.Forbidden, viaQuery.StatusCode);
+    }
+
+    [Fact]
     public async Task Kassa_nur_fuer_Rollen_mit_Buchungsrecht()
     {
         var spa = await TestSpa.CreateAsync(fixture, Ct);
