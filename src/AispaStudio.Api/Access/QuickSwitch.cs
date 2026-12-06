@@ -49,11 +49,15 @@ public sealed class SharedDevice
 /// angemeldet hat, nur für Personen mit Zugang an dessen Standort, und nach fünf Fehlversuchen ist sie 15 Minuten gesperrt.
 /// Die Anmeldung per PIN ist nicht dauerhaft: sie endet mit dem Browser und nach der am Gerät eingestellten Zeit ohne Eingabe
 /// (Cookie mit gleitendem Ablauf, die Oberfläche warnt vorher). Rolle, Standorte, Sperren und Befristung gelten wie sonst.
+/// Damit daraus keine dauerhafte Anmeldung wird, trägt das Cookie den Claim <see cref="SessionClaimType"/>; in dieser Sitzung sind
+/// Einmal-Code für die Windows-App, Passkey hinzufügen und PIN ändern oder entfernen gesperrt (<see cref="DenyInQuickSwitchSession"/>).
 /// </summary>
 internal static class QuickSwitch
 {
     public const int MaxAttempts = 5;
     public const string CookieName = "aispa.device";
+    public const string SessionClaimType = "aispa:session";
+    public const string SessionClaimValue = "quick-switch";
 
     public static readonly TimeSpan Lockout = TimeSpan.FromMinutes(15);
     public static readonly TimeSpan DeviceLifetime = TimeSpan.FromDays(365);
@@ -117,6 +121,7 @@ internal static class QuickSwitch
                 return TypedResults.NoContent();
             })
             .RequireAuthorization()
+            .DenyInQuickSwitchSession()
             .WithName("SetQuickSwitchPin")
             .WithSummary("Eigene PIN für den Schnellwechsel am Empfangsgerät festlegen oder ändern (4 bis 8 Ziffern, Inhaber mindestens 6).");
 
@@ -127,6 +132,7 @@ internal static class QuickSwitch
                 return TypedResults.NoContent();
             })
             .RequireAuthorization()
+            .DenyInQuickSwitchSession()
             .WithName("RemoveQuickSwitchPin")
             .WithSummary("Eigene PIN entfernen; danach ist am Empfangsgerät nur noch die Anmeldung mit Passkey möglich.");
 
@@ -201,13 +207,13 @@ internal static class QuickSwitch
                 device.LastUsedAt = now;
                 await db.SaveChangesAsync(ct);
                 // Gleitender Ablauf: jede Anfrage verlängert, ohne Anfragen endet die Anmeldung nach der Leerlaufzeit des Geräts.
-                await signIn.SignInAsync(user, new AuthenticationProperties
+                await signIn.SignInWithClaimsAsync(user, new AuthenticationProperties
                 {
                     IsPersistent = false,
                     AllowRefresh = true,
                     IssuedUtc = now,
                     ExpiresUtc = now.AddMinutes(device.IdleMinutes),
-                });
+                }, [new Claim(SessionClaimType, SessionClaimValue)]);
                 return TypedResults.Ok(await access.ToCurrentUserAsync(user, users, ct));
             })
             .WithName("QuickSwitch")
@@ -282,6 +288,17 @@ internal static class QuickSwitch
 
         return routes;
     }
+
+    public static bool IsQuickSwitchSession(ClaimsPrincipal principal) =>
+        principal.FindFirstValue(SessionClaimType) == SessionClaimValue;
+
+    /// <summary>Sperrt den Endpunkt in einer per PIN am Empfangsgerät angemeldeten Sitzung (403); dort wären sonst dauerhafte Zugänge möglich.</summary>
+    public static TBuilder DenyInQuickSwitchSession<TBuilder>(this TBuilder builder)
+        where TBuilder : IEndpointConventionBuilder =>
+        builder.AddEndpointFilter(async (context, next) =>
+            IsQuickSwitchSession(context.HttpContext.User)
+                ? PermissionExtensions.Forbidden("Am Empfangsgerät nicht möglich. Bitte mit Passkey oder Passwort anmelden.")
+                : await next(context));
 
     /// <summary>Das Empfangsgerät zum Cookie dieser Anfrage, ohne Mandantenfilter (die Anfrage kommt ohne Anmeldung).</summary>
     private static async Task<SharedDevice?> DeviceAsync(HttpContext http, AispaDbContext db, CancellationToken ct)

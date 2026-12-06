@@ -70,7 +70,13 @@ internal static class Channels
 
                 // Dauer und Ablauf der laufenden Sitzung übernehmen (Schnellwechsel am Empfang läuft nach Leerlauf ab).
                 var current = await http.AuthenticateAsync(IdentityConstants.ApplicationScheme);
-                await signIn.SignInWithClaimsAsync(user, current.Properties, [new Claim(ClaimType, nameof(AccessChannel.StaffApp))]);
+                var claims = new List<Claim> { new(ClaimType, nameof(AccessChannel.StaffApp)) };
+                if (QuickSwitch.IsQuickSwitchSession(principal))
+                {
+                    claims.Add(new Claim(QuickSwitch.SessionClaimType, QuickSwitch.SessionClaimValue));
+                }
+
+                await signIn.SignInWithClaimsAsync(user, current.Properties, claims);
                 return TypedResults.Ok(await access.ToCurrentUserAsync(user, users, ct) with { Channel = AccessChannel.StaffApp });
             })
             .WithTags("Anmeldung")
@@ -83,10 +89,14 @@ internal static class Channels
     /// <summary>Der Kanal-Claim bleibt, wenn Identity das Cookie nach dem Prüfen des Sicherheitsstempels neu ausstellt; sonst wäre die App wieder Arbeitsplatz.</summary>
     public static Task KeepChannelOnRefresh(SecurityStampRefreshingPrincipalContext context)
     {
-        if (context.CurrentPrincipal?.FindFirst(ClaimType) is { } claim && context.NewPrincipal?.Identity is ClaimsIdentity identity
-            && !identity.HasClaim(c => c.Type == ClaimType))
+        // Auch das Kennzeichen der PIN-Sitzung bleibt, sonst entfiele die Sperre beim Erneuern des Cookies.
+        foreach (var type in new[] { ClaimType, QuickSwitch.SessionClaimType })
         {
-            identity.AddClaim(new Claim(ClaimType, claim.Value));
+            if (context.CurrentPrincipal?.FindFirst(type) is { } claim && context.NewPrincipal?.Identity is ClaimsIdentity identity
+                && !identity.HasClaim(c => c.Type == type))
+            {
+                identity.AddClaim(new Claim(type, claim.Value));
+            }
         }
 
         return Task.CompletedTask;

@@ -10393,3 +10393,15 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Nicht geprüft:** volle Suite, Desktop, Web, Belege und Kassen über Routen ohne zweite Prüfung (nur Termine und Körper per Test belegt).
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine Oberflächentexte geändert.
 - **Testaufwand:** 3 neue Testmethoden; Läufe: rot 1, grün 1.
+
+## Aus der PIN-Sitzung am Empfangsgerät wird keine dauerhafte Anmeldung mehr (T-226, 06.12.2026)
+
+- **Auftrag:** Fund 2 der Prüfung vom 05.12.2026 beheben: Wer am Empfangsgerät die PIN einer Kollegin kannte, konnte in der PIN-Sitzung einen Code für die Windows-App erzeugen und bekam so ein dauerhaftes Cookie der fremden Person.
+- **Ursache:** Das Cookie der PIN-Anmeldung trug kein Kennzeichen; `device-code`, Passkey hinzufügen und PIN ändern prüften nur die Anmeldung. Das neue Startpasswort ließ die PIN der Person gültig.
+- **Fix:** Claim `aispa:session=quick-switch` am Cookie der PIN-Anmeldung, übernommen beim Erneuern des Cookies (`Channels.KeepChannelOnRefresh`) und beim Wechsel in die Mitarbeiter-App. Der Endpunktfilter `DenyInQuickSwitchSession()` antwortet 403 mit „Am Empfangsgerät nicht möglich. Bitte mit Passkey oder Passwort anmelden.“ auf `device-code`, `passkey/creation-options`, `passkey` sowie `PUT` und `DELETE` auf `pin`. Ein neues Startpasswort löscht die PIN der Person. Kommentar in `QuickSwitch.cs` berichtigt, Hilfetext „PIN festlegen oder ändern“ ergänzt.
+- **Ausbau (mit dem Plan freigegeben):** In einer per PIN angemeldeten Sitzung entfallen Einmal-Code für die Windows-App, Passkey hinzufügen sowie PIN ändern oder entfernen; nach einem neuen Startpasswort gilt die bisherige PIN nicht mehr. Wer das braucht, meldet sich normal an. Anmeldung am Empfangsgerät, Wechsel der Person und die Arbeit in der Sitzung bleiben unverändert.
+- **Detailentscheidungen:** Die Desktop-App zeigt bei 403 die Servermeldung (`detail`), deshalb keine Änderung am Desktop und kein neuer Katalogtext. Die Oberfläche blendet die gesperrten Knöpfe nicht aus. Länge und Versuchsgrenze der PIN bleiben. `ExecuteDeleteAsync` direkt in `StaffEndpoints` weicht von der Regel „keine Abfrage außerhalb der Datenschicht“ ab; der Altbestand dort ist ähnlich, deshalb kein Umbau.
+- **Geprüft:** 5 neue Tests; 3 davon vor dem Fix rot (device-code, PIN und Passkey, Startpasswort), danach grün; Release-Build ohne Warnungen; `dotnet format --verify-no-changes`; API-Klassen QuickSwitchTests, StandaloneAuthTests, ChannelScanTests, ChannelTests, AuthEndpointTests, DeviceSignInTests, AccessTests; Hilfetests.
+- **Nicht geprüft:** volle Suite, Desktop, echtes Gerät; die API-Klassen wurden nach der letzten Änderung an `Channels.cs` nicht erneut gesamt gefahren (Claim-Erhalt bei Cookie-Erneuerung und Mitarbeiter-App-Test sind per Unit-Test rot und grün belegt).
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): neue Meldung und Hilfesatz kurz, ohne Fachwörter außer Passkey.
+- **Testaufwand:** 5 neue Testmethoden (davon eine Prüfung von `KeepChannelOnRefresh` ohne Warten auf das Stempel-Intervall); Läufe: rot 2, grün 2.

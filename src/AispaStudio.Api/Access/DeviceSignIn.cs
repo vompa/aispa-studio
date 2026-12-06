@@ -61,6 +61,7 @@ internal static class DeviceSignIn
                 await db.SaveChangesAsync(ct);
                 return TypedResults.Ok(new DeviceCode($"{code[..4]}-{code[4..]}", entry.ExpiresAt));
             })
+            .DenyInQuickSwitchSession()
             .WithName("CreateDeviceCode")
             .WithSummary("Erzeugt einen Einmal-Code für die Anmeldung der Windows-App (10 Minuten gültig).")
             .RequirePermission(AccessRight.ViewCalendar)

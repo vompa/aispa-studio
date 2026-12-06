@@ -320,6 +320,8 @@ internal static class StaffEndpoints
                 await users.ResetAccessFailedCountAsync(user);
                 await users.SetLockoutEndDateAsync(user, null);
                 await users.UpdateSecurityStampAsync(user);
+                // Die bisherige PIN gilt nicht weiter am Empfangsgerät; die Person legt sie neu fest.
+                await db.Set<StaffPin>().Where(p => p.UserId == userId).ExecuteDeleteAsync(ct);
                 return TypedResults.NoContent();
             })
             .WithName("ResetStaffPassword")
