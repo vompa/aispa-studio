@@ -333,7 +333,12 @@ public sealed partial class StockViewModel : ViewModelBase, INativeArea
 
     private async Task<bool> LoadItemsAsync()
     {
-        var items = await Api.GetAsync<List<StockItemDto>>("api/stock/items").ConfigureAwait(true);
+        // Material, Artikel und Lieferanten gleichzeitig (ADR 0113, Punkt 7.2); ausgewertet wird wie bisher erst das Material.
+        var itemsTask = Api.GetAsync<List<StockItemDto>>("api/stock/items");
+        var articlesTask = CanCatalog ? Api.GetAsync<List<ArticleDto>>("api/pos/articles") : null;
+        var suppliersTask = CanCatalog ? Api.GetAsync<List<StockSupplierDto>>("api/stock/suppliers") : null;
+        await Task.WhenAll(itemsTask, articlesTask ?? Task.CompletedTask, suppliersTask ?? Task.CompletedTask).ConfigureAwait(true);
+        var items = await itemsTask.ConfigureAwait(true);
         if (items.Value is not { } known)
         {
             LoadError = items.Error ?? "Das Material wurde nicht geladen.";
@@ -342,11 +347,11 @@ public sealed partial class StockViewModel : ViewModelBase, INativeArea
 
         Items = known;
         BatchTrace.RebuildItems(Items);
-        if (CanCatalog)
+        if (articlesTask is not null && suppliersTask is not null)
         {
-            var articles = await Api.GetAsync<List<ArticleDto>>("api/pos/articles").ConfigureAwait(true);
+            var articles = await articlesTask.ConfigureAwait(true);
             ItemForm.SetArticles(articles.Value ?? []);
-            var suppliers = await Api.GetAsync<List<StockSupplierDto>>("api/stock/suppliers").ConfigureAwait(true);
+            var suppliers = await suppliersTask.ConfigureAwait(true);
             if (suppliers.Value is { } loaded)
             {
                 Suppliers = loaded;
@@ -363,6 +368,10 @@ public sealed partial class StockViewModel : ViewModelBase, INativeArea
         return true;
     }
 
+    /// <summary>Die Abfrage nur mit dem Recht dazu; sonst gleich <c>null</c>.</summary>
+    private static async Task<ApiResult<T>?> IfAllowed<T>(bool allowed, Func<Task<ApiResult<T>>> load) =>
+        allowed ? await load().ConfigureAwait(true) : null;
+
     private async Task<bool> LoadLocationAsync(bool withRooms)
     {
         if (Location is not { } location)
@@ -373,12 +382,20 @@ public sealed partial class StockViewModel : ViewModelBase, INativeArea
         // Eine spätere Ladung (anderer Standort, neuer Stand) macht die Antworten dieser ungültig; sie werden verworfen.
         var version = ++_locationVersion;
         var path = $"api/stock/locations/{location.Id}";
-        var overview = await Api.GetAsync<StockOverviewDto>(path).ConfigureAwait(true);
-        var batches = await Api.GetAsync<StockBatchesDto>($"{path}/batches").ConfigureAwait(true);
-        var places = await Api.GetAsync<List<StoragePlaceDto>>($"{path}/storage-places").ConfigureAwait(true);
-        var tasks = CanManage ? await Api.GetAsync<StockExpiryTasksDto>($"{path}/expiry-tasks").ConfigureAwait(true) : default;
-        var orders = CanManage ? await Api.GetAsync<List<PurchaseOrderDto>>($"{path}/orders").ConfigureAwait(true) : default;
-        var reorder = CanManage ? await Api.GetAsync<List<ReorderSuggestionDto>>($"{path}/reorder").ConfigureAwait(true) : default;
+        // Die sechs Abfragen des Standorts gleichzeitig (ADR 0113, Punkt 7.2); die Füllstände eines Lagerorts brauchen die Lagerorte und kommen danach.
+        var overviewTask = Api.GetAsync<StockOverviewDto>(path);
+        var batchesTask = Api.GetAsync<StockBatchesDto>($"{path}/batches");
+        var placesTask = Api.GetAsync<List<StoragePlaceDto>>($"{path}/storage-places");
+        var tasksTask = IfAllowed(CanManage, () => Api.GetAsync<StockExpiryTasksDto>($"{path}/expiry-tasks"));
+        var ordersTask = IfAllowed(CanManage, () => Api.GetAsync<List<PurchaseOrderDto>>($"{path}/orders"));
+        var reorderTask = IfAllowed(CanManage, () => Api.GetAsync<List<ReorderSuggestionDto>>($"{path}/reorder"));
+        await Task.WhenAll(overviewTask, batchesTask, placesTask, tasksTask, ordersTask, reorderTask).ConfigureAwait(true);
+        var overview = await overviewTask.ConfigureAwait(true);
+        var batches = await batchesTask.ConfigureAwait(true);
+        var places = await placesTask.ConfigureAwait(true);
+        var tasks = await tasksTask.ConfigureAwait(true);
+        var orders = await ordersTask.ConfigureAwait(true);
+        var reorder = await reorderTask.ConfigureAwait(true);
         if (version != _locationVersion)
         {
             return false;

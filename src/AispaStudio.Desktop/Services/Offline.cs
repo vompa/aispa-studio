@@ -404,6 +404,15 @@ public sealed partial class OfflineCache
                     State.Responses[$"api/customers/{id:D}"] = new CachedResponse(customer, _time.GetUtcNow());
                 }
             }
+            else if (CalendarRange().Match(Key(path)) is { Success: true } range)
+            {
+                // Mehrere Kalendertage in einem Aufruf liegen je Tag unter dem Pfad des einzelnen Tages, nie unter der Spanne: so findet sie der Kalender ohne Verbindung
+                // auch einzeln, und Bereinigen und Höchstalter wirken je Tag.
+                foreach (var (date, day) in DaysOf(json))
+                {
+                    State.Responses[$"api/locations/{range.Groups[1].Value}/calendar?date={date}"] = new CachedResponse(day, _time.GetUtcNow());
+                }
+            }
             else
             {
                 var key = Key(path);
@@ -801,6 +810,28 @@ public sealed partial class OfflineCache
     }
 
     private static string PathOf(string key) => key.Split('?', 2)[0];
+
+    [System.Text.RegularExpressions.GeneratedRegex("^api/locations/([0-9a-fA-F-]{36})/calendar/days\\?")]
+    private static partial System.Text.RegularExpressions.Regex CalendarRange();
+
+    /// <summary>Die Tage einer Antwort von <c>calendar/days</c> mit ihrem Datum (<c>yyyy-MM-dd</c>); unlesbare Einträge fallen weg.</summary>
+    private static List<(string Date, string Json)> DaysOf(string json)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            return doc.RootElement.ValueKind != JsonValueKind.Array ? [] :
+            [
+                .. doc.RootElement.EnumerateArray()
+                    .Where(item => item.ValueKind == JsonValueKind.Object && item.TryGetProperty("date", out var date) && DateOnly.TryParseExact(date.GetString(), "yyyy-MM-dd", out _))
+                    .Select(item => (item.GetProperty("date").GetString()!, item.GetRawText())),
+            ];
+        }
+        catch (JsonException)
+        {
+            return [];
+        }
+    }
 
     private static List<(Guid Id, string Json)> CustomersOf(string json)
     {

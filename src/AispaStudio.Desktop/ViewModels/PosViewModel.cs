@@ -663,11 +663,18 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
 
     private async Task LoadAsync(Guid? locationId)
     {
-        var registers = await _api.GetAsync<List<CashRegisterDto>>("api/pos/registers").ConfigureAwait(true);
-        var locations = await _api.GetAsync<List<LocationDto>>("api/locations").ConfigureAwait(true);
-        var articles = await _api.GetAsync<List<ArticleDto>>("api/pos/articles").ConfigureAwait(true);
-        var treatments = await _api.GetAsync<List<TreatmentDto>>("api/treatments").ConfigureAwait(true);
-        Settings = (await _api.GetAsync<PosSettingsDto>("api/pos/settings").ConfigureAwait(true)).Value;
+        // Die fünf Abfragen gleichzeitig (ADR 0113, Punkt 7.2); die Einstellungen gelten erst, wenn alle da sind, wie bisher.
+        var registersTask = _api.GetAsync<List<CashRegisterDto>>("api/pos/registers");
+        var locationsTask = _api.GetAsync<List<LocationDto>>("api/locations");
+        var articlesTask = _api.GetAsync<List<ArticleDto>>("api/pos/articles");
+        var treatmentsTask = _api.GetAsync<List<TreatmentDto>>("api/treatments");
+        var settingsTask = _api.GetAsync<PosSettingsDto>("api/pos/settings");
+        await Task.WhenAll(registersTask, locationsTask, articlesTask, treatmentsTask, settingsTask).ConfigureAwait(true);
+        var registers = await registersTask.ConfigureAwait(true);
+        var locations = await locationsTask.ConfigureAwait(true);
+        var articles = await articlesTask.ConfigureAwait(true);
+        var treatments = await treatmentsTask.ConfigureAwait(true);
+        Settings = (await settingsTask.ConfigureAwait(true)).Value;
         if (registers.Value is null)
         {
             Error = registers.Error;

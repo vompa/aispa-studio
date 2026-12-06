@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text.Json.Nodes;
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.Services;
 
@@ -16,7 +17,8 @@ internal sealed class StubApi : HttpMessageHandler
     public List<(string Route, string? Body)> Calls { get; } = [];
 
     /// <summary>Anfragen, für die es keine Antwort gibt (die API hätte geantwortet, der Test hat nur nichts vorbereitet); ohne Wiederholungen.</summary>
-    public IReadOnlyList<string> Unrouted => [.. Calls.Select(c => c.Route).Where(r => !_routes.ContainsKey(r) && !_routes.ContainsKey(WithoutCompare(r))).Distinct()];
+    public IReadOnlyList<string> Unrouted =>
+        [.. Calls.Select(c => c.Route).Where(r => !_routes.ContainsKey(r) && !_routes.ContainsKey(WithoutCompare(r)) && DayRoutes(r) is null).Distinct()];
 
     /// <summary>Die echten Adressen der Anfragen (mit Version); <see cref="Calls"/> und der Abgleich lesen den Pfad ohne <c>/v1</c>.</summary>
     public List<string> Requests { get; } = [];
@@ -117,6 +119,56 @@ internal sealed class StubApi : HttpMessageHandler
     /// </summary>
     private static string WithoutCompare(string route) => System.Text.RegularExpressions.Regex.Replace(route, "&compare=[^&]*", "");
 
+    /// <summary>
+    /// Die 7-Tage-Ansicht und das Vorladen holen mehrere Tage über <c>calendar/days</c> (ADR 0113, Punkt 7.2). Ohne eigene Route setzt der Stub die Antwort aus den
+    /// Routen der einzelnen Tage zusammen, so wie der Server sie liefert; die Tests bereiten weiter je Tag vor. Fehlt ein Tag, gilt die Anfrage als nicht vorbereitet.
+    /// </summary>
+    private HttpResponseMessage? ComposeDays(string route, HttpRequestMessage request)
+    {
+        if (DayRoutes(route) is not { } routes)
+        {
+            return null;
+        }
+
+        var days = new List<JsonNode?>();
+        foreach (var respond in routes)
+        {
+            var response = respond(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                return response;
+            }
+
+            days.Add(JsonNode.Parse(response.Content!.ReadAsStringAsync().GetAwaiter().GetResult()));
+        }
+
+        return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(new JsonArray([.. days]).ToJsonString(), System.Text.Encoding.UTF8, "application/json") };
+    }
+
+    /// <summary>Die Routen der einzelnen Tage zu einer Anfrage über <c>calendar/days</c>; <c>null</c>, wenn es keine solche Anfrage ist oder ein Tag fehlt.</summary>
+    private List<Func<HttpRequestMessage, HttpResponseMessage>>? DayRoutes(string route)
+    {
+        var match = System.Text.RegularExpressions.Regex.Match(route, @"^GET /api/locations/([^/]+)/calendar/days\?date=(\d{4}-\d{2}-\d{2})&days=(\d+)$");
+        if (!match.Success)
+        {
+            return null;
+        }
+
+        var start = DateOnly.ParseExact(match.Groups[2].Value, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var routes = new List<Func<HttpRequestMessage, HttpResponseMessage>>();
+        for (var i = 0; i < int.Parse(match.Groups[3].Value, System.Globalization.CultureInfo.InvariantCulture); i++)
+        {
+            if (!_routes.TryGetValue($"GET /api/locations/{match.Groups[1].Value}/calendar?date={start.AddDays(i):yyyy-MM-dd}", out var respond))
+            {
+                return null;
+            }
+
+            routes.Add(respond);
+        }
+
+        return routes;
+    }
+
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         Requests.Add(request.RequestUri!.PathAndQuery);
@@ -140,6 +192,7 @@ internal sealed class StubApi : HttpMessageHandler
         return _routes.TryGetValue(hostRoute, out var exact) ? exact(request)
             : request.RequestUri.Authority != "localhost" ? new HttpResponseMessage(HttpStatusCode.NotFound)
             : _routes.TryGetValue(route, out var respond) || _routes.TryGetValue(WithoutCompare(route), out respond) ? respond(request)
+            : ComposeDays(route, request) is { } days ? days
             : route == "GET /api/auth/quick-switch" ? new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = JsonContent.Create(new QuickSwitchState(null, []), options: ApiClient.Json),

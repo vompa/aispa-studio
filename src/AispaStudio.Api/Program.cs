@@ -268,6 +268,7 @@ builder.Services.AddScoped<DailyReports>();
 builder.Services.AddScoped<ServingService>();
 builder.Services.AddScoped<RoomRestockService>();
 builder.Services.AddScoped<RoomCareService>();
+builder.Services.AddScoped<CalendarDayReader>();
 builder.Services.AddScoped<BriefingSummaries>();
 builder.Services.AddScoped<ManagementSummaries>();
 builder.Services.AddScoped<ManagementAnalyses>();

@@ -338,17 +338,55 @@ public sealed class OfflineTests
             Date = SpaSample.Day.AddDays(1),
             Appointments = [SpaSample.Selected with { Id = Guid.NewGuid(), CustomerId = guest.Id, Start = SpaSample.At(10).AddDays(1) }],
         });
+        for (var i = 2; i < 7; i++)
+        {
+            stub.On($"GET /api/locations/{SpaSample.LocationId}/calendar?date={SpaSample.Day.AddDays(i):yyyy-MM-dd}", day with { Date = SpaSample.Day.AddDays(i), Appointments = [] });
+        }
+
         stub.On($"GET /api/customers/{guest.Id}", guest);
         var cache = new OfflineCache(new MemoryOfflineStore(), new SampleTime());
         var shell = await StartAsync(stub, cache);
+        var before = stub.Calls.Count;
 
         await shell.PrefetchAsync(Ct);
 
-        Assert.Contains(stub.Calls, c => c.Route == $"GET /api/locations/{SpaSample.LocationId}/calendar?date=2026-10-25");
+        // Sieben Tage in einem Aufruf (ADR 0113, Punkt 7.2); gespeichert wird je Tag, nie die Spanne.
+        var prefetch = stub.Calls.Skip(before).Select(c => c.Route).ToList();
+        Assert.Single(prefetch, r => r == $"GET /api/locations/{SpaSample.LocationId}/calendar/days?date=2026-10-19&days=7");
+        Assert.DoesNotContain(prefetch, r => r.Contains("/calendar?date=", StringComparison.Ordinal));
+        Assert.Null(cache.Read<List<CalendarDay>>($"api/locations/{SpaSample.LocationId}/calendar/days?date=2026-10-19&days=7"));
         stub.Down = true;
         var api = stub.Client(cache);
         Assert.NotNull((await api.GetAsync<CalendarDay>($"api/locations/{SpaSample.LocationId}/calendar?date=2026-10-20", Ct)).CachedAt);
+        Assert.Equal(SpaSample.Day.AddDays(6), (await api.GetAsync<CalendarDay>($"api/locations/{SpaSample.LocationId}/calendar?date=2026-10-25", Ct)).Value!.Date);
         Assert.Equal("Brigitte", (await api.GetAsync<CustomerDto>($"api/customers/{guest.Id}", Ct)).Value!.FirstName);
+    }
+
+    [Fact]
+    public async Task Bereinigen_entfernt_aus_den_vorausgeladenen_Tagen_nur_den_Tag_mit_dem_Gast()
+    {
+        var stub = Api();
+        var guest = SpaSample.Customers[0];
+        var day = SpaSample.CalendarDay();
+        for (var i = 1; i < 7; i++)
+        {
+            stub.On($"GET /api/locations/{SpaSample.LocationId}/calendar?date={SpaSample.Day.AddDays(i):yyyy-MM-dd}", day with
+            {
+                Date = SpaSample.Day.AddDays(i),
+                Appointments = i == 1 ? [SpaSample.Selected with { Id = Guid.NewGuid(), CustomerId = guest.Id, Start = SpaSample.At(10).AddDays(1) }] : [],
+                Guests = i == 1 ? day.Guests : [],
+            });
+        }
+
+        var cache = new OfflineCache(new MemoryOfflineStore(), new SampleTime());
+        var shell = await StartAsync(stub, cache);
+        await shell.PrefetchAsync(Ct);
+
+        cache.RemoveCustomers([guest.Id]);
+
+        // Die Spanne liegt je Tag im Stand: Bereinigen trifft den Tag mit dem Gast, die anderen Tage bleiben.
+        Assert.Null(cache.Read<CalendarDay>($"api/locations/{SpaSample.LocationId}/calendar?date=2026-10-20"));
+        Assert.NotNull(cache.Read<CalendarDay>($"api/locations/{SpaSample.LocationId}/calendar?date=2026-10-21"));
     }
 
     [Fact]

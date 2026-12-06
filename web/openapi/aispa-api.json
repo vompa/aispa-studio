@@ -6168,6 +6168,71 @@
         }
       }
     },
+    "/api/v1/locations/{locationId}/calendar/days": {
+      "get": {
+        "tags": [
+          "Kalender"
+        ],
+        "summary": "Mehrere aufeinanderfolgende Tage im Kalender eines Standorts ab date (days 1 bis 7), je Tag genau wie „GetCalendarDay“, aber in einem Aufruf (7-Tage-Ansicht und Vorladen der Windows-App).",
+        "operationId": "GetCalendarDays",
+        "parameters": [
+          {
+            "name": "locationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CalendarDay"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/v1/locations/{locationId}/availability": {
       "get": {
         "tags": [

@@ -1,4 +1,5 @@
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Services;
 using AispaStudio.Desktop.ViewModels;
 using Avalonia.Input;
 
@@ -141,8 +142,52 @@ public sealed class CalendarWeekTests
         // Anna hat an jedem Tag einen Termin, Bens Termine (14 Uhr) gehören nicht dazu.
         Assert.All(vm.Columns, c => Assert.Single(c.Items));
         Assert.All(vm.Columns.SelectMany(c => c.Items), i => Assert.Equal(TestData.Anna.Id, i.Appointment!.EmployeeId));
-        var dates = api.Calls.Where(c => c.Route.Contains("/calendar?date=")).Select(c => c.Route[^10..]).Distinct().Order().ToList();
-        Assert.Equal(Enumerable.Range(0, 7).Select(i => $"{TestData.Monday.AddDays(i):yyyy-MM-dd}"), dates);
+        // Die sieben Tage kommen in einem Aufruf (ADR 0113, Punkt 7.2), nicht je Tag.
+        Assert.Single(api.Calls, c => c.Route == $"GET /api/locations/{TestData.LocationId}/calendar/days?date={TestData.Monday:yyyy-MM-dd}&days=7");
+        Assert.DoesNotContain(api.Calls, c => c.Route.Contains("/calendar?date=", StringComparison.Ordinal) && !c.Route.EndsWith($"{TestData.Monday:yyyy-MM-dd}", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Die_7_Tage_Ansicht_braucht_hoechstens_so_viele_Aufrufe_wie_vorgesehen()
+    {
+        var api = Api();
+        var vm = await OpenAsync(api);
+        var opened = api.Calls.Count;
+
+        vm.FilterBy(vm.Columns[0]);
+        await WaitAsync(vm, v => v.Columns.Count == 7);
+
+        // ADR 0113, Punkt 7.2: vorher sieben Tagesabrufe, jetzt einer; dazu die Auffrischung nach dem Laden (Abos, Meldungen, Warteliste und Co.).
+        var added = api.Calls.Skip(opened).Select(c => c.Route).ToList();
+        Assert.Single(added, r => r.Contains("/calendar/days?", StringComparison.Ordinal));
+        Assert.DoesNotContain(added, r => r.Contains("/calendar?date=", StringComparison.Ordinal));
+        Assert.True(added.Count <= 8, $"{opened} Aufrufe beim Öffnen, {added.Count} für die 7-Tage-Ansicht: {string.Join(", ", added)}");
+    }
+
+    [Fact]
+    public async Task Ohne_Verbindung_setzt_sich_die_7_Tage_Ansicht_aus_den_einzeln_gespeicherten_Tagen_zusammen()
+    {
+        var api = Api();
+        var cache = new OfflineCache(new MemoryOfflineStore());
+        var vm = new CalendarViewModel(api.Client(cache), TestData.Reception(), null, new FixedTime());
+        await vm.InitializeAsync();
+        await vm.LoadAsync();
+        vm.FilterBy(vm.Columns[0]);
+        await WaitAsync(vm, v => v.Columns.Count == 7);
+        vm.ClearFilterCommand.Execute(null);
+        await WaitAsync(vm, v => v.Columns.Count == 2);
+
+        api.Down = true;
+        vm.FilterBy(vm.Columns[0]);
+        await WaitAsync(vm, v => v.Columns.Count == 7);
+
+        Assert.NotNull(vm.OfflineNote);
+        Assert.All(vm.Columns, c => Assert.Single(c.Items));
+        // Der lokale Stand hält jeden Tag unter seinem eigenen Pfad, die Spanne selbst nicht; ein einzelner Tag kommt ohne Netz von dort.
+        var day = await api.Client(cache).GetAsync<CalendarDay>($"api/locations/{TestData.LocationId}/calendar?date={TestData.Monday.AddDays(3):yyyy-MM-dd}", TestContext.Current.CancellationToken);
+        Assert.NotNull(day.CachedAt);
+        Assert.Equal(TestData.Monday.AddDays(3), day.Value!.Date);
+        Assert.Null(cache.Read<List<CalendarDay>>($"api/locations/{TestData.LocationId}/calendar/days?date={TestData.Monday:yyyy-MM-dd}&days=7"));
     }
 
     [Fact]
