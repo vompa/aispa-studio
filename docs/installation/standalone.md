@@ -73,7 +73,8 @@ um 23 Uhr, wird nachgeholt, wenn der PC aus war). Es bleiben die letzten 14 Tage
 sieben Tage, steht ein Hinweis über allen Seiten.
 
 Wiederherstellen auf einem neuen PC: in der Startauswahl **Aus einer Sicherung wiederherstellen** wählen (oder die App mit `--standalone` starten) und vor „Spa einrichten“ „Aus einer Sicherung
-wiederherstellen …“ wählen. Ausführlich: Hilfethema [Sicherung](../../web/src/help/content/sicherung.md).
+wiederherstellen …“ wählen. Gespeicherte Zugänge (TSE, Zahlung, Mailkonto, KI-Schlüssel) liegen nicht in der Sicherung und sind danach neu einzutragen.
+Ausführlich: Hilfethema [Sicherung](../../web/src/help/content/sicherung.md).
 
 ## Beispiel-Spa zum Ausprobieren
 

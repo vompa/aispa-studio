@@ -143,6 +143,7 @@ Der Link „Aus einer Sicherung wiederherstellen …“ steht unter „Spa einri
 - AISPA Studio legt vorhandene Daten auf diesem PC beiseite und löscht sie nicht. Die Daten liegen dann in einem Ordner mit „vor-wiederherstellung“ und Datum im Namen.
 - Danach meldet sich jede Person an wie zum Zeitpunkt der Sicherung. Alle Eingaben nach der Sicherung fehlen.
 - War der PC „Im Netz“ freigegeben, den PC neu freigeben. Dabei entsteht ein neuer Verbindungscode.
+- Gespeicherte Zugänge stehen nicht in der Sicherung. Dazu zählen der TSE-Zugang, die Zahlungszugänge, das Mailkonto und der KI-Schlüssel. Auf einem neuen PC sind sie unlesbar. Diese Zugänge nach dem Wiederherstellen neu eintragen, bevor die Kassa bucht.
 
 ### Sicherungsdatei {#sicherungsdatei}
 

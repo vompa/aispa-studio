@@ -10567,3 +10567,15 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Nicht geprüft:** Aufräumen mit echten Dateien über mehrere Monate im laufenden Programm, volle Suite.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Hilfesätze kurz, ohne Konjunktiv, ohne Sie-Form, ohne „bitte“.
 - **Testaufwand:** 3 neue Testmethoden; langsame Läufe: rot 1 (Übersetzungsfehler), grün 1.
+
+## Hilfe nennt die Zugänge, die nicht in der Sicherung liegen (Aufgabe T-233, 06.12.2026)
+
+**Auftrag:** Der Auftraggeber entschied: nur die Hilfe ergänzen, die Schlüssel nicht in die Sicherung aufnehmen.
+
+**Was:** `einzelplatz.md` (Abschnitt „Aus einer Sicherung wiederherstellen“), `sicherung.md` (Abschnitt „Was im Ordner liegt“) und `standalone.md` nennen den TSE-Zugang, die Zahlungszugänge, das Mailkonto und den KI-Schlüssel. Sie sind nach dem Wiederherstellen auf einem neuen PC neu einzutragen.
+
+**Detailentscheidungen:** Keine Codeänderung. `DataProtection__Store=Database` bleibt aus, weil die Schlüssel sonst unlesbar in der Sicherungsdatei stünden.
+
+**Geprüft:** Hilfetests (`npm --prefix web test -- src/help`): 79 von 79.
+
+**Nicht geprüft:** Wie die Kassa bis zur Neueingabe bucht (Ausfallmodus oder Sperre); Befund B5 in `.test-logs/f4-f-betrieb.md`.

@@ -97,4 +97,4 @@ Jede Sicherung besteht aus zwei Dateien mit Datum und Uhrzeit im Namen:
 - `aispa-JJJJMMTT-HHMMSS.dump`: die ganze Datenbank des Spas.
 - `aispa-JJJJMMTT-HHMMSS.schluessel.json`: der Schlüssel für die Gesundheitsdaten, mit dem Wiederherstellungsschlüssel verschlüsselt. Ohne den Code ist diese Datei nutzlos.
 
-Zum Wiederherstellen braucht es beide Dateien und den Wiederherstellungsschlüssel. Mehr dazu steht unter „Einzelplatz“, Abschnitt „Aus einer Sicherung wiederherstellen“. Ein Protokoll der Sicherungen bei geschlossener App steht in `%LOCALAPPDATA%\AispaStudio\daten\protokolle\sicherung.log`.
+Zum Wiederherstellen braucht es beide Dateien und den Wiederherstellungsschlüssel. Gespeicherte Zugänge (TSE, Zahlung, Mailkonto, KI-Schlüssel) liegen nicht in der Sicherung. Nach dem Wiederherstellen auf einem neuen PC sind sie neu einzutragen. Mehr dazu steht unter „Einzelplatz“, Abschnitt „Aus einer Sicherung wiederherstellen“. Ein Protokoll der Sicherungen bei geschlossener App steht in `%LOCALAPPDATA%\AispaStudio\daten\protokolle\sicherung.log`.
