@@ -15,7 +15,8 @@ public sealed partial class DesktopApiPathTests
     /// Ein Aufruf <c>Api.&lt;Methode&gt;Async(pfad, …)</c>. <see cref="Paths"/> sind die Pfade, die der Aufruf senden kann; <c>null</c>, wenn der Test sie nicht
     /// auflösen kann. <see cref="Composed"/>: das erste Argument ist kein Pfad-Literal, sondern eine Variable, ein Feld, ein Parameter oder ein Ausdruck daraus.
     /// </summary>
-    private sealed record ApiCall(string File, int Line, string Name, string? TypeArgument, string Argument, IReadOnlyList<string>? Paths, bool Composed)
+    private sealed record ApiCall(string File, int Line, string Name, string? TypeArgument, string Argument, IReadOnlyList<string>? Paths, bool Composed,
+        IReadOnlySet<string> TypeParameters)
     {
         public string Key => $"{Path.GetFileName(File)}: {Name}({Argument})";
     }
@@ -25,7 +26,7 @@ public sealed partial class DesktopApiPathTests
     /// Literale, interpolierte Zeichenketten, <c>+</c>, <c>?:</c>, <c>??</c>, lokale Variablen (auch aus Tupeln und <c>is { } x</c>), Felder, Eigenschaften
     /// und Konstanten der Klasse (auch anderer Klassen über <c>Typ.Name</c>), Parameter über alle Aufrufstellen und kleine Hilfsmethoden wie <c>Path("x")</c>.
     /// </summary>
-    private sealed class Sources
+    private sealed partial class Sources
     {
         private const int MaxDepth = 8;
         private const int MaxTemplates = 64;
@@ -104,9 +105,20 @@ public sealed partial class DesktopApiPathTests
                     _ => null,
                 };
                 var composed = literal is null || Normalized(literal) is null;
-                yield return new(File(invocation), Line(invocation), name, TypeArgument(invocation), argument.ToString(), resolved, composed);
+                yield return new(File(invocation), Line(invocation), name, TypeArgument(invocation), argument.ToString(), resolved, composed,
+                    TypeParameters(invocation));
             }
         }
+
+        /// <summary>Typparameter der umgebenden Methoden, lokalen Funktionen und Klassen: ein Aufruf mit so einem Typ liest, was der Aufrufer bestimmt.</summary>
+        private static HashSet<string> TypeParameters(SyntaxNode node) =>
+            [.. node.Ancestors().SelectMany(a => a switch
+            {
+                MethodDeclarationSyntax method => method.TypeParameterList?.Parameters ?? [],
+                LocalFunctionStatementSyntax function => function.TypeParameterList?.Parameters ?? [],
+                TypeDeclarationSyntax type => type.TypeParameterList?.Parameters ?? [],
+                _ => [],
+            }).Select(p => p.Identifier.ValueText)];
 
         private string File(SyntaxNode node) => _trees.First(t => t.Tree == node.SyntaxTree).File;
 
@@ -216,6 +228,8 @@ public sealed partial class DesktopApiPathTests
                 PostfixUnaryExpressionSyntax postfix when postfix.IsKind(SyntaxKind.SuppressNullableWarningExpression) => Eval(postfix.Operand, scope, depth),
                 IdentifierNameSyntax identifier => Identifier(identifier, scope, depth + 1),
                 MemberAccessExpressionSyntax member => Member(member, depth + 1),
+                InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Expression: PredefinedTypeSyntax, Name.Identifier.ValueText: "Create" } } create
+                    when create.ArgumentList.Arguments.Count == 2 => Eval(create.ArgumentList.Arguments[1].Expression, scope, depth + 1),
                 InvocationExpressionSyntax invocation => Helper(invocation, scope, depth + 1),
                 _ => null,
             };
@@ -539,6 +553,13 @@ public sealed partial class DesktopApiPathTests
             var arguments = invocation.ArgumentList.Arguments;
             var methods = Lookup(type).SelectMany(t => t.Members).OfType<MethodDeclarationSyntax>()
                 .Where(m => m.Identifier.ValueText == name && Fits(m.ParameterList, arguments)).ToList();
+            if (methods.Count == 0 && invocation.Expression is SimpleNameSyntax)
+            {
+                // Ohne Empfänger und nicht in der Klasse: eine nicht private statische Methode einer anderen Klasse über „using static“.
+                methods = [.. _types.Values.SelectMany(types => types).SelectMany(t => t.Members).OfType<MethodDeclarationSyntax>()
+                    .Where(m => m.Identifier.ValueText == name && m.Modifiers.Any(SyntaxKind.StaticKeyword) && !m.Modifiers.Any(SyntaxKind.PrivateKeyword) && Fits(m.ParameterList, arguments))];
+            }
+
             if (methods.Count != 1)
             {
                 return null;

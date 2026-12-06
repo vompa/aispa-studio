@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace AispaStudio.Api.Tests;
 
@@ -9,6 +10,9 @@ namespace AispaStudio.Api.Tests;
 /// </summary>
 public sealed partial class DesktopApiPathTests
 {
+    [GeneratedRegex(@"^(?:System\.Collections\.Generic\.)?(?:List|IReadOnlyList)<(.+)>$")]
+    private static partial Regex ListType();
+
     /// <summary>Pfad-Literale, die der Test nicht prüfen kann. Die Liste darf nur kürzer werden; ein Eintrag ohne Fundstelle schlägt fehl.</summary>
     private static readonly Dictionary<string, string> Exceptions = new(StringComparer.Ordinal)
     {
@@ -82,7 +86,7 @@ public sealed partial class DesktopApiPathTests
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                 && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             .Select(f => (Path.GetRelativePath(root, f).Replace('\\', '/'), File.ReadAllText(f)));
-        return (new Sources(files), Operations(Path.Combine(root, "web", "openapi", "aispa-api.json")));
+        return (new Sources(files), Operations(File.ReadAllText(Path.Combine(root, "web", "openapi", "aispa-api.json"))));
     });
 
     [Fact]
@@ -115,24 +119,55 @@ public sealed partial class DesktopApiPathTests
     }
 
     /// <summary>
-    /// Streng: jeder Aufruf mit allen Pfaden, die er senden kann, trifft eine Operation mit seiner Methode. Ein Loch passt dabei nur auf einen
-    /// Pfadparameter, nicht auf ein festes Segment (eine Aktion wie <c>approve</c> muss als Wert bekannt sein). Liest der Aufruf <c>&lt;object&gt;</c>,
-    /// obwohl die Operation ein JSON-Schema liefert, ist das ein Fehler: der Typ steht dann in <c>AispaStudio.Contracts</c>.
+    /// Streng: jeder Aufruf mit allen Pfaden, die er senden kann, trifft eine Operation mit seiner Methode (ADR 0113 Punkt 2, ADR 0114 Punkt 1). Dazu
+    /// gilt für die Operation, die der Aufruf trifft:
+    /// <list type="bullet">
+    /// <item>Das Typargument passt zum 2xx-Schema (Name des Typs in <c>AispaStudio.Contracts</c>, <c>uuid</c> als <c>Guid</c>; <c>List</c>, <c>IReadOnlyList</c>
+    /// und Feld sind gleich, <c>?</c> und der Namensraum zählen nicht). Ohne JSON-Antwort ist nur <c>&lt;object&gt;</c> erlaubt. Ist das Typargument ein Typparameter
+    /// der umgebenden Methode, prüft der Test nur, ob es eine Liste ist.</item>
+    /// <item>Ein Aufruf einer Datei (<c>GetBytesAsync</c>, <c>GetFileAsync</c>, <c>PostFileAsync</c>) trifft eine Operation mit einer Antwort, die kein JSON ist.</item>
+    /// <item>Jeder Name in der Query steht in den Parametern der Operation; ein Pflichtparameter fehlt in keiner Variante, es sei denn, die Variante hat
+    /// einen Teil, den der Test nicht kennt (<c>?{query}</c>); die Zahl solcher Varianten darf nur sinken.</item>
+    /// </list>
+    /// <b>Ungeprüft bleibt der Rumpftyp</b> jedes Aufrufs mit Pfad als Text: der Test liest nur den Syntaxbaum, und nur etwa 30 % der Rümpfe sind dort als Typ
+    /// erkennbar. Das schließen erst die Routen aus <c>ApiRoutes</c> (ADR 0114).
     /// </summary>
     [Fact]
     public void Jeder_Aufruf_der_Windows_App_trifft_Pfad_und_Methode()
     {
         var (sources, operations) = App.Value;
+        var report = CheckCalls(sources, operations, CallExceptions);
+
+        Assert.True(report.CheckedCalls > 500, $"Nur {report.CheckedCalls} Aufrufe geprüft; liest der Test die richtigen Dateien?");
+        Assert.True(report.ResolvedComposed >= 95, $"Nur {report.ResolvedComposed} zusammengesetzte Pfade aufgelöst; erwartet mindestens 95");
+        Assert.True(report.Problems.Count == 0, string.Join(Environment.NewLine, report.Problems));
+        var unused = CallExceptions.Keys.Where(k => !report.UsedExceptions.Contains(k)).ToList();
+        Assert.True(unused.Count == 0, $"Ausnahmen ohne Fundstelle, bitte aus der Liste nehmen: {string.Join(", ", unused)}");
+        Assert.True(
+            report.OpaqueRequired == OpaqueRequiredCalls,
+            $"{report.OpaqueRequired} Aufrufvarianten mit unbekanntem Query-Teil auf einer Operation mit Pflichtparameter, erwartet {OpaqueRequiredCalls}: "
+            + $"{(report.OpaqueRequired > OpaqueRequiredCalls ? "den Query-Teil nennen" : $"{nameof(OpaqueRequiredCalls)} senken")}");
+    }
+
+    /// <summary>Aufrufvarianten, deren Query einen unbekannten Teil hat (<c>?{query}</c>) und deren Operation einen Pflichtparameter kennt; der Test kann ihn nicht sehen. Nur sinkend.</summary>
+    private const int OpaqueRequiredCalls = 0;
+
+    private sealed record CallReport(
+        List<string> Problems, HashSet<string> UsedExceptions, int CheckedCalls, int ResolvedComposed, int OpaqueRequired);
+
+    private static CallReport CheckCalls(Sources sources, List<Operation> operations, IReadOnlyDictionary<string, CallException> exceptions)
+    {
         var problems = new List<string>();
         var usedExceptions = new HashSet<string>(StringComparer.Ordinal);
         var resolvedComposed = 0;
         var checkedCalls = 0;
+        var opaqueRequired = 0;
 
         foreach (var call in sources.Calls())
         {
             var where = $"{call.File}:{call.Line}";
             var paths = call.Paths;
-            if (CallExceptions.TryGetValue(call.Key, out var exception))
+            if (exceptions.TryGetValue(call.Key, out var exception))
             {
                 usedExceptions.Add(call.Key);
                 if (exception.Values.Length == 0)
@@ -166,24 +201,137 @@ public sealed partial class DesktopApiPathTests
                     continue;
                 }
 
-                var matching = strict.Where(o => o.Methods.ContainsKey(method)).ToList();
+                var matching = strict.Where(o => o.Methods.ContainsKey(method)).OrderBy(o => o.Segments.Count(s => s.Contains('{'))).ToList();
                 if (matching.Count == 0)
                 {
                     var known = strict.SelectMany(o => o.Methods.Keys).Distinct().Order().Select(m => m.ToUpperInvariant());
                     problems.Add($"{where}: {method.ToUpperInvariant()} {Shown(path)} gibt es nicht, nur {string.Join(", ", known)}");
+                    continue;
                 }
-                else if (call.TypeArgument == "object" && matching.Select(o => o.Methods[method]).FirstOrDefault(s => s is not null) is { } schema)
+
+                var operation = matching[0].Methods[method];
+                if (TypeProblem(call, operation) is { } typeProblem)
                 {
-                    problems.Add($"{where}: {method.ToUpperInvariant()} {Shown(path)} liefert {schema}, der Aufruf liest <object>");
+                    problems.Add($"{where}: {method.ToUpperInvariant()} {Shown(path)}: {typeProblem}");
+                }
+
+                var query = QueryOf(path);
+                foreach (var name in query.Names.Where(n => !operation.Query.Contains(n)).Distinct())
+                {
+                    problems.Add($"{where}: {method.ToUpperInvariant()} {Shown(path)}: Query-Parameter „{name}“ gibt es nicht, nur {Listed(operation.Query)}");
+                }
+
+                var missing = operation.Required.Where(r => !query.Names.Contains(r)).Order().ToList();
+                if (missing.Count > 0 && query.Opaque)
+                {
+                    opaqueRequired++;
+                }
+                else if (missing.Count > 0)
+                {
+                    problems.Add($"{where}: {method.ToUpperInvariant()} {Shown(path)}: Pflichtparameter {string.Join(", ", missing)} fehlt");
                 }
             }
         }
 
-        Assert.True(checkedCalls > 500, $"Nur {checkedCalls} Aufrufe geprüft; liest der Test die richtigen Dateien?");
-        Assert.True(resolvedComposed >= 95, $"Nur {resolvedComposed} zusammengesetzte Pfade aufgelöst; erwartet mindestens 95");
-        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
-        var unused = CallExceptions.Keys.Where(k => !usedExceptions.Contains(k)).ToList();
-        Assert.True(unused.Count == 0, $"Ausnahmen ohne Fundstelle, bitte aus der Liste nehmen: {string.Join(", ", unused)}");
+        return new(problems, usedExceptions, checkedCalls, resolvedComposed, opaqueRequired);
+    }
+
+    private static string Listed(IEnumerable<string> names) => names.Any() ? string.Join(", ", names.Order()) : "keine";
+
+    /// <summary>Was am Typargument des Aufrufs nicht zur Antwort der Operation passt, oder <c>null</c>.</summary>
+    private static string? TypeProblem(ApiCall call, Op operation)
+    {
+        if (call.Name is "GetBytesAsync" or "GetFileAsync" or "PostFileAsync")
+        {
+            return operation.NonJson ? null : "liefert keine Datei, der Aufruf erwartet eine";
+        }
+
+        // PostOrQueueAsync liest immer einen Termin.
+        var read = call.Name == "PostOrQueueAsync" ? "AppointmentDto" : call.TypeArgument is { } argument ? Normalized(argument, call.TypeParameters) : null;
+        if (read is null)
+        {
+            return null;
+        }
+
+        if (read == "object")
+        {
+            return operation.Json is { } schema ? $"liefert {schema}, der Aufruf liest <object>" : null;
+        }
+
+        if (read.StartsWith("TypeParameter:", StringComparison.Ordinal))
+        {
+            // Nur die Hülle: eine Liste bleibt eine Liste.
+            var wrapped = read.EndsWith('[');
+            return operation.Json is null
+                ? "liefert keinen JSON-Rumpf, der Aufruf liest einen Typparameter"
+                : wrapped && !operation.Json.StartsWith("List<", StringComparison.Ordinal)
+                    ? $"liefert {operation.Json}, der Aufruf liest eine Liste"
+                    : !wrapped && operation.Json.StartsWith("List<", StringComparison.Ordinal)
+                        ? $"liefert {operation.Json}, der Aufruf liest keine Liste"
+                        : null;
+        }
+
+        var shown = call.TypeArgument ?? read;
+        return operation.Json is null
+            ? $"liefert keinen JSON-Rumpf, der Aufruf liest <{shown}>"
+            : operation.Json == "JSON" || operation.Json == read ? null : $"liefert {operation.Json}, der Aufruf liest <{shown}>";
+    }
+
+    /// <summary>
+    /// Typargument in der Form des Dokuments: ohne <c>?</c> und Namensraum, <c>IReadOnlyList&lt;X&gt;</c> und <c>X[]</c> als <c>List&lt;X&gt;</c>. Ein Typparameter
+    /// der umgebenden Methode wird <c>TypeParameter:T</c>, eine Liste davon <c>TypeParameter:T[</c>.
+    /// </summary>
+    private static string Normalized(string type, IReadOnlySet<string> typeParameters)
+    {
+        type = type.Trim().TrimEnd('?').Trim();
+        if (type.EndsWith("[]", StringComparison.Ordinal))
+        {
+            return AsList(Normalized(type[..^2], typeParameters));
+        }
+
+        if (ListType().Match(type) is { Success: true } list)
+        {
+            return AsList(Normalized(list.Groups[1].Value, typeParameters));
+        }
+
+        if (typeParameters.Contains(type))
+        {
+            return $"TypeParameter:{type}";
+        }
+
+        return type.Contains('<', StringComparison.Ordinal) ? type : type[(type.LastIndexOf('.') + 1)..];
+    }
+
+    private static string AsList(string inner) => inner.StartsWith("TypeParameter:", StringComparison.Ordinal) ? inner + "[" : $"List<{inner}>";
+
+    /// <summary>Die Query eines Pfads: die Namen, die der Test kennt, und ob ein Teil bleibt, den er nicht kennt (<c>?{query}</c>, <c>&amp;{range}</c>, <c>api/customers{query}</c>).</summary>
+    private sealed record QueryParts(List<string> Names, bool Opaque);
+
+    private static QueryParts QueryOf(string path)
+    {
+        var start = path.IndexOf('?', StringComparison.Ordinal);
+        if (start < 0)
+        {
+            var last = path.Split('/')[^1];
+            return new([], last.Length > 1 && last.EndsWith(Hole) && last.TrimEnd(Hole).Length > 0 && !last.TrimEnd(Hole).Contains(Hole));
+        }
+
+        var names = new List<string>();
+        var opaque = false;
+        foreach (var part in path[(start + 1)..].Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var name = part.Split('=')[0];
+            if (name.Length == 0 || name.Contains(Hole))
+            {
+                opaque = true;
+            }
+            else
+            {
+                names.Add(name);
+            }
+        }
+
+        return new(names, opaque);
     }
 
     [Theory]
@@ -258,27 +406,172 @@ public sealed partial class DesktopApiPathTests
         Assert.Equal(strict, Strict(segments, Segments(path)));
     }
 
-    /// <summary>Eine Operation des Dokuments: Methode und, wenn eine 2xx-Antwort JSON mit Schema liefert, dessen Name.</summary>
-    private sealed record Operation(string[] Segments, Dictionary<string, string?> Methods);
+    /// <summary>Ein kleines Dokument für die Gegenproben: Liste, Einzelnes, uuid-Liste, 204, Datei, Pflichtparameter, Parameter am Pfad.</summary>
+    private const string SmallDocument = """
+        {"paths":{
+          "/api/v1/items":{
+            "get":{"responses":{"200":{"content":{"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/ItemDto"}}}}}}},
+            "post":{"responses":{"201":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ItemDto"}}}}}}},
+          "/api/v1/items/{id}":{
+            "get":{"responses":{"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ItemDto"}}}}}},
+            "delete":{"responses":{"204":{"description":"leer"}}}},
+          "/api/v1/items/{id}/pdf":{"get":{"responses":{"200":{"content":{"application/pdf":{"schema":{"type":"string","format":"binary"}}}}}}},
+          "/api/v1/items/{id}/export":{"post":{"responses":{"200":{"content":{"application/octet-stream":{"schema":{"type":"string","format":"binary"}}}}}}},
+          "/api/v1/ids":{"get":{"responses":{"200":{"content":{"application/json":{"schema":{"type":"array","items":{"type":"string","format":"uuid"}}}}}}}},
+          "/api/v1/appointments":{"post":{"responses":{"201":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/AppointmentDto"}}}}}}},
+          "/api/v1/report":{"get":{
+            "parameters":[{"name":"from","in":"query","required":true},{"name":"until","in":"query"}],
+            "responses":{"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ReportDto"}}}}}}},
+          "/api/v1/things":{
+            "parameters":[{"name":"since","in":"query"}],
+            "get":{"responses":{"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ThingDto"}}}}}}}
+        }}
+        """;
+
+    [Theory]
+    // falsches T, T bei Array, Liste von Text bei uuid, <X> bei 204, <object> bei Rumpf
+    [InlineData("_api.GetAsync<ThingDto>(\"api/items\")", "liefert List<ItemDto>, der Aufruf liest <ThingDto>")]
+    [InlineData("_api.GetAsync<ItemDto>(\"api/items\")", "liefert List<ItemDto>, der Aufruf liest <ItemDto>")]
+    [InlineData("_api.GetAsync<List<string>>(\"api/ids\")", "liefert List<Guid>, der Aufruf liest <List<string>>")]
+    [InlineData("_api.DeleteAsync<ItemDto>($\"api/items/{id}\")", "liefert keinen JSON-Rumpf, der Aufruf liest <ItemDto>")]
+    [InlineData("_api.GetAsync<object>($\"api/items/{id}\")", "liefert ItemDto, der Aufruf liest <object>")]
+    [InlineData("_api.PostOrQueueAsync(\"api/items\", body, \"x\", preview)", "liefert ItemDto, der Aufruf liest <AppointmentDto>")]
+    // Datei
+    [InlineData("_api.GetBytesAsync($\"api/items/{id}\")", "liefert keine Datei")]
+    [InlineData("_api.PostFileAsync($\"api/items/{id}/pdf\", content)", "gibt es nicht, nur GET")]
+    // Typparameter der umgebenden Methode: nur die Hülle
+    [InlineData("_api.GetAsync<T>(\"api/items\")", "liefert List<ItemDto>, der Aufruf liest keine Liste")]
+    [InlineData("_api.GetAsync<List<T>>($\"api/items/{id}\")", "liefert ItemDto, der Aufruf liest eine Liste")]
+    // Query: Tippfehler, fehlender Pflichtparameter (auch im Zweig eines ?:), Aufruf ganz ohne Query
+    [InlineData("_api.GetAsync<ReportDto>(\"api/report?frm=1&from=2\")", "Query-Parameter „frm“ gibt es nicht, nur from, until")]
+    [InlineData("_api.GetAsync<ReportDto>(\"api/report?until=1\")", "Pflichtparameter from fehlt")]
+    [InlineData("_api.GetAsync<ReportDto>(flag ? \"api/report?from=1\" : \"api/report?until=1\")", "Pflichtparameter from fehlt")]
+    [InlineData("_api.GetAsync<ReportDto>(\"api/report\")", "Pflichtparameter from fehlt")]
+    [InlineData("_api.GetAsync<ThingDto>(\"api/things?sinse=1\")", "Query-Parameter „sinse“ gibt es nicht, nur since")]
+    public void Meldet_Typ_Datei_und_Query_Fehler(string call, string problem)
+    {
+        var report = CheckSmall($"class A {{ async Task M<T>() {{ await {call}; }} }}");
+
+        Assert.Contains(problem, Assert.Single(report.Problems), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("_api.GetAsync<List<ItemDto>>(\"api/items\")")]
+    [InlineData("_api.GetAsync<IReadOnlyList<ItemDto>>(\"api/items\")")]
+    [InlineData("_api.GetAsync<ItemDto[]>(\"api/items\")")]
+    [InlineData("_api.GetAsync<ItemDto?>($\"api/items/{id}\")")]
+    [InlineData("_api.GetAsync<AispaStudio.Contracts.ItemDto>($\"api/items/{id}\")")]
+    [InlineData("_api.GetAsync<IReadOnlyList<Guid>>(\"api/ids\")")]
+    [InlineData("_api.DeleteAsync<object>($\"api/items/{id}\")")]
+    [InlineData("_api.PostAsync<ItemDto>(\"api/items\", body)")]
+    [InlineData("_api.PostOrQueueAsync(\"api/appointments\", body, \"x\", preview)")]
+    [InlineData("_api.GetBytesAsync($\"api/items/{id}/pdf\")")]
+    [InlineData("_api.PostFileAsync($\"api/items/{id}/export\", content)")]
+    [InlineData("_api.GetAsync<List<T>>(\"api/items\")")]
+    [InlineData("_api.GetAsync<T>($\"api/items/{id}\")")]
+    [InlineData("_api.GetAsync<ReportDto>(\"api/report?from=1&until=2\")")]
+    [InlineData("_api.GetAsync<ThingDto>(\"api/things?since=1\")")]
+    [InlineData("_api.GetAsync<ThingDto>($\"api/things{query}\")")]
+    [InlineData("_api.GetAsync<ThingDto>($\"api/things?{query}\")")]
+    public void Lasst_passende_Aufrufe_durch(string call)
+    {
+        var report = CheckSmall($"class A {{ async Task M<T>() {{ await {call}; }} }}");
+
+        Assert.Empty(report.Problems);
+    }
+
+    [Theory]
+    [InlineData("_api.GetAsync<ReportDto>($\"api/report?{query}\")", 1)]
+    [InlineData("_api.GetAsync<ReportDto>($\"api/report?until=1&{query}\")", 1)]
+    [InlineData("_api.GetAsync<ReportDto>($\"api/report{query}\")", 1)]
+    [InlineData("_api.GetAsync<ReportDto>($\"api/report?from={a}&{query}\")", 0)]
+    public void Zahlt_einen_unbekannten_Query_Teil_bei_Pflichtparameter(string call, int opaque)
+    {
+        var report = CheckSmall($"class A {{ async Task M() {{ await {call}; }} }}");
+
+        Assert.Empty(report.Problems);
+        Assert.Equal(opaque, report.OpaqueRequired);
+    }
+
+    [Fact]
+    public void Wertet_string_Create_in_der_Query_aus()
+    {
+        var report = CheckSmall("class A { async Task M() { var q = string.Create(Culture, $\"frm={x:yyyy}&from={y}\"); await _api.GetAsync<ReportDto>($\"api/report?{q}\"); } }");
+
+        Assert.Contains("Query-Parameter „frm“", Assert.Single(report.Problems), StringComparison.Ordinal);
+    }
+
+    private static CallReport CheckSmall(string source) =>
+        CheckCalls(new Sources([("A.cs", source)]), Operations(SmallDocument), new Dictionary<string, CallException>());
+
+    /// <summary>
+    /// Eine Methode einer Operation des Dokuments: <see cref="Json"/> ist die Form der 2xx-Antwort mit JSON-Schema (Name, <c>List&lt;Name&gt;</c>, <c>Guid</c>,
+    /// <c>List&lt;Guid&gt;</c> oder <c>JSON</c> für alles andere), <see cref="NonJson"/> sagt, dass eine 2xx-Antwort etwas anderes liefert (Datei, Text).
+    /// </summary>
+    private sealed record Op(string? Json, bool NonJson, IReadOnlySet<string> Query, IReadOnlySet<string> Required);
+
+    private sealed record Operation(string[] Segments, Dictionary<string, Op> Methods);
 
     private static List<Operation> Operations(string document)
     {
-        using var json = JsonDocument.Parse(File.ReadAllText(document));
+        using var json = JsonDocument.Parse(document);
         string[] verbs = ["get", "post", "put", "patch", "delete"];
         return [.. json.RootElement.GetProperty("paths").EnumerateObject()
             .Select(p => new Operation(p.Name.Trim('/').Split('/'),
-                p.Value.EnumerateObject().Where(o => verbs.Contains(o.Name)).ToDictionary(o => o.Name, o => JsonSchema(o.Value), StringComparer.Ordinal)))];
+                p.Value.EnumerateObject().Where(o => verbs.Contains(o.Name)).ToDictionary(o => o.Name, o => OperationOf(p.Value, o.Value), StringComparer.Ordinal)))];
     }
 
-    private static string? JsonSchema(JsonElement operation) =>
-        operation.GetProperty("responses").EnumerateObject()
-            .Where(r => r.Name.StartsWith('2') && r.Value.TryGetProperty("content", out _))
-            .Select(r => r.Value.GetProperty("content"))
-            .Where(c => c.TryGetProperty("application/json", out var media) && media.TryGetProperty("schema", out _))
-            .Select(c => c.GetProperty("application/json").GetProperty("schema") is var schema && schema.TryGetProperty("$ref", out var reference)
-                ? reference.GetString()!.Split('/')[^1]
-                : "JSON")
-            .FirstOrDefault();
+    private static Op OperationOf(JsonElement pathItem, JsonElement operation)
+    {
+        var responses = operation.GetProperty("responses").EnumerateObject().Where(r => r.Name.StartsWith('2')).ToList();
+        string? shape = null;
+        var nonJson = false;
+        foreach (var content in responses.Where(r => r.Value.TryGetProperty("content", out _)).Select(r => r.Value.GetProperty("content")))
+        {
+            if (content.TryGetProperty("application/json", out var media) && media.TryGetProperty("schema", out var schema))
+            {
+                shape ??= Shape(schema);
+            }
+            else
+            {
+                nonJson = true;
+            }
+        }
+
+        var parameters = (pathItem.TryGetProperty("parameters", out var shared) ? shared.EnumerateArray() : Enumerable.Empty<JsonElement>())
+            .Concat(operation.TryGetProperty("parameters", out var own) ? own.EnumerateArray() : Enumerable.Empty<JsonElement>())
+            .Where(p => p.GetProperty("in").GetString() == "query")
+            .ToList();
+        return new(
+            shape,
+            nonJson,
+            parameters.Select(p => p.GetProperty("name").GetString()!).ToHashSet(StringComparer.Ordinal),
+            parameters.Where(p => p.TryGetProperty("required", out var required) && required.GetBoolean()).Select(p => p.GetProperty("name").GetString()!).ToHashSet(StringComparer.Ordinal));
+    }
+
+    /// <summary>Name des Schemas, <c>List&lt;…&gt;</c> für eine Liste, <c>Guid</c> für <c>uuid</c>; alles andere ist <c>JSON</c>.</summary>
+    private static string Shape(JsonElement schema)
+    {
+        if (schema.TryGetProperty("$ref", out var reference))
+        {
+            return reference.GetString()!.Split('/')[^1];
+        }
+
+        if (schema.TryGetProperty("type", out var type) && type.ValueKind == JsonValueKind.String)
+        {
+            if (type.GetString() == "array" && schema.TryGetProperty("items", out var items))
+            {
+                return $"List<{Shape(items)}>";
+            }
+
+            if (type.GetString() == "string" && schema.TryGetProperty("format", out var format) && format.GetString() == "uuid")
+            {
+                return "Guid";
+            }
+        }
+
+        return "JSON";
+    }
 
     private static string Shown(string path) => path.Replace(Hole.ToString(), "{…}", StringComparison.Ordinal);
 
