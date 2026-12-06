@@ -438,13 +438,11 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
         }
 
         Error = null;
-        var (path, input) = _form == FormKind.Duty
-            ? (_dutiesPath, (object)new StaffDutyInput(SelectedDutyType!.Value, ValidFrom!.Value, ValidUntil, SelectedDeputy?.Value))
-            : (_certificatesPath, new StaffCertificateInput(CertificateName.Trim(), IssuedOn, ValidUntil, string.IsNullOrWhiteSpace(IssuedBy) ? null : IssuedBy.Trim(), (int)RemindDays!.Value));
-        var result = _editingId is { } id
-            ? await _context.Api.PutAsync<object>($"{path}/{id}", input).ConfigureAwait(true)
-            : await _context.Api.PostAsync<object>(path, input).ConfigureAwait(true);
-        if (result.Error is { } error)
+        var failed = _form == FormKind.Duty
+            ? await SaveAsync<StaffDutyDto>(_dutiesPath, new StaffDutyInput(SelectedDutyType!.Value, ValidFrom!.Value, ValidUntil, SelectedDeputy?.Value)).ConfigureAwait(true)
+            : await SaveAsync<StaffCertificateDto>(_certificatesPath,
+                new StaffCertificateInput(CertificateName.Trim(), IssuedOn, ValidUntil, string.IsNullOrWhiteSpace(IssuedBy) ? null : IssuedBy.Trim(), (int)RemindDays!.Value)).ConfigureAwait(true);
+        if (failed is { } error)
         {
             Error = error;
             return false;
@@ -455,6 +453,11 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
         Toast.Show("Gespeichert");
         return true;
     }
+
+    /// <summary>Legt an oder ändert (beim Bearbeiten); liefert den Fehlertext oder <c>null</c>. <typeparamref name="TDto"/> ist die Antwort des Endpunkts.</summary>
+    private async Task<string?> SaveAsync<TDto>(string path, object input) => (_editingId is { } id
+        ? await _context.Api.PutAsync<TDto>($"{path}/{id}", input).ConfigureAwait(true)
+        : await _context.Api.PostAsync<TDto>(path, input).ConfigureAwait(true)).Error;
 
     /// <summary>Art der Datei an den ersten Bytes; die Endung im Dateinamen allein sagt nichts.</summary>
     private static (string ContentType, string Extension)? ScanType(byte[] content) => content switch

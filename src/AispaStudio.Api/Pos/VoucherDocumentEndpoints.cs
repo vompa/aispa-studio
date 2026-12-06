@@ -2,6 +2,7 @@ using System.Security.Claims;
 using AispaStudio.Api.Access;
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Documents;
+using AispaStudio.Api.System;
 using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -31,6 +32,7 @@ internal static class VoucherDocumentEndpoints
                 var pdf = VoucherDocument.Build(loaded.Data, await headers.ForAsync(loaded.LocationId, user, ct));
                 return DocumentFiles.Pdf(pdf, VoucherDocument.FileName(loaded.Data.Voucher));
             })
+            .ProducesFile(DocumentFiles.PdfContentType)
             .WithName("VoucherPdf")
             .AlsoAllow(AccessRight.ViewReceipts, insteadOf: AccessRight.Book)
             .WithSummary("Gutschein als PDF zum Verschenken (A4): Spa-Name, Wert oder Behandlung, Code, QR-Code mit dem Code, „Gültig bis“ und „Einlösbar in“.");

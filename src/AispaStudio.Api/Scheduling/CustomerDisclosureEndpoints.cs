@@ -5,6 +5,7 @@ using AispaStudio.Api.Documents;
 using AispaStudio.Api.Online;
 using AispaStudio.Api.Pos;
 using AispaStudio.Api.Sync;
+using AispaStudio.Api.System;
 using AispaStudio.Contracts;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -38,6 +39,7 @@ internal static class CustomerDisclosureEndpoints
 
                 return DocumentFiles.Pdf(CustomerDisclosure.Build(data, await headers.ForAsync(null, user, ct)), CustomerDisclosure.FileName(customer));
             })
+            .ProducesFile(DocumentFiles.PdfContentType)
             .WithName("CustomerDisclosurePdf")
             .WithSummary("Datenschutz-Auskunft nach Art. 15 DSGVO als PDF: Stammdaten, Kontakt, Wünsche, Termine, Eintritte, Warteliste, Zahlungen, Gutscheine, Einwilligung in Werbung, Nachrichten, Online-Konto, Verlauf der Änderungen; "
                 + "die Anamnese nur mit dem Recht „Anamnese lesen“, sonst ein fester Satz.");

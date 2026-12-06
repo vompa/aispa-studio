@@ -4,6 +4,7 @@ using AispaStudio.Api.Data;
 using AispaStudio.Api.Documents;
 using AispaStudio.Api.Online;
 using AispaStudio.Api.Roster;
+using AispaStudio.Api.System;
 using AispaStudio.Contracts;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -36,6 +37,7 @@ internal static class DayPlanDocumentEndpoints
                 var data = await LoadAsync(location, date, view, db, roster, waitlist, ct);
                 return DocumentFiles.Pdf(DayPlanDocument.Build(data, await headers.ForAsync(locationId, user, ct)), DayPlanDocument.FileName(data));
             })
+            .ProducesFile(DocumentFiles.PdfContentType)
             .WithName("DayPlanPdf")
             .WithSummary("Tagesplan eines Standorts als PDF (A4 quer): eine Spalte je Person (by=team, Standard) oder je Raum (by=rooms), Termine mit Zeit, Gast, Behandlung und Status, "
                 + "Pausen und Sperrzeiten grau, Fußnote mit der Zahl der Wartenden. Stornierte Termine fehlen.");

@@ -4,6 +4,7 @@ using System.Text;
 using AispaStudio.Api.Access;
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Scheduling;
+using AispaStudio.Api.System;
 using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -149,6 +150,7 @@ internal static class ChannelEndpoints
                 return TypedResults.Text(await BuildFeedAsync(feed, db, now, ct), "text/calendar; charset=utf-8");
             })
             .WithTags("Buchungsplattformen")
+            .ProducesFile("text/calendar")
             .WithName("GetCalendarFeed")
             .WithSummary("Belegung als iCalendar (nur „Belegt“, ohne Namen von Gästen). Kurze Cache-Zeit, damit Plattformen Änderungen schnell sehen.");
 

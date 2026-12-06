@@ -36,6 +36,7 @@ internal static class AuthEndpoints
 
         passkeys.MapPost("/passkey/request-options", async (SignInManager<AispaUser> signIn) =>
                 TypedResults.Text(await signIn.MakePasskeyRequestOptionsAsync(user: null), "application/json"))
+            .ProducesPasskeyOptions(OpenApiContract.PasskeyRequestOptions)
             .WithName("GetPasskeyRequestOptions")
             .WithSummary("Optionen für navigator.credentials.get() (Anmeldung).");
 
@@ -74,6 +75,7 @@ internal static class AuthEndpoints
             })
             .RequireAuthorization()
             .AllowChannel(AccessChannel.StaffApp)
+            .ProducesPasskeyOptions(OpenApiContract.PasskeyCreationOptions)
             .WithName("GetPasskeyCreationOptions")
             .WithSummary("Optionen für navigator.credentials.create() (neuen Passkey hinzufügen).");
 

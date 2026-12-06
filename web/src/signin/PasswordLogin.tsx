@@ -1,15 +1,10 @@
 import { useRef, useState } from 'react'
 import { api } from '../api/client'
+import { problemText } from '../api/problem'
 import { FormField } from '../components/FormField'
 import { useFormErrors, type FieldErrors } from '../components/useFormErrors'
 
 const GENERIC_PROBLEM = 'Die Anmeldung hat nicht geklappt. Verbindung prüfen und noch einmal versuchen.'
-
-function problemText(error: unknown): string {
-  const e = error as { errors?: Record<string, string[]>; detail?: string; title?: string } | undefined
-  if (e?.errors) return Object.values(e.errors).flat().join(' ')
-  return e?.detail ?? e?.title ?? GENERIC_PROBLEM
-}
 
 /**
  * Einzelplatz-Betrieb (ADR 0041): Anmeldung mit Benutzername und Passwort. Einrichten, Wiederherstellen und Passwort ändern
@@ -38,7 +33,7 @@ export function PasswordLogin({ onSignedIn }: { onSignedIn: () => Promise<void> 
         body: { userName, password, persistent: true },
       })
       if (response.status === 401) return setError('Benutzername oder Passwort stimmt nicht. Beides prüfen und noch einmal versuchen.')
-      if (!response.ok) return setError(problemText(problem))
+      if (!response.ok) return setError(problemText(problem, GENERIC_PROBLEM))
     } catch {
       return setError(GENERIC_PROBLEM)
     } finally {

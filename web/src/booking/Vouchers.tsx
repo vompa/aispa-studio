@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { api, fieldErrors, type OnlineLocation, type OnlineVoucherOffer, type VoucherKind, type VoucherOrderDto } from './api'
+import { fieldErrors, problemOf } from '../api/problem'
+import { api, type OnlineLocation, type OnlineVoucherOffer, type VoucherKind, type VoucherOrderDto } from './api'
 import { Alert, Field, Heading, Status } from './components'
 import { formatPrice, useT, type Language } from './i18n'
 import { href } from './router'
@@ -145,7 +146,7 @@ function VoucherForm({ offer, lang }: { offer: OnlineVoucherOffer; lang: Languag
         return
       }
       if (response.status === 409) {
-        setFailed((error as { title?: string } | undefined)?.title ?? t.voucherUnavailable)
+        setFailed(problemOf(error)?.title ?? t.voucherUnavailable)
       } else {
         const mapped: Record<string, string> = {}
         for (const [key, messages] of Object.entries(fieldErrors(error))) {

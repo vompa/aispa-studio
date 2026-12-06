@@ -3,6 +3,7 @@ using AispaStudio.Api.Access;
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Documents;
 using AispaStudio.Api.Online;
+using AispaStudio.Api.System;
 using AispaStudio.Contracts;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -30,6 +31,7 @@ internal static class CustomerCardEndpoints
                 var data = await LoadAsync(customer, (await access.CurrentAsync(ct))!, header.CreatedAt, db, anamnesis, ct);
                 return DocumentFiles.Pdf(CustomerCard.Build(data, header), CustomerCard.FileName(customer));
             })
+            .ProducesFile(DocumentFiles.PdfContentType)
             .WithName("CustomerCardPdf")
             .WithSummary("Stammblatt einer Kundin oder eines Kunden als PDF: Kontakt, Wünsche und Vermerke, die nächsten Termine und die letzten fünf Besuche; keine Gesundheitsdaten.");
         return routes;

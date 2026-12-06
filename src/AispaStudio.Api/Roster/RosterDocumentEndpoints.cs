@@ -2,6 +2,7 @@ using System.Security.Claims;
 using AispaStudio.Api.Access;
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Documents;
+using AispaStudio.Api.System;
 using AispaStudio.Contracts;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -33,6 +34,7 @@ internal static class RosterDocumentEndpoints
                 var data = await LoadAsync(location.Id, location.Name, RosterDocument.MondayOf(day), db, roster, (await accessService.CurrentAsync(ct))!, ct);
                 return DocumentFiles.Pdf(RosterDocument.Build(data, await headers.ForAsync(locationId, user, ct)), RosterDocument.FileName(data));
             })
+            .ProducesFile(DocumentFiles.PdfContentType)
             .WithName("RosterPdf")
             .WithSummary("Dienstplan-Aushang als PDF (A4 quer) für die Woche, in der week liegt: eine Zeile je Person, eine Spalte je Tag mit Diensten, Abwesenheiten und Notizen; nur der veröffentlichte Stand.");
         return routes;

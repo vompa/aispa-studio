@@ -3,6 +3,7 @@ using AispaStudio.Api.Access;
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Documents;
 using AispaStudio.Api.Online;
+using AispaStudio.Api.System;
 using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -32,6 +33,7 @@ internal static class AppointmentConfirmationEndpoints
                 var pdf = AppointmentConfirmation.Build(booking, appointmentId, await headers.ForAsync(booking.Location.Id, user, ct));
                 return DocumentFiles.Pdf(pdf, AppointmentConfirmation.FileName(booking, appointmentId));
             })
+            .ProducesFile(DocumentFiles.PdfContentType)
             .WithName("AppointmentConfirmationPdf")
             .WithSummary("Terminbestätigung als PDF: Gast, alle Teile der Buchung, Tag, Uhrzeit, Dauer, Person (Vorname), Standort mit Adresse, Preis, Stornofrist und „Was mitbringen“.");
 

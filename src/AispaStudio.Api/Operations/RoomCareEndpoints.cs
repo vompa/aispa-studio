@@ -3,6 +3,7 @@ using System.Text;
 using AispaStudio.Api.Access;
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Scheduling;
+using AispaStudio.Api.System;
 using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -341,6 +342,7 @@ internal static class RoomCareEndpoints
 
                 return TypedResults.File(Csv(log, await LocalZoneAsync(care, locationId, ct)), "text/csv; charset=utf-8", $"hygieneprotokoll-{from:yyyy-MM-dd}-{until:yyyy-MM-dd}.csv");
             })
+            .ProducesFile("text/csv")
             .WithName("GetHygieneLogCsv")
             .WithSummary("Hygieneprotokoll als CSV (Semikolon, UTF-8 mit BOM, für Excel).")
             .RequirePermission(AccessRight.ManageLocation);

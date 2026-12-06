@@ -27,11 +27,3 @@ export type DayPart = Schemas['DayPart']
 export type OnlineVoucherOffer = Schemas['OnlineVoucherOffer']
 export type VoucherOrderDto = Schemas['VoucherOrderDto']
 export type VoucherKind = Schemas['VoucherKind']
-
-/** Feldfehler aus einer ValidationProblem-Antwort (HTTP 400), Schlüssel in camelCase. */
-export function fieldErrors(error: unknown): Record<string, string[]> {
-  if (error && typeof error === 'object' && 'errors' in error) {
-    return (error as { errors: Record<string, string[]> }).errors ?? {}
-  }
-  return {}
-}

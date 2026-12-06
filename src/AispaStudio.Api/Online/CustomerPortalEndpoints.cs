@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Scheduling;
+using AispaStudio.Api.System;
 using AispaStudio.Contracts;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -95,6 +96,7 @@ internal static class CustomerPortalEndpoints
                 await FindAccountAsync(principal, online, ct) is { CustomerId: { } customerId }
                     ? await portal.CalendarFileAsync(appointmentId, customerId, time.GetUtcNow(), ct)
                     : TypedResults.NotFound())
+            .ProducesFile("text/calendar")
             .WithName("GetMyAppointmentCalendarFile")
             .WithSummary("Eigener Termin als .ics für den eigenen Kalender.");
 
