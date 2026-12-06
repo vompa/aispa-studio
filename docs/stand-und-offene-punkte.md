@@ -16,7 +16,7 @@ Stand: 20.10.2026, nach PR #172; Übergabe an Claude Code ([ADR 0046](entscheidu
 | Rollen Manager (Rechte wie der Inhaber, ohne Inhaber- und Manager-Zugänge und Lizenz) und Backoffice (Buchhaltung und Lohnverrechnung, nur lesen und exportieren); neues Recht „Berichte mit Beträgen“ (Inhaber, Manager, Backoffice immer, Standortleitung und Rezeption nur einzeln vergeben; im Endpunkt und Berichtsdienst geprüft, Berichte der Team-Oberfläche blenden Beträge aus) ([ADR 0070](entscheidungen/0070-rollen-manager-und-backoffice.md), Runde 5 Block J, Ä37) | fertig (Handbuchbild der Zugänge am 22.10.2026 neu; Lizenz-Kündigung gibt es noch nicht) | #173 |
 | Befristete Zugänge für Aushilfen und Praktika (Ablaufdatum, Einladung mit Befristung, Mail vor Ablauf, um 30 Tage verlängern) | fertig | #68, #72 |
 | Schnellwechsel per PIN am Empfangsgerät ([ADR 0042](entscheidungen/0042-schnellwechsel-pin-nur-am-empfangsgeraet.md)), Abmelden nach Leerlauf | fertig (Web und Windows-App, PIN entfernen auch in der App; Chipkarte offen) | #86, #90, #92, #100 |
-| KI-Terminannahme per Mail, Treatwell-Mails, ICS-Feeds | fertig | #8 |
+| KI-Terminannahme per Mail, Treatwell-Mails, ICS-Feeds | fertig in der API; Feeds und Treatwell-Zuordnungen haben seit dem Wegfall der Team-Oberfläche im Web keine Maske (unten „Fehlende Masken“) | #8 |
 | Kundenbereich: Online-Buchung, Kundenkonten, Anamnese per Link | fertig | #9 |
 | Dienstplan mit Arbeitszeit-Hinweisen | fertig | #10 |
 | Buchhaltungsexport DATEV, BMD und RZL, Schweiz als CSV für Abacus und bexio, Kontenzuordnung je Land, DATEV-BU-Schlüssel je Land der Kassa (fehlende sperren den DATEV-Export) | fertig (RZL- und CH-Import noch nicht mit echtem Mandanten geprüft) | #11, #48, #64, #65, #139 |
@@ -411,6 +411,18 @@ Seit dem 08.11.2026 im öffentlichen Repository `vompa/aispa-studio`; PR-Nummern
 ## Offene Funktionen je Modul
 
 Die Nummern sind die Reihenfolge, die der jeweilige Thread gewählt hätte ([Übergaben](uebergabe/threads/)). Punkt 1 ist jeweils der halbfertige Stand aus der Tabelle oben.
+
+**Fehlende Masken: API ohne Oberfläche (Review vom 06.12.2026)**
+
+Drei Reviews haben die Endpunkte geprüft, die kein Client ruft. Was ungenutzt war, ist entfernt; diese hier tragen zugesagte Funktionen, deren Maske mit dem Wegfall der Team-Oberfläche im Web ([ADR 0084](entscheidungen/0084-alle-masken-nativ-web-fuer-dashboard-und-handy.md)) verloren ging. Reihenfolge nach Schaden:
+1. Verkaufsartikel der Kassa anlegen (`POST api/pos/articles`): einzige Schreibstelle; ohne Maske gibt es außer den Demo-Daten keine Artikel.
+2. Steuersatz und Erlöskonto je Behandlung (`GET`/`PUT api/pos/treatments/{id}/settings`): ohne Maske gilt immer der Normalsatz ([Befund Kassa-Assistent](umsetzung/kassa-assistent-befund.md)).
+3. Nullbeleg auf Wunsch (`POST api/pos/registers/{id}/null-receipt`): Knopf neben dem Jahresbeleg; ob die Finanz ihn bei einer Kassennachschau verlangen kann, ist steuerlich zu bestätigen.
+4. Kalender-Feeds für Treatwell und Kalenderprogramme (`api/locations/{id}/calendar-feeds`, `DELETE api/calendar-feeds/{id}`): ohne Maske kann kein Spa einen Feed anlegen ([ADR 0014](entscheidungen/0014-buchungsplattformen-ohne-partnervertrag.md)).
+5. Zuordnung abweichender Treatwell-Namen (`api/channels/{channel}/mappings`): die Terminannahme liest sie, pflegen kann sie niemand.
+6. Gerät ändern (`PUT api/equipment/{id}`): Räume lassen sich umbenennen, Geräte nicht.
+7. Qualifikation löschen (`GET …/deletion-check`, `DELETE api/qualifications/{id}`) in der Personenkarte (siehe Masken-Inventar).
+8. Freie Bestellung ohne Vorschlag (`POST api/stock/locations/{id}/orders`): die App legt Bestellungen nur aus Vorschlägen an; bauen oder entfernen entscheidet der Auftraggeber.
 
 **Einzelplatz-Betrieb ([ADR 0041](entscheidungen/0041-einzelplatz-standalone-und-zuschaltbare-webmodule.md))**
 1. Schritte 1 bis 5 sind fertig; offen sind die Punkte unter „Später“.
