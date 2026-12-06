@@ -572,3 +572,17 @@ Expected: Die neue Person steht unter **Person** zur Wahl.
 Expected: Der Vorschlag nennt diese Person nicht mehr; Wochentag und Tageszeit bleiben, wenn es dafür ein Muster gibt.
 Closes: Aufgabe T-208
 Result: ☐
+
+### T-237 – Kunde im Terminpanel als Reiter
+Start: Windows-App mit Beispieldaten, echtes Fenster, als Inhaberin; Kalender.
+1. Einen Termin mit Gast anklicken und den **Stift** neben dem Namen wählen.
+Expected: Das Panel wird breiter, oben stehen die Reiter **Termin** und **Kunde**, **Kunde** ist gewählt und zeigt das Formular mit fester Aktionsleiste; der Kopf mit dem Gast bleibt, die Chips sind nicht da.
+2. Ein Feld ändern (z. B. Pronomen), auf **Termin** klicken, dann wieder auf **Kunde** (oder den Stift).
+Expected: Auf **Termin** steht die normale Terminansicht in der schmalen Breite mit den Chips; zurück auf **Kunde** steht die Eingabe unverändert da.
+3. **Abbrechen** klicken. Dann den Stift erneut wählen, etwas ändern und **Speichern**.
+Expected: Beides führt auf den Reiter **Termin**, das Panel bleibt offen, die Reiterleiste ist weg; nach Speichern zeigt der Termin die neuen Daten (♀/♂, Rufname).
+4. Mit der Tastatur: Tab zu den Reitern, Enter oder Leertaste auf **Kunde**; Strg+S im Formular.
+Expected: Die Reiter sind fokussierbar mit sichtbarem Fokus; Strg+S speichert wie bisher und führt auf **Termin**.
+Hinweis: Das Handbuchbild `kalender-kundendaten.png` ist veraltet (zeigt noch kein Reiterband), nicht neu erzeugt.
+Closes: Aufgabe T-237
+Result: ☐

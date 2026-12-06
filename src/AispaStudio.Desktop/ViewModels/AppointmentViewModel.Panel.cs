@@ -215,12 +215,40 @@ public partial class AppointmentViewModel
 
     public bool IsEditingCustomer => CustomerForm is not null;
 
+    /// <summary>Reiter „Kunde“ im Terminpanel ist gewählt (T-237); nur möglich, solange das Kundenformular offen ist, sonst steht „Termin“.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsAppointmentTabActive))]
+    public partial bool IsCustomerTabActive { get; private set; }
+
+    public bool IsAppointmentTabActive => !IsCustomerTabActive;
+
+    partial void OnCustomerFormChanged(CustomerContactFormViewModel? value)
+    {
+        if (value is null)
+        {
+            IsCustomerTabActive = false;
+        }
+    }
+
+    [RelayCommand]
+    private void ShowAppointmentTab() => IsCustomerTabActive = false;
+
+    [RelayCommand]
+    private void ShowCustomerTab() => IsCustomerTabActive = IsEditingCustomer;
+
     /// <summary>Stift neben dem Gastnamen: Anrede, Rufname, Pronomen, Titel, Telefon, E-Mail, Anschrift … ergänzen, ohne die Kundenkarte zu öffnen.</summary>
     [RelayCommand]
     private async Task EditCustomerAsync()
     {
         if (!CanEditCustomer)
         {
+            return;
+        }
+
+        if (IsEditingCustomer)
+        {
+            // Formular schon offen (Reiter „Termin“ gewählt): zurück zu den Eingaben, nicht neu laden.
+            IsCustomerTabActive = true;
             return;
         }
 
@@ -239,5 +267,6 @@ public partial class AppointmentViewModel
                 await CustomerChanged!().ConfigureAwait(true);
             },
             () => CustomerForm = null, Translator);
+        IsCustomerTabActive = true;
     }
 }

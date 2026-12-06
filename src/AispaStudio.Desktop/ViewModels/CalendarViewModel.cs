@@ -1070,13 +1070,13 @@ public partial class CalendarViewModel : LocalizedViewModel
     }
 
     /// <summary>Alle Leisten sind 360 Pixel breit (wie KI und Hilfe), nur das Formular für die Kundendaten ist breiter.</summary>
-    public double PanelWidth => Selected is { IsEditingCustomer: true } ? 560 : 360;
+    public double PanelWidth => Selected is { IsCustomerTabActive: true } ? 560 : 360;
 
     /// <summary>Der Termin hat im Rahmen der Seitenleiste einen eigenen Kopf (Initialen, Gastname, Behandlung, Status); alle anderen Leisten den einfachen.</summary>
     public bool HasAppointmentHeader => Selected is not null;
 
-    /// <summary>Die Chips (Status, Dauer, Anamnese) nur bei einem Termin und nicht, solange seine Kundendaten offen sind; ohne Termin fällt die Zeile ganz weg (T-108).</summary>
-    public bool ShowAppointmentChips => Selected is { IsEditingCustomer: false };
+    /// <summary>Die Chips (Status, Dauer, Anamnese) nur bei einem Termin und nicht, solange der Reiter „Kunde“ gewählt ist; ohne Termin fällt die Zeile ganz weg (T-108).</summary>
+    public bool ShowAppointmentChips => Selected is { IsCustomerTabActive: false };
 
     partial void OnSelectedChanged(AppointmentViewModel? oldValue, AppointmentViewModel? newValue)
     {
@@ -1097,7 +1097,7 @@ public partial class CalendarViewModel : LocalizedViewModel
 
     private void OnSelectedPanelChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(AppointmentViewModel.IsEditingCustomer))
+        if (e.PropertyName == nameof(AppointmentViewModel.IsCustomerTabActive))
         {
             OnPropertyChanged(nameof(PanelWidth));
             OnPropertyChanged(nameof(ShowAppointmentChips));

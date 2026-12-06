@@ -288,7 +288,7 @@ Oben im Terminfenster steht fest der Kopf:
 
 Ein langer Name läuft über zwei Zeilen. Status und Dauer stehen als Pillen in einer Zeile direkt unter dem Kopf.
 
-Der Stift öffnet die [Kundendaten zum Ergänzen](hilfe:kunden-bearbeiten#aus-dem-kalender) direkt im Seitenfenster, ohne die Kundenkarte zu öffnen. Ein Klick auf Initialen oder Namen zeigt die [Kundenübersicht](hilfe:seite-kalender#kundenuebersicht). Ein Klick auf den Raum zeigt die [Raum-Infos](hilfe:kalender-raumansicht#raum-infos). Bei Paar und Spa-Tag stehen darunter [alle Teile der Buchung](hilfe:kalender-paar-und-spa-tag#aendern).
+Der Stift öffnet die [Kundendaten zum Ergänzen](hilfe:kunden-bearbeiten#aus-dem-kalender) direkt im Seitenfenster, ohne die Kundenkarte zu öffnen. Das Formular steht im eigenen Reiter **Kunde** neben **Termin**. Speichern oder Abbrechen führt zurück auf **Termin**. Ein Klick auf Initialen oder Namen zeigt die [Kundenübersicht](hilfe:seite-kalender#kundenuebersicht). Ein Klick auf den Raum zeigt die [Raum-Infos](hilfe:kalender-raumansicht#raum-infos). Bei Paar und Spa-Tag stehen darunter [alle Teile der Buchung](hilfe:kalender-paar-und-spa-tag#aendern).
 
 Unter den Terminangaben (Mitarbeiter:in, Raum, Preis) steht **Notiz hinzufügen**. Hat der Termin eine Notiz, steht dort die gelbe Fläche mit einem Stift zum Ändern. Siehe [Notiz zu einem Termin](hilfe:kalender-pausen-und-notizen#termin-notiz). Darunter steht der zugeklappte Abschnitt **Kunde** mit vier Kennzahlen, siehe [Kunde im Termin](hilfe:seite-kalender#kunde-im-termin).
 

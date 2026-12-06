@@ -267,6 +267,63 @@ public sealed class CalendarPanelTests
     }
 
     [Fact]
+    public async Task Stift_waehlt_den_Reiter_Kunde_und_der_Reiter_Termin_laesst_das_Formular_stehen()
+    {
+        var (eva, paul, _) = Couple();
+        var vm = await OpenAsync(Api(DayWith(eva, paul)).On($"GET /api/customers/{Eva.Id}", Eva));
+        vm.OpenAppointment(eva);
+        Assert.True(vm.Selected!.IsAppointmentTabActive);
+
+        await vm.Selected.EditCustomerCommand.ExecuteAsync(null);
+        Assert.True(vm.Selected.IsCustomerTabActive);
+        Assert.Equal(560, vm.PanelWidth);
+        var form = vm.Selected.CustomerForm;
+
+        vm.Selected.ShowAppointmentTabCommand.Execute(null);
+        Assert.True(vm.Selected.IsAppointmentTabActive);
+        Assert.Same(form, vm.Selected.CustomerForm);
+        Assert.Equal(360, vm.PanelWidth);
+        Assert.True(vm.ShowAppointmentChips);
+
+        await vm.Selected.EditCustomerCommand.ExecuteAsync(null);
+        Assert.True(vm.Selected.IsCustomerTabActive);
+        Assert.Same(form, vm.Selected.CustomerForm);
+    }
+
+    [Fact]
+    public async Task Abbrechen_fuehrt_auf_den_Reiter_Termin_und_das_Panel_bleibt_offen()
+    {
+        var (eva, paul, _) = Couple();
+        var vm = await OpenAsync(Api(DayWith(eva, paul)).On($"GET /api/customers/{Eva.Id}", Eva));
+        vm.OpenAppointment(eva);
+        await vm.Selected!.EditCustomerCommand.ExecuteAsync(null);
+
+        vm.Selected.CustomerForm!.CancelCommand.Execute(null);
+
+        Assert.Equal(eva.Id, vm.Selected!.Appointment.Id);
+        Assert.True(vm.Selected.IsAppointmentTabActive);
+        Assert.False(vm.Selected.IsCustomerTabActive);
+    }
+
+    [Fact]
+    public async Task Speichern_fuehrt_auf_den_Reiter_Termin_und_das_Panel_bleibt_offen()
+    {
+        var (eva, paul, _) = Couple();
+        var api = Api(DayWith(eva, paul))
+            .On($"GET /api/customers/{Eva.Id}", Eva)
+            .On($"PUT /api/customers/{Eva.Id}", Eva with { Phone = "+43 664 999" });
+        var vm = await OpenAsync(api);
+        vm.OpenAppointment(eva);
+        await vm.Selected!.EditCustomerCommand.ExecuteAsync(null);
+
+        await vm.Selected.CustomerForm!.SaveCommand.ExecuteAsync(null);
+
+        Assert.Equal(eva.Id, vm.Selected!.Appointment.Id);
+        Assert.True(vm.Selected.IsAppointmentTabActive);
+        Assert.Null(vm.Selected.CustomerForm);
+    }
+
+    [Fact]
     public async Task Gast_ohne_Namen_hat_keinen_Stift_und_ohne_Buchungsrecht_auch_nicht()
     {
         var (eva, paul, _) = Couple();

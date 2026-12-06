@@ -3350,9 +3350,19 @@
           </WrapPanel>
         </Border>
         <!-- Unten 40 Rand: der runde Knopf „KI und Hilfe“ der Shell (48 px, 20 px vom Rand) ragt 31 px über die Reiterschiene in die Leiste, seit sie ohne Rand am Fenster anliegt; so endet der scrollende Inhalt mit 8 px Luft oberhalb (das Kundenformular behält seine Aktionsleiste im Fuß) (bis Slice 31 den Knopf verlegt, Ä74) -->
-        <Grid Grid.Row="4" RowDefinitions="*,Auto">
-          <ScrollViewer x:Name="PanelScroll" Classes="panelbody" Classes.withfoot="{Binding Booking, Converter={x:Static ObjectConverters.IsNotNull}}" Padding="16,12,16,40" Margin="0,0,0,40"
-                        IsVisible="{Binding !Selected?.IsEditingCustomer, TargetNullValue=True}">
+        <Grid Grid.Row="4" RowDefinitions="Auto,*,Auto">
+          <!-- Reiter „Termin“ | „Kunde“ (T-237): nur solange ein Kundenformular offen ist -->
+          <Border x:Name="PanelTabs" Classes="segmented" HorizontalAlignment="Left" Margin="16,8,16,0" AutomationProperties.Name="{loc:T calendar.view.panelTabs.automationName}"
+                  IsVisible="{Binding Selected?.IsEditingCustomer, TargetNullValue=False}">
+            <StackPanel Orientation="Horizontal" Spacing="2" DataContext="{Binding Selected}" x:DataType="vm:AppointmentViewModel">
+              <ui:TabButton x:Name="AppointmentTab" Content="{loc:T calendar.view.appointmentTab.content}" IsSelected="{Binding IsAppointmentTabActive}" Command="{Binding ShowAppointmentTabCommand}"
+                            Padding="10,3" MinWidth="0" AutomationProperties.Name="{loc:T calendar.view.appointmentTab.content}" />
+              <ui:TabButton x:Name="CustomerTab" Content="{loc:T calendar.view.customerTab.content}" IsSelected="{Binding IsCustomerTabActive}" Command="{Binding ShowCustomerTabCommand}"
+                            Padding="10,3" MinWidth="0" AutomationProperties.Name="{loc:T calendar.view.customerTab.content}" />
+            </StackPanel>
+          </Border>
+          <ScrollViewer x:Name="PanelScroll" Grid.Row="1" Classes="panelbody" Classes.withfoot="{Binding Booking, Converter={x:Static ObjectConverters.IsNotNull}}" Padding="16,12,16,40" Margin="0,0,0,40"
+                        IsVisible="{Binding !Selected?.IsCustomerTabActive, TargetNullValue=True}">
             <Panel>
               <ContentControl Content="{Binding Selected}" />
               <ContentControl Content="{Binding NewEntry}" />
@@ -3367,14 +3377,14 @@
             </Panel>
           </ScrollViewer>
           <!-- KI und Hilfe rollt selbst (Hilfe-Bereich und Assistent getrennt): der eingebettete Browser der Hilfe darf in keinem ScrollViewer liegen -->
-          <ContentControl x:Name="CompanionHost" Content="{Binding CompanionPanel}" Margin="0,0,0,40"
+          <ContentControl x:Name="CompanionHost" Grid.Row="1" Content="{Binding CompanionPanel}" Margin="0,0,0,40"
                           IsVisible="{Binding CompanionPanel, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <!-- Kundendaten ergänzen: dasselbe Formular wie in der Kundenkarte; das Panel wird dafür breiter, die Aktionsleiste steht fest im Fuß -->
-          <Border IsVisible="{Binding Selected?.IsEditingCustomer, TargetNullValue=False}">
+          <Border Grid.Row="1" IsVisible="{Binding Selected?.IsCustomerTabActive, TargetNullValue=False}">
             <local:CustomerContactForm x:Name="PanelCustomerForm" Docked="True" DataContext="{Binding Selected?.CustomerForm}" HorizontalAlignment="Stretch" />
           </Border>
           <!-- Neuer Termin: Meldung über dem Knopf der Aktion (meldungen.md, M7) und „Termin buchen“ fest im Fuß (design.md 5.1: Trennlinie oben, Innenabstand 12/16; unten 40 für den Knopf „KI und Hilfe“); außerhalb der Öffnungszeit oder des Dienstes als Warnung mit „Trotzdem buchen“ (Slice 85) -->
-          <Border Grid.Row="1" x:Name="BookingFoot" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource LineBrush}" Padding="16,12,16,40"
+          <Border Grid.Row="2" x:Name="BookingFoot" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource LineBrush}" Padding="16,12,16,40"
                   IsVisible="{Binding Booking, Converter={x:Static ObjectConverters.IsNotNull}}">
             <StackPanel Spacing="8" DataContext="{Binding Booking}" x:DataType="vm:BookingViewModel">
               <ui:InfoBar Severity="Warning" Message="{Binding OutsideHours}" ActionText="{loc:T calendar.view.infoBar3.actionText}" ActionCommand="{Binding BookAnywayCommand}"

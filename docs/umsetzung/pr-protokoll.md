@@ -10394,6 +10394,16 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine Oberflächentexte geändert.
 - **Testaufwand:** 3 neue Testmethoden; Läufe: rot 1, grün 1.
 
+## Kunde im Terminpanel als eigener Reiter (Aufgabe T-237, 06.12.2026)
+
+- **Auftrag:** Der Auftraggeber: „Besser wäre es, die Bearbeitung des Kunden als eigenen Tab zu öffnen.“ Bisher ersetzte das Kundenformular die Terminansicht im Panel.
+- **Was:** Im Terminpanel erscheinen die Reiter „Termin“ und „Kunde“, sobald das Kundenformular offen ist. Der Stift wählt den Reiter „Kunde“ (breites Panel). Der Reiter „Termin“ zeigt den Termin wieder, das Formular bleibt mit den Eingaben stehen. Speichern oder Abbrechen führt zurück auf „Termin“, das Panel bleibt offen. Der Reiter hängt an `AppointmentViewModel.IsCustomerTabActive`; Breite, Chips und Fokus im ersten Feld folgen ihm statt `IsEditingCustomer`.
+- **Detailentscheidungen:** Ohne offenes Formular gibt es keine Reiterleiste (kein leerer Reiter „Kunde“). Ein erneuter Klick auf den Stift bei offenem Formular lädt es nicht neu, sondern wählt nur den Reiter. Die Beschriftungen stehen im Textkatalog (`calendar.view.panelTabs.automationName`, `appointmentTab.content`, `customerTab.content`; der Automationsname ist derselbe Text). Pfeiltasten zwischen den Reitern sind nicht eingebaut (der frühere Kommentar dazu war falsch und ist entfernt); die Reiter sind normale Tab-Stopps.
+- **Geprüft:** Release-Build ohne Warnungen; `CalendarPanelTests` (24, davon 3 neu), `FixedUiTextTests` (Sperrliste wächst nicht), die fünf Panel-Methoden der `ViewTests` grün; `dotnet format --verify-no-changes`; Hilfetests `src/help`.
+- **Nicht geprüft:** volle Suite; Aussehen und Bedienung im echten Fenster (Handtest T-237); die neuen Tests wurden nicht gegen den alten Stand rot gesehen (sie nutzen neue Eigenschaften und würden dort nicht kompilieren). Das Handbuchbild `kalender-kundendaten.png` zeigt noch das Formular ohne Reiter und ist veraltet; nicht neu erzeugt.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): neue Texte nur „Termin“, „Kunde“ und „Bereiche des Termins“; Hilfetexte angepasst.
+- **Testaufwand:** 3 neue Testmethoden (VM-Ebene); Läufe: grün 1 je Gruppe, kein roter Lauf.
+
 ## Aus der PIN-Sitzung am Empfangsgerät wird keine dauerhafte Anmeldung mehr (T-226, 06.12.2026)
 
 - **Auftrag:** Fund 2 der Prüfung vom 05.12.2026 beheben: Wer am Empfangsgerät die PIN einer Kollegin kannte, konnte in der PIN-Sitzung einen Code für die Windows-App erzeugen und bekam so ein dauerhaftes Cookie der fremden Person.

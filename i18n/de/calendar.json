@@ -226,6 +226,15 @@
     "formField8": {
       "label": "Sprache des Bogens"
     },
+    "panelTabs": {
+      "automationName": "Bereiche des Termins"
+    },
+    "appointmentTab": {
+      "content": "Termin"
+    },
+    "customerTab": {
+      "content": "Kunde"
+    },
     "tabletLinkButton": {
       "content": "Am Tablet ausfüllen"
     },

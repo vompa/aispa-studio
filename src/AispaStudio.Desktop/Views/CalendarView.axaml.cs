@@ -264,7 +264,7 @@ public partial class CalendarView : UserControl
         {
             Dispatcher.UIThread.Post(ScrollToMarked, DispatcherPriority.Background);
         }
-        else if (e.PropertyName == nameof(CalendarViewModel.PanelWidth) && ViewModel?.Selected is { IsEditingCustomer: true })
+        else if (e.PropertyName == nameof(CalendarViewModel.PanelWidth) && ViewModel?.Selected is { IsCustomerTabActive: true })
         {
             // Die Kundendaten gehen im Panel auf: der Fokus liegt gleich im ersten Feld.
             Dispatcher.UIThread.Post(() => PanelCustomerForm.FocusFirstField(), DispatcherPriority.Background);
