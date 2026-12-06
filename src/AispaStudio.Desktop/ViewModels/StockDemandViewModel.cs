@@ -18,14 +18,17 @@ public sealed record DemandRow(string Material, string OnHandText, string Needed
 {
     public bool HasHint => Hint.Length > 0;
 
+    /// <summary>Der Code (Barcode) des Materials, steht vor der Bezeichnung; leer ohne Code.</summary>
+    public string Code { get; init; } = "";
+
     /// <summary>Der Übersetzer für den Namen, den die Zeile selbst zusammensetzt.</summary>
     internal ITranslator Translator { get; init; } = Translations.German;
 
     /// <summary>Der volle Satz der API zum Hinweis; er hängt am Namen der Zeile für Screenreader.</summary>
     internal string? Message { get; init; }
 
-    public string Summary => Translator.Translate(IsShort ? TextKeys.Keys.Stock.Demand.SummaryShort : TextKeys.Keys.Stock.Demand.Summary,
-        new { material = Material, onHand = OnHandText, needed = NeededText, shortfall = ShortfallText, appointments = AppointmentsText, left = LeftText })
+    public string Summary => StockFormat.WithCode(Code, Translator.Translate(IsShort ? TextKeys.Keys.Stock.Demand.SummaryShort : TextKeys.Keys.Stock.Demand.Summary,
+        new { material = Material, onHand = OnHandText, needed = NeededText, shortfall = ShortfallText, appointments = AppointmentsText, left = LeftText }), Translator)
         + (string.IsNullOrEmpty(Message) ? "" : $". {Message}");
 
     public override string ToString() => Summary;
@@ -114,7 +117,7 @@ public sealed partial class StockDemandViewModel : LocalizedViewModel
         {
             Rows.Add(new DemandRow(line.ItemName, Amount(line.OnHand, line), Amount(line.Needed, line), line.Shortfall > 0 ? Amount(line.Shortfall, line) : "", line.Shortfall > 0,
                 T(TextKeys.Keys.Stock.Demand.Appointments, new { count = line.Appointments }), T(TextKeys.Keys.Stock.Demand.TreatmentsLeft, new { count = line.TreatmentsLeft }), Hint(line))
-            { Translator = Translator, Message = line.Message });
+            { Translator = Translator, Message = line.Message, Code = _owner.CodeOf(line.ItemId) });
         }
 
         WarningTitle = demand is { Warnings.Count: > 0 } ? (demand.Warnings.Count == 1 ? T(TextKeys.Keys.Stock.Demand.WarningTitle) : T(TextKeys.Keys.Stock.Demand.WarningTitleMany, new { count = demand.Warnings.Count })) : null;

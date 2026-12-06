@@ -411,6 +411,54 @@ public sealed class StockSubtabsTests
         Assert.Null(stock.Error);
     }
 
+    /// <summary>Massageöl hat einen Code, das Handtuch nicht (T-242).</summary>
+    private static StubApi CodedApi() => Api().On("GET /api/stock/items", new List<StockItemDto> { Oil with { Barcode = Ean }, Towel });
+
+    [Fact]
+    public async Task Given_Massageoel_hat_einen_Code_When_Bestand_oeffnet_Then_steht_der_Code_vor_der_Bezeichnung_und_im_Namen_der_Zeile_und_das_Handtuch_hat_keinen()
+    {
+        var stock = await Open(CodedApi());
+
+        var oil = stock.Overview.Rows.Single(r => r.ItemId == OilId);
+        var towel = stock.Overview.Rows.Single(r => r.ItemId == TowelId);
+        Assert.Equal(Ean, oil.Code);
+        Assert.StartsWith($"Code {Ean}, Massageöl", oil.Summary, StringComparison.Ordinal);
+        Assert.Equal("", towel.Code);
+        Assert.StartsWith("Handtuch", towel.Summary, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Given_Massageoel_hat_einen_Code_When_die_Bedarfspruefung_laedt_Then_traegt_die_Zeile_den_Code_und_nennt_ihn_im_Namen()
+    {
+        var stock = await Open(CodedApi());
+
+        var oil = Assert.Single(stock.Demand.Rows, r => r.Material == "Massageöl");
+        Assert.Equal(Ean, oil.Code);
+        Assert.StartsWith($"Code {Ean}, Massageöl", oil.Summary, StringComparison.Ordinal);
+        Assert.Equal("", Assert.Single(stock.Demand.Rows, r => r.Material == "Handtuch").Code);
+    }
+
+    [Fact]
+    public async Task Given_Massageoel_hat_einen_Code_When_der_Bestellvorschlag_laedt_Then_traegt_die_Zeile_den_Code_und_nennt_ihn_im_Namen()
+    {
+        var stock = await Open(CodedApi());
+
+        var oil = Assert.Single(stock.Orders.Suggestions);
+        Assert.Equal(Ean, oil.Code);
+        Assert.StartsWith($"Code {Ean}, Massageöl", oil.Summary, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Given_Massageoel_hat_einen_Code_When_die_Chargen_Aufgaben_laden_Then_traegt_die_bald_ablaufende_Charge_den_Code_und_die_abgelaufene_des_Handtuchs_keinen()
+    {
+        var stock = await Open(CodedApi());
+
+        var soon = Assert.Single(stock.Tasks.Expiring);
+        Assert.Equal(Ean, soon.Code);
+        Assert.StartsWith($"Code {Ean}, Massageöl", soon.Summary, StringComparison.Ordinal);
+        Assert.Equal("", Assert.Single(stock.Tasks.Expired).Code);
+    }
+
     [Fact]
     public async Task Given_ein_Material_mit_abgelaufener_Charge_When_der_Name_der_Zeile_gebildet_wird_Then_steht_abgelaufen_nur_einmal_darin()
     {

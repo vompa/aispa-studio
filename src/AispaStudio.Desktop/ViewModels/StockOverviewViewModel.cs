@@ -16,6 +16,9 @@ public sealed record StockRow(Guid ItemId, string Name, string Unit, decimal Qua
 
     public bool HasPlaces => PlacesText.Length > 0;
 
+    /// <summary>Der Code (Barcode) des Materials, steht vor der Bezeichnung; leer ohne Code.</summary>
+    public string Code { get; init; } = "";
+
     /// <summary>Die Mengen je Lagerort für die Detailleiste, ein Eintrag je Ort; leer bei nur einem Lagerort.</summary>
     public IReadOnlyList<StockPlaceLine> PlaceLines { get; init; } = [];
 
@@ -99,7 +102,7 @@ public sealed record StockRow(Guid ItemId, string Name, string Unit, decimal Qua
     /// <summary>Der Name für Screenreader: Material mit Bestand und Hinweisen.</summary>
     public string Summary => string.Join(", ", new[]
     {
-        $"{Name}, {QuantityText} {Unit}",
+        StockFormat.WithCode(Code, $"{Name}, {QuantityText} {Unit}", Translator),
         ReachText.Length > 0 ? Translator.Translate(TextKeys.Keys.Stock.Overview.SummaryReach, new { reach = ReachText }) : null,
         Below ? Translator.Translate(TextKeys.Keys.Stock.Overview.SummaryBelow) : null,
         Expired ? Translator.Translate(TextKeys.Keys.Stock.Overview.SummaryExpired) : null,
@@ -229,7 +232,7 @@ public sealed partial class StockOverviewViewModel : LocalizedViewModel
             var canRefill = _owner.CanBook && placeId != _owner.MainPlace?.Id;
             _all = [.. (_owner.LevelData?.Items ?? []).Select(l => new StockRow(l.ItemId, l.Name, l.Unit, l.Quantity, StockFormat.Quantity(l.Quantity),
                 l.MinimumQuantity is { } minimum ? StockFormat.Quantity(minimum) : "", "", "", "", l.NextExpiry is { } next ? StockFormat.Date(next) : "",
-                Money.Format(l.Value), l.BelowMinimum, ExpiredIn(l.ItemId), "") { BookCommand = BookCommandFor(l.ItemId), RefillCommand = RefillCommandFor(l.ItemId), CanBook = _owner.CanBook, CanRefill = canRefill, CanChange = _owner.CanCatalog, ChangeCommand = ChangeCommandFor(l.ItemId) }
+                Money.Format(l.Value), l.BelowMinimum, ExpiredIn(l.ItemId), "") { BookCommand = BookCommandFor(l.ItemId), RefillCommand = RefillCommandFor(l.ItemId), CanBook = _owner.CanBook, CanRefill = canRefill, CanChange = _owner.CanCatalog, ChangeCommand = ChangeCommandFor(l.ItemId), Code = _owner.CodeOf(l.ItemId) }
                 .WithDisplay(l.MinimumQuantity ?? 0, l.TreatmentsCovered, Translator))];
             ValueText = Money.Format(_owner.LevelData?.TotalValue ?? 0);
             ValueNote = T(TextKeys.Keys.Stock.Overview.ValueNote);
@@ -244,7 +247,7 @@ public sealed partial class StockOverviewViewModel : LocalizedViewModel
                 several ? string.Join(StockRow.PlaceSeparator, (i.Places ?? []).Select(p => $"{names.GetValueOrDefault(p.StoragePlaceId, "")}: {StockFormat.Quantity(p.Quantity)}")) : "")
                 { PlaceLines = several ? [.. (i.Places ?? []).Select(p => new StockPlaceLine(names.GetValueOrDefault(p.StoragePlaceId, ""), $"{StockFormat.Quantity(p.Quantity)} {i.Unit}"))] : [],
                     BookCommand = BookCommandFor(i.ItemId), RefillCommand = RefillCommandFor(i.ItemId), SiteColumns = true, CanBook = _owner.CanBook, CanChange = _owner.CanCatalog,
-                    ChangeCommand = ChangeCommandFor(i.ItemId) }.WithDisplay(i.MinimumQuantity, i.TreatmentsCovered, Translator))];
+                    ChangeCommand = ChangeCommandFor(i.ItemId), Code = _owner.CodeOf(i.ItemId) }.WithDisplay(i.MinimumQuantity, i.TreatmentsCovered, Translator))];
             ValueText = Money.Format(overview.TotalValue);
             ValueNote = T(TextKeys.Keys.Stock.Overview.ValueNote2);
         }

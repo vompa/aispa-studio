@@ -20,7 +20,7 @@ Die Bedarfsprüfung zeigt, ob der Bestand für die gebuchten Termine reicht, bev
 3. Bei **Zeitraum** „Heute“, „Nächste 7 Tage“ oder „Nächste 14 Tage“ wählen.
 4. Die Spalte **Hinweis** lesen, zum Beispiel „Fehlt ab 12.12. 09:30“ oder „Unter Mindestmenge (10 Stk)“.
    Über der Tabelle steht, wie viele Hinweise es gibt.
-   Die Tabelle zeigt je Material Bestand, Bedarf, was fehlt und Termine.
+   Die Tabelle zeigt je Material den Code (leer ohne Code), Bestand, Bedarf, was fehlt und Termine.
    Die Tabelle zeigt auch, für wie viele weitere Behandlungen der Rest danach reicht.
 
 ## Gut zu wissen {#hinweise}

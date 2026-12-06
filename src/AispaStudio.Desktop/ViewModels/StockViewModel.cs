@@ -158,6 +158,11 @@ public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
 
     internal IReadOnlyList<StockItemDto> Items { get; private set; } = [];
 
+    private Dictionary<Guid, string> _codes = [];
+
+    /// <summary>Der Code (Barcode) des Materials für die Listen; leer, wenn es keinen hat.</summary>
+    internal string CodeOf(Guid itemId) => _codes.GetValueOrDefault(itemId, "");
+
     internal IReadOnlyList<StoragePlaceDto> Places { get; private set; } = [];
 
     internal IReadOnlyList<StockSupplierDto> Suppliers { get; private set; } = [];
@@ -447,6 +452,7 @@ public sealed partial class StockViewModel : LocalizedViewModel, INativeArea
         }
 
         Items = known;
+        _codes = known.Where(i => !string.IsNullOrEmpty(i.Barcode)).ToDictionary(i => i.Id, i => i.Barcode!);
         BatchTrace.RebuildItems(Items);
         if (CanCatalog)
         {

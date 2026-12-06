@@ -23,11 +23,12 @@
         <Run Text="{loc:T stock.overview.run.text}" /><Run Text="{Binding ValueText}" /><Run Text=" " /><Run Text="{Binding ValueNote}" />
       </TextBlock>
 
-      <Grid ColumnDefinitions="*,200,150,130" ColumnSpacing="12" Margin="10,0" AutomationProperties.AccessibilityView="Raw" IsVisible="{Binding !ShowEmpty}">
-        <TextBlock Text="{loc:T stock.overview.textBlock2.text}" Classes="group" />
-        <TextBlock Grid.Column="1" Text="{loc:T stock.overview.textBlock3.text}" Classes="group" />
-        <TextBlock Grid.Column="2" Text="{loc:T stock.overview.textBlock4.text}" Classes="group" />
-        <TextBlock Grid.Column="3" Text="{loc:T stock.overview.textBlock5.text}" Classes="group" />
+      <Grid ColumnDefinitions="120,*,200,150,130" ColumnSpacing="12" Margin="10,0" AutomationProperties.AccessibilityView="Raw" IsVisible="{Binding !ShowEmpty}">
+        <TextBlock Text="{loc:T stock.code.header}" Classes="group" />
+        <TextBlock Grid.Column="1" Text="{loc:T stock.overview.textBlock2.text}" Classes="group" />
+        <TextBlock Grid.Column="2" Text="{loc:T stock.overview.textBlock3.text}" Classes="group" />
+        <TextBlock Grid.Column="3" Text="{loc:T stock.overview.textBlock4.text}" Classes="group" />
+        <TextBlock Grid.Column="4" Text="{loc:T stock.overview.textBlock5.text}" Classes="group" />
       </Grid>
 
       <TextBlock Text="{loc:T stock.overview.textBlock6.text}" Classes="muted" IsVisible="{Binding ShowEmpty}" />
@@ -40,19 +41,20 @@
         </ListBox.Styles>
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:StockRow">
-            <Grid ColumnDefinitions="*,200,150,130" ColumnSpacing="12" VerticalAlignment="Center" Margin="0,6">
-              <StackPanel Spacing="2" VerticalAlignment="Center">
+            <Grid ColumnDefinitions="120,*,200,150,130" ColumnSpacing="12" VerticalAlignment="Center" Margin="0,6">
+              <TextBlock Text="{Binding Code}" Classes="muted" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                 <TextBlock Text="{Binding Name}" Classes="listname" TextTrimming="CharacterEllipsis" />
                 <TextBlock Text="{Binding PlacesText}" Classes="muted small" IsVisible="{Binding HasPlaces}" TextTrimming="CharacterEllipsis" />
               </StackPanel>
-              <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+              <StackPanel Grid.Column="2" Spacing="4" VerticalAlignment="Center">
                 <TextBlock Classes="num">
                   <Run Text="{Binding QuantityText}" /><Run Text=" " /><Run Text="{Binding Unit}" />
                 </TextBlock>
                 <ProgressBar Classes="stockbar" Classes.warn="{Binding Below}" Minimum="0" Maximum="1" Value="{Binding Fill}" IsVisible="{Binding HasBar}" AutomationProperties.AccessibilityView="Raw" />
               </StackPanel>
-              <TextBlock Grid.Column="2" Text="{Binding ReachText}" VerticalAlignment="Center" />
-              <Border Grid.Column="3" Classes="pill" Classes.crit="{Binding Expired}" Classes.warn="{Binding !Expired}" IsVisible="{Binding HasStatus}">
+              <TextBlock Grid.Column="3" Text="{Binding ReachText}" VerticalAlignment="Center" />
+              <Border Grid.Column="4" Classes="pill" Classes.crit="{Binding Expired}" Classes.warn="{Binding !Expired}" IsVisible="{Binding HasStatus}">
                 <TextBlock Text="{Binding StatusText}" />
               </Border>
             </Grid>

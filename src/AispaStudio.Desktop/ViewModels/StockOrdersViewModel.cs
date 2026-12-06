@@ -11,8 +11,11 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Eine Zeile des Bestellvorschlags mit dem Rechenweg der API.</summary>
 public sealed record ReorderRow(string Material, string SupplierText, string OnHandText, string UseText, string TargetText, string SuggestedText, string CostText)
 {
-    public string Summary => (Translator ?? Translations.German).Translate(TextKeys.Keys.Stock.OrderRow.Summary,
-        new { material = Material, supplier = SupplierText, onHand = OnHandText, use = UseText, target = TargetText, suggested = SuggestedText, cost = CostText });
+    public string Summary => StockFormat.WithCode(Code, (Translator ?? Translations.German).Translate(TextKeys.Keys.Stock.OrderRow.Summary,
+        new { material = Material, supplier = SupplierText, onHand = OnHandText, use = UseText, target = TargetText, suggested = SuggestedText, cost = CostText }), Translator ?? Translations.German);
+
+    /// <summary>Der Code (Barcode) des Materials, steht vor der Bezeichnung; leer ohne Code.</summary>
+    public string Code { get; init; } = "";
 
     /// <summary>Übersetzer der Liste; ohne Angabe Deutsch.</summary>
     public ITranslator? Translator { private get; init; }
@@ -303,7 +306,7 @@ public sealed partial class StockOrdersViewModel : LocalizedViewModel, IEditable
         {
             Suggestions.Add(new ReorderRow(line.ItemName, line.Supplier ?? T(TextKeys.Keys.Stock.Orders.NoSupplier), $"{StockFormat.Quantity(line.OnHand)} {line.Unit}", Use(line), $"{StockFormat.Quantity(line.Target)} {line.Unit}",
                 line.PackageText ?? $"{StockFormat.Quantity(line.Suggested)} {line.Unit}", Money.Format(line.Cost))
-            { Translator = Translator });
+            { Translator = Translator, Code = _owner.CodeOf(line.ItemId) });
         }
 
         // Ein Ladefehler lässt den alten Stand stehen, sonst wären angefangene Eingaben ohne Rückfrage weg.

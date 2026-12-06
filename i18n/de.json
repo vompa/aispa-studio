@@ -6920,6 +6920,8 @@
   "stock.countDocument.inventoryTitle": { "text": "Inventurliste {{place}}", "note": "ViewModels/StockCountViewModel.Document.cs: T-208 Handarbeit 11", "area": "app", "mandatory": false },
   "stock.countDocument.countSheetTitle": { "text": "Zählliste {{place}}", "note": "ViewModels/StockCountViewModel.Document.cs: T-208 Handarbeit 11", "area": "app", "mandatory": false },
   "stock.countDocument.notAllowed": { "text": "Die Inventur druckt nur die Standortleitung.", "note": "ViewModels/StockCountViewModel.Document.cs: T-208 Handarbeit 11", "area": "app", "mandatory": false },
+  "stock.code.header": { "text": "Code", "note": "Views/Stock*Section.axaml: Spaltenkopf vor der Bezeichnung (T-242), der Barcode des Materials", "area": "app", "mandatory": false },
+  "stock.code.summary": { "text": "Code {{code}}", "note": "ViewModels/StockFormat.cs: Name der Listenzeile für Screenreader, nur mit Code (T-242)", "area": "app", "mandatory": false },
   "stock.orderRow.summary": { "text": "{{material}}, {{supplier}}, Bestand {{onHand}}, {{use}}, Ziel {{target}}, Vorschlag {{suggested}}, {{cost}}", "note": "ViewModels/StockOrdersViewModel.cs: T-208 Handarbeit 11", "area": "app", "mandatory": false },
   "stock.orderRow.sentMail": { "text": "Gesendet am {{date}} an {{to}}", "note": "ViewModels/StockOrdersViewModel.cs: T-208 Handarbeit 11", "area": "app", "mandatory": false },
   "stock.orderRow.sentMailBy": { "text": "Gesendet am {{date}} an {{to}} von {{by}}", "note": "ViewModels/StockOrdersViewModel.cs: T-208 Handarbeit 11", "area": "app", "mandatory": false },

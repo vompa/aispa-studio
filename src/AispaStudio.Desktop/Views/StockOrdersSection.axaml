@@ -24,19 +24,20 @@
         <ItemsControl x:Name="ReorderList" ItemsSource="{Binding Suggestions}" IsVisible="{Binding HasSuggestions}" AutomationProperties.Name="{loc:T stock.orders.reorderList.automationName}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:ReorderRow">
-              <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,4" AutomationProperties.Name="{Binding Summary}">
-                <StackPanel Spacing="2">
+              <Grid ColumnDefinitions="120,*,Auto,Auto,Auto" Margin="0,4" AutomationProperties.Name="{Binding Summary}">
+                <TextBlock Text="{Binding Code}" Classes="muted" TextTrimming="CharacterEllipsis" VerticalAlignment="Top" />
+                <StackPanel Grid.Column="1" Spacing="2" Margin="12,0,0,0">
                   <TextBlock Text="{Binding Material}" TextTrimming="CharacterEllipsis" />
                   <TextBlock Text="{Binding SupplierText}" Classes="muted small" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
-                <StackPanel Grid.Column="1" Spacing="2" Margin="12,0,0,0">
+                <StackPanel Grid.Column="2" Spacing="2" Margin="12,0,0,0">
                   <TextBlock Text="{Binding UseText}" Classes="small" />
                   <TextBlock Classes="muted small">
                     <Run Text="{loc:T stock.orders.run.text}" /><Run Text="{Binding OnHandText}" /><Run Text="{loc:T stock.orders.run2.text}" /><Run Text="{Binding TargetText}" />
                   </TextBlock>
                 </StackPanel>
-                <TextBlock Grid.Column="2" Text="{Binding SuggestedText}" Classes="num" MinWidth="176" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="3" Text="{Binding CostText}" Classes="num" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="3" Text="{Binding SuggestedText}" Classes="num" MinWidth="176" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="4" Text="{Binding CostText}" Classes="num" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
               </Grid>
             </DataTemplate>
           </ItemsControl.ItemTemplate>

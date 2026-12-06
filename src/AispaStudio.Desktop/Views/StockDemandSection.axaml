@@ -24,6 +24,7 @@
         <StackPanel Spacing="8">
           <Grid AutomationProperties.AccessibilityView="Raw">
             <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" SharedSizeGroup="Code" />
               <ColumnDefinition Width="*" MinWidth="160" />
               <ColumnDefinition Width="Auto" SharedSizeGroup="OnHand" />
               <ColumnDefinition Width="Auto" SharedSizeGroup="Needed" />
@@ -32,13 +33,14 @@
               <ColumnDefinition Width="Auto" SharedSizeGroup="Left" />
               <ColumnDefinition Width="Auto" SharedSizeGroup="Hint" />
             </Grid.ColumnDefinitions>
-            <TextBlock Text="{loc:T stock.demand.textBlock2.text}" Classes="tablehead" />
-            <TextBlock Grid.Column="1" Text="{loc:T stock.demand.textBlock3.text}" Classes="tablehead" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" />
-            <TextBlock Grid.Column="2" Text="{loc:T stock.demand.textBlock4.text}" Classes="tablehead" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" />
-            <TextBlock Grid.Column="3" Text="{loc:T stock.demand.textBlock5.text}" Classes="tablehead" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" />
-            <TextBlock Grid.Column="4" Text="{loc:T stock.demand.textBlock6.text}" Classes="tablehead" MinWidth="80" Margin="12,0,0,0" />
-            <TextBlock Grid.Column="5" Text="{loc:T stock.demand.textBlock7.text}" Classes="tablehead" MinWidth="120" Margin="12,0,0,0" />
-            <TextBlock Grid.Column="6" Text="{loc:T stock.demand.textBlock8.text}" Classes="tablehead" MinWidth="200" Margin="12,0,0,0" />
+            <TextBlock Text="{loc:T stock.code.header}" Classes="tablehead" MinWidth="120" />
+            <TextBlock Grid.Column="1" Text="{loc:T stock.demand.textBlock2.text}" Classes="tablehead" Margin="12,0,0,0" />
+            <TextBlock Grid.Column="2" Text="{loc:T stock.demand.textBlock3.text}" Classes="tablehead" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" />
+            <TextBlock Grid.Column="3" Text="{loc:T stock.demand.textBlock4.text}" Classes="tablehead" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" />
+            <TextBlock Grid.Column="4" Text="{loc:T stock.demand.textBlock5.text}" Classes="tablehead" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" />
+            <TextBlock Grid.Column="5" Text="{loc:T stock.demand.textBlock6.text}" Classes="tablehead" MinWidth="80" Margin="12,0,0,0" />
+            <TextBlock Grid.Column="6" Text="{loc:T stock.demand.textBlock7.text}" Classes="tablehead" MinWidth="120" Margin="12,0,0,0" />
+            <TextBlock Grid.Column="7" Text="{loc:T stock.demand.textBlock8.text}" Classes="tablehead" MinWidth="200" Margin="12,0,0,0" />
           </Grid>
           <ItemsControl x:Name="DemandList" ItemsSource="{Binding Rows}" AutomationProperties.Name="{loc:T stock.demand.demandList.automationName}">
             <ItemsControl.ItemTemplate>
@@ -46,6 +48,7 @@
                 <Border Classes="tablerow">
                   <Grid AutomationProperties.Name="{Binding Summary}">
                     <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" SharedSizeGroup="Code" />
                       <ColumnDefinition Width="*" MinWidth="160" />
                       <ColumnDefinition Width="Auto" SharedSizeGroup="OnHand" />
                       <ColumnDefinition Width="Auto" SharedSizeGroup="Needed" />
@@ -54,13 +57,14 @@
                       <ColumnDefinition Width="Auto" SharedSizeGroup="Left" />
                       <ColumnDefinition Width="Auto" SharedSizeGroup="Hint" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="{Binding Material}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="1" Text="{Binding OnHandText}" Classes="num" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="2" Text="{Binding NeededText}" Classes="num" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="3" Text="{Binding ShortfallText}" Classes="num warn" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="4" Text="{Binding AppointmentsText}" MinWidth="80" Margin="12,0,0,0" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="5" Text="{Binding LeftText}" MinWidth="120" Margin="12,0,0,0" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="6" Text="{Binding Hint}" Classes="warn" MinWidth="200" Margin="12,0,0,0" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Code}" Classes="muted" MinWidth="120" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding Material}" Margin="12,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{Binding OnHandText}" Classes="num" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="3" Text="{Binding NeededText}" Classes="num" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="4" Text="{Binding ShortfallText}" Classes="num warn" MinWidth="96" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="5" Text="{Binding AppointmentsText}" MinWidth="80" Margin="12,0,0,0" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="6" Text="{Binding LeftText}" MinWidth="120" Margin="12,0,0,0" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="7" Text="{Binding Hint}" Classes="warn" MinWidth="200" Margin="12,0,0,0" VerticalAlignment="Center" />
                   </Grid>
                 </Border>
               </DataTemplate>

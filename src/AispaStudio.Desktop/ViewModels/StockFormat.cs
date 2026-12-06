@@ -10,6 +10,10 @@ public static class StockFormat
     // Feste Trennzeichen statt de-AT, weil Windows und ICU unterschiedliche Tausendertrennzeichen liefern (wie Money).
     private static readonly NumberFormatInfo German = new() { NumberDecimalSeparator = ",", NumberGroupSeparator = ".", NegativeSign = "-" };
 
+    /// <summary>Der Name einer Zeile für Screenreader: mit „Code …“ davor, wenn das Material einen Code hat.</summary>
+    public static string WithCode(string code, string name, ITranslator translator) =>
+        code.Length == 0 ? name : $"{translator.Translate(TextKeys.Keys.Stock.Code.Summary, new { code })}, {name}";
+
     /// <summary>Menge mit bis zu drei Nachkommastellen: „2,5“, „1.250“.</summary>
     public static string Quantity(decimal value) => value.ToString("#,##0.###", German);
 

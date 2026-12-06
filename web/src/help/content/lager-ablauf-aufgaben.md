@@ -17,7 +17,7 @@ Die Ansicht **Chargen** im Reiter **Bestand** zeigt, welche Chargen bald ablaufe
 1. In der Windows-App unter „Verwaltung“ **Lager** öffnen.
    Den Reiter **Bestand** wählen und bei **Ansicht** die Option **Chargen** wählen.
    Die Zahl in Klammern, zum Beispiel „Chargen (2)“, nennt die offenen Chargen.
-2. Unter **Bald ablaufend** stehen Material, Charge, Lagerort, Ablaufdatum und Menge.
+2. Unter **Bald ablaufend** stehen Code, Material, Charge, Lagerort, Ablaufdatum und Menge. Der Code ist leer, wenn das Material keinen hat.
    Was zuerst abläuft, steht zuerst.
 3. Unter **Abverkaufsliste** stehen die bald ablaufenden Chargen mit Produkt und Preis.
    Die Kassa kann diese Chargen verkaufen.

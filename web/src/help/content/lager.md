@@ -22,7 +22,7 @@ Die Kacheln oben:
 - **Lagerwert:** der Wert des Bestands am Standort. Diese Kachel ist nur eine Anzeige.
 - **Nachbestellen:** so viele Positionen stehen im Bestellvorschlag. Ein Klick führt in den Reiter **Bestellen**. Die Kachel sehen nur Personen mit dem Recht für den Standort.
 - **Unter Minimum:** ein Klick öffnet den **Bestand** mit **Nur unter Minimum**.
-- **Chargen laufen ab:** mit dem Recht für den Standort öffnet ein Klick im Reiter **Bestand** die Ansicht **Chargen**. Ohne dieses Recht holt der Klick den Punkt „Chargen laufen bald ab“ im Reiter **Zu tun** ins Bild.
+- **Chargen laufen ab:** mit dem Recht für den Standort öffnet ein Klick im **Bestand** die Ansicht **Chargen**. Ohne das Recht zeigt der Klick den Punkt „Chargen laufen bald ab“ im Reiter **Zu tun**.
 - **Mehrverbrauch:** der Betrag im gewählten Zeitraum. Ein Klick springt im Reiter **Zu tun** zum Abschnitt **Verbrauch**. Die Kachel erscheint nur mit zwei Rechten. Das eine Recht ist, Kennzahlen des Betriebs zu sehen. Das andere Recht ist „Berichte mit Beträgen“.
 
 Ein Klick auf eine Kachel mit Zahl führt dorthin, wo die Zahl zu bearbeiten ist.
@@ -46,8 +46,9 @@ Unter „Was ist zu tun“ folgt der Abschnitt **Verbrauch**. Mehr dazu: [Verbra
 
 Der Reiter **Bestand** hat oben die Auswahl **Ansicht**. Zur Auswahl stehen **Material**, **Chargen** und **Bewegungen**. Die Ansicht **Chargen** zeigt die Zahl offener Chargen (Lieferpartien mit eigener Nummer), zum Beispiel „Chargen (2)“. Die Ansicht **Chargen** gibt es nur mit dem Recht für den Standort.
 
-Das Feld **Lagerort** rechts daneben gilt für Material und Bewegungen. Die Ansicht **Material** zeigt vier Spalten:
+Das Feld **Lagerort** rechts daneben gilt für Material und Bewegungen. Die Ansicht **Material** zeigt fünf Spalten:
 
+- **Code**: der Barcode des Materials, links vor der Bezeichnung. Die Spalte ist leer, wenn das Material keinen Code hat. Den Code legt das Feld **Barcode** im Formular fest. Dieselbe Spalte steht in der Bedarfsprüfung und im Bestellvorschlag. Auch die Listen **Bald ablaufend** und **Abgelaufen** der Ansicht **Chargen** haben sie.
 - **Material**
 - **Bestand** mit einem Balken gegen den Mindestbestand. Der Balken ist voll beim Doppelten des Mindestbestands.
 - **Reicht für**: die Zahl der Behandlungen laut Richtwert des Materials. Bei gewähltem Lagerort steht dort die Menge an diesem Ort.

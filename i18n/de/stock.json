@@ -979,6 +979,10 @@
     "countSheetTitle": "Zählliste {{place}}",
     "notAllowed": "Die Inventur druckt nur die Standortleitung."
   },
+  "code": {
+    "header": "Code",
+    "summary": "Code {{code}}"
+  },
   "orderRow": {
     "summary": "{{material}}, {{supplier}}, Bestand {{onHand}}, {{use}}, Ziel {{target}}, Vorschlag {{suggested}}, {{cost}}",
     "sentMail": "Gesendet am {{date}} an {{to}}",
