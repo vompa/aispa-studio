@@ -64,11 +64,11 @@ public sealed class PurchaseOrderSendTests(ApiFixture fixture)
         Assert.Equal("application/pdf", attachment.ContentType);
         Assert.Contains("Massageöl", PdfText.Text(attachment.Content), StringComparison.Ordinal);
         Assert.Equal($"Bestellung {order.Number} vom {OrderDate(order)}", mail.Subject);
-        Assert.Equal(PurchaseOrderStatus.Draft, (await spa.GetAsync<PurchaseOrderDto>($"/api/stock/orders/{order.Id}", Ct)).Status);
+        Assert.Equal(PurchaseOrderStatus.Draft, (await spa.GetAsync<List<PurchaseOrderDto>>($"/api/stock/locations/{spa.Location.Id}/orders", Ct)).Single(o => o.Id == order.Id).Status);
     }
 
     [Fact]
-    public async Task Nach_dem_Senden_steht_der_Vermerk_Gesendet_am_an_in_der_Datenbank_und_an_der_Bestellung_in_Liste_und_Einzelabruf()
+    public async Task Nach_dem_Senden_steht_der_Vermerk_Gesendet_am_an_in_der_Datenbank_und_an_der_Bestellung_in_der_Liste()
     {
         var to = $"bestellung-{Guid.NewGuid():N}@haslauer.example.at";
         var (spa, order, _) = await PurchaseOrderPdfTests.OrderAsync(fixture, to);
@@ -84,14 +84,10 @@ public sealed class PurchaseOrderSendTests(ApiFixture fixture)
             .Where(d => d.Kind == SentDocument.PurchaseOrderKind && d.TargetId == order.Id).OrderBy(d => d.SentAt).ToListAsync(Ct);
         Assert.Equal([to, "zweite@haslauer.example.at"], notes.Select(n => n.To));
         Assert.Equal($"Bestellung {order.Number} vom {OrderDate(order)}", notes[0].Subject);
-        var single = await spa.GetAsync<PurchaseOrderDto>($"/api/stock/orders/{order.Id}", Ct);
         var listed = (await spa.GetAsync<List<PurchaseOrderDto>>($"/api/stock/locations/{spa.Location.Id}/orders", Ct)).Single(o => o.Id == order.Id);
-        foreach (var dto in new[] { single, listed })
-        {
-            Assert.Equal([to, "zweite@haslauer.example.at"], dto.SentMails!.Select(m => m.To));
-            Assert.All(dto.SentMails!, m => Assert.Equal("Ben", m.SentBy));
-            Assert.All(dto.SentMails!, m => Assert.InRange(m.SentAt, DateTimeOffset.UtcNow.AddMinutes(-5), DateTimeOffset.UtcNow.AddMinutes(1)));
-        }
+        Assert.Equal([to, "zweite@haslauer.example.at"], listed.SentMails!.Select(m => m.To));
+        Assert.All(listed.SentMails!, m => Assert.Equal("Ben", m.SentBy));
+        Assert.All(listed.SentMails!, m => Assert.InRange(m.SentAt, DateTimeOffset.UtcNow.AddMinutes(-5), DateTimeOffset.UtcNow.AddMinutes(1)));
     }
 
     [Fact]

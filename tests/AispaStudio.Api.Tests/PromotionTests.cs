@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-using AispaStudio.Api.Data;
 using AispaStudio.Api.Promotions;
 using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
@@ -10,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace AispaStudio.Api.Tests;
 
 /// <summary>
-/// Aktionen (ADR 0071): anlegen, ändern, pausieren und archivieren mit Rechten, Gültigkeitsregeln, „laufende Aktionen am Datum“ mit Zeitzone,
+/// Aktionen (ADR 0071): anlegen, ändern, pausieren und archivieren mit Rechten, Gültigkeitsregeln, „laufende Aktionen am Datum“ (Dienst für Assistent und Kassa),
 /// und an der Kassa der Vorschlag (nur bei passender Aktion) und das Anwenden (die Kassa setzt den Rabatt, der Beleg nennt die Aktion).
 /// </summary>
 public sealed class PromotionTests(ApiFixture fixture)
@@ -32,8 +31,13 @@ public sealed class PromotionTests(ApiFixture fixture)
         return (await response.Content.ReadFromJsonAsync<HttpValidationProblemDetails>(TestSpa.Json, Ct))!;
     }
 
-    private static Task<List<ActivePromotionDto>> ActiveAsync(HttpClient client, Guid locationId, DateOnly? date = null) =>
-        client.GetFromJsonAsync<List<ActivePromotionDto>>($"/api/promotions/active?locationId={locationId}{(date is { } d ? $"&date={d:yyyy-MM-dd}" : "")}", TestSpa.Json, Ct)!;
+    /// <summary>Laufende Aktionen am Standort und Tag (ohne Datum heute in Wien) über den Dienst, den Assistent und Kassa nutzen.</summary>
+    private async Task<IReadOnlyList<ActivePromotionDto>> ActiveAsync(TestSpa spa, Guid locationId, DateOnly? date = null)
+    {
+        await using var scope = fixture.Factory.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+        return await scope.ServiceProvider.GetRequiredService<PromotionService>().GetActiveAsync(locationId, date ?? Today, Ct);
+    }
 
     // ---------- Verwaltung ----------
 
@@ -70,10 +74,8 @@ public sealed class PromotionTests(ApiFixture fixture)
         Assert.True(archived.IsArchived);
         Assert.DoesNotContain(await spa.GetAsync<List<PromotionDto>>("/api/promotions", Ct), p => p.Id == expired.Id);
         Assert.Contains(await spa.GetAsync<List<PromotionDto>>("/api/promotions?includeArchived=true", Ct), p => p.Id == expired.Id && p.IsArchived);
-        Assert.True((await spa.GetAsync<PromotionDto>($"/api/promotions/{expired.Id}", Ct)).IsArchived);
         var restored = await spa.PostAsync<PromotionDto>($"/api/promotions/{expired.Id}/unarchive", new { }, Ct);
         Assert.False(restored.IsArchived);
-        Assert.Equal(HttpStatusCode.NotFound, (await spa.Client.GetAsync($"/api/promotions/{Guid.NewGuid()}", Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await spa.Client.PutAsJsonAsync($"/api/promotions/{Guid.NewGuid()}", Input(), TestSpa.Json, Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await spa.Client.PostAsJsonAsync($"/api/promotions/{Guid.NewGuid()}/archive", new { }, TestSpa.Json, Ct)).StatusCode);
     }
@@ -126,7 +128,7 @@ public sealed class PromotionTests(ApiFixture fixture)
     }
 
     [Fact]
-    public async Task Verwalten_nur_mit_Katalogrecht_und_nur_im_eigenen_Standort_Lesen_fuer_jeden_Zugang()
+    public async Task Verwalten_nur_mit_Katalogrecht_und_nur_im_eigenen_Standort()
     {
         var spa = await TestSpa.CreateAsync(fixture, Ct);
         var other = await spa.CreateLocationAsync("Zweiter Standort", [DayOfWeek.Monday], Ct);
@@ -136,26 +138,18 @@ public sealed class PromotionTests(ApiFixture fixture)
         using var reception = await TestUsers.ClientAsync(fixture, Ct, StaffRole.Reception, [spa.Location.Id]);
         using var therapist = await TestUsers.ClientAsync(fixture, Ct, StaffRole.Therapist, [spa.Location.Id]);
         using var manager = await TestUsers.ClientAsync(fixture, Ct, StaffRole.Manager, [spa.Location.Id]);
-        using var anonymous = fixture.CreateClient();
 
-        // Rezeption und Therapeutin verwalten nichts, lesen aber die laufenden Aktionen ihres Standorts.
+        // Rezeption und Therapeutin verwalten nichts; die laufenden Aktionen sehen sie an der Kassa (Vorschlag je Rechnung).
         foreach (var client in new[] { reception, therapist })
         {
             Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/promotions", Ct)).StatusCode);
             Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsJsonAsync("/api/promotions", Input("Heimlich"), TestSpa.Json, Ct)).StatusCode);
             Assert.Equal(HttpStatusCode.Forbidden, (await client.PutAsJsonAsync($"/api/promotions/{here.Id}", Input("Heimlich"), TestSpa.Json, Ct)).StatusCode);
             Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsJsonAsync($"/api/promotions/{here.Id}/archive", new { }, TestSpa.Json, Ct)).StatusCode);
-            Assert.Equal(["Hier", "Überall"], (await ActiveAsync(client, spa.Location.Id)).Select(p => p.Name).Order());
-            Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync($"/api/promotions/active?locationId={other.Id}", Ct)).StatusCode);
         }
-
-        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync($"/api/promotions/active?locationId={spa.Location.Id}", Ct)).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await spa.Client.GetAsync($"/api/promotions/active?locationId={Guid.NewGuid()}", Ct)).StatusCode);
 
         // Die Standortleitung eines Standorts sieht und ändert nur Aktionen ihres Standorts, und legt keine für alle an.
         Assert.Equal(["Hier"], (await manager.GetFromJsonAsync<List<PromotionDto>>("/api/promotions", TestSpa.Json, Ct))!.Select(p => p.Name));
-        Assert.Equal(HttpStatusCode.NotFound, (await manager.GetAsync($"/api/promotions/{everywhere.Id}", Ct)).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await manager.GetAsync($"/api/promotions/{there.Id}", Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await manager.PutAsJsonAsync($"/api/promotions/{there.Id}", Input("Dort", all: false, locations: [other.Id]), TestSpa.Json, Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await manager.PostAsJsonAsync($"/api/promotions/{everywhere.Id}/archive", new { }, TestSpa.Json, Ct)).StatusCode);
         Assert.Contains("allLocations", (await ProblemAsync(await manager.PostAsJsonAsync("/api/promotions", Input("Für alle"), TestSpa.Json, Ct))).Errors.Keys);
@@ -182,11 +176,11 @@ public sealed class PromotionTests(ApiFixture fixture)
         var archived = await CreateAsync(spa, Input("Archiviert"));
         await spa.PostAsync<PromotionDto>($"/api/promotions/{archived.Id}/archive", new { }, Ct);
 
-        var now = await ActiveAsync(spa.Client, spa.Location.Id);
-        var inThreeDays = await ActiveAsync(spa.Client, spa.Location.Id, Today.AddDays(3));
-        var inFourDays = await ActiveAsync(spa.Client, spa.Location.Id, Today.AddDays(4));
-        var yesterday = await ActiveAsync(spa.Client, spa.Location.Id, Today.AddDays(-1));
-        var overThere = await ActiveAsync(spa.Client, other.Id);
+        var now = await ActiveAsync(spa, spa.Location.Id);
+        var inThreeDays = await ActiveAsync(spa, spa.Location.Id, Today.AddDays(3));
+        var inFourDays = await ActiveAsync(spa, spa.Location.Id, Today.AddDays(4));
+        var yesterday = await ActiveAsync(spa, spa.Location.Id, Today.AddDays(-1));
+        var overThere = await ActiveAsync(spa, other.Id);
 
         // Früheres Ende zuerst; erster und letzter Tag zählen mit.
         Assert.Equal(["Alle Massagen", "Betrag"], now.Select(p => p.Name));
@@ -203,31 +197,8 @@ public sealed class PromotionTests(ApiFixture fixture)
         Assert.Equal(("−5,50 €", (decimal?)null, 5.5m), (amount.DiscountText, amount.DiscountPercent, amount.DiscountAmount));
         Assert.Empty(amount.Treatments);
 
-        // Ohne Datum gilt heute am Standort.
-        Assert.Equal(now.Select(p => p.Id), (await ActiveAsync(spa.Client, spa.Location.Id, Today)).Select(p => p.Id));
-    }
-
-    [Fact]
-    public async Task Heute_zaehlt_in_der_Zeitzone_des_Standorts()
-    {
-        var spa = await TestSpa.CreateAsync(fixture, Ct);
-        var auckland = await spa.PostAsync<LocationDto>("/api/locations",
-            new LocationInput("Auckland", "Pacific/Auckland", "EUR", [new OpeningHours(DayOfWeek.Monday, new(9, 0), new(20, 0))]), Ct);
-        var day = new DateOnly(2027, 3, 2);
-        await spa.PostAsync<PromotionDto>("/api/promotions", new PromotionInput("Dienstag", "Nur am 2. März", day, day, true, [], 10m, null, PromotionScope.AllTreatments, [], true), Ct);
-
-        // 12:00 UTC am 1. März: in Wien noch der 1. März, in Auckland (UTC+13) schon der 2. März.
-        await using var scope = fixture.Factory.Services.CreateAsyncScope();
-        scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
-        var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
-        var service = new PromotionService(db, new FixedTime(new DateTimeOffset(2027, 3, 1, 12, 0, 0, TimeSpan.Zero)));
-
-        Assert.Equal(new DateOnly(2027, 3, 1), await service.TodayAsync(spa.Location.Id, Ct));
-        Assert.Equal(new DateOnly(2027, 3, 2), await service.TodayAsync(auckland.Id, Ct));
-        Assert.Null(await service.TodayAsync(Guid.NewGuid(), Ct));
-        Assert.Empty(await service.GetActiveAsync(spa.Location.Id, (await service.TodayAsync(spa.Location.Id, Ct))!.Value, Ct));
-        Assert.Equal("Dienstag", Assert.Single(await service.GetActiveAsync(auckland.Id, (await service.TodayAsync(auckland.Id, Ct))!.Value, Ct)).Name);
-        Assert.Empty(await service.GetActiveAsync(Guid.NewGuid(), day, Ct));
+        // Unbekannter Standort: keine Aktionen.
+        Assert.Empty(await ActiveAsync(spa, Guid.NewGuid()));
     }
 
     // ---------- Kassa ----------
@@ -455,10 +426,5 @@ public sealed class PromotionTests(ApiFixture fixture)
         // Die Paketaktion trifft keine Termin-Positionen.
         var other = await BillWithAppointmentAsync(spa, register);
         Assert.Empty(await OffersAsync(spa.Client, other.Id));
-    }
-
-    private sealed class FixedTime(DateTimeOffset now) : TimeProvider
-    {
-        public override DateTimeOffset GetUtcNow() => now;
     }
 }

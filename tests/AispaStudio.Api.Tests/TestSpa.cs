@@ -120,6 +120,34 @@ internal sealed class TestSpa
         return outcome is BookingOutcome.Success success ? success.Appointment : throw new InvalidOperationException($"Statuswechsel abgelehnt: {outcome}");
     }
 
+    /// <summary>
+    /// Feiertage eines Standorts in einem Jahr über den Feiertagsdienst (Regeln und aktive Abos, ADR 0075), nach Datum. Den Endpunkt
+    /// <c>GET /api/locations/{id}/holidays</c> gibt es seit 06.12.2026 nicht mehr; die Windows-App sieht Feiertage im Kalenderkopf (<see cref="CalendarDay.Facts"/>).
+    /// </summary>
+    public async Task<List<(DateOnly Date, string Name)>> HolidaysAsync(Guid locationId, int year, CancellationToken ct)
+    {
+        await using var scope = Fixture.Factory.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<TenantContext>().Use(TenantId);
+        var hits = await scope.ServiceProvider.GetRequiredService<CalendarSubscriptions.HolidayCalendar>()
+            .ForLocationAsync(locationId, new DateOnly(year, 1, 1), new DateOnly(year, 12, 31), ct);
+        return [.. hits.Select(h => (h.Date, h.Name))];
+    }
+
+    /// <summary>
+    /// Behandlungskarte eines Termins aus dem Tagesplan seiner Person, wie „Mein Tag“ und der Tagesplan der Windows-App sie laden. Den Einzelabruf
+    /// <c>GET /api/reports/appointments/{id}/card</c> gibt es seit 06.12.2026 nicht mehr.
+    /// </summary>
+    public static async Task<TreatmentCard> CardAsync(HttpClient client, AppointmentDto appointment, CancellationToken ct)
+    {
+        var date = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(appointment.Start, TimeZoneInfo.FindSystemTimeZoneById("Europe/Vienna")).DateTime);
+        var plan = await client.GetFromJsonAsync<DayPlanDto>(
+            $"/api/reports/locations/{appointment.LocationId}/day-plan?date={date:yyyy-MM-dd}&employeeId={appointment.EmployeeId}", Json, ct);
+        return plan!.Cards.Single(c => c.AppointmentId == appointment.Id);
+    }
+
+    /// <summary>Behandlungskarte über <see cref="Client"/>, siehe <see cref="CardAsync(HttpClient, AppointmentDto, CancellationToken)"/>.</summary>
+    public Task<TreatmentCard> CardAsync(AppointmentDto appointment, CancellationToken ct) => CardAsync(Client, appointment, ct);
+
     public async Task<T> PostAsync<T>(string path, object body, CancellationToken ct) =>
         await ReadAsync<T>(await Client.PostAsJsonAsync(path, body, Json, ct), ct);
 

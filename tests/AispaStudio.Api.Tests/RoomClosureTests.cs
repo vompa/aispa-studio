@@ -55,7 +55,7 @@ public sealed class RoomClosureTests(ApiFixture fixture)
         Assert.Equal(("Test Person", RoomClosureKind.Maintenance, "Lüftung", "Raum A", spa.Location.Id), (planned.CreatedBy, planned.Kind, planned.Reason, planned.RoomName, planned.LocationId));
         Assert.Equal((TestSpa.At(0, 0, Monday(2)), TestSpa.At(0, 0, Monday(2).AddDays(5))), (planned.From, planned.Until));
         Assert.Equal(("Wasserschaden", "Raum B"), (active.Reason, active.RoomName));
-        Assert.Equal([planned.Id, active.Id, ended.Id], (await spa.GetAsync<List<RoomClosureDto>>(Path(spa), Ct)).Select(c => c.Id));
+        Assert.Equal([active.Id, planned.Id, ended.Id], await ClosureTests.ListedAsync(spa, ClosureEntryType.Room));
         Assert.Equal(planned.Id, (await spa.GetAsync<RoomClosureDto>($"{Path(spa)}/{planned.Id}", Ct)).Id);
 
         var changed = await spa.PutAsync<RoomClosureDto>($"{Path(spa)}/{planned.Id}",
@@ -65,7 +65,7 @@ public sealed class RoomClosureTests(ApiFixture fixture)
 
         // Löschen hebt die Sperre auf, auch eine beendete; ein zweites Mal gibt es sie nicht mehr.
         Assert.Equal(HttpStatusCode.NoContent, (await spa.Client.DeleteAsync($"{Path(spa)}/{ended.Id}", Ct)).StatusCode);
-        Assert.DoesNotContain(await spa.GetAsync<List<RoomClosureDto>>(Path(spa), Ct), c => c.Id == ended.Id);
+        Assert.DoesNotContain(ended.Id, await ClosureTests.ListedAsync(spa, ClosureEntryType.Room));
         Assert.Equal(HttpStatusCode.NotFound, (await spa.Client.DeleteAsync($"{Path(spa)}/{ended.Id}", Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await spa.Client.GetAsync($"{Path(spa)}/{Guid.NewGuid()}", Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await spa.Client.PutAsJsonAsync($"{Path(spa)}/{Guid.NewGuid()}", Input(spa.RoomA, Monday(5)), TestSpa.Json, Ct)).StatusCode);
@@ -125,10 +125,10 @@ public sealed class RoomClosureTests(ApiFixture fixture)
         var path = Path(spa);
 
         // Lesen: jeder mit Kalender, nicht das Backoffice und nicht ohne Anmeldung.
-        Assert.Equal(HttpStatusCode.OK, (await reception.GetAsync(path, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await reception.GetAsync($"{path}/{closure.Id}", Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await therapist.GetAsync($"{path}/{closure.Id}", Ct)).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await backoffice.GetAsync(path, Ct)).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync(path, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await backoffice.GetAsync($"{path}/{closure.Id}", Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync($"{path}/{closure.Id}", Ct)).StatusCode);
 
         // Verwalten: Rezeption und Therapeut:in nicht; die Umbuchungshilfe verlangt das Recht zu buchen.
         foreach (var client in new[] { reception, therapist })
@@ -144,7 +144,7 @@ public sealed class RoomClosureTests(ApiFixture fixture)
         // Die Standortleitung verwaltet ihren Standort, einen anderen nicht.
         Assert.Equal(HttpStatusCode.Created, (await manager.PostAsJsonAsync(path, Input(spa.RoomA, Monday(9)), TestSpa.Json, Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await elsewhere.PostAsJsonAsync(path, Input(spa.RoomA, Monday(10)), TestSpa.Json, Ct)).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await elsewhere.GetAsync(path, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await elsewhere.GetAsync($"{path}/{closure.Id}", Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.PostAsJsonAsync(path, Input(spa.RoomA, Monday(10)), TestSpa.Json, Ct)).StatusCode);
     }
 

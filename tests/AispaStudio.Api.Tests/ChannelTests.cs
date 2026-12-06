@@ -114,21 +114,20 @@ public sealed partial class ChannelTests(ApiFixture fixture)
         Assert.Equal(HttpStatusCode.Forbidden, again.StatusCode);
     }
 
-    /// <summary>T-015 (Auftraggeber, 05.11.2026): keine Zeiterfassung per Handy; die Mitarbeiter-App erreicht die Stempeluhr nicht mehr.</summary>
+    /// <summary>
+    /// Der Kanal sperrt auch, was die Rolle der Therapeutin darf (Kalender lesen). Früher prüfte dieser Test die Stempeluhr (T-015);
+    /// deren Endpunkte sind seit 06.12.2026 entfernt.
+    /// </summary>
     [Fact]
-    public async Task Mitarbeiter_App_kann_nicht_stempeln()
+    public async Task Mitarbeiter_App_sperrt_als_Therapeutin_was_die_Rolle_darf()
     {
         var spa = await TestSpa.CreateAsync(fixture, Ct);
         var lena = await spa.CreateEmployeeAsync("Lena", [spa.Massage.Id], spa.Location.Id, Ct);
         using var app = await StaffAppAsync(spa, StaffRole.Therapist, lena.Id, Ct);
 
-        var status = await app.GetAsync("/api/time/me", Ct);
-        var clockIn = await app.PostAsJsonAsync("/api/time/me/clock-in", new { locationId = spa.Location.Id }, Ct);
-        var clockOut = await app.PostAsync("/api/time/me/clock-out", null, Ct);
+        var calendar = await app.GetAsync($"/api/locations/{spa.Location.Id}/calendar?date={TestSpa.Monday:yyyy-MM-dd}", Ct);
 
-        Assert.Equal(HttpStatusCode.Forbidden, status.StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, clockIn.StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, clockOut.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, calendar.StatusCode);
     }
 
     [Fact]

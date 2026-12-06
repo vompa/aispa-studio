@@ -178,14 +178,6 @@ internal sealed partial class VatIdChecks(AispaDbContext db, IVatIdValidator val
     public async Task<VatIdCheckDto?> GetAsync(Guid id, CancellationToken ct) =>
         await db.VatIdChecks.AsNoTracking().Where(c => c.Id == id).Select(c => ToDto(c)).FirstOrDefaultAsync(ct);
 
-    /// <summary>Die letzten Abfragen zu einer UID-Nummer, neueste zuerst (Nachweis für die Prüfung).</summary>
-    public async Task<List<VatIdCheckDto>> HistoryAsync(string vatId, CancellationToken ct)
-    {
-        var normalized = Normalize(vatId) ?? vatId.Trim().ToUpperInvariant();
-        return await db.VatIdChecks.AsNoTracking().Where(c => c.VatId == normalized).OrderByDescending(c => c.RequestedAt).Take(20)
-            .Select(c => ToDto(c)).ToListAsync(ct);
-    }
-
     public static VatIdCheckDto ToDto(VatIdCheck c) =>
         new(c.Id, c.VatId, c.RequesterVatId, c.Status, c.Name, c.Address, c.ConsultationNumber, c.Message, c.RequestedAt, c.CheckedAt);
 

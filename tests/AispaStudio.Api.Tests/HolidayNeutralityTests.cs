@@ -20,8 +20,8 @@ public sealed class HolidayNeutralityTests(ApiFixture fixture)
     public async Task Freie_Zeitsuche_und_Buchung_an_einem_Feiertag_gehen_wie_an_einem_Werktag()
     {
         var spa = await TestSpa.CreateAsync(fixture, Ct);
-        var holidays = await spa.GetAsync<List<PublicHolidayDto>>($"/api/locations/{spa.Location.Id}/holidays?year=2027", Ct);
-        Assert.Contains(new PublicHolidayDto(EasterMonday, "Ostermontag"), holidays);
+        var holidays = await spa.HolidaysAsync(spa.Location.Id, 2027, Ct);
+        Assert.Contains((EasterMonday, "Ostermontag"), holidays);
 
         async Task<List<TimeOnly>> SlotsAsync(DateOnly day) => TimesOf((await spa.GetAsync<List<AvailableSlot>>(
             $"/api/locations/{spa.Location.Id}/availability?treatmentId={spa.MassageTreatment.Id}&date={day:yyyy-MM-dd}", Ct)).Select(s => s.Start));

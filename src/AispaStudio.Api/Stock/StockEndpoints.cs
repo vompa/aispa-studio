@@ -108,15 +108,6 @@ internal static class StockEndpoints
                 + "Meldungen, wo der Bestand nicht reicht, die Mindestmenge unterschritten wird oder nur noch für wenige Behandlungen bleibt. Bucht nichts.")
             .RequirePermission(AccessRight.Book);
 
-        group.MapGet("/locations/{locationId:guid}/demand/booking", async Task<Results<Ok<List<StockDemandLine>>, NotFound>> (
-                Guid locationId, Guid treatmentId, DateTimeOffset start, AispaDbContext db, StockDemandService demand, CancellationToken ct) =>
-                await db.Locations.AnyAsync(l => l.Id == locationId, ct) && await db.Treatments.AnyAsync(t => t.Id == treatmentId, ct)
-                    ? TypedResults.Ok(await demand.BookingCheckAsync(locationId, treatmentId, start, null, ct))
-                    : TypedResults.NotFound())
-            .WithName("PreviewBookingStockDemand")
-            .WithSummary("Buchungsvorschau: Material, das mit einem neuen Termin dieser Behandlung zu dieser Zeit knapp wird (nur Hinweis, die Buchung bleibt erlaubt). Leer jenseits von 14 Tagen.")
-            .RequirePermission(AccessRight.Book);
-
         group.MapGet("/locations/{locationId:guid}/batches", async Task<Results<Ok<StockBatchesDto>, NotFound>> (
                 Guid locationId, AispaDbContext db, StockService stock, CancellationToken ct) =>
                 await db.Locations.AnyAsync(l => l.Id == locationId, ct) ? TypedResults.Ok(await stock.BatchesAsync(locationId, ct)) : TypedResults.NotFound())
@@ -537,12 +528,6 @@ internal static class StockEndpoints
                     : TypedResults.NotFound())
             .WithName("CreatePurchaseOrdersFromSuggestions")
             .WithSummary("Je Lieferant ein Entwurf mit den vorgeschlagenen Mengen; Materialien ohne Lieferant bleiben draußen, offene Bestellungen sind abgezogen.")
-            .RequirePermission(AccessRight.ManageLocation);
-
-        group.MapGet("/orders/{purchaseOrderId:guid}", async Task<Results<Ok<PurchaseOrderDto>, NotFound>> (
-                Guid purchaseOrderId, PurchaseOrders orders, CancellationToken ct) =>
-                await orders.GetAsync(purchaseOrderId, ct) is { } order ? TypedResults.Ok(order) : TypedResults.NotFound())
-            .WithName("GetPurchaseOrder")
             .RequirePermission(AccessRight.ManageLocation);
 
         group.MapPut("/orders/{purchaseOrderId:guid}", async Task<Results<Ok<PurchaseOrderDto>, NotFound, ValidationProblem>> (

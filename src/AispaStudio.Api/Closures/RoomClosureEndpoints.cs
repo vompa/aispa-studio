@@ -15,12 +15,6 @@ internal static class RoomClosureEndpoints
     {
         var group = routes.MapGroup("/api/locations/{locationId:guid}/room-closures").WithTags("Raumsperren");
 
-        group.MapGet("/", async Task<Results<Ok<List<RoomClosureDto>>, NotFound>> (Guid locationId, RoomClosureService closures, CancellationToken ct) =>
-                await closures.ListAsync(locationId, ct) is { } list ? TypedResults.Ok(list) : TypedResults.NotFound())
-            .WithName("ListRoomClosures")
-            .WithSummary("Alle Raumsperren des Standorts mit Zustand (geplant, aktiv, beendet), neueste zuerst, und der Zahl der noch offenen Termine im gesperrten Raum.")
-            .RequirePermission(AccessRight.ViewCalendar);
-
         group.MapGet("/{closureId:guid}", async Task<Results<Ok<RoomClosureDto>, NotFound>> (Guid locationId, Guid closureId, RoomClosureService closures, CancellationToken ct) =>
                 await closures.GetAsync(locationId, closureId, ct) is { } closure ? TypedResults.Ok(closure) : TypedResults.NotFound())
             .WithName("GetRoomClosure")

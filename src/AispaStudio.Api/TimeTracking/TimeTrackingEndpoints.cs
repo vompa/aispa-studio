@@ -11,8 +11,8 @@ namespace AispaStudio.Api.TimeTracking;
 
 /// <summary>
 /// Zeiterfassung: die Standortleitung sieht Soll und Ist, trägt Arbeitszeiten nach und korrigiert mit Begründung.
-/// Jede Korrektur steht im Änderungsprotokoll. Stempeln (Kommen, Pause, Gehen) geht nur noch am Arbeitsplatz-Kanal und hat keine
-/// Oberfläche; die Mitarbeiter-App erreicht es nicht (T-015, Auftraggeber 05.11.2026: keine Zeiterfassung per Handy).
+/// Jede Korrektur steht im Änderungsprotokoll. Eigenes Stempeln (Kommen, Pause, Gehen) gibt es nicht mehr (T-015, Auftraggeber
+/// 05.11.2026: keine Zeiterfassung per Handy; Endpunkte am 06.12.2026 entfernt, ADR 0031 Nachtrag).
 /// </summary>
 internal static class TimeTrackingEndpoints
 {
@@ -27,79 +27,6 @@ internal static class TimeTrackingEndpoints
 
     public static IEndpointRouteBuilder MapTimeTrackingEndpoints(this IEndpointRouteBuilder routes)
     {
-        var me = routes.MapGroup("/api/time/me").WithTags("Zeiterfassung").RequirePermission(AccessRight.ViewCalendar);
-
-        me.MapGet("", async (AccessService accessService, AispaDbContext db, TimeTrackingService times, TimeProvider time, CancellationToken ct) =>
-                await StatusAsync((await accessService.CurrentAsync(ct))!, db, times, time, ct))
-            .WithName("GetMyTime")
-            .WithSummary("Eigener Stand der Zeiterfassung heute: läuft gerade ein Abschnitt, Stunden und Pausen.");
-
-        me.MapPost("/clock-in", async Task<Results<Ok<MyTimeStatus>, NotFound, ProblemHttpResult>> (
-                ClockInput input, AccessService accessService, AispaDbContext db, TimeTrackingService times, TimeProvider time,
-                CancellationToken ct) =>
-            {
-                var access = (await accessService.CurrentAsync(ct))!;
-                if (access.EmployeeId is not { } employeeId)
-                {
-                    return Conflict("Dieses Konto ist mit keiner Person im Team verknüpft. Bitte die Standortleitung fragen.");
-                }
-
-                if (!access.CanSee(input.LocationId) || !await db.Locations.AnyAsync(l => l.Id == input.LocationId, ct))
-                {
-                    return TypedResults.NotFound();
-                }
-
-                if (await db.TimeRecords.AnyAsync(r => r.EmployeeId == employeeId && r.End == null && !r.IsDeleted, ct))
-                {
-                    return Conflict("Du bist schon eingestempelt.");
-                }
-
-                var now = time.GetUtcNow();
-                db.TimeRecords.Add(new TimeRecord
-                {
-                    EmployeeId = employeeId,
-                    LocationId = input.LocationId,
-                    Start = now,
-                    Source = TimeRecordSource.Clock,
-                    UpdatedAt = now,
-                });
-                try
-                {
-                    await db.SaveChangesAsync(ct);
-                }
-                catch (DbUpdateException)
-                {
-                    // Zweimal gleichzeitig gedrückt: der Index lässt nur einen laufenden Abschnitt zu.
-                    return Conflict("Du bist schon eingestempelt.");
-                }
-
-                return TypedResults.Ok(await StatusAsync(access, db, times, time, ct));
-            })
-            .WithName("ClockIn")
-            .WithSummary("Kommen oder nach der Pause weiter: beginnt einen Abschnitt am Standort.");
-
-        me.MapPost("/clock-out", async Task<Results<Ok<MyTimeStatus>, ProblemHttpResult>> (
-                AccessService accessService, AispaDbContext db, TimeTrackingService times, TimeProvider time, CancellationToken ct) =>
-            {
-                var access = (await accessService.CurrentAsync(ct))!;
-                var running = access.EmployeeId is { } employeeId
-                    ? await db.TimeRecords.FirstOrDefaultAsync(r => r.EmployeeId == employeeId && r.End == null && !r.IsDeleted, ct)
-                    : null;
-                if (running is null)
-                {
-                    return Conflict("Du bist nicht eingestempelt.");
-                }
-
-                var now = time.GetUtcNow();
-                // Sekunden nach dem Kommen wieder gedrückt: ein Abschnitt braucht ein Ende nach dem Beginn.
-                running.End = now > running.Start ? now : running.Start.AddSeconds(1);
-                running.UpdatedAt = now;
-                await db.SaveChangesAsync(ct);
-                return TypedResults.Ok(await StatusAsync(access, db, times, time, ct));
-            })
-            .WithName("ClockOut")
-            .WithSummary("Pause oder Gehen: beendet den laufenden Abschnitt. Die Lücke bis zum nächsten Kommen zählt als Pause.");
-
         var location = routes.MapGroup("/api/locations/{locationId:guid}").WithTags("Zeiterfassung").RequirePermission(AccessRight.ManageLocation);
 
         location.MapGet("/timesheet", async Task<Results<Ok<Timesheet>, NotFound>> (
@@ -276,24 +203,6 @@ internal static class TimeTrackingEndpoints
         return (rules, dates, rows);
     }
 
-    private static async Task<MyTimeStatus> StatusAsync(UserAccess access, AispaDbContext db, TimeTrackingService times, TimeProvider time, CancellationToken ct)
-    {
-        if (access.EmployeeId is not { } employeeId)
-        {
-            return new(null, null, [], 0, 0);
-        }
-
-        var running = await db.TimeRecords.AsNoTracking().Include(r => r.Changes)
-            .FirstOrDefaultAsync(r => r.EmployeeId == employeeId && r.End == null && !r.IsDeleted, ct);
-        // „Heute“ in der Zeitzone des laufenden Abschnitts, sonst des ersten eigenen Standorts.
-        var locations = running is null ? db.Locations.OrderBy(l => l.Name) : db.Locations.Where(l => l.Id == running.LocationId);
-        var zoneId = await locations.Select(l => l.TimeZone).FirstOrDefaultAsync(ct) ?? "Europe/Vienna";
-        var today = LocalTime.LocalDate(time.GetUtcNow(), LocalTime.Zone(zoneId));
-        var spans = (await times.DaysAsync([employeeId], today, today, ct)).GetValueOrDefault((employeeId, today)) ?? [];
-        return new(employeeId, running is null ? null : TimeTrackingService.ToDto(running), [.. spans.Select(s => TimeTrackingService.ToDto(s.Record))],
-            Math.Round(TimeTrackingService.Hours(spans), 2), TimeTrackingService.BreakMinutes(spans));
-    }
-
     private static async Task<ValidationProblem?> ValidateAsync(TimeRecordInput input, Guid? recordId, AispaDbContext db, TimeProvider time, CancellationToken ct)
     {
         var errors = new Errors();
@@ -349,7 +258,4 @@ internal static class TimeTrackingEndpoints
             Reason = reason.Trim(),
         };
     }
-
-    private static ProblemHttpResult Conflict(string detail) =>
-        TypedResults.Problem(statusCode: StatusCodes.Status409Conflict, title: "Nicht möglich.", detail: detail);
 }

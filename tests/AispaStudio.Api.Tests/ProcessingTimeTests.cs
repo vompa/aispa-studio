@@ -41,8 +41,8 @@ public sealed class ProcessingTimeTests(ApiFixture fixture)
         var withPause = await TestSpa.ReadAsync<AppointmentDto>(await spa.BookAsync(TestSpa.At(10), Ct, spa.Anna.Id, spa.RoomB.Id, pack), Ct);
         var plain = await spa.BookOkAsync(TestSpa.At(14), Ct, employee: spa.Anna.Id);
 
-        var packCard = await spa.GetAsync<TreatmentCard>($"/api/reports/appointments/{withPause.Id}/card", Ct);
-        var plainCard = await spa.GetAsync<TreatmentCard>($"/api/reports/appointments/{plain.Id}/card", Ct);
+        var packCard = await spa.CardAsync(withPause, Ct);
+        var plainCard = await spa.CardAsync(plain, Ct);
 
         Assert.Equal((20, 20), (packCard.HandsOnMinutes, packCard.ProcessingMinutes));
         Assert.Equal((0, 0), (plainCard.HandsOnMinutes, plainCard.ProcessingMinutes));

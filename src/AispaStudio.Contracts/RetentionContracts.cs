@@ -58,19 +58,5 @@ public sealed record RebookSettingsDto(bool Enabled, IReadOnlyList<RebookInterva
     public IReadOnlyList<Guid>? SilentTreatmentIds { get; init; }
 }
 
-/// <summary>Eine Erinnerung an die nächste Behandlung, wie sie verschickt wurde (oder warum nicht).</summary>
-/// <param name="AiWritten">Den persönlichen Teil hat die KI geschrieben; sonst der feste Text.</param>
-public sealed record RebookReminderDto(
-    Guid Id,
-    Guid CustomerId,
-    string CustomerName,
-    string TreatmentName,
-    string State,
-    bool AiWritten,
-    string? Text,
-    DateTimeOffset CreatedAt,
-    DateTimeOffset? SentAt,
-    string? Error);
-
 /// <summary>Seite im Kundenbereich hinter dem Link aus der Mail: bestätigen oder widerrufen.</summary>
 public sealed record OnlineConsentDto(string SpaName, string FirstName, MarketingConsentState State);

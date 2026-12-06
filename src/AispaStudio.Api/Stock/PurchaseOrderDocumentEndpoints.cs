@@ -76,7 +76,7 @@ internal static class PurchaseOrderDocumentEndpoints
                 var pdf = PurchaseOrderDocument.Build(data, header);
                 await bus.PublishAsync(DocumentMails.Message(tenants.TenantId!.Value, request.To, subject, text, PurchaseOrderDocument.FileName(data.Order), pdf));
                 await sent.RecordAsync(SentDocument.PurchaseOrderKind, purchaseOrderId, request.To, subject, user, ct);
-                return TypedResults.Accepted($"/api/stock/orders/{purchaseOrderId}");
+                return TypedResults.Accepted((string?)null);
             })
             .WithName("SendPurchaseOrderPdf")
             .WithSummary("Bestellung als PDF per Mail an den Lieferanten oder eine eingetippte Adresse (über die Queue), mit Vermerk an der Bestellung; der Stand der Bestellung bleibt, wie er ist.");

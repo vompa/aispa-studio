@@ -19,17 +19,6 @@ public sealed record TimeRecordDto(
     TimeRecordSource Source,
     bool Changed);
 
-/// <summary>Stempeln: Standort für „Kommen“ und „Weiter nach der Pause“.</summary>
-public sealed record ClockInput(Guid LocationId);
-
-/// <summary>Eigener Stand: läuft gerade ein Abschnitt, und was wurde heute schon erfasst.</summary>
-public sealed record MyTimeStatus(
-    Guid? EmployeeId,
-    TimeRecordDto? Running,
-    IReadOnlyList<TimeRecordDto> Today,
-    double HoursToday,
-    int BreakMinutesToday);
-
 /// <summary>Nachtragen oder Ändern durch die Standortleitung. Der Grund ist Pflicht und bleibt im Änderungsprotokoll.</summary>
 public sealed record TimeRecordInput(Guid EmployeeId, DateTimeOffset Start, DateTimeOffset? End, string Reason);
 

@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.RegularExpressions;
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Mail;
+using AispaStudio.Api.Reminders;
 using AispaStudio.Api.Retention;
 using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
@@ -67,7 +68,7 @@ public sealed partial class RetentionTests(ApiFixture fixture)
         Assert.Equal(MarketingConsentState.Confirmed, (await spa.GetAsync<MarketingConsentDto>($"/api/customers/{guest.Id}/marketing-consent", Ct)).State);
 
         var sent = Assert.Single(await WaitForSentAsync(spa, 1));
-        Assert.Equal("Sent", sent.State);
+        Assert.Equal(ReminderState.Sent, sent.State);
         Assert.True(sent.AiWritten);
         Assert.Equal("Massage", sent.TreatmentName);
 
@@ -230,17 +231,30 @@ public sealed partial class RetentionTests(ApiFixture fixture)
         await work(scope.ServiceProvider.GetRequiredService<AispaDbContext>());
     }
 
-    /// <summary>Versand läuft über die Queue: warten, bis so viele Erinnerungen nicht mehr in der Warteschlange stehen.</summary>
-    private static async Task<List<RebookReminderDto>> WaitForSentAsync(TestSpa spa, int count)
+    /// <summary>Eine gespeicherte Erinnerung mit dem Namen der Behandlung, gelesen aus der Datenbank.</summary>
+    private sealed record SentReminder(ReminderState State, bool AiWritten, string TreatmentName);
+
+    /// <summary>
+    /// Versand läuft über die Queue: warten, bis so viele Erinnerungen nicht mehr in der Warteschlange stehen. Liest die Datenbank, weil die Liste
+    /// <c>GET /api/retention/reminders</c> seit 06.12.2026 entfernt ist (kein Client zeigte sie).
+    /// </summary>
+    private async Task<List<SentReminder>> WaitForSentAsync(TestSpa spa, int count)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(Ct);
         timeout.CancelAfter(TimeSpan.FromSeconds(15));
         while (true)
         {
-            var reminders = await spa.GetAsync<List<RebookReminderDto>>("/api/retention/reminders", timeout.Token);
-            if (reminders.Count == count && reminders.All(r => r.State != "Queued"))
+            await using (var scope = fixture.Factory.Services.CreateAsyncScope())
             {
-                return reminders;
+                scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+                var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
+                var reminders = await db.RebookReminders.AsNoTracking()
+                    .Join(db.Treatments, r => r.TreatmentId, t => t.Id, (r, t) => new SentReminder(r.State, r.AiWritten, t.Name))
+                    .ToListAsync(timeout.Token);
+                if (reminders.Count == count && reminders.All(r => r.State != ReminderState.Queued))
+                {
+                    return reminders;
+                }
             }
 
             await Task.Delay(50, timeout.Token);

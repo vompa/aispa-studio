@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Wolverine;
 
 namespace AispaStudio.Api.Tests;
 
@@ -106,16 +107,6 @@ public sealed class SystemEndpointTests(ApiFixture fixture)
     }
 
     [Fact]
-    public async Task Ping_ohne_Anmeldung_wird_abgelehnt()
-    {
-        using var client = fixture.CreateClient();
-
-        var response = await client.PostAsJsonAsync("/api/system/ping", new PingRequest("hallo"), Ct);
-
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
-    }
-
-    [Fact]
     public async Task Ping_laeuft_ueber_die_Queue_und_kommt_per_SignalR_zurueck()
     {
         var cookie = await TestUsers.RegisterAsync(fixture, Ct);
@@ -132,13 +123,10 @@ public sealed class SystemEndpointTests(ApiFixture fixture)
         connection.On<PongEvent>(LiveHubContract.Pong, p => pong.TrySetResult(p));
         await connection.StartAsync(Ct);
 
-        using var client = fixture.CreateClient(cookie);
-        var response = await client.PostAsJsonAsync("/api/system/ping", new PingRequest("hallo"), Ct);
+        var pingId = await PingAsync(cookie, "hallo");
 
-        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
-        var accepted = await response.Content.ReadFromJsonAsync<PingAccepted>(Ct);
         var received = await pong.Task.WaitAsync(TimeSpan.FromSeconds(30), Ct);
-        Assert.Equal(accepted!.PingId, received.PingId);
+        Assert.Equal(pingId, received.PingId);
         Assert.Equal("hallo", received.Message);
     }
 
@@ -158,9 +146,7 @@ public sealed class SystemEndpointTests(ApiFixture fixture)
         await connectionA.StartAsync(Ct);
         await connectionB.StartAsync(Ct);
 
-        using var client = fixture.CreateClient(cookieA);
-        var response = await client.PostAsJsonAsync("/api/system/ping", new PingRequest(text), Ct);
-        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+        await PingAsync(cookieA, text);
 
         // Positivkontrolle: Der Aufrufer bekommt das Pong, erst danach zählt das Ausbleiben bei B.
         var received = await pongA.Task.WaitAsync(TimeSpan.FromSeconds(30), Ct);
@@ -186,6 +172,20 @@ public sealed class SystemEndpointTests(ApiFixture fixture)
 
         await Task.Delay(TimeSpan.FromSeconds(2), Ct);
         Assert.False(pong.Task.IsCompleted);
+    }
+
+    /// <summary>
+    /// Stellt einen Ping für die angemeldete Person in die Queue, wie es früher <c>POST /api/system/ping</c> tat (am 06.12.2026 entfernt, kein Client rief ihn).
+    /// Ping und Pong bleiben als Sonde für Queue und SignalR.
+    /// </summary>
+    private async Task<Guid> PingAsync(string cookie, string message)
+    {
+        using var client = fixture.CreateClient(cookie);
+        var userId = (await client.GetFromJsonAsync<CurrentUser>("/api/auth/me", TestSpa.Json, Ct))!.Id;
+        var ping = new PingRequested(Guid.CreateVersion7(), message, userId);
+        await using var scope = fixture.Factory.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<IMessageBus>().PublishAsync(ping);
+        return ping.PingId;
     }
 
     private HubConnection LiveConnection(string cookie) =>

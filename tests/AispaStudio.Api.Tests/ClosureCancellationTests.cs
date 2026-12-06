@@ -239,7 +239,7 @@ public sealed class ClosureCancellationTests(ApiFixture fixture)
         var response = await spa.Client.DeleteAsync(Path(spa, closure), Ct);
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
-        Assert.Contains(await spa.GetAsync<List<ClosureDto>>(ClosureTests.Path(spa), Ct), c => c.Id == closure.Id);
+        Assert.Contains(closure.Id, await ClosureTests.ListedAsync(spa, ClosureEntryType.Location));
     }
 
     // ---------- KI beim Formulieren ----------

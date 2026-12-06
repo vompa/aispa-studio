@@ -5,7 +5,7 @@ using AispaStudio.Contracts;
 
 namespace AispaStudio.Api.Tests;
 
-/// <summary>Zeiterfassung: selbst stempeln, Soll und Ist, Korrekturen nur mit Grund und Protokoll, Lohn aus Ist-Zeiten.</summary>
+/// <summary>Zeiterfassung: Soll und Ist, Korrekturen nur mit Grund und Protokoll, Lohn aus Ist-Zeiten.</summary>
 public sealed class TimeTrackingTests(ApiFixture fixture)
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -22,40 +22,14 @@ public sealed class TimeTrackingTests(ApiFixture fixture)
         spa.GetAsync<Timesheet>($"/api/locations/{spa.Location.Id}/timesheet?from={Past:yyyy-MM-dd}", Ct);
 
     [Fact]
-    public async Task Kommen_Pause_Gehen_stempelt_eigene_Zeit()
+    public async Task Stundenliste_sieht_nur_die_Standortleitung()
     {
         var spa = await TestSpa.CreateAsync(fixture, Ct);
         using var anna = await TestUsers.ClientAsync(fixture, Ct, StaffRole.Therapist, [spa.Location.Id], spa.Anna.Id);
 
-        var clockIn = await anna.PostAsJsonAsync("/api/time/me/clock-in", new ClockInput(spa.Location.Id), TestSpa.Json, Ct);
-        var status = await TestSpa.ReadAsync<MyTimeStatus>(clockIn, Ct);
-        var twice = await anna.PostAsJsonAsync("/api/time/me/clock-in", new ClockInput(spa.Location.Id), TestSpa.Json, Ct);
-        var clockOut = await TestSpa.ReadAsync<MyTimeStatus>(await anna.PostAsync("/api/time/me/clock-out", null, Ct), Ct);
-        var outAgain = await anna.PostAsync("/api/time/me/clock-out", null, Ct);
         var sheet = await anna.GetAsync($"/api/locations/{spa.Location.Id}/timesheet?from={Past:yyyy-MM-dd}", Ct);
 
-        Assert.Equal(spa.Anna.Id, status.EmployeeId);
-        Assert.NotNull(status.Running);
-        Assert.Equal(TimeRecordSource.Clock, status.Running.Source);
-        Assert.Equal(HttpStatusCode.Conflict, twice.StatusCode);
-        Assert.Null(clockOut.Running);
-        Assert.Single(clockOut.Today);
-        Assert.NotNull(clockOut.Today[0].End);
-        Assert.Equal(HttpStatusCode.Conflict, outAgain.StatusCode);
-        // Die Zeiten der Kolleginnen sieht nur die Standortleitung.
         Assert.Equal(HttpStatusCode.Forbidden, sheet.StatusCode);
-    }
-
-    [Fact]
-    public async Task Konto_ohne_Person_kann_nicht_stempeln()
-    {
-        var spa = await TestSpa.CreateAsync(fixture, Ct);
-
-        var response = await spa.Client.PostAsJsonAsync("/api/time/me/clock-in", new ClockInput(spa.Location.Id), TestSpa.Json, Ct);
-        var status = await spa.GetAsync<MyTimeStatus>("/api/time/me", Ct);
-
-        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
-        Assert.Null(status.EmployeeId);
     }
 
     [Fact]

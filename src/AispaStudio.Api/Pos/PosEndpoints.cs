@@ -361,15 +361,6 @@ internal static class PosEndpoints
             .WithName("CloseDay")
             .WithSummary("Tagesabschluss (Z-Bericht) mit gezähltem Kassenbestand; wird unveränderlich gespeichert.");
 
-        group.MapGet("/registers/{registerId:guid}/day-closings", async (Guid registerId, AispaDbContext db, CancellationToken ct) =>
-                (await db.DayClosings.AsNoTracking().Where(c => c.RegisterId == registerId).OrderByDescending(c => c.Until).Take(60)
-                    .Select(c => new { c.Report, Practice = db.CashRegisters.Any(r => r.Id == c.RegisterId && r.IsPractice) }).ToListAsync(ct))
-                .Select(r => JsonSerializer.Deserialize<DayClosingDto>(r.Report, PosJson.Options)! with { IsPractice = r.Practice }).ToList())
-            .WithName("ListDayClosings")
-            .RequirePermission(AccessRight.ViewAmountReports)
-            .AlsoAllow(AccessRight.ViewAmountReports, insteadOf: AccessRight.Book)
-            .WithSummary("Die letzten 60 Tagesabschlüsse einer Kassa mit allen Zahlen; nur mit dem Recht „Berichte mit Beträgen“.");
-
         // PDF-Ausgaben (ADR 0092): der gespeicherte Tagesabschluss als PDF zum Abheften; Recht wie das Lesen der Abschlüsse, kein Versand.
         group.MapGet("/registers/{registerId:guid}/day-closings/{closingId:guid}/pdf", async Task<Results<FileContentHttpResult, NotFound>> (
                 Guid registerId, Guid closingId, ClaimsPrincipal user, AispaDbContext db, DocumentHeaders headers, CancellationToken ct) =>
@@ -400,46 +391,6 @@ internal static class PosEndpoints
             .WithSummary("Ein gespeicherter Tagesabschluss als PDF (A4) mit Summen, Differenz, Einlagen und Entnahmen und Unterschriftenzeilen; nur mit dem Recht „Berichte mit Beträgen“.");
 
         // ---------- Termine abrechnen ----------
-
-        group.MapGet("/locations/{locationId:guid}/unbilled-appointments", async (
-                Guid locationId, DateOnly date, AispaDbContext db, CancellationToken ct) =>
-            {
-                var zoneId = await db.Locations.Where(l => l.Id == locationId).Select(l => l.TimeZone).FirstOrDefaultAsync(ct);
-                if (zoneId is null)
-                {
-                    return [];
-                }
-
-                var (from, until) = LocalTime.Day(date, LocalTime.Zone(zoneId));
-                return (await db.Appointments.AsNoTracking().Include(a => a.Customer).Include(a => a.Treatment)
-                        .Where(a => a.LocationId == locationId && a.Start >= from && a.Start < until && a.Status != AppointmentStatus.Cancelled)
-                        .Where(a => !db.BillLines.Any(l => l.AppointmentId == a.Id))
-                        .OrderBy(a => a.Start)
-                        .ToListAsync(ct))
-                    .Select(a => BookingService.ToDto(a, a.Treatment.Name)).ToList();
-            })
-            .WithName("ListUnbilledAppointments")
-            .WithSummary("Termine eines Tages, die noch auf keiner Rechnung stehen.");
-
-        group.MapGet("/locations/{locationId:guid}/unbilled-visits", async (
-                Guid locationId, DateOnly date, AispaDbContext db, CancellationToken ct) =>
-            {
-                var zoneId = await db.Locations.Where(l => l.Id == locationId).Select(l => l.TimeZone).FirstOrDefaultAsync(ct);
-                if (zoneId is null)
-                {
-                    return [];
-                }
-
-                var (from, until) = LocalTime.Day(date, LocalTime.Zone(zoneId));
-                return (await db.AreaVisits.AsNoTracking().Include(v => v.Customer)
-                        .Where(v => v.LocationId == locationId && v.From >= from && v.From < until && !v.IsCancelled)
-                        .Where(v => !db.BillLines.Any(l => l.AreaVisitId == v.Id))
-                        .OrderBy(v => v.From)
-                        .ToListAsync(ct))
-                    .Select(AreaVisitService.ToDto).ToList();
-            })
-            .WithName("ListUnbilledVisits")
-            .WithSummary("Eintritte in Bereiche eines Tages, die noch auf keiner Rechnung stehen.");
 
         group.MapGet("/locations/{locationId:guid}/day-list", (Guid locationId, DateOnly date, AispaDbContext db, TimeProvider time, CancellationToken ct) =>
                 PosDayList.LoadAsync(db, locationId, date, time.GetUtcNow(), ct))
@@ -692,10 +643,6 @@ internal static class PosEndpoints
                 Guid vatIdCheckId, VatIdChecks checks, CancellationToken ct) =>
                 await checks.GetAsync(vatIdCheckId, ct) is { } check ? TypedResults.Ok(check) : TypedResults.NotFound())
             .WithName("GetVatIdCheck");
-
-        group.MapGet("/vat-checks", async (string vatId, VatIdChecks checks, CancellationToken ct) => await checks.HistoryAsync(vatId, ct))
-            .WithName("ListVatIdChecks")
-            .WithSummary("Die letzten 20 Abfragen zu einer UID-Nummer, neueste zuerst.");
 
         group.MapPost("/receipts/{receiptId:guid}/void", async Task<Results<Ok<ReceiptDto>, ValidationProblem, ProblemHttpResult>> (
                 Guid receiptId, VoidRequest request, ClaimsPrincipal user, PosService pos, AccessService access, IMessageBus bus,

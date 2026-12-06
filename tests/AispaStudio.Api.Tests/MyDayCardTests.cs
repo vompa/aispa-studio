@@ -26,11 +26,11 @@ public sealed class MyDayCardTests(ApiFixture fixture)
             new TreatmentInput("Hot Stone (60 Min.)", 60, 0, 0, 99m, [spa.Massage.Id], [spa.RoomA.Id], [heater.Id]), Ct);
         var appointment = await TestSpa.ReadAsync<AppointmentDto>(await spa.BookAsync(TestSpa.At(10), Ct, treatment: treatment), Ct);
 
-        var before = await spa.GetAsync<TreatmentCard>($"/api/reports/appointments/{appointment.Id}/card", Ct);
+        var before = await spa.CardAsync(appointment, Ct);
         var check = await spa.Client.PutAsJsonAsync($"/api/reports/appointments/{appointment.Id}/equipment-prepared", new PreparationCheck(true), TestSpa.Json, Ct);
-        var after = await spa.GetAsync<TreatmentCard>($"/api/reports/appointments/{appointment.Id}/card", Ct);
+        var after = await spa.CardAsync(appointment, Ct);
         var undo = await spa.Client.PutAsJsonAsync($"/api/reports/appointments/{appointment.Id}/equipment-prepared", new PreparationCheck(false), TestSpa.Json, Ct);
-        var undone = await spa.GetAsync<TreatmentCard>($"/api/reports/appointments/{appointment.Id}/card", Ct);
+        var undone = await spa.CardAsync(appointment, Ct);
 
         Assert.Equal("Hot Stone", before.DisplayName);
         var item = Assert.Single(before.Todo, t => t.IsEquipment == true);

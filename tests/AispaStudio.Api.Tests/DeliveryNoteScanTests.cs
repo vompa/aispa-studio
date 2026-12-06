@@ -55,7 +55,7 @@ public sealed class DeliveryNoteScanTests(ApiFixture fixture)
         Assert.Equal(["p1", "p2"], fixture.DeliveryNotes.LastLines.Select(l => l.Key));
         Assert.Equal("AR-500", fixture.DeliveryNotes.LastLines[0].ArticleNumber);
         // Nichts gebucht: Die Bestellung ist unverändert offen.
-        var after = await spa.GetAsync<PurchaseOrderDto>($"/api/stock/orders/{order.Id}", Ct);
+        var after = (await spa.GetAsync<List<PurchaseOrderDto>>($"/api/stock/locations/{spa.Location.Id}/orders", Ct)).Single(o => o.Id == order.Id);
         Assert.Equal(PurchaseOrderStatus.Ordered, after.Status);
         Assert.All(after.Lines, l => Assert.Equal(0, l.Received));
 

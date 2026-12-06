@@ -54,8 +54,8 @@ public sealed class CalendarSubscriptionEffectTests(ApiFixture fixture)
     private static Task<CalendarSubscriptionDto> SetActiveAsync(TestSpa spa, Guid id, bool active) =>
         spa.PostAsync<CalendarSubscriptionDto>($"{Path}/{id}/active", new SubscriptionActiveInput(active), Ct);
 
-    private static async Task<List<PublicHolidayDto>> HolidaysAsync(HttpClient client, Guid location, int year = 2027) =>
-        (await client.GetFromJsonAsync<List<PublicHolidayDto>>($"/api/locations/{location}/holidays?year={year}", TestSpa.Json, Ct))!;
+    private static Task<List<(DateOnly Date, string Name)>> HolidaysAsync(TestSpa spa, Guid location, int year = 2027) =>
+        spa.HolidaysAsync(location, year, Ct);
 
     private static Task<CalendarDay> CalendarAsync(HttpClient client, Guid location, DateOnly date) =>
         client.GetFromJsonAsync<CalendarDay>($"/api/locations/{location}/calendar?date={date:yyyy-MM-dd}", TestSpa.Json, Ct)!;
@@ -69,9 +69,9 @@ public sealed class CalendarSubscriptionEffectTests(ApiFixture fixture)
         var sub = await SubscribeAsync(spa, "Feiertage Salzburg", Ics((Day(3, 8), "Betriebsfeiertag", "Gesetzlicher Feiertag"), (Day(12, 20), "Winterfeiertag", "Gesetzlicher Feiertag")));
 
         // Feiertagsliste: Regel-Feiertage bleiben, der Abo-Tag kommt dazu.
-        var holidays = await HolidaysAsync(spa.Client, spa.Location.Id);
-        Assert.Contains(new PublicHolidayDto(Day(3, 8), "Betriebsfeiertag"), holidays);
-        Assert.Contains(new PublicHolidayDto(Day(3, 29), "Ostermontag"), holidays);
+        var holidays = await HolidaysAsync(spa, spa.Location.Id);
+        Assert.Contains((Day(3, 8), "Betriebsfeiertag"), holidays);
+        Assert.Contains((Day(3, 29), "Ostermontag"), holidays);
 
         // Serienvorschau: der Termin eine Woche nach dem ersten fällt auf den Abo-Feiertag und bleibt frei (Feiertage wirken nicht auf Buchungen, Ä50).
         var first = await spa.BookOkAsync(TestSpa.At(10), Ct, employee: spa.Anna.Id);
@@ -92,7 +92,7 @@ public sealed class CalendarSubscriptionEffectTests(ApiFixture fixture)
 
         // Ausgeschaltet gilt der Tag nirgends mehr; die Kopie bleibt gespeichert.
         await SetActiveAsync(spa, sub.Id, false);
-        Assert.DoesNotContain(await HolidaysAsync(spa.Client, spa.Location.Id), h => h.Name == "Betriebsfeiertag");
+        Assert.DoesNotContain(await HolidaysAsync(spa, spa.Location.Id), h => h.Name == "Betriebsfeiertag");
         var off = await _kit.AnswerAsync(spa, "Ist der 8. März 2027 ein Feiertag?");
         Assert.StartsWith("Nein, am Montag, 08.03.2027 ist in Österreich kein gesetzlicher Feiertag", off.Text, StringComparison.Ordinal);
         Assert.DoesNotContain("Abo", off.Source, StringComparison.Ordinal);
@@ -102,7 +102,7 @@ public sealed class CalendarSubscriptionEffectTests(ApiFixture fixture)
 
         // Wieder eingeschaltet gilt die gespeicherte Kopie sofort wieder.
         await SetActiveAsync(spa, sub.Id, true);
-        Assert.Contains(await HolidaysAsync(spa.Client, spa.Location.Id), h => h.Name == "Betriebsfeiertag");
+        Assert.Contains(await HolidaysAsync(spa, spa.Location.Id), h => h.Name == "Betriebsfeiertag");
     }
 
     [Fact]
@@ -116,8 +116,8 @@ public sealed class CalendarSubscriptionEffectTests(ApiFixture fixture)
             (Day(2, 18), "Muttertag", "Gedenktag\\nWenn Sie Gedenktage ausblenden möchten"),
             (Day(2, 19), "Allgemeiner Feiertag", "Gesetzlicher Feiertag")));
 
-        var inVienna = (await HolidaysAsync(spa.Client, vienna.Id)).Select(h => h.Name).ToList();
-        var inSalzburg = (await HolidaysAsync(spa.Client, salzburg.Id)).Select(h => h.Name).ToList();
+        var inVienna = (await HolidaysAsync(spa, vienna.Id)).Select(h => h.Name).ToList();
+        var inSalzburg = (await HolidaysAsync(spa, salzburg.Id)).Select(h => h.Name).ToList();
 
         Assert.Contains("Landesfeiertag", inVienna);
         Assert.DoesNotContain("Landesfeiertag", inSalzburg);
@@ -139,8 +139,8 @@ public sealed class CalendarSubscriptionEffectTests(ApiFixture fixture)
         await SubscribeAsync(spa, "Nur Wien", Ics((Day(2, 18), "Wien-Tag", null)), region: "AT-9");
         await SubscribeAsync(spa, "Nur München", Ics((Day(2, 19), "München-Tag", null)), region: null, location: munich.Id);
 
-        Assert.Equal(["Österreich-Tag", "Wien-Tag"], (await HolidaysAsync(spa.Client, vienna.Id)).Where(h => h.Date.Month == 2).Select(h => h.Name));
-        Assert.Equal(["München-Tag"], (await HolidaysAsync(spa.Client, munich.Id)).Where(h => h.Date.Month == 2).Select(h => h.Name));
+        Assert.Equal(["Österreich-Tag", "Wien-Tag"], (await HolidaysAsync(spa, vienna.Id)).Where(h => h.Date.Month == 2).Select(h => h.Name));
+        Assert.Equal(["München-Tag"], (await HolidaysAsync(spa, munich.Id)).Where(h => h.Date.Month == 2).Select(h => h.Name));
     }
 
     [Fact]
@@ -151,7 +151,7 @@ public sealed class CalendarSubscriptionEffectTests(ApiFixture fixture)
         await SubscribeAsync(spa, "Hinweise", Ics((Day(2, 18), "Straßensperre", null)), SubscriptionKind.Notice);
         await SubscribeAsync(spa, "Sonstiges", Ics((Day(2, 19), "Messe", null)), SubscriptionKind.Other);
 
-        var holidays = (await HolidaysAsync(spa.Client, spa.Location.Id)).Select(h => h.Name).ToList();
+        var holidays = (await HolidaysAsync(spa, spa.Location.Id)).Select(h => h.Name).ToList();
         var ask = await _kit.AnswerAsync(spa, "Ist der 17. Februar 2027 ein Feiertag?");
 
         Assert.DoesNotContain(holidays, name => name is "Semesterferien" or "Straßensperre" or "Messe");
@@ -274,7 +274,7 @@ public sealed class CalendarSubscriptionEffectTests(ApiFixture fixture)
         Assert.Equal(["Betriebsfeiertag", "Frühjahrsferien"], (await CalendarAsync(spa.Client, spa.Location.Id, Day(3, 8))).Facts!.Select(f => f.Title));
 
         // Feiertagsliste und Assistent ändern sich nicht: das Abo gilt für alle weiter.
-        Assert.Contains(await HolidaysAsync(reception, spa.Location.Id), h => h.Name == "Betriebsfeiertag");
+        Assert.Contains(await HolidaysAsync(spa, spa.Location.Id), h => h.Name == "Betriebsfeiertag");
         var first = await spa.BookOkAsync(TestSpa.At(10), Ct, employee: spa.Anna.Id);
         var preview = await spa.PostAsync<List<SeriesOccurrence>>($"/api/appointments/{first.Id}/series/preview", new SeriesInput(1, Count: 1), Ct);
         Assert.Equal(SeriesOccurrenceState.Free, preview[0].State);
@@ -297,7 +297,7 @@ public sealed class CalendarSubscriptionEffectTests(ApiFixture fixture)
 
         // Regel und Abo nennen denselben Tag: es zählt die Regel (kein doppelter Eintrag), ausgeblendet ist nur das Abo.
         Assert.Equal(("Ostermontag", (Guid?)null), (fact.Title, fact.SubscriptionId));
-        Assert.Single(await HolidaysAsync(spa.Client, spa.Location.Id), h => h.Date == Day(3, 29));
+        Assert.Single(await HolidaysAsync(spa, spa.Location.Id), h => h.Date == Day(3, 29));
     }
 
     // ---------- Widersprüche ----------
@@ -324,16 +324,16 @@ public sealed class CalendarSubscriptionEffectTests(ApiFixture fixture)
 
         // Ignorieren: der Tag nur im Abo gilt nicht, nichts wird überschrieben; die Liste zeigt die Entscheidung, der offene Zähler sinkt.
         (await spa.Client.PutAsJsonAsync($"{Path}/{sub.Id}/decisions", new SubscriptionDecisionInput(Day(3, 8), SubscriptionDecision.Ignored), TestSpa.Json, Ct)).EnsureSuccessStatusCode();
-        Assert.DoesNotContain(await HolidaysAsync(spa.Client, spa.Location.Id), h => h.Name == "Betriebsfeiertag");
+        Assert.DoesNotContain(await HolidaysAsync(spa, spa.Location.Id), h => h.Name == "Betriebsfeiertag");
         var after = await spa.GetAsync<List<SubscriptionConflictDto>>($"{Path}/{sub.Id}/conflicts", Ct);
         Assert.Equal(SubscriptionDecision.Ignored, after.Single(c => c.Date == Day(3, 8)).Decision);
         Assert.Equal(conflicts.Count - 1, (await spa.GetAsync<List<CalendarSubscriptionDto>>(Path, Ct)).Single(s => s.Id == sub.Id).OpenConflicts);
         // Die Regel-Feiertage bleiben, auch der nur in den Regeln (die Lohnverrechnung braucht ihn).
-        Assert.Contains(await HolidaysAsync(spa.Client, spa.Location.Id), h => h.Name == "Ostermontag");
+        Assert.Contains(await HolidaysAsync(spa, spa.Location.Id), h => h.Name == "Ostermontag");
 
         // Übernehmen: der Tag gilt, die Entscheidung steht in der Liste.
         (await spa.Client.PutAsJsonAsync($"{Path}/{sub.Id}/decisions", new SubscriptionDecisionInput(Day(3, 8), SubscriptionDecision.Accepted), TestSpa.Json, Ct)).EnsureSuccessStatusCode();
-        Assert.Contains(await HolidaysAsync(spa.Client, spa.Location.Id), h => h.Name == "Betriebsfeiertag");
+        Assert.Contains(await HolidaysAsync(spa, spa.Location.Id), h => h.Name == "Betriebsfeiertag");
         Assert.Equal(SubscriptionDecision.Accepted, (await spa.GetAsync<List<SubscriptionConflictDto>>($"{Path}/{sub.Id}/conflicts", Ct)).Single(c => c.Date == Day(3, 8)).Decision);
 
         // Zurücknehmen: wieder offen (und weil nicht ignoriert, wirksam).
@@ -364,8 +364,8 @@ public sealed class CalendarSubscriptionEffectTests(ApiFixture fixture)
         Assert.All(conflicts, c => Assert.Equal(["München"], c.Locations));
         // Der Dreikönigstag steht in den Regeln für Bayern und im Abo als regionaler Feiertag: kein Widerspruch.
         Assert.DoesNotContain(conflicts, c => c.Date == Day(1, 6));
-        Assert.Contains(await HolidaysAsync(spa.Client, munich.Id), h => h.Name == "Heiligabend (halber Tag)");
-        Assert.DoesNotContain(await HolidaysAsync(spa.Client, spa.Location.Id), h => h.Name == "Heiligabend (halber Tag)");
+        Assert.Contains(await HolidaysAsync(spa, munich.Id), h => h.Name == "Heiligabend (halber Tag)");
+        Assert.DoesNotContain(await HolidaysAsync(spa, spa.Location.Id), h => h.Name == "Heiligabend (halber Tag)");
     }
 
     // ---------- Beispieldaten ----------
@@ -410,7 +410,7 @@ public sealed class CalendarSubscriptionEffectTests(ApiFixture fixture)
 
         // Ein Abo-Feiertag am Montag, 22. März, an dem Anna arbeitet.
         await SubscribeAsync(spa, "Feiertage Test", Ics((Day(3, 22), "Betriebsfeiertag", "Gesetzlicher Feiertag")));
-        var holidays = await HolidaysAsync(spa.Client, spa.Location.Id);
+        var holidays = await HolidaysAsync(spa, spa.Location.Id);
         var after = await spa.GetAsync<PayrollPreviewDto>("/api/payroll/preview?year=2027&month=3", Ct);
 
         Assert.Contains(holidays, h => h.Date == Day(3, 22));

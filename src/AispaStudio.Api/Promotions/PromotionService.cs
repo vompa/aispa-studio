@@ -26,7 +26,7 @@ internal sealed class PromotionService(AispaDbContext db, TimeProvider time)
 
     /// <summary>
     /// Die Aktionen, die an diesem Standort an diesem Kalendertag laufen: aktiv, nicht archiviert, im Zeitraum, am Standort gültig. Mit Gästetext,
-    /// Rabatt und Gültigkeit (Behandlungen mit Namen). Der Tag ist der Kalendertag in der Zeitzone des Standorts, <see cref="TodayAsync"/> liefert „heute“.
+    /// Rabatt und Gültigkeit (Behandlungen mit Namen). Der Tag ist der Kalendertag in der Zeitzone des Standorts.
     /// Reihenfolge: früheres Ende zuerst, dann nach Name. Gedacht für den Assistenten (Frage „Welche Aktionen laufen gerade?“) und die Kassa.
     /// </summary>
     public Task<IReadOnlyList<ActivePromotionDto>> GetActiveAsync(Guid locationId, DateOnly date, CancellationToken ct) =>
@@ -69,12 +69,6 @@ internal sealed class PromotionService(AispaDbContext db, TimeProvider time)
             .Where(p => PromotionRules.IsRunningDuring(p, locationId, from, until))
             .OrderBy(p => p.ValidUntil).ThenBy(p => p.Name, StringComparer.Ordinal)];
 
-    /// <summary>Der heutige Kalendertag in der Zeitzone des Standorts; null, wenn es den Standort nicht gibt.</summary>
-    public async Task<DateOnly?> TodayAsync(Guid locationId, CancellationToken ct) =>
-        await db.Locations.AsNoTracking().Where(l => l.Id == locationId).Select(l => l.TimeZone).FirstOrDefaultAsync(ct) is { } zone
-            ? LocalTime.LocalDate(time.GetUtcNow(), LocalTime.Zone(zone))
-            : null;
-
     // ---------- Verwaltung ----------
 
     public async Task<List<PromotionDto>> ListAsync(bool includeArchived, UserAccess access, CancellationToken ct)
@@ -85,12 +79,6 @@ internal sealed class PromotionService(AispaDbContext db, TimeProvider time)
         return [.. promotions.Where(p => Manages(access, p))
             .OrderBy(p => p.ValidFrom).ThenBy(p => p.Name, StringComparer.Ordinal)
             .Select(p => ToDto(p, zones))];
-    }
-
-    public async Task<PromotionDto?> GetAsync(Guid id, UserAccess access, CancellationToken ct)
-    {
-        var promotion = await LoadAsync(id, false, ct);
-        return promotion is not null && Manages(access, promotion) ? ToDto(promotion, await ZonesAsync(ct)) : null;
     }
 
     public async Task<(PromotionDto? Promotion, Errors? Errors)> CreateAsync(PromotionInput input, UserAccess access, CancellationToken ct)
