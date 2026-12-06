@@ -181,7 +181,7 @@ Expected: Der Tag mit den Terminen ist zu sehen, aber keine Stempeluhr und kein 
 Quelle: #001.1 (T-015) · Stand: Sonderumgebung: Handy
 
 39. Technisch: In der Browser-Entwicklerleiste (Netzwerk) die Seite „Mein Tag“ neu laden.
-Expected: Es gibt keinen Aufruf von `/api/v1/time/me` (im Web-Code `web/src/myday` gibt es keinen Aufruf; die Erwartung nannte `/api/time/me`).
+Expected: Es gibt keinen Aufruf von `/api/v1/time/me` (im Web-Code `web/src/myday` gibt es keinen Aufruf; die Erwartung nannte `/api/time/me`). Seit 06.12.2026 gibt es die Stempel-Endpunkte nicht mehr ([ADR 0031](../../entscheidungen/0031-zeiterfassung-abschnitte-mit-protokoll.md), Nachtrag); ein Aufruf liefe ins Leere.
 Quelle: #001.2 (T-015) · Stand: Sonderumgebung: Browser
 
 ## Gestrichen

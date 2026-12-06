@@ -9764,3 +9764,18 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
   - API-Tests: `OpenApiContractTests`, `DesktopApiPathTests`, `ApiVersionTests`, `AuthEndpointTests`, `LocalAiTests`, `RetentionTests`, `StaffDutyTests`, `SyncTests`, `ApiCompressionTests`, `ChannelScanTests`, `HostingRoleTests`, `SystemEndpointTests`, `CustomerExportTests`: 170 von 170 grün. Die volle Suite lief nicht.
   - Web: `tsc -b`, `lint`, `format:check`, `knip:check` ohne neue Funde, Vitest 430 von 430, Build mit Bundle-Grenze. `dotnet format` und Release-Build der ganzen Lösung ohne Warnung. Die Desktop-Tests laufen nur unter Windows und liefen nicht.
 - **Testaufwand:** 1 neue Testklasse (`OpenApiContractTests`, 3 Regeln über das Dokument, 2 mit Server), `DesktopApiPathTests` umgebaut (2 Regeln, 4 Theorien mit 29 Fällen), 2 neue Vitest-Dateien (7 Tests).
+
+## Ungenutzte Endpunkte entfernt (06.12.2026)
+
+- **Auftrag:** Die Endpunkte aus [API ohne Client](api-ohne-client.md), die kein Client ruft, entfernen; der Auftraggeber hat die Liste nach dem Review freigegeben. Nur die Endpunkte gehen, Dienste bleiben, keine Migration ([ADR 0085](../entscheidungen/0085-api-version-in-den-pfaden.md), Nachtrag 06.12.2026).
+- **Was:**
+  - Entfernt: `api/time/me` mit `clock-in`/`clock-out`, `unbilled-appointments` und `unbilled-visits`, `promotions/active` und `GET promotions/{id}`, `GET stock/orders/{id}`, `GET …/demand/booking`, `POST system/ping`, `GET locations/{id}/holidays`, `GET retention/reminders`, `POST inbox/{id}/repropose`, `GET reports/appointments/{id}/card`, die Listen `…/day-closings`, `vat-checks?vatId=`, `…/closures` und `…/room-closures`. 650 → 632 Operationen.
+  - Mit fallen nur noch ungenutzte Typen und Methoden: `ClockInput`, `MyTimeStatus`, `PingRequest`, `PingAccepted`, `PublicHolidayDto`, `RebookReminderDto`, `ReproposeInput`, `ReproposeRequested` samt Handler, `MailIntakeProcessor.ReproposeAsync` und der Zweig `fromReception`, `PromotionService.GetAsync`/`TodayAsync`, `VatIdChecks.HistoryAsync`.
+  - Tests gehen die Wege der App: Tagesliste der Kassa, Bestellliste des Standorts, Schließzeiten-Übersicht, Karte aus dem Tagesplan (`TestSpa.CardAsync`), Feiertage über den Dienst (`TestSpa.HolidaysAsync`), Ping direkt in den Bus, Erinnerungen aus der Datenbank.
+  - Doku: ADR 0085 und 0031 (Nachträge), 0070, 0071, 0075, `architektur.md`, `features.md`, `uebergabe.md`, `kalender-rezeption.md`, `stand-und-offene-punkte.md`, `handtests/team.md`, `api-ohne-client.md` neu gegliedert.
+- **Detailentscheidungen:**
+  - **`POST inbox/{id}/accept` bleibt:** `hold` lehnt Treatwell ab; nur `accept` bucht eine Treatwell-Buchung im Modus „Nur Vorschlag“ mit Quelle, Vorauszahlung, Hinweis und `ChannelBooking`-Verknüpfung (`MailIntakePlatformTests`). Als fehlende Maske in `stand-und-offene-punkte.md` eingetragen.
+  - **Listen der Schließzeiten, Tagesabschlüsse und UID-Verlauf entfernt:** selbst geprüft, kein Client liest sie; die Seite „Schließzeiten“ nutzt `closure-overview`, Tagesabschlüsse kommen als Export.
+  - **`Location`-Kopf:** `POST promotions` und das Senden einer Bestellung antworten ohne `Location`. `POST stock/locations/{id}/orders` stand auf „Nicht anfassen“ und nennt weiter `/api/stock/orders/{id}`; dort gibt es `PUT` und Unterpfade, kein Client liest den Kopf.
+  - **Spalten `Reproposing`, `WishNote` und das DTO-Feld `CanRepropose` bleiben:** Die App liest `CanRepropose`, ein Entfernen bräuchte eine Migration.
+- **Geprüft:** siehe Abschluss unten.

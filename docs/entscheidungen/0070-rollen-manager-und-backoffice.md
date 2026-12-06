@@ -56,7 +56,7 @@ Vergeben und entziehen dürfen es nur **Inhaber und Manager**; sonst könnte sic
 | Kosten (Vollkosten, Kostensätze, Material) | `/api/costs` | lesen `ViewAmountReports`; ändern zusätzlich `ManageCatalog` |
 | Buchhaltung (Buchungen, Export, Einstellungen lesen) | `/api/accounting` | `ViewAmountReports`; Einstellungen und Erlöskonten ändern wie bisher `ManageOrganization` bzw. `ManageCatalog` |
 | DEP, DSFinV-K, TSE-Export | `/api/pos/registers/{id}/dep` u. a. | `ViewAmountReports` (auch für das Backoffice, das nicht kassieren darf) |
-| Letzte Tagesabschlüsse mit allen Zahlen | `GET …/registers/{id}/day-closings` | `ViewAmountReports`; den Tagesabschluss selbst macht weiter, wer kassieren darf |
+| Gespeicherter Tagesabschluss mit allen Zahlen | `GET …/registers/{id}/day-closings/{closingId}/pdf` (die Liste `GET …/registers/{id}/day-closings` ist seit 06.12.2026 entfernt, kein Client rief sie) | `ViewAmountReports`; den Tagesabschluss selbst macht weiter, wer kassieren darf |
 | Umsatz und Ausgaben je Gast (Kundenkarte), Umsatz je Person | `GET /api/customers/{id}/insights` | Umsätze nur mit `ViewAmountReports` |
 | KI-Assistent „Zahlen“ | Antwort auf Umsatz-Fragen | nur mit `ViewAmountReports` |
 
