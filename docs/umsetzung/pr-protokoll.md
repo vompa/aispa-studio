@@ -10371,3 +10371,14 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Nicht geprüft:** keine Tests, kein Build; weder Hilfe noch Code geändert. Die übrigen Abschnitte der Übergabe (Stand 20.10.2026) sind nicht durchgesehen.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): kurze Sätze, aktiv, Rolle statt Name.
 - **Testaufwand:** keine Tests.
+
+## Restliche feste Texte, Ausnahmeliste der Masken aufgelöst (T-208, 05.12.2026)
+
+- **Auftrag:** Hinweis am Kreuz der Seitenleisten, die neuen Funde der erweiterten Sperre, die früher gesperrten Stellen und „PDF-Datei“ in den Textkatalog.
+- **Was:** 26 Schlüssel (24 Texte, davon zwei mit Mehrzahl). `SidePanelHeader` hat keinen festen Standardtext mehr, der Stil setzt `shell.panel.closeTip`. Damit zeigt keine Maske mehr einen festen Text, die Ausnahmeliste `MasksWithTextsInCode` (7 Einträge) ist entfernt. Sperre von 85 Fundstellen in 50 Dateien auf 61 in 40.
+- **Detailentscheidungen:** Der deutsche Wortlaut bleibt zeichengleich. `management.figures.net` und `pos.offer.addName` sind wie ihre Nachbarn Pflichttext, die übrigen nicht. „kein Lieferant“ folgt dem Sprachwechsel, die Wahl bleibt erhalten. Fest bleiben Stornogründe, „Storno: …“ in der Belegansicht, Ländernamen, die Einheit „Stück“, der Buchungsgrund „Abgelaufen, Charge …“, die Wirkungstexte der Rechte-Tabelle und die Dateinamen für Lohn und Personalakte.
+- **Offen (von der Sperre nicht erkannt, nicht geändert):** „(deaktiviert)“ hinter dem Lieferanten, „keines“ beim verknüpften Produkt, der Name „Schließen“ des Kreuzes für Screenreader.
+- **Geprüft:** Release-Build ohne Warnungen; `dotnet format --verify-no-changes`; Desktop-Tests ohne Ansichtstests 3114 grün, 1 übersprungen; 25 Ansichtstests nach Methodennamen grün.
+- **Nicht geprüft:** volle Suite, übrige Ansichtstests, API-Tests, Web, echtes Fenster, Sprachwechsel der neuen ViewModel-Texte.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Wortlaut der Oberfläche unverändert.
+- **Testaufwand:** keine neuen Tests; Läufe: Sperre 1, Maskentest als Probe 1, Desktop ohne Ansichtstests 1, Ansichtstests 1.

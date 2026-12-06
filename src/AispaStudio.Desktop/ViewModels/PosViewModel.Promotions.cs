@@ -11,8 +11,10 @@ namespace AispaStudio.Desktop.ViewModels;
 /// </summary>
 public sealed record PromotionHint(PromotionOfferDto Offer, string Title, string Detail)
 {
+    public ITranslator Translator { get; init; } = Translations.German;
+
     /// <summary>Name des Knopfes für Screenreader, damit nicht nur „Anwenden“ vorgelesen wird.</summary>
-    public string ApplyName => $"{Title} anwenden";
+    public string ApplyName => Translator.Translate(TextKeys.Keys.Pos.Promotion.ApplyName, new { title = Title });
 }
 
 // ---------- Aktionen (ADR 0071): die Kassa schlägt die laufende Aktion vor, der Rabatt wird auf Klick gesetzt und vom Server gerechnet ----------
@@ -43,7 +45,7 @@ public partial class PosViewModel
     private PromotionHint Hint(PromotionOfferDto offer)
     {
         var positions = T(TextKeys.Keys.Pos.Promotion.Positions, new { count = offer.Lines.Count });
-        return new PromotionHint(offer, T(TextKeys.Keys.Pos.Promotion.Title, new { name = offer.Name, discount = offer.DiscountText }), T(TextKeys.Keys.Pos.Promotion.Detail, new { positions, amount = Format(offer.TotalDiscount) }));
+        return new PromotionHint(offer, T(TextKeys.Keys.Pos.Promotion.Title, new { name = offer.Name, discount = offer.DiscountText }), T(TextKeys.Keys.Pos.Promotion.Detail, new { positions, amount = Format(offer.TotalDiscount) })) { Translator = Translator };
     }
 
     private void ShowPromotions(List<PromotionHint> hints)

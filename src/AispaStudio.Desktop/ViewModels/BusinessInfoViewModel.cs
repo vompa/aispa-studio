@@ -31,8 +31,11 @@ public sealed record BusinessContactRow(Guid Id, string Designation, string Deta
 /// <summary>Ein Weg zum Kontakt: anrufen oder schreiben per Link, und kopieren.</summary>
 public sealed class BusinessReachEntry
 {
-    public BusinessReachEntry(string label, string value, Uri? link, Func<Uri, Task> launch, Func<string, string, Task> copy)
+    private readonly ITranslator _translator;
+
+    public BusinessReachEntry(string label, string value, Uri? link, Func<Uri, Task> launch, Func<string, string, Task> copy, ITranslator? translator = null)
     {
+        _translator = translator ?? Translations.German;
         Label = label;
         Value = value;
         LaunchCommand = new AsyncRelayCommand(() => link is null ? Task.CompletedTask : launch(link));
@@ -45,7 +48,7 @@ public sealed class BusinessReachEntry
 
     public string LaunchName => $"{Label} {Value}";
 
-    public string CopyName => $"{Label} {Value} kopieren";
+    public string CopyName => _translator.Translate(TextKeys.Keys.Business.Reach.CopyName, new { label = Label, value = Value });
 
     public IAsyncRelayCommand LaunchCommand { get; }
 
@@ -665,7 +668,7 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
         {
             if (!string.IsNullOrEmpty(value))
             {
-                Reach.Add(new BusinessReachEntry(label, value, link, LaunchAsync, CopyAsync));
+                Reach.Add(new BusinessReachEntry(label, value, link, LaunchAsync, CopyAsync, Translator));
             }
         }
 
@@ -732,7 +735,7 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
         }
 
         await ContactActions.CopyAsync(text).ConfigureAwait(true);
-        Message = $"{what} kopiert.";
+        Message = T(TextKeys.Keys.Business.Info.Copied, new { what });
     }
 
     /// <summary>Eine Angabe je Zeile, alle befüllten Felder.</summary>

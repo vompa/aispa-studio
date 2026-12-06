@@ -291,7 +291,10 @@
     "error3": "Das Material wurde nicht geändert.",
     "reload": "{{name}} wird wieder verwendet.",
     "reload2": "{{name}} wird nicht mehr verwendet.",
-    "articleDisabled": "Verknüpftes Produkt (deaktiviert)"
+    "articleDisabled": "Verknüpftes Produkt (deaktiviert)",
+    "noSupplier": "kein Lieferant",
+    "created": "{{name}} angelegt.",
+    "saved": "{{name}} gespeichert."
   },
   "movements": {
     "textBlock": {
@@ -342,7 +345,8 @@
     "batch": "Charge {{batch}}",
     "appointment": "Termin",
     "receipt": "Beleg",
-    "order": "Bestellung"
+    "order": "Bestellung",
+    "expiring": "ablaufend {{date}}"
   },
   "orders": {
     "infoBar": {
@@ -530,7 +534,10 @@
     "summaryReach": "reicht für {{reach}}",
     "summaryBelow": "unter Minimum",
     "summaryExpired": "abgelaufen",
-    "valueNoteSite": "am Standort"
+    "valueNoteSite": "am Standort",
+    "reach_one": "{{count}} Behandlung",
+    "reach_other": "{{count}} Behandlungen",
+    "writtenOff": "{{quantity}} {{unit}} {{item}} ausgebucht."
   },
   "suppliers": {
     "newSupplierButton": {
@@ -907,7 +914,8 @@
     "text2": "Der Code {{code}} gehört zu keinem Material.",
     "text3": "Material anlegen",
     "text4": "Einem Material zuordnen",
-    "allPlaces": "Alle Lagerorte"
+    "allPlaces": "Alle Lagerorte",
+    "found": "{{name}} gefunden."
   },
   "exportDialog": {
     "title": "Lager exportieren",

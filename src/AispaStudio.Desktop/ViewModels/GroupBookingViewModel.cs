@@ -355,7 +355,7 @@ public partial class GroupBookingViewModel : LocalizedViewModel
 
     public bool SharedRoom => Slot?.Slot.SharedRoom == true;
 
-    public string BookText => Slot is not null ? T(TextKeys.Keys.Group.Booking.BookText, new { text = Slot.Text }) : IsOffline ? $"{OfflineStartText} vormerken" : T(TextKeys.Keys.Group.Booking.BookText2);
+    public string BookText => Slot is not null ? T(TextKeys.Keys.Group.Booking.BookText, new { text = Slot.Text }) : IsOffline ? T(TextKeys.Keys.Group.Booking.HoldOffline, new { start = OfflineStartText }) : T(TextKeys.Keys.Group.Booking.BookText2);
 
     /// <summary>Server nicht erreichbar: freie Zeiten gibt es nicht, die Rezeption trägt den Beginn selbst ein.</summary>
     [ObservableProperty]

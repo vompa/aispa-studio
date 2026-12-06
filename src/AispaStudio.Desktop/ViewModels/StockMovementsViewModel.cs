@@ -94,7 +94,7 @@ public sealed partial class StockMovementsViewModel : LocalizedViewModel
         Rows.Clear();
         foreach (var m in (_movements ?? []).Where(m => placeId is null || m.StoragePlaceId == placeId))
         {
-            var detail = new[] { m.Reason, m.Batch is null ? null : T(TextKeys.Keys.Stock.Movements.Batch, new { batch = m.Batch }), m.ExpiresOn is { } expires ? $"ablaufend {StockFormat.Date(expires)}" : null,
+            var detail = new[] { m.Reason, m.Batch is null ? null : T(TextKeys.Keys.Stock.Movements.Batch, new { batch = m.Batch }), m.ExpiresOn is { } expires ? T(TextKeys.Keys.Stock.Movements.Expiring, new { date = StockFormat.Date(expires) }) : null,
                 m.AppointmentId is null ? null : T(TextKeys.Keys.Stock.Movements.Appointment), m.ReceiptId is null ? null : T(TextKeys.Keys.Stock.Movements.Receipt), m.PurchaseOrderId is null ? null : T(TextKeys.Keys.Stock.Movements.Order) };
             Rows.Add(new MovementRow(m.Id, m.At.ToLocalTime().ToString("dd.MM.yy HH:mm", CultureInfo.InvariantCulture), StockFormat.Kind(m.Kind, Translator), m.ItemName, m.StoragePlaceName,
                 StockFormat.Quantity(m.Quantity), m.Quantity < 0, Money.Format(m.UnitCost), string.Join(", ", detail.Where(d => !string.IsNullOrEmpty(d)))));

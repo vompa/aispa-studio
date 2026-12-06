@@ -635,7 +635,8 @@
       "period": "Zeitraum",
       "days": "Tage"
     },
-    "total": "Summe"
+    "total": "Summe",
+    "net": "netto {{amount}}"
   },
   "compare": {
     "documentTitle": "Management-Bericht {{location}} {{from}} bis {{until}}",

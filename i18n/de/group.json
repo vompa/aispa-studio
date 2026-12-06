@@ -13,7 +13,8 @@
     "dateError": "Der Tag liegt vor heute. Bitte heute oder einen späteren Tag wählen.",
     "error": "Bitte {{label}} wählen oder „Name folgt“ einschalten.",
     "treatmentError": "Bitte für {{fullName}} eine Behandlung wählen.",
-    "error2": "Es ist nichts gebucht. Bitte die markierten Felder prüfen."
+    "error2": "Es ist nichts gebucht. Bitte die markierten Felder prüfen.",
+    "holdOffline": "{{start}} vormerken"
   },
   "names": {
     "runningOn": "Gäste ohne Namen laufen auf {{name}}. Die Namen lassen sich später im Termin nachtragen, auch für Sauna und Ruheraum."

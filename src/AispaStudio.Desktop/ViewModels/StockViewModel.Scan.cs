@@ -115,7 +115,7 @@ public sealed partial class StockViewModel
         Overview.Select(item.Id, openDetail: !CanBook);
         if (!CanBook)
         {
-            Message = $"{item.Name} gefunden.";
+            Message = T(TextKeys.Keys.Stock.View.Found, new { name = item.Name });
             return;
         }
 

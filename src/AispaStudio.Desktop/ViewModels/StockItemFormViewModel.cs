@@ -54,14 +54,13 @@ public sealed partial class StockItemFormViewModel : LocalizedViewModel, IFocusT
 
     private static readonly ArticleChoice NoArticle = new(null, "keines");
 
-    private static readonly SupplierChoice NoSupplier = new(null, "kein Lieferant");
-
     private static readonly string[] Inputs =
     [
         nameof(ItemName), nameof(Unit), nameof(UnitCost), nameof(MinimumQuantity), nameof(SelectedArticle), nameof(SelectedSupplier), nameof(SupplierArticleNumber), nameof(PackUnit),
         nameof(PackSize), nameof(CaseUnit), nameof(PacksPerCase), nameof(TreatmentDose), nameof(ExpiryWarningDays), nameof(Barcode),
     ];
 
+    private SupplierChoice _noSupplier;
     private readonly StockViewModel _owner;
     private readonly IWorkstationApi _api;
     private List<ArticleDto> _articles = [];
@@ -76,9 +75,10 @@ public sealed partial class StockItemFormViewModel : LocalizedViewModel, IFocusT
         _owner = owner;
         _api = api;
         Articles = [NoArticle];
-        Suppliers = [NoSupplier];
+        _noSupplier = new(null, T(TextKeys.Keys.Stock.ItemForm.NoSupplier));
+        Suppliers = [_noSupplier];
         SelectedArticle = NoArticle;
-        SelectedSupplier = NoSupplier;
+        SelectedSupplier = _noSupplier;
         _savedSignature = Signature();
     }
 
@@ -235,13 +235,29 @@ public sealed partial class StockItemFormViewModel : LocalizedViewModel, IFocusT
     {
         var selected = SelectedSupplier;
         Suppliers.Clear();
-        Suppliers.Add(NoSupplier);
+        Suppliers.Add(_noSupplier);
         foreach (var supplier in suppliers.Where(s => s.IsActive).OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase))
         {
             Suppliers.Add(new SupplierChoice(supplier.Id, supplier.Name));
         }
 
-        SelectedSupplier = Keep(Suppliers, s => s.Id == selected?.Id, selected) ?? NoSupplier;
+        SelectedSupplier = Keep(Suppliers, s => s.Id == selected?.Id, selected) ?? _noSupplier;
+    }
+
+    protected override void RenewChoiceLists()
+    {
+        var old = _noSupplier;
+        var wasSelected = ReferenceEquals(SelectedSupplier, old);
+        _noSupplier = new(null, T(TextKeys.Keys.Stock.ItemForm.NoSupplier));
+        if (Suppliers.IndexOf(old) is var index and >= 0)
+        {
+            Suppliers[index] = _noSupplier;
+        }
+
+        if (wasSelected)
+        {
+            SelectedSupplier = _noSupplier;
+        }
     }
 
     /// <summary>Der passende Eintrag der Liste; fehlt er, wird der bisherige ergänzt, damit eine Verknüpfung nicht verloren geht.</summary>
@@ -280,7 +296,7 @@ public sealed partial class StockItemFormViewModel : LocalizedViewModel, IFocusT
         _editingCostText = UnitCost;
         MinimumQuantity = StockFormat.Plain(item.MinimumQuantity);
         SelectedArticle = Keep(Articles, a => a.Id == item.ArticleId, item.ArticleId is { } article ? new ArticleChoice(article, T(TextKeys.Keys.Stock.ItemForm.ArticleDisabled)) : NoArticle);
-        SelectedSupplier = Keep(Suppliers, s => s.Id == item.SupplierId, item.SupplierId is { } supplier ? new SupplierChoice(supplier, $"{item.Supplier} (deaktiviert)") : NoSupplier);
+        SelectedSupplier = Keep(Suppliers, s => s.Id == item.SupplierId, item.SupplierId is { } supplier ? new SupplierChoice(supplier, $"{item.Supplier} (deaktiviert)") : _noSupplier);
         SupplierArticleNumber = item.SupplierArticleNumber ?? "";
         Barcode = item.Barcode ?? "";
         PackUnit = item.PackUnit ?? "";
@@ -341,7 +357,7 @@ public sealed partial class StockItemFormViewModel : LocalizedViewModel, IFocusT
             return false;
         }
 
-        await CloseAndReloadAsync(editing is null ? $"{saved.Name} angelegt." : $"{saved.Name} gespeichert.").ConfigureAwait(true);
+        await CloseAndReloadAsync(T(editing is null ? TextKeys.Keys.Stock.ItemForm.Created : TextKeys.Keys.Stock.ItemForm.Saved, new { name = saved.Name })).ConfigureAwait(true);
         return true;
     }
 
@@ -470,7 +486,7 @@ public sealed partial class StockItemFormViewModel : LocalizedViewModel, IFocusT
         UnitCost = "";
         MinimumQuantity = "";
         SelectedArticle = NoArticle;
-        SelectedSupplier = NoSupplier;
+        SelectedSupplier = _noSupplier;
         SupplierArticleNumber = "";
         Barcode = "";
         PackUnit = "";

@@ -129,7 +129,7 @@ public abstract partial class ReportTabViewModel(IWorkstationApi api, TimeProvid
         {
             if (Files is not null && await Files.SaveAsync(suggestedName, typeName, [pattern], content).ConfigureAwait(true))
             {
-                Message = $"{suggestedName} gespeichert.";
+                Message = T(TextKeys.Keys.Report.Tab.Saved, new { fileName = suggestedName });
             }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

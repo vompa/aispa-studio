@@ -247,7 +247,11 @@
     "employeePartSaved": "Stammdaten und Qualifikationen sind gespeichert.",
     "accessNotSaved": "Der Zugang wurde nicht gespeichert.",
     "invitationOpen": "Die Einladung ist noch nicht gesendet. Sende sie oder verwirf die Eingaben.",
-    "accessOpen": "Der Zugang ist noch nicht angelegt. Lege ihn an oder verwirf die Eingaben."
+    "accessOpen": "Der Zugang ist noch nicht angelegt. Lege ihn an oder verwirf die Eingaben.",
+    "flagDutyWarning": "Warnung: {{text}} – {{warning}}",
+    "flagNote": "Hinweis: {{text}}",
+    "flagRule": "Sonderregelung: {{text}}",
+    "flagPower": "Vollmacht: {{text}}"
   },
   "details": {
     "formField": {
@@ -530,7 +534,8 @@
     "deleteMessage": "„{{title}}“ wird gelöscht. Im Verlauf bleibt nur, dass gelöscht wurde.",
     "enterReason": "Trage den Grund ein.",
     "enterNotes": "Trage die Notizen ein.",
-    "enterNote": "Trage die Anmerkung ein."
+    "enterNote": "Trage die Anmerkung ein.",
+    "pdfFileType": "PDF-Datei"
   },
   "overview": {
     "textBlock": {
@@ -797,7 +802,8 @@
     "expiredOn": "Abgelaufen am {{date}}",
     "expiresOn": "Läuft am {{date}} ab",
     "pickScan": "Scan des Zertifikats wählen",
-    "pickScanType": "PDF oder Bild"
+    "pickScanType": "PDF oder Bild",
+    "warningName": "{{title}}, Warnung: {{warning}}"
   },
   "dutyKind": {
     "duty": "Zuständigkeit",

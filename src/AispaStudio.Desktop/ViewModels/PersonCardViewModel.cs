@@ -464,10 +464,10 @@ public sealed partial class PersonCardViewModel : LocalizedViewModel, IEditableA
     public IReadOnlyList<FlagLine> FlagItems => _employee is { } person && _context.Flags.TryGetValue(person.Id, out var flags)
         ?
         [
-            .. (flags.Duties ?? []).Where(d => d.Warning is not null).Select(d => new FlagLine($"Warnung: {d.Text} – {d.Warning}", true)),
-            .. flags.Notes.Select(n => new FlagLine($"Hinweis: {n}", false)),
-            .. flags.Rules.Select(r => new FlagLine($"Sonderregelung: {r}", false)),
-            .. flags.Powers.Select(p => new FlagLine($"Vollmacht: {p}", false)),
+            .. (flags.Duties ?? []).Where(d => d.Warning is not null).Select(d => new FlagLine(T(TextKeys.Keys.Person.Card.FlagDutyWarning, new { text = d.Text, warning = d.Warning }), true)),
+            .. flags.Notes.Select(n => new FlagLine(T(TextKeys.Keys.Person.Card.FlagNote, new { text = n }), false)),
+            .. flags.Rules.Select(r => new FlagLine(T(TextKeys.Keys.Person.Card.FlagRule, new { text = r }), false)),
+            .. flags.Powers.Select(p => new FlagLine(T(TextKeys.Keys.Person.Card.FlagPower, new { text = p }), false)),
             .. (flags.Duties ?? []).Where(d => d.Warning is null).Select(d => new FlagLine(T(TextKeys.Keys.Person.Card.FlagLineText, new { text = d.Text }), false)),
         ]
         : [];

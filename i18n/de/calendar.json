@@ -1189,7 +1189,8 @@
     "waitlistHeader": "Warteliste {{value}}",
     "cancelledHeader": "Storniert {{value}}",
     "columnNoteName": "Hinweis: {{value}}",
-    "sidePanelName": "Seitenleiste"
+    "sidePanelName": "Seitenleiste",
+    "checkedInToast": "{{name}} eingecheckt"
   },
   "entry": {
     "title": "Notiz bearbeiten",
@@ -1456,7 +1457,8 @@
     "breakHere": "Pause hier ({{minutes}} Min.)",
     "onTimeAfterAll": "Doch pünktlich",
     "arrivesLate": "Kommt {{late}}",
-    "minutesLater": "{{minutes}} Min. später"
+    "minutesLater": "{{minutes}} Min. später",
+    "hintName": "{{text}}, Taste {{key}}"
   },
   "messages": {
     "button": {

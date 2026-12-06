@@ -58,8 +58,11 @@ public sealed record PromotionTreatmentChoice(Guid Id, string Name)
 /// <summary>Eine gewählte Behandlung mit ihrem Knopf „Entfernen“.</summary>
 public sealed class ChosenTreatment
 {
-    public ChosenTreatment(Guid id, string name, Action<ChosenTreatment> remove)
+    private readonly ITranslator _translator;
+
+    public ChosenTreatment(Guid id, string name, Action<ChosenTreatment> remove, ITranslator? translator = null)
     {
+        _translator = translator ?? Translations.German;
         Id = id;
         Name = name;
         RemoveCommand = new RelayCommand(() => remove(this));
@@ -69,7 +72,7 @@ public sealed class ChosenTreatment
 
     public string Name { get; }
 
-    public string RemoveName => $"{Name} entfernen";
+    public string RemoveName => _translator.Translate(TextKeys.Keys.Promotions.View.RemoveTreatmentName, new { name = Name });
 
     public IRelayCommand RemoveCommand { get; }
 }
@@ -702,7 +705,7 @@ public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvide
         Touch();
     }
 
-    private ChosenTreatment NewChosen(Guid id, string name) => new(id, name, RemoveTreatment);
+    private ChosenTreatment NewChosen(Guid id, string name) => new(id, name, RemoveTreatment, Translator);
 
     private void RemoveTreatment(ChosenTreatment treatment)
     {

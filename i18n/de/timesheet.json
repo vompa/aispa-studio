@@ -80,7 +80,9 @@
     "plannedOnly": "{{name}}, {{day}}: Soll {{planned}} Stunden, Ist keine Zeiten",
     "running": "{{name}}, {{day}}: Soll {{planned}} Stunden, Ist {{actual}} Stunden, läuft",
     "recorded": "{{name}}, {{day}}: Soll {{planned}} Stunden, Ist {{actual}} Stunden",
-    "warning": ". Warnung: {{warning}}"
+    "warning": ". Warnung: {{warning}}",
+    "hints_one": "Hinweis",
+    "hints_other": "{{count}} Hinweise"
   },
   "country": {
     "at": "Österreich (Arbeitszeitgesetz, Arbeitsruhegesetz)",

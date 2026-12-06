@@ -77,7 +77,7 @@ public sealed record StockRow(Guid ItemId, string Name, string Unit, decimal Qua
         return this with
         {
             Translator = translator,
-            ReachText = StockOverviewViewModel.Reach(treatments),
+            ReachText = StockOverviewViewModel.Reach(treatments, translator),
             StatusText = status,
             HasBar = minimum > 0,
             Fill = minimum > 0 ? Math.Min(1d, (double)(Quantity / (2 * minimum))) : 0,
@@ -320,12 +320,8 @@ public sealed partial class StockOverviewViewModel : LocalizedViewModel
 
     private AsyncRelayCommand ChangeCommandFor(Guid itemId) => new(() => ChangeAsync(itemId));
 
-    internal static string Reach(int? treatments) => treatments switch
-    {
-        null => "",
-        1 => "1 Behandlung",
-        _ => $"{treatments} Behandlungen",
-    };
+    internal static string Reach(int? treatments, ITranslator translator) =>
+        treatments is { } count ? translator.Translate(TextKeys.Keys.Stock.Overview.Reach, new { count }) : "";
 
     /// <summary>Das Material reicht laut Richtwert nur noch für wenige Behandlungen.</summary>
     internal static bool IsFew(int? treatments) => treatments is { } count && count <= FewTreatments;
@@ -371,6 +367,6 @@ public sealed partial class StockOverviewViewModel : LocalizedViewModel
             return;
         }
 
-        await _owner.ReloadAsync($"{StockFormat.Quantity(batch.Quantity)} {batch.Unit} {batch.ItemName} ausgebucht.").ConfigureAwait(true);
+        await _owner.ReloadAsync(T(TextKeys.Keys.Stock.Overview.WrittenOff, new { quantity = StockFormat.Quantity(batch.Quantity), unit = batch.Unit, item = batch.ItemName })).ConfigureAwait(true);
     }
 }

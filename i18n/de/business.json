@@ -175,7 +175,8 @@
     "visibleManagement": "Leitung",
     "copyWhatAll": "Angaben",
     "restored": "Zurückgeholt.",
-    "areaTitle": "Betriebsinfo"
+    "areaTitle": "Betriebsinfo",
+    "copied": "{{what}} kopiert."
   },
   "category": {
     "insurance": "Versicherung",
@@ -213,6 +214,7 @@
     "phone": "Telefon",
     "mobile": "Mobil",
     "claimsHotline": "Schadenshotline",
-    "email": "E-Mail"
+    "email": "E-Mail",
+    "copyName": "{{label}} {{value}} kopieren"
   }
 }

@@ -165,15 +165,7 @@ public sealed partial class LocalizationTests
 
     // Alle Masken und Steuerelemente mit Katalogtexten (T-207): jede AXAML-Datei mit „{loc:T“, aufgelöst über ihren x:Class.
     public static TheoryData<Type> UmgestellteMasken() =>
-        [.. LocalizedViewTypes().Where(t => !MasksWithTextsInCode.Contains(t.Name)).OrderBy(t => t.Name, StringComparer.Ordinal)];
-
-    // Masken, die neben dem AXAML noch feste Texte aus C# zeigen (Code-behind, eigene Steuerelemente, Standardtexte
-    // von SidePanelHeader und AiPill) oder bewusste Literale tragen. Sie folgen dem Sprachwechsel erst nach den C#-Blöcken der i18n-Umstellung;
-    // jeder Block streicht hier die Masken, die er fertig hat.
-    private static readonly string[] MasksWithTextsInCode =
-    [
-        "ClosuresPageView", "CompanyView", "PosView", "RemindersView", "ReportsView", "TeamView", "TreatmentEditorView",
-    ];
+        [.. LocalizedViewTypes().OrderBy(t => t.Name, StringComparer.Ordinal)];
 
     private static readonly string[] Languages = [I18NextTranslator.DefaultLanguage, I18NextTranslator.PseudoLanguage];
 

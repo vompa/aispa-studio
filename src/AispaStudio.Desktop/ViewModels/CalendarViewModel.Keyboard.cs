@@ -50,7 +50,8 @@ public partial class CalendarViewModel
         get
         {
             var hints = CanUndo ? [new KeyHint("Strg+Z", T(TextKeys.Keys.Calendar.View.KeyHintText), Key.Z, KeyModifiers.Control), .. BaseKeyHints] : BaseKeyHints;
-            return CanResetView ? [.. hints, new KeyHint("Strg+R", T(TextKeys.Keys.Calendar.View.KeyHintText2), Key.R, KeyModifiers.Control)] : hints;
+            IReadOnlyList<KeyHint> shown = CanResetView ? [.. hints, new KeyHint("Strg+R", T(TextKeys.Keys.Calendar.View.KeyHintText2), Key.R, KeyModifiers.Control)] : hints;
+            return [.. shown.Select(hint => hint with { Translator = Translator })];
         }
     }
 
@@ -1006,7 +1007,9 @@ public sealed record KeyHint(string Key, string Text, Avalonia.Input.Key? Press 
 
     public string Tip => BlockedReason ?? $"{Text} ({Key})";
 
-    public string AccessibleName => $"{Text}, Taste {Key}";
+    public ITranslator Translator { get; init; } = Translations.German;
+
+    public string AccessibleName => Translator.Translate(TextKeys.Keys.Calendar.Keyboard.HintName, new { text = Text, key = Key });
 }
 
 public sealed record KeyHintGroup(string Title, IReadOnlyList<KeyHint> Keys)

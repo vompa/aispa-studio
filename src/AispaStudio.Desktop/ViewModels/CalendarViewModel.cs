@@ -1595,7 +1595,7 @@ public partial class CalendarViewModel : LocalizedViewModel
         }
         else if (before.Status == AppointmentStatus.Booked && after.Status == AppointmentStatus.CheckedIn)
         {
-            ShowToast($"{after.CustomerName} eingecheckt", new MoveUndo(before, UndoKind.CheckIn, after.Version));
+            ShowToast(T(TextKeys.Keys.Calendar.View.CheckedInToast, new { name = after.CustomerName }), new MoveUndo(before, UndoKind.CheckIn, after.Version));
         }
         else if (before.Status == AppointmentStatus.Cancelled && after.Status == AppointmentStatus.Booked)
         {

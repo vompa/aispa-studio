@@ -69,7 +69,7 @@ Nicht erkannt: einzelne Wörter ohne Umlaut in C# ohne Platzhalter daneben (auch
 - Tests, die einen Text der Oberfläche suchen oder vergleichen, holen ihn über den Schlüssel: `UiText.T("stock.suppliers.newSupplierButton.content")`, mit Werten `UiText.T(key, new { count = 2 })`. Neue Tests prüfen keine fest geschriebenen deutschen Oberflächentexte mehr.
 - Quelltextprüfungen lesen AXAML mit `UiText.Axaml(pfad)`, also mit dem deutschen Katalogtext an der Stelle jedes `{loc:T …}`. Ohne das prüfen sie nach der Umstellung nichts mehr.
 - Ausnahme: wenige benannte Wortlaut-Tests für Pflichttexte (`mandatory`) und die Zeichengleichheit bei der Umstellung. Namen der Testmethoden bleiben deutsch.
-- `LocalizationTests` zeigt jede Maske mit Katalogtexten in der Pseudosprache (aufgelöst über `x:Class`); ein Text, der gleich bleibt, ist noch fest. Masken mit Resten im C# stehen in `MasksWithTextsInCode`; wer die Reste umstellt, streicht die Maske dort. Ein weiterer Test lädt jede dieser Masken und prüft auf „⚠“ und auf Bindungen, die in einer nicht bindbaren Eigenschaft als Typname landen.
+- `LocalizationTests` zeigt jede Maske mit Katalogtexten in der Pseudosprache (aufgelöst über `x:Class`); ein Text, der gleich bleibt, ist noch fest. Eine Ausnahmeliste je Maske gibt es nicht mehr; benannt bleiben nur die Texte der Steuerelemente (`ControlTexts`) und Wortlaut, der in jeder Sprache gleich ist (`UntranslatedLiterals`). Ein weiterer Test lädt jede dieser Masken und prüft auf „⚠“ und auf Bindungen, die in einer nicht bindbaren Eigenschaft als Typname landen.
 
 ## Nicht übersetzt
 

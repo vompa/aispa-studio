@@ -24,7 +24,7 @@ public sealed class DutyRow(string title, IReadOnlyList<string> lines, string? w
     public bool IsEditable => isEditable;
 
     /// <summary>Für den Screenreader: die Warnung gehört zum Namen der Zeile, nicht nur zur Farbe.</summary>
-    public string AutomationName => warning is null ? title : $"{title}, Warnung: {warning}";
+    public string AutomationName => warning is null ? title : Translator.Translate(TextKeys.Keys.Person.DutyRow.WarningName, new { title, warning });
 
     public IRelayCommand EditCommand => edit;
 
@@ -307,7 +307,10 @@ public sealed partial class PersonDutiesViewModel : CardFormViewModel, ISavesFil
         var title = duty.IsExpired ? T(TextKeys.Keys.Person.DutyRow.ExpiredTitle, new { name = duty.DutyTypeName }) : duty.DutyTypeName;
         return new DutyRow(title, lines, null, duty.IsExpired, IsEditable,
             new AsyncRelayCommand(() => OpenFormAsync(() => OpenDuty(duty)), () => !IsEditing),
-            new AsyncRelayCommand(() => DeleteAsync(T(TextKeys.Keys.Person.DutyKind.Duty), duty.DutyTypeName, $"{_dutiesPath}/{duty.Id}"), () => !IsEditing));
+            new AsyncRelayCommand(() => DeleteAsync(T(TextKeys.Keys.Person.DutyKind.Duty), duty.DutyTypeName, $"{_dutiesPath}/{duty.Id}"), () => !IsEditing))
+        {
+            Translator = Translator,
+        };
     }
 
     private DutyRow ToRow(StaffCertificateDto certificate)

@@ -682,7 +682,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
         KpiGroups = [.. report.Kpis.Select((k, i) => (Kpi: k, Tile: Kpis[i])).GroupBy(k => k.Kpi.Group ?? T(TextKeys.Keys.Management.Report.Figures))
             .Select(g => new KpiGroupRow(g.Key, [.. g.Select(k => k.Tile)]))];
         Trend = report.Trend ?? [];
-        RevenueByAccount = [.. report.RevenueByAccount.Select(r => new RevenueRow(r.CostCenter is { } center ? $"{r.Label} ({center})" : r.Label, Money.Format(r.Gross), $"netto {Money.Format(r.Net)}"))];
+        RevenueByAccount = [.. report.RevenueByAccount.Select(r => new RevenueRow(r.CostCenter is { } center ? $"{r.Label} ({center})" : r.Label, Money.Format(r.Gross), T(TextKeys.Keys.Management.Figures.Net, new { amount = Money.Format(r.Net) })))];
         RevenueByPayment = [.. report.RevenueByPayment.Select(r => new RevenueRow(r.Label, Money.Format(r.Gross), ""))];
         Employees = [.. report.Employees.Select(e => new EmployeeKpiRow(
             e.Name, Number(e.ShiftHours, 1), Number(e.TreatmentHours, 1), $"{e.Utilization} %", e.RevenuePerHour is { } revenue ? Money.Format(revenue) : "–"))];

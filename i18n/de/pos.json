@@ -753,7 +753,8 @@
     "deduct_one": "{{count}} Termin abziehen",
     "deduct_other": "{{count}} Termine abziehen",
     "goesWith": "Passt dazu: {{name}}",
-    "onShelf": "{{price}} · {{quantity}} {{unit}} am Regal"
+    "onShelf": "{{price}} · {{quantity}} {{unit}} am Regal",
+    "addName": "{{name}} dazugeben"
   },
   "offline": {
     "paymentsOnly": "Ohne Verbindung nur bar oder mit Karte am eigenständigen Gerät.",
@@ -815,7 +816,8 @@
     "positions_one": "{{count}} Position",
     "positions_other": "{{count}} Positionen",
     "title": "Aktion „{{name}}“ {{discount}}",
-    "detail": "{{positions}}, zusammen −{{amount}}"
+    "detail": "{{positions}}, zusammen −{{amount}}",
+    "applyName": "{{title}} anwenden"
   },
   "substitute": {
     "checkedIn": "Eingecheckt: {{name}}",

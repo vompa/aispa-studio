@@ -584,7 +584,7 @@ public sealed partial class ManagementReportViewModel
         EmployeesTotal = EmployeesTotalOf(report);
         var lapsingCount = (int)(report.Kpis.FirstOrDefault(k => k.Key == "lapsingRegulars")?.Value ?? 0);
         LapsingGuestsInfo = lapsingCount > (report.LapsingGuests?.Count ?? 0) ? T(TextKeys.Keys.Management.Dash.ListShows, new { shown = report.LapsingGuests?.Count ?? 0, total = lapsingCount }) : null;
-        RevenueByAccountTotal = report.RevenueByAccount.Count == 0 ? null : new RevenueRow(T(TextKeys.Keys.Management.Figures.Total), Money.Format(report.RevenueByAccount.Sum(r => r.Gross)), $"netto {Money.Format(report.RevenueByAccount.Sum(r => r.Net))}");
+        RevenueByAccountTotal = report.RevenueByAccount.Count == 0 ? null : new RevenueRow(T(TextKeys.Keys.Management.Figures.Total), Money.Format(report.RevenueByAccount.Sum(r => r.Gross)), T(TextKeys.Keys.Management.Figures.Net, new { amount = Money.Format(report.RevenueByAccount.Sum(r => r.Net)) }));
         RevenueByPaymentTotal = report.RevenueByPayment.Count == 0 ? null : new RevenueRow(T(TextKeys.Keys.Management.Figures.Total), Money.Format(report.RevenueByPayment.Sum(r => r.Gross)), "");
         LossesByEmployee = [.. (report.LossesByEmployee ?? []).Select(LossRowOf)];
         LossesByTreatment = [.. (report.LossesByTreatment ?? []).Select(LossRowOf)];

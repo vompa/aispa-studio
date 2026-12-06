@@ -8,9 +8,12 @@ namespace AispaStudio.Desktop.ViewModels;
 /// <summary>Eine Zelle in den Zeiten: Soll und Ist eines Tages einer Person mit Hinweisen; ein Klick öffnet den Tag.</summary>
 public sealed partial class TimesheetCellViewModel : ObservableObject
 {
+    private readonly ITranslator _texts;
+
     public TimesheetCellViewModel(TimesheetRowViewModel row, TimesheetDay day, Action<TimesheetRowViewModel, TimesheetCellViewModel> open, ITranslator? translator = null)
     {
         var texts = translator ?? Translations.German;
+        _texts = texts;
         Row = row;
         Day = day;
         Warnings = day.Warnings;
@@ -43,7 +46,7 @@ public sealed partial class TimesheetCellViewModel : ObservableObject
     public bool HasWarnings => Warnings.Count > 0;
 
     /// <summary>„Hinweis“ bzw. „2 Hinweise“: die Zelle bleibt schmal, der Wortlaut steht im Tooltip und bei den Zeiten des Tages.</summary>
-    public string WarningHint => Warnings.Count == 1 ? "Hinweis" : $"{Warnings.Count} Hinweise";
+    public string WarningHint => _texts.Translate(TextKeys.Keys.Timesheet.Cell.Hints, new { count = Warnings.Count });
 
     public string WarningTip => string.Join('\n', Warnings);
 

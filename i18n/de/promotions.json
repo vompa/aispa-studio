@@ -174,7 +174,8 @@
     "dateRange": "{{from}} bis {{until}}",
     "treatmentGone": "Behandlung (nicht mehr im Angebot)",
     "restored": "Zurückgeholt.",
-    "leadHoursExample": "z. B. 24"
+    "leadHoursExample": "z. B. 24",
+    "removeTreatmentName": "{{name}} entfernen"
   },
   "dayPart": {
     "morning": "Vormittag",
