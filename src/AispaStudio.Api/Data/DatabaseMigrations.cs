@@ -25,13 +25,35 @@ internal static partial class DatabaseMigrations
         var logger = scopedServices.GetRequiredService<ILoggerFactory>().CreateLogger(nameof(DatabaseMigrations));
         await using var gate = await MigrationLock.TryAcquireAsync(
             aispa.Database.GetConnectionString(), () => WaitingForLock(logger), cancellationToken);
+        var online = scopedServices.GetRequiredService<OnlineDbContext>();
+        // Vor jeder Migration prüfen: eine ältere App darf an einer neueren Datenbank nicht einmal teilweise migrieren oder starten.
+        await EnsureNotNewerAsync(aispa, cancellationToken);
+        await EnsureNotNewerAsync(online, cancellationToken);
         await aispa.Database.MigrateAsync(cancellationToken);
-        await scopedServices.GetRequiredService<OnlineDbContext>().Database.MigrateAsync(cancellationToken);
+        await online.Database.MigrateAsync(cancellationToken);
         // Änderungsprotokoll für den Abgleich an alle Tabellen, auch an die aus Migrationen dieses Laufs (ADR 0041).
         await ChangeLog.AttachAsync(aispa, cancellationToken);
         if (further is not null)
         {
             await further();
+        }
+    }
+
+    /// <summary>Migrationen, die in der Datenbank stehen, die dieser Build aber nicht kennt.</summary>
+    internal static IReadOnlyList<string> FindUnknownApplied(IEnumerable<string> applied, IEnumerable<string> known)
+    {
+        var knownSet = known.ToHashSet(StringComparer.Ordinal);
+        return applied.Where(id => !knownSet.Contains(id)).ToList();
+    }
+
+    private static async Task EnsureNotNewerAsync(DbContext context, CancellationToken cancellationToken)
+    {
+        // Ohne Datenbank oder Verlaufstabelle liefert EF eine leere Liste: frische Datenbanken laufen wie bisher.
+        var applied = await context.Database.GetAppliedMigrationsAsync(cancellationToken);
+        var unknown = FindUnknownApplied(applied, context.Database.GetMigrations());
+        if (unknown.Count > 0)
+        {
+            throw new DatabaseNewerThanAppException(unknown);
         }
     }
 
@@ -111,4 +133,12 @@ internal static partial class DatabaseMigrations
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Warte auf die Migrationssperre: ein anderer Lauf migriert diese Datenbank gerade")]
     private static partial void WaitingForLock(ILogger logger);
+}
+
+/// <summary>Die Datenbank gehört zu einem neueren Stand der App, als dieser Build kennt.</summary>
+internal sealed class DatabaseNewerThanAppException(IReadOnlyList<string> unknownMigrations) : Exception(
+    "Diese Datenbank gehört zu einem neueren Stand von AISPA Studio. Die neuere App starten oder diese App aktualisieren. "
+    + $"Unbekannte Migration: {unknownMigrations[0]}.")
+{
+    public IReadOnlyList<string> UnknownMigrations { get; } = unknownMigrations;
 }

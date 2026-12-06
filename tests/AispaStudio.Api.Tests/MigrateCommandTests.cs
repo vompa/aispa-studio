@@ -156,6 +156,38 @@ public sealed class MigrateCommandTests(ApiFixture fixture)
     }
 
     [Fact]
+    public void Unbekannte_angewandte_Migrationen_werden_gefunden_Gleiche_und_aeltere_nicht()
+    {
+        Assert.Empty(DatabaseMigrations.FindUnknownApplied(["A", "B"], ["A", "B", "C"]));
+        Assert.Empty(DatabaseMigrations.FindUnknownApplied([], ["A"]));
+        Assert.Equal(["Z"], DatabaseMigrations.FindUnknownApplied(["A", "Z"], ["A", "B"]));
+    }
+
+    [Theory]
+    [InlineData("public")]
+    [InlineData("online")]
+    public async Task Datenbank_eines_neueren_Standes_endet_mit_1_und_bleibt_unveraendert(string schema)
+    {
+        var connection = await fixture.CreateDatabaseAsync(Ct);
+        Assert.Equal(0, (await RunAsync(connection, ["migrate"])).ExitCode);
+        await using (var db = new NpgsqlConnection(connection))
+        {
+            await db.OpenAsync(Ct);
+            await using var insert = new NpgsqlCommand(
+                $"""INSERT INTO {schema}."__EFMigrationsHistory" ("MigrationId", "ProductVersion") VALUES ('99991231000000_FromTheFuture', '10.0.0')""", db);
+            await insert.ExecuteNonQueryAsync(Ct);
+        }
+
+        var before = await ScalarAsync(connection, $"""SELECT count(*) FROM {schema}."__EFMigrationsHistory" """);
+        var result = await RunAsync(connection, ["migrate"]);
+
+        Assert.Equal(1, result.ExitCode);
+        Assert.Contains("neueren Stand von AISPA Studio", result.Output, StringComparison.Ordinal);
+        Assert.Contains("99991231000000_FromTheFuture", result.Output, StringComparison.Ordinal);
+        Assert.Equal(before, await ScalarAsync(connection, $"""SELECT count(*) FROM {schema}."__EFMigrationsHistory" """));
+    }
+
+    [Fact]
     public async Task Fehlende_Verbindung_endet_mit_einem_Code_ungleich_0()
     {
         var result = await RunAsync(connection: null, ["migrate"]);

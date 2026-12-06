@@ -10537,3 +10537,16 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Nicht geprüft:** echter Update-Lauf über Velopack mit echtem PostgreSQL, volle Suite.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): zwei neue Hilfesätze (Einzelplatz, Sicherung), kurz, ohne Konjunktiv; kein neuer Oberflächentext.
 - **Testaufwand:** 3 neue Testmethoden; langsame Läufe: rot 1, grün 2 (der erste scheiterte an einer falschen Erwartung im neuen Test).
+
+## Ältere App an neuerer Datenbank (Aufgabe T-232, 06.12.2026)
+
+- **Problem:** Setup-Installation und ZIP-Ordner teilen sich den Datenordner. Startet die ältere App an einer Datenbank, die die neuere App migriert hat, arbeitet sie auf einem Schema, das sie nicht kennt. `MigrateAsync` spielt nur Fehlendes ein und prüft nichts darüber hinaus.
+- **Änderung:** `DatabaseMigrations.ApplyAsync` vergleicht vor jeder Migration, unter der Sperre, die angewandten Migrationen von `AispaDbContext` und `OnlineDbContext` mit denen des Builds (`FindUnknownApplied`). Steht eine unbekannte darin, bricht der Lauf mit `DatabaseNewerThanAppException` ab: „Diese Datenbank gehört zu einem neueren Stand von AISPA Studio …“ samt der ersten unbekannten Migration. Der Befehl `migrate` endet dann mit Exitcode 1, der Start der API scheitert und die Meldung steht im Protokoll, dessen letzte Zeilen die Seite „Einzelplatz startet nicht“ zeigt. Eine neue Datenbank, eine gleiche und eine ältere laufen wie bisher.
+- **Detailentscheidungen:**
+  - Beide Prüfungen laufen vor der ersten Migration, damit eine ältere App nicht einmal teilweise migriert.
+  - Der Schlüsselring (`KeyStoreDbContext`) wird nicht geprüft: Er migriert nur mit `DataProtection:Store=Database` getrennt in `KeyStoreMigration`, nicht in `ApplyAsync`. Eine neue Oberfläche entsteht nicht.
+  - Der Hilfetext in `einzelplatz.md` nennt den geteilten Datenordner und die Folge.
+- **Geprüft:** 2 neue Testmethoden in `MigrateCommandTests` (3 Fälle): reine Vergleichsfunktion; Datenbank mit unbekannter Migration in `public` und in `online` endet mit Exitcode 1, Meldung im Ausgabetext, Verlauf unverändert. Vor der Änderung rot (Prüfung abgeschaltet), danach grün.
+- **Nicht geprüft:** echter Lauf der Desktop-App mit zwei Fassungen, Anzeige der Meldung auf der Seite „Einzelplatz startet nicht“, volle Suite.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): ein neuer Hilfeabsatz mit kurzen Sätzen, ohne Konjunktiv und ohne „bitte“; kein neuer Oberflächentext, die Meldung steht im Protokoll.
+- **Testaufwand:** 2 neue Testmethoden; langsame Läufe: rot 1, grün 1.

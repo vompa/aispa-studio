@@ -54,6 +54,7 @@ Zum Ansehen in der Startauswahl **Beispiel-Spa ansehen** wählen. Für Skripte u
 - Die Verwaltung läuft nur in der Windows-App.
 - Startet der Einzelplatz nicht, zeigt die App „Einzelplatz startet nicht“. Dort stehen der Grund und der Pfad zum Protokoll. Von dort geht auch „Aus einer Sicherung wiederherstellen“.
 - Die Datenbank läuft nur mit der PostgreSQL-Version, die sie angelegt hat. Bringt ein Update eine andere Version mit, startet die App die Datenbank nicht. Die App nennt beide Versionen. Die Daten gehen dabei nicht verloren. Ein Wechsel der Version braucht einen eigenen Umzug der Daten. Dafür den Support rufen.
+- Die Setup-Installation und der ZIP-Ordner teilen sich diesen Datenordner. Hat die neuere App die Daten schon umgestellt, startet die ältere App nicht. Die App meldet, dass die Datenbank zu einem neueren Stand gehört. Die Daten bleiben unverändert. Dann die neuere App starten.
 
 Ohne Abgleich ist der PC die einzige Kopie aller Daten. Deshalb gehört zum Einzelplatz immer die tägliche Sicherung. Mehr dazu steht unter „Sicherung“.
 
