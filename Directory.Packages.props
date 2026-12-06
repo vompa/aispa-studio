@@ -71,6 +71,8 @@
     <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="$(AspNetCoreVersion)" />
     <!-- Live-Tests der Windows-App über UI Automation (ADR 0090), MIT -->
     <PackageVersion Include="FlaUI.UIA3" Version="5.0.0" />
+    <!-- Pfad-Test der Windows-App liest deren Quelltext als Syntaxbaum (ADR 0113), MIT; dieselbe Fassung, die Wolverine (JasperFx.RuntimeCompiler) und EF Core Design ohnehin mitbringen. -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
     <PackageVersion Include="Testcontainers.PostgreSql" Version="4.16.0" />
     <PackageVersion Include="Testcontainers.Redis" Version="4.16.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.3" />

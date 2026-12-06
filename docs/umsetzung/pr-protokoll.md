@@ -9712,3 +9712,24 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
   - **Vor dem Fehlerbehandler eingehängt,** damit auch ProblemDetails komprimiert werden.
 - **Geprüft:** `DesktopApiPathTests` und `ApiCompressionTests` 29 von 29 grün. Gegenprobe: Ohne `.WithoutCompression()` an `CreateInvitation` und mit einem falschen Pfad in `AbsenceRequestsViewModel` schlugen beide Tests mit der erwarteten Meldung fehl. `web/openapi` unverändert. Der Release-Build der ganzen Lösung, `dotnet format` und die volle API-Testsuite liefen beim Commit noch.
 - **Testaufwand:** 2 neue Testklassen (1 ohne Server, 1 mit API); drei Läufe der beiden Klassen (Docker fehlte, grün, Gegenprobe rot).
+
+## API-Vertrag geschärft: Fehler, 401, Dateien, Passkeys und strenger Pfad-Test (ADR 0113, Paket 2, 06.12.2026)
+
+- **Auftrag:** Paket 2 nach ADR 0113: das OpenAPI-Dokument so genau machen, dass Web und Windows-App sich darauf verlassen können, und den Pfad-Test der Windows-App von Literalen auf aufgelöste Aufrufe heben (Plan eines Reviewers, am Code geprüft).
+- **Was:**
+  - `System/OpenApiContract.cs` (Operations- und Dokument-Transformer): Fehler ohne Rumpf als `application/problem+json`, 401 als gemeinsame Antwort `Unauthorized`, Dateien über `.ProducesFile(…)` oder als `application/octet-stream`, Schemas `PasskeyRequestOptions` und `PasskeyCreationOptions`. Einzelfälle: `DownloadLocalAiModel` und `ResolveSyncConflict` mit `TypedResults`, die beiden Weiterleitungen mit `.Produces(302)`, 16 PDF-, 5 iCal- und ein CSV-Endpunkt mit `.ProducesFile`.
+  - Web: `api/problem.ts` (`Problem`, `problemOf`, `problemText`, `fieldErrors`) statt sechs eigener Umwandlungen; Passkeys über `api.POST`.
+  - Windows-App: sieben Aufrufe mit `<object>` lesen den Vertragstyp, je Zweig über eine kleine generische Hilfsmethode (`SaveAsync<TDto>`, `AddAsync<TDto>`).
+  - `DesktopApiPathTests` liest Windows-App und Client als Syntaxbaum und prüft jeden Aufruf streng; neue Datei `DesktopApiPathTests.Sources.cs` mit der Auflösung.
+- **Detailentscheidungen:**
+  - **Abmelde-Endpunkte nicht als `text/html`:** Der Plan sah `FileResponse("text/html")` vor. Tatsächlich antwortet `UnsubscribeOneClick` (POST) mit leerem 200 und `UnsubscribeOneClickPage` (GET) mit einer Weiterleitung. Der GET bekommt `.Produces(302)`, der POST steht mit Grund in der Ausnahmeliste von `OpenApiContractTests`.
+  - **401 auch aus dem Rückgabetyp:** Endpunkte, die selbst `TypedResults.Unauthorized()` zurückgeben (Passkey-Anmeldung), nennen 401 ebenfalls; sonst fehlte es gerade dort.
+  - **`.ProducesFile` am Endpunkt, nicht im Helfer:** `DocumentFiles.Pdf` gibt ein Ergebnis zurück und kann keine Metadaten setzen; ein eigener Ergebnistyp hätte alle `Results<…>`-Signaturen geändert. Exporte mit wählbarem Format bleiben `application/octet-stream`.
+  - **`attestationFormats`** steht im Schema der Creation-Optionen, weil Identity das Feld schreibt; lib.dom kennt es nicht, das stört den Typ nicht.
+  - **Auflösung im Pfad-Test:** nur Syntax, Tiefe höchstens 8. Ein Loch wird nur ersetzt, wenn alle Werte wie ein Pfadteil aussehen und es höchstens zwölf sind. Statische Methoden zählen nur über ihren Klassennamen als Aufrufstelle (sonst mischte `AppointmentRestorer.AskAsync` in `DeletionDialog.AskAsync`). Ausnahmen für Aufrufe stehen als „Datei: Methode(Argument)“, eine Ausnahme kann bekannte Werte für das Loch nennen (`ClosuresViewModel`: `send-now`, `cancel`).
+- **Geprüft:**
+  - Dokument vorher: 42 Operationen ohne Erfolgsantwort, 8 mit 200 ohne Rumpf, 366 Fehler ohne Rumpf, keine 401. Nachher: jede Operation mit Erfolg, eine 200 ohne Rumpf mit Grund, jeder Fehler mit Rumpf, 589 Operationen mit 401, jede mit 403 auch mit 401.
+  - Pfad-Test: 657 Literale (178 Dateien) großzügig, 614 Aufrufe streng; 100 von 106 zusammengesetzten Pfaden aufgelöst, 6 Ausnahmen mit Grund. Gegenprobe: ein falsches Segment in `StoragePlacesViewModel`, die fehlende Ausnahme für `api/hooks/` und die Werte von `ClosuresViewModel` ohne Ausnahme ließen die Tests mit den erwarteten Meldungen scheitern (auch „Aktionswert unbekannt“).
+  - API-Tests: `OpenApiContractTests`, `DesktopApiPathTests`, `ApiVersionTests`, `AuthEndpointTests`, `LocalAiTests`, `RetentionTests`, `StaffDutyTests`, `SyncTests`, `ApiCompressionTests`, `ChannelScanTests`, `HostingRoleTests`, `SystemEndpointTests`, `CustomerExportTests`: 170 von 170 grün. Die volle Suite lief nicht.
+  - Web: `tsc -b`, `lint`, `format:check`, `knip:check` ohne neue Funde, Vitest 430 von 430, Build mit Bundle-Grenze. `dotnet format` und Release-Build der ganzen Lösung ohne Warnung. Die Desktop-Tests laufen nur unter Windows und liefen nicht.
+- **Testaufwand:** 1 neue Testklasse (`OpenApiContractTests`, 3 Regeln über das Dokument, 2 mit Server), `DesktopApiPathTests` umgebaut (2 Regeln, 4 Theorien mit 29 Fällen), 2 neue Vitest-Dateien (7 Tests).
