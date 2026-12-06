@@ -9712,3 +9712,12 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
   - **Vor dem Fehlerbehandler eingehängt,** damit auch ProblemDetails komprimiert werden.
 - **Geprüft:** `DesktopApiPathTests` und `ApiCompressionTests` 29 von 29 grün. Gegenprobe: Ohne `.WithoutCompression()` an `CreateInvitation` und mit einem falschen Pfad in `AbsenceRequestsViewModel` schlugen beide Tests mit der erwarteten Meldung fehl. `web/openapi` unverändert. Der Release-Build der ganzen Lösung, `dotnet format` und die volle API-Testsuite liefen beim Commit noch.
 - **Testaufwand:** 2 neue Testklassen (1 ohne Server, 1 mit API); drei Läufe der beiden Klassen (Docker fehlte, grün, Gegenprobe rot).
+
+### Nach drei Reviews und einer Diskussionsrunde (06.12.2026)
+
+- **Auftrag:** „Lass das 3 Fable Reviewer nochmal checken“, danach Diskussion, Verfeinerung und Umsetzung, auch der Folgeaufgaben.
+- **Befund, belegt:** Anamnese-Link und Papierbogen trugen ein Zugangs-Token und wurden komprimiert. Die Liste der Geheimnis-Typen stand im Test, nicht im Code. `MinimumLength` griff nie. Der Kalender-Feed (`CalendarFeedDto.Path`) fand erst die Verfeinerung.
+- **Was:** Neues Attribut `[SecretInBody]` in `AispaStudio.Contracts` an 15 Antworttypen. `ApiCompression` nimmt jeden Endpunkt aus, dessen Antworttyp es enthält, auch verschachtelt, und jeden ohne bekannten Antworttyp. Anfragen mit `Sec-Fetch-Site` `same-site` oder `cross-site` bleiben unkomprimiert. `MinimumLength` ist gestrichen, die zwei `.WithoutCompression()` entfallen. Der Service Worker von „Mein Tag“ legt den Plan ohne `Content-Encoding` und `Content-Length` ab.
+- **Detailentscheidungen:** Gutscheincodes bleiben komprimiert (in Belegen und auf jedem Ausdruck, die Abfrage antwortet nur auf den ganzen Code). Ein Wächter meldet Text-Eigenschaften auf `Token`, `Secret`, `Password`, `Url`, `Link` oder `Path` in Antworttypen ohne Kennzeichen; beim ersten Lauf fand er drei Zahlungslinks von Stripe (gekennzeichnet) und `RegisterCompliance.ExportPath` (begründet in `NotSecret`).
+- **Geprüft:** `ApiCompressionTests` und `DesktopApiPathTests` 37 von 37 (Debug-Build), Build ohne Warnung, `dotnet format` der geänderten Dateien ohne Befund. `web/src/myday/sw.test.ts` 2 von 2, ohne die Änderung an `sw.js` 2 von 2 rot. Die volle API-Suite vom vorigen Stand brach am Speicher des Containers ab (parallel zu zwei Builds), nicht an einem Test; sie wird wiederholt.
+- **Testaufwand:** 5 neue Testfälle in `ApiCompressionTests`, 1 neue Web-Testdatei.

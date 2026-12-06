@@ -55,6 +55,7 @@ public sealed record CalendarSubscriptionInput(string Name, string Url, Subscrip
 /// <c>IsPreset</c>: vorab eingetragenes Abo (Feiertage nach Land), lässt sich ändern und ausschalten, nicht löschen.
 /// <c>OpenConflicts</c>: Tage, die laut Abo und laut Regel-Feiertagen verschieden sind und noch keine Entscheidung haben.
 /// </summary>
+[SecretInBody]
 public sealed record CalendarSubscriptionDto(
     Guid Id,
     string Name,

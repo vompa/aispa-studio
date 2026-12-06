@@ -25,9 +25,11 @@ public sealed record AnamnesisCheck(bool Check);
 public sealed record AnamnesisLinkRequest(Guid? AppointmentId, string? Language);
 
 /// <summary>Link für das Tablet am Empfang: kurz gültig und nur einmal verwendbar.</summary>
+[SecretInBody]
 public sealed record AnamnesisTabletLink(string Url, DateTimeOffset ExpiresAt);
 
 /// <summary>Alles für den Papierbogen: Fragen, für wen, und ein QR-Code-Link, falls die Kundin lieber am Handy ausfüllt.</summary>
+[SecretInBody]
 public sealed record AnamnesisPaperSheet(
     AnamnesisFormDefinition Form,
     string CustomerName,

@@ -153,12 +153,14 @@ public sealed record InvitationDto(
     bool PlainReports = true);
 
 /// <summary>Antwort beim Anlegen: nur hier steht der geheime Teil des Links, gespeichert wird nur sein Hash.</summary>
+[SecretInBody]
 public sealed record InvitationCreated(InvitationDto Invitation, string Token, string Link);
 
 /// <summary>Was die eingeladene Person vor dem Annehmen sieht.</summary>
 public sealed record InvitationPreview(string Email, string DisplayName, StaffRole Role, IReadOnlyList<string> LocationNames, DateTimeOffset ExpiresAt);
 
 /// <summary>Einmal-Code, mit dem sich die Windows-App als die Person anmeldet, die ihn im Browser erzeugt hat (10 Minuten gültig).</summary>
+[SecretInBody]
 public sealed record DeviceCode(string Code, DateTimeOffset ExpiresAt);
 
 public sealed record DeviceCodeRedeem(string Code);

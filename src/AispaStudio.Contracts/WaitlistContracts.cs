@@ -56,6 +56,7 @@ public sealed record WaitlistEntryDto(
     DateTimeOffset? LastOfferedAt);
 
 /// <summary>Bestätigung des Eintrags. <c>ManageToken</c> steht auch in der Mail und öffnet den Eintrag ohne Anmeldung.</summary>
+[SecretInBody]
 public sealed record WaitlistConfirmation(WaitlistEntryDto Entry, string ManageToken);
 
 /// <summary>Eintrag für das Team am Standort, mit Kunde und wie oft schon ein freier Termin gemeldet wurde.</summary>

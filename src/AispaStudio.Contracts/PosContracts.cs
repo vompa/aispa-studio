@@ -159,6 +159,7 @@ public sealed record CashRegisterDto(
     YearlyReceiptStatusDto? YearlyReceipt = null,
     IReadOnlyList<YearlyReceiptStatusDto>? PendingYearlyReceipts = null);
 
+[SecretInBody]
 public sealed record FiscalRegistrationDto(string RegisterCode, string TurnoverKey, string Checksum,
     string? CertificateSerial, string FiscalProvider, bool IsPractice, string? Notice);
 

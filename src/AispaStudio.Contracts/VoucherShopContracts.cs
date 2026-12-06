@@ -59,6 +59,7 @@ public enum VoucherOrderStatus
 /// Bestellung angelegt; <c>PaymentUrl</c> führt weiter: im Testbetrieb zur Bestellseite, sonst zur Bestellseite, die zur
 /// Zahlungsseite des Anbieters weiterleitet, sobald diese bereit ist. <c>Token</c> öffnet die Bestellung ohne Anmeldung.
 /// </summary>
+[SecretInBody]
 public sealed record VoucherOrderStarted(Guid OrderId, string Token, string PaymentUrl);
 
 /// <summary>
@@ -66,6 +67,7 @@ public sealed record VoucherOrderStarted(Guid OrderId, string Token, string Paym
 /// <c>TestPayment</c>: Testbetrieb, auf der Seite kann die Zahlung simuliert werden. <c>PaymentUrl</c>: Zahlungsseite des
 /// Anbieters, solange die Bestellung auf die Zahlung wartet (leer, bis der Anbieter sie geliefert hat).
 /// </summary>
+[SecretInBody]
 public sealed record VoucherOrderDto(
     Guid Id,
     VoucherOrderStatus Status,

@@ -95,12 +95,20 @@ async function refreshAssets(cache, html) {
   }
 }
 
+// Der Rumpf liegt entpackt im Speicher; Content-Encoding und Content-Length der Netzantwort gelten für ihn nicht mehr (ADR 0113).
+function stored(source) {
+  const headers = new Headers(source)
+  headers.delete('Content-Encoding')
+  headers.delete('Content-Length')
+  return headers
+}
+
 async function dayPlan(request) {
   const cache = await caches.open(DATA)
   try {
     const response = await fetch(request)
     if (response.ok) {
-      const headers = new Headers(response.headers)
+      const headers = stored(response.headers)
       headers.set('X-Aispa-Cached-At', new Date().toISOString())
       await cache.delete(request, { ignoreVary: true })
       await cache.put(request, new Response(await response.clone().blob(), { status: 200, headers }))
@@ -113,7 +121,7 @@ async function dayPlan(request) {
   } catch (error) {
     const cached = await cache.match(request, { ignoreVary: true })
     if (!cached) throw error
-    const headers = new Headers(cached.headers)
+    const headers = stored(cached.headers)
     headers.set('X-Aispa-Offline', '1')
     return new Response(cached.body, { status: 200, headers })
   }
