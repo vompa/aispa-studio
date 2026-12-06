@@ -9781,3 +9781,23 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Geprüft:** Release-Build der Lösung ohne Warnung, `dotnet format --verify-no-changes`, `npm run gen:api`, Web `tsc -b`, `lint`, `format:check`, `knip:check` (Basis 241 → 239), Vitest 432 von 432. Volle API-Suite: Gruppe 0 1392 grün, 1 übersprungen; Gruppe 1 1294 von 1295, der eine Fehler (`PromotionKindTests` las `GET promotions/{id}`) ist behoben und die Klasse 5 von 5 grün. `DesktopApiPathTests` und `OpenApiContractTests` grün.
 - **Zahlen:** `git diff --stat` gegen den Ausgangsstand: Server −416 Zeilen, Tests −70, erzeugter Vertrag und Web-Typen −2169.
 - **Testaufwand:** keine neue Testklasse; `MailIntakeReproposeTests` heißt `MailIntakeGuestAnswerTests` (nur noch die Antwort des Gastes), 4 Tests entfallen mit ihren Endpunkten, Hilfen `TestSpa.CardAsync` und `TestSpa.HolidaysAsync`.
+
+## ADR 0114: Pfad-Test A+ und typisierte Routen für schreibende Aufrufe (06.12.2026)
+
+- **Auftrag:** Die Linie aus drei Reviews und einer Diskussion umsetzen, vom Auftraggeber freigegeben: Pfad-Test um Typ, Query und Stub-Routen erweitern, `ApiRoutes.g.cs` für schreibende Aufrufe erzeugen, Überladungen und Sperrklinke, Pilot Termine mit hartem Abbruchkriterium ([ADR 0114](../entscheidungen/0114-typisierte-routen-fuer-schreibende-aufrufe.md)).
+- **Was:**
+  - **A+:** `DesktopApiPathTests` vergleicht das Typargument mit dem 2xx-Schema, die Query-Namen mit den Parametern (Pflichtparameter je Variante) und die Routen `"METHODE /api/…"` der Desktop-Tests mit dem Dokument (neue Datei `DesktopApiPathTests.Stubs.cs`). Gegenproben als Theorien gegen ein kleines Inline-Dokument.
+  - **Routen:** `src/AispaStudio.Client/ApiRoute.cs` (`ApiRoute<TBody, TResult>`, `NoBody`), `ApiRoutes.g.cs` mit 317 Routen aus `ApiRoutesTests` (Erzeuger im Testprojekt, Vergleichstest, Rücklesen per Roslyn).
+  - **Überladungen:** `SendAsync`/`SendFileAsync` in `IAispaApi`, `PostOrQueueAsync(route, …)` in `IWorkstationApi`; Sperrklinke mit Startwert 262.
+  - **Pilot Termine:** 39 Aufrufe (32 direkt, 7 `PostOrQueueAsync`) auf 31 Routen umgestellt; neue Desktop-Tests `ApiRoutesPilotTests`.
+  - **Regel:** `docs/development.md` (Konventionen), `docs/arbeitsweise.md` (Abschnitt 3), `ci.yml`-Hinweistext, ADR 0113 (Punkt 8 ersetzt).
+- **Funde des ersten Laufs (A+):** 574 Aufrufe mit Text-Pfad und 3081 Stub-Routen geprüft, **keine echte Abweichung** bei Typ, Query oder Stub-Routen; erwartet war nach den Probeskripten dasselbe. Die Skripte hatten drei Treffer, die in Roslyn keine API-Aufrufe sind (die private Hilfe `GetListAsync` im Einrichtungsassistenten). Die erste Fassung des Tests kannte 66 Stub-Routen mit Hilfsmethode `Route(…)` aus `StockSample` nicht; die Auflösung folgt jetzt nicht privaten statischen Methoden anderer Klassen. Eine Ausnahme bei den Stubs: `GET /api/x/pdf`. Der Compiler zeigte durch die Routen zwei `Guid?` im Pfad (Gruppenaktionen, erneuter Abruf einer Kalender-Quelle), beide vorher geprüft.
+- **Detailentscheidungen:**
+  - **Rumpftyp bei Text-Aufrufen ungeprüft:** im Klassenkommentar des Tests ausdrücklich genannt.
+  - **Typ-Argument ist ein Typparameter:** nur die Hülle (Liste oder nicht) wird geprüft (`SetupWizardViewModel`).
+  - **Weiterreichende Überladungen:** `route.Path` in einer Methode mit `ApiRoute`-Parameter zählt nicht als eigene Aufrufstelle des Pfad-Parameters; `SendAsync` ohne Receiver (geschützte Fassung im Client) ist kein Aufruf der App.
+  - **Sperrklinke zählt auch die Weiterreichungen im `ApiClient`** (zwei Text-Aufrufe), weil sie Aufrufe mit Text bleiben.
+  - **Typen:** `uuid` als `Guid`, Datum als `DateOnly` mit `:yyyy-MM-dd`, Enum aus Contracts, Listen als `IReadOnlyList`; `PasskeyRequestOptions` und `PasskeyCreationOptions` als `JsonElement`. Keine Operation des Piloten brauchte eine Sonderbehandlung.
+  - **Commit-Trailer:** `Co-Authored-By: Claude Sonnet 5.5` (das schreibende Modell) statt der Opus-Zeile der Vorlage.
+- **Geprüft:** siehe Abschnitt Testergebnisse unten im Bericht der Sitzung: Release-Build ohne Warnung, `dotnet format --verify-no-changes`, `DesktopApiPathTests`, `ApiRoutesTests`, `OpenApiContractTests`, `ApiVersionTests`, Desktop-Tests (ohne `ViewTests`) mit den bekannten Avalonia-Thread-Fehlern, die beim Wiederholen verschwanden.
+- **Testaufwand:** 2 neue API-Testklassen (`ApiRoutesTests` mit Erzeuger, `DesktopApiPathTests.Stubs`), `DesktopApiPathTests` um 4 Regeln und rund 80 Theorie-Fälle erweitert, 1 neue Desktop-Testklasse (`ApiRoutesPilotTests`, 7 Tests).

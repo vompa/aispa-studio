@@ -109,6 +109,7 @@ cd web && npm run gen:api && npm run format:check && npm run lint && npm run typ
 - Paketversionen stehen zentral in `Directory.Packages.props`; Warnungen sind Fehler.
 - `dotnet build` schreibt das OpenAPI-Dokument nach `web/openapi/aispa-api.json`; `npm run gen:api`
   erzeugt daraus `web/src/api/schema.d.ts`. Beides wird committet, die CI prüft, dass es aktuell ist.
+- Schreibende Aufrufe der Windows-App (POST, PUT, PATCH, DELETE) nutzen eine Route aus `ApiRoutes` (`src/AispaStudio.Client/ApiRoutes.g.cs`), nie einen Pfad als Text; ein Test zählt die verbliebenen Text-Aufrufe, die Zahl darf nur sinken. Lesende Aufrufe und der Query-Teil bleiben Text `api/…` ohne `/v1`, weil Offline-Stand, vorgemerkte Aufrufe und Test-Stubs diesen Text als Schlüssel verwenden (ADR 0085 Punkt 6, ADR 0114). `ApiRoutes.g.cs` wird nicht von Hand geändert: nach einer Änderung an der API `dotnet build`, die Datei neu erzeugen (`AISPA_ROUTEN_SCHREIBEN=1 tests/AispaStudio.Api.Tests/bin/Release/net10.0/AispaStudio.Api.Tests -class AispaStudio.Api.Tests.ApiRoutesTests`) und mit `aispa-api.json` committen. Fehlt eine Route, fehlt der Endpunkt im OpenAPI-Dokument; dann dort beheben.
 - Datenbankänderungen als EF-Core-Migration:
   `dotnet tool restore && dotnet ef migrations add <Name> -p src/AispaStudio.Api --context AispaDbContext -o Data/Migrations`.
   Ein Test schlägt fehl, wenn eine Migration fehlt. Ohne `Database:MigrateOnStartup` migriert der Befehl

@@ -88,6 +88,8 @@ Jeder neue oder geänderte Test gehört auf die tiefste Ebene, die ihn prüfen k
 
 Die Regel gilt für neue und geänderte Tests. Bestehende Ansichtstests ohne Oberflächen-Assert ziehen nur um, wenn eine Aufgabe die Datei ohnehin anfasst.
 
+6. **Schreibende API-Aufrufe der Windows-App über Routen.** POST, PUT, PATCH und DELETE nennen eine Route aus `ApiRoutes` statt eines Pfads als Text; `DesktopApiPathTests` zählt die Text-Aufrufe und lässt die Zahl nur sinken. Regel und Erzeugen der Datei: [Entwicklung, Konventionen](development.md#konventionen), [ADR 0114](entscheidungen/0114-typisierte-routen-fuer-schreibende-aufrufe.md).
+
 ## 4. Commits und Pull Requests
 
 - **Mergen per Squash.** Der Titel des PRs wird zum Commit auf `main`, mit der PR-Nummer in Klammern: „Rechnungsempfänger in der Kundenkarte der Windows-App ändern (#104)“. Der Titel beschreibt, was die Nutzerin danach kann, in einem deutschen Satz; keine Präfixe wie `feat:`.
