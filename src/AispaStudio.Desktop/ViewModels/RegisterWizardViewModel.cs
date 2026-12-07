@@ -266,7 +266,7 @@ public sealed partial class RegisterWizardViewModel(IWorkstationApi api, Current
             var country = Enum.Parse<FiscalCountry>(Country.Code);
             var input = new CashRegisterInput(location.Id, Code.Trim(), country, ReceiptHeader.Trim(), null, null, null, provider.Id, IsPractice,
                 FiscalCredentialEntry.Values(CredentialFields));
-            var result = await api.PostAsync<CashRegisterDto>("api/pos/registers", input).ConfigureAwait(true);
+            var result = await api.SendAsync(ApiRoutes.Pos.CreateCashRegister(), input).ConfigureAwait(true);
             if (result.Value is not { } created)
             {
                 Error = result.Error ?? "Die Kassa wurde nicht angelegt.";

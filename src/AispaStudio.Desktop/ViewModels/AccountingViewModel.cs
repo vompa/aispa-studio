@@ -515,7 +515,7 @@ public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser
         }
 
         var body = new RevenueAccountInput(AccountCode.Trim(), AccountName.Trim(), AccountCostCenter.Trim() is { Length: > 0 } center ? center : null);
-        var result = await api.PostAsync<RevenueAccountDto>("api/pos/revenue-accounts", body).ConfigureAwait(true);
+        var result = await api.SendAsync(ApiRoutes.Pos.CreateRevenueAccount(), body).ConfigureAwait(true);
         if (result.Value is not { } created)
         {
             AccountError = result.Error ?? "Das Erlöskonto wurde nicht angelegt.";

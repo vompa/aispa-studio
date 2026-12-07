@@ -135,7 +135,7 @@ public partial class PosViewModel
             return;
         }
 
-        var result = await _api.PostAsync<OnlineRefundDto>($"api/pos/receipts/{refund.ReceiptId}/online-refund", null).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Pos.RetryOnlineRefund(refund.ReceiptId)).ConfigureAwait(true);
         if (SelectedReceiptItem != item)
         {
             return;

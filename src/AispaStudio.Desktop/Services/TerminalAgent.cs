@@ -50,7 +50,7 @@ public sealed partial class TerminalAgent(IWorkstationApi api, Guid terminalId, 
         // Ergebnisse, die der Server noch nicht bekommen hat (z. B. Netz weg), zuerst nachmelden.
         foreach (var (id, open) in _unreported.ToList())
         {
-            if ((await api.PostAsync<CardPaymentDto>($"api/pos/card-payments/{id}/result", open, ct).ConfigureAwait(true)).Ok)
+            if ((await api.SendAsync(ApiRoutes.Pos.ReportCardTerminalResult(id), open, ct).ConfigureAwait(true)).Ok)
             {
                 _unreported.Remove(id);
             }
@@ -99,7 +99,7 @@ public sealed partial class TerminalAgent(IWorkstationApi api, Guid terminalId, 
                 continue;
             }
 
-            var reported = await api.PostAsync<CardPaymentDto>($"api/pos/card-payments/{job.Id}/result", result, ct).ConfigureAwait(true);
+            var reported = await api.SendAsync(ApiRoutes.Pos.ReportCardTerminalResult(job.Id), result, ct).ConfigureAwait(true);
             if (!reported.Ok && reported.Status == 0)
             {
                 _unreported[job.Id] = result;

@@ -99,7 +99,7 @@ public sealed partial class ComplianceReportViewModel(IWorkstationApi api, TimeP
     {
         Error = Message = null;
         var input = new TseExportInput(new DateOnly(Date.Year, 1, 1), Date);
-        var result = await Api.PostAsync<TseExportDto>($"api/pos/registers/{register.RegisterId}/tse-exports", input).ConfigureAwait(true);
+        var result = await Api.SendAsync(ApiRoutes.Pos.RequestTseExport(register.RegisterId), input).ConfigureAwait(true);
         if (result.Value is null)
         {
             Error = result.Error ?? "TSE-Export konnte nicht angefordert werden.";
