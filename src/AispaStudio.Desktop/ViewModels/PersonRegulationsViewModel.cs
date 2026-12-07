@@ -58,6 +58,7 @@ public sealed partial class PersonRegulationsViewModel : ViewModelBase
     private static readonly string[] DayNames = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
 
     private readonly TeamContext _context;
+    private readonly Guid _employeeId;
     private readonly string _basePath;
     private FormKind _form;
     private Guid? _editingId;
@@ -68,6 +69,7 @@ public sealed partial class PersonRegulationsViewModel : ViewModelBase
     {
         _context = context;
         Toast = context.Toast;
+        _employeeId = employeeId;
         _basePath = $"api/employees/{employeeId}/regulations";
         IsEditable = !isReadOnly;
         Days = [.. Enum.GetValues<DayOfWeek>().OrderBy(d => ((int)d + 6) % 7).Select(d => new RegulationDayOption(d, DayNames[((int)d + 6) % 7], FormChanged))];
@@ -299,7 +301,7 @@ public sealed partial class PersonRegulationsViewModel : ViewModelBase
     private RegulationRow ToRow(StaffNoteDto note) => NewRow(
         TitleOf(note.Text, note.IsExpired),
         [$"{Visibilities.First(v => v.Value == note.Visibility).Label}{(note.ShowAsSymbol ? ", mit Symbol im Dienstplan und Kalender" : "")}", Period(note.ValidFrom, note.ValidUntil)],
-        note.IsExpired, () => OpenNote(note), "Hinweis", $"{_basePath}/notes/{note.Id}");
+        note.IsExpired, () => OpenNote(note), "Hinweis", () => _context.Api.SendAsync(ApiRoutes.Employees.DeleteStaffNote(_employeeId, note.Id)));
 
     private RegulationRow ToRow(StaffRuleDto rule)
     {
@@ -309,15 +311,15 @@ public sealed partial class PersonRegulationsViewModel : ViewModelBase
             lines.Add($"Grund: {reason}");
         }
 
-        return NewRow(TitleOf(rule.Summary, rule.IsExpired), lines, rule.IsExpired, () => OpenRule(rule), "Sonderregelung", $"{_basePath}/rules/{rule.Id}");
+        return NewRow(TitleOf(rule.Summary, rule.IsExpired), lines, rule.IsExpired, () => OpenRule(rule), "Sonderregelung", () => _context.Api.SendAsync(ApiRoutes.Employees.DeleteStaffRule(_employeeId, rule.Id)));
     }
 
     private RegulationRow ToRow(StaffPowerDto power) => NewRow(
         TitleOf(power.Label, power.IsExpired), [Period(power.ValidFrom, power.ValidUntil), $"Erteilt von {power.GrantedBy}"],
-        power.IsExpired, () => OpenPower(power), "Vollmacht", $"{_basePath}/powers/{power.Id}");
+        power.IsExpired, () => OpenPower(power), "Vollmacht", () => _context.Api.SendAsync(ApiRoutes.Employees.DeleteStaffPower(_employeeId, power.Id)));
 
-    private RegulationRow NewRow(string title, IReadOnlyList<string> lines, bool isExpired, Action edit, string kind, string path) => new(
-        title, lines, isExpired, IsEditable, new RelayCommand(edit, () => !IsEditing), new AsyncRelayCommand(() => DeleteAsync(kind, title, path), () => !IsEditing));
+    private RegulationRow NewRow(string title, IReadOnlyList<string> lines, bool isExpired, Action edit, string kind, Func<Task<ApiResult<object>>> delete) => new(
+        title, lines, isExpired, IsEditable, new RelayCommand(edit, () => !IsEditing), new AsyncRelayCommand(() => DeleteAsync(kind, title, delete), () => !IsEditing));
 
     private void OpenNote(StaffNoteDto? note)
     {
@@ -439,9 +441,9 @@ public sealed partial class PersonRegulationsViewModel : ViewModelBase
     };
 
     /// <summary>Legt an oder ändert (beim Bearbeiten); liefert den Fehlertext oder <c>null</c>. <typeparamref name="TDto"/> ist die Antwort des Endpunkts.</summary>
-    private async Task<string?> SaveAsync<TDto>(string segment, object input) => (_editingId is { } id
-        ? await _context.Api.PutAsync<TDto>($"{_basePath}/{segment}/{id}", input).ConfigureAwait(true)
-        : await _context.Api.PostAsync<TDto>($"{_basePath}/{segment}", input).ConfigureAwait(true)).Error;
+    private async Task<string?> SaveAsync<TDto>(Func<Guid, Task<ApiResult<TDto>>> update, Func<Task<ApiResult<TDto>>> create) => (_editingId is { } id
+        ? await update(id).ConfigureAwait(true)
+        : await create().ConfigureAwait(true)).Error;
 
     private async Task<bool> SaveFormAsync()
     {
@@ -451,14 +453,30 @@ public sealed partial class PersonRegulationsViewModel : ViewModelBase
         }
 
         Error = null;
-        var failed = _form switch
+        string? failed;
+        switch (_form)
         {
-            FormKind.Note => await SaveAsync<StaffNoteDto>("notes", new StaffNoteInput(NoteText.Trim(), SelectedVisibility!.Value, ShowAsSymbol, ValidFrom, ValidUntil)).ConfigureAwait(true),
-            FormKind.Rule => await SaveAsync<StaffRuleDto>("rules", new StaffRuleInput(SelectedRuleKind!.Value, ValidFrom!.Value, ValidUntil, ShowsLatestEnd ? LatestEnd : null,
-                ShowsMaxHours ? MaxHours : null, ShowsDaysOff ? [.. Days.Where(d => d.IsChecked).Select(d => d.Day)] : null, string.IsNullOrWhiteSpace(Reason) ? null : Reason.Trim()))
-                .ConfigureAwait(true),
-            _ => await SaveAsync<StaffPowerDto>("powers", new StaffPowerInput(SelectedPowerKind!.Value, ValidFrom!.Value, ValidUntil)).ConfigureAwait(true),
-        };
+            case FormKind.Note:
+                var noteInput = new StaffNoteInput(NoteText.Trim(), SelectedVisibility!.Value, ShowAsSymbol, ValidFrom, ValidUntil);
+                failed = await SaveAsync<StaffNoteDto>(
+                    id => _context.Api.SendAsync(ApiRoutes.Employees.UpdateStaffNote(_employeeId, id), noteInput),
+                    () => _context.Api.SendAsync(ApiRoutes.Employees.CreateStaffNote(_employeeId), noteInput)).ConfigureAwait(true);
+                break;
+            case FormKind.Rule:
+                var ruleInput = new StaffRuleInput(SelectedRuleKind!.Value, ValidFrom!.Value, ValidUntil, ShowsLatestEnd ? LatestEnd : null,
+                    ShowsMaxHours ? MaxHours : null, ShowsDaysOff ? [.. Days.Where(d => d.IsChecked).Select(d => d.Day)] : null, string.IsNullOrWhiteSpace(Reason) ? null : Reason.Trim());
+                failed = await SaveAsync<StaffRuleDto>(
+                    id => _context.Api.SendAsync(ApiRoutes.Employees.UpdateStaffRule(_employeeId, id), ruleInput),
+                    () => _context.Api.SendAsync(ApiRoutes.Employees.CreateStaffRule(_employeeId), ruleInput)).ConfigureAwait(true);
+                break;
+            default:
+                var powerInput = new StaffPowerInput(SelectedPowerKind!.Value, ValidFrom!.Value, ValidUntil);
+                failed = await SaveAsync<StaffPowerDto>(
+                    id => _context.Api.SendAsync(ApiRoutes.Employees.UpdateStaffPower(_employeeId, id), powerInput),
+                    () => _context.Api.SendAsync(ApiRoutes.Employees.CreateStaffPower(_employeeId), powerInput)).ConfigureAwait(true);
+                break;
+        }
+
         if (failed is { } error)
         {
             Error = error;
@@ -471,7 +489,7 @@ public sealed partial class PersonRegulationsViewModel : ViewModelBase
         return true;
     }
 
-    private async Task DeleteAsync(string kind, string title, string path)
+    private async Task DeleteAsync(string kind, string title, Func<Task<ApiResult<object>>> delete)
     {
         if (_context.Dialogs is not { } dialogs)
         {
@@ -484,7 +502,7 @@ public sealed partial class PersonRegulationsViewModel : ViewModelBase
             return;
         }
 
-        var result = await _context.Api.DeleteAsync<object>(path).ConfigureAwait(true);
+        var result = await delete().ConfigureAwait(true);
         if (result.Error is { } error)
         {
             Error = error;

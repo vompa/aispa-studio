@@ -174,7 +174,6 @@ public sealed partial class DesktopApiPathTests
         ["src/AispaStudio.Desktop/ViewModels/AppointmentViewModel.Anamnesis.cs"] = (3, "Präfix-Pfad, einfach, bei Gelegenheit"),
         ["src/AispaStudio.Desktop/ViewModels/ClosuresViewModel.cs"] = (2, "Präfix-Pfad, einfach, bei Gelegenheit"),
         ["src/AispaStudio.Desktop/ViewModels/PersonHrFileViewModel.cs"] = (3, "Präfix-Pfad, einfach, bei Gelegenheit"),
-        ["src/AispaStudio.Desktop/ViewModels/PersonRegulationsViewModel.cs"] = (3, "Hilfsmethoden mit Pfad als Parameter (Welle 2)"),
         ["src/AispaStudio.Desktop/ViewModels/StoragePlacesViewModel.cs"] = (3, "Präfix-Pfad, einfach, bei Gelegenheit"),
         ["src/AispaStudio.Desktop/ViewModels/AccountingViewModel.cs"] = (2, "Query (bleibt)"),
         ["src/AispaStudio.Desktop/Services/ApiClient.cs"] = (2, "Weiterreichung beim Vormerken (bleibt)"),
