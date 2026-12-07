@@ -238,7 +238,7 @@ public partial class CustomersViewModel
             return;
         }
 
-        var result = await api.PutAsync<CustomerDto>($"api/customers/{customer.Id}/booking-preferences", preferences).ConfigureAwait(true);
+        var result = await api.SendAsync(ApiRoutes.Customers.SetCustomerBookingPreferences(customer.Id), preferences).ConfigureAwait(true);
         if (result.Value is not { } updated)
         {
             Error = result.Error;

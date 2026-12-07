@@ -434,7 +434,7 @@ public sealed partial class CustomerImportViewModel : ConfirmDialogViewModel
         try
         {
             using var form = Form(mapping, decisions: null, dryRun: null);
-            var result = await _api.PostAsync<CustomerImportPreview>("api/customers/import/preview", form).ConfigureAwait(true);
+            var result = await _api.SendAsync(ApiRoutes.Customers.PreviewCustomerImport(), form).ConfigureAwait(true);
             if (result.Value is not { } preview)
             {
                 Error = result.Error ?? NotChecked;
@@ -462,7 +462,7 @@ public sealed partial class CustomerImportViewModel : ConfirmDialogViewModel
         try
         {
             using var form = Form(CurrentMapping(), decisions: null, dryRun: null);
-            var result = await _api.PostFileAsync("api/customers/import/errors", form).ConfigureAwait(true);
+            var result = await _api.SendFileAsync(ApiRoutes.Customers.GetCustomerImportErrors(), form).ConfigureAwait(true);
             if (result.Value is not { } file)
             {
                 Error = result.Error ?? NotChecked;
@@ -507,7 +507,7 @@ public sealed partial class CustomerImportViewModel : ConfirmDialogViewModel
         try
         {
             using var form = Form(CurrentMapping(), [.. DuplicateRows.Select(d => d.Decision)], dryRun);
-            var result = await _api.PostAsync<CustomerImportResult>("api/customers/import", form).ConfigureAwait(true);
+            var result = await _api.SendAsync(ApiRoutes.Customers.ImportCustomers(), form).ConfigureAwait(true);
             if (result.Value is not { } import)
             {
                 Error = result.Error ?? (dryRun ? NotChecked : "Der Import ist fehlgeschlagen. Verbindung prüfen und erneut versuchen.");

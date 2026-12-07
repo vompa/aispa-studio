@@ -44,7 +44,7 @@ public partial class CustomersViewModel
         }
 
         Selected = null;
-        var result = await api.PostAsync<object>($"api/customers/{customer.Id}/anonymize", null).ConfigureAwait(true);
+        var result = await api.SendAsync(ApiRoutes.Customers.AnonymizeCustomer(customer.Id)).ConfigureAwait(true);
         if (!result.Ok)
         {
             Error = result.Error;

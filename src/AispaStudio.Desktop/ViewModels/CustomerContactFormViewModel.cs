@@ -272,7 +272,7 @@ public sealed partial class CustomerContactFormViewModel : ViewModelBase
             TitlesBefore: Blank(TitlesBefore),
             TitlesAfter: Blank(TitlesAfter), TitleInGreeting: TitleInGreeting.Value,
             Address: new CustomerAddress(Blank(Street), Blank(PostalCode), Blank(City), Blank(Country)));
-        var result = await _api.PutAsync<CustomerDto>($"api/customers/{Customer.Id}", input).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Customers.UpdateCustomer(Customer.Id), input).ConfigureAwait(true);
         if (result.Value is not { } updated)
         {
             Error = result.Error;

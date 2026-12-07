@@ -182,7 +182,7 @@ public partial class CustomersViewModel
         }
 
         var text = ReceptionNoteDraft.Trim();
-        var result = await api.PutAsync<object>($"api/customers/{customer.Id}/reception-note", new CustomerReceptionNoteInput(text)).ConfigureAwait(true);
+        var result = await api.SendAsync(ApiRoutes.Customers.SetCustomerReceptionNote(customer.Id), new CustomerReceptionNoteInput(text)).ConfigureAwait(true);
         if (result.Error is not null)
         {
             Error = result.Error;
@@ -302,7 +302,7 @@ public partial class CustomersViewModel
         }
 
         static string? Blank(string value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
-        var result = await api.PutAsync<CustomerPreferences>($"api/reports/customers/{customer.Id}/preferences", new CustomerPreferences(
+        var result = await api.SendAsync(ApiRoutes.Reports.SetCustomerPreferences(customer.Id), new CustomerPreferences(
             Blank(WishPressure), Blank(WishScent), Blank(WishTemperature), Blank(WishMusic), WishQuiet ? true : null,
             Blank(WishFocus), Blank(WishAvoid), Blank(WishOther))).ConfigureAwait(true);
         if (result.Value is not { } saved)

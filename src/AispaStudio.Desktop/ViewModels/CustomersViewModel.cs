@@ -348,7 +348,7 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
             return;
         }
 
-        var result = await api.PutAsync<CustomerDto>($"api/customers/{customer.Id}/billing", billing).ConfigureAwait(true);
+        var result = await api.SendAsync(ApiRoutes.Customers.SetCustomerBilling(customer.Id), billing).ConfigureAwait(true);
         if (result.Value is not { } updated)
         {
             Error = result.Error;
@@ -504,7 +504,7 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
             return;
         }
 
-        var result = await api.PutAsync<CustomerDto>($"api/customers/{customer.Id}/discount", discount).ConfigureAwait(true);
+        var result = await api.SendAsync(ApiRoutes.Customers.SetCustomerDiscount(customer.Id), discount).ConfigureAwait(true);
         if (result.Value is not { } updated)
         {
             Error = result.Error;

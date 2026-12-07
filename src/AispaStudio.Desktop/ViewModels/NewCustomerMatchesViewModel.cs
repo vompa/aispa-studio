@@ -75,8 +75,7 @@ public sealed partial class NewCustomerMatchesViewModel(IWorkstationApi api, Fun
 
         // Der Grund kommt von der Erkennung des Servers (dieselbe wie im Kalender und im Posteingang): Karten mit Grund stehen vorn (L13).
         static string? Blank(string value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
-        var candidates = (await api.PostAsync<List<CustomerCandidateDto>>("api/customers/duplicates",
-            new DuplicateCheckInput(Blank(firstName), Blank(lastName), Blank(email), Blank(phone))).ConfigureAwait(true)).Value ?? [];
+        var candidates = (await api.SendAsync(ApiRoutes.Customers.FindCustomerDuplicates(), new DuplicateCheckInput(Blank(firstName), Blank(lastName), Blank(email), Blank(phone))).ConfigureAwait(true)).Value ?? [];
         if (version != _version)
         {
             return;
