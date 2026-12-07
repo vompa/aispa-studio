@@ -423,7 +423,7 @@ public partial class InboxDetailViewModel : ViewModelBase
 
     [RelayCommand(CanExecute = nameof(CanConfirmAccepted))]
     private Task PlatformAcceptedAsync() => ActAsync(
-        () => _api.PostAsync<InboundMailDto>($"api/inbox/{Id}/platform-accepted", null), "Als in Treatwell angenommen vermerkt.");
+        () => _api.SendAsync(ApiRoutes.Inbox.ConfirmInboundMailPlatformAccepted(Id)), "Als in Treatwell angenommen vermerkt.");
 
     private bool CanConfirmAccepted => ShowAcceptPending && !Busy;
 
@@ -459,7 +459,7 @@ public partial class InboxDetailViewModel : ViewModelBase
     }
 
     private Task AssignAsync(CustomerCandidateDto candidate) => ActAsync(
-        () => _api.PostAsync<InboundMailDto>($"api/inbox/{Id}/customer/assign", new AssignCustomerInput(candidate.CustomerId, RememberContact)),
+        () => _api.SendAsync(ApiRoutes.Inbox.AssignInboundMailCustomer(Id), new AssignCustomerInput(candidate.CustomerId, RememberContact)),
         $"Zugeordnet: {candidate.Name}.");
 
     private bool CanCreateCustomer => HasCandidates && !Busy;
@@ -467,12 +467,12 @@ public partial class InboxDetailViewModel : ViewModelBase
     /// <summary>Der Absender ist niemand von den Vorschlägen: Kunde aus Name, Telefon und Mailadresse der Nachricht anlegen.</summary>
     [RelayCommand(CanExecute = nameof(CanCreateCustomer))]
     private Task CreateCustomerAsync() => ActAsync(
-        () => _api.PostAsync<InboundMailDto>($"api/inbox/{Id}/customer/new", new NewCustomerFromMailInput()),
+        () => _api.SendAsync(ApiRoutes.Inbox.CreateInboundMailCustomer(Id), new NewCustomerFromMailInput()),
         "Kunde neu angelegt und zugeordnet.");
 
     [RelayCommand(CanExecute = nameof(CanReleaseCustomer))]
     private Task ReleaseCustomerAsync() => ActAsync(
-        () => _api.PostAsync<InboundMailDto>($"api/inbox/{Id}/customer/release", null), "Zuordnung gelöst.");
+        () => _api.SendAsync(ApiRoutes.Inbox.ReleaseInboundMailCustomer(Id)), "Zuordnung gelöst.");
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Subject), nameof(FromText), nameof(StatusText), nameof(IsCritical), nameof(IsWarn), nameof(IsOk),
@@ -788,8 +788,7 @@ public partial class InboxDetailViewModel : ViewModelBase
     }
 
     private Task HoldAsync(FreeTimeBooking booking) => FreeTimeLocation is { } location
-        ? ActAsync(() => _api.PostAsync<InboundMailDto>($"api/inbox/{Id}/hold",
-                new HoldTimeRequest(location.Id, booking.Treatment.Id, booking.Slot.Start, booking.Slot.EmployeeId, booking.Slot.RoomId, booking.Slot.EquipmentId)),
+        ? ActAsync(() => _api.SendAsync(ApiRoutes.Inbox.HoldInboundMailTime(Id), new HoldTimeRequest(location.Id, booking.Treatment.Id, booking.Slot.Start, booking.Slot.EmployeeId, booking.Slot.RoomId, booking.Slot.EquipmentId)),
             "Vorgemerkt. Der Vorschlag steht im Entwurf: prüfen und senden.")
         : Task.CompletedTask;
 
@@ -836,12 +835,12 @@ public partial class InboxDetailViewModel : ViewModelBase
     }
 
     private Task<ApiResult<InboundMailDto>> PutDraftAsync() =>
-        _api.PutAsync<InboundMailDto>($"api/inbox/{Id}/reply", new ReplyDraftInput(IsShortMessage && ReplySubject.Trim().Length == 0 ? Mail.Subject : ReplySubject, ReplyBody));
+        _api.SendAsync(ApiRoutes.Inbox.UpdateInboundMailReply(Id), new ReplyDraftInput(IsShortMessage && ReplySubject.Trim().Length == 0 ? Mail.Subject : ReplySubject, ReplyBody));
 
     private bool CanSend => IsDraft && !DraftChanged && !Busy;
 
     [RelayCommand(CanExecute = nameof(CanSend))]
-    private Task SendAsync() => ActAsync(() => _api.PostAsync<InboundMailDto>($"api/inbox/{Id}/send", null), "Antwort wird gesendet.");
+    private Task SendAsync() => ActAsync(() => _api.SendAsync(ApiRoutes.Inbox.SendInboundMailReply(Id)), "Antwort wird gesendet.");
 
     private bool CanReviseNow => CanRevise && !Busy && !IsRevising;
 
@@ -881,7 +880,7 @@ public partial class InboxDetailViewModel : ViewModelBase
             Show(saved.Value);
         }
 
-        await ActAsync(() => _api.PostAsync<InboundMailDto>($"api/inbox/{Id}/reply/revise", input), "Die KI überarbeitet den Entwurf …").ConfigureAwait(true);
+        await ActAsync(() => _api.SendAsync(ApiRoutes.Inbox.ReviseInboundMailReply(Id), input), "Die KI überarbeitet den Entwurf …").ConfigureAwait(true);
     }
 
     private bool CanUndoRevision => Mail.CanUndoReply && !Busy;
@@ -889,12 +888,12 @@ public partial class InboxDetailViewModel : ViewModelBase
     /// <summary>Strg+Z außerhalb des Textfelds: Fassung vor der letzten KI-Überarbeitung.</summary>
     [RelayCommand(CanExecute = nameof(CanUndoRevision))]
     public Task UndoRevisionAsync() =>
-        ActAsync(() => _api.PostAsync<InboundMailDto>($"api/inbox/{Id}/reply/undo", null), "Vorige Fassung wiederhergestellt.");
+        ActAsync(() => _api.SendAsync(ApiRoutes.Inbox.UndoInboundMailReplyRevision(Id)), "Vorige Fassung wiederhergestellt.");
 
     private bool CanAct => !Busy;
 
     [RelayCommand(CanExecute = nameof(CanAct))]
-    private Task RetryAsync() => ActAsync(() => _api.PostAsync<InboundMailDto>($"api/inbox/{Id}/retry", null), "Wird erneut verarbeitet.");
+    private Task RetryAsync() => ActAsync(() => _api.SendAsync(ApiRoutes.Inbox.RetryInboundMail(Id)), "Wird erneut verarbeitet.");
 
     /// <summary>Absage mit gefundenem Termin: die Rezeption storniert ihn mit einem Klick.</summary>
     public bool CanCancelAppointment => Mail.CanCancelAppointment;
@@ -987,13 +986,13 @@ public partial class InboxDetailViewModel : ViewModelBase
             $"Der Termin des Gastes liegt danach am {when}; die Antwort an den Gast wird neu entworfen.", "Verschieben", IsDestructive: false)).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
-            await ActAsync(() => _api.PostAsync<InboundMailDto>($"api/inbox/{Id}/move-appointment", new AcceptProposalRequest(option.Slot.Start, null, null, null)),
+            await ActAsync(() => _api.SendAsync(ApiRoutes.Inbox.MoveInboundMailAppointment(Id), new AcceptProposalRequest(option.Slot.Start, null, null, null)),
                 $"Termin auf {when} verschoben. Die Antwort wird neu entworfen.").ConfigureAwait(true);
         }
     }
 
     [RelayCommand(CanExecute = nameof(CanAct))]
-    private Task DismissAsync() => ActAsync(() => _api.PostAsync<InboundMailDto>($"api/inbox/{Id}/dismiss", null), "Als erledigt markiert.");
+    private Task DismissAsync() => ActAsync(() => _api.SendAsync(ApiRoutes.Inbox.DismissInboundMail(Id)), "Als erledigt markiert.");
 
     [RelayCommand]
     private void Close() => _close();

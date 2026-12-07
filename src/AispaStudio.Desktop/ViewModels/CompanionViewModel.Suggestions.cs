@@ -221,8 +221,7 @@ public sealed partial class CompanionViewModel
         try
         {
             // Bewusst nicht vormerken: ohne Verbindung kann die vorgeschlagene Zeit längst vergeben sein.
-            var result = await _api.PostAsync<AppointmentDto>("api/appointments",
-                new AppointmentRequest(location, treatment, customer.Id, start, slot.EmployeeId, null, null, null, ClientId: Guid.CreateVersion7()));
+            var result = await _api.SendAsync(ApiRoutes.Appointments.BookAppointment(), new AppointmentRequest(location, treatment, customer.Id, start, slot.EmployeeId, null, null, null, ClientId: Guid.CreateVersion7()));
             if (result.Ok && result.Value is { } booked)
             {
                 // Gebucht ist gebucht: der Kalender erfährt es auch, wenn das Panel inzwischen zurückgesetzt wurde.

@@ -743,7 +743,7 @@ public sealed partial class SubscriptionsViewModel : ViewModelBase, IEditableAre
         }
 
         SubscriptionDecision? next = row.Decision == decision ? null : decision;
-        var result = await _api.PutAsync<object>($"api/calendar-subscriptions/{id}/decisions", new SubscriptionDecisionInput(row.Dto.Date, next)).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.CalendarSubscriptions.DecideCalendarSubscriptionConflict(id), new SubscriptionDecisionInput(row.Dto.Date, next)).ConfigureAwait(true);
         if (!result.Ok)
         {
             Notify(result.Error ?? "Die Entscheidung wurde nicht gespeichert.", InfoBarSeverity.Error);
@@ -896,8 +896,8 @@ public sealed partial class SubscriptionsViewModel : ViewModelBase, IEditableAre
         IsSaving = true;
         var body = new CalendarSubscriptionInput(Name.Trim(), Url.Trim(), SelectedKind!.Kind, Region.Trim().Length == 0 ? null : Region.Trim().ToUpperInvariant(), SelectedLocation?.Id, IsActive);
         var result = CurrentId is { } id
-            ? await _api.PutAsync<CalendarSubscriptionDto>($"api/calendar-subscriptions/{id}", body).ConfigureAwait(true)
-            : await _api.PostAsync<CalendarSubscriptionDto>("api/calendar-subscriptions", body).ConfigureAwait(true);
+            ? await _api.SendAsync(ApiRoutes.CalendarSubscriptions.UpdateCalendarSubscription(id), body).ConfigureAwait(true)
+            : await _api.SendAsync(ApiRoutes.CalendarSubscriptions.CreateCalendarSubscription(), body).ConfigureAwait(true);
         IsSaving = false;
         if (result.Value is not { } saved)
         {
@@ -968,7 +968,7 @@ public sealed partial class SubscriptionsViewModel : ViewModelBase, IEditableAre
             return;
         }
 
-        var result = await _api.PostAsync<object>($"api/calendar-subscriptions/{dto.Id}/fetch", null).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.CalendarSubscriptions.FetchCalendarSubscription(dto.Id)).ConfigureAwait(true);
         if (!result.Ok)
         {
             Notify(result.Error ?? "Der Abruf wurde nicht gestartet.", InfoBarSeverity.Error);
@@ -1003,7 +1003,7 @@ public sealed partial class SubscriptionsViewModel : ViewModelBase, IEditableAre
         }
 
         IsSaving = true;
-        var result = await _api.PostAsync<SubscriptionRefreshResult>($"api/calendar-subscriptions/{id}/import", new SubscriptionImportInput(file.Name, file.Content)).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.CalendarSubscriptions.ImportCalendarSubscriptionFile(id), new SubscriptionImportInput(file.Name, file.Content)).ConfigureAwait(true);
         IsSaving = false;
         if (result.Value is not { } imported)
         {
@@ -1030,7 +1030,7 @@ public sealed partial class SubscriptionsViewModel : ViewModelBase, IEditableAre
             return;
         }
 
-        var result = await _api.PutAsync<CalendarSubscriptionDto>($"api/calendar-subscriptions/{id}/show", new SubscriptionShowInput(!ShowInCalendar)).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.CalendarSubscriptions.SetCalendarSubscriptionShow(id), new SubscriptionShowInput(!ShowInCalendar)).ConfigureAwait(true);
         if (result.Value is not { } changed)
         {
             Notify(result.Error ?? "Die Anzeige im Kalender wurde nicht umgestellt.", InfoBarSeverity.Error);
@@ -1058,7 +1058,7 @@ public sealed partial class SubscriptionsViewModel : ViewModelBase, IEditableAre
             return;
         }
 
-        var result = await _api.DeleteAsync<object>($"api/calendar-subscriptions/{id}").ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.CalendarSubscriptions.DeleteCalendarSubscription(id)).ConfigureAwait(true);
         if (!result.Ok)
         {
             Notify(result.Error ?? "Das Abo konnte nicht gelöscht werden.", InfoBarSeverity.Error);

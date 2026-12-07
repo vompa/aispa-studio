@@ -260,7 +260,7 @@ public sealed partial class IntakeViewModel : ViewModelBase, INativeArea
         Error = null;
         Message = null;
         IsSaving = true;
-        var result = await _api.PutAsync<SpaMailboxDto>("api/intake/mailbox", Input()).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Intake.UpdateSpaMailbox(), Input()).ConfigureAwait(true);
         IsSaving = false;
         if (result.Value is not { } saved)
         {
@@ -287,7 +287,7 @@ public sealed partial class IntakeViewModel : ViewModelBase, INativeArea
         var before = _box?.LastCheckedAt;
         IsChecking = true;
         Message = null;
-        var started = await _api.PostAsync<object>("api/intake/mailbox/check", null).ConfigureAwait(true);
+        var started = await _api.SendAsync(ApiRoutes.Intake.CheckSpaMailbox()).ConfigureAwait(true);
         if (!started.Ok)
         {
             IsChecking = false;
@@ -324,7 +324,7 @@ public sealed partial class IntakeViewModel : ViewModelBase, INativeArea
             return;
         }
 
-        var result = await _api.DeleteAsync<object>("api/intake/mailbox").ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Intake.DeleteSpaMailbox()).ConfigureAwait(true);
         if (!result.Ok)
         {
             Notify(result.Error ?? "Das Postfach wurde nicht entfernt.", InfoBarSeverity.Error);
