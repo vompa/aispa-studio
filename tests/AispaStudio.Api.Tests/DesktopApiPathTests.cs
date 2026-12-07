@@ -158,28 +158,100 @@ public sealed partial class DesktopApiPathTests
     }
 
     /// <summary>
-    /// Sperrklinke (ADR 0114, Punkt 4): die Zahl der schreibenden Aufrufe mit Pfad als Text (<c>PostAsync</c>, <c>PutAsync</c>, <c>PatchAsync</c>,
-    /// <c>DeleteAsync</c>, <c>PostFileAsync</c>, <c>PostOrQueueAsync</c>) in <c>src/AispaStudio.Desktop</c> und <c>src/AispaStudio.Client</c> darf nur sinken.
-    /// Neue schreibende Aufrufe nutzen eine Route aus <c>ApiRoutes</c>; lesende Aufrufe bleiben Text.
+    /// Sperrklinke je Datei (ADR 0114, Punkt 4 und Nachtrag): die schreibenden Aufrufe mit Pfad als Text (<c>PostAsync</c>, <c>PutAsync</c>, <c>PatchAsync</c>,
+    /// <c>DeleteAsync</c>, <c>PostFileAsync</c>, <c>PostOrQueueAsync</c>) in <c>src/AispaStudio.Desktop</c> und <c>src/AispaStudio.Client</c> sind je Datei mit Grund erfasst;
+    /// jede Zahl darf nur sinken. Neue schreibende Aufrufe nutzen eine Route aus <c>ApiRoutes</c>; lesende Aufrufe bleiben Text.
     /// </summary>
     [Fact]
     public void Schreibende_Aufrufe_mit_Pfad_als_Text_werden_nicht_mehr()
     {
-        var count = TextWrites(App.Value.Sources);
+        var problems = TextWriteProblems(App.Value.Sources, TextWritesPerFile);
 
-        Assert.True(
-            count <= WritingTextCalls,
-            $"{count} schreibende Aufrufe mit Pfad als Text, erlaubt sind {WritingTextCalls}: neue schreibende Aufrufe nutzen eine Route aus ApiRoutes "
-            + "(src/AispaStudio.Client/ApiRoutes.g.cs), siehe ADR 0114 und docs/development.md");
-        Assert.True(
-            count >= WritingTextCalls,
-            $"Nur noch {count} schreibende Aufrufe mit Pfad als Text, erlaubt sind {WritingTextCalls}: {nameof(WritingTextCalls)} auf {count} senken");
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
 
-    /// <summary>Startwert der Sperrklinke nach dem Pilot Termine (ADR 0114): Stand vor dem Pilot 299 in der Windows-App ohne Client, jetzt gezählt in App und Client.</summary>
-    private const int WritingTextCalls = 54;
+    private static readonly Dictionary<string, (int Count, string Reason)> TextWritesPerFile = new(StringComparer.Ordinal)
+    {
+        ["src/AispaStudio.Desktop/ViewModels/RegisterFiscalViewModel.cs"] = (6, "2 Query über suffix (bleibt); 4 auf geschützten Pfaden, nicht ohne Anlass"),
+        ["src/AispaStudio.Desktop/ViewModels/PersonDutiesViewModel.cs"] = (4, "Hilfsmethoden mit Pfad als Parameter (Welle 2)"),
+        ["src/AispaStudio.Desktop/ViewModels/AppointmentViewModel.Anamnesis.cs"] = (3, "Präfix-Pfad, einfach, bei Gelegenheit"),
+        ["src/AispaStudio.Desktop/ViewModels/ClosuresViewModel.cs"] = (3, "2 Präfix-Pfad, einfach, bei Gelegenheit; 1 Aktion im Pfad (Welle 2)"),
+        ["src/AispaStudio.Desktop/ViewModels/PersonHrFileViewModel.cs"] = (3, "Präfix-Pfad, einfach, bei Gelegenheit"),
+        ["src/AispaStudio.Desktop/ViewModels/PersonRegulationsViewModel.cs"] = (3, "Hilfsmethoden mit Pfad als Parameter (Welle 2)"),
+        ["src/AispaStudio.Desktop/ViewModels/StoragePlacesViewModel.cs"] = (3, "Präfix-Pfad, einfach, bei Gelegenheit"),
+        ["src/AispaStudio.Desktop/ViewModels/AccountingViewModel.cs"] = (2, "Query (bleibt)"),
+        ["src/AispaStudio.Desktop/Services/ApiClient.cs"] = (2, "Weiterreichung beim Vormerken (bleibt)"),
+        ["src/AispaStudio.Desktop/ViewModels/AppointmentViewModel.CardGuarantee.cs"] = (2, "Präfix-Pfad, einfach, bei Gelegenheit"),
+        ["src/AispaStudio.Desktop/ViewModels/AppointmentViewModel.Consent.cs"] = (2, "Präfix-Pfad, einfach, bei Gelegenheit"),
+        ["src/AispaStudio.Desktop/ViewModels/CalendarViewModel.Closures.cs"] = (2, "Präfix-Pfad, einfach, bei Gelegenheit"),
+        ["src/AispaStudio.Desktop/ViewModels/DocumentActionsViewModel.cs"] = (2, "Pfad aus DocumentSource.PrintedPath (bleibt); Query im SendPath (bleibt)"),
+        ["src/AispaStudio.Desktop/ViewModels/DutyOverviewViewModel.cs"] = (2, "Präfix-Pfad, einfach, bei Gelegenheit"),
+        ["src/AispaStudio.Desktop/ViewModels/InboxViewModel.cs"] = (2, "Guid? im Pfad, nur über CanExecute geprüft (bleibt, Nachtrag Punkt 4); Query (bleibt)"),
+        ["src/AispaStudio.Desktop/ViewModels/RightsTableViewModel.cs"] = (2, "Hilfsmethoden mit Pfad als Parameter (Welle 2)"),
+        ["src/AispaStudio.Desktop/ViewModels/RosterDayEditorViewModel.cs"] = (2, "1 Präfix-Pfad, einfach, bei Gelegenheit; 1 Query (bleibt)"),
+        ["src/AispaStudio.Desktop/ViewModels/ScanReviewDialogViewModel.cs"] = (2, "braucht customerId im Konstruktor, nicht ohne Anlass"),
+        ["src/AispaStudio.Desktop/ViewModels/TimeDayEditorViewModel.cs"] = (2, "Präfix-Pfad, einfach, bei Gelegenheit"),
+        ["src/AispaStudio.Desktop/ViewModels/AbsenceRequestsViewModel.cs"] = (1, "Aktion im Pfad (Welle 2)"),
+        ["src/AispaStudio.Desktop/ViewModels/DayPlanReportViewModel.cs"] = (1, "Hilfsmethode mit Pfad als Parameter (Welle 2)"),
+        ["src/AispaStudio.Desktop/ViewModels/InsightThresholdsViewModel.cs"] = (1, "Präfix-Pfad, einfach, bei Gelegenheit"),
+        ["src/AispaStudio.Desktop/ViewModels/ManagementAnalysisViewModel.cs"] = (1, "Präfix-Pfad, einfach, bei Gelegenheit"),
+        ["src/AispaStudio.Desktop/ViewModels/StockSuppliersViewModel.cs"] = (1, "Präfix-Pfad, einfach, bei Gelegenheit"),
+    };
+
+    private static List<string> TextWriteProblems(Sources sources, Dictionary<string, (int Count, string Reason)> allowed)
+    {
+        var problems = new List<string>();
+        var perFile = sources.Calls().Where(c => !c.IsRoute && TextWriteCalls.Contains(c.Name)).GroupBy(c => c.File, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.OrderBy(c => c.Line).ToList(), StringComparer.Ordinal);
+
+        foreach (var (file, calls) in perFile.OrderBy(p => p.Key, StringComparer.Ordinal))
+        {
+            var max = allowed.TryGetValue(file, out var entry) ? entry.Count : 0;
+            if (calls.Count > max)
+            {
+                problems.Add($"{file}: {calls.Count} schreibende Aufrufe mit Pfad als Text, erlaubt {max}: {string.Join(", ", calls.Select(c => $"{c.File}:{c.Line}"))}; "
+                    + "neue schreibende Aufrufe nutzen eine Route aus ApiRoutes, außer bei einer Operation mit Query (ADR 0114, Nachtrag Punkt 2)");
+            }
+        }
+
+        foreach (var (file, entry) in allowed.OrderBy(p => p.Key, StringComparer.Ordinal))
+        {
+            var found = perFile.TryGetValue(file, out var calls) ? calls.Count : 0;
+            if (found < entry.Count)
+            {
+                problems.Add(found == 0
+                    ? $"{file}: nur noch 0 schreibende Aufrufe mit Pfad als Text; Eintrag aus {nameof(TextWritesPerFile)} entfernen"
+                    : $"{file}: nur noch {found} schreibende Aufrufe mit Pfad als Text; Eintrag in {nameof(TextWritesPerFile)} auf {found} senken");
+            }
+        }
+
+        return problems;
+    }
 
     private static int TextWrites(Sources sources) => sources.Calls().Count(c => !c.IsRoute && TextWriteCalls.Contains(c.Name));
+
+    [Theory]
+    [InlineData("_api.PostAsync<object>(\"api/items\", null); _api.PostAsync<object>(\"api/items\", null)", 2, 1, "A.cs:1")]
+    [InlineData("_api.PostAsync<object>(\"api/items\", null)", 1, 2, "senken")]
+    [InlineData("_api.PostAsync<object>(\"api/items\", null)", 1, 1, null)]
+    [InlineData("_api.PostAsync<object>(\"api/items\", null)", 1, 0, "A.cs:1")]
+    [InlineData("_api.GetAsync<X>(\"api/items\")", 0, 1, "entfernen")]
+    public void Meldet_Text_Aufrufe_je_Datei_ueber_und_unter_dem_Soll(string calls, int found, int allowed, string? expectedMessage)
+    {
+        var sources = new Sources([("A.cs", $"class A {{ async Task M() {{ await {calls.Replace("; ", "; await ", StringComparison.Ordinal)}; }} }}")]);
+        var table = allowed == 0 ? new Dictionary<string, (int Count, string Reason)>() : new Dictionary<string, (int Count, string Reason)> { ["A.cs"] = (allowed, "Test") };
+
+        var problems = TextWriteProblems(sources, table);
+
+        Assert.Equal(found, TextWrites(sources));
+        if (expectedMessage is null)
+        {
+            Assert.Empty(problems);
+        }
+        else
+        {
+            Assert.Contains(problems, p => p.Contains(expectedMessage, StringComparison.Ordinal));
+        }
+    }
 
     [Theory]
     [InlineData("_api.PostAsync<object>(\"api/items\", null)", 1)]
@@ -271,7 +343,7 @@ public sealed partial class DesktopApiPathTests
     private const int OpaqueRequiredCalls = 0;
 
     /// <summary>Aufrufe mit Route, die der Pilot Termine hinterlassen hat; ein Wert darunter heißt, dass die Erkennung nicht mehr greift.</summary>
-    private const int MinimumRouteCalls = 39;
+    private const int MinimumRouteCalls = 247;
 
     private sealed record CallReport(
         List<string> Problems, HashSet<string> UsedExceptions, int CheckedCalls, int ResolvedComposed, int OpaqueRequired, int RouteCalls, int MappedRoutes);
