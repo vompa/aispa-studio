@@ -177,7 +177,7 @@ public sealed partial class DesktopApiPathTests
     }
 
     /// <summary>Startwert der Sperrklinke nach dem Pilot Termine (ADR 0114): Stand vor dem Pilot 299 in der Windows-App ohne Client, jetzt gezählt in App und Client.</summary>
-    private const int WritingTextCalls = 60;
+    private const int WritingTextCalls = 55;
 
     private static int TextWrites(Sources sources) => sources.Calls().Count(c => !c.IsRoute && TextWriteCalls.Contains(c.Name));
 
