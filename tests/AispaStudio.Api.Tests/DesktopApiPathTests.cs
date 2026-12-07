@@ -185,7 +185,6 @@ public sealed partial class DesktopApiPathTests
         ["src/AispaStudio.Desktop/ViewModels/DocumentActionsViewModel.cs"] = (2, "Pfad aus DocumentSource.PrintedPath (bleibt); Query im SendPath (bleibt)"),
         ["src/AispaStudio.Desktop/ViewModels/DutyOverviewViewModel.cs"] = (2, "Präfix-Pfad, einfach, bei Gelegenheit"),
         ["src/AispaStudio.Desktop/ViewModels/InboxViewModel.cs"] = (2, "Guid? im Pfad, nur über CanExecute geprüft (bleibt, Nachtrag Punkt 4); Query (bleibt)"),
-        ["src/AispaStudio.Desktop/ViewModels/RightsTableViewModel.cs"] = (2, "Hilfsmethoden mit Pfad als Parameter (Welle 2)"),
         ["src/AispaStudio.Desktop/ViewModels/RosterDayEditorViewModel.cs"] = (2, "1 Präfix-Pfad, einfach, bei Gelegenheit; 1 Query (bleibt)"),
         ["src/AispaStudio.Desktop/ViewModels/ScanReviewDialogViewModel.cs"] = (2, "braucht customerId im Konstruktor, nicht ohne Anlass"),
         ["src/AispaStudio.Desktop/ViewModels/TimeDayEditorViewModel.cs"] = (2, "Präfix-Pfad, einfach, bei Gelegenheit"),
