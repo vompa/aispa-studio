@@ -284,7 +284,7 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
         var title = duty.IsExpired ? $"{duty.DutyTypeName} (abgelaufen)" : duty.DutyTypeName;
         return new DutyRow(title, lines, null, duty.IsExpired, IsEditable,
             new RelayCommand(() => OpenDuty(duty), () => !IsEditing),
-            new AsyncRelayCommand(() => DeleteAsync("Zuständigkeit", duty.DutyTypeName, $"{_dutiesPath}/{duty.Id}"), () => !IsEditing));
+            new AsyncRelayCommand(() => DeleteAsync("Zuständigkeit", duty.DutyTypeName, () => _context.Api.SendAsync(ApiRoutes.Employees.DeleteStaffDuty(_employeeId, duty.Id))), () => !IsEditing));
     }
 
     private DutyRow ToRow(StaffCertificateDto certificate)
@@ -320,13 +320,13 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
         var scanPath = $"{_certificatesPath}/{certificate.Id}/scan";
         return new DutyRow(certificate.Name, lines, warning, certificate.IsExpired && !certificate.IsDue, IsEditable,
             new RelayCommand(() => OpenCertificate(certificate, "Zertifikat ändern", certificate.Id), () => !IsEditing),
-            new AsyncRelayCommand(() => DeleteAsync("Zertifikat", certificate.Name, $"{_certificatesPath}/{certificate.Id}"), () => !IsEditing))
+            new AsyncRelayCommand(() => DeleteAsync("Zertifikat", certificate.Name, () => _context.Api.SendAsync(ApiRoutes.Employees.DeleteStaffCertificate(_employeeId, certificate.Id))), () => !IsEditing))
         {
             HasScan = certificate.HasScan,
             RenewCommand = new RelayCommand(() => OpenCertificate(certificate with { IssuedOn = Today, ValidUntil = null }, "Zertifikat erneuern", null), () => !IsEditing),
-            AddScanCommand = new AsyncRelayCommand(() => AddScanAsync(certificate, scanPath), () => !IsEditing),
+            AddScanCommand = new AsyncRelayCommand(() => AddScanAsync(certificate), () => !IsEditing),
             SaveScanCommand = new AsyncRelayCommand(() => SaveScanAsync(certificate, scanPath)),
-            RemoveScanCommand = new AsyncRelayCommand(() => DeleteAsync("Scan", $"Scan zu {certificate.Name}", scanPath), () => !IsEditing),
+            RemoveScanCommand = new AsyncRelayCommand(() => DeleteAsync("Scan", $"Scan zu {certificate.Name}", () => _context.Api.SendAsync(ApiRoutes.Employees.DeleteStaffCertificateScan(_employeeId, certificate.Id))), () => !IsEditing),
         };
     }
 
@@ -438,10 +438,22 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
         }
 
         Error = null;
-        var failed = _form == FormKind.Duty
-            ? await SaveAsync<StaffDutyDto>(_dutiesPath, new StaffDutyInput(SelectedDutyType!.Value, ValidFrom!.Value, ValidUntil, SelectedDeputy?.Value)).ConfigureAwait(true)
-            : await SaveAsync<StaffCertificateDto>(_certificatesPath,
-                new StaffCertificateInput(CertificateName.Trim(), IssuedOn, ValidUntil, string.IsNullOrWhiteSpace(IssuedBy) ? null : IssuedBy.Trim(), (int)RemindDays!.Value)).ConfigureAwait(true);
+        string? failed;
+        if (_form == FormKind.Duty)
+        {
+            var input = new StaffDutyInput(SelectedDutyType!.Value, ValidFrom!.Value, ValidUntil, SelectedDeputy?.Value);
+            failed = await SaveAsync<StaffDutyDto>(
+                id => _context.Api.SendAsync(ApiRoutes.Employees.UpdateStaffDuty(_employeeId, id), input),
+                () => _context.Api.SendAsync(ApiRoutes.Employees.CreateStaffDuty(_employeeId), input)).ConfigureAwait(true);
+        }
+        else
+        {
+            var input = new StaffCertificateInput(CertificateName.Trim(), IssuedOn, ValidUntil, string.IsNullOrWhiteSpace(IssuedBy) ? null : IssuedBy.Trim(), (int)RemindDays!.Value);
+            failed = await SaveAsync<StaffCertificateDto>(
+                id => _context.Api.SendAsync(ApiRoutes.Employees.UpdateStaffCertificate(_employeeId, id), input),
+                () => _context.Api.SendAsync(ApiRoutes.Employees.CreateStaffCertificate(_employeeId), input)).ConfigureAwait(true);
+        }
+
         if (failed is { } error)
         {
             Error = error;
@@ -455,9 +467,9 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
     }
 
     /// <summary>Legt an oder ändert (beim Bearbeiten); liefert den Fehlertext oder <c>null</c>. <typeparamref name="TDto"/> ist die Antwort des Endpunkts.</summary>
-    private async Task<string?> SaveAsync<TDto>(string path, object input) => (_editingId is { } id
-        ? await _context.Api.PutAsync<TDto>($"{path}/{id}", input).ConfigureAwait(true)
-        : await _context.Api.PostAsync<TDto>(path, input).ConfigureAwait(true)).Error;
+    private async Task<string?> SaveAsync<TDto>(Func<Guid, Task<ApiResult<TDto>>> update, Func<Task<ApiResult<TDto>>> create) => (_editingId is { } id
+        ? await update(id).ConfigureAwait(true)
+        : await create().ConfigureAwait(true)).Error;
 
     /// <summary>Art der Datei an den ersten Bytes; die Endung im Dateinamen allein sagt nichts.</summary>
     private static (string ContentType, string Extension)? ScanType(byte[] content) => content switch
@@ -468,7 +480,7 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
         _ => null,
     };
 
-    private async Task AddScanAsync(StaffCertificateDto certificate, string path)
+    private async Task AddScanAsync(StaffCertificateDto certificate)
     {
         if (Picker is not { } picker)
         {
@@ -493,7 +505,7 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
             return;
         }
 
-        var result = await _context.Api.PutAsync<object>(path, new StaffCertificateScanInput(certificate.Name + type.Extension, type.ContentType, Convert.ToBase64String(content))).ConfigureAwait(true);
+        var result = await _context.Api.SendAsync(ApiRoutes.Employees.UploadStaffCertificateScan(_employeeId, certificate.Id), new StaffCertificateScanInput(certificate.Name + type.Extension, type.ContentType, Convert.ToBase64String(content))).ConfigureAwait(true);
         if (result.Error is { } error)
         {
             Error = error;
@@ -526,7 +538,7 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
         }
     }
 
-    private async Task DeleteAsync(string kind, string title, string path)
+    private async Task DeleteAsync(string kind, string title, Func<Task<ApiResult<object>>> delete)
     {
         if (_context.Dialogs is not { } dialogs)
         {
@@ -539,7 +551,7 @@ public sealed partial class PersonDutiesViewModel : ViewModelBase, ISavesFiles
             return;
         }
 
-        var result = await _context.Api.DeleteAsync<object>(path).ConfigureAwait(true);
+        var result = await delete().ConfigureAwait(true);
         if (result.Error is { } error)
         {
             Error = error;

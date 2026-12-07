@@ -171,7 +171,6 @@ public sealed partial class DesktopApiPathTests
     private static readonly Dictionary<string, (int Count, string Reason)> TextWritesPerFile = new(StringComparer.Ordinal)
     {
         ["src/AispaStudio.Desktop/ViewModels/RegisterFiscalViewModel.cs"] = (6, "2 Query über suffix (bleibt); 4 auf geschützten Pfaden, nicht ohne Anlass"),
-        ["src/AispaStudio.Desktop/ViewModels/PersonDutiesViewModel.cs"] = (4, "Hilfsmethoden mit Pfad als Parameter (Welle 2)"),
         ["src/AispaStudio.Desktop/ViewModels/AppointmentViewModel.Anamnesis.cs"] = (3, "Präfix-Pfad, einfach, bei Gelegenheit"),
         ["src/AispaStudio.Desktop/ViewModels/ClosuresViewModel.cs"] = (2, "Präfix-Pfad, einfach, bei Gelegenheit"),
         ["src/AispaStudio.Desktop/ViewModels/PersonHrFileViewModel.cs"] = (3, "Präfix-Pfad, einfach, bei Gelegenheit"),
