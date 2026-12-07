@@ -145,6 +145,7 @@ public sealed partial class DesktopApiPathTests
         var report = CheckCalls(sources, operations, CallExceptions);
 
         Assert.True(report.CheckedCalls + report.RouteCalls > 500, $"Nur {report.CheckedCalls + report.RouteCalls} Aufrufe geprüft; liest der Test die richtigen Dateien?");
+        Assert.True(report.RouteCalls == report.MappedRoutes, "Route keiner Operation zugeordnet; liest der Test ApiRoutes.g.cs?");
         Assert.True(report.RouteCalls >= MinimumRouteCalls, $"Nur {report.RouteCalls} Aufrufe mit Route gefunden; erwartet mindestens {MinimumRouteCalls}");
         Assert.True(report.ResolvedComposed >= 48, $"Nur {report.ResolvedComposed} zusammengesetzte lesende Pfade aufgelöst; erwartet mindestens 48");
         Assert.True(report.Problems.Count == 0, string.Join(Environment.NewLine, report.Problems));
@@ -207,6 +208,49 @@ public sealed partial class DesktopApiPathTests
         Assert.Equal(0, report.CheckedCalls);
     }
 
+    private const string QueryDocument = """
+        {"paths":{
+          "/api/v1/things":{
+            "delete":{"parameters":[{"name":"force","in":"query"}],"responses":{"204":{"description":"leer"}}},
+            "post":{"responses":{"201":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ThingDto"}}}}}}}
+        }}
+        """;
+
+    private const string ThingRoutes =
+        "public static class ApiRoutes { public static class Things { "
+        + "public static ApiRoute<NoBody, object> Reset() => new(HttpMethod.Delete, \"api/things\"); "
+        + "public static ApiRoute<ThingInput, object> Create() => new(HttpMethod.Post, \"api/things\"); } }";
+
+    [Theory]
+    [InlineData("_api.SendAsync(ApiRoutes.Things.Reset())", 1, 1)]
+    [InlineData("_api.SendAsync(ApiRoutes.Things.Create(), body)", 0, 1)]
+    [InlineData("_api.SendAsync(ApiRoutes.Other.X())", 0, 0)]
+    public void Meldet_Route_auf_Operation_mit_Query(string call, int problems, int mapped)
+    {
+        var sources = new Sources([("ApiRoutes.g.cs", ThingRoutes), ("A.cs", $"class A {{ async Task M() {{ await {call}; }} }}")]);
+
+        var report = CheckCalls(sources, Operations(QueryDocument), new Dictionary<string, CallException>());
+
+        Assert.Equal(problems, report.Problems.Count);
+        Assert.All(report.Problems, p => Assert.Contains("Query", p, StringComparison.Ordinal));
+        Assert.Equal(1, report.RouteCalls);
+        Assert.Equal(mapped, report.MappedRoutes);
+    }
+
+    [Fact]
+    public void Meldet_die_Route_der_Team_API_auf_eine_Operation_mit_Query_am_echten_Dokument()
+    {
+        var root = RepositoryRoot();
+        var sources = new Sources([
+            ("src/AispaStudio.Client/ApiRoutes.g.cs", File.ReadAllText(Path.Combine(root, "src", "AispaStudio.Client", "ApiRoutes.g.cs"))),
+            ("A.cs", "class A { async Task M() { await _api.SendAsync(ApiRoutes.Accounting.ResetAccountingSettings()); } }")]);
+
+        var report = CheckCalls(sources, App.Value.Operations, new Dictionary<string, CallException>());
+
+        Assert.Contains("Query", Assert.Single(report.Problems), StringComparison.Ordinal);
+        Assert.Equal(1, report.MappedRoutes);
+    }
+
     [Theory]
     [InlineData("_api.SendAsync(route, body)", "ohne Route")]
     [InlineData("_api.SendAsync(Routes.Items.Create(), body)", "ohne Route")]
@@ -225,7 +269,7 @@ public sealed partial class DesktopApiPathTests
     private const int MinimumRouteCalls = 39;
 
     private sealed record CallReport(
-        List<string> Problems, HashSet<string> UsedExceptions, int CheckedCalls, int ResolvedComposed, int OpaqueRequired, int RouteCalls);
+        List<string> Problems, HashSet<string> UsedExceptions, int CheckedCalls, int ResolvedComposed, int OpaqueRequired, int RouteCalls, int MappedRoutes);
 
     private static CallReport CheckCalls(Sources sources, List<Operation> operations, IReadOnlyDictionary<string, CallException> exceptions)
     {
@@ -235,14 +279,29 @@ public sealed partial class DesktopApiPathTests
         var checkedCalls = 0;
         var opaqueRequired = 0;
         var routeCalls = 0;
+        var mappedRoutes = 0;
+        var routes = sources.ApiRoutesOf();
 
         foreach (var call in sources.Calls())
         {
             var where = $"{call.File}:{call.Line}";
             if (call.IsRoute)
             {
-                // Route und ihre Typen sind erzeugt und von ApiRoutesTests gegen das Dokument geprüft; Pfad, Typ und Query gibt es hier nicht mehr zu prüfen.
+                // Pfad und Typen der Route prüft ApiRoutesTests; hier nur, dass die Operation keine Query hat (ADR 0114, Nachtrag Punkt 2).
                 routeCalls++;
+                if (RouteKey(call.Argument) is { } key && routes.TryGetValue(key, out var route)
+                    && operations.Where(o => Strict(o.Segments, Segments(route.Path)) && o.Methods.ContainsKey(route.Method))
+                        .OrderBy(o => o.Segments.Count(s => s.Contains('{'))).FirstOrDefault() is { } routeOperation)
+                {
+                    mappedRoutes++;
+                    var query = routeOperation.Methods[route.Method].Query;
+                    if (query.Count > 0)
+                    {
+                        problems.Add($"{where}: Route {key} trifft {route.Method.ToUpperInvariant()} {Shown(route.Path)}, eine Operation mit Query-Parametern ({Listed(query)}); "
+                            + "die Route sendet keine Query. Text-Aufruf mit Query verwenden (ADR 0114, Nachtrag Punkt 2)");
+                    }
+                }
+
                 continue;
             }
 
@@ -320,8 +379,18 @@ public sealed partial class DesktopApiPathTests
             }
         }
 
-        return new(problems, usedExceptions, checkedCalls, resolvedComposed, opaqueRequired, routeCalls);
+        return new(problems, usedExceptions, checkedCalls, resolvedComposed, opaqueRequired, routeCalls, mappedRoutes);
     }
+
+    /// <summary>Schlüssel <c>Gruppe.Methode</c> aus dem Argument <c>[AispaStudio.Client.]ApiRoutes.Gruppe.Methode(…)</c>.</summary>
+    private static string? RouteKey(string argument)
+    {
+        var match = RouteKeyPattern().Match(argument);
+        return match.Success ? $"{match.Groups[1].Value}.{match.Groups[2].Value}" : null;
+    }
+
+    [GeneratedRegex(@"^(?:AispaStudio\.Client\.)?ApiRoutes\.(\w+)\.(\w+)")]
+    private static partial Regex RouteKeyPattern();
 
     private static string Listed(IEnumerable<string> names) => names.Any() ? string.Join(", ", names.Order()) : "keine";
 

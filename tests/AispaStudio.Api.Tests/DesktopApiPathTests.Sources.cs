@@ -138,6 +138,45 @@ public sealed partial class DesktopApiPathTests
             return !ReferenceEquals(current, argument) && current is IdentifierNameSyntax { Identifier.ValueText: "ApiRoutes" };
         }
 
+        /// <summary>
+        /// Die Routen aus <c>ApiRoutes.g.cs</c>: Schlüssel <c>Gruppe.Methode</c>, dazu die HTTP-Methode klein geschrieben und der Pfad (Löcher als <see cref="Hole"/>).
+        /// Ohne diese Datei im Quelltext ist die Liste leer.
+        /// </summary>
+        public Dictionary<string, (string Method, string Path)> ApiRoutesOf()
+        {
+            var routes = new Dictionary<string, (string Method, string Path)>(StringComparer.Ordinal);
+            foreach (var (tree, _) in _trees)
+            {
+                foreach (var outer in tree.GetRoot().DescendantNodes().OfType<ClassDeclarationSyntax>().Where(c => c.Identifier.ValueText == "ApiRoutes"))
+                {
+                    foreach (var group in outer.Members.OfType<ClassDeclarationSyntax>())
+                    {
+                        foreach (var method in group.Members.OfType<MethodDeclarationSyntax>())
+                        {
+                            if (method.ExpressionBody?.Expression is not ImplicitObjectCreationExpressionSyntax { ArgumentList.Arguments.Count: >= 2 } creation)
+                            {
+                                continue;
+                            }
+
+                            var http = creation.ArgumentList.Arguments[0].Expression is MemberAccessExpressionSyntax verb ? verb.Name.Identifier.ValueText.ToLowerInvariant() : null;
+                            var text = creation.ArgumentList.Arguments[1].Expression switch
+                            {
+                                LiteralExpressionSyntax literal => literal.Token.ValueText,
+                                InterpolatedStringExpressionSyntax interpolated => Template(interpolated),
+                                _ => null,
+                            };
+                            if (http is not null && text is not null && Normalized(text) is { } path)
+                            {
+                                routes[$"{group.Identifier.ValueText}.{method.Identifier.ValueText}"] = (http, path);
+                            }
+                        }
+                    }
+                }
+            }
+
+            return routes;
+        }
+
         private string File(SyntaxNode node) => _trees.First(t => t.Tree == node.SyntaxTree).File;
 
         private static int Line(SyntaxNode node) => node.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
