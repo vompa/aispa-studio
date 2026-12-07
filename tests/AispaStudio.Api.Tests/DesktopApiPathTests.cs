@@ -189,7 +189,6 @@ public sealed partial class DesktopApiPathTests
         ["src/AispaStudio.Desktop/ViewModels/RosterDayEditorViewModel.cs"] = (2, "1 Präfix-Pfad, einfach, bei Gelegenheit; 1 Query (bleibt)"),
         ["src/AispaStudio.Desktop/ViewModels/ScanReviewDialogViewModel.cs"] = (2, "braucht customerId im Konstruktor, nicht ohne Anlass"),
         ["src/AispaStudio.Desktop/ViewModels/TimeDayEditorViewModel.cs"] = (2, "Präfix-Pfad, einfach, bei Gelegenheit"),
-        ["src/AispaStudio.Desktop/ViewModels/DayPlanReportViewModel.cs"] = (1, "Hilfsmethode mit Pfad als Parameter (Welle 2)"),
         ["src/AispaStudio.Desktop/ViewModels/InsightThresholdsViewModel.cs"] = (1, "Präfix-Pfad, einfach, bei Gelegenheit"),
         ["src/AispaStudio.Desktop/ViewModels/ManagementAnalysisViewModel.cs"] = (1, "Präfix-Pfad, einfach, bei Gelegenheit"),
         ["src/AispaStudio.Desktop/ViewModels/StockSuppliersViewModel.cs"] = (1, "Präfix-Pfad, einfach, bei Gelegenheit"),

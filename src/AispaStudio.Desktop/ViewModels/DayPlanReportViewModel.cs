@@ -384,14 +384,14 @@ public sealed partial class TreatmentCardRow : ViewModelBase
         return lines;
     }
 
-    private Task ToggleStepAsync(ReportCheckRow row) => SaveCheckAsync(row, $"api/reports/appointments/{AppointmentId}/preparation/{row.Id}");
+    private Task ToggleStepAsync(ReportCheckRow row) => SaveCheckAsync(row, body => _api.SendAsync(ApiRoutes.Reports.CheckPreparationStep(AppointmentId, row.Id), body));
 
-    private Task ToggleEquipmentAsync(ReportCheckRow row) => SaveCheckAsync(row, $"api/reports/appointments/{AppointmentId}/equipment-prepared");
+    private Task ToggleEquipmentAsync(ReportCheckRow row) => SaveCheckAsync(row, body => _api.SendAsync(ApiRoutes.Reports.CheckEquipmentPrepared(AppointmentId), body));
 
-    private async Task SaveCheckAsync(ReportCheckRow row, string route)
+    private async Task SaveCheckAsync(ReportCheckRow row, Func<PreparationCheck, Task<ApiResult<object>>> send)
     {
         Error = null;
-        var result = await _api.PutAsync<object>(route, new PreparationCheck(row.Done)).ConfigureAwait(true);
+        var result = await send(new PreparationCheck(row.Done)).ConfigureAwait(true);
         if (result.Error is { } error)
         {
             Error = error;
