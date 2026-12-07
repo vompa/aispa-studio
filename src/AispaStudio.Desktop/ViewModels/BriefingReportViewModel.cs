@@ -230,7 +230,7 @@ public sealed partial class BriefingReportViewModel(IWorkstationApi api, TimePro
     private async Task ToggleServingAsync(ReportCheckRow row, Guid appointmentId)
     {
         Error = null;
-        var result = await Api.PutAsync<object>($"api/appointments/{appointmentId}/extras/{row.Id}/check", new ServingCheck(row.Done)).ConfigureAwait(true);
+        var result = await Api.SendAsync(ApiRoutes.Appointments.CheckServing(appointmentId, row.Id), new ServingCheck(row.Done)).ConfigureAwait(true);
         if (result.Error is { } error)
         {
             Error = error;

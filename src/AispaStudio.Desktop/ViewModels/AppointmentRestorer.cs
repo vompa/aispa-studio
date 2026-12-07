@@ -60,7 +60,7 @@ internal sealed class AppointmentRestorer(IWorkstationApi api, Func<ConfirmReque
             if (sent)
             {
                 // Zur alten Zeit geht es nicht, und der Gast hat die Absage: der Kalender zeigt „Ersatztermin fehlt“, bis ein Ersatztermin steht (T-156).
-                await api.PostAsync<object>($"api/appointments/{appointment.Id}/restoration/blocked", null).ConfigureAwait(true);
+                await api.SendAsync(ApiRoutes.Appointments.ReportBlockedRestore(appointment.Id)).ConfigureAwait(true);
             }
 
             var reason = restoration.InPast ? "Der Termin liegt in der Vergangenheit." : ConflictReason(restoration.Conflict, appointment);
@@ -83,7 +83,7 @@ internal sealed class AppointmentRestorer(IWorkstationApi api, Func<ConfirmReque
     /// </summary>
     public async Task<RestoreOutcome> RestoreAtAsync(AppointmentDto appointment, DateTimeOffset? start, bool sendCorrection)
     {
-        var result = await api.PostAsync<AppointmentDto>($"api/appointments/{appointment.Id}/restore", new RestoreAppointmentRequest(start, sendCorrection, appointment.Version))
+        var result = await api.SendAsync(ApiRoutes.Appointments.RestoreAppointment(appointment.Id), new RestoreAppointmentRequest(start, sendCorrection, appointment.Version))
             .ConfigureAwait(true);
         if (result.Value is { } restored)
         {

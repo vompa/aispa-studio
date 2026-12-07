@@ -532,8 +532,7 @@ public partial class GroupBookingViewModel : ViewModelBase
         }
 
         SlotsNote = "Suche Zeiten, zu denen alles passt …";
-        var result = await _api.PostAsync<List<GroupSlot>>($"api/locations/{_resources.Location.Id}/appointment-groups/availability",
-            new GroupAvailabilityRequest(_date, items, Gap, areas.Count == 0 ? null : areas, Flexible)).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Locations.FindGroupSlots(_resources.Location.Id), new GroupAvailabilityRequest(_date, items, Gap, areas.Count == 0 ? null : areas, Flexible)).ConfigureAwait(true);
         if (version != _searchVersion)
         {
             return;

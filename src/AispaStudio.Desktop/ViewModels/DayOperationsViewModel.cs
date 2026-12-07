@@ -245,7 +245,7 @@ public sealed partial class DayOperationsViewModel : ViewModelBase
         }
 
         Error = null;
-        var result = await _api.PutAsync<object>($"api/rooms/{room.Room.RoomId}/start-checks/{row.Item.ItemId}", new RoomStartCheckInput(_date, !row.IsDone)).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Rooms.CheckRoomStartItem(room.Room.RoomId, row.Item.ItemId), new RoomStartCheckInput(_date, !row.IsDone)).ConfigureAwait(true);
         if (!result.Ok)
         {
             Error = $"Nicht abgehakt: {result.Error}";
@@ -315,7 +315,7 @@ public sealed partial class DayOperationsViewModel : ViewModelBase
 
     private async Task SendApprovalAsync(RoomStartRow room, SupervisorApproval? approval)
     {
-        var result = await _api.PostAsync<RoomApprovalDto>($"api/rooms/{room.Room.RoomId}/approvals", new RoomApprovalInput(_date, RoomApprovalKind.DayStart, approval))
+        var result = await _api.SendAsync(ApiRoutes.Rooms.ApproveRoom(room.Room.RoomId), new RoomApprovalInput(_date, RoomApprovalKind.DayStart, approval))
             .ConfigureAwait(true);
         ApprovalPin = "";
         if (!result.Ok)
@@ -388,7 +388,7 @@ public sealed partial class ServingPanelViewModel : ViewModelBase
     private async Task ToggleAsync(ServingRow row)
     {
         Error = null;
-        var result = await _api.PutAsync<object>($"api/appointments/{row.Item.AppointmentId}/extras/{row.Item.ExtraId}/check", new ServingCheck(!row.IsDone)).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Appointments.CheckServing(row.Item.AppointmentId, row.Item.ExtraId), new ServingCheck(!row.IsDone)).ConfigureAwait(true);
         if (!result.Ok)
         {
             Error = $"Nicht abgehakt: {result.Error}";

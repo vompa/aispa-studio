@@ -132,10 +132,10 @@ public sealed partial class HygieneReportViewModel(IWorkstationApi api, TimeProv
     }
 
     private Task ToggleStartAsync(HygieneRoomRow room, ReportCheckRow item) =>
-        RunAsync(Api.PutAsync<object>($"api/rooms/{room.RoomId}/start-checks/{item.Id}", new RoomStartCheckInput(Date, item.Done)));
+        RunAsync(Api.SendAsync(ApiRoutes.Rooms.CheckRoomStartItem(room.RoomId, item.Id), new RoomStartCheckInput(Date, item.Done)));
 
     private Task ToggleCareAsync(ReportCheckRow row) =>
-        RunAsync(Api.PutAsync<object>($"api/appointments/{row.Id}/room-care", new RoomCareCheckInput(row.Done)));
+        RunAsync(Api.SendAsync(ApiRoutes.Appointments.CheckRoomCare(row.Id), new RoomCareCheckInput(row.Done)));
 
     private Task ApproveDayStartAsync(HygieneRoomRow room) => ApproveAsync(room.RoomId, RoomApprovalKind.DayStart);
 
@@ -152,7 +152,7 @@ public sealed partial class HygieneReportViewModel(IWorkstationApi api, TimeProv
         }
 
         var approval = SelectedApprover is { } approver && NeedsPin ? new SupervisorApproval(approver.UserId, Pin) : null;
-        await RunAsync(Api.PostAsync<RoomApprovalDto>($"api/rooms/{roomId}/approvals", new RoomApprovalInput(Date, kind, approval)), "Abgenommen.").ConfigureAwait(true);
+        await RunAsync(Api.SendAsync(ApiRoutes.Rooms.ApproveRoom(roomId), new RoomApprovalInput(Date, kind, approval)), "Abgenommen.").ConfigureAwait(true);
         Pin = "";
     }
 
