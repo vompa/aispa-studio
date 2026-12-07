@@ -189,6 +189,11 @@ public sealed partial class DesktopApiPathTests
     [InlineData("_api.SendAsync(ApiRoutes.Items.Create(), body)", 0)]
     [InlineData("_api.PostOrQueueAsync(ApiRoutes.Appointments.Move(id), b, \"d\", p)", 0)]
     [InlineData("_api.SendAsync(AispaStudio.Client.ApiRoutes.Items.Delete(id))", 0)]
+    [InlineData("client.PostAsync<object>(\"api/items\", null)", 1)]
+    [InlineData("_api!.DeleteAsync<object>($\"api/items/{id}\")", 1)]
+    [InlineData("_context.Api?.PutAsync<X>(\"api/items\", b)", 1)]
+    [InlineData("client.PostAsync<X>(path, b)", 0)]
+    [InlineData("this.DeleteAsync(\"api/items\")", 0)]
     public void Zaehlt_schreibende_Aufrufe_mit_Pfad_als_Text(string calls, int expected)
     {
         Assert.Equal(expected, TextWrites(new Sources([("A.cs", $"class A {{ async Task M() {{ await {calls.Replace("; ", "; await ", StringComparison.Ordinal)}; }} }}")])));

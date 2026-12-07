@@ -203,7 +203,11 @@ public sealed partial class DesktopApiPathTests
                         MemberAccessExpressionSyntax inner => inner.Name.Identifier.ValueText,
                         _ => null,
                     };
-                    return receiver is not null && string.Equals(receiver.TrimStart('_'), "api", StringComparison.OrdinalIgnoreCase) ? member.Name.Identifier.ValueText : null;
+                    return receiver is not null && string.Equals(receiver.TrimStart('_'), "api", StringComparison.OrdinalIgnoreCase)
+                        ? member.Name.Identifier.ValueText
+                        : ForeignReceiver(member.Name.Identifier.ValueText, member.Expression, invocation);
+                case MemberBindingExpressionSyntax binding when Methods.ContainsKey(binding.Name.Identifier.ValueText):
+                    return ForeignReceiver(binding.Name.Identifier.ValueText, null, invocation);
                 case SimpleNameSyntax simple when Methods.ContainsKey(simple.Identifier.ValueText) && simple.Identifier.ValueText is not ("SendAsync" or "SendFileAsync"):
                     var type = invocation.FirstAncestorOrSelf<TypeDeclarationSyntax>();
                     return type is not null && !Parts(type).SelectMany(t => t.Members).OfType<MethodDeclarationSyntax>().Any(m => m.Identifier.ValueText == simple.Identifier.ValueText)
@@ -214,10 +218,35 @@ public sealed partial class DesktopApiPathTests
             }
         }
 
+        /// <summary>
+        /// Ein schreibender Aufruf oder <c>SendAsync</c> über einen Empfänger, der nicht <c>api</c> heißt (<c>x.</c>, <c>x!.</c>, <c>x?.</c>, Aufrufergebnis), zählt trotzdem,
+        /// wenn das erste Argument ein Pfad der API als Text oder eine Route ist. <c>this</c> und <c>base</c> zählen nicht: Dort stehen die Hilfsmethoden, die über
+        /// <see cref="ApiMethod"/> ohne Empfänger gezählt werden. <c>StartPost</c> gehört nicht dazu.
+        /// </summary>
+        private static string? ForeignReceiver(string name, ExpressionSyntax? receiver, InvocationExpressionSyntax invocation)
+        {
+            if (receiver is ThisExpressionSyntax or BaseExpressionSyntax
+                || !(name is "SendAsync" or "SendFileAsync" || TextWriteCalls.Contains(name))
+                || invocation.ArgumentList.Arguments.Count == 0)
+            {
+                return null;
+            }
+
+            var argument = invocation.ArgumentList.Arguments[0].Expression;
+            var text = argument switch
+            {
+                LiteralExpressionSyntax literal when literal.Token.Value is string value => value,
+                InterpolatedStringExpressionSyntax interpolated => Template(interpolated),
+                _ => null,
+            };
+            return IsRoute(argument) || (text is not null && Normalized(text) is not null) ? name : null;
+        }
+
         private static string? TypeArgument(InvocationExpressionSyntax invocation) =>
             invocation.Expression switch
             {
                 MemberAccessExpressionSyntax { Name: GenericNameSyntax generic } => generic.TypeArgumentList.Arguments.ToString(),
+                MemberBindingExpressionSyntax { Name: GenericNameSyntax generic } => generic.TypeArgumentList.Arguments.ToString(),
                 GenericNameSyntax generic => generic.TypeArgumentList.Arguments.ToString(),
                 _ => null,
             };
