@@ -41,8 +41,6 @@ public sealed partial class DesktopApiPathTests
         ["ReportTabViewModel.cs: GetBytesAsync(path)"] = new("Pfad aus den Unterklassen der Berichte über SaveFileAsync, mit Zeitraum und Standort"),
         ["ApiClient.cs: PostAsync(path)"] = new("Pfad der Weiterreichung beim Vormerken (StartPost, PostOrQueueAsync): er kommt jetzt nur noch aus Routen (route.Path) und aus Aufrufen mit Text, die der Test an deren Stelle prüft"),
         ["LoginViewModel.cs: GetAsync(\"api/auth/dev/accounts\")"] = new("Testkonten nur in Development, mit ExcludeFromDescription nicht im Dokument"),
-        ["ClosuresViewModel.cs: PostAsync($\"api/locations/{locationId}/closures/{closure.Id}/notices/{row.Notice.Id}/{change}\")"] =
-            new("change kommt über einen Delegaten der Zeile (ChangeNoticeAsync)", "send-now", "cancel"),
     };
 
     /// <summary>HTTP-Methode je Aufruf der API.</summary>
@@ -175,7 +173,7 @@ public sealed partial class DesktopApiPathTests
         ["src/AispaStudio.Desktop/ViewModels/RegisterFiscalViewModel.cs"] = (6, "2 Query über suffix (bleibt); 4 auf geschützten Pfaden, nicht ohne Anlass"),
         ["src/AispaStudio.Desktop/ViewModels/PersonDutiesViewModel.cs"] = (4, "Hilfsmethoden mit Pfad als Parameter (Welle 2)"),
         ["src/AispaStudio.Desktop/ViewModels/AppointmentViewModel.Anamnesis.cs"] = (3, "Präfix-Pfad, einfach, bei Gelegenheit"),
-        ["src/AispaStudio.Desktop/ViewModels/ClosuresViewModel.cs"] = (3, "2 Präfix-Pfad, einfach, bei Gelegenheit; 1 Aktion im Pfad (Welle 2)"),
+        ["src/AispaStudio.Desktop/ViewModels/ClosuresViewModel.cs"] = (2, "Präfix-Pfad, einfach, bei Gelegenheit"),
         ["src/AispaStudio.Desktop/ViewModels/PersonHrFileViewModel.cs"] = (3, "Präfix-Pfad, einfach, bei Gelegenheit"),
         ["src/AispaStudio.Desktop/ViewModels/PersonRegulationsViewModel.cs"] = (3, "Hilfsmethoden mit Pfad als Parameter (Welle 2)"),
         ["src/AispaStudio.Desktop/ViewModels/StoragePlacesViewModel.cs"] = (3, "Präfix-Pfad, einfach, bei Gelegenheit"),
@@ -191,7 +189,6 @@ public sealed partial class DesktopApiPathTests
         ["src/AispaStudio.Desktop/ViewModels/RosterDayEditorViewModel.cs"] = (2, "1 Präfix-Pfad, einfach, bei Gelegenheit; 1 Query (bleibt)"),
         ["src/AispaStudio.Desktop/ViewModels/ScanReviewDialogViewModel.cs"] = (2, "braucht customerId im Konstruktor, nicht ohne Anlass"),
         ["src/AispaStudio.Desktop/ViewModels/TimeDayEditorViewModel.cs"] = (2, "Präfix-Pfad, einfach, bei Gelegenheit"),
-        ["src/AispaStudio.Desktop/ViewModels/AbsenceRequestsViewModel.cs"] = (1, "Aktion im Pfad (Welle 2)"),
         ["src/AispaStudio.Desktop/ViewModels/DayPlanReportViewModel.cs"] = (1, "Hilfsmethode mit Pfad als Parameter (Welle 2)"),
         ["src/AispaStudio.Desktop/ViewModels/InsightThresholdsViewModel.cs"] = (1, "Präfix-Pfad, einfach, bei Gelegenheit"),
         ["src/AispaStudio.Desktop/ViewModels/ManagementAnalysisViewModel.cs"] = (1, "Präfix-Pfad, einfach, bei Gelegenheit"),

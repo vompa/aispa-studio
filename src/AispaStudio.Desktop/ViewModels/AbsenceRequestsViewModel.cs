@@ -151,7 +151,7 @@ public sealed partial class AbsenceRequestsViewModel : ViewModelBase
             }
         }
 
-        if (await DecideAsync(row, "approve", $"{row.Summary} ist genehmigt.").ConfigureAwait(true))
+        if (await DecideAsync(row, true, $"{row.Summary} ist genehmigt.").ConfigureAwait(true))
         {
             Approved?.Invoke();
         }
@@ -163,14 +163,16 @@ public sealed partial class AbsenceRequestsViewModel : ViewModelBase
             $"{row.KindText} {row.PeriodText} von {row.Name} wird nicht genehmigt. Im Dienstplan ändert sich nichts.", "Ablehnen")).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
-            await DecideAsync(row, "reject", $"{row.Summary} ist abgelehnt.").ConfigureAwait(true);
+            await DecideAsync(row, false, $"{row.Summary} ist abgelehnt.").ConfigureAwait(true);
         }
     }
 
-    private async Task<bool> DecideAsync(AbsenceRequestRow row, string decision, string done)
+    private async Task<bool> DecideAsync(AbsenceRequestRow row, bool approve, string done)
     {
         Message = null;
-        var result = await _context.Api.PostAsync<object>($"api/absence-requests/{row.Request.Id}/{decision}", null).ConfigureAwait(true);
+        var result = approve
+            ? await _context.Api.SendAsync(ApiRoutes.AbsenceRequests.ApproveAbsenceRequest(row.Request.Id)).ConfigureAwait(true)
+            : await _context.Api.SendAsync(ApiRoutes.AbsenceRequests.RejectAbsenceRequest(row.Request.Id)).ConfigureAwait(true);
         if (result.Error is { } error)
         {
             MessageIsError = true;
