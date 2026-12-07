@@ -338,7 +338,7 @@ public sealed partial class TimeDayEditorViewModel : ViewModelBase, IEditableAre
             return;
         }
 
-        var result = await _context.Api.DeleteAsync<object>($"api/locations/{_locationId}/time-records/{record.Id}", new TimeRecordDeletion(reason)).ConfigureAwait(true);
+        var result = await _context.Api.SendAsync(ApiRoutes.Locations.DeleteTimeRecord(_locationId, record.Id), new TimeRecordDeletion(reason)).ConfigureAwait(true);
         if (result.Error is { } error)
         {
             Error = error;

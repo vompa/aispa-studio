@@ -286,7 +286,7 @@ public sealed partial class PayrollViewModel : ViewModelBase, IEditableArea, ISa
 
         var input = new PayrollSettingsDto(SelectedCountry.Country, Text(ConsultantNumber), Text(ClientNumber), start.Value, end.Value, Text(HoursWageType), Text(SundayWageType),
             Text(HolidayWageType), Text(NightWageType), Text(VacationWageType), Text(SickWageType), Text(TrainingWageType));
-        var result = await _context.Api.PutAsync<PayrollSettingsDto>("api/payroll/settings", input).ConfigureAwait(true);
+        var result = await _context.Api.SendAsync(ApiRoutes.Payroll.SetPayrollSettings(), input).ConfigureAwait(true);
         if (result.Value is not { } saved)
         {
             SettingsError = result.Error ?? "Die Einstellungen wurden nicht gespeichert.";

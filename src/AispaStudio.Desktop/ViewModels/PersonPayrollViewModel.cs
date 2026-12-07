@@ -121,7 +121,7 @@ public sealed partial class PersonPayrollViewModel : ViewModelBase
     public async Task<string?> SaveAsync()
     {
         var number = PersonnelNumber.Trim();
-        var result = await _context.Api.PutAsync<PayrollEmployeeDto>($"api/payroll/employees/{_employeeId}", new PersonnelNumberInput(number.Length == 0 ? null : number))
+        var result = await _context.Api.SendAsync(ApiRoutes.Payroll.SetPersonnelNumber(_employeeId), new PersonnelNumberInput(number.Length == 0 ? null : number))
             .ConfigureAwait(true);
         if (result.Value is null)
         {

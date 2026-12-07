@@ -161,7 +161,7 @@ public partial class AbsenceAssistantViewModel : ViewModelBase
         {
             var result = _roomClosureId is { } closureId
                 ? await _api.GetAsync<AbsenceProposal>($"api/locations/{_locationId}/room-closures/{closureId}/rebooking").ConfigureAwait(true)
-                : await _api.PostAsync<AbsenceProposal>($"api/locations/{_locationId}/absence/proposal", new AbsenceProposalRequest(_employeeId, _date)).ConfigureAwait(true);
+                : await _api.SendAsync(ApiRoutes.Locations.ProposeAbsenceCover(_locationId), new AbsenceProposalRequest(_employeeId, _date)).ConfigureAwait(true);
             if (result.Value is null)
             {
                 Error = result.Error;
@@ -195,8 +195,7 @@ public partial class AbsenceAssistantViewModel : ViewModelBase
         try
         {
             var moves = chosen.Select(r => new AbsenceMove(r.Item.Appointment.Id, r.Item.Start!.Value, r.Item.EmployeeId!.Value, r.Item.RoomId!.Value, r.Item.LocationId)).ToList();
-            var result = await _api.PostAsync<AbsenceApplyResult>($"api/locations/{_locationId}/absence/apply",
-                new AbsenceApplyRequest(moves, NotifyCustomers)).ConfigureAwait(true);
+            var result = await _api.SendAsync(ApiRoutes.Locations.ApplyAbsenceCover(_locationId), new AbsenceApplyRequest(moves, NotifyCustomers)).ConfigureAwait(true);
             if (result.Value is not { } applied)
             {
                 Error = result.Error;
@@ -253,8 +252,7 @@ public partial class AbsenceAssistantViewModel : ViewModelBase
         Error = null;
         try
         {
-            var result = await _api.PostAsync<AbsenceNotifyResult>($"api/locations/{_locationId}/absence/notify",
-                new AbsenceNotifyRequest([.. rows.Select(r => r.Item.Appointment.Id)])).ConfigureAwait(true);
+            var result = await _api.SendAsync(ApiRoutes.Locations.NotifyAbsenceWithoutCover(_locationId), new AbsenceNotifyRequest([.. rows.Select(r => r.Item.Appointment.Id)])).ConfigureAwait(true);
             if (result.Value is not { } sent)
             {
                 Error = result.Error ?? "Die Gäste ließen sich nicht benachrichtigen.";

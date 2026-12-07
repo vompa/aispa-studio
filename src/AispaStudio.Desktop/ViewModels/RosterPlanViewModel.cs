@@ -694,7 +694,7 @@ public sealed partial class RosterPlanViewModel : ViewModelBase, IEditableArea
         }
 
         Error = null;
-        var result = await _context.Api.PostAsync<RosterPublishResult>($"api/locations/{locationId}/roster/publish", RangeOf(_week)).ConfigureAwait(true);
+        var result = await _context.Api.SendAsync(ApiRoutes.Locations.PublishRoster(locationId), RangeOf(_week)).ConfigureAwait(true);
         if (result.Value is not { } published)
         {
             Error = result.Error ?? "Der Dienstplan wurde nicht veröffentlicht.";
@@ -736,7 +736,7 @@ public sealed partial class RosterPlanViewModel : ViewModelBase, IEditableArea
         }
 
         Error = null;
-        var result = await _context.Api.PostAsync<object>($"api/locations/{locationId}/roster/discard", RangeOf(_week)).ConfigureAwait(true);
+        var result = await _context.Api.SendAsync(ApiRoutes.Locations.DiscardRosterDrafts(locationId), RangeOf(_week)).ConfigureAwait(true);
         if (result.Error is { } error)
         {
             Error = error;

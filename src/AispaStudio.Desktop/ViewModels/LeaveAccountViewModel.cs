@@ -163,7 +163,7 @@ public sealed partial class LeaveAccountViewModel : ViewModelBase, IEditableArea
             return false;
         }
 
-        var result = await _context.Api.PutAsync<LeaveAccountDto>($"api/employees/{_employeeId}/leave-account/{Year}", new LeaveEntitlementInput(entitlement, carried)).ConfigureAwait(true);
+        var result = await _context.Api.SendAsync(ApiRoutes.Employees.SetLeaveEntitlement(_employeeId, Year), new LeaveEntitlementInput(entitlement, carried)).ConfigureAwait(true);
         if (!result.Ok || result.Value is null)
         {
             Error = result.Error ?? "Das Urlaubskonto ließ sich nicht speichern.";
