@@ -331,7 +331,7 @@ public sealed partial class StoragePlacesViewModel : ViewModelBase, IFocusTarget
             return;
         }
 
-        var result = await _owner.Api.PostAsync<StoragePlaceDto>($"api/stock/locations/{location.Id}/storage-places/{place.Id}/minimums/copy-from/{source.Id}", null).ConfigureAwait(true);
+        var result = await _owner.Api.SendAsync(ApiRoutes.Stock.CopyStoragePlaceMinimums(location.Id, place.Id, source.Id)).ConfigureAwait(true);
         if (result.Value is null)
         {
             Error = result.Error ?? "Die Mindestmengen wurden nicht übernommen.";
@@ -392,7 +392,7 @@ public sealed partial class StoragePlacesViewModel : ViewModelBase, IFocusTarget
         }
 
         var body = new StoragePlaceInput(place.Name, place.Description, place.Kind, place.RoomId, false);
-        var result = await _owner.Api.PutAsync<StoragePlaceDto>($"api/stock/locations/{location.Id}/storage-places/{place.Id}", body).ConfigureAwait(true);
+        var result = await _owner.Api.SendAsync(ApiRoutes.Stock.UpdateStoragePlace(location.Id, place.Id), body).ConfigureAwait(true);
         if (result.Value is null)
         {
             Error = result.Error ?? "Der Lagerort wurde nicht aus der Verwendung genommen.";

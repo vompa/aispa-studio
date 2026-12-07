@@ -304,7 +304,7 @@ public sealed partial class MovementBookingViewModel : ViewModelBase, IFocusTarg
             Kind is StockMovementKind.Refill or StockMovementKind.Transfer ? targetPlace : null,
             PackageLevel: level);
         IsBusy = true;
-        var result = await _api.PostAsync<List<StockMovementDto>>($"api/stock/locations/{location.Id}/movements", body).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Stock.AddStockMovement(location.Id), body).ConfigureAwait(true);
         IsBusy = false;
         if (result.Value is not { } booked)
         {

@@ -312,8 +312,8 @@ public sealed partial class StockItemFormViewModel : ViewModelBase, IFocusTarget
         var body = new StockItemInput(ItemName.Trim(), Unit.Trim(), unitCost, minimum!.Value, SelectedArticle?.Id, editing?.IsActive ?? true, null, Blank(SupplierArticleNumber),
             SelectedSupplier?.Id, Blank(PackUnit), packSize, Blank(CaseUnit), packsPerCase, dose, warning!.Value, Blank(Barcode));
         var result = editing is null
-            ? await _api.PostAsync<StockItemDto>("api/stock/items", body).ConfigureAwait(true)
-            : await _api.PutAsync<StockItemDto>($"api/stock/items/{editing.Id}", body).ConfigureAwait(true);
+            ? await _api.SendAsync(ApiRoutes.Stock.CreateStockItem(), body).ConfigureAwait(true)
+            : await _api.SendAsync(ApiRoutes.Stock.UpdateStockItem(editing.Id), body).ConfigureAwait(true);
         IsSaving = false;
         if (result.Value is not { } saved)
         {
@@ -376,7 +376,7 @@ public sealed partial class StockItemFormViewModel : ViewModelBase, IFocusTarget
         Error = null;
         var body = new StockItemInput(item.Name, item.Unit, item.UnitCost, item.MinimumQuantity, item.ArticleId, !item.IsActive, null, item.SupplierArticleNumber,
             item.SupplierId, item.PackUnit, item.PackSize, item.CaseUnit, item.PacksPerCase, item.TreatmentDose, item.ExpiryWarningDays, item.Barcode);
-        var result = await _api.PutAsync<StockItemDto>($"api/stock/items/{item.Id}", body).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Stock.UpdateStockItem(item.Id), body).ConfigureAwait(true);
         IsSaving = false;
         if (result.Value is not { } saved)
         {

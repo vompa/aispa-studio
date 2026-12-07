@@ -206,8 +206,8 @@ public sealed partial class StockSuppliersViewModel : ViewModelBase, IFocusTarge
         IsSaving = true;
         var body = new StockSupplierInput(name, Blank(ContactPerson), Blank(Email), Blank(Phone), leadTime, minimum, SelectedChannel?.Channel ?? SupplierOrderChannel.Email, IsActive);
         var result = _current is { } supplier
-            ? await _owner.Api.PutAsync<StockSupplierDto>($"api/stock/suppliers/{supplier.Id}", body).ConfigureAwait(true)
-            : await _owner.Api.PostAsync<StockSupplierDto>("api/stock/suppliers", body).ConfigureAwait(true);
+            ? await _owner.Api.SendAsync(ApiRoutes.Stock.UpdateStockSupplier(supplier.Id), body).ConfigureAwait(true)
+            : await _owner.Api.SendAsync(ApiRoutes.Stock.CreateStockSupplier(), body).ConfigureAwait(true);
         IsSaving = false;
         if (result.Value is not { } saved)
         {
@@ -288,7 +288,7 @@ public sealed partial class StockSuppliersViewModel : ViewModelBase, IFocusTarge
         }
 
         var body = new StockSupplierInput(supplier.Name, supplier.ContactPerson, supplier.Email, supplier.Phone, supplier.LeadTimeDays, supplier.MinimumOrderValue, supplier.OrderChannel, false);
-        var result = await _owner.Api.PutAsync<StockSupplierDto>($"api/stock/suppliers/{supplier.Id}", body).ConfigureAwait(true);
+        var result = await _owner.Api.SendAsync(ApiRoutes.Stock.UpdateStockSupplier(supplier.Id), body).ConfigureAwait(true);
         if (result.Value is null)
         {
             Error = result.Error ?? "Der Lieferant wurde nicht aus der Verwendung genommen.";
