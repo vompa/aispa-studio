@@ -425,13 +425,13 @@ Drei Reviews haben die Endpunkte geprüft, die kein Client ruft. Was ungenutzt w
 8. Freie Bestellung ohne Vorschlag (`POST api/stock/locations/{id}/orders`): die App legt Bestellungen nur aus Vorschlägen an; bauen oder entfernen entscheidet der Auftraggeber.
 9. Treatwell-Buchung im Modus „Nur Vorschlag“ übernehmen (`POST api/inbox/{id}/accept`): einziger Weg, der sie als Treatwell-Termin mit Vorauszahlung und Verknüpfung für spätere Änderungen und Absagen bucht; die App ruft ihn nicht, „Vormerken“ lehnt Treatwell ab. Darum beim Entfernen am 06.12.2026 stehen geblieben ([API ohne Client](umsetzung/api-ohne-client.md)).
 
-**Typisierte Routen der Windows-App ([ADR 0114](entscheidungen/0114-typisierte-routen-fuer-schreibende-aufrufe.md), angenommen und umgesetzt am 07.12.2026)**
+**Typisierte Routen der Windows-App ([ADR 0114](entscheidungen/0114-typisierte-routen-fuer-schreibende-aufrufe.md), angenommen und umgesetzt am 06.12.2026)**
 
-Fertig: Der Pfad-Test prüft auch Antworttyp, Query-Namen, Pflichtparameter und die Stub-Routen der Desktop-Tests (keine echte Abweichung im ersten Lauf). `ApiRoutes.g.cs` mit 317 Routen entsteht aus `aispa-api.json` (Test `ApiRoutes_g_cs_ist_aktuell`). `SendAsync`, `SendFileAsync` und `PostOrQueueAsync` gibt es mit Route; die Termin-Masken (39 Aufrufe) sind der Pilot. Die Sperrklinke `Schreibende_Aufrufe_mit_Pfad_als_Text_werden_nicht_mehr` steht bei 262 und darf nur sinken. Offen:
-- Bestand umstellen, Modul für Modul und freiwillig (je Modul etwa 2 bis 3 Tage); neue schreibende Aufrufe nutzen Routen ([Entwicklung](development.md), Konventionen).
-- 9 zusammengesetzte Aufrufe in den Termin-Masken (`AnamnesisPath`, `CardPath`, `ConsentPath`, Schließzeiten) und 4 schreibende Aufrufe mit Query (`InboxViewModel`, `RosterDayEditorViewModel`, `AccountingViewModel` zweimal) bleiben Text, bis eine Fassung mit Query oder zusammengesetztem Pfad entschieden ist.
-- Der Rumpftyp ist bei Text-Aufrufen ungeprüft, bis sie eine Route nutzen; ein Analyzer für den Editor ist zurückgestellt, bis die Regel trotz Test verletzt wird.
-- Desktop-Tests: In diesem Container scheitern 15 bis 19 Avalonia-Thread-Tests (`OfflineTests`, `ConnectionReleaseTests`), auch auf dem Stand vor ADR 0114; in frischen Klonen 1 bis 2 (`StartupWaitTests`, `StartChoiceTests`). Ursache nicht gefunden.
+Fertig: erweiterter Pfad-Test (Typ, Query, Stub-Routen; im ersten Lauf kein Fund), `ApiRoutes.g.cs` mit 317 Routen, Pilot Termine (39 Aufrufe), Sperrklinke bei 262, Regel in [Entwicklung, Konventionen](development.md#konventionen). Einzelheiten im [PR-Protokoll](umsetzung/pr-protokoll.md). Offen:
+- Bestand umstellen, je Modul wenn dort ohnehin gearbeitet wird, oder als eigenes Paket von 2 bis 3 Tagen je Modul in der Reihenfolge Kassa, Stammdaten, Lager, Kunden, Terminannahme, Rest.
+- Bleiben nach dem ADR Text: die 4 schreibenden Aufrufe mit Query (`InboxViewModel`, `RosterDayEditorViewModel`, `AccountingViewModel` zweimal), die 9 zusammengesetzten Aufrufe der Termin-Masken (`AnamnesisPath`, `CardPath`, `ConsentPath`, Schließzeiten; „vorerst“, sie kommen mit dem Bestand) sowie Datei-Antworten, die 5 Operationen ohne JSON und die 6 Schemas ohne Contracts-Typ. Die Sperrklinke erreicht deshalb nie 0.
+- Bekannte Lücke: Der Rumpftyp ist bei Text-Aufrufen ungeprüft, bis sie eine Route nutzen. Ein Analyzer im Editor ist zurückgestellt, bis die Regel trotz Test verletzt wird.
+- Wiedervorlage (ADR 0114 Punkt 8): Routen auch für lesende Aufrufe und die vollständige Umstellung werden neu geprüft, wenn der Test in einem Quartal mehr als 3 echte Abweichungen findet, eine Ausnahmeliste netto wächst oder über 10 Einträge hat oder ein zweiter .NET-Client dazukommt.
 
 **Einzelplatz-Betrieb ([ADR 0041](entscheidungen/0041-einzelplatz-standalone-und-zuschaltbare-webmodule.md))**
 1. Schritte 1 bis 5 sind fertig; offen sind die Punkte unter „Später“.
