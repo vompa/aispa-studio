@@ -111,6 +111,7 @@ Der Pilot mit hartem Abbruch begrenzt den Einsatz auf wenige Tage, falls die Ann
   5. **Sperrklinke je Datei (zu Punkt 4).** Die eine Zahl wird durch eine Tabelle im Pfad-Test ersetzt: je Datei die erlaubte Zahl schreibender Text-Aufrufe und der Grund. Jede Zahl darf nur sinken; eine Datei, die nicht in der Tabelle steht, hat 0. Die Summe am Abschluss (42) ist die Obergrenze. Ein neuer oder erhöhter Eintrag braucht eine Entscheidung des Auftraggebers, außer mit Grund „Query“ (Punkt 2).
   6. **Verhältnis zu Punkt 8.** Die Schwelle „mehr als 10 Einträge“ gilt für die Ausnahmelisten des Pfad-Tests (`Exceptions`, `CallExceptions`, Stub-Ausnahmen), nicht für diese Tabelle. Die Wiedervorlage „vollständige Umstellung des Bestands“ betrifft nach diesem Nachtrag nur noch die 31 Aufrufe „bei Gelegenheit“; die Wiedervorlage für Routen lesender Aufrufe bleibt unverändert.
   7. **Nicht geändert** werden `ApiRoute.cs`, der Erzeuger, die Überladungen (`IAispaApi`, `IWorkstationApi`, `HttpApiClient`), `Offline.cs`, `ApiClient.cs`, `StubApi` und die bestehenden Desktop-Tests.
+- **Bestand umgesetzt (07.12.2026):** 220 Aufrufe umgestellt, 42 schreibende Text-Aufrufe in 19 Dateien, 274 Aufrufe mit Route; Einzelheiten im PR-Protokoll.
 
 ## Quellen
 

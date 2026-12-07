@@ -336,7 +336,7 @@ public sealed partial class DesktopApiPathTests
     private const int OpaqueRequiredCalls = 0;
 
     /// <summary>Aufrufe mit Route, die der Pilot Termine hinterlassen hat; ein Wert darunter heißt, dass die Erkennung nicht mehr greift.</summary>
-    private const int MinimumRouteCalls = 247;
+    private const int MinimumRouteCalls = 274;
 
     private sealed record CallReport(
         List<string> Problems, HashSet<string> UsedExceptions, int CheckedCalls, int ResolvedComposed, int OpaqueRequired, int RouteCalls, int MappedRoutes);

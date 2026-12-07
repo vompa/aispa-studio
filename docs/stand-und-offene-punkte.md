@@ -427,11 +427,11 @@ Drei Reviews haben die Endpunkte geprüft, die kein Client ruft. Was ungenutzt w
 
 **Typisierte Routen der Windows-App ([ADR 0114](entscheidungen/0114-typisierte-routen-fuer-schreibende-aufrufe.md), angenommen und umgesetzt am 06.12.2026)**
 
-Fertig: erweiterter Pfad-Test (Typ, Query, Stub-Routen; im ersten Lauf kein Fund), `ApiRoutes.g.cs` mit 317 Routen, Pilot Termine (39 Aufrufe), Sperrklinke bei 262, Regel in [Entwicklung, Konventionen](development.md#konventionen). Einzelheiten im [PR-Protokoll](umsetzung/pr-protokoll.md). Offen:
-- Bestand umstellen, je Modul wenn dort ohnehin gearbeitet wird, oder als eigenes Paket von 2 bis 3 Tagen je Modul in der Reihenfolge Kassa, Stammdaten, Lager, Kunden, Terminannahme, Rest.
-- Bleiben nach dem ADR Text: die 4 schreibenden Aufrufe mit Query (`InboxViewModel`, `RosterDayEditorViewModel`, `AccountingViewModel` zweimal), die 9 zusammengesetzten Aufrufe der Termin-Masken (`AnamnesisPath`, `CardPath`, `ConsentPath`, Schließzeiten; „vorerst“, sie kommen mit dem Bestand) sowie Datei-Antworten, die 5 Operationen ohne JSON und die 6 Schemas ohne Contracts-Typ. Die Sperrklinke erreicht deshalb nie 0.
+Fertig: erweiterter Pfad-Test (Typ, Query, Stub-Routen; im ersten Lauf kein Fund), `ApiRoutes.g.cs` mit 317 Routen, Pilot Termine (39 Aufrufe), Bestand umgestellt (220 Aufrufe, Nachtrag zu ADR 0114 vom 07.12.2026), Sperrklinke je Datei bei 42 in 19 Dateien, Regel in [Entwicklung, Konventionen](development.md#konventionen). Einzelheiten im [PR-Protokoll](umsetzung/pr-protokoll.md). Offen:
+- 31 schreibende Text-Aufrufe bei Gelegenheit umstellen (25 einfach, 6 nicht ohne Anlass); 11 bleiben Text. Tabelle mit Grund je Datei in `DesktopApiPathTests`.
+- Bleiben nach dem ADR Text: die 7 schreibenden Aufrufe mit Query (`AccountingViewModel` und `RegisterFiscalViewModel` je zweimal, `InboxViewModel`, `RosterDayEditorViewModel` und `DocumentActionsViewModel` je einmal), die 2 Weiterreichungen in `ApiClient.cs`, der gedruckte Pfad in `DocumentActionsViewModel` und das Halten in `InboxViewModel` (`Guid?` im Pfad) sowie Datei-Antworten, die 5 Operationen ohne JSON und die 6 Schemas ohne Contracts-Typ. Die Sperrklinke erreicht deshalb nie 0.
 - Bekannte Lücke: Der Rumpftyp ist bei Text-Aufrufen ungeprüft, bis sie eine Route nutzen. Ein Analyzer im Editor ist zurückgestellt, bis die Regel trotz Test verletzt wird.
-- Wiedervorlage (ADR 0114 Punkt 8): Routen auch für lesende Aufrufe und die vollständige Umstellung werden neu geprüft, wenn der Test in einem Quartal mehr als 3 echte Abweichungen findet, eine Ausnahmeliste netto wächst oder über 10 Einträge hat oder ein zweiter .NET-Client dazukommt.
+- Wiedervorlage (ADR 0114 Punkt 8): Routen auch für lesende Aufrufe und die Umstellung der 31 Aufrufe „bei Gelegenheit“ werden neu geprüft, wenn der Test in einem Quartal mehr als 3 echte Abweichungen findet, eine Ausnahmeliste netto wächst oder über 10 Einträge hat oder ein zweiter .NET-Client dazukommt.
 
 **Einzelplatz-Betrieb ([ADR 0041](entscheidungen/0041-einzelplatz-standalone-und-zuschaltbare-webmodule.md))**
 1. Schritte 1 bis 5 sind fertig; offen sind die Punkte unter „Später“.
