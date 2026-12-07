@@ -559,7 +559,7 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
     {
         if (SettingsChanged)
         {
-            var result = await api.PutAsync<LocationCostSettingsDto>($"api/costs/locations/{location.Id}/settings", InputOf(saved)).ConfigureAwait(true);
+            var result = await api.SendAsync(ApiRoutes.Costs.SetLocationCostSettings(location.Id), InputOf(saved)).ConfigureAwait(true);
             if (result.Value is null)
             {
                 return result.Error ?? "Die Kostensätze wurden nicht gespeichert.";
@@ -568,7 +568,7 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
 
         foreach (var room in Rooms.Where(r => r.IsChanged).ToList())
         {
-            var result = await api.PutAsync<RoomCostDto>($"api/costs/rooms/{room.RoomId}", new RoomCostInput(room.MonthlyCost ?? 0, room.MaterialCost ?? 0)).ConfigureAwait(true);
+            var result = await api.SendAsync(ApiRoutes.Costs.SetRoomCost(room.RoomId), new RoomCostInput(room.MonthlyCost ?? 0, room.MaterialCost ?? 0)).ConfigureAwait(true);
             if (result.Value is null)
             {
                 return result.Error ?? $"{room.Name} wurde nicht gespeichert.";
@@ -577,7 +577,7 @@ public sealed partial class CostsViewModel(IWorkstationApi api, CurrentUser user
 
         foreach (var employee in Employees.Where(e => e.IsChanged).ToList())
         {
-            var result = await api.PutAsync<EmployeeCostDto>($"api/costs/employees/{employee.EmployeeId}", new EmployeeCostInput(employee.HourlyCost)).ConfigureAwait(true);
+            var result = await api.SendAsync(ApiRoutes.Costs.SetEmployeeCost(employee.EmployeeId), new EmployeeCostInput(employee.HourlyCost)).ConfigureAwait(true);
             if (result.Value is null)
             {
                 return result.Error ?? $"Der Stundensatz von {employee.Name} wurde nicht gespeichert.";

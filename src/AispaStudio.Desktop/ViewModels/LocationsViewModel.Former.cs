@@ -107,7 +107,7 @@ public sealed partial class LocationsViewModel
 
         RoomMessage = null;
         RoomNotice = null;
-        var result = await _api.PostAsync<RoomDto>($"api/rooms/{room.Id}/reactivate", null).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Rooms.ReactivateRoom(room.Id)).ConfigureAwait(true);
         if (result.Value is not { } back)
         {
             RoomMessage = result.Error ?? "Der Raum wird weiter nicht verwendet; das Zurückholen hat nicht geklappt.";
@@ -132,7 +132,7 @@ public sealed partial class LocationsViewModel
 
         EquipmentMessage = null;
         EquipmentNotice = null;
-        var result = await _api.PostAsync<EquipmentDto>($"api/equipment/{item.Id}/reactivate", null).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Equipment.ReactivateEquipment(item.Id)).ConfigureAwait(true);
         if (result.Value is not { } back)
         {
             EquipmentMessage = result.Error ?? "Das Gerät wird weiter nicht verwendet; das Zurückholen hat nicht geklappt.";

@@ -81,7 +81,7 @@ public sealed partial class SetupWizardViewModel
             var name = $"{first} {last}";
             IReadOnlyList<WorkingHours> hours = WorksAtOpeningHours ? [.. location.OpeningHours.Select(h => new WorkingHours(location.Id, h.Day, h.Opens, h.Closes))] : [];
             var qualifications = QualificationChoices.Where(q => q.IsSelected).Select(q => q.Id).ToList();
-            var result = await _api.PostAsync<EmployeeDto>("api/employees", new EmployeeInput(name, PersonDetailsViewModel.DefaultColor, qualifications, hours)).ConfigureAwait(true);
+            var result = await _api.SendAsync(ApiRoutes.Employees.CreateEmployee(), new EmployeeInput(name, PersonDetailsViewModel.DefaultColor, qualifications, hours)).ConfigureAwait(true);
             if (result.Value is null)
             {
                 Error = result.Error ?? "Die Person wurde nicht gespeichert.";

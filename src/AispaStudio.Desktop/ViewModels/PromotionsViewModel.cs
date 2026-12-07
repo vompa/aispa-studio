@@ -974,7 +974,7 @@ public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvide
             LeadHours = IsLastMinute ? LeadHoursValue : null,
             Slots = IsOffPeak ? SelectedSlots : [],
         };
-        var result = await api.PostAsync<PromotionPreviewDto>("api/promotions/preview", body).ConfigureAwait(true);
+        var result = await api.SendAsync(ApiRoutes.Promotions.PreviewPromotion(), body).ConfigureAwait(true);
         if (version != _previewVersion)
         {
             return;
@@ -1009,8 +1009,8 @@ public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvide
         IsSaving = true;
         var body = InputOf();
         var result = _current is { } promotion
-            ? await api.PutAsync<PromotionDto>($"api/promotions/{promotion.Id}", body).ConfigureAwait(true)
-            : await api.PostAsync<PromotionDto>("api/promotions", body).ConfigureAwait(true);
+            ? await api.SendAsync(ApiRoutes.Promotions.UpdatePromotion(promotion.Id), body).ConfigureAwait(true)
+            : await api.SendAsync(ApiRoutes.Promotions.CreatePromotion(), body).ConfigureAwait(true);
         IsSaving = false;
         if (result.Value is not { } saved)
         {
@@ -1081,7 +1081,7 @@ public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvide
             LeadHours = promotion.LeadHours,
             Slots = promotion.Slots,
         };
-        await ChangeAsync(api.PutAsync<PromotionDto>($"api/promotions/{promotion.Id}", body), resume ? "Fortgesetzt." : "Pausiert.", false).ConfigureAwait(true);
+        await ChangeAsync(api.SendAsync(ApiRoutes.Promotions.UpdatePromotion(promotion.Id), body), resume ? "Fortgesetzt." : "Pausiert.", false).ConfigureAwait(true);
     }
 
     /// <summary>Archivieren löscht nichts und lässt sich zurücknehmen; deshalb ohne Rückfrage.</summary>
@@ -1093,7 +1093,7 @@ public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvide
             return;
         }
 
-        await ChangeAsync(api.PostAsync<PromotionDto>($"api/promotions/{promotion.Id}/archive", null), "Archiviert.", true).ConfigureAwait(true);
+        await ChangeAsync(api.SendAsync(ApiRoutes.Promotions.ArchivePromotion(promotion.Id)), "Archiviert.", true).ConfigureAwait(true);
     }
 
     [RelayCommand(CanExecute = nameof(CanUnarchive))]
@@ -1104,7 +1104,7 @@ public sealed partial class PromotionsViewModel(IWorkstationApi api, TimeProvide
             return;
         }
 
-        await ChangeAsync(api.PostAsync<PromotionDto>($"api/promotions/{promotion.Id}/unarchive", null), "Zurückgeholt.", false).ConfigureAwait(true);
+        await ChangeAsync(api.SendAsync(ApiRoutes.Promotions.UnarchivePromotion(promotion.Id)), "Zurückgeholt.", false).ConfigureAwait(true);
     }
 
     private async Task ChangeAsync(Task<ApiResult<PromotionDto>> call, string done, bool leave)

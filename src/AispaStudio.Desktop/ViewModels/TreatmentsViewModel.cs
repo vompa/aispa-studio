@@ -285,7 +285,7 @@ public sealed partial class TreatmentsViewModel : ViewModelBase, INativeArea
             return;
         }
 
-        var result = await _api.DeleteAsync<object>($"api/treatments/{id}").ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Treatments.DeactivateTreatment(id)).ConfigureAwait(true);
         if (!result.Ok)
         {
             // In der Meldung über der Liste, nicht als Ladefehler: „Erneut laden“ verwürfe sonst ungespeicherte Änderungen.
@@ -311,7 +311,7 @@ public sealed partial class TreatmentsViewModel : ViewModelBase, INativeArea
             return;
         }
 
-        var result = await _api.PostAsync<TreatmentDto>($"api/treatments/{id}/reactivate", null).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Treatments.ReactivateTreatment(id)).ConfigureAwait(true);
         if (result.Value is not { } offered)
         {
             Notice = result.Error ?? "Die Behandlung wird weiter nicht angeboten; das Wiederanbieten hat nicht geklappt.";

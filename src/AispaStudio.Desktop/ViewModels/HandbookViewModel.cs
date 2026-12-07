@@ -183,8 +183,8 @@ public sealed partial class HandbookViewModel : ViewModelBase, INativeArea
         var body = new HandbookEntryInput(EntryTitle.Trim(), Text.Trim(), Area.Trim().Length == 0 ? null : Area.Trim(), RemindAtDayStart,
             [.. Days.Where(d => d.IsSelected).Select(d => d.Day)], IsActive);
         var result = _current is { } entry
-            ? await _api.PutAsync<HandbookEntryDto>($"api/handbook/{entry.Id}", body).ConfigureAwait(true)
-            : await _api.PostAsync<HandbookEntryDto>("api/handbook", body).ConfigureAwait(true);
+            ? await _api.SendAsync(ApiRoutes.Handbook.UpdateHandbookEntry(entry.Id), body).ConfigureAwait(true)
+            : await _api.SendAsync(ApiRoutes.Handbook.CreateHandbookEntry(), body).ConfigureAwait(true);
         IsSaving = false;
         if (result.Value is not { } saved)
         {
@@ -233,7 +233,7 @@ public sealed partial class HandbookViewModel : ViewModelBase, INativeArea
             return;
         }
 
-        var result = await _api.DeleteAsync<object>($"api/handbook/{entry.Id}").ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Handbook.DeleteHandbookEntry(entry.Id)).ConfigureAwait(true);
         if (!result.Ok)
         {
             Error = result.Error ?? "Der Eintrag wurde nicht gelöscht.";

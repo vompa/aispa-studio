@@ -453,8 +453,7 @@ public partial class AreasViewModel : ViewModelBase
 
         Error = null;
         Busy = true;
-        var result = await _api.PutAsync<GroupBookingResult>($"api/locations/{_locationId}/area-visits/{row.Visit.Id}/guest",
-            new AssignGuestRequest(customer.Id)).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Locations.AssignPlaceholderAreaGuest(_locationId, row.Visit.Id), new AssignGuestRequest(customer.Id)).ConfigureAwait(true);
         Busy = false;
         if (result.Value is null)
         {
@@ -482,7 +481,7 @@ public partial class AreasViewModel : ViewModelBase
     {
         Error = null;
         Info = null;
-        var result = await _api.PostAsync<AreaVisitDto>($"api/locations/{_locationId}/area-visits/{visit.Id}/cancel", null).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Locations.CancelAreaVisit(_locationId, visit.Id)).ConfigureAwait(true);
         if (result.Value is null)
         {
             Error = result.Error;

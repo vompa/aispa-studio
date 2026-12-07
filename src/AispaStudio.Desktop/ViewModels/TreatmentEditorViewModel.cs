@@ -514,8 +514,8 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
             if (wasNew || TreatmentState() != _treatmentState)
             {
                 var result = wasNew
-                    ? await _api.PostAsync<TreatmentDto>("api/treatments", Input()).ConfigureAwait(true)
-                    : await _api.PutAsync<TreatmentDto>($"api/treatments/{_saved!.Id}", Input()).ConfigureAwait(true);
+                    ? await _api.SendAsync(ApiRoutes.Treatments.CreateTreatment(), Input()).ConfigureAwait(true)
+                    : await _api.SendAsync(ApiRoutes.Treatments.UpdateTreatment(_saved!.Id), Input()).ConfigureAwait(true);
                 if (result.Value is not { } saved)
                 {
                     Error = result.Error ?? "Die Behandlung wurde nicht gespeichert.";

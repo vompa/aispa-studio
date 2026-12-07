@@ -256,14 +256,14 @@ public sealed partial class ClosuresViewModel : PeriodAreaViewModel
     {
         var body = new ClosureInput(period.From, period.FromTime, period.Until, period.UntilTime, Kind, Trimmed(InternalReason), Trimmed(GuestText));
         var result = id is { } existing
-            ? await Api.PutAsync<ClosureDto>($"api/locations/{locationId}/closures/{existing}", body).ConfigureAwait(true)
-            : await Api.PostAsync<ClosureDto>($"api/locations/{locationId}/closures", body).ConfigureAwait(true);
+            ? await Api.SendAsync(ApiRoutes.Locations.UpdateClosure(locationId, existing), body).ConfigureAwait(true)
+            : await Api.SendAsync(ApiRoutes.Locations.CreateClosure(locationId), body).ConfigureAwait(true);
         return result.Value is { } saved ? (saved.Id, null) : (null, result.Error);
     }
 
     protected override async Task<string?> DeleteItemAsync(Guid locationId, Guid id)
     {
-        var result = await Api.DeleteAsync<object>($"api/locations/{locationId}/closures/{id}").ConfigureAwait(true);
+        var result = await Api.SendAsync(ApiRoutes.Locations.DeleteClosure(locationId, id)).ConfigureAwait(true);
         return result.Ok ? null : result.Error ?? "Die Schließzeit wurde nicht gelöscht.";
     }
 

@@ -353,7 +353,7 @@ public sealed partial class CompanyViewModel : ViewModelBase, INativeArea
         NameError = null;
         Error = null;
         IsSaving = true;
-        var result = await _api.PutAsync<TenantDto>("api/tenant", Input() with { Name = Name.Trim() }).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Tenant.UpdateTenant(), Input() with { Name = Name.Trim() }).ConfigureAwait(true);
         IsSaving = false;
         if (result.Value is not { } tenant)
         {
@@ -365,7 +365,7 @@ public sealed partial class CompanyViewModel : ViewModelBase, INativeArea
         if (EmbedOrigins != _savedEmbed)
         {
             var lines = EmbedOrigins.Split('\n').Select(l => l.TrimEnd('\r')).ToList();
-            var embedded = await _api.PutAsync<EmbeddingSettings>("api/tenant/embedding", new EmbeddingSettings(lines)).ConfigureAwait(true);
+            var embedded = await _api.SendAsync(ApiRoutes.Tenant.SetEmbeddingSettings(), new EmbeddingSettings(lines)).ConfigureAwait(true);
             if (embedded.Value is not { } settings)
             {
                 EmbedError = embedded.Error ?? "Die Websites wurden nicht gespeichert.";
