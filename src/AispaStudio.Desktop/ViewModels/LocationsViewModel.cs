@@ -461,7 +461,7 @@ public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, I
             return;
         }
 
-        var result = await _api.PostAsync<LocationDto>($"api/locations/{id}/reopen", new { }).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Locations.ReopenLocation(id)).ConfigureAwait(true);
         if (result.Value is not { } saved)
         {
             Error = result.Error ?? "Der Standort wurde nicht wieder geöffnet.";
