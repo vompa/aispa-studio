@@ -603,7 +603,7 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        var result = await _api.PutAsync<object>("api/auth/pin", new QuickSwitchPin(PinInput)).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Auth.SetQuickSwitchPin(), new QuickSwitchPin(PinInput)).ConfigureAwait(true);
         PinInput = "";
         if (!result.Ok)
         {
@@ -619,7 +619,7 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
     [RelayCommand(CanExecute = nameof(HasPin))]
     private async Task RemovePinAsync()
     {
-        var result = await _api.DeleteAsync<object>("api/auth/pin").ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Auth.RemoveQuickSwitchPin()).ConfigureAwait(true);
         PinInput = "";
         if (!result.Ok)
         {
@@ -1407,7 +1407,7 @@ public partial class ShellViewModel : ViewModelBase, IDisposable
         _typeScale.Choose(option.Size);
         OnPropertyChanged(nameof(TextSizeOptions));
         OnPropertyChanged(nameof(TextSizeText));
-        var result = await _api.PutAsync<object>("api/auth/me/text-size", new TextSizeChoice(option.Size)).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Auth.SetTextSize(), new TextSizeChoice(option.Size)).ConfigureAwait(true);
         if (!result.Ok)
         {
             Toast = TextSizeNotSavedText;

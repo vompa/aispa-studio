@@ -46,7 +46,7 @@ public partial class ShellViewModel
             return;
         }
 
-        var deleted = await _api.DeleteAsync<object>("api/system/demo").ConfigureAwait(true);
+        var deleted = await _api.SendAsync(ApiRoutes.System.DeleteDemoSpa()).ConfigureAwait(true);
         if (!deleted.Ok)
         {
             Toast = $"Die Beispieldaten ließen sich nicht löschen. {deleted.Error}";

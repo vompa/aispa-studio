@@ -187,7 +187,7 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
     [RelayCommand(CanExecute = nameof(CanDownload))]
     private async Task DownloadAsync()
     {
-        var result = await _api.PostAsync<object>("api/system/ai/local/download", null).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.System.DownloadLocalAiModel()).ConfigureAwait(true);
         if (result.Ok)
         {
             Message = "Download gestartet. Er läuft im Hintergrund weiter, auch beim Verlassen der Seite.";
@@ -223,7 +223,7 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
     private async Task SaveKeyAsync()
     {
         IsKeyBusy = true;
-        var result = await _api.PutAsync<ClaudeKeyStatus>("api/system/ai/claude-key", new ClaudeKeyInput(ApiKeyInput.Trim())).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.System.SaveClaudeKey(), new ClaudeKeyInput(ApiKeyInput.Trim())).ConfigureAwait(true);
         IsKeyBusy = false;
         if (result.Value is not { } key)
         {
@@ -243,7 +243,7 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
     private async Task CheckKeyAsync()
     {
         IsKeyBusy = true;
-        var result = await _api.PostAsync<ClaudeKeyCheck>("api/system/ai/claude-key/check", null).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.System.CheckClaudeKey()).ConfigureAwait(true);
         IsKeyBusy = false;
         if (result.Value is not { } check)
         {
@@ -271,7 +271,7 @@ public sealed partial class AiViewModel : ViewModelBase, INativeArea, IDisposabl
         }
 
         IsKeyBusy = true;
-        var result = await _api.DeleteAsync<ClaudeKeyStatus>("api/system/ai/claude-key").ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.System.RemoveClaudeKey()).ConfigureAwait(true);
         IsKeyBusy = false;
         if (result.Value is not { } key)
         {
