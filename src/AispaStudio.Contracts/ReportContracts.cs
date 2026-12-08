@@ -45,6 +45,8 @@ public sealed record PastTreatment(DateTimeOffset Start, string TreatmentName, s
 /// <c>HandsOnMinutes</c> und <c>ProcessingMinutes</c>: Einwirkzeit (Schritt 13). Nach so vielen Minuten am Gast ist die Person für die Einwirkzeit frei; 0 heißt keine.
 /// <c>CheckAnamnesis</c>: Die Behandlung verlangt „Anamnese prüfen“, und der letzte Bogen des Gastes enthält Angaben; nur ja oder nein.
 /// <c>Restock</c>: Raumcheck nach der Behandlung (ADR 0068), nur bei abgeschlossenem Termin mit Material unter der Mindestmenge des Raumschranks.
+/// <c>PlaceholderGuest</c>: Nummer eines Gastes ohne Namen; der Termin hat dann noch keine Person: <c>VisitNumber</c> ist 0, ohne Verlauf, Vorlieben, Anlass und
+/// Fragebogenstand. <c>CustomerId</c> bleibt die buchende Person.
 /// </summary>
 public sealed record TreatmentCard(
     Guid AppointmentId,
@@ -73,7 +75,8 @@ public sealed record TreatmentCard(
     int HandsOnMinutes = 0,
     int ProcessingMinutes = 0,
     bool CheckAnamnesis = false,
-    bool HasHealthHints = false)
+    bool HasHealthHints = false,
+    int? PlaceholderGuest = null)
 {
     /// <summary>Name der Behandlung ohne die Dauer am Ende („Lava-Hot-Stone-Massage (60 Min.)“ wird „Lava-Hot-Stone-Massage“); die Dauer steht in <c>DurationMinutes</c>.</summary>
     public string? DisplayName { get; init; }

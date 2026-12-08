@@ -44,12 +44,14 @@ internal sealed class ServingService(AispaDbContext db, OnlineDbContext online)
         var items = new List<ServingItemDto>();
         foreach (var a in appointments)
         {
-            var wish = wishes.GetValueOrDefault(a.CustomerId);
+            // Ein Gast ohne Namen hat weder den Namen noch die Wünsche oder den Bogen der buchenden Person.
+            var named = a.PlaceholderGuest is null;
+            var wish = named ? wishes.GetValueOrDefault(a.CustomerId) : null;
             foreach (var extra in extras[a.TreatmentId])
             {
                 checks.TryGetValue((a.Id, extra.Id), out var check);
                 items.Add(new(a.Id, extra.Id, extra.Name, DueAt(a, extra), a.Treatment.Name, a.RoomId, rooms.GetValueOrDefault(a.RoomId, ""),
-                    a.CustomerId, a.Customer.InHouseName, string.IsNullOrWhiteSpace(wish) ? null : wish.Trim(), withAnamnesis.Contains(a.CustomerId),
+                    a.CustomerId, a.Customer.GuestName(a.PlaceholderGuest), string.IsNullOrWhiteSpace(wish) ? null : wish.Trim(), named && withAnamnesis.Contains(a.CustomerId),
                     check is not null, check?.CheckedAt, check?.UserId is { } id ? users.GetValueOrDefault(id) : null));
             }
         }

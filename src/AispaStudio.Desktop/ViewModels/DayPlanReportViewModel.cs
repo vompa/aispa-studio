@@ -148,6 +148,7 @@ public sealed partial class TreatmentCardRow : LocalizedViewModel
     private readonly IWorkstationApi _api;
     private readonly Func<Task> _reload;
     private readonly Guid _customerId;
+    private readonly bool _isPlaceholder;
     private string _savedNote;
 
     public TreatmentCardRow(AispaStudio.Contracts.TreatmentCard card, IWorkstationApi api, Func<DateTimeOffset, string> clock, Func<DateTimeOffset, string> day, Func<Task> reload, string? unsavedNote,
@@ -155,6 +156,7 @@ public sealed partial class TreatmentCardRow : LocalizedViewModel
         : base(translator)
     {
         (_api, _reload, _customerId) = (api, reload, card.CustomerId);
+        _isPlaceholder = card.PlaceholderGuest is not null;
         AppointmentId = card.AppointmentId;
         _clock = clock;
         Title = $"{clock(card.Start)} {card.DisplayName ?? card.TreatmentName}";
@@ -163,7 +165,7 @@ public sealed partial class TreatmentCardRow : LocalizedViewModel
         var visit = card.VisitNumber == 1 ? T(TextKeys.Keys.Treatment.Visit.First) : T(TextKeys.Keys.Treatment.Visit.Number, new { number = card.VisitNumber });
         var last = card.LastVisit is { } lastVisit ? T(TextKeys.Keys.Treatment.Visit.LastOn, new { date = day(lastVisit) }) : "";
         var occasion = card.Occasion is { } text ? $" · {text}" : "";
-        Guest = $"{card.CustomerName} · {visit}{last}{occasion}";
+        Guest = _isPlaceholder ? card.CustomerName : $"{card.CustomerName} · {visit}{last}{occasion}";
         Anamnesis = card.AnamnesisStatus;
         IsAnamnesisWarning = !card.AnamnesisStatus.StartsWith("Fragebogen vom", StringComparison.Ordinal);
         BookingNote = card.BookingNote is { } note ? T(TextKeys.Keys.Treatment.CardRow.BookingNote, new { note }) : null;
@@ -270,10 +272,13 @@ public sealed partial class TreatmentCardRow : LocalizedViewModel
     public bool HasUnsavedNote => Note != _savedNote;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsNotEditing))]
+    [NotifyPropertyChangedFor(nameof(IsNotEditing), nameof(ShowWishes))]
     public partial bool IsEditingPreferences { get; set; }
 
     public bool IsNotEditing => !IsEditingPreferences;
+
+    /// <summary>Ein Gast ohne Namen hat keine Vorlieben; <c>_customerId</c> ist bei ihm die buchende Person.</summary>
+    public bool ShowWishes => !_isPlaceholder && IsNotEditing;
 
     [ObservableProperty]
     public partial string? Pressure { get; set; }
@@ -340,6 +345,11 @@ public sealed partial class TreatmentCardRow : LocalizedViewModel
     [RelayCommand]
     private async Task SavePreferencesAsync()
     {
+        if (_isPlaceholder)
+        {
+            return;
+        }
+
         (Message, Error) = (null, null);
         var preferences = new CustomerPreferences(Blank(Pressure), Blank(Scent), Blank(RoomTemperature), Blank(Music), PrefersQuiet, Blank(FocusAreas), Blank(AvoidAreas), Blank(Other));
         var result = await _api.PutAsync<CustomerPreferences>($"api/reports/customers/{_customerId}/preferences", preferences).ConfigureAwait(true);

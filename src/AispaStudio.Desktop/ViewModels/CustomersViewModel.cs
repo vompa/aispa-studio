@@ -653,7 +653,7 @@ public partial class CustomersViewModel(IWorkstationApi api, TimeProvider time, 
             Visits.Add(new CustomerVisit(
                 local.ToString("ddd d.M.yyyy", System.Globalization.CultureInfo.GetCultureInfo("de-AT")),
                 DayLayout.TimeText(a.Start, a.End, zone),
-                a.TreatmentName,
+                CustomerOverviewViewModel.TreatmentText(a, Translator),
                 StatusText(a.Status),
                 a.Start > now && a.Status is AppointmentStatus.Booked or AppointmentStatus.CheckedIn,
                 a.Status is AppointmentStatus.NoShow or AppointmentStatus.Cancelled,

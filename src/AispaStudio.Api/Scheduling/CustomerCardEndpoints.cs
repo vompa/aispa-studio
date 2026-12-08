@@ -46,7 +46,7 @@ internal static class CustomerCardEndpoints
         var employeeIds = appointments.Select(a => a.EmployeeId).Distinct().ToList();
         var employees = (await db.Employees.AsNoTracking().Where(e => employeeIds.Contains(e.Id)).ToListAsync(ct)).ToDictionary(e => e.Id, e => e.InHouseName);
         CustomerCard.Visit Visit(Appointment a) =>
-            new(a.Start, a.Treatment.Name, employees.GetValueOrDefault(a.EmployeeId, ""), locations.GetValueOrDefault(a.LocationId, ""), a.Status);
+            new(a.Start, a.Treatment.Name, employees.GetValueOrDefault(a.EmployeeId, ""), locations.GetValueOrDefault(a.LocationId, ""), a.Status, a.PlaceholderGuest);
 
         var upcoming = appointments.Where(a => a.Status is AppointmentStatus.Booked or AppointmentStatus.CheckedIn && a.Start >= now).OrderBy(a => a.Start).Take(CustomerCard.Shown).Select(Visit).ToList();
         var past = appointments.Where(a => a.Status == AppointmentStatus.Completed).OrderByDescending(a => a.Start).Take(CustomerCard.Shown).Select(Visit).ToList();

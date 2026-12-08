@@ -10650,3 +10650,17 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Detailentscheidungen:** Fester Stand `bce03f96`, im Lauf nichts behoben. Schwere Funde von Claude Opus nachgestuft, unsichere zusätzlich blind von Claude Fable.
 - **Geprüft:** an der laufenden Windows-App und im Browser mit Demo-Daten; Zahlen je Thema in der Arbeitsanweisung, Abschnitt 7.
 - **Nicht geprüft:** siehe Arbeitsanweisung, Abschnitt 8. Keine Tests und keine CI, weil nur Doku geändert ist.
+
+## Gast ohne Namen und Krankenstand: Gesundheitsdaten (Aufgaben T-249 und T-250, 08.12.2026)
+
+- **Auftrag** (Auftraggeber, 08.12.2026): „Ja, Paket 1“ der [Arbeitsanweisung](arbeitsanweisung-handtest-2026-12.md), Funde K1 und A6b.
+- **Was (T-249):** Ein Termin eines Gastes ohne Namen gilt als Termin ohne Person. Der Server lehnt Anamnesewege, Links und fotografierte Bögen dazu ab, Behandlungskarte, Tagesplan und Bereitstellen nennen „Gast n · Name folgt“ ohne Daten der buchenden Person, Terminfenster und „Mein Tag“ blenden aus, Kundenkarte, PDFs, Auskunft und Datenexport kennzeichnen „für Gast n“.
+- **Was (T-250):** Der Tagesstart nennt der KI bei jeder Abwesenheit nur „abwesend“; der Assistent formuliert Antworten mit Krankenstand nicht um.
+- **Weggefallen oder eingeschränkt (vom Auftraggeber mit dem Plan freigegeben):** die oben genannten Karten und Angaben beim Gast ohne Namen; Auskunft der buchenden Person ohne Termin- und Behandlungsnotiz der Gast-Termine; Abwesenheitsgründe in der KI-Zusammenfassung; Umformulieren bei Krankenstand.
+- **Detailentscheidungen:** Alle Abwesenheiten heißen für die KI gleich, weil „abwesend“ nur beim Krankenstand ihn verraten würde. „Verschieben“, „Absagen“ und die Stornogebühr bleiben beim Termin ohne Namen möglich (Abweichung vom Plan, Punkt 7), gesperrt ist nur „Bogen senden“. Aufrufe, die nur den Kunden kennen, sperrt die Oberfläche, nicht der Server. Keine Migration schon gespeicherter Bögen.
+- **Geprüft:** neue Tests je zuerst rot; danach gezielt die berührten Klassen von API, Windows-App und Web (zuletzt `GroupBookingTests`, `CustomerDisclosureTests`, `CustomerDataExportTests`, `AssistantCommandTests`: 68 von 68), Hilfe-Tests 79 von 79, `dotnet format --verify-no-changes` und Release-Build. Kalter Review: fünf Warnungen, keine kritische; zwei davon behoben (Eintritte in der Auskunft, Name im Absage-Vorschlag).
+- **Nicht geprüft:** volle Suite, Handtest an der App, die KI-Wege mit echtem Claude-Schlüssel, CI.
+- **Beim Schreiben festgestellt (nicht behoben):** Assistent zu Besuchen und nächstem Termin sowie die Hover-Karte im Kalender zählen Gast-Termine bei der buchenden Person; Stornogrund und Eintrittsnotiz der Gäste stehen weiter in deren Auskunft; eine Gruppe ohne eigenen Termin der buchenden Person verliert ihren Buchungstext in der Auskunft; der Tagesstart erinnert beim Gast ohne Namen nicht an den fehlenden Bogen; lehnt der Server ein fotografiertes Blatt ab, nennt der Dialog den Grund nicht; eine getippte Frage („Lena ist krank“) geht selbst an das Modell.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): kurze Sätze, keine Ausrufezeichen, Begriffe wie in Oberfläche und Hilfe.
+- **Handbuchbilder:** keine neu erzeugt. Die Beispieldaten buchen keine Gäste ohne Namen, die geänderten Masken sehen für benannte Gäste gleich aus.
+- **Testaufwand:** 10 neue Testmethoden, Budget 5 je Teil überschritten und rund 20 Testläufe statt 3 je Teil. Nächste Pakete enger schneiden.

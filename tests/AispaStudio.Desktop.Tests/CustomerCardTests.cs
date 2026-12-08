@@ -453,6 +453,32 @@ public sealed class CustomerCardTests
     }
 
     [Fact]
+    public async Task Ein_Termin_fuer_einen_Gast_ohne_Namen_ist_in_Kundenkarte_und_Uebersicht_gekennzeichnet()
+    {
+        var customer = SpaSample.Customers[0];
+        // Fest in Zukunft und Vergangenheit, damit der Test nicht von der Uhr abhängt.
+        AppointmentDto At(int year, int hour, int? guest) =>
+            TestData.Appointment(hour, TestData.Anna) with { Start = new(year, 3, 1, hour, 0, 0, TimeSpan.Zero), PlaceholderGuest = guest };
+        var stub = new StubApi()
+            .On("GET /api/customers?search=", SpaSample.Customers.ToList())
+            .On($"GET /api/customers/{customer.Id}", customer)
+            .On($"GET /api/customers/{customer.Id}/appointments",
+                new List<AppointmentDto> { At(2099, 12, null), At(2099, 11, 2), At(2099, 10, 1), At(2020, 10, 3) });
+        var customers = new CustomersViewModel(stub.Client(), TimeProvider.System);
+        await customers.InitializeAsync();
+        customers.Selected = customers.Results[0];
+        await customers.LoadVisitsAsync(customers.Selected);
+        var overview = new CustomerOverviewViewModel(stub.Client(), customer.Id, TimeProvider.System, null, null);
+        await overview.LoadAsync();
+
+        Assert.Equal(["Massage", "Massage · für Gast 2", "Massage · für Gast 1", "Massage · für Gast 3"], customers.Visits.Select(v => v.Treatment));
+        Assert.Equal("Massage · für Gast 1", customers.NextVisit!.Text);
+        Assert.Equal(["Massage · für Gast 2", "Massage"], customers.LaterEntries.Select(e => e.Text));
+        Assert.Equal("Massage · für Gast 3", Assert.Single(customers.RecentEntries).Text);
+        Assert.Equal(["Massage · für Gast 1", "Massage · für Gast 2", "Massage"], overview.Next.Select(line => line[(line.IndexOf(" · ", StringComparison.Ordinal) + 3)..]));
+    }
+
+    [Fact]
     public async Task Die_Karte_der_Auskunft_nennt_bei_Sitz_in_der_Schweiz_Art_25_DSG()
     {
         var customer = SpaSample.Customers[0];

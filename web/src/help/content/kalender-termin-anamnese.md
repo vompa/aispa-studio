@@ -20,6 +20,10 @@ Die Anamnese ist der Gesundheitsfragebogen des Gastes. Fehlt der Bogen, füllt d
 
 Die App lädt die Antworten erst mit dem Klick. Die Antworten stehen nur in der Karte.
 
+## Gast ohne Namen {#ohne-namen}
+
+Bei „Gast 2 · Name folgt“ gibt es keine Karte **Anamnese**. Erst [den Namen nachtragen](hilfe:kalender-paar-und-spa-tag#ohne-namen). Ein Anamnese-Link zu einem Termin gilt nicht mehr, sobald der Termin einer anderen Person gehört.
+
 ## Wer hat gelesen? {#abrufe}
 
 Inhaber, Manager und Standortleitung sehen in der Karte **Anamnese** den Knopf **Abrufe ansehen**. Er listet, wer die Gesundheitsdaten des Gastes wann gelesen hat. Die neuesten stehen zuerst. Die Liste nennt diese Arten:

@@ -103,6 +103,9 @@ Bei Gruppen und Firmen-Events kennt die Rezeption beim Buchen oft nur die Person
 ![Gruppe mit drei Gästen ohne Namen](images/app/kalender-gruppe.png)
 
 - Im Kalender stehen diese Termine als „Gast 3 · Name folgt“. Die Infokarte nennt, wer gebucht hat. Kennzeichen und Besuche der buchenden Person stehen nicht daran.
+- Ein Gast ohne Namen hat noch keine Anamnese und keine Werbe-Einwilligung. Das Terminfenster zeigt stattdessen einen Hinweis. Den Bogen füllt der Gast nach dem Nachtragen des Namens aus.
+- „Mein Tag“ und **Bereitstellen** zeigen bei diesem Gast keine Vorlieben, Besuche und Gesundheitshinweise der buchenden Person.
+- Kundenkarte und Auskunft der buchenden Person zeigen diese Termine mit „für Gast 2“. In der Auskunft gilt das auch für Eintritte. Notizen zu diesem Termin stehen nicht in der Auskunft.
 - Bis zum Nachtragen laufen die Termine auf die buchende Person. An der Kassa zahlt sie.
 - Ausfallgebühr und Anzahlung für Gäste ohne Namen zahlt die buchende Person.
 - **Karte per Link anfordern** und **Anzahlung per Link** gehen an die buchende Person. Die Mail nennt den Gast, zum Beispiel „Massage – für Gast 2 Ihrer Buchung“.

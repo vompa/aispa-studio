@@ -182,10 +182,12 @@ public partial class CustomersViewModel
     private string? EmployeeName(Guid id) =>
         _employeeNames?.GetValueOrDefault(id) ?? Insights?.Employees.FirstOrDefault(e => e.EmployeeId == id)?.Name;
 
-    private string VisitText(AppointmentDto a) =>
-        EmployeeName(a.EmployeeId) is { } person ? T(TextKeys.Keys.Customers.History.VisitWith, new { treatment = a.TreatmentName, person }) : a.TreatmentName;
+    private string TreatmentText(AppointmentDto a) => CustomerOverviewViewModel.TreatmentText(a, Translator);
 
-    private string RecentText(AppointmentDto a, Guid? mainPerson) => a.EmployeeId == mainPerson ? a.TreatmentName : VisitText(a);
+    private string VisitText(AppointmentDto a) =>
+        EmployeeName(a.EmployeeId) is { } person ? T(TextKeys.Keys.Customers.History.VisitWith, new { treatment = TreatmentText(a), person }) : TreatmentText(a);
+
+    private string RecentText(AppointmentDto a, Guid? mainPerson) => a.EmployeeId == mainPerson ? TreatmentText(a) : VisitText(a);
 
     private static string When(AppointmentDto a, TimeZoneInfo zone) => DayLayout.Local(a.Start, zone).ToString("ddd d.M. · HH:mm", GermanDates);
 
@@ -226,7 +228,7 @@ public partial class CustomersViewModel
             : null;
         foreach (var a in upcoming.Skip(1).Take(2))
         {
-            LaterEntries.Add(new TimelineEntry(When(a, zone), a.TreatmentName));
+            LaterEntries.Add(new TimelineEntry(When(a, zone), TreatmentText(a)));
         }
 
         // „Zuletzt“ zeigt drei Termine (Auftraggeber, 10.11.2026); ältere stehen unter „Alle Termine“ und auf der Seite „Verlauf“.

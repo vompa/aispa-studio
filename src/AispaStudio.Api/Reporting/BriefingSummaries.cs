@@ -186,13 +186,22 @@ internal sealed partial class BriefingSummaries(
         await db.SaveChangesAsync(ct);
     }
 
+    /// <summary>
+    /// Die Dienstplan-Texte aller Abwesenheiten. Der Grund kann ein Gesundheitsdatum sein, und nur den Krankenstand zu ersetzen, würde ihn verraten:
+    /// die KI erfährt bei jeder nur „abwesend“.
+    /// </summary>
+    private static readonly HashSet<string> Absences =
+        [.. Enum.GetValues<RosterKind>().Where(k => k != RosterKind.Work).Select(DailyReports.RosterLabel)];
+
     /// <summary>Was die KI zu sehen bekommt: nur die fertig gerechneten Angaben des Tagesstarts, keine Gesundheitsdaten.</summary>
     internal static string FactsText(BriefingDto facts)
     {
         var text = new StringBuilder();
         text.AppendLine(CultureInfo.InvariantCulture, $"Datum: {facts.Date:dd.MM.yyyy}");
         text.AppendLine(CultureInfo.InvariantCulture, $"Überblick: {facts.Summary}");
-        Section(text, "Personal", facts.Staff.Select(s => $"{s.Name}: {s.State}{(s.Times is { } t ? $" {t}" : "")}"));
+        Section(text, "Personal", facts.Staff.Select(s => Absences.Contains(s.State)
+            ? $"{s.Name}: abwesend"
+            : $"{s.Name}: {s.State}{(s.Times is { } t ? $" {t}" : "")}"));
         Section(text, "Handlungsbedarf", facts.ActionNeeded.Select(i => i.Text));
         Section(text, "Gäste", facts.Guests.Select(i => i.Text));
         Section(text, "Räume und Geräte", facts.Rooms.Select(i => i.Text));

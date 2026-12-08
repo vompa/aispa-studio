@@ -44,7 +44,7 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
               </StackPanel>
-              <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="8" Padding="12,10" IsVisible="{Binding IsNotEditing}">
+              <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="8" Padding="12,10" IsVisible="{Binding ShowWishes}">
                 <StackPanel Spacing="8">
                   <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Text="{Binding WishesHeading}" Classes="group" VerticalAlignment="Center" />

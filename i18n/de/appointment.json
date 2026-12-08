@@ -234,7 +234,9 @@
     "italian": "Italienisch"
   },
   "guest": {
-    "placeholder": "Gast {{number}} · Name folgt"
+    "placeholder": "Gast {{number}} · Name folgt",
+    "healthLater": "Anamnese und Einwilligung erst nach dem Nachtragen des Namens.",
+    "treatmentFor": "{{treatment}} · für Gast {{number}}"
   },
   "head": {
     "duration": "{{minutes}} Min."

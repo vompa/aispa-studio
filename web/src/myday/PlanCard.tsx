@@ -52,6 +52,8 @@ export function PlanCard({
   const [reporting, setReporting] = useState(false)
   const start = timeIn(card.start, timeZone)
   const headingId = `card-${card.appointmentId}`
+  // Gast ohne Namen: Der Termin läuft auf die buchende Person; Besuche und Gesundheitsangaben gehören nicht auf seine Karte.
+  const unnamed = card.placeholderGuest != null
   const steps = card.todo.filter((t) => t.stepId)
   const preferences = PREFERENCES.filter((p) => card.preferences[p.key])
   const lastNote = card.history.find((h) => h.note)
@@ -194,7 +196,8 @@ export function PlanCard({
         {card.equipmentName && ` · ${card.equipmentName}`}
       </p>
       <p className="card-guest">
-        <strong>{guestName(card.customerName)}</strong> · {card.visitNumber === 1 ? 'Erstbesuch' : `${card.visitNumber}. Besuch`}
+        <strong>{unnamed ? card.customerName : guestName(card.customerName)}</strong>
+        {!unnamed && ` · ${card.visitNumber === 1 ? 'Erstbesuch' : `${card.visitNumber}. Besuch`}`}
         {card.occasion && ` · ${card.occasion}`}
       </p>
       {processing && (
@@ -214,11 +217,11 @@ export function PlanCard({
           </button>
         </div>
       )}
-      {card.allergyFlag && <p className="allergy">Allergie angegeben: bitte den Fragebogen beachten.</p>}
-      {card.checkAnamnesis && !card.allergyFlag && (
+      {!unnamed && card.allergyFlag && <p className="allergy">Allergie angegeben: bitte den Fragebogen beachten.</p>}
+      {!unnamed && card.checkAnamnesis && !card.allergyFlag && (
         <p className="allergy">Anamnese prüfen: Der Fragebogen enthält Angaben, die für diese Behandlung wichtig sein können.</p>
       )}
-      {card.hasHealthHints && <HealthHints appointmentId={card.appointmentId} offline={offline} />}
+      {!unnamed && card.hasHealthHints && <HealthHints appointmentId={card.appointmentId} offline={offline} />}
       <p className="muted">{card.anamnesisStatus}</p>
       {card.bookingNote && <p>Hinweis zur Buchung: {card.bookingNote}</p>}
 

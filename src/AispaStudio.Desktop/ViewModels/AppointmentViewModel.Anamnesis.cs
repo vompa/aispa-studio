@@ -179,17 +179,24 @@ public partial class AppointmentViewModel
 
     /// <summary>
     /// „schick … den Bogen“ (T-022, Ä385): wartet, bis alle Karten des Panels geladen sind (sonst schöbe eine später sichtbare Karte darüber das Ziel wieder
-    /// hinaus), und springt dann zum Abschnitt Anamnese.
+    /// hinaus), und springt dann zum Abschnitt Anamnese. Ein Gast ohne Namen hat keinen: dort geht es zum Nachtragen des Namens.
     /// </summary>
     public async Task ShowAnamnesisAsync()
     {
         await Loads.ConfigureAwait(true);
-        FocusRequested?.Invoke(AnamnesisLanguageBox);
+        FocusRequested?.Invoke(IsPlaceholder ? CustomerSearchViewModel.SearchBox : AnamnesisLanguageBox);
     }
 
-    /// <summary>Lädt den Stand; bei einem Fehler zeigt das Panel die Karte nicht.</summary>
-    public async Task LoadAnamnesisAsync() =>
+    /// <summary>Lädt den Stand; bei einem Fehler und bei einem Gast ohne Namen zeigt das Panel die Karte nicht.</summary>
+    public async Task LoadAnamnesisAsync()
+    {
+        if (IsPlaceholder)
+        {
+            return;
+        }
+
         AnamnesisOverview = (await Api.GetAsync<AnamnesisOverview>($"{AnamnesisPath}/overview").ConfigureAwait(true)).Value;
+    }
 
     /// <summary>Holt den Bogen erst auf Klick: Wer ihn nicht öffnet, lädt keine Gesundheitsdaten.</summary>
     [RelayCommand]

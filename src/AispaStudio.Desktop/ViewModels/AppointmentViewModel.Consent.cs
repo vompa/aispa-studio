@@ -68,9 +68,17 @@ public partial class AppointmentViewModel
 
     private string Day(DateTimeOffset? moment) => moment is { } value ? $"{DayLayout.Local(value, Zone):dd.MM.yyyy}" : "";
 
-    /// <summary>Lädt den Stand; bei einem Fehler zeigt das Panel die Karte nicht.</summary>
-    public async Task LoadConsentAsync() =>
+    /// <summary>Lädt den Stand; bei einem Fehler und bei einem Gast ohne Namen zeigt das Panel die Karte nicht.</summary>
+    public async Task LoadConsentAsync()
+    {
+        // Der Termin ohne Namen läuft auf die buchende Person: ihre Einwilligung gehört nicht hierher.
+        if (IsPlaceholder)
+        {
+            return;
+        }
+
         Consent = (await Api.GetAsync<MarketingConsentDto>(ConsentPath).ConfigureAwait(true)).Value;
+    }
 
     /// <summary>Fragt den Gast per Mail um Einwilligung (Double-Opt-in); der neue Stand kommt aus der Antwort.</summary>
     [RelayCommand]

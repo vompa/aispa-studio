@@ -166,14 +166,15 @@ internal sealed class RoleAssistant(
     /// <summary>
     /// Der Gast, den „sie“, „er“ oder „der Gast“ meint (Ä315): der Gast des offenen Termins, wenn der Zugang dessen Standort sieht, sonst die offene Kundenkarte, sonst
     /// der zuletzt genannte Gast der Leiste. Kunden sind über den Mandantenfilter getrennt; nur Gäste, die es gibt, zählen.
+    /// Ist der offene Termin der eines Gastes ohne Namen, ist niemand gemeint, auch nicht die buchende Person.
     /// </summary>
     private async Task<Guid?> ReferredGuestAsync(UserAccess access, AssistantReference? reference, CancellationToken ct)
     {
         if (reference?.AppointmentId is { } appointmentId
-            && await db.Appointments.AsNoTracking().Where(a => a.Id == appointmentId).Select(a => new { a.CustomerId, a.LocationId }).FirstOrDefaultAsync(ct) is { } open
+            && await db.Appointments.AsNoTracking().Where(a => a.Id == appointmentId).Select(a => new { a.CustomerId, a.LocationId, a.PlaceholderGuest }).FirstOrDefaultAsync(ct) is { } open
             && access.CanSee(open.LocationId))
         {
-            return open.CustomerId;
+            return open.PlaceholderGuest is null ? open.CustomerId : null;
         }
 
         foreach (var id in new[] { reference?.CustomerId, reference?.LastGuestId })

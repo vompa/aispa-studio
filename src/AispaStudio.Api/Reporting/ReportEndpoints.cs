@@ -31,7 +31,8 @@ internal static class ReportEndpoints
         var toCheck = (await db.Appointments.AsNoTracking().Where(a => appointmentIds.Contains(a.Id) && a.Treatment.CheckAnamnesis).Select(a => a.Id).ToListAsync(ct)).ToHashSet();
         var allergies = new HashSet<Guid>();
         var findings = new HashSet<Guid>();
-        foreach (var customerId in plan.Cards.Where(c => own || hints || toCheck.Contains(c.AppointmentId)).Select(c => c.CustomerId).Distinct())
+        // Ein Termin ohne Namen läuft auf die buchende Person: ihre Hinweise gehören nicht auf seine Karte.
+        foreach (var customerId in plan.Cards.Where(c => c.PlaceholderGuest is null && (own || hints || toCheck.Contains(c.AppointmentId))).Select(c => c.CustomerId).Distinct())
         {
             if (await anamnesis.LatestAsync(customerId, ct) is not { } record)
             {
@@ -53,9 +54,9 @@ internal static class ReportEndpoints
         {
             Cards = [.. plan.Cards.Select(c => c with
             {
-                AllergyFlag = allergies.Contains(c.CustomerId),
-                CheckAnamnesis = toCheck.Contains(c.AppointmentId) && findings.Contains(c.CustomerId),
-                HasHealthHints = hints && findings.Contains(c.CustomerId),
+                AllergyFlag = c.PlaceholderGuest is null && allergies.Contains(c.CustomerId),
+                CheckAnamnesis = c.PlaceholderGuest is null && toCheck.Contains(c.AppointmentId) && findings.Contains(c.CustomerId),
+                HasHealthHints = c.PlaceholderGuest is null && hints && findings.Contains(c.CustomerId),
             })],
         };
     }
@@ -129,7 +130,7 @@ internal static class ReportEndpoints
                 CancellationToken ct) =>
             {
                 var appointment = await db.Appointments.AsNoTracking().Where(a => a.Id == appointmentId)
-                    .Select(a => new { a.CustomerId, a.EmployeeId, a.LocationId }).FirstOrDefaultAsync(ct);
+                    .Select(a => new { a.CustomerId, a.EmployeeId, a.LocationId, a.PlaceholderGuest }).FirstOrDefaultAsync(ct);
                 if (appointment is null)
                 {
                     return TypedResults.NotFound();
@@ -142,7 +143,7 @@ internal static class ReportEndpoints
                         "Gesundheitshinweise sieht nur, wer den Gast behandelt, die Rezeption und die Standortleitung.");
                 }
 
-                var record = await anamnesis.LatestAsync(appointment.CustomerId, ct);
+                var record = appointment.PlaceholderGuest is null ? await anamnesis.LatestAsync(appointment.CustomerId, ct) : null;
                 if (record is not null)
                 {
                     await log.WriteAsync(principal, appointment.CustomerId, appointmentId, HealthAccessPurpose.TreatmentCard, ct);

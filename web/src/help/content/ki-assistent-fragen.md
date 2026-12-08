@@ -69,6 +69,8 @@ Die Antworten auf diese Fragen stehen fest. Die Antworten kommen aus den Einstel
 
 Die KI erkennt nur, was gemeint ist. Höchstens formuliert sie den Satz um. Die KI rechnet nichts und erfindet nichts. Jede Antwort nennt ihre **Quelle**, zum Beispiel „Quelle: Öffnungszeiten des Standorts Wien Innere Stadt“. Die Fragen gelten dem Standort, der zuletzt im Kalender gewählt war.
 
+Nennt eine Antwort einen Krankenstand, formuliert die KI die Antwort nie um. Die Antwort geht dafür nicht an ein Sprachmodell.
+
 **Standort**: „Wie lange haben wir heute offen?“, „Haben wir am Samstag offen?“, „Wann sperren wir morgen zu?“, „Was sind unsere Öffnungszeiten?“
 
 - „Ist am 1. November offen?“, „Sind wir im Jänner geschlossen?“: Die Antwort kommt aus den [Schließzeiten](hilfe:schliesszeiten). An einem Tag mit Betriebsurlaub steht „geschlossen: Betriebsurlaub bis 2.1.“.

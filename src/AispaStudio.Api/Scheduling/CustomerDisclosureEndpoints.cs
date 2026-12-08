@@ -92,9 +92,11 @@ internal static class CustomerDisclosureEndpoints
         var id = customer.Id;
         var locations = await db.Locations.AsNoTracking().Select(l => new { l.Id, l.Name, l.Currency }).ToDictionaryAsync(l => l.Id, ct);
         var appointments = await db.Appointments.AsNoTracking().Include(a => a.Treatment).Where(a => a.CustomerId == id).ToListAsync(ct);
+        // Der Termin eines Gastes ohne Namen bleibt stehen (die Person hat gebucht), seine Notiz und Nachsorge gehören aber nicht zu ihr.
         var visits = appointments
             .Select(a => new CustomerDisclosure.Visit(
-                a.Start, a.Treatment.Name, locations[a.LocationId].Name, a.Status, a.Price, locations[a.LocationId].Currency, a.Note, a.CancelReason)).ToList();
+                a.Start, a.Treatment.Name, locations[a.LocationId].Name, a.Status, a.Price, locations[a.LocationId].Currency,
+                a.PlaceholderGuest is null ? a.Note : null, a.CancelReason, a.PlaceholderGuest)).ToList();
         var appointmentIds = appointments.Select(a => a.Id).ToList();
 
         var registers = await db.CashRegisters.AsNoTracking().Select(r => new { r.Id, r.Code, r.LocationId }).ToDictionaryAsync(r => r.Id, ct);
@@ -116,7 +118,7 @@ internal static class CustomerDisclosureEndpoints
         var health = new CustomerDisclosure.Health(present, present && rights.Has(AccessRight.ViewHealthData) ? await anamnesis.LatestAsync(id, ct) : null);
         var rooms = await db.Rooms.AsNoTracking().Select(r => new { r.Id, r.Name }).ToDictionaryAsync(r => r.Id, r => r.Name, ct);
         var areaEntries = (await db.AreaVisits.AsNoTracking().Where(v => v.CustomerId == id).ToListAsync(ct))
-            .Select(v => new CustomerDisclosure.AreaEntry(v.From, v.Until, rooms.GetValueOrDefault(v.RoomId) ?? "Bereich", locations[v.LocationId].Name, v.Persons, v.IsCancelled, v.Note)).ToList();
+            .Select(v => new CustomerDisclosure.AreaEntry(v.From, v.Until, rooms.GetValueOrDefault(v.RoomId) ?? "Bereich", locations[v.LocationId].Name, v.Persons, v.IsCancelled, v.Note, v.PlaceholderGuest)).ToList();
         var consent = await db.MarketingConsents.AsNoTracking().Where(c => c.CustomerId == id)
             .Select(c => new CustomerDisclosure.Consent(c.Email, c.State, c.Source, c.RequestedAt, c.ConfirmedAt, c.WithdrawnAt)).FirstOrDefaultAsync(ct);
         var messages = (await db.InboundMails.AsNoTracking().Where(m => m.CustomerId == id).OrderByDescending(m => m.ReceivedAt)
@@ -129,7 +131,7 @@ internal static class CustomerDisclosureEndpoints
             .Select(w => new CustomerDisclosure.WaitWish(w.CreatedAt, w.From, w.Until, treatments.GetValueOrDefault(w.TreatmentId) ?? "Behandlung", locations[w.LocationId].Name, w.Status))
             .ToList();
         var followUps = (await db.AppointmentFollowUps.AsNoTracking().Where(f => appointmentIds.Contains(f.AppointmentId)).ToListAsync(ct))
-            .Join(appointments, f => f.AppointmentId, a => a.Id, (f, a) => new CustomerDisclosure.FollowUp(f.UpdatedAt, a.Start, a.Treatment.Name, f.Note)).ToList();
+            .Join(appointments.Where(a => a.PlaceholderGuest is null), f => f.AppointmentId, a => a.Id, (f, a) => new CustomerDisclosure.FollowUp(f.UpdatedAt, a.Start, a.Treatment.Name, f.Note)).ToList();
         var series = (await db.AppointmentSeries.AsNoTracking().Where(s => s.CustomerId == id).OrderBy(s => s.CreatedAt).ToListAsync(ct))
             .Select(s => new CustomerDisclosure.SeriesLine(
                 treatments.GetValueOrDefault(s.TreatmentId) ?? "Behandlung", locations[s.LocationId].Name, s.IntervalWeeks, s.Problem)).ToList();

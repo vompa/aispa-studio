@@ -14,7 +14,7 @@ public sealed class AnamnesisChannelTests(ApiFixture fixture)
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private static List<AnamnesisAnswer> Answers(string? allergies = "Lavendelöl") =>
+    internal static List<AnamnesisAnswer> Answers(string? allergies = "Lavendelöl") =>
     [
         new("allergies", allergies is not null, allergies),
         new("skin", false, null),
@@ -25,9 +25,9 @@ public sealed class AnamnesisChannelTests(ApiFixture fixture)
         new("other", null, null),
     ];
 
-    private static string Token(string url) => url.Split("#/anamnese/")[1].Split('?')[0];
+    internal static string Token(string url) => url.Split("#/anamnese/")[1].Split('?')[0];
 
-    private static async Task<HttpResponseMessage> UploadAsync(TestSpa spa, Guid customerId, byte[] photo, Guid? appointmentId = null, HttpClient? client = null)
+    internal static async Task<HttpResponseMessage> UploadAsync(TestSpa spa, Guid customerId, byte[] photo, Guid? appointmentId = null, HttpClient? client = null)
     {
         using var content = new MultipartFormDataContent();
         var file = new ByteArrayContent(photo);
@@ -41,7 +41,7 @@ public sealed class AnamnesisChannelTests(ApiFixture fixture)
         return await (client ?? spa.Client).PostAsync($"/api/customers/{customerId}/anamnesis/scans", content, Ct);
     }
 
-    private static async Task<AnamnesisScanDto> WaitReadAsync(TestSpa spa, Guid customerId, Guid scanId)
+    internal static async Task<AnamnesisScanDto> WaitReadAsync(TestSpa spa, Guid customerId, Guid scanId)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(Ct);
         timeout.CancelAfter(TimeSpan.FromSeconds(15));

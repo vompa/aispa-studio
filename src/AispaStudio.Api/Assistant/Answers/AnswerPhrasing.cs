@@ -25,7 +25,8 @@ internal sealed class NoAnswerPhraser : IAnswerPhraser
 /// Claude formuliert aus den Fakten ein bis zwei Sätze. Das Modell bekommt nur den Block (Text und Tabelle), keine Daten darüber hinaus; liefert es etwas anderes
 /// als erlaubt oder antwortet es nicht, bleibt der Satz des Antwortgebers. Fehlende oder abgelehnte Antworten (<see cref="AssistantBlockKind"/> außer
 /// <c>Answer</c>) werden nie umformuliert, damit „Dazu fehlt die Berechtigung“ und „Dazu ist nichts hinterlegt“ immer gleich lauten; ebenso nicht die Antworten zu den
-/// Kontakten des Betriebs (<see cref="BusinessTopic.BusinessContacts"/>) und zur Anamnese (<see cref="BusinessTopic.GuestAnamnesis"/>).
+/// Kontakten des Betriebs (<see cref="BusinessTopic.BusinessContacts"/>) und zur Anamnese (<see cref="BusinessTopic.GuestAnamnesis"/>). Nennen Text oder Tabelle einen
+/// Krankenstand (Gesundheitsdatum einer Person aus dem Team), geht der Block ebenfalls nicht an das Modell.
 /// </summary>
 internal sealed partial class ModelAnswerPhraser(IAiJson model, ILogger<ModelAnswerPhraser> log) : IAnswerPhraser
 {
@@ -41,7 +42,13 @@ internal sealed partial class ModelAnswerPhraser(IAiJson model, ILogger<ModelAns
         try
         {
             var rows = block.Table is null ? "" : "\n" + string.Join('\n', block.Table.Rows.Select(r => string.Join(" | ", r)));
-            var prompt = $"<frage>\n{question}\n</frage>\n<fakten>\n{block.Text}{rows}\n</fakten>";
+            var facts = block.Text + rows;
+            if (facts.Contains(TeamAnswers.Label(RosterKind.Sick), StringComparison.Ordinal))
+            {
+                return null;
+            }
+
+            var prompt = $"<frage>\n{question}\n</frage>\n<fakten>\n{facts}\n</fakten>";
             var result = await model.AskAsync<PhraseJson>(AiUsageTask.AssistantAnswer, System, prompt, Schema, ct);
             var text = result.Text?.Trim();
             if (string.IsNullOrEmpty(text) || !AnswerGuard.Keeps(block, text))

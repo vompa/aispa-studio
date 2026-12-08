@@ -172,7 +172,7 @@ public sealed partial class CustomerOverviewViewModel : LocalizedViewModel
         Replace(Next, appointments
             .Where(a => a.Start > now && a.Status is AppointmentStatus.Booked or AppointmentStatus.CheckedIn)
             .OrderBy(a => a.Start).Take(3)
-            .Select(a => $"{DayLayout.ShortDayTime(a.Start, zone)} · {a.TreatmentName}"));
+            .Select(a => $"{DayLayout.ShortDayTime(a.Start, zone)} · {TreatmentText(a, Translator)}"));
         Replace(Flags, flags.Select(f => CustomersViewModel.Title(f, Translator)));
         Replace(Packages, (insights?.Packages ?? []).Where(p => p.UnitsLeft > 0).Select(p => p.ValidUntil is { } until
             ? T(TextKeys.Keys.Customer.Overview.PackageLineValid, new { treatment = p.TreatmentName, left = p.UnitsLeft, total = p.Units, date = until.ToString("d.M.yyyy", CultureInfo.InvariantCulture) })
@@ -181,6 +181,11 @@ public sealed partial class CustomerOverviewViewModel : LocalizedViewModel
         OnPropertyChanged(nameof(HasFlags));
         OnPropertyChanged(nameof(HasPackages));
     }
+
+    /// <summary>Die Behandlung eines Termins in der Karte der buchenden Person; für einen Gast ohne Namen mit „für Gast n“.</summary>
+    internal static string TreatmentText(AppointmentDto appointment, ITranslator translator) => appointment.PlaceholderGuest is { } number
+        ? translator.Translate(TextKeys.Keys.Appointment.Guest.TreatmentFor, new { treatment = appointment.TreatmentName, number })
+        : appointment.TreatmentName;
 
     private static void Replace(ObservableCollection<string> target, IEnumerable<string> items)
     {

@@ -15648,6 +15648,8 @@ export interface components {
             checkAnamnesis: boolean;
             /** @default false */
             hasHealthHints: boolean;
+            /** Format: int32 */
+            placeholderGuest?: null | number;
             displayName?: null | string;
         };
         TreatmentCostDto: {
@@ -32454,6 +32456,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnamnesisRecordDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
                 };
             };
             /** @description Forbidden */

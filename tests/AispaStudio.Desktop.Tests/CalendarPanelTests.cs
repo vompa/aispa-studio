@@ -338,6 +338,30 @@ public sealed class CalendarPanelTests
     }
 
     [Fact]
+    public async Task Gast_ohne_Namen_laedt_weder_Einwilligung_noch_Anamnese_erst_nach_dem_Nachtragen()
+    {
+        var (eva, paul, group) = Couple();
+        var unnamed = eva with { CustomerId = paul.CustomerId, CustomerName = paul.CustomerName, PlaceholderGuest = 1 };
+        var named = unnamed with { CustomerId = Eva.Id, CustomerName = eva.CustomerName, PlaceholderGuest = null };
+        var api = Api(DayWith(unnamed, paul))
+            .On($"PUT /api/appointments/{unnamed.Id}/guest", new GroupBookingResult(group, [named]));
+        var vm = await OpenAsync(api);
+        IEnumerable<string> PersonalLoads() => api.Calls.Select(c => c.Route).Where(r => r.Contains("marketing-consent") || r.Contains("/anamnesis"));
+
+        vm.OpenAppointment(unnamed);
+        await vm.Selected!.Loads;
+        await vm.Selected.ShowAnamnesisAsync();
+
+        Assert.Empty(PersonalLoads());
+
+        vm.Selected.GuestSearch.Customer = Eva;
+        await vm.Selected.NameGuestCommand.ExecuteAsync(null);
+        await vm.Selected!.Loads;
+
+        Assert.Equal([$"GET /api/customers/{Eva.Id}/anamnesis/overview", $"GET /api/customers/{Eva.Id}/marketing-consent"], PersonalLoads().Distinct().Order());
+    }
+
+    [Fact]
     public async Task Raum_Info_nennt_Raumart_Raumpflege_Behandlungen_und_weitere_Termine_des_Raums()
     {
         var first = TestData.Appointment(10, TestData.Anna);

@@ -15,7 +15,12 @@ internal static class CustomerDisclosure
 {
     public const string HealthWithheld = "Gesundheitsangaben: vorhanden, Auskunft durch die Leitung";
 
-    public sealed record Visit(DateTimeOffset Start, string Treatment, string Location, AppointmentStatus Status, decimal Price, string Currency, string? Note = null, string? CancelReason = null);
+    public sealed record Visit(
+        DateTimeOffset Start, string Treatment, string Location, AppointmentStatus Status, decimal Price, string Currency, string? Note = null, string? CancelReason = null,
+        int? PlaceholderGuest = null);
+
+    /// <summary>„für Gast 2“ an einem Termin, den die Person für einen Gast ohne Namen gebucht hat; sonst null.</summary>
+    internal static string? ForGuest(int? placeholderGuest) => placeholderGuest is { } number ? $"für Gast {number}" : null;
 
     public sealed record Payment(DateTimeOffset IssuedAt, string Number, string Kind, decimal Total, string Way, string Currency);
 
@@ -25,7 +30,7 @@ internal static class CustomerDisclosure
     public sealed record Health(bool Present, AnamnesisRecordDto? Record);
 
     /// <summary>Eintritt in einen Bereich (Sauna, Ruheraum).</summary>
-    public sealed record AreaEntry(DateTimeOffset From, DateTimeOffset Until, string Area, string Location, int Persons, bool Cancelled, string? Note = null);
+    public sealed record AreaEntry(DateTimeOffset From, DateTimeOffset Until, string Area, string Location, int Persons, bool Cancelled, string? Note = null, int? PlaceholderGuest = null);
 
     /// <summary>Einwilligung in Werbung per Mail: Adresse, Stand, Herkunft und die Zeitpunkte als Nachweis.</summary>
     public sealed record Consent(string Email, MarketingConsentState State, string Source, DateTimeOffset RequestedAt, DateTimeOffset? ConfirmedAt, DateTimeOffset? WithdrawnAt);
@@ -188,7 +193,7 @@ internal static class CustomerDisclosure
         pdf.Table(
             [new("Wann", 2), new("Behandlung", 3), new("Standort", 2), new("Status", 2), new("Preis", 1.5, DocumentAlign.Right)],
             visits.OrderByDescending(v => v.Start).Select(v => DocumentRow.Of(
-                DocumentBuilder.DateTime(v.Start, zone), Join('\n', v.Treatment, v.Note, string.IsNullOrWhiteSpace(v.CancelReason) ? null : $"Stornogrund: {v.CancelReason}")!, v.Location, StatusLabel(v.Status),
+                DocumentBuilder.DateTime(v.Start, zone), Join('\n', v.Treatment, ForGuest(v.PlaceholderGuest), v.Note, string.IsNullOrWhiteSpace(v.CancelReason) ? null : $"Stornogrund: {v.CancelReason}")!, v.Location, StatusLabel(v.Status),
                 $"{DocumentBuilder.Money(v.Price)} {v.Currency}")));
     }
 
@@ -233,7 +238,7 @@ internal static class CustomerDisclosure
         pdf.Table(
             [new("Wann", 2), new("Bereich", 3), new("Standort", 2), new("Personen", 1, DocumentAlign.Right), new("Status", 2)],
             entries.OrderByDescending(e => e.From).Select(e => DocumentRow.Of(
-                DocumentBuilder.DateTime(e.From, zone), e.Area, e.Location, e.Persons.ToString(CultureInfo.InvariantCulture),
+                DocumentBuilder.DateTime(e.From, zone), Join('\n', e.Area, ForGuest(e.PlaceholderGuest))!, e.Location, e.Persons.ToString(CultureInfo.InvariantCulture),
                 Join('\n', e.Cancelled ? "Storniert" : "Gebucht", e.Note)!)));
     }
 

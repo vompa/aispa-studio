@@ -481,6 +481,11 @@
           </StackPanel>
         </Border>
 
+        <!-- Gast ohne Namen (T-249): statt Einwilligung und Anamnese der buchenden Person nur der Hinweis -->
+        <Border x:Name="UnnamedGuestCard" Classes="panelcard" IsVisible="{Binding IsPlaceholder}">
+          <TextBlock Text="{loc:T appointment.guest.healthLater}" Classes="muted small" TextWrapping="Wrap" MaxWidth="280" HorizontalAlignment="Left" />
+        </Border>
+
         <!-- Einwilligung für Wiederbuchungs-Hinweise (Ä292): Stand und Texte kommen vom Server; Anfragen und Widerrufen nur mit dem Recht zum Buchen -->
         <Border x:Name="ConsentCard" Classes="panelcard" IsVisible="{Binding HasConsent}">
           <StackPanel Spacing="6">

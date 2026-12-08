@@ -37,6 +37,7 @@ Ist die KI eingerichtet, erscheint oben zusätzlich eine kurze Zusammenfassung i
 
 - Die KI rechnet nichts. AISPA Studio verwirft eine Zusammenfassung mit Zahlen, die nicht in den Angaben stehen.
 - Gesundheitsdaten bekommt die KI nicht zu sehen.
+- Von Abwesenden erfährt die KI nur „abwesend“, nicht den Grund.
 - Ändert sich etwas am Tag, schreibt die KI die Zusammenfassung neu. Beispiele sind ein neuer Termin oder eine Krankmeldung.
 
 ## Gut zu wissen {#hinweise}

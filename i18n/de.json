@@ -6817,6 +6817,8 @@
   "appointment.deposit.stateLine": { "text": "{{status}} · {{amount}} ({{percent}} %)", "note": "ViewModels/AppointmentViewModel.Deposit.cs: T-208 Handarbeit 10", "area": "app", "mandatory": true },
   "appointment.deposit.stateLinePaid": { "text": "{{status}} · {{amount}} ({{percent}} %) am {{date}}", "note": "ViewModels/AppointmentViewModel.Deposit.cs: T-208 Handarbeit 10", "area": "app", "mandatory": true },
   "appointment.guest.placeholder": { "text": "Gast {{number}} · Name folgt", "note": "ViewModels/AppointmentViewModel.Guest.cs: T-208 Handarbeit 10", "area": "app", "mandatory": false },
+  "appointment.guest.healthLater": { "text": "Anamnese und Einwilligung erst nach dem Nachtragen des Namens.", "note": "Views/CalendarView.axaml: UnnamedGuestCard, TextBlock, Attribut Text", "area": "app", "mandatory": true },
+  "appointment.guest.treatmentFor": { "text": "{{treatment}} · für Gast {{number}}", "note": "ViewModels/CustomerOverviewViewModel.cs: Termin in der Kundenkarte der buchenden Person, der einem Gast ohne Namen gehört", "area": "app", "mandatory": false },
   "appointment.roomInfo.duration": { "text": "{{minutes}} Min.", "note": "ViewModels/AppointmentViewModel.Panel.cs: T-208 Handarbeit 10", "area": "app", "mandatory": false },
   "appointment.roomInfo.durations": { "text": "{{first}} und {{last}} Min.", "note": "ViewModels/AppointmentViewModel.Panel.cs: T-208 Handarbeit 10", "area": "app", "mandatory": false },
   "appointment.recommendation.checkoutName": { "text": "{{name}} mit kassieren", "note": "ViewModels/AppointmentViewModel.Recommendations.cs: T-208 Handarbeit 10", "area": "app", "mandatory": false },

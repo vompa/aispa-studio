@@ -104,13 +104,20 @@ internal sealed class AssistantOrders(AispaDbContext db, OnlineDbContext online,
         var now = context.Now;
         var appointment = guest is null
             ? await visible.FirstOrDefaultAsync(a => a.Id == context.ReferredAppointmentId, ct)
-            : await visible.Where(a => a.CustomerId == guest.Id && a.Start >= now).OrderBy(a => a.Start).ThenBy(a => a.Id).FirstOrDefaultAsync(ct);
+            // Der Bogen geht nie an einen Termin ohne Namen; verschieben und absagen kann die buchende Person auch diesen.
+            : await visible.Where(a => a.CustomerId == guest.Id && a.Start >= now && (command != AssistantCommand.SendQuestionnaire || a.PlaceholderGuest == null))
+                .OrderBy(a => a.Start).ThenBy(a => a.Id).FirstOrDefaultAsync(ct);
         if (appointment is null)
         {
             return new(guest is null ? "Dieser Termin ist nicht mehr offen." : $"{guest.Name} hat keinen geplanten Termin.", []);
         }
 
-        var name = appointment.Customer.InHouseName;
+        if (command == AssistantCommand.SendQuestionnaire && appointment.PlaceholderGuest is not null)
+        {
+            return new("Erst den Namen nachtragen.", []);
+        }
+
+        var name = appointment.Customer.GuestName(appointment.PlaceholderGuest);
         var what = $"{appointment.Treatment.Name}, {GuestFinder.When(appointment.Start, context)}";
         AssistantSuggestion Suggestion(AssistantSuggestionKind kind, string label) => new(kind, label, appointment.LocationId, appointment.TreatmentId,
             appointment.EmployeeId, appointment.CustomerId, appointment.Id, appointment.Start);

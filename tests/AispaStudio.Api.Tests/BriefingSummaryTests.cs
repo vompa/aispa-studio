@@ -65,6 +65,20 @@ public sealed class BriefingSummaryTests(ApiFixture fixture)
         Assert.Equal(BriefingSummaries.Fingerprint(plain), BriefingSummaries.Fingerprint(withRegisters));
     }
 
+    [Fact]
+    public void Die_KI_erfaehrt_von_jeder_Abwesenheit_nur_dass_jemand_abwesend_ist()
+    {
+        static string Facts(string state) => BriefingSummaries.FactsText(new BriefingDto(Guid.Empty, new DateOnly(2027, 3, 1), "Heute 0 Behandlungen.", 0, 0,
+            [new BriefingStaff(Guid.Empty, "Anna", "Dienst", "09:00–17:00"), new BriefingStaff(Guid.Empty, "Lena", state, null)], [], [], [], []));
+
+        var sick = Facts("Krankenstand");
+
+        Assert.Equal(Facts("Urlaub"), sick);
+        Assert.DoesNotContain("Krankenstand", sick, StringComparison.Ordinal);
+        Assert.Contains("- Lena: abwesend", sick, StringComparison.Ordinal);
+        Assert.Contains("- Anna: Dienst 09:00–17:00", sick, StringComparison.Ordinal);
+    }
+
     private static async Task<BriefingDto> WaitAsync(TestSpa spa, string path, Func<BriefingDto, bool> done)
     {
         for (var i = 0; ; i++)
