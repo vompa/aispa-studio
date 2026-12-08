@@ -140,6 +140,33 @@ Ohne Nummer: Beim Laden der Buchung meldete die Konsole zweimal einen Skript-Lad
 4. **A6 und A6b (entschieden 08.12.2026: Gastnamen und Krankenstand gehen nicht an die KI, Namen von Mitarbeitenden bleiben; die Fragen an die Datenschutzberatung bleiben offen):** Sollen Gast- und Personalnamen in den Tagesstart für die KI? Der Satz „Gästenamen und Gesundheitsdaten gehen nie an die KI“ in [ADR 0008](../entscheidungen/0008-ki-schlaegt-vor-mensch-bestaetigt.md) steht im Nachtrag zum Management-Bericht; der Tagesstart schickt Namen absichtlich. Ob Krankenstand und Fragebogenstand besondere Datenarten sind und was der noch offene Vertrag zur Auftragsverarbeitung abdecken muss, klärt die Datenschutzberatung. Nach Einschätzung der Prüfung ist ein namentlich genannter Krankenstand ein Gesundheitsdatum.
 5. **V9:** Soll schon das Entschlüsseln protokolliert werden (wie beim Assistenten, ADR 0013, Nachtrag 08.12.2026) oder erst der Abruf der Hinweise (Nachtrag 19.11.2026)?
 
+### Einschätzung zu den Fragen 2, 3 und 5 (08.12.2026)
+
+Drei KI-Reviewer haben die Fragen unabhängig beantwortet: Steuer- und Kassenrecht, Prüfbehörde und Gast, Betrieb und Technik. Das ist **keine Rechtsberatung**. Die Quellen haben die Reviewer abgerufen, nicht ein zweites Mal geprüft. Entschieden ist damit noch nichts.
+
+**Frage 2, P11 (3 von 3: nicht zulässig; Sicherheit mittel bis hoch)**
+- Händische Belege erlaubt § 17 Abs. 5 RKSV nur bei einem Ausfall; maßgeblich ist der Zeitpunkt der Zahlung (§ 132a BAO). P11 gilt damit als schwer.
+- Ursache: Das Merkmal Ersatzbeleg hängt an der Rechnung (`PosViewModel.Substitute.cs:199`, zurückgesetzt erst bei `SetBill(null)`), beim Bezahlen wird die Verbindung nicht geprüft.
+- Weg, hier uneinig: Zwei wollen die Rechnung am Server anlegen und normal abschließen. Einer will die Eingabe in einem Aufruf an `substitute-receipts` senden (eine Transaktion, je Id nur einmal, signierter Beleg); der Ersatzbeleg folgt dann nur ohne Antwort. Empfehlung der leitenden Sitzung: der Weg in einem Aufruf.
+- Offen für die Steuerberatung: Ist eine fehlende Verbindung zwischen Empfangs-PC und Server ein Ausfall der Registrierkasse? Darf der Hinweis „Nacherfassung zu Ersatzbeleg“ entfallen, wenn kein Ersatzbeleg entstand?
+- Quellen (abgerufen 08.12.2026): [RKSV](https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20009390), [§ 132a BAO](https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10003940&Paragraf=132a). Zum BMF-Erlass nennen die Reviewer verschiedene Fassungen; die geltende ist vor einer Berufung darauf zu prüfen.
+
+**Frage 3, W1 (3 von 3: grundsätzlich zulässig, der heutige Text nicht; Sicherheit mittel)**
+- Seite und Mail versprechen eine Erstattung bis zu einer Frist, die schon vorbei ist. Eine unklare Klausel ist unwirksam (§ 6 Abs. 3 KSchG), dann ist auch das Einbehalten angreifbar.
+- Ändern: eigener Text vor dem Zahlknopf und in der Mail, ohne vergangenes Datum: Die Stornofrist ist abgelaufen, die Anzahlung wird bei Absage oder Nichterscheinen nicht erstattet. Dazu der Hinweis, dass kein Rücktrittsrecht besteht (§ 18 Abs. 1 Z 10 FAGG, Information nach §§ 4 und 8). Am vorsichtigsten: Der Betrieb kann die Anzahlung für kurzfristige Buchungen abschalten.
+- Einbehalt kann gerichtlich gemäßigt werden (§ 7 KSchG); Erspartes und anderweitig Erworbenes ist anzurechnen (§ 1168 ABGB, § 27a KSchG).
+- Offen für die Rechtsberatung: zulässige Höhe (vor allem 100 Prozent), Anrechnung bei neu vergebenem Termin, ob eine Spa-Behandlung eine Freizeitdienstleistung ist, Wortlaut, UWG.
+- Quellen (abgerufen 08.12.2026): [FAGG](https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20008847), [KSchG](https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10002462), [§ 1168 ABGB](https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10001622&Paragraf=1168).
+
+**Frage 5, V9 (3 von 3: nicht jedes Entschlüsseln protokollieren; Sicherheit mittel bis niedrig)**
+- Vorschlag für ADR 0013: Protokolliert wird, was eine Person oder ein Modell an Inhalt erfährt. Ein Eintrag je Aufruf des Tagesplans würde das Protokoll entwerten.
+- Ausnahme: Das Allergie-Kennzeichen sagt selbst etwas über die Gesundheit. Höchstens ein Eintrag je Person, Gast und Tag, oder erst auf Klick zeigen.
+- Auf Dauer: die Ja/Nein-Kennzeichen beim Speichern des Bogens berechnen; dann entschlüsselt der Tagesplan nichts.
+- Eine ausdrückliche Pflicht zum Protokoll von Lesezugriffen fand keiner. Der Wortlaut der DSGVO (Art. 5, 24, 32) ließ sich nicht abrufen und ist **ungeprüft**. § 50 DSG gilt nach einem Reviewer nur für Sicherheits- und Strafbehörden ([DSG](https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10001597), abgerufen 08.12.2026).
+- Geprüft und kein Fehler: „Anamnese prüfen“ hängt nicht eigens am Leserecht, jede Rolle mit Kalenderrecht hat es aber (`Access/Roles.cs`); das Backoffice erreicht den Tagesplan nicht.
+
+Deutschland und die Schweiz sind nicht geprüft.
+
 ## 6. Pakete und Reihenfolge
 
 | Paket | Inhalt | Funde | Braucht Antwort |
