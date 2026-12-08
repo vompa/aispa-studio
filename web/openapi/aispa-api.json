@@ -21382,7 +21382,7 @@
         "tags": [
           "Kunden: Anamnese"
         ],
-        "summary": "Das Foto des Papierbogens (zum Vergleichen beim Prüfen).",
+        "summary": "Das Foto des Papierbogens (zum Vergleichen beim Prüfen); der Abruf wird protokolliert.",
         "operationId": "GetAnamnesisScanImage",
         "parameters": [
           {
@@ -21426,7 +21426,7 @@
         "tags": [
           "Kunden: Anamnese"
         ],
-        "summary": "Geprüften Papierbogen als Anamnese übernehmen. Das Foto bleibt als Beleg der Unterschrift verschlüsselt erhalten.",
+        "summary": "Geprüften Papierbogen als Anamnese übernehmen. Das Foto bleibt als Beleg der Unterschrift verschlüsselt erhalten. Die Antwort enthält den Bogen; der Abruf wird protokolliert.",
         "operationId": "ConfirmAnamnesisScan",
         "parameters": [
           {
@@ -44900,7 +44900,8 @@
           "TreatmentCard",
           "Anamnesis",
           "Scan",
-          "Disclosure"
+          "Disclosure",
+          "Assistant"
         ]
       },
       "HealthHint": {

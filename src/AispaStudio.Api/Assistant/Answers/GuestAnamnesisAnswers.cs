@@ -7,10 +7,10 @@ namespace AispaStudio.Api.Assistant.Answers;
 /// <summary>
 /// „Hat Herr Steiner die Anamnese ausgefüllt?“ (Ä317): ob ein Fragebogen da ist, von wann und bis wann er gilt (<see cref="OnlineBookingOptions.AnamnesisValidMonths"/>),
 /// wie im Gesundheitsbogen der Kundenkarte. Hinweise daraus (Allergie, Schwangerschaft …) nur mit dem Recht auf Gesundheitsdaten, nur als Stichwort und nie mit den
-/// Freitexten des Bogens. Gelesen wird über <see cref="AnamnesisStore"/>: entschlüsselt (im Speicher) nur mit diesem Recht, sonst nur der Zeitpunkt aus den Metadaten;
-/// nichts davon wird protokolliert.
+/// Freitexten des Bogens. Gelesen wird über <see cref="AnamnesisStore"/>: entschlüsselt (im Speicher) nur mit diesem Recht, sonst nur der Zeitpunkt aus den Metadaten.
+/// Jeder entschlüsselte Bogen steht im Abrufprotokoll (<see cref="HealthAccessLog"/>, ADR 0013, Nachtrag 08.12.2026); ins Anwendungslog kommt nichts davon.
 /// </summary>
-internal sealed class GuestAnamnesisAnswers(GuestFinder finder, AnamnesisStore anamnesis, IOptions<OnlineBookingOptions> options) : IAnswerGiver
+internal sealed class GuestAnamnesisAnswers(GuestFinder finder, AnamnesisStore anamnesis, IOptions<OnlineBookingOptions> options, HealthAccessLog log) : IAnswerGiver
 {
     private const string Source = "Gesundheitsbogen der Kundenkarte";
 
@@ -45,6 +45,11 @@ internal sealed class GuestAnamnesisAnswers(GuestFinder finder, AnamnesisStore a
         var health = context.Has(AccessRight.ViewHealthData);
         // Ohne das Recht auf Gesundheitsdaten wird der Bogen nicht entschlüsselt; für den Stand reicht der Zeitpunkt.
         var record = health ? await anamnesis.LatestAsync(guest.Id, ct) : null;
+        if (record is not null)
+        {
+            await log.WriteAsync(context.Access.UserId, guest.Id, null, HealthAccessPurpose.Assistant, ct);
+        }
+
         var latest = health ? record?.SubmittedAt : await anamnesis.LatestSubmittedAtAsync(guest.Id, ct);
         if (latest is not { } at)
         {

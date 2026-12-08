@@ -10579,3 +10579,31 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 **Geprüft:** Hilfetests (`npm --prefix web test -- src/help`): 79 von 79.
 
 **Nicht geprüft:** Wie die Kassa bis zur Neueingabe bucht (Ausfallmodus oder Sperre); Befund B5 in `.test-logs/f4-f-betrieb.md`.
+
+## Abrufe von Gesundheitsdaten vollständig protokollieren (Aufgabe T-227, 08.12.2026)
+
+**Auftrag:** Laut ADR 0013 steht jeder Lesezugriff auf Gesundheitsdaten im Protokoll. Drei Wege fehlten: die Antwort des KI-Assistenten aus dem Bogen, der Abruf des Fotos eines Papierbogens und die Antwort auf das Übernehmen. Der Auftraggeber hat entschieden, nur zu protokollieren. Niemandem wird etwas weggenommen: Rechte und Antworten bleiben gleich.
+
+**Was:** `HealthAccessLog.WriteAsync` hat eine Überladung mit der Kennung der Person. `GuestAnamnesisAnswers` schreibt je entschlüsseltem Bogen einen Eintrag mit dem neuen Zweck `Assistant`. `…/anamnesis/scans/{id}/image` schreibt `Scan`, `…/confirm` schreibt `Anamnesis`, beide mit dem Termin des Fotos. Die Abrufliste der Windows-App nennt „KI-Assistent“. Hilfe, ADR 0013 (Nachtrag), OpenAPI und `schema.d.ts` sind nachgezogen.
+
+**Detailentscheidungen:**
+- Neuer Zweck statt Wiederverwenden, damit die Leitung Abrufe über den Assistenten erkennt. Keine Migration, der Zweck liegt als Text vor.
+- Ein Eintrag auch bei „Keine Frage mit Ja beantwortet“, denn der Bogen wurde entschlüsselt. Ohne Bogen oder ohne Recht kein Eintrag.
+- Beim Übernehmen entsteht der Eintrag nur, wenn die Übernahme gelingt.
+- Folge des neuen Enumwerts: Die Windows-App liest Enums streng. Eine ältere App an neuerem Server lädt eine Abrufliste mit diesem Zweck nicht (nicht ausgeführt). Ein älterer Server an einer Datenbank mit solchen Einträgen wird nicht abgewiesen. Annahme: Noch ist keine Version bei Kunden im Betrieb.
+- Ein Öffnen des Prüfdialogs erzeugt bei fertig gelesenem Foto 2 Einträge „Fotografierter Bogen“ (Vorschlag und Foto; aus `ScanReviewDialogViewModel` hergeleitet, nicht gemessen). Liest die KI noch, kommt alle 2 Sekunden einer dazu. Übernehmen ergänzt einen Eintrag „Bogen im Termin“.
+
+**Geprüft:** 4 neue Tests in `HealthAccessLogTests`: 3 zuerst rot („The collection was empty“), der Gegenfall ohne Bogen schon vorher grün. Danach `HealthAccessLogTests`, `GuestAnamnesisTests`, `AnamnesisChannelTests`, `HealthHintTests`: 26 von 26. Desktop `FixedUiTextTests` 4 von 4, die zwei Ansichtstests zur Abrufliste 2 von 2. Hilfetests 79 von 79. Build ohne Warnungen, `dotnet format`, `typecheck`, `format:check`.
+
+**Nicht geprüft:** Volle Suite. Die Anzeige „KI-Assistent“ in der Abrufliste hat keinen Ansichtstest. Kein Handtest im laufenden Programm. Ältere App an neuerem Server.
+
+**Beim Schreiben festgestellt (nicht gebaut):**
+- Eine Einschränkung der Hinweise im Assistenten ist vom Auftraggeber abgelehnt beziehungsweise zurückgestellt.
+- Tagesplan und `GET …/anamnesis/check` (beim Buchen) geben Ja/Nein-Merker ohne Eintrag.
+- Der Hintergrundlauf der KI schreibt keinen Eintrag. Das ist gewollt, weil keine angemeldete Person liest.
+- Nur gelesen: Mit Claude-Schlüssel geht die Antwort des Assistenten samt Gastname und Hinweisen zum Umformulieren an Claude (`RoleAssistant`, `AnswerPhrasing`). Eigener Punkt (Wirkung S) zur Entscheidung des Auftraggebers.
+- Der Prüfdialog fragt alle 2 Sekunden ab und schreibt dabei viele Einträge; die Liste zeigt nur 100. Eine Entdoppelung wäre ein eigener Punkt.
+
+**Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Hilfesätze höchstens 15 Wörter, ohne Konjunktiv, ohne Sie-Form, ohne „bitte“.
+
+**Testaufwand:** 4 neue Testmethoden; langsame API-Läufe: rot 1, grün 1.

@@ -91,7 +91,7 @@ Die KI erkennt nur, was gemeint ist. Höchstens formuliert sie den Satz um. Die 
 - „Historie Christian Steiner“ zeigt den nächsten Termin und die letzten zehn Besuche. Dazu kommt, wie oft der Gast im letzten Jahr nicht erschienen ist oder abgesagt hat.
 - In der Antwort zur Historie öffnet die erste Zeile die Kundenkarte. Darunter stehen passende Hilfethemen.
 - „Hat sie noch einen Gutschein?“, „Offene Rechnung Frau Moser“ und „Welchen Rabatt hat Herr Steiner?“ nennen Wertgutscheine mit Restwert und Pakete mit offenen Einheiten. Diese Antworten nennen auch offene Rechnungen, Anzahlungen und den Kundenrabatt. Diese Angaben sieht nur, wer an der Kassa arbeiten darf.
-- „Hat Herr Steiner den Fragebogen ausgefüllt?“ nennt den Stand der Anamnese (der Gesundheitsfragebogen des Gastes): ausgefüllt, abgelaufen oder kein Fragebogen. Wer Gesundheitsdaten sehen darf, sieht dazu die Hinweise als Stichwort, etwa „Allergie angegeben“.
+- „Hat Herr Steiner den Fragebogen ausgefüllt?“ nennt den Stand der Anamnese (der Gesundheitsfragebogen des Gastes): ausgefüllt, abgelaufen oder kein Fragebogen. Wer Gesundheitsdaten sehen darf, sieht dazu die Hinweise als Stichwort, etwa „Allergie angegeben“. Liest der Assistent dafür den Bogen, protokolliert AISPA Studio den Abruf. Die Leitung sieht den Abruf in der [Abrufliste](hilfe:kalender-termin-anamnese#abrufe).
 - Der Assistent ordnet dem Gast einen Wertgutschein zu, den ein Beleg des Gastes verkauft hat. Das gilt auch, wenn der Gutschein auf einem Beleg des Gastes eingelöst ist.
 
 **Termine und Absagen**:

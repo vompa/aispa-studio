@@ -242,6 +242,7 @@ public partial class AppointmentViewModel
         HealthAccessPurpose.Anamnesis => T(TextKeys.Keys.Appointment.Anamnesis.PurposeAppointment),
         HealthAccessPurpose.Scan => T(TextKeys.Keys.Appointment.Anamnesis.PurposeScan),
         HealthAccessPurpose.Disclosure => T(TextKeys.Keys.Appointment.Anamnesis.PurposeDisclosure),
+        HealthAccessPurpose.Assistant => T(TextKeys.Keys.Appointment.Anamnesis.PurposeAssistant),
         _ => purpose.ToString(),
     };
 

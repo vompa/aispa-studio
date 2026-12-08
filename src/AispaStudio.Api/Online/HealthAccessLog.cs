@@ -27,9 +27,13 @@ internal sealed class HealthAccessLog(AispaDbContext db, TimeProvider time)
     public const int ListLimit = 100;
 
     /// <summary>Hält einen Abruf fest; ohne angemeldete Person (Hintergrunddienst) nichts, denn dann hat niemand gelesen.</summary>
-    public async Task WriteAsync(ClaimsPrincipal principal, Guid customerId, Guid? appointmentId, HealthAccessPurpose purpose, CancellationToken ct)
+    public Task WriteAsync(ClaimsPrincipal principal, Guid customerId, Guid? appointmentId, HealthAccessPurpose purpose, CancellationToken ct) =>
+        WriteAsync(principal.FindFirstValue(ClaimTypes.NameIdentifier), customerId, appointmentId, purpose, ct);
+
+    /// <summary>Wie oben, wenn nur die Kennung der Person vorliegt (KI-Assistent).</summary>
+    public async Task WriteAsync(string? userId, Guid customerId, Guid? appointmentId, HealthAccessPurpose purpose, CancellationToken ct)
     {
-        if (principal.FindFirstValue(ClaimTypes.NameIdentifier) is not { Length: > 0 } userId)
+        if (string.IsNullOrEmpty(userId))
         {
             return;
         }

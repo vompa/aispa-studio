@@ -7142,6 +7142,7 @@
   "appointment.anamnesis.showRecord": { "text": "Ansehen", "note": "ViewModels/AppointmentViewModel.Anamnesis.cs: T-208 Handarbeit 12", "area": "app", "mandatory": true },
   "appointment.anamnesis.purposeCard": { "text": "Behandlungskarte", "note": "ViewModels/AppointmentViewModel.Anamnesis.cs: T-208 Handarbeit 12", "area": "app", "mandatory": true },
   "appointment.anamnesis.purposeDisclosure": { "text": "Datenschutz-Auskunft", "note": "ViewModels/AppointmentViewModel.Anamnesis.cs: T-208 Handarbeit 12", "area": "app", "mandatory": true },
+  "appointment.anamnesis.purposeAssistant": { "text": "KI-Assistent", "note": "ViewModels/AppointmentViewModel.Anamnesis.cs: Zweck eines Abrufs in der Abrufliste (T-227)", "area": "app", "mandatory": true },
   "appointment.anamnesis.photoType": { "text": "Foto", "note": "ViewModels/AppointmentViewModel.Anamnesis.cs: T-208 Handarbeit 12", "area": "app", "mandatory": true },
   "common.copy.copied": { "text": "Kopiert", "note": "ViewModels/CustomerSectionViewModel.cs: T-208 Handarbeit 12", "area": "app", "mandatory": false },
   "customers.view.speaks": { "text": "Spricht {{name}}", "note": "ViewModels/CustomersViewModel.cs: T-208 Handarbeit 12", "area": "app", "mandatory": false },

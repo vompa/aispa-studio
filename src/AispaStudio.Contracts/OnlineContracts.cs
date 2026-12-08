@@ -371,13 +371,17 @@ public sealed record OnlineImprint(
     string? ChamberAndRules,
     bool Complete);
 
-/// <summary>Wozu Gesundheitsdaten abgerufen wurden: Behandlungskarte, Bogen im Termin, fotografierter Bogen oder Auskunft an den Gast.</summary>
+/// <summary>
+/// Wozu Gesundheitsdaten abgerufen wurden: Behandlungskarte, Bogen im Termin (auch die Antwort auf das Übernehmen eines Papierbogens),
+/// fotografierter Bogen (Vorschlag oder Foto), Auskunft an den Gast oder KI-Assistent.
+/// </summary>
 public enum HealthAccessPurpose
 {
     TreatmentCard,
     Anamnesis,
     Scan,
     Disclosure,
+    Assistant,
 }
 
 /// <summary>Ein Abruf im Protokoll: wann, wer, wozu, und bei welchem Termin (Behandlung und Beginn), falls an einem Termin.</summary>

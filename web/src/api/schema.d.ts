@@ -6158,7 +6158,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Das Foto des Papierbogens (zum Vergleichen beim Prüfen). */
+        /** Das Foto des Papierbogens (zum Vergleichen beim Prüfen); der Abruf wird protokolliert. */
         get: operations["GetAnamnesisScanImage"];
         put?: never;
         post?: never;
@@ -6177,7 +6177,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Geprüften Papierbogen als Anamnese übernehmen. Das Foto bleibt als Beleg der Unterschrift verschlüsselt erhalten. */
+        /** Geprüften Papierbogen als Anamnese übernehmen. Das Foto bleibt als Beleg der Unterschrift verschlüsselt erhalten. Die Antwort enthält den Bogen; der Abruf wird protokolliert. */
         post: operations["ConfirmAnamnesisScan"];
         delete?: never;
         options?: never;
@@ -12102,7 +12102,7 @@ export interface components {
             appointmentStart: null | string;
         };
         /** @enum {unknown} */
-        HealthAccessPurpose: "TreatmentCard" | "Anamnesis" | "Scan" | "Disclosure";
+        HealthAccessPurpose: "TreatmentCard" | "Anamnesis" | "Scan" | "Disclosure" | "Assistant";
         HealthHint: {
             key: string;
             label: string;
