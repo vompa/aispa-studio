@@ -2,6 +2,8 @@
 
 Nachtrag 05.12.2026: Offene Punkte, offene Pull Requests und die Entscheidungen des Auftraggebers sind nachgezogen.
 
+Nachtrag 08.12.2026: Der Handtest-Lauf hat offene Fehler ergeben. Befunde, sieben Pakete und offene Entscheidungen (Abschnitt 5) stehen in der [Arbeitsanweisung](umsetzung/arbeitsanweisung-handtest-2026-12.md). Behoben ist davon noch nichts.
+
 Stand: 20.10.2026, nach PR #172; Übergabe an Claude Code ([ADR 0046](entscheidungen/0046-uebergabe-an-claude-code-repository-als-einzige-quelle.md), Nachtrag vom 20.10.). Was gebaut ist, was nur vorbereitet ist, was außerhalb von `main` liegt und was als Nächstes ansteht. Details je PR im [PR-Protokoll](umsetzung/pr-protokoll.md), Reihenfolge und Hinweise für die Weiterarbeit in der [Übergabe](uebergabe.md).
 
 ## Gebaut (Prototyp)

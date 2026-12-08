@@ -188,4 +188,4 @@ Im [Eingang](handtests.md): T-173 bestanden; T-189 (Schritte 4 und 5) und T-239 
 - Excel- und Word-Ausgaben, Zwischenablage, geänderte Windows-Textgröße.
 - Weitere Eingangsblöcke ohne Eintrag in Abschnitt 7.
 
-**Hinweise zum Stand:** Die CI von `bf3bb1a3` war bei Beginn in den Ansichtstests rot; T-248 (`bce03f96`) hat die Tests angepasst. Die zwei Container-Images des Teststacks liegen über 200 MB (`postgres:17-alpine` 278 MB, API 259 MB); sie liefen nur lokal.
+**Hinweise zum Stand:** Die CI von `bf3bb1a3` war bei Beginn in den Ansichtstests rot; T-248 (`bce03f96`) hat die Tests angepasst; die CI dieses Standes ist grün. Die zwei Container-Images des Teststacks liegen über 200 MB (`postgres:17-alpine` 278 MB, API 259 MB); sie liefen nur lokal.

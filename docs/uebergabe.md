@@ -95,6 +95,8 @@ Stand 05.12.2026: Offen sind der Entwurfs-PR #125 (`dev` nach `main`) und der De
 
 ## 5. Offene Arbeit, in vorgeschlagener Reihenfolge
 
+**Offene Fehler aus dem Handtest-Lauf vom 08.12.2026:** Pakete und Entscheidungen stehen in der [Arbeitsanweisung](umsetzung/arbeitsanweisung-handtest-2026-12.md). Die Reihenfolge gegenüber der Liste unten hat der Auftraggeber noch nicht festgelegt.
+
 **Entschieden vom Auftraggeber am 05.12.2026:**
 
 - **Vor dem Merge nach `main`:** zuerst der Handtest zur Kundenkarte (T-213), eine Stichprobe zur Mehrsprachigkeit (T-208) und eine Update-Probe.
