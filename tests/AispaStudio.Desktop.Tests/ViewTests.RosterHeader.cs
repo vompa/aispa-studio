@@ -111,7 +111,7 @@ public sealed partial class ViewTests
             var items = window.GetVisualDescendants().OfType<MenuItem>().Where(i => i.IsEffectivelyVisible && i.Bounds.Height > 0).Select(i => i.Header as string).ToList();
             Assert.Equal(
             [
-                UiText.T("roster.plan.menuItem.header"), "Drucken …", "Als PDF speichern", UiText.T("roster.plan.menuItem2.header"),
+                UiText.T("roster.plan.menuItem.header"), "Drucken …", "Als PDF speichern", "Mit Notizen", UiText.T("roster.plan.menuItem2.header"),
                 UiText.T("roster.plan.rosterExcelItem.header"), UiText.T("roster.plan.rosterCsvItem.header"), "Abwesenheiten als Excel", "Abwesenheiten als CSV",
             ], items);
 
@@ -148,14 +148,14 @@ public sealed partial class ViewTests
                 await Pump();
             }
 
-            for (var step = 0; step < 6; step++)
+            for (var step = 0; step < 7; step++)
             {
                 reached.Add((Focused(window) as Control)?.Name);
                 Press(window, PhysicalKey.ArrowDown);
                 await Pump();
             }
 
-            Assert.Equal(["PrintItem", "SavePdfItem", "RosterExcelItem", "RosterCsvItem", "AbsencesExcelItem", "AbsencesCsvItem"], reached);
+            Assert.Equal(["PrintItem", "SavePdfItem", "RosterNotesItem", "RosterExcelItem", "RosterCsvItem", "AbsencesExcelItem", "AbsencesCsvItem"], reached);
 
             Press(window, PhysicalKey.Escape);
             await Pump(Settling);

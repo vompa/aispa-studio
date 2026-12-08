@@ -51,3 +51,7 @@ Der gefilterte Verlauf-Export, den die Stufe 3 oben als offen nennt, ist umgeset
 - [Gestaltung der Dokumente](../gestaltung/dokumente.md)
 - PDFsharp auf NuGet: `nuspec` 6.2.4 (`<license type="expression">MIT</license>`, veröffentlicht 06.01.2026) und 6.5.0 (`AGPL-3.0-only`, 14.10.2026), abgerufen 09.11.2026
 - Liberation Fonts 2.1.5, GitHub-Release `liberationfonts/liberation-fonts` (SIL OFL 1.1), abgerufen 09.11.2026
+
+## Nachtrag (08.12.2026, Aufgabe T-258)
+
+Der Dienstplan-Aushang nennt bei jeder Abwesenheit nur „abwesend“; die Notizen der Tage druckt er nur mit der Wahl „Mit Notizen“ (`notes=true`). Der Auftraggeber hat so entschieden, weil der Aushang für alle sichtbar hängt. Das ersetzt die Vorgabe in der Arbeitsanweisung PDF-Ausgaben.

@@ -467,17 +467,32 @@ public sealed class GroupBookingTests(ApiFixture fixture)
         {
             scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
             var db = scope.ServiceProvider.GetRequiredService<AispaDbContext>();
-            (await db.Appointments.SingleAsync(a => a.Id == guestId, Ct)).Note = "Gastnotiz";
-            (await db.Appointments.SingleAsync(a => a.Id == ownId, Ct)).Note = "Eigennotiz";
+            var guestAppointment = await db.Appointments.SingleAsync(a => a.Id == guestId, Ct);
+            var ownAppointment = await db.Appointments.SingleAsync(a => a.Id == ownId, Ct);
+            (guestAppointment.Note, guestAppointment.CancelReason) = ("Gastnotiz", "Gaststorno");
+            (ownAppointment.Note, ownAppointment.CancelReason) = ("Eigennotiz", "Eigenstorno");
             db.AreaVisits.Add(new AispaStudio.Api.Scheduling.AreaVisit
             {
                 LocationId = group.Appointments[0].LocationId,
                 RoomId = spa.RoomA.Id,
                 CustomerId = booker,
                 PlaceholderGuest = 3,
+                Note = "Gasteintritt",
                 Persons = 1,
                 From = TestSpa.At(14),
                 Until = TestSpa.At(15),
+                CreatedAt = TestSpa.At(8),
+                UpdatedAt = TestSpa.At(8),
+            });
+            db.AreaVisits.Add(new AispaStudio.Api.Scheduling.AreaVisit
+            {
+                LocationId = group.Appointments[0].LocationId,
+                RoomId = spa.RoomA.Id,
+                CustomerId = booker,
+                Note = "Eigeneintritt",
+                Persons = 1,
+                From = TestSpa.At(16),
+                Until = TestSpa.At(17),
                 CreatedAt = TestSpa.At(8),
                 UpdatedAt = TestSpa.At(8),
             });
@@ -502,6 +517,10 @@ public sealed class GroupBookingTests(ApiFixture fixture)
         Assert.Contains("Eigennachsorge", disclosure, StringComparison.Ordinal);
         Assert.DoesNotContain("Gastnotiz", disclosure, StringComparison.Ordinal);
         Assert.DoesNotContain("Gastnachsorge", disclosure, StringComparison.Ordinal);
+        Assert.Contains("Eigenstorno", disclosure, StringComparison.Ordinal);
+        Assert.Contains("Eigeneintritt", disclosure, StringComparison.Ordinal);
+        Assert.DoesNotContain("Gaststorno", disclosure, StringComparison.Ordinal);
+        Assert.DoesNotContain("Gasteintritt", disclosure, StringComparison.Ordinal);
         Assert.Contains("\"placeholderGuest\": 1", export, StringComparison.Ordinal);
         Assert.Contains("für Gast 3", disclosure, StringComparison.Ordinal);
         Assert.Contains("\"placeholderGuest\": 3", export, StringComparison.Ordinal);

@@ -49,6 +49,8 @@ Nachtrag (08.12.2026, Aufgabe T-227): Drei Wege fehlten im Protokoll. Der Auftra
 
 Nachtrag (08.12.2026, Aufgaben T-249 und T-250): Zwei Wege aus dem Handtest-Lauf sind geschlossen (Auftraggeber: Paket 1 freigegeben). Erstens hat ein Termin eines Gastes ohne Namen noch keine Person, obwohl er technisch auf die buchende Person läuft: kein Bogen, keine Einwilligung, keine Vorlieben und kein Verlauf der buchenden Person; Tablet, Papier, Foto und Bogen lesen mit diesem Termin lehnt der Server ab, ebenso Anamnese-Links und fotografierte Bögen zu einem inzwischen umgehängten Termin. Aufrufe, die nur den Kunden kennen (Übersicht, Bogen ohne Termin, Werbe-Einwilligung, Vorlieben), kann der Server nicht unterscheiden; dort blendet die Oberfläche aus. Zweitens geht ein Krankenstand nicht an ein Sprachmodell: Die KI-Zusammenfassung des Tagesstarts erfährt bei jeder Abwesenheit nur „abwesend“, und der Assistent lässt Antworten mit Krankenstand unformuliert. Offen bleibt, dass eine getippte Frage selbst an das Modell geht.
 
+Nachtrag (08.12.2026, Aufgaben T-263 und T-258, Entscheidung des Auftraggebers): Die Auskunft der buchenden Person lässt bei Terminen und Eintritten eines Gastes ohne Namen auch Stornogrund und Eintrittsnotiz weg. Der Tagesstart gibt der KI keine Gastnamen mehr („Gast“ statt des Namens); Oberfläche und Antwort der Schnittstelle nennen sie weiter.
+
 ## Quellen
 
 - [Ergänzende Themen, Abschnitt 1](../konzepte/ergaenzende-themen.md#1-datenschutz-und-dsgvo)

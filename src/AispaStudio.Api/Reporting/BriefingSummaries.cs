@@ -56,7 +56,7 @@ internal sealed class ClaudeBriefingSummarizer(ClaudeJson claude) : IBriefingSum
         Du schreibst für die Rezeption eines Day-Spas den Tagesstart: zwei bis drei kurze Sätze auf Deutsch, was heute wichtig ist.
         Zuerst, was Aufmerksamkeit braucht, dann Besonderheiten bei Gästen, Personal, Räumen und Kassa.
         Verwende nur die Fakten aus der Anfrage. Rechne nichts, schätze nichts und nenne keine Zahl, die nicht wörtlich in den Fakten steht.
-        Nenne Gäste nur mit dem Namen, wie er in den Fakten steht. Keine Begrüßung, keine Aufzählungszeichen. Antworte nur im JSON-Format.
+        Die Fakten nennen Gäste ohne Namen; erfinde keine. Keine Begrüßung, keine Aufzählungszeichen. Antworte nur im JSON-Format.
         """;
 
     private static readonly Dictionary<string, JsonElement> Schema = ClaudeJson.Schema(new
@@ -193,7 +193,7 @@ internal sealed partial class BriefingSummaries(
     private static readonly HashSet<string> Absences =
         [.. Enum.GetValues<RosterKind>().Where(k => k != RosterKind.Work).Select(DailyReports.RosterLabel)];
 
-    /// <summary>Was die KI zu sehen bekommt: nur die fertig gerechneten Angaben des Tagesstarts, keine Gesundheitsdaten.</summary>
+    /// <summary>Was die KI zu sehen bekommt: nur die fertig gerechneten Angaben des Tagesstarts, ohne Gesundheitsdaten und ohne Gastnamen.</summary>
     internal static string FactsText(BriefingDto facts)
     {
         var text = new StringBuilder();
@@ -202,8 +202,8 @@ internal sealed partial class BriefingSummaries(
         Section(text, "Personal", facts.Staff.Select(s => Absences.Contains(s.State)
             ? $"{s.Name}: abwesend"
             : $"{s.Name}: {s.State}{(s.Times is { } t ? $" {t}" : "")}"));
-        Section(text, "Handlungsbedarf", facts.ActionNeeded.Select(i => i.Text));
-        Section(text, "Gäste", facts.Guests.Select(i => i.Text));
+        Section(text, "Handlungsbedarf", facts.ActionNeeded.Select(i => i.TextWithoutGuest ?? i.Text));
+        Section(text, "Gäste", facts.Guests.Select(i => i.TextWithoutGuest ?? i.Text));
         Section(text, "Räume und Geräte", facts.Rooms.Select(i => i.Text));
         Section(text, "Kassa", facts.Register.Select(i => i.Text));
         return text.ToString();

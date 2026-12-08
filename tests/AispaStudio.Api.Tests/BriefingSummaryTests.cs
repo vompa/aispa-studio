@@ -1,5 +1,7 @@
 using AispaStudio.Api.Reporting;
+using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace AispaStudio.Api.Tests;
 
@@ -77,6 +79,26 @@ public sealed class BriefingSummaryTests(ApiFixture fixture)
         Assert.DoesNotContain("Krankenstand", sick, StringComparison.Ordinal);
         Assert.Contains("- Lena: abwesend", sick, StringComparison.Ordinal);
         Assert.Contains("- Anna: Dienst 09:00–17:00", sick, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Die_KI_erfaehrt_keine_Gastnamen_die_Angaben_nennen_sie_weiter()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        await spa.BookOkAsync(TestSpa.At(10), Ct, spa.Anna.Id);
+        await using var scope = fixture.Factory.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<TenantContext>().Use(spa.TenantId);
+
+        var briefing = await scope.ServiceProvider.GetRequiredService<DailyReports>().BriefingAsync(spa.Location.Id, TestSpa.Monday, Ct);
+        var facts = BriefingSummaries.FactsText(briefing!);
+
+        Assert.Contains(spa.Customer.LastName, Assert.Single(briefing!.ActionNeeded).Text, StringComparison.Ordinal);
+        Assert.Contains(spa.Customer.LastName, Assert.Single(briefing.Guests).Text, StringComparison.Ordinal);
+        Assert.DoesNotContain(spa.Customer.LastName, facts, StringComparison.Ordinal);
+        Assert.DoesNotContain(spa.Customer.FirstName, facts, StringComparison.Ordinal);
+        Assert.Contains("10:00 Gast: Erstbesuch ohne Gesundheitsfragebogen.", facts, StringComparison.Ordinal);
+        Assert.Contains("10:00 Gast: Erstbesuch (", facts, StringComparison.Ordinal);
+        Assert.Contains("- Anna: Dienst", facts, StringComparison.Ordinal);
     }
 
     private static async Task<BriefingDto> WaitAsync(TestSpa spa, string path, Func<BriefingDto, bool> done)

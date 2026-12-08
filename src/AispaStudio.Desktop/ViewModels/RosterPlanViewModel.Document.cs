@@ -1,6 +1,7 @@
 using System.Globalization;
 using AispaStudio.Desktop.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace AispaStudio.Desktop.ViewModels;
 
@@ -23,6 +24,16 @@ public sealed partial class RosterPlanViewModel
     /// <summary>Der Knopf „Ausgabe“ steht, wenn die Person den Aushang oder die Listen sehen darf; sonst fehlt er und „Anträge“ und die Hilfe bleiben rechtsbündig.</summary>
     public bool HasOutput => ShowsDocumentGroup || Export is not null;
 
+    /// <summary>Die Notizen der Tage stehen nur auf Wunsch auf dem Aushang (er hängt für alle sichtbar); voreingestellt ohne.</summary>
+    [ObservableProperty]
+    public partial bool WithNotes { get; set; }
+
+    /// <summary>Das Kästchen „Mit Notizen“ im Menü „Ausgabe“ schaltet über diesen Befehl um, wie beim Managementbericht (T-104).</summary>
+    [RelayCommand]
+    private void ToggleWithNotes() => WithNotes = !WithNotes;
+
+    partial void OnWithNotesChanged(bool value) => UpdateDocument();
+
     partial void OnWeekStartChanged(DateOnly value) => UpdateDocument();
 
     /// <summary>Baut das Modell des Aushangs für die gezeigte Woche und den gewählten Standort neu.</summary>
@@ -34,7 +45,7 @@ public sealed partial class RosterPlanViewModel
             return;
         }
 
-        var document = new DocumentActionsViewModel(DocumentSourceFor(locationId, WeekStart, _context.CanPlan, Translator), _context.Api, Dialogs, translator: _context.Translator) { ShowToast = text => _context.Toast.Show(text) };
+        var document = new DocumentActionsViewModel(DocumentSourceFor(locationId, WeekStart, _context.CanPlan, Translator, WithNotes), _context.Api, Dialogs, translator: _context.Translator) { ShowToast = text => _context.Toast.Show(text) };
         document.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(DocumentActionsViewModel.Error) && document.Error is { } problem)
@@ -51,11 +62,11 @@ public sealed partial class RosterPlanViewModel
     }
 
     /// <summary>Pfad des Aushangs (PDF-Ausgaben F): die Woche, in der der Tag liegt; nur die Leitung druckt ihn (wie die API).</summary>
-    internal static DocumentSource DocumentSourceFor(Guid locationId, DateOnly weekStart, bool isAllowed, ITranslator? translator = null)
+    internal static DocumentSource DocumentSourceFor(Guid locationId, DateOnly weekStart, bool isAllowed, ITranslator? translator = null, bool withNotes = false)
     {
         var texts = translator ?? Translations.German;
         return new(texts.Translate(TextKeys.Keys.Roster.Document.Title, new { date = weekStart.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture) }),
-            $"api/locations/{locationId}/roster/pdf?week={weekStart.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}",
+            $"api/locations/{locationId}/roster/pdf?week={weekStart.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}{(withNotes ? "&notes=true" : "")}",
             IsAllowed: isAllowed, DisabledHint: texts.Translate(TextKeys.Keys.Roster.Document.DisabledHint));
     }
 }

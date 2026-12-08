@@ -102,7 +102,12 @@ public sealed record DayPlanDto(
 
 public sealed record BriefingStaff(Guid EmployeeId, string Name, string State, string? Times);
 
-public sealed record BriefingItem(Guid? AppointmentId, DateTimeOffset? At, string Text);
+public sealed record BriefingItem(Guid? AppointmentId, DateTimeOffset? At, string Text)
+{
+    /// <summary>Derselbe Satz ohne den Namen des Gastes, für die KI-Zusammenfassung; leer, wenn <see cref="Text"/> keinen nennt. Bleibt im Server.</summary>
+    [JsonIgnore]
+    public string? TextWithoutGuest { get; init; }
+}
 
 /// <summary>
 /// Eine aktive Kassa des Standorts im Tagesstart. <c>OpeningCash</c> ist der gezählte Betrag des letzten Tagesabschlusses, leer ohne Abschluss. <c>Currency</c> folgt dem Land der Kasse

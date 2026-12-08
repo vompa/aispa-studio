@@ -4846,7 +4846,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Dienstplan-Aushang als PDF (A4 quer) für die Woche, in der week liegt: eine Zeile je Person, eine Spalte je Tag mit Diensten, Abwesenheiten und Notizen; nur der veröffentlichte Stand. */
+        /** Dienstplan-Aushang als PDF (A4 quer) für die Woche, in der week liegt: eine Zeile je Person, eine Spalte je Tag mit Diensten und Abwesenheiten (ohne Grund, nur „abwesend“); die Notizen der Tage nur mit notes=true. Nur der veröffentlichte Stand. */
         get: operations["RosterPdf"];
         put?: never;
         post?: never;
@@ -29723,6 +29723,7 @@ export interface operations {
         parameters: {
             query?: {
                 week?: string;
+                notes?: boolean;
             };
             header?: never;
             path: {

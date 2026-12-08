@@ -17943,7 +17943,7 @@
         "tags": [
           "Dienstplan"
         ],
-        "summary": "Dienstplan-Aushang als PDF (A4 quer) für die Woche, in der week liegt: eine Zeile je Person, eine Spalte je Tag mit Diensten, Abwesenheiten und Notizen; nur der veröffentlichte Stand.",
+        "summary": "Dienstplan-Aushang als PDF (A4 quer) für die Woche, in der week liegt: eine Zeile je Person, eine Spalte je Tag mit Diensten und Abwesenheiten (ohne Grund, nur „abwesend“); die Notizen der Tage nur mit notes=true. Nur der veröffentlichte Stand.",
         "operationId": "RosterPdf",
         "parameters": [
           {
@@ -17961,6 +17961,13 @@
             "schema": {
               "type": "string",
               "format": "date"
+            }
+          },
+          {
+            "name": "notes",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
             }
           }
         ],

@@ -65,6 +65,7 @@ Zwei Dokumente zur Kundenkarte gibt es als PDF. Beide stehen im Menü **…** im
 
 - Stammdaten (feste Angaben zum Gast, zum Beispiel Name und Geburtstag), Kontakt, Wünsche und Vermerke
 - Termine mit Status, Notiz und Stornogrund, Eintritte, Einträge auf der Warteliste und Zahlungen
+- bei [Gästen ohne Namen](hilfe:kalender-paar-und-spa-tag#ohne-namen) weder Terminnotiz, Stornogrund noch Eintrittsnotiz
 - Nachsorge und Terminserien
 - Gutscheine auf den Namen und das Online-Konto
 - die Einwilligung in Werbung mit Stand und Zeitpunkten

@@ -35,12 +35,14 @@ Der veröffentlichte Dienstplan ist als Aushang druckbar und als PDF speicherbar
 1. Im **Wochenplan** Standort und Woche wählen.
 2. In der Kopfzeile des Wochenplans auf **Ausgabe** klicken. Das Menü liegt über dem Plan.
    In der Gruppe „Aushang · veröffentlichter Stand“ stehen **Drucken …** und **Als PDF speichern**.
+   Dazu kommt das Kästchen **Mit Notizen**. Ohne Häkchen fehlen die Notizen auf dem Aushang.
+   Für Notizen **Mit Notizen** ankreuzen und das Menü **Ausgabe** erneut öffnen.
 3. **Drucken …** öffnet den Druckdialog von Windows. Dort die Ausrichtung **Querformat** wählen.
    **Als PDF speichern** legt die Datei ab und meldet kurz „Gespeichert: …“. **Per Mail senden** gibt es hier nicht. Ein Wechsel der Woche oder des Standorts passt den Pfad an.
 
 Das PDF `Dienstplan-<Standort>-<Montag>.pdf` ist A4 quer. Es hat eine Zeile je Person und eine Spalte je Tag. In den Zellen steht die Zeit. Dienste an einem anderen Standort tragen dessen Namen.
 
-Urlaub, Krank, Frei und Schulung sind grau. Die Notiz des Tages steht darunter. Rechts stehen die Stunden der Woche. Unter dem Titel stehen Standort und „Veröffentlicht am …“.
+Jede Abwesenheit steht grau als „abwesend“ darauf. Der Grund erscheint nicht. Die Notiz des Tages erscheint nur mit **Mit Notizen**. Rechts stehen die Stunden der Woche. Unter dem Titel stehen Standort und „Veröffentlicht am …“.
 
 Entwürfe stehen nicht darauf. Wer Tage geplant hat, muss sie zuerst veröffentlichen. Den Aushang drucken nur Standortleitung, Manager und Inhaber. Ohne dieses Recht fehlt die Gruppe „Aushang“ im Menü **Ausgabe**. Auf der Personenkarte gibt es keinen Aushang. Mehr zu Drucken und Speichern: [Dokumente drucken, speichern und senden](hilfe:dokumente-drucken-speichern-senden).
 

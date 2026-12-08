@@ -52,7 +52,7 @@ Alle Rollen dürfen den Plan sehen, auch das Backoffice. Nur Inhaber, Manager un
 
 - Die Gruppe „Liste · mit Entwürfen“ speichert zwei Listen als Excel oder CSV (Textdatei mit einer Tabelle). Die Listen sind der Dienstplan der angezeigten Woche und die Abwesenheiten dieser Woche. Im Dienstplan sind die Tage Zeilen und die Personen Spalten, mit Entwürfen. Rechts steht die Besetzung je Tag, unten stehen die Stunden je Person.
 - Die Gruppe „Liste · mit Entwürfen“ sehen nur Inhaber und Manager.
-- Die Gruppe „Aushang · veröffentlichter Stand“ druckt den Aushang oder speichert ihn als PDF. Mehr dazu: [Dienstplan veröffentlichen](hilfe:dienstplan-veroeffentlichen#aushang).
+- Die Gruppe „Aushang · veröffentlichter Stand“ druckt den Aushang oder speichert ihn als PDF. Abwesenheiten stehen dort nur als „abwesend“. Notizen erscheinen nur mit **Mit Notizen**. Mehr dazu: [Dienstplan veröffentlichen](hilfe:dienstplan-veroeffentlichen#aushang).
 - Die Bestätigung „Gespeichert: …“ erscheint als kurze Meldung und verschiebt nichts.
 - Wer keine der beiden Gruppen sehen darf, sieht den Knopf nicht.
 

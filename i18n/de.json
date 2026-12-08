@@ -3099,6 +3099,8 @@
   "roster.plan.printItem.automationName": { "text": "Aushang drucken", "note": "Views/RosterPlanView.axaml: MenuItem „PrintItem“, Attribut AutomationProperties.Name", "area": "app", "mandatory": false },
   "roster.plan.savePdfItem.header": { "text": "Als PDF speichern", "note": "Views/RosterPlanView.axaml: MenuItem „SavePdfItem“, Attribut Header", "area": "app", "mandatory": false },
   "roster.plan.savePdfItem.automationName": { "text": "Aushang als PDF speichern", "note": "Views/RosterPlanView.axaml: MenuItem „SavePdfItem“, Attribut AutomationProperties.Name", "area": "app", "mandatory": false },
+  "roster.plan.rosterNotesItem.header": { "text": "Mit Notizen", "note": "Views/RosterPlanView.axaml: MenuItem „RosterNotesItem“ (Kästchen für Drucken und Speichern des Aushangs), Attribut Header", "area": "app", "mandatory": false },
+  "roster.plan.rosterNotesItem.automationName": { "text": "Aushang mit Notizen", "note": "Views/RosterPlanView.axaml: MenuItem „RosterNotesItem“, Attribut AutomationProperties.Name", "area": "app", "mandatory": false },
   "roster.plan.menuItem2.header": { "text": "Liste · mit Entwürfen", "note": "Views/RosterPlanView.axaml: MenuItem, Attribut Header", "area": "app", "mandatory": false },
   "roster.plan.menuItem2.automationName": { "text": "Liste, mit Entwürfen", "note": "Views/RosterPlanView.axaml: MenuItem, Attribut AutomationProperties.Name", "area": "app", "mandatory": false },
   "roster.plan.rosterExcelItem.header": { "text": "Dienstplan der Woche als Excel", "note": "Views/RosterPlanView.axaml: MenuItem „RosterExcelItem“, Attribut Header", "area": "app", "mandatory": false },

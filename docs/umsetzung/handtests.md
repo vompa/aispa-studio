@@ -31,6 +31,17 @@ Expected: Die Karten für Einwilligung und Anamnese erscheinen für den nachgetr
 Closes: K1 (Arbeitsanweisung 08.12.2026)
 Result: ☐
 
+### T-258 – Aushang ohne Gründe, Auskunft ohne Angaben zu Gästen
+Start: Windows-App mit Beispieldaten, als Inhaberin; **Dienstplan**, Wochenansicht, Woche mit Urlaub oder Krankenstand und einer Tagesnotiz, veröffentlicht.
+1. **Ausgabe** → Aushang **Als PDF speichern**.
+Expected: Bei jeder Abwesenheit steht nur „abwesend“; die Tagesnotiz fehlt.
+2. **Ausgabe** → **Mit Notizen** ankreuzen, das Menü erneut öffnen, **Als PDF speichern**.
+Expected: Die Notiz steht im PDF, die Abwesenheit heißt weiter „abwesend“.
+3. Einen Termin von „Gast 2 · Name folgt“ mit Grund absagen, dann die Auskunft der buchenden Person als PDF öffnen.
+Expected: Der Termin steht mit „für Gast 2“ dort, ohne den Stornogrund.
+Closes: A6, T2 (Arbeitsanweisung 08.12.2026)
+Result: ☐
+
 ### T-227 – Abrufe von Gesundheitsdaten vollständig protokollieren
 Start: Windows-App mit Beispieldaten, als Inhaberin; Kalender, Termin eines Gastes mit ausgefülltem Anamnesebogen.
 1. Den KI-Assistenten fragen: „Hat Frau … die Anamnese ausgefüllt?“ (Name des Gastes).

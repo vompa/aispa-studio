@@ -6,18 +6,18 @@ namespace AispaStudio.Api.Roster;
 
 /// <summary>
 /// Dienstplan-Aushang als PDF (PDF-Ausgaben F, ADR 0092): A4 quer, eine Zeile je Person und eine Spalte je Tag der Woche mit Diensten (Zeit, bei einem anderen Standort mit dessen Namen), Abwesenheiten
-/// (grau hinterlegt) und der Notiz des Tages, dazu die Wochenstunden. Es gilt der veröffentlichte Stand; Entwürfe stehen nicht darauf. Die Kopfzeile nennt, wann der Plan zuletzt veröffentlicht wurde.
+/// (grau hinterlegt, immer nur „abwesend“, weil der Grund niemanden im Pausenraum angeht) und auf Wunsch der Notiz des Tages, dazu die Wochenstunden. Es gilt der veröffentlichte Stand; Entwürfe stehen nicht darauf. Die Kopfzeile nennt, wann der Plan zuletzt veröffentlicht wurde.
 /// </summary>
 internal static class RosterDocument
 {
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-AT");
 
-    /// <summary>Die Zelle einer Person an einem Tag: die sichtbaren Einträge des Plans mit den Namen der Standorte und die Notiz.</summary>
+    /// <summary>Die Zelle einer Person an einem Tag: der sichtbare Plan (Einträge und Notiz) mit den Namen der Standorte.</summary>
     public sealed record Cell(DayPlan Plan, IReadOnlyDictionary<Guid, string> LocationNames);
 
     public sealed record Row(string Name, IReadOnlyList<Cell> Days);
 
-    public sealed record Data(Guid LocationId, string LocationName, DateOnly From, IReadOnlyList<Row> Rows, DateTimeOffset? PublishedAt);
+    public sealed record Data(Guid LocationId, string LocationName, DateOnly From, IReadOnlyList<Row> Rows, DateTimeOffset? PublishedAt, bool WithNotes);
 
     public static string FileName(Data data) => DocumentFiles.PdfName("Dienstplan", data.LocationName, data.From.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
 
@@ -38,18 +38,18 @@ internal static class RosterDocument
 
         pdf.Table(
             [new("Person", 1.5), .. Enumerable.Range(0, 7).Select(i => new DocumentColumn(data.From.AddDays(i).ToString("ddd dd.MM.", German), 1.4)), new("Stunden", 0.9, DocumentAlign.Right)],
-            data.Rows.Select(row => ToRow(row, data.LocationId)));
+            data.Rows.Select(row => ToRow(row, data.LocationId, data.WithNotes)));
         return pdf.Build();
     }
 
-    private static DocumentRow ToRow(Row row, Guid locationId)
+    private static DocumentRow ToRow(Row row, Guid locationId, bool withNotes)
     {
         var cells = new List<string> { row.Name };
         var absences = new List<int>();
         foreach (var day in row.Days)
         {
             var plan = day.Plan;
-            cells.Add(Text(day, locationId));
+            cells.Add(Text(day, locationId, withNotes));
             if (plan.Entries.Count > 0 && plan.Entries.All(e => e.Kind != RosterKind.Work))
             {
                 absences.Add(cells.Count - 1);
@@ -60,10 +60,10 @@ internal static class RosterDocument
         return new DocumentRow(cells, MutedCells: absences);
     }
 
-    private static string Text(Cell cell, Guid locationId)
+    private static string Text(Cell cell, Guid locationId, bool withNotes)
     {
-        var lines = cell.Plan.Entries.Select(e => e.Kind == RosterKind.Work ? Shift(e, cell.LocationNames, locationId) : Absence(e.Kind)).ToList();
-        if (!string.IsNullOrWhiteSpace(cell.Plan.Note))
+        var lines = cell.Plan.Entries.Select(e => e.Kind == RosterKind.Work ? Shift(e, cell.LocationNames, locationId) : "abwesend").Distinct().ToList();
+        if (withNotes && !string.IsNullOrWhiteSpace(cell.Plan.Note))
         {
             lines.Add(cell.Plan.Note.Trim());
         }
@@ -76,13 +76,4 @@ internal static class RosterDocument
         var time = $"{entry.Start:HH:mm}–{entry.End:HH:mm}";
         return entry.LocationId is { } id && id != locationId && names.TryGetValue(id, out var name) ? $"{time} {name}" : time;
     }
-
-    private static string Absence(RosterKind kind) => kind switch
-    {
-        RosterKind.Vacation => "Urlaub",
-        RosterKind.Sick => "Krank",
-        RosterKind.DayOff => "Frei",
-        RosterKind.Training => "Schulung",
-        _ => kind.ToString(),
-    };
 }

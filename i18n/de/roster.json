@@ -113,6 +113,10 @@
       "header": "Als PDF speichern",
       "automationName": "Aushang als PDF speichern"
     },
+    "rosterNotesItem": {
+      "header": "Mit Notizen",
+      "automationName": "Aushang mit Notizen"
+    },
     "menuItem2": {
       "header": "Liste · mit Entwürfen",
       "automationName": "Liste, mit Entwürfen"

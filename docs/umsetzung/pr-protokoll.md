@@ -10664,3 +10664,16 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): kurze Sätze, keine Ausrufezeichen, Begriffe wie in Oberfläche und Hilfe.
 - **Handbuchbilder:** keine neu erzeugt. Die Bilddaten der Ansichtstests (`SpaSample`) enthalten keinen Termin ohne Namen; das einzige Bild mit „Name folgt“ in einem Seitenfenster ist der Sauna-Eintritt, dessen Maske unverändert ist.
 - **Testaufwand:** 10 neue Tests: Krankenstand 2 (im Budget von 5), Gast ohne Namen 8 (überschritten). 23 Testläufe laut Protokolldateien, Budget 3 je Teil. Nächste Pakete enger schneiden.
+
+## Auskunft, Gastnamen an die KI und Dienstplan-Aushang (Aufgaben T-263 und T-258, 08.12.2026)
+
+- **Auftrag** (Auftraggeber, 08.12.2026): „Ja, ausblenden“, „Namen weglassen“, „Nur ‚abwesend‘“.
+- **Was:** Auskunft der buchenden Person ohne Stornogrund und Eintrittsnotiz der Gäste ohne Namen. Tagesstart-Fakten an die KI mit „Gast“ statt des Namens. Aushang mit „abwesend“ statt des Grundes; Notizen nur mit der Wahl „Mit Notizen“.
+- **Weggefallen (vom Auftraggeber entschieden):** die genannten Angaben, im KI-Satz die Gastnamen, auf dem Aushang der Abwesenheitsgrund und voreingestellt die Notiz.
+- **Detailentscheidungen:** Der Datenexport bleibt, er enthielt weder Notizen noch Stornogründe. Die Zeile ohne Namen entsteht beim Rechnen (`DailyReports.AboutGuest`), nicht durch Textsuche, und bleibt im Server. Namen von Mitarbeitenden bleiben. Die Wahl „Mit Notizen“ wird nicht gespeichert.
+- **Geprüft:** neue und erweiterte Tests zuerst rot; `GroupBookingTests`, `BriefingSummaryTests`, `RosterPdfTests` 34 von 34; Desktop-Klassen zum Aushang und Textkatalog, der Menütest nach der Korrektur 2 von 2; `dotnet format`, Release-Build, in `web` Format, Lint, Typen, Hilfe-Tests 79 von 79.
+- **Nicht geprüft:** volle Suite, Handtest an der App, die KI-Antwort mit echtem Schlüssel, ein eigener kalter Review (Diff von der leitenden Sitzung gelesen).
+- **Testaufwand:** 1 neue Testmethode, 3 langsame Läufe plus der wiederholte Menütest.
+- **Handbuchbilder:** keine neu erzeugt; die Dienstplan-Hilfe zeigt weder das Menü „Ausgabe“ noch den Aushang.
+- **Beim Schreiben festgestellt (nicht behoben):** Der frei eingegebene Sperrgrund unter „Räume und Geräte“ geht weiter an die KI und kann einen Namen enthalten. Verdacht, nicht geprüft: Bereichs-Eintritte erscheinen im Tagesstart als gesperrter Raum ohne Grund.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): kurze Sätze, keine Ausrufezeichen, Begriffe wie in Oberfläche und Hilfe.

@@ -112,7 +112,7 @@ internal sealed class DailyReports(AispaDbContext db, RosterService roster, Trea
 
             if (dayCards[a.Id].AnamnesisStatus.StartsWith("Fragebogen fehlt", StringComparison.Ordinal))
             {
-                action.Add(new(a.Id, a.Start, $"{Time(a.Start, zone)} {dayCards[a.Id].CustomerName}: Erstbesuch ohne Gesundheitsfragebogen."));
+                action.Add(AboutGuest(a.Id, a.Start, zone, dayCards[a.Id].CustomerName, "Erstbesuch ohne Gesundheitsfragebogen."));
             }
         }
 
@@ -132,12 +132,12 @@ internal sealed class DailyReports(AispaDbContext db, RosterService roster, Trea
         {
             if (card.VisitNumber == 1)
             {
-                guests.Add(new(card.AppointmentId, card.Start, $"{Time(card.Start, zone)} {card.CustomerName}: Erstbesuch ({card.TreatmentName})."));
+                guests.Add(AboutGuest(card.AppointmentId, card.Start, zone, card.CustomerName, $"Erstbesuch ({card.TreatmentName})."));
             }
 
             if (card.Occasion is { } occasion)
             {
-                guests.Add(new(card.AppointmentId, card.Start, $"{Time(card.Start, zone)} {card.CustomerName}: {occasion}."));
+                guests.Add(AboutGuest(card.AppointmentId, card.Start, zone, card.CustomerName, $"{occasion}."));
             }
         }
 
@@ -181,6 +181,10 @@ internal sealed class DailyReports(AispaDbContext db, RosterService roster, Trea
         return new(locationId, date, summary, appointments.Count, utilization, staff, action, guests, roomItems, registerItems,
             Servings: servingTotals, Reminders: reminders, Registers: registers);
     }
+
+    /// <summary>Eine Zeile zu einem Gast. Jede Zeile mit Gastnamen entsteht hier, damit die KI sie ohne den Namen bekommt.</summary>
+    private static BriefingItem AboutGuest(Guid appointmentId, DateTimeOffset start, TimeZoneInfo zone, string guest, string what) =>
+        new(appointmentId, start, $"{Time(start, zone)} {guest}: {what}") { TextWithoutGuest = $"{Time(start, zone)} Gast: {what}" };
 
     internal static string RosterLabel(RosterKind kind) => kind switch
     {

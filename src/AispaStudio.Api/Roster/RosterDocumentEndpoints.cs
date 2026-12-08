@@ -18,7 +18,7 @@ internal static class RosterDocumentEndpoints
     {
         routes.MapGroup("/api/locations/{locationId:guid}").WithTags("Dienstplan").RequirePermission(AccessRight.ManageLocation)
             .MapGet("/roster/pdf", async Task<Results<FileContentHttpResult, NotFound, ValidationProblem>> (
-                Guid locationId, DateOnly? week, ClaimsPrincipal user, AispaDbContext db, RosterService roster, AccessService accessService, DocumentHeaders headers, CancellationToken ct) =>
+                Guid locationId, DateOnly? week, bool? notes, ClaimsPrincipal user, AispaDbContext db, RosterService roster, AccessService accessService, DocumentHeaders headers, CancellationToken ct) =>
             {
                 if (week is not { } day)
                 {
@@ -30,16 +30,16 @@ internal static class RosterDocumentEndpoints
                     return TypedResults.NotFound();
                 }
 
-                var data = await LoadAsync(location.Id, location.Name, RosterDocument.MondayOf(day), db, roster, (await accessService.CurrentAsync(ct))!, ct);
+                var data = await LoadAsync(location.Id, location.Name, RosterDocument.MondayOf(day), notes == true, db, roster, (await accessService.CurrentAsync(ct))!, ct);
                 return DocumentFiles.Pdf(RosterDocument.Build(data, await headers.ForAsync(locationId, user, ct)), RosterDocument.FileName(data));
             })
             .WithName("RosterPdf")
-            .WithSummary("Dienstplan-Aushang als PDF (A4 quer) für die Woche, in der week liegt: eine Zeile je Person, eine Spalte je Tag mit Diensten, Abwesenheiten und Notizen; nur der veröffentlichte Stand.");
+            .WithSummary("Dienstplan-Aushang als PDF (A4 quer) für die Woche, in der week liegt: eine Zeile je Person, eine Spalte je Tag mit Diensten und Abwesenheiten (ohne Grund, nur „abwesend“); die Notizen der Tage nur mit notes=true. Nur der veröffentlichte Stand.");
         return routes;
     }
 
     private static async Task<RosterDocument.Data> LoadAsync(
-        Guid locationId, string locationName, DateOnly from, AispaDbContext db, RosterService roster, UserAccess access, CancellationToken ct)
+        Guid locationId, string locationName, DateOnly from, bool withNotes, AispaDbContext db, RosterService roster, UserAccess access, CancellationToken ct)
     {
         var until = from.AddDays(6);
         var employees = await roster.EmployeesAt(locationId, from).AsNoTracking().Include(e => e.WorkingHours).ToListAsync(ct);
@@ -50,6 +50,6 @@ internal static class RosterDocumentEndpoints
                 [.. Enumerable.Range(0, 7).Select(i => new RosterDocument.Cell(plans[(e.Id, from.AddDays(i))].VisibleTo(access.CanSee, absences: true), names))]))
             .ToList();
         var published = await db.RosterPublications.AsNoTracking().Where(p => p.LocationId == locationId).MaxAsync(p => (DateTimeOffset?)p.PublishedAt, ct);
-        return new RosterDocument.Data(locationId, locationName, from, rows, published);
+        return new RosterDocument.Data(locationId, locationName, from, rows, published, withNotes);
     }
 }

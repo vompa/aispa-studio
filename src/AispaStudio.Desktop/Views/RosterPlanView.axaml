@@ -234,7 +234,7 @@
         </Button>
         <!--
           Menü „Ausgabe“ (T-101): Aushang (veröffentlichter Stand, Standortleitung) und Listen (mit Entwürfen, Inhaberin und Geschäftsführung); jede Gruppe nur mit ihrem Recht, ohne beide fehlt der Knopf.
-          Die Befehle sind die bestehenden: Drucken und Speichern des Aushangs (Document), Export der Listen (Export; Reihenfolge der Optionen: Dienstplan Excel, Dienstplan CSV, Abwesenheiten Excel, Abwesenheiten CSV).
+          Die Befehle sind die bestehenden: Drucken und Speichern des Aushangs (Document, mit dem Kästchen „Mit Notizen“), Export der Listen (Export; Reihenfolge der Optionen: Dienstplan Excel, Dienstplan CSV, Abwesenheiten Excel, Abwesenheiten CSV).
         -->
         <Button x:Name="RosterOutputButton" IsVisible="{Binding HasOutput}" AutomationProperties.Name="{loc:T roster.plan.rosterOutputButton.automationName}"
                 ToolTip.Tip="{loc:T roster.plan.rosterOutputButton.toolTip}">
@@ -260,6 +260,14 @@
                         ui:DisabledHint.Text="{Binding Document.DisabledHint}" AutomationProperties.Name="{loc:T roster.plan.savePdfItem.automationName}">
                 <MenuItem.Icon>
                   <ui:Icon Data="{x:Static ui:Icons.SavePdf}" Width="16" Height="16" />
+                </MenuItem.Icon>
+              </MenuItem>
+              <MenuItem x:Name="RosterNotesItem" Classes="check" Header="{loc:T roster.plan.rosterNotesItem.header}" ToggleType="CheckBox" IsChecked="{Binding WithNotes, Mode=OneWay}"
+                        Command="{Binding ToggleWithNotesCommand}" IsVisible="{Binding ShowsDocumentGroup}" AutomationProperties.Name="{loc:T roster.plan.rosterNotesItem.automationName}">
+                <MenuItem.Icon>
+                  <Border Classes="menucheck">
+                    <Path Classes="menucheckmark" Data="M3.5,8.5 L6.5,11.5 L12.5,5" />
+                  </Border>
                 </MenuItem.Icon>
               </MenuItem>
               <Separator IsVisible="{Binding ShowsOutputSeparator}" />
