@@ -55,7 +55,7 @@ public sealed partial class ViewTests
         AssertHeaderAbovePlace(window, "TaskSellOffList");
         AssertHeaderAbovePlace(window, "TaskExpiredList");
         var expiringHeader = CardOf(Named<ItemsControl>(window, "TaskExpiringList")).GetVisualDescendants().OfType<TextBlock>().Where(t => t.Classes.Contains("tablehead")).Select(t => t.Text);
-        Assert.Equal(["Material", "Charge", "Lagerort", "Ablauf", "Bestand"], expiringHeader);
+        Assert.Equal(["Code", "Material", "Charge", "Lagerort", "Ablauf", "Bestand"], expiringHeader);
 
         // Und die Anrede im Satz zu den abgelaufenen Chargen ist unpersönlich (texte.md T1)
         var texts = VisibleTexts(window);

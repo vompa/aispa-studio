@@ -35,7 +35,7 @@ public sealed partial class ViewTests
         var panel = Named<SidePanel>(window, "StockDetailPanel");
         Assert.True(RightOf(window, scroll) <= LeftOf(window, panel) + 0.5, "Die Leiste liegt über dem Inhalt");
         var material = Named<ListBox>(window, "StockList").GetVisualDescendants().OfType<ListBoxItem>().First()
-            .GetVisualDescendants().OfType<Grid>().First(g => g.ColumnDefinitions.Count == 4).ColumnDefinitions[0].ActualWidth;
+            .GetVisualDescendants().OfType<Grid>().First(g => g.ColumnDefinitions.Count == 5).ColumnDefinitions[1].ActualWidth;
         Assert.True(material >= 160, $"Materialspalte {material}");
 
         await SetMinimumWindow(window, shell);

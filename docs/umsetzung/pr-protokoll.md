@@ -10630,3 +10630,15 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Hilfesätze höchstens 15 Wörter, ohne Konjunktiv, ohne Sie-Form, ohne „bitte“.
 
 **Testaufwand:** 1 neue Testmethode; langsame API-Läufe: rot 1, grün 1.
+
+## Rote Ansichtstests nach den Änderungen am Lager und an „KI und Hilfe“ (Aufgabe T-248, 08.12.2026)
+
+- **Anlass:** Die CI des Standes `bf3bb1a3` war in zwei Gruppen der Ansichtstests rot (3 Methoden); die übrigen Jobs waren grün. Alle drei Fehler ließen sich lokal nachstellen. Ursache war in allen Fällen eine veraltete Erwartung im Test: T-242 und T-245 liefen ohne diese Ansichtstests.
+- **Chargen-Kopf** (`Given_die_Ansicht_Chargen_…`): T-242 (`40edda10`) setzt auf Auftrag die Spalte „Code“ vor die Bezeichnung. Die erwartete Kopfzeile nennt sie jetzt. Prüfabsicht unverändert: Jede der drei Tabellen hat eine Kopfzeile über den Zellen ihrer Zeilen, die Anrede ist unpersönlich.
+- **Lagerdetails** (`Lagerdetails_bleiben_beim_Scrollen_sichtbar`): Der Test suchte die Zeile mit vier Spalten; seit T-242 sind es fünf, das Material ist die zweite. Prüfabsicht unverändert: Die Leiste steht im breiten Fenster neben der Liste, dem Material bleiben mindestens 160, im Mindestfenster bleibt die Leiste beim Scrollen sichtbar.
+- **Seite „Hilfe“** (`Auf_der_Seite_Hilfe_zeigt_die_Leiste_nur_den_Assistenten`): Seit T-245 (`48bbe303`) ist das Thema anfangs eingeklappt, „Ganze Beschreibung öffnen“ deshalb unsichtbar. Der Test klappt es zuerst auf. So beweist die Prüfung danach weiterhin, dass die Seite „Hilfe“ den Teil ausblendet und nicht nur das Einklappen.
+- **Beim Schreiben festgestellt (nicht behoben, Entscheidung offen):** Die Grenze, ab der die Detailleiste im Lager neben der Liste steht (Inhalt mindestens 750, [design.md](../design.md) 5.12 Punkt 12), stammt aus der Zeit vor der Spalte „Code“. Gemessen im Ansichtstest: Bei Fensterbreite 1243 px bleiben dem Material 37 px, bei 1280 px 74 px, erst bei 1366 px 160 px; bei 1241 px liegt die Leiste über der Liste und das Material hat 395 px. Der Test prüft nur 1440 px (234 px). Vorschlag: Grenze fürs Lager auf 882 (750 plus 120 Spalte und 12 Abstand). Dann liegt die Leiste bis etwa 1374 px über der Liste statt daneben; wegen dieser Einschränkung nicht ohne den Auftraggeber geändert.
+- **Geprüft:** die drei Methoden vorher rot; danach die Ansichtstests der Dateien zu Lager, Companion und Hilfe gezielt (158 von 158 grün), `FixedUiTextTests` (4 von 4), Release-Build ohne Warnungen, `dotnet format --verify-no-changes`.
+- **Nicht geprüft:** volle Suite und die ganze Klasse `ViewTests`, CI nach der Änderung, Sicht im echten Fenster.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen oder geänderten Oberflächen-, Hilfe- oder Katalogtexte; Sperrliste unverändert.
+- **Testaufwand:** keine neuen Testmethoden, drei angepasst. Langsame Läufe: rot 1, zwei Messläufe zur Spaltenbreite, grün 1 (rund 15 Minuten); ein Lauf mehr als das Budget von drei, wegen der Messung.
