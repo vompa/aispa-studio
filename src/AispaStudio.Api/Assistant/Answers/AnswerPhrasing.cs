@@ -25,14 +25,15 @@ internal sealed class NoAnswerPhraser : IAnswerPhraser
 /// Claude formuliert aus den Fakten ein bis zwei Sätze. Das Modell bekommt nur den Block (Text und Tabelle), keine Daten darüber hinaus; liefert es etwas anderes
 /// als erlaubt oder antwortet es nicht, bleibt der Satz des Antwortgebers. Fehlende oder abgelehnte Antworten (<see cref="AssistantBlockKind"/> außer
 /// <c>Answer</c>) werden nie umformuliert, damit „Dazu fehlt die Berechtigung“ und „Dazu ist nichts hinterlegt“ immer gleich lauten; ebenso nicht die Antworten zu den
-/// Kontakten des Betriebs (<see cref="BusinessTopic.BusinessContacts"/>).
+/// Kontakten des Betriebs (<see cref="BusinessTopic.BusinessContacts"/>) und zur Anamnese (<see cref="BusinessTopic.GuestAnamnesis"/>).
 /// </summary>
 internal sealed partial class ModelAnswerPhraser(IAiJson model, ILogger<ModelAnswerPhraser> log) : IAnswerPhraser
 {
     public async Task<string?> PhraseAsync(AssistantBlock block, string question, CancellationToken ct)
     {
         // Kontakte des Betriebs bleiben, wie sie sind: Nummern müssen stimmen, und die Kontaktdaten gehen nicht an ein Sprachmodell (ADR 0074).
-        if (block.Kind != AssistantBlockKind.Answer || block.Topic == nameof(BusinessTopic.BusinessContacts))
+        // Antworten zur Anamnese nennen Gast und Gesundheitshinweise; sie gehen ebenfalls nicht an ein Sprachmodell (ADR 0013).
+        if (block.Kind != AssistantBlockKind.Answer || block.Topic is nameof(BusinessTopic.BusinessContacts) or nameof(BusinessTopic.GuestAnamnesis))
         {
             return null;
         }

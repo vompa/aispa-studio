@@ -81,3 +81,13 @@ Ausgestaltung Claude im unbeaufsichtigten Lauf. Die Entscheidung oben gilt weite
 - **Rechte:** Aufträge gibt es nur mit `AccessRight.Book`, auch für die Kassa und den Anamnesebogen; ohne das Recht antwortet der Assistent mit einem Satz statt eines Knopfs, und die App zeigt Auftragsknöpfe nur mit Buchungsrecht. Die Absage nennt die Gebühr nach der Stornoregel wie die Frage „… fällt eine Gebühr an“ (Betrag nur mit Kassarecht).
 - **Nicht gebaut:** Speichern ohne Knopfdruck; Aufträge an Lager oder Dienstplan.
 - Code: `src/AispaStudio.Api/Assistant/AssistantCommands.cs`, `AssistantOrders.cs`; App `CalendarViewModel.AssistantOrders.cs`, `ShellViewModel.OpenAssistantOrderAsync`. Tests: `AssistantCommandTests` (API), `AssistantActionsTests` (App).
+
+## Nachtrag T-247 (08.12.2026)
+
+Entschieden vom Auftraggeber. Die Entscheidung oben gilt weiter; ergänzt wird, welche Antworten `ModelAnswerPhraser` **nie** umformuliert und deshalb nicht an ein Sprachmodell gibt:
+
+- Antworten, die keine Antwort aus Daten sind (nichts hinterlegt, nichts gefunden, keine Berechtigung, keine Absicht).
+- Antworten zu den Kontakten des Betriebs (`BusinessContacts`, [ADR 0074](0074-betriebsinformationen-und-kontakte.md)).
+- Antworten zur Anamnese (`GuestAnamnesis`, [ADR 0013](0013-standorte-kundenstamm-gesundheitsdaten.md)): alle, auch die Auswahl bei mehreren Gästen und „Kein Fragebogen hinterlegt“. Sie nennen den Gast und können Gesundheitshinweise enthalten. Es erscheint immer der feste Satz.
+
+Das betrifft nur die Antwort. Eine Frage, die die festen Regeln nicht erkennen, geht wie bisher zur Einordnung an das Sprachmodell.

@@ -10607,3 +10607,26 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Hilfesätze höchstens 15 Wörter, ohne Konjunktiv, ohne Sie-Form, ohne „bitte“.
 
 **Testaufwand:** 4 neue Testmethoden; langsame API-Läufe: rot 1, grün 1.
+
+## Anamnese-Antworten des Assistenten nicht mehr an Claude (Aufgabe T-247, 08.12.2026)
+
+**Auftrag:** Mit Claude-Schlüssel ging die Antwort des Assistenten zur Anamnese zum Umformulieren an Claude, samt Gastname und Hinweisen wie „Allergie“. Der Auftraggeber hat entschieden, sie nicht mehr zu senden. Damit entfällt die Umformulierung dieser Antworten; es erscheint immer der feste Satz.
+
+**Was:** `ModelAnswerPhraser` nimmt Blöcke mit dem Thema `GuestAnamnesis` aus, wie schon die Kontakte des Betriebs. Hilfe „KI-Assistent fragen“ und ADR 0072 (Nachtrag) sind nachgezogen.
+
+**Detailentscheidungen:**
+- Ausgenommen ist das ganze Thema, auch die Gast-Auswahl und „Kein Fragebogen hinterlegt“. Das gilt unabhängig vom Recht auf Gesundheitsdaten.
+- Die Hilfe spricht nur von den Antworten des Assistenten, nicht von Frage oder Tagesstart.
+
+**Geprüft:** 1 neuer Test in `GuestAnamnesisTests`, zuerst rot („Assert.Empty() Failure: Collection was not empty“). Danach `GuestAnamnesisTests`, `HealthAccessLogTests`, `BusinessAnswerTests`: 23 von 23. Hilfetests 79 von 79. Build ohne Warnungen, `dotnet format`.
+
+**Nicht geprüft:** Volle Suite. Kein Aufruf mit echtem Claude-Schlüssel, kein Handtest im laufenden Programm. Die Gast-Auswahl und „Kein Fragebogen hinterlegt“ haben keinen eigenen Test mit Modell.
+
+**Beim Schreiben festgestellt (nicht gebaut):**
+- Die Frage selbst geht nur an Claude, wenn die festen Regeln sie nicht erkennen. Sie kann den Gastnamen enthalten.
+- Der Tagesstart schickt „Uhrzeit, Gastname: Erstbesuch ohne Gesundheitsfragebogen“ an die KI (`DailyReports`, `BriefingSummaries`). Die Hilfe sagt dagegen, Gesundheitsdaten sehe die KI nicht.
+- Das Foto des Papierbogens geht vollständig an Claude (dokumentiert, ADR 0057; die Einwilligung ist T-228).
+
+**Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): Hilfesätze höchstens 15 Wörter, ohne Konjunktiv, ohne Sie-Form, ohne „bitte“.
+
+**Testaufwand:** 1 neue Testmethode; langsame API-Läufe: rot 1, grün 1.
