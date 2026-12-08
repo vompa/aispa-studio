@@ -151,11 +151,12 @@ internal sealed class Deposits(
             .Where(d => d.Id == depositId && d.Status == OnlineDepositStatus.Pending && d.ProviderReference == providerReference)
             .ExecuteUpdateAsync(u => u.SetProperty(d => d.Status, OnlineDepositStatus.Failed).SetProperty(d => d.PaymentUrl, (string?)null), ct);
 
-    /// <summary>Nur im Testbetrieb: Zahlung simulieren oder abbrechen.</summary>
+    /// <summary>Nur im Testbetrieb: Zahlung simulieren oder abbrechen. Nicht, wenn an der Kassa schon bezahlt ist.</summary>
     public async Task<bool> TestAsync(Guid appointmentId, bool paid, CancellationToken ct)
     {
         var deposit = await online.Deposits.AsNoTracking().FirstOrDefaultAsync(d => d.AppointmentId == appointmentId, ct);
-        if (deposit is not { Status: OnlineDepositStatus.Pending, ProviderReference: { } reference } || !IsTest(deposit))
+        if (deposit is not { Status: OnlineDepositStatus.Pending, ProviderReference: { } reference } || !IsTest(deposit)
+            || await AppointmentDepositQueries.IsDepositPaidAsync(db, appointmentId, ct))
         {
             return false;
         }
@@ -172,11 +173,12 @@ internal sealed class Deposits(
         return true;
     }
 
-    /// <summary>Nach Abbruch oder Ablauf neu beginnen, solange der Termin noch bevorsteht.</summary>
+    /// <summary>Nach Abbruch oder Ablauf neu beginnen, solange der Termin noch bevorsteht und nicht schon an der Kassa bezahlt ist.</summary>
     public async Task<bool> RetryAsync(Appointment appointment, string returnUrl, CancellationToken ct)
     {
         var deposit = await online.Deposits.FirstOrDefaultAsync(d => d.AppointmentId == appointment.Id, ct);
-        if (deposit is not { Status: OnlineDepositStatus.Failed } || appointment.Status != AppointmentStatus.Booked || appointment.Start <= time.GetUtcNow())
+        if (deposit is not { Status: OnlineDepositStatus.Failed } || appointment.Status != AppointmentStatus.Booked || appointment.Start <= time.GetUtcNow()
+            || await AppointmentDepositQueries.IsDepositPaidAsync(db, appointment.Id, ct))
         {
             return false;
         }
@@ -210,6 +212,8 @@ internal sealed class Deposits(
     public async Task<IReadOnlyDictionary<Guid, OnlineDeposit>> ForAppointmentsAsync(IReadOnlyCollection<Guid> appointmentIds, CancellationToken ct)
     {
         var found = await online.Deposits.AsNoTracking().Where(d => appointmentIds.Contains(d.AppointmentId)).ToListAsync(ct);
+        var paid = await AppointmentDepositQueries.WithPaidDepositAsync(db, appointmentIds, ct);
+        found.RemoveAll(d => IsUnpaid(d) && paid.Contains(d.AppointmentId));
         var receiptIds = found.Where(d => d.ReceiptId is not null).Select(d => d.ReceiptId!.Value).ToList();
         var receipts = receiptIds.Count == 0
             ? []
@@ -229,7 +233,7 @@ internal sealed class Deposits(
         }
 
         var deposit = await online.Deposits.AsNoTracking().FirstOrDefaultAsync(d => d.AppointmentId == appointmentId, ct);
-        if (deposit is null)
+        if (deposit is null || (IsUnpaid(deposit) && await AppointmentDepositQueries.IsDepositPaidAsync(db, appointmentId, ct)))
         {
             return (true, null);
         }
@@ -257,6 +261,9 @@ internal sealed class Deposits(
     }
 
     private bool IsTest(DepositOrder d) => _test is { } p && p.Name == d.Provider;
+
+    /// <summary>Online noch offen oder abgebrochen: Ist an der Kassa schon bezahlt, wird sie nirgends mehr verlangt.</summary>
+    private static bool IsUnpaid(DepositOrder d) => d.Status is OnlineDepositStatus.Pending or OnlineDepositStatus.Failed;
 
     private OnlineDeposit ToOnline(DepositOrder d, string? receipt) =>
         new(d.Amount, d.Currency, d.Percent, d.Status, d.Status == OnlineDepositStatus.Pending && !IsTest(d) ? d.PaymentUrl : null, IsTest(d),

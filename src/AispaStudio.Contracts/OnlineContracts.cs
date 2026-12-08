@@ -47,7 +47,8 @@ public sealed record OnlineDay(DateOnly Date, IReadOnlyList<DateTimeOffset> Time
 
 /// <summary>
 /// Freie Zeiten für mehrere Tage. <c>FirstBookableDate</c>/<c>LastBookableDate</c> begrenzen, wie weit vor- und zurückgeblättert
-/// werden kann (Vorlaufzeit und Buchungshorizont).
+/// werden kann (Vorlaufzeit und Buchungshorizont). <c>ShortNoticeBefore</c>: Beginnt ein Termin davor, ist die Frist für eine
+/// kostenlose Absage schon abgelaufen (jetzt plus Stornofrist des Standorts).
 /// </summary>
 public sealed record OnlineAvailability(
     Guid LocationId,
@@ -55,7 +56,8 @@ public sealed record OnlineAvailability(
     string TimeZone,
     DateOnly FirstBookableDate,
     DateOnly LastBookableDate,
-    IReadOnlyList<OnlineDay> Days);
+    IReadOnlyList<OnlineDay> Days,
+    DateTimeOffset? ShortNoticeBefore = null);
 
 /// <summary>Kontaktdaten für eine Buchung ohne Konto (oder für das erste Buchen mit neuem Konto).</summary>
 public sealed record OnlineContact(string FirstName, string LastName, string Email, string? Phone);
@@ -165,6 +167,7 @@ public sealed record TestCardResult(bool Saved);
 /// telefonisch oder bei <c>CanCancelLate</c> online gegen die Gebühr <c>LateCancelFee</c>. <c>CardGuarantee</c>: hinterlegte Karte,
 /// wenn der Standort eine Ausfallgebühr verlangt. <c>LateMinutes</c>: gemeldete Verspätung; <c>CanReportLate</c>: Der Gast kann jetzt selbst
 /// melden, dass er später kommt (kurz vor dem Termin bis kurz nach Beginn). Der Termin bleibt an seiner Zeit.
+/// <c>FreeCancellationOver</c>: <c>CancellableUntil</c> ist vorbei, auch für die zahlende Person, die selbst nie absagen kann.
 /// </summary>
 public sealed record OnlineAppointment(
     Guid Id,
@@ -190,7 +193,8 @@ public sealed record OnlineAppointment(
     decimal? LateCancelFee = null,
     bool CanCancelLate = false,
     int? LateMinutes = null,
-    bool CanReportLate = false);
+    bool CanReportLate = false,
+    bool FreeCancellationOver = false);
 
 /// <summary>Der Gast meldet, dass er später kommt: 5, 10, 15, 20 oder 30 Minuten; 0 nimmt die Meldung zurück.</summary>
 public sealed record OnlineLateRequest(int Minutes);

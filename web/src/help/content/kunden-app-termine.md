@@ -38,7 +38,7 @@ Anderer Weg: **Mit Passkey anmelden** wählen. Ein Passkey ist die Anmeldung mit
 2. Der Gast bestätigt mit **Ja, stornieren**. Der Termin ist abgesagt, der Platz wieder frei.
 3. Die Gebühr ist damit noch nicht belastet. Wer die Kassenaufsicht hat, belastet sie danach im Termin unter **Ausfallgebühr belasten …**, wie bei „Nicht erschienen“. „Kassenaufsicht“ heißt: jeden Beleg stornieren und Bargeld aus der Lade entnehmen. Mehr dazu: [Termin stornieren](hilfe:kalender-termin-stornieren).
 
-> Hinweis: Ohne hinterlegte Karte sagt die App nach der Frist nur noch „Bitte rufen Sie uns an“. Das gilt auch für jeden Termin mit bezahlter Anzahlung.
+> Hinweis: Ohne hinterlegte Karte sagt die App nach der Frist nur noch „Bitte rufen Sie uns an“. Das gilt auch für jeden Termin mit bezahlter Anzahlung. Die Telefonnummer des Standorts steht als Link dabei, wenn sie hinterlegt ist. Das gilt auch bei „Ich komme später“ und beim Verschieben.
 
 ## App installieren {#installieren}
 

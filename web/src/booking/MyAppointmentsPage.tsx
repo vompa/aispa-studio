@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { api, type OnlineAppointment, type WaitlistEntryDto } from './api'
-import { Alert, AppointmentFacts, Field, Heading, Status } from './components'
+import { Alert, AppointmentFacts, CallUs, Field, Heading, Status } from './components'
 import { useNotice } from './notice'
 import { formatDateTime, formatPrice, useT } from './i18n'
 import { addPasskey, passkeysSupported } from './passkeys'
@@ -266,6 +266,8 @@ export function AppointmentCard({
     asked.current = confirming
   }, [confirming])
 
+  const phone = appointment.locationContact?.phone
+
   // Betrag und Frist kommen aus der API; hier wird nichts gerechnet.
   const lateFee =
     !appointment.canCancel && appointment.canCancelLate && appointment.lateCancelFee != null
@@ -341,10 +343,16 @@ export function AppointmentCard({
               : lateFee
                 ? t.lateCancelHint(lateFee)
                 : t.cancelTooLate}
+            {!appointment.canCancel && !lateFee && <CallUs phone={phone} />}
           </p>
         </>
       )}
-      {error && error !== t.required && <Alert>{error}</Alert>}
+      {error && error !== t.required && (
+        <Alert>
+          {error}
+          {error === t.cancelTooLate && <CallUs phone={phone} />}
+        </Alert>
+      )}
       {appointment.state === 'Booked' && !appointment.confirmedAt && attend && !confirming && (
         <div className="actions">
           <button type="button" onClick={doAttend} aria-disabled={busy}>
@@ -357,7 +365,14 @@ export function AppointmentCard({
           <p id={`${questionId}-late`}>
             <strong>{t.lateTitle}</strong>
           </p>
-          {appointment.lateMinutes ? <p>{t.lateReported(appointment.lateMinutes)}</p> : <p className="hint">{t.lateHint}</p>}
+          {appointment.lateMinutes ? (
+            <p>{t.lateReported(appointment.lateMinutes)}</p>
+          ) : (
+            <p className="hint">
+              {t.lateHint}
+              <CallUs phone={phone} />
+            </p>
+          )}
           <div className="actions">
             {LATE_CHOICES.map((minutes) => (
               <button

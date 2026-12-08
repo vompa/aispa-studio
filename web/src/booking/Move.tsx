@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api, type OnlineAppointment, type OnlineLocation, type OnlineTreatment } from './api'
-import { Alert, Status } from './components'
+import { Alert, CallUs, Status } from './components'
 import { localDate, useT } from './i18n'
 import { TimeStep } from './BookPage'
 
@@ -58,10 +58,22 @@ export function MoveBox({
   }
 
   if (offer === undefined) return <Status>{t.loading}</Status>
-  if (offer === null) return <Alert>{t.moveNotOnline}</Alert>
+  const phone = appointment.locationContact?.phone
+  if (offer === null)
+    return (
+      <Alert>
+        {t.moveNotOnline}
+        <CallUs phone={phone} />
+      </Alert>
+    )
   return (
     <section className="card" aria-label={t.moveTitle}>
-      {error && <Alert>{error}</Alert>}
+      {error && (
+        <Alert>
+          {error}
+          {error === t.moveTaken && <CallUs phone={phone} />}
+        </Alert>
+      )}
       <TimeStep
         focus
         location={offer.location}

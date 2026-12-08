@@ -41,9 +41,13 @@ Wer die Kassenaufsicht hat, sieht stattdessen den Hinweis „Belasten unter **Au
 
 Frist und Gebühr kommen aus den [Regeln des Standorts](hilfe:standorte#ausfallgebuehr). Die Regel einer Behandlung geht der Regel des Standorts vor. Außerdem gilt die Einstellung „nur neue Gäste“. Ohne Frist oder außerhalb der Frist gibt es keine Zeile. AISPA Studio belastet nie automatisch.
 
-Ist für den Termin eine Anzahlung bezahlt, steht darunter eine zweite Zeile: „Die Anzahlung von 30,00 € bleibt bestehen; zurückgeben unter „Anzahlung retournieren“.“ Das Stornieren gibt die Anzahlung also nicht zurück. Wer sie zurückgeben darf, findet **Anzahlung retournieren …** in der Karte Anzahlung im Terminfenster. Ohne bezahlte Anzahlung fehlt die Zeile.
+Hat der Gast die Anzahlung über den Zahlungsanbieter bezahlt, steht darunter eine zweite Zeile: „Die Anzahlung von 30,00 € bleibt bestehen; zurückgeben unter „Anzahlung retournieren“.“ Das Stornieren gibt die Anzahlung also nicht zurück. Wer sie zurückgeben darf, findet **Anzahlung retournieren …** in der Karte Anzahlung im Terminfenster. Ohne bezahlte Anzahlung fehlt die Zeile. Sie fehlt auch bei einer Anzahlung, die nur an der Kassa bezahlt wurde. Auch diese bleibt beim Stornieren bestehen.
 
 ![Rückfrage zum Stornieren mit markiertem Feld Grund](images/app/termin-stornieren-2.png)
+
+Sagt das Spa einen einzelnen Termin mit bezahlter Anzahlung ab, geht nichts automatisch zurück. Das gilt innerhalb und außerhalb der Stornofrist. Dann müssen Inhaber oder Manager sie mit **Anzahlung retournieren …** zurückgeben. Bei kurzfristiger Buchung ist dem Gast diese Rückgabe zugesagt. Nach der Frist nennt der Hinweis einer online bezahlten Anzahlung trotzdem „Einbehalten“.
+
+Von selbst erstattet AISPA Studio bei einer [Absage wegen einer Schließzeit](hilfe:schliesszeiten-termine-absagen). Eine online bezahlte Anzahlung geht auch zurück, wenn der Gast rechtzeitig online absagt.
 
 ### 3. Stornieren
 
@@ -82,7 +86,7 @@ Später geht es im Terminfenster des stornierten Termins: **Stornierung zurückn
 - Liegt der Termintag in der Vergangenheit, kommt der Termin nur zu einer neuen Zeit zurück. Die neue Zeit liegt heute oder später.
 - Aus der Seite „Verlauf“ geht auch das Zurücknehmen, siehe [Aus dem Verlauf zurücknehmen](hilfe:verlauf-suchen#zuruecknehmen).
 - Die Rückfrage fragt, ob der Gast eine **Korrektur** erhält. Das gilt, wenn er die Absage wegen einer Schließzeit schon bekommen hat. Wartet die Nachricht noch, geht sie nie hinaus.
-- Eine Anzahlung, die mit der Absage zurückging, bleibt zurückgezahlt. An der Kassa die Anzahlung neu verlangen.
+- Eine Anzahlung, die mit der Absage zurückging, bleibt zurückgezahlt. An der Kassa der Windows-App lässt sich noch keine Anzahlung erfassen.
 - Therapeut:innen können nicht stornieren und deshalb auch nichts zurücknehmen.
 
 ## Ersatztermin fehlt {#ersatztermin}

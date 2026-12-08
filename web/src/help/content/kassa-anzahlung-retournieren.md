@@ -28,6 +28,7 @@ In diesen Fällen retourniert ein Manager oder der Inhaber die Anzahlung von Han
 - Der Gast hat nach der Frist abgesagt.
 - Der Gast ist nicht erschienen.
 - Der Gast soll aus Kulanz sein Geld zurückbekommen.
+- Das Spa sagt einen einzelnen Termin ab. Bei kurzfristiger Buchung ist dem Gast die Rückgabe zugesagt.
 
 So geht es:
 
@@ -43,7 +44,16 @@ So geht es:
 
 ## Stand der Anzahlung {#stand}
 
-Alle, die den Kalender sehen, lesen am Termin den Stand der Anzahlung. Ein Beispiel: „Bezahlt, Anzahlungsbeleg erstellt“ mit Betrag und Prozent. Ab 100 % heißt der Abschnitt **Vorauszahlung**. Eine Anzahlung entsteht bei der Online-Buchung. Das Team fordert sie nicht an.
+Bei einer Anzahlung über den Zahlungsanbieter lesen alle mit Kalender den Stand am Termin. Ein Beispiel: „Bezahlt, Anzahlungsbeleg erstellt“ mit Betrag und Prozent. Ab 100 % heißt der Abschnitt **Vorauszahlung**.
+
+Eine Anzahlung entsteht auf zwei Wegen:
+
+- bei der Online-Buchung,
+- mit **Anzahlung per Link** aus dem Terminfenster, siehe [Verlauf eines Termins](hilfe:kalender-termin-verlauf#ausfallgebuehr).
+
+An der Kassa der Windows-App lässt sich eine Anzahlung noch nicht erfassen. Dafür **Anzahlung per Link** verwenden. Eine Anzahlung nicht als Gutschein und nicht als Einlage buchen.
+
+Bei einer Anzahlung an der Kassa sehen nur Manager und Inhaber den Abschnitt am Termin.
 
 ## Wer darf das {#rechte}
 

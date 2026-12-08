@@ -2,7 +2,7 @@ import { useEffect, useId, useRef } from 'react'
 import { formatDateTime, formatPrice, useT } from './i18n'
 import type { OnlineAppointment } from './api'
 import type { components } from '../api/schema'
-import { address, isAppleDevice, routeUrl } from './offer'
+import { address, isAppleDevice, routeUrl, telUrl } from './offer'
 
 type LocationContact = components['schemas']['LocationContact']
 
@@ -186,6 +186,18 @@ export function LocationRoute({ contact }: { contact: LocationContact }) {
           <strong>{t.directions}:</strong> {contact.directions}
         </p>
       )}
+    </>
+  )
+}
+
+/** „Anrufen“: die Nummer des Standorts als Link hinter dem Text davor; ohne Nummer bleibt der Text allein. */
+export function CallUs({ phone }: { phone?: string | null }) {
+  const { t } = useT()
+  if (!phone?.trim()) return null
+  return (
+    <>
+      {' '}
+      {t.imprintPhone}: <a href={telUrl(phone)}>{phone.trim()}</a>
     </>
   )
 }

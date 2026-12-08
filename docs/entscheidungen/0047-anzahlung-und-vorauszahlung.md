@@ -46,3 +46,10 @@ Der Anzahlungsbeleg erfüllt die Belegpflicht zum Zahlungszeitpunkt und versteue
 - [ADR 0010](0010-kassa-compliance-by-design.md), [ADR 0036](0036-kartenhinterlegung-und-ausfallgebuehr.md), [ADR 0038](0038-rueckerstattung-nur-nach-storno.md)
 - § 19 Abs. 2 Z 1 lit. a UStG (AT), § 13 Abs. 1 Nr. 1 lit. a Satz 4 UStG (DE), RKSV, § 146a AO
 - [PR-Protokoll](../umsetzung/pr-protokoll.md)
+
+## Nachtrag (08.12.2026, Aufgaben T-251 und T-253)
+
+- Eine an der Kassa bezahlte, nicht stornierte Anzahlung zählt auf allen Wegen: kein Link, keine Erinnerung, keine Freigabe, keine Zahlaufforderung. Eine unbezahlte Anzahlungszeile auf einer offenen Rechnung verhindert eine neue Anforderung.
+- Liegt eine Buchung schon in der Stornofrist, bleibt die Anzahlung. Seite, Mail und Bestätigung sagen vorher, dass die Frist abgelaufen ist (Entscheidung des Auftraggebers). Ein Hinweis zum Rücktrittsrecht folgt erst nach Rechtsberatung (T-271).
+- Der Satz „Sagt das Spa ab, bekommen Sie sie zurück“ bleibt (Entscheidung des Auftraggebers). Bei der Absage eines einzelnen Termins retournieren Inhaber oder Manager von Hand (T-269).
+- Die hier beschriebene Erfassung an der Rezeption gibt es in keiner Oberfläche. Sie kommt mit T-265.

@@ -43,6 +43,13 @@ internal sealed class OnlinePortal(
     private OnlineBookingOptions Options => options.Value;
 
     /// <summary>
+    /// Beginnt ein Termin davor, ist die Frist für eine kostenlose Absage schon abgelaufen (Beginn minus Frist liegt vor jetzt; bei Gleichstand
+    /// ist sie noch kostenlos). Die Oberfläche vergleicht nur.
+    /// </summary>
+    public async Task<DateTimeOffset> ShortNoticeBeforeAsync(Guid locationId, CancellationToken ct) =>
+        time.GetUtcNow().AddHours((await rules.ForAsync(locationId, ct)).CancellationDeadlineHours);
+
+    /// <summary>
     /// Erster und letzter online buchbarer Kalendertag am Standort nach seinen Regeln (Vorlauf, Buchungshorizont).
     /// Ist die Online-Buchung am Standort ausgeschaltet, liegt der letzte Tag vor dem ersten.
     /// </summary>
@@ -163,7 +170,7 @@ internal sealed class OnlinePortal(
             state, cancellableUntil, canCancel, anamnesis,
             MasterDataEndpoints.ContactOf(location), card, deposit, a.ConfirmedAt, a.Treatment.GuestHint, a.TreatmentId,
             canCancel && a.GroupId is null && a.GuestMoves < Options.MaxGuestMoves, lateFee, canCancelLate,
-            a.LateMinutes, CanReportLate(a, now));
+            a.LateMinutes, CanReportLate(a, now), now > cancellableUntil);
     }
 
     public Task<Appointment?> LoadAppointmentAsync(Guid appointmentId, CancellationToken ct) =>

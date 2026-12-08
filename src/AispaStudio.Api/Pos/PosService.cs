@@ -769,8 +769,7 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
                         throw PosFailure.Conflict("Die Behandlung ist schon kassiert; eine Anzahlung ist nicht mehr möglich.");
                     }
 
-                    if (await db.AppointmentDeposits.AnyAsync(d => d.AppointmentId == appointment.Id && d.VoidedAt == null, ct)
-                        || await db.BillLines.AnyAsync(l => l.AppointmentId == appointment.Id && l.Kind == BillLineKind.Deposit && l.PaidAmount == 0, ct))
+                    if (await AppointmentDepositQueries.HasDepositAsync(db, appointment.Id, ct))
                     {
                         throw PosFailure.Conflict("Auf diesen Termin gibt es schon eine Anzahlung.");
                     }

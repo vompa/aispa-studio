@@ -280,7 +280,7 @@ internal sealed class RoleAssistant(
         var text = suggestions.Count == 0
             ? CustomerText(language, "none", treatment.Name, null)
             : CustomerText(language, "slots", treatment.Name, string.Join(", ", suggestions.Select(s => When(s.Start, zone, language))));
-        return new OnlineAssistantAnswer(text, language, suggestions, CustomerDisclosure(language));
+        return new OnlineAssistantAnswer(text, language, suggestions, CustomerDisclosure(language), await portal.ShortNoticeBeforeAsync(location.Id, ct));
     }
 
     /// <summary>

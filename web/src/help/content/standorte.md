@@ -62,7 +62,7 @@ Diese Angaben erscheinen im Kundenbereich der Online-Buchung und in den Mails an
 - **Straße und Nummer**: höchstens 200 Zeichen.
 - **PLZ**: höchstens 10 Zeichen.
 - **Ort**: höchstens 100 Zeichen.
-- **Telefon**: höchstens 40 Zeichen.
+- **Telefon**: höchstens 40 Zeichen. Bittet der Kundenbereich um einen Anruf, zeigt er diese Nummer als Link.
 - **E-Mail für Gäste**: muss eine gültige E-Mail-Adresse sein. An diese Adresse wenden sich Gäste mit Fragen.
 
 Das Impressum der Online-Buchung verwendet die Angaben eines Standorts. Das gilt, wenn den Firmendaten des Spas Anschrift, Telefon oder E-Mail fehlen.
@@ -135,6 +135,7 @@ Gäste können ihren Termin bis so viele Stunden vor Beginn selbst online storni
 - Eine Absage nach dieser Frist gilt als späte Absage. Dann kann der Standort dem Gast eine Ausfallgebühr belasten.
 - Für einen Termin gilt die Frist, die beim Buchen eingestellt war. Spätere Änderungen betreffen nur neue Buchungen.
 - Die KI-Terminannahme nennt Gästen diese Frist.
+- Beginnt ein neuer Termin schon innerhalb der Frist, sagt die Buchungsseite das vorher. Seite, Bestätigungsmail und Terminbestätigung nennen dann kein Datum in der Vergangenheit.
 
 ### Ausfallgebühr (% des Preises, 0 = keine) {#ausfallgebuehr}
 
@@ -154,6 +155,8 @@ Das sind Prozent des Terminpreises, die der Gast beim Online-Buchen im Voraus be
 - Beim Kassieren der Behandlung zieht die Kassa die Anzahlung als eigene Zeile ab. Offen bleibt nur der Rest.
 - Sagt der Gast online rechtzeitig ab, storniert AISPA Studio den Anzahlungsbeleg. Rechtzeitig heißt: Bis zum Termin bleibt mindestens die Stornofrist. Dabei erstattet AISPA Studio das Geld.
 - Bei „Nicht erschienen“ oder zu später Absage bleibt die Anzahlung beim Spa. Zu spät heißt: Bis zum Termin bleibt weniger Zeit als die Stornofrist. Inhaber oder Manager zahlen sie erst mit „Anzahlung retournieren“ zurück. Die Standortleitung storniert keinen Anzahlungsbeleg.
+- Wer erst innerhalb der Stornofrist bucht, liest vorher: Bei Absage bleibt die Anzahlung beim Spa. Sagt das Spa ab, bekommt der Gast sie zurück.
+- Eine an der Kassa bezahlte Anzahlung zählt ebenso. AISPA Studio verlangt dann keine zweite, siehe [Verlauf eines Termins](hilfe:kalender-termin-verlauf#ausfallgebuehr).
 - Verlangt ein Termin eine Anzahlung, braucht er keine Karte. Die Anzahlung ersetzt die Ausfallgebühr. Eine Behandlung kann unter „Behandlungen“ eigene Prozent haben.
 - Die Anzahlung wirkt nur mit eingerichtetem Zahlungsanbieter und aktiver Kassa am Standort. Sonst gilt die Ausfallgebühr mit Karte, falls sie eingestellt ist.
 

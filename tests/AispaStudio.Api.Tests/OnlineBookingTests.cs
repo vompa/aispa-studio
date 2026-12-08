@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using AispaStudio.Api.Data;
+using AispaStudio.Api.Mail;
 using AispaStudio.Api.Online;
 using AispaStudio.Api.Scheduling;
 using AispaStudio.Contracts;
@@ -86,6 +87,9 @@ public sealed partial class OnlineBookingTests(ApiFixture fixture)
         Assert.Equal(TestSpa.At(16), monday.Times[^1]);
         Assert.Empty(availability.Days[1].Times);
         Assert.DoesNotContain(spa.Anna.Id.ToString(), json, StringComparison.Ordinal);
+        // Ob eine Zeit schon in der Stornofrist liegt, sagt der Server: jetzt plus Frist des Standorts (Vorgabe 24 Stunden).
+        Assert.NotNull(availability.ShortNoticeBefore);
+        Assert.InRange(availability.ShortNoticeBefore.Value, DateTimeOffset.UtcNow.AddHours(23), DateTimeOffset.UtcNow.AddHours(25));
     }
 
     [Fact]
@@ -180,6 +184,34 @@ public sealed partial class OnlineBookingTests(ApiFixture fixture)
         Assert.Equal("\n\nAccès: Bus 3 bis Hanuschplatz.", OnlineMails.Route(appointment, "fr"));
         Assert.Equal("\n\nCome arrivare: Bus 3 bis Hanuschplatz.", OnlineMails.Route(appointment, "it"));
         Assert.Equal("", OnlineMails.Route(appointment with { LocationContact = contact with { Directions = "  " } }, "de"));
+    }
+
+    [Fact]
+    public void Ist_die_Frist_beim_Buchen_vorbei_nennt_die_Bestaetigung_kein_Erstattungsdatum_und_kein_online_bis()
+    {
+        var start = TestSpa.At(10);
+        var late = new OnlineAppointment(Guid.NewGuid(), Guid.NewGuid(), "Spa Wien", "Europe/Vienna", "Massage", start, start.AddHours(1), 80m, "EUR",
+            OnlineAppointmentState.Booked, start.AddHours(-48), false, false, LocationContact.Empty,
+            new OnlineCardGuarantee(40m, "EUR", 50, CardGuaranteeStatus.Pending, null, true, 48),
+            new OnlineDeposit(24m, "EUR", 30, OnlineDepositStatus.Pending, null, true, 48, null, null));
+        static string Text(OnlineAppointment a, string lang) =>
+            OnlineMails.Confirmation("eva@example.at", new GuestName("Eva", "Frau Muster"), a, "https://x/t", "https://x/a", lang).Text.ReplaceLineEndings("\n");
+
+        var text = Text(late, "de");
+        Assert.Contains("Die Frist für eine kostenlose Absage ist für diesen Termin schon abgelaufen.", text, StringComparison.Ordinal);
+        Assert.Contains("Wenn Sie absagen oder nicht kommen, bleibt die Anzahlung von 24,00 EUR beim Spa. Sagt das Spa ab, bekommen Sie sie zurück.", text, StringComparison.Ordinal);
+        Assert.Contains("Wenn Sie absagen oder nicht kommen, berechnen wir 40,00 EUR", text, StringComparison.Ordinal);
+        Assert.Contains("Termin ansehen:\nhttps://x/t", text, StringComparison.Ordinal);
+        // Der 27. Februar 2027 wäre das Ende der Frist, die beim Buchen schon vorbei war.
+        foreach (var (lang, month) in new[] { ("de", "Februar"), ("en", "February"), ("fr", "février"), ("it", "febbraio") })
+        {
+            Assert.DoesNotContain(month, Text(late, lang), StringComparison.Ordinal);
+        }
+
+        var early = Text(late with { CanCancel = true }, "de");
+        Assert.Contains("Bei Absage bis Samstag, 27. Februar 2027, 10:00 Uhr bekommen Sie sie zurück", early, StringComparison.Ordinal);
+        Assert.Contains("online bis Samstag, 27. Februar 2027, 10:00 Uhr", early, StringComparison.Ordinal);
+        Assert.DoesNotContain("abgelaufen", early, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -361,6 +393,8 @@ public sealed partial class OnlineBookingTests(ApiFixture fixture)
         var cancel = await client.PostAsync($"/api/online/bookings/{confirmation.ManageToken}/cancel", null, Ct);
 
         Assert.False(view!.CanCancel);
+        Assert.True(view.FreeCancellationOver);
+        Assert.False(confirmation.Appointment.FreeCancellationOver);
         Assert.Equal(HttpStatusCode.Conflict, cancel.StatusCode);
         Assert.Equal(AppointmentStatus.Booked, (await spa.GetAsync<AppointmentDto>($"/api/appointments/{view.Id}", Ct)).Status);
     }

@@ -104,7 +104,8 @@ internal static class OnlineBookingEndpoints
                         treatment.PriceRules.Count == 0 ? null : [.. times.Select(t => treatment.PriceAt(locationId, t, zone))]));
                 }
 
-                return TypedResults.Ok(new OnlineAvailability(locationId, treatmentId, location.TimeZone, first, last, result));
+                return TypedResults.Ok(new OnlineAvailability(locationId, treatmentId, location.TimeZone, first, last, result,
+                    await portal.ShortNoticeBeforeAsync(locationId, ct)));
             })
             .WithName("FindOnlineAvailability")
             .WithSummary("Freie Startzeiten für bis zu 14 Tage ab „from“, unter Beachtung von Vorlaufzeit und Buchungshorizont.");

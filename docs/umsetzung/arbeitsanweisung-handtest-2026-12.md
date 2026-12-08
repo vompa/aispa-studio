@@ -40,9 +40,9 @@ Erledigt ist ein Paket, wenn:
 |---|---|---|---|---|---|---|---|
 | A6b | **Erledigt in T-250.** KI-Zusammenfassung im Tagesstart, Abschnitt „Personal“ | Code: `Reporting/BriefingSummaries.cs:195`, `Reporting/DailyReports.cs:98-101,185-191` | Name im Haus und Stand gehen an Claude, auch „Krankenstand“. Die Hilfe sagt: „Gesundheitsdaten bekommt die KI nicht zu sehen.“ | Abwesenheit ohne Grund („abwesend“) | – / in A6 / schwer | S | Krankenstand in den Fakten für die KI neutral nennen, Test auf `FactsText` |
 | K1 | **Erledigt in T-249** (Handtest offen). Paar-Buchung mit „Name folgt“, Termin von Gast 2 | nachgestellt | Das Terminfenster zeigt „Anamnese liegt vor“, den Bogen und die Werbe-Einwilligung der buchenden Person. Tablet und Foto sind angeboten; laut Code landen die Antworten im Bogen der buchenden Person (`AnamnesisStaffEndpoints.cs:308`). Kundenkarte und Auskunft führen den Termin als eigenen. | Für eine unbenannte Person kein Bogen und keine Einwilligung, Ausfüllen erst nach „Namen nachtragen“; der Termin ist als „für Gast 2“ gekennzeichnet | schwer / schwer / – | S K | Anamnese und Einwilligung bei Platzhalter am Server sperren und ausblenden. Hauptschaden: falsche Sicherheit vor der Behandlung |
-| P1 | Terminfenster, Anzahlung bar an der Rezeption bezahlt | nachgestellt | „Anzahlung per Link“ wird angeboten und schickt dem Gast eine Zahlungsaufforderung über den bezahlten Betrag | Kein Angebot, der Server lehnt ab | schwer / schwer / – | K | `Online/DepositRequests.cs:46-55` prüft auch `AppointmentDeposits` (nicht storniert) |
+| P1 | **Erledigt in T-251** (Handtest offen). Terminfenster, Anzahlung bar an der Rezeption bezahlt | nachgestellt | „Anzahlung per Link“ wird angeboten und schickt dem Gast eine Zahlungsaufforderung über den bezahlten Betrag | Kein Angebot, der Server lehnt ab | schwer / schwer / – | K | `Online/DepositRequests.cs:46-55` prüft auch `AppointmentDeposits` (nicht storniert) |
 | E1 | Kunden „Exportieren“ und „Kunden importieren …“, Kalender „Terminliste exportieren …“ nach einem Seitenwechsel | nachgestellt (Ursache: Code) | Kein Dialog, keine Datei, keine Meldung, bis die App neu startet | Geht bei jedem Besuch, sonst eine Meldung | schwer / schwer / – | K | Saver und Picker bei jedem Anzeigen neu setzen statt `??=`, „kein Fenster“ melden, Test „Export nach Seitenwechsel“ |
-| W1 | Online-Buchung weniger als 48 Stunden vor dem Termin | nachgestellt | Seite und Mail nennen die Erstattung bei Absage bis 48 Stunden vorher; die Mail nennt eine Frist in der Vergangenheit. Laut Code bleibt die Anzahlung beim Spa, online absagen geht dann nicht. | Vor dem Buchen klar sagen, dass die Frist vorbei ist, oder keine Anzahlung verlangen | schwer / schwer / schwer | K | `Online/OnlineMails.cs:80,420` und Buchungsseite verzweigen |
+| W1 | **Erledigt in T-253** (Handtest offen). Online-Buchung weniger als 48 Stunden vor dem Termin | nachgestellt | Seite und Mail nennen die Erstattung bei Absage bis 48 Stunden vorher; die Mail nennt eine Frist in der Vergangenheit. Laut Code bleibt die Anzahlung beim Spa, online absagen geht dann nicht. | Vor dem Buchen klar sagen, dass die Frist vorbei ist, oder keine Anzahlung verlangen | schwer / schwer / schwer | K | `Online/OnlineMails.cs:80,420` und Buchungsseite verzweigen |
 
 **Zu E1, laut Code ebenfalls betroffen, nicht nachgestellt:** `AccountingView`, `StockView`, `SubscriptionsView`, `RosterPlanView`, `TimesheetView`, `PayrollView`, damit auch DATEV- und Lohnausgaben. Offen: `PersonCardView`, `PersonDutiesView`, `PersonHrFileView`. Nicht betroffen: Kassa, Verlauf, Berichte. C3 hat vermutlich dieselbe Ursache, das ist nicht geprüft. Die Terminliste wurde nur nach einem Seitenwechsel geprüft.
 
@@ -71,7 +71,7 @@ Erledigt ist ein Paket, wenn:
 | B2 | Management-PDF, Aufbau | nachgestellt | „Das fällt auf“ steht am Ende | Nach Titel und Zeitraum | mittel | K | Reihenfolge ändern, lange Listen ans Ende |
 | B7 | Berichte, gesperrtes „Mit KI auswerten“ | nachgestellt | Kein Hinweis | Tooltip mit Grund | mittel | K | Wie K6 |
 | A3 | Assistent, Hinweis „Unvollständig“ | nachgestellt | Nennt „Stammdaten › …“, die App hat „Verwaltung › …“ | Weg wie in der App | mittel | K | Alle „Stammdaten ›“-Texte im Server anpassen |
-| W2 | Kundenbereich nach Ablauf der Stornofrist | nachgestellt | „Bitte rufen Sie uns an.“ ohne Nummer | Nummer als Link | mittel | K | `tel:`-Link des Standorts |
+| W2 | **Erledigt in T-253** (Handtest offen). Kundenbereich nach Ablauf der Stornofrist | nachgestellt | „Bitte rufen Sie uns an.“ ohne Nummer | Nummer als Link | mittel | K | `tel:`-Link des Standorts |
 
 ### 4.3 Leicht
 
@@ -175,6 +175,7 @@ Deutschland und die Schweiz sind nicht geprüft.
 | 2 Geld und Zusagen | Anzahlung, Stornofrist | P1, W1, W2 | Wortlaut W1: Frage 3 |
 | 3 Export und Dokumente | Saver und Picker, Zeichensatz, Rechnung, Management-PDF | E1, C3, T1, P3, B1, B2, C4 | – |
 | 4 Kassa ohne Verbindung | Wiederverbinden, Listen neu laden | P11, P4, P12, P13 | Frage 2 für die Dringlichkeit |
+| 4b Anzahlung kassieren (T-265) | Knopf im Terminfenster nach ADR 0047, Rezeption sieht „bezahlt“ (entschieden 08.12.2026: nach Paket 4) | Fund aus Paket 2 | – |
 | 5 Breiten und Hinweise | Beleg, Lager, Berichte-Kopf, gesperrte Knöpfe | P2, L2, H2, K6, B7 | – |
 | 6 Regeln und Texte | Chargen, E-Mail, Verlauf, Datum, Wege, Zahlen | L1, C1, C2, K3, H3, A3 | – |
 | 7 Kleinkram | Abschnitt 4.3 und angenommene Vorschläge aus 4.4 | – | Fragen 1 und 5 |

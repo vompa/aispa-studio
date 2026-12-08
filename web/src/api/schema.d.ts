@@ -12909,6 +12909,8 @@ export interface components {
             lateMinutes?: null | number;
             /** @default false */
             canReportLate: boolean;
+            /** @default false */
+            freeCancellationOver: boolean;
         };
         /** @enum {unknown} */
         OnlineAppointmentState: "Booked" | "Cancelled" | "Past";
@@ -12917,6 +12919,8 @@ export interface components {
             language: string;
             suggestions: components["schemas"]["OnlineSuggestedTime"][];
             disclosure: string;
+            /** Format: date-time */
+            shortNoticeBefore?: null | string;
         };
         OnlineAssistantQuestion: {
             question: string;
@@ -12932,6 +12936,8 @@ export interface components {
             /** Format: date */
             lastBookableDate: string;
             days: components["schemas"]["OnlineDay"][];
+            /** Format: date-time */
+            shortNoticeBefore?: null | string;
         };
         OnlineBookingConfirmation: {
             appointment: components["schemas"]["OnlineAppointment"];

@@ -118,6 +118,7 @@ Hier steht eine eigene Anzahlung nur für diese Behandlung, in Prozent des Termi
 
 - Ist das Feld leer, gilt die Anzahlung aus der Online-Buchung des Standorts. Bei 0 gibt es für diese Behandlung nie eine Anzahlung.
 - Ein Wert über 0 gilt statt des Werts des Standorts. Ein Beispiel ist 100 für ein Ritual, das jemand vorbereiten muss.
+- Beginnt der Termin schon in der Stornofrist, sagt die Buchung das vorher. Näheres steht unter [Anzahlung des Standorts](hilfe:standorte#anzahlung).
 - Verlangt die Behandlung eine Anzahlung, braucht sie keine Karte für die Ausfallgebühr. Die Anzahlung wirkt nur mit eingerichtetem Zahlungsanbieter und aktiver Kassa am Standort.
 
 ### Hinweis für Gäste {#hinweis-fuer-gaeste}

@@ -199,7 +199,9 @@ public sealed record OnlineAssistantQuestion(string Question);
 /// <summary>Vorgeschlagene freie Zeit; gebucht wird über die normale Online-Buchung.</summary>
 public sealed record OnlineSuggestedTime(Guid TreatmentId, string TreatmentName, DateTimeOffset Start);
 
-public sealed record OnlineAssistantAnswer(string Text, string Language, IReadOnlyList<OnlineSuggestedTime> Suggestions, string Disclosure);
+/// <summary><c>ShortNoticeBefore</c> wie bei <see cref="OnlineAvailability"/>: Vorschläge davor liegen schon in der Stornofrist.</summary>
+public sealed record OnlineAssistantAnswer(string Text, string Language, IReadOnlyList<OnlineSuggestedTime> Suggestions, string Disclosure,
+    DateTimeOffset? ShortNoticeBefore = null);
 
 /// <summary>
 /// Wunsch aus der KI-Anfrage im Kalender (Strg+K) als bearbeitbare Bausteine, in Ortszeit des Standorts.

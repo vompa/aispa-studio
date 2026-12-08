@@ -1,6 +1,7 @@
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Mail;
 using AispaStudio.Api.MailIntake;
+using AispaStudio.Api.Pos;
 using AispaStudio.Api.Scheduling;
 using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
@@ -184,6 +185,11 @@ public static class RemindUnsecuredBookingHandler
 
         var tenants = services.GetRequiredService<TenantContext>();
         tenants.Use(tenantId);
+        if (message.Deposit && await AppointmentDepositQueries.IsDepositPaidAsync(db, appointmentId, ct))
+        {
+            return;
+        }
+
         var portal = services.GetRequiredService<OnlinePortal>();
         var appointment = await portal.LoadAppointmentAsync(appointmentId, ct);
         if (appointment is null || appointment.Status != AppointmentStatus.Booked || appointment.Start <= message.At)

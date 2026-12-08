@@ -47,6 +47,8 @@ export function CardGuaranteeBox({
 
   if (!card) return null
   const amount = formatPrice(card.feeAmount, card.currency, lang)
+  // Der Server sagt, ob die Frist vorbei ist; canCancel taugt dafür nicht, weil es für zahlende Dritte immer „nein“ ist.
+  const deadlinePassed = appointment.freeCancellationOver
   const holdUntil =
     card.holdUntil && appointment.state === 'Booked' ? t.cardHoldUntil(formatDateTime(card.holdUntil, appointment.timeZone, lang)) : null
 
@@ -70,7 +72,7 @@ export function CardGuaranteeBox({
       {failed && <Alert>{t.errorGeneric}</Alert>}
       {card.status === 'AwaitingConsent' && appointment.state === 'Booked' && accept && (
         <>
-          <p id={`card-terms-${appointment.id}`}>{t.feeTerms(card.feePercent, amount, card.deadlineHours)}</p>
+          <p id={`card-terms-${appointment.id}`}>{t.feeTerms(card.feePercent, amount, card.deadlineHours, deadlinePassed)}</p>
           <label className="check">
             <input
               type="checkbox"

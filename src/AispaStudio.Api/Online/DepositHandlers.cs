@@ -193,7 +193,7 @@ public static partial class RefundOnlineDepositHandler
 /// <summary>
 /// Gibt den Termin frei, weil die Anzahlung in der Frist nicht bezahlt wurde: zuerst wechselt die Anzahlung auf „freigegeben“ (nur aus
 /// „ausstehend“ oder „abgebrochen“), damit eine gleichzeitig gemeldete Zahlung gewinnt; dann wird storniert, die Warteliste rückt
-/// nach, und der Gast bekommt eine Mail.
+/// nach, und der Gast bekommt eine Mail. Ist die Anzahlung an der Kassa bezahlt, bleibt der Termin und die Frist entfällt.
 /// </summary>
 public static class ReleaseUnpaidDepositHandler
 {
@@ -216,6 +216,14 @@ public static class ReleaseUnpaidDepositHandler
         var appointment = await db.Appointments.AsNoTracking().FirstOrDefaultAsync(a => a.Id == deposit.AppointmentId, ct);
         if (appointment is null || appointment.Status != AppointmentStatus.Booked || appointment.Start <= now)
         {
+            return;
+        }
+
+        if (await AppointmentDepositQueries.IsDepositPaidAsync(db, appointment.Id, ct))
+        {
+            // Ohne das Leeren der Frist reihte jeder Lauf die Freigabe von Neuem ein.
+            await online.Deposits.Where(d => d.Id == deposit.Id)
+                .ExecuteUpdateAsync(u => u.SetProperty(d => d.ReleaseAt, (DateTimeOffset?)null), ct);
             return;
         }
 

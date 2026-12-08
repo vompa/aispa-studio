@@ -181,6 +181,18 @@ public sealed partial class ViewTests
     }, ReceptionApi().On($"GET {DepositStateRoute}", DepositState()));
 
     [Fact]
+    public Task Termin_mit_Anzahlung_an_der_Kassa_hat_keinen_Knopf_Anfordern_oder_erneut_Senden() => Render("hell", "termin-anzahlung-kassa", async (window, main) =>
+    {
+        var calendar = await OpenSelected(main);
+
+        Assert.False(IsShown(window, "RequestDepositButton"));
+        Assert.False(IsShown(window, "DepositCard"));
+        return calendar;
+    }, ReceptionApi()
+        .On($"GET {DepositStateRoute}", null, HttpStatusCode.NoContent)
+        .On($"GET {DepositStateRoute}/offer", new DepositRequestOffer(false, 30m, "EUR", 30, "Für diesen Termin gibt es schon eine Anzahlung.")));
+
+    [Fact]
     public Task Termin_mit_voller_Zahlung_heisst_Vorauszahlung() => Render("hell", "termin-vorauszahlung", async (window, main) =>
     {
         var calendar = await OpenSelected(main);

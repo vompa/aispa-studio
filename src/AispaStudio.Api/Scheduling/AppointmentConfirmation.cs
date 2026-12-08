@@ -1,5 +1,6 @@
 using System.Globalization;
 using AispaStudio.Api.Documents;
+using AispaStudio.Api.Online;
 using AispaStudio.Contracts;
 
 namespace AispaStudio.Api.Scheduling;
@@ -15,8 +16,8 @@ internal static class AppointmentConfirmation
     /// <summary>Ein Teil der Buchung, wie die Bestätigung ihn zeigt.</summary>
     public sealed record Part(Appointment Appointment, string Guest, string EmployeeFirstName);
 
-    /// <summary>Alles, was die Bestätigung braucht: die Teile (der angefragte Termin zuerst in seiner Reihenfolge), Standort, Währung und die Regeln des Standorts.</summary>
-    public sealed record Booking(IReadOnlyList<Part> Parts, Location Location, LocationOnlineRules Rules, TimeZoneInfo Zone);
+    /// <summary>Alles, was die Bestätigung braucht: die Teile (der angefragte Termin zuerst in seiner Reihenfolge), Standort, Währung, die Regeln des Standorts und der Zeitpunkt der Erstellung.</summary>
+    public sealed record Booking(IReadOnlyList<Part> Parts, Location Location, LocationOnlineRules Rules, TimeZoneInfo Zone, DateTimeOffset CreatedAt);
 
     public static string FileName(Booking booking, Guid appointmentId)
     {
@@ -114,14 +115,18 @@ internal static class AppointmentConfirmation
         }
     }
 
-    /// <summary>Stornofrist und Hinweis des Standorts (Online-Regeln); ohne Frist und ohne Hinweis steht nichts da.</summary>
+    /// <summary>
+    /// Stornofrist und Hinweis des Standorts (Online-Regeln); ohne Frist und ohne Hinweis steht nichts da. Ist die Frist beim Erstellen schon vorbei,
+    /// steht statt des Zeitpunkts nur, dass sie abgelaufen ist.
+    /// </summary>
     private static string? Cancellation(Booking booking, DateTimeOffset start)
     {
         var lines = new List<string>();
-        if (booking.Rules.CancellationDeadlineHours > 0)
+        if (CardGuarantees.CancellationDeadline(start, booking.Rules.CancellationDeadlineHours) is { } until)
         {
-            var until = start.AddHours(-booking.Rules.CancellationDeadlineHours);
-            lines.Add($"Sie können kostenlos absagen oder verschieben bis {DocumentBuilder.DateTime(until, booking.Zone)} Uhr ({booking.Rules.CancellationDeadlineHours} Stunden vor dem Termin).");
+            lines.Add(until < booking.CreatedAt
+                ? "Die Frist für eine kostenlose Absage oder Verschiebung ist abgelaufen."
+                : $"Sie können kostenlos absagen oder verschieben bis {DocumentBuilder.DateTime(until, booking.Zone)} Uhr ({booking.Rules.CancellationDeadlineHours} Stunden vor dem Termin).");
         }
 
         if (!string.IsNullOrWhiteSpace(booking.Rules.CancellationPolicy))

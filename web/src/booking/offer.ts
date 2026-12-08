@@ -17,6 +17,12 @@ export function routeUrl(destination: string, apple: boolean) {
   return apple ? `https://maps.apple.com/?daddr=${target}` : `https://www.google.com/maps/dir/?api=1&destination=${target}`
 }
 
+/** Link zum Anrufen: nur Ziffern und das führende Plus; die „(0)“ einer internationalen Schreibweise fällt weg. */
+export function telUrl(phone: string) {
+  const dialled = phone.trim().startsWith('+') ? phone.replace('(0)', '') : phone
+  return `tel:${dialled.replace(/(?!^\+)\D/g, '')}`
+}
+
 /** Gerät von Apple (iPhone, iPad, Mac); iPadOS meldet sich im Browser als „Macintosh“. */
 export function isAppleDevice(nav: Pick<Navigator, 'userAgent'> = navigator) {
   return /iPhone|iPad|iPod|Macintosh/.test(nav.userAgent)

@@ -47960,6 +47960,10 @@
           "canReportLate": {
             "type": "boolean",
             "default": false
+          },
+          "freeCancellationOver": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -47993,6 +47997,13 @@
           },
           "disclosure": {
             "type": "string"
+          },
+          "shortNoticeBefore": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
@@ -48042,6 +48053,13 @@
             "items": {
               "$ref": "#/components/schemas/OnlineDay"
             }
+          },
+          "shortNoticeBefore": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },

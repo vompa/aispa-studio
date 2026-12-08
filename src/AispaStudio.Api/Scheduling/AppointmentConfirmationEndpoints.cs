@@ -22,9 +22,9 @@ internal static class AppointmentConfirmationEndpoints
         var group = routes.MapGroup("/api/appointments/{appointmentId:guid}/confirmation").WithTags("Kalender").RequirePermission(AccessRight.ViewCalendar);
 
         group.MapGet("/pdf", async Task<Results<FileContentHttpResult, NotFound>> (
-                Guid appointmentId, ClaimsPrincipal user, AispaDbContext db, OnlineRules rules, DocumentHeaders headers, CancellationToken ct) =>
+                Guid appointmentId, ClaimsPrincipal user, AispaDbContext db, OnlineRules rules, DocumentHeaders headers, TimeProvider time, CancellationToken ct) =>
             {
-                if (await LoadAsync(appointmentId, db, rules, ct) is not { } booking)
+                if (await LoadAsync(appointmentId, db, rules, time, ct) is not { } booking)
                 {
                     return TypedResults.NotFound();
                 }
@@ -36,21 +36,21 @@ internal static class AppointmentConfirmationEndpoints
             .WithSummary("Terminbestätigung als PDF: Gast, alle Teile der Buchung, Tag, Uhrzeit, Dauer, Person (Vorname), Standort mit Adresse, Preis, Stornofrist und „Was mitbringen“.");
 
         group.MapGet("/send", async Task<Results<Ok<DocumentMailDraft>, NotFound>> (
-                Guid appointmentId, ClaimsPrincipal user, AispaDbContext db, OnlineRules rules, DocumentHeaders headers, CancellationToken ct) =>
-                await PrepareAsync(appointmentId, user, db, rules, headers, ct) is { } prepared ? TypedResults.Ok(prepared.Draft) : TypedResults.NotFound())
+                Guid appointmentId, ClaimsPrincipal user, AispaDbContext db, OnlineRules rules, DocumentHeaders headers, TimeProvider time, CancellationToken ct) =>
+                await PrepareAsync(appointmentId, user, db, rules, headers, time, ct) is { } prepared ? TypedResults.Ok(prepared.Draft) : TypedResults.NotFound())
             .WithName("AppointmentConfirmationMailDraft")
             .WithSummary("Vorbelegung für „Per Mail senden“: Adresse des Gastes aus der Kundenkarte, Betreff und Text.");
 
         group.MapPost("/send", async Task<Results<Accepted, NotFound, ValidationProblem>> (
                 Guid appointmentId, SendDocumentRequest request, ClaimsPrincipal user, AispaDbContext db, OnlineRules rules, DocumentHeaders headers,
-                SentDocuments sent, TenantContext tenants, IMessageBus bus, CancellationToken ct) =>
+                SentDocuments sent, TenantContext tenants, IMessageBus bus, TimeProvider time, CancellationToken ct) =>
             {
                 if (DocumentMails.Validate(request) is { } errors)
                 {
                     return TypedResults.ValidationProblem(errors);
                 }
 
-                if (await PrepareAsync(appointmentId, user, db, rules, headers, ct) is not { } prepared)
+                if (await PrepareAsync(appointmentId, user, db, rules, headers, time, ct) is not { } prepared)
                 {
                     return TypedResults.NotFound();
                 }
@@ -68,9 +68,9 @@ internal static class AppointmentConfirmationEndpoints
     }
 
     private static async Task<PreparedConfirmation?> PrepareAsync(
-        Guid appointmentId, ClaimsPrincipal user, AispaDbContext db, OnlineRules rules, DocumentHeaders headers, CancellationToken ct)
+        Guid appointmentId, ClaimsPrincipal user, AispaDbContext db, OnlineRules rules, DocumentHeaders headers, TimeProvider time, CancellationToken ct)
     {
-        if (await LoadAsync(appointmentId, db, rules, ct) is not { } booking)
+        if (await LoadAsync(appointmentId, db, rules, time, ct) is not { } booking)
         {
             return null;
         }
@@ -82,7 +82,8 @@ internal static class AppointmentConfirmationEndpoints
     }
 
     /// <summary>Der Termin mit den anderen Teilen seiner Buchung (gleiche Gruppe am selben Standort, ohne stornierte) und den Regeln des Standorts; null, wenn es den Termin nicht gibt.</summary>
-    private static async Task<AppointmentConfirmation.Booking?> LoadAsync(Guid appointmentId, AispaDbContext db, OnlineRules rules, CancellationToken ct)
+    private static async Task<AppointmentConfirmation.Booking?> LoadAsync(
+        Guid appointmentId, AispaDbContext db, OnlineRules rules, TimeProvider time, CancellationToken ct)
     {
         var main = await db.Appointments.AsNoTracking().FirstOrDefaultAsync(a => a.Id == appointmentId, ct);
         if (main is null)
@@ -99,7 +100,7 @@ internal static class AppointmentConfirmationEndpoints
             .ToDictionary(e => e.Id, e => FirstName(e.DisplayName, e.PreferredName));
         var location = await db.Locations.AsNoTracking().FirstAsync(l => l.Id == main.LocationId, ct);
         var parts = appointments.Select(a => new AppointmentConfirmation.Part(a, GuestName(a), employees.GetValueOrDefault(a.EmployeeId, ""))).ToList();
-        return new AppointmentConfirmation.Booking(parts, location, await rules.ForAsync(location.Id, ct), LocalTime.Zone(location.TimeZone));
+        return new AppointmentConfirmation.Booking(parts, location, await rules.ForAsync(location.Id, ct), LocalTime.Zone(location.TimeZone), time.GetUtcNow());
     }
 
     private static string GuestName(Appointment appointment) =>
