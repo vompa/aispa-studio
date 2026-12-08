@@ -6,21 +6,21 @@ Je Maske ein Prüfgang, den eine Person in einem Zug an der laufenden App durchg
 
 | Thema | Schritte | offen | gesehen | nicht bestanden | Sonderumgebung | durch Test belegt | zuletzt gesehen | Result |
 |---|---:|---:|---:|---:|---:|---:|---|---|
-| [Kalender](calendar.md) | 77 | 31 | 38 | 1 | 5 | 2 | 30.11.2026 | ☐ |
-| [Kunden](customers.md) | 20 | 9 | 4 | 0 | 6 | 1 | 30.11.2026 | ☐ |
-| [Verlauf und Anfragen](history-and-requests.md) | 41 | 22 | 16 | 0 | 0 | 3 | 30.11.2026 | ☐ |
-| [Kassa](pos.md) | 51 | 18 | 13 | 0 | 20 | 0 | 30.11.2026 | ☐ |
+| [Kalender](calendar.md) | 77 | 24 | 44 | 2 | 5 | 2 | 08.12.2026 | ☒ |
+| [Kunden](customers.md) | 20 | 7 | 6 | 0 | 6 | 1 | 08.12.2026 | ☐ |
+| [Verlauf und Anfragen](history-and-requests.md) | 41 | 21 | 17 | 0 | 0 | 3 | 08.12.2026 | ☐ |
+| [Kassa](pos.md) | 51 | 12 | 18 | 1 | 20 | 0 | 08.12.2026 | ☒ |
 | [Kassa einrichten](pos-setup.md) | 23 | 0 | 17 | 0 | 6 | 0 | 28.11.2026 | ☑ |
 | [Lager](stock.md) | 11 | 2 | 9 | 0 | 0 | 0 | 30.11.2026 | ☐ |
-| [Team und Wochenplan](team.md) | 39 | 16 | 20 | 0 | 3 | 0 | 30.11.2026 | ☐ |
-| [Zahlen und Berichte](reports.md) | 61 | 12 | 19 | 2 | 28 | 0 | 30.11.2026 | ☐ |
+| [Team und Wochenplan](team.md) | 39 | 13 | 23 | 0 | 3 | 0 | 08.12.2026 | ☐ |
+| [Zahlen und Berichte](reports.md) | 61 | 12 | 19 | 3 | 27 | 0 | 30.11.2026 | ☒ |
 | [Verwaltung](admin.md) | 22 | 5 | 11 | 0 | 6 | 0 | 30.11.2026 | ☐ |
 | [Hilfe und Assistent](help-and-assistant.md) | 38 | 9 | 12 | 0 | 17 | 0 | 30.11.2026 | ☐ |
-| [Leiste, Farbschema, Schrift, Start und Beenden](shell.md) | 36 | 8 | 16 | 2 | 10 | 0 | 30.11.2026 | ☐ |
-| [Handy-Apps, Kundenbereich und Mails](web-apps.md) | 25 | 20 | 0 | 0 | 5 | 0 | – | ☐ |
-| [Export, Import und PDF-Ausgaben](export-and-pdf.md) | 67 | 53 | 0 | 0 | 14 | 0 | – | ☐ |
+| [Leiste, Farbschema, Schrift, Start und Beenden](shell.md) | 36 | 5 | 20 | 1 | 10 | 0 | 08.12.2026 | ☒ |
+| [Handy-Apps, Kundenbereich und Mails](web-apps.md) | 25 | 18 | 3 | 0 | 4 | 0 | 08.12.2026 | ☐ |
+| [Export, Import und PDF-Ausgaben](export-and-pdf.md) | 67 | 44 | 7 | 2 | 14 | 0 | 08.12.2026 | ☒ |
 | [Prüfungen mit eigener Umgebung](special-setups.md) | 72 | 1 | 0 | 0 | 71 | 0 | – | ☐ |
-| **Summe** | 583 | 206 | 175 | 5 | 191 | 6 | | |
+| **Summe** | 583 | 173 | 206 | 9 | 189 | 6 | | |
 
 Aus 779 Schritten in 161 Blöcken des Archivs sind 583 Schritte geworden. Die Zahlen schreibt ein Skript aus den Themendateien; nach einem Prüfgang werden sie neu erzeugt.
 

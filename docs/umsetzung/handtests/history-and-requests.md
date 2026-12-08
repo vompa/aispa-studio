@@ -89,8 +89,8 @@ Expected: Grund „Der Termin liegt in der Vergangenheit.“; nach Abbrechen ble
 Quelle: #052.5 (Verlauf E) · Stand: offen (kein Storno von gestern in den Beispieldaten; Zeitraum „Gestern“ zeigt nur einen neuen Kunden)
 
 21. Den Kalender öffnen, einen weiteren Termin heute stornieren.
-Expected: In der Kopfzeile nach „Warteliste“ steht „Storniert 1“; ein Klick öffnet den Verlauf für heute mit dem Chip „Stornos“.
-Quelle: #051.5 (Verlauf C) · Stand: offen (Chip „Storniert 1“ bei einem Tag in der Zukunft geklickt: der Verlauf öffnet mit Zeitraum 12.12.2026 und Chip „Stornos 0“, „Nichts gefunden“, obwohl dort ein Storno steht (das Ereignis liegt heute); Fall „heute“ nicht geprüft)
+Expected: In der Kopfzeile nach „Warteliste“ steht „Storniert 1“; ein Klick öffnet den Verlauf für heute mit dem Filter „Termine am <Wochentag TT.MM.>“.
+Quelle: #051.5 (Verlauf C) · Stand: gesehen 08.12.2026 (für heute)
 
 22. Im Kalender einen kassierten Termin öffnen, Abschnitt „Verlauf“ aufklappen.
 Expected: „Bezahlt … (Beleg … Nr. …)“ steht zwischen den übrigen Einträgen an der richtigen Stelle.

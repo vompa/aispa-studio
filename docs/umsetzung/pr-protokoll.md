@@ -10642,3 +10642,11 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Nicht geprüft:** volle Suite und die ganze Klasse `ViewTests`, CI nach der Änderung, Sicht im echten Fenster.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen oder geänderten Oberflächen-, Hilfe- oder Katalogtexte; Sperrliste unverändert.
 - **Testaufwand:** keine neuen Testmethoden, drei angepasst. Langsame Läufe: rot 1, zwei Messläufe zur Spaltenbreite, grün 1 (rund 15 Minuten); ein Lauf mehr als das Budget von drei, wegen der Messung.
+
+## Handtest-Lauf und Arbeitsanweisung (08.12.2026)
+
+- **Auftrag** (Auftraggeber, 08.12.2026): fehlende Handtests nach Themen durchführen, Fehler mit Schwere erfassen, schwere Funde nachprüfen lassen, am Ende eine Arbeitsanweisung.
+- **Was:** [Arbeitsanweisung](arbeitsanweisung-handtest-2026-12.md) mit Befunden, Entscheidungsfragen und Paketen; Stand je Schritt in den Handtest-Dateien nachgetragen, überholte Erwartungen berichtigt. Kein Code geändert.
+- **Detailentscheidungen:** Fester Stand `bce03f96`, im Lauf nichts behoben. Schwere Funde von Claude Opus nachgestuft, unsichere zusätzlich blind von Claude Fable.
+- **Geprüft:** an der laufenden Windows-App und im Browser mit Demo-Daten; Zahlen je Thema in der Arbeitsanweisung, Abschnitt 7.
+- **Nicht geprüft:** siehe Arbeitsanweisung, Abschnitt 8. Keine Tests und keine CI, weil nur Doku geändert ist.

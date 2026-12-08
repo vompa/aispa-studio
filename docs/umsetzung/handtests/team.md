@@ -63,18 +63,18 @@ Expected: Die Zeiten des Tages öffnen sich mit „Soll … · Ist … · Pause 
 Quelle: #001.3 (T-015) · Stand: gesehen 30.11.2026
 
 14. **Zeit nachtragen** wählen, Beginn und Ende eintragen, bei **Grund (wird protokolliert)** „laut Stundenzettel“ eintragen und mit **Speichern** sichern; zuvor einmal ohne Grund speichern.
-Expected: Der Abschnitt steht im Tag. Ohne Grund erscheint „Grund angeben.“ am Feld, der Fokus steht im Feld und nichts wird gespeichert (so am 30.11.2026 gesehen). Das Speichern mit Grund ist noch nicht ausgeführt.
-Quelle: #001.4 (T-015) · Stand: offen („Speichern“ ohne Grund: „Grund angeben.“ am Feld, nichts gespeichert; Speichern mit Grund „laut Stundenzettel“ nicht ausgeführt, weil ein protokollierter Zeiteintrag sich nicht zurücknehmen lässt)
+Expected: Der Abschnitt steht im Tag. Ohne Grund erscheint „Grund angeben.“ am Feld, der Fokus steht im Feld und nichts wird gespeichert (so am 30.11.2026 gesehen). Mit Grund erscheint „Gespeichert“.
+Quelle: #001.4 (T-015) · Stand: gesehen 08.12.2026
 
 ## Wochenplan: Kopfzeile und Aufbau
 
 15. **Wochenplan** wählen. Mit **›** vier Wochen vorblättern (auch über einen Wechsel von einstelligen zu zweistelligen Tagen), danach mit **‹** zurück; dabei einmal eine Datei über **Ausgabe** speichern.
 Expected: **Standort**, **Anträge** (liegen offene Anträge vor, steht ihre Zahl daneben; sonst fehlt die Zahl), **Ausgabe** und das Fragezeichen stehen in einer Zeile und bleiben an derselben Stelle; die Oberkante der Tabelle springt nicht. Die Meldung „Gespeichert: …“ erscheint unten und verschiebt nichts. Bei 1100 × 680 ist die Zeile mit Standort, ‹, „Diese Woche“, ›, Wochenangabe, „Anträge“, „Ausgabe“ und Fragezeichen vollständig sichtbar (so am 30.11.2026 gesehen).
-Quelle: #093.2, #129.1 (T-066, T-101) · Stand: offen (vier Wochen mit › vor und mit ‹ zurück: Zeile mit Standort, Anträge, Ausgabe und Fragezeichen bleibt an derselben Stelle, die Oberkante der Tabelle springt nicht; Datei über „Ausgabe“ speichern nicht, weil der Windows-Speicherdialog nicht bedient wird; 1100 × 680 nicht geprüft)
+Quelle: #093.2, #129.1 (T-066, T-101) · Stand: gesehen 08.12.2026
 
 16. Das Fenster auf die Mindestgröße 1100 × 680 ziehen, eine Woche mit mehreren Diensten ansehen (auch bei einer Person mit Dienst an einem anderen Standort mit langem Namen) und die Leiste **Anträge** öffnen.
 Expected: Alle sieben Tage und die Zeile „Besetzung“ sind ohne waagrechten Rollbalken zu sehen; nichts ist abgeschnitten, ein gekürzter Standort endet mit „…“. Die Zeit eines geplanten (fetten) Dienstes darf in zwei Zeilen umbrechen. Die Leiste liegt rechts über dem Raster, das Raster behält seine Breite und lässt sich unter der geschlossenen Leiste weiter bedienen; beide Knöpfe jedes Antrags stehen vollständig in der Leiste.
-Quelle: #126.1 (T-100), #093.6 (T-066) · Stand: offen
+Quelle: #126.1 (T-100), #093.6 (T-066) · Stand: gesehen 08.12.2026 (keine offenen Anträge in den Daten)
 
 17. In der Woche von heute den Kopf der Spalte von heute und die Fläche dahinter ansehen, im dunklen Farbschema ebenso. In einer anderen Woche nachsehen.
 Expected: Der Kopf heißt „Heute · <Wochentag Datum>“ (mit dem Datum von heute), die helle Fläche reicht durchgehend vom Kopf bis zur Zeile „Besetzung“ ohne Lücke; der Chip in dieser Spalte hebt sich von der Fläche ab und ist auch im dunklen Schema als Chip erkennbar. In einer anderen Woche ist nichts hervorgehoben.

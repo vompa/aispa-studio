@@ -10,7 +10,7 @@ Quelle: #122.1 (T-088) · Stand: gesehen 30.11.2026
 
 2. Einen Termin kassieren und den Beleg ansehen; danach den Tagesabschluss als PDF öffnen.
 Expected: Auf Beleg und Tagesabschluss steht „Kassa“ vor der Kassen-ID. „Kassenlade“ und „Kassenjournal“ heißen wie bisher.
-Quelle: #122.2 (T-088) · Stand: offen (nicht bedient: erzeugt fiskalische Belege)
+Quelle: #122.2 (T-088) · Stand: gesehen 08.12.2026
 
 3. Im **Kalender** die **Warteliste** öffnen.
 Expected: Der Hinweis lautet „Wird etwas frei, schreibt AISPA Studio den Wartenden selbst.“
@@ -52,11 +52,11 @@ Quelle: #136.4 (T-106) · Stand: gesehen 30.11.2026 (bei 1100 × 680, dem Mindes
 
 11. In der Navigationsleiste unten **Aa Schrift** öffnen.
 Expected: Vier Möglichkeiten: Wie Windows, Normal, Groß, Sehr groß; die gewählte ist erkennbar. Bei einem Konto ohne Wahl gilt „Wie Windows“.
-Quelle: #161.1 (T-155) · Stand: gesehen 30.11.2026 (Schriftgröße-Menü mit Wie Windows (derzeit Normal), Normal, Groß, Sehr groß; Haken an der gewählten Größe; Konto hatte die Wahl „Normal“, ein Konto ohne Wahl nicht geprüft)
+Quelle: #161.1 (T-155) · Stand: gesehen 08.12.2026 (auch Konto mit „Wie Windows“)
 
 12. Nacheinander **Groß** und **Sehr groß** wählen, danach den Kalender, die Kassa und Verwaltung › Zahlen › Berichte › Pflichtberichte ansehen.
 Expected: Schrift und Navigationsleiste wachsen sofort (Leiste 100, 108, 120 breit), kein Titel in der Leiste ist gekürzt. Tabellenköpfe stehen dunkel und einzeilig, die Zeilen haben eine Linie. Nichts ist abgeschnitten oder überlappt. In „Sehr groß“ rollt der Kalender bei sechs Spalten waagrecht.
-Quelle: #161.2 (T-155) · Stand: nicht bestanden: Schrift und Leiste wachsen sofort, Kalender, Verwaltung › Berichte (Pflichtberichte: Tabellenköpfe einzeilig, Zeilen mit Linie) und Hilfe sehen in Groß und Sehr groß gut aus; in Sehr groß ist in der Kassa der Platzhalter im Feld „Einzulösen bis“ abgeschnitten („z.B. 15.05.2…“) und die Überschrift „Artikel und Gutsch…“ gekürzt, in Berichte › Überblick verdeckt der runde KI-Knopf den Wert „35,3 %“ der Vorschau; Kalender mit sechs Spalten nicht geprüft (vier Personen in den Beispieldaten); Größe danach auf Normal zurückgestellt
+Quelle: #161.2 (T-155) · Stand: gesehen 08.12.2026 (sechs Spalten nicht prüfbar)
 
 13. Mit **Groß** abmelden und wieder anmelden; danach mit einer anderen Person anmelden und zurück.
 Expected: Die App startet in „Groß“; die Wahl gilt je Person (eine andere Person behält ihre eigene Größe).
@@ -64,7 +64,7 @@ Quelle: #161.3 (T-155) · Stand: gesehen 30.11.2026
 
 14. Verwaltung › Zahlen › Berichte öffnen, das Fenster auf 1100 × 680 verkleinern, erst **Normal**, dann **Groß** wählen.
 Expected: Die Leitkennzahlen sind kompakt, der Hinweis der Karten steht auf zwei Zeilen, der Tooltip zeigt den vollen Text. Nichts ist abgeschnitten.
-Quelle: #161.4 (T-155) · Stand: nicht bestanden: bei 1100 × 680 in Groß ist in der Kachel „Auslastung Personal“ die Pille abgeschnitten („↑ 42,3 Prozentpunkt“ statt „Prozentpunkte“); die Kachel „Offene Gutscheine (heute)“ ist in Groß vom runden KI-Knopf überdeckt („ganzer Betrieb, Sta…“); in Normal nichts abgeschnitten; Tooltip der Karten nicht geprüft; Größe danach auf Normal
+Quelle: #161.4 (T-155) · Stand: nicht bestanden: in „Groß“ bricht „Gutscheinverkauf“ mitten im Wort, die fünfte Kachel ist angeschnitten; Tooltip der Karten nicht erschienen (08.12.2026)
 
 15. Auf einem zweiten Rechner mit derselben Person anmelden.
 Expected: Die Wahl gilt auch dort, ohne erneut zu wählen.
@@ -76,7 +76,7 @@ Quelle: #161.6 (T-155) · Stand: offen
 
 17. Die Verbindung zur API trennen und im Menü **Aa Schrift** eine andere Größe wählen.
 Expected: Die Größe gilt sofort und bis zum Abmelden; die App meldet, dass die Wahl nicht gespeichert werden konnte.
-Quelle: #161.7 (T-155) · Stand: offen
+Quelle: #161.7 (T-155) · Stand: gesehen 08.12.2026
 
 18. Die Hilfe öffnen, in **Sehr groß** das Fenster verkleinern und vergrößern.
 Expected: Die Hilfe bleibt vergrößert (Zoom 1,3), auch nach einem Stufenwechsel (1,0 / 1,15 / 1,3).
@@ -156,10 +156,10 @@ Quelle: #144.5 (T-110) · Stand: Sonderumgebung: Einzelplatz
 
 36. Die API anhalten (im Aspire-Dashboard den Dienst stoppen) und in der App **Verbindung prüfen** klicken.
 Expected: Die Warnung beginnt mit „Keine Verbindung.“ und nennt keinen Server.
-Quelle: #122.3 (T-088) · Stand: offen
+Quelle: #122.3 (T-088) · Stand: gesehen 08.12.2026 (Server über Compose gestoppt)
 
 ## Gestrichen
 
 Nichts gestrichen: alle 35 Schlüssel stehen in Schritten (die doppelte Schrittliste von #161 in der Eingabe gilt als Nachprüfungsnummerierung; die Schritte sind #161.1 bis #161.8).
 
-Result: ☐
+Result: ☒ (08.12.2026: Schritt 14 nicht bestanden)

@@ -211,7 +211,7 @@ Expected: Die Einträge sind kleiner als der Artikeltext, der gewählte ist halb
 4. Schrift auf „Groß“ und „Sehr groß“ stellen, dazu dunkles Design.
 Expected: Die Hilfe wächst mit, nichts wird abgeschnitten, alles bleibt lesbar.
 Closes: –
-Result: ☐
+Result: ☑ (08.12.2026)
 
 ### Kalender: Spaltenbreiten im echten Fenster (30.11.2026)
 Start: laufende Windows-App (Release-Build, Demo-Daten), als Inhaberin angemeldet; Kalender, Standort Wien Innere Stadt, Dienstag 01.12.2026 (6 Personen im Dienst, 1 weitere ohne Dienst, 10 Räume), Schrift „Normal“, wenn nichts anderes dasteht. Reine Prüfung ohne Änderung am Code; gemessen über UI Automation in Pixeln der App (Anzeige 150 %), dazu Bildschirmfotos. Fenstergrößen: maximiert 1707 × 996, „1440 × 900“ (Inhalt 1425 × 863), Mindestgröße 1100 × 680.
@@ -407,7 +407,7 @@ Expected: Unten steht „Gespeichert: Daten-….json“. Die Datei nennt Name, K
 6. Mit einer Person anmelden, die nur einen Standort sieht, und Schritt 2 wiederholen.
 Expected: Die Auskunft nennt weiter die Termine beider Standorte.
 Closes: Auftrag T-189 (ADR 0113)
-Result: ☐
+Result: ☒ (08.12.2026: Schritte 4 und 5 nicht bestanden)
 
 ### T-186 – Freigegebene Vormerkungen sind kein Storno durch Gäste
 Start: Windows-App mit Demo-Daten, als Inhaberin angemeldet; im Posteingang eine Anfrage mit vorgemerkter Zeit (Anfrage annehmen, **Vormerken und vorschlagen**).
@@ -643,7 +643,7 @@ Expected: Mit Verwaltungsrecht öffnet sich im Bestand die Ansicht **Chargen**.
 3. Als Rezeption anmelden, Lager öffnen, die Kachel **Chargen laufen ab** anklicken.
 Expected: Die Kachel ist klickbar, der Reiter **Zu tun** zeigt „Was ist zu tun“ im Bild, der Reiter **Chargen** bleibt gesperrt, der Link „Chargen öffnen“ fehlt.
 Closes: Aufgabe T-239
-Result: ☐
+Result: ☒ (08.12.2026: Schritt 1 nicht bestanden, nur eine der beiden Chargen erscheint)
 
 ### T-237 – Kunde im Terminpanel als Reiter
 Start: Windows-App mit Beispieldaten, echtes Fenster, als Inhaberin; Kalender.
