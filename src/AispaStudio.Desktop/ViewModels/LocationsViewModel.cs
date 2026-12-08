@@ -442,7 +442,7 @@ public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, I
             return;
         }
 
-        var result = await _api.PostAsync<LocationDto>($"api/locations/{id}/close", new LocationCloseInput(date)).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Locations.CloseLocation(id), new LocationCloseInput(date)).ConfigureAwait(true);
         if (result.Value is not { } saved)
         {
             CloseDateError = result.Error ?? "Der Standort wurde nicht geschlossen.";
@@ -461,7 +461,7 @@ public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, I
             return;
         }
 
-        var result = await _api.PostAsync<LocationDto>($"api/locations/{id}/reopen", new { }).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Locations.ReopenLocation(id)).ConfigureAwait(true);
         if (result.Value is not { } saved)
         {
             Error = result.Error ?? "Der Standort wurde nicht wieder geöffnet.";
@@ -504,7 +504,7 @@ public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, I
         }
         else if (outcome.Choice == DeletionChoice.Delete)
         {
-            var result = await _api.DeleteAsync<object>($"api/locations/{id}").ConfigureAwait(true);
+            var result = await _api.SendAsync(ApiRoutes.Locations.DeleteLocation(id)).ConfigureAwait(true);
             if (!result.Ok)
             {
                 Error = result.Error ?? "Der Standort wurde nicht gelöscht.";
@@ -551,8 +551,8 @@ public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, I
         IsSaving = true;
         var input = Input() with { Name = Name.Trim() };
         var result = choice.Id is { } id
-            ? await _api.PutAsync<LocationDto>($"api/locations/{id}", input).ConfigureAwait(true)
-            : await _api.PostAsync<LocationDto>("api/locations", input).ConfigureAwait(true);
+            ? await _api.SendAsync(ApiRoutes.Locations.UpdateLocation(id), input).ConfigureAwait(true)
+            : await _api.SendAsync(ApiRoutes.Locations.CreateLocation(), input).ConfigureAwait(true);
         IsSaving = false;
         if (result.Value is not { } saved)
         {
@@ -756,8 +756,8 @@ public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, I
         }
 
         var result = row.Id is { } id
-            ? await _api.PutAsync<RoomDto>($"api/rooms/{id}", row.Input()).ConfigureAwait(true)
-            : await _api.PostAsync<RoomDto>($"api/locations/{locationId}/rooms", row.Input()).ConfigureAwait(true);
+            ? await _api.SendAsync(ApiRoutes.Rooms.UpdateRoom(id), row.Input()).ConfigureAwait(true)
+            : await _api.SendAsync(ApiRoutes.Locations.CreateRoom(locationId), row.Input()).ConfigureAwait(true);
         if (result.Value is not { } saved)
         {
             RoomMessage = result.Error ?? "Der Raum wurde nicht gespeichert.";
@@ -788,7 +788,7 @@ public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, I
         }
 
         RoomMessage = null;
-        var result = await _api.DeleteAsync<object>($"api/rooms/{id}").ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Rooms.DeactivateRoom(id)).ConfigureAwait(true);
         if (!result.Ok)
         {
             RoomMessage = result.Error ?? "Der Raum wurde nicht deaktiviert.";
@@ -855,7 +855,7 @@ public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, I
         }
 
         EquipmentMessage = null;
-        var result = await _api.PostAsync<EquipmentDto>($"api/locations/{locationId}/equipment", new EquipmentInput(NewEquipmentName.Trim())).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Locations.CreateEquipment(locationId), new EquipmentInput(NewEquipmentName.Trim())).ConfigureAwait(true);
         if (result.Value is not { } saved)
         {
             EquipmentMessage = result.Error ?? "Das Gerät wurde nicht gespeichert.";
@@ -875,7 +875,7 @@ public sealed partial class LocationsViewModel : ViewModelBase, IEditableArea, I
         }
 
         EquipmentMessage = null;
-        var result = await _api.DeleteAsync<object>($"api/equipment/{row.Id}").ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Equipment.DeactivateEquipment(row.Id)).ConfigureAwait(true);
         if (!result.Ok)
         {
             EquipmentMessage = result.Error ?? "Das Gerät wurde nicht entfernt.";

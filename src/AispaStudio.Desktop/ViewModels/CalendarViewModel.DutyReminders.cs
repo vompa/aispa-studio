@@ -28,7 +28,8 @@ public partial class CalendarViewModel
 
         // Wer was bekommt und ab wann, rechnet der Server; ohne Antwort bleibt der letzte Stand.
         var result = await _api.GetAsync<List<DutyReminderDto>>($"api/staff-duties/reminders?locationId={locationId}").ConfigureAwait(true);
-        if (result.Value is { } reminders)
+        // Inzwischen auf einen anderen Standort gewechselt: dessen Erinnerungen lädt das neue Laden.
+        if (locationId == Location?.Id && result.Value is { } reminders)
         {
             _dutyReminders = reminders;
             RefreshMessages();

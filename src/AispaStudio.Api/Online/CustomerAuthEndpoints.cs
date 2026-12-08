@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using AispaStudio.Api.Mail;
 using AispaStudio.Api.Scheduling;
+using AispaStudio.Api.System;
 using AispaStudio.Contracts;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -42,6 +43,7 @@ internal static class CustomerAuthEndpoints
 
         group.MapPost("/passkey/request-options", async (CustomerSignInManager signIn) =>
                 TypedResults.Text(await signIn.MakePasskeyRequestOptionsAsync(user: null), "application/json"))
+            .ProducesPasskeyOptions(OpenApiContract.PasskeyRequestOptions)
             .WithName("GetCustomerPasskeyRequestOptions")
             .WithSummary("Optionen für navigator.credentials.get() im Kundenbereich.");
 
@@ -81,6 +83,7 @@ internal static class CustomerAuthEndpoints
                 return TypedResults.Text(await signIn.MakePasskeyCreationOptionsAsync(entity), "application/json");
             })
             .RequireCustomer()
+            .ProducesPasskeyOptions(OpenApiContract.PasskeyCreationOptions)
             .WithName("GetCustomerPasskeyCreationOptions")
             .WithSummary("Optionen für navigator.credentials.create(): Passkey für das Kundenkonto anlegen.");
 
@@ -123,6 +126,7 @@ internal static class CustomerAuthEndpoints
                 var complete = $"/api/online/auth/external/complete?returnUrl={Uri.EscapeDataString(SafeReturnUrl(returnUrl))}";
                 return TypedResults.Challenge(new AuthenticationProperties { RedirectUri = complete }, [scheme]);
             })
+            .Produces(StatusCodes.Status302Found)
             .WithName("StartCustomerExternalSignIn")
             .WithSummary("Leitet zu Google oder Apple weiter; danach zurück in den Kundenbereich.");
 

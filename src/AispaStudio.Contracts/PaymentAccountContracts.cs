@@ -26,6 +26,7 @@ public enum PaymentAccountMode
 /// <param name="Status">Stand in einem Satz, für die Anzeige.</param>
 /// <param name="ConnectOnboardingUrl">Seite von Stripe zum Einrichten; nur, solange der Link gilt.</param>
 /// <param name="WebhookUrl">Bei eigenen Schlüsseln: diese Adresse im Stripe-Dashboard als Webhook eintragen.</param>
+[SecretInBody]
 public sealed record PaymentAccountDto(
     string? Provider,
     bool ConnectAvailable,

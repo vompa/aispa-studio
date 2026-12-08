@@ -196,7 +196,7 @@ public partial class DevicesViewModel(
         }
 
         var location = NewTerminalLocation!;
-        var result = await api.PostAsync<PaymentTerminalDto>("api/pos/terminals", new PaymentTerminalInput(location.Id, NewTerminalName.Trim(),
+        var result = await api.SendAsync(ApiRoutes.Pos.CreatePaymentTerminal(), new PaymentTerminalInput(location.Id, NewTerminalName.Trim(),
             TerminalProvider.Local, NewTerminalAddress.Trim(), NewTerminalProtocol?.Protocol ?? TerminalProtocol.Zvt)).ConfigureAwait(true);
         if (result.Value is not { } terminal)
         {
@@ -239,7 +239,7 @@ public partial class DevicesViewModel(
             return;
         }
 
-        var result = await api.DeleteAsync<object>($"api/pos/terminals/{terminal.Id}").ConfigureAwait(true);
+        var result = await api.SendAsync(ApiRoutes.Pos.DeactivatePaymentTerminal(terminal.Id)).ConfigureAwait(true);
         if (!result.Ok)
         {
             TerminalText = result.Error;
@@ -310,8 +310,7 @@ public partial class DevicesViewModel(
             return;
         }
 
-        var result = await api.PostAsync<DisplayDeviceDto>("api/displays",
-            new DisplayPairInput(DisplayCode.Trim(), DisplayName.Trim(), DisplayLocation!.Id)).ConfigureAwait(true);
+        var result = await api.SendAsync(ApiRoutes.Displays.PairDisplay(), new DisplayPairInput(DisplayCode.Trim(), DisplayName.Trim(), DisplayLocation!.Id)).ConfigureAwait(true);
         DisplayError = result.Error;
         if (result.Value is not { } display)
         {
@@ -335,7 +334,7 @@ public partial class DevicesViewModel(
             return;
         }
 
-        var result = await api.DeleteAsync<object>($"api/displays/{display.Id}").ConfigureAwait(true);
+        var result = await api.SendAsync(ApiRoutes.Displays.RevokeDisplay(display.Id)).ConfigureAwait(true);
         DisplayError = result.Error;
         if (result.Ok)
         {

@@ -13,6 +13,7 @@ public enum AccessChannel
 }
 
 /// <summary>Code, den eine neue Anzeige auf dem Bildschirm zeigt; mit <paramref name="Secret"/> fragt nur die Anzeige selbst nach, ob sie gekoppelt ist.</summary>
+[SecretInBody]
 public sealed record DisplayPairingStart(string Code, string Secret, DateTimeOffset ExpiresAt);
 
 public sealed record DisplayPairingRedeem(string Secret);

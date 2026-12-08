@@ -84,16 +84,13 @@ public sealed class StockDemandTests(ApiFixture fixture)
     public async Task Buchen_warnt_nur_wenn_der_neue_Termin_eine_Grenze_reisst_und_bleibt_erlaubt()
     {
         var spa = await TestSpa.CreateAsync(fixture, Ct);
-        var oil = await OilAsync(spa, minimum: 40m, onHand: 100m);
+        await OilAsync(spa, minimum: 40m, onHand: 100m);
         var monday = NextMonday();
         var warnings = new List<IReadOnlyList<string>?>();
-        var previews = new List<List<StockDemandLine>>();
         var appointments = new List<AppointmentDto>();
         foreach (var (hour, employee) in new[] { (10, spa.Anna.Id), (10, spa.Ben.Id), (12, spa.Anna.Id), (12, spa.Ben.Id) })
         {
             var start = TestSpa.At(hour, 0, monday);
-            previews.Add(await spa.GetAsync<List<StockDemandLine>>(
-                $"/api/stock/locations/{spa.Location.Id}/demand/booking?treatmentId={spa.MassageTreatment.Id}&start={Uri.EscapeDataString(start.ToString("O"))}", Ct));
             var response = await spa.BookAsync(start, Ct, employee);
             Assert.Equal(HttpStatusCode.Created, response.StatusCode);
             var booked = await TestSpa.ReadAsync<AppointmentDto>(response, Ct);
@@ -109,8 +106,6 @@ public sealed class StockDemandTests(ApiFixture fixture)
         Assert.Contains("unter der Mindestmenge", Assert.Single(warnings[2]!));
         Assert.Contains("reicht nicht für alle gebuchten Termine", Assert.Single(warnings[3]!));
         Assert.All(warnings.OfType<IReadOnlyList<string>>(), w => Assert.All(w, text => Assert.Contains("Massageöl", text)));
-        Assert.Equal(new StockWarningKind?[] { StockWarningKind.LowCoverage, null, StockWarningKind.BelowMinimum, StockWarningKind.Insufficient },
-            previews.Select(p => p.SingleOrDefault(l => l.ItemId == oil.Id)?.Warning));
         Assert.Null(farAway.Warnings);
     }
 

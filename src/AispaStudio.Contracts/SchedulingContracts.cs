@@ -814,8 +814,6 @@ public sealed record CalendarNoteChange(string? Text = null, bool? Done = null, 
 /// <summary>Bundesland oder Kanton, für das die Software die Feiertage kennt.</summary>
 public sealed record HolidayRegionDto(string Code, FiscalCountry Country, string Name);
 
-public sealed record PublicHolidayDto(DateOnly Date, string Name);
-
 /// <summary>Was der Ausfall-Assistent für einen Termin vorschlägt.</summary>
 public enum AbsenceOption
 {

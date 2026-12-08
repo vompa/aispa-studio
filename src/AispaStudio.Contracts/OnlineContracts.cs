@@ -119,6 +119,7 @@ public enum CardGuaranteeStatus
 /// <c>SetupUrl</c>: Seite des Zahlungsanbieters zum Hinterlegen, solange die Karte fehlt. <c>TestMode</c>: Testbetrieb ohne Anbieter.
 /// <c>DeadlineHours</c>: Stornofrist, nach der die Gebühr fällig wird (für die Zustimmung bei <c>AwaitingConsent</c>).
 /// </summary>
+[SecretInBody]
 public sealed record OnlineCardGuarantee(
     decimal FeeAmount, string Currency, int FeePercent, CardGuaranteeStatus Status, string? SetupUrl, bool TestMode, int DeadlineHours = 0,
     DateTimeOffset? HoldUntil = null);
@@ -144,6 +145,7 @@ public enum OnlineDepositStatus
 /// Testbetrieb ohne Anbieter. <c>DeadlineHours</c>: Stornofrist; bei Nichterscheinen oder einer Absage danach bleibt die Anzahlung
 /// beim Spa. <c>PayUntil</c>: bis dahin bezahlen, sonst wird der Termin freigegeben. <c>Receipt</c>: Anzahlungsbeleg, sobald verbucht.
 /// </summary>
+[SecretInBody]
 public sealed record OnlineDeposit(
     decimal Amount, string Currency, int Percent, OnlineDepositStatus Status, string? PaymentUrl, bool TestMode, int DeadlineHours,
     DateTimeOffset? PayUntil, string? Receipt);
@@ -218,6 +220,7 @@ public sealed record OnlineMoveRequest(DateTimeOffset Start);
 /// Bestätigung einer Online-Buchung. Die beiden Codes sind nur hier und in der Bestätigungsmail im Klartext sichtbar;
 /// sie öffnen den Termin bzw. den Anamnesebogen ohne Anmeldung.
 /// </summary>
+[SecretInBody]
 public sealed record OnlineBookingConfirmation(OnlineAppointment Appointment, string ManageToken, string AnamnesisToken);
 
 /// <summary>Angemeldete Kundin oder angemeldeter Kunde. <c>HasProfile</c>: Name ist hinterlegt, Buchen geht ohne weitere Angaben.</summary>

@@ -73,8 +73,6 @@ public sealed class MailQueueTransportTests(ApiFixture fixture)
             new MailTranslationRequested(Guid.NewGuid()),
             new ReplyRevisionRequested(Guid.NewGuid(), ReplyRevisionKind.Formal, "Bitte förmlich, mit „Grüßen“"),
             new ReplyRevisionRequested(Guid.NewGuid(), ReplyRevisionKind.Custom, null),
-            new ReproposeRequested(Guid.NewGuid(), "lieber abends"),
-            new ReproposeRequested(Guid.NewGuid(), null),
             new TwilioRecordingReceived(null, "CA1", "+43 664 1111111", "+43 1 2222222", "https://api.twilio.com/recordings/RE1", null,
                 // UTC wie im Webhook (GetUtcNow); Bruchteile von Sekunden prüfen die volle Genauigkeit.
                 new DateTimeOffset(2027, 3, 1, 10, 15, 30, TimeSpan.Zero).AddTicks(1234567)),

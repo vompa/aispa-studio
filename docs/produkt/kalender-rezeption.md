@@ -254,7 +254,7 @@ Darunter stehen die drei besten Vorschläge mit Person, Raum, Preis und Abstand 
 
 **2. Neu vorschlagen.** Man ergänzt den Wunsch („lieber Donnerstag“, „ohne Sauna“) oder löscht einen Chip, und die Liste rechnet sich sofort neu. Das funktioniert genauso im Posteingang:
 - Bestätigt der Gast den Vorschlag nicht oder antwortet „passt nicht, lieber am Abend“, verknüpft der Posteingang die Antwort mit der Anfrage. Die KI macht dann einen neuen Vorschlag mit dem ergänzten Wunsch und schließt bereits abgelehnte Zeiten aus.
-- Die Rezeption sieht den Verlauf (Vorschlag 1 abgelehnt, Vorschlag 2) und kann jederzeit „Neu vorschlagen“ drücken, mit oder ohne eigenen Hinweis.
+- Die Rezeption sieht den Verlauf (Vorschlag 1 abgelehnt, Vorschlag 2). Einen Knopf „Neu vorschlagen“ im Posteingang hat die Windows-App nie bekommen; der Endpunkt dafür ist seit 06.12.2026 entfernt. Die Rezeption sucht stattdessen selbst eine freie Zeit und merkt sie vor ([ADR 0083](../entscheidungen/0083-vormerkung-aus-dem-posteingang.md)).
 - Vorgeschlagene Zeiten werden kurz vorgemerkt (Vorschlag läuft, z. B. 30 Minuten), damit sie in der Zwischenzeit nicht jemand anderes bekommt. Im Kalender erscheinen sie gestrichelt.
 
 **3. Bausteine im Backend** (für die Umsetzung): Die Absicht `FreeSlots` wird um Geschlechterwunsch, Ausschlüsse, Behandlungsmerkmale und Kombinationen erweitert. Der Planer erhält eine Suche mit diesen Filtern und einer Rangfolge (Wunschzeit, feste Therapeutin, Sprache, wenig Lücken). Ein Vorschlag wird eine kurze Vormerkung. Antworten auf Vorschläge werden der Anfrage zugeordnet.

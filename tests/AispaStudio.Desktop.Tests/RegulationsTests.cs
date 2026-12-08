@@ -208,6 +208,29 @@ public sealed class RegulationsTests
     }
 
     [Fact]
+    public async Task Given_der_Tag_wechselt_When_die_Hinweise_des_alten_Tages_spaet_kommen_Then_zeigt_der_Kalender_sie_nicht()
+    {
+        var late = new TaskCompletionSource();
+        var api = CalendarApi()
+            .On($"GET /api/locations/{TestData.LocationId}/calendar?date=2027-03-02", TestData.Day() with { Date = TestData.Monday.AddDays(1) })
+            .On("GET /api/employee-notes/symbols?on=2027-03-01", new List<StaffNoteSymbolDto> { new(TestData.Anna.Id, "Spricht Italienisch") })
+            .Hold("GET /api/employee-notes/symbols?on=2027-03-01", late.Task)
+            .On("GET /api/employee-notes/symbols?on=2027-03-02", new List<StaffNoteSymbolDto>());
+        var calendar = new CalendarViewModel(api.Client(), TestData.Owner(), null, new FixedTime());
+        await calendar.InitializeAsync();
+        var first = calendar.LoadAsync();
+
+        calendar.Date = TestData.Monday.AddDays(1);
+        await calendar.LoadAsync();
+        late.SetResult();
+        await first;
+
+        // Die Hinweise laden gleichzeitig mit den übrigen Teilen (ADR 0113, Punkt 7.2); die Antwort für den alten Tag wird verworfen.
+        Assert.Equal(TestData.Monday.AddDays(1), calendar.Date);
+        Assert.All(calendar.Columns, c => Assert.False(c.HasNote));
+    }
+
+    [Fact]
     public async Task Given_die_Regel_When_die_Rezeption_bucht_Then_warnt_der_Kalender_und_bucht_erst_nach_Trotzdem_buchen()
     {
         var api = CalendarApi().On("POST /api/appointments", Rule, HttpStatusCode.Conflict);

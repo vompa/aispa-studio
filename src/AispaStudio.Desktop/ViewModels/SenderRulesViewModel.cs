@@ -238,7 +238,7 @@ public sealed partial class SenderRulesViewModel : ViewModelBase, IFocusTarget
         }
 
         var input = new SenderRuleInput(NewPattern.Trim(), NewPlatform.Value, NewHandling.Value, true, Trimmed(NewNote));
-        var result = await _api.PostAsync<SenderRuleDto>("api/intake/sender-rules", input).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Intake.CreateSenderRule(), input).ConfigureAwait(true);
         if (result.Value is not { } created)
         {
             Notify(result.Error ?? "Die Regel wurde nicht angelegt.", InfoBarSeverity.Error);
@@ -281,7 +281,7 @@ public sealed partial class SenderRulesViewModel : ViewModelBase, IFocusTarget
             return;
         }
 
-        var result = await _api.PutAsync<SenderRuleDto>($"api/intake/sender-rules/{row.Id}", input).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Intake.UpdateSenderRule(row.Id), input).ConfigureAwait(true);
         if (result.Value is { } saved)
         {
             row.Saved(saved);
@@ -307,7 +307,7 @@ public sealed partial class SenderRulesViewModel : ViewModelBase, IFocusTarget
             return;
         }
 
-        var result = await _api.DeleteAsync<object>($"api/intake/sender-rules/{row.Id}").ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Intake.DeleteSenderRule(row.Id)).ConfigureAwait(true);
         if (!result.Ok)
         {
             Notify(result.Error ?? "Die Regel wurde nicht gelöscht.", InfoBarSeverity.Error);

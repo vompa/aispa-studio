@@ -19,7 +19,7 @@ internal sealed record PeriodHit(DateOnly From, DateOnly Until, string Title, Gu
 /// <summary>
 /// Die eine Quelle für „ist das ein Feiertag?“ (ADR 0075): die Regel-Feiertage im Code (<see cref="PublicHolidays"/>, Grundlage der Lohnverrechnung) und dazu die
 /// Tage aktiver Abos der Art „gesetzliche Feiertage“. Abo-Tage ergänzen die Regeln; was die Leitung bei einem Widerspruch mit „ignorieren“ entschieden hat, zählt nicht.
-/// Öffnungszeiten-Antworten, Feiertags-Antworten des Assistenten, Serienvorschau, Feiertagsliste und Kalenderkopf lesen hier. Die Lohnverrechnung liest weiter nur die Regeln.
+/// Öffnungszeiten-Antworten, Feiertags-Antworten des Assistenten, Serienvorschau und Kalenderkopf lesen hier. Die Lohnverrechnung liest weiter nur die Regeln.
 /// Ob ein Abo im Kalender angezeigt wird, ist Sache jedes Zugangs und spielt hier keine Rolle (nur <see cref="CalendarSubscription.IsActive"/>).
 /// </summary>
 internal sealed class HolidayCalendar(AispaDbContext db)

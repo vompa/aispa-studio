@@ -720,6 +720,25 @@ public sealed class TeamTests
     }
 
     [Fact]
+    public async Task Given_mehrere_Listen_scheitern_When_parallel_geladen_Then_zaehlt_wie_bisher_der_Fehler_der_Personen()
+    {
+        var onlyEmployees = Api().On("GET /api/employees", new { title = "Personen fehlen" }, HttpStatusCode.InternalServerError);
+        var both = Api().On("GET /api/employees", new { title = "Personen fehlen" }, HttpStatusCode.InternalServerError)
+            .On("GET /api/qualifications", new { title = "Qualifikationen fehlen" }, HttpStatusCode.InternalServerError)
+            .On("GET /api/staff", new { title = "Zugänge fehlen" }, HttpStatusCode.InternalServerError);
+        var first = new TeamViewModel(onlyEmployees.Client(), TestData.Owner(), TimeProvider.System);
+        var second = new TeamViewModel(both.Client(), TestData.Owner(), TimeProvider.System);
+
+        await first.LoadAsync();
+        await second.LoadAsync();
+
+        // ADR 0113, Punkt 7.2: Die Listen laden gleichzeitig, ausgewertet wird in der alten Reihenfolge.
+        Assert.NotNull(first.LoadError);
+        Assert.Equal(first.LoadError, second.LoadError);
+        Assert.Contains("Personen fehlen", second.LoadError, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Given_Module_nicht_lesbar_When_geladen_Then_LoadError_und_Erneut_laden_liest_neu()
     {
         var api = Api(standalone: true).On("GET /api/system/modules", new { title = "Fehler" }, HttpStatusCode.InternalServerError);

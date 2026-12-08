@@ -2,6 +2,7 @@ using System.Data.Common;
 using AispaStudio.Api.Access;
 using AispaStudio.Api.Data;
 using AispaStudio.Contracts;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -70,12 +71,12 @@ internal static class SyncEndpoints
             .WithName("GetSyncStatus")
             .WithSummary("Stand des Abgleichs mit der zentralen Datenbank und offene, abgelehnte Zeilen.");
 
-        group.MapPost("/conflicts/{id:long}/resolve", async (long id, AispaDbContext db, CancellationToken ct) =>
+        group.MapPost("/conflicts/{id:long}/resolve", async Task<Results<NoContent, NotFound>> (long id, AispaDbContext db, CancellationToken ct) =>
             {
                 var connection = await OpenAsync(db, ct);
                 if (await ScalarAsync(connection, "SELECT to_regclass('sync.conflicts') IS NOT NULL", ct) is not true)
                 {
-                    return Results.NotFound();
+                    return TypedResults.NotFound();
                 }
 
                 await using var command = connection.CreateCommand();
@@ -85,7 +86,7 @@ internal static class SyncEndpoints
                     """;
                 Add(command, "id", id);
                 Add(command, "tenant", db.CurrentTenantId);
-                return await command.ExecuteNonQueryAsync(ct) == 1 ? Results.NoContent() : Results.NotFound();
+                return await command.ExecuteNonQueryAsync(ct) == 1 ? TypedResults.NoContent() : TypedResults.NotFound();
             })
             .RequirePermission(AccessRight.Book)
             .WithName("ResolveSyncConflict")

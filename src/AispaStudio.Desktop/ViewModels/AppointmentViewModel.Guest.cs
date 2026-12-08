@@ -39,7 +39,7 @@ public partial class AppointmentViewModel
         }
 
         Error = null;
-        var result = await Api.PutAsync<GroupBookingResult>($"api/appointments/{Appointment.Id}/guest", new AssignGuestRequest(customer.Id))
+        var result = await Api.SendAsync(ApiRoutes.Appointments.AssignPlaceholderGuest(Appointment.Id), new AssignGuestRequest(customer.Id))
             .ConfigureAwait(true);
         await GroupDoneAsync(result).ConfigureAwait(true);
     }

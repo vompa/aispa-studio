@@ -1,7 +1,6 @@
 using System.Net.Mail;
 using System.Text.RegularExpressions;
 using AispaStudio.Api.Access;
-using AispaStudio.Api.CalendarSubscriptions;
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Payroll;
 using AispaStudio.Api.Roster;
@@ -88,25 +87,6 @@ internal static partial class MasterDataEndpoints
         group.MapGet("/holidays/regions", () => PublicHolidays.Regions.Select(r => new HolidayRegionDto(r.Code, r.Country, r.Name)).ToList())
             .WithName("ListHolidayRegions")
             .WithSummary("Bundesländer und Kantone, deren Feiertage die Software kennt.");
-
-        group.MapGet("/locations/{locationId:guid}/holidays", async Task<Results<Ok<List<PublicHolidayDto>>, NotFound, ValidationProblem>> (
-                Guid locationId, int year, AispaDbContext db, HolidayCalendar holidays, CancellationToken ct) =>
-            {
-                if (year is < 2000 or > 2100)
-                {
-                    return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["year"] = ["Jahr 2000 bis 2100."] });
-                }
-
-                if (!await db.Locations.AnyAsync(l => l.Id == locationId, ct))
-                {
-                    return TypedResults.NotFound();
-                }
-
-                return TypedResults.Ok((await holidays.ForLocationAsync(locationId, new DateOnly(year, 1, 1), new DateOnly(year, 12, 31), ct))
-                    .Select(h => new PublicHolidayDto(h.Date, h.Name)).ToList());
-            })
-            .WithName("ListLocationHolidays")
-            .WithSummary("Gesetzliche Feiertage am Standort für ein Jahr: die Regeln nach Bundesland oder Kanton, ergänzt um die Tage aktiver Kalender-Abos.");
 
         group.MapGet("/locations/{locationId:guid}/resources", async Task<Results<Ok<LocationResources>, NotFound>> (
                 Guid locationId, AispaDbContext db, RosterService roster, TimeProvider time, CancellationToken ct) =>

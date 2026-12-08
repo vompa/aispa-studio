@@ -251,7 +251,7 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
 
     private async Task SaveMailSubscriptionAsync(bool enabled)
     {
-        var result = await Api.PutAsync<ReportMailSubscription>("api/reports/mail-subscription", new ReportMailSubscriptionInput(enabled)).ConfigureAwait(true);
+        var result = await Api.SendAsync(ApiRoutes.Reports.SetReportMailSubscription(), new ReportMailSubscriptionInput(enabled)).ConfigureAwait(true);
         if (result.Value is not { } saved)
         {
             LoadError = result.Error ?? "Die Einstellung wurde nicht gespeichert.";

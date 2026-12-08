@@ -97,9 +97,9 @@ public sealed class PayrollTests(ApiFixture fixture)
             new LocationInput(location.Name, location.TimeZone, location.Currency, location.OpeningHours, "DE-BY"), Ct);
         Assert.Equal("DE-BY", updated.Region);
 
-        var holidays = await spa.GetAsync<List<PublicHolidayDto>>($"/api/locations/{location.Id}/holidays?year=2027", Ct);
-        Assert.Contains(new PublicHolidayDto(new(2027, 5, 27), "Fronleichnam"), holidays);
-        Assert.Contains(new PublicHolidayDto(new(2027, 10, 3), "Tag der Deutschen Einheit"), holidays);
+        var holidays = await spa.HolidaysAsync(location.Id, 2027, Ct);
+        Assert.Contains((new DateOnly(2027, 5, 27), "Fronleichnam"), holidays);
+        Assert.Contains((new DateOnly(2027, 10, 3), "Tag der Deutschen Einheit"), holidays);
         Assert.Contains(await spa.GetAsync<List<HolidayRegionDto>>("/api/holidays/regions", Ct), r => r.Code == "CH-ZH");
 
         // Fronleichnam am Donnerstag zählt jetzt als Feiertag (Ostersonntag 2027: 28. März).

@@ -65,7 +65,7 @@ public partial class PosViewModel
             return;
         }
 
-        var result = await _api.PostAsync<BillDto>($"api/pos/bills/{Bill.Id}/promotions/{hint.Offer.PromotionId}/apply", null).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Pos.ApplyBillPromotion(Bill.Id, hint.Offer.PromotionId)).ConfigureAwait(true);
         await ShowBillAsync(result).ConfigureAwait(true);
     }
 }

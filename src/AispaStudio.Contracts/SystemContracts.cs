@@ -25,13 +25,7 @@ public sealed record SystemStatus(string Version, string Environment, DateTimeOf
 /// </summary>
 public sealed record TeamWebInfo(string? Url);
 
-/// <summary>Anfrage an den Server, eine Nachricht asynchron über die Queue zu verarbeiten.</summary>
-public sealed record PingRequest(string Message);
-
-/// <summary>Antwort auf <see cref="PingRequest"/>: die Nachricht ist angenommen, das Ergebnis kommt per SignalR.</summary>
-public sealed record PingAccepted(Guid PingId);
-
-/// <summary>Ergebnis einer asynchron verarbeiteten <see cref="PingRequest"/>, per SignalR an die Clients gesendet.</summary>
+/// <summary>Ergebnis eines über die Queue verarbeiteten Pings (Sonde für Queue und SignalR), per SignalR an die Verbindungen des Auslösers gesendet.</summary>
 public sealed record PongEvent(Guid PingId, string Message, DateTimeOffset ProcessedAt);
 
 /// <summary>

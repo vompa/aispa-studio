@@ -663,11 +663,18 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
 
     private async Task LoadAsync(Guid? locationId)
     {
-        var registers = await _api.GetAsync<List<CashRegisterDto>>("api/pos/registers").ConfigureAwait(true);
-        var locations = await _api.GetAsync<List<LocationDto>>("api/locations").ConfigureAwait(true);
-        var articles = await _api.GetAsync<List<ArticleDto>>("api/pos/articles").ConfigureAwait(true);
-        var treatments = await _api.GetAsync<List<TreatmentDto>>("api/treatments").ConfigureAwait(true);
-        Settings = (await _api.GetAsync<PosSettingsDto>("api/pos/settings").ConfigureAwait(true)).Value;
+        // Die fünf Abfragen gleichzeitig (ADR 0113, Punkt 7.2); die Einstellungen gelten erst, wenn alle da sind, wie bisher.
+        var registersTask = _api.GetAsync<List<CashRegisterDto>>("api/pos/registers");
+        var locationsTask = _api.GetAsync<List<LocationDto>>("api/locations");
+        var articlesTask = _api.GetAsync<List<ArticleDto>>("api/pos/articles");
+        var treatmentsTask = _api.GetAsync<List<TreatmentDto>>("api/treatments");
+        var settingsTask = _api.GetAsync<PosSettingsDto>("api/pos/settings");
+        await Task.WhenAll(registersTask, locationsTask, articlesTask, treatmentsTask, settingsTask).ConfigureAwait(true);
+        var registers = await registersTask.ConfigureAwait(true);
+        var locations = await locationsTask.ConfigureAwait(true);
+        var articles = await articlesTask.ConfigureAwait(true);
+        var treatments = await treatmentsTask.ConfigureAwait(true);
+        Settings = (await settingsTask.ConfigureAwait(true)).Value;
         if (registers.Value is null)
         {
             Error = registers.Error;
@@ -839,7 +846,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
 
         Error = null;
         entry.Amount = Money.Input(amount, Currency);
-        var started = await _api.PostAsync<CardPaymentDto>($"api/pos/bills/{bill.Id}/card-payments", new CardPaymentRequest(terminal.Id, amount)).ConfigureAwait(true);
+        var started = await _api.SendAsync(ApiRoutes.Pos.StartCardPayment(bill.Id), new CardPaymentRequest(terminal.Id, amount)).ConfigureAwait(true);
         if (started.Value is null)
         {
             Error = started.Error;
@@ -860,7 +867,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
             return;
         }
 
-        var result = await _api.PostAsync<CardPaymentDto>($"api/pos/card-payments/{payment.Id}/cancel", null).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Pos.CancelCardPayment(payment.Id)).ConfigureAwait(true);
         if (result.Value is null)
         {
             Error = result.Error;
@@ -1001,9 +1008,8 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         }
 
         var result = Bill is null
-            ? await _api.PostAsync<BillDto>("api/pos/bills", new BillInput(Register.Id, appointment.CustomerId, [appointment.Id])).ConfigureAwait(true)
-            : await _api.PostAsync<BillDto>($"api/pos/bills/{Bill.Id}/lines",
-                new BillLineInput(BillLineKind.Appointment, appointment.Id, null, 1, null, 0, null, null, null, null, null)).ConfigureAwait(true);
+            ? await _api.SendAsync(ApiRoutes.Pos.CreateBill(), new BillInput(Register.Id, appointment.CustomerId, [appointment.Id])).ConfigureAwait(true)
+            : await _api.SendAsync(ApiRoutes.Pos.AddBillLine(Bill.Id), new BillLineInput(BillLineKind.Appointment, appointment.Id, null, 1, null, 0, null, null, null, null, null)).ConfigureAwait(true);
         if (result.Status == 0 && Bill is null && MaySubstitute)
         {
             AddSubstituteAppointment(appointment);
@@ -1040,9 +1046,8 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         }
 
         var result = Bill is null
-            ? await _api.PostAsync<BillDto>("api/pos/bills", new BillInput(Register.Id, visit.CustomerId, [], [visit.Id])).ConfigureAwait(true)
-            : await _api.PostAsync<BillDto>($"api/pos/bills/{Bill.Id}/lines",
-                new BillLineInput(BillLineKind.AreaVisit, null, null, 1, null, 0, null, null, null, null, null, visit.Id)).ConfigureAwait(true);
+            ? await _api.SendAsync(ApiRoutes.Pos.CreateBill(), new BillInput(Register.Id, visit.CustomerId, [], [visit.Id])).ConfigureAwait(true)
+            : await _api.SendAsync(ApiRoutes.Pos.AddBillLine(Bill.Id), new BillLineInput(BillLineKind.AreaVisit, null, null, 1, null, 0, null, null, null, null, null, visit.Id)).ConfigureAwait(true);
         if (result.Status == 0 && Bill is null && MaySubstitute)
         {
             AddSubstituteVisit(visit);
@@ -1091,8 +1096,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
             ApiResult<AppointmentDto> checkedIn;
             try
             {
-                checkedIn = await _api.PostAsync<AppointmentDto>($"api/appointments/{appointment.Id}/status",
-                    new AppointmentStatusChange(AppointmentStatus.CheckedIn, appointment.Version)).ConfigureAwait(true);
+                checkedIn = await _api.SendAsync(ApiRoutes.Appointments.ChangeAppointmentStatus(appointment.Id), new AppointmentStatusChange(AppointmentStatus.CheckedIn, appointment.Version)).ConfigureAwait(true);
             }
             finally
             {
@@ -1221,7 +1225,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
 
         if (Bill is null)
         {
-            var created = await _api.PostAsync<BillDto>("api/pos/bills", new BillInput(Register.Id, null, [])).ConfigureAwait(true);
+            var created = await _api.SendAsync(ApiRoutes.Pos.CreateBill(), new BillInput(Register.Id, null, [])).ConfigureAwait(true);
             if (created.Status == 0 && MaySubstitute)
             {
                 AddSubstituteLine(line);
@@ -1237,7 +1241,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
             Bill = created.Value;
         }
 
-        var result = await _api.PostAsync<BillDto>($"api/pos/bills/{Bill.Id}/lines", line).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Pos.AddBillLine(Bill.Id), line).ConfigureAwait(true);
         await ShowBillAsync(result).ConfigureAwait(true);
     }
 
@@ -1401,7 +1405,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         }
 
         InvoiceError = null;
-        var started = await _api.PostAsync<VatIdCheckDto>("api/pos/vat-checks", new VatIdCheckInput(RecipientVatId.Trim(), target.Receipt.RegisterId)).ConfigureAwait(true);
+        var started = await _api.SendAsync(ApiRoutes.Pos.StartVatIdCheck(), new VatIdCheckInput(RecipientVatId.Trim(), target.Receipt.RegisterId)).ConfigureAwait(true);
         if (!IsCurrentInvoice(target, session))
         {
             return;
@@ -1477,8 +1481,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
         var customer = InvoiceCustomer;
         var remember = RememberRecipient;
         var proof = ValidCheckFor(vatId)?.Id;
-        var result = await _api.PostAsync<ReceiptDto>($"api/pos/receipts/{target.Receipt.Id}/recipient",
-            new InvoiceRecipient(name, address, vatId.Length == 0 ? null : vatId, proof)).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Pos.AddReceiptRecipient(target.Receipt.Id), new InvoiceRecipient(name, address, vatId.Length == 0 ? null : vatId, proof)).ConfigureAwait(true);
         if (result.Value is null)
         {
             if (IsCurrentInvoice(target, session))
@@ -1508,8 +1511,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
             && customer.Billing != new CustomerBilling(recipient.Name, recipient.Address, recipient.VatId))
         {
             // Die Rechnung steht schon; scheitert nur das Merken, sagt die Kassa das, ohne den Beleg anzufassen.
-            var saved = await _api.PutAsync<CustomerDto>($"api/customers/{customer.Id}/billing",
-                new CustomerBilling(recipient.Name, recipient.Address, recipient.VatId)).ConfigureAwait(true);
+            var saved = await _api.SendAsync(ApiRoutes.Customers.SetCustomerBilling(customer.Id), new CustomerBilling(recipient.Name, recipient.Address, recipient.VatId)).ConfigureAwait(true);
             if (saved.Value is null)
             {
                 Error = $"Rechnung erstellt, aber der Empfänger wurde nicht bei der Kundin gespeichert: {saved.Error}";
@@ -1602,7 +1604,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
             request = request with { Approval = new SupervisorApproval(Approver!.UserId, ApprovalPin.Trim()) };
         }
 
-        var result = await _api.PutAsync<BillDto>($"api/pos/bills/{Bill.Id}/lines/{line.Line.Id}/discount", request).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Pos.SetBillLineDiscount(Bill.Id, line.Line.Id), request).ConfigureAwait(true);
         if (result.Value is null)
         {
             Error = result.Error;
@@ -1663,7 +1665,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
             return;
         }
 
-        var result = await _api.DeleteAsync<BillDto>($"api/pos/bills/{Bill.Id}/lines/{line.Line.Id}").ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Pos.RemoveBillLine(Bill.Id, line.Line.Id)).ConfigureAwait(true);
         await ShowBillAsync(result).ConfigureAwait(true);
     }
 
@@ -1737,7 +1739,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
             return;
         }
 
-        var result = await _api.DeleteAsync<object>($"api/pos/bills/{Bill.Id}").ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Pos.DeleteBill(Bill.Id)).ConfigureAwait(true);
         if (!result.Ok)
         {
             Error = result.Error;
@@ -1840,7 +1842,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
             .ToList();
         Busy = true;
         Error = null;
-        var result = await _api.PostAsync<ReceiptDto>($"api/pos/bills/{bill.Id}/checkout", new CheckoutRequest(null, payments, Math.Max(0, Tip))).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Pos.Checkout(bill.Id), new CheckoutRequest(null, payments, Math.Max(0, Tip))).ConfigureAwait(true);
         Busy = false;
         if (result.Value is null)
         {
@@ -1933,7 +1935,7 @@ public partial class PosViewModel : ViewModelBase, IFocusTarget
     /// <summary>„Übergeben“: vermerkt, dass der Gutschein persönlich ausgehändigt wurde (<c>…/handed-over</c>); die Gutscheinliste zeigt „Übergeben am …“.</summary>
     private async Task HandOverVoucherAsync(VoucherDto voucher)
     {
-        var result = await _api.PostAsync<object>($"api/pos/vouchers/{voucher.Id}/handed-over", null).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Pos.VoucherHandedOver(voucher.Id)).ConfigureAwait(true);
         if (result.Ok)
         {
             ShowToast($"Gutschein {voucher.Code} als übergeben vermerkt");

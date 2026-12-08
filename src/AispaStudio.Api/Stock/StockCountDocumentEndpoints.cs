@@ -2,6 +2,7 @@ using System.Security.Claims;
 using AispaStudio.Api.Access;
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Documents;
+using AispaStudio.Api.System;
 using AispaStudio.Contracts;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -38,6 +39,7 @@ internal static class StockCountDocumentEndpoints
                     : await CountedAsync(session, sessions, db, ct);
                 return data is null ? TypedResults.NotFound() : DocumentFiles.Pdf(StockCountDocument.Build(data, header), StockCountDocument.FileName(data, header.Zone));
             })
+            .ProducesFile(DocumentFiles.PdfContentType)
             .WithName("StockCountPdf")
             .WithSummary("Inventurliste einer Zählung vom Handy als PDF (A4): Material, Einheit, Soll, Gezählt, Differenz, Wert und die Summe der Differenzen; mit blank=true die Zählliste mit leerer Spalte „Gezählt“.");
 
@@ -52,6 +54,7 @@ internal static class StockCountDocumentEndpoints
 
                 return DocumentFiles.Pdf(StockCountDocument.Build(data, header), StockCountDocument.FileName(data, header.Zone));
             })
+            .ProducesFile(DocumentFiles.PdfContentType)
             .WithName("StockCountSheetPdf")
             .WithSummary("Zählliste eines Lagerorts als PDF vor dem Zählen (A4): alle aktiven Materialien mit dem Soll und einer leeren Spalte „Gezählt“.");
 

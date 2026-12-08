@@ -77,7 +77,7 @@ Was AISPA Studio fachlich kann, mit Einstellungen und Schnittstellen je Bereich.
   `checkout` mit Beträgen je Position erzeugt einen eigenen Beleg für jeden Teil.
 - Eintritte in Bereiche (Sauna, Ruheraum): Ein Bereich bekommt in den Stammdaten (Standorte › Räume › „Eintritt“) einen Kassa-Artikel;
   Preis, Steuersatz und Erlöskonto kommen von diesem Artikel. Die Kassa listet die Eintritte des Tages unter „Heute abzurechnen“
-  (`GET /api/pos/locations/{id}/unbilled-visits?date=…`) und rechnet sie je Person ab (`BillInput.AreaVisitIds`, Positionsart `AreaVisit`).
+  (`GET /api/pos/locations/{id}/day-list?date=…`, zusammen mit den Terminen) und rechnet sie je Person ab (`BillInput.AreaVisitIds`, Positionsart `AreaVisit`).
   Ein Bereich ohne Artikel (z. B. Ruheraum zum Termin) lässt sich nicht abrechnen.
 - Digitaler Euro: als Zahlungsart vorbereitet (`PaymentMethod.DigitalEuro`, Buchhaltungskonto `DigitalEuroAccount`, Standard 1362),
   aber ausgeschaltet. Eingeschaltet wird er mit `Payments:DigitalEuro=true`, sobald die EZB ihn ausgibt und der Zahlungsdienstleister
@@ -102,7 +102,7 @@ Was AISPA Studio fachlich kann, mit Einstellungen und Schnittstellen je Bereich.
 - UID-Prüfung: „UID prüfen“ fragt die UID-Nummer des Empfängers bei VIES ab, dem MwSt-Informationsaustauschsystem der EU
   (`POST /api/pos/vat-checks`, über die Queue; Ergebnis unter `GET /api/pos/vat-checks/{id}`). Mit der UID des Standorts als Anfragende ist
   die Abfrage qualifiziert: VIES liefert Name, Anschrift und eine Abfragenummer als Nachweis, der an der Rechnung gespeichert wird
-  (`InvoiceRecipient.VatIdCheckId`). Jede Abfrage bleibt nachlesbar (`GET /api/pos/vat-checks?vatId=…`). Schweizer UID-Nummern prüft VIES
+  (`InvoiceRecipient.VatIdCheckId`); jede Abfrage bleibt in der Datenbank gespeichert. Schweizer UID-Nummern prüft VIES
   nicht. Ohne Netz: `VatIdCheck:Provider=Test` (in der Entwicklung an).
 - Belegnummern, Umsatzzähler und Kette bleiben lückenlos, weil jeder Beleg in einer Transaktion entsteht, die die Kasse sperrt.
 - Web: Seite „Kassa“ mit den heute abzurechnenden Terminen, offenen Rechnungen, Bezahlen (auch geteilt), Beleg mit QR-Code, Storno,
@@ -280,7 +280,7 @@ Seite „Lager“ bzw. `/api/stock`: Materialien und Verkaufsprodukte mit Einhei
 Der Bestand ist die Summe der Bewegungen, die nie geändert werden; der Bestand eines Standorts ist die Summe seiner Lagerorte. Der Bestellvorschlag ergänzt bis zum Mindestbestand plus dem Verbrauch der gebuchten Termine der nächsten 14 Tage ([ADR 0037](entscheidungen/0037-lager-aus-bewegungen.md)).
 Die Vollkosten nehmen für verknüpfte Rezepturzeilen den aktuellen Einstandspreis des Lagerartikels.
 
-**Bestellungen** (Standortleitung, `/api/stock/locations/{id}/orders`, `/api/stock/orders/{id}`): Jedes Material kann einen Lieferanten und
+**Bestellungen** (Standortleitung, Liste und Anlegen unter `/api/stock/locations/{id}/orders`, Ändern und Weiterschalten unter `/api/stock/orders/{id}`): Jedes Material kann einen Lieferanten und
 dessen Artikelnummer haben. „Bestellvorschlag übernehmen“ legt je Lieferant einen Entwurf mit den vorgeschlagenen Mengen an; Materialien ohne
 Lieferant bleiben draußen. Den Entwurf passt man an, kopiert den Bestelltext (`/text`) in eine Mail an den Lieferanten und markiert ihn als
 bestellt. Das System schickt selbst nichts. Die Lieferung (`/deliveries`, auch in Teilen, mit Lieferscheinnummer und Preis laut Lieferschein)
@@ -301,8 +301,8 @@ einer Behandlung oder beim Kauf bekommen hat, mit Kunde, Behandlung oder Beleg. 
 Termine (Material im Rezept plus die Mengen bei „Zum Termin bereitstellen“, aus einer Quelle, `StockRecipes`) zeitlich geordnet gegen den
 Bestand und meldet „reicht nicht für alle gebuchten Termine“ (mit der Zeit, ab der es fehlt), „bleibt unter der Mindestmenge“ und „reicht noch für
 N Behandlungen“ (ab höchstens drei). Beim Buchen (`POST /api/appointments`) steht dieselbe Meldung in `Warnings`, wenn der neue Termin eine Grenze
-reißt (nur Hinweis; geprüft werden die nächsten 14 Tage); die Vorschau vor dem Buchen liefert
-`GET /api/stock/locations/{id}/demand/booking?treatmentId=…&start=…`. Ein Vorbereitungsschritt kann auf einen Lagerartikel des Rezepts verweisen
+reißt (nur Hinweis; geprüft werden die nächsten 14 Tage). Eine eigene Vorschau vor dem Buchen gibt es nicht mehr (Endpunkt am 06.12.2026
+entfernt, kein Client rief ihn). Ein Vorbereitungsschritt kann auf einen Lagerartikel des Rezepts verweisen
 (`StockItemId`), bucht aber nichts: abgebucht wird weiter einmal beim Abschließen der Behandlung.
 
 ## Betrieb im Haus
@@ -488,9 +488,7 @@ Fällt jemand aus, schlägt „Ersatz vorschlagen“ für jeden Termin des Tages
   einen eigenen Hinweis um; Strg+Z nimmt das zurück. Übersetzen und Überarbeiten laufen über die Queue und brauchen
   `Ai:Claude:ApiKey`. Weicht in der Übersetzung eine Zahl vom Original ab, zeigt der Posteingang das Original; bringt die
   Überarbeitung eine Zahl, die nicht im Entwurf stand, bleibt der Entwurf, wie er war.
-- „Neu vorschlagen“ (Windows-App, `POST /api/inbox/{id}/repropose`) rechnet neue Zeiten: die gezeigten gelten als
-  abgelehnt, ein Hinweis wie „lieber am Nachmittag“ ergänzt den Wunsch, die Antwort wird neu entworfen. Antwortet der
-  Gast innerhalb von 14 Tagen auf einen gesendeten Vorschlag, verknüpft der Posteingang die Nachricht mit der Anfrage,
+- Antwortet der Gast innerhalb von 14 Tagen auf einen gesendeten Vorschlag, verknüpft der Posteingang die Nachricht mit der Anfrage,
   übernimmt Behandlung und Wunsch und lässt die schon vorgeschlagenen Zeiten aus.
 
 SMS, WhatsApp und Anrufe laufen durch dieselbe Terminannahme und erscheinen im selben Posteingang; geantwortet wird kurz

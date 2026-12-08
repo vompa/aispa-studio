@@ -2,6 +2,7 @@ using System.Security.Claims;
 using AispaStudio.Api.Access;
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Documents;
+using AispaStudio.Api.System;
 using AispaStudio.Contracts;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -35,6 +36,7 @@ internal static class ExpiringStockDocumentEndpoints
                 var data = new ExpiringStockDocument.Data(location.Name, batches.Today, period, ExpiringStockDocument.Within(batches, period));
                 return DocumentFiles.Pdf(ExpiringStockDocument.Build(data, await headers.ForAsync(locationId, user, ct)), ExpiringStockDocument.FileName(data));
             })
+            .ProducesFile(DocumentFiles.PdfContentType)
             .WithName("ExpiringStockPdf")
             .WithSummary("Ablaufliste als PDF (A4): Chargen, die in den nächsten days Tagen (1 bis 365, Standard 30) ablaufen, mit Material, Charge, Lagerort, Ablaufdatum, Frist und Menge.");
         return routes;

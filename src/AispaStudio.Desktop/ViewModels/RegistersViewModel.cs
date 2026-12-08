@@ -269,7 +269,7 @@ public sealed partial class RegistersViewModel(IWorkstationApi api, ToastState t
             return;
         }
 
-        var result = await api.PostAsync<ReceiptDto>($"api/pos/registers/{register.Id}/decommission", null).ConfigureAwait(true);
+        var result = await api.SendAsync(ApiRoutes.Pos.DecommissionCashRegister(register.Id)).ConfigureAwait(true);
         if (result.Value is null)
         {
             Error = result.Error ?? "Die Kassa konnte nicht außer Betrieb genommen werden.";

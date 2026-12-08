@@ -186,7 +186,7 @@ public sealed partial class DutyOverviewViewModel(IWorkstationApi api, Action<Gu
                 continue;
             }
 
-            var result = row.Id is { } id ? await api.PutAsync<object>($"{TypesPath}/{id}", row.Input()).ConfigureAwait(true) : await api.PostAsync<object>(TypesPath, row.Input()).ConfigureAwait(true);
+            var result = row.Id is { } id ? await api.PutAsync<DutyTypeDto>($"{TypesPath}/{id}", row.Input()).ConfigureAwait(true) : await api.PostAsync<DutyTypeDto>(TypesPath, row.Input()).ConfigureAwait(true);
             if (result.Error is { } error)
             {
                 Error = error;

@@ -295,7 +295,7 @@ public sealed partial class RemindersViewModel : ViewModelBase, INativeArea
         {
             if (RemindersOn && ReminderInput() is var reminders && reminders != _savedReminders)
             {
-                var result = await _api.PutAsync<ReminderSettingsDto>("api/reminders/settings", reminders).ConfigureAwait(true);
+                var result = await _api.SendAsync(ApiRoutes.Reminders.UpdateReminderSettings(), reminders).ConfigureAwait(true);
                 if (result.Value is not { } settings)
                 {
                     Error = result.Error ?? "Die Terminerinnerungen wurden nicht gespeichert.";
@@ -307,7 +307,7 @@ public sealed partial class RemindersViewModel : ViewModelBase, INativeArea
 
             if (RebookingOn && RebookInput() is var rebook && !SameRebook(rebook, _savedRebook!))
             {
-                var result = await _api.PutAsync<RebookSettingsDto>("api/retention/settings", rebook).ConfigureAwait(true);
+                var result = await _api.SendAsync(ApiRoutes.Retention.UpdateRebookSettings(), rebook).ConfigureAwait(true);
                 if (result.Value is not { } settings)
                 {
                     Error = result.Error ?? "Die Wiederbuchungs-Hinweise wurden nicht gespeichert.";

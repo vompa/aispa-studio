@@ -153,8 +153,7 @@ public partial class CustomersViewModel
             return;
         }
 
-        var result = await api.PostAsync<List<CustomerFlagDto>>($"api/customers/{customer.Id}/flags",
-            new CustomerFlagInput(row.Suggestion.Kind, null, row.Evidence)).ConfigureAwait(true);
+        var result = await api.SendAsync(ApiRoutes.Customers.AddCustomerFlag(customer.Id), new CustomerFlagInput(row.Suggestion.Kind, null, row.Evidence)).ConfigureAwait(true);
         if (result.Value is not { } flags)
         {
             Error = result.Error;
@@ -175,7 +174,7 @@ public partial class CustomersViewModel
             return;
         }
 
-        var result = await api.PostAsync<object>($"api/customers/{customer.Id}/flags/suggestions/{row.Suggestion.Kind}/dismiss", null).ConfigureAwait(true);
+        var result = await api.SendAsync(ApiRoutes.Customers.DismissCustomerFlagSuggestion(customer.Id, row.Suggestion.Kind)).ConfigureAwait(true);
         if (result.Error is { } error)
         {
             Error = error;
@@ -233,8 +232,7 @@ public partial class CustomersViewModel
         }
 
         var reason = NewFlagReason.Trim();
-        var result = await api.PostAsync<List<CustomerFlagDto>>($"api/customers/{customer.Id}/flags",
-            new CustomerFlagInput(choice.Kind, null, reason.Length == 0 ? null : reason)).ConfigureAwait(true);
+        var result = await api.SendAsync(ApiRoutes.Customers.AddCustomerFlag(customer.Id), new CustomerFlagInput(choice.Kind, null, reason.Length == 0 ? null : reason)).ConfigureAwait(true);
         if (result.Value is not { } flags)
         {
             Error = result.Error;
@@ -254,7 +252,7 @@ public partial class CustomersViewModel
             return;
         }
 
-        var result = await api.DeleteAsync<List<CustomerFlagDto>>($"api/customers/{customer.Id}/flags/{row.Flag.Id}").ConfigureAwait(true);
+        var result = await api.SendAsync(ApiRoutes.Customers.RemoveCustomerFlag(customer.Id, row.Flag.Id)).ConfigureAwait(true);
         if (result.Value is not { } flags)
         {
             Error = result.Error;

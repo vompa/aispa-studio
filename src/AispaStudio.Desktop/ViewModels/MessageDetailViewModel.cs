@@ -157,8 +157,7 @@ public sealed partial class MessageDetailViewModel : ViewModelBase, ISidePanel
         AskFailed = false;
         try
         {
-            var result = await _api.PostAsync<AssistantAnswer>("api/assistant",
-                new AssistantQuestion($"Was tun bei: {Item.Title}. {Item.Text}", _locationId, "kalender", HelpContent.Surface)).ConfigureAwait(true);
+            var result = await _api.SendAsync(ApiRoutes.Assistant.AskAssistant(), new AssistantQuestion($"Was tun bei: {Item.Title}. {Item.Text}", _locationId, "kalender", HelpContent.Surface)).ConfigureAwait(true);
             if (result is { Ok: true, Value: { } answer })
             {
                 Answer = answer;

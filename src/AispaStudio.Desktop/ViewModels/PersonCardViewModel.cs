@@ -734,8 +734,8 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
 
         var input = details.ToInput(Qualifications?.Selected ?? _employee?.QualificationIds ?? []);
         var result = _employee is { } employee
-            ? await _context.Api.PutAsync<EmployeeDto>($"api/employees/{employee.Id}", input).ConfigureAwait(true)
-            : await _context.Api.PostAsync<EmployeeDto>("api/employees", input).ConfigureAwait(true);
+            ? await _context.Api.SendAsync(ApiRoutes.Employees.UpdateEmployee(employee.Id), input).ConfigureAwait(true)
+            : await _context.Api.SendAsync(ApiRoutes.Employees.CreateEmployee(), input).ConfigureAwait(true);
         if (result.Value is not { } saved)
         {
             Error = result.Error ?? "Die Stammdaten wurden nicht gespeichert.";
@@ -790,7 +790,7 @@ public sealed partial class PersonCardViewModel : ViewModelBase, IEditableArea
             return false;
         }
 
-        var result = await _context.Api.DeleteAsync<object>($"api/employees/{employee.Id}").ConfigureAwait(true);
+        var result = await _context.Api.SendAsync(ApiRoutes.Employees.DeactivateEmployee(employee.Id)).ConfigureAwait(true);
         if (result.Error is { } error)
         {
             Error = error;

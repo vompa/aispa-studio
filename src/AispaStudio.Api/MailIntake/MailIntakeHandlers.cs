@@ -24,9 +24,6 @@ public sealed record MailTranslationRequested(Guid MailId);
 /// <summary>Queue: Antwortentwurf von der KI überarbeiten lassen.</summary>
 public sealed record ReplyRevisionRequested(Guid MailId, ReplyRevisionKind Kind, string? Instruction);
 
-/// <summary>Queue: „Neu vorschlagen“ mit optionalem Hinweis der Rezeption.</summary>
-public sealed record ReproposeRequested(Guid MailId, string? Hint);
-
 /// <summary>
 /// Wolverine-Handler der Terminannahme. Sie laufen in der eigenen Queue „mail-intake“ nacheinander, damit zwei Mails
 /// (z. B. Treatwell-Buchung und -Änderung) sich nicht überholen und die KI nicht mit Spitzen belastet wird.
@@ -47,9 +44,6 @@ public static class MailIntakeHandler
 
     public static Task Handle(ReplyRevisionRequested message, IServiceScopeFactory scopes, CancellationToken ct) =>
         RunAsync(scopes, message.MailId, p => p.ReviseAsync(message.MailId, message.Kind, message.Instruction, ct), ct);
-
-    public static Task Handle(ReproposeRequested message, IServiceScopeFactory scopes, CancellationToken ct) =>
-        RunAsync(scopes, message.MailId, p => p.ReproposeAsync(message.MailId, message.Hint, ct), ct);
 
     /// <summary>Rückweg aus der Fehlerablage (<see cref="MailIntakeFailurePolicy"/>): Die Antwort wird wieder Entwurf mit Hinweis.</summary>
     internal static Task ReturnUnsentReplyAsync(IServiceScopeFactory scopes, Guid mailId, CancellationToken ct) =>

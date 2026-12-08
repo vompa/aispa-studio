@@ -170,15 +170,22 @@ builder.Services.AddProblemDetails(o => o.CustomizeProblemDetails = c =>
         problem.Detail = "Die Anfrage ist unvollständig, oder ein Wert hat das falsche Format.";
     }
 });
-builder.Services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =>
+builder.Services.AddOpenApi(options =>
 {
-    document.Info.Title = "AISPA Studio API";
-    document.Info.Version = "v1";
-    ApiVersion.VersionPaths(document);
-    return Task.CompletedTask;
-}));
+    options.AddDocumentTransformer((document, _, _) =>
+    {
+        document.Info.Title = "AISPA Studio API";
+        document.Info.Version = "v1";
+        ApiVersion.VersionPaths(document);
+        return Task.CompletedTask;
+    });
+    // ADR 0113: Fehler mit Rumpf, 401, Dateien und Passkey-Optionen so beschreiben, wie die API antwortet.
+    options.AddApiContract();
+});
 // ADR 0085: /api/v1/… auf die Endpunkte unter /api/… umschreiben, bevor das Routing und jede Pfadprüfung laufen.
 builder.Services.AddApiVersion();
+// ADR 0113: JSON der Team-API mit Brotli oder gzip; Anmeldung, Kundenbereich und Antworten mit Geheimnis bleiben unkomprimiert.
+builder.Services.AddApiCompression();
 var signalR = builder.Services.AddSignalR()
     .AddJsonProtocol(o => o.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddSingleton(TimeProvider.System);
@@ -266,6 +273,7 @@ builder.Services.AddScoped<DailyReports>();
 builder.Services.AddScoped<ServingService>();
 builder.Services.AddScoped<RoomRestockService>();
 builder.Services.AddScoped<RoomCareService>();
+builder.Services.AddScoped<CalendarDayReader>();
 builder.Services.AddScoped<BriefingSummaries>();
 builder.Services.AddScoped<ManagementSummaries>();
 builder.Services.AddScoped<ManagementAnalyses>();
@@ -328,6 +336,8 @@ app.LogLiveBackplane(liveBackplane);
 await app.PrepareKeyStoreAsync(keyStore);
 
 app.UseConfiguredForwardedHeaders(forwardedHeaders);
+// Vor dem Fehlerbehandler, damit auch ProblemDetails komprimiert werden; welche Antworten, entscheidet ApiCompression.
+app.UseResponseCompression();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseClientAbort();

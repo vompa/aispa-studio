@@ -93,7 +93,7 @@ public sealed partial class SetupWizardViewModel
         try
         {
             var input = new SetupCatalogApplyInput([.. chosen.Select(p => new SetupCatalogChoice(p.Key, roomIds))]);
-            var result = await _api.PostAsync<SetupCatalogApplyResult>("api/setup/catalog/apply", input).ConfigureAwait(true);
+            var result = await _api.SendAsync(ApiRoutes.Setup.ApplySetupCatalog(), input).ConfigureAwait(true);
             if (result.Value is not { } applied)
             {
                 Error = result.Error ?? "Die Behandlungen wurden nicht angelegt.";

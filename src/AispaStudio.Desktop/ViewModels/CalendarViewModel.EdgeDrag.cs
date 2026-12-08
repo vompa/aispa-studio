@@ -135,7 +135,7 @@ public partial class CalendarViewModel
             change = new CalendarNoteChange(Until: edge.Until);
         }
 
-        var result = await _api.PatchAsync<CalendarNoteDto>($"api/calendar-notes/{note.Id}", change).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.CalendarNotes.ChangeCalendarNote(note.Id), change).ConfigureAwait(true);
         if (result.Value is not { } changed)
         {
             ShowProblem("Nicht geändert", result.Error);
@@ -153,7 +153,7 @@ public partial class CalendarViewModel
             return;
         }
 
-        var result = await _api.PatchAsync<BlockDto>($"api/blocks/{block.Id}", new BlockChange(from, until)).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Blocks.ChangeBlock(block.Id), new BlockChange(from, until)).ConfigureAwait(true);
         if (result.Value is null)
         {
             var notice = ConflictNotice.From(result.Rejection, _zone, Date, ConflictLinksOf);

@@ -275,11 +275,11 @@ public sealed class PosTests(ApiFixture fixture)
         await spa.PostAsync<BillDto>("/api/pos/bills", new BillInput(register.Id, null, [appointment.Id]), Ct);
 
         var second = await spa.Client.PostAsJsonAsync("/api/pos/bills", new BillInput(register.Id, null, [appointment.Id]), TestSpa.Json, Ct);
-        var unbilled = await spa.GetAsync<List<AppointmentDto>>(
-            $"/api/pos/locations/{spa.Location.Id}/unbilled-appointments?date={TestSpa.Monday:yyyy-MM-dd}", Ct);
+        var day = await DayListAsync(spa);
 
         Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);
-        Assert.Empty(unbilled);
+        // Auf der offenen Rechnung: weder offen noch erledigt in der Liste „Heute abzurechnen“.
+        Assert.DoesNotContain(day.Waiting.Concat(day.Later).Concat(day.Done), e => e.Appointment?.Id == appointment.Id);
     }
 
     [Fact]
@@ -1351,7 +1351,6 @@ public sealed class PosTests(ApiFixture fixture)
             new InvoiceRecipient("Beispiel GmbH", "Ring 1", "ATU11111111", valid.Id), TestSpa.Json, Ct);
         var invoiced = await spa.PostAsync<ReceiptDto>($"/api/pos/receipts/{receipt.Id}/recipient",
             new InvoiceRecipient("Beispiel GmbH", "Ring 1", "ATU87654321", valid.Id), Ct);
-        var history = await spa.GetAsync<List<VatIdCheckDto>>("/api/pos/vat-checks?vatId=ATU87654321", Ct);
         var printed = await spa.Client.GetStringAsync($"/api/pos/receipts/{receipt.Id}/print?format=Text&width=42", Ct);
         var checkedOn = TimeZoneInfo.ConvertTime(valid.CheckedAt!.Value, TimeZoneInfo.FindSystemTimeZoneById("Europe/Vienna")).ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
 
@@ -1364,7 +1363,6 @@ public sealed class PosTests(ApiFixture fixture)
         Assert.NotNull(failed.Message);
         Assert.Equal(HttpStatusCode.BadRequest, mismatch.StatusCode);
         Assert.Equal(valid.Id, invoiced.Recipient!.VatIdCheckId);
-        Assert.Equal(valid.Id, Assert.Single(history).Id);
         Assert.Equal(new RecipientVatCheck(valid.CheckedAt, VatIdCheckStatus.Valid, "Testfirma GmbH", "TESTU87654321"), invoiced.RecipientVatCheck);
         Assert.Contains($"UID ATU87654321\nUID geprüft am {checkedOn} (VIES): gültig\nAbfragenummer: TESTU87654321\n", printed, StringComparison.Ordinal);
     }
@@ -1417,6 +1415,10 @@ public sealed class PosTests(ApiFixture fixture)
         Assert.Equal(HttpStatusCode.OK, closing.StatusCode);
     }
 
+    /// <summary>Liste „Heute abzurechnen“ am Testmontag, wie die Kassa der Windows-App sie lädt.</summary>
+    private static Task<PosDayListDto> DayListAsync(TestSpa spa) =>
+        spa.GetAsync<PosDayListDto>($"/api/pos/locations/{spa.Location.Id}/day-list?date={TestSpa.Monday:yyyy-MM-dd}", Ct);
+
     private static async Task<T> Read<T>(HttpResponseMessage response)
     {
         Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync(Ct));
@@ -1435,16 +1437,15 @@ public sealed class PosTests(ApiFixture fixture)
         var visit = await spa.PostAsync<AreaVisitDto>("/api/area-visits",
             new AreaVisitRequest(spa.Location.Id, sauna.Id, spa.Customer.Id, TestSpa.At(10), TestSpa.At(13), 2), Ct);
 
-        var unbilled = await spa.GetAsync<List<AreaVisitDto>>(
-            $"/api/pos/locations/{spa.Location.Id}/unbilled-visits?date={TestSpa.Monday:yyyy-MM-dd}", Ct);
+        var before = await DayListAsync(spa);
         var bill = await spa.PostAsync<BillDto>("/api/pos/bills", new BillInput(register.Id, null, [], [visit.Id]), Ct);
         var receipt = await CheckoutAsync(spa, bill.Id, null, Cash(64m));
         var again = await spa.Client.PostAsJsonAsync("/api/pos/bills", new BillInput(register.Id, null, [], [visit.Id]), TestSpa.Json, Ct);
-        var left = await spa.GetAsync<List<AreaVisitDto>>(
-            $"/api/pos/locations/{spa.Location.Id}/unbilled-visits?date={TestSpa.Monday:yyyy-MM-dd}", Ct);
+        var after = await DayListAsync(spa);
 
-        Assert.Equal(visit.Id, Assert.Single(unbilled).Id);
-        Assert.Equal(sauna.Id, Assert.Single(unbilled).RoomId);
+        var unbilled = Assert.Single(before.Waiting.Concat(before.Later), e => e.Visit is not null).Visit!;
+        Assert.Equal(visit.Id, unbilled.Id);
+        Assert.Equal(sauna.Id, unbilled.RoomId);
         Assert.Equal(dayPass.Id, sauna.AdmissionArticleId);
         var line = Assert.Single(bill.Lines);
         Assert.Equal((BillLineKind.AreaVisit, 2, 32m, 64m, TaxCategory.Reduced2, visit.Id),
@@ -1454,7 +1455,8 @@ public sealed class PosTests(ApiFixture fixture)
         Assert.Equal(13m, Assert.Single(receipt.Taxes).Percent);
         Assert.Equal(64m, receipt.Total);
         Assert.Equal(HttpStatusCode.Conflict, again.StatusCode);
-        Assert.Empty(left);
+        Assert.DoesNotContain(after.Waiting.Concat(after.Later), e => e.Visit is not null);
+        Assert.Equal(visit.Id, Assert.Single(after.Done, e => e.Visit is not null).Visit!.Id);
     }
 
     [Fact]

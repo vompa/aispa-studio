@@ -66,7 +66,7 @@ public sealed partial class ClosureSetupViewModel(IWorkstationApi api) : Observa
             return;
         }
 
-        var result = await api.PutAsync<GuestMessageDelayDto>($"api/locations/{locationId}/guest-message-delay", new GuestMessageDelayDto((int)minutes)).ConfigureAwait(true);
+        var result = await api.SendAsync(ApiRoutes.Locations.SetGuestMessageDelay(locationId), new GuestMessageDelayDto((int)minutes)).ConfigureAwait(true);
         if (result.Value is not { } saved)
         {
             GuestDelayError = result.Error ?? "Die Wartezeit wurde nicht gespeichert. Bitte noch einmal versuchen.";

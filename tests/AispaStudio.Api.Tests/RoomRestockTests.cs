@@ -246,15 +246,15 @@ public sealed class RoomRestockTests(ApiFixture fixture)
         var spa = setup.Spa;
         var appointment = await spa.BookOkAsync(TestSpa.At(10), Ct, spa.Anna.Id, spa.RoomA.Id);
         using var anna = await TestUsers.ClientAsync(fixture, Ct, StaffRole.Therapist, [spa.Location.Id], spa.Anna.Id);
-        var card = () => anna.GetFromJsonAsync<TreatmentCard>($"/api/reports/appointments/{appointment.Id}/card", TestSpa.Json, Ct);
+        var card = () => TestSpa.CardAsync(anna, appointment, Ct);
 
         var before = await card();
         await spa.SetStatusAsync(appointment.Id, AppointmentStatus.Completed, Ct);
         var after = await card();
         var plan = await anna.GetFromJsonAsync<DayPlanDto>($"/api/reports/locations/{spa.Location.Id}/day-plan?date={Iso(TestSpa.Monday)}", TestSpa.Json, Ct);
 
-        Assert.Null(before!.Restock);
-        Assert.Equal(setup.Oil.Id, Assert.Single(after!.Restock!).ItemId);
+        Assert.Null(before.Restock);
+        Assert.Equal(setup.Oil.Id, Assert.Single(after.Restock!).ItemId);
         Assert.Equal(setup.Oil.Id, Assert.Single(Assert.Single(plan!.Cards).Restock!).ItemId);
     }
 

@@ -813,14 +813,23 @@ public sealed partial class TeamViewModel : ViewModelBase, ITargetedArea
     /// <summary>Lädt alle Listen und baut die Zeilen neu; die gewählte Zeile bleibt gewählt.</summary>
     private async Task<bool> RefreshAsync()
     {
-        var employees = await _api.GetAsync<List<EmployeeDto>>("api/employees").ConfigureAwait(true);
-        var qualifications = await _api.GetAsync<List<QualificationDto>>("api/qualifications").ConfigureAwait(true);
-        var locations = await _api.GetAsync<List<LocationDto>>("api/locations").ConfigureAwait(true);
-        var former = CanShowFormer ? await _api.GetAsync<List<EmployeeDto>>("api/employees/former").ConfigureAwait(true) : new([], null, 0);
-        var members = CanStaff ? await _api.GetAsync<List<StaffMemberDto>>("api/staff").ConfigureAwait(true) : new([], null, 0);
-        var invitations = CanStaff && !_context!.Standalone
-            ? await _api.GetAsync<List<InvitationDto>>("api/staff/invitations").ConfigureAwait(true)
-            : new([], null, 0);
+        // Alle Listen gleichzeitig (ADR 0113, Punkt 7.2); ausgewertet wird in der bisherigen Reihenfolge, damit die erste Fehlermeldung dieselbe bleibt.
+        var employeesTask = _api.GetAsync<List<EmployeeDto>>("api/employees");
+        var qualificationsTask = _api.GetAsync<List<QualificationDto>>("api/qualifications");
+        var locationsTask = _api.GetAsync<List<LocationDto>>("api/locations");
+        var formerTask = CanShowFormer ? _api.GetAsync<List<EmployeeDto>>("api/employees/former") : Task.FromResult(new ApiResult<List<EmployeeDto>>([], null, 0));
+        var membersTask = CanStaff ? _api.GetAsync<List<StaffMemberDto>>("api/staff") : Task.FromResult(new ApiResult<List<StaffMemberDto>>([], null, 0));
+        var invitationsTask = CanStaff && !_context!.Standalone
+            ? _api.GetAsync<List<InvitationDto>>("api/staff/invitations")
+            : Task.FromResult(new ApiResult<List<InvitationDto>>([], null, 0));
+        var flagsTask = _context!.CanHrFile ? _api.GetAsync<List<StaffFlagsDto>>("api/staff-regulations/flags") : null;
+        await Task.WhenAll(employeesTask, qualificationsTask, locationsTask, formerTask, membersTask, invitationsTask, flagsTask ?? Task.CompletedTask).ConfigureAwait(true);
+        var employees = await employeesTask.ConfigureAwait(true);
+        var qualifications = await qualificationsTask.ConfigureAwait(true);
+        var locations = await locationsTask.ConfigureAwait(true);
+        var former = await formerTask.ConfigureAwait(true);
+        var members = await membersTask.ConfigureAwait(true);
+        var invitations = await invitationsTask.ConfigureAwait(true);
         if (employees.Value is null || qualifications.Value is null || locations.Value is null || former.Value is null || members.Value is null
             || invitations.Value is null)
         {
@@ -830,7 +839,7 @@ public sealed partial class TeamViewModel : ViewModelBase, ITargetedArea
         }
 
         _context!.Data = new TeamData(employees.Value, former.Value, qualifications.Value, locations.Value, members.Value, invitations.Value);
-        if (_context.CanHrFile && (await _api.GetAsync<List<StaffFlagsDto>>("api/staff-regulations/flags").ConfigureAwait(true)).Value is { } flags)
+        if (flagsTask is not null && (await flagsTask.ConfigureAwait(true)).Value is { } flags)
         {
             _context.Flags = flags.ToDictionary(f => f.EmployeeId);
         }

@@ -51,8 +51,7 @@ public sealed partial class DuplicateHintViewModel(IWorkstationApi api, Func<Gui
         }
 
         static string? Blank(string value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
-        var result = await api.PostAsync<List<CustomerCandidateDto>>("api/customers/duplicates",
-            new DuplicateCheckInput(Blank(firstName), Blank(lastName), Blank(email), Blank(phone))).ConfigureAwait(true);
+        var result = await api.SendAsync(ApiRoutes.Customers.FindCustomerDuplicates(), new DuplicateCheckInput(Blank(firstName), Blank(lastName), Blank(email), Blank(phone))).ConfigureAwait(true);
         if (version != _version)
         {
             return;

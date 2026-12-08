@@ -125,7 +125,7 @@ public partial class CalendarViewModel
     /// <summary>„Zeigen“: nur die Anzeige dieses Zugangs. Danach holt der Kalender den Tag neu, weil der Server die Tagesfakten nach den ausgeblendeten Abos filtert.</summary>
     private async Task<bool> SetShowAsync(SubscriptionRowViewModel row, bool show)
     {
-        var result = await _api.PutAsync<CalendarSubscriptionDto>($"api/calendar-subscriptions/{row.Id}/show", new SubscriptionShowInput(show)).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.CalendarSubscriptions.SetCalendarSubscriptionShow(row.Id), new SubscriptionShowInput(show)).ConfigureAwait(true);
         if (result.Value is not { } dto)
         {
             ShowProblem("Abo nicht umgestellt", result.Error);
@@ -141,7 +141,7 @@ public partial class CalendarViewModel
     /// <summary>„Aktiv (für alle)“, nur Leitung: gilt für alle Zugänge, Abruf und Wirkung. Danach holt der Kalender den Tag neu.</summary>
     private async Task<bool> SetActiveAsync(SubscriptionRowViewModel row, bool active)
     {
-        var result = await _api.PostAsync<CalendarSubscriptionDto>($"api/calendar-subscriptions/{row.Id}/active", new SubscriptionActiveInput(active)).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.CalendarSubscriptions.SetCalendarSubscriptionActive(row.Id), new SubscriptionActiveInput(active)).ConfigureAwait(true);
         if (result.Value is not { } dto)
         {
             ShowProblem("Abo nicht umgestellt", result.Error);
@@ -179,7 +179,7 @@ public partial class CalendarViewModel
             return;
         }
 
-        var result = await _api.PostAsync<object>($"api/calendar-subscriptions/{row.Id}/report", new SubscriptionReportInput(date, reason, Location?.Id)).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.CalendarSubscriptions.ReportCalendarSubscriptionDay(row.Id), new SubscriptionReportInput(date, reason, Location?.Id)).ConfigureAwait(true);
         if (!result.Ok)
         {
             ShowProblem("Meldung nicht gesendet", result.Error, action: () => _ = ReportSubscriptionAsync(row));
@@ -210,7 +210,7 @@ public partial class CalendarViewModel
 
     private async Task RetrySubscriptionAsync(SubscriptionNoticeDto notice)
     {
-        var result = await _api.PostAsync<object>($"api/calendar-subscriptions/{notice.SubscriptionId}/fetch", null).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.CalendarSubscriptions.FetchCalendarSubscription(notice.SubscriptionId!.Value)).ConfigureAwait(true);
         if (!result.Ok)
         {
             ShowProblem("Abruf nicht angestoßen", result.Error);
@@ -222,7 +222,7 @@ public partial class CalendarViewModel
 
     private async Task ResolveSubscriptionNoticeAsync(SubscriptionNoticeDto notice)
     {
-        var result = await _api.PostAsync<object>($"api/calendar-subscriptions/notices/{notice.Id}/resolve", null).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.CalendarSubscriptions.ResolveCalendarSubscriptionNotice(notice.Id)).ConfigureAwait(true);
         if (!result.Ok)
         {
             ShowProblem("Meldung nicht erledigt", result.Error);

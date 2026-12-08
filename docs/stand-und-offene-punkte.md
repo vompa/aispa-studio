@@ -16,7 +16,7 @@ Stand: 20.10.2026, nach PR #172; Übergabe an Claude Code ([ADR 0046](entscheidu
 | Rollen Manager (Rechte wie der Inhaber, ohne Inhaber- und Manager-Zugänge und Lizenz) und Backoffice (Buchhaltung und Lohnverrechnung, nur lesen und exportieren); neues Recht „Berichte mit Beträgen“ (Inhaber, Manager, Backoffice immer, Standortleitung und Rezeption nur einzeln vergeben; im Endpunkt und Berichtsdienst geprüft, Berichte der Team-Oberfläche blenden Beträge aus) ([ADR 0070](entscheidungen/0070-rollen-manager-und-backoffice.md), Runde 5 Block J, Ä37) | fertig (Handbuchbild der Zugänge am 22.10.2026 neu; Lizenz-Kündigung gibt es noch nicht) | #173 |
 | Befristete Zugänge für Aushilfen und Praktika (Ablaufdatum, Einladung mit Befristung, Mail vor Ablauf, um 30 Tage verlängern) | fertig | #68, #72 |
 | Schnellwechsel per PIN am Empfangsgerät ([ADR 0042](entscheidungen/0042-schnellwechsel-pin-nur-am-empfangsgeraet.md)), Abmelden nach Leerlauf | fertig (Web und Windows-App, PIN entfernen auch in der App; Chipkarte offen) | #86, #90, #92, #100 |
-| KI-Terminannahme per Mail, Treatwell-Mails, ICS-Feeds | fertig | #8 |
+| KI-Terminannahme per Mail, Treatwell-Mails, ICS-Feeds | fertig in der API; Feeds und Treatwell-Zuordnungen haben seit dem Wegfall der Team-Oberfläche im Web keine Maske (unten „Fehlende Masken“) | #8 |
 | Kundenbereich: Online-Buchung, Kundenkonten, Anamnese per Link | fertig | #9 |
 | Dienstplan mit Arbeitszeit-Hinweisen | fertig | #10 |
 | Buchhaltungsexport DATEV, BMD und RZL, Schweiz als CSV für Abacus und bexio, Kontenzuordnung je Land, DATEV-BU-Schlüssel je Land der Kassa (fehlende sperren den DATEV-Export) | fertig (RZL- und CH-Import noch nicht mit echtem Mandanten geprüft) | #11, #48, #64, #65, #139 |
@@ -84,7 +84,7 @@ Stand: 20.10.2026, nach PR #172; Übergabe an Claude Code ([ADR 0046](entscheidu
 | Windows-App: Krank melden über den Spaltenkopf und Ausfall-Assistent im Kalender (Ersatz zur gleichen Zeit oder nächste freie Zeit, Gäste per Mail informieren) | fertig | #137 |
 | Windows-App: KI-Anfrage im Kalender (Strg+K) mit Bausteinen, drei Vorschlägen mit Person, Raum und Preis, Ausschluss von Personen, Ergänzen und „Andere Zeiten“ | fertig | #138 |
 | Windows-App: Posteingang übersetzt fremdsprachige Nachrichten (Original mit Taste O), zeigt die Antwort auf Deutsch zur Kontrolle und überarbeitet sie mit KI (freundlicher, kürzer, Sie, du, Entschuldigung, eigener Hinweis, Strg+Z) | fertig | #140 |
-| Posteingang: „Neu vorschlagen“ mit Hinweis der Rezeption, Antworten des Gastes auf einen Vorschlag werden mit der Anfrage verknüpft, schon vorgeschlagene Zeiten kommen nicht wieder | fertig | #142 |
+| Posteingang: Antworten des Gastes auf einen Vorschlag werden mit der Anfrage verknüpft, schon vorgeschlagene Zeiten kommen nicht wieder | fertig („Neu vorschlagen“ mit Hinweis der Rezeption am 06.12.2026 entfernt: die App rief es nie) | #142 |
 | Windows-App: Zahlen im Tagesüberblick klickbar, sie heben die passenden Termine im Kalender hervor (Rückmeldung des Auftraggebers vom 19.10.) | fertig | #143 |
 | Kundenkarte: Vorlieben (feste oder bevorzugte Therapeut:in, Wunschtage und -zeiten) mit Vorschlag aus den Besuchen; FEST im Kalender, Warnung beim Verschieben, Terminannahme schlägt die bevorzugte Person zuerst vor (Schritt 7a des [Rezeptions-Konzepts](produkt/kalender-rezeption.md)) | fertig | #146 |
 | Windows-App: Serientermine (1–8 Wochen, fester Wochentag oder nach dem letzten Besuch), Vorschau mit Konflikten (Feiertage ändern nichts, Ä50), ↻ im Kalender, Folgende verschieben oder stornieren (Schritt 7b des [Rezeptions-Konzepts](produkt/kalender-rezeption.md)) | fertig | #148 |
@@ -412,10 +412,31 @@ Seit dem 08.11.2026 im öffentlichen Repository `vompa/aispa-studio`; PR-Nummern
 
 Die Nummern sind die Reihenfolge, die der jeweilige Thread gewählt hätte ([Übergaben](uebergabe/threads/)). Punkt 1 ist jeweils der halbfertige Stand aus der Tabelle oben.
 
+**Fehlende Masken: API ohne Oberfläche (Review vom 06.12.2026)**
+
+Drei Reviews haben die Endpunkte geprüft, die kein Client ruft. Was ungenutzt war, ist entfernt (Liste in [API ohne Client](umsetzung/api-ohne-client.md)); diese hier tragen zugesagte Funktionen, deren Maske mit dem Wegfall der Team-Oberfläche im Web ([ADR 0084](entscheidungen/0084-alle-masken-nativ-web-fuer-dashboard-und-handy.md)) verloren ging. Reihenfolge nach Schaden:
+1. Verkaufsartikel der Kassa anlegen (`POST api/pos/articles`): einzige Schreibstelle; ohne Maske gibt es außer den Demo-Daten keine Artikel.
+2. Steuersatz und Erlöskonto je Behandlung (`GET`/`PUT api/pos/treatments/{id}/settings`): ohne Maske gilt immer der Normalsatz ([Befund Kassa-Assistent](umsetzung/kassa-assistent-befund.md)).
+3. Nullbeleg auf Wunsch (`POST api/pos/registers/{id}/null-receipt`): Knopf neben dem Jahresbeleg; ob die Finanz ihn bei einer Kassennachschau verlangen kann, ist steuerlich zu bestätigen.
+4. Kalender-Feeds für Treatwell und Kalenderprogramme (`api/locations/{id}/calendar-feeds`, `DELETE api/calendar-feeds/{id}`): ohne Maske kann kein Spa einen Feed anlegen ([ADR 0014](entscheidungen/0014-buchungsplattformen-ohne-partnervertrag.md)).
+5. Zuordnung abweichender Treatwell-Namen (`api/channels/{channel}/mappings`): die Terminannahme liest sie, pflegen kann sie niemand.
+6. Gerät ändern (`PUT api/equipment/{id}`): Räume lassen sich umbenennen, Geräte nicht.
+7. Qualifikation löschen (`GET …/deletion-check`, `DELETE api/qualifications/{id}`) in der Personenkarte (siehe Masken-Inventar).
+8. Freie Bestellung ohne Vorschlag (`POST api/stock/locations/{id}/orders`): die App legt Bestellungen nur aus Vorschlägen an; bauen oder entfernen entscheidet der Auftraggeber.
+9. Treatwell-Buchung im Modus „Nur Vorschlag“ übernehmen (`POST api/inbox/{id}/accept`): einziger Weg, der sie als Treatwell-Termin mit Vorauszahlung und Verknüpfung für spätere Änderungen und Absagen bucht; die App ruft ihn nicht, „Vormerken“ lehnt Treatwell ab. Darum beim Entfernen am 06.12.2026 stehen geblieben ([API ohne Client](umsetzung/api-ohne-client.md)).
+
+**Typisierte Routen der Windows-App ([ADR 0114](entscheidungen/0114-typisierte-routen-fuer-schreibende-aufrufe.md), angenommen und umgesetzt am 06.12.2026)**
+
+Fertig: erweiterter Pfad-Test (Typ, Query, Stub-Routen; im ersten Lauf kein Fund), `ApiRoutes.g.cs` mit 317 Routen, Pilot Termine (39 Aufrufe), Bestand umgestellt (220 Aufrufe, Nachtrag zu ADR 0114 vom 07.12.2026), Sperrklinke je Datei bei 42 in 19 Dateien, Regel in [Entwicklung, Konventionen](development.md#konventionen). Einzelheiten im [PR-Protokoll](umsetzung/pr-protokoll.md). Offen:
+- 31 schreibende Text-Aufrufe bei Gelegenheit umstellen (25 einfach, 6 nicht ohne Anlass); 11 bleiben Text. Tabelle mit Grund je Datei in `DesktopApiPathTests`.
+- Bleiben nach dem ADR Text: die 7 schreibenden Aufrufe mit Query (`AccountingViewModel` und `RegisterFiscalViewModel` je zweimal, `InboxViewModel`, `RosterDayEditorViewModel` und `DocumentActionsViewModel` je einmal), die 2 Weiterreichungen in `ApiClient.cs`, der gedruckte Pfad in `DocumentActionsViewModel` und das Halten in `InboxViewModel` (`Guid?` im Pfad) sowie Datei-Antworten, die 5 Operationen ohne JSON und die 6 Schemas ohne Contracts-Typ. Die Sperrklinke erreicht deshalb nie 0.
+- Bekannte Lücke: Der Rumpftyp ist bei Text-Aufrufen ungeprüft, bis sie eine Route nutzen. Ein Analyzer im Editor ist zurückgestellt, bis die Regel trotz Test verletzt wird.
+- Wiedervorlage (ADR 0114 Punkt 8): Routen auch für lesende Aufrufe und die Umstellung der 31 Aufrufe „bei Gelegenheit“ werden neu geprüft, wenn der Test in einem Quartal mehr als 3 echte Abweichungen findet, eine Ausnahmeliste netto wächst oder über 10 Einträge hat oder ein zweiter .NET-Client dazukommt.
+
 **Einzelplatz-Betrieb ([ADR 0041](entscheidungen/0041-einzelplatz-standalone-und-zuschaltbare-webmodule.md))**
 1. Schritte 1 bis 5 sind fertig; offen sind die Punkte unter „Später“.
 - Geführte Ersteinrichtung ([ADR 0104](entscheidungen/0104-gefuehrte-ersteinrichtung.md), angenommen am 27.11.2026): Setup mit Velopack ohne Signatur, Startauswahl, „Spa einrichten“ in drei Schritten, Assistent „Betrieb einrichten“ mit Startkatalog nach Art des Spas. Fertig: Befund zur Machbarkeit (T-130), die Startauswahl (T-132), „Spa einrichten“ in drei Schritten (T-133), die API für Schritte und Bereitschaft (T-134a) und das Setup mit Updates (T-131, Installation noch nicht von Hand geprüft) sowie die API des Startkatalogs (T-134b); der [Befund zum Kassa-Assistenten](umsetzung/kassa-assistent-befund.md) liegt vor (T-137), gebaut wird er nach den Entscheidungen des Auftraggebers; der Assistent „Betrieb einrichten“ in der App führt durch Öffnungszeiten, Räume, Behandlungen aus dem Startkatalog und Team (T-135) und endet mit der Prüfung der Bereitschaft und dem Sprung zum Probetermin im Kalender (T-136); offen: die Handtests T-131 bis T-136 und der Kassa-Assistent. Die Kassa bekommt danach einen eigenen Assistenten.
-- Später: Haupt-PC im Netz automatisch finden; Passkeys zusätzlich nach dem Umstieg auf einen Server. Der gemeinsame Formatierer im Web-Projekt ist seit 28.11.2026 da ([ADR 0106](entscheidungen/0106-web-formatierung-und-knip-mit-baseline.md)); offen ist der Abbau der 241 Funde in `web/knip-baseline.json`.
+- Später: Haupt-PC im Netz automatisch finden; Passkeys zusätzlich nach dem Umstieg auf einen Server. Der gemeinsame Formatierer im Web-Projekt ist seit 28.11.2026 da ([ADR 0106](entscheidungen/0106-web-formatierung-und-knip-mit-baseline.md)); offen ist der Abbau der 239 Funde in `web/knip-baseline.json`.
 
 **Kalender, Dienstplan, Zugänge**
 1. Ausfall-Assistent: Gäste ohne Ersatz per WhatsApp informieren (per Mail und SMS seit 16.11.2026; WhatsApp braucht eine eigene freigegebene Vorlage).

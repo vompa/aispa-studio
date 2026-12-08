@@ -266,33 +266,6 @@ internal static class MailIntakeEndpoints
             .WithName("UndoInboundMailReplyRevision")
             .WithSummary("Holt die Fassung des Entwurfs vor der letzten KI-Überarbeitung zurück.");
 
-        group.MapPost("/{mailId:guid}/repropose", async Task<Results<Accepted<InboundMailDto>, NotFound, ValidationProblem>> (
-                Guid mailId, ReproposeInput input, AispaDbContext db, IMessageBus bus, IReplyReviser reviser, CancellationToken ct) =>
-            {
-                var mail = await db.InboundMails.FirstOrDefaultAsync(m => m.Id == mailId, ct);
-                if (mail is null)
-                {
-                    return TypedResults.NotFound();
-                }
-
-                var hint = input.Hint?.Trim() is { Length: > 0 } text ? text : null;
-                var errors = new Errors();
-                errors.Check(CanRepropose(mail), "status", "Neu vorschlagen geht nur bei einer Terminanfrage ohne Termin, solange keine Antwort gesendet wird.");
-                errors.Check(hint is null || hint.Length <= 300, "hint", "Höchstens 300 Zeichen.");
-                if (errors.Any)
-                {
-                    return errors.Problem();
-                }
-
-                mail.Reproposing = true;
-                await db.SaveChangesAsync(ct);
-                await bus.PublishAsync(new ReproposeRequested(mail.Id, hint));
-                return TypedResults.Accepted($"/api/inbox/{mail.Id}", ToDto(mail, reviser.Available));
-            })
-            .WithName("ReproposeInboundMail")
-            .WithSummary("Rechnet neue Vorschläge: die bisherigen gelten als abgelehnt, ein Hinweis („lieber am Abend“) ergänzt den Wunsch. "
-                + "Läuft über die Queue und entwirft die Antwort neu.");
-
         group.MapPost("/{mailId:guid}/send", async Task<Results<Accepted<InboundMailDto>, NotFound, ValidationProblem>> (
                 Guid mailId, AispaDbContext db, MailIntakeProcessor processor, IReplyReviser reviser, CancellationToken ct) =>
             {

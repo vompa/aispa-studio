@@ -136,7 +136,7 @@ public sealed class OperationsTests(ApiFixture fixture)
             new[] { new MaterialLine("", 3m, "", 0, oil.Id) }, Ct);
         var saved = await spa.PutAsync<List<PreparationStepDto>>(url, new[] { new PreparationStepInput("Öl bereitstellen", 5, oil.Id), new PreparationStepInput("Liege vorwärmen", null) }, Ct);
         var appointment = await spa.BookOkAsync(TestSpa.At(10), Ct, spa.Anna.Id);
-        var card = await spa.GetAsync<TreatmentCard>($"/api/reports/appointments/{appointment.Id}/card", Ct);
+        var card = await spa.CardAsync(appointment, Ct);
 
         Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
         Assert.Equal((oil.Id, "Lavendelöl", 3m), (saved[0].StockItemId, saved[0].StockItemName, saved[0].Quantity));

@@ -514,8 +514,8 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
             if (wasNew || TreatmentState() != _treatmentState)
             {
                 var result = wasNew
-                    ? await _api.PostAsync<TreatmentDto>("api/treatments", Input()).ConfigureAwait(true)
-                    : await _api.PutAsync<TreatmentDto>($"api/treatments/{_saved!.Id}", Input()).ConfigureAwait(true);
+                    ? await _api.SendAsync(ApiRoutes.Treatments.CreateTreatment(), Input()).ConfigureAwait(true)
+                    : await _api.SendAsync(ApiRoutes.Treatments.UpdateTreatment(_saved!.Id), Input()).ConfigureAwait(true);
                 if (result.Value is not { } saved)
                 {
                     Error = result.Error ?? "Die Behandlung wurde nicht gespeichert.";
@@ -662,57 +662,57 @@ public sealed partial class TreatmentEditorViewModel : ViewModelBase, IEditableA
     {
         if (RulesState() != _rulesState)
         {
-            var result = await _api.PutAsync<List<TreatmentPriceRuleDto>>($"api/treatments/{id}/price-rules", Rules()).ConfigureAwait(true);
+            var result = await _api.SendAsync(ApiRoutes.Treatments.SetTreatmentPriceRules(id), Rules()).ConfigureAwait(true);
             if (result.Value is not { } rules)
             {
                 return Failed(result.Error, "Die Preisregeln wurden nicht gespeichert.", Prices);
             }
 
-            ApplyLists(rules, null, null, null);
+            ApplyLists([.. rules], null, null, null);
         }
 
         if (StepsState() != _stepsState)
         {
-            var result = await _api.PutAsync<List<PreparationStepDto>>($"api/reports/treatments/{id}/preparation", Steps()).ConfigureAwait(true);
+            var result = await _api.SendAsync(ApiRoutes.Reports.SetPreparationSteps(id), Steps()).ConfigureAwait(true);
             if (result.Value is not { } steps)
             {
                 return Failed(result.Error, "Die Vorbereitung wurde nicht gespeichert.", Process);
             }
 
-            ApplyLists(null, steps, null, null);
+            ApplyLists(null, [.. steps], null, null);
         }
 
         if (MaterialsState() != _materialsState)
         {
-            var result = await _api.PutAsync<List<MaterialLine>>($"api/costs/treatments/{id}/materials", Lines()).ConfigureAwait(true);
+            var result = await _api.SendAsync(ApiRoutes.Costs.SetTreatmentMaterials(id), Lines()).ConfigureAwait(true);
             if (result.Value is not { } lines)
             {
                 return Failed(result.Error, "Das Material wurde nicht gespeichert.", Material);
             }
 
-            ApplyLists(null, null, lines, null);
+            ApplyLists(null, null, [.. lines], null);
         }
 
         if (ExtrasState() != _extrasState)
         {
-            var result = await _api.PutAsync<List<TreatmentExtraDto>>($"api/treatments/{id}/extras", ExtraInputs()).ConfigureAwait(true);
+            var result = await _api.SendAsync(ApiRoutes.Treatments.SetTreatmentExtras(id), ExtraInputs()).ConfigureAwait(true);
             if (result.Value is not { } extras)
             {
                 return Failed(result.Error, "„Zum Termin bereitstellen“ wurde nicht gespeichert.", Provide);
             }
 
-            ApplyLists(null, null, null, extras);
+            ApplyLists(null, null, null, [.. extras]);
         }
 
         if (RecommendedState() != _recommendedState)
         {
-            var result = await _api.PutAsync<List<Guid>>($"api/treatments/{id}/recommended-articles", RecommendedIds()).ConfigureAwait(true);
+            var result = await _api.SendAsync(ApiRoutes.Treatments.SetTreatmentRecommendedArticles(id), RecommendedIds()).ConfigureAwait(true);
             if (result.Value is not { } recommended)
             {
                 return Failed(result.Error, "„Passt dazu“ wurde nicht gespeichert.", Sales);
             }
 
-            ApplyRecommended(recommended);
+            ApplyRecommended([.. recommended]);
         }
 
         return true;

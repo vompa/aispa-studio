@@ -27,11 +27,11 @@ public sealed class ReportTests(ApiFixture fixture)
         var note = await spa.Client.PutAsJsonAsync($"/api/reports/appointments/{first.Id}/follow-up", new FollowUpNote("Mag festeren Druck im Nacken."), TestSpa.Json, Ct);
         var second = await spa.BookOkAsync(TestSpa.At(13), Ct, spa.Ben.Id);
 
-        var firstCard = await spa.GetAsync<TreatmentCard>($"/api/reports/appointments/{first.Id}/card", Ct);
+        var firstCard = await spa.CardAsync(first, Ct);
         var check = await spa.Client.PutAsJsonAsync($"/api/reports/appointments/{second.Id}/preparation/{steps[0].Id}", new PreparationCheck(true), TestSpa.Json, Ct);
         await spa.PutAsync<List<PreparationStepDto>>($"/api/reports/treatments/{spa.MassageTreatment.Id}/preparation",
             new[] { new PreparationStepInput("Öl auf 38 °C anwärmen", 30), new PreparationStepInput("Handtuch vorwärmen", 10) }, Ct);
-        var card = await spa.GetAsync<TreatmentCard>($"/api/reports/appointments/{second.Id}/card", Ct);
+        var card = await spa.CardAsync(second, Ct);
 
         Assert.Equal(HttpStatusCode.NoContent, note.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, check.StatusCode);
@@ -56,21 +56,17 @@ public sealed class ReportTests(ApiFixture fixture)
     {
         var spa = await TestSpa.CreateAsync(fixture, Ct);
         var own = await spa.BookOkAsync(TestSpa.At(10), Ct, spa.Anna.Id);
-        var other = await spa.BookOkAsync(TestSpa.At(10), Ct, spa.Ben.Id);
+        await spa.BookOkAsync(TestSpa.At(10), Ct, spa.Ben.Id);
         using var anna = await TestUsers.ClientAsync(fixture, Ct, StaffRole.Therapist, [spa.Location.Id], spa.Anna.Id);
         var path = $"/api/reports/locations/{spa.Location.Id}/day-plan?date={TestSpa.Monday:yyyy-MM-dd}";
 
         var plan = await anna.GetFromJsonAsync<DayPlanDto>(path, TestSpa.Json, Ct);
         var bens = await anna.GetAsync($"{path}&employeeId={spa.Ben.Id}", Ct);
-        var ownCard = await anna.GetAsync($"/api/reports/appointments/{own.Id}/card", Ct);
-        var otherCard = await anna.GetAsync($"/api/reports/appointments/{other.Id}/card", Ct);
 
         Assert.Equal("Anna", plan!.EmployeeName);
         Assert.Equal(own.Id, Assert.Single(plan.Cards).AppointmentId);
         Assert.Equal(TestSpa.At(9), Assert.Single(plan.Shifts).Start);
         Assert.Equal(HttpStatusCode.Forbidden, bens.StatusCode);
-        Assert.Equal(HttpStatusCode.OK, ownCard.StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, otherCard.StatusCode);
     }
 
     [Fact]

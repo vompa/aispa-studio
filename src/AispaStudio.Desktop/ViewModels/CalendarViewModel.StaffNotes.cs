@@ -10,8 +10,10 @@ public partial class CalendarViewModel
     private async Task LoadNoteSymbolsAsync()
     {
         // Welche Hinweise jemand sehen darf, entscheidet der Server; ohne Antwort bleibt der letzte Stand.
-        var result = await _api.GetAsync<List<StaffNoteSymbolDto>>($"api/employee-notes/symbols?on={Date:yyyy-MM-dd}").ConfigureAwait(true);
-        if (result.Value is { } symbols)
+        var date = Date;
+        var result = await _api.GetAsync<List<StaffNoteSymbolDto>>($"api/employee-notes/symbols?on={date:yyyy-MM-dd}").ConfigureAwait(true);
+        // Inzwischen auf einen anderen Tag gewechselt: die Hinweise dieses Tages nicht mehr zeigen (das Laden des neuen Tages holt seine eigenen).
+        if (date == Date && result.Value is { } symbols)
         {
             _noteSymbols = symbols.GroupBy(s => s.EmployeeId).ToDictionary(g => g.Key, g => string.Join("\n", g.Select(s => s.Text)));
             ApplyNoteSymbols(Columns);

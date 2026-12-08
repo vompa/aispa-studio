@@ -215,7 +215,7 @@ public partial class PosViewModel
         }
 
         var preview = appointment with { Status = AppointmentStatus.CheckedIn };
-        var checkedIn = await _api.PostOrQueueAsync($"api/appointments/{appointment.Id}/status",
+        var checkedIn = await _api.PostOrQueueAsync(ApiRoutes.Appointments.ChangeAppointmentStatus(appointment.Id),
             new AppointmentStatusChange(AppointmentStatus.CheckedIn, appointment.Version), $"Eingecheckt: {appointment.CustomerName}", preview).ConfigureAwait(true);
         if (checkedIn.Value is null)
         {

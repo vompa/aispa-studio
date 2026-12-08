@@ -208,7 +208,7 @@ public sealed partial class PaymentsViewModel(IWorkstationApi api, ToastState? t
         ErrorTitle = "Nicht gespeichert";
         IsBusy = true;
         var input = new PaymentAccountInput(Mode, SecretKey.Length == 0 ? null : SecretKey, WebhookSecret.Length == 0 ? null : WebhookSecret);
-        var result = await api.PutAsync<PaymentAccountDto>("api/tenant/payments", input).ConfigureAwait(true);
+        var result = await api.SendAsync(ApiRoutes.Tenant.UpdatePaymentAccount(), input).ConfigureAwait(true);
         IsBusy = false;
         if (result.Value is not { } account)
         {
@@ -235,7 +235,7 @@ public sealed partial class PaymentsViewModel(IWorkstationApi api, ToastState? t
         Error = null;
         IsBusy = true;
         ErrorTitle = "Stripe nicht erreicht";
-        var result = await api.PostAsync<PaymentAccountDto>("api/tenant/payments/connect", null).ConfigureAwait(true);
+        var result = await api.SendAsync(ApiRoutes.Tenant.StartStripeConnect()).ConfigureAwait(true);
         if (result.Value is not { } account)
         {
             IsBusy = false;
@@ -255,7 +255,7 @@ public sealed partial class PaymentsViewModel(IWorkstationApi api, ToastState? t
         Error = null;
         IsBusy = true;
         ErrorTitle = "Stripe nicht erreicht";
-        var result = await api.PostAsync<PaymentAccountDto>("api/tenant/payments/check", null).ConfigureAwait(true);
+        var result = await api.SendAsync(ApiRoutes.Tenant.CheckPaymentAccount()).ConfigureAwait(true);
         if (result.Value is not { } account)
         {
             IsBusy = false;

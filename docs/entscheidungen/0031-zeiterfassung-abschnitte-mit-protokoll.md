@@ -41,6 +41,7 @@ Abschnitte lassen sich mit zwei Knöpfen bedienen, ergeben Pausen ohne Zusatzein
 - Mustervorlage für die Betriebsvereinbarung: siehe [Ergänzende Themen](../konzepte/ergaenzende-themen.md). Zeiterfassung ist eine Kontrolleinrichtung nach § 96 ArbVG bzw. § 87 BetrVG.
 - **Nachtrag (05.11.2026, T-015):** Keine Zeiterfassung per Handy (E6, Auftraggeber). Die Stempeluhr in „Mein Tag“ ist entfernt, und die Mitarbeiter-App erreicht `/api/time/me` nicht mehr. Die Endpunkte bleiben für den Arbeitsplatz-Kanal bestehen, ohne Oberfläche; Arbeitszeiten trägt die Leitung in „Zeiten“ ein. Stempeln in der Windows-App (M2 im Vergleich Team, Berichte, Lager) wird nicht gebaut.
 - **Nachtrag (16.11.2026):** Auch die Zeiterfassung am Empfangsgerät (Punkt „Team“ der Reihenfolge vom 20.10.2026) wird nicht gebaut (Auftraggeber: „Zeiterfassung bauen wir nicht“). Arbeitszeiten trägt weiter nur die Leitung ein.
+- **Nachtrag (06.12.2026):** Der Satz „Die Endpunkte bleiben für den Arbeitsplatz-Kanal bestehen“ im Nachtrag vom 05.11.2026 ist aufgehoben. Die Stempel-Endpunkte (`GET /api/time/me`, `POST /api/time/me/clock-in`, `POST /api/time/me/clock-out`) sind entfernt, weil kein Client sie ruft ([ADR 0085](0085-api-version-in-den-pfaden.md), Nachtrag 06.12.2026). Abschnitte entstehen nur noch durch Nachtragen der Leitung; ältere gestempelte Abschnitte behalten die Quelle `Clock`. Der Hauptteil dieser Entscheidung (Stempeluhr mit zwei Knöpfen) beschreibt damit den früheren Stand.
 
 ## Quellen
 

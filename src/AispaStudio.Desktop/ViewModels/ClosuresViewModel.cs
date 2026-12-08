@@ -15,7 +15,7 @@ public sealed partial class ClosureNoticeRow : ObservableObject
 {
     private readonly bool _canAct;
 
-    public ClosureNoticeRow(ClosureNoticeDto notice, TimeZoneInfo zone, string currency, DateTimeOffset now, bool canBook, Func<ClosureNoticeRow, string, Task> change)
+    public ClosureNoticeRow(ClosureNoticeDto notice, TimeZoneInfo zone, string currency, DateTimeOffset now, bool canBook, Func<ClosureNoticeRow, bool, Task> change)
     {
         Notice = notice;
         _canAct = canBook;
@@ -32,8 +32,8 @@ public sealed partial class ClosureNoticeRow : ObservableObject
         IsWaiting = notice.State == ClosureNoticeState.Queued && notice.ScheduledFor is { } due && due > now;
         WaitingText = IsWaiting ? $"Nachricht an den Gast geht um {TimeZoneInfo.ConvertTime(notice.ScheduledFor!.Value, zone).ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)} raus." : "";
         StateText = IsWaiting ? WaitingText : StateName(notice.State);
-        SendNowCommand = new AsyncRelayCommand(() => change(this, "send-now"));
-        CancelCommand = new AsyncRelayCommand(() => change(this, "cancel"));
+        SendNowCommand = new AsyncRelayCommand(() => change(this, true));
+        CancelCommand = new AsyncRelayCommand(() => change(this, false));
     }
 
     public ClosureNoticeDto Notice { get; }
@@ -256,14 +256,14 @@ public sealed partial class ClosuresViewModel : PeriodAreaViewModel
     {
         var body = new ClosureInput(period.From, period.FromTime, period.Until, period.UntilTime, Kind, Trimmed(InternalReason), Trimmed(GuestText));
         var result = id is { } existing
-            ? await Api.PutAsync<ClosureDto>($"api/locations/{locationId}/closures/{existing}", body).ConfigureAwait(true)
-            : await Api.PostAsync<ClosureDto>($"api/locations/{locationId}/closures", body).ConfigureAwait(true);
+            ? await Api.SendAsync(ApiRoutes.Locations.UpdateClosure(locationId, existing), body).ConfigureAwait(true)
+            : await Api.SendAsync(ApiRoutes.Locations.CreateClosure(locationId), body).ConfigureAwait(true);
         return result.Value is { } saved ? (saved.Id, null) : (null, result.Error);
     }
 
     protected override async Task<string?> DeleteItemAsync(Guid locationId, Guid id)
     {
-        var result = await Api.DeleteAsync<object>($"api/locations/{locationId}/closures/{id}").ConfigureAwait(true);
+        var result = await Api.SendAsync(ApiRoutes.Locations.DeleteClosure(locationId, id)).ConfigureAwait(true);
         return result.Ok ? null : result.Error ?? "Die Schließzeit wurde nicht gelöscht.";
     }
 
@@ -421,14 +421,16 @@ public sealed partial class ClosuresViewModel : PeriodAreaViewModel
     }
 
     /// <summary>„Jetzt senden“ oder „Nicht senden“ bei einer Nachricht, die noch auf ihre Wartezeit wartet; die Antwort ersetzt die Zeile.</summary>
-    private async Task ChangeNoticeAsync(ClosureNoticeRow row, string change)
+    private async Task ChangeNoticeAsync(ClosureNoticeRow row, bool sendNow)
     {
         if (_current is not { } closure || CurrentLocation?.Id is not { } locationId)
         {
             return;
         }
 
-        var result = await Api.PostAsync<ClosureNoticeDto>($"api/locations/{locationId}/closures/{closure.Id}/notices/{row.Notice.Id}/{change}", null).ConfigureAwait(true);
+        var result = sendNow
+            ? await Api.SendAsync(ApiRoutes.Locations.SendClosureNoticeNow(locationId, closure.Id, row.Notice.Id)).ConfigureAwait(true)
+            : await Api.SendAsync(ApiRoutes.Locations.WithdrawClosureNotice(locationId, closure.Id, row.Notice.Id)).ConfigureAwait(true);
         if (result.Value is not { } updated)
         {
             Notify(result.Status == System.Net.HttpStatusCode.Conflict ? "Die Nachricht ist schon gesendet oder zurückgenommen." : result.Error ?? "Die Nachricht ließ sich nicht ändern.", InfoBarSeverity.Error);

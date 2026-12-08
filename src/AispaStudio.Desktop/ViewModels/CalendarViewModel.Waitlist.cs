@@ -49,7 +49,7 @@ public partial class CalendarViewModel
 
     private async Task CloseWaitlistEntryAsync(WaitlistRow row, WaitlistCloseReason reason)
     {
-        var result = await _api.PostAsync<WaitlistEntryDto>($"api/waitlist/{row.Entry.Id}/close", new WaitlistCloseInput(reason)).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Waitlist.CloseWaitlistEntry(row.Entry.Id), new WaitlistCloseInput(reason)).ConfigureAwait(true);
         if (!result.Ok)
         {
             ShowProblem("Nicht von der Warteliste genommen", result.Error, action: () => _ = CloseWaitlistEntryAsync(row, reason));

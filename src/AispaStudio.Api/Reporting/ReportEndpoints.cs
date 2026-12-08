@@ -107,23 +107,6 @@ internal static class ReportEndpoints
             .RequirePermission(AccessRight.ViewCalendar)
             .AllowChannel(AccessChannel.StaffApp);
 
-        group.MapGet("/appointments/{appointmentId:guid}/card", async Task<Results<Ok<TreatmentCard>, NotFound>> (
-                Guid appointmentId, AispaDbContext db, TreatmentCards cards, CancellationToken ct) =>
-            {
-                var appointment = await db.Appointments.AsNoTracking().Include(a => a.Treatment).Include(a => a.Customer)
-                    .FirstOrDefaultAsync(a => a.Id == appointmentId, ct);
-                if (appointment is null)
-                {
-                    return TypedResults.NotFound();
-                }
-
-                var zone = await db.Locations.Where(l => l.Id == appointment.LocationId).Select(l => l.TimeZone).FirstAsync(ct);
-                return TypedResults.Ok((await cards.BuildAsync([appointment], LocalTime.Zone(zone), ct))[0]);
-            })
-            .WithName("GetTreatmentCard")
-            .RequirePermission(AccessRight.ChangeStatus)
-            .AllowChannel(AccessChannel.StaffApp);
-
         group.MapGet("/appointments/{appointmentId:guid}/health", async Task<Results<Ok<TreatmentHealthHints>, NotFound, ProblemHttpResult>> (
                 Guid appointmentId, ClaimsPrincipal principal, AispaDbContext db, AccessService accessService, AnamnesisStore anamnesis, HealthAccessLog log,
                 CancellationToken ct) =>

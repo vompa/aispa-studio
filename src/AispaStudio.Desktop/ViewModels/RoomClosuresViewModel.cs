@@ -148,14 +148,14 @@ public sealed partial class RoomClosuresViewModel : PeriodAreaViewModel
     {
         var body = new RoomClosureInput(SelectedRoom!.Id, period.From, period.FromTime, period.Until, period.UntilTime, Kind, Trimmed(Reason));
         var result = id is { } existing
-            ? await Api.PutAsync<RoomClosureDto>($"api/locations/{locationId}/room-closures/{existing}", body).ConfigureAwait(true)
-            : await Api.PostAsync<RoomClosureDto>($"api/locations/{locationId}/room-closures", body).ConfigureAwait(true);
+            ? await Api.SendAsync(ApiRoutes.Locations.UpdateRoomClosure(locationId, existing), body).ConfigureAwait(true)
+            : await Api.SendAsync(ApiRoutes.Locations.CreateRoomClosure(locationId), body).ConfigureAwait(true);
         return result.Value is { } saved ? (saved.Id, null) : (null, result.Error);
     }
 
     protected override async Task<string?> DeleteItemAsync(Guid locationId, Guid id)
     {
-        var result = await Api.DeleteAsync<object>($"api/locations/{locationId}/room-closures/{id}").ConfigureAwait(true);
+        var result = await Api.SendAsync(ApiRoutes.Locations.DeleteRoomClosure(locationId, id)).ConfigureAwait(true);
         return result.Ok ? null : "Die Raumsperre konnte nicht gelöscht werden. Vielleicht gibt es sie nicht mehr.";
     }
 

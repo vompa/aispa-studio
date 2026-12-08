@@ -90,7 +90,7 @@ public sealed partial class RoomChecklistViewModel : ViewModelBase
         }
 
         var items = Text.Split('\n').Select(line => line.Trim()).Where(line => line.Length > 0).Select(line => new RoomStartItemInput(line)).ToList();
-        var result = await _api.PutAsync<List<RoomStartItemDto>>($"api/rooms/{room.Id}/start-checklist", items).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Rooms.SetRoomStartChecklist(room.Id), items).ConfigureAwait(true);
         if (result.Value is not { } saved)
         {
             Error = result.Error ?? "Die Checkliste wurde nicht gespeichert.";

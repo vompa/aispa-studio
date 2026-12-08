@@ -271,7 +271,7 @@ public sealed partial class StockOverviewViewModel : ViewModelBase
 
         var body = new StockMovementInput(batch.ItemId, StockMovementKind.Correction, -batch.Quantity, StoragePlaceId: batch.StoragePlaceId,
             Reason: $"Abgelaufen{(batch.Batch is null ? "" : $", Charge {batch.Batch}")} ({StockFormat.Date(batch.ExpiresOn)})");
-        var result = await _owner.Api.PostAsync<List<StockMovementDto>>($"api/stock/locations/{location.Id}/movements", body).ConfigureAwait(true);
+        var result = await _owner.Api.SendAsync(ApiRoutes.Stock.AddStockMovement(location.Id), body).ConfigureAwait(true);
         if (result.Value is null)
         {
             _owner.ShowError(result.Error ?? "Die Charge wurde nicht ausgebucht.");

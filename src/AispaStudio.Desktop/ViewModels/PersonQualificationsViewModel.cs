@@ -90,7 +90,7 @@ public sealed partial class PersonQualificationsViewModel : ViewModelBase
             return;
         }
 
-        var result = await _api.PostAsync<QualificationDto>("api/qualifications", new QualificationInput(NewName.Trim())).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Qualifications.CreateQualification(), new QualificationInput(NewName.Trim())).ConfigureAwait(true);
         if (await ReloadAsync(result.Error).ConfigureAwait(true))
         {
             NewName = "";
@@ -107,7 +107,7 @@ public sealed partial class PersonQualificationsViewModel : ViewModelBase
             return;
         }
 
-        var result = await _api.PutAsync<QualificationDto>($"api/qualifications/{row.Id}", new QualificationInput(row.Name.Trim())).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Qualifications.RenameQualification(row.Id), new QualificationInput(row.Name.Trim())).ConfigureAwait(true);
         await ReloadAsync(result.Error).ConfigureAwait(true);
     }
 

@@ -301,7 +301,7 @@ public sealed partial class PersonAccessViewModel : ViewModelBase
     {
         var (all, ids) = LocationsOf();
         var input = new StaffAccessInput(Role.Role, all, ids, Person?.Id, IsActive, ExpiresOf(), AmountOf(), PlainOf());
-        var result = await _context.Api.PutAsync<StaffMemberDto>($"api/staff/{_member!.UserId}", input).ConfigureAwait(true);
+        var result = await _context.Api.SendAsync(ApiRoutes.Staff.UpdateStaffAccess(_member!.UserId), input).ConfigureAwait(true);
         if (result.Value is { } saved)
         {
             _member = saved;
@@ -351,7 +351,7 @@ public sealed partial class PersonAccessViewModel : ViewModelBase
         var (all, ids) = LocationsOf();
         var email = InviteEmail.Trim();
         var input = new InvitationInput(email, InviteName.Trim(), Role.Role, all, ids, Person?.Id, ExpiresOf(), AmountOf(), PlainOf());
-        var result = await _context.Api.PostAsync<InvitationCreated>("api/staff/invitations", input).ConfigureAwait(true);
+        var result = await _context.Api.SendAsync(ApiRoutes.Staff.CreateInvitation(), input).ConfigureAwait(true);
         if (result.Value is not { } created)
         {
             ActionError = result.Error ?? "Die Einladung wurde nicht gesendet.";
@@ -386,7 +386,7 @@ public sealed partial class PersonAccessViewModel : ViewModelBase
         var name = AccountName.Trim();
         var userName = UserName.Trim();
         var input = new StaffAccountInput(userName, name, Password, Role.Role, all, ids, Person?.Id, ExpiresOf(), AmountOf(), PlainOf());
-        var result = await _context.Api.PostAsync<StaffMemberDto>("api/staff/accounts", input).ConfigureAwait(true);
+        var result = await _context.Api.SendAsync(ApiRoutes.Staff.CreateStaffAccount(), input).ConfigureAwait(true);
         if (result.Value is null)
         {
             ActionError = result.Error ?? "Der Zugang wurde nicht angelegt.";
@@ -414,7 +414,7 @@ public sealed partial class PersonAccessViewModel : ViewModelBase
             return;
         }
 
-        var result = await _context.Api.PostAsync<object>($"api/staff/{_member!.UserId}/password", new PasswordReset(NewPassword)).ConfigureAwait(true);
+        var result = await _context.Api.SendAsync(ApiRoutes.Staff.ResetStaffPassword(_member!.UserId), new PasswordReset(NewPassword)).ConfigureAwait(true);
         ActionError = result.Error;
         if (result.Error is null)
         {
@@ -439,7 +439,7 @@ public sealed partial class PersonAccessViewModel : ViewModelBase
             return;
         }
 
-        var result = await _context.Api.DeleteAsync<object>($"api/staff/invitations/{invitation.Id}").ConfigureAwait(true);
+        var result = await _context.Api.SendAsync(ApiRoutes.Staff.RevokeInvitation(invitation.Id)).ConfigureAwait(true);
         ActionError = result.Error;
         if (result.Error is null)
         {

@@ -3,6 +3,7 @@ using AispaStudio.Api.Access;
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Documents;
 using AispaStudio.Api.Staff;
+using AispaStudio.Api.System;
 using AispaStudio.Api.Tenancy;
 using AispaStudio.Contracts;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -33,6 +34,7 @@ internal static class PurchaseOrderDocumentEndpoints
 
                 return DocumentFiles.Pdf(PurchaseOrderDocument.Build(data, await headers.ForAsync(data.Location.Id, user, ct)), PurchaseOrderDocument.FileName(data.Order));
             })
+            .ProducesFile(DocumentFiles.PdfContentType)
             .WithName("PurchaseOrderPdf")
             .WithSummary("Bestellung als PDF (A4): Lieferant, Lieferadresse, Positionen mit Menge, Einheit, Einzelpreis und Summe, Gesamtsumme netto, erwartete Lieferung (aus der Lieferzeit des Lieferanten) und Hinweis.");
 
@@ -74,7 +76,7 @@ internal static class PurchaseOrderDocumentEndpoints
                 var pdf = PurchaseOrderDocument.Build(data, header);
                 await bus.PublishAsync(DocumentMails.Message(tenants.TenantId!.Value, request.To, subject, text, PurchaseOrderDocument.FileName(data.Order), pdf));
                 await sent.RecordAsync(SentDocument.PurchaseOrderKind, purchaseOrderId, request.To, subject, user, ct);
-                return TypedResults.Accepted($"/api/stock/orders/{purchaseOrderId}");
+                return TypedResults.Accepted((string?)null);
             })
             .WithName("SendPurchaseOrderPdf")
             .WithSummary("Bestellung als PDF per Mail an den Lieferanten oder eine eingetippte Adresse (über die Queue), mit Vermerk an der Bestellung; der Stand der Bestellung bleibt, wie er ist.");

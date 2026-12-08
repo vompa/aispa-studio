@@ -182,7 +182,7 @@ public partial class SyncViewModel(IWorkstationApi api, ILocalServer local, Time
             return;
         }
 
-        var result = await api.PostAsync<object>($"api/system/sync/conflicts/{item.Conflict.Id}/resolve", null).ConfigureAwait(true);
+        var result = await api.SendAsync(ApiRoutes.System.ResolveSyncConflict(item.Conflict.Id)).ConfigureAwait(true);
         Message = result.Ok ? null : result.Error;
         await RefreshAsync().ConfigureAwait(true);
     }

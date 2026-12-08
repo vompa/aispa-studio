@@ -341,7 +341,7 @@ public sealed partial class StockOrdersViewModel : ViewModelBase, IEditableArea
             return;
         }
 
-        var result = await _owner.Api.PostAsync<List<PurchaseOrderDto>>($"api/stock/locations/{location.Id}/orders/from-suggestions", null).ConfigureAwait(true);
+        var result = await _owner.Api.SendAsync(ApiRoutes.Stock.CreatePurchaseOrdersFromSuggestions(location.Id)).ConfigureAwait(true);
         if (result.Value is not { } created)
         {
             _owner.ShowError(result.Error ?? "Die Entwürfe wurden nicht angelegt.");
@@ -379,7 +379,7 @@ public sealed partial class StockOrdersViewModel : ViewModelBase, IEditableArea
             return;
         }
 
-        var result = await _owner.Api.PostAsync<PurchaseOrderDto>($"api/stock/orders/{card.Order.Id}/send", null).ConfigureAwait(true);
+        var result = await _owner.Api.SendAsync(ApiRoutes.Stock.SendPurchaseOrder(card.Order.Id)).ConfigureAwait(true);
         if (result.Value is null)
         {
             // Die Mengen sind vielleicht schon gespeichert: Stand der API zeigen, dann den Fehler.
@@ -419,7 +419,7 @@ public sealed partial class StockOrdersViewModel : ViewModelBase, IEditableArea
             return null;
         }
 
-        var result = await _owner.Api.PutAsync<PurchaseOrderDto>($"api/stock/orders/{card.Order.Id}", new PurchaseOrderInput(card.Order.Supplier, lines, card.Order.Note)).ConfigureAwait(true);
+        var result = await _owner.Api.SendAsync(ApiRoutes.Stock.UpdatePurchaseOrder(card.Order.Id), new PurchaseOrderInput(card.Order.Supplier, lines, card.Order.Note)).ConfigureAwait(true);
         if (result.Value is null)
         {
             _owner.ShowError(result.Error ?? "Die Bestellung wurde nicht gespeichert.");
@@ -443,7 +443,7 @@ public sealed partial class StockOrdersViewModel : ViewModelBase, IEditableArea
             return;
         }
 
-        var result = await _owner.Api.PostAsync<PurchaseOrderDto>($"api/stock/orders/{card.Order.Id}/close", null).ConfigureAwait(true);
+        var result = await _owner.Api.SendAsync(ApiRoutes.Stock.ClosePurchaseOrder(card.Order.Id)).ConfigureAwait(true);
         if (result.Value is null)
         {
             _owner.ShowError(result.Error ?? "Der Entwurf wurde nicht verworfen.");
@@ -466,7 +466,7 @@ public sealed partial class StockOrdersViewModel : ViewModelBase, IEditableArea
             return;
         }
 
-        var result = await _owner.Api.PostAsync<PurchaseOrderDto>($"api/stock/orders/{card.Order.Id}/ordered", null).ConfigureAwait(true);
+        var result = await _owner.Api.SendAsync(ApiRoutes.Stock.MarkPurchaseOrderOrdered(card.Order.Id)).ConfigureAwait(true);
         if (result.Value is null)
         {
             await _owner.ReloadAsync().ConfigureAwait(true);
@@ -525,7 +525,7 @@ public sealed partial class StockOrdersViewModel : ViewModelBase, IEditableArea
             return;
         }
 
-        var result = await _owner.Api.PostAsync<PurchaseOrderDto>($"api/stock/orders/{card.Order.Id}/deliveries", new PurchaseOrderDeliveryInput(lines, Blank(card.DeliveryNote))).ConfigureAwait(true);
+        var result = await _owner.Api.SendAsync(ApiRoutes.Stock.DeliverPurchaseOrder(card.Order.Id), new PurchaseOrderDeliveryInput(lines, Blank(card.DeliveryNote))).ConfigureAwait(true);
         if (result.Value is null)
         {
             // Bei einer Zeitüberschreitung kann die API gebucht haben: Stand zeigen, sonst bucht der zweite Klick doppelt.
@@ -551,7 +551,7 @@ public sealed partial class StockOrdersViewModel : ViewModelBase, IEditableArea
             return;
         }
 
-        var result = await _owner.Api.PostAsync<PurchaseOrderDto>($"api/stock/orders/{card.Order.Id}/close", null).ConfigureAwait(true);
+        var result = await _owner.Api.SendAsync(ApiRoutes.Stock.ClosePurchaseOrder(card.Order.Id)).ConfigureAwait(true);
         if (result.Value is null)
         {
             _owner.ShowError(result.Error ?? "Die Bestellung wurde nicht geändert.");

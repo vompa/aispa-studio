@@ -5,6 +5,7 @@ using AispaStudio.Api.Access;
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Roster;
 using AispaStudio.Api.Scheduling;
+using AispaStudio.Api.System;
 using AispaStudio.Contracts;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -126,6 +127,7 @@ internal static class AppointmentExports
                 return TypedResults.File(ICalWriter.Write(events, zone, time.GetUtcNow()), ExportFiles.ContentType(ExportFormat.Ics),
                     ExportFiles.Name("Termin", ExportFormat.Ics, day, TimeOnly.FromDateTime(localStart)));
             })
+            .ProducesFile("text/calendar")
             .WithName("ExportAppointmentIcs")
             .WithSummary("Ein Termin als Kalenderdatei (iCal) für den Gast: Behandlung und Standort, Erinnerung 24 Stunden vorher, ohne Namen der Person; "
                 + "bei einer Buchung mit mehreren Teilen alle Teile desselben Gastes.");
@@ -173,6 +175,7 @@ internal static class AppointmentExports
                 return TypedResults.File(ICalWriter.Write(events, zone, time.GetUtcNow()), ExportFiles.ContentType(ExportFormat.Ics),
                     ExportFiles.Name($"Kalender {employee.InHouseName}", ExportFormat.Ics));
             })
+            .ProducesFile("text/calendar")
             .WithName("ExportEmployeeIcs")
             .WithSummary("Dienste und Termine einer Person als Kalenderdatei für den privaten Kalender, ohne Namen der Gäste und ohne Erinnerung; nur die Leitung "
                 + "oder die Person selbst. include=appointments,shifts wählt den Inhalt (Standard beides), höchstens ein Jahr.");

@@ -167,11 +167,18 @@ public sealed partial class TreatmentsViewModel : ViewModelBase, INativeArea
     public async Task LoadAsync()
     {
         LoadError = null;
-        var treatments = await _api.GetAsync<List<TreatmentDto>>("api/treatments").ConfigureAwait(true);
-        var qualifications = await _api.GetAsync<List<QualificationDto>>("api/qualifications").ConfigureAwait(true);
-        var locations = await _api.GetAsync<List<LocationDto>>("api/locations").ConfigureAwait(true);
-        var employees = await _api.GetAsync<List<EmployeeDto>>("api/employees").ConfigureAwait(true);
-        var stock = await _api.GetAsync<List<StockItemDto>>("api/stock/items").ConfigureAwait(true);
+        // Die Listen gleichzeitig (ADR 0113, Punkt 7.2); ausgewertet wird in der bisherigen Reihenfolge, damit die erste Fehlermeldung dieselbe bleibt.
+        var treatmentsTask = _api.GetAsync<List<TreatmentDto>>("api/treatments");
+        var qualificationsTask = _api.GetAsync<List<QualificationDto>>("api/qualifications");
+        var locationsTask = _api.GetAsync<List<LocationDto>>("api/locations");
+        var employeesTask = _api.GetAsync<List<EmployeeDto>>("api/employees");
+        var stockTask = _api.GetAsync<List<StockItemDto>>("api/stock/items");
+        await Task.WhenAll(treatmentsTask, qualificationsTask, locationsTask, employeesTask, stockTask).ConfigureAwait(true);
+        var treatments = await treatmentsTask.ConfigureAwait(true);
+        var qualifications = await qualificationsTask.ConfigureAwait(true);
+        var locations = await locationsTask.ConfigureAwait(true);
+        var employees = await employeesTask.ConfigureAwait(true);
+        var stock = await stockTask.ConfigureAwait(true);
         if (treatments.Value is null || qualifications.Value is null || locations.Value is null || employees.Value is null || stock.Value is null)
         {
             LoadError = treatments.Error ?? qualifications.Error ?? locations.Error ?? employees.Error ?? stock.Error ?? "Die Behandlungen wurden nicht geladen.";
@@ -180,9 +187,10 @@ public sealed partial class TreatmentsViewModel : ViewModelBase, INativeArea
 
         var rooms = new List<RoomDto>();
         var equipment = new List<EquipmentDto>();
-        foreach (var location in locations.Value)
+        // Die Räume und Geräte aller Standorte gleichzeitig; Reihenfolge und erste Fehlermeldung bleiben die der Standorte.
+        var allResources = await Task.WhenAll(locations.Value.Select(l => _api.GetAsync<LocationResources>($"api/locations/{l.Id}/resources"))).ConfigureAwait(true);
+        foreach (var resources in allResources)
         {
-            var resources = await _api.GetAsync<LocationResources>($"api/locations/{location.Id}/resources").ConfigureAwait(true);
             if (resources.Value is not { } found)
             {
                 LoadError = resources.Error ?? "Die Behandlungen wurden nicht geladen.";
@@ -277,7 +285,7 @@ public sealed partial class TreatmentsViewModel : ViewModelBase, INativeArea
             return;
         }
 
-        var result = await _api.DeleteAsync<object>($"api/treatments/{id}").ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Treatments.DeactivateTreatment(id)).ConfigureAwait(true);
         if (!result.Ok)
         {
             // In der Meldung über der Liste, nicht als Ladefehler: „Erneut laden“ verwürfe sonst ungespeicherte Änderungen.
@@ -303,7 +311,7 @@ public sealed partial class TreatmentsViewModel : ViewModelBase, INativeArea
             return;
         }
 
-        var result = await _api.PostAsync<TreatmentDto>($"api/treatments/{id}/reactivate", null).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Treatments.ReactivateTreatment(id)).ConfigureAwait(true);
         if (result.Value is not { } offered)
         {
             Notice = result.Error ?? "Die Behandlung wird weiter nicht angeboten; das Wiederanbieten hat nicht geklappt.";

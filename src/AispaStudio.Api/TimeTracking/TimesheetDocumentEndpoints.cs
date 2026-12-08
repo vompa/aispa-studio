@@ -5,6 +5,7 @@ using AispaStudio.Api.Data;
 using AispaStudio.Api.Documents;
 using AispaStudio.Api.Roster;
 using AispaStudio.Api.Scheduling;
+using AispaStudio.Api.System;
 using AispaStudio.Contracts;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -41,6 +42,7 @@ internal static class TimesheetDocumentEndpoints
                 var data = new TimesheetDocument.Data(employee.InHouseName, first, rows[0], zones);
                 return DocumentFiles.Pdf(TimesheetDocument.Build(data, await headers.ForAsync(null, user, ct)), TimesheetDocument.FileName(data));
             })
+            .ProducesFile(DocumentFiles.PdfContentType)
             .WithName("TimesheetPdf")
             .AlsoAllow(AccessRight.ViewStaffRecords, insteadOf: AccessRight.ManageLocation)
             .WithSummary("Stundenliste einer Person für einen Monat (month=2026-06) als PDF: je Tag Kommen, Gehen, Pausen, Ist, Soll und Saldo, Monatssumme und Unterschriftenzeilen.");

@@ -226,14 +226,10 @@ public partial class CalendarEntryViewModel : ViewModelBase
             var kind = _column.IsRoom ? ResourceKind.Room : ResourceKind.Employee;
             var (error, conflict) = Kind switch
             {
-                CalendarEntryKind.Block => Outcome(await _api.PostAsync<BlockDto>("api/blocks",
-                    new BlockInput(kind, _column.Id, start, end!.Value, Text.Trim())).ConfigureAwait(true)),
-                CalendarEntryKind.Break => Outcome(await _api.PostAsync<BlockDto>("api/blocks",
-                    new BlockInput(kind, _column.Id, start, end!.Value, "Pause")).ConfigureAwait(true)),
-                _ when _existing is { } existing => Outcome(await _api.PatchAsync<CalendarNoteDto>($"api/calendar-notes/{existing.Id}",
-                    new CalendarNoteChange(Text.Trim(), Done, end, start)).ConfigureAwait(true)),
-                _ => Outcome(await _api.PostAsync<CalendarNoteDto>($"api/locations/{_locationId}/calendar-notes",
-                    new CalendarNoteInput(_date, Text.Trim(), kind, _column.Id, start, end)).ConfigureAwait(true)),
+                CalendarEntryKind.Block => Outcome(await _api.SendAsync(ApiRoutes.Blocks.CreateBlock(), new BlockInput(kind, _column.Id, start, end!.Value, Text.Trim())).ConfigureAwait(true)),
+                CalendarEntryKind.Break => Outcome(await _api.SendAsync(ApiRoutes.Blocks.CreateBlock(), new BlockInput(kind, _column.Id, start, end!.Value, "Pause")).ConfigureAwait(true)),
+                _ when _existing is { } existing => Outcome(await _api.SendAsync(ApiRoutes.CalendarNotes.ChangeCalendarNote(existing.Id), new CalendarNoteChange(Text.Trim(), Done, end, start)).ConfigureAwait(true)),
+                _ => Outcome(await _api.SendAsync(ApiRoutes.Locations.CreateCalendarNote(_locationId), new CalendarNoteInput(_date, Text.Trim(), kind, _column.Id, start, end)).ConfigureAwait(true)),
             };
             if (conflict is not null)
             {

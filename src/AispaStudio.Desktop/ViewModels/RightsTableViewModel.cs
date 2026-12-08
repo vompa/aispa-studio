@@ -197,9 +197,9 @@ public sealed partial class RightsTableViewModel : ViewModelBase
             row.IsChecked,
             row.IsUnstaffed ?? row.Holders.All(h => h.IsExpired),
             [.. row.Holders.Select(h => Holder(h.Name, Period(h.ValidFrom, h.ValidUntil, h.IsExpired), $"{Period(h.ValidFrom, h.ValidUntil, h.IsExpired)}, erteilt von {h.GrantedBy}", h.IsExpired,
-                () => RemoveAsync(row.Label, h.Name, $"api/employees/{h.EmployeeId}/regulations/powers/{h.EntryId}", h.EntryId is not null)))],
+                () => RemoveAsync(row.Label, h.Name, () => _context.Api.SendAsync(ApiRoutes.Employees.DeleteStaffPower(h.EmployeeId, h.EntryId!.Value)), h.EntryId is not null)))],
             [.. people.Where(e => !holding.Contains(e.Id)).Select(e => new RightsCandidate(e.DisplayName,
-                new AsyncRelayCommand(() => AddAsync($"api/employees/{e.Id}/regulations/powers", new StaffPowerInput(row.Kind, Today)))))]);
+                new AsyncRelayCommand(() => AddAsync(() => _context.Api.SendAsync(ApiRoutes.Employees.CreateStaffPower(e.Id), new StaffPowerInput(row.Kind, Today))))))]);
     }
 
     private RightsRow ToRow(DutyOverviewRowDto row, List<EmployeeDto> people)
@@ -212,18 +212,19 @@ public sealed partial class RightsTableViewModel : ViewModelBase
             false,
             row.IsUnstaffed ?? row.Holders.All(h => h.IsExpired),
             [.. row.Holders.Select(h => Holder(h.Name, DutyPeriod(h), $"{DutyPeriod(h)}{(h.DeputyName is { } deputy ? $", Vertretung {deputy}" : "")}", h.IsExpired,
-                () => RemoveAsync(row.Name, h.Name, $"api/employees/{h.EmployeeId}/duties/{h.DutyId}", true)))],
+                () => RemoveAsync(row.Name, h.Name, () => _context.Api.SendAsync(ApiRoutes.Employees.DeleteStaffDuty(h.EmployeeId, h.DutyId)), true)))],
             [.. people.Where(e => !holding.Contains(e.Id)).Select(e => new RightsCandidate(e.DisplayName,
-                new AsyncRelayCommand(() => AddAsync($"api/employees/{e.Id}/duties", new StaffDutyInput(row.DutyTypeId, Today)))))]);
+                new AsyncRelayCommand(() => AddAsync(() => _context.Api.SendAsync(ApiRoutes.Employees.CreateStaffDuty(e.Id), new StaffDutyInput(row.DutyTypeId, Today))))))]);
     }
 
     private static RightsHolder Holder(string name, string period, string tip, bool expired, Func<Task> remove) =>
         new(expired ? $"{name} ({period})" : name, tip, expired, new AsyncRelayCommand(remove));
 
-    private async Task AddAsync(string path, object input)
+    /// <summary>Trägt ein; <typeparamref name="TDto"/> ist die Antwort der Route.</summary>
+    private async Task AddAsync<TDto>(Func<Task<ApiResult<TDto>>> send)
     {
         Error = null;
-        var result = await _context.Api.PostAsync<object>(path, input).ConfigureAwait(true);
+        var result = await send().ConfigureAwait(true);
         if (result.Error is { } error)
         {
             Error = error;
@@ -233,7 +234,7 @@ public sealed partial class RightsTableViewModel : ViewModelBase
         await AfterChangeAsync("Eingetragen").ConfigureAwait(true);
     }
 
-    private async Task RemoveAsync(string subject, string person, string path, bool canRemove)
+    private async Task RemoveAsync(string subject, string person, Func<Task<ApiResult<object>>> delete, bool canRemove)
     {
         if (!canRemove || _context.Dialogs is not { } dialogs)
         {
@@ -248,7 +249,7 @@ public sealed partial class RightsTableViewModel : ViewModelBase
             return;
         }
 
-        var result = await _context.Api.DeleteAsync<object>(path).ConfigureAwait(true);
+        var result = await delete().ConfigureAwait(true);
         if (result.Error is { } error)
         {
             Error = error;

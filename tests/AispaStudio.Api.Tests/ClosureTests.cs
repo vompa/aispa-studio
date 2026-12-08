@@ -30,6 +30,13 @@ public sealed class ClosureTests(ApiFixture fixture)
 
     internal static Task<ClosureDto> CreateAsync(TestSpa spa, ClosureInput input) => spa.PostAsync<ClosureDto>(Path(spa), input, Ct);
 
+    /// <summary>
+    /// Ids der Einträge einer Art in der Übersicht <c>closure-overview?scope=All</c>, wie die Seite „Schließzeiten“ der App sie lädt: laufende und geplante nach Beginn,
+    /// dann beendete, neueste zuerst. Die Listen <c>GET …/closures</c> und <c>GET …/room-closures</c> sind seit 06.12.2026 entfernt.
+    /// </summary>
+    internal static async Task<List<Guid>> ListedAsync(TestSpa spa, ClosureEntryType type) =>
+        [.. (await spa.GetAsync<ClosureOverview>($"/api/locations/{spa.Location.Id}/closure-overview?scope=All", Ct)).Items.Where(i => i.Type == type).Select(i => i.Id)];
+
     private static async Task<HttpValidationProblemDetails> ProblemAsync(HttpResponseMessage response)
     {
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -51,7 +58,7 @@ public sealed class ClosureTests(ApiFixture fixture)
         Assert.Equal(("Test Person", ClosureKind.Vacation, "Inventur", (string?)null), (planned.CreatedBy, planned.Kind, planned.InternalReason, planned.GuestText));
         Assert.Equal((TestSpa.At(0, 0, Monday(2)), TestSpa.At(0, 0, Monday(2).AddDays(5))), (planned.From, planned.Until));
         Assert.Equal(("Wegen eines Schadens zu.", "Wasserschaden"), (active.GuestText, active.InternalReason));
-        Assert.Equal([planned.Id, active.Id, ended.Id], (await spa.GetAsync<List<ClosureDto>>(Path(spa), Ct)).Select(c => c.Id));
+        Assert.Equal([active.Id, planned.Id, ended.Id], await ListedAsync(spa, ClosureEntryType.Location));
         Assert.Equal(planned.Id, (await spa.GetAsync<ClosureDto>($"{Path(spa)}/{planned.Id}", Ct)).Id);
 
         var changed = await spa.PutAsync<ClosureDto>($"{Path(spa)}/{planned.Id}",
@@ -60,7 +67,7 @@ public sealed class ClosureTests(ApiFixture fixture)
         Assert.Equal((TestSpa.At(13, 0, Monday(2)), TestSpa.At(18, 0, Monday(2).AddDays(6))), (changed.From, changed.Until));
 
         Assert.Equal(HttpStatusCode.NoContent, (await spa.Client.DeleteAsync($"{Path(spa)}/{ended.Id}", Ct)).StatusCode);
-        Assert.DoesNotContain(await spa.GetAsync<List<ClosureDto>>(Path(spa), Ct), c => c.Id == ended.Id);
+        Assert.DoesNotContain(ended.Id, await ListedAsync(spa, ClosureEntryType.Location));
         Assert.Equal(HttpStatusCode.NotFound, (await spa.Client.DeleteAsync($"{Path(spa)}/{ended.Id}", Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await spa.Client.GetAsync($"{Path(spa)}/{Guid.NewGuid()}", Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await spa.Client.PutAsJsonAsync($"{Path(spa)}/{Guid.NewGuid()}", Input(Monday(5)), TestSpa.Json, Ct)).StatusCode);
@@ -112,10 +119,10 @@ public sealed class ClosureTests(ApiFixture fixture)
         var path = Path(spa);
 
         // Lesen: jeder mit Kalender, nicht das Backoffice und nicht ohne Anmeldung.
-        Assert.Equal(HttpStatusCode.OK, (await reception.GetAsync(path, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await reception.GetAsync($"{path}/{closure.Id}", Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await therapist.GetAsync($"{path}/{closure.Id}", Ct)).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await backoffice.GetAsync(path, Ct)).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync(path, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await backoffice.GetAsync($"{path}/{closure.Id}", Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync($"{path}/{closure.Id}", Ct)).StatusCode);
 
         // Verwalten und Absagen: Rezeption und Therapeut:in nicht, auch nicht Termine absagen.
         foreach (var client in new[] { reception, therapist })
@@ -132,7 +139,7 @@ public sealed class ClosureTests(ApiFixture fixture)
         // Die Standortleitung verwaltet ihren Standort, einen anderen nicht.
         Assert.Equal(HttpStatusCode.Created, (await manager.PostAsJsonAsync(path, Input(Monday(9)), TestSpa.Json, Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await elsewhere.PostAsJsonAsync(path, Input(Monday(10)), TestSpa.Json, Ct)).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await elsewhere.GetAsync(path, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await elsewhere.GetAsync($"{path}/{closure.Id}", Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.PostAsJsonAsync(path, Input(Monday(10)), TestSpa.Json, Ct)).StatusCode);
     }
 

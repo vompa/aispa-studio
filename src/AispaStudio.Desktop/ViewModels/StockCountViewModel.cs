@@ -334,7 +334,7 @@ public sealed partial class StockCountViewModel : ViewModelBase
             return;
         }
 
-        var result = await _owner.Api.PostAsync<StockCountSessionDto>($"api/stock/locations/{location.Id}/count-sessions/{session.Id}/discard", null).ConfigureAwait(true);
+        var result = await _owner.Api.SendAsync(ApiRoutes.Stock.DiscardStockCountSession(location.Id, session.Id)).ConfigureAwait(true);
         if (result.Value is null)
         {
             _owner.ShowError($"Die Zählung wurde nicht verworfen: {result.Error ?? "unbekannter Fehler"}");
@@ -355,7 +355,7 @@ public sealed partial class StockCountViewModel : ViewModelBase
     /// <summary>Schließt die übernommene Zählung: die API bucht jede Abweichung als Inventur, wie die Windows-Inventur selbst.</summary>
     private async Task<bool> CloseSessionAsync(LocationDto location, StockCountSessionDto session, int changes)
     {
-        var result = await _owner.Api.PostAsync<StockCountSessionDto>($"api/stock/locations/{location.Id}/count-sessions/{session.Id}/close", null).ConfigureAwait(true);
+        var result = await _owner.Api.SendAsync(ApiRoutes.Stock.CloseStockCountSession(location.Id, session.Id)).ConfigureAwait(true);
         IsBooking = false;
         if (result.Value is null)
         {
@@ -437,7 +437,7 @@ public sealed partial class StockCountViewModel : ViewModelBase
         foreach (var (row, quantity) in changes)
         {
             var body = new StockMovementInput(row.Item.Id, StockMovementKind.Count, quantity, StoragePlaceId: place.Id);
-            var result = await _owner.Api.PostAsync<List<StockMovementDto>>($"api/stock/locations/{location.Id}/movements", body).ConfigureAwait(true);
+            var result = await _owner.Api.SendAsync(ApiRoutes.Stock.AddStockMovement(location.Id), body).ConfigureAwait(true);
             if (result.Value is null)
             {
                 IsBooking = false;

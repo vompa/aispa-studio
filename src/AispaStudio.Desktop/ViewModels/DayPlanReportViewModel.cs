@@ -311,7 +311,7 @@ public sealed partial class TreatmentCardRow : ViewModelBase
     public async Task<bool> SaveNoteAsync()
     {
         (Message, Error) = (null, null);
-        var result = await _api.PutAsync<object>($"api/reports/appointments/{AppointmentId}/follow-up", new FollowUpNote(Note)).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Reports.SetFollowUpNote(AppointmentId), new FollowUpNote(Note)).ConfigureAwait(true);
         if (result.Error is { } error)
         {
             Error = error;
@@ -337,7 +337,7 @@ public sealed partial class TreatmentCardRow : ViewModelBase
     {
         (Message, Error) = (null, null);
         var preferences = new CustomerPreferences(Blank(Pressure), Blank(Scent), Blank(RoomTemperature), Blank(Music), PrefersQuiet, Blank(FocusAreas), Blank(AvoidAreas), Blank(Other));
-        var result = await _api.PutAsync<CustomerPreferences>($"api/reports/customers/{_customerId}/preferences", preferences).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Reports.SetCustomerPreferences(_customerId), preferences).ConfigureAwait(true);
         if (result.Value is null)
         {
             Error = result.Error ?? "Die Vorlieben konnten nicht gespeichert werden.";
@@ -384,14 +384,14 @@ public sealed partial class TreatmentCardRow : ViewModelBase
         return lines;
     }
 
-    private Task ToggleStepAsync(ReportCheckRow row) => SaveCheckAsync(row, $"api/reports/appointments/{AppointmentId}/preparation/{row.Id}");
+    private Task ToggleStepAsync(ReportCheckRow row) => SaveCheckAsync(row, body => _api.SendAsync(ApiRoutes.Reports.CheckPreparationStep(AppointmentId, row.Id), body));
 
-    private Task ToggleEquipmentAsync(ReportCheckRow row) => SaveCheckAsync(row, $"api/reports/appointments/{AppointmentId}/equipment-prepared");
+    private Task ToggleEquipmentAsync(ReportCheckRow row) => SaveCheckAsync(row, body => _api.SendAsync(ApiRoutes.Reports.CheckEquipmentPrepared(AppointmentId), body));
 
-    private async Task SaveCheckAsync(ReportCheckRow row, string route)
+    private async Task SaveCheckAsync(ReportCheckRow row, Func<PreparationCheck, Task<ApiResult<object>>> send)
     {
         Error = null;
-        var result = await _api.PutAsync<object>(route, new PreparationCheck(row.Done)).ConfigureAwait(true);
+        var result = await send(new PreparationCheck(row.Done)).ConfigureAwait(true);
         if (result.Error is { } error)
         {
             Error = error;

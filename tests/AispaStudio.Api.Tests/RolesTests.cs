@@ -176,7 +176,7 @@ public sealed class RolesTests(ApiFixture fixture)
             $"/api/pos/registers?locationId={locationId}",
             $"/api/pos/registers/{register.Id}/receipts?date={today}",
             $"/api/pos/receipts/{receipt.Id}",
-            $"/api/pos/registers/{register.Id}/day-closings",
+            $"/api/pos/registers/{register.Id}/tse-exports",
             $"/api/pos/registers/{register.Id}/dep",
             $"/api/locations/{locationId}/roster?from={TestSpa.Monday:yyyy-MM-dd}",
             $"/api/locations/{locationId}/timesheet?from={TestSpa.Monday:yyyy-MM-dd}",
@@ -250,7 +250,7 @@ public sealed class RolesTests(ApiFixture fixture)
             $"/api/costs/locations/{spa.Location.Id}/settings",
             "/api/accounting/settings",
             $"/api/pos/registers/{register.Id}/dep",
-            $"/api/pos/registers/{register.Id}/day-closings",
+            $"/api/pos/registers/{register.Id}/tse-exports",
         ];
 
         foreach (var path in amountReports)

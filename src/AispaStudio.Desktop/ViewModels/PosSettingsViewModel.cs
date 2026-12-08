@@ -110,7 +110,7 @@ public sealed partial class PosSettingsViewModel(IWorkstationApi api, ToastState
 
         Error = null;
         IsSaving = true;
-        var result = await api.PutAsync<PosSettingsDto>("api/pos/settings", new PosSettingsInput(limit, CashDiscount ?? 0)).ConfigureAwait(true);
+        var result = await api.SendAsync(ApiRoutes.Pos.SetPosSettings(), new PosSettingsInput(limit, CashDiscount ?? 0)).ConfigureAwait(true);
         IsSaving = false;
         if (result.Value is not { } settings)
         {

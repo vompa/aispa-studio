@@ -95,22 +95,6 @@ internal static class RetentionEndpoints
             .RequirePermission(AccessRight.ManageOrganization)
             .WithSummary("Wiederbuchungs-Hinweis einstellen: Standardabstand und Ausnahmen je Kategorie oder Behandlung. Er geht nur an Gäste mit bestätigter Einwilligung.");
 
-        group.MapGet("/retention/reminders", async (AispaDbContext db, CancellationToken ct) =>
-            {
-                var reminders = await db.RebookReminders.AsNoTracking().OrderByDescending(r => r.CreatedAt).Take(100).ToListAsync(ct);
-                var customerIds = reminders.Select(r => r.CustomerId).Distinct().ToList();
-                var treatmentIds = reminders.Select(r => r.TreatmentId).Distinct().ToList();
-                var names = await db.Customers.AsNoTracking().Where(c => customerIds.Contains(c.Id))
-                    .ToDictionaryAsync(c => c.Id, c => c.InHouseName, ct);
-                var treatments = await db.Treatments.AsNoTracking().Where(t => treatmentIds.Contains(t.Id)).ToDictionaryAsync(t => t.Id, t => t.Name, ct);
-                return reminders.Select(r => new RebookReminderDto(
-                    r.Id, r.CustomerId, names.GetValueOrDefault(r.CustomerId, ""), treatments.GetValueOrDefault(r.TreatmentId, ""), r.State.ToString(),
-                    r.AiWritten, r.Text, r.CreatedAt, r.SentAt, r.Error)).ToList();
-            })
-            .WithName("ListRebookReminders")
-            .RequirePermission(AccessRight.ManageOrganization)
-            .WithSummary("Die letzten 100 Wiederbuchungs-Hinweise: an wen, mit welchem Text, mit welchem Ergebnis.");
-
         group.MapGet("/customers/{customerId:guid}/marketing-consent", async Task<Results<Ok<MarketingConsentDto>, NotFound>> (
                 Guid customerId, MarketingConsents consents, EntityHistory history, CancellationToken ct) =>
                 await consents.ForCustomerAsync(customerId, ct) is { } dto ? TypedResults.Ok(await WithRecorderAsync(dto, customerId, history, ct)) : TypedResults.NotFound())
@@ -179,6 +163,7 @@ internal static class RetentionEndpoints
             .WithSummary("Abmelden mit einem Klick aus dem Mailprogramm (RFC 8058): widerruft die Einwilligung ohne Rückfrage.");
 
         open.MapGet("/{token}/unsubscribe", (string token, OnlinePortal portal) => TypedResults.Redirect(portal.Url($"einwilligung/{token}")))
+            .Produces(StatusCodes.Status302Found)
             .WithName("UnsubscribeOneClickPage")
             .WithSummary("Der Abmeldelink im Browser: führt ohne Änderung auf die Seite der Einwilligung im Kundenbereich.");
 

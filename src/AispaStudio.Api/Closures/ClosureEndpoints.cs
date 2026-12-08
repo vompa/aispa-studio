@@ -17,12 +17,6 @@ internal static class ClosureEndpoints
     {
         var group = routes.MapGroup("/api/locations/{locationId:guid}/closures").WithTags("Schließzeiten");
 
-        group.MapGet("/", async Task<Results<Ok<List<ClosureDto>>, NotFound>> (Guid locationId, ClosureService closures, CancellationToken ct) =>
-                await closures.ListAsync(locationId, ct) is { } list ? TypedResults.Ok(list) : TypedResults.NotFound())
-            .WithName("ListClosures")
-            .WithSummary("Alle Schließzeiten des Standorts mit Zustand (geplant, aktiv, beendet), neueste zuerst, und der Zahl der noch offenen Termine darin.")
-            .RequirePermission(AccessRight.ViewCalendar);
-
         group.MapGet("/{closureId:guid}", async Task<Results<Ok<ClosureDto>, NotFound>> (Guid locationId, Guid closureId, ClosureService closures, CancellationToken ct) =>
                 await closures.GetAsync(locationId, closureId, ct) is { } closure ? TypedResults.Ok(closure) : TypedResults.NotFound())
             .WithName("GetClosure")

@@ -201,8 +201,7 @@ public partial class CalendarRequestViewModel : ViewModelBase
         var version = ++_version;
         Busy = true;
         Error = null;
-        var result = await _api.PostAsync<CalendarRequestResult>($"api/locations/{_resources.Location.Id}/calendar-request",
-            new CalendarRequestInput(text, wish, _date, [.. _rejected])).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Locations.ProposeFromCalendarRequest(_resources.Location.Id), new CalendarRequestInput(text, wish, _date, [.. _rejected])).ConfigureAwait(true);
         if (version != _version)
         {
             return;

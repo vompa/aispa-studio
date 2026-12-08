@@ -472,7 +472,7 @@ public sealed partial class SetupWizardViewModel : ViewModelBase
         try
         {
             var input = new LocationInput(location.Name, location.TimeZone, location.Currency, [.. Days.SelectMany(d => d.Hours())], location.Region);
-            var result = await _api.PutAsync<LocationDto>($"api/locations/{location.Id}", input).ConfigureAwait(true);
+            var result = await _api.SendAsync(ApiRoutes.Locations.UpdateLocation(location.Id), input).ConfigureAwait(true);
             if (result.Value is null)
             {
                 Error = result.Error ?? "Die Öffnungszeiten wurden nicht gespeichert.";
@@ -513,7 +513,7 @@ public sealed partial class SetupWizardViewModel : ViewModelBase
         IsBusy = true;
         try
         {
-            var result = await _api.PostAsync<RoomDto>($"api/locations/{location.Id}/rooms", new RoomInput(name, DefaultCleaningMinutes, 1, false)).ConfigureAwait(true);
+            var result = await _api.SendAsync(ApiRoutes.Locations.CreateRoom(location.Id), new RoomInput(name, DefaultCleaningMinutes, 1, false)).ConfigureAwait(true);
             if (result.Value is null)
             {
                 Error = result.Error ?? "Der Raum wurde nicht gespeichert.";

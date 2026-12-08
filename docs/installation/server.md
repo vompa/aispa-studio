@@ -141,6 +141,9 @@ Befehle brauchen `AISPA_DOMAIN` ebenfalls, deshalb gehört es in `.env`.
 - Die API läuft in der Umgebung Production: ohne Testkonten, ohne Anmeldung ohne Passkey, ohne Beispiel-Spa. Sie migriert die leere
   Datenbank `aispadb` beim Start (`Database__MigrateOnStartup`); das ist mit einer einzigen Instanz richtig.
 - `OnlineBooking__PublicUrl` und `Passkeys__ServerDomain` kommen aus `AISPA_DOMAIN`.
+- AISPA braucht eine eigene Domain oder eine Hauptdomain ohne fremde Inhalte. Liegt die Website des Spa unter derselben
+  Hauptdomain (z. B. `www.mein-spa.at` neben `buchen.mein-spa.at`), kann sie Anfragen mit dem Anmelde-Cookie auslösen. Die API
+  komprimiert solche Anfragen nicht ([ADR 0113](../entscheidungen/0113-api-vertrag-und-geschwindigkeit-der-windows-app.md)).
 - Zwei Proxys stehen vor der API (Caddy, nginx). Die Variante gibt dem Netz feste Adressen (`10.201.0.0/24`) und setzt
   `Hosting__ForwardedHeaders` mit `ForwardLimit` 2 und genau diesen beiden Adressen als vertrauten Proxys. nginx übernimmt
   `X-Forwarded-Proto` nur von Caddy.

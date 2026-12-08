@@ -78,7 +78,7 @@ public partial class CustomersViewModel
             return;
         }
 
-        var result = await api.PostAsync<List<CustomerEmailDto>>($"api/customers/{customer.Id}/emails", new CustomerEmailInput(NewOtherEmail.Trim()))
+        var result = await api.SendAsync(ApiRoutes.Customers.AddCustomerEmail(customer.Id), new CustomerEmailInput(NewOtherEmail.Trim()))
             .ConfigureAwait(true);
         if (result.Value is null)
         {
@@ -99,7 +99,7 @@ public partial class CustomersViewModel
             return;
         }
 
-        var result = await api.DeleteAsync<List<CustomerEmailDto>>($"api/customers/{customer.Id}/emails/{email.Id}").ConfigureAwait(true);
+        var result = await api.SendAsync(ApiRoutes.Customers.RemoveCustomerEmail(customer.Id, email.Id)).ConfigureAwait(true);
         if (result.Value is null)
         {
             Error = EmailError(result);

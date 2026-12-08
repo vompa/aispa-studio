@@ -445,8 +445,7 @@ internal sealed partial class MailIntakeProcessor(
         var subject = previous is not null && BareSubject(mail.Subject).Equals(BareSubject(previous.Subject), StringComparison.OrdinalIgnoreCase)
             ? ""
             : mail.Subject;
-        await ProposeAsync(mail, subject, mail.Body, previous is null ? null : Earlier(previous), previous, fromReception: false,
-            mail.ReceivedAt, ct);
+        await ProposeAsync(mail, subject, mail.Body, previous is null ? null : Earlier(previous), previous, mail.ReceivedAt, ct);
     }
 
     /// <summary>
@@ -510,58 +509,11 @@ internal sealed partial class MailIntakeProcessor(
         $"Betreff: {mail.Subject}\n{mail.Body}" + (mail.WishNote is null ? "" : $"\nHinweis der Rezeption: {mail.WishNote}");
 
     /// <summary>
-    /// „Neu vorschlagen“ der Rezeption: die gezeigten Zeiten gelten als abgelehnt, ein Hinweis ergänzt den Wunsch. Gebucht wird
-    /// nie automatisch, die Rezeption entscheidet.
-    /// </summary>
-    public async Task ReproposeAsync(Guid mailId, string? hint, CancellationToken ct)
-    {
-        var mail = await db.InboundMails.FirstOrDefaultAsync(m => m.Id == mailId, ct);
-        if (mail is null || !mail.Reproposing)
-        {
-            return;
-        }
-
-        using var actor = ChangeActor.Use(ChangeChannelOf(mail.Channel));
-        try
-        {
-            mail.RejectedStarts = [.. mail.RejectedStarts.Union(mail.Proposals.Select(p => p.Start))];
-            mail.Proposals = [];
-            if (!string.IsNullOrWhiteSpace(hint))
-            {
-                mail.WishNote = Truncate(mail.WishNote is null ? hint.Trim() : $"{mail.WishNote}; {hint.Trim()}", 1000);
-            }
-
-            var previous = mail.PreviousMailId is { } id ? await db.InboundMails.AsNoTracking().FirstOrDefaultAsync(m => m.Id == id, ct) : null;
-            var earlier = (previous is null ? "" : Earlier(previous) + "\n") + $"Betreff: {mail.Subject}\n{mail.Body}";
-            if (mail.WishNote is { } note)
-            {
-                await ProposeAsync(mail, "Hinweis der Rezeption", note, earlier, previous, fromReception: true, time.GetUtcNow(), ct);
-            }
-            else
-            {
-                await ProposeAsync(mail, mail.Subject, mail.Body, previous is null ? null : Earlier(previous), previous, fromReception: true,
-                    time.GetUtcNow(), ct);
-            }
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            log.LogError(ex, "Neu vorschlagen für Mail {MailId} fehlgeschlagen.", mailId);
-            db.ChangeTracker.Clear();
-            mail = await db.InboundMails.FirstAsync(m => m.Id == mailId, ct);
-            mail.Note = Truncate($"Neu vorschlagen fehlgeschlagen: {ex.Message}", 2000);
-        }
-
-        mail.Reproposing = false;
-        await SaveMailAsync(mail, ct);
-        await QueueTranslationAsync(mail, ct);
-    }
-
-    /// <summary>
     /// Wunsch verstehen und Zeiten vorschlagen (oder buchen). <paramref name="earlier"/> ist der bisherige Wunsch, den der Text
     /// ergänzt; <paramref name="previous"/> die Anfrage, deren Behandlung, Standort und Gast gelten, wenn der Text sie nicht nennt.
     /// </summary>
     private async Task ProposeAsync(InboundMail mail, string subject, string body, string? earlier, InboundMail? previous,
-        bool fromReception, DateTimeOffset now, CancellationToken ct)
+        DateTimeOffset now, CancellationToken ct)
     {
         var locations = await db.Locations.AsNoTracking().OrderBy(l => l.Name).ToListAsync(ct);
         var treatments = await db.Treatments.AsNoTracking().Where(t => t.IsActive).OrderBy(t => t.Name).ToListAsync(ct);
@@ -576,39 +528,32 @@ internal sealed partial class MailIntakeProcessor(
             earlier), ct);
 
         // Nur Ids übernehmen, die es gibt: die KI darf nichts erfinden.
-        var context = fromReception ? mail : previous;
-        var treatment = treatments.FirstOrDefault(t => t.Id == analysis.TreatmentId) ?? treatments.FirstOrDefault(t => t.Id == context?.TreatmentId);
-        var location = locations.FirstOrDefault(l => l.Id == analysis.LocationId) ?? locations.FirstOrDefault(l => l.Id == context?.LocationId)
+        var treatment = treatments.FirstOrDefault(t => t.Id == analysis.TreatmentId) ?? treatments.FirstOrDefault(t => t.Id == previous?.TreatmentId);
+        var location = locations.FirstOrDefault(l => l.Id == analysis.LocationId) ?? locations.FirstOrDefault(l => l.Id == previous?.LocationId)
             ?? (locations.Count == 1 ? locations[0] : null);
         var employeeId = employees.Any(e => e.Id == analysis.EmployeeId) ? analysis.EmployeeId : null;
-        var intent = context is not null && analysis.Intent is MailIntent.Other ? MailIntent.BookingRequest
-            : fromReception ? MailIntent.BookingRequest
-            : analysis.Intent;
+        var intent = previous is not null && analysis.Intent is MailIntent.Other ? MailIntent.BookingRequest : analysis.Intent;
 
         mail.Summary = Truncate(analysis.Summary, 2000);
-        if (!fromReception || mail.Language is null)
+        mail.Language = GuestLanguage.Normalize(analysis.Language);
+        mail.Kind = intent switch
         {
-            // Ein Hinweis der Rezeption ist deutsch und ohne Signatur: Sprache und Name des Gasts bleiben, wie erkannt.
-            mail.Language = GuestLanguage.Normalize(analysis.Language);
-            mail.Kind = intent switch
-            {
-                MailIntent.BookingRequest => InboundMailKind.BookingRequest,
-                MailIntent.Cancellation => InboundMailKind.Cancellation,
-                MailIntent.Reschedule => InboundMailKind.Reschedule,
-                MailIntent.Question => InboundMailKind.Question,
-                _ => InboundMailKind.Other,
-            };
-            mail.GuestFirstName = Truncate(WithoutTitles(analysis.FirstName), 100) ?? previous?.GuestFirstName;
-            mail.GuestLastName = Truncate(WithoutTitles(analysis.LastName), 100) ?? previous?.GuestLastName;
-            mail.GuestPhone = Truncate(analysis.Phone, 50) ?? previous?.GuestPhone;
-            mail.SuggestedSalutation = analysis.Salutation ?? previous?.SuggestedSalutation;
-            mail.SuggestedTitlesBefore = Truncate(analysis.TitlesBefore ?? PersonNames.LeadingTitles(mail.FromName), 100) ?? previous?.SuggestedTitlesBefore;
-        }
+            MailIntent.BookingRequest => InboundMailKind.BookingRequest,
+            MailIntent.Cancellation => InboundMailKind.Cancellation,
+            MailIntent.Reschedule => InboundMailKind.Reschedule,
+            MailIntent.Question => InboundMailKind.Question,
+            _ => InboundMailKind.Other,
+        };
+        mail.GuestFirstName = Truncate(WithoutTitles(analysis.FirstName), 100) ?? previous?.GuestFirstName;
+        mail.GuestLastName = Truncate(WithoutTitles(analysis.LastName), 100) ?? previous?.GuestLastName;
+        mail.GuestPhone = Truncate(analysis.Phone, 50) ?? previous?.GuestPhone;
+        mail.SuggestedSalutation = analysis.Salutation ?? previous?.SuggestedSalutation;
+        mail.SuggestedTitlesBefore = Truncate(analysis.TitlesBefore ?? PersonNames.LeadingTitles(mail.FromName), 100) ?? previous?.SuggestedTitlesBefore;
 
         mail.TreatmentId = treatment?.Id;
         mail.LocationId = location?.Id;
 
-        var customer = await ResolveCustomerAsync(mail, previous, fromReception, ct);
+        var customer = await ResolveCustomerAsync(mail, previous, ct);
         var guest = await GuestNameAsync(mail, customer, ct);
         var undecided = customer is null && mail.CustomerCandidates.Count > 0;
 
@@ -675,7 +620,7 @@ internal sealed partial class MailIntakeProcessor(
         var earliest = now.AddMinutes(Options.MinLeadMinutes);
         var search = await FindSlotsAsync(location.Id, treatment.Id, employeeId, analysis.Wishes, earliest, zone, mail.RejectedStarts, rules, ct);
 
-        if (search.Exact is { } exact && Options.AutoBook && !fromReception && !undecided && !_suggestOnly)
+        if (search.Exact is { } exact && Options.AutoBook && !undecided && !_suggestOnly)
         {
             // Ohne Kandidaten und ohne sicheren Treffer ist der Gast neu: anlegen wie bisher (ADR 0061).
             customer ??= await CreateCustomerAsync(mail, ct);
@@ -1232,11 +1177,11 @@ internal sealed partial class MailIntakeProcessor(
     }
 
     /// <summary>Kunde der Nachricht (nur sicher oder bestätigt) bestimmen und Kandidaten für die Rezeption an der Mail merken.</summary>
-    private async Task<Customer?> ResolveCustomerAsync(InboundMail mail, InboundMail? previous, bool fromReception, CancellationToken ct)
+    private async Task<Customer?> ResolveCustomerAsync(InboundMail mail, InboundMail? previous, CancellationToken ct)
     {
         // Schon bestätigt (Rezeption, Wiederholung nach einem Fehler) oder die Antwort auf eine bestätigte Anfrage desselben Absenders.
         var known = mail is { CustomerConfirmed: true, CustomerId: { } own } ? own
-            : !fromReception && previous is { CustomerConfirmed: true, CustomerId: { } inherited } ? inherited
+            : previous is { CustomerConfirmed: true, CustomerId: { } inherited } ? inherited
             : (Guid?)null;
         if (known is { } id && await db.Customers.AsNoTracking().FirstOrDefaultAsync(c => c.Id == id && c.DeletedAt == null, ct) is { } existing)
         {
@@ -1244,14 +1189,6 @@ internal sealed partial class MailIntakeProcessor(
             mail.CustomerConfirmed = true;
             mail.CustomerCandidates = [];
             return existing;
-        }
-
-        if (fromReception)
-        {
-            // „Neu vorschlagen“ ordnet nichts neu zu: die Vorschläge und eine gelöste Zuordnung bleiben, wie die Rezeption sie hinterlassen hat.
-            mail.CustomerId = null;
-            mail.CustomerConfirmed = false;
-            return null;
         }
 
         var match = await matcher.MatchAsync(MatchRequest(mail), ct);

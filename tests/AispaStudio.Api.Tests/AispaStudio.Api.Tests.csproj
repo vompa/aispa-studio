@@ -9,6 +9,8 @@
     <PackageReference Include="ClosedXML" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
+    <!-- Kommt über die API schon mit; ausdrücklich, weil DesktopApiPathTests den Syntaxbaum von Roslyn direkt nutzt. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <PackageReference Include="Testcontainers.PostgreSql" />
     <PackageReference Include="Testcontainers.Redis" />
     <PackageReference Include="xunit.v3" />

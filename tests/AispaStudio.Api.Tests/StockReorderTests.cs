@@ -133,7 +133,7 @@ public sealed class StockReorderTests(ApiFixture fixture)
         var response = await spa.Client.PostAsJsonAsync($"/api/stock/orders/{draft.Id}/send", new { }, TestSpa.Json, Ct);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal(PurchaseOrderStatus.Draft, (await spa.GetAsync<PurchaseOrderDto>($"/api/stock/orders/{draft.Id}", Ct)).Status);
+        Assert.Equal(PurchaseOrderStatus.Draft, (await spa.GetAsync<List<PurchaseOrderDto>>($"/api/stock/locations/{spa.Location.Id}/orders", Ct)).Single(o => o.Id == draft.Id).Status);
     }
 
     [Fact]

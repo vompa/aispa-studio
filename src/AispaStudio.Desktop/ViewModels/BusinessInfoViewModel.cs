@@ -876,8 +876,8 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
         IsSaving = true;
         var body = InputOf();
         var result = _current is { } contact
-            ? await api.PutAsync<BusinessContactDto>($"api/business-contacts/{contact.Id}", body).ConfigureAwait(true)
-            : await api.PostAsync<BusinessContactDto>("api/business-contacts", body).ConfigureAwait(true);
+            ? await api.SendAsync(ApiRoutes.BusinessContacts.UpdateBusinessContact(contact.Id), body).ConfigureAwait(true)
+            : await api.SendAsync(ApiRoutes.BusinessContacts.CreateBusinessContact(), body).ConfigureAwait(true);
         IsSaving = false;
         if (result.Value is not { } saved)
         {
@@ -927,7 +927,7 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
             $"Der Eintrag „{contact.Designation}“ bleibt erhalten, steht aber nicht mehr in der Liste, und der Assistent nennt ihn nicht mehr. Im Archiv lässt er sich zurückholen.", "Archivieren", IsDestructive: false)).ConfigureAwait(true);
         if (answer.IsConfirmed)
         {
-            await ChangeAsync(api.PostAsync<BusinessContactDto>($"api/business-contacts/{contact.Id}/archive", null), "Archiviert.").ConfigureAwait(true);
+            await ChangeAsync(api.SendAsync(ApiRoutes.BusinessContacts.ArchiveBusinessContact(contact.Id)), "Archiviert.").ConfigureAwait(true);
         }
     }
 
@@ -936,7 +936,7 @@ public sealed partial class BusinessInfoViewModel(IWorkstationApi api, CurrentUs
     {
         if (_current is { IsArchived: true } contact)
         {
-            await ChangeAsync(api.PostAsync<BusinessContactDto>($"api/business-contacts/{contact.Id}/unarchive", null), "Zurückgeholt.").ConfigureAwait(true);
+            await ChangeAsync(api.SendAsync(ApiRoutes.BusinessContacts.UnarchiveBusinessContact(contact.Id)), "Zurückgeholt.").ConfigureAwait(true);
         }
     }
 

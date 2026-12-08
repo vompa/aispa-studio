@@ -102,7 +102,7 @@ public sealed partial class OnlineRulesViewModel : ViewModelBase
     [RelayCommand]
     private async Task SaveAsync()
     {
-        var result = await _api.PutAsync<LocationOnlineRules>($"api/locations/{_locationId}/online-rules", Input()).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Locations.SetLocationOnlineRules(_locationId), Input()).ConfigureAwait(true);
         if (result.Value is not { } rules)
         {
             Error = result.Error ?? "Die Regeln wurden nicht gespeichert.";
@@ -118,7 +118,7 @@ public sealed partial class OnlineRulesViewModel : ViewModelBase
     [RelayCommand(CanExecute = nameof(CanReset))]
     private async Task ResetAsync()
     {
-        var result = await _api.DeleteAsync<LocationOnlineRules>($"api/locations/{_locationId}/online-rules").ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Locations.ResetLocationOnlineRules(_locationId)).ConfigureAwait(true);
         if (result.Value is not { } rules)
         {
             Error = result.Error ?? "Die Vorgaben wurden nicht wiederhergestellt.";

@@ -118,8 +118,7 @@ public sealed partial class RoomCarePanelViewModel : ViewModelBase, ISidePanel
         }
 
         Error = null;
-        var result = await _api.PutAsync<RoomCareTaskDto>($"api/appointments/{_task.AppointmentId}/room-care/restock/{row.Line.ItemId}",
-            new RestockAnswer(state, state == RestockState.Refilled ? row.Quantity : null)).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Appointments.AnswerRoomRestock(_task.AppointmentId, row.Line.ItemId), new RestockAnswer(state, state == RestockState.Refilled ? row.Quantity : null)).ConfigureAwait(true);
         if (!result.Ok || result.Value is null)
         {
             Error = $"Nicht gespeichert: {result.Error}";
@@ -151,7 +150,7 @@ public sealed partial class RoomCarePanelViewModel : ViewModelBase, ISidePanel
         }
 
         Error = null;
-        var result = await _api.PutAsync<object>($"api/appointments/{_task.AppointmentId}/room-care", new RoomCareCheckInput(true)).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Appointments.CheckRoomCare(_task.AppointmentId), new RoomCareCheckInput(true)).ConfigureAwait(true);
         if (!result.Ok)
         {
             Error = $"Raumpflege nicht abgehakt: {result.Error}";

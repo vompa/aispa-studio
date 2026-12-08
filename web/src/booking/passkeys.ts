@@ -2,10 +2,10 @@ import { api } from './api'
 
 /** Anmeldung im Kundenbereich per Passkey (eigene Endpunkte, getrennt von den Konten des Teams). */
 export async function signInWithPasskey(): Promise<boolean> {
-  const options = await fetch('/api/online/auth/passkey/request-options', { method: 'POST' })
-  if (!options.ok) return false
+  const { data: options } = await api.POST('/api/online/auth/passkey/request-options')
+  if (!options) return false
 
-  const publicKey = PublicKeyCredential.parseRequestOptionsFromJSON(await options.json())
+  const publicKey = PublicKeyCredential.parseRequestOptionsFromJSON(options)
   const credential = await navigator.credentials.get({ publicKey })
   if (!credential) return false
 
@@ -16,10 +16,10 @@ export async function signInWithPasskey(): Promise<boolean> {
 }
 
 export async function addPasskey(): Promise<boolean> {
-  const options = await fetch('/api/online/auth/passkey/creation-options', { method: 'POST' })
-  if (!options.ok) return false
+  const { data: options } = await api.POST('/api/online/auth/passkey/creation-options')
+  if (!options) return false
 
-  const publicKey = PublicKeyCredential.parseCreationOptionsFromJSON(await options.json())
+  const publicKey = PublicKeyCredential.parseCreationOptionsFromJSON(options)
   const credential = await navigator.credentials.create({ publicKey })
   if (!credential) return false
 

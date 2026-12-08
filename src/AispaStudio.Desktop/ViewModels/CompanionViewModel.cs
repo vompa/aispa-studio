@@ -284,7 +284,7 @@ public sealed partial class CompanionViewModel : ViewModelBase, ISidePanel, IDis
         Error = null;
         try
         {
-            var result = await _api.PostAsync<AssistantAnswer>("api/assistant", new AssistantQuestion(question, _location(), _page, HelpContent.Surface, reference, guest));
+            var result = await _api.SendAsync(ApiRoutes.Assistant.AskAssistant(), new AssistantQuestion(question, _location(), _page, HelpContent.Surface, reference, guest));
             if (generation != _generation)
             {
                 // Das Panel wurde inzwischen geschlossen oder neu begonnen: die späte Antwort gehört nicht mehr dazu.

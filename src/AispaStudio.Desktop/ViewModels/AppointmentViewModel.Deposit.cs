@@ -118,7 +118,7 @@ public partial class AppointmentViewModel
     [RelayCommand]
     private async Task RequestDepositAsync()
     {
-        var result = await Api.PostAsync<DepositStaffDto>($"api/appointments/{Appointment.Id}/deposit/request", null).ConfigureAwait(true);
+        var result = await Api.SendAsync(ApiRoutes.Appointments.RequestDeposit(Appointment.Id)).ConfigureAwait(true);
         if (result.Value is not { } deposit)
         {
             ShowFailure("Link nicht verschickt", result.Error);
@@ -170,7 +170,7 @@ public partial class AppointmentViewModel
             hint = "Bitte einen Grund angeben. ";
         }
 
-        var result = await Api.PostAsync<ReceiptDto>($"api/appointments/{Appointment.Id}/deposit-return", new DepositReturnRequest(reason)).ConfigureAwait(true);
+        var result = await Api.SendAsync(ApiRoutes.Appointments.ReturnDeposit(Appointment.Id), new DepositReturnRequest(reason)).ConfigureAwait(true);
         if (result.Value is not { } receipt)
         {
             ShowFailure("Anzahlung nicht retourniert", result.Error);

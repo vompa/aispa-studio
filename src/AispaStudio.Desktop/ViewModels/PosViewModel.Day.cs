@@ -389,7 +389,7 @@ public partial class PosViewModel
         }
 
         Error = null;
-        var result = await _api.PostAsync<ReceiptDto>($"api/pos/receipts/{item.Receipt.Id}/void", new VoidRequest(VoidReasonInput.Trim())).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Pos.VoidReceipt(item.Receipt.Id), new VoidRequest(VoidReasonInput.Trim())).ConfigureAwait(true);
         if (result.Value is null)
         {
             Error = result.Error;
@@ -439,8 +439,7 @@ public partial class PosViewModel
         }
 
         var kind = MovementIsWithdrawal ? CashMovementKind.Withdrawal : CashMovementKind.Deposit;
-        var result = await _api.PostAsync<CashMovementDto>($"api/pos/registers/{register.Id}/cash-movements",
-            new CashMovementInput(kind, Money.Parse(MovementAmount)!.Value, MovementReason.Trim())).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Pos.AddCashMovement(register.Id), new CashMovementInput(kind, Money.Parse(MovementAmount)!.Value, MovementReason.Trim())).ConfigureAwait(true);
         if (result.Value is null)
         {
             Error = result.Error;
@@ -486,8 +485,7 @@ public partial class PosViewModel
         }
 
         var note = ClosingNote.Trim();
-        var result = await _api.PostAsync<DayClosingDto>($"api/pos/registers/{register.Id}/day-closings",
-            new DayClosingInput(Money.Parse(CountedCash)!.Value, note.Length == 0 ? null : note)).ConfigureAwait(true);
+        var result = await _api.SendAsync(ApiRoutes.Pos.CloseDay(register.Id), new DayClosingInput(Money.Parse(CountedCash)!.Value, note.Length == 0 ? null : note)).ConfigureAwait(true);
         if (result.Value is null)
         {
             Error = result.Error;
