@@ -146,14 +146,14 @@ public sealed partial class ViewTests
     }, ListApi());
 
     [Fact]
-    public Task Langer_Behandlungsname_bleibt_einzeilig_mit_Auslassung_und_Tooltip() => Render("hell", "ki-antwort-lang", async (window, main) =>
+    public Task Langer_Behandlungsname_bricht_um_statt_abgeschnitten_zu_werden_mit_Tooltip() => Render("hell", "ki-antwort-lang", async (window, main) =>
     {
         var (shell, panel) = await CompanionOpen(window, main);
         await AskByKeyboard(window, "Termine morgen?");
 
         var detail = AnswerRows(panel)[2].GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == $"{LongTreatment} · Lena");
-        Assert.Single(detail.TextLayout.TextLines);
-        Assert.True(detail.TextLayout.TextLines[0].HasCollapsed);
+        Assert.True(detail.TextLayout.TextLines.Count > 1);
+        Assert.DoesNotContain(detail.TextLayout.TextLines, l => l.HasCollapsed);
         Assert.Equal(detail.Text, ToolTip.GetTip(detail));
         return shell.Companion;
     }, ListApi());

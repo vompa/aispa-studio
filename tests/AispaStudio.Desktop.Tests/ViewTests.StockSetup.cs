@@ -161,10 +161,12 @@ public sealed partial class ViewTests
                     .Select(i => $"{state}: {i.Name} {LeftOf(window, i):F0} bis {RightOf(window, i):F0}, Karte bis {RightOf(window, card):F0}"));
                 if (booking && width >= 1280)
                 {
+                    // Die Leiste steht nur neben dem Inhalt, wenn dieser mindestens MinContentWidth (882, T-256) behält, sonst liegt sie darüber
                     var panel = Named<SidePanel>(window, "StockBookingPanel");
                     var host = panel.FindAncestorOfType<SidePanelHost>()!;
-                    Assert.True(host.Children[0].Bounds.Width < host.Bounds.Width, $"{state}: die Leiste steht nicht neben dem Inhalt");
-                    if (RightOf(window, card) > LeftOf(window, panel) + 0.5)
+                    var beside = host.Bounds.Width - panel.Bounds.Width >= host.MinContentWidth;
+                    Assert.Equal(beside, host.Children[0].Bounds.Width < host.Bounds.Width);
+                    if (beside && RightOf(window, card) > LeftOf(window, panel) + 0.5)
                     {
                         problems.Add($"{state}: Karte bis {RightOf(window, card):F0}, Leiste ab {LeftOf(window, panel):F0}");
                     }
