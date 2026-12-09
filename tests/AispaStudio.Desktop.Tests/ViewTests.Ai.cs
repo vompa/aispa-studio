@@ -1,10 +1,12 @@
 using System.Net;
 using System.Reflection;
 using AispaStudio.Contracts;
+using AispaStudio.Desktop.Controls;
 using AispaStudio.Desktop.Services;
 using AispaStudio.Desktop.ViewModels;
 using AispaStudio.Desktop.Views;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
@@ -72,7 +74,10 @@ public sealed partial class ViewTests
         // Der Knopf trägt dasselbe Zeichen wie die Ausgaben, solange die Leiste zu ist.
         await Pump();
         var fab = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "CompanionFab");
-        Assert.Contains(fab.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == AiLabels.Pill);
+        Assert.NotEmpty(fab.GetVisualDescendants().OfType<Icon>());
+        Assert.Empty(fab.GetVisualDescendants().OfType<TextBlock>());
+        Assert.False(string.IsNullOrEmpty(AutomationProperties.GetName(fab)));
+        Assert.False(string.IsNullOrEmpty(ToolTip.GetTip(fab) as string));
         Assert.Empty(Pills(window));
         window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.Control);
         window.KeyReleaseQwerty(PhysicalKey.Space, RawInputModifiers.Control);

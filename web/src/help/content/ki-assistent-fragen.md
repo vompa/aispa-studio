@@ -330,7 +330,7 @@ Wo eine KI etwas ausgibt, steht davor die Pille **KI**. Das gilt an diesen Stell
 - im Posteingang bei „Erkannt von der KI“, „Wer ist das?“, den freien Zeiten und dem Antwortentwurf
 - bei „Was tun?“ in einer Meldung
 
-Auf dem runden Knopf „KI und Hilfe“ steht ebenfalls „KI“.
+Der runde Knopf „KI und Hilfe“ zeigt nur das AISPA-Zeichen. Der Tooltip nennt „KI und Hilfe“.
 
 Unter jeder KI-Ausgabe stehen drei Dinge:
 

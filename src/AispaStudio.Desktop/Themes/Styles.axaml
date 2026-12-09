@@ -1027,10 +1027,10 @@
     <Setter Property="Template">
       <ControlTemplate>
         <StackPanel>
-          <StackPanel Orientation="Horizontal" IsVisible="{TemplateBinding Label, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+          <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left" IsVisible="{TemplateBinding Label, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
             <TextBlock x:Name="PART_Label" Classes="label" Text="{TemplateBinding Label}" TextWrapping="Wrap" />
-            <TextBlock Classes="label star" Text="*" Margin="3,0,0,4" IsVisible="{TemplateBinding IsRequired}" />
-          </StackPanel>
+            <TextBlock Grid.Column="1" Classes="label star" Text="*" Margin="3,0,0,4" IsVisible="{TemplateBinding IsRequired}" />
+          </Grid>
           <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
           <Grid x:Name="PART_Message" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="4" Margin="0,4,0,0" IsVisible="False">
             <c:Icon x:Name="PART_MessageIcon" Width="12" Height="12" VerticalAlignment="Top" Margin="0,2,0,0" />

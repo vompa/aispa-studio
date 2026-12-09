@@ -267,11 +267,8 @@
               IsVisible="{Binding !Companion.IsOpen}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,20,20"
               Width="48" Height="48" CornerRadius="24" Padding="0" Background="{DynamicResource RailBrush}"
               ToolTip.Tip="{loc:T shell.companion.openTip}" AutomationProperties.Name="{loc:T shell.companion.openName}">
-        <!-- Dasselbe Zeichen wie an jeder KI-Ausgabe: der Knopf öffnet auch den Assistenten; „KI“ steht im Knopf, damit nichts über die Leiste ragt (Design-Brief 5.28) -->
-        <StackPanel Spacing="0" HorizontalAlignment="Center" VerticalAlignment="Center">
-          <ui:Icon Data="{x:Static ui:Icons.Logo}" Foreground="{DynamicResource RailMarkBrush}" Width="20" Height="20" StrokeThickness="2" HorizontalAlignment="Center" />
-          <TextBlock Text="{loc:T ai.label.pill}" FontSize="{DynamicResource FontSizeMini}" LineHeight="{DynamicResource LineHeightMini}" FontWeight="Medium" Foreground="{DynamicResource RailMarkBrush}" HorizontalAlignment="Center" />
-        </StackPanel>
+        <!-- Dasselbe Zeichen wie an jeder KI-Ausgabe: der Knopf öffnet auch den Assistenten; kein Text im Knopf, der Tooltip und der Name sagen, was er tut (Design-Brief 5.28) -->
+        <ui:Icon Data="{x:Static ui:Icons.Logo}" Foreground="{DynamicResource RailMarkBrush}" Width="24" Height="24" StrokeThickness="2" HorizontalAlignment="Center" VerticalAlignment="Center" />
       </Button>
     </Grid>
     </Grid>

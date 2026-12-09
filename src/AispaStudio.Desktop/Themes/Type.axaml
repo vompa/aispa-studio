@@ -44,4 +44,5 @@
   <sys:Double x:Key="TableHeadWrapWidth">110</sys:Double>
   <!-- Breite, unter der zwei Tabellen mit je drei umbrechenden Köpfen untereinander stehen -->
   <sys:Double x:Key="WideTablesStackBelow">1000</sys:Double>
+  <sys:Double x:Key="TileMinWidth">160</sys:Double>
 </ResourceDictionary>

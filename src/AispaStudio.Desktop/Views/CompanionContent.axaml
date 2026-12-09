@@ -185,7 +185,7 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
           <!-- Listen-Antwort (Ä316): eine Liste, je Zeile Uhrzeit, Gast und darunter Behandlung und Person wie „Heute abzurechnen“; die ganze Zeile ist der Sprung.
-               Eine Zeile bricht nie um: lange Namen enden an der Wortgrenze mit Auslassungspunkten, der volle Text steht im Tooltip. -->
+               Lange Texte brechen in der Zeile um; die Zeile wird höher, nichts wird abgeschnitten. -->
           <ItemsControl x:Name="AnswerRows" ItemsSource="{Binding Rows}" IsVisible="{Binding HasRows}" Margin="-8,0">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:CompanionRow">
@@ -196,8 +196,8 @@
                   <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                     <TextBlock Text="{Binding Lead}" FontWeight="SemiBold" Classes="num" MinWidth="40" IsVisible="{Binding HasLead}" />
                     <StackPanel Grid.Column="1">
-                      <TextBlock Text="{Binding Title}" FontWeight="Medium" TextTrimming="WordEllipsis" ToolTip.Tip="{Binding Title}" />
-                      <TextBlock Text="{Binding Detail}" Classes="muted small" TextTrimming="WordEllipsis" ToolTip.Tip="{Binding Detail}"
+                      <TextBlock Text="{Binding Title}" FontWeight="Medium" TextWrapping="Wrap" ToolTip.Tip="{Binding Title}" />
+                      <TextBlock Text="{Binding Detail}" Classes="muted small" TextWrapping="Wrap" ToolTip.Tip="{Binding Detail}"
                                  IsVisible="{Binding HasDetail}" />
                     </StackPanel>
                   </Grid>

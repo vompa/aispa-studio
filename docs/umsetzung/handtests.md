@@ -55,6 +55,19 @@ Expected: Die Kassa lehnt ab und nennt, zuerst die Anzahlung zurückzugeben.
 Closes: Aufgaben T-255 (P4, P12, P13; P11 offen) und T-236
 Result: ☐
 
+### T-256 – Beleg, Lager, Berichte-Kacheln, KI-Knopf
+Start: Windows-App mit Beispieldaten, als Inhaberin; Fenster 1280 × 720.
+1. In der Kassa eine Rechnung bezahlen.
+Expected: Der Beleg zeigt alle Beträge und den Gutscheincode ganz, nichts ist abgeschnitten.
+2. Das Lager öffnen, einen Artikel wählen.
+Expected: Der Materialname steht ausgeschrieben; die Detailleiste steht erst bei breitem Fenster neben der Liste.
+3. Einstellungen → Schrift **Groß**, dann Berichte öffnen.
+Expected: Kachelüberschriften brechen an Wortgrenzen um, keine Kachel ist angeschnitten.
+4. Den Knopf unten rechts ansehen und anklicken.
+Expected: Er zeigt nur das Zeichen, kein Wort; ein Klick öffnet die Leiste, die sich erklärt.
+Closes: Aufgabe T-256
+Result: ☐
+
 ### T-259 – Gast ohne Namen: Besuche, Kalender, Tagesstart
 Start: Windows-App mit Beispieldaten, als Inhaberin; ein Termin „Gast ohne Namen“ (Gruppe mit einer Person ohne Namen) in der Zukunft.
 1. Im Kalender den Termin des Gastes anklicken und Strg+Enter drücken.

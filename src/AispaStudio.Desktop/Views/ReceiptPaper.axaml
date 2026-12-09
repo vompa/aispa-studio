@@ -5,9 +5,15 @@
              x:Class="AispaStudio.Desktop.Views.ReceiptPaper"
              x:DataType="vm:ReceiptViewModel">
   <!-- Beleg wie gedruckt: Kopf, Positionen, Summe, Zahlungen, Steuern, Signatur; darunter, nicht auf dem Papier, der Hinweis zur UID-Prüfung -->
-  <StackPanel Spacing="6" HorizontalAlignment="Left">
-    <Border x:Name="PaperCard" Classes="card" Background="{DynamicResource Surface2Brush}" Padding="16" MaxWidth="420" HorizontalAlignment="Left">
-      <StackPanel Spacing="6" Width="380">
+  <!-- Das Papier füllt die Spalte bis 420 und bleibt links; eine feste Breite schnitte die Beträge in schmaler Spalte ab (masken.md R16) -->
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" MaxWidth="420" />
+      <ColumnDefinition Width="Auto" />
+    </Grid.ColumnDefinitions>
+  <StackPanel Spacing="6">
+    <Border x:Name="PaperCard" Classes="card" Background="{DynamicResource Surface2Brush}" Padding="16" MaxWidth="420" HorizontalAlignment="Stretch">
+      <StackPanel Spacing="6">
         <TextBlock x:Name="PracticeReceiptHeading" Text="{x:Static vm:ReceiptViewModel.PracticeLabel}" IsVisible="{Binding IsPractice}"
                    HorizontalAlignment="Center" FontWeight="SemiBold" TextWrapping="Wrap" />
         <ItemsControl ItemsSource="{Binding Header}">
@@ -103,6 +109,7 @@
       </StackPanel>
     </Border>
     <TextBlock x:Name="VatIdUnverifiedNote" Text="{loc:T receipt.paper.vatIdUnverifiedNote.text}" Classes="small" Foreground="{DynamicResource Fg2Brush}"
-               IsVisible="{Binding VatIdUnverified}" />
+               IsVisible="{Binding VatIdUnverified}" TextWrapping="Wrap" />
   </StackPanel>
+  </Grid>
 </UserControl>

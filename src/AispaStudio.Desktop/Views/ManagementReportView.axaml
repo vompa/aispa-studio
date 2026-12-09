@@ -33,14 +33,14 @@
       <ui:StatTile VerticalAlignment="Stretch" Label="{Binding Label}" Value="{Binding Value}" Change="{Binding Change}" ChangeState="{Binding State}"
                    Hint="{Binding TileHint}" AccessibleHint="{Binding Spoken}" />
     </DataTemplate>
-    <!-- Kacheln einer Gruppe mit Überschrift, Raster, das die Breite füllt (Brief 5.5: Mindestbreite 160, Abstand 12) -->
+    <!-- Kacheln einer Gruppe mit Überschrift, Raster, das die Breite füllt und bei großer Schrift umbricht (Brief 5.5: Abstand 12; Mindestbreite wächst mit der Schriftstufe (TileMinWidth), damit „Gutscheinverkauf“ ganz steht) -->
     <DataTemplate x:Key="KpiGroupTemplate" x:DataType="vm:KpiGroupRow">
       <StackPanel Spacing="8">
         <TextBlock Text="{Binding Title}" Classes="h2" IsVisible="{Binding ShowTitle}" />
         <ItemsControl ItemsSource="{Binding Kpis}" ItemTemplate="{StaticResource KpiTileTemplate}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
-              <UniformGrid Columns="{Binding Columns}" ColumnSpacing="12" RowSpacing="12" />
+              <ui:TileGrid MinColumnWidth="{DynamicResource TileMinWidth}" Spacing="12" FillRow="True" />
             </ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
         </ItemsControl>
@@ -344,7 +344,7 @@
         <ItemsControl x:Name="ManagementLeadTiles" ItemsSource="{Binding LeadTiles}" ItemTemplate="{StaticResource KpiTileTemplate}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
-              <UniformGrid Rows="1" ColumnSpacing="8" />
+              <ui:TileGrid MinColumnWidth="{DynamicResource TileMinWidth}" Spacing="8" FillRow="True" />
             </ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
         </ItemsControl>

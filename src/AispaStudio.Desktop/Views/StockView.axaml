@@ -15,10 +15,10 @@
     dem Lagerort. „Einrichtung“ ist eine eigene Seite mit „Zurück“: Lagerorte (Recht für den Standort) und Lieferanten (Recht auf den Katalog). Der Verbrauch (nur mit ViewFinance) ist ein
     Abschnitt im Reiter „Zu tun“.
     Die Einzelheiten eines Materials, „Bewegung buchen“ und das Materialformular stehen als Seitenleisten im selben Platz außerhalb des Rollbereichs (T-212): neben dem Inhalt, wenn die Materialliste dabei mindestens MinContentWidth behält
-    (Spalten 200, 150, 130 und für das Material rund 160), sonst darüber.
+    (gemessen: feste Spalten 132, 212, 162, 142, Abstände 4 × 12 und für das Material rund 160 ergeben 856; mit dem rechten Seitenrand von 16 und einer Reserve von 10 sind das 882), sonst darüber.
     In „Einrichtung“ rollt nicht die Seite (T-212): Der Abschnitt füllt die Resthöhe, Liste und Formular rollen darin getrennt; die Höhe dafür setzt die Code-Behind-Datei.
   -->
-  <ui:SidePanelHost MinContentWidth="750">
+  <ui:SidePanelHost MinContentWidth="882">
   <ScrollViewer x:Name="StockScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
     <Grid x:Name="StockPage" RowDefinitions="Auto,*" RowSpacing="16" Margin="0,0,16,16">
       <StackPanel x:Name="StockTop" Spacing="16">
