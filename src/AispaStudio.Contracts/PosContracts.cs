@@ -339,6 +339,27 @@ public sealed record VoucherDto(
     Guid? CustomerId = null);
 
 /// <summary>
+/// Treffer der Gutscheinsuche an der Kassa. <c>CodeMasked</c> zeigt nur die letzten vier Zeichen (Sichtschutz am Tresen).
+/// <c>Expired</c>: das Ablaufdatum ist vorbei. <c>BelongsToCustomer</c>: der Gutschein gehört zum Gast der Rechnung.
+/// </summary>
+public sealed record VoucherSearchHit(
+    Guid Id,
+    string CodeMasked,
+    VoucherKind Kind,
+    decimal Balance,
+    string Currency,
+    string? TreatmentName,
+    string? BuyerName,
+    string? RecipientName,
+    DateOnly? ValidUntil,
+    bool Expired,
+    int? UnitsLeft,
+    bool BelongsToCustomer);
+
+/// <summary>Höchstens 25 Treffer; <c>Total</c> zählt alle passenden Gutscheine.</summary>
+public sealed record VoucherSearchResult(IReadOnlyList<VoucherSearchHit> Hits, int Total);
+
+/// <summary>
 /// Signierter Beleg. <c>FiscalCode</c> ist der Inhalt des QR-Codes (AT: maschinenlesbarer Code nach RKSV).
 /// <c>SignatureDeviceFailed</c>: der Beleg muss den Hinweis „Sicherheitseinrichtung ausgefallen“ tragen.
 /// <c>Company</c>: Unternehmensangaben des Standorts (UID, Firmenbuch) für den Druck. <c>Recipient</c>: Rechnungsempfänger, falls ergänzt.

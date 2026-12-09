@@ -275,6 +275,7 @@ builder.Services.AddScoped<ICashDifferenceQuery, CashDifferenceQuery>();
 builder.Services.AddScoped<ITaxByRateQuery, TaxByRateQuery>();
 builder.Services.AddScoped<ILaborCostQuery, LaborCostQuery>();
 builder.Services.AddScoped<IOpenVoucherQuery, OpenVoucherQuery>();
+builder.Services.AddScoped<IVoucherSearchQuery, VoucherSearchQuery>();
 builder.Services.AddScoped<ILateCancellationQuery, LateCancellationQuery>();
 builder.Services.AddScoped<ISickLeaveQuery, SickLeaveQuery>();
 builder.Services.AddScoped<ManagementReports>();
@@ -405,6 +406,7 @@ static void MapApplicationEndpoints(WebApplication app)
     app.MapPosEndpoints();
     app.MapVoucherDocumentEndpoints();
     app.MapVoucherListEndpoints();
+    app.MapVoucherSearchEndpoints();
     app.MapPromotionEndpoints();
     app.MapCalendarSubscriptionEndpoints();
     app.MapBusinessContactEndpoints();

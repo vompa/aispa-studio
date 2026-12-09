@@ -10,6 +10,8 @@ Nachtrag 09.12.2026: Behoben sind auch P9, P5, H7, H10, K2, P10 und H9 (T-278). 
 
 Nachtrag 09.12.2026: Behoben sind auch P6, K5, B9, V7, H8 und B8 (T-279). Offen für den Auftraggeber: A2, L5, V5, V8; Hilfebilder zu V7 und P6 nicht neu erzeugt.
 
+Nachtrag 09.12.2026: Die Kassa sucht Gutscheine nach Code-Teil, Käufer, Empfänger und Restwert (T-284). Offen: Hilfebild der Kassa.
+
 Nachtrag 09.12.2026: Das Allergie-Kennzeichen im eigenen Tagesplan wird protokolliert (V9, ADR 0013). Offen: ältere Windows-Apps laden die Abrufliste mit dem neuen Zweck nicht.
 
 Nachtrag 09.12.2026: Behoben sind auch P2, L2, H1, H4, V6, A5 und der KI-Knopf ohne Wort (T-256, Breiten und Hinweise). K6, B7, H2, H5, K4 und T3 ließen sich nicht nachstellen. Offen: „Alle zeigen“ bei genau elf Treffern.

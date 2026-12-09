@@ -10801,3 +10801,12 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Geprüft:** `HealthAccessLogTests` (fünf neue Tests, je rot gesehen beim Zurückdrehen der Bedingung), `GroupBookingTests` und `HealthHintTests` angepasst, Katalog-Test, Hilfe-Tests, `dotnet format`; kalter Review mit zwei Nachreviews, die letzten Befunde (Gast-Grenze, Wortlaute) danach behoben und nicht erneut gelesen.
 - **Nicht geprüft:** volle Suite, Handtest. Gleichzeitige Plan-Aufrufe können mehrere Einträge schreiben, weil Prüfen und Schreiben nicht atomar sind (im Code und im ADR vermerkt); ein eindeutiger Index mit Migration wäre die Alternative. Die Abrufliste zeigt höchstens 100 Einträge, die Hilfe „Mein Tag“ nennt das Protokoll nicht.
 - **Offen für den Auftraggeber:** Eine ältere Windows-App lädt die Abrufliste eines Gastes mit einem solchen Eintrag nicht, wie schon am 08.12.2026 beim Zweck „KI-Assistent“. Soll der Tag der Ortszeit statt UTC folgen?
+
+## Gutschein suchen an der Kassa (Aufgabe T-284, 09.12.2026)
+
+- **Auftrag** (Auftraggeber, 09.12.2026): Gutschein-Suche zuerst; die Rechte legt die Umsetzung fest.
+- **Was:** In der Zahlungszeile „Gutschein“ öffnet **Gutschein suchen** eine Seitenleiste. Gesucht wird nach Code-Teil, Käufer, Empfänger oder Restwert; die Gutscheine des Rechnungsgastes stehen oben. Höchstens 25 Treffer mit Gesamtzahl. „Übernehmen“ setzt den Code in die Zeile und fragt den Restwert ab.
+- **Detailentscheidungen:** Recht wie das Einlösen (Book: Inhaberin, Leitung, Standortleitung, Rezeption). Die vier sichtbaren Zeichen sind Sichtschutz am Tresen, kein Zugriffsschutz: Gutschein-PDF, Paketliste und Assistent liefern mit demselben Recht den vollen Code. Deshalb kein Vermerk in den Versandvermerken (er hätte Gutscheine aus „noch nicht versendet“ genommen), nur eine Zeile im Serverprotokoll, kein eigenes Rate-Limit, keine Migration. Die Empfängersuche ist auf die Standorte des Mandanten begrenzt, weil der Online-Kontext keinen Mandantenfilter hat. Der Knopf steht unter dem Feld.
+- **Geprüft:** `VoucherSearchTests`, Desktop-Tests der Leiste und der Kassa, Hilfe-Tests, `dotnet format`, Release-Build; kalter Plan-Review und kalter Diff-Review.
+- **Nicht geprüft:** volle Suite. Hilfebild `kassa.png` zeigt den neuen Knopf noch nicht.
+- **Offen:** Ob „Gutscheine des Gastes“ auch vom Gast geschenkt bekommene meinen soll; heute zählt der Käufer.

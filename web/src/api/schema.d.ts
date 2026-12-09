@@ -3861,6 +3861,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pos/vouchers/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sucht Gutscheine mit Rest nach Code-Teil, Name von Käufer oder Empfänger oder genauem Restwert (q, mindestens 3 Zeichen). Mit customerId stehen die Gutscheine dieses Gastes zuerst, ohne q nur seine. Höchstens 25 Treffer mit maskiertem Code, dazu die Gesamtzahl. */
+        get: operations["SearchVouchers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/vouchers/{voucherId}/pick": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Übernimmt einen Treffer der Gutscheinsuche und liefert den Gutschein mit vollem Code; 404, wenn er keinen Rest mehr hat. */
+        post: operations["PickVoucher"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/promotions/active": {
         parameters: {
             query?: never;
@@ -16025,6 +16059,29 @@ export interface components {
         };
         /** @enum {unknown} */
         VoucherOrderStatus: "Pending" | "Paid" | "Issued" | "Cancelled" | "Failed" | "Refunded";
+        VoucherSearchHit: {
+            /** Format: uuid */
+            id: string;
+            codeMasked: string;
+            kind: components["schemas"]["VoucherKind"];
+            /** Format: double */
+            balance: number;
+            currency: string;
+            treatmentName: null | string;
+            buyerName: null | string;
+            recipientName: null | string;
+            /** Format: date */
+            validUntil: null | string;
+            expired: boolean;
+            /** Format: int32 */
+            unitsLeft: null | number;
+            belongsToCustomer: boolean;
+        };
+        VoucherSearchResult: {
+            hits: components["schemas"]["VoucherSearchHit"][];
+            /** Format: int32 */
+            total: number;
+        };
         /** @enum {unknown} */
         VoucherStatus: "Active" | "Redeemed" | "Voided";
         WaitlistCloseInput: {
@@ -26610,6 +26667,85 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SearchVouchers: {
+        parameters: {
+            query?: {
+                q?: string;
+                customerId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoucherSearchResult"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    PickVoucher: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                voucherId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoucherDto"];
                 };
             };
             /** @description Forbidden */

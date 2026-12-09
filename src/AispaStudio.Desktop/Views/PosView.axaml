@@ -931,9 +931,14 @@
                     </ui:FormField>
                   </StackPanel>
                 </Border>
-                <ui:FormField Label="{loc:T pos.view.formField10.label}" IsRequired="{Binding IsVoucherCodeRequired}" IsVisible="{Binding IsVoucher}" Help="{Binding VoucherHelp}" Error="{Binding VoucherError}">
-                  <TextBox Text="{Binding VoucherCode}" PlaceholderText="{loc:T pos.view.voucherCodeExample}" LostFocus="OnVoucherCodeLostFocus" />
-                </ui:FormField>
+                <!-- Der Knopf zur Gutscheinsuche (T-284) steht unter dem Feld: neben ihm war ein 14-stelliger Code abgeschnitten -->
+                <StackPanel Spacing="4" IsVisible="{Binding IsVoucher}">
+                  <ui:FormField Label="{loc:T pos.view.formField10.label}" IsRequired="{Binding IsVoucherCodeRequired}" Help="{Binding VoucherHelp}" Error="{Binding VoucherError}">
+                    <TextBox Text="{Binding VoucherCode}" PlaceholderText="{loc:T pos.view.voucherCodeExample}" LostFocus="OnVoucherCodeLostFocus" />
+                  </ui:FormField>
+                  <Button x:Name="VoucherSearchButton" Classes="link" Content="{loc:T pos.voucherSearch.openButton}" HorizontalAlignment="Left"
+                          Command="{Binding #Root.((vm:PosViewModel)DataContext)?.OpenVoucherSearchCommand}" CommandParameter="{Binding}" />
+                </StackPanel>
               </StackPanel>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
@@ -1266,6 +1271,12 @@
           </StackPanel>
         </StackPanel>
       </Grid>
+    </ui:SidePanel.Body>
+  </ui:SidePanel>
+
+  <ui:SidePanel Grid.Column="1" x:Name="VoucherSearchPanel" Title="{loc:T pos.voucherSearch.title}" IsOpen="{Binding IsVoucherSearchOpen, Mode=TwoWay}">
+    <ui:SidePanel.Body>
+      <views:VoucherSearchView DataContext="{Binding VoucherSearch}" />
     </ui:SidePanel.Body>
   </ui:SidePanel>
   </Grid>

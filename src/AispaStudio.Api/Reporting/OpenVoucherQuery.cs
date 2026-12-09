@@ -1,4 +1,5 @@
 using AispaStudio.Api.Data;
+using AispaStudio.Api.Pos;
 using AispaStudio.Api.Scheduling;
 using AispaStudio.Contracts;
 using Microsoft.EntityFrameworkCore;
@@ -17,8 +18,6 @@ internal interface IOpenVoucherQuery
 
 internal sealed class OpenVoucherQuery(AispaDbContext db) : IOpenVoucherQuery
 {
-    private const int VisibleCharacters = 4;
-
     public async Task<OpenVoucherList> OpenAsync(DateOnly today, TimeZoneInfo zone, int limit, CancellationToken ct)
     {
         var open = db.Vouchers.AsNoTracking().Where(v => v.Status == VoucherStatus.Active && (v.Balance > 0 || v.UnitsLeft > 0));
@@ -29,11 +28,8 @@ internal sealed class OpenVoucherQuery(AispaDbContext db) : IOpenVoucherQuery
             .Select(v => new { v.Code, v.Kind, v.Units, v.UnitsLeft, v.CreatedAt, v.ValidUntil, v.Balance })
             .ToListAsync(ct);
         return new OpenVoucherList(count, balance, [.. rows.Select(v => new OpenVoucherRow(
-            Mask(v.Code),
+            VoucherCodeMask.Apply(v.Code),
             v.Units is not null ? "Paket" : v.Kind == VoucherKind.SinglePurpose ? "Behandlungsgutschein" : "Wertgutschein",
             LocalTime.LocalDate(v.CreatedAt, zone), v.ValidUntil, v.Balance, v.UnitsLeft, v.ValidUntil < today))]);
     }
-
-    /// <summary>Ein Gutscheincode ist so gut wie Bargeld: nur die letzten Zeichen, bei sehr kurzen Codes höchstens die Hälfte.</summary>
-    private static string Mask(string code) => $"••••{code[^Math.Min(VisibleCharacters, code.Length / 2)..]}";
 }

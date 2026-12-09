@@ -56,8 +56,12 @@ public partial class PosViewModel
     [NotifyPropertyChangedFor(nameof(IsCheckout), nameof(IsReceipts), nameof(IsClosing))]
     public partial PosMode Mode { get; set; }
 
-    // Die Erfassung des Rechnungsempfängers gehört zum Beleg im Reiter, in dem sie begann.
-    partial void OnModeChanged(PosMode value) => CancelInvoice();
+    // Die Erfassung des Rechnungsempfängers gehört zum Beleg im Reiter, in dem sie begann; die Gutscheinsuche zur Zahlung unter „Kassieren“.
+    partial void OnModeChanged(PosMode value)
+    {
+        CancelInvoice();
+        VoucherSearch = null;
+    }
 
     public bool IsCheckout => Mode == PosMode.Checkout;
 

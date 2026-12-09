@@ -13910,6 +13910,109 @@
         }
       }
     },
+    "/api/v1/pos/vouchers/search": {
+      "get": {
+        "tags": [
+          "Kassa"
+        ],
+        "summary": "Sucht Gutscheine mit Rest nach Code-Teil, Name von Käufer oder Empfänger oder genauem Restwert (q, mindestens 3 Zeichen). Mit customerId stehen die Gutscheine dieses Gastes zuerst, ohne q nur seine. Höchstens 25 Treffer mit maskiertem Code, dazu die Gesamtzahl.",
+        "operationId": "SearchVouchers",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "customerId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoucherSearchResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pos/vouchers/{voucherId}/pick": {
+      "post": {
+        "tags": [
+          "Kassa"
+        ],
+        "summary": "Übernimmt einen Treffer der Gutscheinsuche und liefert den Gutschein mit vollem Code; 404, wenn er keinen Rest mehr hat.",
+        "operationId": "PickVoucher",
+        "parameters": [
+          {
+            "name": "voucherId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoucherDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/v1/promotions/active": {
       "get": {
         "tags": [
@@ -59293,6 +59396,99 @@
           "Failed",
           "Refunded"
         ]
+      },
+      "VoucherSearchHit": {
+        "required": [
+          "id",
+          "codeMasked",
+          "kind",
+          "balance",
+          "currency",
+          "treatmentName",
+          "buyerName",
+          "recipientName",
+          "validUntil",
+          "expired",
+          "unitsLeft",
+          "belongsToCustomer"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "codeMasked": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/VoucherKind"
+          },
+          "balance": {
+            "type": "number",
+            "format": "double"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "treatmentName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "buyerName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "recipientName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "validUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "expired": {
+            "type": "boolean"
+          },
+          "unitsLeft": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "belongsToCustomer": {
+            "type": "boolean"
+          }
+        }
+      },
+      "VoucherSearchResult": {
+        "required": [
+          "hits",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "hits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VoucherSearchHit"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
       },
       "VoucherStatus": {
         "enum": [

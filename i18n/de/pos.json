@@ -834,5 +834,36 @@
   "substitute": {
     "checkedIn": "Eingecheckt: {{name}}",
     "receipt": "Ersatzbeleg {{number}}: {{total}}"
+  },
+  "voucherSearch": {
+    "openButton": "Gutschein suchen",
+    "title": "Gutscheinsuche",
+    "queryLabel": "Suche",
+    "placeholder": "Code, Name oder Restwert",
+    "hint": "Mindestens 3 Zeichen eingeben: Teil des Codes, Name von Käufer oder Empfänger oder Restwert.",
+    "loading": "Wird geladen …",
+    "empty": "Kein Gutschein mit Restwert gefunden.",
+    "errorTitle": "Suche nicht möglich",
+    "failed": "Die Gutscheine lassen sich gerade nicht laden.",
+    "retry": "Erneut versuchen",
+    "count_one": "{{shown}} von {{count}} Gutschein",
+    "count_other": "{{shown}} von {{count}} Gutscheinen",
+    "narrow": "Suche eingrenzen",
+    "listName": "Gefundene Gutscheine",
+    "valueVoucher": "Wertgutschein",
+    "treatmentVoucher": "Behandlungsgutschein",
+    "balance": "Rest {{amount}}",
+    "units_one": "{{count}} Einheit offen",
+    "units_other": "{{count}} Einheiten offen",
+    "buyer": "Käufer: {{name}}",
+    "recipient": "Empfänger: {{name}}",
+    "validUntil": "gültig bis {{date}}",
+    "expired": "abgelaufen",
+    "guest": "Gast der Rechnung",
+    "pick": "Übernehmen",
+    "cancel": "Abbrechen",
+    "pickErrorTitle": "Nicht übernommen",
+    "gone": "Dieser Gutschein hat keinen Rest mehr. Einen anderen wählen.",
+    "pickFailed": "Der Gutschein ließ sich nicht übernehmen."
   }
 }

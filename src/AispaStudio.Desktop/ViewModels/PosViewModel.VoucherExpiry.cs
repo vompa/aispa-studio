@@ -59,6 +59,12 @@ public partial class PosViewModel
     /// </summary>
     partial void OnBillChanged(BillDto? oldValue, BillDto? newValue)
     {
+        if (oldValue?.Id != newValue?.Id)
+        {
+            // Die Gutscheinsuche (T-284) gehört zur Rechnung, an der sie geöffnet wurde.
+            VoucherSearch = null;
+        }
+
         if (oldValue is not null && oldValue.Id != newValue?.Id)
         {
             _ = LoadVoucherExpiryAsync(Register);
