@@ -224,7 +224,9 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
     [ObservableProperty]
     public partial bool AiAnalysisAvailable { get; private set; }
 
-    private void OnAnalysisAdoptedChanged()
+    private void OnAnalysisAdoptedChanged() => RebuildDocument();
+
+    private void RebuildDocument()
     {
         if (Location is { } location && From is { } from && Until is { } until)
         {
@@ -643,6 +645,11 @@ public sealed partial class ManagementReportViewModel(IWorkstationApi api, TimeP
     partial void OnCompareChanged(bool value)
     {
         OnPropertyChanged(nameof(HasBenchmark));
+        if (Document is not null)
+        {
+            RebuildDocument();
+        }
+
         _ = LoadBenchmarkAsync();
     }
 

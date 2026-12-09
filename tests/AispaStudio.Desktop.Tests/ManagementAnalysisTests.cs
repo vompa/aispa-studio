@@ -65,7 +65,7 @@ public sealed class ManagementAnalysisTests
         // When sie die Auswertung in den Bericht übernimmt; Then tragen PDF und Versand die Auswertung als analysisId
         analysis.AdoptCommand.Execute(null);
         Assert.True(analysis.IsAdopted);
-        Assert.EndsWith($"&analysisId={DoneId}", report.Document!.Source.PdfPath, StringComparison.Ordinal);
+        Assert.EndsWith($"&analysisId={DoneId}&benchmark=false", report.Document!.Source.PdfPath, StringComparison.Ordinal);
     }
 
     /// <summary>Bericht mit einer Kachel „Umsatz brutto“ und eine fertige Auswertung mit zwei Auffälligkeiten: eine zur Kachel, eine ohne Kachel.</summary>

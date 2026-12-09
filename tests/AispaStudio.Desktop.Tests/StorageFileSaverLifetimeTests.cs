@@ -26,7 +26,7 @@ public sealed partial class ViewTests
     public Task PDF_Speichern_bleibt_an_die_Shell_gebunden(SaveStep pause, OwnerChange change) => Session.Dispatch(async () =>
     {
         var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var pdfRoute = $"GET /api/reports/locations/{ReportSample.LocationId}/management/pdf?from=2026-10-01&until=2026-10-19&compare=month";
+        var pdfRoute = $"GET /api/reports/locations/{ReportSample.LocationId}/management/pdf?from=2026-10-01&until=2026-10-19&compare=month&benchmark=false";
         byte[] pdf = [1, 2, 3];
         var stub = ReportsApi().OnFile(pdfRoute, pdf, "Test.pdf")
             .OnDeviceCheck(QuickSwitchTests.Device, [])

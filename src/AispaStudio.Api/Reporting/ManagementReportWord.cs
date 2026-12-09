@@ -20,6 +20,12 @@ internal static class ManagementReportWord
         var word = new WordDocumentBuilder(document.Header)
             .Title(ManagementReportPdf.Title(document))
             .Paragraph($"{document.Period}, verglichen mit {document.Comparison}", muted: true);
+        foreach (var insights in document.Texts.Where(t => t.Heading == ManagementReportDocument.InsightsName))
+        {
+            word.Heading(insights.Heading);
+            insights.Lines.ToList().ForEach(line => word.Paragraph(line));
+        }
+
         foreach (var ai in document.Texts.Where(t => t.AiNotice is not null))
         {
             word.Heading(ai.Heading);
@@ -39,12 +45,12 @@ internal static class ManagementReportWord
             KpiGroups(word, overview);
         }
 
-        foreach (var section in document.Sections.Where(s => s != overview))
+        foreach (var section in document.PrintSections().Where(s => s != overview))
         {
             Table(word, section);
         }
 
-        foreach (var notes in document.Texts.Where(t => t.AiNotice is null && t.Heading != ManagementReportDocument.AlertsName))
+        foreach (var notes in document.Texts.Where(t => t.AiNotice is null && t.Heading is not (ManagementReportDocument.AlertsName or ManagementReportDocument.InsightsName)))
         {
             word.Heading(notes.Heading);
             notes.Lines.ToList().ForEach(line => word.Paragraph(line, muted: true));

@@ -75,7 +75,7 @@ public partial class CustomersViewModel
         {
             if (await files.SaveAsync(name, T(TextKeys.Keys.Customers.DataAccess.JsonType), ["*.json"], file.Content).ConfigureAwait(true))
             {
-                DataAccessMessage = T(TextKeys.Keys.Common.State.SavedFile, new { name });
+                DataAccessMessage = T(TextKeys.Keys.Common.State.SavedFile, new { name = files.SavedName(name) });
                 Toast.Show(DataAccessMessage);
             }
         }

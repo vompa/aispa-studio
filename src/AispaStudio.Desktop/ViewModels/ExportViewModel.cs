@@ -83,7 +83,7 @@ public sealed partial class ExportViewModel(IAispaApi api, IReadOnlyList<ExportO
             if (await Files.SaveAsync(name, option.TypeName, option.Patterns, file.Content).ConfigureAwait(true))
             {
                 SavedPath = (Files as IReportsSavedPath)?.LastSavedPath;
-                Saved?.Invoke(T(TextKeys.Keys.Common.State.SavedFile, new { name }));
+                Saved?.Invoke(T(TextKeys.Keys.Common.State.SavedFile, new { name = Files.SavedName(name) }));
             }
         }
         catch (IOException)

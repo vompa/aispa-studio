@@ -1339,7 +1339,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Kennzahlen des Management-Berichts für from bis until (höchstens ein Jahr) als Excel oder CSV: Kennzahl, Wert, Vorperiode, Einheit; ohne das Recht „Berichte mit Beträgen“ ohne Geldbeträge. Mit content=report der ganze Bericht als Excel-Arbeitsmappe (ein Blatt je Abschnitt, Gäste nur mit dem Recht der Kundenliste, Vergleich mit anderen Spas, wenn das Modul eingeschaltet ist). Mit format=docx der ganze Bericht als Word-Datei (A4 hoch, Inhalt wie das PDF, der Verlauf als Tabelle, nach jeder Kennzahlen-Gruppe „Anmerkungen:“); content entfällt, ai=true nimmt den schon geschriebenen KI-Kommentar mit Hinweis auf. Mit analysisId stehen Arbeitsmappe und Word-Datei mit der übernommenen KI-Auswertung und Hinweis da (fertig, gleicher Standort, Zeitraum, Vergleich und Sicht, sonst ein Fehler). */
+        /** Kennzahlen des Management-Berichts für from bis until (höchstens ein Jahr) als Excel oder CSV: Kennzahl, Wert, Vorperiode, Einheit; ohne das Recht „Berichte mit Beträgen“ ohne Geldbeträge. Mit content=report der ganze Bericht als Excel-Arbeitsmappe (ein Blatt je Abschnitt, Gäste nur mit dem Recht der Kundenliste; der Vergleich mit anderen Spas, wenn das Modul eingeschaltet ist, ohne Angabe oder mit benchmark=true, mit benchmark=false nicht, auch für Word). Mit format=docx der ganze Bericht als Word-Datei (A4 hoch, Inhalt wie das PDF, der Verlauf als Tabelle, nach jeder Kennzahlen-Gruppe „Anmerkungen:“); content entfällt, ai=true nimmt den schon geschriebenen KI-Kommentar mit Hinweis auf. Mit analysisId stehen Arbeitsmappe und Word-Datei mit der übernommenen KI-Auswertung und Hinweis da (fertig, gleicher Standort, Zeitraum, Vergleich und Sicht, sonst ein Fehler). */
         get: operations["ExportManagementKpis"];
         put?: never;
         post?: never;
@@ -1597,7 +1597,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Management-Bericht für from bis until (höchstens ein Jahr) als PDF (A4 hoch): Kennzahlen je Gruppe mit Vergleich (compare wie beim Bericht) und Veränderung, Verlauf als Balken, danach die Tabellen des Berichts. Ohne das Recht „Berichte mit Beträgen“ ohne Geldbeträge, Gäste nur mit dem Recht der Kundenliste; mit ai=true der schon geschriebene KI-Kommentar mit Hinweis, mit analysisId die übernommene KI-Auswertung (fertig, gleicher Standort, Zeitraum, Vergleich und Sicht, sonst ein Fehler) mit Hinweis. Steht im Export-Protokoll. */
+        /** Management-Bericht für from bis until (höchstens ein Jahr) als PDF (A4 hoch): Kennzahlen je Gruppe mit Vergleich (compare wie beim Bericht) und Veränderung, Verlauf als Balken, danach die Tabellen des Berichts. Ohne das Recht „Berichte mit Beträgen“ ohne Geldbeträge, Gäste nur mit dem Recht der Kundenliste; der Vergleich mit anderen Spas (nur mit eingeschaltetem Modul) ohne Angabe oder mit benchmark=true, mit benchmark=false nicht; mit ai=true der schon geschriebene KI-Kommentar mit Hinweis, mit analysisId die übernommene KI-Auswertung (fertig, gleicher Standort, Zeitraum, Vergleich und Sicht, sonst ein Fehler) mit Hinweis. Steht im Export-Protokoll. */
         get: operations["ManagementReportPdf"];
         put?: never;
         post?: never;
@@ -12027,6 +12027,8 @@ export interface components {
             visits: number;
             /** Format: double */
             spent: null | number;
+            /** Format: date */
+            lastVisit?: null | string;
         };
         GuestMessageDelayDto: {
             /** Format: int32 */
@@ -19659,6 +19661,7 @@ export interface operations {
                 content?: string;
                 ai?: boolean;
                 analysisId?: string;
+                benchmark?: boolean;
             };
             header?: never;
             path: {
@@ -20238,6 +20241,7 @@ export interface operations {
                 compare?: string;
                 ai?: boolean;
                 analysisId?: string;
+                benchmark?: boolean;
             };
             header?: never;
             path: {
@@ -20281,6 +20285,7 @@ export interface operations {
                 until?: string;
                 compare?: string;
                 ai?: boolean;
+                benchmark?: boolean;
             };
             header?: never;
             path: {
@@ -20334,6 +20339,7 @@ export interface operations {
                 compare?: string;
                 ai?: boolean;
                 analysisId?: string;
+                benchmark?: boolean;
             };
             header?: never;
             path: {

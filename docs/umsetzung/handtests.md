@@ -29,6 +29,19 @@ Expected: Der Dialog schließt.
 Closes: Aufgabe T-252 (E1, C3, E2)
 Result: ☐
 
+### T-254 – PDFs und Management-Bericht
+Start: Windows-App mit Beispieldaten, als Inhaberin; ein Gast heißt „Marić“.
+1. Einen Beleg mit diesem Gast als Rechnung mit Empfänger über einen Gutschein als PDF speichern.
+Expected: Der Name steht mit ć da, die Befristung „Einzulösen bis …“ steht beim Gutschein, Beträge ab 1.000 tragen den Punkt.
+2. **Berichte**, Management-Bericht ohne das Häkchen **Mit anderen Spas vergleichen** als PDF speichern, dann mit Häkchen.
+Expected: Ohne Häkchen kein Vergleich, mit Häkchen schon. „Das fällt auf“ steht nach Titel und Zeitraum, „Letzter Besuch“ ist gefüllt, kein Wort ist mitten umbrochen.
+3. Beim Speichern einen eigenen Dateinamen vergeben.
+Expected: Die Meldung „Gespeichert: …“ nennt genau diesen Namen.
+4. Einen Tagesabschluss als PDF speichern und mit einem Beleg derselben Kassa vergleichen.
+Expected: Beide nennen dieselbe Firmenanschrift.
+Closes: Aufgabe T-254 (T1, P3, B1, B2, B3, B4 zum Teil, C4, P14)
+Result: ☐
+
 ### T-251 – Nach Anzahlung an der Kassa keine zweite Anzahlung
 Start: Windows-App mit Beispieldaten, als Inhaberin; Standort Graz, der kommende Termin mit dem Abschnitt **Anzahlung** (in den Beispieldaten bar an der Rezeption angezahlt).
 1. Den Termin öffnen.

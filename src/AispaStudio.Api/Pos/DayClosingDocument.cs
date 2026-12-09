@@ -18,6 +18,7 @@ internal static class DayClosingDocument
 
     public static byte[] Build(DayClosingDto closing, string registerCode, ReceiptRange? range, IReadOnlyList<CashMovement> movements, DocumentHeader header, TimeZoneInfo zone, string currency)
     {
+        string Money(decimal amount) => DocumentBuilder.Money(amount, currency);
         var pdf = new DocumentBuilder(PaperFormat.A4Portrait, header);
         pdf.Title($"Tagesabschluss {registerCode}");
         pdf.KeyValues(
@@ -30,36 +31,36 @@ internal static class DayClosingDocument
         pdf.Heading("Umsatz");
         pdf.Table(
             [new("Zahlart", 3), new($"Betrag {currency}", 1, DocumentAlign.Right)],
-            closing.Payments.Select(p => DocumentRow.Of(PaymentMethods.Label(p.Method), DocumentBuilder.Money(p.Amount))),
-            DocumentRow.Of("Umsatz gesamt", DocumentBuilder.Money(closing.Revenue)));
+            closing.Payments.Select(p => DocumentRow.Of(PaymentMethods.Label(p.Method), Money(p.Amount))),
+            DocumentRow.Of("Umsatz gesamt", Money(closing.Revenue)));
         if (closing.Tips != 0)
         {
-            pdf.KeyValues([("In den Zahlarten enthaltenes Trinkgeld für das Team (kein Umsatz)", DocumentBuilder.Money(closing.Tips))]);
+            pdf.KeyValues([("In den Zahlarten enthaltenes Trinkgeld für das Team (kein Umsatz)", Money(closing.Tips))]);
         }
 
         // Je Person, damit die Leitung das Trinkgeld auszahlen kann; alte Abschlüsse ohne die Liste zeigen nur die Summe.
         if (closing.TipsByEmployee is { Count: > 0 } byEmployee)
         {
-            pdf.KeyValues([.. byEmployee.Select(t => ($"Trinkgeld {t.Name}", DocumentBuilder.Money(t.Amount)))]);
+            pdf.KeyValues([.. byEmployee.Select(t => ($"Trinkgeld {t.Name}", Money(t.Amount)))]);
         }
         if (closing.Taxes.Count > 0)
         {
             pdf.Space();
             pdf.Table(
                 [new("Steuersatz", 2), new("Netto", 1, DocumentAlign.Right), new("USt", 1, DocumentAlign.Right), new("Brutto", 1, DocumentAlign.Right)],
-                closing.Taxes.Select(t => DocumentRow.Of($"{DocumentBuilder.Number(t.Percent)} % USt", DocumentBuilder.Money(t.Net), DocumentBuilder.Money(t.Tax), DocumentBuilder.Money(t.Gross))));
+                closing.Taxes.Select(t => DocumentRow.Of($"{DocumentBuilder.Number(t.Percent)} % USt", Money(t.Net), Money(t.Tax), Money(t.Gross))));
         }
 
         pdf.Heading($"Kassenlade ({currency})");
         pdf.KeyValues(
         [
-            ("Anfangsbestand", DocumentBuilder.Money(closing.OpeningCash)),
-            ("Bareinnahmen", DocumentBuilder.Money(closing.Payments.Where(p => p.Method == PaymentMethod.Cash).Sum(p => p.Amount))),
-            ("Einlagen", DocumentBuilder.Money(closing.CashDeposits)),
-            ("Entnahmen", DocumentBuilder.Money(-closing.CashWithdrawals)),
-            ("Soll-Bestand", DocumentBuilder.Money(closing.ExpectedCash)),
-            ("Gezählter Bestand", DocumentBuilder.Money(closing.CountedCash)),
-            ("Differenz", DocumentBuilder.Money(closing.Difference)),
+            ("Anfangsbestand", Money(closing.OpeningCash)),
+            ("Bareinnahmen", Money(closing.Payments.Where(p => p.Method == PaymentMethod.Cash).Sum(p => p.Amount))),
+            ("Einlagen", Money(closing.CashDeposits)),
+            ("Entnahmen", Money(-closing.CashWithdrawals)),
+            ("Soll-Bestand", Money(closing.ExpectedCash)),
+            ("Gezählter Bestand", Money(closing.CountedCash)),
+            ("Differenz", Money(closing.Difference)),
         ]);
         if (closing.IsPractice)
         {
@@ -79,7 +80,7 @@ internal static class DayClosingDocument
                     DocumentBuilder.DateTime(m.At, zone),
                     m.Kind == CashMovementKind.Deposit ? "Einlage" : "Entnahme",
                     m.Reason,
-                    DocumentBuilder.Money(m.Kind == CashMovementKind.Deposit ? m.Amount : -m.Amount))));
+                    Money(m.Kind == CashMovementKind.Deposit ? m.Amount : -m.Amount))));
         }
 
         pdf.SignatureLines("Gezählt von", "Geprüft von");

@@ -132,7 +132,7 @@ public sealed class ManagementCompareTests
         var document = Assert.IsType<DocumentActionsViewModel>(report.Document);
         Assert.True(document.HasSend);
         var root = $"api/reports/locations/{Location.Id}/management";
-        Assert.Equal(($"{root}/pdf?from=2026-11-01&until=2026-11-26&compare=year", $"{root}/send?from=2026-11-01&until=2026-11-26&compare=year"),
+        Assert.Equal(($"{root}/pdf?from=2026-11-01&until=2026-11-26&compare=year&benchmark=false", $"{root}/send?from=2026-11-01&until=2026-11-26&compare=year&benchmark=false"),
             (document.Source.PdfPath, document.Source.SendPath));
     }
 }

@@ -106,7 +106,7 @@ public sealed partial class DocumentActionsViewModel(DocumentSource source, IAis
         {
             if (await Files.SaveAsync(NameOf(file), FileTypeName, ["*.pdf"], file.Content).ConfigureAwait(true))
             {
-                ShowToast?.Invoke(T(TextKeys.Keys.Document.Actions.Saved, new { file = NameOf(file) }));
+                ShowToast?.Invoke(T(TextKeys.Keys.Document.Actions.Saved, new { file = Files.SavedName(NameOf(file)) }));
             }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

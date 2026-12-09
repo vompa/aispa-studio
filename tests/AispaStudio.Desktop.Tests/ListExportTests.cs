@@ -203,8 +203,8 @@ public sealed class ListExportTests
         var api = new StubApi()
             .On($"GET /api/reports/locations/{location.Id}/management?from=2026-10-01&until=2026-10-31",
                 new ManagementReportDto(location.Id, new DateOnly(2026, 10, 1), new DateOnly(2026, 10, 31), [], [], [], [], [], [], false))
-            .OnFile($"GET /api/reports/locations/{location.Id}/management/export?from=2026-10-01&until=2026-10-31&format=xlsx&content=report", File, "Bericht_2026-10-01_bis_2026-10-31.xlsx")
-            .OnFile($"GET /api/reports/locations/{location.Id}/management/export?from=2026-10-01&until=2026-10-31&format=docx", File, "Management-Bericht-Salzburg-2026-10-01-bis-2026-10-31.docx");
+            .OnFile($"GET /api/reports/locations/{location.Id}/management/export?from=2026-10-01&until=2026-10-31&format=xlsx&content=report&benchmark=false", File, "Bericht_2026-10-01_bis_2026-10-31.xlsx")
+            .OnFile($"GET /api/reports/locations/{location.Id}/management/export?from=2026-10-01&until=2026-10-31&format=docx&benchmark=false", File, "Management-Bericht-Salzburg-2026-10-01-bis-2026-10-31.docx");
         var report = new ManagementReportViewModel(api.Client(), new PosTime());
         report.SetRange(new DateOnly(2026, 10, 1), new DateOnly(2026, 10, 31));
         await report.ShowAsync(location, new DateOnly(2026, 10, 19));

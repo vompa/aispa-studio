@@ -45,7 +45,7 @@ internal static class AppointmentConfirmation
         pdf.KeyValues([("Gast", main.Guest), ("Tag", Day(parts[0].Appointment.Start, booking.Zone))]);
         pdf.Heading(parts.Count > 1 ? "Ihre Termine" : "Ihr Termin");
         var withGuest = parts.Select(p => p.Guest).Distinct(StringComparer.Ordinal).Count() > 1;
-        pdf.Table(Columns(withGuest, currency), parts.Select(p => Row(p, withGuest, booking.Zone)), TotalRow(parts, withGuest));
+        pdf.Table(Columns(withGuest, currency), parts.Select(p => Row(p, withGuest, booking.Zone, currency)), TotalRow(parts, withGuest, currency));
         pdf.Heading("Wo");
         pdf.KeyValues([(booking.Location.Name, string.Join('\n', Address(booking.Location)))]);
         if (Cancellation(booking, parts[0].Appointment.Start) is { } cancellation)
@@ -80,7 +80,7 @@ internal static class AppointmentConfirmation
         new($"Preis {currency}", 1.5, DocumentAlign.Right),
     ];
 
-    private static DocumentRow Row(Part part, bool withGuest, TimeZoneInfo zone)
+    private static DocumentRow Row(Part part, bool withGuest, TimeZoneInfo zone, string currency)
     {
         var a = part.Appointment;
         var cells = new List<string> { DocumentBuilder.Time(a.Start, zone), a.Treatment.Name };
@@ -89,12 +89,12 @@ internal static class AppointmentConfirmation
             cells.Add(part.Guest);
         }
 
-        cells.AddRange([$"{(a.End - a.Start).TotalMinutes:0} Min.", part.EmployeeFirstName, DocumentBuilder.Money(a.Price)]);
+        cells.AddRange([$"{(a.End - a.Start).TotalMinutes:0} Min.", part.EmployeeFirstName, DocumentBuilder.Money(a.Price, currency)]);
         return new DocumentRow(cells);
     }
 
-    private static DocumentRow? TotalRow(List<Part> parts, bool withGuest) =>
-        parts.Count < 2 ? null : new DocumentRow([.. Enumerable.Repeat("", withGuest ? 4 : 3), "Summe", DocumentBuilder.Money(parts.Sum(p => p.Appointment.Price))], Bold: true);
+    private static DocumentRow? TotalRow(List<Part> parts, bool withGuest, string currency) =>
+        parts.Count < 2 ? null : new DocumentRow([.. Enumerable.Repeat("", withGuest ? 4 : 3), "Summe", DocumentBuilder.Money(parts.Sum(p => p.Appointment.Price), currency)], Bold: true);
 
     private static IEnumerable<string> Address(Location location)
     {

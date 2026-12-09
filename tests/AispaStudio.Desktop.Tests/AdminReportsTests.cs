@@ -151,9 +151,18 @@ public sealed partial class AdminReportsTests
         reports.SelectTabCommand.Execute(ReportsViewModel.ManagementTab);
         await Task.Yield();
         Assert.DoesNotContain(api.Calls, c => c.Route == BenchmarkRoute(30));
+        async Task<string> PdfRouteAsync()
+        {
+            await reports.Management.Document!.SaveCommand.ExecuteAsync(null);
+            return api.Calls.Last(c => c.Route.Contains("/management/pdf?", StringComparison.Ordinal)).Route;
+        }
+
+        // Ohne Häkchen geht der Vergleich nicht in die Datei (B1), mit Häkchen schon.
+        Assert.EndsWith("&benchmark=false", await PdfRouteAsync(), StringComparison.Ordinal);
 
         reports.Management.Compare = true;
         await Task.Yield();
+        Assert.EndsWith("&benchmark=true", await PdfRouteAsync(), StringComparison.Ordinal);
 
         Assert.Single(api.Calls, c => c.Route == BenchmarkRoute(30));
         Assert.True(reports.Management.HasBenchmark);

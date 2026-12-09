@@ -48,7 +48,7 @@ internal sealed record ManagementReportDocument(
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-AT");
 
     /// <param name="guests">Gästenamen (beste und abwandernde Gäste) nur mit dem Recht der Kundenliste; sonst fehlt das Blatt.</param>
-    /// <param name="benchmark">Vergleich mit anderen Spas, wenn das Modul eingeschaltet ist.</param>
+    /// <param name="benchmark">Vergleich mit anderen Spas; null ohne eingeschaltetes Modul oder wenn die Ausgabe ihn nicht verlangt.</param>
     /// <param name="aiSummary">KI-Auswertung, wenn gewählt und vorhanden; steht nur mit <paramref name="aiNotice"/> im Dokument.</param>
     /// <param name="analysis">Die übernommene KI-Auswertung („Mit KI auswerten“, T-096 E2) mit Hinweis, wenn die Person sie in den Bericht übernommen hat.</param>
     /// <param name="dashboard">Ausgabe aus der Maske: dazu „Das fällt auf“ (statt der Warnungen), die Ausfall-Tabellen je Person und Behandlung, die Raumauslastung der nächsten 14 Tage und, mit <paramref name="guests"/>, die Gästetabellen. Die Mail lässt es aus.</param>
@@ -152,6 +152,12 @@ internal sealed record ManagementReportDocument(
         return new ManagementReportDocument(header, "Management-Bericht", period, comparison, facts, sections, texts);
     }
 
+    /// <summary>
+    /// Die Abschnitte in der Reihenfolge von PDF und Word: die langen Listen je Gast und Gutschein stehen am Ende (T-254, B2). Die Arbeitsmappe behält <see cref="Sections"/>.
+    /// </summary>
+    public IEnumerable<ExportTable> PrintSections() =>
+        Sections.OrderBy(s => s.Name is GuestsName or OpenVouchersName or LostGuestsName or GuestsWithoutFollowUpName);
+
     /// <summary>Die Hinweise als Tabelle (Art, Text) für die Arbeitsmappe; der KI-Hinweis steht als eigene Zeile direkt unter dem KI-Text.</summary>
     public ExportTable NotesTable() => new(NotesName,
         [new("Art", ColumnKind.Text), new("Text", ColumnKind.Text)],
@@ -250,7 +256,7 @@ internal sealed record ManagementReportDocument(
             columns.Add(new("Umsatz brutto", ColumnKind.Money, ColumnHint.Bar));
         }
 
-        var top = (report.TopGuests ?? []).Select(g => Row(amounts, ["Beste Gäste", g.Name, g.Visits, null], [g.Spent], []));
+        var top = (report.TopGuests ?? []).Select(g => Row(amounts, ["Beste Gäste", g.Name, g.Visits, g.LastVisit], [g.Spent], []));
         var lapsing = (report.LapsingGuests ?? []).Select(g => Row(amounts, ["Abwandernde Stammgäste", g.Name, g.Visits, g.LastVisit], [null], []));
         return new ExportTable(GuestsName, columns, [.. top, .. lapsing]);
     }

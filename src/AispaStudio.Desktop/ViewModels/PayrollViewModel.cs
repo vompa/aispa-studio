@@ -422,7 +422,7 @@ public sealed partial class PayrollViewModel : LocalizedViewModel, IEditableArea
         {
             if (Files is not null && await Files.SaveAsync(fileName, T(TextKeys.Keys.Common.File.Csv), ["*.csv"], content).ConfigureAwait(true))
             {
-                Message = T(TextKeys.Keys.Payroll.View.FileSaved, new { fileName });
+                Message = T(TextKeys.Keys.Payroll.View.FileSaved, new { fileName = Files.SavedName(fileName) });
                 _savedPath = (Files as IReportsSavedPath)?.LastSavedPath;
                 OpenFolderText = _savedPath is null ? null : T(TextKeys.Keys.Stock.Export.OpenFolder);
             }

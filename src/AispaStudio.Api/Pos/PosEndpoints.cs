@@ -380,7 +380,7 @@ internal static class PosEndpoints
                 }
 
                 var closing = JsonSerializer.Deserialize<DayClosingDto>(stored, PosJson.Options)!;
-                var register = await db.CashRegisters.Where(r => r.Id == registerId).Select(r => new { r.Code, r.IsPractice }).FirstAsync(ct);
+                var register = await db.CashRegisters.Where(r => r.Id == registerId).Select(r => new { r.Code, r.IsPractice, r.ReceiptHeader }).FirstAsync(ct);
                 var code = register.Code;
                 closing = closing with { IsPractice = register.IsPractice };
                 var location = await RegisterLocationAsync(db, registerId, ct);
@@ -389,7 +389,12 @@ internal static class PosEndpoints
                     .Where(r => r.RegisterId == registerId && r.IssuedAt >= closing.From && r.IssuedAt < closing.Until && (r.Kind == ReceiptKind.Sale || r.Kind == ReceiptKind.Void))
                     .GroupBy(r => 1).Select(g => new DayClosingDocument.ReceiptRange(g.Min(r => r.Number), g.Max(r => r.Number))).FirstOrDefaultAsync(ct);
                 var movements = await db.CashMovements.AsNoTracking().Where(m => m.RegisterId == registerId && m.At >= closing.From && m.At < closing.Until).ToListAsync(ct);
-                var pdf = DayClosingDocument.Build(closing, code, numbers, movements, await headers.ForAsync(location.Id, user, ct), zone, location.Currency);
+                // Dieselbe Firmenanschrift wie auf dem Beleg: der Belegkopf der Kasse. Die Standortzeilen bleiben.
+                var site = await db.Locations.AsNoTracking().FirstAsync(l => l.Id == location.Id, ct);
+                var tenant = await db.Tenants.AsNoTracking().FirstOrDefaultAsync(t => t.Id == db.CurrentTenantId, ct);
+                var standard = await headers.ForAsync(location.Id, user, ct);
+                var header = ReceiptDocument.Header(standard, register.ReceiptHeader, CompanyProfiles.CompanyFor(site, tenant)) with { LocationLines = standard.LocationLines };
+                var pdf = DayClosingDocument.Build(closing, code, numbers, movements, header, zone, location.Currency);
                 return DocumentFiles.Pdf(pdf, DayClosingDocument.FileName(code, closing, zone));
             })
             .WithName("DayClosingPdf")

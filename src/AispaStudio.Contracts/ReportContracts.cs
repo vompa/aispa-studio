@@ -160,9 +160,9 @@ public sealed record RoomKpi(Guid RoomId, string Name, int Utilization, int Appo
 
 /// <summary>
 /// Gast in der Rangliste eines Zeitraums: abgeschlossene Besuche am Standort und, mit dem Recht „Berichte mit Beträgen“, die Summe seiner Belege dort;
-/// <c>Spent</c> ist sonst leer.
+/// <c>Spent</c> ist sonst leer. <c>LastVisit</c> ist der letzte dieser Besuche; leer ohne Besuch im Zeitraum.
 /// </summary>
-public sealed record GuestKpi(Guid CustomerId, string Name, int Visits, decimal? Spent);
+public sealed record GuestKpi(Guid CustomerId, string Name, int Visits, decimal? Spent, DateOnly? LastVisit = null);
 
 /// <param name="NetRevenue">Netto-Umsatz der Behandlung; leer ohne das Recht „Berichte mit Beträgen“. Dann ist die Liste nach Anzahl geordnet.</param>
 public sealed record TreatmentKpi(Guid TreatmentId, string Name, int Appointments, decimal? NetRevenue, decimal? MarginPerAppointment);

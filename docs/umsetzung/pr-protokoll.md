@@ -10701,3 +10701,15 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Nicht geprüft:** volle Suite und Handtest an der App (folgen am Ende des Auftrags), eigene Seitenwechsel-Tests je Maske, Esc ohne vom Test gesetzten Fokus.
 - **Handbuchbilder:** keine, es ändert sich keine Ansicht.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen Texte in der Oberfläche.
+
+## Dokumente: Sonderzeichen, Umbruch, Rechnung, Management-Bericht (Aufgabe T-254, 09.12.2026)
+
+- **Auftrag** (Auftraggeber, 09.12.2026): „Arbeite jetzt erstmal alles durch …“. Befunde T1, P3, B1 bis B4, C4 und P14 der [Arbeitsanweisung](arbeitsanweisung-handtest-2026-12.md).
+- **Was:** Namen mit ć, đ, ł stehen richtig in jedem PDF. Wörter brechen nicht mehr mitten um. Euro-Beträge tragen den Tausenderpunkt. Beleg und Rechnung nennen die Befristung des Gutscheins. Der Tagesabschluss nennt die Firmenanschrift des Belegs. Im Management-Bericht steht „Das fällt auf“ oben, „Letzter Besuch“ ist gefüllt, und der Vergleich mit anderen Spas folgt dem Häkchen. Meldungen nennen den gewählten Dateinamen.
+- **Weggefallen (freigegeben):** Ohne Häkchen kein Vergleich mit anderen Spas in PDF, Word, Excel und „Per Mail senden“ der Windows-App.
+- **Detailentscheidungen:** PDF in Unicode, fehlende Zeichen werden „?“ (ADR 0092, Nachtrag). Spalten werden einzeln verbreitert. `benchmark` ist optional; ohne Angabe bleibt das frühere Verhalten (ADR 0085). Geplante Bericht-Mail und KI-Auswertung bleiben unverändert. Der Tagesabschluss behält die Standortzeilen.
+- **Geprüft:** Tests zuerst rot. API gezielt (Dokument-, PDF-, Berichts- und Exportklassen, zuletzt 212 grün), Desktop gezielt grün, Hilfetests 79 grün, Format-Prüfung 0, kalter Review mit vier Warnungen, drei behoben und nachgeprüft.
+- **Nicht geprüft:** volle Suite, `ViewTests`, Sichtprüfung der erzeugten Dokumente, Handtest (folgen am Ende des Auftrags).
+- **Offen für den Auftraggeber:** Sollen Gäste mit 0 Besuchen (etwa Gutscheinkäufer) unter „Beste Gäste“ bleiben? Soll auch eine übernommene KI-Auswertung ohne Häkchen keinen Vergleich ins PDF tragen?
+- **Handbuchbilder:** keine neu erzeugt.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): kurze Sätze, Begriffe wie in Oberfläche und Hilfe.

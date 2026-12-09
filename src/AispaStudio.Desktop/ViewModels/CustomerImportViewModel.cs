@@ -492,7 +492,7 @@ public sealed partial class CustomerImportViewModel : ConfirmDialogViewModel
 
             if (await saver.SaveAsync(name, T(TextKeys.Keys.Customers.Import.Errors.FileType), ["*.xlsx"], file.Content).ConfigureAwait(true))
             {
-                SavedText = T(TextKeys.Keys.Customers.Import.Errors.Saved, new { name });
+                SavedText = T(TextKeys.Keys.Customers.Import.Errors.Saved, new { name = saver.SavedName(name) });
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

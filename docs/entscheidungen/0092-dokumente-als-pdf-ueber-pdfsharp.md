@@ -55,3 +55,15 @@ Der gefilterte Verlauf-Export, den die Stufe 3 oben als offen nennt, ist umgeset
 ## Nachtrag (08.12.2026, Aufgabe T-258)
 
 Der Dienstplan-Aushang nennt bei jeder Abwesenheit nur „abwesend“; die Notizen der Tage druckt er nur mit der Wahl „Mit Notizen“ (`notes=true`). Der Auftraggeber hat so entschieden, weil der Aushang für alle sichtbar hängt. Das ersetzt die Vorgabe in der Arbeitsanweisung PDF-Ausgaben.
+
+## Nachtrag (09.12.2026, Aufgabe T-254)
+
+Die Kodierung in WinAnsi aus den „Optionen“ gilt nicht mehr: Namen wie „Marić“ standen als „Mari?“ im Dokument. Der Auftraggeber hat die Befunde zur Behebung freigegeben; die Umsetzung im Einzelnen ist bei der Aufgabe entschieden:
+
+- Die eingebettete Schrift wird in Unicode kodiert. Ein Zeichen, das Liberation Sans nicht hat (etwa ein Häkchen oder ein Emoji), steht als „?“ im Dokument. Die Tests lesen den Text über die `/ToUnicode`-Tabelle des PDFs zurück.
+- Alle PDFs brechen an Wortgrenzen um. Eine Tabellenspalte, in die ihr längstes Wort nicht passt, wird breiter. Die anderen Spalten geben nur Platz ab, den sie nicht brauchen: Eine Zeile, die vorher in ihre Spalte gepasst hat, bricht nicht neu um. Verbreitert wird Spalte für Spalte, der kleinste Bedarf zuerst. Ein Wort wird nur geteilt, wenn es breiter als die Spalte ist und der übrige Platz für diese Spalte nicht reicht.
+- Euro-Beträge tragen in allen PDFs und auf dem Bon den Tausenderpunkt („1.250,00“). Beträge in CHF bleiben im Format de-AT.
+- Der Tagesabschluss trägt dieselbe Firmenanschrift wie der Beleg: den Belegkopf der Kasse. Die Zeilen des Standorts bleiben.
+- Beleg und Rechnung nennen beim verkauften Gutschein die Befristung („Einzulösen bis …“).
+- Der Management-Bericht (PDF, Word, Excel, Mail) enthält in der Windows-App den Vergleich mit anderen Spas nur, wenn „Mit anderen Spas vergleichen“ angehakt ist. Die App sendet dafür immer `benchmark=true` oder `benchmark=false`. Ohne den Parameter liefert die API den Vergleich wie bisher, damit sich für ältere Apps nichts ändert ([ADR 0085](0085-api-version-in-den-pfaden.md)).
+

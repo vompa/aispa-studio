@@ -345,7 +345,7 @@ public sealed partial class PersonHrFileViewModel : CardFormViewModel, ISavesFil
             var fileName = $"personalakte-{string.Concat(_personName.Select(c => invalid.Contains(c) ? '-' : c))}.pdf";
             if (Files is not null && await Files.SaveAsync(fileName, T(TextKeys.Keys.Person.HrFile.PdfFileType), ["*.pdf"], content).ConfigureAwait(true))
             {
-                Toast.Show(T(TextKeys.Keys.Person.HrFile.SavedFile, new { fileName }));
+                Toast.Show(T(TextKeys.Keys.Person.HrFile.SavedFile, new { fileName = Files.SavedName(fileName) }));
             }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

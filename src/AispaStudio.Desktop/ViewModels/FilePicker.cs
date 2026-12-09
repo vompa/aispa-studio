@@ -32,6 +32,13 @@ public interface IReportsSavedPath
     string? LastSavedPath { get; }
 }
 
+internal static class FileSaverNames
+{
+    /// <summary>Der Dateiname, unter dem zuletzt gespeichert wurde, für „Gespeichert: …“; nennt der Dialog keinen Ort, der vorgeschlagene Name.</summary>
+    public static string SavedName(this IFileSaver saver, string suggestedName) =>
+        (saver as IReportsSavedPath)?.LastSavedPath is { } path ? Path.GetFileName(path) : suggestedName;
+}
+
 /// <summary>Zeigt eine gespeicherte Datei im Ordner: die Windows-App öffnet den Explorer mit markierter Datei, Tests merken sich den Pfad.</summary>
 public interface IFolderOpener
 {

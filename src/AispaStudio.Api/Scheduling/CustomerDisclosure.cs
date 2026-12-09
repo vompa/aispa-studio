@@ -194,7 +194,7 @@ internal static class CustomerDisclosure
             [new("Wann", 2), new("Behandlung", 3), new("Standort", 2), new("Status", 2), new("Preis", 1.5, DocumentAlign.Right)],
             visits.OrderByDescending(v => v.Start).Select(v => DocumentRow.Of(
                 DocumentBuilder.DateTime(v.Start, zone), Join('\n', v.Treatment, ForGuest(v.PlaceholderGuest), v.Note, string.IsNullOrWhiteSpace(v.CancelReason) ? null : $"Stornogrund: {v.CancelReason}")!, v.Location, StatusLabel(v.Status),
-                $"{DocumentBuilder.Money(v.Price)} {v.Currency}")));
+                $"{DocumentBuilder.Money(v.Price, v.Currency)} {v.Currency}")));
     }
 
     private static void FollowUps(DocumentBuilder pdf, IReadOnlyList<FollowUp> followUps, TimeZoneInfo zone)
@@ -356,7 +356,7 @@ internal static class CustomerDisclosure
         pdf.Table(
             [new("Wann", 2), new("Beleg", 3), new("Zahlung", 2), new("Betrag", 1.5, DocumentAlign.Right)],
             payments.OrderByDescending(p => p.IssuedAt).Select(p => DocumentRow.Of(
-                DocumentBuilder.DateTime(p.IssuedAt, zone), $"{p.Kind} Nr. {p.Number}", p.Way, $"{DocumentBuilder.Money(p.Total)} {p.Currency}")));
+                DocumentBuilder.DateTime(p.IssuedAt, zone), $"{p.Kind} Nr. {p.Number}", p.Way, $"{DocumentBuilder.Money(p.Total, p.Currency)} {p.Currency}")));
     }
 
     private static void Vouchers(DocumentBuilder pdf, IReadOnlyList<VoucherLine> vouchers)
@@ -372,7 +372,7 @@ internal static class CustomerDisclosure
             [new("Code", 3), new("Art", 2), new("Status", 1.5), new("Gültig bis", 1.5), new("Rest", 2, DocumentAlign.Right)],
             vouchers.Select(v => DocumentRow.Of(
                 v.Code, v.UnitsLeft is null ? "Gutschein" : "Paket", VoucherStatusLabel(v.Status), v.ValidUntil is { } until ? DocumentBuilder.Date(until) : "–",
-                v.UnitsLeft is { } left ? $"{left} Behandlungen" : $"{DocumentBuilder.Money(v.Balance)} {v.Currency}")));
+                v.UnitsLeft is { } left ? $"{left} Behandlungen" : $"{DocumentBuilder.Money(v.Balance, v.Currency)} {v.Currency}")));
     }
 
     private static void HealthSection(DocumentBuilder pdf, Health health, TimeZoneInfo zone)
@@ -398,7 +398,7 @@ internal static class CustomerDisclosure
         }
     }
 
-    /// <summary>Der Pfeil im Verlauf („alt → neu“) fehlt in der Schrift der Dokumente (WinAnsi); er steht als „nach“.</summary>
+    /// <summary>Der Pfeil im Verlauf („alt → neu“) steht im Dokument als „nach“.</summary>
     private static string Printable(string text) => text.Replace("→", "nach", StringComparison.Ordinal);
 
     public static string StatusLabel(AppointmentStatus status) => status switch

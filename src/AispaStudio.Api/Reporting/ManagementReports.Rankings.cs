@@ -69,7 +69,7 @@ internal sealed partial class ManagementReports
         var visits = await db.Appointments.AsNoTracking()
             .Where(a => a.LocationId == locationId && a.Start >= start && a.Start < end && a.Status == AppointmentStatus.Completed)
             .GroupBy(a => a.CustomerId)
-            .Select(g => new { CustomerId = g.Key, Visits = g.Count() })
+            .Select(g => new { CustomerId = g.Key, Visits = g.Count(), Latest = g.Max(a => a.Start) })
             .ToListAsync(ct);
         var spent = new Dictionary<Guid, decimal>();
         if (amounts)
@@ -85,8 +85,9 @@ internal sealed partial class ManagementReports
 
         var ids = visits.Select(v => v.CustomerId).Concat(spent.Keys).Distinct().ToList();
         var names = (await db.Customers.AsNoTracking().Where(c => ids.Contains(c.Id)).ToListAsync(ct)).ToDictionary(c => c.Id, c => c.InHouseName);
-        var ranked = ids.Select(id => new GuestKpi(id, names.GetValueOrDefault(id, "Unbekannt"), visits.FirstOrDefault(v => v.CustomerId == id)?.Visits ?? 0,
-                amounts ? spent.GetValueOrDefault(id) : null))
+        var visited = visits.ToDictionary(v => v.CustomerId);
+        var ranked = ids.Select(id => new GuestKpi(id, names.GetValueOrDefault(id, "Unbekannt"), visited.GetValueOrDefault(id)?.Visits ?? 0,
+                amounts ? spent.GetValueOrDefault(id) : null, visited.GetValueOrDefault(id) is { } own ? LocalTime.LocalDate(own.Latest, zone) : null))
             .Where(g => g.Visits > 0 || g.Spent > 0);
         return [.. (amounts
                 ? ranked.OrderByDescending(g => g.Spent).ThenByDescending(g => g.Visits)

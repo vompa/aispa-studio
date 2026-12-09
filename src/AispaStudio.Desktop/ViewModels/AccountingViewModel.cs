@@ -500,7 +500,7 @@ public sealed partial class AccountingViewModel(IWorkstationApi api, CurrentUser
         {
             if (Files is not null && await Files.SaveAsync(fileName, T(TextKeys.Keys.Accounting.Export.CsvFileType), CsvPatterns, content).ConfigureAwait(true))
             {
-                ExportMessage = T(TextKeys.Keys.Accounting.Export.Saved, new { fileName });
+                ExportMessage = T(TextKeys.Keys.Accounting.Export.Saved, new { fileName = Files.SavedName(fileName) });
             }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
