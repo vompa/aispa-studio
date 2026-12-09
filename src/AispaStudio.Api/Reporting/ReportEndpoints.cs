@@ -24,8 +24,8 @@ internal static class ReportEndpoints
     /// „Anamnese prüfen“ (<see cref="TreatmentCard.CheckAnamnesis"/>) bekommt jede Karte, deren Behandlung es verlangt und deren Gast Angaben gemacht hat,
     /// so wie die Rezeption es beim Buchen sieht. Das Allergie-Kennzeichen sieht nur, wer die Person selbst behandelt (<paramref name="own"/>).
     /// </summary>
-    private static async Task<DayPlanDto> WithAnamnesisHintsAsync(DayPlanDto plan, bool own, bool hints, AnamnesisStore anamnesis, AispaDbContext db,
-        CancellationToken ct)
+    private static async Task<DayPlanDto> WithAnamnesisHintsAsync(DayPlanDto plan, bool own, bool hints, string userId, AnamnesisStore anamnesis,
+        AispaDbContext db, HealthAccessLog log, CancellationToken ct)
     {
         var appointmentIds = plan.Cards.Select(c => c.AppointmentId).ToList();
         var toCheck = (await db.Appointments.AsNoTracking().Where(a => appointmentIds.Contains(a.Id) && a.Treatment.CheckAnamnesis).Select(a => a.Id).ToListAsync(ct)).ToHashSet();
@@ -39,9 +39,14 @@ internal static class ReportEndpoints
                 continue;
             }
 
-            if (own && record.Answers.Any(a => a.Key == "allergies" && a.Yes == true))
+            if (own)
             {
-                allergies.Add(customerId);
+                // Das Kennzeichen liest den Bogen: ein Abruf, einmal je Person, Gast und Tag, auch bei „nein“ (ADR 0013, Nachtrag 09.12.2026).
+                await log.WriteOncePerDayAsync(userId, customerId, HealthAccessPurpose.AllergyFlag, ct);
+                if (record.Answers.Any(a => a.Key == "allergies" && a.Yes == true))
+                {
+                    allergies.Add(customerId);
+                }
             }
 
             if (AnamnesisStaffEndpoints.HasFindings(record))
@@ -78,7 +83,7 @@ internal static class ReportEndpoints
         group.MapInsightThresholdEndpoints();
 
         group.MapGet("/locations/{locationId:guid}/day-plan", async Task<Results<Ok<DayPlanDto>, NotFound, ProblemHttpResult>> (
-                Guid locationId, DateOnly date, Guid? employeeId, DailyReports reports, AccessService accessService, AnamnesisStore anamnesis, AispaDbContext db, CancellationToken ct) =>
+                Guid locationId, DateOnly date, Guid? employeeId, DailyReports reports, AccessService accessService, AnamnesisStore anamnesis, AispaDbContext db, HealthAccessLog log, CancellationToken ct) =>
             {
                 var access = (await accessService.CurrentAsync(ct))!;
                 var employee = employeeId ?? access.EmployeeId;
@@ -101,7 +106,7 @@ internal static class ReportEndpoints
                 // Nur wer die Person selbst behandelt, sieht das Kennzeichen; die Rezeption sieht weiter nur den Stand des Fragebogens.
                 // Ob es Gesundheitshinweise gibt (nur ja oder nein); lesen kann man sie über die Karte, mit Protokoll.
                 var hints = access.Has(AccessRight.ViewHealthData) && MaySeeHealthHints(access, employee.Value, locationId);
-                return TypedResults.Ok(await WithAnamnesisHintsAsync(plan, employee == access.EmployeeId, hints, anamnesis, db, ct));
+                return TypedResults.Ok(await WithAnamnesisHintsAsync(plan, employee == access.EmployeeId, hints, access.UserId, anamnesis, db, log, ct));
             })
             .WithName("GetDayPlan")
             .WithSummary("Tagesplan mit Behandlungskarten; ohne Person der eigene. Im eigenen Plan sagt AllergyFlag nur ja oder nein, ohne Inhalt.")

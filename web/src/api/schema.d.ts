@@ -12123,7 +12123,7 @@ export interface components {
             appointmentStart: null | string;
         };
         /** @enum {unknown} */
-        HealthAccessPurpose: "TreatmentCard" | "Anamnesis" | "Scan" | "Disclosure" | "Assistant";
+        HealthAccessPurpose: "TreatmentCard" | "Anamnesis" | "Scan" | "Disclosure" | "Assistant" | "AllergyFlag";
         HealthHint: {
             key: string;
             label: string;

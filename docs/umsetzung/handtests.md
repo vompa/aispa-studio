@@ -70,6 +70,15 @@ Expected: Zehn Zeilen und der Knopf „Alle zeigen“; danach alle geladenen Zei
 Closes: Aufgabe T-279
 Result: ☐
 
+### V9 – Allergie-Kennzeichen wird protokolliert
+Start: Windows-App mit Beispieldaten, als Therapeutin mit eigenem Tagesplan; ein Gast hat einen Bogen mit Allergie-Angabe.
+1. Eigenen Tagesplan öffnen und das Allergie-Kennzeichen am Termin ansehen, den Plan danach noch einmal öffnen.
+Expected: Das Kennzeichen erscheint wie bisher.
+2. Als Leitung bei diesem Gast die Abrufliste der Anamnese öffnen.
+Expected: Ein Eintrag „Allergie-Kennzeichen im Tagesplan“ mit Datum und Name der Therapeutin; nach dem zweiten Öffnen am selben Tag kein zweiter.
+Closes: Vorschlag V9
+Result: ☐
+
 ### T-278 – Kassa ohne Rechnung, Warteliste, Paar-Etikett, Meldungen
 Start: Windows-App mit Beispieldaten, als Inhaberin.
 1. Kassa öffnen, ohne eine Rechnung zu wählen.

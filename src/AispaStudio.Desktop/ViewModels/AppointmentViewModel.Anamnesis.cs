@@ -250,6 +250,7 @@ public partial class AppointmentViewModel
         HealthAccessPurpose.Scan => T(TextKeys.Keys.Appointment.Anamnesis.PurposeScan),
         HealthAccessPurpose.Disclosure => T(TextKeys.Keys.Appointment.Anamnesis.PurposeDisclosure),
         HealthAccessPurpose.Assistant => T(TextKeys.Keys.Appointment.Anamnesis.PurposeAssistant),
+        HealthAccessPurpose.AllergyFlag => T(TextKeys.Keys.Appointment.Anamnesis.PurposeAllergyFlag),
         _ => purpose.ToString(),
     };
 

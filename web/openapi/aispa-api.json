@@ -45002,7 +45002,8 @@
           "Anamnesis",
           "Scan",
           "Disclosure",
-          "Assistant"
+          "Assistant",
+          "AllergyFlag"
         ]
       },
       "HealthHint": {

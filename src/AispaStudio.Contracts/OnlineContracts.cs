@@ -398,7 +398,7 @@ public sealed record OnlineImprint(
 
 /// <summary>
 /// Wozu Gesundheitsdaten abgerufen wurden: Behandlungskarte, Bogen im Termin (auch die Antwort auf das Übernehmen eines Papierbogens),
-/// fotografierter Bogen (Vorschlag oder Foto), Auskunft an den Gast oder KI-Assistent.
+/// fotografierter Bogen (Vorschlag oder Foto), Auskunft an den Gast, KI-Assistent oder Allergie-Kennzeichen im eigenen Tagesplan.
 /// </summary>
 public enum HealthAccessPurpose
 {
@@ -407,6 +407,7 @@ public enum HealthAccessPurpose
     Scan,
     Disclosure,
     Assistant,
+    AllergyFlag,
 }
 
 /// <summary>Ein Abruf im Protokoll: wann, wer, wozu, und bei welchem Termin (Behandlung und Beginn), falls an einem Termin.</summary>

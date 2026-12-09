@@ -51,6 +51,8 @@ Nachtrag (08.12.2026, Aufgaben T-249 und T-250): Zwei Wege aus dem Handtest-Lauf
 
 Nachtrag (08.12.2026, Aufgaben T-263 und T-258, Entscheidung des Auftraggebers): Die Auskunft der buchenden Person lässt bei Terminen und Eintritten eines Gastes ohne Namen auch Stornogrund und Eintrittsnotiz weg. Der Tagesstart gibt der KI keine Gastnamen mehr („Gast“ statt des Namens); Oberfläche und Antwort der Schnittstelle nennen sie weiter.
 
+Nachtrag (09.12.2026, Aufgabe V9, Entscheidung des Auftraggebers): Liest der eigene Tagesplan das Allergie-Kennzeichen (nur ja oder nein) aus dem Bogen eines Gastes, ist das ein Abruf von Gesundheitsdaten. Es entsteht ein Eintrag mit dem neuen Zweck „Allergie-Kennzeichen im Tagesplan“ (`AllergyFlag`), höchstens einer je Person (Konto), Gast und UTC-Kalendertag. Er entsteht, sobald der Bogen gelesen wurde, auch bei der Antwort „nein“; bei gleichzeitigen Abrufen können es mehrere sein (Prüfen und Schreiben sind nicht atomar, kein eindeutiger Index); ohne Bogen, im fremden Plan und bei Terminen ohne Namen entsteht keiner. Keine Migration, der Zweck liegt als Text vor; die API ändert sich nur additiv (ADR 0085). Folge wie am 08.12.2026: Eine ältere Windows-App kann die Abrufliste eines Gastes mit einem solchen Eintrag nicht laden.
+
 ## Quellen
 
 - [Ergänzende Themen, Abschnitt 1](../konzepte/ergaenzende-themen.md#1-datenschutz-und-dsgvo)

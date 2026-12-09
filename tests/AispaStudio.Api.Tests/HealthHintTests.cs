@@ -64,9 +64,11 @@ public sealed class HealthHintTests(ApiFixture fixture)
 
         var accesses = await spa.GetAsync<List<HealthAccessEntry>>($"/api/customers/{spa.Customer.Id}/anamnesis/accesses", Ct);
         Assert.Equal(
-            [HealthAccessPurpose.Anamnesis, HealthAccessPurpose.TreatmentCard, HealthAccessPurpose.TreatmentCard, HealthAccessPurpose.TreatmentCard],
+            [HealthAccessPurpose.Anamnesis, HealthAccessPurpose.TreatmentCard, HealthAccessPurpose.TreatmentCard, HealthAccessPurpose.TreatmentCard,
+                HealthAccessPurpose.AllergyFlag],
             accesses.Select(a => a.Purpose));
-        Assert.All(accesses, a => Assert.Equal((spa.MassageTreatment.Name, (DateTimeOffset?)appointment.Start), (a.Treatment, a.AppointmentStart)));
+        // Das Kennzeichen im Tagesplan gehört zu keinem Termin.
+        Assert.All(accesses.Where(a => a.Purpose != HealthAccessPurpose.AllergyFlag), a => Assert.Equal((spa.MassageTreatment.Name, (DateTimeOffset?)appointment.Start), (a.Treatment, a.AppointmentStart)));
         Assert.All(accesses, a => Assert.False(string.IsNullOrWhiteSpace(a.Person)));
 
         // Das Protokoll liest nur die Leitung.

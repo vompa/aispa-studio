@@ -449,7 +449,8 @@ public sealed class GroupBookingTests(ApiFixture fixture)
         Assert.DoesNotContain(own.Todo, t => t.Text.Contains("Notiz zum Gast", StringComparison.Ordinal));
 
         Assert.Equal((null, 0), (health!.SubmittedAt, health.Hints.Count));
-        Assert.Empty(accesses);
+        // Nur der eigene Plan mit dem Bogen der buchenden Person schreibt (Kennzeichen); die Karte des Gastes ohne Namen und sein Abruf nichts.
+        Assert.Equal([HealthAccessPurpose.AllergyFlag], accesses.Select(a => a.Purpose));
         var serving = servings.Items.Single(i => i.AppointmentId == guestId);
         Assert.Equal(("Gast 1 · Name folgt", (string?)null, false), (serving.CustomerName, serving.Wishes, serving.AnamnesisOnFile));
     }

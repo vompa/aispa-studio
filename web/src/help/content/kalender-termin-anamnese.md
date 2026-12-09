@@ -33,6 +33,7 @@ Inhaber, Manager und Standortleitung sehen in der Karte **Anamnese** den Knopf *
 - **Fotografierter Bogen:** der Vorschlag oder das Foto beim Prüfen eines Papierbogens.
 - **Datenschutz-Auskunft:** die Auskunft als PDF mit den Antworten.
 - **KI-Assistent:** eine Frage nach dem Fragebogen ([Den KI-Assistenten fragen](hilfe:ki-assistent-fragen)).
+- **Allergie-Kennzeichen im Tagesplan:** der eigene Tagesplan liest den Bogen, meist einmal je Person, Gast und Tag.
 
 Beim Öffnen von **Papierbogen prüfen** entstehen mehrere Einträge **Fotografierter Bogen**.
 
