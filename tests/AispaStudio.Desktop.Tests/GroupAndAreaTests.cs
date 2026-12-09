@@ -620,7 +620,7 @@ public sealed class GroupAndAreaTests
         Assert.Equal(2, request.Persons);
         Assert.Equal(TestData.At(10), request.From);
         Assert.Equal(TestData.At(13), request.Until);
-        Assert.Equal("Der Bereich ist zu dieser Zeit voll. Finnische Sauna: hat ab 11:00 nur noch 1 Platz frei.", error);
+        Assert.Equal("Der Bereich ist zu dieser Zeit voll. Finnische Sauna hat ab 11:00 nur noch 1 Platz frei.", error);
         Assert.Equal("Eva Muster: Finnische Sauna 10:00–13:00 gebucht.", info);
         Assert.False(panel.Search.HasCustomer);
         Assert.Equal("1", panel.PersonsText);

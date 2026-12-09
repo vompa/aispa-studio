@@ -151,16 +151,16 @@ public sealed class MemoryOfflineStore : IOfflineStore
 /// Unter Windows im Benutzerprofil, verschlüsselt mit DPAPI: Kundendaten liest nur dasselbe Windows-Konto auf demselben PC.
 /// </summary>
 [SupportedOSPlatform("windows")]
-public sealed class WindowsOfflineStore : IOfflineStore
+public sealed class WindowsOfflineStore(string? folder = null) : IOfflineStore
 {
-    private static readonly string FilePath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AispaStudio", "offline.bin");
+    private readonly string _filePath = Path.Combine(
+        folder ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AispaStudio"), "offline.bin");
 
     public OfflineState Load()
     {
         try
         {
-            return File.Exists(FilePath) ? LoadStrict() : OfflineState.Empty();
+            return File.Exists(_filePath) ? LoadStrict() : OfflineState.Empty();
         }
         catch (Exception ex) when (ex is CryptographicException or JsonException or IOException)
         {
@@ -172,7 +172,7 @@ public sealed class WindowsOfflineStore : IOfflineStore
     {
         try
         {
-            var json = Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(FilePath), null, DataProtectionScope.CurrentUser));
+            var json = Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(_filePath), null, DataProtectionScope.CurrentUser));
             var state = JsonSerializer.Deserialize<OfflineState>(json, ApiClient.Json);
             return state is { Responses: not null, Pending: not null, Failed: not null }
                 ? state
@@ -186,14 +186,24 @@ public sealed class WindowsOfflineStore : IOfflineStore
 
     public void Save(OfflineState state)
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+        Directory.CreateDirectory(Path.GetDirectoryName(_filePath)!);
         var bytes = ProtectedData.Protect(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(state, ApiClient.Json)), null, DataProtectionScope.CurrentUser);
-        var temp = FilePath + ".neu";
+        var temp = _filePath + ".neu";
         File.WriteAllBytes(temp, bytes);
-        File.Move(temp, FilePath, overwrite: true);
+        File.Move(temp, _filePath, overwrite: true);
     }
 
-    public void Clear() => File.Delete(FilePath);
+    public void Clear()
+    {
+        try
+        {
+            File.Delete(_filePath);
+        }
+        catch (DirectoryNotFoundException)
+        {
+            // Kein Profilordner: Es gibt nichts zu löschen.
+        }
+    }
 }
 
 /// <summary>

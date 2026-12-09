@@ -615,7 +615,7 @@ public partial class AppointmentViewModel(
     public bool HasGroupParts => GroupParts.Count > 0;
 
     /// <summary>„Paar“, „Spa-Tag“ oder „Gruppe · 3 Gäste“ über der Liste der Teile.</summary>
-    public string GroupTitle => GroupParts.Where(p => !p.IsCancelled).Select(p => p.Appointment.CustomerId).Distinct().Count() switch
+    public string GroupTitle => GroupParts.Where(p => !p.IsCancelled).Select(p => (p.Appointment.CustomerId, p.Appointment.PlaceholderGuest)).Distinct().Count() switch
     {
         <= 1 => T(TextKeys.Keys.Appointment.Group.SpaDay),
         2 => T(TextKeys.Keys.Appointment.Group.Couple),

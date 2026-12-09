@@ -172,6 +172,20 @@ public sealed class CalendarTests
     }
 
     [Fact]
+    public void Gast_ohne_Namen_macht_die_Buchung_zum_Paar_und_nicht_zum_Spa_Tag()
+    {
+        var group = Guid.NewGuid();
+        var booker = TestData.Appointment(10, TestData.Anna) with { GroupId = group };
+        var guest = TestData.Appointment(10, TestData.Ben) with { GroupId = group, PlaceholderGuest = 2, CustomerId = booker.CustomerId, CustomerName = booker.CustomerName };
+
+        var items = DayLayout.Build(TestData.Day(booker, guest), TestData.Resources, byRoom: false, Vienna)
+            .Columns.SelectMany(c => c.Items).ToDictionary(i => i.Id);
+
+        Assert.Equal("Paar mit Gast 2 · Name folgt", items[booker.Id].GroupLabel);
+        Assert.Equal($"Paar mit {booker.CustomerName}", items[guest.Id].GroupLabel);
+    }
+
+    [Fact]
     public void Paar_und_Spa_Tag_tragen_ein_Etikett_und_leuchten_gemeinsam()
     {
         var couple = Guid.NewGuid();

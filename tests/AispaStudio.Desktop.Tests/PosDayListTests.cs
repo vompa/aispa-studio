@@ -18,6 +18,28 @@ public sealed class PosDayListTests
     /// <summary>Gebuchter, noch nicht eingecheckter Termin von heute, wie ihn der Server unter „Später heute“ liefert.</summary>
     private static readonly AppointmentDto BookedToday = SpaSample.Paying with { Id = Guid.NewGuid(), Start = SpaSample.At(16), End = SpaSample.At(16, 45), Status = AppointmentStatus.Booked };
 
+    [Theory]
+    [InlineData(AppointmentStatus.Booked)]
+    [InlineData(AppointmentStatus.NoShow)]
+    public async Task Nicht_eingecheckter_Termin_in_der_Warteliste_zeigt_kein_fertig_seit(AppointmentStatus status)
+    {
+        var list = SpaSample.DayList();
+        var booked = SpaSample.DayEntry(BookedToday with { Status = status }) with { FinishedAt = BookedToday.End };
+        var stub = new StubApi()
+            .On("GET /api/locations", new List<LocationDto> { SpaSample.Vienna })
+            .On("GET /api/pos/registers", new List<CashRegisterDto> { SpaSample.Register })
+            .On("GET /api/pos/articles", SpaSample.Articles)
+            .On($"GET /api/pos/locations/{SpaSample.LocationId}/day-list?date=2026-10-19", list with { Waiting = [.. list.Waiting, booked] })
+            .On($"GET /api/pos/registers/{SpaSample.Register.Id}/bills", new List<BillDto>());
+        var pos = new PosViewModel(stub.Client(), new SampleTime());
+        await pos.InitializeAsync(SpaSample.LocationId);
+        await pos.LoadDayAsync();
+
+        var row = Assert.Single(pos.Unbilled, r => r.Appointment?.Id == BookedToday.Id);
+
+        Assert.False(row.HasFinishedText);
+    }
+
     [Fact]
     public async Task Nicht_eingecheckter_Termin_traegt_den_Zusatz_und_wird_erst_nach_Rueckfrage_eingecheckt_und_kassiert()
     {

@@ -1464,6 +1464,11 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
             return;
         }
 
+        if (Toast == T(TextKeys.Keys.Shell.TextSize.NotSaved))
+        {
+            Toast = null;
+        }
+
         // Der Stand der Anmeldung im Offline-Speicher zieht nach, sonst startet die App ohne Verbindung mit der alten Stufe.
         await _api.GetAsync<CurrentUser>("api/auth/me").ConfigureAwait(true);
     }

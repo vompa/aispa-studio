@@ -604,16 +604,17 @@ public static class DayLayout
         }
 
         var parts = day.Where(a => a.GroupId == group && a.Status != AppointmentStatus.Cancelled).OrderBy(a => a.Start).ThenBy(a => a.Id).ToList();
-        var guests = parts.Select(a => a.CustomerId).Distinct().ToList();
-        var own = parts.Where(a => a.CustomerId == appointment.CustomerId).Select(a => (a.Id, a.Start))
-            .Concat((areas ?? []).Where(v => v.GroupId == group && v.CustomerId == appointment.CustomerId && !v.IsCancelled).Select(v => (v.Id, Start: v.From)))
+        var guests = parts.Select(a => (a.CustomerId, a.PlaceholderGuest)).Distinct().ToList();
+        var own = parts.Where(a => a.CustomerId == appointment.CustomerId && a.PlaceholderGuest == appointment.PlaceholderGuest).Select(a => (a.Id, a.Start))
+            .Concat((areas ?? []).Where(v => v.GroupId == group && v.CustomerId == appointment.CustomerId && v.PlaceholderGuest == appointment.PlaceholderGuest && !v.IsCancelled).Select(v => (v.Id, Start: v.From)))
             .OrderBy(p => p.Start).ThenBy(p => p.Id).ToList();
         var step = own.Count > 1 ? $"{own.FindIndex(p => p.Id == appointment.Id) + 1}/{own.Count}" : null;
+        string PartnerName() => AppointmentViewModel.GuestName(parts.First(a => a.CustomerId != appointment.CustomerId || a.PlaceholderGuest != appointment.PlaceholderGuest), texts);
         return guests.Count switch
         {
             <= 1 => step is null ? texts.Translate(TextKeys.Keys.Calendar.DayLayout.Group.Together) : texts.Translate(TextKeys.Keys.Calendar.DayLayout.Group.SpaDayStep, new { step }),
-            2 when step is null => texts.Translate(TextKeys.Keys.Calendar.DayLayout.CoupleWith, new { name = parts.First(a => a.CustomerId != appointment.CustomerId).CustomerName }),
-            2 => texts.Translate(TextKeys.Keys.Calendar.DayLayout.CoupleWithStep, new { name = parts.First(a => a.CustomerId != appointment.CustomerId).CustomerName, step }),
+            2 when step is null => texts.Translate(TextKeys.Keys.Calendar.DayLayout.CoupleWith, new { name = PartnerName() }),
+            2 => texts.Translate(TextKeys.Keys.Calendar.DayLayout.CoupleWithStep, new { name = PartnerName(), step }),
             _ => texts.Translate(TextKeys.Keys.Calendar.DayLayout.GroupGuests, new { guests = guests.Count }),
         };
     }

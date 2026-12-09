@@ -8,10 +8,10 @@ namespace AispaStudio.Desktop.Services;
 /// Unter Windows im Benutzerprofil, verschlüsselt mit DPAPI: nur dasselbe Windows-Konto auf demselben PC kann es lesen.
 /// </summary>
 [SupportedOSPlatform("windows")]
-public sealed class WindowsSessionStore(string fileName = "anmeldung.bin") : ISessionStore
+public sealed class WindowsSessionStore(string fileName = "anmeldung.bin", string? folder = null) : ISessionStore
 {
     private readonly string _filePath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AispaStudio", fileName);
+        folder ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AispaStudio"), fileName);
 
     public string? Load()
     {
@@ -43,5 +43,15 @@ public sealed class WindowsSessionStore(string fileName = "anmeldung.bin") : ISe
         File.WriteAllBytes(_filePath, ProtectedData.Protect(Encoding.UTF8.GetBytes(cookie), null, DataProtectionScope.CurrentUser));
     }
 
-    public void Clear() => File.Delete(_filePath);
+    public void Clear()
+    {
+        try
+        {
+            File.Delete(_filePath);
+        }
+        catch (DirectoryNotFoundException)
+        {
+            // Kein Profilordner: Es gibt nichts zu löschen.
+        }
+    }
 }

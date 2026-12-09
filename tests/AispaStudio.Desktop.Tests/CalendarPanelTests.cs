@@ -49,6 +49,18 @@ public sealed class CalendarPanelTests
     }
 
     [Fact]
+    public async Task Buchende_Person_mit_Gast_ohne_Namen_ist_ein_Paar()
+    {
+        var (eva, paul, _) = Couple();
+        paul = paul with { CustomerId = eva.CustomerId, CustomerName = eva.CustomerName, PlaceholderGuest = 2 };
+        var vm = await OpenAsync(Api(DayWith(eva, paul)));
+
+        vm.OpenAppointment(eva);
+
+        Assert.Equal("Paar", vm.Selected!.GroupTitle);
+    }
+
+    [Fact]
     public async Task Paarbuchung_zeigt_beide_Gaeste_mit_Zeit_Person_Raum_und_Status()
     {
         var (eva, paul, _) = Couple();

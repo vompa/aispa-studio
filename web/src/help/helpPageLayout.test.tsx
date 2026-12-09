@@ -65,6 +65,16 @@ describe('Hilfe-Seite: Navigation nach Bereichen', () => {
     ])
   })
 
+  it('Given der Chip steht auf „Alle“ When man die Navigation ansieht Then kommt keine Gruppenüberschrift doppelt vor', async () => {
+    setViewportWide(true)
+    openPage('?rolle=rezeption')
+    const nav = await screen.findByRole('navigation', { name: 'Themen' })
+    fireEvent.click(await screen.findByRole('button', { name: /Meine Rolle: Rezeption/ }))
+
+    const names = [...nav.querySelectorAll('details.help-group > summary')].map((e) => e.textContent)
+    expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([])
+  })
+
   it('Given der Chip steht auf „Alle“ When man die Navigation ansieht Then hält „Erste Schritte“ die Einstiege aller Rollen je einmal', async () => {
     setViewportWide(true)
     openPage('?rolle=rezeption')

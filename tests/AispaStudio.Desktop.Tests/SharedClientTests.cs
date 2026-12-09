@@ -61,12 +61,12 @@ public sealed class SharedClientTests
     [Fact]
     public async Task Abgelehnte_Buchung_liefert_Begruendung_und_Ablehnung()
     {
-        var rejected = new BookingRejected("Raum belegt", [new BookingConflict(ResourceKind.Room, Guid.NewGuid(), "Raum A", "schon gebucht")]);
+        var rejected = new BookingRejected("Raum belegt", [new BookingConflict(ResourceKind.Room, Guid.NewGuid(), "Raum A", "ist belegt"), new BookingConflict(ResourceKind.Room, Guid.Empty, "Räume", "Kein Raum ist frei")]);
         var api = new StubApi().On("POST /api/appointments", rejected, HttpStatusCode.Conflict).Client();
 
         var result = await api.PostAsync<AppointmentDto>("api/appointments", new { }, Ct);
 
-        Assert.Equal("Raum belegt Raum A: schon gebucht.", result.Error);
+        Assert.Equal("Raum belegt Raum A ist belegt. Räume: Kein Raum ist frei.", result.Error);
         Assert.Equal(HttpStatusCode.Conflict, result.Status);
         Assert.Equal("Raum belegt", result.Rejection?.Message);
     }

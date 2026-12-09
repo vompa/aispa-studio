@@ -1,6 +1,6 @@
 ---
 art: ablauf
-bereich: Erste Schritte
+bereich: Einrichtung
 oberflaeche: windows-app, verwaltung
 rollen: inhaber, leitung
 seite: verwaltung

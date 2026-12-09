@@ -6,6 +6,8 @@ Nachtrag 08.12.2026: Der Handtest-Lauf hat offene Fehler ergeben. Befunde, siebe
 
 Nachtrag 09.12.2026: Behoben sind auch H3, A3, B5, V1, V2, V4, K3, E3, der Mengenfehler aus L3 und die Mail des Ausfall-Assistenten (T-257, T-268). Offen für den Auftraggeber: L1, C1, C2, L6, W3, W4, W5, A4 (Regel, Geld, Recht oder Datenschutz).
 
+Nachtrag 09.12.2026: Behoben sind auch P9, P5, H7, H10, K2, P10 und H9 (T-258). Offen für den Auftraggeber: P8 (Gutscheinfrist, Rechtslage), B6, L4, P7, A1.
+
 Nachtrag 09.12.2026: Behoben sind auch P2, L2, H1, H4, V6, A5 und der KI-Knopf ohne Wort (T-256, Breiten und Hinweise). K6, B7, H2, H5, K4 und T3 ließen sich nicht nachstellen. Offen: „Alle zeigen“ bei genau elf Treffern.
 
 Nachtrag 09.12.2026: Behoben sind auch die Zählungen und Meldungen zum Gast ohne Namen (T-259 bis T-262, T-264): keine Besuche, Mails oder KI-Daten der buchenden Person, kein Folgetermin. Offen: Gebührenregeln für Gäste ohne Namen (T-275).

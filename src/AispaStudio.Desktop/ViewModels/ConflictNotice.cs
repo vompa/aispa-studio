@@ -117,7 +117,7 @@ public sealed partial class ConflictNotice : ObservableObject
         {
             { From: { } from, Until: { } until } => $"{label} · {Range(from, until, zone, day)} · {conflict.ResourceName}{other}",
             { NextFree: { } next } => translator.Translate(TextKeys.Keys.Conflict.Notice.RoomFreeFrom, new { resource = conflict.ResourceName, reason = conflict.Reason, time = At(next, zone, day) }),
-            _ => $"{conflict.ResourceName}: {conflict.Reason}",
+            _ => ConflictSentence.Text(conflict.ResourceName, conflict.Reason).TrimEnd('.'),
         };
         ICommand? command = conflict is { AppointmentId: { } id, From: { } start } && links.Show is { } show
             ? new RelayCommand(() => show(id, start))

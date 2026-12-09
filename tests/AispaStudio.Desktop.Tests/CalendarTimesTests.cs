@@ -149,7 +149,7 @@ public sealed class CalendarTimesTests
         await panel.ApplyTimesCommand.ExecuteAsync(null);
 
         Assert.Equal("Zeiten nicht geändert", vm.Problem!.Title);
-        Assert.Contains("Anna: ist zu dieser Zeit schon belegt", vm.Problem.Message, StringComparison.Ordinal);
+        Assert.Contains("Anna ist zu dieser Zeit schon belegt", vm.Problem.Message, StringComparison.Ordinal);
         Assert.True(panel.IsEditingTimes);
     }
 

@@ -28,6 +28,16 @@ public sealed class ConflictNoticeTests
     private static BookingRejected Rejected(params BookingConflict[] conflicts) => new("Zeitraum ist belegt.", conflicts);
 
     [Fact]
+    public void Konflikt_ohne_Zeitraum_mit_Verbalphrase_steht_ohne_Doppelpunkt()
+    {
+        var notice = ConflictNotice.From(Rejected(
+            Blocked("Mittagspause", TestData.At(10, 50), TestData.At(12, 10)),
+            new BookingConflict(ResourceKind.Employee, TestData.Anna.Id, "Anna", "ist zu dieser Zeit nicht im Dienst")), Vienna, Day)!;
+
+        Assert.Equal("Anna ist zu dieser Zeit nicht im Dienst", notice.Lines[1].Text);
+    }
+
+    [Fact]
     public void Zeiten_stehen_in_Ortszeit_ohne_Datum_am_Tag_des_Kalenders()
     {
         var notice = ConflictNotice.From(Rejected(

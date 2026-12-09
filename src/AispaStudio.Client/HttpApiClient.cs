@@ -651,7 +651,7 @@ public partial class HttpApiClient : IAispaApi
             {
                 // BookingRejected: Begründung und betroffene Ressourcen.
                 var reasons = root.TryGetProperty("conflicts", out var conflicts)
-                    ? string.Join(" ", conflicts.EnumerateArray().Select(c => $"{c.GetProperty("resourceName").GetString()}: {c.GetProperty("reason").GetString()}."))
+                    ? string.Join(" ", conflicts.EnumerateArray().Select(c => ConflictSentence.Text(c.GetProperty("resourceName").GetString(), c.GetProperty("reason").GetString())))
                     : "";
                 return $"{message.GetString()} {reasons}".Trim();
             }

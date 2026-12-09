@@ -55,6 +55,21 @@ Expected: Die Kassa lehnt ab und nennt, zuerst die Anzahlung zurückzugeben.
 Closes: Aufgaben T-255 (P4, P12, P13; P11 offen) und T-236
 Result: ☐
 
+### T-258 – Kassa ohne Rechnung, Warteliste, Paar-Etikett, Meldungen
+Start: Windows-App mit Beispieldaten, als Inhaberin.
+1. Kassa öffnen, ohne eine Rechnung zu wählen.
+Expected: Es steht kein „Alles gedeckt“, „Bezahlen“ ist gesperrt.
+2. In der Warteliste einen noch nicht eingecheckten Termin ansehen.
+Expected: Die Zeile zeigt „nicht eingecheckt“, aber kein „fertig seit …“.
+3. Im Kalender einen Paar-Termin mit einem Gast ohne Namen ansehen.
+Expected: Die Beschriftung lautet „Paar …“, nicht „Spa-Tag“.
+4. Einen Termin verschieben, sodass die Person nicht im Dienst ist.
+Expected: Die Meldung lautet „Name ist …“ ohne Doppelpunkt nach dem Namen.
+5. Hilfe öffnen und die Gliederung ansehen.
+Expected: „Erste Schritte“ erscheint nur einmal.
+Closes: Aufgabe T-258
+Result: ☐
+
 ### T-257 – Paar-Panel-Datum, Verlauf, Zahlenformat, Mail
 Start: Windows-App mit Beispieldaten, als Inhaberin.
 1. Im Kalender eine Paar-Buchung beginnen und ein anderes Datum wählen.

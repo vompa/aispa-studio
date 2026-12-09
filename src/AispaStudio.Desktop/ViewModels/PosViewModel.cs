@@ -962,7 +962,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
     private UnbilledItem Row(PosDayEntryDto entry, bool waiting) => new(
         $"{DayLayout.Local(entry.Start, Zone):HH:mm}", entry.CustomerName, entry.What, entry.Price is { } price ? Format(price) : T(TextKeys.Keys.Pos.Cash.NoPrice), waiting,
         entry.Appointment, entry.Visit, string.Join(" · ", new[] { entry.EmployeeName, entry.RoomName }.Where(n => !string.IsNullOrEmpty(n))),
-        waiting ? entry.FinishedAt is { } finished ? T(TextKeys.Keys.Pos.Cash.FinishedSince, new { time = $"{DayLayout.Local(finished, Zone):HH:mm}" }) : T(TextKeys.Keys.Pos.Cash.Finished) : null)
+        waiting && entry.Appointment?.Status is not (AppointmentStatus.Booked or AppointmentStatus.NoShow) ? entry.FinishedAt is { } finished ? T(TextKeys.Keys.Pos.Cash.FinishedSince, new { time = $"{DayLayout.Local(finished, Zone):HH:mm}" }) : T(TextKeys.Keys.Pos.Cash.Finished) : null)
     { Translator = Translator };
 
     /// <summary>Zeigt die Zeilen und Artikel, die zur Suche passen; die erste Zeile jeder Gruppe trägt ihren Titel.</summary>
@@ -2045,7 +2045,16 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
     /// <summary>Wie viel ist gedeckt, wie viel Rückgeld; bezahlt werden kann erst, wenn alles gedeckt ist.</summary>
     private void UpdateCover()
     {
-        var open = Bill?.Open ?? 0;
+        if (Bill is null)
+        {
+            CoverText = "";
+            ChangeText = "";
+            HasNonCashSurplus = false;
+            CanPay = false;
+            return;
+        }
+
+        var open = Bill.Open;
         var amounts = Payments.Select(p => (p.Method, Amount: Money.Parse(p.Amount))).ToList();
         var tip = string.IsNullOrWhiteSpace(TipText) ? 0 : Money.Parse(TipText);
         if (amounts.Any(a => a.Amount is null) || tip is null or < 0)
