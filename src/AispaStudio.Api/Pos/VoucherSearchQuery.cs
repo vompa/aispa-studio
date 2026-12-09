@@ -13,7 +13,8 @@ internal interface IVoucherSearchQuery
 {
     /// <summary>
     /// Gutscheine, bei denen <paramref name="term"/> zum Code, zum Namen von Käufer oder Empfänger oder zum Restwert passt; die des Gastes <paramref name="customerId"/> zuerst,
-    /// sonst der neueste Verkauf zuerst. Ist der Suchtext kürzer als <see cref="VoucherSearchQuery.MinimumTermLength"/>, bleibt es bei den Gutscheinen des Gastes.
+    /// sonst der neueste Verkauf zuerst. Ist der Suchtext zu kurz (<see cref="VoucherSearchTerm.IsSearchable"/>), bleibt es bei den Gutscheinen des Gastes.
+    /// Eine Zahl mit zwei Ziffern sucht nur im Restwert.
     /// </summary>
     Task<VoucherSearchResult> SearchAsync(string term, Guid? customerId, CancellationToken ct);
 
@@ -23,7 +24,6 @@ internal interface IVoucherSearchQuery
 
 internal sealed partial class VoucherSearchQuery(AispaDbContext db, OnlineDbContext online, TimeProvider time) : IVoucherSearchQuery
 {
-    public const int MinimumTermLength = 3;
     private const int MaximumHits = 25;
 
     public async Task<VoucherSearchResult> SearchAsync(string term, Guid? customerId, CancellationToken ct)
@@ -39,9 +39,16 @@ internal sealed partial class VoucherSearchQuery(AispaDbContext db, OnlineDbCont
             join receipt in db.Receipts.AsNoTracking() on voucher.SoldOnReceiptId equals receipt.Id
             join register in db.CashRegisters.AsNoTracking() on receipt.RegisterId equals register.Id
             join location in db.Locations.AsNoTracking() on register.LocationId equals location.Id
-            select new SoldVoucher { Voucher = voucher, BuyerId = voucher.CustomerId ?? receipt.CustomerId, Currency = location.Currency, TimeZone = location.TimeZone };
+            select new SoldVoucher
+            {
+                Voucher = voucher,
+                BuyerId = voucher.CustomerId ?? receipt.CustomerId,
+                SoldAt = receipt.SubstituteIssuedAt ?? receipt.IssuedAt,
+                Currency = location.Currency,
+                TimeZone = location.TimeZone,
+            };
 
-        if (term.Length < MinimumTermLength)
+        if (!VoucherSearchTerm.IsSearchable(term))
         {
             sold = sold.Where(s => s.BuyerId == guest);
         }
@@ -68,12 +75,14 @@ internal sealed partial class VoucherSearchQuery(AispaDbContext db, OnlineDbCont
     private async Task<IQueryable<SoldVoucher>> MatchingAsync(IQueryable<SoldVoucher> sold, string term, IQueryable<VoucherOrder> orders, CancellationToken ct)
     {
         var pattern = $"%{term.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("%", "\\%", StringComparison.Ordinal).Replace("_", "\\_", StringComparison.Ordinal)}%";
-        var recipientOf = await orders.Where(o => o.RecipientName != null && EF.Functions.ILike(o.RecipientName, pattern))
-            .Select(o => o.VoucherId!.Value).ToListAsync(ct);
+        var byName = term.Length >= VoucherSearchTerm.MinimumLength;
+        List<Guid> recipientOf = byName
+            ? await orders.Where(o => o.RecipientName != null && EF.Functions.ILike(o.RecipientName, pattern)).Select(o => o.VoucherId!.Value).ToListAsync(ct)
+            : [];
 
         // Code ohne Bindestriche und Leerzeichen vergleichen; zu kurze Reste träfen fast jeden Gutschein.
         var code = PosService.NormalizeCode(term).Replace("-", "", StringComparison.Ordinal);
-        var byCode = code.Length >= MinimumTermLength;
+        var byCode = code.Length >= VoucherSearchTerm.MinimumLength;
         // Kein Restwert ist negativ: -1 trifft nichts, wenn der Suchtext keine Zahl ist.
         var amount = ParseAmount(term) ?? -1m;
 
@@ -81,7 +90,8 @@ internal sealed partial class VoucherSearchQuery(AispaDbContext db, OnlineDbCont
             (byCode && s.Voucher.Code.Replace("-", "").Contains(code)) ||
             s.Voucher.Balance == amount ||
             recipientOf.Contains(s.Voucher.Id) ||
-            db.Customers.Any(c => c.Id == s.BuyerId && EF.Functions.ILike(c.FirstName + " " + c.LastName, pattern)));
+            (byName && db.Customers.Any(c => c.Id == s.BuyerId
+                && (EF.Functions.ILike(c.FirstName + " " + c.LastName, pattern) || EF.Functions.ILike(c.LastName + " " + c.FirstName, pattern)))));
     }
 
     /// <summary>„37,40“, „37.40“, „1.000“ und „1.000,50“: mit Komma oder in Dreiergruppen trennt der Punkt die Tausender.</summary>
@@ -122,13 +132,15 @@ internal sealed partial class VoucherSearchQuery(AispaDbContext db, OnlineDbCont
             // Wie beim Einlösen zählt das Ortsdatum des Standorts.
             r.Voucher.ValidUntil < LocalTime.LocalDate(now, LocalTime.Zone(r.TimeZone)),
             r.Voucher.UnitsLeft,
-            r.BuyerId == guest));
+            r.BuyerId == guest,
+            LocalTime.LocalDate(r.SoldAt, LocalTime.Zone(r.TimeZone))));
     }
 
     private sealed class SoldVoucher
     {
         public required Voucher Voucher { get; init; }
         public Guid? BuyerId { get; init; }
+        public DateTimeOffset SoldAt { get; init; }
         public required string Currency { get; init; }
         public required string TimeZone { get; init; }
     }

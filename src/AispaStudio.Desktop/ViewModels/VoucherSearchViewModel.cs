@@ -9,38 +9,44 @@ using CommunityToolkit.Mvvm.Input;
 namespace AispaStudio.Desktop.ViewModels;
 
 /// <summary>Zeile der Trefferliste, fertig zum Anzeigen. Der Code ist maskiert; den vollen liefert erst das Übernehmen.</summary>
-public sealed record VoucherSearchRow(Guid VoucherId, string Code, string Kind, string Value, string? People, string? ValidUntil, bool IsExpired, bool IsGuest, string AccessibleName);
+public sealed record VoucherSearchRow(Guid VoucherId, string Code, string Kind, string Value, string? People, string? SoldOn, string? ValidUntil, bool IsExpired, bool IsGuest,
+    string AccessibleName);
 
 public enum VoucherSearchState
 {
     Hint,
     Loading,
     Empty,
+
+    /// <summary>Beim Öffnen: der Gast der Rechnung hat keinen Gutschein mit Restwert.</summary>
+    GuestEmpty,
     Failed,
     Hits,
 }
 
 /// <summary>
 /// Gutschein an der Kassa suchen, wenn der Gast den Code nicht dabei hat (T-284). Ohne Suchtext stehen die Gutscheine des Gastes der Rechnung da,
-/// sonst sucht die API ab drei Zeichen nach einer Tipp-Pause. Antworten zu einer älteren Eingabe verfallen.
+/// sonst sucht die API nach einer Tipp-Pause (ab wann, sagt <see cref="VoucherSearchTerm"/>). Antworten zu einer älteren Eingabe verfallen.
 /// </summary>
 public partial class VoucherSearchViewModel : LocalizedViewModel
 {
-    private const int MinimumTermLength = 3;
     private readonly IWorkstationApi _api;
     private readonly Guid? _customerId;
-    private readonly Func<VoucherDto, Task> _picked;
+    private readonly string? _customerName;
+    private readonly Func<VoucherDto, string?, Task> _picked;
     private readonly Action _close;
     private readonly TimeSpan _typingPause;
     private int _version;
     private IReadOnlyList<VoucherSearchHit> _hits = [];
 
-    public VoucherSearchViewModel(IWorkstationApi api, Guid? customerId, Func<VoucherDto, Task> picked, Action close, ITranslator? translator = null,
-        TimeSpan? typingPause = null)
-        : base(translator, nameof(CountText), nameof(Rows))
+    /// <param name="picked">Bekommt den übernommenen Gutschein und die Zeile mit Käufer und Empfänger.</param>
+    public VoucherSearchViewModel(IWorkstationApi api, Guid? customerId, Func<VoucherDto, string?, Task> picked, Action close, ITranslator? translator = null,
+        TimeSpan? typingPause = null, string? customerName = null)
+        : base(translator, nameof(CountText), nameof(Rows), nameof(GuestEmptyText), nameof(PickTip))
     {
         _api = api;
         _customerId = customerId;
+        _customerName = customerName;
         _picked = picked;
         _close = close;
         _typingPause = typingPause ?? TimeSpan.FromMilliseconds(300);
@@ -52,11 +58,15 @@ public partial class VoucherSearchViewModel : LocalizedViewModel
     public partial string Query { get; set; } = "";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsHint), nameof(IsLoading), nameof(IsEmpty), nameof(HasFailed), nameof(HasHits))]
+    [NotifyPropertyChangedFor(nameof(ShowsHint), nameof(IsLoading), nameof(IsEmpty), nameof(IsGuestEmpty), nameof(HasFailed), nameof(HasHits), nameof(PickTip))]
     [NotifyCanExecuteChangedFor(nameof(PickCommand))]
     public partial VoucherSearchState State { get; private set; }
 
-    public bool ShowsHint => State == VoucherSearchState.Hint;
+    public bool ShowsHint => State is VoucherSearchState.Hint or VoucherSearchState.GuestEmpty;
+
+    public bool IsGuestEmpty => State == VoucherSearchState.GuestEmpty;
+
+    public string GuestEmptyText => T(TextKeys.Keys.Pos.VoucherSearch.EmptyGuest, new { name = _customerName });
 
     public bool IsLoading => State == VoucherSearchState.Loading;
 
@@ -69,11 +79,13 @@ public partial class VoucherSearchViewModel : LocalizedViewModel
     /// <summary>Alle passenden Gutscheine; die API liefert davon höchstens 25.</summary>
     private int _total;
 
-    public string CountText => T(TextKeys.Keys.Pos.VoucherSearch.Count, new { shown = _hits.Count, count = _total });
+    public string CountText => T(IsTruncated ? TextKeys.Keys.Pos.VoucherSearch.CountShown : TextKeys.Keys.Pos.VoucherSearch.Count,
+        new { shown = _hits.Count, count = _total });
 
     public bool IsTruncated => _hits.Count < _total;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PickTip))]
     [NotifyCanExecuteChangedFor(nameof(PickCommand))]
     public partial VoucherSearchRow? Selected { get; set; }
 
@@ -104,7 +116,7 @@ public partial class VoucherSearchViewModel : LocalizedViewModel
         var guestOnly = term.Length == 0 && _customerId is not null;
         // Alte Treffer sofort weg: Enter darf keinen Gutschein einer früheren Eingabe übernehmen.
         Show([], 0);
-        if (term.Length < MinimumTermLength && !guestOnly)
+        if (!VoucherSearchTerm.IsSearchable(term) && !guestOnly)
         {
             State = VoucherSearchState.Hint;
             return;
@@ -135,7 +147,9 @@ public partial class VoucherSearchViewModel : LocalizedViewModel
         }
 
         Show(found.Hits, found.Total);
-        State = found.Hits.Count == 0 ? VoucherSearchState.Empty : VoucherSearchState.Hits;
+        State = found.Hits.Count > 0 ? VoucherSearchState.Hits
+            : guestOnly && _customerName is not null ? VoucherSearchState.GuestEmpty
+            : VoucherSearchState.Empty;
     }
 
     private void Show(IReadOnlyList<VoucherSearchHit> hits, int total)
@@ -173,17 +187,21 @@ public partial class VoucherSearchViewModel : LocalizedViewModel
         }
 
         var people = names.Count > 0 ? string.Join(" · ", names) : null;
+        var soldOn = hit.SoldOn is { } sold ? T(TextKeys.Keys.Pos.VoucherSearch.SoldOn, new { date = $"{sold:dd.MM.yyyy}" }) : null;
         var validUntil = hit.ValidUntil is { } until ? T(TextKeys.Keys.Pos.VoucherSearch.ValidUntil, new { date = $"{until:dd.MM.yyyy}" }) : null;
         var spoken = string.Join(", ", new[]
         {
-            hit.CodeMasked, kind, value, people, validUntil,
+            hit.CodeMasked, kind, value, people, soldOn, validUntil,
             hit.Expired ? T(TextKeys.Keys.Pos.VoucherSearch.Expired) : null,
             hit.BelongsToCustomer ? T(TextKeys.Keys.Pos.VoucherSearch.Guest) : null,
         }.OfType<string>());
-        return new(hit.Id, hit.CodeMasked, kind, value, people, validUntil, hit.Expired, hit.BelongsToCustomer, spoken);
+        return new(hit.Id, hit.CodeMasked, kind, value, people, soldOn, validUntil, hit.Expired, hit.BelongsToCustomer, spoken);
     }
 
     private bool CanPick => Selected is not null && HasHits;
+
+    /// <summary>Warum „Übernehmen“ gesperrt ist; null, wenn der Knopf geht.</summary>
+    public string? PickTip => CanPick ? null : T(TextKeys.Keys.Pos.VoucherSearch.PickDisabled);
 
     /// <summary>Holt den vollen Code des gewählten Treffers und gibt ihn an die Kassa.</summary>
     [RelayCommand(CanExecute = nameof(CanPick))]
@@ -202,7 +220,7 @@ public partial class VoucherSearchViewModel : LocalizedViewModel
             return;
         }
 
-        await _picked(voucher).ConfigureAwait(true);
+        await _picked(voucher, row.People).ConfigureAwait(true);
     }
 
     [RelayCommand]

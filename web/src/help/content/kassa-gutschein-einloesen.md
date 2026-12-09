@@ -26,14 +26,14 @@ Hat der Gast den Code nicht dabei, lässt sich der Gutschein suchen.
 
 1. Neben **Gutschein-Code** auf **Gutschein suchen** klicken. Die Leiste „Gutscheinsuche“ öffnet sich.
 2. Hat die Rechnung einen Gast, stehen seine Gutscheine sofort da.
-3. Sonst mindestens drei Zeichen eingeben. Möglich sind:
+3. Sonst mindestens drei Zeichen eingeben. Beim Restwert reichen zwei Ziffern. Möglich sind:
    - ein Teil des Codes
    - der Name von Käufer oder Empfänger
-   - der genaue Restwert, zum Beispiel „37,40“
+   - der genaue Restwert, zum Beispiel „80“ oder „37,40“
 4. Den richtigen Treffer anklicken. Mit der Tastatur: **Pfeil nach unten** und dann **Enter**.
-5. Die Kassa trägt den Code ein und zeigt Restwert und Gültigkeit.
+5. Die Kassa trägt den Code ein. Darunter stehen Restwert, Gültigkeit, Käufer und Empfänger.
 
-Die Liste zeigt vom Code nur die letzten vier Zeichen. Sie zeigt höchstens 25 Gutscheine. Fehlt der richtige, die Suche eingrenzen.
+Die Liste zeigt vom Code nur die letzten vier Zeichen. Jeder Treffer nennt das Kaufdatum. Sie zeigt höchstens 25 Gutscheine. Fehlt der richtige, die Suche eingrenzen.
 
 Abgelaufene Gutscheine tragen „abgelaufen“. Gutscheine des Gastes tragen „Gast der Rechnung“. Aufgebrauchte Gutscheine erscheinen nicht.
 

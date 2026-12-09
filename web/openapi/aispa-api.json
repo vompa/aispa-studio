@@ -13915,7 +13915,7 @@
         "tags": [
           "Kassa"
         ],
-        "summary": "Sucht Gutscheine mit Rest nach Code-Teil, Name von Käufer oder Empfänger oder genauem Restwert (q, mindestens 3 Zeichen). Mit customerId stehen die Gutscheine dieses Gastes zuerst, ohne q nur seine. Höchstens 25 Treffer mit maskiertem Code, dazu die Gesamtzahl.",
+        "summary": "Sucht Gutscheine mit Rest nach Code-Teil, Name von Käufer oder Empfänger oder genauem Restwert (q, mindestens 3 Zeichen; eine Zahl ab 2 Ziffern sucht nur den Restwert). Mit customerId stehen die Gutscheine dieses Gastes zuerst, ohne q nur seine. Höchstens 25 Treffer mit maskiertem Code, dazu die Gesamtzahl.",
         "operationId": "SearchVouchers",
         "parameters": [
           {
@@ -59410,7 +59410,8 @@
           "validUntil",
           "expired",
           "unitsLeft",
-          "belongsToCustomer"
+          "belongsToCustomer",
+          "soldOn"
         ],
         "type": "object",
         "properties": {
@@ -59468,6 +59469,13 @@
           },
           "belongsToCustomer": {
             "type": "boolean"
+          },
+          "soldOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
           }
         }
       },

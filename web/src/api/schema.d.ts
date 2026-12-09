@@ -3868,7 +3868,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Sucht Gutscheine mit Rest nach Code-Teil, Name von Käufer oder Empfänger oder genauem Restwert (q, mindestens 3 Zeichen). Mit customerId stehen die Gutscheine dieses Gastes zuerst, ohne q nur seine. Höchstens 25 Treffer mit maskiertem Code, dazu die Gesamtzahl. */
+        /** Sucht Gutscheine mit Rest nach Code-Teil, Name von Käufer oder Empfänger oder genauem Restwert (q, mindestens 3 Zeichen; eine Zahl ab 2 Ziffern sucht nur den Restwert). Mit customerId stehen die Gutscheine dieses Gastes zuerst, ohne q nur seine. Höchstens 25 Treffer mit maskiertem Code, dazu die Gesamtzahl. */
         get: operations["SearchVouchers"];
         put?: never;
         post?: never;
@@ -16076,6 +16076,8 @@ export interface components {
             /** Format: int32 */
             unitsLeft: null | number;
             belongsToCustomer: boolean;
+            /** Format: date */
+            soldOn: null | string;
         };
         VoucherSearchResult: {
             hits: components["schemas"]["VoucherSearchHit"][];

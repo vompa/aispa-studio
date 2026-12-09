@@ -20,16 +20,16 @@ internal static partial class VoucherSearchEndpoints
                 string? q, Guid? customerId, IVoucherSearchQuery vouchers, CancellationToken ct) =>
             {
                 var term = q?.Trim() ?? "";
-                if (term.Length < VoucherSearchQuery.MinimumTermLength && customerId is null)
+                if (!VoucherSearchTerm.IsSearchable(term) && customerId is null)
                 {
-                    return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["q"] = ["Mindestens 3 Zeichen eingeben."] });
+                    return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["q"] = ["Mindestens 3 Zeichen eingeben, beim Restwert 2."] });
                 }
 
                 return TypedResults.Ok(await vouchers.SearchAsync(term, customerId, ct));
             })
             .WithName("SearchVouchers")
             .WithSummary(
-                "Sucht Gutscheine mit Rest nach Code-Teil, Name von Käufer oder Empfänger oder genauem Restwert (q, mindestens 3 Zeichen). "
+                "Sucht Gutscheine mit Rest nach Code-Teil, Name von Käufer oder Empfänger oder genauem Restwert (q, mindestens 3 Zeichen; eine Zahl ab 2 Ziffern sucht nur den Restwert). "
                 + "Mit customerId stehen die Gutscheine dieses Gastes zuerst, ohne q nur seine. Höchstens 25 Treffer mit maskiertem Code, dazu die Gesamtzahl.");
 
         group.MapPost("/{voucherId:guid}/pick", async Task<Results<Ok<VoucherDto>, NotFound>> (

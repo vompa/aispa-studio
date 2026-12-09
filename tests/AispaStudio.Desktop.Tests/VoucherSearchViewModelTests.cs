@@ -8,15 +8,16 @@ namespace AispaStudio.Desktop.Tests;
 public sealed class VoucherSearchViewModelTests
 {
     private static readonly VoucherSearchHit Own = new(Guid.NewGuid(), "••••9RDT", VoucherKind.MultiPurpose, 37.40m, "EUR", null, "Markus Steiner", null,
-        new DateOnly(2027, 6, 30), false, null, true);
+        new DateOnly(2027, 6, 30), false, null, true, new DateOnly(2026, 9, 12));
 
     private static readonly VoucherSearchHit Old = new(Guid.NewGuid(), "••••B2CD", VoucherKind.SinglePurpose, 553m, "EUR", "Klassische Massage", null, "Anna Berger",
-        new DateOnly(2020, 1, 1), true, 7, false);
+        new DateOnly(2020, 1, 1), true, 7, false, null);
 
     private static string GuestRoute => $"GET /api/pos/vouchers/search?q=&customerId={SpaSample.Paying.CustomerId}";
 
     private static VoucherSearchViewModel Search(StubApi api, Guid? customerId = null, TimeSpan? pause = null) =>
-        new(api.Client(), customerId, _ => Task.CompletedTask, () => { }, typingPause: pause ?? TimeSpan.Zero);
+        new(api.Client(), customerId, (_, _) => Task.CompletedTask, () => { }, typingPause: pause ?? TimeSpan.Zero,
+            customerName: customerId is null ? null : "Markus Steiner");
 
     private sealed class SampleTime : TimeProvider
     {
@@ -42,7 +43,8 @@ public sealed class VoucherSearchViewModelTests
         await search.LoadAsync();
 
         Assert.True(search.HasHits);
-        Assert.Equal((UiText.T("pos.voucherSearch.count", new { shown = 2, count = 30 }), true), (search.CountText, search.IsTruncated));
+        Assert.Equal((UiText.T("pos.voucherSearch.countShown", new { shown = 2, count = 30 }), true), (search.CountText, search.IsTruncated));
+        Assert.Equal((UiText.T("pos.voucherSearch.soldOn", new { date = "12.09.2026" }), null), (search.Rows[0].SoldOn, search.Rows[1].SoldOn));
         var own = search.Rows[0];
         Assert.Equal(("••••9RDT", UiText.T("pos.voucherSearch.valueVoucher"), UiText.T("pos.voucherSearch.balance", new { amount = Money.Format(37.40m, "EUR") }),
                 UiText.T("pos.voucherSearch.validUntil", new { date = "30.06.2027" }), false, true),
@@ -51,6 +53,29 @@ public sealed class VoucherSearchViewModelTests
         Assert.Equal(("Klassische Massage", UiText.T("pos.voucherSearch.units", new { count = 7 }), UiText.T("pos.voucherSearch.recipient", new { name = "Anna Berger" }), true),
             (old.Kind, old.Value, old.People, old.IsExpired));
         Assert.False(search.PickCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task Hat_der_Gast_keinen_Gutschein_nennt_der_Leerzustand_ihn_und_eine_Zahl_sucht_ab_zwei_Ziffern()
+    {
+        var amountRoute = $"GET /api/pos/vouchers/search?q=80&customerId={SpaSample.Paying.CustomerId}";
+        var api = new StubApi()
+            .On(GuestRoute, new VoucherSearchResult([], 0))
+            .On(amountRoute, new VoucherSearchResult([], 0));
+        var search = Search(api, SpaSample.Paying.CustomerId);
+
+        await search.LoadAsync();
+
+        Assert.Equal((true, true, false), (search.IsGuestEmpty, search.ShowsHint, search.IsEmpty));
+        Assert.Equal(UiText.T("pos.voucherSearch.emptyGuest", new { name = "Markus Steiner" }), search.GuestEmptyText);
+        Assert.Equal(UiText.T("pos.voucherSearch.pickDisabled"), search.PickTip);
+
+        search.Query = "80";
+        await search.Pending;
+
+        // Eine Suche ohne Treffer behält den bisherigen Leertext.
+        Assert.Equal((false, false, true), (search.IsGuestEmpty, search.ShowsHint, search.IsEmpty));
+        Assert.Equal(amountRoute, api.Calls[^1].Route);
     }
 
     [Fact]
@@ -117,6 +142,7 @@ public sealed class VoucherSearchViewModelTests
         var search = pos.VoucherSearch!;
         await WaitForAsync(() => search.HasHits);
         search.Selected = search.Rows[0];
+        Assert.Equal((UiText.T("pos.voucherSearch.count", new { count = 1 }), (string?)null), (search.CountText, search.PickTip));
 
         // Inzwischen aufgebraucht: die Leiste bleibt offen und sagt es.
         await search.PickCommand.ExecuteAsync(null);
@@ -130,6 +156,7 @@ public sealed class VoucherSearchViewModelTests
         Assert.False(pos.IsVoucherSearchOpen);
         Assert.Equal(voucher.Code, entry.VoucherCode);
         Assert.Contains("37,40", entry.VoucherHelp, StringComparison.Ordinal);
+        Assert.EndsWith(UiText.T("pos.voucherSearch.buyer", new { name = "Markus Steiner" }), entry.VoucherHelp, StringComparison.Ordinal);
         Assert.Equal("37,40", entry.Amount);
     }
 }

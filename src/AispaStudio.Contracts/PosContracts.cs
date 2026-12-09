@@ -341,6 +341,7 @@ public sealed record VoucherDto(
 /// <summary>
 /// Treffer der Gutscheinsuche an der Kassa. <c>CodeMasked</c> zeigt nur die letzten vier Zeichen (Sichtschutz am Tresen).
 /// <c>Expired</c>: das Ablaufdatum ist vorbei. <c>BelongsToCustomer</c>: der Gutschein gehört zum Gast der Rechnung.
+/// <c>SoldOn</c>: Kaufdatum nach dem Verkaufsbeleg, im Ortsdatum des Standorts.
 /// </summary>
 public sealed record VoucherSearchHit(
     Guid Id,
@@ -354,7 +355,18 @@ public sealed record VoucherSearchHit(
     DateOnly? ValidUntil,
     bool Expired,
     int? UnitsLeft,
-    bool BelongsToCustomer);
+    bool BelongsToCustomer,
+    DateOnly? SoldOn);
+
+/// <summary>Ab wann die Gutscheinsuche sucht: ab drei Zeichen, eine reine Zahl (Restwert) schon ab zwei.</summary>
+public static class VoucherSearchTerm
+{
+    public const int MinimumLength = 3;
+    private const int MinimumAmountLength = 2;
+
+    public static bool IsSearchable(string term) =>
+        term.Length >= MinimumLength || (term.Length >= MinimumAmountLength && term.All(char.IsAsciiDigit));
+}
 
 /// <summary>Höchstens 25 Treffer; <c>Total</c> zählt alle passenden Gutscheine.</summary>
 public sealed record VoucherSearchResult(IReadOnlyList<VoucherSearchHit> Hits, int Total);

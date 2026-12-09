@@ -78,6 +78,9 @@ public sealed partial class PaymentEntry(PaymentMethod method, Action changed, I
     [ObservableProperty]
     public partial string? VoucherHelp { get; set; }
 
+    /// <summary>Käufer und Empfänger des aus der Suche übernommenen Gutscheins; gilt nur, solange derselbe Code im Feld steht.</summary>
+    public (string Code, string People)? PickedPeople { get; set; }
+
     /// <summary>Unbekannter oder nicht mehr gültiger Gutschein, als Fehler am Feld.</summary>
     [ObservableProperty]
     public partial string? VoucherError { get; set; }
@@ -402,7 +405,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
     /// <summary>Beleg, zu dem gerade ein Rechnungsempfänger erfasst wird (nach dem Bezahlen oder unter „Belege“).</summary>
     [ObservableProperty]
     // Erst die Leiste, dann der Einstiegsknopf: die Leiste merkt sich den Fokus, bevor der Knopf verschwindet.
-    [NotifyPropertyChangedFor(nameof(IsRecipientPanelOpen))]
+    [NotifyPropertyChangedFor(nameof(IsRecipientPanelOpen), nameof(IsSidePanelOpen))]
     [NotifyPropertyChangedFor(nameof(IsInvoicing))]
     [NotifyPropertyChangedFor(nameof(InvoiceSubtitle))]
     public partial ReceiptViewModel? InvoiceTarget { get; private set; }
@@ -1364,6 +1367,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
         {
             // Kreuz und Esc haben die Leiste schon geschlossen: wieder öffnen.
             OnPropertyChanged(nameof(IsRecipientPanelOpen));
+            OnPropertyChanged(nameof(IsSidePanelOpen));
             return;
         }
 

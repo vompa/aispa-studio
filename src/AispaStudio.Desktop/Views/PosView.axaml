@@ -66,7 +66,7 @@
         <Setter Property="Grid.RowSpan" Value="2" />
       </Style>
     </ContainerQuery>
-    <!-- Rechnung mit Empfänger offen und die Seite schmal (1100 x 680: rund 650 px): die Tagesliste weicht, der Beleg bekommt beide Spalten, sonst schrumpft das Papier -->
+    <!-- Seitenleiste offen (Rechnung mit Empfänger, Gutscheinsuche) und die Seite schmal (1100 x 680: rund 650 px): die Tagesliste weicht, der Beleg bekommt beide Spalten, sonst schrumpft das Papier -->
     <ContainerQuery Name="PosPage" Query="max-width:759">
       <Style Selector="ScrollViewer#PageScroll.invoicing Border#TodayColumn">
         <Setter Property="IsVisible" Value="False" />
@@ -98,7 +98,7 @@
   <Grid ColumnDefinitions="*,Auto">
   <!-- Der Hauptteil ist der Container der Abfragen: öffnet die Seitenleiste, wird er schmaler und die Spalten rücken früher zusammen -->
   <Panel x:Name="PageHost" Container.Name="PosPage" Container.Sizing="Width">
-  <ScrollViewer x:Name="PageScroll" HorizontalScrollBarVisibility="Disabled" Classes.checkout="{Binding IsCheckout}" Classes.salesopen="{Binding IsSalesColumnOpen}" Classes.invoicing="{Binding IsRecipientPanelOpen}">
+  <ScrollViewer x:Name="PageScroll" HorizontalScrollBarVisibility="Disabled" Classes.checkout="{Binding IsCheckout}" Classes.salesopen="{Binding IsSalesColumnOpen}" Classes.invoicing="{Binding IsSidePanelOpen}">
   <Grid ColumnSpacing="16" RowDefinitions="Auto,Auto,*,Auto" Margin="16">
     <Grid.ColumnDefinitions>
       <!-- Liste mindestens 380 px; Platz geben zuerst Rechnung und Artikel-Panel ab (Ä345) -->

@@ -60,7 +60,9 @@ public partial class PosViewModel
             return;
         }
 
-        entry.VoucherHelp = voucher.ValidUntil is { } until ? T(TextKeys.Keys.Pos.Online.ValidUntil, new { kind, until = $"{until:dd.MM.yyyy}" }) : kind;
+        var help = voucher.ValidUntil is { } until ? T(TextKeys.Keys.Pos.Online.ValidUntil, new { kind, until = $"{until:dd.MM.yyyy}" }) : kind;
+        // Aus der Suche übernommen: Käufer und Empfänger stehen zur Gegenkontrolle dabei.
+        entry.VoucherHelp = entry.PickedPeople is { } picked && picked.Code == code ? $"{help} · {picked.People}" : help;
         if (voucher.Kind == VoucherKind.MultiPurpose && entry.Amount.Length == 0 && Bill is { } bill)
         {
             entry.Amount = Money.Input(Math.Min(voucher.Balance, bill.Open), Currency);

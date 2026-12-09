@@ -11,6 +11,7 @@
       <ui:FormField Label="{loc:T pos.voucherSearch.queryLabel}">
         <ui:SearchField x:Name="VoucherSearchBox" Text="{Binding Query}" PlaceholderText="{loc:T pos.voucherSearch.placeholder}" ShowAdd="False" />
       </ui:FormField>
+      <TextBlock x:Name="VoucherGuestEmpty" TextWrapping="Wrap" Text="{Binding GuestEmptyText}" IsVisible="{Binding IsGuestEmpty}" />
       <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T pos.voucherSearch.hint}" IsVisible="{Binding ShowsHint}" />
       <TextBlock Classes="muted" Text="{loc:T pos.voucherSearch.loading}" IsVisible="{Binding IsLoading}" />
       <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:T pos.voucherSearch.empty}" IsVisible="{Binding IsEmpty}" />
@@ -21,7 +22,7 @@
         <TextBlock Classes="muted small" Text="{loc:T pos.voucherSearch.narrow}" IsVisible="{Binding IsTruncated}" />
       </StackPanel>
     </StackPanel>
-    <ListBox x:Name="VoucherHitList" Grid.Row="1" Classes="plain" Margin="8,0" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" IsVisible="{Binding HasHits}"
+    <ListBox x:Name="VoucherHitList" Grid.Row="1" Classes="plain" Margin="10,0" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" IsVisible="{Binding HasHits}"
              ScrollViewer.HorizontalScrollBarVisibility="Disabled" Tapped="OnHitTapped" AutomationProperties.Name="{loc:T pos.voucherSearch.listName}">
       <ListBox.Styles>
         <Style Selector="ListBoxItem" x:DataType="vm:VoucherSearchRow">
@@ -33,10 +34,11 @@
           <StackPanel Spacing="2">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
               <TextBlock Text="{Binding Code}" Classes="num" FontWeight="Medium" />
-              <TextBlock Grid.Column="1" Text="{Binding Value}" Classes="num" />
+              <TextBlock Grid.Column="1" Text="{Binding Value}" Classes="num" FontWeight="Medium" />
             </Grid>
             <TextBlock Text="{Binding Kind}" TextWrapping="Wrap" />
             <TextBlock Text="{Binding People}" Classes="muted small" TextWrapping="Wrap" IsVisible="{Binding People, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <TextBlock Text="{Binding SoldOn}" Classes="muted small num" IsVisible="{Binding SoldOn, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             <TextBlock Text="{Binding ValidUntil}" Classes="muted small num" IsVisible="{Binding ValidUntil, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             <WrapPanel ItemSpacing="6" LineSpacing="4">
               <Border Classes="pill crit" IsVisible="{Binding IsExpired}"><TextBlock Text="{loc:T pos.voucherSearch.expired}" /></Border>
@@ -52,7 +54,8 @@
                   ActionText="{loc:T pos.voucherSearch.retry}" ActionCommand="{Binding PickCommand}" />
       <Border Classes="divider" />
       <StackPanel Orientation="Horizontal" Spacing="8">
-        <Button x:Name="PickVoucherButton" Classes="primary" Content="{loc:T pos.voucherSearch.pick}" Command="{Binding PickCommand}" />
+        <Button x:Name="PickVoucherButton" Classes="primary" Content="{loc:T pos.voucherSearch.pick}" Command="{Binding PickCommand}"
+                ToolTip.Tip="{Binding PickTip}" ToolTip.ShowOnDisabled="True" />
         <Button Classes="ghost" Content="{loc:T pos.voucherSearch.cancel}" Command="{Binding CloseCommand}" />
       </StackPanel>
     </StackPanel>

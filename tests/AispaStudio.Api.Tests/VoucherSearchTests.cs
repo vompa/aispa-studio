@@ -134,6 +134,34 @@ public sealed class VoucherSearchTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task Eine_Zahl_mit_zwei_Ziffern_sucht_nur_den_Restwert_Nachname_Vorname_trifft_und_das_Kaufdatum_steht_dabei()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await RegisterAsync(spa);
+        var voucher = await SellAsync(spa, register, 80m, spa.Customer.Id);
+        var other = await SellAsync(spa, register, 50m, null);
+        // Der Empfänger enthält „80“: bei zwei Zeichen zählt er nicht.
+        await OrderAsync(spa, spa.Location.Id, other.Id, "Zimmer 80");
+        // Verkauf kurz vor Mitternacht UTC: am Standort ist schon der nächste Tag.
+        await InTenantAsync(spa, async services =>
+        {
+            var db = services.GetRequiredService<AispaDbContext>();
+            var receiptId = await db.Vouchers.Where(v => v.Id == voucher.Id).Select(v => v.SoldOnReceiptId).SingleAsync(Ct);
+            await db.Receipts.Where(r => r.Id == receiptId)
+                .ExecuteUpdateAsync(s => s.SetProperty(r => r.IssuedAt, new DateTimeOffset(2026, 3, 10, 23, 30, 0, TimeSpan.Zero)), Ct);
+        });
+
+        var byAmount = Assert.Single((await SearchAsync(spa, "80")).Hits);
+        // Mit Gast sucht die Zahl bei allen, nicht nur in seinen Gutscheinen.
+        var withGuest = await SearchAsync(spa, "50", spa.Customer.Id);
+        var reversed = await SearchAsync(spa, $"{spa.Customer.LastName} {spa.Customer.FirstName}");
+
+        Assert.Equal((voucher.Id, new DateOnly(2026, 3, 11)), (byAmount.Id, byAmount.SoldOn));
+        Assert.Equal(other.Id, Assert.Single(withGuest.Hits).Id);
+        Assert.Equal(voucher.Id, Assert.Single(reversed.Hits).Id);
+    }
+
+    [Fact]
     public async Task Die_Suche_findet_den_Empfaenger_und_nichts_aus_einem_fremden_Spa()
     {
         var spa = await TestSpa.CreateAsync(fixture, Ct);
