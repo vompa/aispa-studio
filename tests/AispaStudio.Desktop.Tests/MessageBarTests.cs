@@ -71,6 +71,41 @@ public sealed partial class MessageBarTests
 
         Assert.Contains(stub.Calls.Skip(before), c => c.Route == "GET /api/system/status");
         Assert.False(client.IsOffline);
+        Assert.Equal("Verbunden", shell.Confirmation.Text);
+    }
+
+    [Fact]
+    public async Task Offline_Banner_Verbindung_pruefen_meldet_direkt_nach_der_Statusabfrage_vor_der_Folgearbeit()
+    {
+        var stub = new StubApi().On("GET /api/system/status", new SystemStatus("1", "Test", DateTimeOffset.UtcNow));
+        var client = stub.Client(new OfflineCache(new MemoryOfflineStore(), TimeProvider.System));
+        var shell = new ShellViewModel(client, TestData.Reception(), null, TimeProvider.System,
+            new ThemeController(new MemorySettingsStore()), "", () => Task.CompletedTask);
+        stub.Down = true;
+        await client.GetAsync<SystemStatus>("api/system/status", TestContext.Current.CancellationToken);
+        stub.Down = false;
+        var before = stub.Calls.Count;
+        (bool Online, int Calls)? reported = null;
+
+        await shell.CheckInAsync(online => reported = (online, stub.Calls.Count - before), TestContext.Current.CancellationToken);
+
+        Assert.Equal((true, 1), reported);
+    }
+
+    [Fact]
+    public async Task Offline_Banner_Verbindung_pruefen_meldet_Noch_keine_Verbindung_wenn_der_Server_fehlt()
+    {
+        var stub = new StubApi().On("GET /api/system/status", new SystemStatus("1", "Test", DateTimeOffset.UtcNow));
+        var client = stub.Client(new OfflineCache(new MemoryOfflineStore(), TimeProvider.System));
+        var shell = new ShellViewModel(client, TestData.Reception(), null, TimeProvider.System,
+            new ThemeController(new MemorySettingsStore()), "", () => Task.CompletedTask);
+        stub.Down = true;
+        await client.GetAsync<SystemStatus>("api/system/status", TestContext.Current.CancellationToken);
+
+        await shell.CheckConnectionCommand.ExecuteAsync(null);
+
+        Assert.True(client.IsOffline);
+        Assert.Equal("Noch keine Verbindung", shell.Confirmation.Text);
     }
 
     internal static string FindRepoRoot()

@@ -1062,6 +1062,7 @@ public sealed class PosTests
         dialogs.AssertRules();
         var asked = dialogs.Asked[0];
         Assert.Equal(("Empfänger übernehmen?", "Trotzdem übernehmen", "Zurück und prüfen", false), (asked.Title, asked.ConfirmText, asked.CancelText, asked.IsDestructive));
+        Assert.True(asked.FocusCancel);
         Assert.Contains($"{SpaSample.Recipient.Name}\n", asked.Message, StringComparison.Ordinal);
         Assert.EndsWith("UID ATU87654321\n\nDie UID ist nicht geprüft.", asked.Message, StringComparison.Ordinal);
         Assert.Contains("nicht mehr ändern", asked.Message, StringComparison.Ordinal);

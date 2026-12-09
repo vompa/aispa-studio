@@ -20,7 +20,7 @@ Wie sich die Vollkosten (alle Kosten einer Behandlung) je Termin zusammensetzen 
 Die übrigen Spalten:
 
 - **Preis netto**: der Preis der Behandlung an diesem Standort ohne Umsatzsteuer. Das Land für den Steuersatz kommt von der ersten aktiven Kassa des Standorts. Ohne Kassa gilt Österreich.
-- **Marge**: Preis netto minus Vollkosten, dahinter in Prozent vom Nettopreis. AISPA Studio hebt einen negativen Wert hervor.
+- **Marge zum Listenpreis**: Preis netto minus Vollkosten, dahinter in Prozent vom Nettopreis. AISPA Studio hebt einen negativen Wert hervor.
 - **Termine**: Termine dieser Behandlung im gewählten Monat, ohne stornierte und nicht erschienene. Auch noch kommende Termine des Monats zählen mit.
 - **Deckungsbeitrag**: für jeden dieser Termine der tatsächlich gebuchte Nettopreis minus Vollkosten, zusammengezählt.
 

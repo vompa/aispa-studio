@@ -29,6 +29,6 @@
     "cancelled": "storniert"
   },
   "glance": {
-    "upTo": "bis {{occupied}} / {{places}}"
+    "upTo": "höchstens {{occupied}} / {{places}}"
   }
 }

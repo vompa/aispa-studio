@@ -144,7 +144,7 @@ public sealed class OfflineTests
             Substitute: substitute));
 
         // When die App den Stand prüft
-        await shell.CheckInAsync(Ct);
+        await shell.CheckInAsync(ct: Ct);
 
         // Then nennt der Banner ab 48 Stunden den ältesten Ersatzbeleg und die Meldung über FinanzOnline
         Assert.True(shell.IsOffline);
@@ -169,7 +169,7 @@ public sealed class OfflineTests
             Substitute: substitute, Path: "api/pos/registers/x/substitute-receipts", Body: "{}"));
 
         // When die App den Stand prüft
-        await shell.CheckInAsync(Ct);
+        await shell.CheckInAsync(ct: Ct);
 
         // Then ist sie verbunden, und die Erinnerung an die Meldung steht beim abgelehnten Ersatzbeleg
         Assert.False(shell.IsOffline);
@@ -218,7 +218,7 @@ public sealed class OfflineTests
         {
             Appointments = [.. SpaSample.CalendarDay().Appointments.Select(a => a.Id == SpaSample.Selected.Id ? a with { Status = AppointmentStatus.CheckedIn } : a)],
         });
-        await restarted.CheckInAsync(Ct);
+        await restarted.CheckInAsync(ct: Ct);
 
         Assert.Contains("CheckedIn", stub.Calls.Single(c => c.Route.StartsWith("POST", StringComparison.Ordinal)).Body, StringComparison.Ordinal);
         Assert.Equal(0, restarted.PendingCount);
@@ -241,7 +241,7 @@ public sealed class OfflineTests
         var before = stub.Calls.Count(c => c.Route == "GET /api/customers?search=");
 
         stub.Down = false;
-        await shell.CheckInAsync(Ct);
+        await shell.CheckInAsync(ct: Ct);
 
         Assert.False(shell.IsOffline);
         Assert.True(stub.Calls.Count(c => c.Route == "GET /api/customers?search=") > before, "Die Kundenliste wurde nach der Rückkehr nicht neu geladen.");
@@ -273,7 +273,7 @@ public sealed class OfflineTests
 
         stub.Down = false;
         stub.On("POST /api/appointments", new BookingRejected("Zu dieser Zeit ist niemand frei.", []), HttpStatusCode.Conflict);
-        await shell.CheckInAsync(Ct);
+        await shell.CheckInAsync(ct: Ct);
 
         Assert.Empty(cache.Pending);
         var failed = Assert.Single(shell.Failed);
@@ -319,7 +319,7 @@ public sealed class OfflineTests
         stub.Down = false;
         var booked = SpaSample.Unbilled()[0] with { Id = cache.Pending[1].Preview!.Id, CustomerId = olga.Id, CustomerName = "Olga Offline" };
         stub.On("POST /api/customers", olga, HttpStatusCode.Created).On("POST /api/appointments", booked, HttpStatusCode.Created);
-        await shell.CheckInAsync(Ct);
+        await shell.CheckInAsync(ct: Ct);
 
         Assert.Empty(cache.Pending);
         Assert.False(shell.HasFailed);
@@ -376,7 +376,7 @@ public sealed class OfflineTests
             SpaSample.Selected with { Status = AppointmentStatus.CheckedIn, UpdatedAt = SpaSample.At(11, 50) });
         var next = await StartAsync(stub, cache);
         Assert.Equal(1, next.PendingCount);
-        await next.CheckInAsync(Ct);
+        await next.CheckInAsync(ct: Ct);
 
         Assert.Contains("CheckedIn", stub.Calls.Single(c => c.Route.StartsWith("POST /api/appointments", StringComparison.Ordinal)).Body, StringComparison.Ordinal);
         Assert.Equal(0, next.PendingCount);

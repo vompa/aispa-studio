@@ -377,6 +377,8 @@ public sealed partial class ManagementReportViewModel
         TaxTable = null;
         LaborCostTable = null;
         VoucherTable = null;
+        _openVouchers = null;
+        OnPropertyChanged(nameof(HasVoucherToggle));
         LateCancellationTable = null;
         SickLeaveTable = null;
         NotifyKpiGroups();
@@ -576,7 +578,9 @@ public sealed partial class ManagementReportViewModel
         LaborCostTable = LaborCostTableOf(report, Translator);
         TaxTable = TaxTableOf(report, Translator);
         CashDifferenceTable = CashDifferenceTableOf(report, Translator);
-        VoucherTable = VoucherTableOf(report, Translator);
+        _openVouchers = report.OpenVouchers;
+        VoucherTable = VoucherTableOf(_openVouchers, VoucherShowAll, Translator);
+        OnPropertyChanged(nameof(HasVoucherToggle));
         LateCancellationTable = LateCancellationTableOf(report, Translator);
         SickLeaveTable = SickLeaveTableOf(report, Translator);
         LossCountTiles = LossCountsOf(report);
@@ -651,27 +655,52 @@ public sealed partial class ManagementReportViewModel
             days.Count == 0 ? null : Row(translator.Translate(TextKeys.Keys.Management.Figures.Total), days.Sum(d => d.Surplus), days.Sum(d => d.Shortfall), days.Sum(d => d.Balance)));
     }
 
-    private static FigureTable? VoucherTableOf(ManagementReportDto report, ITranslator translator)
+    /// <summary>Die Tabelle „Offene Gutscheine“ zeigt zuerst <see cref="VoucherPreviewRows"/> Zeilen; mit „Alle zeigen“ stehen alle geladenen da (der Server liefert höchstens 100).</summary>
+    private static FigureTable? VoucherTableOf(OpenVoucherList? open, bool showAll, ITranslator translator)
     {
-        if (report.OpenVouchers is not { } open)
+        if (open is null)
         {
             return null;
         }
 
+        var rows = showAll ? open.Rows : [.. open.Rows.Take(VoucherPreviewRows)];
         var note = translator.Translate(TextKeys.Keys.Management.Figures.Vouchers.Note);
-        if (open.Count > open.Rows.Count)
+        if (open.Count > rows.Count)
         {
-            note += $" {translator.Translate(TextKeys.Keys.Management.Figures.Vouchers.Shown, new { shown = Number(open.Rows.Count), total = Number(open.Count) })}";
+            note += $" {translator.Translate(TextKeys.Keys.Management.Figures.Vouchers.Shown, new { shown = Number(rows.Count), total = Number(open.Count) })}";
         }
 
         return new FigureTable(translator.Translate(TextKeys.Keys.Management.Figures.Vouchers.Title), note, translator.Translate(TextKeys.Keys.Management.Figures.Vouchers.Empty),
             new ReportRow(translator.Translate(TextKeys.Keys.Management.Figures.Vouchers.Voucher), translator.Translate(TextKeys.Keys.Management.Figures.Vouchers.Sold), translator.Translate(TextKeys.Keys.Management.Figures.Vouchers.ValidUntil), translator.Translate(TextKeys.Keys.Management.Figures.Vouchers.Balance)),
-            [.. open.Rows.Select(v => new ReportRow(
+            [.. rows.Select(v => new ReportRow(
                 v.UnitsLeft is { } units ? translator.Translate(TextKeys.Keys.Management.Dash.VoucherUnits, new { voucher = $"{v.MaskedCode} · {v.Kind}", units }) : $"{v.MaskedCode} · {v.Kind}",
                 StockFormat.Date(v.SoldOn),
                 v.ValidUntil is not { } until ? translator.Translate(TextKeys.Keys.Management.Dash.Unlimited) : v.Expired ? translator.Translate(TextKeys.Keys.Management.Dash.Expired, new { date = StockFormat.Date(until) }) : StockFormat.Date(until),
                 Money.Format(v.Balance)))],
             open.Count == 0 ? null : new ReportRow(translator.Translate(TextKeys.Keys.Management.Figures.Vouchers.TotalOfAll, new { total = Number(open.Count) }), "", "", Money.Format(open.Balance)));
+    }
+
+    private const int VoucherPreviewRows = 10;
+
+    private OpenVoucherList? _openVouchers;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(VoucherToggleText))]
+    [NotifyPropertyChangedFor(nameof(VoucherToggleName))]
+    public partial bool VoucherShowAll { get; private set; }
+
+    /// <summary>Der Knopf unter der Tabelle steht erst, wenn mehr als zehn Zeilen geladen sind.</summary>
+    public bool HasVoucherToggle => _openVouchers?.Rows.Count > VoucherPreviewRows;
+
+    public string VoucherToggleText => T(VoucherShowAll ? TextKeys.Keys.Management.Figures.Vouchers.ShowLess : TextKeys.Keys.Management.Figures.Vouchers.ShowAll);
+
+    public string VoucherToggleName => T(VoucherShowAll ? TextKeys.Keys.Management.Figures.Vouchers.ShowLessName : TextKeys.Keys.Management.Figures.Vouchers.ShowAllName);
+
+    [RelayCommand]
+    private void ToggleVoucherRows()
+    {
+        VoucherShowAll = !VoucherShowAll;
+        VoucherTable = VoucherTableOf(_openVouchers, VoucherShowAll, Translator);
     }
 
     private static FigureTable? LateCancellationTableOf(ManagementReportDto report, ITranslator translator)

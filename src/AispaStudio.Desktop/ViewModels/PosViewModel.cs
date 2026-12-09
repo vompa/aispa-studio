@@ -1569,7 +1569,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
             .Concat(vatId.Length == 0 ? [] : [T(TextKeys.Keys.Customers.Billing.VatId, new { vat = vatId })]);
         var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Pos.View.Text14),
             T(notChecked ? TextKeys.Keys.Pos.Cash.RecipientConfirmUnchecked : TextKeys.Keys.Pos.Cash.RecipientConfirm, new { lines = string.Join('\n', lines) }),
-            notChecked ? T(TextKeys.Keys.Pos.View.Text15) : T(TextKeys.Keys.Pos.View.Text16), IsDestructive: false, CancelText: notChecked ? T(TextKeys.Keys.Pos.View.Text17) : T(TextKeys.Keys.Pos.View.Text18))).ConfigureAwait(true);
+            notChecked ? T(TextKeys.Keys.Pos.View.Text15) : T(TextKeys.Keys.Pos.View.Text16), IsDestructive: false, CancelText: notChecked ? T(TextKeys.Keys.Pos.View.Text17) : T(TextKeys.Keys.Pos.View.Text18), FocusCancel: notChecked)).ConfigureAwait(true);
         if (!answer.IsConfirmed && notChecked)
         {
             FocusTarget = CheckVatIdField;

@@ -55,7 +55,22 @@ Expected: Die Kassa lehnt ab und nennt, zuerst die Anzahlung zurückzugeben.
 Closes: Aufgaben T-255 (P4, P12, P13; P11 offen) und T-236
 Result: ☐
 
-### T-258 – Kassa ohne Rechnung, Warteliste, Paar-Etikett, Meldungen
+### T-279 – Rückfrage, Bereiche, Marge, Verbindung, offene Gutscheine
+Start: Windows-App mit Beispieldaten, als Inhaberin.
+1. Kassa → Rechnung übernehmen mit einer nicht geprüften Kennung.
+Expected: Die Rückfrage hebt „Zurück und prüfen“ hervor.
+2. Bereiche → einen anderen Tag wählen.
+Expected: Die Belegung steht als „höchstens x / y“.
+3. Verwaltung → Kosten ansehen.
+Expected: Die Spalte heißt „Marge zum Listenpreis“ und ist nicht abgeschnitten.
+4. Offline gehen, im Hinweis „Verbindung prüfen“ klicken.
+Expected: Ein kurzer Hinweis „Noch keine Verbindung“ erscheint; nach dem Wiederverbinden „Verbunden“.
+5. Berichte → Offene Gutscheine mit mehr als zehn Einträgen.
+Expected: Zehn Zeilen und der Knopf „Alle zeigen“; danach alle geladenen Zeilen, „Weniger zeigen“ stellt zehn wieder her und der Knopf bleibt sichtbar.
+Closes: Aufgabe T-279
+Result: ☐
+
+### T-278 – Kassa ohne Rechnung, Warteliste, Paar-Etikett, Meldungen
 Start: Windows-App mit Beispieldaten, als Inhaberin.
 1. Kassa öffnen, ohne eine Rechnung zu wählen.
 Expected: Es steht kein „Alles gedeckt“, „Bezahlen“ ist gesperrt.
@@ -67,7 +82,7 @@ Expected: Die Beschriftung lautet „Paar …“, nicht „Spa-Tag“.
 Expected: Die Meldung lautet „Name ist …“ ohne Doppelpunkt nach dem Namen.
 5. Hilfe öffnen und die Gliederung ansehen.
 Expected: „Erste Schritte“ erscheint nur einmal.
-Closes: Aufgabe T-258
+Closes: Aufgabe T-278
 Result: ☐
 
 ### T-257 – Paar-Panel-Datum, Verlauf, Zahlenformat, Mail

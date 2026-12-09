@@ -158,7 +158,7 @@ Die Tabelle **Offene Gutscheine** im Reiter **Umsatz** zeigt, welche Gutscheine 
 - Je Zeile stehen der gekürzte Code, die Art, der Verkaufstag, das Ablaufdatum und der Restwert. Vom Code stehen nur die letzten Zeichen da. Ein Gutscheincode ist so gut wie Bargeld.
 - Die Liste gilt für den ganzen Betrieb und zeigt den Stand von heute. Der Zeitraum des Berichts ändert sie nicht.
 - Oben stehen die Gutscheine, die zuerst ablaufen. Abgelaufene tragen „abgelaufen“. Gutscheine ohne Ablaufdatum stehen unten, die ältesten zuerst.
-- Die Tabelle zeigt höchstens 100 Zeilen. Die Summe darunter zählt alle offenen Gutscheine.
+- Die Tabelle zeigt zuerst zehn Zeilen. Mit **Alle zeigen** stehen bis zu 100 Zeilen da, mit **Weniger zeigen** wieder zehn. Die Summe darunter zählt alle offenen Gutscheine.
 - Namen von Gästen stehen nicht in der Liste. Den ganzen Code und die Käufer zeigt mit dem Recht dazu die [Gutscheinliste der Kassa](hilfe:kassa-gutschein-verkaufen). Diese Liste gilt je Standort.
 - Die Tabelle steht auch im gespeicherten PDF, in Excel und in Word.
 - Das PDF aus **Per Mail senden** lässt die Liste immer weg. Es geht an eine eingetippte Adresse. Der Wochen- und Monatsbericht per Mail und die KI bekommen sie nicht.
@@ -274,12 +274,12 @@ Unter dem Wert zeigt jede Kachel mit Vergleichswert in einer Pille die Veränder
 - Der [Vergleich mit anderen Spas](hilfe:berichte-mit-anderen-spas-vergleichen) nimmt den Durchschnittsbon ohne Gutscheinverkauf.
 - **Umsatz nach Erlöskonto**: je Erlöskonto mit Kostenstelle brutto und netto, daneben der Umsatz je Zahlungsart. In einem schmalen Fenster stehen beide Listen untereinander.
 - **Personal**: je Person Dienststunden, Behandlungsstunden, Auslastung und Umsatz je Behandlungsstunde (netto).
-- **Behandlungen**: je Behandlung Termine, Umsatz netto und Marge je Termin aus der Vollkostenrechnung. Eine negative Marge ist hervorgehoben. „–“ heißt, für die Behandlung sind keine Vollkosten gerechnet.
+- **Behandlungen**: je Behandlung Termine, Umsatz netto und **Marge aus Belegen** je Termin: kassierter Betrag minus Vollkosten. Eine negative Marge ist hervorgehoben. „–“ heißt, für die Behandlung sind keine Vollkosten gerechnet.
 - Umsatz je Behandlung und je Person ist der kassierte Betrag für den Termin im Zeitraum. Der Betrag gilt netto und nach Rabatt. Ein Barzahlungsrabatt verteilt sich anteilig auf die Positionen (jeweils eine Zeile der Rechnung) des Belegs. Ein Storno zieht den Betrag wieder ab.
 - Ein Termin, der noch nicht kassiert ist, zählt mit 0 €.
 - Ein Termin zählt auch mit 0 €, wenn der Gast mit einem Gutschein bezahlt hat. Gemeint sind ein Gutschein für die Behandlung und ein Paket. Der Umsatz entstand schon beim Verkauf des Gutscheins.
 - Eine Anzahlung zählt beim Termin, wenn die Kassa sie im selben Zeitraum kassiert hat.
-- Die Marge je Termin rechnet jeden Termin mit den Vollkosten (alle Kosten einer Behandlung) seines Monats.
+- Die Marge aus Belegen rechnet jeden Termin mit den Vollkosten (alle Kosten einer Behandlung) seines Monats. Die Marge zum Listenpreis unter [Kosten](hilfe:kosten) rechnet dagegen mit dem Listenpreis.
 
 ## Kommentar der KI {#ki-kommentar}
 
@@ -334,7 +334,7 @@ Diese Beträge sieht nur, wer das Recht „Berichte mit Beträgen“ hat:
 - Umsatz
 - Durchschnittsbon
 - Umsatz je Behandlung und Person
-- Marge
+- Marge aus Belegen
 - Deckungsbeitrag
 - entgangener Umsatz
 - Umsatz im Verlauf

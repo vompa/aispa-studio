@@ -1,6 +1,7 @@
 using AispaStudio.Contracts;
 using AispaStudio.Desktop.ViewModels;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
@@ -309,6 +310,7 @@ public sealed partial class ViewTests
         var voucherTexts = VisibleBlocks(vouchers).Select(t => t.Text).ToList();
         Assert.Contains("••••K2PA · Paket, 6 offen", voucherTexts);
         Assert.Contains("Summe aller 132", voucherTexts);
+        Assert.False(Named<Button>(window, "ManagementVoucherToggle").IsEffectivelyVisible);
         SaveShot(window, "t-149-gutscheine", "hell");
 
         // And im Reiter No-Shows und Stornos stehen die Stornos nach dem Zeitpunkt der Absage
@@ -338,6 +340,57 @@ public sealed partial class ViewTests
         SaveShot(window, "t-148-personal", "hell");
         return shell.AdminPage;
     }, FiguresApi());
+
+    [Fact]
+    public Task Management_Gutscheine_Alle_zeigen_wechselt_zwischen_zehn_und_allen_geladenen_Zeilen() => Render("hell", "berichte-dashboard-gutscheine-alle", async (window, main) =>
+    {
+        // Given 100 geladene offene Gutscheine bei 132 insgesamt; When der Reiter Umsatz offen ist
+        var (shell, reports) = await OpenReports(window, main, ReportsViewModel.ManagementTab);
+        reports.Management.SelectedSection = ReportArea.Revenue;
+        await Pump(Settling);
+        var scroll = Named<ScrollViewer>(window, "FormScroll");
+        var vouchers = Named<ContentControl>(window, "ManagementOpenVouchers");
+        var toggle = Named<Button>(window, "ManagementVoucherToggle");
+        ScrollToTopOf(scroll, vouchers);
+        await Pump(Settling);
+        int Rows() => VisibleBlocks(vouchers).Count(t => t.Text?.StartsWith("••••", StringComparison.Ordinal) == true);
+
+        // Then stehen zuerst zehn Zeilen da, der Knopf heißt „Alle zeigen“ und der Hinweis nennt zehn von 132
+        Assert.Equal(10, Rows());
+        Assert.Equal("Alle zeigen", toggle.Content);
+        Assert.Equal("Alle zeigen: alle geladenen offenen Gutscheine", AutomationProperties.GetName(toggle));
+        Assert.Contains(VisibleBlocks(vouchers), t => t.Text?.EndsWith("Gezeigt: 10 von 132.", StringComparison.Ordinal) == true);
+
+        // And nach dem Klick stehen alle 100 da, der Fokus bleibt am Knopf und die Ansicht springt nicht ans Listenende
+        var offsetBefore = scroll.Offset.Y;
+        ClickCenter(window, toggle);
+        await Pump(Settling);
+        Assert.Equal(offsetBefore, scroll.Offset.Y);
+        Assert.Equal(100, Rows());
+        Assert.Equal("Weniger zeigen", toggle.Content);
+        Assert.Contains(VisibleBlocks(vouchers), t => t.Text?.EndsWith("Gezeigt: 100 von 132.", StringComparison.Ordinal) == true);
+        Assert.True(toggle.IsFocused);
+
+        // And nach dem zweiten Klick wieder zehn, und der Knopf liegt im sichtbaren Bereich (die Tabelle ist kürzer geworden)
+        toggle.BringIntoView();
+        await Pump(Settling);
+        ClickCenter(window, toggle);
+        await Pump(Settling);
+        Assert.Equal(10, Rows());
+        Assert.Equal("Alle zeigen", toggle.Content);
+        var inViewport = toggle.TranslatePoint(new Point(0, toggle.Bounds.Height), scroll)?.Y;
+        Assert.InRange(inViewport ?? double.MaxValue, 0, scroll.Viewport.Height);
+        return shell.AdminPage;
+    }, VouchersApi());
+
+    private static StubApi VouchersApi() => DashboardApi()
+        .On(ManagementRoute(new DateOnly(2026, 10, 1), Today), DashboardReport(false) with
+        {
+            OpenVouchers = new OpenVoucherList(132, 9_480.50m,
+            [
+                .. Enumerable.Range(1, 100).Select(i => new OpenVoucherRow($"••••{i:D4}", "Wertgutschein", new DateOnly(2026, 9, 20), new DateOnly(2027, 1, 1).AddDays(i), 10m + i, null, false)),
+            ]),
+        });
 
     [Fact]
     public Task Management_Reiterleiste_hat_einen_Tab_Stopp_Pfeil_rechts_bewegt_den_Fokus_und_Enter_waehlt() => Render("hell", "berichte-dashboard-reiterleiste", async (window, main) =>

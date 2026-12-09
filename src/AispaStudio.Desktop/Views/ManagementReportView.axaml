@@ -524,8 +524,11 @@
         <ContentControl x:Name="ManagementCashDifferences" Content="{Binding CashDifferenceTable}" ContentTemplate="{StaticResource FigureTableTemplate}"
                         IsVisible="{Binding CashDifferenceTable, Converter={x:Static ObjectConverters.IsNotNull}}" HorizontalAlignment="Left" MaxWidth="760" />
 
-        <ContentControl x:Name="ManagementOpenVouchers" Content="{Binding VoucherTable}" ContentTemplate="{StaticResource FigureTableTemplate}"
-                        IsVisible="{Binding VoucherTable, Converter={x:Static ObjectConverters.IsNotNull}}" HorizontalAlignment="Left" MaxWidth="760" />
+        <StackPanel Spacing="8" HorizontalAlignment="Left" MaxWidth="760" IsVisible="{Binding VoucherTable, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <ContentControl x:Name="ManagementOpenVouchers" Content="{Binding VoucherTable}" ContentTemplate="{StaticResource FigureTableTemplate}" />
+          <Button x:Name="ManagementVoucherToggle" Classes="link" Content="{Binding VoucherToggleText}" Command="{Binding ToggleVoucherRowsCommand}"
+                  AutomationProperties.Name="{Binding VoucherToggleName}" IsVisible="{Binding HasVoucherToggle}" HorizontalAlignment="Left" />
+        </StackPanel>
 
         <Border Classes="card" Padding="16" HorizontalAlignment="Left" MaxWidth="760">
           <StackPanel x:Name="ManagementTreatments" Spacing="8" Grid.IsSharedSizeScope="True">

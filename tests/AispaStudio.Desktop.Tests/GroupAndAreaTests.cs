@@ -487,6 +487,7 @@ public sealed class GroupAndAreaTests
 
         Assert.True(vm.HasAreas);
         Assert.Equal("2 / 12", Assert.Single(vm.AreaGlances).Text);
+        Assert.Equal("höchstens 12 / 12", AreaGlance.Of(day, TestData.At(10), isToday: false).Text);
         Assert.Equal(["Raum Zeder", "Finnische Sauna"], vm.Columns.Select(c => c.Title));
         Assert.Equal("jetzt 2 von 12 Plätzen belegt · höchstens 12", card.Summary);
         Assert.Equal(2, card.Bars.Count);

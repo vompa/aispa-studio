@@ -274,7 +274,7 @@
       "text": "Umsatz (netto)"
     },
     "textBlock40": {
-      "text": "Marge je Termin (Vollkosten)"
+      "text": "Marge aus Belegen je Termin"
     },
     "textBlock41": {
       "text": "Aktionen"
@@ -582,7 +582,7 @@
       "hours": "Stunden"
     },
     "tax": {
-      "note": "Aus den Belegen im Zeitraum, je Beleg gerundet wie gedruckt.",
+      "note": "Aus den Belegen im Zeitraum, je Beleg gerundet wie gedruckt. Einzelne Cent können von Umsatz netto und den Tagesabschlüssen abweichen.",
       "notTaxable": "Nicht in der Tabelle, weil nicht steuerbar: {{items}}.",
       "title": "Umsatzsteuer je Satz",
       "empty": "Keine steuerbaren Umsätze im Zeitraum.",
@@ -611,7 +611,11 @@
       "totalOfAll": "Summe aller {{total}}",
       "voucher": "Gutschein",
       "sold": "Verkauft",
-      "balance": "Restwert"
+      "balance": "Restwert",
+      "showAll": "Alle zeigen",
+      "showLess": "Weniger zeigen",
+      "showAllName": "Alle zeigen: alle geladenen offenen Gutscheine",
+      "showLessName": "Weniger zeigen: nur die ersten zehn offenen Gutscheine"
     },
     "late": {
       "under24": "Unter 24 Stunden vor Beginn",

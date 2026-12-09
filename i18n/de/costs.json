@@ -44,7 +44,7 @@
       "text": "Vollkosten"
     },
     "textBlock12": {
-      "text": "Marge"
+      "text": "Marge zum Listenpreis"
     },
     "textBlock13": {
       "text": "Termine"
@@ -133,7 +133,7 @@
   },
   "row": {
     "toggleName": "Herleitung {{name}}",
-    "spokenName": "{{name}}, Preis netto {{price}}, Vollkosten {{total}}, Marge {{margin}}, {{appointments}} Termine, Deckungsbeitrag {{contribution}}",
+    "spokenName": "{{name}}, Preis netto {{price}}, Vollkosten {{total}}, Marge zum Listenpreis {{margin}}, {{appointments}} Termine, Deckungsbeitrag {{contribution}}",
     "rentName": "Miete {{name}}",
     "materialName": "Pflegematerial {{name}}",
     "hourlyName": "Stundensatz {{name}}"

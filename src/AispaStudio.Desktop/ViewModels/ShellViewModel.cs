@@ -765,7 +765,7 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
             try
             {
                 await Task.Delay(_checkInterval, ct).ConfigureAwait(true);
-                await CheckInAsync(ct).ConfigureAwait(true);
+                await CheckInAsync(ct: ct).ConfigureAwait(true);
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
@@ -778,8 +778,9 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
     /// Ein Durchgang: ohne Verbindung oder mit Vorgemerktem den Server anfragen; ist er wieder da, Vorgemerktes senden und den Kalender neu laden.
     /// Alle zehn Minuten die nächsten Tage vorausladen.
     /// </summary>
-    public async Task CheckInAsync(CancellationToken ct = default)
+    public async Task CheckInAsync(Action<bool>? connectionChecked = null, CancellationToken ct = default)
     {
+        var checkedConnection = false;
         var wasOffline = _api.IsOffline || Calendar.IsOfflineView;
         if (wasOffline || PendingCount > 0)
         {
@@ -787,11 +788,14 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
             if (!status.Ok)
             {
                 RefreshOffline();
+                connectionChecked?.Invoke(!_api.IsOffline);
                 return;
             }
 
             var sent = await _api.SyncAsync(ct).ConfigureAwait(true);
             RefreshOffline();
+            checkedConnection = true;
+            connectionChecked?.Invoke(!_api.IsOffline);
             if ((sent > 0 || wasOffline) && HasCalendar)
             {
                 await Calendar.LoadAsync().ConfigureAwait(true);
@@ -806,6 +810,11 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
                     await Inbox.ReloadAfterOutageAsync().ConfigureAwait(true);
                 }
             }
+        }
+
+        if (!checkedConnection)
+        {
+            connectionChecked?.Invoke(!_api.IsOffline);
         }
 
         if (HasInbox && !_api.IsOffline)
@@ -916,9 +925,12 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
         await CheckInAsync().ConfigureAwait(true);
     }
 
-    /// <summary>Aktion „Verbindung prüfen“ am Offline-Banner: denselben Durchgang wie im Hintergrund sofort laufen lassen.</summary>
+    /// <summary>Aktion „Verbindung prüfen“ am Offline-Banner: denselben Durchgang wie im Hintergrund sofort laufen lassen und das Ergebnis als Toast melden.</summary>
     [RelayCommand]
-    private Task CheckConnectionAsync() => CheckInAsync();
+    private async Task CheckConnectionAsync()
+    {
+        await CheckInAsync(connectionChecked: online => Confirmation.Show(T(online ? TextKeys.Keys.Shell.Offline.Connected : TextKeys.Keys.Shell.Offline.StillOffline))).ConfigureAwait(true);
+    }
 
     private void RefreshOffline()
     {
