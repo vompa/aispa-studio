@@ -204,7 +204,7 @@ internal sealed partial class BriefingSummaries(
             : $"{s.Name}: {s.State}{(s.Times is { } t ? $" {t}" : "")}"));
         Section(text, "Handlungsbedarf", facts.ActionNeeded.Select(i => i.TextWithoutGuest ?? i.Text));
         Section(text, "Gäste", facts.Guests.Select(i => i.TextWithoutGuest ?? i.Text));
-        Section(text, "Räume und Geräte", facts.Rooms.Select(i => i.Text));
+        Section(text, "Räume und Geräte", facts.Rooms.Select(i => i.TextWithoutGuest ?? i.Text));
         Section(text, "Kassa", facts.Register.Select(i => i.Text));
         return text.ToString();
     }

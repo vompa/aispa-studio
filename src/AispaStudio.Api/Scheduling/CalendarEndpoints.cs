@@ -899,6 +899,7 @@ internal static class CalendarEndpoints
         var history = await db.Appointments.AsNoTracking()
             .Where(a => ids.Contains(a.CustomerId) && a.Start < dayStart
                 && (a.Status == AppointmentStatus.Completed || a.Status == AppointmentStatus.NoShow))
+            .OwnVisits()
             .Select(a => new { a.Id, a.CustomerId, a.GroupId, a.Start, a.Status })
             .ToListAsync(ct);
         var yearAgo = dayStart.AddYears(-1);

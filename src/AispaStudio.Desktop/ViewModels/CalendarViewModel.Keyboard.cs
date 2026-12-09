@@ -393,7 +393,7 @@ public partial class CalendarViewModel
                     ZoomFit();
                     return true;
                 case Key.Enter when marked is not null && CustomerRequested is not null:
-                    _ = CustomerRequested(marked.CustomerId);
+                    OpenCustomerCard(marked);
                     return true;
                 default:
                     return false;
@@ -516,13 +516,13 @@ public partial class CalendarViewModel
                 OpenAppointment(marked);
                 return true;
             case Key.E when marked.Status == AppointmentStatus.Booked && CanChangeStatus(marked) && IsOnToday(marked):
-                _ = RunOnAppointmentAsync(marked, panel => panel.CheckInCommand.ExecuteAsync(null), T(TextKeys.Keys.Calendar.Keyboard.CheckedIn, new { name = marked.CustomerName }));
+                _ = RunOnAppointmentAsync(marked, panel => panel.CheckInCommand.ExecuteAsync(null), T(TextKeys.Keys.Calendar.Keyboard.CheckedIn, new { name = GuestText(marked) }));
                 return true;
             case Key.K when CheckoutRequested is not null && CanBook && !IsSettled(marked) && marked.Status is AppointmentStatus.CheckedIn or AppointmentStatus.Completed:
                 _ = CheckoutRequested(marked);
                 return true;
             case Key.F when CanBook:
-                _ = FollowUpAsync(marked);
+                FollowUp(marked);
                 return true;
             case Key.V when CanMoveAppointment(marked):
                 MoveViaPanel(marked);
@@ -676,6 +676,37 @@ public partial class CalendarViewModel
         }
     }
 
+    // ---------- Gast ohne Namen ----------
+
+    /// <summary>„Gast n · Name folgt“ bei einem Gast ohne Namen, sonst der Name; <c>CustomerId</c> ist dort nur die buchende Person.</summary>
+    private string GuestText(AppointmentDto appointment) => appointment.PlaceholderGuest is { } number
+        ? T(TextKeys.Keys.Calendar.DayLayout.UnnamedGuest, new { number })
+        : appointment.CustomerName;
+
+    /// <summary>Strg+Enter: Kundenkarte. Beim Gast ohne Namen gibt es keine Karte, die der buchenden Person gehört nicht dazu.</summary>
+    private void OpenCustomerCard(AppointmentDto appointment)
+    {
+        if (appointment.PlaceholderGuest is not null)
+        {
+            ShowToast(T(TextKeys.Keys.Calendar.Keyboard.GuestNoCard, new { guest = GuestText(appointment) }));
+            return;
+        }
+
+        _ = CustomerRequested?.Invoke(appointment.CustomerId);
+    }
+
+    /// <summary>F: Folgetermin. Der Server kennt für einen Gast ohne Namen keinen; diese Regel liegt allein hier im Client.</summary>
+    private void FollowUp(AppointmentDto appointment)
+    {
+        if (appointment.PlaceholderGuest is not null)
+        {
+            ShowToast(T(TextKeys.Keys.Calendar.Keyboard.GuestNoFollowUp, new { guest = GuestText(appointment) }));
+            return;
+        }
+
+        _ = FollowUpAsync(appointment);
+    }
+
     // ---------- Folgetermin ----------
 
     /// <summary>F: gleicher Gast, gleiche Behandlung, gleiche Person und Uhrzeit in vier Wochen; die Buchung öffnet sich auf dem Zieltag.</summary>
@@ -748,7 +779,7 @@ public partial class CalendarViewModel
         if (appointment.Status == AppointmentStatus.Booked && canStatus && IsOnToday(appointment))
         {
             actions.Add(new(T(TextKeys.Keys.Calendar.Keyboard.CheckIn), "E", () => _ = RunOnAppointmentAsync(appointment, p => p.CheckInCommand.ExecuteAsync(null),
-                T(TextKeys.Keys.Calendar.Keyboard.CheckedIn, new { name = appointment.CustomerName })), Icon: Icons.SignIn));
+                T(TextKeys.Keys.Calendar.Keyboard.CheckedIn, new { name = GuestText(appointment) })), Icon: Icons.SignIn));
         }
 
         if (CheckoutRequested is not null && CanBook && !IsSettled(appointment) && appointment.Status is AppointmentStatus.CheckedIn or AppointmentStatus.Completed)
@@ -758,12 +789,12 @@ public partial class CalendarViewModel
 
         if (CustomerRequested is not null)
         {
-            actions.Add(new(T(TextKeys.Keys.Calendar.Keyboard.CustomerCard), "Strg+Enter", () => _ = CustomerRequested(appointment.CustomerId), Icon: Icons.User));
+            actions.Add(new(T(TextKeys.Keys.Calendar.Keyboard.CustomerCard), "Strg+Enter", () => OpenCustomerCard(appointment), Icon: Icons.User));
         }
 
         if (CanBook)
         {
-            actions.Add(new(T(TextKeys.Keys.Calendar.Keyboard.FollowUp), "F", () => _ = FollowUpAsync(appointment), Icon: Icons.CalendarPlus));
+            actions.Add(new(T(TextKeys.Keys.Calendar.Keyboard.FollowUp), "F", () => FollowUp(appointment), Icon: Icons.CalendarPlus));
         }
 
         if (CanMoveAppointment(appointment))
@@ -783,13 +814,13 @@ public partial class CalendarViewModel
         if (canStatus && appointment.Status is AppointmentStatus.Booked or AppointmentStatus.CheckedIn && !IsOnFutureDay(appointment))
         {
             actions.Add(new(T(TextKeys.Keys.Calendar.Keyboard.Completed), null, () => _ = RunOnAppointmentAsync(appointment, p => p.CompleteCommand.ExecuteAsync(null),
-                T(TextKeys.Keys.Calendar.Keyboard.CompletedToast, new { name = appointment.CustomerName })), Icon: Icons.Check));
+                T(TextKeys.Keys.Calendar.Keyboard.CompletedToast, new { name = GuestText(appointment) })), Icon: Icons.Check));
         }
 
         if (canStatus && appointment.Status == AppointmentStatus.Booked && !IsOnFutureDay(appointment))
         {
             actions.Add(new(T(TextKeys.Keys.Calendar.Keyboard.NoShow), null, () => _ = RunOnAppointmentAsync(appointment, p => p.NoShowCommand.ExecuteAsync(null),
-                T(TextKeys.Keys.Calendar.Keyboard.NoShowToast, new { name = appointment.CustomerName })), Icon: Icons.UserX));
+                T(TextKeys.Keys.Calendar.Keyboard.NoShowToast, new { name = GuestText(appointment) })), Icon: Icons.UserX));
         }
 
         // Wiederholen und die ganze Buchung stehen wie im Panel hinter „Mehr“, hier flach (Brief 5.21).
@@ -949,7 +980,7 @@ public partial class CalendarViewModel
         var date = DateOnly.FromDateTime(local);
         var who = _resources?.Employees.FirstOrDefault(e => e.Id == appointment.EmployeeId)?.InHouseName();
         var when = date == Date ? $"{local:HH:mm}" : $"{DayLayout.DateText(date)}, {local:HH:mm}";
-        return new CalendarSearchHit(appointment.CustomerName, $"{when} · {appointment.TreatmentName}{(who is null ? "" : $" · {who}")}", date, appointment.Id);
+        return new CalendarSearchHit(GuestText(appointment), $"{when} · {appointment.TreatmentName}{(who is null ? "" : $" · {who}")}", date, appointment.Id);
     }
 
     /// <summary>Treffer wählen: zum Tag springen und den Termin markieren.</summary>

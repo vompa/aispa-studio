@@ -186,6 +186,7 @@ public sealed record TestCardResult(bool Saved);
 /// melden, dass er später kommt (kurz vor dem Termin bis kurz nach Beginn). Der Termin bleibt an seiner Zeit.
 /// <c>FreeCancellationOver</c>: <c>CancellableUntil</c> ist vorbei, auch für die zahlende Person, die selbst nie absagen kann.
 /// <c>DepositPaidAtSpa</c>: Eine Anzahlung ist an der Kassa bezahlt; dann gibt es nach der Frist keine Online-Absage gegen Gebühr.
+/// <c>PlaceholderGuest</c>: Nummer des Gastes ohne Namen, für den die buchende Person den Termin hält; sonst leer.
 /// </summary>
 public sealed record OnlineAppointment(
     Guid Id,
@@ -213,7 +214,8 @@ public sealed record OnlineAppointment(
     int? LateMinutes = null,
     bool CanReportLate = false,
     bool FreeCancellationOver = false,
-    bool DepositPaidAtSpa = false);
+    bool DepositPaidAtSpa = false,
+    int? PlaceholderGuest = null);
 
 /// <summary>Der Gast meldet, dass er später kommt: 5, 10, 15, 20 oder 30 Minuten; 0 nimmt die Meldung zurück.</summary>
 public sealed record OnlineLateRequest(int Minutes);

@@ -48052,6 +48052,13 @@
           "depositPaidAtSpa": {
             "type": "boolean",
             "default": false
+          },
+          "placeholderGuest": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },

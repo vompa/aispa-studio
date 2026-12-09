@@ -67,7 +67,7 @@ internal sealed partial class ManagementReports
         var (start, _) = LocalTime.Day(from, zone);
         var (_, end) = LocalTime.Day(until, zone);
         var visits = await db.Appointments.AsNoTracking()
-            .Where(a => a.LocationId == locationId && a.Start >= start && a.Start < end && a.Status == AppointmentStatus.Completed)
+            .Where(a => a.LocationId == locationId && a.Start >= start && a.Start < end && a.Status == AppointmentStatus.Completed).OwnVisits()
             .GroupBy(a => a.CustomerId)
             .Select(g => new { CustomerId = g.Key, Visits = g.Count(), Latest = g.Max(a => a.Start) })
             .ToListAsync(ct);

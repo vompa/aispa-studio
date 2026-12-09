@@ -33,11 +33,11 @@ public partial class CalendarViewModel
         Apply(late);
         if (minutes == 0)
         {
-            ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast9, new { customerName = late.CustomerName }));
+            ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast9, new { customerName = GuestText(late) }));
             return;
         }
 
         var arrival = $"{DayLayout.Local(late.Start.AddMinutes(minutes), _zone):HH:mm}";
-        ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast10, new { customerName = late.CustomerName, minutes, arrival }));
+        ShowToast(T(TextKeys.Keys.Calendar.View.ShowToast10, new { customerName = GuestText(late), minutes, arrival }));
     }
 }

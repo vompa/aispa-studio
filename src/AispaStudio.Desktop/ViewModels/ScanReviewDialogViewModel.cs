@@ -338,7 +338,9 @@ public sealed partial class ScanReviewDialogViewModel : ConfirmDialogViewModel, 
         }
         else
         {
-            Error = _text.Translate(TextKeys.Keys.Confirm.ScanReview.Error.NotAccepted);
+            Error = (int)result.Status is < 400 or >= 500 || string.IsNullOrWhiteSpace(result.Error)
+                ? _text.Translate(TextKeys.Keys.Confirm.ScanReview.Error.NotAccepted)
+                : _text.Translate(TextKeys.Keys.Confirm.ScanReview.Error.NotAcceptedReason, new { reason = result.Error });
         }
     }
 

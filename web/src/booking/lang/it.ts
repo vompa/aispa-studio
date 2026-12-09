@@ -256,6 +256,7 @@ const it: Texts = {
   attend: 'Ci sarò',
   attendDone: 'Grazie, ha confermato l’appuntamento.',
   attendConfirmed: 'Ha confermato.',
+  forGuest: (n) => `Per l’ospite ${n}`,
   lateTitle: 'Arrivo in ritardo',
   lateHint: 'L’appuntamento resta all’orario previsto; ne saremo informati. Oltre i 30 minuti la preghiamo di chiamarci.',
   lateChoice: (minutes: number) => `${minutes} minuti`,

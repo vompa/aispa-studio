@@ -64,6 +64,7 @@ internal sealed class GuestFinder(AispaDbContext db)
         var since = context.Now.AddHours(-1);
         var upcoming = await Visible(db.Appointments.AsNoTracking(), context)
             .Where(a => ids.Contains(a.CustomerId) && (a.Status == AppointmentStatus.Booked || a.Status == AppointmentStatus.CheckedIn) && a.Start >= since)
+            .OwnVisits()
             .GroupBy(a => a.CustomerId)
             .Select(g => new { CustomerId = g.Key, Start = g.Min(a => a.Start) })
             .ToDictionaryAsync(x => x.CustomerId, x => x.Start, ct);

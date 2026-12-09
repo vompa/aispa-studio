@@ -34,11 +34,13 @@ internal static class CustomerInsightsService
         var visible = access.LocationIds.ToList();
         var appointments = await db.Appointments.AsNoTracking()
             .Where(a => a.CustomerId == customerId && (access.AllLocations || visible.Contains(a.LocationId)))
-            .Select(a => new { a.Id, a.LocationId, a.EmployeeId, a.Start, a.Status, a.UpdatedAt })
+            .Select(a => new { a.Id, a.LocationId, a.EmployeeId, a.Start, a.Status, a.UpdatedAt, a.PlaceholderGuest })
             .ToListAsync(ct);
-        var done = appointments.Where(a => a.Status == AppointmentStatus.Completed).OrderBy(a => a.Start).ToList();
+        // Besuche zählen nur eigene Termine; Termine für Gäste ohne Namen zählen nur beim Umsatz (Aufteilung nach Person).
+        var allDone = appointments.Where(a => a.Status == AppointmentStatus.Completed).OrderBy(a => a.Start).ToList();
+        var done = allDone.Where(a => a.PlaceholderGuest is null).ToList();
         var lastYear = done.Count(a => a.Start >= yearAgo);
-        var noShows = appointments.Where(a => a.Status == AppointmentStatus.NoShow).OrderByDescending(a => a.Start)
+        var noShows = appointments.Where(a => a.PlaceholderGuest is null && a.Status == AppointmentStatus.NoShow).OrderByDescending(a => a.Start)
             .Select(a => DateOnly.FromDateTime(a.Start.UtcDateTime)).ToList();
         // Ohne eigenen Zeitpunkt der Absage gilt die letzte Änderung; Stornos schreiben sie.
         var late = appointments.Where(a => a.Status == AppointmentStatus.Cancelled && a.UpdatedAt <= a.Start && a.Start - a.UpdatedAt < LateCancellation)
@@ -59,16 +61,16 @@ internal static class CustomerInsightsService
             .OrderByDescending(r => r.Total).ToList();
 
         var byAppointment = receipts.SelectMany(r => r.Lines).GroupBy(l => l.AppointmentId!.Value).ToDictionary(g => g.Key, g => g.Sum(l => l.Amount));
-        var employeeIds = done.Select(a => a.EmployeeId).Distinct().ToList();
+        var employeeIds = allDone.Select(a => a.EmployeeId).Distinct().ToList();
         var names = await db.Employees.AsNoTracking().Where(e => employeeIds.Contains(e.Id)).ToDictionaryAsync(e => e.Id, e => e.DisplayName, ct);
-        var employees = done.GroupBy(a => a.EmployeeId)
-            .Select(g => new CustomerEmployeeVisits(g.Key, names.GetValueOrDefault(g.Key) ?? "Ehemalige Person", g.Count(),
+        var employees = allDone.GroupBy(a => a.EmployeeId)
+            .Select(g => new CustomerEmployeeVisits(g.Key, names.GetValueOrDefault(g.Key) ?? "Ehemalige Person", g.Count(a => a.PlaceholderGuest is null),
                 finance ? g.Sum(a => byAppointment.GetValueOrDefault(a.Id)) : null,
                 finance ? Currency(g.Last().LocationId) : null))
             .OrderByDescending(e => e.Visits).ToList();
 
         // Sterne am Standort des letzten Besuchs, Umsatz in dessen Währung.
-        var home = done.LastOrDefault()?.LocationId;
+        var home = allDone.LastOrDefault()?.LocationId;
         var homeRevenue = home is { } h ? revenue.FirstOrDefault(r => r.Currency == Currency(h))?.LastYear ?? 0 : 0;
         var top = home is { } location && homeRevenue > 0 && await IsTopAsync(db, location, customerId, yearAgo, ct);
         var (stars, starsText) = Stars(lastYear, homeRevenue, top);

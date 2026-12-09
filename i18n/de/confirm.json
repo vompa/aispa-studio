@@ -206,6 +206,7 @@
       "consentMissing": "Bitte bestätigen, dass die Einwilligung auf dem Papier angekreuzt ist.",
       "markedMissing": "Nicht übernommen. Bitte die markierten Angaben ergänzen.",
       "notAccepted": "Nicht übernommen. Alle Fragen, Einwilligung und Unterschrift prüfen.",
+      "notAcceptedReason": "Nicht übernommen. {{reason}}",
       "photoNotDiscarded": "Foto konnte nicht verworfen werden."
     },
     "reader": {

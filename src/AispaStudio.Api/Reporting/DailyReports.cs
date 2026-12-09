@@ -110,7 +110,11 @@ internal sealed class DailyReports(AispaDbContext db, RosterService roster, Trea
                 action.Add(new(a.Id, a.Start, $"{Time(a.Start, zone)} {a.Treatment.Name}: {names.GetValueOrDefault(a.EmployeeId, "Therapeut")} hat zu der Zeit keinen Dienst."));
             }
 
-            if (dayCards[a.Id].AnamnesisStatus.StartsWith("Fragebogen fehlt", StringComparison.Ordinal))
+            if (dayCards[a.Id].PlaceholderGuest is not null)
+            {
+                action.Add(AboutGuest(a.Id, a.Start, zone, dayCards[a.Id].CustomerName, "Name fehlt, Bogen erst danach."));
+            }
+            else if (dayCards[a.Id].AnamnesisStatus.StartsWith("Fragebogen fehlt", StringComparison.Ordinal))
             {
                 action.Add(AboutGuest(a.Id, a.Start, zone, dayCards[a.Id].CustomerName, "Erstbesuch ohne Gesundheitsfragebogen."));
             }
@@ -145,11 +149,14 @@ internal sealed class DailyReports(AispaDbContext db, RosterService roster, Trea
         var equipment = await db.Equipment.AsNoTracking().Where(e => e.LocationId == locationId).ToDictionaryAsync(e => e.Id, e => e.Name, ct);
         var resourceIds = rooms.Keys.Concat(equipment.Keys).ToList();
         var blocks = await db.ResourceBookings.AsNoTracking()
-            .Where(b => b.AppointmentId == null && resourceIds.Contains(b.ResourceId) && b.From < until && b.Until > from)
+            .Where(b => b.AppointmentId == null && b.AreaVisitId == null && resourceIds.Contains(b.ResourceId) && b.From < until && b.Until > from)
             .OrderBy(b => b.From)
             .ToListAsync(ct);
         var roomItems = blocks.Select(b => new BriefingItem(null, b.From,
-            $"{rooms.GetValueOrDefault(b.ResourceId) ?? equipment.GetValueOrDefault(b.ResourceId)} gesperrt {Time(b.From, zone)}–{Time(b.Until, zone)}: {b.Reason}")).ToList();
+            $"{rooms.GetValueOrDefault(b.ResourceId) ?? equipment.GetValueOrDefault(b.ResourceId)} gesperrt {Time(b.From, zone)}–{Time(b.Until, zone)}: {b.Reason}")
+        {
+            TextWithoutGuest = $"{rooms.GetValueOrDefault(b.ResourceId) ?? equipment.GetValueOrDefault(b.ResourceId)} gesperrt {Time(b.From, zone)}–{Time(b.Until, zone)}",
+        }).ToList();
 
         var registerItems = new List<BriefingItem>();
         var registers = new List<BriefingRegister>();

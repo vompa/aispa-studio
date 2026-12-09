@@ -653,7 +653,7 @@ public partial class AppointmentViewModel(
         foreach (var part in GroupAppointments.Where(a => a.Status == AppointmentStatus.Booked).ToList())
         {
             var result = await api.PostOrQueueAsync($"api/appointments/{part.Id}/status", new AppointmentStatusChange(AppointmentStatus.CheckedIn, part.Version),
-                $"{part.CustomerName}, {DateText} {DayLayout.TimeText(part.Start, part.End, zone)}: {CalendarItem.StatusName(AppointmentStatus.CheckedIn, Translator)}",
+                $"{GuestName(part, Translator)}, {DateText} {DayLayout.TimeText(part.Start, part.End, zone)}: {CalendarItem.StatusName(AppointmentStatus.CheckedIn, Translator)}",
                 part with { Status = AppointmentStatus.CheckedIn }).ConfigureAwait(true);
             if (result.Value is null)
             {
@@ -751,7 +751,7 @@ public partial class AppointmentViewModel(
         await DoneAsync(result).ConfigureAwait(true);
     }
 
-    private string Describe() => $"{Appointment.CustomerName}, {DateText} {TimeText}";
+    private string Describe() => $"{Title}, {DateText} {TimeText}";
 
     private async Task DoneAsync(ApiResult<AppointmentDto> result)
     {

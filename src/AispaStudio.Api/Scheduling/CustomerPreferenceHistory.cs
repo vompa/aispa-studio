@@ -29,6 +29,7 @@ internal static class CustomerPreferenceHistory
         var since = now.AddYears(-2);
         var rows = await db.Appointments.AsNoTracking()
             .Where(a => a.CustomerId == customerId && a.Status == AppointmentStatus.Completed && a.Start >= since)
+            .OwnVisits()
             .Join(db.Locations, a => a.LocationId, l => l.Id, (a, l) => new { a.Id, a.GroupId, a.Start, a.EmployeeId, l.TimeZone })
             .ToListAsync(ct);
         var visits = rows.GroupBy(r => r.GroupId ?? r.Id).Select(g => g.OrderBy(r => r.Start).First()).ToList();

@@ -560,7 +560,7 @@ internal sealed partial class ManagementReports(
 
         var appointments = await db.Appointments.AsNoTracking()
             .Where(a => a.LocationId == location.Id && a.Start >= start && a.Start < end)
-            .Select(a => new { a.Id, a.CustomerId, a.EmployeeId, a.TreatmentId, a.Status, a.Start, a.End, a.BlockedFrom, a.BlockedUntil, a.Price })
+            .Select(a => new { a.Id, a.CustomerId, a.EmployeeId, a.TreatmentId, a.Status, a.Start, a.End, a.BlockedFrom, a.BlockedUntil, a.Price, a.PlaceholderGuest })
             .ToListAsync(ct);
         var held = appointments.Where(a => a.Status != AppointmentStatus.Cancelled && a.Status != AppointmentStatus.NoShow).ToList();
         var (contribution, contributionBasis) = await ContributionAsync(location.Id, zone, [.. held.Select(a => (a.Id, a.TreatmentId, a.Start))], start, end, ct);
@@ -582,10 +582,11 @@ internal sealed partial class ManagementReports(
             .Select(g => new { CustomerId = g.Key, First = g.Min(a => a.Start) })
             .ToListAsync(ct);
         var newCustomers = firstVisits.Count(f => f.First >= start);
-        var completed = held.Where(a => a.Status == AppointmentStatus.Completed).Select(a => a.CustomerId).Distinct().ToList();
+        var completed = held.Where(a => a.Status == AppointmentStatus.Completed && a.PlaceholderGuest == null).Select(a => a.CustomerId).Distinct().ToList();
         // Folgetermin ist jeder spätere Termin, der stattfindet oder stattgefunden hat (nicht storniert, kein No-Show).
         var rebooked = await db.Appointments.AsNoTracking()
             .Where(a => completed.Contains(a.CustomerId) && a.Start >= end && a.Status != AppointmentStatus.Cancelled && a.Status != AppointmentStatus.NoShow)
+            .OwnVisits()
             .Select(a => a.CustomerId).Distinct().CountAsync(ct);
 
         return new(

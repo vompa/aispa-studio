@@ -1450,6 +1450,8 @@
     "addName": "Namen nachtragen",
     "customerCard": "Kundenkarte",
     "followUp": "Folgetermin",
+    "guestNoCard": "{{guest}}: Karte folgt mit dem Namen.",
+    "guestNoFollowUp": "{{guest}}: Kein Folgetermin ohne Namen.",
     "completed": "Erledigt",
     "noShow": "Nicht erschienen",
     "repeat": "Wiederholen …",

@@ -257,6 +257,7 @@ const fr: Texts = {
   attend: 'Je viendrai',
   attendDone: 'Merci, vous avez confirmé le rendez-vous.',
   attendConfirmed: 'Vous avez confirmé.',
+  forGuest: (n) => `Pour l’invité ${n}`,
   lateTitle: 'Je serai en retard',
   lateHint: 'Le rendez-vous garde son horaire ; nous serons prévenus. Au-delà de 30 minutes, merci de nous appeler.',
   lateChoice: (minutes: number) => `${minutes} minutes`,

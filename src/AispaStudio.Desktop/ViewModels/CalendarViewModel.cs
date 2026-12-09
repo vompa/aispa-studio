@@ -1418,7 +1418,7 @@ public partial class CalendarViewModel : LocalizedViewModel
 
         var result = await _api.PostOrQueueAsync($"api/appointments/{before.Id}/move",
             new MoveAppointmentRequest(start, ByRoom ? null : employeeId, ByRoom ? roomId : null, null, before.Version),
-            T(TextKeys.Keys.Calendar.View.QueuedMove, new { customer = before.CustomerName, date = DayLayout.DateText(LocalDateOf(before.Start)), target = DescribeMoved(before, moved) }), moved).ConfigureAwait(true);
+            T(TextKeys.Keys.Calendar.View.QueuedMove, new { customer = GuestText(before), date = DayLayout.DateText(LocalDateOf(before.Start)), target = DescribeMoved(before, moved) }), moved).ConfigureAwait(true);
         if (result.Value is null)
         {
             Apply(before);
@@ -1452,7 +1452,7 @@ public partial class CalendarViewModel : LocalizedViewModel
 
         Apply(result.Value);
         // Feste Therapeut:in: nicht stillschweigend zu jemand anderem; der Hinweis bleibt mit „Rückgängig“ stehen.
-        var fixedTo = _day?.Guests?.FirstOrDefault(g => g.CustomerId == before.CustomerId)?.Booking is { EmployeeFixed: true, EmployeeId: { } id }
+        var fixedTo = before.PlaceholderGuest is null && _day?.Guests?.FirstOrDefault(g => g.CustomerId == before.CustomerId)?.Booking is { EmployeeFixed: true, EmployeeId: { } id }
             && id != result.Value.EmployeeId && id == before.EmployeeId
             ? _resources?.Employees.FirstOrDefault(e => e.Id == id)?.InHouseName() ?? T(TextKeys.Keys.Calendar.View.OtherPerson)
             : null;
@@ -1487,7 +1487,7 @@ public partial class CalendarViewModel : LocalizedViewModel
         };
         var target = DateOnly.FromDateTime(DayLayout.Local(start, _zone));
         var result = await _api.PostOrQueueAsync($"api/appointments/{before.Id}/move", new MoveAppointmentRequest(start, null, null, null, before.Version),
-            T(TextKeys.Keys.Calendar.View.QueuedMove, new { customer = before.CustomerName, date = DayLayout.DateText(Date), target = DescribeDay(preview) }), preview).ConfigureAwait(true);
+            T(TextKeys.Keys.Calendar.View.QueuedMove, new { customer = GuestText(before), date = DayLayout.DateText(Date), target = DescribeDay(preview) }), preview).ConfigureAwait(true);
         if (result.Rejection is { Current: { } current } stale)
         {
             ShowStale(current, stale.Message);
@@ -1580,8 +1580,8 @@ public partial class CalendarViewModel : LocalizedViewModel
         Problem = null;
         ShowToast(undo.Kind switch
         {
-            UndoKind.Cancel => T(TextKeys.Keys.Calendar.View.BookedAgain, new { customer = result.Value.CustomerName, when = WhenOf(result.Value) }),
-            UndoKind.CheckIn => T(TextKeys.Keys.Calendar.View.ShowToast31, new { customerName = result.Value.CustomerName }),
+            UndoKind.Cancel => T(TextKeys.Keys.Calendar.View.BookedAgain, new { customer = GuestText(result.Value), when = WhenOf(result.Value) }),
+            UndoKind.CheckIn => T(TextKeys.Keys.Calendar.View.ShowToast31, new { customerName = GuestText(result.Value) }),
             _ => T(TextKeys.Keys.Calendar.View.BackTo, new { when = WhenOf(result.Value) }),
         });
     }
@@ -1603,7 +1603,7 @@ public partial class CalendarViewModel : LocalizedViewModel
         }
         else if (before.Status == AppointmentStatus.Booked && after.Status == AppointmentStatus.CheckedIn)
         {
-            ShowToast(T(TextKeys.Keys.Calendar.View.CheckedInToast, new { name = after.CustomerName }), new MoveUndo(before, UndoKind.CheckIn, after.Version));
+            ShowToast(T(TextKeys.Keys.Calendar.View.CheckedInToast, new { name = GuestText(after) }), new MoveUndo(before, UndoKind.CheckIn, after.Version));
         }
         else if (before.Status == AppointmentStatus.Cancelled && after.Status == AppointmentStatus.Booked)
         {

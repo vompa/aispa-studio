@@ -323,6 +323,7 @@ export function AppointmentCard({
   return (
     <article className="card" aria-label={`${appointment.treatmentName}, ${formatDateTime(appointment.start, appointment.timeZone, lang)}`}>
       {appointment.state === 'Cancelled' && <p className="badge">{t.cancelled}</p>}
+      {appointment.placeholderGuest != null && <p className="badge">{t.forGuest(appointment.placeholderGuest)}</p>}
       <AppointmentFacts appointment={appointment} />
       {appointment.state === 'Booked' && (
         <>

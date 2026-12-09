@@ -12934,6 +12934,8 @@ export interface components {
             freeCancellationOver: boolean;
             /** @default false */
             depositPaidAtSpa: boolean;
+            /** Format: int32 */
+            placeholderGuest?: null | number;
         };
         /** @enum {unknown} */
         OnlineAppointmentState: "Booked" | "Cancelled" | "Past";

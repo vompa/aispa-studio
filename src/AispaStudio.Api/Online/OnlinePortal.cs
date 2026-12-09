@@ -171,7 +171,7 @@ internal sealed class OnlinePortal(
             state, cancellableUntil, canCancel, anamnesis,
             MasterDataEndpoints.ContactOf(location), card, deposit, a.ConfirmedAt, a.Treatment.GuestHint, a.TreatmentId,
             canCancel && a.GroupId is null && a.GuestMoves < Options.MaxGuestMoves, lateFee, canCancelLate,
-            a.LateMinutes, CanReportLate(a, now), now > cancellableUntil, depositPaidAtSpa);
+            a.LateMinutes, CanReportLate(a, now), now > cancellableUntil, depositPaidAtSpa, a.PlaceholderGuest);
     }
 
     public Task<Appointment?> LoadAppointmentAsync(Guid appointmentId, CancellationToken ct) =>

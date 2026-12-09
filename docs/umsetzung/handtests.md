@@ -55,6 +55,19 @@ Expected: Die Kassa lehnt ab und nennt, zuerst die Anzahlung zurückzugeben.
 Closes: Aufgaben T-255 (P4, P12, P13; P11 offen) und T-236
 Result: ☐
 
+### T-259 – Gast ohne Namen: Besuche, Kalender, Tagesstart
+Start: Windows-App mit Beispieldaten, als Inhaberin; ein Termin „Gast ohne Namen“ (Gruppe mit einer Person ohne Namen) in der Zukunft.
+1. Im Kalender den Termin des Gastes anklicken und Strg+Enter drücken.
+Expected: Es öffnet keine Kundenkarte; ein Hinweis nennt „Gast n · Name folgt“.
+2. Mit der rechten Maustaste auf den Termin klicken, **Folgetermin** wählen.
+Expected: Der Hinweis nennt „Kein Folgetermin ohne Namen“; es entsteht kein Termin.
+3. Die Kundenkarte der buchenden Person öffnen.
+Expected: Die Besuche zählen den Termin des Gastes nicht mit; der Umsatz bleibt.
+4. Den Tagesstart öffnen.
+Expected: Beim Gast steht „Name fehlt, Bogen erst danach“, nicht der Name der buchenden Person.
+Closes: Aufgaben T-259, T-260, T-261, T-262, T-264
+Result: ☐
+
 ### T-265 – Anzahlung kassieren, Absage fragt
 Start: Windows-App mit Beispieldaten, als Inhaberin; ein gebuchter Termin in der Zukunft mit Behandlung zu einem Preis über 50 €.
 1. Termin öffnen, **Anzahlung kassieren …** wählen, den Vorschlag bestätigen, bar bezahlen.

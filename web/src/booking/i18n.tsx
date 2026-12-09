@@ -255,6 +255,7 @@ const de = {
   attend: 'Ich komme',
   attendDone: 'Danke, Sie haben den Termin bestätigt.',
   attendConfirmed: 'Sie haben zugesagt.',
+  forGuest: (n: number) => `Für Gast ${n}`,
   lateTitle: 'Ich komme später',
   lateHint: 'Der Termin bleibt an seiner Zeit; wir wissen dann Bescheid. Bei mehr als 30 Minuten rufen Sie uns bitte an.',
   lateChoice: (minutes: number) => `${minutes} Minuten`,

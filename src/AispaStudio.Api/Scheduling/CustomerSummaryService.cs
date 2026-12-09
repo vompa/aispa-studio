@@ -26,6 +26,7 @@ internal static class CustomerSummaryService
         var visible = access.LocationIds.ToList();
         var appointments = await db.Appointments.AsNoTracking()
             .Where(a => a.CustomerId == customerId && (access.AllLocations || visible.Contains(a.LocationId)))
+            .OwnVisits()
             .Select(a => new { a.Id, a.Start, a.Status, a.EmployeeId, TreatmentName = a.Treatment.Name })
             .ToListAsync(ct);
         var done = appointments.Where(a => a.Status == AppointmentStatus.Completed).OrderByDescending(a => a.Start).ToList();

@@ -454,6 +454,7 @@ internal sealed class RoleAssistant(
         var now = time.GetUtcNow();
         var next = (await db.Appointments.AsNoTracking().Include(a => a.Treatment)
                 .Where(a => ids.Contains(a.CustomerId) && a.Start > now && a.Status == AppointmentStatus.Booked)
+                .OwnVisits()
                 .ToListAsync(ct))
             .GroupBy(a => a.CustomerId).ToDictionary(g => g.Key, g => g.MinBy(a => a.Start)!);
         // Ä316: je Gast eine Zeile (Kontakt und nächster Termin darunter), ein Klick öffnet die Kundenkarte.

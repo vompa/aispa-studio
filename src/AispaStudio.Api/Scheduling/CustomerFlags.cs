@@ -58,7 +58,8 @@ internal static class CustomerFlagSuggestions
     {
         var since = now.AddMonths(-Months);
         var appointments = await db.Appointments.AsNoTracking()
-            .Where(a => a.CustomerId == customerId && a.PlaceholderGuest == null && a.Start >= since && a.Start < now)
+            .Where(a => a.CustomerId == customerId && a.Start >= since && a.Start < now)
+            .OwnVisits()
             .Select(a => new { a.Status, a.LateMinutes, a.Start, a.End, a.StartedAt, a.FinishedAt })
             .ToListAsync(ct);
         var active = await db.CustomerFlags.AsNoTracking().Where(f => f.CustomerId == customerId && f.RemovedAt == null).Select(f => f.Kind).ToListAsync(ct);

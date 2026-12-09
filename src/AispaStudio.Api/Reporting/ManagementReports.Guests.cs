@@ -31,7 +31,7 @@ internal sealed partial class ManagementReports
     {
         var cutoff = now.AddDays(-LapsingDays);
         var lapsing = await db.Appointments.AsNoTracking()
-            .Where(a => a.Status != AppointmentStatus.Cancelled && a.Status != AppointmentStatus.NoShow)
+            .Where(a => a.Status != AppointmentStatus.Cancelled && a.Status != AppointmentStatus.NoShow).OwnVisits()
             .GroupBy(a => a.CustomerId)
             .Select(g => new { CustomerId = g.Key, Visits = g.Sum(a => a.LocationId == locationId ? 1 : 0), Latest = g.Max(a => a.Start) })
             .Where(g => g.Visits >= RegularVisits && g.Latest < cutoff)
@@ -50,14 +50,14 @@ internal sealed partial class ManagementReports
     internal const int GuestListLimit = 50;
 
     /// <summary>
-    /// Gäste mit No-Show oder Storno des Gastes im Zeitraum am Standort (dieselbe Terminmenge wie <see cref="LossesAsync"/>, ohne Absagen durch den Betrieb),
+    /// Gäste mit No-Show oder Storno des Gastes im Zeitraum am Standort (wie <see cref="LossesAsync"/>, aber ohne Termine für Gäste ohne Namen, die nicht als Gast der buchenden Person zählen, und ohne Absagen durch den Betrieb),
     /// ein Eintrag je Termin, neueste zuerst, höchstens <see cref="GuestListLimit"/>. Gelöschte Gäste fehlen.
     /// </summary>
     private async Task<List<LostGuest>> LostGuestsAsync(Guid locationId, TimeZoneInfo zone, DateTimeOffset start, DateTimeOffset end, CancellationToken ct)
     {
         var lost = await (from a in db.Appointments.AsNoTracking()
                           join c in db.Customers.AsNoTracking() on a.CustomerId equals c.Id
-                          where a.LocationId == locationId && a.Start >= start && a.Start < end && c.DeletedAt == null
+                          where a.PlaceholderGuest == null && a.LocationId == locationId && a.Start >= start && a.Start < end && c.DeletedAt == null
                               && (a.Status == AppointmentStatus.NoShow || (a.Status == AppointmentStatus.Cancelled && !a.CancelledByBusiness))
                           orderby a.Start descending
                           select new { a.CustomerId, a.Start, a.TreatmentId, a.Status })
@@ -79,13 +79,13 @@ internal sealed partial class ManagementReports
     {
         var visits = await (from a in db.Appointments.AsNoTracking()
                             join c in db.Customers.AsNoTracking() on a.CustomerId equals c.Id
-                            where a.LocationId == locationId && a.Start >= start && a.Start < end && c.DeletedAt == null && a.End <= now
+                            where a.PlaceholderGuest == null && a.LocationId == locationId && a.Start >= start && a.Start < end && c.DeletedAt == null && a.End <= now
                                 && a.Status != AppointmentStatus.Cancelled && a.Status != AppointmentStatus.NoShow
                             select new { a.CustomerId, a.Start, a.TreatmentId })
             .ToListAsync(ct);
         var ids = visits.Select(v => v.CustomerId).Distinct().ToList();
         var returning = await db.Appointments.AsNoTracking()
-            .Where(a => ids.Contains(a.CustomerId) && a.Start > now && a.Status != AppointmentStatus.Cancelled)
+            .Where(a => ids.Contains(a.CustomerId) && a.Start > now && a.Status != AppointmentStatus.Cancelled).OwnVisits()
             .Select(a => a.CustomerId).Distinct().ToListAsync(ct);
         var last = visits.Where(v => !returning.Contains(v.CustomerId)).GroupBy(v => v.CustomerId)
             .Select(g => g.OrderByDescending(v => v.Start).First())

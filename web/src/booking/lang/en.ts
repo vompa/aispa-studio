@@ -248,6 +248,7 @@ const en: Texts = {
   attend: 'I will be there',
   attendDone: 'Thank you, you have confirmed the appointment.',
   attendConfirmed: 'You have confirmed.',
+  forGuest: (n) => `For guest ${n}`,
   lateTitle: 'I will be late',
   lateHint: 'The appointment keeps its time; we will know. If you are more than 30 minutes late, please call us.',
   lateChoice: (minutes: number) => `${minutes} minutes`,

@@ -1,4 +1,5 @@
 using AispaStudio.Api.Data;
+using AispaStudio.Api.Scheduling;
 using AispaStudio.Contracts;
 using Microsoft.EntityFrameworkCore;
 
@@ -36,6 +37,7 @@ internal sealed class GuestHistoryAnswers(AispaDbContext db, GuestFinder finder)
         var guest = found.Guests[0];
         var appointments = await GuestFinder.Visible(db.Appointments.AsNoTracking(), context)
             .Where(a => a.CustomerId == guest.Id)
+            .OwnVisits()
             .Select(a => new
             {
                 a.Id,
