@@ -40,13 +40,20 @@ public partial class CalendarViewModel
     private void OnEntryInputChanged(object? sender, PropertyChangedEventArgs e)
     {
         // Das Datumsfeld der Maske: der Kalender zeigt den gewählten Tag, damit die Vorschau dort steht (Ä83).
-        if (e.PropertyName == nameof(BookingViewModel.Date) && sender is BookingViewModel booking && !Columns.Any(c => (c.Date ?? Date) == booking.Date))
+        if (e.PropertyName == nameof(BookingViewModel.Date) && ChosenDate(sender) is { } chosen && !Columns.Any(c => (c.Date ?? Date) == chosen))
         {
-            Date = booking.Date;
+            Date = chosen;
         }
 
         UpdateEntryPreview();
     }
+
+    private static DateOnly? ChosenDate(object? input) => input switch
+    {
+        BookingViewModel booking => booking.Date,
+        GroupBookingViewModel group => group.Date,
+        _ => null,
+    };
 
     /// <summary>
     /// Stellt die Vorschau neu: sie ersetzt die Vorschau unter dem Mauszeiger, solange das Fenster offen ist; beim Ziehen gehört die Karte dem Ziehen.

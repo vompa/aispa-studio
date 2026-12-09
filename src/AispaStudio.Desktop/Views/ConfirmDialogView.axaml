@@ -308,7 +308,7 @@
                        </StackPanel>
                       </Border>
                     </ui:FormField>
-                    <ui:FormField Label="{loc:T confirm.dialog.formField11.label}" MaxWidth="240" HorizontalAlignment="Left">
+                    <ui:FormField Label="{loc:T confirm.dialog.formField11.label}" Help="{loc:T confirm.dialog.formField11.help}" MaxWidth="320" HorizontalAlignment="Left">
                       <ComboBox x:Name="ImportDateFormat" ItemsSource="{Binding DateFormats}" SelectedItem="{Binding SelectedDateFormat}" HorizontalAlignment="Stretch"
                                 AutomationProperties.Name="{loc:T confirm.dialog.importDateFormat.automationName}" />
                     </ui:FormField>

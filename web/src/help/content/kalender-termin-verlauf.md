@@ -22,7 +22,7 @@ Jeder Eintrag sagt, was geschah. Darunter stehen Datum und Uhrzeit in der Ortsze
 - „Verschoben von Lena: 14:00 → 15:30“: An einem anderen Tag steht das Datum dabei. Bei einer anderen Person oder einem anderen Raum stehen beide Namen dabei.
 - „Storniert von Lena: Gast krank“: Dahinter steht der Grund aus der Rückfrage. Bei einer Schließzeit steht „Vom Betrieb abgesagt“.
 - „Als nicht erschienen markiert von Lena“, „Eingecheckt von Lena“, „Notiz geändert von Lena“.
-- „Bezahlt bar: 85,00 € von Lena (Beleg …)“, „Anzahlung …“ und „Beleg … storniert …“: Zahlungen zum Termin. Diese Zeilen sehen alle, die die Kassa sehen.
+- „Bezahlt bar: 85,00 € kassiert von Lena (Beleg …)“, „Anzahlung …“ und „Beleg … storniert …“: Zahlungen zum Termin. Diese Zeilen sehen alle, die die Kassa sehen.
 
 ## Ausfallgebühr und Erinnerungen {#ausfallgebuehr}
 

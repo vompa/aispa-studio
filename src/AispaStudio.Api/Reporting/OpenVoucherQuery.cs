@@ -30,7 +30,7 @@ internal sealed class OpenVoucherQuery(AispaDbContext db) : IOpenVoucherQuery
             .ToListAsync(ct);
         return new OpenVoucherList(count, balance, [.. rows.Select(v => new OpenVoucherRow(
             Mask(v.Code),
-            v.Units is not null ? "Paket" : v.Kind == VoucherKind.SinglePurpose ? "Leistungsgutschein" : "Wertgutschein",
+            v.Units is not null ? "Paket" : v.Kind == VoucherKind.SinglePurpose ? "Behandlungsgutschein" : "Wertgutschein",
             LocalTime.LocalDate(v.CreatedAt, zone), v.ValidUntil, v.Balance, v.UnitsLeft, v.ValidUntil < today))]);
     }
 

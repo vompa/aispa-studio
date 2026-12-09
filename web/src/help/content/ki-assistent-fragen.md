@@ -217,7 +217,7 @@ Manche Antworten zeigt der Assistent als **kurzen Satz mit der Zahl** und darunt
 
 ### Unvollständig: Angaben ergänzen {#unvollstaendig}
 
-Fehlen dem Spa Angaben zum Thema, hängt der Assistent an die Antwort den Abschnitt **Unvollständig**. Ein Beispiel ist „Unvollständig: Anreise fehlt beim Standort Wien Innere Stadt.“ Darunter steht, wo die Angabe steht, zum Beispiel „Zu ergänzen unter Stammdaten › Standorte › Anreise und Parkplätze“. „Stammdaten“ sind die festen Angaben des Betriebs.
+Fehlen dem Spa Angaben zum Thema, hängt der Assistent an die Antwort den Abschnitt **Unvollständig**. Ein Beispiel ist „Unvollständig: Anreise fehlt beim Standort Wien Innere Stadt.“ Darunter steht, wo die Angabe steht, zum Beispiel „Zu ergänzen unter Verwaltung › Betrieb › Standorte & Räume › Anreise und Parkplätze“. Der Pfad nennt Gruppe und Abschnitt der Verwaltung, bei mehreren Bereichen auch den Bereich.
 
 Das gilt für diese Themen aus den Einstellungen:
 

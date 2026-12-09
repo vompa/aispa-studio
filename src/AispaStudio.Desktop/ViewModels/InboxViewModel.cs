@@ -517,7 +517,7 @@ public partial class InboxDetailViewModel : LocalizedViewModel
     {
         InboxViewModel.ChannelName(Mail.Channel, Translator),
         DayLayout.ShortDayTime(Mail.ReceivedAt, _zone),
-        Mail.Language is { } language ? T(TextKeys.Keys.Inbox.Detail.Language, new { language }) : null,
+        Mail.Language is { } language ? T(TextKeys.Keys.Inbox.Detail.Language, new { language = ClosureLanguage.Name(language, Translator) }) : null,
     }.Where(s => s is not null));
 
     public string? Summary => Mail.Summary;

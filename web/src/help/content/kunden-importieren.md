@@ -21,6 +21,7 @@ Beim Umstieg von einem anderen Programm übernimmt der Import Gäste aus einer E
   Vorschläge prüfen und Spalten ohne Gegenstück auf **nicht importieren** lassen.
   Den Nachnamen zuordnen ist Pflicht.
   Beim **Datumsformat** passt meist **Automatisch**. Sonst das Format der Datei wählen, zum Beispiel **TT.MM.JJJJ**.
+  Der Import liest auch andere eindeutige Schreibweisen.
 4. **Schritt 3 von 4 · Vorschau und Prüfung**: Oben steht, wie viele Zeilen neu, Dubletten und fehlerhaft sind.
   Jede Dublette steht auf **Überspringen**. Dann bleibt der Gast im Bestand unverändert.
   Mit **Ergänzen** füllt der Import beim vorhandenen Gast nur leere Felder. Der Import überschreibt nichts.

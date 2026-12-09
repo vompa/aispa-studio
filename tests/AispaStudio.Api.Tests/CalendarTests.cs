@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using AispaStudio.Contracts;
@@ -459,6 +460,26 @@ public sealed class CalendarTests(ApiFixture fixture)
         // Wer hier Dienst hat, steht nicht unter „anderer Standort“, und wer dort arbeitet, ist nicht abwesend.
         Assert.DoesNotContain(day.Shifts, s => s.EmployeeId == spa.Ben.Id);
         Assert.Empty(day.Absences!);
+    }
+
+    [Fact]
+    public void Pausenwarnung_nennt_die_Dienststunden_mit_Komma_auch_bei_anderer_Systemsprache()
+    {
+        var anna = Guid.NewGuid();
+        var from = TestSpa.At(8);
+        var until = TestSpa.At(16, 30);
+        var before = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+        try
+        {
+            var result = Api.Scheduling.CalendarBreaks.For([new EmployeeShift(anna, from, until)], [(anna, from, until)], [], Api.Roster.WorkingTimeRules.Austria);
+
+            Assert.Contains("bei 8,5 Std. Dienst", Assert.Single(result).Warning, StringComparison.Ordinal);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = before;
+        }
     }
 
     [Fact]

@@ -30,7 +30,7 @@ public sealed class BusinessIncompleteTests(ApiFixture fixture)
             Assert.False(string.IsNullOrWhiteSpace(m.Where));
             if (m.Page == "masterData")
             {
-                Assert.StartsWith("Stammdaten › ", m.Where, StringComparison.Ordinal);
+                Assert.StartsWith("Verwaltung › ", m.Where, StringComparison.Ordinal);
             }
         });
         Assert.Throws<ArgumentException>(() => FieldMasks.Get("location.unbekannt"));
@@ -73,7 +73,7 @@ public sealed class BusinessIncompleteTests(ApiFixture fixture)
         Assert.Equal(AssistantBlockKind.Answer, owner.Kind);
         var gap = Assert.Single(owner.Incomplete!);
         Assert.Equal("Unvollständig: Bundesland oder Kanton fehlt beim Standort Graz.", gap.Text);
-        Assert.Equal("Stammdaten › Standorte › Bundesland / Kanton", gap.Where);
+        Assert.Equal("Verwaltung › Betrieb › Standorte & Räume › Bundesland / Kanton", gap.Where);
         Assert.Equal(["location.region"], gap.Fields);
         Assert.Equal(new AssistantLink(AssistantLinkKind.Setting, "Jetzt ergänzen", "masterData", "locations", location.Id, Field: "location.region"), gap.Link);
         Assert.Null(gap.Hint);
@@ -108,7 +108,7 @@ public sealed class BusinessIncompleteTests(ApiFixture fixture)
         var reception = await _kit.AnswerAsync(spa, "Unsere Kontaktdaten", locationId: location.Id, role: StaffRole.Reception);
 
         Assert.Equal(["Unvollständig: Anreise fehlt beim Standort Wien.", "Unvollständig: Website fehlt in den Firmendaten."], block.Incomplete!.Select(g => g.Text));
-        Assert.Equal(["Stammdaten › Standorte › Anreise und Parkplätze", "Stammdaten › Firmendaten › Sitz und Kontakt"], block.Incomplete!.Select(g => g.Where));
+        Assert.Equal(["Verwaltung › Betrieb › Standorte & Räume › Anreise und Parkplätze", "Verwaltung › Betrieb › Firmendaten › Sitz und Kontakt"], block.Incomplete!.Select(g => g.Where));
         Assert.Equal(("masterData", "locations", "location.directions"), (block.Incomplete![0].Link!.Page, block.Incomplete[0].Link!.Tab, block.Incomplete[0].Link!.Field));
         Assert.Equal(("masterData", "company", "company.website"), (block.Incomplete[1].Link!.Page, block.Incomplete[1].Link!.Tab, block.Incomplete[1].Link!.Field));
         Assert.All(reception.Incomplete!, g =>
@@ -184,7 +184,7 @@ public sealed class BusinessIncompleteTests(ApiFixture fixture)
         Assert.Equal(AssistantBlockKind.Answer, reception.Kind);
         var gap = Assert.Single(reception.Incomplete!);
         Assert.Equal("Unvollständig: Stornoregel fehlt beim Standort Wien.", gap.Text);
-        Assert.Equal("Stammdaten › Standorte › Online-Buchung", gap.Where);
+        Assert.Equal("Verwaltung › Betrieb › Standorte & Räume › Online-Buchung", gap.Where);
     }
 
     // ---------- Katalog und Aktionen ----------
@@ -201,7 +201,7 @@ public sealed class BusinessIncompleteTests(ApiFixture fixture)
 
         var gap = Assert.Single(owner.Incomplete!);
         Assert.Equal("Unvollständig: Preis fehlt bei Kennenlernen.", gap.Text);
-        Assert.Equal("Stammdaten › Behandlungen › Grunddaten", gap.Where);
+        Assert.Equal("Verwaltung › Behandlungen › Grunddaten und Preis", gap.Where);
         Assert.Equal(new AssistantLink(AssistantLinkKind.Setting, "Jetzt ergänzen", "masterData", "treatments", spa.Location.Id, TargetId: free.Id, Field: "treatment.price"), gap.Link);
         Assert.Null(Assert.Single(reception.Incomplete!).Link);
         Assert.True(withPrice.Incomplete is null or { Count: 0 });

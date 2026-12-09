@@ -221,6 +221,10 @@ public partial class GroupBookingViewModel : LocalizedViewModel
         if (DateInputParser.TryParse(value, _today) is { } date && date >= _today && date != _date)
         {
             _date = date;
+            OnPropertyChanged(nameof(Date));
+            OnPropertyChanged(nameof(Plan));
+            OnPropertyChanged(nameof(BookText));
+            OnPropertyChanged(nameof(PanelSubtitle));
             _ = SearchSlotsAsync();
         }
     }
@@ -355,7 +359,7 @@ public partial class GroupBookingViewModel : LocalizedViewModel
 
     public bool SharedRoom => Slot?.Slot.SharedRoom == true;
 
-    public string BookText => Slot is not null ? T(TextKeys.Keys.Group.Booking.BookText, new { text = Slot.Text }) : IsOffline ? T(TextKeys.Keys.Group.Booking.HoldOffline, new { start = OfflineStartText }) : T(TextKeys.Keys.Group.Booking.BookText2);
+    public string BookText => Slot is not null ? T(TextKeys.Keys.Group.Booking.BookText, new { text = $"{DayLayout.ShortDay(_date)} {Slot.Text}" }) : IsOffline ? T(TextKeys.Keys.Group.Booking.HoldOffline, new { start = $"{DayLayout.ShortDay(_date)} {OfflineStartText}" }) : T(TextKeys.Keys.Group.Booking.BookText2);
 
     /// <summary>Server nicht erreichbar: freie Zeiten gibt es nicht, die Rezeption trägt den Beginn selbst ein.</summary>
     [ObservableProperty]

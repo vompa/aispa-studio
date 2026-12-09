@@ -31,7 +31,7 @@ Den Preis bestimmt der Eintrittsartikel am Bereich. Das ist ein Artikel der Kass
 
 ## Gut zu wissen {#hinweise}
 
-- Steht beim Eintritt „kein Preis“, ist am Bereich kein Eintrittsartikel gewählt. Die Kassa rechnet den Eintritt dann nicht ab und meldet „Für „…“ ist kein Artikel für den Eintritt hinterlegt (Stammdaten › Standorte › Räume).“ Den Raum öffnen unter **Verwaltung** › **Betrieb** › **Standorte & Räume**.
+- Steht beim Eintritt „kein Preis“, ist am Bereich kein Eintrittsartikel gewählt. Die Kassa rechnet den Eintritt dann nicht ab und meldet „Für „…“ ist kein Artikel für den Eintritt hinterlegt (Verwaltung › Betrieb › Standorte & Räume › Räume).“ Den Raum öffnen unter **Verwaltung** › **Betrieb** › **Standorte & Räume**.
 - Den Eintrittsartikel wählt die Leitung, siehe [Eintritt am Bereich](hilfe:standorte#eintritt).
 - Die Kassa rechnet stornierte Eintritte nicht ab. Stornierte Eintritte erscheinen auch nicht in der Liste.
 - Ein Eintritt kann nur auf einer Rechnung stehen.

@@ -9,7 +9,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace AispaStudio.Desktop.ViewModels;
 
-/// <summary>Was die Verweise in einer Zeile auslösen: „+ n weitere“ Behandlungen öffnet das Panel, „zu Beleg Nr. …“ den Originalbeleg; <c>CanOpenReceipt</c> ist das Kassenrecht.</summary>
+/// <summary>Was die Verweise in einer Zeile auslösen: „+ n weitere“ Behandlungen öffnet das Panel, „zu Beleg …“ den Originalbeleg; <c>CanOpenReceipt</c> ist das Kassenrecht.</summary>
 public sealed record ActivityRowActions(Action<ActivityRow> ShowDetails, Func<ActivityRow, Task> OpenOriginalReceipt, Func<bool> CanOpenReceipt);
 
 /// <summary>Eine Zeile der Verlaufsliste: ein Tageskopf oder ein Eintrag. Nur Einträge lassen sich wählen.</summary>
@@ -68,7 +68,7 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
     /// <summary>Die Kernangabe nach dem Wort; fehlen die Teile der Art, steht der Satz des Servers da (mit dem Gast davor).</summary>
     public string Core => _text.Core;
 
-    /// <summary>Erste Zeile vor den Verweisen: Trennzeichen, Gast, Behandlung bzw. Beleg; vor „+ n weitere“ und „zu Beleg Nr. …“ steht ein Trenner oder Leerzeichen.</summary>
+    /// <summary>Erste Zeile vor den Verweisen: Trennzeichen, Gast, Behandlung bzw. Beleg; vor „+ n weitere“ und „zu Beleg …“ steht ein Trenner oder Leerzeichen.</summary>
     public string CoreHead => Separator + string.Join(Separator, _text.CoreBefore) + (_text.MoreTreatments > 0 ? " " : _text.OriginalText.Length > 0 && _text.CoreBefore.Count > 0 ? Separator : "");
 
     /// <summary>Erste Zeile nach den Verweisen (Terminbeginn), mit Trenner davor; leer, wenn nichts folgt.</summary>
@@ -83,7 +83,7 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
 
     public string MoreTreatmentsName => _translator.Translate(TextKeys.Keys.Activity.Row.ShowTreatments, new { total = MoreTreatments + 1 });
 
-    /// <summary>„zu Beleg Nr. 410“ an einem Storno-Beleg; ein Verweis, wenn die Person die Kassa öffnen darf, sonst Text.</summary>
+    /// <summary>„zu Beleg 410“ an einem Storno-Beleg; ein Verweis, wenn die Person die Kassa öffnen darf, sonst Text.</summary>
     public string OriginalText => _text.OriginalText;
 
     public bool IsOriginalLink => OriginalText.Length > 0 && Entry.OriginalReceiptId is not null && actions?.CanOpenReceipt() == true;
@@ -232,7 +232,7 @@ public sealed partial class ActivityRow(ActivityEntry entry, string time, string
     private static string? Filled(string? text) => string.IsNullOrWhiteSpace(text) ? null : text;
 
     /// <summary>
-    /// Was die Zeile an Text trägt: erste Zeile als Teile vor, zwischen und nach den zwei Verweisen („+ n weitere“ Behandlungen, „zu Beleg Nr. …“), zweite Zeile als Person,
+    /// Was die Zeile an Text trägt: erste Zeile als Teile vor, zwischen und nach den zwei Verweisen („+ n weitere“ Behandlungen, „zu Beleg …“), zweite Zeile als Person,
     /// Kopf (Kanal), alle Änderungen „alt → neu“ und den Rest (Grund, Anzahlung, Zahlart, Beleg).
     /// </summary>
     private sealed record RowText(IReadOnlyList<string> CoreBefore, int MoreTreatments, string OriginalText, string? OriginalNumber, IReadOnlyList<string> CoreAfter, string Actor,

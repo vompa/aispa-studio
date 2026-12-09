@@ -1,3 +1,4 @@
+using System.Globalization;
 using AispaStudio.Api.Scheduling;
 using AispaStudio.Contracts;
 
@@ -90,6 +91,8 @@ public sealed record WorkingTimeRules(
 /// </summary>
 internal static class WorkingTime
 {
+    private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-AT");
+
     public static List<string> DayWarnings(DayPlan today, DayPlan? yesterday, WorkingTimeRules? rules = null) =>
         DayWarnings(
             [.. today.Shifts.Select(s => (s.Start!.Value.ToTimeSpan(), s.End!.Value.ToTimeSpan()))],
@@ -110,7 +113,7 @@ internal static class WorkingTime
         var hours = ordered.Sum(s => (s.End - s.Start).TotalHours);
         if (rules.MaxHoursPerDay is { } max && hours > max)
         {
-            warnings.Add($"Mehr als {max:0} Stunden Arbeitszeit ({hours:0.#} h).");
+            warnings.Add(string.Create(German, $"Mehr als {max:0} Stunden Arbeitszeit ({hours:0.#} h)."));
         }
 
         if (ordered.Zip(ordered.Skip(1)).Any(p => p.Second.Start < p.First.End))
@@ -123,7 +126,7 @@ internal static class WorkingTime
             var span = (ordered.Max(s => s.End) - ordered[0].Start).TotalHours;
             if (rules.MaxDaySpanHours is { } maxSpan && span > maxSpan)
             {
-                warnings.Add($"Arbeitstag länger als {maxSpan:0} Stunden einschließlich Pausen ({span:0.#} h).");
+                warnings.Add(string.Create(German, $"Arbeitstag länger als {maxSpan:0} Stunden einschließlich Pausen ({span:0.#} h)."));
             }
 
             if (previousEnd is { } end)
@@ -131,7 +134,7 @@ internal static class WorkingTime
                 var rest = TimeSpan.FromHours(24) - end + ordered[0].Start;
                 if (rest.TotalHours < rules.MinRestHours)
                 {
-                    warnings.Add($"Nur {rest.TotalHours:0.#} Stunden Ruhezeit seit dem Vortag (mindestens {rules.MinRestHours:0}).");
+                    warnings.Add(string.Create(German, $"Nur {rest.TotalHours:0.#} Stunden Ruhezeit seit dem Vortag (mindestens {rules.MinRestHours:0})."));
                 }
             }
 
@@ -140,7 +143,7 @@ internal static class WorkingTime
                 var breakMinutes = ordered.Zip(ordered.Skip(1)).Sum(p => Math.Max(0, (p.Second.Start - p.First.End).TotalMinutes));
                 if (breakMinutes < required)
                 {
-                    warnings.Add($"Pause zu kurz: {breakMinutes:0} von {required} Minuten bei {hours:0.#} h Arbeit.");
+                    warnings.Add(string.Create(German, $"Pause zu kurz: {breakMinutes:0} von {required} Minuten bei {hours:0.#} h Arbeit."));
                 }
             }
         }
@@ -159,7 +162,7 @@ internal static class WorkingTime
         var warnings = new List<string>();
         if (hoursPerWeek > rules.MaxHoursPerWeek)
         {
-            warnings.Add($"Mehr als {rules.MaxHoursPerWeek:0} Stunden pro Woche ({hoursPerWeek:0.#} h).");
+            warnings.Add(string.Create(German, $"Mehr als {rules.MaxHoursPerWeek:0} Stunden pro Woche ({hoursPerWeek:0.#} h)."));
         }
 
         if (Enumerable.Range(0, Math.Max(0, worked.Count - 6)).Any(i => worked.Skip(i).Take(7).All(w => w)))

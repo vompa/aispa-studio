@@ -1,3 +1,4 @@
+using System.Globalization;
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Scheduling;
 using AispaStudio.Api.Tenancy;
@@ -169,7 +170,7 @@ internal sealed class CardTerminalService(AispaDbContext db, IEnumerable<ICardTe
         if (request.Amount <= 0 || decimal.Round(request.Amount, 2) != request.Amount || request.Amount > open - reserved)
         {
             return new PosError(PosErrorKind.Invalid, nameof(request.Amount),
-                $"Betrag zwischen 0,01 und {open - reserved:0.00}; mehr ist auf der Rechnung nicht offen.");
+                string.Create(CultureInfo.GetCultureInfo("de-AT"), $"Betrag zwischen 0,01 und {open - reserved:0.00}; mehr ist auf der Rechnung nicht offen."));
         }
 
         var location = await db.Locations.AsNoTracking().FirstAsync(l => l.Id == register.LocationId, ct);

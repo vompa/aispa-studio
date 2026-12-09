@@ -120,7 +120,7 @@ public sealed class ActivityTests
         var paid = await RowOfAsync(Entry(2, Local(10, 5), ActivityKind.Paid, "Bezahlt bar", amount: 85m, method: "Bar", receipt: "2026-0412"));
         var voided = await RowOfAsync(Entry(3, Local(10, 6), ActivityKind.ReceiptVoided, "Beleg storniert", amount: -85m, method: "Bar", receipt: "2026-0413"));
 
-        Assert.Equal(("Zahlung", "Anna Huber", "Rita", " · Rezeption · Bar · Beleg Nr. 2026-0412", "85,00 €", false),
+        Assert.Equal(("Zahlung", "Anna Huber", "Rita", " · Rezeption · Bar · Beleg 2026-0412", "85,00 €", false),
             (paid.KindText, paid.Core, paid.Actor, paid.MetaTail, paid.AmountText, paid.IsNegativeAmount));
         Assert.Equal(("-85,00 €", true), (voided.AmountText, voided.IsNegativeAmount));
     }
@@ -155,8 +155,8 @@ public sealed class ActivityTests
         var voided = await RowOfAsync(Entry(3, Local(10, 6), ActivityKind.ReceiptVoided, "Beleg storniert", amount: -85m, receipt: "413", original: "410"));
 
         Assert.Equal("Anna Huber · Hot-Stone-Massage + 2 weitere · Mi 03.03., 15:00", paid.Core);
-        Assert.Equal("Rita · Rezeption · Karte · Beleg Nr. 412", paid.Meta);
-        Assert.Equal(("Beleg storniert", "Anna Huber · Beleg Nr. 413 · zu Beleg Nr. 410", true), (voided.KindText, voided.Core, voided.IsNegativeAmount));
+        Assert.Equal("Rita · Rezeption · Karte · Beleg 412", paid.Meta);
+        Assert.Equal(("Beleg storniert", "Anna Huber · Beleg 413 · zu Beleg 410", true), (voided.KindText, voided.Core, voided.IsNegativeAmount));
     }
 
     [Fact]
@@ -526,7 +526,7 @@ public sealed class ActivityTests
         await row.OpenOriginalCommand.ExecuteAsync(null);
 
         Assert.Equal((original, voided.OriginalReceiptIssuedAt!.Value), requested);
-        Assert.Equal(("zu Beleg Nr. 410", ""), (row.OriginalText, row.OriginalPlain));
+        Assert.Equal(("zu Beleg 410", ""), (row.OriginalText, row.OriginalPlain));
 
         // Im Panel stehen beim Storno-Beleg zwei Knöpfe; der zweite öffnet ebenfalls das Original.
         requested = null;
@@ -545,7 +545,7 @@ public sealed class ActivityTests
         await viewer.RefreshAsync();
         var plain = Assert.IsType<ActivityRow>(viewer.Rows[1]);
         Assert.False(plain.IsOriginalLink);
-        Assert.Equal("zu Beleg Nr. 410", plain.OriginalPlain);
+        Assert.Equal("zu Beleg 410", plain.OriginalPlain);
         Assert.False(viewer.CanOpenReceipt);
     }
 

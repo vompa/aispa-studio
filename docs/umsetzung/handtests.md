@@ -55,6 +55,19 @@ Expected: Die Kassa lehnt ab und nennt, zuerst die Anzahlung zurückzugeben.
 Closes: Aufgaben T-255 (P4, P12, P13; P11 offen) und T-236
 Result: ☐
 
+### T-257 – Paar-Panel-Datum, Verlauf, Zahlenformat, Mail
+Start: Windows-App mit Beispieldaten, als Inhaberin.
+1. Im Kalender eine Paar-Buchung beginnen und ein anderes Datum wählen.
+Expected: Kopf, Knopf und Kalender zeigen den neuen Tag.
+2. Eine Rechnung bar bezahlen und den Verlauf der Rechnung öffnen.
+Expected: Der Eintrag lautet „… kassiert von …“ und „Beleg K1 Nr. …“ steht nur einmal mit „Nr.“.
+3. Berichte → Pflichtberichte öffnen, eine Arbeitszeit über der Grenze ansehen.
+Expected: Die Stundenangabe steht mit Komma, nicht mit Punkt.
+4. Kunden importieren, Schritt zum Datumsformat.
+Expected: Am Feld steht ein Satz, dass andere eindeutige Schreibweisen trotzdem gelesen werden.
+Closes: Aufgaben T-257, T-268
+Result: ☐
+
 ### T-256 – Beleg, Lager, Berichte-Kacheln, KI-Knopf
 Start: Windows-App mit Beispieldaten, als Inhaberin; Fenster 1280 × 720.
 1. In der Kassa eine Rechnung bezahlen.

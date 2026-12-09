@@ -1,3 +1,4 @@
+using System.Globalization;
 using AispaStudio.Api.Roster;
 using AispaStudio.Contracts;
 
@@ -42,7 +43,7 @@ internal static class CalendarBreaks
                 var taken = busy.Where(b => b.EmployeeId == own.Key).OrderBy(b => b.From).ToList();
                 if (LongestFree(spans, taken) < missing)
                 {
-                    warning = $"Keine Zeit mehr für die gesetzliche Pause: {required} Min. bei {worked / 60:0.#} Std. Dienst"
+                    warning = string.Create(CultureInfo.GetCultureInfo("de-AT"), $"Keine Zeit mehr für die gesetzliche Pause: {required} Min. bei {worked / 60:0.#} Std. Dienst")
                         + (planned > 0 ? $", {planned} Min. eingetragen." : ".");
                 }
             }

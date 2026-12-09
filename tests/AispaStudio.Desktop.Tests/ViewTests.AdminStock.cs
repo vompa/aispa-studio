@@ -399,7 +399,7 @@ public sealed partial class ViewTests
             await ClickOrder(window, "Mengen der Bestellung 7 speichern");
             await Pump(Settling);
 
-            Assert.True(Shows(window, "Gib eine Zahl ab 0 ein, z. B. 500."));
+            Assert.True(Shows(window, "Eine Zahl ab 0 eingeben, zum Beispiel 500."));
             Assert.Equal(0, CallsTo(api, $"PUT /api/stock/orders/{OrderId}"));
             return shell.AdminPage;
         }, api);
@@ -537,7 +537,7 @@ public sealed partial class ViewTests
             await Pump(Settling);
             await ClickOrder(window, "Lieferung zu Bestellung 7 buchen");
 
-            Assert.True(Shows(window, "Gib eine Zahl ab 0 ein, z. B. 500."));
+            Assert.True(Shows(window, "Eine Zahl ab 0 eingeben, zum Beispiel 500."));
             Assert.Equal(0, CallsTo(api, $"POST /api/stock/orders/{OrderId}/deliveries"));
             return shell.AdminPage;
         }, api);

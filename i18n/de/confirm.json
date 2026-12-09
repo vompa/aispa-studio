@@ -89,7 +89,8 @@
       "text": "Feld in AISPA"
     },
     "formField11": {
-      "label": "Datumsformat"
+      "label": "Datumsformat",
+      "help": "Der Import liest auch andere eindeutige Schreibweisen."
     },
     "importDateFormat": {
       "automationName": "Datumsformat"

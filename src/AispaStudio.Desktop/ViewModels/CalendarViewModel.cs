@@ -443,7 +443,7 @@ public partial class CalendarViewModel : LocalizedViewModel
     partial void OnDateChanged(DateOnly value)
     {
         // Die gemeinsame Buchung gilt für einen Tag; die Bereiche zeigen den neuen Tag.
-        if (GroupBooking is not null)
+        if (GroupBooking is { } group && group.Date != value)
         {
             NewEntry = null;
         }

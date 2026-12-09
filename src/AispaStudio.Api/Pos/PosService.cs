@@ -816,7 +816,7 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
                     if (article is null)
                     {
                         throw PosFailure.Invalid(nameof(input.AreaVisitId),
-                            $"Für „{room.Name}“ ist kein Artikel für den Eintritt hinterlegt (Stammdaten › Standorte › Räume).");
+                            $"Für „{room.Name}“ ist kein Artikel für den Eintritt hinterlegt (Verwaltung › Betrieb › Standorte & Räume › Räume).");
                     }
 
                     var zone = await ZoneAsync(register, ct);

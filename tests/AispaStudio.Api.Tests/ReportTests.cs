@@ -420,6 +420,21 @@ public sealed class ReportTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task Offene_Gutscheine_nennen_den_Behandlungsgutschein_wie_die_Kassa()
+    {
+        var spa = await TestSpa.CreateAsync(fixture, Ct);
+        var register = await RegisterAsync(spa);
+        var bill = await spa.PostAsync<BillDto>("/api/pos/bills", new BillInput(register.Id, null, []), Ct);
+        bill = await spa.PostAsync<BillDto>($"/api/pos/bills/{bill.Id}/lines",
+            new BillLineInput(BillLineKind.Voucher, null, null, 1, 80m, 0, null, null, null, VoucherKind.SinglePurpose, spa.MassageTreatment.Id), Ct);
+        await CheckoutAsync(spa, bill);
+
+        var report = await ManagementAsync(spa, ViennaToday, ViennaToday);
+
+        Assert.Equal("Behandlungsgutschein", Assert.Single(report.OpenVouchers!.Rows).Kind);
+    }
+
+    [Fact]
     public async Task Offene_Gutscheine_stehen_einzeln_mit_maskiertem_Code_und_nur_mit_Beträgen()
     {
         var spa = await TestSpa.CreateAsync(fixture, Ct);

@@ -166,7 +166,7 @@ public sealed class GroupAndAreaTests
         Assert.True(group.IsOffline);
         Assert.StartsWith("Ohne Verbindung: Beginn selbst eintragen", group.SlotsNote, StringComparison.Ordinal);
         group.OfflineStartText = "14:30";
-        Assert.Equal("14:30 vormerken", group.BookText);
+        Assert.Equal("Mo. 1.3. 14:30 vormerken", group.BookText);
         await group.BookCommand.ExecuteAsync(null);
 
         var pending = Assert.Single(cache.Pending);
@@ -189,6 +189,29 @@ public sealed class GroupAndAreaTests
         Assert.Equal(1, await client.SyncAsync(TestContext.Current.CancellationToken));
         Assert.Empty(cache.Pending);
         Assert.Empty(cache.Failed);
+    }
+
+    [Fact]
+    public async Task Anderes_Datum_wechselt_Kopf_Knopf_und_Kalendertag()
+    {
+        var api = Api().On(Availability, new List<GroupSlot> { Slot(13) })
+            .On($"GET /api/locations/{TestData.LocationId}/calendar?date=2027-03-02", TestData.Day());
+        var vm = await OpenAsync(api);
+        vm.OpenGroupBookingCommand.Execute(null);
+        var group = vm.GroupBooking!;
+        await group.SearchSlotsAsync();
+        group.Slot = group.Slots[0];
+        var changed = new List<string?>();
+        group.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        group.DateText = "02.03.2027";
+
+        Assert.Contains(nameof(GroupBookingViewModel.PanelSubtitle), changed);
+        Assert.Equal(new DateOnly(2027, 3, 2), vm.Date);
+        Assert.Same(group, vm.GroupBooking);
+        await group.SearchSlotsAsync();
+        group.Slot = group.Slots[0];
+        Assert.Equal(UiText.T("group.booking.bookText", new { text = "Di. 2.3. 13:00" }), group.BookText);
     }
 
     [Fact]

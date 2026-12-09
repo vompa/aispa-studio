@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
+using AispaStudio.Api.Mail;
+using AispaStudio.Api.Scheduling;
 using AispaStudio.Contracts;
 
 namespace AispaStudio.Api.Tests;
@@ -48,6 +50,9 @@ public sealed class AbsenceTests(ApiFixture fixture)
         var guest = await spa.PostAsync<CustomerDto>("/api/customers", new CustomerInput("Maria", "Tag", email, null, null, null), Ct);
         var appointment = await TestSpa.ReadAsync<AppointmentDto>(await spa.BookAsync(TestSpa.At(10), Ct, employee: spa.Anna.Id, customer: guest.Id), Ct);
         await VacationAsync(spa, spa.Ben.Id, TestSpa.Monday);
+        var place = spa.Location;
+        await spa.PutAsync<LocationDto>($"/api/locations/{place.Id}",
+            new LocationInput(place.Name, place.TimeZone, place.Currency, place.OpeningHours, place.Region, new LocationContact(null, null, null, "+43 1 5120000", null)), Ct);
 
         var item = Assert.Single((await ProposeAsync(spa, spa.Anna.Id)).Items);
 
@@ -67,6 +72,7 @@ public sealed class AbsenceTests(ApiFixture fixture)
 
         Assert.Equal(TestSpa.At(10).AddDays(7), Assert.Single(result.Moved).Start);
         Assert.Contains("Wie besprochen verschieben wir Ihren Termin", mail.Text, StringComparison.Ordinal);
+        Assert.Contains("oder rufen Sie uns unter +43 1 5120000 an", mail.Text, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -170,6 +176,22 @@ public sealed class AbsenceTests(ApiFixture fixture)
             new AbsenceProposalRequest(spa.Anna.Id, TestSpa.Monday), TestSpa.Json, Ct);
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("+43 1 234 567", "oder rufen Sie uns unter +43 1 234 567 an")]
+    [InlineData(null, "Passt Ihnen das nicht, antworten Sie einfach auf diese Mail.")]
+    public void Die_Mail_zur_Verschiebung_nennt_die_Nummer_nur_wenn_es_eine_gibt(string? phone, string expected)
+    {
+        var start = new DateTimeOffset(2027, 3, 1, 9, 0, 0, TimeSpan.Zero);
+        var appointment = new AppointmentDto(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "Massage", Guid.NewGuid(), "Muster", Guid.NewGuid(), Guid.NewGuid(), null,
+            start, start.AddHours(1), start, start.AddHours(1), AppointmentStatus.Booked, 79m, null, start);
+
+        var mail = AbsenceAssistant.ChangedMail("gast@example.test", new GuestName("Frau Muster", "Frau Muster"), appointment, start, "Ben", "Wien",
+            TimeZoneInfo.Utc, phone: phone);
+
+        Assert.Contains(expected, mail.Text, StringComparison.Ordinal);
+        Assert.DoesNotContain("rufen Sie uns an", mail.Text, StringComparison.Ordinal);
     }
 
     [Fact]
