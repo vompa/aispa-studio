@@ -25,6 +25,13 @@ public partial class StockView : UserControl
     public StockView()
     {
         InitializeComponent();
+        WindowBinding.Follow(this, window =>
+        {
+            if (DataContext is StockViewModel model)
+            {
+                StorageFileSaver.BindWindow(model, window);
+            }
+        });
         StockScroll.SizeChanged += (_, _) => FitSetup();
         StockTop.SizeChanged += (_, _) => FitSetup();
         DataContextChanged += (_, _) =>
@@ -55,7 +62,6 @@ public partial class StockView : UserControl
         _model = DataContext as StockViewModel;
         if (_model is not null)
         {
-            _model.Files ??= new StorageFileSaver(this);
             _model.PropertyChanged += OnModelChanged;
             _model.UsageRequested += ShowUsage;
             _model.Todo.ExpiringRequested += ShowExpiring;

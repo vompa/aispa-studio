@@ -25,6 +25,13 @@ public partial class ActivityView : UserControl
         List.AddHandler(ScrollViewer.ScrollChangedEvent, OnScrollChanged);
         List.DoubleTapped += OnListDoubleTapped;
         SizeChanged += (_, e) => _activity?.SetBarWidth(e.NewSize.Width);
+        WindowBinding.Follow(this, window =>
+        {
+            if (DataContext is ActivityViewModel model)
+            {
+                StorageFileSaver.BindWindow(model.Files, model, window, saver => model.Files = saver);
+            }
+        });
     }
 
     private ActivityViewModel? _activity;
@@ -40,7 +47,6 @@ public partial class ActivityView : UserControl
         _activity = DataContext as ActivityViewModel;
         if (_activity is not null)
         {
-            _activity.Files = new StorageFileSaver(this);
             _activity.EntryOpened += FocusPanel;
             _activity.SetBarWidth(Bounds.Width);
             _activity.PanelClosed += FocusList;

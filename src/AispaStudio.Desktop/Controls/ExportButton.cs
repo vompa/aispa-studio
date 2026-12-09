@@ -1,7 +1,6 @@
 using AispaStudio.Desktop.Localization;
 using AispaStudio.Desktop.ViewModels;
 using AispaStudio.Desktop.Views;
-using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Data;
@@ -34,19 +33,17 @@ public sealed class ExportButton : Button
         Bind(ToolTip.TipProperty, new TExtension(TextKeys.Keys.Controls.ExportButton.Hint).ProvideValue());
         Bind(AutomationProperties.NameProperty, new TExtension(TextKeys.Keys.Controls.ExportButton.Label).ProvideValue());
         DataContextChanged += (_, _) => Bind(DataContext as ExportViewModel);
+        WindowBinding.Follow(this, window =>
+        {
+            if (_model is not null)
+            {
+                StorageFileSaver.BindWindow(_model, window);
+            }
+        });
         IsVisible = false;
     }
 
     protected override Type StyleKeyOverride => typeof(Button);
-
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToVisualTree(e);
-        if (_model is not null)
-        {
-            _model.Files ??= new StorageFileSaver(this);
-        }
-    }
 
     private void Bind(ExportViewModel? model)
     {
@@ -67,11 +64,6 @@ public sealed class ExportButton : Button
         foreach (var option in model.Options)
         {
             _menu.Items.Add(new MenuItem { Header = option.Label, Command = model.ExportCommand, CommandParameter = option });
-        }
-
-        if (TopLevel.GetTopLevel(this) is not null)
-        {
-            model.Files ??= new StorageFileSaver(this);
         }
 
         ShowBusy(model.IsBusy);

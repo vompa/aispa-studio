@@ -10690,3 +10690,14 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Handbuchbilder:** keine neu erzeugt.
 - **Beim Schreiben festgestellt (nicht behoben):** Keine Oberfläche erfasst eine Anzahlung an der Kassa (zwei Reviewer bestätigt, T-265). Eine schon geöffnete Zahlungsseite lässt sich nach Barzahlung noch abschließen (T-266, nicht nachgestellt). Die Mail „Karte hinterlegen“ nennt die abgelaufene Frist nicht (T-267). Eine Mail des Ausfall-Assistenten bittet ohne Nummer um Anruf (T-268). Die Absage durch das Team erstattet nicht automatisch (T-269). Storno-Rückfrage und späte Absage kennen die Kassa-Anzahlung nicht (T-270). Der Hinweis „Rechtzeitig storniert; die Erstattung läuft über das Storno des Anzahlungsbelegs“ klingt automatisch, ist es aber nicht. Nach zurückgenommener Schließzeit-Absage mit Erstattung gibt es keinen Weg zu einer neuen Anzahlung. `CancellableUntil` und die beim Buchen gespeicherten Fristen können nach einer Änderung am Standort auseinanderlaufen.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): kurze Sätze, keine Ausrufezeichen, Begriffe wie in Oberfläche und Hilfe.
+
+## Datei-Dialoge nach einem Seitenwechsel (Aufgabe T-252, 09.12.2026)
+
+- **Auftrag** (Auftraggeber, 09.12.2026): „Arbeite jetzt erstmal alles durch, dev bleibt vorerst der gemeinsame Stand, pushen nach meiner Durchsicht.“ Befunde E1, C3 und E2 der [Arbeitsanweisung](arbeitsanweisung-handtest-2026-12.md).
+- **Was:** Export, Import, Terminliste, Auskunft als Datei, Kopieren und „Link öffnen“ gehen auch nach einem Seitenwechsel. Esc schließt den Kunden-Import auch in Schritt 3.
+- **Ursache:** Das ViewModel lebt länger als die Ansicht. Der Adapter hing mit `??=` an der ersten Ansicht, die danach kein Fenster mehr hat. Bei Esc verlor der Dialog beim Warten den Fokus.
+- **Detailentscheidungen:** Eine Regel (`Views/WindowBinding`): Der Adapter hängt am Fenster, ein von außen gesetzter bleibt, nach Abmelden oder Serverwechsel wirkt er nicht mehr. `IFileSaver` und `IFilePicker` bleiben unverändert; die ursprünglich vorgesehene Meldung „kein Fenster“ entfällt, weil der Fall damit nicht mehr auftritt. Der Dialog gibt den Fokus nach dem Warten zurück; das gilt für alle Rückfragedialoge.
+- **Geprüft:** Tests zuerst rot (3 von 4). `FileDialogBindingTests`, `DocumentActionsTests`, `CustomerImportFlowTests`, `AppointmentFilesTests`, `ActivityTests`, `ActivityPanelTests`, `StorageFileSaverLifetimeTests` und ausgewählte `ViewTests` grün; Format-Prüfung 0; kalter Review mit einer Warnung (Verlauf und Kassa), behoben und nachgeprüft.
+- **Nicht geprüft:** volle Suite und Handtest an der App (folgen am Ende des Auftrags), eigene Seitenwechsel-Tests je Maske, Esc ohne vom Test gesetzten Fokus.
+- **Handbuchbilder:** keine, es ändert sich keine Ansicht.
+- **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): keine neuen Texte in der Oberfläche.

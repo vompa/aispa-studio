@@ -34,6 +34,13 @@ public partial class PersonCardView : UserControl
     public PersonCardView()
     {
         InitializeComponent();
+        WindowBinding.Follow(this, window =>
+        {
+            if (DataContext is PersonCardViewModel { CalendarFile: { } calendarFile })
+            {
+                StorageFileSaver.BindWindow(calendarFile.Files, calendarFile, window, saver => calendarFile.Files = saver);
+            }
+        });
         DataContextChanged += (_, _) =>
         {
             if (_card is not null)
@@ -45,11 +52,6 @@ public partial class PersonCardView : UserControl
             if (_card is null)
             {
                 return;
-            }
-
-            if (_card.CalendarFile is { } calendarFile)
-            {
-                calendarFile.Files ??= new StorageFileSaver(this);
             }
 
             _card.SectionRequested += ShowSection;

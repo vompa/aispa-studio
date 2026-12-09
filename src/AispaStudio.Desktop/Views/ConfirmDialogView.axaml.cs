@@ -18,12 +18,14 @@ public partial class ConfirmDialogView : UserControl
     private ConfirmDialogHost? _host;
     private ConfirmDialogViewModel? _dialog;
     private IInputElement? _trigger;
+    private Control? _lastFocused;
 
     public ConfirmDialogView()
     {
         InitializeComponent();
         DataContextChanged += (_, _) => Subscribe();
         AddHandler(KeyDownEvent, OnKey, RoutingStrategies.Tunnel);
+        AddHandler(GotFocusEvent, (_, e) => _lastFocused = e.Source as Control);
         SizeChanged += (_, _) => FitCard();
     }
 
@@ -63,13 +65,17 @@ public partial class ConfirmDialogView : UserControl
         if (_dialog is not null)
         {
             _dialog.FocusRequested -= FocusField;
+            _dialog.PropertyChanged -= OnDialogChanged;
         }
 
         _dialog = _host?.Current;
         if (_dialog is not null)
         {
             _dialog.FocusRequested += FocusField;
+            _dialog.PropertyChanged += OnDialogChanged;
         }
+
+        _lastFocused = null;
 
         if (_host?.Current is { } dialog)
         {
@@ -92,6 +98,26 @@ public partial class ConfirmDialogView : UserControl
                 }
             }, DispatcherPriority.Loaded);
         }
+    }
+
+    /// <summary>
+    /// Wartet der Dialog auf den Server, sperrt er den Knopf mit dem Fokus; der Fokus verlässt dann die Karte, und Esc käme hier nicht mehr an (T-252).
+    /// Danach geht er auf dasselbe Element zurück, sonst auf „Abbrechen“, damit Enter nichts Neues auslöst.
+    /// </summary>
+    private void OnDialogChanged(object? sender, PropertyChangedEventArgs e) => Dispatcher.UIThread.Post(RestoreFocus, DispatcherPriority.Background);
+
+    private void RestoreFocus()
+    {
+        var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
+        if (_host?.Current is null || _lastFocused is null || focused is Control { IsEffectivelyVisible: true, IsEffectivelyEnabled: true } and not TopLevel)
+        {
+            return;
+        }
+
+        var target = _lastFocused is { IsEffectivelyVisible: true, IsEffectivelyEnabled: true } && this.IsVisualAncestorOf(_lastFocused)
+            ? _lastFocused
+            : this.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.Name == "CancelButton");
+        target?.Focus(NavigationMethod.Tab);
     }
 
     /// <summary>Nach einem Fehler beim Bestätigen bekommt das erste ungültige Feld den Fokus; heißt ein Feld in mehreren Zeilen gleich, die Zeile mit der fehlenden Antwort (masken.md, R8).</summary>

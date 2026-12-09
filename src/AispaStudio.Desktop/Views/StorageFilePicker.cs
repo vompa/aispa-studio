@@ -7,11 +7,18 @@ using Avalonia.Platform.Storage;
 namespace AispaStudio.Desktop.Views;
 
 /// <summary>Der Dateidialog von Windows für die Masken der Verwaltung: wählt eine Datei und liest sie als UTF-8-Text, wenn sie nicht größer als das Limit ist.</summary>
-public sealed class StorageFilePicker(Visual host) : IFilePicker
+public sealed class StorageFilePicker(Visual host) : IFilePicker, IWindowDefault
 {
+    private WindowOwner? Owner { get; init; }
+    WindowOwner? IWindowDefault.Owner => Owner;
+    private bool CanOpen => Owner?.IsCurrent != false;
+
+    internal static void BindWindow(IFilePicker? current, object model, TopLevel window, Action<IFilePicker> set) =>
+        WindowBinding.Bind(current, model, window, owner => new StorageFilePicker(owner.Window) { Owner = owner }, set);
+
     public async Task<PickedFile?> PickTextAsync(string title, string typeName, IReadOnlyList<string> patterns, long maxBytes)
     {
-        if (TopLevel.GetTopLevel(host)?.StorageProvider is not { CanOpen: true } storage)
+        if (!CanOpen || TopLevel.GetTopLevel(host)?.StorageProvider is not { CanOpen: true } storage)
         {
             return null;
         }
@@ -22,7 +29,7 @@ public sealed class StorageFilePicker(Visual host) : IFilePicker
             AllowMultiple = false,
             FileTypeFilter = [new FilePickerFileType(typeName) { Patterns = [.. patterns] }],
         }).ConfigureAwait(true);
-        if (files is not [var file])
+        if (files is not [var file] || !CanOpen)
         {
             return null;
         }
@@ -45,7 +52,7 @@ public sealed class StorageFilePicker(Visual host) : IFilePicker
 
     public async Task<PickedBytes?> PickFileAsync(string title, string typeName, IReadOnlyList<string> patterns, long maxBytes)
     {
-        if (TopLevel.GetTopLevel(host)?.StorageProvider is not { CanOpen: true } storage)
+        if (!CanOpen || TopLevel.GetTopLevel(host)?.StorageProvider is not { CanOpen: true } storage)
         {
             return null;
         }
@@ -56,7 +63,7 @@ public sealed class StorageFilePicker(Visual host) : IFilePicker
             AllowMultiple = false,
             FileTypeFilter = [new FilePickerFileType(typeName) { Patterns = [.. patterns] }],
         }).ConfigureAwait(true);
-        if (files is not [var file])
+        if (files is not [var file] || !CanOpen)
         {
             return null;
         }

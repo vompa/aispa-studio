@@ -26,13 +26,13 @@ public partial class RosterPlanView : UserControl
         InitializeComponent();
         PlanRoot.LayoutUpdated += (_, _) => PlaceDay();
         AddHandler(KeyDownEvent, OnKeyDown);
-        DataContextChanged += (_, _) =>
+        WindowBinding.Follow(this, window =>
         {
             if (DataContext is RosterPlanViewModel plan)
             {
-                plan.Files ??= new StorageFileSaver(this);
+                StorageFileSaver.BindWindow(plan.Files, plan, window, saver => plan.Files = saver);
             }
-        };
+        });
     }
 
     /// <summary>Esc schließt den offenen Tag (wie „Schließen“, mit der Rückfrage bei Änderungen) und setzt den Fokus auf seine Zelle zurück; ein offenes Feld oder eine Liste hat Esc vorher verbraucht.</summary>

@@ -9,12 +9,12 @@ public partial class PersonHrFileView : UserControl
     public PersonHrFileView()
     {
         InitializeComponent();
-        DataContextChanged += (_, _) =>
+        WindowBinding.Follow(this, window =>
         {
             if (DataContext is PersonHrFileViewModel model)
             {
-                model.Files ??= new StorageFileSaver(this);
+                StorageFileSaver.BindWindow(model, window);
             }
-        };
+        });
     }
 }

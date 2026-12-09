@@ -55,6 +55,15 @@ public partial class CalendarView : UserControl
     public CalendarView()
     {
         InitializeComponent();
+        WindowBinding.Follow(this, window =>
+        {
+            if (ViewModel is { } vm)
+            {
+                WindowContactActions.BindWindow(vm.ContactActions, vm, window, actions => vm.ContactActions = actions);
+                StorageFilePicker.BindWindow(vm.Files, vm, window, picker => vm.Files = picker);
+                StorageFileSaver.BindWindow(vm.FileSaver, vm, window, saver => vm.FileSaver = saver);
+            }
+        });
         BodyScroll.ScrollChanged += (_, _) =>
         {
             AlignHeaderScrolls();
@@ -162,9 +171,6 @@ public partial class CalendarView : UserControl
             vm.RequestOpened += FocusRequest;
             vm.PanelOpened += FocusPanel;
             vm.PanelFocusRequested += FocusInPanel;
-            vm.ContactActions ??= new WindowContactActions(this);
-            vm.Files ??= new StorageFilePicker(this);
-            vm.FileSaver ??= new StorageFileSaver(this);
             vm.ColumnRevealRequested += RevealColumn;
             vm.MarkMovedByKey += FocusCard;
             vm.PropertyChanged += OnViewModelChanged;
@@ -1029,11 +1035,18 @@ public partial class CalendarView : UserControl
     }
 
     /// <summary>Öffnet Links und kopiert Text für die Kontaktzeilen im Termin-Panel über das Fenster, in dem der Kalender steht.</summary>
-    internal sealed class WindowContactActions(Visual owner) : Services.IContactActions
+    internal sealed class WindowContactActions(Visual host) : Services.IContactActions, IWindowDefault
     {
+        private WindowOwner? Owner { get; init; }
+        WindowOwner? IWindowDefault.Owner => Owner;
+        private TopLevel? Window => Owner?.IsCurrent != false ? TopLevel.GetTopLevel(host) : null;
+
+        internal static void BindWindow(Services.IContactActions? current, object model, TopLevel window, Action<Services.IContactActions> set) =>
+            WindowBinding.Bind(current, model, window, owner => new WindowContactActions(owner.Window) { Owner = owner }, set);
+
         public async Task LaunchAsync(Uri uri)
         {
-            if (TopLevel.GetTopLevel(owner)?.Launcher is { } launcher)
+            if (Window?.Launcher is { } launcher)
             {
                 await launcher.LaunchUriAsync(uri).ConfigureAwait(true);
             }
@@ -1041,7 +1054,7 @@ public partial class CalendarView : UserControl
 
         public async Task CopyAsync(string text)
         {
-            if (TopLevel.GetTopLevel(owner)?.Clipboard is { } clipboard)
+            if (Window?.Clipboard is { } clipboard)
             {
                 await clipboard.SetTextAsync(text).ConfigureAwait(true);
             }

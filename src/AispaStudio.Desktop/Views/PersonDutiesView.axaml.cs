@@ -9,13 +9,13 @@ public partial class PersonDutiesView : UserControl
     public PersonDutiesView()
     {
         InitializeComponent();
-        DataContextChanged += (_, _) =>
+        WindowBinding.Follow(this, window =>
         {
             if (DataContext is PersonDutiesViewModel model)
             {
-                model.Picker ??= new StorageFilePicker(this);
-                model.Files ??= new StorageFileSaver(this);
+                StorageFilePicker.BindWindow(model.Picker, model, window, picker => model.Picker = picker);
+                StorageFileSaver.BindWindow(model, window);
             }
-        };
+        });
     }
 }

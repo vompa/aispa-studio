@@ -19,13 +19,13 @@ public partial class TimesheetView : UserControl
     public TimesheetView()
     {
         InitializeComponent();
-        DataContextChanged += (_, _) =>
+        WindowBinding.Follow(this, window =>
         {
             if (DataContext is TimesheetViewModel times)
             {
-                times.Files ??= new StorageFileSaver(this);
+                StorageFileSaver.BindWindow(times.Files, times, window, saver => times.Files = saver);
             }
-        };
+        });
     }
 
     /// <summary>
