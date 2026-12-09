@@ -21,6 +21,10 @@ Sagt der Betrieb Termine einer Schließzeit ab, gelten die Absageregeln als eing
 
 Von Hand ist nichts zu tun. Ging der Storno nicht, meldet die App das, zum Beispiel bei einer Kassa außer Betrieb. Dann die Anzahlung wie unten beschrieben retournieren. Mehr: [Termine absagen](hilfe:schliesszeiten-termine-absagen#anzahlung).
 
+## Bei „Spa sagt ab“ am Termin {#spa-sagt-ab}
+
+Das Team storniert einen einzelnen Termin und wählt **Spa sagt ab**. Eine online bezahlte Anzahlung geht dann selbst über den Storno-Beleg zurück. Der Beleg nennt „Vom Betrieb abgesagt; Anzahlung wird erstattet“. Eine an der Kassa bezahlte Anzahlung bleibt offen und geht von Hand zurück. Mehr: [Termin stornieren](hilfe:kalender-termin-stornieren).
+
 ## In allen anderen Fällen {#von-hand}
 
 In diesen Fällen retourniert ein Manager oder der Inhaber die Anzahlung von Hand:
@@ -28,7 +32,8 @@ In diesen Fällen retourniert ein Manager oder der Inhaber die Anzahlung von Han
 - Der Gast hat nach der Frist abgesagt.
 - Der Gast ist nicht erschienen.
 - Der Gast soll aus Kulanz sein Geld zurückbekommen.
-- Das Spa sagt einen einzelnen Termin ab. Bei kurzfristiger Buchung ist dem Gast die Rückgabe zugesagt.
+- Das Spa sagt ab und der Gast hat an der Kassa angezahlt. Bei kurzfristiger Buchung ist dem Gast die Rückgabe zugesagt.
+- Das Spa sagt eine Serie oder eine ganze Buchung ab.
 
 So geht es:
 
@@ -46,14 +51,30 @@ So geht es:
 
 Bei einer Anzahlung über den Zahlungsanbieter lesen alle mit Kalender den Stand am Termin. Ein Beispiel: „Bezahlt, Anzahlungsbeleg erstellt“ mit Betrag und Prozent. Ab 100 % heißt der Abschnitt **Vorauszahlung**.
 
-Eine Anzahlung entsteht auf zwei Wegen:
+Eine Anzahlung entsteht auf drei Wegen:
 
 - bei der Online-Buchung,
-- mit **Anzahlung per Link** aus dem Terminfenster, siehe [Verlauf eines Termins](hilfe:kalender-termin-verlauf#ausfallgebuehr).
+- mit **Anzahlung per Link** aus dem Terminfenster, siehe [Verlauf eines Termins](hilfe:kalender-termin-verlauf#ausfallgebuehr),
+- an der Kassa mit **Anzahlung kassieren …** aus dem Terminfenster.
 
-An der Kassa der Windows-App lässt sich eine Anzahlung noch nicht erfassen. Dafür **Anzahlung per Link** verwenden. Eine Anzahlung nicht als Gutschein und nicht als Einlage buchen.
+## Anzahlung an der Kassa kassieren {#kassieren}
 
-Bei einer Anzahlung an der Kassa sehen nur Manager und Inhaber den Abschnitt am Termin.
+1. Im Kalender den Termin öffnen und **Anzahlung kassieren …** wählen.
+2. Den Betrag prüfen oder eingeben. Er darf den Preis nicht übersteigen.
+3. **Rechnung anlegen** wählen. Die Kassa zeigt eine Rechnung nur mit der Anzahlung.
+4. Die Rechnung wie gewohnt kassieren.
+
+Vorgeschlagen ist der Prozentsatz der Behandlung, sonst der des Standorts. Ohne Prozentsatz bleibt das Feld leer.
+
+Der Knopf steht nur bei künftigen, gebuchten Terminen und nur mit Verbindung. Er fehlt bei vorhandener Anzahlung, bei angeforderter oder hinterlegter Karte und bei Treatwell-Vorauszahlung. Eine Anzahlung nicht als Gutschein und nicht als Einlage buchen.
+
+Nach dem Storno des Anzahlungsbelegs zuerst die offene Anzahlungszeile entfernen. Erst dann erscheint der Knopf wieder.
+
+Danach steht am Termin „Anzahlung bezahlt“ mit Betrag, Zeitpunkt und Beleg. Das sehen alle, die buchen dürfen. Manager und Inhaber sehen stattdessen Betrag, Zahlungsweg und Beleg.
+
+## Im Einzelplatz {#einzelplatz}
+
+Ohne das Modul Online-Buchung fehlt der Knopf **Anzahlung retournieren …**. Dann den Anzahlungsbeleg an der Kassa mit **Stornieren** aufheben. Das Geld geht auf demselben Weg zurück. Mehr: [Beleg stornieren](hilfe:kassa-beleg-stornieren).
 
 ## Wer darf das {#rechte}
 
@@ -63,6 +84,7 @@ Eine Anzahlung retournieren nur **Manager und Inhaber**.
 - Dasselbe gilt für das **Storno des Anzahlungsbelegs** an der Kassa. Den Anzahlungsbeleg hebt nur die Leitung auf.
 - Bei Standortleitung und Rezeption ist „Stornieren“ gesperrt. Der Hinweis am Knopf sagt „Anzahlungsbelege storniert nur die Leitung.“ Mehr dazu unter [Beleg stornieren](hilfe:kassa-beleg-stornieren#rechte).
 - Die automatische Rückzahlung bei einer Absage wegen einer Schließzeit läuft weiter. Das gilt auch, wenn die Standortleitung die Absage auslöst.
+- **Spa sagt ab** dürfen alle wählen, die stornieren dürfen, also auch Rezeption und Standortleitung. Dann geht die online bezahlte Anzahlung zurück.
 
 ## Gut zu wissen {#hinweise}
 

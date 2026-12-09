@@ -345,6 +345,7 @@ export function AppointmentCard({
                 : t.cancelTooLate}
             {!appointment.canCancel && !lateFee && <CallUs phone={phone} />}
           </p>
+          {appointment.depositPaidAtSpa && <p className="hint">{t.depositAtSpa}</p>}
         </>
       )}
       {error && error !== t.required && (

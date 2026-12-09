@@ -1,4 +1,15 @@
 {
+  "registerDeposit": {
+    "title": "Anzahlung kassieren?",
+    "message": "Anzahlung für {{guest}}, höchstens {{price}}.",
+    "amountLabel": "Betrag",
+    "confirm": "Rechnung anlegen",
+    "amountInvalid": "Bitte einen Betrag bis {{price}} eingeben.",
+    "notPossible": "Für diesen Termin lässt sich keine Anzahlung kassieren.",
+    "needsConnection": "Eine Anzahlung lässt sich nur mit Verbindung kassieren.",
+    "substituteOpen": "Erst den Ersatzbeleg kassieren oder verwerfen, dann die Anzahlung kassieren.",
+    "emptyBillRemains": "Die Anzahlung ließ sich nicht anlegen ({{reason}}). Die leere Rechnung steht noch offen und lässt sich verwerfen."
+  },
   "settings": {
     "infoBar": {
       "title": "Kassa-Einstellungen nicht geladen",

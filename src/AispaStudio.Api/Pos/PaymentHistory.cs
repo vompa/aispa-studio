@@ -99,7 +99,10 @@ public sealed class PaymentHistory(AispaDbContext db, OnlineDbContext online)
                 ActivityKind.Deposit => $"Anzahlung {Money(depositSumByReceipt[original.Id])} {Way(receipt.Payments)}{by} (Beleg {code} Nr. {receipt.Number})",
                 _ => $"Bezahlt {Way(receipt.Payments)}: {Money(receipt.Total)}{by}{goods} (Beleg {code} Nr. {receipt.Number})",
             };
-            var channel = actor is not null ? ActivityChannel.Reception : kind == ActivityKind.Deposit ? ActivityChannel.Online : ActivityChannel.Background;
+            // Eine Anzahlung ist nur mit dem Pseudo-Benutzer online; eine ohne Person kassierte (Beispieldaten) gehört an die Rezeption.
+            var channel = actor is not null ? ActivityChannel.Reception
+                : kind != ActivityKind.Deposit ? ActivityChannel.Background
+                : receipt.CreatedByUserId == ReceiptOnlineDepositHandler.OnlineUser ? ActivityChannel.Online : ActivityChannel.Reception;
             var appointmentId = deposit?.AppointmentId ?? (appointmentIds.Count == 1 ? appointmentIds[0] : null);
             Guid? fee = feeByReceipt.TryGetValue(original.Id, out var feeAppointmentId) ? feeAppointmentId : null;
             appointmentId ??= fee;

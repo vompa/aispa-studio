@@ -771,6 +771,9 @@ function DetailsStep({
   const [refused, setRefused] = useState(false)
   const [privacy, setPrivacy] = useState(false)
   const [feeAccepted, setFeeAccepted] = useState(false)
+  // Meldet der Server, dass die Angabe zur Frist nicht mehr stimmt, zeigt die Seite die Bedingungen neu und verlangt die Zustimmung noch einmal.
+  const [passed, setPassed] = useState(deadlinePassed)
+  const [termsChanged, setTermsChanged] = useState(false)
   const [marketing, setMarketing] = useState(false)
   // Eine Anzahlung ersetzt die Karte für die Ausfallgebühr; beidem stimmt der Gast mit demselben Häkchen zu.
   const depositPercent = treatment.depositPercent ?? location.depositPercent ?? 0
@@ -819,11 +822,17 @@ function DetailsStep({
           voucherCode: voucher.trim() || null,
           acceptMarketing: Boolean(location.rebookReminders) && marketing,
           therapistWish: location.therapistWish ? wish : null,
+          shownDeadlinePassed: fee ? passed : null,
         },
       })
       if (data) {
         if (session) await refresh()
         onBooked(data, needsEmail ? email.trim() : (session?.email ?? ''))
+      } else if (response.status === 409 && (error as { type?: string } | undefined)?.type === 'urn:aispa:booking:deadline-changed') {
+        setPassed((p) => !p)
+        setFeeAccepted(false)
+        setTermsChanged(true)
+        summaryRef.current?.focus()
       } else if (response.status === 409) {
         onTaken()
       } else if (response.status === 403) {
@@ -891,6 +900,7 @@ function DetailsStep({
           </div>
         )}
         {failed && <Alert>{t.errorGeneric}</Alert>}
+        {termsChanged && <Alert>{t.termsChanged}</Alert>}
         {refused && (
           <Alert>
             {t.bookingRefused}
@@ -998,8 +1008,8 @@ function DetailsStep({
         <div className="field">
           <p id="fee-terms" className="hint">
             {depositPercent > 0
-              ? t.depositTerms(depositPercent, fee, location.cancellationDeadlineHours, deadlinePassed)
-              : t.feeTerms(feePercent, fee, location.cancellationDeadlineHours, deadlinePassed)}
+              ? t.depositTerms(depositPercent, fee, location.cancellationDeadlineHours, passed)
+              : t.feeTerms(feePercent, fee, location.cancellationDeadlineHours, passed)}
             {location.noShowFeeNewCustomersOnly && ` ${depositPercent > 0 ? t.depositNewGuestsOnly : t.feeNewGuestsOnly}`}
           </p>
           <label className="check">
@@ -1029,7 +1039,7 @@ function DetailsStep({
           {treatment.name}, {formatDay(localDate(start, location.timeZone), lang)}, {formatTime(start, location.timeZone, lang)} ·{' '}
           {location.name} · {formatPrice(treatment.price, treatment.currency, lang)}
         </p>
-        <p className="hint">{deadlinePassed ? t.deadlinePassed : t.cancelPolicy(location.cancellationDeadlineHours)}</p>
+        <p className="hint">{passed ? t.deadlinePassed : t.cancelPolicy(location.cancellationDeadlineHours)}</p>
         {location.guestNote && (
           <p className="guest-note">
             <strong>{t.guestNote}</strong> {location.guestNote}

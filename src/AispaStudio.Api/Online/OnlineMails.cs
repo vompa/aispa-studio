@@ -764,11 +764,23 @@ internal static class OnlineMails
 
     public static OutgoingMail CardRequest(
         string to, GuestName guest, string treatment, DateTimeOffset start, string timeZone, string location, decimal amount, string currency,
-        int percent, int deadlineHours, string url, string? language)
+        int percent, int deadlineHours, bool deadlinePassed, string url, string? language)
     {
         var lang = GuestLanguage.Normalize(language);
         var when = Format(start, timeZone, lang);
         var fee = amount.ToString("0.00", OnlineLanguage.Culture(lang));
+        // Wie die Zustimmungsseite: Eine schon abgelaufene Frist wird gesagt, nicht als künftige genannt.
+        var condition = (lang, deadlinePassed) switch
+        {
+            ("en", false) => $"If you do not come or cancel less than {deadlineHours} hours beforehand,",
+            ("en", true) => $"{DeadlinePassed(lang)} If you cancel or do not come,",
+            ("fr", false) => $"En cas d’absence ou d’annulation moins de {deadlineHours} heures à l’avance,",
+            ("fr", true) => $"{DeadlinePassed(lang)} Si vous annulez ou ne venez pas,",
+            ("it", false) => $"In caso di mancata presentazione o di annullamento con meno di {deadlineHours} ore di anticipo",
+            ("it", true) => $"{DeadlinePassed(lang)} Se annulla o non si presenta,",
+            (_, false) => $"Wenn Sie nicht kommen oder weniger als {deadlineHours} Stunden vorher absagen,",
+            _ => $"{DeadlinePassed(lang)} Wenn Sie absagen oder nicht kommen,",
+        };
         return lang switch
         {
             "en" => new(to, $"Please save a card for {treatment}",
@@ -781,7 +793,7 @@ internal static class OnlineMails
                  {when}
                  {location}
 
-                 we ask you to save a card. If you do not come or cancel less than {deadlineHours} hours beforehand, we charge a no-show fee of {fee} {currency} ({percent} % of the price). Otherwise the card is not charged.
+                 we ask you to save a card. {condition} we charge a no-show fee of {fee} {currency} ({percent} % of the price). Otherwise the card is not charged.
 
                  Agree and save a card:
                  {url}
@@ -796,7 +808,7 @@ internal static class OnlineMails
                  {when}
                  {location}
 
-                 nous vous demandons d’enregistrer une carte. En cas d’absence ou d’annulation moins de {deadlineHours} heures à l’avance, nous facturons des frais d’annulation de {fee} {currency} ({percent} % du prix). Sinon, la carte n’est pas débitée.
+                 nous vous demandons d’enregistrer une carte. {condition} nous facturons des frais d’annulation de {fee} {currency} ({percent} % du prix). Sinon, la carte n’est pas débitée.
 
                  Accepter et enregistrer une carte :
                  {url}
@@ -811,7 +823,7 @@ internal static class OnlineMails
                  {when}
                  {location}
 
-                 le chiediamo di registrare una carta. In caso di mancata presentazione o di annullamento con meno di {deadlineHours} ore di anticipo addebitiamo una penale di {fee} {currency} ({percent} % del prezzo). Altrimenti la carta non viene addebitata.
+                 le chiediamo di registrare una carta. {condition} addebitiamo una penale di {fee} {currency} ({percent} % del prezzo). Altrimenti la carta non viene addebitata.
 
                  Accettare e registrare una carta:
                  {url}
@@ -826,7 +838,7 @@ internal static class OnlineMails
                  {when} Uhr
                  {location}
 
-                 bitten wir Sie, eine Karte zu hinterlegen. Wenn Sie nicht kommen oder weniger als {deadlineHours} Stunden vorher absagen, berechnen wir eine Ausfallgebühr von {fee} {currency} ({percent} % des Preises). Sonst wird die Karte nicht belastet.
+                 bitten wir Sie, eine Karte zu hinterlegen. {condition} berechnen wir eine Ausfallgebühr von {fee} {currency} ({percent} % des Preises). Sonst wird die Karte nicht belastet.
 
                  Zustimmen und Karte hinterlegen:
                  {url}

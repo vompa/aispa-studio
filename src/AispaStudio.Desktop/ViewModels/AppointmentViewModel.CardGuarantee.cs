@@ -70,7 +70,7 @@ public partial class AppointmentViewModel
         }
     }
 
-    public bool CanRequestCard => MayBook && IsBooked && (CardGuarantee is { } card ? card.Status == CardGuaranteeStatus.AwaitingConsent : CardOffer is not null);
+    public bool CanRequestCard => MayBook && IsBooked && RegisterDeposit?.Paid is null && (CardGuarantee is { } card ? card.Status == CardGuaranteeStatus.AwaitingConsent : CardOffer is not null);
 
     public string RequestCardText => CardGuarantee is null ? T(TextKeys.Keys.Appointment.View.RequestCardText) : T(TextKeys.Keys.Appointment.View.RequestCardText2);
 
@@ -78,6 +78,16 @@ public partial class AppointmentViewModel
 
     /// <summary>Lädt die Hinterlegung; ohne sie bei einem gebuchten Termin das Angebot. Ohne beides oder bei einem Fehler zeigt das Panel nichts.</summary>
     public async Task LoadCardGuaranteeAsync()
+    {
+        _firstCardLoad = LoadCardGuaranteeOnceAsync();
+        await _firstCardLoad.ConfigureAwait(true);
+        await PollChargingAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>Das erste Laden der Hinterlegung, ohne das Nachfragen danach (siehe <see cref="AskCancelWithFeeAsync"/>).</summary>
+    private Task _firstCardLoad = Task.CompletedTask;
+
+    private async Task LoadCardGuaranteeOnceAsync()
     {
         CardGuarantee = (await Api.GetAsync<CardGuaranteeStaffDto>(CardPath).ConfigureAwait(true)).Value;
         if (CardGuarantee is { } card)
@@ -92,8 +102,6 @@ public partial class AppointmentViewModel
             LateCancelFeePercent = offer.Value?.FeePercent ?? 0;
             CardOffer = offer.Value is { Possible: true } possible ? possible : null;
         }
-
-        await PollChargingAsync().ConfigureAwait(true);
     }
 
     [RelayCommand]

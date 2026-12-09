@@ -5,6 +5,7 @@ using System.Text.Json;
 using AispaStudio.Api.Access;
 using AispaStudio.Api.Data;
 using AispaStudio.Api.Documents;
+using AispaStudio.Api.Online;
 using AispaStudio.Api.Pos.Fiscal;
 using AispaStudio.Api.Pos.VatIds;
 using AispaStudio.Api.Scheduling;
@@ -559,7 +560,7 @@ internal static class PosEndpoints
 
         group.MapPost("/bills/{billId:guid}/checkout", async Task<Results<Ok<ReceiptDto>, ValidationProblem, ProblemHttpResult>> (
                 Guid billId, CheckoutRequest request, ClaimsPrincipal user, PosService pos, IMessageBus bus, CancellationToken ct) =>
-                Respond(await StockAsync(bus, await pos.CheckoutAsync(billId, request, UserId(user), ct))))
+                Respond(await CloseOnlineDepositAsync(bus, await StockAsync(bus, await pos.CheckoutAsync(billId, request, UserId(user), ct)))))
             .WithName("Checkout")
             .WithSummary("Bezahlen und signierten Beleg erstellen. Mit Positionsbeträgen nur einen Teil (Rechnungssplitting).");
 
@@ -816,6 +817,17 @@ internal static class PosEndpoints
         if (result.Value is { } receipt)
         {
             await bus.PublishAsync(new BookReceiptStock(receipt.Id));
+        }
+
+        return result;
+    }
+
+    /// <summary>War eine Anzahlung dabei, beendet die Queue danach die offene Online-Zahlungsseite des Termins.</summary>
+    private static async Task<PosResult<ReceiptDto>> CloseOnlineDepositAsync(IMessageBus bus, PosResult<ReceiptDto> result)
+    {
+        if (result.Value is { } receipt)
+        {
+            await bus.PublishAsync(new CloseOnlineDeposit(receipt.Id));
         }
 
         return result;

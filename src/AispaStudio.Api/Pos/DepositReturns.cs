@@ -1,4 +1,5 @@
 using AispaStudio.Api.Data;
+using AispaStudio.Api.Online;
 using AispaStudio.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Wolverine;
@@ -9,8 +10,9 @@ namespace AispaStudio.Api.Pos;
 /// Anzahlung retournieren (ADR 0073, Nachtrag zu Ä47): das Geld geht nie an der Kassa vorbei zurück, sondern über den Storno-Beleg des Anzahlungsbelegs
 /// (<see cref="PosService.VoidAsync"/>, mit Signatur und im Tagesabschluss). Der Storno-Beleg spiegelt die Zahlung der Einzahlung (Karte, Bar, Gutschein), also geht
 /// das Geld auf demselben Weg zurück; eine Online-Zahlung erstattet danach der Zahlungsanbieter über das Ereignis <see cref="ReceiptVoided"/>, ein Kartenterminal der
-/// Standort wie bei jedem Storno. Zwei Wege führen hierher: die Absage durch den Betrieb (Schließzeit) retourniert automatisch, in allen anderen Fällen retourniert
-/// ein Manager oder der Inhaber von Hand, mit Grund (<see cref="DepositReturnRequest"/>).
+/// Standort wie bei jedem Storno. Zwei Wege führen hierher: die Absage wegen einer Schließzeit retourniert automatisch, in allen anderen Fällen retourniert
+/// ein Manager oder der Inhaber von Hand, mit Grund (<see cref="DepositReturnRequest"/>). „Spa sagt ab“ am einzelnen Termin (ADR 0047) geht nicht hierher:
+/// eine online bezahlte Anzahlung erstattet die Queue (<see cref="RefundOnlineDepositHandler"/>), eine an der Kassa bezahlte bleibt zum Retournieren von Hand.
 /// </summary>
 internal sealed class DepositReturns(AispaDbContext db, PosService pos, IMessageBus bus)
 {

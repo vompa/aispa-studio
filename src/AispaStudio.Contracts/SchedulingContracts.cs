@@ -618,7 +618,11 @@ public sealed record AppointmentTimesRequest(int PreparationMinutes, int FollowU
 /// <summary>Notiz zu diesem einen Termin (höchstens 500 Zeichen); leer löscht sie. Die Kundennotiz ist davon getrennt.</summary>
 public sealed record AppointmentNoteRequest(string? Note, uint? ExpectedVersion = null);
 
-public sealed record CancelAppointmentRequest(string? Reason, uint? ExpectedVersion = null);
+/// <summary>
+/// <c>ByBusiness</c> („Spa sagt ab“, ADR 0047): keine Ausfallgebühr, und eine online bezahlte Anzahlung geht selbst zurück. Gilt nur für den einzelnen Termin,
+/// nicht für die ganze Buchung oder die Serie. Ohne die Angabe gilt die Absage als Absage des Gastes.
+/// </summary>
+public sealed record CancelAppointmentRequest(string? Reason, uint? ExpectedVersion = null, bool ByBusiness = false);
 
 /// <summary>
 /// Stornierung zurücknehmen (Ä95): ohne <c>Start</c> an derselben Zeit mit derselben Person, demselben Raum und Gerät, sonst zum neuen Beginn mit freier Wahl wie beim Verschieben.

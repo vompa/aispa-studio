@@ -33,7 +33,7 @@ public partial class AppointmentViewModel(
         nameof(Duration), nameof(BoundText), nameof(ShowAccessesText), nameof(ShowRecordName), nameof(AnamnesisStateText), nameof(AnamnesisChipText), nameof(RequestCardText),
         nameof(ConsentText), nameof(RequestDepositText), nameof(BookedBy), nameof(CancelOneText), nameof(CompleteHint),
         nameof(NoShowHint), nameof(StatusText), nameof(GroupTitle), nameof(AnamnesisScans), nameof(TabletLinkValidity),
-        nameof(DepositText), nameof(DepositKeptNotice), nameof(DepositStateText), nameof(DepositLines), nameof(CardStateText),
+        nameof(DepositText), nameof(DepositStateText), nameof(DepositLines), nameof(RegisterDepositPaidText), nameof(CardStateText),
         nameof(CardLines), nameof(BoundText), nameof(SeriesRuleHint), nameof(CreateSeriesText), nameof(LateCancelNotice),
         nameof(CheckInGroupText), nameof(Title), nameof(PanelTabText), nameof(PanelCloseTip))
 {
@@ -313,8 +313,17 @@ public partial class AppointmentViewModel(
             return;
         }
 
+        // Ob eine Anzahlung bezahlt ist und wie die Stornofrist lautet, steht erst nach dem ersten Laden fest; sonst ginge die Frage „Wer sagt ab?“ verloren.
+        // Auf das Nachfragen nach dem Beleg (bis 60 s) wartet die Rückfrage nicht; zeigt das Panel währenddessen einen anderen Termin, entfällt sie.
+        var wasShown = ShownAppointment?.Invoke() == Appointment.Id;
+        await Task.WhenAll(_firstDepositLoad, _firstCardLoad).ConfigureAwait(true);
+        if (wasShown && ShownAppointment?.Invoke() != Appointment.Id)
+        {
+            return;
+        }
+
         var lateNotice = LateCancelNotice;
-        var notice = lateNotice is null ? DepositKeptNotice : DepositKeptNotice is { } kept ? $"{lateNotice}\n{kept}" : lateNotice;
+        var notice = lateNotice is null ? DepositNotice : DepositNotice is { } deposit ? $"{lateNotice}\n{deposit}" : lateNotice;
         var reason = lateNotice is not null && CancelReason == DefaultCancelReason ? LateCancelReason : CancelReason;
         var answer = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Appointment.View.Text5),
             $"{T(TextKeys.Keys.Appointment.Cancel.Message, new { title = Title, date = ShortDateText, time = TimeText })}{(fee is null ? "" : $" {fee}")}", CancelOneText,
@@ -325,15 +334,35 @@ public partial class AppointmentViewModel(
         }
 
         CancelReason = answer.Input ?? CancelReason;
-        await (answer.Choice == ConfirmChoice.Confirmed ? CancelAppointmentAsync() : CancelFollowingAsync()).ConfigureAwait(true);
+        await (answer.Choice == ConfirmChoice.Confirmed ? CancelSingleAsync() : CancelFollowingAsync()).ConfigureAwait(true);
+    }
+
+    /// <summary>Nur diesen Termin stornieren; mit bezahlter Anzahlung fragt die App vorher, wer absagt (T-269).</summary>
+    private async Task CancelSingleAsync()
+    {
+        if (PaidDeposit is null)
+        {
+            await CancelAppointmentAsync().ConfigureAwait(true);
+            return;
+        }
+
+        var who = await AskAsync(new ConfirmRequest(T(TextKeys.Keys.Appointment.Cancel.WhoTitle), WhoText() ?? "",
+            T(TextKeys.Keys.Appointment.Cancel.GuestAction), AlternativeText: T(TextKeys.Keys.Appointment.Cancel.SpaAction))).ConfigureAwait(true);
+        if (who.Choice != ConfirmChoice.Cancelled)
+        {
+            await SendCancelAsync(byBusiness: who.Choice == ConfirmChoice.Alternative).ConfigureAwait(true);
+        }
     }
 
     [RelayCommand]
-    private async Task CancelAppointmentAsync()
+    private Task CancelAppointmentAsync() => SendCancelAsync(byBusiness: false);
+
+    /// <summary>Ohne Verbindung wird die Absage samt der Wahl „Spa sagt ab“ vorgemerkt.</summary>
+    private async Task SendCancelAsync(bool byBusiness)
     {
         var reason = string.IsNullOrWhiteSpace(CancelReason) ? "An der Rezeption storniert" : CancelReason.Trim();
         var result = await api.PostOrQueueAsync($"api/appointments/{Appointment.Id}/cancel",
-            new CancelAppointmentRequest(reason, Appointment.Version), T(TextKeys.Keys.Appointment.Cancel.HistoryLabel, new { appointment = Describe() }),
+            new CancelAppointmentRequest(reason, Appointment.Version, byBusiness), T(TextKeys.Keys.Appointment.Cancel.HistoryLabel, new { appointment = Describe() }),
             Appointment with { Status = AppointmentStatus.Cancelled }).ConfigureAwait(true);
         await DoneAsync(result).ConfigureAwait(true);
     }

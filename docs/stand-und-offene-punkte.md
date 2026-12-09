@@ -4,6 +4,8 @@ Nachtrag 05.12.2026: Offene Punkte, offene Pull Requests und die Entscheidungen 
 
 Nachtrag 08.12.2026: Der Handtest-Lauf hat offene Fehler ergeben. Befunde, sieben Pakete und offene Entscheidungen (Abschnitt 5) stehen in der [Arbeitsanweisung](umsetzung/arbeitsanweisung-handtest-2026-12.md). Behoben sind davon K1 (T-249) und A6b (T-250): Ein Gast ohne Namen zeigt und beschreibt keine Daten der buchenden Person, ein Krankenstand geht nicht an die KI. Danach erledigt (T-263, T-258): Die Auskunft lässt bei Gast-Terminen auch Stornogrund und Eintrittsnotiz weg, der Tagesstart gibt der KI keine Gastnamen, der Dienstplan-Aushang nennt nur „abwesend“. Danach erledigt (T-251, T-253): Nach einer Anzahlung an der Kassa wird keine zweite verlangt, eine kurzfristige Buchung nennt die abgelaufene Stornofrist, und wo zum Anrufen aufgefordert wird, steht die Nummer. Neu bekannt: Keine Oberfläche erfasst eine Anzahlung an der Kassa, obwohl ADR 0047 das vorsieht (T-265, nach Paket 4). Offen dazu T-266 bis T-271. Noch offen aus dem Umfeld von K1: Assistent zu Besuchen und nächstem Termin, Kennzahlen und Zusammenfassung der Kundenkarte, No-Show-Zählung, Kundenbereich „Meine Termine“, Wiederbuchungs-Mail, Folgetermin.
 
+Nachtrag 09.12.2026: Behoben sind auch die Anzahlung an der Kassa, die Doppelzahlung nach Barzahlung und die Absage durch das Spa (T-265 bis T-270, T-272). Offen: Absage von Serie, Gruppe und über KI oder Mail erstattet die Anzahlung nicht (T-274).
+
 Nachtrag 09.12.2026: Behoben sind auch P4, P12, P13 und T-236 (Kassa). P11 ist offen, die Entscheidung liegt beim Auftraggeber (T-273).
 
 Nachtrag 09.12.2026: Behoben sind auch E1, E2 und C3 (T-252, Datei-Dialoge nach einem Seitenwechsel).

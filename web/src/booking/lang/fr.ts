@@ -270,6 +270,9 @@ const fr: Texts = {
   moveDone: 'Le rendez-vous a été déplacé. Vous recevrez une confirmation par e-mail.',
   moveTaken:
     'Cet horaire n’est plus disponible ou le rendez-vous ne peut plus être déplacé en ligne. Veuillez choisir un autre horaire ou nous appeler.',
+  termsChanged: 'Les indications sur le délai d’annulation ont changé. Veuillez relire les conditions et les accepter à nouveau.',
+  moveAnyway: 'Déplacer quand même',
+  depositAtSpa: 'Vous avez payé un acompte sur place. En cas d’annulation en ligne, il n’est pas remboursé automatiquement.',
   moveNotOnline: 'Ce soin n’est pas réservable en ligne pour le moment. Veuillez nous appeler pour le déplacer.',
   cancelDone: 'Le rendez-vous est annulé. Vous recevrez une confirmation par e-mail.',
   cancelUntil: (when: string) => `Annulable en ligne jusqu’au ${when}`,

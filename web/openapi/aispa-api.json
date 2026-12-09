@@ -6968,12 +6968,57 @@
         }
       }
     },
+    "/api/v1/appointments/{appointmentId}/deposit/register": {
+      "get": {
+        "tags": [
+          "Kalender"
+        ],
+        "summary": "Ob sich für den Termin an der Kassa eine Anzahlung kassieren lässt, mit Vorschlag und Preis, und eine dort schon bezahlte Anzahlung.",
+        "operationId": "GetRegisterDeposit",
+        "parameters": [
+          {
+            "name": "appointmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisterDepositDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/v1/appointments/{appointmentId}/cancel": {
       "post": {
         "tags": [
           "Kalender"
         ],
-        "summary": "Storniert einen Termin und gibt Person, Raum und Gerät sofort wieder frei. Mit expectedVersion 409 und dem aktuellen Termin in current, wenn der Termin inzwischen geändert wurde.",
+        "summary": "Storniert einen Termin und gibt Person, Raum und Gerät sofort wieder frei. Mit expectedVersion 409 und dem aktuellen Termin in current, wenn der Termin inzwischen geändert wurde. Mit byBusiness („Spa sagt ab“) fällt keine Ausfallgebühr an, und eine online bezahlte Anzahlung geht selbst über den Storno-Beleg zurück; eine an der Kassa bezahlte bleibt zum Retournieren von Hand.",
         "operationId": "CancelAppointment",
         "parameters": [
           {
@@ -38938,6 +38983,10 @@
               "integer"
             ],
             "format": "uint32"
+          },
+          "byBusiness": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -47999,6 +48048,10 @@
           "freeCancellationOver": {
             "type": "boolean",
             "default": false
+          },
+          "depositPaidAtSpa": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -48188,6 +48241,12 @@
               {
                 "$ref": "#/components/schemas/TherapistGender"
               }
+            ]
+          },
+          "shownDeadlinePassed": {
+            "type": [
+              "null",
+              "boolean"
             ]
           }
         }
@@ -51642,6 +51701,66 @@
           "YearlyReceiptCheck",
           "ElsterRegistration"
         ]
+      },
+      "RegisterDepositDto": {
+        "required": [
+          "canCollect",
+          "suggestedAmount",
+          "price",
+          "currency",
+          "paid"
+        ],
+        "type": "object",
+        "properties": {
+          "canCollect": {
+            "type": "boolean"
+          },
+          "suggestedAmount": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "price": {
+            "type": "number",
+            "format": "double"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "paid": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RegisterDepositPayment"
+              }
+            ]
+          }
+        }
+      },
+      "RegisterDepositPayment": {
+        "required": [
+          "amount",
+          "paidAt",
+          "receipt"
+        ],
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "paidAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "receipt": {
+            "type": "string"
+          }
+        }
       },
       "ReminderChannel": {
         "enum": [

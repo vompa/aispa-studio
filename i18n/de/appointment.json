@@ -99,7 +99,9 @@
   },
   "deposit": {
     "paidText": "{{amount}} bezahlt ({{way}}), Beleg {{receiptText}}. Beim Retournieren geht das Geld auf diesem Weg zurück: Storno-Beleg über die Kassa, der Grund steht darauf.",
-    "keptNotice": "Die Anzahlung von {{amount}} bleibt bestehen; zurückgeben unter „Anzahlung retournieren“.",
+    "askWhoNotice": "Die Anzahlung von {{amount}} ist bezahlt. Als Nächstes fragt AISPA Studio, wer absagt.",
+    "askWhoSeriesNotice": "Die Anzahlung von {{amount}} ist bezahlt. Nur für diesen Termin fragt AISPA Studio als Nächstes, wer absagt. Bei „Diesen und alle folgenden“ bleibt sie bestehen.",
+    "offlineCancelNotice": "Ohne Verbindung ist keine Anzahlung bekannt. Die Absage zählt als Absage des Gastes: Eine Anzahlung bleibt bestehen.",
     "offer": "Der Standort verlangt {{percent}} % ({{amount}}). Der Gast bekommt einen Link (Mail, sonst SMS) und bezahlt dort; der Termin bleibt auch ohne Zahlung stehen.",
     "releaseAt": "Freigabe ohne Zahlung am {{date}}",
     "status": {
@@ -112,6 +114,7 @@
       "released": "Termin freigegeben (nicht bezahlt)"
     },
     "reasonMissing": "Bitte einen Grund angeben.",
+    "registerPaid": "Anzahlung bezahlt: {{amount}} am {{date}}, Beleg {{receipt}}",
     "notReturned": "Anzahlung nicht retourniert",
     "returned": "Anzahlung retourniert (Storno-Beleg {{registerCode}} Nr. {{number}})",
     "stateLine": "{{status}} · {{amount}} ({{percent}} %)",
@@ -121,6 +124,20 @@
     "refunded": "Erstattet",
     "returnAction": "Retournieren",
     "downPayment": "Anzahlung"
+  },
+  "cancel": {
+    "whoTitle": "Wer sagt ab?",
+    "whoOnline": "„Gast sagt ab“: Die Anzahlung von {{amount}} bleibt bestehen; zurückgeben mit „Anzahlung retournieren“ (Inhaber und Manager). „Spa sagt ab“: Sie geht selbst an den Gast zurück, ohne Gebühr. Das lässt sich nicht zurücknehmen.",
+    "whoRegister": "Die Anzahlung von {{amount}} ist an der Kassa bezahlt und bleibt in beiden Fällen bestehen. Zurückgeben von Hand mit „Anzahlung retournieren“ (Inhaber und Manager). Bei „Spa sagt ab“ fällt keine Gebühr an.",
+    "whoManual": "Die Anzahlung von {{amount}} bleibt in beiden Fällen bestehen und geht nicht selbst an den Gast zurück: Bei der Online-Zahlung fehlt der Anzahlungsbeleg. Die Erstattung beim Zahlungsanbieter prüfen. Bei „Spa sagt ab“ fällt keine Gebühr an.",
+    "guestAction": "Gast sagt ab",
+    "spaAction": "Spa sagt ab",
+    "withinDeadline": "Absage innerhalb der Stornofrist (bis {{date}}).",
+    "feeChargeable": "{{until}} Laut Regel fallen {{lateCancelFeePercent}} % Ausfallgebühr an. Belasten unter „Ausfallgebühr belasten …“ nach dem Stornieren.",
+    "feeByLead": "{{until}} Laut Regel fallen {{lateCancelFeePercent}} % Ausfallgebühr an; belasten kann die Standortleitung.",
+    "message": "Der Termin von {{title}} am {{date}}, {{time}}, ist danach storniert und blockiert keine Zeit mehr.",
+    "reasonLabel": "Grund",
+    "historyLabel": "{{appointment}}: stornieren"
   },
   "consent": {
     "confirmed": "Eingewilligt am {{date}} ({{email}})",
@@ -184,14 +201,6 @@
   },
   "calendarFile": {
     "notSaved": "Kalenderdatei nicht gespeichert"
-  },
-  "cancel": {
-    "withinDeadline": "Absage innerhalb der Stornofrist (bis {{date}}).",
-    "feeChargeable": "{{until}} Laut Regel fallen {{lateCancelFeePercent}} % Ausfallgebühr an. Belasten unter „Ausfallgebühr belasten …“ nach dem Stornieren.",
-    "feeByLead": "{{until}} Laut Regel fallen {{lateCancelFeePercent}} % Ausfallgebühr an; belasten kann die Standortleitung.",
-    "message": "Der Termin von {{title}} am {{date}}, {{time}}, ist danach storniert und blockiert keine Zeit mehr.",
-    "reasonLabel": "Grund",
-    "historyLabel": "{{appointment}}: stornieren"
   },
   "times": {
     "notChanged": "Zeiten nicht geändert"

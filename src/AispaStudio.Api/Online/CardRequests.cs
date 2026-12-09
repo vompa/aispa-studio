@@ -15,6 +15,7 @@ internal sealed class CardRequests(
     OnlineDbContext online,
     CardGuarantees cards,
     OnlineRules rules,
+    Deposits deposits,
     OnlinePortal portal,
     AccessLinks links,
     TimeProvider time,
@@ -45,8 +46,10 @@ internal sealed class CardRequests(
         var fee = CardGuarantees.Fee(appointment.Price, percent);
         var existing = await online.CardGuarantees.AsNoTracking().Where(g => g.AppointmentId == appointmentId).Select(g => (CardGuaranteeStatus?)g.Status)
             .FirstOrDefaultAsync(ct);
+        var paidAtRegister = (await deposits.PaidAtRegisterAsync([appointmentId], ct)).Count > 0;
         string? reason = (percent, existing) switch
         {
+            _ when paidAtRegister => "Für diesen Termin ist an der Kassa schon eine Anzahlung bezahlt.",
             ( <= 0, _) => "Für diese Behandlung ist keine Ausfallgebühr eingestellt, sie gilt nur für neue Gäste, oder es ist kein Zahlungsanbieter eingerichtet.",
             (_, { } status) when status != CardGuaranteeStatus.AwaitingConsent => "Für diesen Termin gibt es schon eine Kartenhinterlegung.",
             _ when appointment.Status != AppointmentStatus.Booked || appointment.Start <= time.GetUtcNow() => "Nur für bevorstehende, gebuchte Termine.",
@@ -86,7 +89,8 @@ internal sealed class CardRequests(
         await messages.SendAsync(OnlineMails.CardRequest(email, GuestName.Of(appointment.Customer, location.TimeZone),
             OnlineMails.ForGuest(appointment.Treatment.Name, appointment.PlaceholderGuest, guarantee.Language),
             appointment.Start, location.TimeZone, location.Name, guarantee.FeeAmount, guarantee.Currency, guarantee.FeePercent,
-            guarantee.DeadlineHours, url, guarantee.Language), appointment.CustomerId, url, ct);
+            guarantee.DeadlineHours, time.GetUtcNow() > CardGuarantees.CancellationDeadline(appointment.Start, guarantee.DeadlineHours), url, guarantee.Language),
+            appointment.CustomerId, url, ct);
         return new RequestOutcome.Sent(CardGuarantees.ToStaff(guarantee, appointment));
     }
 }

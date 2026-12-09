@@ -70,7 +70,8 @@ public sealed record OnlineContact(string FirstName, string LastName, string Ema
 /// oder eine Anzahlung (<see cref="OnlineTreatment.DepositPercent"/>): die Zustimmung gilt dann den Bedingungen der Anzahlung.
 /// <c>AcceptMarketing</c> (freiwillig, nie vorausgewählt): Der Gast möchte an die nächste Behandlung erinnert werden; er bekommt nach der
 /// Buchung die Mail zum Bestätigen (Double-Opt-in, ADR 0040). Wirkt nur, wenn das Spa solche Erinnerungen eingeschaltet hat
-/// (<see cref="OnlineLocation.RebookReminders"/>). <c>TherapistWish</c> (freiwillig): Der Gast wünscht für diesen Termin eine Therapeutin oder einen Therapeuten;
+/// (<see cref="OnlineLocation.RebookReminders"/>). <c>ShownDeadlinePassed</c> (freiwillig): ob die Seite beim Zustimmen gesagt hat, dass die Stornofrist schon abgelaufen
+/// ist. Stimmt das nicht mehr und verlangt die Buchung eine Zustimmung, antwortet der Server mit 409. <c>TherapistWish</c> (freiwillig): Der Gast wünscht für diesen Termin eine Therapeutin oder einen Therapeuten;
 /// gebucht wird dann eine passende Person (Personen ohne Angabe passen), und der Wunsch steht in der Notiz des Termins.
 /// </summary>
 public sealed record OnlineBookingRequest(
@@ -84,7 +85,14 @@ public sealed record OnlineBookingRequest(
     bool AcceptNoShowFee = false,
     string? VoucherCode = null,
     bool AcceptMarketing = false,
-    TherapistGender? TherapistWish = null);
+    TherapistGender? TherapistWish = null,
+    bool? ShownDeadlinePassed = null);
+
+/// <summary>Kennungen (<c>type</c>) der Ablehnungen, auf die die Buchungsseite besonders reagiert.</summary>
+public static class OnlineBookingProblems
+{
+    public const string DeadlineChanged = "urn:aispa:booking:deadline-changed";
+}
 
 public enum OnlineAppointmentState
 {
@@ -159,6 +167,15 @@ public sealed record CardRequestOffer(bool Possible, decimal FeeAmount, string C
 /// <summary>Was die Rezeption als Anzahlung per Link verlangen kann: Betrag laut Regel von Behandlung oder Standort, oder warum es nicht geht.</summary>
 public sealed record DepositRequestOffer(bool Possible, decimal Amount, string Currency, int Percent, string? Reason);
 
+/// <summary>
+/// Anzahlung an der Kassa zu einem Termin: ob sie sich jetzt kassieren lässt, der Vorschlag aus dem Prozentsatz (Behandlung vor Standort; leer ohne
+/// Prozentsatz), der Preis als Höchstbetrag und eine schon an der Kassa bezahlte Anzahlung.
+/// </summary>
+public sealed record RegisterDepositDto(bool CanCollect, decimal? SuggestedAmount, decimal Price, string Currency, RegisterDepositPayment? Paid);
+
+/// <summary>An der Kassa bezahlte, nicht stornierte Anzahlung: Betrag, Zeitpunkt und Beleg („K1 Nr. 12“).</summary>
+public sealed record RegisterDepositPayment(decimal Amount, DateTimeOffset PaidAt, string Receipt);
+
 /// <summary>Nur im Testbetrieb: Hinterlegen der Karte simulieren (<c>Saved</c>) oder abbrechen.</summary>
 public sealed record TestCardResult(bool Saved);
 
@@ -168,6 +185,7 @@ public sealed record TestCardResult(bool Saved);
 /// wenn der Standort eine Ausfallgebühr verlangt. <c>LateMinutes</c>: gemeldete Verspätung; <c>CanReportLate</c>: Der Gast kann jetzt selbst
 /// melden, dass er später kommt (kurz vor dem Termin bis kurz nach Beginn). Der Termin bleibt an seiner Zeit.
 /// <c>FreeCancellationOver</c>: <c>CancellableUntil</c> ist vorbei, auch für die zahlende Person, die selbst nie absagen kann.
+/// <c>DepositPaidAtSpa</c>: Eine Anzahlung ist an der Kassa bezahlt; dann gibt es nach der Frist keine Online-Absage gegen Gebühr.
 /// </summary>
 public sealed record OnlineAppointment(
     Guid Id,
@@ -194,7 +212,8 @@ public sealed record OnlineAppointment(
     bool CanCancelLate = false,
     int? LateMinutes = null,
     bool CanReportLate = false,
-    bool FreeCancellationOver = false);
+    bool FreeCancellationOver = false,
+    bool DepositPaidAtSpa = false);
 
 /// <summary>Der Gast meldet, dass er später kommt: 5, 10, 15, 20 oder 30 Minuten; 0 nimmt die Meldung zurück.</summary>
 public sealed record OnlineLateRequest(int Minutes);

@@ -323,9 +323,14 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
 
         Inbox.CustomerEditRequested = EditCustomerAsync;
         Calendar.CheckoutGroupRequested = CheckoutGroupAsync;
+        Calendar.CollectDepositRequested = CollectDepositAsync;
         Pages = pages;
         SelectedPage = Pages[0];
-        api.ConnectivityChanged += () => OnUi(RefreshOffline);
+        api.ConnectivityChanged += () => OnUi(() =>
+        {
+            RefreshOffline();
+            Calendar.ConnectionChanged();
+        });
         api.Synced += appointment => OnUi(() => Calendar.ApplyLive(appointment));
         if (api.Offline is { } offline)
         {
@@ -1020,6 +1025,11 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
             // Der Dienstplan bestimmt die Verfügbarkeit im Kalender. Neu geladen wird nur der Tag; offene Termine und Eingaben bleiben, wie bei jedem Neuladen des Tages.
             _calendarStale = false;
             _ = Calendar.LoadAsync();
+            // Eine Anzahlung ändert den Termin nicht, das offene Panel bliebe sonst beim Stand vor der Kassa (T-265).
+            if (Calendar.Selected is { IsEditingCard: false } panel)
+            {
+                _ = panel.LoadDepositAsync();
+            }
         }
         else if (value.Page == Inbox)
         {
@@ -1262,6 +1272,15 @@ public partial class ShellViewModel : LocalizedViewModel, IDisposable
         foreach (var part in parts)
         {
             await Pos.AddAppointmentAsync(part).ConfigureAwait(true);
+        }
+    }
+
+    /// <summary>Kassa öffnen und die Anzahlung auf den Termin kassieren (T-265).</summary>
+    public async Task CollectDepositAsync(AppointmentDto appointment)
+    {
+        if (await OpenCheckoutAsync(appointment.LocationId).ConfigureAwait(true))
+        {
+            await Pos.AddDepositAsync(appointment).ConfigureAwait(true);
         }
     }
 

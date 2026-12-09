@@ -16,7 +16,7 @@ public partial class AppointmentViewModel
 
     /// <summary>Die offene Anzahlung des Termins (bezahlt, nicht verrechnet, Anzahlungsbeleg nicht storniert); leer, wenn es keine gibt oder sie nicht geladen ist.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasReturnableDeposit), nameof(DepositText), nameof(HasDepositCard))]
+    [NotifyPropertyChangedFor(nameof(HasReturnableDeposit), nameof(DepositText), nameof(HasDepositCard), nameof(HasRegisterDepositPaid))]
     public partial DepositReturnInfo? ReturnableDeposit { get; private set; }
 
     /// <summary>Der Abschnitt „Anzahlung“ mit dem Knopf ist da: es gibt eine offene Anzahlung und die Person darf sie retournieren.</summary>
@@ -38,15 +38,83 @@ public partial class AppointmentViewModel
     [NotifyPropertyChangedFor(nameof(HasDepositCard), nameof(DepositLines), nameof(CanRequestDeposit))]
     public partial DepositRequestOffer? DepositOffer { get; private set; }
 
-    public bool HasDepositCard => DepositState is not null || DepositOffer is not null || HasReturnableDeposit;
+    /// <summary>„Anzahlung kassieren …“ führt in die Kassa; nur gesetzt, wenn die Person kassieren darf.</summary>
+    public Func<AppointmentDto, Task>? CollectDepositRequested { get; init; }
+
+    /// <summary>Anzahlung an der Kassa laut Server: ob sie sich kassieren lässt und was dort schon bezahlt ist.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasDepositCard), nameof(CanCollectDeposit), nameof(HasRegisterDepositPaid), nameof(RegisterDepositPaidText), nameof(CanRequestCard))]
+    public partial RegisterDepositDto? RegisterDeposit { get; private set; }
+
+    /// <summary>Welcher Termin im Kalender gerade im Panel steht; der Kalender setzt es. Fragen, die auf Ladeaufrufe warten, prüfen danach, ob dieses Panel noch gemeint ist.</summary>
+    public Func<Guid?>? ShownAppointment { get; init; }
+
+    /// <summary>Das erste Laden der Anzahlung, ohne das Nachfragen danach: Die Storno-Rückfrage braucht den Stand, nicht das Warten auf den Beleg.</summary>
+    private Task _firstDepositLoad = Task.CompletedTask;
+
+    /// <summary>Die Verbindung hat sich geändert: „Anzahlung kassieren …“ folgt ihr; nach der Rückkehr kommt der Stand der Kassa neu.</summary>
+    public void RefreshConnection()
+    {
+        OnPropertyChanged(nameof(CanCollectDeposit));
+        OnPropertyChanged(nameof(HasDepositCard));
+        if (!Api.IsOffline && !IsEditingCard)
+        {
+            _ = LoadDepositAsync();
+        }
+    }
+
+    public bool CanCollectDeposit => CollectDepositRequested is not null && RegisterDeposit is { CanCollect: true } && IsBooked && !Api.IsOffline;
+
+    /// <summary>Wer retourniert, liest Betrag und Beleg schon in <see cref="DepositText"/>.</summary>
+    public bool HasRegisterDepositPaid => RegisterDeposit?.Paid is not null && !HasReturnableDeposit;
+
+    public string RegisterDepositPaidText => RegisterDeposit is { Paid: { } paid, Currency: var currency }
+        ? T(TextKeys.Keys.Appointment.Deposit.RegisterPaid, new { amount = Money.Format(paid.Amount, currency), date = Stamp(paid.PaidAt), receipt = paid.Receipt })
+        : "";
+
+    public bool HasDepositCard => DepositState is not null || DepositOffer is not null || HasReturnableDeposit || CanCollectDeposit || HasRegisterDepositPaid;
+
+    [RelayCommand]
+    private Task CollectDepositAsync() => CollectDepositRequested?.Invoke(Appointment) ?? Task.CompletedTask;
+
+    /// <summary>Die bezahlte, nicht stornierte oder erstattete Anzahlung des Termins, online oder an der Kassa (T-270); <c>null</c>, wenn es keine gibt.</summary>
+    private (decimal Amount, string Currency)? PaidDeposit => OnlinePaid is { } online ? (online.Amount, online.Currency) : RegisterPaid;
+
+    private DepositStaffDto? OnlinePaid =>
+        DepositState is { Voided: false, Status: OnlineDepositStatus.Paid or OnlineDepositStatus.Receipted } deposit ? deposit : null;
+
+    private (decimal Amount, string Currency)? RegisterPaid => RegisterDeposit is { Paid: { } paid, Currency: var currency } ? (paid.Amount, currency) : null;
 
     /// <summary>
-    /// Zweite Zeile der Storno-Rückfrage (Durchsicht 19.11.2026, Befund 23): Ist eine Anzahlung bezahlt und nicht storniert oder erstattet, bleibt sie beim Stornieren bestehen; die Rückgabe läuft
-    /// über „Anzahlung retournieren“. Ohne bezahlte Anzahlung keine Zeile.
+    /// Was „Wer sagt ab?“ verspricht, tut der Server: Er erstattet nur eine online bezahlte Anzahlung mit Beleg oder mit noch entstehendem Beleg. Eine online bezahlte
+    /// ohne Beleg (Fehler) und eine an der Kassa bezahlte bleiben, bis jemand sie von Hand zurückgibt.
     /// </summary>
-    public string? DepositKeptNotice => DepositState is { Voided: false, Status: OnlineDepositStatus.Paid or OnlineDepositStatus.Receipted } deposit
-        ? T(TextKeys.Keys.Appointment.Deposit.KeptNotice, new { amount = Money.Format(deposit.Amount, deposit.Currency) })
-        : null;
+    private string? WhoText()
+    {
+        if (PaidDeposit is not { } paid)
+        {
+            return null;
+        }
+
+        string Format(decimal amount, string currency) => Money.Format(amount, currency);
+        // Zusätzlich an der Kassa bezahlt: Der Beleg der Online-Zahlung entsteht dann nie, der Server erstattet sie nicht selbst.
+        var onlineRefunds = OnlinePaid is { } online && (online.Status == OnlineDepositStatus.Receipted || (online.Error is null && RegisterPaid is null));
+        return (onlineRefunds, RegisterPaid) switch
+        {
+            (true, _) => T(TextKeys.Keys.Appointment.Cancel.WhoOnline, new { amount = Format(paid.Amount, paid.Currency) }),
+            (false, _) when OnlinePaid is not null => T(TextKeys.Keys.Appointment.Cancel.WhoManual, new { amount = Format(paid.Amount + (RegisterPaid?.Amount ?? 0), paid.Currency) }),
+            _ => T(TextKeys.Keys.Appointment.Cancel.WhoRegister, new { amount = Format(paid.Amount, paid.Currency) }),
+        };
+    }
+
+    /// <summary>
+    /// Zweite Zeile der Storno-Rückfrage (Durchsicht 19.11.2026, Befund 23): Mit bezahlter Anzahlung kündigt sie die Frage „Wer sagt ab?“ an; bei einer Serie sagt sie auch, dass
+    /// die Anzahlung bei „Diesen und alle folgenden“ bleibt. Ohne Verbindung und ohne bekannte Anzahlung sagt sie, was dann gilt.
+    /// </summary>
+    private string? DepositNotice => PaidDeposit is { } paid
+        ? T(CanCancelFollowing ? TextKeys.Keys.Appointment.Deposit.AskWhoSeriesNotice : TextKeys.Keys.Appointment.Deposit.AskWhoNotice,
+            new { amount = Money.Format(paid.Amount, paid.Currency) })
+        : Api.IsOffline ? T(TextKeys.Keys.Appointment.Deposit.OfflineCancelNotice) : null;
 
     /// <summary>Anfordern, solange es keine Anzahlung gibt; erneut senden, solange sie nicht bezahlt ist.</summary>
     public bool CanRequestDeposit => MayBook && IsBooked
@@ -97,7 +165,8 @@ public partial class AppointmentViewModel
     /// <summary>Lädt Stand und offene Anzahlung; ohne Anzahlung oder bei einem Fehler zeigt das Panel nichts. Solange der Beleg entsteht, fragt es nach.</summary>
     public async Task LoadDepositAsync()
     {
-        await LoadDepositOnceAsync().ConfigureAwait(true);
+        _firstDepositLoad = LoadDepositOnceAsync();
+        await _firstDepositLoad.ConfigureAwait(true);
         for (var i = 0; i < StatusPolls && DepositState?.Status == OnlineDepositStatus.Paid; i++)
         {
             await Task.Delay(StatusPollInterval).ConfigureAwait(true);
@@ -108,6 +177,11 @@ public partial class AppointmentViewModel
     private async Task LoadDepositOnceAsync()
     {
         await LoadDepositStateAsync().ConfigureAwait(true);
+        if (MayBook && CollectDepositRequested is not null)
+        {
+            RegisterDeposit = (await Api.GetAsync<RegisterDepositDto>($"api/appointments/{Appointment.Id}/deposit/register").ConfigureAwait(true)).Value;
+        }
+
         if (MayReturnDeposit)
         {
             ReturnableDeposit = (await Api.GetAsync<DepositReturnInfo>($"api/appointments/{Appointment.Id}/deposit-return").ConfigureAwait(true)).Value;

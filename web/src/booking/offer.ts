@@ -19,7 +19,7 @@ export function routeUrl(destination: string, apple: boolean) {
 
 /** Link zum Anrufen: nur Ziffern und das führende Plus; die „(0)“ einer internationalen Schreibweise fällt weg. */
 export function telUrl(phone: string) {
-  const dialled = phone.trim().startsWith('+') ? phone.replace('(0)', '') : phone
+  const dialled = /^(\+|00)/.test(phone.trim()) ? phone.replace('(0)', '') : phone
   return `tel:${dialled.replace(/(?!^\+)\D/g, '')}`
 }
 

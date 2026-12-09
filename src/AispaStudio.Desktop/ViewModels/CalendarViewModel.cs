@@ -939,6 +939,8 @@ public partial class CalendarViewModel : LocalizedViewModel
             OpenPart = OpenAppointment,
             CheckoutGroupRequested = CanBook ? CheckoutGroupRequested : null,
             CheckoutWithArticleRequested = CanBook ? CheckoutWithArticleRequested : null,
+            CollectDepositRequested = CanBook ? CollectDepositRequested : null,
+            ShownAppointment = () => Selected?.Appointment.Id,
             Countries = Countries(),
             CustomerChanged = () => CustomerChangedAsync(appointment.Id),
             RoomInfo = RoomInfoOf(appointment),
@@ -993,6 +995,9 @@ public partial class CalendarViewModel : LocalizedViewModel
         Rebuild();
     }
 
+    /// <summary>Die Verbindung zum Server ist weg oder wieder da: das offene Panel richtet Knöpfe und Karten danach aus (T-265).</summary>
+    public void ConnectionChanged() => Selected?.RefreshConnection();
+
     /// <summary>Öffnet Links und kopiert Text für die Kontaktzeilen im Termin-Panel; das Fenster setzt es beim Anzeigen.</summary>
     public IContactActions? ContactActions { get; set; }
 
@@ -1004,6 +1009,9 @@ public partial class CalendarViewModel : LocalizedViewModel
 
     /// <summary>„Alle kassieren“ bei einer gemeinsamen Buchung.</summary>
     public Func<IReadOnlyList<AppointmentDto>, Task>? CheckoutGroupRequested { get; set; }
+
+    /// <summary>„Anzahlung kassieren …“ im Termin-Panel.</summary>
+    public Func<AppointmentDto, Task>? CollectDepositRequested { get; set; }
 
     /// <summary>Länder der Standorte für die Vorschau der Anrede.</summary>
     private IReadOnlyList<FiscalCountry> Countries() =>

@@ -288,12 +288,28 @@ internal static class CalendarEndpoints
             .RequirePermission(AccessRight.Book)
             .WithSummary("Trägt für einen Gast ohne Namen (Gruppe) den Gast ein, bei allen seinen Terminen der Buchung.");
 
+        // Kern, nicht Modul Online-Buchung (ADR 0059): An der Kassa wird auch im Einzelplatz angezahlt.
+        group.MapGet("/appointments/{appointmentId:guid}/deposit/register", async Task<Results<Ok<RegisterDepositDto>, NotFound>> (
+                Guid appointmentId, IRegisterDepositQuery query, CancellationToken ct) =>
+                await query.ForAsync(appointmentId, ct) is { } deposit ? TypedResults.Ok(deposit) : TypedResults.NotFound())
+            .RequirePermission(AccessRight.Book)
+            .WithName("GetRegisterDeposit")
+            .WithSummary("Ob sich für den Termin an der Kassa eine Anzahlung kassieren lässt, mit Vorschlag und Preis, und eine dort schon bezahlte Anzahlung.");
+
         group.MapPost("/appointments/{appointmentId:guid}/cancel", async Task<Results<Ok<AppointmentDto>, ValidationProblem, ProblemHttpResult, Conflict<BookingRejected>>> (
-                Guid appointmentId, CancelAppointmentRequest request, BookingService booking, CancellationToken ct) =>
-                Respond(await booking.CancelAsync(appointmentId, request.Reason, ct, expectedVersion: request.ExpectedVersion)))
+                Guid appointmentId, CancelAppointmentRequest request, BookingService booking, Deposits deposits, CancellationToken ct) =>
+            {
+                var outcome = await booking.CancelAsync(appointmentId, request.Reason, ct, request.ByBusiness, request.ExpectedVersion);
+                if (request.ByBusiness && outcome is BookingOutcome.Success)
+                {
+                    await deposits.RefundAfterTeamCancellationAsync(appointmentId, ct);
+                }
+
+                return Respond(outcome);
+            })
             .WithName("CancelAppointment")
             .RequirePermission(AccessRight.Book)
-            .WithSummary("Storniert einen Termin und gibt Person, Raum und Gerät sofort wieder frei. Mit expectedVersion 409 und dem aktuellen Termin in current, wenn der Termin inzwischen geändert wurde.");
+            .WithSummary("Storniert einen Termin und gibt Person, Raum und Gerät sofort wieder frei. Mit expectedVersion 409 und dem aktuellen Termin in current, wenn der Termin inzwischen geändert wurde. Mit byBusiness („Spa sagt ab“) fällt keine Ausfallgebühr an, und eine online bezahlte Anzahlung geht selbst über den Storno-Beleg zurück; eine an der Kassa bezahlte bleibt zum Retournieren von Hand.");
 
         group.MapGet("/appointments/{appointmentId:guid}/restoration", async Task<Ok<AppointmentRestoration>> (
                 Guid appointmentId, ClosureCancellations notices, BookingService booking, AispaDbContext db, TimeProvider time, CancellationToken ct) =>

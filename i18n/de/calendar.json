@@ -190,6 +190,9 @@
     "returnDepositButton": {
       "content": "Anzahlung retournieren …"
     },
+    "collectDepositButton": {
+      "content": "Anzahlung kassieren …"
+    },
     "textBlock20": {
       "text": "Ausfallgebühr"
     },

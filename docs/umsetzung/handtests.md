@@ -55,6 +55,19 @@ Expected: Die Kassa lehnt ab und nennt, zuerst die Anzahlung zurückzugeben.
 Closes: Aufgaben T-255 (P4, P12, P13; P11 offen) und T-236
 Result: ☐
 
+### T-265 – Anzahlung kassieren, Absage fragt
+Start: Windows-App mit Beispieldaten, als Inhaberin; ein gebuchter Termin in der Zukunft mit Behandlung zu einem Preis über 50 €.
+1. Termin öffnen, **Anzahlung kassieren …** wählen, den Vorschlag bestätigen, bar bezahlen.
+Expected: Die Kassa öffnet mit einer Zeile „Anzahlung …“; nach dem Bezahlen steht im Terminfenster „Anzahlung bezahlt“ mit Betrag.
+2. Den Termin erneut öffnen.
+Expected: Der Knopf **Anzahlung kassieren …** fehlt; die Rezeption sieht den Betrag.
+3. Den Termin stornieren.
+Expected: Die Rückfrage nennt die an der Kassa bezahlte Anzahlung und fragt danach „Wer sagt ab?“ mit **Gast sagt ab** und **Spa sagt ab**.
+4. Einen online bezahlten Termin (Beispieldaten) mit **Spa sagt ab** stornieren.
+Expected: Die Anzahlung geht mit einem Storno-Beleg zurück; der Verlauf nennt „Vom Betrieb abgesagt“.
+Closes: Aufgaben T-265, T-266, T-267, T-269, T-270, T-272
+Result: ☐
+
 ### T-251 – Nach Anzahlung an der Kassa keine zweite Anzahlung
 Start: Windows-App mit Beispieldaten, als Inhaberin; Standort Graz, der kommende Termin mit dem Abschnitt **Anzahlung** (in den Beispieldaten bar an der Rezeption angezahlt).
 1. Den Termin öffnen.

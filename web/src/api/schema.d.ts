@@ -1913,6 +1913,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/appointments/{appointmentId}/deposit/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ob sich für den Termin an der Kassa eine Anzahlung kassieren lässt, mit Vorschlag und Preis, und eine dort schon bezahlte Anzahlung. */
+        get: operations["GetRegisterDeposit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/appointments/{appointmentId}/cancel": {
         parameters: {
             query?: never;
@@ -1922,7 +1939,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Storniert einen Termin und gibt Person, Raum und Gerät sofort wieder frei. Mit expectedVersion 409 und dem aktuellen Termin in current, wenn der Termin inzwischen geändert wurde. */
+        /** Storniert einen Termin und gibt Person, Raum und Gerät sofort wieder frei. Mit expectedVersion 409 und dem aktuellen Termin in current, wenn der Termin inzwischen geändert wurde. Mit byBusiness („Spa sagt ab“) fällt keine Ausfallgebühr an, und eine online bezahlte Anzahlung geht selbst über den Storno-Beleg zurück; eine an der Kassa bezahlte bleibt zum Retournieren von Hand. */
         post: operations["CancelAppointment"];
         delete?: never;
         options?: never;
@@ -10500,6 +10517,8 @@ export interface components {
             reason: null | string;
             /** Format: uint32 */
             expectedVersion?: null | number;
+            /** @default false */
+            byBusiness: boolean;
         };
         CancelClosureAppointmentsRequest: {
             appointmentIds: string[];
@@ -12913,6 +12932,8 @@ export interface components {
             canReportLate: boolean;
             /** @default false */
             freeCancellationOver: boolean;
+            /** @default false */
+            depositPaidAtSpa: boolean;
         };
         /** @enum {unknown} */
         OnlineAppointmentState: "Booked" | "Cancelled" | "Past";
@@ -12963,6 +12984,7 @@ export interface components {
             /** @default false */
             acceptMarketing: boolean;
             therapistWish?: null | components["schemas"]["TherapistGender"];
+            shownDeadlinePassed?: null | boolean;
         };
         OnlineCardGuarantee: {
             /** Format: double */
@@ -13870,6 +13892,22 @@ export interface components {
         };
         /** @enum {unknown} */
         RegisterConfirmationKind: "FinanzOnlineRegistration" | "StartReceiptCheck" | "YearlyReceiptCheck" | "ElsterRegistration";
+        RegisterDepositDto: {
+            canCollect: boolean;
+            /** Format: double */
+            suggestedAmount: null | number;
+            /** Format: double */
+            price: number;
+            currency: string;
+            paid: null | components["schemas"]["RegisterDepositPayment"];
+        };
+        RegisterDepositPayment: {
+            /** Format: double */
+            amount: number;
+            /** Format: date-time */
+            paidAt: string;
+            receipt: string;
+        };
         /** @enum {unknown} */
         ReminderChannel: "Email" | "Sms" | "WhatsApp";
         ReminderSettingsDto: {
@@ -21180,6 +21218,44 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["BookingRejected"];
                 };
+            };
+        };
+    };
+    GetRegisterDeposit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appointmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegisterDepositDto"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

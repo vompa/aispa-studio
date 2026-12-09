@@ -268,6 +268,9 @@ const de = {
   moveDone: 'Der Termin ist verschoben. Sie bekommen eine Bestätigung per E-Mail.',
   moveTaken:
     'Diese Zeit ist nicht mehr frei oder der Termin lässt sich online nicht mehr verschieben. Bitte wählen Sie eine andere Zeit oder rufen Sie uns an.',
+  termsChanged: 'Die Angaben zur Stornofrist haben sich geändert. Bitte lesen Sie die Bedingungen noch einmal und stimmen Sie neu zu.',
+  moveAnyway: 'Trotzdem verschieben',
+  depositAtSpa: 'Sie haben vor Ort eine Anzahlung bezahlt. Bei einer Online-Absage wird sie nicht automatisch erstattet.',
   moveNotOnline: 'Diese Behandlung ist online gerade nicht buchbar. Bitte rufen Sie uns zum Verschieben an.',
   cancelDone: 'Der Termin ist storniert. Sie bekommen eine Bestätigung per E-Mail.',
   cancelUntil: (when: string) => `Online stornierbar bis ${when}`,

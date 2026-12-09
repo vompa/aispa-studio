@@ -59,6 +59,24 @@ public sealed class PosSubstituteTests
     }
 
     [Fact]
+    public async Task Anzahlung_kassieren_lehnt_ab_solange_eine_Ersatzrechnung_offen_ist_und_verwirft_nichts()
+    {
+        var (pos, stub, api, _) = await OfflinePosAsync();
+        await pos.AddAppointmentAsync(SpaSample.Paying);
+        stub.Down = false;
+        await api.GetAsync<List<LocationDto>>("api/locations", Ct);
+        Assert.False(api.IsOffline);
+        var bill = pos.Bill;
+
+        await pos.AddDepositAsync(SpaSample.Paying);
+
+        Assert.True(pos.IsSubstitute);
+        Assert.Same(bill, pos.Bill);
+        Assert.Equal("Erst den Ersatzbeleg kassieren oder verwerfen, dann die Anzahlung kassieren.", pos.Error);
+        Assert.DoesNotContain(stub.Calls, c => c.Route.Contains("/deposit/register", StringComparison.Ordinal) || c.Route == "POST /api/pos/bills");
+    }
+
+    [Fact]
     public async Task Given_keine_Verbindung_When_Termin_und_Artikel_bar_bezahlt_Then_entsteht_ein_Ersatzbeleg_und_er_ist_zur_Nacherfassung_vorgemerkt()
     {
         // Given die Kassa ohne Verbindung, ein abgeschlossener Termin über 89,00 und ein Artikel

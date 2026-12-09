@@ -444,6 +444,8 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
+            <TextBlock x:Name="RegisterDepositPaidLine" Text="{Binding RegisterDepositPaidText}" TextWrapping="Wrap" MaxWidth="280" IsVisible="{Binding HasRegisterDepositPaid}" />
+            <Button x:Name="CollectDepositButton" Content="{loc:T calendar.view.collectDepositButton.content}" HorizontalAlignment="Left" Command="{Binding CollectDepositCommand}" IsVisible="{Binding CanCollectDeposit}" />
             <Button x:Name="RequestDepositButton" Content="{Binding RequestDepositText}" HorizontalAlignment="Left" Command="{Binding RequestDepositCommand}" IsVisible="{Binding CanRequestDeposit}" />
             <TextBlock Text="{Binding DepositText}" Classes="muted small" TextWrapping="Wrap" MaxWidth="280" IsVisible="{Binding HasReturnableDeposit}" />
             <Button x:Name="ReturnDepositButton" Classes="danger" Content="{loc:T calendar.view.returnDepositButton.content}" HorizontalAlignment="Left" Command="{Binding ReturnDepositCommand}" IsVisible="{Binding HasReturnableDeposit}" />

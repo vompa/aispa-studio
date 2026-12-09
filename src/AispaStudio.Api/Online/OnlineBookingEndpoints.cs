@@ -242,6 +242,14 @@ internal static class OnlineBookingEndpoints
             return errors.Problem();
         }
 
+        // Die Zustimmung galt dem, was die Seite zur Frist gesagt hat; stimmt das nicht mehr, liest und bestätigt der Gast die Bedingungen neu.
+        if (request.ShownDeadlinePassed is { } shown && depositPercent + feePercent > 0
+            && shown != start < await portal.ShortNoticeBeforeAsync(location.Id, ct))
+        {
+            return TypedResults.Problem(statusCode: StatusCodes.Status409Conflict, type: OnlineBookingProblems.DeadlineChanged,
+                title: "Die Angabe zur Stornofrist hat sich geändert. Bitte lesen Sie die Bedingungen noch einmal.");
+        }
+
         // Erst prüfen, ob die Zeit frei ist, damit für eine abgelehnte Gastbuchung kein Kunde angelegt wird.
         var context = await booking.LoadContextAsync(
             request.LocationId, request.TreatmentId, LocalTime.LocalDate(start, LocalTime.Zone(location.TimeZone)), null, ct);

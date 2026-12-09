@@ -653,15 +653,8 @@ public partial class CalendarViewModel
         OpenAppointment(appointment);
         if (Selected is { } panel)
         {
-            _ = AskCancelWhenLoadedAsync(panel);
+            _ = panel.AskCancelAsync();
         }
-    }
-
-    /// <summary>Frist und Ausfallgebühr stehen erst nach dem Laden des Panels fest; vorher fehlte der Satz dazu in der Rückfrage.</summary>
-    private static async Task AskCancelWhenLoadedAsync(AppointmentViewModel panel)
-    {
-        await panel.Loads.ConfigureAwait(true);
-        await panel.AskCancelAsync().ConfigureAwait(true);
     }
 
     /// <summary>Statuswechsel ohne das Panel zu öffnen; Fehler erscheinen als Rückmeldung.</summary>

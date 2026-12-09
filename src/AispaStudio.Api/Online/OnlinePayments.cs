@@ -55,6 +55,17 @@ public sealed record PaymentRefund(Guid TenantId, Guid RefundId, string PaymentR
 /// <summary>Ergebnis einer Erstattung: Kennung beim Anbieter oder der Grund der Ablehnung.</summary>
 public sealed record RefundResult(bool Succeeded, string? Reference, string? Error);
 
+/// <summary>Offene Zahlungssitzung beenden, weil nichts mehr zu zahlen ist. <c>SessionReference</c>: Kennung der Sitzung beim Anbieter.</summary>
+public sealed record PaymentExpiry(Guid TenantId, string SessionReference);
+
+/// <summary>Was aus einer zu beendenden Sitzung geworden ist: nicht mehr zahlbar, schon bezahlt oder abgeschickt und noch nicht gutgeschrieben.</summary>
+public enum PaymentSessionState
+{
+    Closed,
+    Paid,
+    Processing,
+}
+
 /// <summary>Geprüfte Meldung des Anbieters zu einer Zahlung.</summary>
 public sealed record PaymentNotification(Guid OrderId, string Reference, PaymentResult Result);
 
@@ -91,6 +102,9 @@ public interface IOnlinePaymentProvider
 
     Task<PaymentSession> StartAsync(PaymentStart payment, CancellationToken ct);
 
+    /// <summary>Beendet die Zahlungsseite. Ist die Sitzung schon abgeschlossen oder abgelaufen, ist das kein Fehler, sondern das Ergebnis; andere Fehler werfen.</summary>
+    Task<PaymentSessionState> ExpireAsync(PaymentExpiry expiry, CancellationToken ct);
+
     /// <summary>Seite zum Hinterlegen einer Karte für eine spätere Ausfallgebühr (mit starker Kundenauthentifizierung).</summary>
     Task<PaymentSession> StartCardSetupAsync(CardSetupStart setup, CancellationToken ct);
 
@@ -116,6 +130,8 @@ internal sealed class TestPaymentProvider : IOnlinePaymentProvider
 
     public Task<PaymentSession> StartAsync(PaymentStart payment, CancellationToken ct) =>
         Task.FromResult(new PaymentSession(payment.Attempt == 1 ? $"test-{payment.OrderId:N}" : $"test-{payment.OrderId:N}-{payment.Attempt}", payment.ReturnUrl));
+
+    public Task<PaymentSessionState> ExpireAsync(PaymentExpiry expiry, CancellationToken ct) => Task.FromResult(PaymentSessionState.Closed);
 
     public Task<PaymentSession> StartCardSetupAsync(CardSetupStart setup, CancellationToken ct) =>
         Task.FromResult(new PaymentSession($"test-card-{setup.GuaranteeId:N}-{setup.Attempt}", setup.ReturnUrl));
