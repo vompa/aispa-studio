@@ -27,7 +27,7 @@
         <ItemsControl x:Name="StockStats" DataContext="{Binding Todo}" x:DataType="vm:StockTodoViewModel" ItemsSource="{Binding Stats}" AutomationProperties.Name="{loc:T stock.view.stockStats.automationName}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
-              <ui:TileGrid MinColumnWidth="160" Spacing="12" />
+              <ui:TileGrid MinColumnWidth="{DynamicResource TileMinWidth}" Spacing="12" />
             </ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>

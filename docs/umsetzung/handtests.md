@@ -27,7 +27,7 @@ Expected: Die Nummer liegt in der Zwischenablage.
 4. Beim Import bis Schritt 3 gehen und **Esc** drücken.
 Expected: Der Dialog schließt.
 Closes: Aufgabe T-252 (E1, C3, E2)
-Result: ☐
+Result: ☑ teils — Schritte 1, 2, 4 gesehen (Speicherdialog, Dateidialog, Esc im Import); Schritt 3 nicht geprüft
 
 ### T-254 – PDFs und Management-Bericht
 Start: Windows-App mit Beispieldaten, als Inhaberin; ein Gast heißt „Marić“.
@@ -40,7 +40,7 @@ Expected: Die Meldung „Gespeichert: …“ nennt genau diesen Namen.
 4. Einen Tagesabschluss als PDF speichern und mit einem Beleg derselben Kassa vergleichen.
 Expected: Beide nennen dieselbe Firmenanschrift.
 Closes: Aufgabe T-254 (T1, P3, B1, B2, B3, B4 zum Teil, C4, P14)
-Result: ☐
+Result: ☑ teils — Schritte 2, 3, 4 gesehen; Schritt 1 (Beleg Gast mit Empfänger) mit Rechnung GRAZ-1-683 an „Marić Test GmbH“ gespeichert; Meldung schneidet sehr langen Dateinamen rechts ab
 
 ### T-255 – Kassa ohne Verbindung und Abzug neben Anzahlung
 Start: Windows-App mit Beispieldaten, als Inhaberin; Kassa. Für Schritt 2 und 3 den Server anhalten.
@@ -53,7 +53,7 @@ Expected: Die Termine stehen sofort unter „Erledigt“.
 4. Termin mit Anzahlung und eine weitere Position kassieren, mit einem Behandlungsgutschein über den vollen Preis.
 Expected: Die Kassa lehnt ab und nennt, zuerst die Anzahlung zurückzugeben.
 Closes: Aufgaben T-255 (P4, P12, P13; P11 offen) und T-236
-Result: ☐
+Result: ☑ teils — Schritte 1 bis 3 gesehen; Schritt 4 nicht geprüft; rechte Kassa-Seite zeigt nach Storno noch „Bezahlt · Beleg Nr. 680“
 
 ### T-279 – Rückfrage, Bereiche, Marge, Verbindung, offene Gutscheine
 Start: Windows-App mit Beispieldaten, als Inhaberin.
@@ -68,7 +68,7 @@ Expected: Ein kurzer Hinweis „Noch keine Verbindung“ erscheint; nach dem Wie
 5. Berichte → Offene Gutscheine mit mehr als zehn Einträgen.
 Expected: Zehn Zeilen und der Knopf „Alle zeigen“; danach alle geladenen Zeilen, „Weniger zeigen“ stellt zehn wieder her und der Knopf bleibt sichtbar.
 Closes: Aufgabe T-279
-Result: ☐
+Result: ☑ teils — Schritte 1 bis 5 gesehen; Schritt 4 „Verbunden“ nicht direkt gesehen
 
 ### V9 – Allergie-Kennzeichen wird protokolliert
 Start: Windows-App mit Beispieldaten, als Therapeutin mit eigenem Tagesplan; ein Gast hat einen Bogen mit Allergie-Angabe.
@@ -77,7 +77,7 @@ Expected: Das Kennzeichen erscheint wie bisher.
 2. Als Leitung bei diesem Gast die Abrufliste der Anamnese öffnen.
 Expected: Ein Eintrag „Allergie-Kennzeichen im Tagesplan“ mit Datum und Name der Therapeutin; nach dem zweiten Öffnen am selben Tag kein zweiter.
 Closes: Vorschlag V9
-Result: ☐
+Result: ☑ — Schritt 2: genau ein Eintrag „Allergie-Kennzeichen im Tagesplan“ trotz zweimaligem Laden
 
 ### T-278 – Kassa ohne Rechnung, Warteliste, Paar-Etikett, Meldungen
 Start: Windows-App mit Beispieldaten, als Inhaberin.
@@ -92,7 +92,7 @@ Expected: Die Meldung lautet „Name ist …“ ohne Doppelpunkt nach dem Namen.
 5. Hilfe öffnen und die Gliederung ansehen.
 Expected: „Erste Schritte“ erscheint nur einmal.
 Closes: Aufgabe T-278
-Result: ☐
+Result: ☑ teils — Schritte 1, 2, 5 gesehen; 3 und 4 nicht geprüft
 
 ### T-257 – Paar-Panel-Datum, Verlauf, Zahlenformat, Mail
 Start: Windows-App mit Beispieldaten, als Inhaberin.
@@ -105,7 +105,7 @@ Expected: Die Stundenangabe steht mit Komma, nicht mit Punkt.
 4. Kunden importieren, Schritt zum Datumsformat.
 Expected: Am Feld steht ein Satz, dass andere eindeutige Schreibweisen trotzdem gelesen werden.
 Closes: Aufgaben T-257, T-268
-Result: ☐
+Result: ☑ teils — Schritte 2 (ohne „kassiert von“), 3, 4 gesehen; 1 nicht geprüft
 
 ### T-256 – Beleg, Lager, Berichte-Kacheln, KI-Knopf
 Start: Windows-App mit Beispieldaten, als Inhaberin; Fenster 1280 × 720.
@@ -118,7 +118,7 @@ Expected: Kachelüberschriften brechen an Wortgrenzen um, keine Kachel ist anges
 4. Den Knopf unten rechts ansehen und anklicken.
 Expected: Er zeigt nur das Zeichen, kein Wort; ein Klick öffnet die Leiste, die sich erklärt.
 Closes: Aufgabe T-256
-Result: ☐
+Result: ☑ teils — Schritte 1 bis 4 gesehen; Lager-Kachel „Nachbestellen“ brach bei Schrift „Groß“ mitten im Wort um, behoben (TileMinWidth), Nachprüfung steht aus
 
 ### T-259 – Gast ohne Namen: Besuche, Kalender, Tagesstart
 Start: Windows-App mit Beispieldaten, als Inhaberin; ein Termin „Gast ohne Namen“ (Gruppe mit einer Person ohne Namen) in der Zukunft.
@@ -131,7 +131,7 @@ Expected: Die Besuche zählen den Termin des Gastes nicht mit; der Umsatz bleibt
 4. Den Tagesstart öffnen.
 Expected: Beim Gast steht „Name fehlt, Bogen erst danach“, nicht der Name der buchenden Person.
 Closes: Aufgaben T-259, T-260, T-261, T-262, T-264
-Result: ☐
+Result: ☐ nicht geprüft
 
 ### T-265 – Anzahlung kassieren, Absage fragt
 Start: Windows-App mit Beispieldaten, als Inhaberin; ein gebuchter Termin in der Zukunft mit Behandlung zu einem Preis über 50 €.
@@ -144,7 +144,7 @@ Expected: Die Rückfrage nennt die an der Kassa bezahlte Anzahlung und fragt dan
 4. Einen online bezahlten Termin (Beispieldaten) mit **Spa sagt ab** stornieren.
 Expected: Die Anzahlung geht mit einem Storno-Beleg zurück; der Verlauf nennt „Vom Betrieb abgesagt“.
 Closes: Aufgaben T-265, T-266, T-267, T-269, T-270, T-272
-Result: ☐
+Result: ☑ teils — Schritte 1 bis 3 gesehen (Anzahlung 32,70 € bar, Beleg Nr. 683; Absage fragt Gast/Spa); Schritt 4 nicht geprüft
 
 ### T-251 – Nach Anzahlung an der Kassa keine zweite Anzahlung
 Start: Windows-App mit Beispieldaten, als Inhaberin; Standort Graz, der kommende Termin mit dem Abschnitt **Anzahlung** (in den Beispieldaten bar an der Rezeption angezahlt).
@@ -153,7 +153,7 @@ Expected: Weder **Anzahlung per Link** noch **Link erneut senden** erscheint.
 2. Als Rezeption denselben Termin öffnen.
 Expected: Kein Abschnitt **Anzahlung** und kein Knopf zum Anfordern.
 Closes: P1 (Arbeitsanweisung 08.12.2026)
-Result: ☐
+Result: ☑ teils — Schritt 1 gesehen (Termin mit Anzahlung ohne Link-Knöpfe); Schritt 2 nicht geprüft
 
 ### T-253 – Kurzfristige Buchung nennt die abgelaufene Frist
 Start: `dotnet run --project src/AispaStudio.AppHost` mit Beispieldaten; am Standort Anzahlung (Zahlungskonto im Testbetrieb), 48 Stunden Stornofrist und eine Telefonnummer hinterlegt; Kundenbereich unter `/buchen/`.
