@@ -869,7 +869,7 @@
       <StackPanel Spacing="12" Margin="0,0,0,2">
         <TextBlock Text="{loc:T pos.view.textBlock31.text}" Classes="h2" />
         <!-- Ohne Verbindung (ADR 0096): die Rechnung gibt es nur an diesem Gerät, bezahlt wird mit einem Ersatzbeleg -->
-        <ui:InfoBar x:Name="SubstituteInfo" Severity="Warning" Title="{loc:T pos.view.substituteInfo.title}" Message="{loc:T pos.offline.substituteHint}" IsVisible="{Binding IsSubstitute}" />
+        <ui:InfoBar x:Name="SubstituteInfo" Severity="Warning" Title="{loc:T pos.view.substituteInfo.title}" Message="{Binding SubstituteMessage}" IsVisible="{Binding IsSubstitute}" />
         <ItemsControl ItemsSource="{Binding PackageHints}" IsVisible="{Binding HasPackageHints}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:PackageHint">

@@ -763,6 +763,7 @@
     "rejected": "nicht übernommen: {{reason}}",
     "rounding": "Rundungsdifferenz (5 Rappen)",
     "missing": "Es fehlen {{amount}}.",
+    "checkInQueued": "Einchecken vorgemerkt: {{name}}.",
     "slip": {
       "practice": "ÜBUNGSKASSA",
       "notValid": "kein gültiger Beleg",

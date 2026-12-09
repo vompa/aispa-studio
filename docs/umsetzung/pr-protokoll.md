@@ -10712,4 +10712,15 @@ Drei Warnungen, alle behoben, je zuerst mit rotem Test:
 - **Nicht geprüft:** volle Suite, `ViewTests`, Sichtprüfung der erzeugten Dokumente, Handtest (folgen am Ende des Auftrags).
 - **Offen für den Auftraggeber:** Sollen Gäste mit 0 Besuchen (etwa Gutscheinkäufer) unter „Beste Gäste“ bleiben? Soll auch eine übernommene KI-Auswertung ohne Häkchen keinen Vergleich ins PDF tragen?
 - **Handbuchbilder:** keine neu erzeugt.
+
+## Kassa: Listen aktuell, Einchecken vorgemerkt, Abzug neben Anzahlung (Aufgaben T-255 und T-236, 09.12.2026)
+
+- **Auftrag** (Auftraggeber, 09.12.2026): „Arbeite jetzt erstmal alles durch …“; zu T-236 „Ablehnen, zuerst rückzahlen“. Befunde P4, P12, P13 der [Arbeitsanweisung](arbeitsanweisung-handtest-2026-12.md).
+- **Was:** Nach einem Storno lädt die Kassa die Listen neu. Antwortet der Server beim Einchecken nicht, wird es vorgemerkt und so genannt. Was ein wartender Ersatzbeleg bezahlt, steht sofort unter „Erledigt“. Dieselbe Ersatzbeleg-Id gleichzeitig ergibt einen Beleg.
+- **Weggefallen (freigegeben):** Anzahlung plus voller Gutschein- oder Paketabzug, der eine andere Position mindert, wird abgelehnt; zuerst die Anzahlung zurückgeben.
+- **Detailentscheidungen:** Die vorhandene Prüfung gilt je Rechnungszeile. Gutschein und Paket nehmen zuerst Termine ohne Anzahlung. Die SubstituteId wird unter der Kassensperre erneut geprüft.
+- **Nicht gebaut: P11.** Der entschiedene Weg über `substitute-receipts` kennt weder Kunden- und Barzahlungsrabatt noch Anzahlungen und lehnt solche Rechnungen ab; die Entscheidung liegt wieder beim Auftraggeber (T-273).
+- **Geprüft:** Tests zuerst rot; API und Desktop gezielt grün; Format-Prüfung 0; kalter Review mit zwei Warnungen, beide behoben.
+- **Nicht geprüft:** volle Suite, übrige `ViewTests`, Handbuchbilder, Handtest ohne Verbindung (folgt am Ende des Auftrags), die Korrekturen nach dem Review ohne zweiten kalten Review.
+- **Beim Schreiben festgestellt (nicht behoben):** Ein abgelehnter Ersatzbeleg erscheint erst nach „Aktualisieren“ wieder unter „Heute abzurechnen“.
 - **Text-Prüfsatz** (nach [texte.md](../gestaltung/texte.md)): kurze Sätze, Begriffe wie in Oberfläche und Hilfe.

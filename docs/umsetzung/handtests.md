@@ -42,6 +42,19 @@ Expected: Beide nennen dieselbe Firmenanschrift.
 Closes: Aufgabe T-254 (T1, P3, B1, B2, B3, B4 zum Teil, C4, P14)
 Result: ☐
 
+### T-255 – Kassa ohne Verbindung und Abzug neben Anzahlung
+Start: Windows-App mit Beispieldaten, als Inhaberin; Kassa. Für Schritt 2 und 3 den Server anhalten.
+1. Einen Beleg stornieren.
+Expected: Tagesliste und geparkte Rechnungen zeigen den neuen Stand ohne „Aktualisieren“.
+2. Ohne Verbindung bei einem Termin **Einchecken und kassieren** wählen, dann einen zweiten Termin dazulegen.
+Expected: Die Leiste nennt, welches Einchecken vorgemerkt ist, und behält den Hinweis.
+3. Den Ersatzbeleg ausgeben.
+Expected: Die Termine stehen sofort unter „Erledigt“.
+4. Termin mit Anzahlung und eine weitere Position kassieren, mit einem Behandlungsgutschein über den vollen Preis.
+Expected: Die Kassa lehnt ab und nennt, zuerst die Anzahlung zurückzugeben.
+Closes: Aufgaben T-255 (P4, P12, P13; P11 offen) und T-236
+Result: ☐
+
 ### T-251 – Nach Anzahlung an der Kassa keine zweite Anzahlung
 Start: Windows-App mit Beispieldaten, als Inhaberin; Standort Graz, der kommende Termin mit dem Abschnitt **Anzahlung** (in den Beispieldaten bar an der Rezeption angezahlt).
 1. Den Termin öffnen.

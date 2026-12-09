@@ -209,7 +209,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
 
     public PosViewModel(IWorkstationApi api, TimeProvider time, ISettingsStore? settings = null, Func<string, IReceiptPrinter>? printer = null,
         TimeSpan? cardPoll = null, ToastState? toast = null, ITranslator? translator = null)
-        : base(translator, nameof(DoneTitle), nameof(DiscountPreview), nameof(ReportPayments), nameof(ReceiptsTitle), nameof(ReceiptsEmptyText), nameof(ReportTitle), nameof(MovementTitle), nameof(OnlineRefundProblem), nameof(SalesColumnTip), nameof(VatCheckText),
+        : base(translator, nameof(DoneTitle), nameof(SubstituteMessage), nameof(DiscountPreview), nameof(ReportPayments), nameof(ReceiptsTitle), nameof(ReceiptsEmptyText), nameof(ReportTitle), nameof(MovementTitle), nameof(OnlineRefundProblem), nameof(SalesColumnTip), nameof(VatCheckText),
             nameof(RememberRecipientText), nameof(PaidChangeText),
             nameof(DiscountLimitHint), nameof(DiscountTitle), nameof(PlatformPrepaidText), nameof(CashDiscountText), nameof(ReportPeriod), nameof(ReportTaxes), nameof(ReportCash),
             nameof(OnlineRefundTitle), nameof(OnlineRefundText), nameof(SubstitutesTitle), nameof(VoidDisabledHint))
@@ -578,6 +578,18 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
 
     private string NeedsConnection => T(TextKeys.Keys.Pos.Cash.NeedsConnection);
 
+    /// <summary>Sagt, dass das Einchecken ohne Verbindung nur vorgemerkt ist (P12); steht, bis die Rechnung weg ist.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CheckInNotice), nameof(SubstituteMessage))]
+    private partial IReadOnlyList<string> QueuedCheckIns { get; set; } = [];
+
+    public string? CheckInNotice => QueuedCheckIns.Count == 0
+        ? null
+        : T(TextKeys.Keys.Pos.Offline.CheckInQueued, new { name = string.Join(", ", QueuedCheckIns) });
+
+    /// <summary>Text der Leiste „Ersatzbeleg“; ein vorgemerktes Einchecken steht davor, statt als dritte Leiste (meldungen.md M2).</summary>
+    public string SubstituteMessage => string.Join(" ", new[] { CheckInNotice, T(TextKeys.Keys.Pos.Offline.SubstituteHint) }.Where(t => t is not null));
+
     [ObservableProperty]
     public partial string CoverText { get; private set; } = "";
 
@@ -937,9 +949,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
             Done.Add(Row(entry, waiting: false));
         }
 
-        OnPropertyChanged(nameof(DoneTitle));
-        OnPropertyChanged(nameof(HasDone));
-        ApplySearch();
+        MoveSubstitutedToDone();
 
         OpenBills.Clear();
         foreach (var bill in (bills.Value ?? []).Where(b => b.Id != Bill?.Id))
@@ -1100,8 +1110,7 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
             ApiResult<AppointmentDto> checkedIn;
             try
             {
-                checkedIn = await _api.PostAsync<AppointmentDto>($"api/appointments/{appointment.Id}/status",
-                    new AppointmentStatusChange(AppointmentStatus.CheckedIn, appointment.Version)).ConfigureAwait(true);
+                checkedIn = await CheckInOrQueueAsync(appointment).ConfigureAwait(true);
             }
             finally
             {
@@ -1114,7 +1123,9 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
                 return;
             }
 
-            appointment = checkedIn.Value;
+            await AddAppointmentAsync(checkedIn.Value).ConfigureAwait(true);
+            ShowCheckInQueued(checkedIn);
+            return;
         }
 
         await AddAppointmentAsync(appointment).ConfigureAwait(true);
@@ -1988,11 +1999,13 @@ public partial class PosViewModel : LocalizedViewModel, IFocusTarget
         if (bill?.Id != Bill?.Id)
         {
             TipText = "";
+            QueuedCheckIns = [];
         }
 
         if (bill is null)
         {
             IsSubstitute = false;
+            QueuedCheckIns = [];
             _substituteArticles.Clear();
         }
 

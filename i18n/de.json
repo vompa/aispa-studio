@@ -5246,6 +5246,7 @@
   "pos.offline.rejected": { "text": "nicht übernommen: {{reason}}", "note": "Kassa: T-208 Handarbeit 2", "area": "app", "mandatory": true },
   "pos.offline.rounding": { "text": "Rundungsdifferenz (5 Rappen)", "note": "Kassa: T-208 Handarbeit 2", "area": "app", "mandatory": true },
   "pos.offline.missing": { "text": "Es fehlen {{amount}}.", "note": "Kassa: T-208 Handarbeit 2", "area": "app", "mandatory": true },
+  "pos.offline.checkInQueued": { "text": "Einchecken vorgemerkt: {{name}}.", "note": "Kassa: Hinweis nach Einchecken ohne Verbindung; name = Gast", "area": "app", "mandatory": false },
   "pos.offline.slip.practice": { "text": "ÜBUNGSKASSA", "note": "Kassa: T-208 Handarbeit 2", "area": "app", "mandatory": true },
   "pos.offline.slip.notValid": { "text": "kein gültiger Beleg", "note": "Kassa: T-208 Handarbeit 2", "area": "app", "mandatory": true },
   "pos.offline.slip.total": { "text": "Summe inkl. USt", "note": "Kassa: T-208 Handarbeit 2", "area": "app", "mandatory": true },

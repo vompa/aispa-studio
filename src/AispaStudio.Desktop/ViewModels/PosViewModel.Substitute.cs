@@ -212,9 +212,7 @@ public partial class PosViewModel
             return;
         }
 
-        var preview = appointment with { Status = AppointmentStatus.CheckedIn };
-        var checkedIn = await _api.PostOrQueueAsync($"api/appointments/{appointment.Id}/status",
-            new AppointmentStatusChange(AppointmentStatus.CheckedIn, appointment.Version), T(TextKeys.Keys.Pos.Substitute.CheckedIn, new { name = appointment.CustomerName }), preview).ConfigureAwait(true);
+        var checkedIn = await CheckInOrQueueAsync(appointment).ConfigureAwait(true);
         if (checkedIn.Value is null)
         {
             Error = checkedIn.Error;
@@ -222,6 +220,50 @@ public partial class PosViewModel
         }
 
         await AddAppointmentAsync(checkedIn.Value).ConfigureAwait(true);
+        ShowCheckInQueued(checkedIn);
+    }
+
+    /// <summary>Einchecken senden; antwortet der Server nicht, wird es vorgemerkt und vor dem Ersatzbeleg gesendet.</summary>
+    private Task<ApiResult<AppointmentDto>> CheckInOrQueueAsync(AppointmentDto appointment) =>
+        _api.PostOrQueueAsync($"api/appointments/{appointment.Id}/status",
+            new AppointmentStatusChange(AppointmentStatus.CheckedIn, appointment.Version),
+            T(TextKeys.Keys.Pos.Substitute.CheckedIn, new { name = appointment.CustomerName }),
+            appointment with { Status = AppointmentStatus.CheckedIn });
+
+    private void ShowCheckInQueued(ApiResult<AppointmentDto> checkedIn)
+    {
+        if (checkedIn is { Queued: true, Value: { } appointment })
+        {
+            QueuedCheckIns = [.. QueuedCheckIns.Union([appointment.CustomerName])];
+            // Lag schon eine Rechnung vom Server offen, gibt es keine Leiste „Ersatzbeleg“: dann steht es bei der Meldung dazu.
+            if (!IsSubstitute)
+            {
+                Error = string.Join(" ", new[] { CheckInNotice, Error }.Where(t => t is not null));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Was ein vorgemerkter Ersatzbeleg bezahlt, steht unter „Erledigt“ (P13): die Tagesliste weiß es erst nach der Nacherfassung.
+    /// Abgelehnte zählen nicht, denn sie werden von Hand aus der offenen Liste nacherfasst.
+    /// </summary>
+    private void MoveSubstitutedToDone()
+    {
+        var pending = _api.Offline?.Pending.Where(p => p.Substitute is not null).ToList() ?? [];
+        bool IsPaid(UnbilledItem row) => pending.Any(p => row.Appointment is { } appointment
+            ? p.Substitute!.Lines.Any(l => l.AppointmentId == appointment.Id)
+            : row.Visit is { } visit && p.Body.Contains(visit.Id.ToString(), StringComparison.OrdinalIgnoreCase));
+
+        var paid = _dayRows.Where(IsPaid).ToList();
+        _dayRows = [.. _dayRows.Except(paid)];
+        foreach (var row in paid)
+        {
+            Done.Add(row with { IsDone = false, FinishedText = null, GroupTitle = null });
+        }
+
+        OnPropertyChanged(nameof(DoneTitle));
+        OnPropertyChanged(nameof(HasDone));
+        ApplySearch();
     }
 
     /// <summary>
@@ -289,6 +331,7 @@ public partial class PosViewModel
 
         Error = null;
         SetBill(null);
+        MoveSubstitutedToDone();
         Receipt = new ReceiptViewModel(receipt, Zone, register.Country, OwnerLevel, Translator);
         if (_settings.Load().PrintAutomatically)
         {

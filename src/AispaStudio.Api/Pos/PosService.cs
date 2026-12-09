@@ -1164,6 +1164,12 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
 
         return await ReceiptTransactionAsync(registerId, async register =>
         {
+            // Noch einmal unter der Sperre der Kasse: dieselbe Id kann gleichzeitig ein zweites Mal angekommen sein.
+            if (await db.Receipts.AsNoTracking().FirstOrDefaultAsync(r => r.SubstituteId == input.Id, ct) is { } booked)
+            {
+                return booked;
+            }
+
             EnsureActive(register);
             var number = input.Number?.Trim() ?? "";
             if (input.Id == Guid.Empty || number.Length is 0 or > 60)
@@ -1525,7 +1531,7 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
             }
             else if (voucher.Kind == VoucherKind.SinglePurpose)
             {
-                var matching = lines.FirstOrDefault(l => Redeemable(l, bill, voucher, lines));
+                var matching = RedeemableLines(bill, voucher, lines).FirstOrDefault();
                 if (matching is null)
                 {
                     throw PosFailure.Invalid("payments", $"Gutschein {voucher.Code} gilt nur für eine bestimmte Behandlung, die nicht auf diesem Beleg steht.");
@@ -1703,18 +1709,14 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
 
 
     /// <summary>
-    /// Einzweckgutschein und Paket mindern den Termin, ohne eine verrechnete Anzahlung zu berücksichtigen. Würde der Beleg dadurch
-    /// negativ, muss die Anzahlung zuerst zurück.
+    /// Einzweckgutschein und Paket mindern den Termin um ihren Betrag, auch wenn nur Termine mit verrechneter Anzahlung übrig sind. Würde eine Position dadurch
+    /// negativ und damit eine andere mindern, muss die Anzahlung zuerst zurück (T-236).
     /// </summary>
     private static void EnsureRedemptionLeavesDeposit(List<ReceiptLine> lines)
     {
-        if (lines.Sum(l => l.Amount) >= 0)
-        {
-            return;
-        }
-
         var redeemed = lines.Where(l => l.VoucherId is not null && l.Amount < 0).Select(l => l.BillLineId).ToHashSet();
-        var deposit = -lines.Where(l => l.DepositId is not null && redeemed.Contains(l.BillLineId)).Sum(l => l.Amount);
+        var overdrawn = redeemed.Where(id => lines.Where(l => l.BillLineId == id).Sum(l => l.Amount) < 0).ToHashSet();
+        var deposit = -lines.Where(l => l.DepositId is not null && overdrawn.Contains(l.BillLineId)).Sum(l => l.Amount);
         if (deposit > 0)
         {
             throw PosFailure.Invalid("payments",
@@ -2270,6 +2272,11 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
     public static VoucherDto ToDto(Voucher v) =>
         new(v.Id, v.Code, v.Kind, v.InitialValue, v.Balance, v.TreatmentId, v.Status, v.ValidUntil, v.Units, v.UnitsLeft, v.CustomerId);
 
+    /// <summary>Einlösbare Positionen, Termine ohne verrechnete Anzahlung zuerst; sonst in der Reihenfolge des Belegs.</summary>
+    private static IEnumerable<ReceiptLine> RedeemableLines(Bill bill, Voucher voucher, List<ReceiptLine> lines) =>
+        lines.Where(l => Redeemable(l, bill, voucher, lines))
+            .OrderBy(l => lines.Any(d => d.DepositId is not null && d.BillLineId == l.BillLineId));
+
     /// <summary>Termin-Position dieses Belegs für die Behandlung des Gutscheins, die noch kein Gutschein mindert.</summary>
     private static bool Redeemable(ReceiptLine line, Bill bill, Voucher voucher, List<ReceiptLine> lines) =>
         line.Amount > 0 && line.VoucherId is null &&
@@ -2282,7 +2289,7 @@ internal sealed partial class PosService(AispaDbContext db, FiscalizationResolve
     /// </summary>
     private static void RedeemPackage(Voucher voucher, Bill bill, List<ReceiptLine> lines, Guid receiptId, ref int position)
     {
-        var matching = lines.Where(l => Redeemable(l, bill, voucher, lines)).Take(voucher.UnitsLeft ?? 0).ToList();
+        var matching = RedeemableLines(bill, voucher, lines).Take(voucher.UnitsLeft ?? 0).ToList();
         if (matching.Count == 0)
         {
             throw PosFailure.Invalid("payments", $"Paket {voucher.Code} gilt nur für eine bestimmte Behandlung, die nicht auf diesem Beleg steht.");

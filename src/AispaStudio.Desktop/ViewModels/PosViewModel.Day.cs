@@ -406,6 +406,8 @@ public partial class PosViewModel
 
         VoidReasonInput = "";
         await LoadReceiptsAsync(result.Value.Id).ConfigureAwait(true);
+        // Das Storno öffnet die Rechnung wieder (P4): „Heute abzurechnen“ und die geparkten Rechnungen gleich mitladen.
+        await LoadDayAsync().ConfigureAwait(true);
         if (_settings.Load().PrintAutomatically)
         {
             await PrintAsync(result.Value.Id).ConfigureAwait(true);
