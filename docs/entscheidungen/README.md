@@ -122,5 +122,6 @@ Neue Entscheidungen bekommen die nächste freie Nummer und die Vorlage [`vorlage
 | 0114 | [Bondrucker über Epson ePOS-Print (HTTPS)](0114-bondrucker-ueber-epson-epos-https.md) | 03.12.2026 | Auftraggeber (Anschluss wählbar, Zertifikat nur für die Druckeradresse, Logo eigene Aufgabe), Einzelheiten Claude, autonom nach ADR 0019 |
 | 0115 | [Details und Formulare der Verwaltung bleiben sichtbar: eine Seitenleiste je Maske](0115-eine-seitenleiste-je-verwaltungsmaske.md) | 04.12.2026 | Auftraggeber (Öffnen wie im Verlauf, alle Fundstellen), Einzelheiten Claude, autonom nach ADR 0019 |
 | 0116 | [Reverse Proxy Caddy für die HTTPS-Variante](0116-reverse-proxy-caddy-fuer-die-https-variante.md) | 05.12.2026 | Claude, autonom nach ADR 0019 |
+| 0117 | [Digitaler Euro: Schalter je Betrieb statt nur global](0117-digitaler-euro-schalter-je-betrieb.md) (vorgeschlagen) | 10.12.2026 | offen (Auftraggeber); Vorlage Claude |
 
 Detailentscheidungen einzelner Pull Requests stehen im [PR-Protokoll](../umsetzung/pr-protokoll.md).
